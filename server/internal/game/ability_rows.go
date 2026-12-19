@@ -779,3 +779,20 @@ func sacrificeOutletRow(a ActivatedAbilityShape) bool {
 	rest.SacrificeOther, rest.Life = nil, 0
 	return reflect.ValueOf(rest).IsZero()
 }
+
+// TriggeredKeyPurpose is the declared Purpose of c's triggered ability
+// whose Key is `key`, a triggered StackItem's Label as it was put on the
+// stack, and whether c has one (#6999: smart auto-pass reads whether the
+// seat's own trigger on top copies its other abilities). Unlike an
+// AbilityRow's Label, the Key keeps the card's name.
+func TriggeredKeyPurpose(c *Card, key string) (Purpose, bool) {
+	if c == nil || key == "" {
+		return Purpose{}, false
+	}
+	for _, t := range triggersOf(c) {
+		if t.Key == key {
+			return t.Purpose, true
+		}
+	}
+	return Purpose{}, false
+}

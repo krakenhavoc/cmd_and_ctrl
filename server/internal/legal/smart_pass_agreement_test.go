@@ -490,6 +490,62 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{id: {verdict(true), "Intellectual Offering draws three, which an opponent's empty end step matches for a cast whatever else it declares (#6965)"}},
 			true, "a matched answer at an opponent's end step holds (rule 7)"))
 	}
+	// #6999 (ADR 0009's amendment of 2026-12-19): with the seat's own
+	// trigger on top, a move the trigger would change or lose holds too:
+	// one aimed at the trigger's source (Otawara bouncing your own Mystic
+	// Remora in response to its cumulative upkeep), a copy of the seat's
+	// spell below it (Stella Lee under her own exile trigger), and an
+	// activation it would copy (Deepfathom Skulker under Ulalek). Each
+	// board holds nothing else the move could aim at, so every move of
+	// the declared source carries the one verdict.
+	{
+		tb := newTable3376(t, "krakenhavoc")
+		g, me := tb.g, tb.claude
+		remora := battlefieldCard(g, me, game.Card{Name: "Mystic Remora", TypeLine: "Enchantment", OracleID: oracleRemoraOT})
+		ota := handCard(me, game.Card{Name: "Otawara, Soaring City", TypeLine: "Legendary Land", OracleID: oracleOtawaraOT})
+		lands(g, me, "Island", "Island", 4)
+		advanceTo(t, g, game.StepPrecombatMain)
+		pushAbilityAW(g, me, remora, game.StackItemTriggered, remoraUpkeepLabel, nil)
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_trigger_source_otawara",
+			"the seat's own Mystic Remora cumulative upkeep trigger alone on the stack; the seat holds Otawara, Soaring City and four Islands",
+			declared{ota: {verdict(true), "Otawara's channel bounces the source of the seat's own trigger on top of the stack (#6999)"}},
+			true, "an own-stack window whose top is the seat's trigger holds for a move aimed at its source (rule 6, #6999)"))
+	}
+	{
+		tb := newTable3376(t, "krakenhavoc")
+		g, me := tb.g, tb.claude
+		stella := battlefieldCard(g, me, game.Card{Name: "Stella Lee, Wild Card", TypeLine: "Legendary Creature — Human Rogue", OracleID: oracleStellaLeeOT, Power: 3, Toughness: 3})
+		advanceTo(t, g, game.StepPrecombatMain)
+		g.WithWriteLock(func() {
+			if g.SpellsCastThisTurn == nil {
+				g.SpellsCastThisTurn = map[uuid.UUID]game.CastTally{}
+			}
+			g.SpellsCastThisTurn[me.ID] = game.CastTally{Total: 3}
+		})
+		pushSpellAW(g, me, game.Card{Name: "Your Spell", TypeLine: "Instant", ManaCost: "{U}"})
+		pushAbilityAW(g, me, stella, game.StackItemTriggered, stellaTrigLabel, nil)
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_trigger_over_own_spell_stella_lee",
+			"the seat's own Stella Lee exile trigger on top of its own instant, three spells cast this turn; the seat holds Stella Lee's copy",
+			declared{stella: {verdict(true), "Stella Lee copies the seat's spell below its own trigger, which the own-stack carve-out would let resolve (#6999)"}},
+			true, "an own-stack window whose top is the seat's trigger holds for a copy of the spell below it (rule 6, #6999)"))
+	}
+	{
+		tb := newTable3376(t, "krakenhavoc")
+		g, me := tb.g, tb.claude
+		skulker := battlefieldCard(g, me, game.Card{Name: "Deepfathom Skulker", TypeLine: "Creature — Eldrazi", OracleID: oracleSkulkerOT, Power: 4, Toughness: 4})
+		ulalek := battlefieldCard(g, me, game.Card{Name: "Ulalek, Fused Atrocity", TypeLine: "Legendary Creature — Eldrazi", OracleID: oracleUlalekOT, Power: 2, Toughness: 5})
+		battlefieldCard(g, me, game.Card{Name: "Sol Ring", TypeLine: "Artifact", OracleID: oracleSolRingLegal})
+		lands(g, me, "Island", "Island", 2)
+		advanceTo(t, g, game.StepPrecombatMain)
+		pushAbilityAW(g, me, ulalek, game.StackItemTriggered, ulalekTrigLabel, nil)
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_trigger_copies_activation_ulalek",
+			"the seat's own Ulalek trigger alone on the stack; the seat holds Deepfathom Skulker, Sol Ring and two Islands",
+			declared{skulker: {verdict(true), "Ulalek's trigger copies the seat's other activated abilities, so the Skulker's activation is one it changes (#6999)"}},
+			true, "an own-stack window whose top is the seat's trigger holds for an activation it would copy (rule 6, #6999)"))
+	}
 	return out
 }
 

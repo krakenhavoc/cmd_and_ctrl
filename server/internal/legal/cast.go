@@ -2286,7 +2286,7 @@ func (e *enumerator) castMoveEmitter(
 			// the window.
 			// #6523: and a cast aimed at the seat's own trigger on top
 			// of the stack answers it.
-			AnswersNow: e.answerWindow().ownTriggerVerdict(targets,
+			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)),
 			IdleHint: idle,
 			Value:    xv,

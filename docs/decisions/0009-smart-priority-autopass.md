@@ -215,7 +215,9 @@ Quiet steps (an opponent's upkeep with an empty stack, say) still pass.
    armed → bluff; otherwise pass.
 5. `autoPassPriority` off → hold.
 6. A non-empty stack: hold-priority → hold; entirely the viewer's own → #323
-   (`autoPassOwnStack` ? pass : hold); smart autopass off or
+   (`autoPassOwnStack` ? pass : hold), except that the viewer's own trigger
+   on top holds for a move the server marks `answers_now: true` (#6523, and
+   the amendment of 2026-12-19, #6999); smart autopass off or
    `alwaysStopOpponentStack` on → hold; a response → hold; a bluff armed →
    bluff; otherwise pass.
 7. An empty stack with smart autopass on, in a combat or oppEnd window: a
@@ -1930,6 +1932,74 @@ opponent's item on the stack the cast is judged as before.
 `opponent_end_step_draw_instant` (Intellectual Offering, "stop").
 `TestAnswersNowDrawCastAtAnOpponentsEndStep` (internal/legal) pins the
 window and what it leaves out.
+
+### Amendment of 2026-12-19 (#6999): your own trigger on top holds for a play it would change or lose
+
+**Before.** The #323 carve-out (`gameplay.autoPassOwnStack`, on by default)
+passes every window where the stack holds only the viewer's own items.
+#6523 (PR #6524) made one exception: when the top item is a triggered
+ability the viewer controls, a move one of whose targets is that trigger
+(Strionic Resonator or Lithoform Engine copying it, a Stifle of your own)
+carries `answers_now: true`, and the carve-out holds for it. Nobody chose
+to put a trigger on the stack, so unlike the viewer's own spell it is a
+window the viewer may want.
+
+**Problem.** The passaudit2 games (216 games, #6999) found three plays the
+carve-out still passed away with the viewer's own trigger on top, each gone
+once the trigger resolved: Otawara's channel bouncing the viewer's own
+Mystic Remora in response to its cumulative upkeep trigger (seed 50319,
+table C3, turn 4), Stella Lee copying the viewer's spell below her own exile
+trigger (51100, P1, turn 6), and Deepfathom Skulker activated under the
+viewer's own Ulalek, Fused Atrocity trigger, which copies it (51600, P6,
+turn 9). None of them targets the trigger, so #6523 did not match.
+
+**Owner decision (2026-12-18, on #6999, option 3).** Smart auto-pass stops
+on your own triggers: when your own trigger is on top of the stack and you
+hold a play it would change or lose, it stops, as #6523 already does for a
+move aimed at the trigger. Your own **spells** keep passing as #323
+intended; the eight own-spell windows of #6999 (a response to your own
+wipe, a copy of your own spell on top) are unchanged.
+
+**The rule.** With a triggered ability the seat controls on top of the
+stack (the item with the highest insertion order), a cast or activation
+carries `answers_now: true`, whatever it declares, when any of these holds
+(`answerWindow.ownTriggerVerdict`, internal/legal):
+
+- one of its targets is the trigger (#6523);
+- one of its targets is the trigger's source card;
+- a target slot it declares `Copies` (ADR 0126's `TargetPurpose.Copies`)
+  names another item on the stack the seat controls;
+- it is an activation (not a mana ability, which never uses the stack) and
+  the trigger's row declares `CopiesOwnAbilities`: the new
+  `game.Purpose` flag, refused off a triggered row, which Ulalek's trigger
+  declares ("copy all other activated and triggered abilities you
+  control", CR 707.10).
+
+These are unchanged:
+
+- the viewer's own spell on top: such a move keeps the verdict it had
+  before, and the carve-out passes (#323);
+- an opponent's item on top, or anywhere on the stack: rule 6's other
+  branches judge the window, as before;
+- a move aimed at something the trigger does not involve.
+
+The client and the MCP seat need no change: both already hold the
+own-stack carve-out when the top is the viewer's own trigger and a move
+carries `answers_now: true` (`autopassDecision.ts` rule 6,
+`mcpseat.ReadSmartPass`), and the arena reads the seat's rule.
+
+**Why not more.** Option 2 of #6999 (hold for a move whose source the
+viewer's own wipe or bounce on top would take) was not chosen: casting the
+spell already answered "give me the cursor here", and holding priority is
+the tool for responding to it. A cast made under a trigger that copies the
+viewer's spells (Ulalek's first clause) is not in this amendment's scope.
+
+**Fixture and tests.** `smart_pass_agreement.json` gains three "stop"
+frames, appended so the earlier frames are byte-identical:
+`own_trigger_source_otawara`, `own_trigger_over_own_spell_stella_lee` and
+`own_trigger_copies_activation_ulalek`. The shape tests are in
+`answer_window_own_trigger_shapes_test.go` (internal/legal), each with a
+case the match leaves alone.
 
 ## Context
 

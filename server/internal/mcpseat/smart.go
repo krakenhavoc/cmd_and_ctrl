@@ -94,8 +94,10 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		//
 		// #6523: except when the top item is a triggered ability the seat
 		// controls and it holds a move the server says answers it now
-		// (Strionic Resonator copying it). Nobody chose to put a trigger
-		// on the stack, so this window is one the seat may want.
+		// (Strionic Resonator copying it), or one the trigger would change
+		// or lose (#6999: aimed at its source, a copy of the seat's spell
+		// below it, an activation it copies). Nobody chose to put a
+		// trigger on the stack, so this window is one the seat may want.
 		if ownsEveryStackItem(v, me) {
 			if topIsOwnTrigger(v, me) {
 				if _, matched := scanResponses(v, me, moves, mine); matched {
