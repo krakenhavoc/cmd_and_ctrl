@@ -672,6 +672,19 @@ lifts the hold, and activations are left alone (a sacrifice in response
 to the bot's own trigger can be its point). `BaselineConfig()` turns it off;
 `heuristic-castonownstack` seats today's heuristic without it.
 
+`Config.CastWaitsForOwnLandSearch` (#7015) widens the hold to the bot's
+own ability that searches for a land and puts it onto the battlefield (a
+basic, a land card or a basic land type: fetch lands, Prismatic Vista,
+Evolving Wilds, Myriad Landscape, Wood Elves's entry). `FetchBeforeCasts`
+(#6903) cracks a fetch before the casts, which left the bot holding
+priority with only that ability on the stack; round 14's judged study had
+it cast there 6 times in 104 games, Cyclonic Rift on Rampaging Baloths
+in response to its own Prismatic Vista where the plan the fetch was
+cracked for was "Damnation first, hold up Cyclonic Rift". A search that
+puts a creature onto the battlefield (Birthing Pod) holds nothing.
+`BaselineConfig()` turns it off; `heuristic-castonownfetch` seats today's
+heuristic without it.
+
 **An activation is not stacked on its own** (#6750, `AbilitiesOnStack`,
 `own_stack.go`). A targeted sink still goes with the stack busy, and
 priority comes back after each activation with the same pick at the same
