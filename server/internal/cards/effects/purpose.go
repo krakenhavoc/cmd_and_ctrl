@@ -58,6 +58,7 @@ import (
 //   - InstantSorceryExtraTriggers anywhere but the card, or on a card
 //     with no TriggerDoubler (#6610);
 //   - ControlPassesEachUpkeep anywhere but the card (#6924);
+//   - CopiesOwnAbilities anywhere but a triggered row (#6999);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
@@ -226,6 +227,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DeathPayoff && slot != PurposeOnTriggered {
 		fail("sets DeathPayoff off a triggered row")
+	}
+	if p.CopiesOwnAbilities && slot != PurposeOnTriggered {
+		fail("sets CopiesOwnAbilities off a triggered row — it says what the trigger copies when it resolves (#6999)")
 	}
 	if p.DeathPayoffAnyCreature && !p.DeathPayoff {
 		fail("sets DeathPayoffAnyCreature without DeathPayoff — it widens a death payoff to every creature's death (#6595)")

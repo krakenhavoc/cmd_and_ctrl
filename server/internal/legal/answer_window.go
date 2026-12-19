@@ -158,6 +158,19 @@ type answerWindow struct {
 	// ability the seat controls (#6523), else uuid.Nil: the item a move
 	// that targets it answers (ownTriggerVerdict).
 	ownTopTrigger uuid.UUID
+	// ownTopSource is that trigger's source card (#6999): a move aimed at
+	// it changes what the trigger does (Otawara bouncing your own Mystic
+	// Remora in response to its cumulative upkeep).
+	ownTopSource uuid.UUID
+	// ownTopCopiesAbilities is set when that trigger's row declares
+	// CopiesOwnAbilities (#6999: Ulalek, Fused Atrocity): an activation
+	// made in response is copied by it.
+	ownTopCopiesAbilities bool
+	// ownBelow holds every other item on the stack the seat controls
+	// while its own trigger is on top (#6999): a move that copies one
+	// (Stella Lee) is lost once the trigger resolves and the own-stack
+	// carve-out passes the seat's spell.
+	ownBelow map[uuid.UUID]bool
 	// ownUnblocked is set in the declare blockers and first-strike damage
 	// steps when the seat controls an unblocked attacker: the window a
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
@@ -185,8 +198,33 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
 	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
-	w.ownTopTrigger = ownTopTrigger(g, seat)
+	w.readOwnTop(g, seat)
 	return w
+}
+
+// readOwnTop reads the seat's own trigger on top of the stack, when it
+// is there: its ID (#6523), its source, whether its row copies the
+// seat's other abilities, and the seat's items below it (#6999).
+func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
+	w.ownTopTrigger = ownTopTrigger(g, seat)
+	if w.ownTopTrigger == uuid.Nil {
+		return
+	}
+	top := g.StackMeta[w.ownTopTrigger]
+	w.ownTopSource = top.SourceCardID
+	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
+		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
+		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
+	}
+	for id, item := range g.StackMeta {
+		if item == nil || id == w.ownTopTrigger || item.Controller != seat {
+			continue
+		}
+		if w.ownBelow == nil {
+			w.ownBelow = map[uuid.UUID]bool{}
+		}
+		w.ownBelow[id] = true
+	}
 }
 
 // ownTopTrigger is the ID of the stack's top item when it is a triggered
@@ -231,24 +269,58 @@ func (w *answerWindow) ninjutsuVerdict(ninjutsu bool, v *bool) *bool {
 	return &yes
 }
 
-// ownTriggerVerdict is #6523's match, laid over a move's verdict: a cast
-// or activation one of whose targets is the seat's own triggered ability
-// on top of the stack (Strionic Resonator or Lithoform Engine copying it,
-// a Stifle of your own) answers that trigger now, whatever its declared
-// answers. Nobody chose to put a trigger on the stack, so unlike the
-// seat's own spell it is a window the seat may want: the client's
-// own-stack auto-pass holds for it. Any other move keeps `v`.
-func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, v *bool) *bool {
+// ownTriggerVerdict is #6523's match, laid over a move's verdict, as
+// widened by ADR 0009's amendment of 2026-12-19 (#6999): with the seat's
+// own triggered ability on top of the stack, a cast or activation the
+// trigger would change or lose answers it now, whatever its declared
+// answers:
+//
+//   - one of its targets is the trigger itself (Strionic Resonator or
+//     Lithoform Engine copying it, a Stifle of your own, #6523);
+//   - one of its targets is the trigger's source (Otawara's channel
+//     bouncing your own Mystic Remora in response to its cumulative
+//     upkeep);
+//   - a target slot it declares Copies names another of the seat's items
+//     on the stack (Stella Lee copying your spell below her own
+//     trigger), which the own-stack carve-out would let resolve;
+//   - it is an activation and the trigger's row declares
+//     CopiesOwnAbilities (Deepfathom Skulker under Ulalek, Fused
+//     Atrocity's trigger).
+//
+// Nobody chose to put a trigger on the stack, so unlike the seat's own
+// spell it is a window the seat may want: the client's own-stack
+// auto-pass holds for it. Any other move keeps `v`.
+func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *game.TargetPurposes, activation bool, v *bool) *bool {
 	if w.ownTopTrigger == uuid.Nil {
 		return v
 	}
+	yes := true
+	if activation && w.ownTopCopiesAbilities {
+		return &yes
+	}
 	for _, r := range targets {
-		if r.Kind == game.TargetCard && r.ID == w.ownTopTrigger {
-			yes := true
+		if r.Kind != game.TargetCard {
+			continue
+		}
+		if r.ID == w.ownTopTrigger || r.ID == w.ownTopSource {
+			return &yes
+		}
+		if w.ownBelow[r.ID] && slotCopies(purposes, r.Slot) {
 			return &yes
 		}
 	}
 	return v
+}
+
+// slotCopies reports whether target slot `slot` is declared to copy its
+// pick (TargetPurpose.Copies).
+func slotCopies(purposes *game.TargetPurposes, slot int) bool {
+	for _, t := range purposes.List() {
+		if t.Slot == slot && t.Copies {
+			return true
+		}
+	}
+	return false
 }
 
 // stackEntry is one item on the stack: its metadata, the spell card

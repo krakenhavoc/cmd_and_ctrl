@@ -488,6 +488,15 @@ type Purpose struct {
 	// Kosmos), so whoever holds it now holds it for one turn. Refused off
 	// the card.
 	ControlPassesEachUpkeep bool
+	// CopiesOwnAbilities: the triggered row, as it resolves, copies the
+	// other activated abilities its controller controls on the stack
+	// (CR 707.10; #6999: Ulalek, Fused Atrocity, which copies "all other
+	// activated and triggered abilities you control"). Smart auto-pass
+	// reads it: with the row's trigger on top of the seat's own stack, an
+	// activation made in response is a move the trigger changes, and the
+	// seat is given the window (legal.ownTriggerVerdict, ADR 0009's
+	// amendment of 2026-12-19). Refused off a triggered row.
+	CopiesOwnAbilities bool
 
 	// DoublesPlusOneCounters: whenever one or more +1/+1 counters would
 	// be put on a creature its controller controls, twice that many are

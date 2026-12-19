@@ -376,7 +376,9 @@ What to know about how they behave:
   stack that is entirely your own (your spell, your trigger, your upkeep
   trigger) passes, as the browser's "auto-pass my own stack" does,
   except that your own trigger on top stops you when you hold a move that
-  answers it, such as Strionic Resonator copying it (#6523); an
+  answers it, such as Strionic Resonator copying it (#6523), or one it
+  would change or lose: a move aimed at its source, a copy of your spell
+  below it, or an activation it would copy (#6999); an
   opponent's answer on top of it stops you when you can respond. Your
   upkeep and the other unticked steps of your turn pass. Your own main
   phases still stop, and so do the browser's: there the instant is a

@@ -36,7 +36,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventCast || ev.Actor != source.Controller {
 					return false
 				}
@@ -54,7 +54,7 @@ func init() {
 						Then:     ulalekPaid,
 						Carry:    []uuid.UUID{item.Trigger.Event.CardID},
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), game.Purpose{CopiesOwnAbilities: true}), // #6999: smart auto-pass stops for an activation it would copy
 		},
 	})
 }
