@@ -604,6 +604,15 @@ const VariantNoLifeLethal = "nolifelethal"
 // NoLifeLethalContestant is an arena name only.
 const NoLifeLethalContestant = string(tiers.Heuristic) + "-" + VariantNoLifeLethal
 
+// VariantNoSwingLethal prices an opposing commander that makes its
+// seat's next swing lethal on the bot at #2679's cap, as before #6660's
+// slice (Config.CommanderSwingLethal false), seated as
+// `heuristic-noswinglethal`.
+const VariantNoSwingLethal = "noswinglethal"
+
+// NoSwingLethalContestant is an arena name only.
+const NoSwingLethalContestant = string(tiers.Heuristic) + "-" + VariantNoSwingLethal
+
 // VariantNoCardTax pays an opponent's draw tax whatever it costs and
 // reads no life from a pay_unless question, as before #6713
 // (Config.TaxManaPerCard 0, ReadPromptLife false), seated as
@@ -2262,6 +2271,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxBeforeMain}, nil
 	case NoLifeLethalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeLethal}, nil
+	case NoSwingLethalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSwingLethal}, nil
 	case NoCardTaxContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCardTax}, nil
 	case NoChoicePicksContestant:
@@ -2865,7 +2876,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawPunishers:
 		return true
-	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax:
+	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax, VariantNoSwingLethal:
 		return true
 	case VariantNoChoicePicks:
 		return true
@@ -3853,6 +3864,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLifeLethal:
 		h := heuristic.DefaultConfig()
 		h.LethalHitByLife = false
+		opt.Heuristic = &h
+	case VariantNoSwingLethal:
+		h := heuristic.DefaultConfig()
+		h.CommanderSwingLethal = false
 		opt.Heuristic = &h
 	case VariantNoCardTax:
 		h := heuristic.DefaultConfig()

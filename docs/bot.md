@@ -4014,6 +4014,22 @@ the bot's 21st point of commander damage (#6660). With
 heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#removal-priced-by-the-threat-to-the-bot-6719-6660-s75).
 
+**The commander that makes its seat's swing lethal (#6660).** With
+`Config.CommanderSwingLethal` (on) an opposing commander also loses the
+cap, and is worth at least `LethalClockFloor`, when its controller's next
+all-in swing at the bot kills it by life with the commander and not
+without (`commanderMakesSwingLethal`). The swing is every creature that
+seat controls (no defender) against every creature the bot controls as a
+blocker, through `crackBackPower`, plus the seat's declared "whenever you
+attack" creature tokens as 1/1s (`attackTokensOf`, #6723's seam read from
+the other side; the commander's own leave with her). In
+`judged-c3ad5edc-1189-s2` the bot, on 32 with three blockers, cast
+Verdurous Gearhulk while the last opponent's 19/4 Adeline stood beside
+fifteen Humans: 29 goes through without her, 32 with her and her Human,
+so Bite Down kills her now. The margin there is the one token, and the
+pin also kills her. `BaselineConfig()` turns it off;
+`heuristic-noswinglethal` seats today's heuristic without it.
+
 ### A kill that needs this turn's marked damage (#6771, S75)
 
 Held instant removal waits for an opponent's turn (above), and the kill
