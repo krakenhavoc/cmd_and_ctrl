@@ -6202,7 +6202,13 @@ search also drops a card's option that damages the bot's own face when
 another option of the same card reaches as far without it (M4 30422's
 line sent Arc Trail's 2 at its caster while "heuristic2 and heuristic3"
 was offered). `heuristic-ownseatfirst` turns it off; `BaselineConfig`
-leaves it off.
+leaves it off. The strength position `burn-self-1055dffc-1444-s0`
+(area `targeting`) is M1 seed 30107's round-8 window replayed on
+develop: the bot leads at 32 life, its move list now pairs every
+creature with an opponent, and it must kill Dire Fleet Daredevil rather
+than aim Arc Trail at its own creatures. A position freezes the move
+list, so the enumeration itself stays guarded by
+`TestArcTrailOffersACreatureAndAnOpponent`.
 
 ### An "up to N targets" clause's fullest set (#6716, S75)
 
