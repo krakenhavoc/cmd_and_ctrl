@@ -265,11 +265,126 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		if tapsKeep {
 			try(keeps, under)
 		}
+		// tapaudit7 (#7029): or the source stays in and a neighbour in the plan is
+		// left out, one at a time, so the source pays with its fuller
+		// ability. An Island enchanted with Weirding Wood was tapped for
+		// its own {U} beside Command Tower and a Plains for {2}{U}: left
+		// out, the planner reached for a utility land, which scores no
+		// better, but with the Tower (and the utility land) left out the
+		// Island's two mana and the Plains pay (Final-Word Phantom, seed
+		// 37211).
+		tried := map[uuid.UUID]bool{}
+		for _, e := range plan {
+			if under[e.CardID] || tried[e.CardID] {
+				continue
+			}
+			tried[e.CardID] = true
+			if full, named := excluded[e.CardID]; named && !full {
+				continue // the cast sacrifices it (ADR 0135 §4)
+			}
+			try(map[uuid.UUID]bool{e.CardID: true})
+			if len(keeps) > 0 {
+				try(keeps, map[uuid.UUID]bool{e.CardID: true})
+			}
+		}
 	}
 	for _, id := range bigs {
 		try(keeps, map[uuid.UUID]bool{id: true})
 	}
 	if samePlan(best, plan) {
+		return nil, false
+	}
+	return best, true
+}
+
+// lessDearCostedLocked is #6779's retry for a plan that must spend
+// something dear (tapaudit7, #7030). #6779 asks the costed planner for a plan with
+// no dear candidate at all, so when one is unavoidable (only City of Brass
+// or a Treasure makes the {U}) a Signet that spares a SECOND was never
+// tried: Cyclonic Rift cracked a Treasure beside City of Brass where an
+// Orzhov Signet funded by a Plains paid in its place, and The Ur-Dragon
+// paid Mana Confluence's life beside City of Brass where a Dimir Signet
+// did.
+//
+// It asks the costed planner once per dear permanent the plan spends, with
+// that permanent left out and every other candidate allowed, and weighs the
+// plans that spend strictly fewer dear candidates and no more of
+// anything else dear (life, energy, frozen sources, riders; heldThrift),
+// leaving at least as many held cards payable; of those it takes the one
+// with the fewest sacrifices (tapSource.lastResort), then the fewest dear
+// candidates, then the least life. A plan may tap more
+// permanents: a Signet and the land that funds it are two taps where a
+// Treasure is one, the trade #6779 already makes.
+//
+// ORDERING ONLY, under #6779's bounds: the same cost from the same
+// candidates, the caller's locks and exclusions stay excluded, the
+// affordability probe skips it, and the payer carries the plan out on a
+// clone first (planFundsLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
+		return nil, false
+	}
+	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
+	if len(costed) == 0 {
+		return nil, false
+	}
+	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	all := append(append([]tapSource(nil), ordinary...), costed...)
+	j := &heldJudge{g: g, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
+	firstScore, first := j.judge(plan, all)
+	if first.dear < 2 {
+		// One dear candidate is all #6779's retry could not spare.
+		return nil, false
+	}
+	// lastResorts counts the sacrifices and the like a plan spends
+	// (tapSource.lastResort): of two plans that each spare one dear
+	// candidate, the one that keeps the Treasure is taken, the planner's
+	// own tier order (a sacrifice is reached for after life).
+	lastResorts := func(c tapPlan) int {
+		n := 0
+		for _, e := range c {
+			if s, ok := sourceFor(all, e); ok && s.lastResort() {
+				n++
+			}
+		}
+		return n
+	}
+	var best tapPlan
+	var bestThrift heldThrift
+	bestLast := 0
+	tried := map[uuid.UUID]bool{}
+	for _, e := range plan {
+		s, ok := sourceFor(all, e)
+		if !ok || !dearSource(s) || tried[e.CardID] {
+			continue
+		}
+		tried[e.CardID] = true
+		if full, named := excluded[e.CardID]; named && !full {
+			continue // the cast sacrifices it (ADR 0135 §4)
+		}
+		ex := make(map[uuid.UUID]bool, len(excluded)+1)
+		for id, full := range excluded {
+			ex[id] = full
+		}
+		ex[e.CardID] = true
+		alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
+		if !ok {
+			continue
+		}
+		sc, th := j.judge(alt, all)
+		if !(th.dear < first.dear && th.pain <= first.pain && th.energy <= first.energy &&
+			th.frozen <= first.frozen && th.wanted >= first.wanted && th.reads >= first.reads &&
+			th.rider <= first.rider && sc.payable >= firstScore.payable) {
+			continue
+		}
+		last := lastResorts(alt)
+		if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
+			best, bestThrift, bestLast = alt, th, last
+		}
+	}
+	if best == nil || bestLast > lastResorts(plan) {
 		return nil, false
 	}
 	return best, true
