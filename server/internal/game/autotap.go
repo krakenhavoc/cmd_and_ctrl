@@ -2152,8 +2152,9 @@ func (g *Game) autoTapAbilityAcceptsGatedFor(asker uuid.UUID, source Card, a Man
 	}
 	// #5382: asked of a tap-only ability too — an activation cost
 	// increase (Skyseer's Chariot) can make one owe mana, and then it is
-	// the costed planner's source, not a free one.
-	if g.ManaAbilityChargesManaForEffect(asker, source, a) {
+	// the costed planner's source, not a free one. #7005: whether any
+	// such increase exists is asked once per gather.
+	if g.manaAbilityChargesManaGatedLocked(asker, source, a, gate) {
 		// #1191: priced rather than read off the printed string —
 		// see the file header's MANA-cost bullet. Anything left to
 		// pay after the CR 601.2f pass drops the source from the

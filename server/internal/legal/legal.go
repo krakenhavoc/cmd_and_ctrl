@@ -1169,6 +1169,10 @@ type enumerator struct {
 	// by canAutoTap: every payment probe of one enumeration shares one
 	// gather of the seat's mana sources.
 	sources *game.ManaSourceMemo
+	// noCastMemo turns off keepLocks' per-cast source memo (#7005), for
+	// the test and the benchmark that compare it with the probes it
+	// replaced.
+	noCastMemo bool
 	// costBars is the pass's answer to the "players can't pay life or
 	// sacrifice …" world rules (#6753), asked once on first use: the
 	// enumeration asks it per activated ability, and each ask walked the

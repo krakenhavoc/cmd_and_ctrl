@@ -39,10 +39,29 @@ import "github.com/google/uuid"
 // different *Game (a clone the pass might probe) is never answered from
 // the memo.
 //
+// A CAST memo (NewCastManaSourceMemo, #7005) keeps a cast's gathers
+// too. The enumerator prices one cast move's keep-lock groups with a plan
+// each, up to maxKeepGroups + 1 of them, and a cast's wish is not neutral,
+// so each plan walked the battlefield again. A cast memo lives for ONE
+// cast's probes: one controller, one spend context and one X, with only
+// the exclusions changing between them. Within that lifetime the gather
+// of a non-neutral wish is still a function of the board and of the
+// wish's own switches, which the key names (wishKey): the source kinds,
+// the costed planner's plain switch, the spell's and the cost's source
+// restrictions and the paid card. Everything else the gather reads off
+// the wish (the restricted spend, the riders, the colours the spell
+// reads) is the spend context the memo's lifetime fixes. Neutral
+// gathers go to the parent pass memo, when there is one, so a cast memo
+// never gathers what the pass already holds.
+//
 // Not safe for concurrent use; the enumerator is one goroutine.
 type ManaSourceMemo struct {
 	g       *Game
 	entries map[manaSourceMemoKey][]tapSource
+	// cast is set on a cast memo: it answers non-neutral wishes too.
+	cast bool
+	// parent is the pass memo a cast memo reads neutral gathers from.
+	parent *ManaSourceMemo
 	// Gathers and Hits count the walks made and the walks saved, for the
 	// tests and the benchmark.
 	Gathers, Hits int
@@ -52,6 +71,33 @@ type manaSourceMemoKey struct {
 	controller uuid.UUID
 	costed     bool
 	triggers   bool
+	// wished is the wish's own switches, zero for a neutral wish. Only a
+	// cast memo keeps an entry with it set.
+	wished wishKey
+}
+
+// wishKey is what tells two wishes of one cast apart (#7005): every wish
+// a cast memo serves is built from the same spend context, so these are
+// the only gather inputs left that may differ between them.
+type wishKey struct {
+	cast           bool
+	plain          bool
+	kinds          ManaSourceKinds
+	sourceOnly     ManaSourceKinds
+	costSourceOnly ManaSourceKinds
+	paid           uuid.UUID
+}
+
+// NewCastManaSourceMemo is an empty memo for one cast's payment probes
+// (#7005): every payment asked through it must be the same cast, paid by
+// the same controller under the same spend context and X; only the
+// exclusions may differ. `parent` is the pass memo neutral gathers are
+// read from (nil for none).
+func NewCastManaSourceMemo(g *Game, parent *ManaSourceMemo) *ManaSourceMemo {
+	if parent != nil && parent.g != g {
+		parent = nil
+	}
+	return &ManaSourceMemo{g: g, cast: true, parent: parent}
 }
 
 // NewManaSourceMemo is an empty memo for one pass over g.
@@ -61,10 +107,29 @@ func NewManaSourceMemo(g *Game) *ManaSourceMemo {
 
 // memoFor is the memo a gather under this wish may read, or nil.
 func (w *autoTapWish) memoFor(g *Game) *ManaSourceMemo {
-	if w == nil || w.sources == nil || w.sources.g != g || !w.memoable() {
+	if w == nil || w.sources == nil || w.sources.g != g {
+		return nil
+	}
+	if !w.memoable() && !w.sources.cast {
 		return nil
 	}
 	return w.sources
+}
+
+// key is the wish's own switches for a cast memo's key; zero for a
+// neutral wish, which every memo keys by the board alone.
+func (w *autoTapWish) key() wishKey {
+	if w.memoable() {
+		return wishKey{}
+	}
+	return wishKey{
+		cast:           true,
+		plain:          w.plain,
+		kinds:          w.kinds,
+		sourceOnly:     w.spend.SourceOnly,
+		costSourceOnly: w.spend.costSourceOnly,
+		paid:           w.paidCard(),
+	}
 }
 
 // memoable reports a neutral wish: one whose gather is a function of the
@@ -80,14 +145,17 @@ func (w *autoTapWish) memoable() bool {
 
 // gather is gatherSources through the memo.
 func (m *ManaSourceMemo) gather(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
-	key := manaSourceMemoKey{controller: controller, costed: costed, triggers: wish.countsTriggerMana()}
+	key := manaSourceMemoKey{controller: controller, costed: costed, triggers: wish.countsTriggerMana(), wished: wish.key()}
+	if key.wished == (wishKey{}) && m.parent != nil {
+		return m.parent.gather(g, controller, excluded, wish, costed)
+	}
 	all, ok := m.entries[key]
 	if ok {
 		m.Hits++
 	} else {
 		m.Gathers++
 		all = gatherSourcesRaw(g, controller, nil, wish, costed)
-		stampHandDemand(g, controller, uuid.Nil, all)
+		stampHandDemand(g, controller, wish.paidCard(), all)
 		wish.stampReads(all)
 		if m.entries == nil {
 			m.entries = make(map[manaSourceMemoKey][]tapSource, 2)
