@@ -3577,6 +3577,23 @@ non-lethal one is declined. Off (`BaselineConfig` and the arena's
 `heuristic-noninjutsu`) the row keeps `ActivateBase`. Not covered:
 another permanent's "whenever a Ninja deals combat damage" trigger.
 
+**Graveyard rows that return their card (#7009, `graveyard_return.go`).**
+Encore, unearth and Skeleton Crew's "{5}{B}: Return this card from your
+graveyard to the battlefield tapped." declared no purpose and kept the
+flat `ActivateBase` (0.50) whatever the creature was; in 228 precon games
+none was used (0 of 84 offers). The row now declares `returns_source`
+(`effects.Encore` and `effects.Unearth` set it for every encore and
+unearth card), and with `PriceGraveyardReturns` on it is priced by the
+creature it gets back: `battlefield` as a cast of the card is priced
+(`resolvedValueFor`: its summoning-sick body and its enters effect);
+`unearth` as a dash or blitz body is (its enters effect and the attack its
+haste makes this turn, `hasteAttackValue`); `encore` as one hasty copy per
+opponent, each its enters effect plus its attack at that opponent, and the
+attacks only while they are still ahead in the bot's own turn. No card
+leaves the hand; mana and energy are charged as for any activation. Off
+(`BaselineConfig` and the arena's `heuristic-flatgraveyard`) the row keeps
+`ActivateBase`.
+
 **A Ninja waits in hand for ninjutsu (#6879, `ninja_hold.go`).** With
 `HoldNinjas` on, the bot does not cast a Ninja in its first main phase
 (or beginning of combat) when this turn's attack can bring it in by

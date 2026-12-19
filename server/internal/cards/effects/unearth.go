@@ -50,7 +50,9 @@ func Unearth(cost string) ActivatedAbility {
 		Zones:        []game.ZoneKind{game.ZoneGraveyard},
 		SorcerySpeed: true,
 		Unearth:      true,
-		Effect:       unearthReturn,
+		// #7009: the card back with haste, for the turn.
+		Purpose: game.Purpose{ReturnsSource: game.ReturnsSourceUnearth},
+		Effect:  unearthReturn,
 	}
 }
 

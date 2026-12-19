@@ -373,6 +373,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return v, why
 			}
 		}
+		// #7009: a graveyard row that returns its card, priced by the
+		// creature it gets back (graveyard_return.go).
+		if v, why, ok := p.graveyardReturnValue(st, cp); ok {
+			return v, why
+		}
 		v := p.cfg.ActivateBase
 		reason := "activate"
 		// ADR 0106 §1 decision 8 (owner decision 2): an "Any player may

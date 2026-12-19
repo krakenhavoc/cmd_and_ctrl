@@ -539,6 +539,13 @@ type Purpose struct {
 	// Lands with none entering untapped. Refused off an activated row of
 	// its controller's own.
 	LandsFromGraveyard bool
+	// ReturnsSource: an activated row of a card in its controller's
+	// graveyard puts that card, or token copies of it, onto the
+	// battlefield (#7009). One of ReturnsSourceBattlefield (Skeleton
+	// Crew, for good), ReturnsSourceUnearth (with haste, exiled at the
+	// next end step) or ReturnsSourceEncore (a hasty token copy per
+	// opponent, sacrificed at the next end step). Not an amount.
+	ReturnsSource string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
 	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
@@ -1697,3 +1704,11 @@ type DamageBonus struct {
 	// controller controls.
 	Colors string
 }
+
+// The ways an activated graveyard row returns its card (#7009,
+// Purpose.ReturnsSource).
+const (
+	ReturnsSourceBattlefield = "battlefield"
+	ReturnsSourceUnearth     = "unearth"
+	ReturnsSourceEncore      = "encore"
+)

@@ -37,7 +37,9 @@ func Encore(cost string) ActivatedAbility {
 		Cost:         Plus(ManaCost(cost), ExileThis()),
 		Zones:        []game.ZoneKind{game.ZoneGraveyard},
 		SorcerySpeed: true,
-		Effect:       encoreTokens,
+		// #7009: a hasty token copy per opponent, for the turn.
+		Purpose: game.Purpose{ReturnsSource: game.ReturnsSourceEncore},
+		Effect:  encoreTokens,
 	}
 }
 

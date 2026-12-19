@@ -293,6 +293,12 @@ type PurposeView struct {
 	// every land card in its controller's graveyard onto the battlefield
 	// (#6809): Aftermath Analyst.
 	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
+	// ReturnsSource: an activated row of a card in its controller's
+	// graveyard puts that card, or token copies of it, onto the
+	// battlefield (#7009): "battlefield" (for good), "unearth" (with
+	// haste until the next end step) or "encore" (a hasty token copy
+	// per opponent until the next end step).
+	ReturnsSource string `json:"returns_source,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.
 	EachOpponentDiscards int `json:"each_opponent_discards,omitempty"`
@@ -428,6 +434,9 @@ func (p *PurposeView) Priced() bool {
 	q.TeamCounters, q.TeamSubtype = 0, ""
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// And a graveyard row that returns its card (graveyard_return.go,
+	// #7009).
+	q.ReturnsSource = ""
 	// And the opponents' discards (opponent_discard.go, #6665).
 	q.EachOpponentDiscards = 0
 	// So is a team's X/X (team_base_x.go).
@@ -813,6 +822,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
+		ReturnsSource:               p.ReturnsSource,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		TeamBaseX:                   p.TeamBaseX,
 		Scry:                        p.Scry,
