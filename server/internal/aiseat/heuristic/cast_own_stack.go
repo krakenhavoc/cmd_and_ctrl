@@ -37,6 +37,21 @@ import (
 // 6", "draw half X cards"), and that is what is read. Activations are
 // left alone: a sacrifice in response to the bot's own trigger can be
 // its point.
+//
+// #7015 (Config.CastWaitsForOwnLandSearch): a land search that puts a
+// land onto the battlefield changes the turn's mana just as "add {" does,
+// and the reading above missed it. FetchBeforeCasts (fetch_first.go,
+// #6903) cracks a fetch land before the casts, so the bot is left holding
+// priority in its own main phase with only that ability on the stack, and
+// round 14's judged study had it cast there 6 times in 104 games: Cyclonic
+// Rift overloaded's best pick, then Despark, in response to its own Prismatic
+// Vista, where the plan the fetch was cracked for was "Damnation first,
+// hold up Cyclonic Rift" (583832c7, seed 52008). The plan that cracked the
+// fetch is the line to keep, and nothing on the stack is there to answer.
+// So an own ability that searches for a land (a basic, a land card, or a
+// basic land type) and puts it onto the battlefield holds the cast too:
+// fetch lands, Prismatic Vista, Evolving Wilds, Myriad Landscape, Wood
+// Elves's and Solemn Simulacrum's entry triggers.
 
 // castWaitsForOwnStack reports whether cast m waits for the bot's own
 // items on the stack to resolve.
@@ -50,7 +65,7 @@ func (p *Policy) castWaitsForOwnStack(st *state, m legal.Move) bool {
 		if it.Controller != st.me {
 			return false
 		}
-		if it.Kind != "spell" && addsManaOrCards(it) {
+		if it.Kind != "spell" && (addsManaOrCards(it) || p.cfg.CastWaitsForOwnLandSearch && searchesForLand(it)) {
 			adds = true
 		}
 	}
@@ -66,4 +81,18 @@ var addsManaOrDraws = regexp.MustCompile(`\badd \{|\bdraws? (a|an|one|two|three|
 // adds mana or draws cards.
 func addsManaOrCards(it *protocol.StackItemView) bool {
 	return addsManaOrDraws.MatchString(strings.ToLower(it.Label + " " + it.AbilityText))
+}
+
+// landSearchText matches an ability's text that searches a library for a
+// land and puts it onto the battlefield: "search your library for a basic
+// land card, put it onto the battlefield", "for an island or swamp card,
+// put it onto the battlefield", "for up to two basic land cards ... put
+// them onto the battlefield tapped", "for a forest card and put that card
+// onto the battlefield".
+var landSearchText = regexp.MustCompile(`\bsearch(?:es)? (?:your|their|his or her) library for [^.]*\b(?:lands?|plains|islands?|swamps?|mountains?|forests?)\b[^.]*\bonto the battlefield`)
+
+// searchesForLand reports whether stack item it, an ability, says it
+// puts a land from its controller's library onto the battlefield.
+func searchesForLand(it *protocol.StackItemView) bool {
+	return landSearchText.MatchString(strings.ToLower(it.Label + " " + it.AbilityText))
 }
