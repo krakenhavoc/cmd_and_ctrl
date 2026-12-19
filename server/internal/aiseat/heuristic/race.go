@@ -336,7 +336,7 @@ func (k swingKey) beats(o swingKey) bool {
 // defender's own block decision takes every free kill it is offered,
 // and the guess often traded a 3/1 for the creature a 2/4 then ate.
 func (p *Policy) freeLosses(st *state, def *SeatEval, swing, blockers []*protocol.CardView) int {
-	_, by := matchBlocks(swing, blockers, func(a, b *protocol.CardView) bool {
+	_, by := matchBlocks(st.menaceBlocks, swing, blockers, func(a, b *protocol.CardView) bool {
 		if !couldBlock(st, def.ID, a, b) {
 			return false
 		}
@@ -660,7 +660,7 @@ func recastCommanders(st *state, deadDef map[string]bool) (dead, recast map[stri
 // commander that dies is cast again.
 func (st *state) freeAnswer(defender string, swing, blockers []*protocol.CardView, rules freeRules) answer {
 	free := func(a, b *protocol.CardView) bool { return freeBlock(st, defender, a, b, rules) }
-	through, stoppedBy := matchBlocks(swing, blockers, free)
+	through, stoppedBy := matchBlocks(st.menaceBlocks, swing, blockers, free)
 	if rules.trample {
 		for _, a := range swing {
 			if hasKeyword(a, "trample") && combatPower(a) > 0 {
@@ -813,7 +813,7 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 	survives := func(a, b *protocol.CardView) bool {
 		return couldBlock(st, def.ID, a, b) && !blockerDies(a, b)
 	}
-	_, blockerOf := matchBlocks(swing, blockers, survives)
+	_, blockerOf := matchBlocks(st.menaceBlocks, swing, blockers, survives)
 	used := make([]bool, len(blockers))
 	block := func(a *protocol.CardView, bi int) {
 		used[bi] = true
@@ -979,7 +979,7 @@ func cheaperBlocker(st *state, b, than *protocol.CardView) bool {
 // assign one point per blocker), and menace counts as unblockable
 // rather than as needing two blockers.
 func crackBackPower(st *state, attackers, blockers []*protocol.CardView) int {
-	through, _ := matchBlocks(attackers, blockers, func(a, b *protocol.CardView) bool {
+	through, _ := matchBlocks(st.menaceBlocks, attackers, blockers, func(a, b *protocol.CardView) bool {
 		if !couldBlock(st, st.me, a, b) || hasKeyword(a, "menace") {
 			return false
 		}

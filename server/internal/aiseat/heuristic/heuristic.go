@@ -880,6 +880,15 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// PayoffManaEngines charges a sacrifice payoff's fodder for the mana
+	// its tap makes past the first (ManaSource each), as
+	// ownPermanentKeep counts a karoo: the board value counts a mana
+	// creature as one source, so Jegantha's five mana read as cheaper fodder for
+	// Ziatora's fling than a 4/4 that could not attack
+	// (judged-2a7bade5-1417-s0, #6724, sacrifice_payoff.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nopayoffmana`.
+	PayoffManaEngines bool
 	// RemovalSeesAttackGrowth prices removing an opponent's creature
 	// whose own attack trigger doubles its +1/+1 counters (Kalonian
 	// Hydra, Purpose.DoublesTeamCounters on a self_attacks row) at the
@@ -1034,6 +1043,15 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// MenaceBlocks makes the combat block model (matchBlocks) read
+	// menace: an attacker with menace that fewer than two of the
+	// defender's blockers could block goes through (CR 702.111b). Before,
+	// one blocker was counted as stopping it, so a menace attacker at a
+	// seat with one blocker was not a kill (judged-2f7be6bc-1300-s2,
+	// #6610). Two blockers on one menace attacker are still not charged,
+	// so the model keeps erring toward "not lethal". On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nomenaceblocks`.
+	MenaceBlocks bool
 	// OwnAttackPumps counts the bot's own "whenever this attacks" team
 	// pumps (Purpose.Fires self_attacks with a TeamPump: Goreclaw's
 	// +1/+1 and trample for power 4 or greater) in every check that asks
@@ -2744,6 +2762,8 @@ func DefaultConfig() Config {
 		RemovalSeesAttackGrowth: true,
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
+		// #6724: a mana engine is dear fodder for a payoff.
+		PayoffManaEngines: true,
 		// #6919: Vito's team lifelink is the damage it gains and drains.
 		LifelinkTeamDrain: true,
 		// #4991: spare tokens stay at their board value (the price lost
@@ -2783,6 +2803,8 @@ func DefaultConfig() Config {
 		CantBlockSpells: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #6610: one blocker cannot stop a menace attacker.
+		MenaceBlocks: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
 		OwnAttackPumps: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
@@ -3463,6 +3485,7 @@ func BaselineConfig() Config {
 	c.PunisherKill = false
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
+	c.PayoffManaEngines = false
 	c.RemovalSeesAttackGrowth = false
 	c.LifelinkTeamDrain = false
 	// #4991: every sacrificed token cost its board value.
@@ -3485,6 +3508,7 @@ func BaselineConfig() Config {
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.SweepAfterKill = false
+	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
 	c.AttackPings = false
 	c.PriceAttackPings = false
@@ -3729,6 +3753,8 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
+	menaceBlocks bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -3847,16 +3873,17 @@ type state struct {
 func (p *Policy) newState(in aiseat.Input) *state {
 	v := &in.View
 	st := &state{
-		landChoices: in.Moves,
-		w:           p.cfg.Weights,
-		me:          in.Seat.String(),
-		view:        v,
-		bf:          make(map[string]*protocol.CardView, len(v.Battlefield.Cards)),
-		mine:        map[string]*protocol.CardView{},
-		stack:       make(map[string]*protocol.CardView, len(v.Stack.Cards)),
-		graveyard:   map[string]*protocol.CardView{},
-		turn:        v.Turn.Seq,
-		step:        v.Turn.Step,
+		landChoices:  in.Moves,
+		menaceBlocks: p.cfg.MenaceBlocks,
+		w:            p.cfg.Weights,
+		me:           in.Seat.String(),
+		view:         v,
+		bf:           make(map[string]*protocol.CardView, len(v.Battlefield.Cards)),
+		mine:         map[string]*protocol.CardView{},
+		stack:        make(map[string]*protocol.CardView, len(v.Stack.Cards)),
+		graveyard:    map[string]*protocol.CardView{},
+		turn:         v.Turn.Seq,
+		step:         v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
 		// #6638 (damage_bonus.go).
