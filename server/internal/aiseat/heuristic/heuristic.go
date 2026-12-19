@@ -293,6 +293,12 @@ type Config struct {
 	// once they resolve, with what they add. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-castonownstack`.
 	CastWaitsForOwnStack bool
+	// CastWaitsForOwnLandSearch widens CastWaitsForOwnStack to the bot's
+	// own ability that searches for a land and puts it onto the
+	// battlefield, a fetch land cracked before the casts (#7015,
+	// cast_own_stack.go). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-castonownfetch`.
+	CastWaitsForOwnLandSearch bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -3038,6 +3044,8 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
+		// #7015: and for its own land search, a fetch land cracked first.
+		CastWaitsForOwnLandSearch: true,
 		// #6700: an activation that costs mana waits for the main phase.
 		ActivationsWaitForMain: true,
 		// #6615: a crew that can neither attack nor block is not taken.
@@ -3633,6 +3641,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.CastWaitsForOwnStack = false
+	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false

@@ -201,6 +201,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-ninjutsubar":             {Tier: tiers.Heuristic, Variant: botarena.VariantNinjutsuBar},
 		"heuristic-noeotedge":               {Tier: tiers.Heuristic, Variant: botarena.VariantNoEOTEdge},
 		"heuristic-castonownstack":          {Tier: tiers.Heuristic, Variant: botarena.VariantCastOnOwnStack},
+		"heuristic-castonownfetch":          {Tier: tiers.Heuristic, Variant: botarena.VariantCastOnOwnFetch},
 		"heuristic-flatcounters":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatCounters},
 		"heuristic-upkeepactivations":       {Tier: tiers.Heuristic, Variant: botarena.VariantUpkeepActivations},
 		"heuristic-nosweepplan":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepPlan},

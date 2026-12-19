@@ -1568,6 +1568,15 @@ const VariantCastOnOwnStack = "castonownstack"
 // CastOnOwnStackContestant is an arena name only.
 const CastOnOwnStackContestant = string(tiers.Heuristic) + "-" + VariantCastOnOwnStack
 
+// VariantCastOnOwnFetch is today's heuristic casting with only its own
+// land search on the stack, a fetch land cracked first, as before #7015
+// (Config.CastWaitsForOwnLandSearch false), seated as
+// `heuristic-castonownfetch`.
+const VariantCastOnOwnFetch = "castonownfetch"
+
+// CastOnOwnFetchContestant is an arena name only.
+const CastOnOwnFetchContestant = string(tiers.Heuristic) + "-" + VariantCastOnOwnFetch
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2044,6 +2053,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-freexlife` (#6711) is one too.
 // `heuristic-upkeepactivations` (#6700) is one too.
 // `heuristic-castonownstack` (#6696) is one too.
+// `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -2460,6 +2470,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case CastOnOwnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
+	case CastOnOwnFetchContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnFetch}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -2962,6 +2974,8 @@ func knownVariant(v string) bool {
 	case VariantUpkeepActivations:
 		return true
 	case VariantCastOnOwnStack:
+		return true
+	case VariantCastOnOwnFetch:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -4264,6 +4278,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCastOnOwnStack:
 		h := heuristic.DefaultConfig()
 		h.CastWaitsForOwnStack = false
+		opt.Heuristic = &h
+	case VariantCastOnOwnFetch:
+		h := heuristic.DefaultConfig()
+		h.CastWaitsForOwnLandSearch = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

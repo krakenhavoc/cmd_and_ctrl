@@ -77,3 +77,39 @@ func TestCastNotHeldForAnOwnItemThatAddsNothing(t *testing.T) {
 		t.Errorf("with its own counters trigger on the stack the heuristic passed; want the cast priced as before")
 	}
 }
+
+// #7015: the bot's own fetch land, cracked before the casts, is on the
+// stack alone (583832c7's Prismatic Vista). Its search puts a land onto
+// the battlefield, which changes the turn's mana as "add {" does, so the
+// cast waits for it; with CastWaitsForOwnLandSearch off it did not.
+func TestCastWaitsForTheBotsOwnFetch(t *testing.T) {
+	in := ownTriggerTable(t, false)
+	in.View.StackItems[0].Kind = "activated"
+	in.View.StackItems[0].Label = "{T}, Pay 1 life, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield, then shuffle."
+	in.View.StackItems[0].AbilityText = in.View.StackItems[0].Label
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("with only its own fetch on the stack the heuristic chose %q, want to let it resolve", got)
+	}
+	c := heuristic.DefaultConfig()
+	c.CastWaitsForOwnLandSearch = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got == "Pass priority" {
+		t.Errorf("with CastWaitsForOwnLandSearch off the heuristic passed; the test no longer shows the difference")
+	}
+	// A fetch land naming basic land types, Polluted Delta's.
+	in.View.StackItems[0].Label = "{T}, Pay 1 life, Sacrifice Polluted Delta: Search your library for an Island or Swamp card, put it onto the battlefield, then shuffle."
+	in.View.StackItems[0].AbilityText = ""
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("with only its own Polluted Delta on the stack the heuristic chose %q, want to let it resolve", got)
+	}
+}
+
+// A search that puts a creature onto the battlefield is not a land
+// search: the cast is priced as before.
+func TestCastNotHeldForAnOwnCreatureSearch(t *testing.T) {
+	in := ownTriggerTable(t, false)
+	in.View.StackItems[0].Kind = "activated"
+	in.View.StackItems[0].Label = "{2}, {T}, Sacrifice a creature: Search your library for a creature card with mana value equal to 1 plus the sacrificed creature's mana value, put that card onto the battlefield, then shuffle."
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Pass priority" {
+		t.Errorf("with its own creature search on the stack the heuristic passed; want the cast priced as before")
+	}
+}
