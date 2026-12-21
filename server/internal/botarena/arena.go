@@ -2070,6 +2070,24 @@ const VariantUndeclaredCounters = "undeclaredcounters"
 // UndeclaredCountersContestant is an arena name only.
 const UndeclaredCountersContestant = string(tiers.Heuristic) + "-" + VariantUndeclaredCounters
 
+// VariantLandPickCreatures is today's heuristic letting a creature land's
+// creature value win a Beneficial land pick (Omo's everything counter on
+// Forest Dryad), as before #7098's land slice
+// (Config.BeneficialLandsSkipCreatures false), seated as
+// `heuristic-landpickcreatures`.
+const VariantLandPickCreatures = "landpickcreatures"
+
+// LandPickCreaturesContestant is an arena name only.
+const LandPickCreaturesContestant = string(tiers.Heuristic) + "-" + VariantLandPickCreatures
+
+// VariantRestun is today's heuristic pricing a stun at an opposing
+// creature already tapped and stunned as removal, as before #7099
+// (Config.StunSkipsStunned false), seated as `heuristic-restun`.
+const VariantRestun = "restun"
+
+// RestunContestant is an arena name only.
+const RestunContestant = string(tiers.Heuristic) + "-" + VariantRestun
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2689,6 +2707,8 @@ const PinnedContestant = pinned.Name
 // `heuristic-noreanimateblocker` (#7071) and `heuristic-auraasbody` (#7072) are too.
 // `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-undeclaredcounters` (#7098) is one too.
+// `heuristic-landpickcreatures` (#7098) is one too.
+// `heuristic-restun` (#7099) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -3235,6 +3255,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnFetch}, nil
 	case UndeclaredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUndeclaredCounters}, nil
+	case LandPickCreaturesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandPickCreatures}, nil
+	case RestunContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRestun}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3819,6 +3843,10 @@ func knownVariant(v string) bool {
 	case VariantCastOnOwnFetch:
 		return true
 	case VariantUndeclaredCounters:
+		return true
+	case VariantLandPickCreatures:
+		return true
+	case VariantRestun:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -5338,6 +5366,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantUndeclaredCounters:
 		h := heuristic.DefaultConfig()
 		h.PriceUndeclaredCounterPicks = false
+		opt.Heuristic = &h
+	case VariantLandPickCreatures:
+		h := heuristic.DefaultConfig()
+		h.BeneficialLandsSkipCreatures = false
+		opt.Heuristic = &h
+	case VariantRestun:
+		h := heuristic.DefaultConfig()
+		h.StunSkipsStunned = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

@@ -3433,6 +3433,27 @@ Purphoros, God of the Forge, over a Sol Ring. A cast keeps
 does. `heuristic-nodestroyindestructible` turns it off; `BaselineConfig`
 leaves it off.
 
+Omo, Queen of Vesuva's two everything-counter clauses and the shared
+partner-with tutor's "target player" (Ukkima, Cazur and every other
+"Partner with" card) are declared `Beneficial` (#7098), so the bot puts
+the counters on its own land and creature and tutors its own partner.
+With `Config.BeneficialLandsSkipCreatures` (`beneficial_pick.go`), a
+Beneficial pick whose clause picks a land and no creature ranks a land
+that is also a creature (Forest Dryad) below the bot's other lands: the
+counter is lost with the creature. `heuristic-landpickcreatures` turns
+it off; `BaselineConfig` leaves it off.
+
+With `Config.StunSkipsStunned` (`stun_picks.go`, #7099), a trigger of
+the bot's own whose label only taps or stuns its pick (Fear of Sleep
+Paralysis's eerie trigger) prices an opposing creature already tapped
+with a stun counter at nothing: it will not untap anyway (CR 122.1d).
+Under a stun lock of the bot's own (Fear's "Stun counters can't be
+removed from permanents your opponents control", read from its static
+row), a stun keeps its pick tapped for good, so an opposing creature is
+priced at its removal price with no commander discount: a locked
+commander stays on the battlefield instead of going home.
+`heuristic-restun` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PriceBeneficialRows` (#6715), the same price covers the
 bot's own activations: a pick of an activated row's `Beneficial` clause
 (`legal_targets.beneficial` on the row, or on a `zone_abilities` row

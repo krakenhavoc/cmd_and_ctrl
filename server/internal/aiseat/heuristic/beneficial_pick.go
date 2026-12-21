@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"strings"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -90,14 +92,16 @@ func (p *Policy) noteBeneficialPick(st *state, moves []legal.Move, d aiseat.Deci
 // repeats is how often this turn the same source already gave its pick
 // to each target (beneficialRepeats).
 func (st *state) beneficialPickValue(cfg Config, targets []targetRef, repeats map[string]int) float64 {
-	return st.beneficialPickValueText(cfg, targets, repeats, "", false)
+	return st.beneficialPickValueText(cfg, targets, repeats, "", false, false)
 }
 
 // beneficialPickValueText is beneficialPickValue with the prompt's
 // wording: with gain (Config.PriceOwnPickGain, #6895) the bot's own
 // creature's tiebreak is what the effect adds to it (own_pick_gain.go)
-// rather than what it already is.
-func (st *state) beneficialPickValueText(cfg Config, targets []targetRef, repeats map[string]int, text string, gain bool) float64 {
+// rather than what it already is. With landOnly (the clause picks a land
+// and no creature, Config.BeneficialLandsSkipCreatures, #7098) the bot's
+// own land that is also a creature ranks below its other lands.
+func (st *state) beneficialPickValueText(cfg Config, targets []targetRef, repeats map[string]int, text string, gain, landOnly bool) float64 {
 	var v float64
 	for _, t := range targets {
 		if t.Kind != "card" {
@@ -122,6 +126,13 @@ func (st *state) beneficialPickValueText(cfg Config, targets []targetRef, repeat
 		if c.Controller == st.me {
 			if gain {
 				tie = ownPickTie(cfg, st.ownPickGain(cfg, c, text))
+			}
+			if landOnly && isCreature(c) {
+				// Omo's everything counter on a land: a land that is
+				// also a creature dies to what kills creatures and takes
+				// the counter with it, so a plain land of its own is
+				// better. Still above every opponent's.
+				tie = -cfg.OwnPermanentTarget / 8
 			}
 			if repeats[t.ID] >= beneficialRepeatLimit {
 				// Fed enough this turn: below every other of its own.
@@ -194,4 +205,16 @@ func (st *state) helpsAnOpponent(t targetRef) bool {
 	}
 	c := st.bf[t.ID]
 	return c != nil && c.Controller != st.me
+}
+
+// landOnlyPick reports whether a pick_target's own clause picks a land
+// and names no creature: Omo, Queen of Vesuva's "up to one target land".
+// The reason is the clause's own wording; the shared key names the whole
+// row, whose other clause may be a creature's.
+func landOnlyPick(cfg Config, ch *protocol.PendingChoiceView) bool {
+	if !cfg.BeneficialLandsSkipCreatures || ch == nil {
+		return false
+	}
+	r := strings.ToLower(ch.Reason)
+	return strings.Contains(r, "target land") && !strings.Contains(r, "creature")
 }

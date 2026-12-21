@@ -1853,6 +1853,21 @@ type Config struct {
 	// removal and goes on an opponent's biggest creature, as before. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceUndeclaredCounterPicks bool
+	// BeneficialLandsSkipCreatures ranks the bot's own land that is also
+	// a creature (Forest Dryad, Dryad Arbor) below its other lands on a
+	// Beneficial pick whose clause picks a land and no creature (Omo,
+	// Queen of Vesuva's everything counter, #7098): the counter is lost
+	// when the creature dies. Off, the arena's `heuristic-landpickcreatures`,
+	// a creature land's creature value breaks the tie in its favour, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	BeneficialLandsSkipCreatures bool
+	// StunSkipsStunned prices a trigger of the bot's own that taps or
+	// stuns its pick (Fear of Sleep Paralysis) at nothing on an opposing
+	// creature already tapped with a stun counter (stun_picks.go,
+	// #7099). Off, the arena's `heuristic-restun`, the pick is priced as
+	// removal of the creature, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	StunSkipsStunned bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -3566,6 +3581,10 @@ func DefaultConfig() Config {
 		PriceOwnPickGain: true,
 		// #7098: an undeclared +1/+1 counter pick goes to its own.
 		PriceUndeclaredCounterPicks: true,
+		// #7098: a land pick goes to a land that is not also a creature.
+		BeneficialLandsSkipCreatures: true,
+		// #7099: no second stun on a creature already stunned.
+		StunSkipsStunned: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -4354,6 +4373,8 @@ func BaselineConfig() Config {
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
+	c.BeneficialLandsSkipCreatures = false
+	c.StunSkipsStunned = false
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false

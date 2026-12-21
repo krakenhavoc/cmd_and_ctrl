@@ -41,11 +41,13 @@ func init() {
 			}
 			return nil
 		}), effects.Clauses(
-		effects.TargetPermanent("up to one target land", effects.Land()).WithCount(0, 1),
-		effects.TargetCreature("up to one target creature").WithCount(0, 1),
+		effects.Beneficial(effects.TargetPermanent("up to one target land", effects.Land()).WithCount(0, 1)),
+		effects.Beneficial(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 	))
 	// #6757: the counter changes types and removes nothing, so an
-	// opponent's bot does not read the trigger as removal.
+	// opponent's bot does not read the trigger as removal. #7098: both
+	// clauses are Beneficial, so Omo's own controller's bot puts the
+	// counter on its own land and creature rather than an opponent's.
 	trigger.Purpose = effects.ForTargets(
 		game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit},
 		game.TargetPurpose{Slot: 1, Lasting: game.TargetBenefit},
