@@ -50,6 +50,11 @@ func (p *Policy) tapCreatureCost(st *state, c *protocol.CardView) float64 {
 	if st.beforeMyUntap {
 		return 0
 	}
+	// #7120 (untap_free_rows.go): an opponent's last main phase before
+	// the bot's turn has no combat after it either.
+	if p.cfg.FreeRowsBeforeUntap && st.lateBeforeMyUntap() {
+		return 0
+	}
 	// #6791 (Config.TapKeepsBlockers): attackers are declared after
 	// the beginning of combat, so a creature tapped there gives up its
 	// attack too (tap_keep.go).

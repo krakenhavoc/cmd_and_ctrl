@@ -685,6 +685,23 @@ held, 55302 A). `BaselineConfig()` turns both off;
 `heuristic-freerowsinks` and `heuristic-instantspendsheld` seat today's
 heuristic without one.
 
+**A threaten, a discovered {X} card and a tap before the untap**
+(#7118 `PriceThreatenPicks`, `threaten_picks.go`; #7119
+`DiscoverHoldsXSpells`, `free_cast_x.go`; #7120 `FreeRowsBeforeUntap`,
+`untap_free_rows.go`). Coercive Recruiter's "gain control of target
+creature until end of turn" pick is priced by what the creature adds to
+this turn's attack (its own best attack, or the damage and the kill it
+adds to the whole swing at one seat, plus the blocker an opponent loses),
+and an own creature that could attack anyway gains nothing. A discover
+cast at X = 0 of a card whose cost has {X} gives up the X the bot's
+sources would pay from hand. A creature tapped in an opponent's last main
+phase before the bot's turn costs no blocker, and a row whose label puts
+a +1/+1 counter on each (other) creature the bot controls (Mikaeus, the
+Lunarch) is priced as a declared team-counter row. `BaselineConfig()`
+turns all three off; `heuristic-threatenasremoval`,
+`heuristic-discoverxzero` and `heuristic-tapsbeforeuntap` seat today's
+heuristic without one.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

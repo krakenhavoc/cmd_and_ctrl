@@ -9953,3 +9953,56 @@ no winner: its window is rare. Both are kept because each removes a
 clearly wrong decision (no attack with a 92-damage kill on the table; a
 wipe that kills only the bot's own board), with no regression in games or
 the suite. #7124 (the ramp seat decking itself while ahead) is left open.
+
+## A threaten, a discovered {X} card and free taps before the untap (#7118, #7119, #7120, S75)
+
+judged18 (#3615) found three answers priced without what they give up
+or what they buy this turn. Four of its windows are fixed, each by its
+own `Config` switch with an arena name that turns it off:
+
+- `Config.PriceThreatenPicks` (`threaten_picks.go`, #7118): Coercive
+  Recruiter's "gain control of target creature until end of turn" pick is
+  priced by the creature's best attack this turn, or the damage and the
+  kill it adds to the whole swing at one seat, plus the blocker an
+  opponent loses; an own creature that is untapped and could attack
+  anyway gains nothing. `judged-d7889e01-582-s2` (Atraxa over Yawgmoth)
+  and `judged-ca6e3e44-1515-s3` (the sick Regisaur or the Recruiter
+  over the ready Regal Behemoth) pass. `heuristic-threatenasremoval`.
+- `Config.DiscoverHoldsXSpells` (`free_cast_x.go`, #7119): a discover
+  cast at X = 0 (CR 107.3b) of a card whose cost has {X} gives up
+  `SpellPerMana` for each mana the bot's sources make beyond the card's
+  other symbols, since discover's decline puts it into hand (CR
+  701.57a). `judged-93eb2719-710-s0` passes. `heuristic-discoverxzero`.
+- `Config.FreeRowsBeforeUntap` (`untap_free_rows.go`, #7120): a creature
+  tapped in an opponent's last main phase before the bot's turn costs no
+  blocker, as in that turn's end step already, and a row whose label puts
+  a +1/+1 counter on each (other) creature the bot controls is priced as
+  a declared team-counter row, less the counter its cost removes.
+  `judged-0066d9fe-1424-s3` (Mikaeus) passes. `heuristic-tapsbeforeuntap`.
+
+`TestJudged18Fixes` (suite) pins the four, each failing with its switch
+off. Three windows stay in `known-misses.txt`: Mimic Vat's imprint swap
+(`judged-f991b103-1222-s0`) and the Life from the Loam dredge
+(`judged-ac21c868-2304-s0`) need the wire to say what is imprinted and
+what the dredged card returns, and Carrion Feeder's sacrifice
+(`judged-e650f24c-794-s3`) is free only because Meren returns the Mystic
+at the end step, which no row declares.
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
+2026-12-21 UTC, develop `2fa3864fc` plus the change. LCC is the precon
+table holding Coercive Recruiter and Pantlaza (`lcc-blood-rites`,
+`lcc-explorers-of-the-deep`, `lcc-ahoy-mateys`, `lcc-veloci-ramp-tor`);
+the Mikaeus table is curated table 2 (`mono-white-weenie`).
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-threatenasremoval`, LCC | 133000–133023 | 48 | 25 / 48, 52.1% (38.3–65.5), Elo +14 | 1 / 0, 23 split |
+| head to head against `heuristic-discoverxzero`, LCC | 133100–133123 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0 | 0 / 0, 24 split |
+| head to head against `heuristic-tapsbeforeuntap`, curated table 2 | 133200–133223 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0 | 0 / 0, 24 split |
+| `boteval strength` against the pin, curated | 133300–133323 | 144 | 88 / 144, 61.1% (53.0–68.7), Elo +79 | 23 current, 7 pinned, 42 split |
+| the same, develop `2fa3864fc` | 133300–133323 | 144 | 87 / 144, 60.4% (52.3–68.0), Elo +73 | 22 current, 7 pinned, 43 split |
+| strength suite | | 1150 positions | 1020, develop's plus the four, no new miss (pin 477) | |
+
+The windows are rare and the games cannot tell; the changes are kept for
+the decisions they fix, with no regression in the games or the suite.

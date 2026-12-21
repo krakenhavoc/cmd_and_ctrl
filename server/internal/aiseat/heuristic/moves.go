@@ -675,6 +675,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team)", true
 			}
+			// #7120 (untap_free_rows.go): the same, read off the label
+			// of a row that declares no team counters (Mikaeus, the
+			// Lunarch).
+			if cv, ok := p.labelTeamCountersValue(st, src, row); ok {
+				v, reason, purposed = cv, "activate (counters on the team, from its text)", true
+			}
 			// #6665: creature tokens its source's counters count
 			// (victim_dies.go): Twitching Doll's Spiders.
 			if tv, ok := p.countedTokensRowValue(st, src, row); ok {
@@ -1348,6 +1354,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// {2} more (CR 903.8); the tax is already in the score, this
 		// is the forward-looking half.
 		v -= st.w.CommanderTax * 0.5
+	}
+	// #7119 (free_cast_x.go): a discover cast at X = 0 against the card
+	// in hand at a real X.
+	if loss := p.discoverXForfeit(st, card, cp); loss > 0 {
+		v -= loss
+		reason += " (X is 0: worth more in hand)"
 	}
 	// #3521: a cast the holder's next pass closes (discover, cascade,
 	// rebound, Chandra's paid cast) is taken before the mana goes

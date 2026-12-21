@@ -417,6 +417,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			rest, picks := st.splitTapPicks(targets)
 			return st.targetsValue(p.cfg, rest) + p.tapPicksValue(st, picks), "pick target: what the tap stops"
 		}
+		// #7118: a threaten by the attack it buys this turn
+		// (threaten_picks.go).
+		if v, ok := p.threatenPickValue(st, ch, targets); ok {
+			return v, "pick target: the attack it buys this turn"
+		}
 		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).

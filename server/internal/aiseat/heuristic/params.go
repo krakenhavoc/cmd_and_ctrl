@@ -58,12 +58,15 @@ type castParams struct {
 	// DelveIDs are the graveyard cards delve exiles (CR 702.66a, ADR
 	// 0100) — the same resource escape's exiled graveyard is, priced
 	// the same way.
-	DelveIDs     []string    `json:"delve_ids"`
-	Targets      []targetRef `json:"targets"`
-	Modes        []int       `json:"modes"`
-	XValue       int         `json:"x_value"`
-	DiscardIDs   []string    `json:"discard_ids"`
-	SacrificeIDs []string    `json:"sacrifice_ids"`
+	DelveIDs []string    `json:"delve_ids"`
+	Targets  []targetRef `json:"targets"`
+	Modes    []int       `json:"modes"`
+	XValue   int         `json:"x_value"`
+	// ResolutionCast is the resolution_cast prompt this cast answers
+	// (legal.Move's params), "" for an ordinary cast (#7119).
+	ResolutionCast string   `json:"resolution_cast"`
+	DiscardIDs     []string `json:"discard_ids"`
+	SacrificeIDs   []string `json:"sacrifice_ids"`
 	// ExilePermanentIDs is the permanent a mandatory exile-a-permanent
 	// additional cost gives up (#3402) — gone from the board exactly as a
 	// sacrificed one is, and priced the same way.

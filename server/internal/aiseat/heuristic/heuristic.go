@@ -344,6 +344,25 @@ type Config struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// DiscoverHoldsXSpells prices a discover cast at X = 0 of a card
+	// whose cost has {X} against the same card cast from hand at the X
+	// the bot's sources pay (free_cast_x.go, #7119). Off, the free cast
+	// is priced at what it does at X = 0. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-discoverxzero`.
+	DiscoverHoldsXSpells bool
+	// FreeRowsBeforeUntap charges no blocker for a creature tapped in an
+	// opponent's postcombat main phase when the bot's turn is next, and
+	// prices a row whose label puts a +1/+1 counter on each creature the
+	// bot controls as a declared team-counter row (untap_free_rows.go,
+	// #7120). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-tapsbeforeuntap`.
+	FreeRowsBeforeUntap bool
+	// PriceThreatenPicks prices the pick of the bot's own "gain control
+	// of target creature until end of turn" trigger by the attack the
+	// creature makes for it this turn, an own creature that could attack
+	// anyway at nothing (threaten_picks.go, #7118). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-threatenasremoval`.
+	PriceThreatenPicks bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -3814,6 +3833,12 @@ func DefaultConfig() Config {
 		SinkKeepsHeldMana: true,
 		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 		HoldUpChargesRows: true,
+		// #7119: a discover cast at X = 0 against the card in hand.
+		DiscoverHoldsXSpells: true,
+		// #7120: free {T} rows before the bot's untap step.
+		FreeRowsBeforeUntap: true,
+		// #7118: a threaten's pick by this turn's attack.
+		PriceThreatenPicks: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
@@ -4524,6 +4549,9 @@ func BaselineConfig() Config {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.DiscoverHoldsXSpells = false
+	c.FreeRowsBeforeUntap = false
+	c.PriceThreatenPicks = false
 	c.InstantKeepsHeldMana = false
 	c.CreditAttackerRemoval = false
 	c.DrawSavesFromLethal = false

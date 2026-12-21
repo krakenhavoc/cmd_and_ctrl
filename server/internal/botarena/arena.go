@@ -1637,6 +1637,31 @@ const VariantFreeRowSinks = "freerowsinks"
 // FreeRowSinksContestant is an arena name only.
 const FreeRowSinksContestant = string(tiers.Heuristic) + "-" + VariantFreeRowSinks
 
+// VariantDiscoverXZero is today's heuristic casting a discovered card
+// whose cost has {X} free at X = 0, as before #7119
+// (Config.DiscoverHoldsXSpells false), seated as `heuristic-discoverxzero`.
+const VariantDiscoverXZero = "discoverxzero"
+
+// DiscoverXZeroContestant is an arena name only.
+const DiscoverXZeroContestant = string(tiers.Heuristic) + "-" + VariantDiscoverXZero
+
+// VariantTapsBeforeUntap is today's heuristic charging a blocker for a
+// creature tapped in an opponent's last main phase and reading no team
+// counters off a row's label, as before #7120
+// (Config.FreeRowsBeforeUntap false), seated as `heuristic-tapsbeforeuntap`.
+const VariantTapsBeforeUntap = "tapsbeforeuntap"
+
+// TapsBeforeUntapContestant is an arena name only.
+const TapsBeforeUntapContestant = string(tiers.Heuristic) + "-" + VariantTapsBeforeUntap
+
+// VariantThreatenAsRemoval is today's heuristic pricing a threaten's pick
+// (Coercive Recruiter) as removal or a plain own pick, as before #7118
+// (Config.PriceThreatenPicks false), seated as `heuristic-threatenasremoval`.
+const VariantThreatenAsRemoval = "threatenasremoval"
+
+// ThreatenAsRemovalContestant is an arena name only.
+const ThreatenAsRemovalContestant = string(tiers.Heuristic) + "-" + VariantThreatenAsRemoval
+
 // VariantInstantSpendsHeld is today's heuristic letting an instant-speed
 // cast or activation, or an opponent's tax, spend a held card's mana, as
 // before #7084 (Config.InstantKeepsHeldMana false), seated as
@@ -3174,6 +3199,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkSpendsHeld}, nil
 	case FreeRowSinksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
+	case DiscoverXZeroContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDiscoverXZero}, nil
+	case TapsBeforeUntapContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTapsBeforeUntap}, nil
+	case ThreatenAsRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantThreatenAsRemoval}, nil
 	case InstantSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantSpendsHeld}, nil
 	case NoAttackerSaveContestant:
@@ -3954,6 +3985,8 @@ func knownVariant(v string) bool {
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave:
+		return true
+	case VariantDiscoverXZero, VariantTapsBeforeUntap, VariantThreatenAsRemoval:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -5654,6 +5687,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFreeRowSinks:
 		h := heuristic.DefaultConfig()
 		h.HoldUpChargesRows = false
+		opt.Heuristic = &h
+	case VariantDiscoverXZero:
+		h := heuristic.DefaultConfig()
+		h.DiscoverHoldsXSpells = false
+		opt.Heuristic = &h
+	case VariantTapsBeforeUntap:
+		h := heuristic.DefaultConfig()
+		h.FreeRowsBeforeUntap = false
+		opt.Heuristic = &h
+	case VariantThreatenAsRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceThreatenPicks = false
 		opt.Heuristic = &h
 	case VariantInstantSpendsHeld:
 		h := heuristic.DefaultConfig()
