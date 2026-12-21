@@ -118,7 +118,9 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	if len(vals) != len(moves) {
 		return d, false
 	}
-	if k := moves[d.Index].Kind; k != legal.KindCast && k != legal.KindActivate {
+	if k := moves[d.Index].Kind; k != legal.KindCast && k != legal.KindActivate && (k != legal.KindSpecialAction || !p.cfg.HoldUpSpecialActions) {
+		// #7115 (special_hold.go): with HoldUpSpecialActions a special
+		// action's mana is weighed against the hold too.
 		return d, false
 	}
 	holds := p.holdCards(st, moves, vals)
@@ -285,6 +287,16 @@ func (p *Policy) lineCandidates(st *state, moves []legal.Move, vals []float64, l
 		case legal.KindActivate:
 			cost, ok := p.lineActivationCost(st, m)
 			if !ok {
+				continue
+			}
+			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: cost, annotated: true, class: 2, baseClass: 2})
+		case legal.KindSpecialAction:
+			// #7115: charged its row's mana, as an activation is.
+			cost, ok := p.specialActionCost(st, m)
+			if !ok {
+				return nil, 0, false
+			}
+			if cost.total() == 0 {
 				continue
 			}
 			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: cost, annotated: true, class: 2, baseClass: 2})
@@ -457,6 +469,15 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			continue
 		}
 		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		if p.cfg.FlashShieldHolds && isFlashShield(card) {
+			// #7116 (cmdr_shield_hold.go): Selfless Squire.
+			if cost, ok := st.planCastCost(m, card, cp); ok {
+				if v, c := p.flashShieldHoldValue(st, card); v > 0 {
+					add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
+				}
+			}
+			continue
+		}
 		if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 			continue
 		}

@@ -147,6 +147,10 @@ type specialActionParams struct {
 	// the enumerator named, priced as a cast's discard and return costs.
 	DiscardID string   `json:"discard_id"`
 	ReturnIDs []string `json:"return_ids"`
+	// Cost is the printed price an offer from another zone names, to
+	// pick between two offers of one kind on one card (#1391); #7115
+	// matches it to the card's special_actions row.
+	Cost string `json:"cost"`
 }
 
 type attackParams struct {

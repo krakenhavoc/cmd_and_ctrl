@@ -64,6 +64,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v += p.lifelinkGrantPayoff(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
 	v += p.lifeGainSaveValue(st, m)
+	// #7116 (cmdr_shield_hold.go): a flash creature's prevention.
+	v += p.flashShieldValue(st, m)
 	if m.Cost == nil {
 		return v, reason
 	}

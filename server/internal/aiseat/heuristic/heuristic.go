@@ -344,6 +344,25 @@ type Config struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// HoldUpSpecialActions charges a special action (foretell, turn face
+	// up) the mana its card's special_actions row names, so holdUp and
+	// the instant-speed guard of held_spend.go weigh it against a held
+	// card as they weigh a cast (special_hold.go, #7115). Off, a special
+	// action never meets the hold. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-specialspendsheld`.
+	HoldUpSpecialActions bool
+	// HoldReadsCommanderDamage makes the hold-up's lethal-attack reading
+	// (lethalAttackReach) count an opposing commander whose next hit,
+	// unblocked, deals the bot lethal commander damage (cmdr_shield_hold.go,
+	// #7116). Off, it reads life only. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-lifeonlyshields`.
+	HoldReadsCommanderDamage bool
+	// FlashShieldHolds makes a flash permanent whose purpose declares
+	// `prevent` or `survive` (Selfless Squire) a shield: a hold card for
+	// HoldUpMana, and cast, not held, while it saves the bot from lethal
+	// combat damage (cmdr_shield_hold.go, #7116). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-lifeonlyshields`.
+	FlashShieldHolds bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -3814,6 +3833,11 @@ func DefaultConfig() Config {
 		SinkKeepsHeldMana: true,
 		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 		HoldUpChargesRows: true,
+		// #7115: a special action spends a held card's mana too.
+		HoldUpSpecialActions: true,
+		// #7116: commander damage and flash prevent creatures in the hold.
+		HoldReadsCommanderDamage: true,
+		FlashShieldHolds:         true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
@@ -4524,6 +4548,9 @@ func BaselineConfig() Config {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.HoldUpSpecialActions = false
+	c.HoldReadsCommanderDamage = false
+	c.FlashShieldHolds = false
 	c.InstantKeepsHeldMana = false
 	c.CreditAttackerRemoval = false
 	c.DrawSavesFromLethal = false

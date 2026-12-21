@@ -57,6 +57,13 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 	if !p.cfg.PriceShieldSaves || !isShieldSpell(card, cp) || st.shieldOnStack() {
 		return 0, ""
 	}
+	return p.shieldSaveOf(st, card, cp)
+}
+
+// shieldSaveOf is shieldSave's price for any card whose purpose declares
+// `survive`, `protect` or `prevent`, a shield spell or (#7116) a flash
+// permanent.
+func (p *Policy) shieldSaveOf(st *state, card *protocol.CardView, cp castParams) (float64, string) {
 	pv := card.Purpose
 	survive, protect := pv.Declares("survive"), pv.Declares("protect")
 	if survive && pv.SurviveNeedsGift && cp.GiftOpponent == "" && p.cfg.SurviveSavesByThreat {

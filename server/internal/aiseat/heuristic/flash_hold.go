@@ -85,6 +85,11 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #6969 (cleanup_release.go): not held into a cleanup discard.
 		return false
 	}
+	if p.flashShieldSaves(st, card) {
+		// #7116 (cmdr_shield_hold.go): Selfless Squire against lethal
+		// combat damage is cast now, not held for the end step.
+		return false
+	}
 	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() {
 		return false
 	}
