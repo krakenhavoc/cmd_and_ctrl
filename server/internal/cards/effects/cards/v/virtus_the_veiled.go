@@ -29,8 +29,10 @@ func init() {
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Virtus the Veiled", "Gorm the Great"),
-			effects.WheneverThisDealsCombatDamageToAPlayer("Virtus the Veiled — that player loses half their life, rounded up",
-				effects.TriggeringTargetLosesHalfTheirLife),
+			// #6791: declared, so a bot that blocks counts the half its life
+			// the hit takes.
+			effects.TriggerWithPurpose(effects.WheneverThisDealsCombatDamageToAPlayer("Virtus the Veiled — that player loses half their life, rounded up",
+				effects.TriggeringTargetLosesHalfTheirLife), game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}),
 		},
 	})
 }

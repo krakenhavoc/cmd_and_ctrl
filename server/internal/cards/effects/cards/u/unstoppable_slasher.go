@@ -38,8 +38,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer("Unstoppable Slasher — that player loses half their life, rounded up",
-				effects.TriggeringTargetLosesHalfTheirLife),
+			// #6791: declared, so a bot that blocks counts the half its life
+			// the hit takes.
+			effects.TriggerWithPurpose(effects.WheneverThisDealsCombatDamageToAPlayer("Unstoppable Slasher — that player loses half their life, rounded up",
+				effects.TriggeringTargetLosesHalfTheirLife), game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}),
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CardDied(ev, source) && len(g.LastKnownCountersForEffect(ev.CardID)) == 0
 			}, "Unstoppable Slasher — return it tapped with two stun counters",

@@ -25,8 +25,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer("Radioactive Man — that player loses half their life, rounded up",
-				effects.TriggeringTargetLosesHalfTheirLife),
+			// #6791: declared, so a bot that blocks counts the half its life
+			// the hit takes.
+			effects.TriggerWithPurpose(effects.WheneverThisDealsCombatDamageToAPlayer("Radioactive Man — that player loses half their life, rounded up",
+				effects.TriggeringTargetLosesHalfTheirLife), game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}),
 		},
 	})
 }

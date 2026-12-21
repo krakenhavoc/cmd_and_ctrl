@@ -419,6 +419,10 @@ type Purpose struct {
 	// counters, seven for +5/+5. Refused on any other row. A reader
 	// counts the source's counters from the view.
 	CounterAnthem *CounterAnthem
+	// HalvesLife: on a combat_damage_to_player row, the player the
+	// source hits loses half their life, rounded up (#6791): Shredder,
+	// Shadow Master's. Refused on any other row.
+	HalvesLife bool
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
 	// LoseLifeEachOpponent is the life each opponent loses, on a

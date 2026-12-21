@@ -257,6 +257,10 @@ type PurposeView struct {
 	// more every creature its controller controls gets pump (#6724):
 	// Beastmaster Ascension's {kind: quest, threshold: 7, pump: +5/+5}.
 	CounterAnthem *CounterAnthemView `json:"counter_anthem,omitempty"`
+	// HalvesLife: on a combat_damage_to_player row, the player the
+	// source hits loses half their life, rounded up (#6791): Shredder,
+	// Shadow Master's.
+	HalvesLife bool `json:"halves_life,omitempty"`
 	// LifeGain is the life its controller gains.
 	LifeGain int `json:"life_gain,omitempty"`
 	// AwakenLand is the N of "Awaken N—[cost]": the +1/+1 counters put
@@ -491,6 +495,9 @@ func (p *PurposeView) Priced() bool {
 	// A counter anthem, by the swing it adds to (#6724,
 	// counter_anthem.go): the card's cast is priced as before.
 	q.CounterAnthem = nil
+	// And a hit's halving, by the block it prices (#6791,
+	// block_halving.go): the card's cast is priced as before.
+	q.HalvesLife = false
 	return q != PurposeView{}
 }
 
@@ -846,6 +853,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
 		DamageDefender:              p.DamageDefender,
+		HalvesLife:                  p.HalvesLife,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		DevotionDrain:               p.DevotionDrain,
 		OpponentsCantBlock:          p.OpponentsCantBlock,

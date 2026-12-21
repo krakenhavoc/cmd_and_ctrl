@@ -434,6 +434,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CounterAnthem != nil {
 			fail("sets CounterAnthem without Fires — it is what one firing of a creature_attacks row builds toward (#6724)")
 		}
+		if p.HalvesLife {
+			fail("sets HalvesLife without Fires — it is what one firing of a combat_damage_to_player row does (#6791)")
+		}
 		return
 	}
 	if slot != PurposeOnTriggered {
@@ -467,6 +470,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if ca.Kind == "" || ca.Threshold < 1 || ca.Pump.Power < 0 || ca.Pump.Toughness < 0 || (ca.Pump.Power == 0 && ca.Pump.Toughness == 0 && len(ca.Pump.Keywords) == 0) {
 			fail("sets CounterAnthem without a counter kind, a threshold of at least 1 and a pump that only adds (#6724)")
 		}
+	}
+	if p.HalvesLife && p.Fires != game.FiresCombatDamageToPlayer {
+		fail("sets HalvesLife on a row that does not fire on its source dealing combat damage to a player (#6791)")
 	}
 	if (p.AttackersAtLeast > 0) != (p.Fires == game.FiresPlayerAttacks) {
 		fail("sets AttackersAtLeast without Fires player_attacks, or player_attacks without AttackersAtLeast — the row fires on an attack of that many creatures (#6922)")

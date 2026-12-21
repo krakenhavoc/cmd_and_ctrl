@@ -51,6 +51,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		}},
 		// #6724: 1 to the defender, once for each creature its controller attacks with.
 		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
+		// #6791: the player its hit damages loses half their life.
+		{"ee82947d-1cf0-4c53-84d4-81f81c6201ee", "Shredder, Shadow Master", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}}},
 	} {
 		got := rows(c.oracle, c.name)
 		if len(got) != len(c.want) {
@@ -125,6 +127,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a counter anthem without fires", effects.PurposeOnTriggered, game.Purpose{CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}, "without Fires"},
 		{"a counter anthem without a threshold", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, CounterAnthem: &game.CounterAnthem{Kind: "quest", Pump: game.Pump{Power: 5}}}, "threshold of at least 1"},
 		{"a counter anthem that shrinks", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: -1}}}, "only adds"},
+		{"a hit that halves", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}, ""},
+		{"a halving on its attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, HalvesLife: true}, "does not fire on its source dealing combat damage"},
+		{"a halving without fires", effects.PurposeOnTriggered, game.Purpose{HalvesLife: true}, "without Fires"},
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
