@@ -1445,6 +1445,15 @@ const VariantNoCountedDrawsLast = "nocounteddrawslast"
 // NoCountedDrawsLastContestant is an arena name only.
 const NoCountedDrawsLastContestant = string(tiers.Heuristic) + "-" + VariantNoCountedDrawsLast
 
+// VariantNoLandSpendRocks is today's heuristic pricing the land drop's
+// spend without a rock cast this turn or a land's trigger mana
+// (Config.LandSpendRocks off, #7050), seated as
+// `heuristic-nolandspendrocks`.
+const VariantNoLandSpendRocks = "nolandspendrocks"
+
+// NoLandSpendRocksContestant is an arena name only.
+const NoLandSpendRocksContestant = string(tiers.Heuristic) + "-" + VariantNoLandSpendRocks
+
 // VariantKeepOneLand is today's heuristic keeping a one-land six at the
 // stop, as before #6702's second slice (Config.MulliganOneLandTo 0),
 // seated as `heuristic-keeponeland`.
@@ -2518,6 +2527,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderEngine}, nil
 	case NoCountedDrawsLastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCountedDrawsLast}, nil
+	case NoLandSpendRocksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandSpendRocks}, nil
 	case KeepOneLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
 	case NoHandFlashbackContestant:
@@ -3053,7 +3064,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
 		return true
-	case VariantNoCommanderEngine, VariantNoCountedDrawsLast:
+	case VariantNoCommanderEngine, VariantNoCountedDrawsLast, VariantNoLandSpendRocks:
 		return true
 	case VariantNoHandFlashback, VariantNoHandRecast, VariantNoBogDredge:
 		return true
@@ -4348,6 +4359,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCountedDrawsLast:
 		h := heuristic.DefaultConfig()
 		h.PlanCountedDrawsLast = false
+		opt.Heuristic = &h
+	case VariantNoLandSpendRocks:
+		h := heuristic.DefaultConfig()
+		h.LandSpendRocks = false
 		opt.Heuristic = &h
 	case VariantKeepOneLand:
 		h := heuristic.DefaultConfig()
