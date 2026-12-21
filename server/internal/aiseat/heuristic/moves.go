@@ -529,6 +529,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				ps.lands += n
 			}
 
+			// #6696 (landfall_library.go): a fetch or a land search whose
+			// lands and landfall rows empty the library.
+			if p.searchDecks(st, ps) {
+				return suicideValue, "activation declined: its search and landfall empty the library"
+			}
+
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
 			if answerOnly && len(st.view.StackItems) == 0 {
@@ -1053,6 +1059,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if n := p.landSwap(st, ps, cp.SacrificeIDs); n > 0 {
 			ps.lands -= n
 			v += st.w.ManaSource * float64(n)
+		}
+		// #6696 (landfall_library.go): a land search whose lands and
+		// landfall rows empty the library.
+		if p.searchDecks(st, ps) {
+			return suicideValue, "cast declined: its search and landfall empty the library"
 		}
 		v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
 		// #6594: a team pump on the card is worth the attack it makes

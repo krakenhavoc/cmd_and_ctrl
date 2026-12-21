@@ -1305,6 +1305,15 @@ const VariantLandfallDecks = "landfalldecks"
 // LandfallDecksContestant is an arena name only.
 const LandfallDecksContestant = string(tiers.Heuristic) + "-" + VariantLandfallDecks
 
+// VariantSearchDecks is today's heuristic casting a land search or
+// cracking a fetch whose lands and landfall draws and mills empty its
+// library, as before #6696's search slice (Config.SearchKeepsLibrary
+// false), seated as `heuristic-searchdecks`.
+const VariantSearchDecks = "searchdecks"
+
+// SearchDecksContestant is an arena name only.
+const SearchDecksContestant = string(tiers.Heuristic) + "-" + VariantSearchDecks
+
 // VariantNoHoldUp is today's heuristic without #6596's mana held up in
 // its main phase for an instant worth more on the opponents' turns, and
 // pricing a shield spell (Teferi's Protection) by its mana value
@@ -2215,6 +2224,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-benefitthreats` (#6757) is one too.
 // `heuristic-nobites` (#6700) is one too.
 // `heuristic-landfalldecks` (#6696) is one too.
+// `heuristic-searchdecks` (#6696) is one too.
 // `heuristic-nowide` (#3615 round 6) is one too.
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
@@ -2562,6 +2572,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBites}, nil
 	case LandfallDecksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandfallDecks}, nil
+	case SearchDecksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchDecks}, nil
 	case NoWideContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWide}, nil
 	case TappedFetchContestant:
@@ -3127,7 +3139,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX, VariantNoHandX:
 		return true
-	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks:
+	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks:
 		return true
 	case VariantSinkOnStack:
 		return true
@@ -4363,6 +4375,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandfallDecks:
 		h := heuristic.DefaultConfig()
 		h.LandfallKeepsLibrary = false
+		opt.Heuristic = &h
+	case VariantSearchDecks:
+		h := heuristic.DefaultConfig()
+		h.SearchKeepsLibrary = false
 		opt.Heuristic = &h
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()

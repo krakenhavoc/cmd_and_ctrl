@@ -1973,6 +1973,15 @@ type Config struct {
 	// Explorer's mill took the last two cards. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-landfalldecks`.
 	LandfallKeepsLibrary bool
+	// SearchKeepsLibrary prices a cast or activation that puts lands
+	// from the library onto the battlefield as a loss when the cards it
+	// searches out, plus the bot's own declared landfall draws and mills
+	// for each of those lands, reach the cards left in its library
+	// (landfall_library.go, #6696): Kodama's Reach or Evolving Wilds
+	// with two cards left under Tatyova and Icetill Explorer. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-searchdecks`.
+	SearchKeepsLibrary bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -3277,6 +3286,8 @@ func DefaultConfig() Config {
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
 		LandfallKeepsLibrary: true,
+		// #6696: a search for lands that decks the bot.
+		SearchKeepsLibrary: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -3938,6 +3949,7 @@ func BaselineConfig() Config {
 	c.BenefitsNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
+	c.SearchKeepsLibrary = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
