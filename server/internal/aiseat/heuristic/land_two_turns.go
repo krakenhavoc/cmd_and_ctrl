@@ -142,7 +142,7 @@ func maxSpendSet(units []manaUnit, cards []spendCard, gone uint, rocks bool) (in
 // add mana, each adding it once paid, then the rest, cheapest first.
 func paySet(units []manaUnit, cards []spendCard, mask uint) bool {
 	left := append([]manaUnit(nil), units...)
-	ok := true
+	var ok bool
 	for pass := 0; pass < 2; pass++ {
 		for i := range cards {
 			if mask&(1<<i) == 0 || (len(cards[i].adds) > 0) != (pass == 0) {
