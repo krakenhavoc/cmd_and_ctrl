@@ -1990,6 +1990,15 @@ const VariantKillFreeTax = "killfreetax"
 // KillFreeTaxContestant is an arena name only.
 const KillFreeTaxContestant = string(tiers.Heuristic) + "-" + VariantKillFreeTax
 
+// VariantSweepsFreeSaves is today's heuristic pricing a destroy or damage
+// sweep it casts as if an opponent's free save (Selfless Spirit) kept
+// nothing, as before #7123 (Config.SweepSeesFreeSaves false), seated as
+// `heuristic-sweepsfreesaves`.
+const VariantSweepsFreeSaves = "sweepsfreesaves"
+
+// SweepsFreeSavesContestant is an arena name only.
+const SweepsFreeSavesContestant = string(tiers.Heuristic) + "-" + VariantSweepsFreeSaves
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2610,6 +2619,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-undeclaredcounters` (#7098) is one too.
 // `heuristic-killfreetax` (#7121) is one too.
+// `heuristic-sweepsfreesaves` (#7123) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -3138,6 +3148,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUndeclaredCounters}, nil
 	case KillFreeTaxContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillFreeTax}, nil
+	case SweepsFreeSavesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepsFreeSaves}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3705,7 +3717,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantUndeclaredCounters:
 		return true
-	case VariantKillFreeTax:
+	case VariantKillFreeTax, VariantSweepsFreeSaves:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -5189,6 +5201,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKillFreeTax:
 		h := heuristic.DefaultConfig()
 		h.KillPaysAttackTax = false
+		opt.Heuristic = &h
+	case VariantSweepsFreeSaves:
+		h := heuristic.DefaultConfig()
+		h.SweepSeesFreeSaves = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

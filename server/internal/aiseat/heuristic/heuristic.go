@@ -1226,6 +1226,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// SweepSeesFreeSaves prices a destroy or damage sweep the bot casts
+	// without the opponents' permanents their controller saves for free:
+	// Selfless Spirit's indestructible, a declared `survive` row with a
+	// Saves class and no mana cost (sweep_saves.go, #7123). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-sweepsfreesaves`.
+	SweepSeesFreeSaves bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -3365,6 +3372,9 @@ func DefaultConfig() Config {
 		KillCountsRemovalLife: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #7123: Selfless Spirit keeps its controller's board through
+		// the bot's wipe.
+		SweepSeesFreeSaves: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
 		// #6724: and the land drop goes before a kill line's cast.
@@ -4210,6 +4220,7 @@ func BaselineConfig() Config {
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
 	c.SweepAfterKill = false
+	c.SweepSeesFreeSaves = false
 	c.DevelopAfterKill = false
 	c.LandBeforeKill = false
 	c.DeadAnywayAttacks = false
