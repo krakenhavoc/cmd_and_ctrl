@@ -321,3 +321,48 @@ func TestOwnBounceIsNoPiece(t *testing.T) {
 		t.Errorf("bouncing the Titan is no kill: %s", why)
 	}
 }
+
+// closeout1's seed 124402 round 15: "Damnation, then Austere Command
+// kills heuristic#33 (1 to spare)". Both spells trigger Y'shtola's 2 at
+// the seat on 3, but cast first Damnation killed Y'shtola and Austere
+// Command paid nothing. With Config.KillWipeLast the sweep goes last, so
+// both casts trigger and the line opens with the other spell; two sweeps
+// of the bot's own creatures are no line, since the second is cast with
+// Y'shtola gone (with the switch off they still count as one).
+func TestAKillLinesOwnWipeGoesLast(t *testing.T) {
+	yshtola := creature(cardID(20), 0, "Y'shtola, Night's Blessed", 2, 4)
+	yshtola.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "2 damage to each opponent",
+		Purpose: &protocol.PurposeView{CastPayoff: &protocol.CastPayoffView{Spells: "noncreature", MinManaValue: 3, DamageEachOpponent: 2}}}}
+	wipe := func(id, name string) protocol.CardView {
+		c := spell(id, 0, name, "{2}{B}{B}")
+		c.TypeLine = "Sorcery"
+		c.Purpose = &protocol.PurposeView{Sweep: &protocol.SweepView{Matches: "creatures", How: "destroy"}}
+		return c
+	}
+	damnation := wipe(cardID(1), "Damnation")
+	plunder := spell(cardID(2), 0, "Ransack the Vaults", "{2}{B}{B}")
+	plunder.TypeLine = "Sorcery"
+	plunder.Purpose = &protocol.PurposeView{Draws: 1}
+	board := append(swamps(10, 40), yshtola,
+		creature(cardID(80), 2, "Titan", 6, 6), creature(cardID(81), 2, "Wurm", 7, 7), creature(cardID(82), 2, "Hydra", 5, 5))
+	window := func(hand ...protocol.CardView) protocol.GameView {
+		return newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1, withLife(3)), newSeat(2, withLife(30))},
+			withBattlefield(board...), withTurn(15, 0, "precombat_main"))
+	}
+	off := heuristic.DefaultConfig()
+	off.KillWipeLast = false
+
+	moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Damnation"), castMove(t, 0, cardID(2), "Cast Ransack the Vaults")}
+	if i, why := decideOn(t, heuristic.New(), window(damnation, plunder), moves...); i != 2 || !strings.Contains(why, "lethal line") {
+		t.Errorf("chose %q (%s), want Ransack the Vaults first in the lethal line", moves[i].Label, why)
+	}
+
+	twice := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Damnation"), castMove(t, 0, cardID(3), "Cast Austere Command")}
+	hand := []protocol.CardView{damnation, wipe(cardID(3), "Austere Command")}
+	if _, why := decideOn(t, heuristic.New(), window(hand...), twice...); strings.Contains(why, "lethal line") {
+		t.Errorf("the second wipe is cast with Y'shtola gone; there is no kill: %s", why)
+	}
+	if _, why := decideOn(t, heuristic.NewWithConfig(off), window(hand...), twice...); !strings.Contains(why, "lethal line") {
+		t.Errorf("switch off: want the old double count to call it lethal: %s", why)
+	}
+}

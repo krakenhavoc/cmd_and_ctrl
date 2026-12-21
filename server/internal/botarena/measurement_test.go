@@ -281,6 +281,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-killfreetax":             {Tier: tiers.Heuristic, Variant: botarena.VariantKillFreeTax},
 		"heuristic-sweepsfreesaves":         {Tier: tiers.Heuristic, Variant: botarena.VariantSweepsFreeSaves},
 		"heuristic-drawspasthorizon":        {Tier: tiers.Heuristic, Variant: botarena.VariantDrawsPastHorizon},
+		"heuristic-killwipefirst":           {Tier: tiers.Heuristic, Variant: botarena.VariantKillWipeFirst},
 		"heuristic-flatcounters":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatCounters},
 		"heuristic-upkeepactivations":       {Tier: tiers.Heuristic, Variant: botarena.VariantUpkeepActivations},
 		"heuristic-answerstriggers":         {Tier: tiers.Heuristic, Variant: botarena.VariantAnswersTriggers},
