@@ -307,6 +307,49 @@ const VariantNoAttackerSweeps = "noattackersweeps"
 // NoAttackerSweepsContestant is an arena name only.
 const NoAttackerSweepsContestant = string(tiers.Heuristic) + "-" + VariantNoAttackerSweeps
 
+// VariantNoExileIndestructible prices an exile's pick of an
+// indestructible permanent like a destroy's, as before #7088
+// (Config.ExileIgnoresIndestructible false), seated as
+// `heuristic-noexileindestructible`.
+const VariantNoExileIndestructible = "noexileindestructible"
+
+// NoExileIndestructibleContestant is an arena name only.
+const NoExileIndestructibleContestant = string(tiers.Heuristic) + "-" + VariantNoExileIndestructible
+
+// VariantNoStackShrinks prices each of a move's shrinks on one creature
+// on its own, as before #7086 (Config.StackShrinkPicks false), seated
+// as `heuristic-nostackshrinks`.
+const VariantNoStackShrinks = "nostackshrinks"
+
+// NoStackShrinksContestant is an arena name only.
+const NoStackShrinksContestant = string(tiers.Heuristic) + "-" + VariantNoStackShrinks
+
+// VariantNoFlickers prices a flicker of an opposing permanent as
+// removal, as before #7086 (Config.PriceFlickers false), seated as
+// `heuristic-noflickers`.
+const VariantNoFlickers = "noflickers"
+
+// NoFlickersContestant is an arena name only.
+const NoFlickersContestant = string(tiers.Heuristic) + "-" + VariantNoFlickers
+
+// VariantNoRemovalPicks turns off #7088's and #7086's prices together
+// (Config.ExileIgnoresIndestructible, StackShrinkPicks and
+// PriceFlickers false), for their head to head, seated as
+// `heuristic-noremovalpicks`.
+const VariantNoRemovalPicks = "noremovalpicks"
+
+// NoRemovalPicksContestant is an arena name only.
+const NoRemovalPicksContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalPicks
+
+// VariantLoyaltyAfterCast lets a cast outrank a free plus loyalty
+// ability in the bot's own main phase, as before #7088's follow-on
+// (Config.LoyaltyBeforeCast false), seated as
+// `heuristic-loyaltyaftercast`.
+const VariantLoyaltyAfterCast = "loyaltyaftercast"
+
+// LoyaltyAfterCastContestant is an arena name only.
+const LoyaltyAfterCastContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyAfterCast
+
 // VariantNoWastedTargets disables only #3615's price of an instant's
 // or a sorcery's pick that removes nothing: an indestructible permanent,
 // or one picked twice (Config.PriceWastedTargets false), seated as
@@ -2716,6 +2759,16 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCounterRelevance}, nil
 	case NoAttackerSweepsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSweeps}, nil
+	case NoExileIndestructibleContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExileIndestructible}, nil
+	case NoStackShrinksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackShrinks}, nil
+	case NoFlickersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFlickers}, nil
+	case NoRemovalPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
+	case LoyaltyAfterCastContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3492,6 +3545,16 @@ func knownVariant(v string) bool {
 	case VariantPinned:
 		return true
 	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree:
+		return true
+	case VariantNoExileIndestructible:
+		return true
+	case VariantNoStackShrinks:
+		return true
+	case VariantNoFlickers:
+		return true
+	case VariantNoRemovalPicks:
+		return true
+	case VariantLoyaltyAfterCast:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4389,6 +4452,28 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoAttackerSweeps:
 		h := heuristic.DefaultConfig()
 		h.PriceAttackerSweeps = false
+		opt.Heuristic = &h
+	case VariantNoExileIndestructible:
+		h := heuristic.DefaultConfig()
+		h.ExileIgnoresIndestructible = false
+		opt.Heuristic = &h
+	case VariantNoStackShrinks:
+		h := heuristic.DefaultConfig()
+		h.StackShrinkPicks = false
+		opt.Heuristic = &h
+	case VariantNoFlickers:
+		h := heuristic.DefaultConfig()
+		h.PriceFlickers = false
+		opt.Heuristic = &h
+	case VariantNoRemovalPicks:
+		h := heuristic.DefaultConfig()
+		h.ExileIgnoresIndestructible = false
+		h.StackShrinkPicks = false
+		h.PriceFlickers = false
+		opt.Heuristic = &h
+	case VariantLoyaltyAfterCast:
+		h := heuristic.DefaultConfig()
+		h.LoyaltyBeforeCast = false
 		opt.Heuristic = &h
 	case VariantNoWastedTargets:
 		h := heuristic.DefaultConfig()

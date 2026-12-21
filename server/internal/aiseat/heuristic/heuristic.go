@@ -1582,6 +1582,12 @@ type Config struct {
 	// mana and the walker is not skipped for the turn. Off (the baseline
 	// and the arena's `heuristic-nofreebeforehold`) the pass stands.
 	FreeBeforeHold bool
+	// LoyaltyBeforeCast activates the best free plus loyalty ability
+	// before an instant or a sorcery that declares no sweep in the bot's
+	// own sorcery-speed window (loyalty_before_cast.go, #7088): Elspeth's
+	// +1 before Despark. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-loyaltyaftercast`.
+	LoyaltyBeforeCast bool
 	// PriceEnterRemoval prices a creature whose enters trigger removes a
 	// creature an opponent controls (Ravenous Chupacabra, Lamentation)
 	// with that removal, on a cast and on an encore or unearth
@@ -1725,6 +1731,26 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool
+	// ExileIgnoresIndestructible keeps PriceWastedTargets' whole removal
+	// price on a pick of an indestructible opposing permanent by a cast
+	// whose purpose declares RemovesByExile (wasted_targets.go, #7088):
+	// Anguished Unmaking at Purphoros removes it, Withering Torment does
+	// not. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noexileindestructible`.
+	ExileIgnoresIndestructible bool
+	// StackShrinkPicks sums the toughness that several picks of one move
+	// take from the same opposing creature until end of turn, and prices
+	// the creature once, as removed when the sum kills it
+	// (stacked_shrinks.go, #7086): Eldrazi Confluence's +3/-3 three times
+	// on one creature. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nostackshrinks`.
+	StackShrinkPicks bool
+	// PriceFlickers prices an opposing pick a clause exiles and returns to
+	// the battlefield (TargetPurpose.Flickers, Eldrazi Confluence) as
+	// removal only on a token, and at nothing otherwise (flicker_picks.go,
+	// #7086). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noflickers`.
+	PriceFlickers bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -3452,6 +3478,8 @@ func DefaultConfig() Config {
 		PriceResolutionLife: true,
 		// #7060: a loyalty ability is not skipped for a hold.
 		FreeBeforeHold: true,
+		// #7088: a free plus ability before a cast.
+		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -3486,6 +3514,12 @@ func DefaultConfig() Config {
 		NinjutsuPassBar: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
+		// #7088: exile answers an indestructible permanent.
+		ExileIgnoresIndestructible: true,
+		// #7086: shrinks on one creature add up.
+		StackShrinkPicks: true,
+		// #7086: a flicker removes only a token.
+		PriceFlickers: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
@@ -4257,6 +4291,7 @@ func BaselineConfig() Config {
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
 	c.FreeBeforeHold = false
+	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
@@ -4276,6 +4311,9 @@ func BaselineConfig() Config {
 	c.HoldNinjas = false
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
+	c.ExileIgnoresIndestructible = false
+	c.StackShrinkPicks = false
+	c.PriceFlickers = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.BareModesRemove = false
@@ -4982,6 +5020,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
 		// #7060 (free_before_hold.go): a loyalty ability spends none of
 		// the held mana, so it is made before the hold's pass.
+		d, plan = d2, nil
+	} else if d2, ok := p.loyaltyBeforeCast(st, in.Moves, d); ok {
+		// #7088 (loyalty_before_cast.go): a free plus ability before a
+		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)

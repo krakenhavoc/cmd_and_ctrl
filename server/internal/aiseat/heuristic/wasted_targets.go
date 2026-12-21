@@ -49,7 +49,7 @@ func plainPick(e *protocol.TargetPurposeView) bool {
 	}
 	return e.Damage == 0 && !e.DamageIsX && e.DamagePerTapped == 0 && !givesPlayer(e) &&
 		e.Pump == nil && !e.PumpPowerIsX && !e.PumpToughnessIsX && !e.Reanimates && !e.Exiles &&
-		e.UntilEndOfTurn == ""
+		e.UntilEndOfTurn == "" && !e.Flickers
 }
 
 // wastedTargetsValue is how much of a cast's target price the picks
@@ -63,10 +63,11 @@ func plainPick(e *protocol.TargetPurposeView) bool {
 // (Mystic Confluence's draw) is priced by that purpose and gets no
 // proxy, so a proxy left on the cast that repeats a pick instead would
 // outbid the honest one for the mode that does nothing.
-func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView) (float64, float64) {
+func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castParams, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView) (float64, float64) {
 	if !p.cfg.PriceWastedTargets || card == nil || isPermanentSpell(card) || len(targets) == 0 {
 		return 0, 0
 	}
+	exiles := p.cfg.ExileIgnoresIndestructible && castRemovesByExile(card, cp)
 	var waste float64
 	all := true
 	repeats := 0
@@ -93,7 +94,11 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, targets 
 			continue
 		}
 		seen[t.ID] = true
-		if c := st.bf[t.ID]; c != nil && hasKeyword(c, "indestructible") {
+		// #7088: exile ignores indestructible (CR 702.12b names only
+		// destroy and lethal damage), so a cast that declares it
+		// removes by exile keeps the whole price, as stack_doom.go's
+		// read of a trigger's removal does.
+		if c := st.bf[t.ID]; c != nil && hasKeyword(c, "indestructible") && !exiles {
 			waste += (1 - indestructibleShare) * v
 			continue
 		}
@@ -103,4 +108,19 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, targets 
 		return waste, 1
 	}
 	return waste, 0
+}
+
+// castRemovesByExile reports whether the purpose of the way card is cast
+// (its card, the modes or the kicker cp names) declares that its removal
+// exiles (#6789's RemovesByExile): Anguished Unmaking, Deadly Rollick.
+func castRemovesByExile(card *protocol.CardView, cp castParams) bool {
+	if card.Purpose != nil && card.Purpose.RemovesByExile {
+		return true
+	}
+	for _, pv := range castPurposeViews(card, cp) {
+		if pv != nil && pv.RemovesByExile {
+			return true
+		}
+	}
+	return false
 }

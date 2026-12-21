@@ -568,6 +568,10 @@ type TargetPurposeView struct {
 	// PhasesOut: the clause phases the picked permanent out until its
 	// controller's next untap step (CR 702.26, #6788).
 	PhasesOut bool `json:"phases_out,omitempty"`
+	// Flickers: the clause exiles the picked permanent and returns it to
+	// the battlefield, so only a token is removed (CR 400.7, CR 111.7,
+	// #7086).
+	Flickers bool `json:"flickers,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
 	// for the row's controller (CR 707.10, #6758).
 	Copies bool `json:"copies,omitempty"`
@@ -994,6 +998,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut: t.PhasesOut, // #6788
+				Flickers:  t.Flickers,  // #7086
 				Copies:    t.Copies,    // #6758
 				Animates:  t.Animates,  // #6665
 				Redirects: t.Redirects, // #6764

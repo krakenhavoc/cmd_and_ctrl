@@ -51,6 +51,10 @@ func TestLoyaltyAbilityBeforeTheHoldPositions(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.FreeBeforeHold = false
+	// #7088: once Despark's exile at Purphoros is priced as removal, the
+	// cast outranks the +1 in 09be7838-1024, and LoyaltyBeforeCast puts
+	// the free +1 first instead; both rules are off here.
+	cfg.LoyaltyBeforeCast = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {
 			t.Errorf("%s: with FreeBeforeHold off it still agrees (%q); the switch is not what fixes it", r.ID, r.Label)

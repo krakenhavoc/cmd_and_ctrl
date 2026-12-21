@@ -9311,6 +9311,33 @@ and turn, 1 changed winner (50006).
 Decks from the `work/s82-cards` dump with its 35 `reversible_card`
 printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
 2026-12-21 UTC. The mixed tables M1–M8 are #3615 round 12's, as explicit
+## Exile at an indestructible permanent, and Eldrazi Confluence's picks (#7088, #7086, S75)
+
+`Config.ExileIgnoresIndestructible` keeps `PriceWastedTargets`' whole
+removal price on a pick of an indestructible opposing permanent by a cast
+that declares `RemovesByExile` (Anguished Unmaking at Purphoros, 52012 A
+T8). `Config.StackShrinkPicks` (`stacked_shrinks.go`) adds up Eldrazi
+Confluence's +3/-3s on one creature, and `Config.PriceFlickers`
+(`flicker_picks.go`) prices its flicker as removal only on a token (54505
+A T5). `exile_indestructible_test.go` and `confluence_picks_test.go` cover
+them, each failing with its switch off. `heuristic-noremovalpicks` turns
+all three off.
+
+On roll-up 18 the exile price made Despark at Purphoros outrank
+Elspeth's free +1 in #7060's `free-before-hold-09be7838-1024-s1`, so
+`Config.LoyaltyBeforeCast` (`loyalty_before_cast.go`) makes a free plus
+loyalty ability before an instant or a sorcery that declares no sweep
+(`loyalty_before_cast_test.go`; `heuristic-loyaltyaftercast` turns it
+off). Measured first on every cast, it was 30 / 64 head to head with one
+deal to three won twice, so it was narrowed to instants and sorceries:
+a +1 may want a permanent out first (a counter on the new creature, a
+token doubler).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
+2026-12-21 UTC. The first two head to heads ran on develop `7e6c6e377`
+plus the three prices, the rest on `ae5257a38` (roll-up 18) plus the
+whole branch. The mixed tables are #3615 round 12's M1–M8 as explicit
 `--tables` lineups.
 
 | measurement | seeds | games | result | deals won both seatings |
@@ -9639,3 +9666,18 @@ at 1. Develop `7e6c6e377` plus `feat/bot-r11-holds6-2` plus this change,
 The one flip, M7 seed 121103 second seating, went to the change: lockstep
 games differ only by the switch, and esper-control, which holds the
 Revelation, won it on turn 20 where the pin had won on 16.
+| head to head against `heuristic-noremovalpicks`, precon | 101000–101007 | 96 | 47 / 96, 49.0% (39.2–58.8), Elo −7 | 0 current, 1 baseline, 47 split |
+| head to head against `heuristic-noremovalpicks`, mixed M1–M8 | 104000–104007 | 128 | 62 / 128, 48.4% (40.0–57.0), Elo −11 | 0 current, 2 baseline, 62 split |
+| head to head against `heuristic-loyaltyaftercast`, mixed M1–M8 | 107000–107003 | 64 | 31 / 64, 48.4% (36.6–60.4), Elo −11 | 0 current, 1 baseline, 31 split |
+| `boteval strength` against the pin, mixed M1–M8 | 106000–106003 | 64 | 34 / 64, 53.1% (41.1–64.8), Elo +22 | 8 current, 6 pinned, 18 split |
+| the same, develop `ae5257a38` | 106000–106003 | 64 | 33 / 64, 51.6% (39.6–63.4), Elo +11 | 7 current, 6 pinned, 19 split |
+| strength suite | | 1132 positions | 991, the same positions as develop, no new miss (pin 475) | |
+
+Against the pin 6 of 64 games played differently and one changed winner,
+to today's (M7 seed 106001, first seating). In the head to heads, both
+mixed deals the baseline won twice are on M1. The first, 104000, diverges
+at T5: esper-control casts Feed the Swarm at Sheoldred and plans Despark
+at Purphoros, God of the Forge, where without the change it cast Sol
+Ring; exiling the indestructible engine is the decision #7088 asks for,
+and the game it loses later is the divergence. The games cannot tell;
+the change is kept for the decisions it fixes.

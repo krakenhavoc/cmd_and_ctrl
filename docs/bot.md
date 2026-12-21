@@ -2181,6 +2181,15 @@ Treasure) is left out, since what it spends may be the held mana.
 `BaselineConfig()` turns it off; `heuristic-nofreebeforehold` seats
 today's heuristic without it.
 
+`Config.LoyaltyBeforeCast` (`loyalty_before_cast.go`, #7088) does the same
+before a cast. Once #7088 priced Despark's exile at an indestructible
+Purphoros as removal, the cast outranked Elspeth's +1 in
+`free-before-hold-09be7838-1024-s1`. When the decision is an instant or
+a sorcery that declares no sweep, the best plus loyalty ability with no mana cost above
+`PassThreshold` goes first, and the next window offers the cast again. A
+minus ability is left to the ranking, and so are a sweep, which would kill
+a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off.
+
 ### A creature's enters removal (#7040, S75)
 
 `Config.PriceEnterRemoval` (`enter_removal.go`). Ravenous Chupacabra's and
@@ -3318,6 +3327,23 @@ gets no proxy, so the repeat would otherwise outbid it. A declared
 damage pick is priced by whether it kills (`damageKills` already reads
 indestructible). `heuristic-nowastedtargets` turns it off in the arena;
 `BaselineConfig` leaves it off.
+
+Three readings narrow it (#7088, #7086, S75). With
+`Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
+kicker) declares `RemovesByExile` keeps the whole price at an
+indestructible permanent: Anguished Unmaking at Purphoros removes it,
+where Withering Torment does not. Eldrazi Confluence's +3/-3 mode
+declares a harm until end of turn (a harm may add power when it also
+takes toughness), and with `Config.StackShrinkPicks`
+(`stacked_shrinks.go`) the toughness several picks of one move take from
+one opposing creature adds up: the creature is priced once, as removed
+when the sum kills it (three -3s on a 7/8), and a spread that kills
+nothing is worth nothing. Its flicker mode declares `Flickers`, and with
+`Config.PriceFlickers` (`flicker_picks.go`) an opposing pick is removal
+only on a token, which can't come back (CR 111.7); any other comes back
+at once (CR 400.7) and is worth nothing. `heuristic-noexileindestructible`,
+`heuristic-nostackshrinks` and `heuristic-noflickers` turn them off, and
+`heuristic-noremovalpicks` all three.
 
 With `Config.PriceStackRemoval` (`stack_doom.go`), the removal already
 on the stack that `PriceStackDoom` reads includes an instant or a
