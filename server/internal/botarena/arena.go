@@ -357,6 +357,23 @@ const VariantLoyaltyAfterCast = "loyaltyaftercast"
 
 // LoyaltyAfterCastContestant is an arena name only.
 const LoyaltyAfterCastContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyAfterCast
+// VariantNoActivatedSweepDrains prices an activated sweep without the
+// death drains it sets off, as before #7090
+// (Config.PriceActivatedSweepDrains false), seated as
+// `heuristic-noactivatedsweepdrains`.
+const VariantNoActivatedSweepDrains = "noactivatedsweepdrains"
+
+// NoActivatedSweepDrainsContestant is an arena name only.
+const NoActivatedSweepDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoActivatedSweepDrains
+
+// VariantNoSweepAftermath prices a sweep without its victims' death
+// tokens and the edicts their deaths set off, as before #7090
+// (Config.PriceSweepAftermath false), seated as
+// `heuristic-nosweepaftermath`.
+const VariantNoSweepAftermath = "nosweepaftermath"
+
+// NoSweepAftermathContestant is an arena name only.
+const NoSweepAftermathContestant = string(tiers.Heuristic) + "-" + VariantNoSweepAftermath
 
 // VariantNoWastedTargets disables only #3615's price of an instant's
 // or a sorcery's pick that removes nothing: an indestructible permanent,
@@ -2555,6 +2572,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
 	case NoForeignPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForeignPicks}, nil
+	case NoActivatedSweepDrainsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoActivatedSweepDrains}, nil
+	case NoSweepAftermathContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepAftermath}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3292,6 +3313,9 @@ func knownVariant(v string) bool {
 	case VariantNoForeignPicks:
 		return true
 	case VariantLoyaltyAfterCast:
+	case VariantNoActivatedSweepDrains:
+		return true
+	case VariantNoSweepAftermath:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4204,6 +4228,13 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLoyaltyAfterCast:
 		h := heuristic.DefaultConfig()
 		h.LoyaltyBeforeCast = false
+	case VariantNoActivatedSweepDrains:
+		h := heuristic.DefaultConfig()
+		h.PriceActivatedSweepDrains = false
+		opt.Heuristic = &h
+	case VariantNoSweepAftermath:
+		h := heuristic.DefaultConfig()
+		h.PriceSweepAftermath = false
 		opt.Heuristic = &h
 	case VariantNoWastedTargets:
 		h := heuristic.DefaultConfig()

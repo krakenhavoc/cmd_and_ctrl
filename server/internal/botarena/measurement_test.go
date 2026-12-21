@@ -51,6 +51,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noremovalpicks":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoRemovalPicks},
 		"heuristic-loyaltyaftercast":        {Tier: tiers.Heuristic, Variant: botarena.VariantLoyaltyAfterCast},
 		"heuristic-noforeignpicks":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoForeignPicks},
+		"heuristic-noactivatedsweepdrains":  {Tier: tiers.Heuristic, Variant: botarena.VariantNoActivatedSweepDrains},
+		"heuristic-nosweepaftermath":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepAftermath},
 		"heuristic-nowastedtargets":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoWastedTargets},
 		"heuristic-nostackremoval":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoStackRemoval},
 		"heuristic-noownremoval":            {Tier: tiers.Heuristic, Variant: botarena.VariantNoOwnRemoval},

@@ -448,6 +448,13 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	for id, g := range st.sweepGrowth(cfg, share) {
 		loss[id] += g
 	}
+	// #7090 (sweep_aftermath.go): the deaths' own tokens and the edicts
+	// they set off.
+	if cfg.PriceSweepAftermath {
+		for id, a := range st.sweepAftermath(sweeps, x, spares) {
+			loss[id] += a
+		}
+	}
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {
 		if l := loss[id]; l != 0 && !e.Eliminated {
