@@ -22,6 +22,8 @@ import (
 //     creatures (#6790, Garruk, Primal Hunter's −3, an activated row);
 //   - DrawsCounted "sacrificed_power": the power of the creature the
 //     activation's cost sacrifices (#6790, Greater Good);
+//   - DrawsCounted "creatures_with_plus_one_counter": its creatures with
+//     a +1/+1 counter (#6655, Armorcraft Judge);
 //   - PileSplit n: the pile the bot keeps of an opponent's split. The
 //     bot takes the pile worth more, so whatever the split, it keeps at
 //     least half of what the n cards are worth: n/2 cards, 2.5 of 5
@@ -56,6 +58,14 @@ func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 	case "greatest_power":
 		// #6790: Garruk, Primal Hunter's −3.
 		n += float64(st.greatestPower(false))
+	case "creatures_with_plus_one_counter":
+		// #6655: Armorcraft Judge (plan_counted_draw.go counts the Judge
+		// itself when it enters with a counter).
+		st.eachOwnCreature(false, func(c *protocol.CardView) {
+			if c.Counters["+1/+1"] > 0 {
+				n++
+			}
+		})
 	}
 	// "sacrificed_power" counts nothing here: the activation reads it
 	// off its sacrifice pick first (countSacrificedDraws).

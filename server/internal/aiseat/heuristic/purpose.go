@@ -271,7 +271,7 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		v += st.w.Hand * (p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))
 		// #6593: the cards drawn, counted on this board, and those past
 		// the hand-size room at a quarter (draw_value.go).
-		v += p.drawsValue(st, st.drawnCards(ps, x, p.cfg.PricePileHalf), self)
+		v += p.drawsValue(st, st.drawnCards(ps, x, p.cfg.PricePileHalf)+p.countedDrawSelf(st, ps, self), self)
 		// #6714: a draw each player gets (symmetric_draw.go).
 		v += p.symmetricDrawValue(st, ps, x, self)
 		v -= p.cfg.DiscardWeight * float64(ps.discards)

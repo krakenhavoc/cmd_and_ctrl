@@ -70,6 +70,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"28fe909b-06e0-424c-9f75-c824a25f5865", "Branching Evolution", game.Purpose{DoublesPlusOneCounters: true}},
 		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true}},
 		{"acfa77fd-3610-4f12-9c3c-bd860ce91700", "Rhythm of the Wild", game.Purpose{CreatureEntryCounters: 1}},
+		// #6655: Grumgully's counter is a Replacement, not a Static.
+		{"fa4afcf7-9cf7-4f67-95b9-1f7fe66bf332", "Grumgully, the Generous", game.Purpose{CreatureEntryCounters: 1}},
+		// #6655: the enters trigger's draw, counted at resolution.
+		{"d7f49243-a96e-499f-b2d7-8e9842432420", "Armorcraft Judge", game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}},
 	} {
 		spec, ok := effects.Lookup(c.oracle)
 		if !ok {
@@ -116,6 +120,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesPlusOneCounters: true}, "off the card"},
 		{"riot on a row", effects.PurposeOnActivated, game.Purpose{CreatureEntryCounters: 1}, "off the card"},
 		{"negative riot", effects.PurposeOnCard, game.Purpose{CreatureEntryCounters: -1}, "negative"},
+		{"counted by counters on the card", effects.PurposeOnCard, game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}, ""},
+		{"counted by counters on a trigger", effects.PurposeOnTriggered, game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}, "off the card"},
+		{"an unknown count", effects.PurposeOnCard, game.Purpose{DrawsCounted: "lands_with_a_counter"}, "other than creatures"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

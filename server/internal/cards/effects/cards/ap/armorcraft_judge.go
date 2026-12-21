@@ -23,6 +23,8 @@ func init() {
 		OracleID:     "d7f49243-a96e-499f-b2d7-8e9842432420",
 		Name:         "Armorcraft Judge",
 		Completeness: effects.CompletenessFull,
+		// #6655: the enters trigger's draw, counted at resolution.
+		Purpose: game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Armorcraft Judge — draw a card for each creature you control with a +1/+1 counter", effects.B34DrawPerCreatureYouControlMatching(effects.B34HasPlusCounter)),
 		},

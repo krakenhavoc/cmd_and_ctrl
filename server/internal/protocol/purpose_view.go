@@ -64,7 +64,9 @@ type PurposeView struct {
 	// the non-Human creatures its controller controls) or
 	// "greatest_power" (the greatest power among its controller's
 	// creatures, #6790) or "sacrificed_power" (the power of the creature
-	// an activated row's cost sacrifices: Greater Good, #6790). Draws is
+	// an activated row's cost sacrifices: Greater Good, #6790) or
+	// "creatures_with_plus_one_counter" (the creatures its controller
+	// controls with a +1/+1 counter: Armorcraft Judge, #6655). Draws is
 	// then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
@@ -219,7 +221,8 @@ type PurposeView struct {
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
 	// CreatureEntryCounters: on a card, the +1/+1 counters each nontoken
 	// creature its controller casts can enter with because of it
-	// (#6595): Rhythm of the Wild's riot 1.
+	// (#6595): Rhythm of the Wild's riot 1, Grumgully, the Generous's
+	// counter (#6655).
 	CreatureEntryCounters int `json:"creature_entry_counters,omitempty"`
 	// Pump is what the row gives its own source until end of turn
 	// (ADR 0130's amendment of 2026-10-07).
