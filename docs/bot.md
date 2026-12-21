@@ -1271,6 +1271,17 @@ putting an Ornithopter on top in place of the draw, both in the bot's own
 upkeep. An activation that costs no mana is not held.
 `heuristic-upkeepactivations` seats today's heuristic without it.
 
+A stack that holds only triggered abilities that target nothing is held
+the same way (`Config.WaitPastTriggers`, #6719). In round 11's
+`judged-aa4f5409-1047-s2` two opponents' triggers that made the bot draw
+(Dictate of Kruphix's and Kami of the Crescent Moon's) were on the stack in
+its own draw step, and it cast Assassin's Trophy at Kaito in response.
+Removing a source does not counter its trigger, and priority comes back
+with the stack empty once they resolve, where the gate holds the cast. A
+spell, an activated ability or a trigger with a target on the stack is
+still answered. `heuristic-answerstriggers` seats today's heuristic
+without it.
+
 Two prices go with the windows:
 
 - `SpellFloor` (1.30): an untargeted instant or sorcery the engine

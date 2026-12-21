@@ -40,8 +40,43 @@ func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
 	if p.activationWaitsForMain(st, m) {
 		return true
 	}
-	return p.cfg.WaitForMain && st.beforeMyMain && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&
+	return p.cfg.WaitForMain && p.beforeMain(st) && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&
 		!(p.cfg.KeepAnswers && p.removesDrawPunisher(st, m))
+}
+
+// beforeMain is the window the gate holds in: st.beforeMyMain, or, with
+// Config.WaitPastTriggers, the same step with only untargeted triggered
+// abilities on the stack (pastTriggers).
+func (p *Policy) beforeMain(st *state) bool {
+	return st.beforeMyMain || (p.cfg.WaitPastTriggers && st.pastTriggers)
+}
+
+// pastTriggers reports whether view v is the bot's own upkeep or draw
+// step, with a main phase still to come, and a stack that holds only
+// triggered abilities that target nothing (#6719,
+// Config.WaitPastTriggers).
+//
+// The gate above is for the empty stack: a move with something on the
+// stack to answer is not held. In #3615's round 11
+// (`judged-aa4f5409-1047-s2`) the stack in the bot's own draw step held
+// two opponents' triggers that made the bot draw (Dictate of Kruphix's
+// and Kami of the Crescent Moon's), and the bot cast Assassin's Trophy
+// at Kaito in response; the judge kept the removal and the mana for the
+// main phase. A triggered ability that targets nothing gives a response
+// nothing to answer: removing its source does not counter it (CR
+// 113.7a), and once it resolves priority comes back with the stack
+// empty (CR 117.3b), where the gate holds the cast as before. A spell,
+// an activated ability, or a trigger that targets is still answered.
+func pastTriggers(v *protocol.GameView, myTurn bool, step string) bool {
+	if !myTurn || (step != "upkeep" && step != "draw") || len(v.Stack.Cards) > 0 || len(v.StackItems) == 0 {
+		return false
+	}
+	for i := range v.StackItems {
+		if it := &v.StackItems[i]; it.Kind != "triggered" || len(it.Targets) > 0 {
+			return false
+		}
+	}
+	return len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v)
 }
 
 // activationWaitsForMain is #6700's Config.ActivationsWaitForMain: the
@@ -60,7 +95,7 @@ func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
 // outlet, a free loyalty-less row) spends nothing the main phase wants
 // and is priced as before.
 func (p *Policy) activationWaitsForMain(st *state, m legal.Move) bool {
-	if !p.cfg.ActivationsWaitForMain || !st.beforeMyMain || m.Kind != legal.KindActivate {
+	if !p.cfg.ActivationsWaitForMain || !p.beforeMain(st) || m.Kind != legal.KindActivate {
 		return false
 	}
 	ap := decode[activateParams](m.Params)
