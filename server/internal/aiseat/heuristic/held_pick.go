@@ -2,9 +2,11 @@ package heuristic
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // held_pick.go is #6767's Config.KeepBestPick: one removal card, two
@@ -27,13 +29,21 @@ import (
 // card at a pick priced more than HeldPickMargin below the card's best
 // held cast, the decision casts it at that pick instead. Holding the card
 // instead was measured and lost games: a held answer often never fires
-// (#6770). A pick in combat against the bot is left alone: removing an
+// (#6770). A pick in combat against the bot was left alone: removing an
 // attacker now saves this combat's damage, which its price does not
-// count.
+// count. With Config.BestPickInCombat an attacker at the bot is compared
+// too, its price plus that damage's (attackerSaved).
 
 // HeldPickMargin is how much less a pick may be worth than the card's
 // best held pick and still be the pick.
 const HeldPickMargin = 1.0
+
+// InCombatPickRatio is how many times an attacker's price, plus the
+// life its damage costs, the card's best held pick must be worth before
+// the card leaves the attacker for it (Config.BestPickInCombat). Every
+// judged16 window was at least twice; a 6/6 attacker beside a 6/6 flier
+// at home is not moved.
+const InCombatPickRatio = 2.0
 
 // heldPick is one held cast's price, kept so decideGeneral does not
 // price it twice.
@@ -89,11 +99,71 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 		return 0, false
 	}
 	for _, t := range cp.Targets {
-		if t.Kind == "card" && st.inCombatWithMe(t.ID) {
+		if t.Kind != "card" || !st.inCombatWithMe(t.ID) {
+			continue
+		}
+		saved, ok := p.attackerSaved(st, t.ID)
+		if w := v + saved; !ok || best.value <= w+HeldPickMargin || best.value <= InCombatPickRatio*w {
 			return 0, false
 		}
 	}
 	return best.index, true
+}
+
+// attackerSaved is what removing the attacker id saves this combat
+// (Config.BestPickInCombat): the life curve's price of its combat damage
+// on top of everything else attacking the bot, or on its commander-damage
+// track when that costs more. ok is false with the switch off, or when
+// the pick is in combat with the bot some other way (a blocker, or an
+// attacker at one of the bot's permanents): that combat's worth is not
+// priced here, so the pick is answered as before.
+//
+// #3615's judged16 round found 63 windows in 52 games where an attacker
+// was answered at a price 2.0 or more below the same card's held best
+// pick, nearly all in an opponent's declare-attackers step: Deadly
+// Rollick at a 1/1 Plant (+2.68) with Avenger of Zendikar at home
+// (+51.50), Swords to Plowshares at a 2/4 (+4.52) over a 12/12 Ghalta
+// (+18.19). The attacker's few points are worth less than the card. The
+// best pick must be worth InCombatPickRatio times the attacker and its
+// damage, and HeldPickMargin more.
+func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
+	atk := st.bf[id]
+	if !p.cfg.BestPickInCombat || atk == nil || atk.AttackingTarget != st.me || st.seat == nil || st.myEval == nil {
+		return 0, false
+	}
+	through := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me && c.AttackingTarget == st.me {
+			through += combatPower(c)
+		}
+	}
+	power := combatPower(atk)
+	life := st.myEval.Life
+	saved := st.w.LifeCostValue(life, through) - st.w.LifeCostValue(life, through-power)
+	if through >= life {
+		// The attack is lethal as it stands: answer it.
+		return 0, false
+	}
+	return max(saved, p.commanderSavedAny(st, atk, power)), true
+}
+
+// commanderSavedAny is commanderSaved without the block switch: what
+// power points of an attacking commander's damage are worth on its
+// commander-damage track.
+func (p *Policy) commanderSavedAny(st *state, atk *protocol.CardView, power int) float64 {
+	if atk == nil || !atk.IsCommander || power <= 0 {
+		return 0
+	}
+	lethal := 21
+	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
+		lethal = s.CommanderDamage
+	}
+	left := lethal - st.seat.CommanderDamage[atk.InstanceID]
+	if power >= left {
+		return math.Inf(1)
+	}
+	return st.w.LifeCostValue(left, power)
 }
 
 // atBestPick moves decision d to the card's best held pick when d casts
