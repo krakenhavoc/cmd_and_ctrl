@@ -8680,3 +8680,35 @@ The head to head is an exact mirror: the window is rare. The change is
 kept for the judged decision it fixes, with no regression in games or the
 suite.
 
+## A land search that empties the library (#6696, S75)
+
+`judged-9685ef5d-1999-s2` (round 9): two cards left in the library, with
+Tatyova's landfall draw and Icetill Explorer's landfall mill out.
+`LandfallKeepsLibrary` already refused the land drop, and the bot's next
+picks were Kodama's Reach (+5.24) and Evolving Wilds (+4.14). Each takes
+its lands from the library, and each land sets off the same draw and
+mill. `Config.SearchKeepsLibrary` (`landfall_library.go`, `searchDecks`)
+refuses a cast or activation that declares `lands` when the cards it
+takes (its `lands`, `tutors` and `self_mill_tutor`) plus the landfall
+draws and mills for each land reach the cards left. The 17 frozen views
+holding Icetill Explorer's landfall row now carry its `landfall_payoff`
+`mills: 1`, as a live view sends it (additive). The position still
+misses: the bot now casts Courser of Kruphix and taps out over Swan Song,
+which its known-misses line says. `TestALandSearchThatDecksTheBotIsNotMade`
+pins the rule. Off in `heuristic-searchdecks`.
+
+Develop `4d39eb5f7` plus this change, 2026-12-21 UTC, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+lockstep, rotation, turn budget 60, Wilson 95% intervals, no stalls. The
+mixed tables are #3615 round 12's M1–M8 as explicit `--tables` lineups.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-searchdecks`, curated A–C | 91000–91023 | 144 | 72 / 72, 50.0% (41.9–58.1), Elo +0 | 0 / 0, 72 split |
+| `boteval strength` against the pin, mixed M1–M8 | 93000–93003 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11 | 5 current, 4 pinned, 23 split |
+| the same deals, `heuristic-searchdecks` against the pin | 93000–93003 | 64 | 33 / 31, the same; every game the same winner, one on another turn | 5 / 4, 23 split |
+| strength suite | | 1038 positions | 915, no new miss; the pin 457 | |
+
+The rule did not fire in these games: a library a few cards from empty is
+rare inside the turn budget. It is kept for the clearly wrong pick it
+removes, with no change in games or the suite.
