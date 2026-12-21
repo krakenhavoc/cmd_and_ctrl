@@ -3718,10 +3718,8 @@ func DefaultConfig() Config {
 		CrackOneShots: true,
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
-		LandBeforeX: true,
 		// #6765: a landfall payoff before the land drop.
 		LandfallPayoffFirst: true,
-		CrackOneShots:       true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
