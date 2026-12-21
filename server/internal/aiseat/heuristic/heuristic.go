@@ -422,6 +422,12 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-noexiledsacrifice`)
 	// an exile is read as any removal.
 	SacrificeExiledAnyway bool
+	// SacrificeExiledTriggers reads a triggered item on the stack for
+	// SacrificeExiledAnyway by its source's row: Oblivion Ring's exile,
+	// Agent of Treachery's steal (sacrifice_exiled.go, #6850). Off (the
+	// baseline and the arena's `heuristic-noexiledtriggers`) only spells
+	// and activations count.
+	SacrificeExiledTriggers bool
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -3340,7 +3346,9 @@ func DefaultConfig() Config {
 		DoomedCounterBar:  -1.00,
 		// #6850: and certainly when an exile is taking it.
 		SacrificeExiledAnyway: true,
-		DeathPayoff:           0.60,
+		// #6850: Oblivion Ring's trigger too.
+		SacrificeExiledTriggers: true,
+		DeathPayoff:             0.60,
 
 		PriceAnswers:        true,
 		PriceAnswerOnlyRows: true,
@@ -3576,6 +3584,7 @@ func BaselineConfig() Config {
 	c.DoomedLifeOutlets = false
 	c.DoomedCounters = false
 	c.SacrificeExiledAnyway = false
+	c.SacrificeExiledTriggers = false
 	c.DeathPayoff = 0
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
@@ -4103,6 +4112,9 @@ type state struct {
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
+	// sacExiledTriggers is Config.SacrificeExiledTriggers for
+	// itemRemovesByExile (sacrifice_exiled.go, #6850).
+	sacExiledTriggers bool
 	// firstStrikeTeam is Config.FirstStrikeTeam for trampleBound
 	// (trample.go, #6729).
 	firstStrikeTeam bool
@@ -4143,6 +4155,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		damageAmps: p.cfg.DamageAmplifiers,
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown: p.cfg.SurviveSavesByThreat,
+		// #6850 (sacrifice_exiled.go).
+		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,

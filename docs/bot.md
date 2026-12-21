@@ -2769,6 +2769,19 @@ creature into a Treasure (M3 30305 had Sun Titan under it).
 `heuristic-noexiledsacrifice` turns it off; `BaselineConfig` leaves it
 off.
 
+A steal takes the creature without it dying too. An Aura spell that
+takes control of what it enchants (Mind Control, Control Magic,
+Treachery: any spec with an enchant target and
+`ControlAttachedBySource` among its statics, `effects.StealsEnchanted`)
+declares `RemovesByExile` at registration, and so does Agent of
+Treachery's steal trigger. A steal that ends at end of turn (Act of
+Treason) declares nothing: the creature comes back. With
+`Config.SacrificeExiledTriggers` (on) a triggered item on the stack is
+read by its source's row (`stackItemTrigger`), so Oblivion Ring's exile
+and Agent of Treachery's steal count as a spell's exile does; before, a
+trigger was read as any removal. `heuristic-noexiledtriggers` turns that
+part off.
+
 ### Removal the stack already makes (#3615, S75)
 
 With `Config.PriceStackDoom` (`stack_doom.go`), a removal pick is priced

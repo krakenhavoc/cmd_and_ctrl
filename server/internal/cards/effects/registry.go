@@ -44,6 +44,12 @@ func Register(spec Spec) {
 	for _, t := range spec.TokenTreatments {
 		game.RegisterTokenTreatment(t)
 	}
+	// #6850: an Aura spell that takes control of what it enchants
+	// (Mind Control, Control Magic, Treachery) removes its target
+	// without it dying, as an exile does.
+	if StealsEnchanted(spec) {
+		spec.Purpose.RemovesByExile = true
+	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)
 	// ADR 0208 §5: a sticker sheet's ability stickers.
