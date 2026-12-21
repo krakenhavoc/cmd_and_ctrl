@@ -127,6 +127,11 @@ type killPiece struct {
 	// combat (Config.KillRemovesBlockers, #6699): the line's attack
 	// meets the defender's blockers without them.
 	removes []string
+	// lifeGiven is the life that removal hands each removed creature's
+	// controller (Swords to Plowshares' life equal to its power,
+	// Config.KillCountsRemovalLife, #7059/#7062): the line must deal it
+	// on top of that seat's life.
+	lifeGiven map[string]int
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -451,7 +456,10 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		}
 	}
 	if p.cfg.KillRemovesBlockers && b.precomb {
-		k.removes = p.blockersRemoved(st, card, cp)
+		k.removes, k.lifeGiven = p.blockersRemoved(st, card, cp)
+		if !p.cfg.KillCountsRemovalLife {
+			k.lifeGiven = nil
+		}
 	}
 	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented {
 		k.amp = card.Purpose.DamageBonus
@@ -523,9 +531,10 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 // survive is not told apart from a destroy, so the search stays on the
 // safe side), and neither is a removal that hands its controller a
 // creature (Pongify) or a creature whose trigger makes tokens
-// (leavesABlocker).
-func (p *Policy) blockersRemoved(st *state, card *protocol.CardView, cp castParams) []string {
-	var out []string
+// (leavesABlocker). given is the life the removal hands each removed
+// creature's controller (Returns.LifeEqualToPower: Swords to
+// Plowshares, #7059).
+func (p *Policy) blockersRemoved(st *state, card *protocol.CardView, cp castParams) (out []string, given map[string]int) {
 	for _, t := range cp.Targets {
 		if t.Kind != "card" {
 			continue
@@ -552,8 +561,14 @@ func (p *Policy) blockersRemoved(st *state, card *protocol.CardView, cp castPara
 			}
 		}
 		out = append(out, t.ID)
+		if e != nil && e.Returns != nil && e.Returns.LifeEqualToPower && c.Power > 0 {
+			if given == nil {
+				given = map[string]int{}
+			}
+			given[c.Controller] += c.Power
+		}
 	}
-	return out
+	return out, given
 }
 
 // leavesABlocker reports whether a creature declares a trigger that
@@ -867,6 +882,9 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 			bodies = append(bodies, k.body)
 		}
 		noBlocks = noBlocks || k.noBlocks
+		for id, n := range k.lifeGiven {
+			face[id] -= n
+		}
 		for _, id := range k.removes {
 			if removed == nil {
 				removed = map[string]bool{}

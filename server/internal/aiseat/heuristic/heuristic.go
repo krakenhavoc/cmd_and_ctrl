@@ -1085,6 +1085,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noblockerremoval`.
 	KillRemovesBlockers bool
+	// KillCountsRemovalLife adds the life a blocker's removal hands its
+	// controller (Swords to Plowshares: life equal to the creature's
+	// power) to what the kill search's line must deal that seat
+	// (lethal_search.go, #7059, #7062). On in DefaultConfig; off in
+	// BaselineConfig.
+	KillCountsRemovalLife bool
 	// SweepAfterKill keeps a sweep for the second main phase when the
 	// bot's all-in swing already kills a seat this turn and the sweep's
 	// line kills no more (sweep_after_kill.go, #6724). On in
@@ -2896,7 +2902,8 @@ func DefaultConfig() Config {
 		// #6610: Taunt from the Rampart opens a kill.
 		CantBlockSpells: true,
 		// #6699: removing a blocker opens a kill.
-		KillRemovesBlockers: true,
+		KillRemovesBlockers:   true,
+		KillCountsRemovalLife: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
 		// #6610: one blocker cannot stop a menace attacker.
@@ -3619,6 +3626,7 @@ func BaselineConfig() Config {
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
+	c.KillCountsRemovalLife = false
 	c.SweepAfterKill = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
