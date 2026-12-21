@@ -9605,3 +9605,16 @@ each deal played twice with the policies' seats swapped.
 The games cannot tell the change from noise; it is kept for the clearly
 wrong order it removes (`TestLandfallPayoffIsCastBeforeTheLand`,
 `TestLandfallEnchantmentIsCastBeforeTheLand`).
+
+**54001 A's own window (#7083).** `held-shield-294eda54-2063-s3` (`mana`
+area, second tag `mana-sink`) is the turn-13 window itself, captured by
+replaying precon blc seed 54001, first seating, on develop `4d39eb5f7`
+(where data21 measured it; the game ends on turn 13 with the pin's win,
+as measured). Riot Control is held up on exactly Sea of Clouds and two
+Islands, and Wizard Class's `{2}{U}` level, a row with no stamped cost,
+would tap them. It accepts the pass and rejects the level; the pin casts
+Riot Control into an empty stack and misses it.
+`TestWizardClassKeepsRiotControlsMana` (`suite/issue7083_held_shield_test.go`)
+fails with `HoldUpChargesRows` off. Suite: 927 of 1041 against 926 of 1040
+without the position, no new miss. It adds a position and changes no
+behaviour, so its games are the ones above.
