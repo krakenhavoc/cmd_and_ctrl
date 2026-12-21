@@ -8979,3 +8979,38 @@ decides a game only through the counter's size. It is kept because it
 removes a clearly wrong decision: `judged-5326aac5-1279-s1` (Inkcaster)
 and `judged-ce3bcbc2-2149-s2` (Dusty Parlor) now pass. There is no
 regression in the suite.
+
+## A loyalty ability before a hold: two judged16 positions (#7060, S75)
+
+`Config.FreeBeforeHold` (`free_before_hold.go`, described in
+[bot.md](bot.md)) now has strength-suite positions from the windows #7060
+names, re-played on develop `2908e671d` (judged16's develop) with
+`boteval arena --rotate --lockstep --block-grace 0` and decision logs:
+
+- `free-before-hold-09be7838-1024-s1`: judged16's `65d743b3-1024` (T1,
+  seed 81111, turn 28). esper-control holds Archivist of Oghma (+2.18) for
+  the end step and passed with Elspeth, Sun's Champion's +1 (+0.90) unused.
+- `free-before-hold-da8ca022-794-s1`: judged16's `3bde76d6-794` (T4, seed
+  81412, turn 21). orzhov-aristocrats holds four mana up for Utter End and
+  passed with Sorin, Lord of Innistrad's +1 (+0.90) unused.
+
+Both pass with the switch and fall back to the hold's pass without it
+(`TestLoyaltyAbilityBeforeTheHoldPositions`).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, turn budget 60, Wilson 95%
+intervals, no stalls, 2026-12-21 UTC. The games ran on develop `47423f476`
+plus `feat/bot-r11-judged16fix-2` and these positions, before roll-up 16
+(#7082) merged that branch; the suite is on develop `7e6c6e377`. The mixed tables are #3615 round 12's M1–M8 as explicit `--tables`
+lineups.
+
+| measurement | seeds | games | result | deal pairs: current / baseline / split |
+|---|---|---:|---|---|
+| head to head against `heuristic-nofreebeforehold`, mixed M1–M8 | 93000–93003 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 0 / 0 / 32 |
+| `boteval strength` against the pin, mixed M1–M8 | 74000–74003 | 64 | 37 / 27, 57.8% (45.6–69.1), Elo +55 | 9 / 4 / 19 |
+| strength suite, on `7e6c6e377` | | 1042 positions | 928, the pin 464 (develop 926 of 1040); the two new positions pass, no new miss | |
+
+Against the pin the total is the one `feat/bot-r11-judged16fix-2` measured
+on the same deals on develop `ca9f29188` (37 / 64, with either switch
+off too). The head to head is a mirror: the walker decks rarely reach a
+held main phase with a loyalty ability on offer.
