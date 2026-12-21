@@ -1253,6 +1253,14 @@ const VariantNoRampFirst = "norampfirst"
 // NoRampFirstContestant is an arena name only.
 const NoRampFirstContestant = string(tiers.Heuristic) + "-" + VariantNoRampFirst
 
+// VariantOldBottoms is today's heuristic pricing the London mulligan's
+// bottom pick card by card at the discard's price, as before
+// Config.OpeningBottom, seated as `heuristic-oldbottoms`.
+const VariantOldBottoms = "oldbottoms"
+
+// OldBottomsContestant is an arena name only.
+const OldBottomsContestant = string(tiers.Heuristic) + "-" + VariantOldBottoms
+
 // VariantCastBeforeFetch is today's heuristic casting before it cracks a
 // fetch land whose land enters untapped, as before #6903
 // (Config.FetchBeforeCasts false), seated as `heuristic-castbeforefetch`.
@@ -2747,6 +2755,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
 	case NoRampFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRampFirst}, nil
+	case OldBottomsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldBottoms}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -3328,7 +3338,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst:
+	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantOldBottoms:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -4625,6 +4635,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoRampFirst:
 		h := heuristic.DefaultConfig()
 		h.RampFirstEarly = false
+		opt.Heuristic = &h
+	case VariantOldBottoms:
+		h := heuristic.DefaultConfig()
+		h.OpeningBottom = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()

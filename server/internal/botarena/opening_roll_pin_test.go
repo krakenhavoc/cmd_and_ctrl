@@ -198,6 +198,16 @@ import (
 // is held the same way, so the first declared attack moves from move 601
 // to 627; the opening is the 626 lines before it.
 //
+// Config.OpeningBottom (#3615): the London mulligan's bottom pick is
+// priced by the hand it keeps. Seed 31 plays the same 347 moves to the
+// same turn 9 and bottoms the same Lightning Bolt at move 4; only the
+// reason logged with that pick changes ("bottom what the opening needs
+// least" where it was "name the worst, keep the rest"), and the digest
+// reads it. Seeds 1503 and 107 are unchanged. Checked by diffing the
+// move logs with the arena's `heuristic-oldbottoms` seats, which give
+// the same moves once the seat names and the logged reasons are read the
+// same.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -239,7 +249,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 347, turns: 9, winner: -1, digest: "51e031dc3aee5f5e024c6a88161b32cb0c26205e9291ed0a05834baf4758ed9e",
+			moves: 347, turns: 9, winner: -1, digest: "2fe45c88b2b33de082d21fdbf218742437eb7880824ffc4952d0aa8dbcec3c9a",
 		},
 		{
 			name: "four heuristic seats to a winner",

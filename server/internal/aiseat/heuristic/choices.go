@@ -637,6 +637,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.valueTakenFromOutside(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from outside the game"
 		}
+		// The London mulligan's bottom pick prices the hand it keeps as
+		// a whole (opening_bottom.go).
+		if v, ok := p.openingBottomValue(st, ch, cp.CardIDs); ok {
+			return v, "bottom what the opening needs least"
+		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
 			return v, "name the worst, keep the rest"
 		}
