@@ -365,7 +365,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6572: the clause helps what it picks (Bristly Bill's +1/+1
 		// counter), so it goes to the bot's own permanent
 		// (beneficial_pick.go).
-		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && ch.PickTarget.Beneficial {
+		// #7098: a +1/+1 counter clause declared neither way is read
+		// from its wording (counter_picks.go).
+		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && (ch.PickTarget.Beneficial || st.undeclaredCounterPick(p.cfg, ch)) {
 			return st.beneficialPickValueText(p.cfg, targets, p.beneficialRepeats(st, ch.Source), st.ownPickText(ch), p.cfg.PriceOwnPickGain), "pick target: give it to our own"
 		}
 		// #6699: a destroy does nothing to an indestructible permanent

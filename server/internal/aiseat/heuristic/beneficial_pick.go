@@ -77,7 +77,7 @@ func (p *Policy) noteBeneficialPick(st *state, moves []legal.Move, d aiseat.Deci
 		return
 	}
 	// #6895: a pick among its own creatures counts toward the same limit.
-	if !ch.PickTarget.Beneficial && !(p.cfg.PriceOwnPickGain && !ch.PickTarget.Harmful && st.ownPickAllMine(ch)) {
+	if !ch.PickTarget.Beneficial && !st.undeclaredCounterPick(p.cfg, ch) && !(p.cfg.PriceOwnPickGain && !ch.PickTarget.Harmful && st.ownPickAllMine(ch)) {
 		return
 	}
 	if p.benefitsThisTurn == nil {
