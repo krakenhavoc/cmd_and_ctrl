@@ -216,6 +216,9 @@ func (st *state) spellKeepValue(cfg Config, c *protocol.CardView, sources int, w
 	default:
 		v = cfg.DiscardSpellPerMana * float64(manaValue(c.ManaCost, 0))
 	}
+	// #6924 (passing_damage.go): an answer to the Alexios the bot holds
+	// is worth the damage Alexios will deal it.
+	v = max(v, st.passingAnswerKeep(cfg, c))
 	if short := st.manaShort(c, sources, without); short > 0 {
 		v *= math.Pow(cfg.DistanceDiscount, float64(short))
 	}
