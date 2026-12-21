@@ -574,43 +574,79 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 		var nextPlan tapPlan
 		var nextScore heldScore
 		var nextThrift heldThrift
-		var nextOut uuid.UUID
+		var nextOut []uuid.UUID
 		for _, e := range best {
-			if tries >= heldSearchCap {
-				break
-			}
 			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
 			if full, named := excluded[e.CardID]; named && !full {
 				continue
 			}
-			tries++
-			ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+1)
-			for id, full := range excluded {
-				ex[id] = full
+			// tapaudit8: permanents of one name are one choice, as in the
+			// swap below. Leaving out one of two Forests lets the planner
+			// take the other, which scores the same, so a Simic Growth
+			// Chamber that pays {G}{U} alone was never reached. The second
+			// try leaves the permanent's unplanned twins out with it.
+			outs := [][]uuid.UUID{{e.CardID}}
+			if twins := g.unplannedTwinsLocked(e.CardID, best, sources, excluded, left); len(twins) > 0 {
+				outs = append(outs, append([]uuid.UUID{e.CardID}, twins...))
 			}
-			for id := range left {
-				ex[id] = true
-			}
-			ex[e.CardID] = true
-			alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
-			if !ok {
-				continue
-			}
-			sc, th := j.judge(alt, sources)
-			if !accept(sc, th) {
-				continue
-			}
-			if better(sc, th, bestScore, bestThrift) && (nextPlan == nil || better(sc, th, nextScore, nextThrift)) {
-				nextPlan, nextScore, nextThrift, nextOut = alt, sc, th, e.CardID
+			for _, out := range outs {
+				if tries >= heldSearchCap {
+					break
+				}
+				tries++
+				ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+len(out))
+				for id, full := range excluded {
+					ex[id] = full
+				}
+				for id := range left {
+					ex[id] = true
+				}
+				for _, id := range out {
+					ex[id] = true
+				}
+				alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
+				if !ok {
+					continue
+				}
+				sc, th := j.judge(alt, sources)
+				if !accept(sc, th) {
+					continue
+				}
+				if better(sc, th, bestScore, bestThrift) && (nextPlan == nil || better(sc, th, nextScore, nextThrift)) {
+					nextPlan, nextScore, nextThrift, nextOut = alt, sc, th, out
+				}
 			}
 		}
 		if nextPlan != nil {
 			best, bestScore, bestThrift = nextPlan, nextScore, nextThrift
-			left[nextOut] = true
+			for _, id := range nextOut {
+				left[id] = true
+			}
 			improved = true
 		}
 	}
 	return best, bestScore
+}
+
+// unplannedTwinsLocked is the candidates named like `id` that `plan`
+// does not tap and that are not already left out: the permanents the
+// planner takes in its place when `id` alone is left out.
+//
+// Caller must hold g.mu.
+func (g *Game) unplannedTwinsLocked(id uuid.UUID, plan tapPlan, sources []tapSource, excluded, left map[uuid.UUID]bool) []uuid.UUID {
+	name := g.sourceNameLocked(id)
+	var out []uuid.UUID
+	seen := map[uuid.UUID]bool{id: true}
+	for _, s := range sources {
+		if seen[s.CardID] || excluded[s.CardID] || left[s.CardID] || plan.hasCard(s.CardID) {
+			continue
+		}
+		seen[s.CardID] = true
+		if g.sourceNameLocked(s.CardID) == name {
+			out = append(out, s.CardID)
+		}
+	}
+	return out
 }
 
 // overshoots reports whether `plan` makes more mana than `short` asks for
