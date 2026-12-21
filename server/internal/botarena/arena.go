@@ -1236,6 +1236,15 @@ const VariantHoldLand = "holdland"
 // HoldLandContestant is an arena name only.
 const HoldLandContestant = string(tiers.Heuristic) + "-" + VariantHoldLand
 
+// VariantLandBeforePayoff is today's heuristic playing the turn's land
+// drop before a landfall payoff it casts that turn, as before #6765
+// (Config.LandfallPayoffFirst false), seated as
+// `heuristic-landbeforepayoff`.
+const VariantLandBeforePayoff = "landbeforepayoff"
+
+// LandBeforePayoffContestant is an arena name only.
+const LandBeforePayoffContestant = string(tiers.Heuristic) + "-" + VariantLandBeforePayoff
+
 // VariantXBeforeLand is today's heuristic casting an X spell before the
 // untapped land drop that would raise its X, as before #6902
 // (Config.LandBeforeX false), seated as `heuristic-xbeforeland`.
@@ -2746,6 +2755,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLateIdleRock}, nil
 	case XBeforeLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
+	case LandBeforePayoffContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforePayoff}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -3329,7 +3340,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand:
+	case VariantHoldLand, VariantXBeforeLand, VariantLandBeforePayoff:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -4624,6 +4635,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantXBeforeLand:
 		h := heuristic.DefaultConfig()
 		h.LandBeforeX = false
+		opt.Heuristic = &h
+	case VariantLandBeforePayoff:
+		h := heuristic.DefaultConfig()
+		h.LandfallPayoffFirst = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()
