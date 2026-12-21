@@ -184,3 +184,54 @@ func TestHeuristicAnswersASecretChoiceRound(t *testing.T) {
 		t.Errorf("Itazura's number: %v, want 0 on top", r)
 	}
 }
+
+// #7026, 56206 A turn 21: the last voter sees an opponent's permanent and
+// its own (a stolen Vraska) at one vote each. A vote for a third
+// permanent makes a three-way tie that exiles all three, its own
+// included; a vote for the opponent's makes it 2-1 and keeps its own.
+func TestHeuristicLastVoteDoesNotTieItsOwnPermanentIn(t *testing.T) {
+	me, caster, other := seatID(0).String(), seatID(1).String(), seatID(2).String()
+	atraxa := creature("v-atraxa", 2, "Atraxa", 2, 2)
+	insect := creature("v-insect", 2, "Dragon", 5, 5, keywords("flying"))
+	vraska := creature("v-vraska", 0, "Vraska", 8, 8)
+	opts := []protocol.PickOptionView{
+		{Label: "Atraxa", Cards: []protocol.CardView{atraxa}},
+		{Label: "Vraska", Cards: []protocol.CardView{vraska}},
+		{Label: "Dragon", Cards: []protocol.CardView{insect}},
+	}
+	vote := protocol.CouncilVoteView{
+		Controller: caster, Voter: me,
+		Options: []string{"Atraxa", "Vraska", "Dragon"}, Tally: []int{1, 1, 0}, Offered: []int{0, 1, 2},
+		Ballots: []protocol.CouncilBallotView{{Voter: caster, Option: 0}, {Voter: other, Option: 1}},
+	}
+	build := func() aiseat.Input {
+		const choiceID = "choice-ballot"
+		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
+			withBattlefield(atraxa, insect, vraska),
+			withChoice(protocol.PendingChoiceView{
+				ID: choiceID, Kind: "option_pick", Chooser: me, Reason: "a vote",
+				PickOptions: opts, CouncilVote: &vote,
+			}))
+		var moves []legal.Move
+		for i, o := range opts {
+			moves = append(moves, choiceMove(t, 0, choiceID, o.Label, map[string]any{"option_index": i}))
+		}
+		return input(0, v, moves...)
+	}
+	in := build()
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Atraxa" {
+		t.Errorf("the last voter voted for %q, want Atraxa (2-1, keeping its own Vraska)", got)
+	}
+	c := heuristic.DefaultConfig()
+	c.VoteByResult = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got == "Atraxa" {
+		t.Errorf("with VoteByResult off the bot also voted Atraxa; the test no longer shows the difference")
+	}
+	// Not the last ballot: seat 2 has not voted yet, and the old rule holds.
+	vote.Ballots = vote.Ballots[:1]
+	vote.Tally = []int{1, 0, 0}
+	in = build()
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Vraska" {
+		t.Errorf("the bot voted against its own Vraska")
+	}
+}

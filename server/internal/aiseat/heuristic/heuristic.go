@@ -1284,6 +1284,16 @@ type Config struct {
 	// its target's controller cannot pay. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-flatcounters`.
 	PriceCounterSaves bool
+	// PriceUncounterable prices a counter at a spell or ability that
+	// can't be countered (cant_be_countered on its stack item) at
+	// nothing, and declines a cast whose every pick is one
+	// (uncounterable.go, #7027). On in DefaultConfig.
+	PriceUncounterable bool
+	// VoteByResult prices the last ballot of an open vote over
+	// permanents (Council's Judgment) by what the result removes: every
+	// option with the most votes or tied for most, the bot's own counted
+	// against it (vote_result.go, #7026). On in DefaultConfig.
+	VoteByResult bool
 	// CounterBarAtMe lets a counter whose every target is an opponent's
 	// spell aimed at the bot (a sweep that costs it, a spell at it or its
 	// permanents or spells) clear PassThreshold instead of
@@ -2937,6 +2947,10 @@ func DefaultConfig() Config {
 		KeepCounterThreat:     keepCounterThreat,
 		// #6717: a counter by what it saves.
 		PriceCounterSaves: true,
+		// #7027: no counter at a spell that can't be countered.
+		PriceUncounterable: true,
+		// #7026: the last vote by the permanents its result removes.
+		VoteByResult: true,
 		// #6657: a counter at a spell aimed at the bot takes the pass bar.
 		CounterBarAtMe: true,
 		// #6676: producers before what reads them.
@@ -3637,6 +3651,8 @@ func BaselineConfig() Config {
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
 	c.PriceCounterSaves = false
+	c.PriceUncounterable = false
+	c.VoteByResult = false
 	c.CounterBarAtMe = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
