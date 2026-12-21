@@ -42,6 +42,8 @@ func init() {
 			}.Apply(ctx)
 		})
 	end.Targets = effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Not(effects.YouOwn()), effects.Creature())
+	// #7071: the pick is reanimated, whoever owns the graveyard.
+	end.Purpose = effects.ForTargets(effects.Reanimates(0))
 	effects.Register(effects.Spec{
 		OracleID:     "040e7562-239c-4186-93d1-d5f448244bab",
 		Name:         name,

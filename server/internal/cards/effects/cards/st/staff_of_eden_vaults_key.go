@@ -30,13 +30,14 @@ func init() {
 		Name:         "Staff of Eden, Vault's Key",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Staff of Eden — put target legendary permanent card from a graveyard onto the battlefield under your control", effects.ReanimateChosenUnderYourControl("Staff of Eden")),
 				effects.TargetCardInGraveyard("target legendary permanent card not named Staff of Eden, Vault's Key from a graveyard",
 					func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 						return c.IsLegendary() && c.IsPermanent() && c.Name != "Staff of Eden, Vault's Key"
 					}),
-			),
+			), effects.ForTargets(effects.Reanimates(0))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Draw a card for each permanent you control but don't own.",

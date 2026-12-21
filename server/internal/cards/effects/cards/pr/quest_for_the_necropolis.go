@@ -43,6 +43,8 @@ func init() {
 					"This ability costs {1} less to activate for each quest counter on this enchantment."),
 			},
 			Targets: effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			Purpose: effects.ForTargets(effects.Reanimates(0)),
 			Effect:  effects.GapB55PutTargetCreatureCardOntoTheBattlefield,
 		}},
 	})

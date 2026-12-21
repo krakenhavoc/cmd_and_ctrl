@@ -21,8 +21,9 @@ func init() {
 		Name:         "Pet Project",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverYouCrankThis("Pet Project", petProjectResolve),
-				effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn()))),
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverYouCrankThis("Pet Project", petProjectResolve),
+				effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn()))), effects.ForTargets(effects.Reanimates(0))),
 		},
 	})
 }

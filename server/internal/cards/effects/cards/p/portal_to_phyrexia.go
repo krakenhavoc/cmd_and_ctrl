@@ -39,11 +39,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerEdict(effects.WhenThisEnters("Portal to Phyrexia — each opponent sacrifices three creatures", portalToPhyrexiaEdict)),
-			effects.Targeting(
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtYourUpkeep("Portal to Phyrexia — put target creature card from a graveyard onto the battlefield under your control",
 					PortalToPhyrexiaReanimate),
 				effects.TargetCreatureInAnyGraveyard(),
-			),
+			), effects.ForTargets(effects.Reanimates(0))),
 		},
 	})
 }

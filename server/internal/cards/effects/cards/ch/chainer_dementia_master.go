@@ -34,6 +34,8 @@ func init() {
 			Label:   "{B}{B}{B}, Pay 3 life: Put target creature card from a graveyard onto the battlefield under your control. That creature is black and is a Nightmare in addition to its other creature types.",
 			Cost:    effects.Plus(effects.ManaCost("{B}{B}{B}"), effects.PayLife(3)),
 			Targets: effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			Purpose: effects.ForTargets(effects.Reanimates(0)),
 			Effect:  chainerReanimate,
 		}},
 		Triggered: []game.TriggeredAbility{

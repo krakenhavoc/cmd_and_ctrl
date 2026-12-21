@@ -39,9 +39,10 @@ func init() {
 				effects.TargetRevealsYouChooseDiscardAbility(effects.Or(effects.Creature(), effects.Planeswalker()), "creature or planeswalker card")),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel("The Cruelty of Gix", 2, "search your library for a card, then lose 3 life"),
 				crueltyOfGixTutor),
-			effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel("The Cruelty of Gix", 3, "reanimate a creature under your control"),
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel("The Cruelty of Gix", 3, "reanimate a creature under your control"),
 				effects.TargetCardInGraveyard("target creature card in a graveyard", effects.Creature()),
-				effects.EldestRebornReanimate),
+				effects.EldestRebornReanimate), effects.ForTargets(effects.Reanimates(0))),
 		},
 	})
 }

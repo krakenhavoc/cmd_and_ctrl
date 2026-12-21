@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}, Pay X life: Put target creature card with mana value X from an opponent's graveyard onto the battlefield under your control.",
 			Zones:   effects.VanguardZone,
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{X}"), effects.PayXLife()),
 			Targets: effects.TargetCardInGraveyard("target creature card with mana value X from an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn())).WithManaValueEqualsX(),
 			Effect: func(g *game.Game, item *game.StackItem) error {

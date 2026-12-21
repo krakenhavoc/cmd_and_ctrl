@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "af65bbf9-e328-4b8b-8caa-c6dff743867b",
 		Name:         "Too Greedily, Too Deep",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
 		Targets:      effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

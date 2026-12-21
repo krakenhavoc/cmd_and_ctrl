@@ -25,6 +25,8 @@ func init() {
 		Name:         "Rise from the Grave",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
+		// #7071: the pick is reanimated, whoever owns the graveyard.
+		Purpose: effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ids := effects.LegalTargetCardIDs(ctx)
 			if len(ids) == 0 {

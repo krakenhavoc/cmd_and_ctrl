@@ -47,6 +47,8 @@ func init() {
 				Label:   "−5: Put target creature card from a graveyard onto the battlefield under your control.",
 				Cost:    effects.LoyaltyCost(-5),
 				Targets: effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
+				// #7071: the pick is reanimated, whoever owns the graveyard.
+				Purpose: effects.ForTargets(effects.Reanimates(0)),
 				Effect:  effects.S82Mom16PutTargetOntoTheBattlefield,
 			},
 			{
