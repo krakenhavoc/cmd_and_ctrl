@@ -2101,6 +2101,15 @@ Treasure) is left out, since what it spends may be the held mana.
 `BaselineConfig()` turns it off; `heuristic-nofreebeforehold` seats
 today's heuristic without it.
 
+`Config.LoyaltyBeforeCast` (`loyalty_before_cast.go`, #7088) does the same
+before a cast. Once #7088 priced Despark's exile at an indestructible
+Purphoros as removal, the cast outranked Elspeth's +1 in
+`free-before-hold-09be7838-1024-s1`. When the decision is an instant or
+a sorcery that declares no sweep, the best plus loyalty ability with no mana cost above
+`PassThreshold` goes first, and the next window offers the cast again. A
+minus ability is left to the ranking, and so are a sweep, which would kill
+a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off.
+
 ### A creature's enters removal (#7040, S75)
 
 `Config.PriceEnterRemoval` (`enter_removal.go`). Ravenous Chupacabra's and

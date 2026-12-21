@@ -1502,6 +1502,12 @@ type Config struct {
 	// mana and the walker is not skipped for the turn. Off (the baseline
 	// and the arena's `heuristic-nofreebeforehold`) the pass stands.
 	FreeBeforeHold bool
+	// LoyaltyBeforeCast activates the best free plus loyalty ability
+	// before an instant or a sorcery that declares no sweep in the bot's
+	// own sorcery-speed window (loyalty_before_cast.go, #7088): Elspeth's
+	// +1 before Despark. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-loyaltyaftercast`.
+	LoyaltyBeforeCast bool
 	// PriceEnterRemoval prices a creature whose enters trigger removes a
 	// creature an opponent controls (Ravenous Chupacabra, Lamentation)
 	// with that removal, on a cast and on an encore or unearth
@@ -3273,6 +3279,8 @@ func DefaultConfig() Config {
 		PriceResolutionLife: true,
 		// #7060: a loyalty ability is not skipped for a hold.
 		FreeBeforeHold: true,
+		// #7088: a free plus ability before a cast.
+		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -4035,6 +4043,7 @@ func BaselineConfig() Config {
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
 	c.FreeBeforeHold = false
+	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
@@ -4715,6 +4724,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
 		// #7060 (free_before_hold.go): a loyalty ability spends none of
 		// the held mana, so it is made before the hold's pass.
+		d, plan = d2, nil
+	} else if d2, ok := p.loyaltyBeforeCast(st, in.Moves, d); ok {
+		// #7088 (loyalty_before_cast.go): a free plus ability before a
+		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)

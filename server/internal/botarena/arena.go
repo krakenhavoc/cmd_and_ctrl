@@ -341,6 +341,15 @@ const VariantNoRemovalPicks = "noremovalpicks"
 // NoRemovalPicksContestant is an arena name only.
 const NoRemovalPicksContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalPicks
 
+// VariantLoyaltyAfterCast lets a cast outrank a free plus loyalty
+// ability in the bot's own main phase, as before #7088's follow-on
+// (Config.LoyaltyBeforeCast false), seated as
+// `heuristic-loyaltyaftercast`.
+const VariantLoyaltyAfterCast = "loyaltyaftercast"
+
+// LoyaltyAfterCastContestant is an arena name only.
+const LoyaltyAfterCastContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyAfterCast
+
 // VariantNoWastedTargets disables only #3615's price of an instant's
 // or a sorcery's pick that removes nothing: an indestructible permanent,
 // or one picked twice (Config.PriceWastedTargets false), seated as
@@ -2534,6 +2543,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFlickers}, nil
 	case NoRemovalPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
+	case LoyaltyAfterCastContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3268,6 +3279,8 @@ func knownVariant(v string) bool {
 	case VariantNoFlickers:
 		return true
 	case VariantNoRemovalPicks:
+		return true
+	case VariantLoyaltyAfterCast:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4173,6 +4186,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.ExileIgnoresIndestructible = false
 		h.StackShrinkPicks = false
 		h.PriceFlickers = false
+		opt.Heuristic = &h
+	case VariantLoyaltyAfterCast:
+		h := heuristic.DefaultConfig()
+		h.LoyaltyBeforeCast = false
 		opt.Heuristic = &h
 	case VariantNoWastedTargets:
 		h := heuristic.DefaultConfig()
