@@ -8980,6 +8980,48 @@ removes a clearly wrong decision: `judged-5326aac5-1279-s1` (Inkcaster)
 and `judged-ce3bcbc2-2149-s2` (Dusty Parlor) now pass. There is no
 regression in the suite.
 
+### Omo, the partner tutor and a second stun (#7098, #7099)
+
+What #7098's first slice left, and the stun window of #7099. Omo, Queen
+of Vesuva's two everything-counter clauses and the shared partner-with
+"target player" (Ukkima, Cazur and every other "Partner with" card) are
+now declared `Beneficial` in the catalog. The three judged positions'
+frozen views carry the declaration (additive), as
+`judged-dc5224ba-1038-s3` carries Teferi's. Both policies read a
+declaration, so it has no switch. Two switches go with it:
+
+- `Config.BeneficialLandsSkipCreatures` (`beneficial_pick.go`): a
+  Beneficial pick whose own clause picks a land and no creature ranks a
+  land that is also a creature (Forest Dryad) below the bot's other
+  lands, since the counter goes when the creature dies. Without it Omo's
+  counter went on Forest Dryad in `judged-b4b51b43-505-s1`. Off, the
+  arena's `heuristic-landpickcreatures`.
+- `Config.StunSkipsStunned` (`stun_picks.go`): a tap-and-stun trigger of
+  the bot's own prices an opposing creature already tapped with a stun
+  counter at nothing. Under its own stun lock (Fear of Sleep Paralysis's
+  static row), a stun is priced as removal with no commander discount, so
+  the lock goes on Yuriko, not a summoning-sick Morbid Opportunist. Off,
+  the arena's `heuristic-restun`.
+
+`judged-b4b51b43-505-s1` (Omo), `judged-6262457a-1499-s3` (Ukkima),
+`judged-ecaf6e2e-1531-s3` (Cazur) and `judged-694b0452-2110-s0` (the
+stun) pass and leave `known-misses.txt`. `TestABeneficialLandPickSkipsACreatureLand`,
+`TestAStunUnderTheLockSkipsTheStunnedAndLocksTheCommander`,
+`TestAStunSkipsACreatureAlreadyStunned` and `TestPicks1ClausesAreBeneficial`
+reproduce the old picks.
+
+| measurement | tables | seeds | games | result |
+|---|---|---|---:|---|
+| head to head against `heuristic-restun` | precon DSC (Fear of Sleep Paralysis) | 110000–110023 | 48 | 25 / 48, 52.1% (38.3–65.5), Elo +14; pairs 1 / 0 / 23 split |
+| head to head against `heuristic-landpickcreatures` | precon M3C (Omo) | 110100–110123 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0; every deal split |
+| against the pin, with the change | precon | 110300–110303 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 8 / 2 / 14 split |
+| against the pin, `feat/bot-r11-judged17-1` without the change | precon | 110300–110303 | 48 | 30 / 18, the same winner in all 48 games (7 end on another turn) |
+
+The games cannot tell it from noise: the picks are rare. It is kept
+because it removes clearly wrong decisions. On develop `ae5257a38` the
+suite goes from 991 to 995 of 1132 (judged 632 to 636 of 773), with no
+new miss.
+
 ## A loyalty ability before a hold: two judged16 positions (#7060, S75)
 
 `Config.FreeBeforeHold` (`free_before_hold.go`, described in
