@@ -1,0 +1,253 @@
+package heuristic
+
+import (
+	"math"
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// opening_bottom.go is Config.OpeningBottom: which cards a keep after a
+// mulligan puts on the bottom of the library (CR 103.5, ADR 0168's
+// London mulligan).
+//
+// The pick is a choose_cards over the bot's own hand, and before this it
+// went through valueKeptInHand, the discard's per-card price. That price
+// has no opening in it: with no mana source on the battlefield every land
+// keeps DiscardLandFloor, and a mana rock keeps its board price,
+// ManaSource (1.00), below every creature and every spell's price. So the
+// bot put its ramp on the bottom: Thought Vessel under Myr Battlesphere
+// (seed 123007), Talisman of Hierarchy under Spawning Pit (123071), Three
+// Visits under Abrade (123173). And a hand with too many lands kept them
+// all, since each land was worth the floor whatever the others were.
+//
+// With the switch on, the answer is priced by the hand it keeps as a
+// whole:
+//
+//   - The kept lands that make mana by themselves (makesManaAlone) come
+//     first. Up to openingLandsWanted of them keep DiscardLandFloor each,
+//     the next one half of it, and any beyond that, or any land that
+//     makes no mana alone past the wanted count, a surplus land's
+//     landWantedValue.
+//   - Each colour the kept spells' pips need and the kept lands and
+//     ramp make is worth openingColourCover: bottoming the only black
+//     source of a black hand costs that.
+//   - A mana rock, mana creature or land search the kept lands can cast
+//     by the turn after the kept lands run out (openingRamp) keeps at
+//     least DiscardLandFloor: in a Commander opening it is a land drop.
+//     Only the cheapest one does; a second keeps at least half of it
+//     (seed 123051 kept Cursed Mirror beside Arcane Signet and bottomed
+//     Path to Exile at the full floor).
+//   - Every other spell keeps its handKeepValue, discounted again for
+//     each mana more it is short when only the kept lands count as
+//     future land drops: the discard's price counts the land going to
+//     the bottom.
+//
+// Off is valueKeptInHand's per-card price, as before; BaselineConfig and
+// the arena's `heuristic-oldbottoms` turn it off.
+
+// openingColourCover is what a kept hand's lands and ramp making a colour
+// its spells need is worth, per colour.
+const openingColourCover = 0.5
+
+// openingLandsWanted is how many lands a kept hand of n cards keeps at
+// full price: four in a six-card hand, three in a five, two in a
+// smaller one. A Commander opening wants its fourth land for the
+// commander; past these the next land keeps half and the rest are
+// surplus.
+func openingLandsWanted(n int) int {
+	switch {
+	case n >= 6:
+		return 4
+	case n == 5:
+		return 3
+	}
+	return 2
+}
+
+// isOpeningBottom reports whether ch is the London mulligan's bottom
+// pick over the bot's own hand: a choose_cards to the bottom of the
+// library while the mulligans are open.
+func (st *state) isOpeningBottom(ch *protocol.PendingChoiceView) bool {
+	return ch != nil && ch.ChooseDestination == chooseLibraryBottom && st.view != nil &&
+		st.view.MulligansOpen && st.seat != nil && ch.FromPlayer == st.me
+}
+
+// chooseLibraryBottom is game.ChooseLibraryBottom on the wire: the named
+// cards go to the bottom of their owner's library.
+const chooseLibraryBottom = "library_bottom"
+
+// openingBottomValue scores one answer to the London mulligan's bottom
+// pick by the hand it keeps. The second return is false when the switch
+// is off or the prompt is not that pick.
+func (p *Policy) openingBottomValue(st *state, ch *protocol.PendingChoiceView, named []string) (float64, bool) {
+	if !p.cfg.OpeningBottom || !st.isOpeningBottom(ch) {
+		return 0, false
+	}
+	hand := st.seatHand()
+	held := make(map[string]bool, len(hand))
+	for i := range hand {
+		held[hand[i].InstanceID] = true
+	}
+	for i := range ch.Options {
+		if !held[ch.Options[i].InstanceID] {
+			return 0, false
+		}
+	}
+	var lands, spells []*protocol.CardView
+	for i := range hand {
+		c := &hand[i]
+		if slices.Contains(named, c.InstanceID) {
+			continue
+		}
+		if isLand(c) {
+			lands = append(lands, c)
+		} else {
+			spells = append(spells, c)
+		}
+	}
+	return p.openingKeepValue(st, lands, spells), true
+}
+
+// openingKeepValue is the worth of keeping lands and spells as an
+// opening hand (openingBottomValue's price).
+func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView) float64 {
+	cfg := p.cfg
+	// The lands that make mana alone rank first.
+	slices.SortStableFunc(lands, func(a, b *protocol.CardView) int {
+		ma, mb := makesManaAlone(a), makesManaAlone(b)
+		switch {
+		case ma && !mb:
+			return -1
+		case mb && !ma:
+			return 1
+		}
+		return 0
+	})
+	manaLands := 0
+	for _, l := range lands {
+		if makesManaAlone(l) {
+			manaLands++
+		}
+	}
+	want := openingLandsWanted(len(lands) + len(spells))
+	surplus := st.landWantedValue(cfg, cfg.LandsWanted)
+	var v float64
+	for i, l := range lands {
+		switch {
+		case !makesManaAlone(l) && i >= want:
+			v += surplus
+		case i < want:
+			v += cfg.DiscardLandFloor
+		case i == want:
+			v += cfg.DiscardLandFloor / 2
+		default:
+			v += surplus
+		}
+	}
+	// What the kept mana makes: the lands, and the ramp they cast.
+	makes := map[string]bool{}
+	wild := false
+	for _, l := range lands {
+		if !makesManaAlone(l) {
+			continue
+		}
+		colors := producedColors(l)
+		if len(colors) == 0 && !colorlessOnly(l) {
+			wild = true
+		}
+		for k := range colors {
+			makes[k] = true
+		}
+	}
+	need := map[string]bool{}
+	sources := st.manaSources()
+	// The cheapest ramp keeps a land drop's price; a second piece
+	// keeps half of it, since the first already makes the mana.
+	slices.SortStableFunc(spells, func(a, b *protocol.CardView) int {
+		return manaValue(a.ManaCost, 0) - manaValue(b.ManaCost, 0)
+	})
+	ramps := 0
+	for _, c := range spells {
+		kv := st.handKeepValue(cfg, c)
+		// handKeepValue counts every land in hand as a future drop;
+		// the bottomed ones are not.
+		if extra := keptShort(st, c, lands, sources) - st.manaShort(c, sources, ""); extra > 0 && cfg.DiscardByDistance {
+			kv *= math.Pow(cfg.DistanceDiscount, float64(extra))
+		}
+		if openingRamp(c, lands, manaLands) {
+			floor := cfg.DiscardLandFloor
+			if ramps > 0 {
+				floor /= 2
+			}
+			ramps++
+			kv = max(kv, floor)
+			for k := range producedColors(c) {
+				makes[k] = true
+			}
+		}
+		v += kv
+		for k := range colorPips(c.ManaCost) {
+			need[k] = true
+		}
+	}
+	for k := range need {
+		if wild || makes[k] {
+			v += openingColourCover
+		}
+	}
+	return v
+}
+
+// openingRamp reports whether c is ramp the kept lands cast early: a
+// nonland card that nets mana every turn (repeatableMana: a rock, a
+// Signet or a dork), a spell that puts lands onto the battlefield, or a
+// permanent with an ability row that does (Sakura-Tribe Elder), whose
+// mana value is at most the kept lands that make mana plus one and
+// whose coloured pips those lands cover.
+func openingRamp(c *protocol.CardView, lands []*protocol.CardView, manaLands int) bool {
+	if c == nil || isLand(c) || c.ManaCost == "" || manaValue(c.ManaCost, 0) > manaLands+1 {
+		return false
+	}
+	if repeatableMana(c) <= 0 && (c.Purpose == nil || c.Purpose.Lands <= 0) && !landSearchRow(c) {
+		return false
+	}
+	pay := make([]protocol.CardView, 0, len(lands)+1)
+	for _, l := range lands {
+		pay = append(pay, *l)
+	}
+	pay = append(pay, *c)
+	return castableBy(pay, -1, true)
+}
+
+// keptShort is manaShort with only the kept lands counted as future
+// drops: how many mana c is short with the sources on the battlefield
+// and the lands the keep holds.
+func keptShort(st *state, c *protocol.CardView, lands []*protocol.CardView, sources int) int {
+	colors := map[string]int{}
+	for _, l := range lands {
+		for k := range producedColors(l) {
+			colors[k]++
+		}
+	}
+	short := manaValue(c.ManaCost, 0) - sources - len(lands)
+	have := st.colorSources()
+	colorShort := 0
+	for k, n := range colorPips(c.ManaCost) {
+		if gap := n - have[k] - colors[k]; gap > 0 {
+			colorShort += gap
+		}
+	}
+	return max(short, colorShort, 0)
+}
+
+// landSearchRow reports whether one of c's ability rows declares that it
+// puts lands onto the battlefield: Sakura-Tribe Elder's sacrifice.
+func landSearchRow(c *protocol.CardView) bool {
+	for i := range c.AbilityRows {
+		if pr := c.AbilityRows[i].Purpose; pr != nil && pr.Lands > 0 {
+			return true
+		}
+	}
+	return false
+}

@@ -2477,6 +2477,31 @@ dork or land search its lands can cast on the free mulligan; see
 [bot-testing.md](bot-testing.md#openings-and-mulligans-round-11-6702)
 for why it stays off.
 
+### Which cards a keep puts on the bottom (#3615)
+
+After the free mulligan a keep puts a card on the bottom for each
+further mulligan (CR 103.5, ADR 0168). The pick is a choose_cards over
+the bot's own hand, and it went through the discard's per-card price
+(`valueKeptInHand`). That price has no opening in it: with nothing on
+the battlefield every land keeps `DiscardLandFloor`, and a mana rock
+keeps `ManaSource` (1.00), below any creature or spell. So the bot put
+its ramp on the bottom (Thought Vessel under Myr Battlesphere, a Simic
+Signet, Commander's Sphere, Mind Stone, Three Visits), and a hand with
+too many lands kept all of them.
+
+`Config.OpeningBottom` (`opening_bottom.go`, on; off in
+`BaselineConfig` and the arena's `heuristic-oldbottoms`) prices each
+answer by the hand it keeps as a whole, while the mulligans are open:
+the kept lands that make mana by themselves keep `DiscardLandFloor` up
+to four in a six-card hand (three in a five, two below), the next one
+half of it and the rest a surplus land's price; each colour the kept
+spells need and the kept lands or ramp make is worth 0.5; the cheapest
+rock, dork, Signet or land search the kept lands cast by the turn after
+they run out keeps at least `DiscardLandFloor` (a second one half of
+it); and every other spell keeps its discard price, discounted again for
+the land drops the bottomed lands no longer give it. The measurement is
+in [bot-testing.md](bot-testing.md#opening-audit-mulligans-the-bottom-and-turns-13-3615-s75).
+
 ### Which land a search takes (#2677)
 
 A library search scores each answer by `cardValue`, and every land is

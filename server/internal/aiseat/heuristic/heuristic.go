@@ -2418,6 +2418,14 @@ type Config struct {
 	// land triggers it (landfall_first.go, #6765). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-landbeforepayoff`.
 	LandfallPayoffFirst bool
+	// OpeningBottom prices the London mulligan's bottom pick (CR 103.5)
+	// by the hand it keeps as a whole: the lands it wants, the colours
+	// its spells need, and its ramp kept as a land drop
+	// (opening_bottom.go). Off, each card keeps the discard's price, and
+	// the bot put its mana rocks and land searches on the bottom. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-oldbottoms`.
+	OpeningBottom bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -3849,6 +3857,8 @@ func DefaultConfig() Config {
 		RampFirstEarly: true,
 		// #6765: a landfall payoff before the land drop.
 		LandfallPayoffFirst: true,
+		// The London mulligan's bottom keeps the opening's ramp.
+		OpeningBottom: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -4528,6 +4538,7 @@ func BaselineConfig() Config {
 	c.LandBeforeX = false
 	c.RampFirstEarly = false
 	c.LandfallPayoffFirst = false
+	c.OpeningBottom = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
