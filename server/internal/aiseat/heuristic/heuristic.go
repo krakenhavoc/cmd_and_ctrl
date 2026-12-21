@@ -188,6 +188,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-upkeepactivations`.
 	ActivationsWaitForMain bool
+	// WaitPastTriggers holds WaitForMain's casts and activations in the
+	// bot's own upkeep and draw step when the stack holds only triggered
+	// abilities that target nothing, as with an empty stack (waitmain.go,
+	// #6719). Off (BaselineConfig and the arena's
+	// `heuristic-answerstriggers`) such a stack is a window to cast in, as
+	// before.
+	WaitPastTriggers bool
 	// HoldInstantRemoval keeps an instant that removes an opposing
 	// creature for an opponent's turn when casting it now clears no
 	// blocker for this turn's attack (hold_removal.go, #6596): it waits
@@ -3281,6 +3288,8 @@ func DefaultConfig() Config {
 		CastWaitsForOwnLandSearch: true,
 		// #6700: an activation that costs mana waits for the main phase.
 		ActivationsWaitForMain: true,
+		// #6719: untargeted triggers on the stack leave nothing to answer.
+		WaitPastTriggers: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// #6642: the lookahead's shape, used only with Lookahead on.
@@ -3909,6 +3918,7 @@ func BaselineConfig() Config {
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false
+	c.WaitPastTriggers = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -4119,6 +4129,9 @@ type state struct {
 	// its main phase, where the mana it
 	// spends is the mana its main phases would have (#2457, waitmain.go).
 	beforeMyMain bool
+	// pastTriggers is the same step with only untargeted triggered
+	// abilities on the stack (waitmain.go, Config.WaitPastTriggers).
+	pastTriggers bool
 	// dying caches dyingAnyway per permanent for this decision (ADR
 	// 0126 §7, sacrifice.go).
 	dying map[string]float64
@@ -4273,6 +4286,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	// live upkeep or draw step always has steps still to come.
 	st.beforeMyMain = stackEmpty && st.myTurn && (st.step == "upkeep" || st.step == "draw") &&
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
+	st.pastTriggers = pastTriggers(v, st.myTurn, st.step)
 	p.noteLibrary(st)
 	p.noteEnterPayoffs(st)
 	return st
@@ -4568,7 +4582,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if (!isSink || p.oneShotCounters(st, moves[i])) && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
-		if isSink && st.beforeMyMain {
+		if isSink && p.beforeMain(st) {
 			// #4559: the bot's own upkeep and draw step are not a spend
 			// window for a sink either (waitmain.go's premise): the same
 			// activation is on offer in the main phase, where it goes after

@@ -1989,6 +1989,15 @@ const VariantUpkeepActivations = "upkeepactivations"
 // UpkeepActivationsContestant is an arena name only.
 const UpkeepActivationsContestant = string(tiers.Heuristic) + "-" + VariantUpkeepActivations
 
+// VariantAnswersTriggers is today's heuristic casting in its own upkeep or
+// draw step in response to triggered abilities that target nothing, as
+// before #6719 (Config.WaitPastTriggers false), seated as
+// `heuristic-answerstriggers`.
+const VariantAnswersTriggers = "answerstriggers"
+
+// AnswersTriggersContestant is an arena name only.
+const AnswersTriggersContestant = string(tiers.Heuristic) + "-" + VariantAnswersTriggers
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -2222,6 +2231,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-notriggertargets` (#6679) is one too.
 // `heuristic-freexlife` (#6711) is one too.
 // `heuristic-upkeepactivations` (#6700) is one too.
+// `heuristic-answerstriggers` (#6719) is one too.
 // `heuristic-castonownstack` (#6696) is one too.
 // `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
@@ -2670,6 +2680,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLibraryClock}, nil
 	case UpkeepActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
+	case AnswersTriggersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAnswersTriggers}, nil
 	case CastOnOwnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
 	case CastOnOwnFetchContestant:
@@ -3196,6 +3208,8 @@ func knownVariant(v string) bool {
 	case VariantNoLibraryClock:
 		return true
 	case VariantUpkeepActivations:
+		return true
+	case VariantAnswersTriggers:
 		return true
 	case VariantCastOnOwnStack:
 		return true
@@ -4551,6 +4565,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantUpkeepActivations:
 		h := heuristic.DefaultConfig()
 		h.ActivationsWaitForMain = false
+		opt.Heuristic = &h
+	case VariantAnswersTriggers:
+		h := heuristic.DefaultConfig()
+		h.WaitPastTriggers = false
 		opt.Heuristic = &h
 	case VariantCastOnOwnStack:
 		h := heuristic.DefaultConfig()
