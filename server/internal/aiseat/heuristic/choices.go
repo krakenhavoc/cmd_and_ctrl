@@ -859,6 +859,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may: decline, stop the loop"
 		}
+		// #7049: a "you may pay" of the bot's own that copies its stack
+		// is declined once that stack is deep (optional_loop.go).
+		if why, ok := p.ownPaidLoopSpent(st, ch); ok {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, why
+			}
+			return 1, why
+		}
 		// ADR 0197 §10 (#2731): a "you may" whose own ability says the
 		// "yes" would not help on this board (Arni Brokenbrow's set
 		// would not raise its base power) is declined.

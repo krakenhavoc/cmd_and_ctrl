@@ -1445,6 +1445,14 @@ const VariantNoCountedDrawsLast = "nocounteddrawslast"
 // NoCountedDrawsLastContestant is an arena name only.
 const NoCountedDrawsLastContestant = string(tiers.Heuristic) + "-" + VariantNoCountedDrawsLast
 
+// VariantNoPaidLoopStop is today's heuristic paying its own "you may pay"
+// however deep its stack (Config.StopPaidLoops off, #7049), seated as
+// `heuristic-nopaidloopstop`.
+const VariantNoPaidLoopStop = "nopaidloopstop"
+
+// NoPaidLoopStopContestant is an arena name only.
+const NoPaidLoopStopContestant = string(tiers.Heuristic) + "-" + VariantNoPaidLoopStop
+
 // VariantKeepOneLand is today's heuristic keeping a one-land six at the
 // stop, as before #6702's second slice (Config.MulliganOneLandTo 0),
 // seated as `heuristic-keeponeland`.
@@ -2518,6 +2526,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderEngine}, nil
 	case NoCountedDrawsLastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCountedDrawsLast}, nil
+	case NoPaidLoopStopContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPaidLoopStop}, nil
 	case KeepOneLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
 	case NoHandFlashbackContestant:
@@ -3053,7 +3063,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
 		return true
-	case VariantNoCommanderEngine, VariantNoCountedDrawsLast:
+	case VariantNoCommanderEngine, VariantNoCountedDrawsLast, VariantNoPaidLoopStop:
 		return true
 	case VariantNoHandFlashback, VariantNoHandRecast, VariantNoBogDredge:
 		return true
@@ -4348,6 +4358,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCountedDrawsLast:
 		h := heuristic.DefaultConfig()
 		h.PlanCountedDrawsLast = false
+		opt.Heuristic = &h
+	case VariantNoPaidLoopStop:
+		h := heuristic.DefaultConfig()
+		h.StopPaidLoops = false
 		opt.Heuristic = &h
 	case VariantKeepOneLand:
 		h := heuristic.DefaultConfig()

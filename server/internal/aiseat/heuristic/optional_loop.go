@@ -51,6 +51,49 @@ func mayKey(ch *protocol.PendingChoiceView) string {
 	return ch.Source
 }
 
+// paidLoopStack is how many of the bot's own items on the stack make a
+// further "you may pay" of its own worthless (Config.StopPaidLoops). A
+// payment that copies the bot's spells and abilities (Ulalek, Fused
+// Atrocity) adds one copy per item already there, and each copy can
+// trigger the payment again, so each yes doubles the stack (#7049: 5 →
+// 11 → 20 → 33 → 64 → … → 29,967 in fourteen payments, which no game
+// resolves within its wall). Past this many the copies add nothing the
+// table will see resolve, so the payment is declined.
+const paidLoopStack = 32
+
+// ownStackItems counts the stack items the bot controls.
+func (st *state) ownStackItems() int {
+	n := 0
+	for i := range st.view.StackItems {
+		if st.view.StackItems[i].Controller == st.me {
+			n++
+		}
+	}
+	return n
+}
+
+// ownPaidLoopSpent reports whether a "you may pay" of the bot's own
+// permanent should be declined as a loop (Config.StopPaidLoops): its own
+// stack already holds paidLoopStack items, or it has paid this same
+// prompt optionalLoopCap times this turn. An opponent's tax and an
+// "any player may pay" offer are not the bot's loop to stop.
+func (p *Policy) ownPaidLoopSpent(st *state, ch *protocol.PendingChoiceView) (string, bool) {
+	if !p.cfg.StopPaidLoops || ch == nil || ch.Kind != choicePayUnless || ch.Chooser != st.me || ch.AnyPlayerOffer != nil {
+		return "", false
+	}
+	src := st.bf[ch.Source]
+	if src == nil || src.Controller != st.me {
+		return "", false
+	}
+	if st.ownStackItems() >= paidLoopStack {
+		return "pay: my stack is deep enough, more copies add nothing", true
+	}
+	if h := p.mayYesThisTurn; h != nil && h.seat == st.me && h.turn == st.turn && h.counts[mayKey(ch)] >= optionalLoopCap {
+		return "pay: stop the loop, paid too often this turn", true
+	}
+	return "", false
+}
+
 // optionalLoopSpent reports whether the policy already said yes to this
 // trigger prompt optionalLoopCap times this turn.
 func (p *Policy) optionalLoopSpent(st *state, ch *protocol.PendingChoiceView) bool {
@@ -70,12 +113,15 @@ func (p *Policy) noteMayYes(st *state, moves []legal.Move, d aiseat.Decision) {
 	if h := p.mayYesThisTurn; h != nil && (h.seat != st.me || h.turn != st.turn) {
 		p.mayYesThisTurn = nil
 	}
-	if !p.cfg.StopOptionalLoops || d.Index < 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindChoice {
+	if !(p.cfg.StopOptionalLoops || p.cfg.StopPaidLoops) || d.Index < 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindChoice {
 		return
 	}
 	cp := decode[choiceParams](moves[d.Index].Params)
 	ch := st.choices[cp.ChoiceID]
-	if ch == nil || ch.Kind != choiceTriggerPrompt || cp.Apply == nil || !*cp.Apply {
+	if ch == nil || cp.Apply == nil || !*cp.Apply {
+		return
+	}
+	if !(ch.Kind == choiceTriggerPrompt && p.cfg.StopOptionalLoops) && !(ch.Kind == choicePayUnless && p.cfg.StopPaidLoops) {
 		return
 	}
 	if p.mayYesThisTurn == nil {

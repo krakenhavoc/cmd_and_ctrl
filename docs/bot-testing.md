@@ -8356,3 +8356,39 @@ none of the changed cards; replayed alone twice with `--parallel 1`, that
 deal gives the same winners and turns for both builds, so it is
 run-to-run variation under `--parallel 2`. The change is kept for the
 judged decisions it fixes, with no regression in the games or the suite.
+
+## An own copy loop stopped by the stack it has built (#7049, S75)
+
+`Config.StopPaidLoops` (`optional_loop.go`): a "you may pay" of the bot's
+own permanent is declined once the bot already controls 32 items on the
+stack, or has paid the same prompt 25 times this turn (the trigger-prompt
+cap `StopOptionalLoops` uses). Ulalek, Fused Atrocity's {C}{C} copies
+every spell and ability its controller has on the stack; each copied
+cascade casts another Eldrazi that asks again, so each yes doubles the
+stack. On the m3c precon table at seed 60000 the bot paid fourteen times
+on turn 10 (5 → 11 → 20 → 33 → … → 29,967 items) and the game stalled.
+Past 32 the copies add nothing the game will resolve. An opponent's tax and
+an "any player may pay" offer are not the bot's loop and are not counted.
+Off in `heuristic-nopaidloopstop`. Unit tests: `paid_loop_test.go`.
+
+`boteval strength --tables 'm3c-tricky-terrain,m3c-graveyard-overdrive,m3c-eldrazi-incursion,m3c-creative-energy' --seeds 1 --seed 60000 --wall 180s`:
+with `--current heuristic-nopaidloopstop` the unswapped game is a draw at
+the wall on turn 10 (a stall); with `--current heuristic` it is won on
+turn 11, in seconds.
+
+Measured 2026-12-21 UTC on develop `eb070c56f` plus the change, the dump
+from `work/s82-cards` with its 35 `reversible_card` printings flattened,
+lockstep, rotation, turn budget 60, both seatings of every deal, Wilson
+95% intervals. The mixed tables are #3615 round 12's M1–M8 as explicit
+`--tables` lineups.
+
+| run | tables | seeds | games | result | deal pairs (current / other / split) |
+|---|---|---|---:|---|---|
+| head to head, `--baseline heuristic-nopaidloopstop` | m3c precon | 60000–60011 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0 | 0 / 0 / 12 |
+| against the pin, this change | precon (all six) | 60000–60003 | 48 | 31 / 17, 64.6% (50.4–76.6), Elo +104, no stall | 9 / 2 / 13 |
+| against the pin, develop, same deals | precon (all six) | 60000–60003 | 47 of 48 | 30 / 17; the 48th (m3c, seed 60000, unswapped) hung past its 300 s wall (#7021) and was stopped | — |
+| against the pin, this change | mixed M1–M8 | 81000–81005 | 96 | 55 / 41, 57.3% (47.3–66.7), Elo +51 | 12 / 5 / 31 |
+| against the pin, develop, same deals | mixed M1–M8 | 81000–81005 | 96 | 55 / 41, the same | 12 / 5 / 31 |
+
+The suite is unchanged (908 of 1038). The games that finish are the same;
+the change removes a stall.

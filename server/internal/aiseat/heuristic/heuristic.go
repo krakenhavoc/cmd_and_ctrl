@@ -1510,6 +1510,18 @@ type Config struct {
 	// engine's breaker never sees it (every yes is a decision and every
 	// token a new source). On in DefaultConfig; off in BaselineConfig.
 	StopOptionalLoops bool
+	// StopPaidLoops declines a "you may pay" of the bot's own permanent
+	// once the bot already controls paidLoopStack items on the stack, or
+	// has paid the same prompt optionalLoopCap times this turn
+	// (optional_loop.go, #7049). Ulalek, Fused Atrocity's {C}{C} copies
+	// every spell and ability its controller has on the stack, and each
+	// copied cascade casts another Eldrazi that asks again, so each yes
+	// doubles the stack: fourteen yeses made 29,967 items and the game
+	// stalled at its wall. Past the cap a copy adds nothing that will
+	// resolve. Off, the arena's `heuristic-nopaidloopstop`, the payment
+	// is made whenever it is payable. On in DefaultConfig; off in
+	// BaselineConfig.
+	StopPaidLoops bool
 	// DrainOthersOnly reads a death_payoff row declared
 	// death_payoff_others_only ("whenever another creature dies": Syr
 	// Konrad, #6918) as not seeing its own source's death: the drain
@@ -3004,6 +3016,7 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// A "you may" loop of its own is stopped (optional_loop.go).
 		StopOptionalLoops: true,
+		StopPaidLoops:     true,
 		// #6918: Syr Konrad does not see his own death.
 		DrainOthersOnly: true,
 		// #6895: and to the creature it helps most.
@@ -3678,6 +3691,7 @@ func BaselineConfig() Config {
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.StopOptionalLoops = false
+	c.StopPaidLoops = false
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
 	c.PriceUnpaidWard = false
