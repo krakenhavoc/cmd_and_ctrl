@@ -695,7 +695,82 @@ func (g *Game) sacrificeAloneLocked(
 			return alone
 		}
 	}
-	return plan
+	return g.fewerBesideSacrificeLocked(controller, sources, cost, xValue, wish, plan)
+}
+
+// fewerBesideSacrificeLocked is #7032: a plan that sacrifices permanents
+// and taps others beside them, where the sacrificed permanents' fuller
+// candidates pay with fewer of the others. Two Treasures under Goldspan
+// Dragon make two mana each and pay {3}{B} alone, but the plan cracked
+// each for one and tapped a Swamp; Command Tower, a Mountain and a
+// Goldspan Treasure paid {2}{R} where the Treasure's two and one land do.
+//
+// The alternatives come from the plan's own permanents only: a sacrificed
+// one may use any of its sacrifice candidates that costs nothing more (no
+// life, energy, card or table cost), every other one keeps the ability
+// the plan booked, and one of those is left out at a time. A plan that
+// pays with fewer entries is taken, and the search goes on from it. So
+// nothing is sacrificed that the plan did not sacrifice, and no source is
+// added: a Treasure stays the last resort, and a plan that pays without
+// one never reaches here. Ordering only, checked on a clone like any plan.
+func (g *Game) fewerBesideSacrificeLocked(
+	controller uuid.UUID,
+	sources []tapSource,
+	cost ParsedCost,
+	xValue int,
+	wish *autoTapWish,
+	plan tapPlan,
+) tapPlan {
+	if len(plan) < 2 {
+		return plan
+	}
+	sacrificed := map[uuid.UUID]bool{}
+	for _, e := range plan {
+		for i := range sources {
+			if sources[i].CardID == e.CardID && sources[i].Ref == e.Ref && sources[i].Sacrifices {
+				sacrificed[e.CardID] = true
+			}
+		}
+	}
+	if len(sacrificed) == 0 || len(sacrificed) == len(plan) {
+		return plan
+	}
+	pool := func(cur tapPlan, skip uuid.UUID) []tapSource {
+		booked := map[uuid.UUID]string{}
+		for _, e := range cur {
+			booked[e.CardID] = e.Ref
+		}
+		var out []tapSource
+		for i := range sources {
+			s := sources[i]
+			if sacrificed[s.CardID] {
+				clean := s.Sacrifices && !s.LeavesHand && s.Pain == 0 && s.Energy == 0 && !s.Table
+				if ref, in := booked[s.CardID]; (in && ref == s.Ref) || clean {
+					out = append(out, s)
+				}
+				continue
+			}
+			if ref, in := booked[s.CardID]; in && s.CardID != skip && ref == s.Ref {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	cur := plan
+	for improved := true; improved && len(cur) > 1; {
+		improved = false
+		for _, e := range cur {
+			if sacrificed[e.CardID] {
+				continue
+			}
+			alt, ok := g.solveTapPlanPassLocked(controller, pool(cur, e.CardID), cost, xValue, wish, false)
+			if ok && len(alt) < len(cur) {
+				cur, improved = alt, true
+				break
+			}
+		}
+	}
+	return cur
 }
 
 // widenedBesideDear reports whether the cost has a widened symbol and a
