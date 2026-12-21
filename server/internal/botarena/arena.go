@@ -1998,6 +1998,23 @@ const VariantAnswersTriggers = "answerstriggers"
 // AnswersTriggersContestant is an arena name only.
 const AnswersTriggersContestant = string(tiers.Heuristic) + "-" + VariantAnswersTriggers
 
+// VariantNoReanimateBlocker is today's heuristic pricing a reanimation
+// without the lethal commander its pick would block, as before #7071
+// (Config.ReanimateBlocksLethal false), seated as
+// `heuristic-noreanimateblocker`.
+const VariantNoReanimateBlocker = "noreanimateblocker"
+
+// NoReanimateBlockerContestant is an arena name only.
+const NoReanimateBlockerContestant = string(tiers.Heuristic) + "-" + VariantNoReanimateBlocker
+
+// VariantAuraAsBody is today's heuristic pricing a counter at an
+// opponent's Aura spell by the Aura's own body, as before #7072
+// (Config.CounterPricesAuraGrant false), seated as `heuristic-auraasbody`.
+const VariantAuraAsBody = "auraasbody"
+
+// AuraAsBodyContestant is an arena name only.
+const AuraAsBodyContestant = string(tiers.Heuristic) + "-" + VariantAuraAsBody
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -2233,6 +2250,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-upkeepactivations` (#6700) is one too.
 // `heuristic-answerstriggers` (#6719) is one too.
 // `heuristic-castonownstack` (#6696) is one too.
+// `heuristic-noreanimateblocker` (#7071) and `heuristic-auraasbody` (#7072) are too.
 // `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
@@ -2682,6 +2700,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case AnswersTriggersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAnswersTriggers}, nil
+	case NoReanimateBlockerContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoReanimateBlocker}, nil
+	case AuraAsBodyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAuraAsBody}, nil
 	case CastOnOwnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
 	case CastOnOwnFetchContestant:
@@ -3212,6 +3234,8 @@ func knownVariant(v string) bool {
 	case VariantAnswersTriggers:
 		return true
 	case VariantCastOnOwnStack:
+		return true
+	case VariantNoReanimateBlocker, VariantAuraAsBody:
 		return true
 	case VariantCastOnOwnFetch:
 		return true
@@ -4569,6 +4593,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAnswersTriggers:
 		h := heuristic.DefaultConfig()
 		h.WaitPastTriggers = false
+		opt.Heuristic = &h
+	case VariantNoReanimateBlocker:
+		h := heuristic.DefaultConfig()
+		h.ReanimateBlocksLethal = false
+		opt.Heuristic = &h
+	case VariantAuraAsBody:
+		h := heuristic.DefaultConfig()
+		h.CounterPricesAuraGrant = false
 		opt.Heuristic = &h
 	case VariantCastOnOwnStack:
 		h := heuristic.DefaultConfig()
