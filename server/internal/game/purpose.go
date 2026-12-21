@@ -120,6 +120,13 @@ type Purpose struct {
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
 	// from the target the move names.
 	LosesLifeTargetManaValue bool
+	// EntersRemovesCreature is set on a creature card whose enters
+	// trigger destroys or exiles a target creature an opponent controls,
+	// and on a graveyard row that returns it (encore, unearth): how many
+	// creatures one entering removes (#7040, Ravenous Chupacabra 1). The
+	// trigger is not the cast's own effect, so a reader prices it by the
+	// best opposing creatures it would remove.
+	EntersRemovesCreature int
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -1591,6 +1598,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
+		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,

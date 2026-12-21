@@ -246,6 +246,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 			v += p.purposeValue(st, ps, x, c, spent)
 		}
 		v += p.unpricedRiderValue(st, ps, c)
+		// #7040 (enter_removal.go): an enters trigger's removal.
+		v += p.enterRemovalValue(st, entersRemoves(c))
 	default:
 		// An instant or sorcery: no body, so its value is a mana-value
 		// proxy for whatever it does that the wire does not describe.

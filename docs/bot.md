@@ -2030,6 +2030,38 @@ Descent into Avernus's upkeep damage is priced by its own switch, below.
 `BaselineConfig()` turns the switch off; `heuristic-freelife` seats
 today's heuristic without it.
 
+### A loyalty ability before a hold (#7060, S75)
+
+`Config.FreeBeforeHold` (`free_before_hold.go`). Four rewrites keep mana
+up in the bot's own main phase by passing: `holdUp`, the plan's held
+remainder, the held flash creature or removal, and the held end-step
+draw. None asked whether another move spends none of the held mana, so a
+planeswalker's loyalty ability, which charges no mana and is sorcery
+speed (CR 606.3), was thrown away for the turn: in #3615's judged16 round
+Elspeth, Sun's Champion's +1 went unused on ten turns beside a held
+Archivist of Oghma or Sphinx's Revelation, 23 abilities in 21 windows in
+all. When the decision is one of those passes, the best loyalty ability
+that charges no mana and is priced above `PassThreshold` is activated
+first, and the next window decides the hold again. An activation with no
+mana cost that sacrifices or taps a permanent (Commander's Sphere, a
+Treasure) is left out, since what it spends may be the held mana.
+`BaselineConfig()` turns it off; `heuristic-nofreebeforehold` seats
+today's heuristic without it.
+
+### A creature's enters removal (#7040, S75)
+
+`Config.PriceEnterRemoval` (`enter_removal.go`). Ravenous Chupacabra's and
+Lamentation's "When this creature enters, destroy target creature an
+opponent controls" is a triggered row, so a cast, and since #7009 an
+encore or unearth, was priced without the removal. The card declares
+`enters_removes_creature` (1), and so does Lamentation's encore row,
+since a graveyard card carries no purpose of its own on the wire. Each
+removal is priced as a removal spell's pick on that creature
+(`targetsValue`), the best opposing creatures first, one each: a cast or
+an unearth removes one, an encore one per opponent (one per token copy).
+`BaselineConfig()` turns it off; `heuristic-noenterremoval` seats
+today's heuristic without it.
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into

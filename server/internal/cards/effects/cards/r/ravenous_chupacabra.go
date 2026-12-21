@@ -28,6 +28,8 @@ func init() {
 		Name:     "Ravenous Chupacabra",
 		// No simplification: audited against the printed text (#4092).
 		Completeness: effects.CompletenessFull,
+		// #7040: its enters trigger's removal, for the bot's cast price.
+		Purpose: game.Purpose{EntersRemovesCreature: 1},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
