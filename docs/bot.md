@@ -4720,6 +4720,44 @@ every blocker and sparing the Vampires, Austere Command's artifacts and
 enchantments) is cast as before. `BaselineConfig()` turns it off;
 `heuristic-sweepfirst` seats today's heuristic without it.
 
+### The swing that kills goes before development (#6724, S75)
+
+In A 5022 sw (#3615 round 9) Craterhoof had resolved and 30-power
+tramplers faced a seat on 12, and the bot cast Dryad of the Ilysian
+Grove, Oracle of Mul Daya and Circuitous Route first; the game ended
+before combat. With `Config.DevelopAfterKill` (on,
+`develop_after_kill.go`), in the first main phase, when the swing kills
+a seat and the bot's pick is a cast that does nothing for this combat,
+the bot plays its best land drop or goes to combat, and casts it in the
+second main phase. "Does nothing for this combat" is the kill search's
+own test, `killPieceOf` nil (no burn, drain, cast-payoff fodder, pump,
+haste body, can't-block, blocker removal or amplifier), and also: no
+sweep (that is `SweepAfterKill`), no Aura, no pick of a creature or an
+opponent's permanent, no triggered or activated row and no static row
+that reads as a pump, a keyword grant or a rule on attacks, blocks,
+damage or life (`onlyDevelops`), and, for a permanent, cast from the
+hand (the view shows no rows on a card in the command zone or the
+graveyard: The Ur-Dragon with Miirym out is cast first). A first
+version that deferred every cast lost six judged positions (Olivia's
+Wrath, Malakir Bloodwitch, Viscera Seer); this one loses none. With a
+death payoff and a sacrifice outlet on the board, or a drain or ping
+line in reach, the swing is not the turn's only kill, so nothing is
+deferred (`do-not-sacrifice-the-commander`: Night's Whisper before
+Viscera Seer drains the seat at 3). `judged-1e740b5f-1581-s0` (Alexios
+into a seat at 1, Faithless Looting's flashback first) passes with it.
+
+`Config.LandBeforeKill` (on, same file) plays the turn's untapped land
+drop before a kill line's cast. The kill search makes its line's first
+move before any land-drop rule runs, so in `judged-3472ab9b-1034-s0` the
+bot cast Craterhoof Behemoth from five Forests and a mana creature with
+a Forest in hand; with the Forest first, six Forests pay for it, and
+Llanowar Elves and Boreal Druid can attack under the +8/+8. (The judge's line,
+Birds and Arbor Elf before Hoof for X=10, taps both creatures for the
+mana and swings with six attackers instead of eight: 93 trample damage
+against 101.) `judged-d76071dc-1665-s3` passes too, on its accepted land
+drop. `BaselineConfig()` turns both off; `heuristic-nokillorder` seats
+today's heuristic without either.
+
 ### Menace past a single blocker (#6610, S75)
 
 The combat block model (`matchBlocks`, behind every "does the swing
