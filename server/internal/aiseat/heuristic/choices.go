@@ -928,6 +928,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "any player: not my combat"
 		}
+		// #7049: a "you may pay" of the bot's own on a stack its own loop
+		// has already filled (optional_loop.go).
+		if kind == choicePayUnless && p.mayPayOnDeepStack(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: the stack is a loop's already, stop it"
+			}
+			return 1, "may pay: decline, stop the loop"
+		}
 		if kind == choicePayUnless {
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).

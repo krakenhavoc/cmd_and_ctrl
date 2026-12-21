@@ -60,3 +60,60 @@ func TestOptionalLoopNotStoppedWithTheSwitchOff(t *testing.T) {
 		}
 	}
 }
+
+// #7049: Ulalek, Fused Atrocity's "you may pay {C}{C}" copies every spell
+// and ability its controller controls, copies included, so each payment
+// can double the stack. The m3c precon deal at seed 60000 paid fourteen
+// times in one turn and built 30,000 copies. The bot declines its own
+// "you may pay" once the stack already holds a loop's worth of objects.
+
+const ulalekQuestion = "Ulalek, Fused Atrocity — pay {C}{C} to copy all spells you control, then all other activated and triggered abilities you control?"
+
+// ulalekPayPrompt is Ulalek's pay prompt to seat 0 with `depth` spells on
+// the stack, each controlled by seat `spellsOf`.
+func ulalekPayPrompt(t *testing.T, p *heuristic.Policy, depth, spellsOf, sourceOf int) string {
+	t.Helper()
+	const choice = "00000000-0000-4000-8000-000007049000"
+	ulalek := creature(cardID(70), sourceOf, "Ulalek, Fused Atrocity", 2, 5)
+	items := make([]protocol.StackItemView, depth)
+	for i := range items {
+		id := fmt.Sprintf("00000000-0000-4000-a000-%012d", 7049000+i)
+		items[i] = protocol.StackItemView{ID: id, Kind: "spell", Controller: seatID(spellsOf).String(), SourceCardID: id}
+	}
+	view := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withTurn(10, 0, "main1"),
+		withBattlefield(ulalek),
+		withStackItems(items...),
+		withChoice(protocol.PendingChoiceView{
+			ID: choice, Kind: "pay_unless", Chooser: seatID(0).String(),
+			Source: ulalek.InstanceID, Reason: ulalekQuestion, PayCost: "{C}{C}",
+		}))
+	no, yes := false, true
+	in := input(0, view,
+		choiceMove(t, 0, choice, "no", map[string]any{"apply": no}),
+		choiceMove(t, 0, choice, "yes", map[string]any{"apply": yes}),
+	)
+	return chose(t, in, decide(t, p, in))
+}
+
+func TestOwnMayPayDeclinedOnADeepStack(t *testing.T) {
+	p := heuristic.New()
+	if got := ulalekPayPrompt(t, p, 20, 0, 0); got != "yes" {
+		t.Errorf("20 spells on the stack: %q, want yes (an ordinary may pay is taken)", got)
+	}
+	if got := ulalekPayPrompt(t, p, 99, 0, 0); got != "yes" {
+		t.Errorf("99 spells on the stack: %q, want yes (under the cap)", got)
+	}
+	if got := ulalekPayPrompt(t, p, 100, 0, 0); got != "no" {
+		t.Errorf("100 spells on the stack: %q, want no (the loop is stopped)", got)
+	}
+	// An opponent's permanent asking is not the bot's loop to stop.
+	if got := ulalekPayPrompt(t, p, 100, 0, 1); got != "yes" {
+		t.Errorf("100 spells, the prompt's source an opponent's: %q, want yes", got)
+	}
+	// The switch off keeps paying.
+	off := withConfig(func(c *heuristic.Config) { c.StopOptionalLoops = false })
+	if got := ulalekPayPrompt(t, off, 100, 0, 0); got != "yes" {
+		t.Errorf("100 spells with StopOptionalLoops off: %q, want yes", got)
+	}
+}
