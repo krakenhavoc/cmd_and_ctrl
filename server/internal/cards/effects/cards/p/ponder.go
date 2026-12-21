@@ -45,6 +45,7 @@ func init() {
 		OracleID:     "02090581-61aa-4348-ad57-451be8ee91c2",
 		Name:         "Ponder",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller := ctx.Controller()
 			return effects.LookAtTop{

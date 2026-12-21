@@ -29,6 +29,10 @@ const (
 	oracleWrathOfGodAW    = "34515b16-c9a4-4f98-8c77-416a7a523407"
 	oracleSwordsAW        = "b1544f21-7e98-461b-aed5-e748b0168c52"
 	oracleRangerCaptainAW = "cada3481-cc2b-4412-b9b5-0436af53aad2"
+	// #7078's value-only sorceries.
+	oracleTreasureCruiseAW = "5b6bdf5a-2742-4851-92cd-a857a3852836"
+	oracleDiabolicTutorAW  = "14589b6b-1814-46f9-a364-83cc15dacac2"
+	oracleStrikeItRichAW   = "c34c17c7-3827-49a2-be25-67f44fdfe150"
 )
 
 // answerKinds is every kind the match judges, in the vocabulary's order.
@@ -264,6 +268,11 @@ func TestAnswersNowByKind(t *testing.T) {
 	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
 	opt := game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", OracleID: oracleOptVO}
 	mystery := game.Card{Name: "Mystery Sorcery", TypeLine: "Sorcery", ManaCost: "{2}{B}"}
+	// #7078: value-only sorceries that declare `value` (draw, tutor,
+	// Treasure), so no held saving answer matches them.
+	cruise := game.Card{Name: "Treasure Cruise", TypeLine: "Sorcery", ManaCost: "{7}{U}", OracleID: oracleTreasureCruiseAW}
+	tutor := game.Card{Name: "Diabolic Tutor", TypeLine: "Sorcery", ManaCost: "{2}{B}{B}", OracleID: oracleDiabolicTutorAW}
+	strike := game.Card{Name: "Strike It Rich", TypeLine: "Sorcery", ManaCost: "{R}", OracleID: oracleStrikeItRichAW}
 	bears := game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2}
 	marauder := game.Card{Name: "Fleshbag Marauder", TypeLine: "Creature — Zombie Warrior", OracleID: oracleFleshbagMarauder, ManaCost: "{2}{B}", Power: 3, Toughness: 1}
 	pestilence := game.Card{Name: "Pestilence", TypeLine: "Enchantment", OracleID: oraclePestilenceTG, ManaCost: "{2}{B}{B}"}
@@ -318,6 +327,15 @@ func TestAnswersNowByKind(t *testing.T) {
 		}), onSpell},
 		{"an opponent's declared-value instant (Opt)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, opt)
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Treasure Cruise)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, cruise)
+		}), onSpell},
+		{"an opponent's declared-value tutor (Diabolic Tutor)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, tutor)
+		}), onSpell},
+		{"an opponent's declared-value Treasure (Strike It Rich)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, strike)
 		}), onSpell},
 		{"an opponent's undeclared untargeted sorcery", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, mystery)

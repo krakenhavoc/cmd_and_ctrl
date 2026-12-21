@@ -30,7 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "495e52e6-4c2b-4574-9474-eadbdcc8b4ac",
 		Name:         "Farseek",
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

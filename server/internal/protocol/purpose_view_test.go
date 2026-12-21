@@ -2,6 +2,7 @@ package protocol
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 
@@ -68,8 +69,16 @@ func TestPurposeRidesTheViewInEverySlot(t *testing.T) {
 	t.Run("the owner's hand", func(t *testing.T) {
 		hand := seatZones(FilterViewFor(v, me.ID.String()), me.ID.String())
 		c := findCardView(t, hand, whisper.InstanceID)
-		if c == nil || c.Purpose == nil || *c.Purpose != (PurposeView{Draws: 2}) {
-			t.Fatalf("Night's Whisper purpose = %+v, want draws 2", c)
+		// #7078: Night's Whisper also declares `value`, so smart
+		// auto-pass reads it as no threat to anyone's permanents.
+		if c == nil || c.Purpose == nil || c.Purpose.Draws != 2 || c.Purpose.Answers == nil ||
+			!slices.Equal(*c.Purpose.Answers, []string{"value"}) {
+			t.Fatalf("Night's Whisper purpose = %+v, want draws 2 and answers [value]", c)
+		}
+		rest := *c.Purpose
+		rest.Draws, rest.Answers = 0, nil
+		if rest != (PurposeView{}) {
+			t.Fatalf("Night's Whisper purpose = %+v, want only draws 2 and answers [value]", c.Purpose)
 		}
 		c = findCardView(t, hand, farewell.InstanceID)
 		if c == nil || c.Purpose != nil {

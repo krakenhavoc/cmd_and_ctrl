@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "66f28905-c7fc-4ada-8fa0-199626d9bedb",
 		Name:         "Lórien Revealed",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		Activated: []effects.ActivatedAbility{
 			effects.Typecycling("Islandcycling", "{1}", "an Island card", effects.IsLandWithSubtype("Island")),
 		},
