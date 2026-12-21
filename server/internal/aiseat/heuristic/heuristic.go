@@ -327,6 +327,19 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sinkspendsheld`.
 	SinkKeepsHeldMana bool
+	// HoldUpChargesRows charges an activation with no stamped cost its
+	// row's mana in holdUp's line, and keeps a held shield's or
+	// counterspell's mana from a cheaper mana sink (held_spend.go, #7083).
+	// Off, such an activation is free to holdUp and the sink guard keeps
+	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-freerowsinks`.
+	HoldUpChargesRows bool
+	// InstantKeepsHeldMana makes an instant-speed cast or activation,
+	// and an opponent's mana tax on its own turn, wait or decline when it
+	// would leave held instant removal uncastable that is worth more
+	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-instantspendsheld`.
+	InstantKeepsHeldMana bool
 	// CastWaitsForOwnStack holds a cast while the stack holds only the
 	// bot's own items (cast_own_stack.go, #6696): priority comes back
 	// once they resolve, with what they add. On in DefaultConfig; off in
@@ -3585,6 +3598,10 @@ func DefaultConfig() Config {
 		SinkWaitsForStack: true,
 		// #6770: a sink does not spend a held answer's mana.
 		SinkKeepsHeldMana: true,
+		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
+		HoldUpChargesRows: true,
+		// #7084: an instant-speed spend keeps a held card's mana.
+		InstantKeepsHeldMana: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
 		// #7015: and for its own land search, a fetch land cracked first.
@@ -4263,6 +4280,8 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
+	c.HoldUpChargesRows = false
+	c.InstantKeepsHeldMana = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false
@@ -4330,6 +4349,10 @@ type Policy struct {
 	// for an opponent's tax prompt before the plan's next cast
 	// (Config.PlanWeighTaxes, tax.go).
 	tail *planTail
+	// held is the cards decideGeneral last held for a later window, kept
+	// for an opponent's tax prompt (Config.InstantKeepsHeldMana,
+	// held_spend.go).
+	held *heldMemo
 	// heldThisTurn is the cards a plan chosen earlier this turn held for
 	// the end step before the bot's next one (Config.PlanHoldInstants,
 	// holdinstants.go).
@@ -5119,8 +5142,22 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			return aiseat.Decision{Index: i, Reason: fmt.Sprintf("cast idle mana source, leftover mana (+%.2f)", p.cfg.LeftoverThreshold)}, nil
 		}
 	}
+	// #7084: held removal only. A held draw or flash creature is priced
+	// at its whole cast, which the next window still makes.
+	heldIdx := []int{heldRem}
+	heldVals := []float64{heldRemVal}
+	p.noteHeld(st, moves, heldIdx, heldVals)
+	if p.takeSpendsHeld(st, moves, take, takeVal, heldIdx, heldVals) {
+		// #7084 (held_spend.go): at instant speed the take waits while
+		// it would leave a held card worth more uncastable.
+		take = -1
+	}
 	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.sinkSpendsReserve(st, moves, sink, sinkVal) {
+		// #7083 (held_spend.go): or a held shield's or counterspell's.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 {

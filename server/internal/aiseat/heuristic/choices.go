@@ -975,6 +975,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				}
 				return 1, why
 			}
+			// #7084: a tax that spends a held card's mana (held_spend.go).
+			if decline, why, ok := p.taxAgainstHeld(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			if decline, why, ok := p.taxAgainstPlan(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply
 				if yes == decline {
