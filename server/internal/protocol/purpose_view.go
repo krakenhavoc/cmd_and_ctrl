@@ -88,6 +88,10 @@ type PurposeView struct {
 	// DamagesController: the damage it deals to its controller, or the
 	// life its controller loses, on resolution (#7056, Ashes to Ashes 5).
 	DamagesController int `json:"damages_controller,omitempty"`
+	// EntersRemovesCreature: the creatures an opponent controls its
+	// enters trigger destroys or exiles, on the card and on a graveyard
+	// row that returns it (#7040, Ravenous Chupacabra 1).
+	EntersRemovesCreature int `json:"enters_removes_creature,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -467,6 +471,8 @@ func (p *PurposeView) Priced() bool {
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
 	// And the damage a spell deals its own controller (#7056).
 	q.DamagesController = 0
+	// And an enters trigger's removal (#7040, enter_removal.go).
+	q.EntersRemovesCreature = 0
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -792,6 +798,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UntapsLands:                 p.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController,
+		EntersRemovesCreature:       p.EntersRemovesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile,

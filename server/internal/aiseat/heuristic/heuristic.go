@@ -1453,6 +1453,18 @@ type Config struct {
 	// refused below LifeFloor. Off (the baseline and the arena's
 	// `heuristic-freeresolutionlife`) each is free, as before.
 	PriceResolutionLife bool
+	// FreeBeforeHold activates a loyalty ability that charges no mana,
+	// priced above PassThreshold, before a hold turns the bot's own main
+	// phase into a pass (free_before_hold.go, #7060): the hold keeps its
+	// mana and the walker is not skipped for the turn. Off (the baseline
+	// and the arena's `heuristic-nofreebeforehold`) the pass stands.
+	FreeBeforeHold bool
+	// PriceEnterRemoval prices a creature whose enters trigger removes a
+	// creature an opponent controls (Ravenous Chupacabra, Lamentation)
+	// with that removal, on a cast and on an encore or unearth
+	// (enter_removal.go, #7040). Off (the baseline and the arena's
+	// `heuristic-noenterremoval`) it is left out, as before.
+	PriceEnterRemoval bool
 	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
 	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
 	// kills the bot no later than it kills every live opponent. Off (the
@@ -3159,6 +3171,10 @@ func DefaultConfig() Config {
 		PriceLifeBuys: true,
 		// #7056, #7057: and the life a spell's resolution takes.
 		PriceResolutionLife: true,
+		// #7060: a loyalty ability is not skipped for a hold.
+		FreeBeforeHold: true,
+		// #7040: and a creature's enters removal is priced.
+		PriceEnterRemoval: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
 		PriceSymmetricDamage: true,
 		// #6658, #6719: an engine is priced with the board it grows.
@@ -3894,6 +3910,8 @@ func BaselineConfig() Config {
 	c.PriceXLifeSweeps = false
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
+	c.FreeBeforeHold = false
+	c.PriceEnterRemoval = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.AnswerSymmetricDamage = false
@@ -4558,6 +4576,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.fetchBeforeCast(st, in.Moves, d); ok {
 		// #6903 (fetch_first.go): the fetched land's mana is on offer.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
+		// #7060 (free_before_hold.go): a loyalty ability spends none of
+		// the held mana, so it is made before the hold's pass.
 		d, plan = d2, nil
 	}
 	p.notePlan(st, in.Moves, plan)

@@ -1684,6 +1684,22 @@ const VariantFreeResolutionLife = "freeresolutionlife"
 // FreeResolutionLifeContestant is an arena name only.
 const FreeResolutionLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeResolutionLife
 
+// VariantNoFreeBeforeHold is today's heuristic passing a main phase it
+// holds mana in without its loyalty ability, as before #7060
+// (Config.FreeBeforeHold false), seated as `heuristic-nofreebeforehold`.
+const VariantNoFreeBeforeHold = "nofreebeforehold"
+
+// NoFreeBeforeHoldContestant is an arena name only.
+const NoFreeBeforeHoldContestant = string(tiers.Heuristic) + "-" + VariantNoFreeBeforeHold
+
+// VariantNoEnterRemoval is today's heuristic pricing a creature without
+// its enters trigger's removal, as before #7040
+// (Config.PriceEnterRemoval false), seated as `heuristic-noenterremoval`.
+const VariantNoEnterRemoval = "noenterremoval"
+
+// NoEnterRemovalContestant is an arena name only.
+const NoEnterRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoEnterRemoval
+
 // VariantFreeDamage is today's heuristic casting a symmetric upkeep
 // damage engine as before #6793 (Config.PriceSymmetricDamage false),
 // seated as `heuristic-freedamage`.
@@ -2721,6 +2737,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeLife}, nil
 	case FreeResolutionLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeResolutionLife}, nil
+	case NoFreeBeforeHoldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeBeforeHold}, nil
+	case NoEnterRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnterRemoval}, nil
 	case FreeDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case NoGrowthContestant:
@@ -3253,6 +3273,10 @@ func knownVariant(v string) bool {
 	case VariantFreeLife:
 		return true
 	case VariantFreeResolutionLife:
+		return true
+	case VariantNoFreeBeforeHold:
+		return true
+	case VariantNoEnterRemoval:
 		return true
 	case VariantFreeDamage:
 		return true
@@ -4612,6 +4636,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFreeResolutionLife:
 		h := heuristic.DefaultConfig()
 		h.PriceResolutionLife = false
+		opt.Heuristic = &h
+	case VariantNoFreeBeforeHold:
+		h := heuristic.DefaultConfig()
+		h.FreeBeforeHold = false
+		opt.Heuristic = &h
+	case VariantNoEnterRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceEnterRemoval = false
 		opt.Heuristic = &h
 	case VariantFreeDamage:
 		h := heuristic.DefaultConfig()

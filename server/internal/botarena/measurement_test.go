@@ -189,6 +189,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-freexlife":               {Tier: tiers.Heuristic, Variant: botarena.VariantFreeXLife},
 		"heuristic-freelife":                {Tier: tiers.Heuristic, Variant: botarena.VariantFreeLife},
 		"heuristic-freeresolutionlife":      {Tier: tiers.Heuristic, Variant: botarena.VariantFreeResolutionLife},
+		"heuristic-nofreebeforehold":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoFreeBeforeHold},
+		"heuristic-noenterremoval":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoEnterRemoval},
 		"heuristic-freedamage":              {Tier: tiers.Heuristic, Variant: botarena.VariantFreeDamage},
 		"heuristic-nogrowth":                {Tier: tiers.Heuristic, Variant: botarena.VariantNoGrowth},
 		"heuristic-keepdescent":             {Tier: tiers.Heuristic, Variant: botarena.VariantKeepDescent},

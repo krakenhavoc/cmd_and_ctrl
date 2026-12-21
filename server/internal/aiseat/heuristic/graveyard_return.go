@@ -65,9 +65,14 @@ func (p *Policy) graveyardReturnValue(st *state, cp activateParams) (float64, st
 	ps := cardPurpose(card)
 	switch kind {
 	case "battlefield":
-		return p.resolvedValueFor(st, card, 0, ps, false, false), "return it from the graveyard (its body)", true
+		v := p.resolvedValueFor(st, card, 0, ps, false, false)
+		if entersRemoves(card) == 0 {
+			// #7040: the row declares what the card would.
+			v += p.enterRemovalValue(st, st.graveyardRowRemoves(cp))
+		}
+		return v, "return it from the graveyard (its body)", true
 	case "unearth":
-		v := p.hasteAttackValue(st, card) + p.entersValue(st, card, ps)
+		v := p.hasteAttackValue(st, card) + p.entersValue(st, card, ps) + p.enterRemovalValue(st, st.graveyardRowRemoves(cp))
 		return v, "unearth: its attack this turn and its enters effect", true
 	case "encore":
 		var v float64
@@ -80,6 +85,8 @@ func (p *Policy) graveyardReturnValue(st *state, cp activateParams) (float64, st
 			}
 		}
 		v += float64(len(st.opps)) * p.entersValue(st, card, ps)
+		// #7040: each copy's enters trigger removes its own creature.
+		v += p.enterRemovalValue(st, len(st.opps)*st.graveyardRowRemoves(cp))
 		return v, "encore: a hasty copy at each opponent this turn", true
 	}
 	return 0, "", false
