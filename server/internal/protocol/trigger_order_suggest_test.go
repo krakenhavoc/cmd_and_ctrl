@@ -177,7 +177,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 			TriggerTraits{MakesTokens: true}},
 		{"connive keeps its reminder", "Ledger Shredder — connive",
 			`Whenever a player casts their second spell each turn, this creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)`,
-			TriggerTraits{MakesCounters: true, BoostsSelf: true, Draws: true, Discards: true}},
+			TriggerTraits{MakesCounters: true, BoostsSelf: true, CountersOnOwn: true, Draws: true, Discards: true}},
 		{"a token's granted ability", "Ophiomancer — create a Snake",
 			`At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token with deathtouch and "When this creature dies, draw a card."`,
 			TriggerTraits{MakesTokens: true, MakesCreatures: true}},
@@ -1098,5 +1098,77 @@ func TestSuggestTriggerOrderReadsADrawAndLoseAsALoss(t *testing.T) {
 		if got := traitsOf(tc.tr).LosesLife; got != tc.lose {
 			t.Errorf("%s: LosesLife %d, want %d", tc.name, got, tc.lose)
 		}
+	}
+}
+
+// #7103, owner decision (2026-12-21): a +1/+1 counter on a creature the
+// trigger's controller controls goes before damage dealt to each
+// creature. The trig12 audit had Raging Swordtooth's "1 damage to each
+// other creature" first (seed 103800, turn 15); evolve first raises the
+// evolving creature's toughness before the damage is checked against it
+// (CR 704.5g), and evolve's own comparison (CR 702.100a) reads power and
+// toughness, which damage does not change. A counter aimed at "target
+// creature", which may be another player's, keeps its place.
+func TestSuggestTriggerOrderCountersOnYourCreaturesBeforeDamageToEach(t *testing.T) {
+	swordtooth := [2]string{"Raging Swordtooth — 1 damage to each other creature",
+		"When this creature enters, it deals 1 damage to each other creature."}
+	evolve := [2]string{"Evolve — Raging Swordtooth entered", ""}
+
+	// The seed 103800 batch, as it came: the damage first.
+	got, sorted := suggestFor(40, swordtooth, evolve)
+	if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Fatalf("order %v (sorted %v): evolve must resolve before Raging Swordtooth's damage", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(evolve), traitsOf(swordtooth)}, 40); !strings.Contains(why, "counters on your creatures before damage to each creature") {
+		t.Errorf("why %q does not name the rule", why)
+	}
+	if got, sorted := suggestFor(40, evolve, swordtooth); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): evolve was first and must stay first", got, sorted)
+	}
+
+	bristly := [2]string{"Bristly Bill, Spine Sower — put a +1/+1 counter on target creature",
+		"Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature."}
+	henge := [2]string{"The Great Henge — put a +1/+1 counter on it and draw a card",
+		"Whenever a nontoken creature you control enters, put a +1/+1 counter on it and draw a card."}
+	graft := [2]string{"Llanowar Reborn — graft: you may move a +1/+1 counter from this permanent onto that creature",
+		"Graft 1 (This land enters with a +1/+1 counter on it. Whenever a creature enters, you may move a +1/+1 counter from this land onto it.)"}
+	cordial := [2]string{"Cordial Vampire — put a +1/+1 counter on each Vampire you control",
+		"Whenever this creature or another creature dies, put a +1/+1 counter on each Vampire you control."}
+	// Another player's creature may be the target: kept.
+	if got, sorted := suggestFor(40, swordtooth, bristly); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("Bristly Bill: order %v (sorted %v), a targeted counter must keep its place", got, sorted)
+	}
+	for _, own := range [][2]string{henge, cordial} {
+		if got, sorted := suggestFor(40, swordtooth, own); !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+			t.Errorf("%s: order %v (sorted %v), want the counter first", own[0], got, sorted)
+		}
+	}
+	// Graft's creature may be anyone's: kept.
+	if got, sorted := suggestFor(40, swordtooth, graft); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("graft: order %v (sorted %v), want the batch kept", got, sorted)
+	}
+
+	for _, tc := range []struct {
+		name    string
+		tr      [2]string
+		damages bool
+	}{
+		{"Raging Swordtooth", swordtooth, true},
+		{"a sweep of each creature and each player", [2]string{"Pestilence — 1 damage to each creature and each player", ""}, true},
+		{"a one-sided sweep", [2]string{"Hellrider-like — 1 damage to each creature your opponents control",
+			"Whenever this creature attacks, it deals 1 damage to each creature your opponents control."}, false},
+		{"damage to each opponent", [2]string{"Purphoros — 2 damage to each opponent",
+			"Whenever another creature you control enters, Purphoros deals 2 damage to each opponent."}, false},
+	} {
+		if got := traitsOf(tc.tr).DamagesEachCreature; got != tc.damages {
+			t.Errorf("%s: DamagesEachCreature %v, want %v", tc.name, got, tc.damages)
+		}
+	}
+
+	// A counter on the sweep's own source misses "each other creature".
+	selfCounter := [3]string{"Raging Swordtooth — put a +1/+1 counter on this creature",
+		"Whenever another creature you control dies, put a +1/+1 counter on this creature.", "S"}
+	if got, sorted, _ := suggestForSources(40, [3]string{swordtooth[0], swordtooth[1], "S"}, selfCounter); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): a counter on the spared source must keep its place", got, sorted)
 	}
 }
