@@ -600,6 +600,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if ev, ok := p.selfEvasionValue(st, src, row, len(cp.Targets)); ok {
 				v, reason, purposed = ev, "activate (unblockable this turn)", true
 			}
+			// #6665: a row that animates the bot's own land is worth the
+			// animated land's attack (animate_attack.go), in place of
+			// ActivateBase; its target is not priced again as a benefit.
+			if av, ok := p.animateAttackValue(st, src, row, cp.Targets); ok {
+				v, reason, purposed = av, "activate (animate to attack)", true
+				targetV = 0
+			}
 			// A crew before attackers is worth the crewed Vehicle's
 			// attack (crew_attack.go), in place of ActivateBase.
 			if cv, ok := p.crewAttackValue(st, src, row); ok {

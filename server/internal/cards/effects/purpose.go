@@ -1007,6 +1007,10 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Copies && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("copies slot %d beside another change to the same pick (#6758)", e.Slot))
 		}
+		if e.Animates && (!slices.Contains(clause.Zones, game.ZoneBattlefield) || e.UntilEndOfTurn != game.TargetBenefit ||
+			e.Pump == nil || e.Pump.Power <= 0 || e.Pump.Toughness <= 0 || e.PumpPowerIsX || e.PumpToughnessIsX) {
+			fail(fmt.Sprintf("animates slot %d without a permanent clause, a benefit until end of turn and a pump that sizes the creature (#6665)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
