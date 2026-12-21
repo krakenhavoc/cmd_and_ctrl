@@ -147,11 +147,12 @@ func TestAutoTapReachesForViviAfterTheTreasure(t *testing.T) {
 }
 
 // A Vivi bigger than the gap still pays only what is owed; the rest
-// floats, as any surplus does (CR 106.4).
+// floats, as any surplus does (CR 106.4). The Forest pays the {G} Vivi
+// cannot make, and Vivi's three pay the {2} with one to spare.
 func TestAutoTapViviSurplusFloats(t *testing.T) {
 	g, me, vivi := viviAtMain(t, 3)
-	_ = effectstest.SeatToken(g, me.ID, game.Card{Name: "Island", TypeLine: "Basic Land — Island"})
-	spell := seatSpell(me, "Three-Drop Djinn", "Creature — Djinn", "{2}{U}")
+	_ = effectstest.SeatToken(g, me.ID, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
+	spell := seatSpell(me, "Three-Drop Treefolk", "Creature — Treefolk", "{2}{G}")
 
 	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true, AutoTap: true}); err != nil {
 		t.Fatalf("strict auto-tap cast: %v", err)
@@ -161,6 +162,28 @@ func TestAutoTapViviSurplusFloats(t *testing.T) {
 	}
 	if len(me.ManaPool) != 1 {
 		t.Errorf("pool has %d tokens, want Vivi's one surplus mana floating", len(me.ManaPool))
+	}
+}
+
+// #7032, #7033: Vivi's three pay {2}{U} alone, and Vivi is spent either
+// way, so the Island beside it stays untapped rather than tapped for a
+// mana that would only float.
+func TestAutoTapViviPaysAloneWhenItsManaCovers(t *testing.T) {
+	g, me, vivi := viviAtMain(t, 3)
+	island := effectstest.SeatToken(g, me.ID, game.Card{Name: "Island", TypeLine: "Basic Land — Island"})
+	spell := seatSpell(me, "Three-Drop Djinn", "Creature — Djinn", "{2}{U}")
+
+	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true, AutoTap: true}); err != nil {
+		t.Fatalf("strict auto-tap cast: %v", err)
+	}
+	if n := viviActivations(g, vivi); n != 1 {
+		t.Errorf("Vivi activated %d time(s), want 1", n)
+	}
+	if c, _ := effectstest.BattlefieldCard(g, island); c.Tapped {
+		t.Error("the Island was tapped beside a Vivi whose three pay {2}{U}")
+	}
+	if len(me.ManaPool) != 0 {
+		t.Errorf("pool has %d tokens, want none", len(me.ManaPool))
 	}
 }
 
