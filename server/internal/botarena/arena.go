@@ -426,6 +426,14 @@ const VariantNoFreeFaceUp = "nofreefaceup"
 // NoFreeFaceUpContestant is an arena name only.
 const NoFreeFaceUpContestant = string(tiers.Heuristic) + "-" + VariantNoFreeFaceUp
 
+// VariantFlatRedirects prices a retarget prompt and a "tap or untap that
+// permanent" pick flat, as before #6764's Config.PriceRedirectChoices,
+// seated as `heuristic-flatredirects`.
+const VariantFlatRedirects = "flatredirects"
+
+// FlatRedirectsContestant is an arena name only.
+const FlatRedirectsContestant = string(tiers.Heuristic) + "-" + VariantFlatRedirects
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -2398,6 +2406,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxRelief}, nil
 	case NoFreeFaceUpContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeFaceUp}, nil
+	case FlatRedirectsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatRedirects}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -3049,7 +3059,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp:
+	case VariantNoFreeFaceUp, VariantFlatRedirects:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4743,6 +4753,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFreeFaceUp:
 		h := heuristic.DefaultConfig()
 		h.PriceFreeFaceUp = false
+		opt.Heuristic = &h
+	case VariantFlatRedirects:
+		h := heuristic.DefaultConfig()
+		h.PriceRedirectChoices = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

@@ -3328,6 +3328,21 @@ chose nothing 8 of 8 times in round 13's games. The prompt carries no
 purpose, so its wording is the signal; `free_face_up_bot_test.go` pins it.
 `heuristic-nofreefaceup` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceRedirectChoices` (`redirect_choices.go`, #6764), two
+prompts that ask which way an effect cuts on a permanent already chosen
+are priced. A `retarget` prompt (CR 115.7: Deflecting Swat's "you may
+choose new targets") names its stack item (`retarget_item`, `retarget_slot`);
+for an opponent's item, each answer is priced by what the item does to the
+target it ends with, as the bot's own pick of it would be (`targetsValue`),
+and "leave the target unchanged" by the target it has now. The bot's own
+item is not priced there. A "tap or untap that permanent" pick (Merrow
+Reejerey, Gandalf the Grey) names the permanent as its `subject`: an
+opponent's is tapped and the bot's own untapped. Every answer scored the
+same before, so round 13's free Deflecting Swat left an opponent's removal
+on the bot's own permanent and the Reejerey tapped 10 times out of 10.
+`redirect_choices_bot_test.go` pins both prompts' wiring.
+`heuristic-flatredirects` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is

@@ -1700,6 +1700,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nofreefaceup`.
 	PriceFreeFaceUp bool
+	// PriceRedirectChoices prices a "retarget" prompt (Deflecting Swat's
+	// new target for an opponent's spell) by what the item does to the
+	// target it ends with, and a "tap or untap that permanent" pick
+	// (Merrow Reejerey) by whose permanent it is (redirect_choices.go,
+	// #6764): every answer scored the same, so the Swat left the target
+	// unchanged and the Reejerey always tapped. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-flatredirects`.
+	PriceRedirectChoices bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -3200,6 +3208,8 @@ func DefaultConfig() Config {
 		PriceFreeChoiceValue: true,
 		// #6764: a free turn face up is taken.
 		PriceFreeFaceUp: true,
+		// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
+		PriceRedirectChoices: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -3900,6 +3910,7 @@ func BaselineConfig() Config {
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.PriceFreeFaceUp = false
+	c.PriceRedirectChoices = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

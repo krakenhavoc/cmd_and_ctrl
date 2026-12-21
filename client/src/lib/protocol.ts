@@ -2292,6 +2292,11 @@ export interface PendingChoiceView {
   // ever a card face up in a public zone; absent on every other prompt,
   // and on one whose card the table can't see.
   subject?: CardView;
+  // #6764: on a "retarget" prompt (CR 115.7), the stack item whose
+  // target is changing and which of its targets is asked about. The
+  // client does not read them; the bot weighs the new target with them.
+  retarget_item?: string;
+  retarget_slot?: number;
   // S26: populated for kind "choose_creature_type" — every creature
   // type the engine knows, sorted. The list is long by design (the CR
   // 205.3m vocabulary is ~345 entries), so the picker filters it

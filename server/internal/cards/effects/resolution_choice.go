@@ -587,6 +587,9 @@ func TapOrUntapPermanent(ctx *Context, cardName string, target uuid.UUID) error 
 		},
 		ThenKey: TapOrUntapAnswer,
 		Carry:   []uuid.UUID{target},
+		// #6764: the prompt names the permanent, so a bot can answer by
+		// whose it is.
+		Subject: target,
 	}.Apply(ctx)
 }
 
