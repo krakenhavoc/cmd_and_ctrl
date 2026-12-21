@@ -8927,3 +8927,16 @@ it made two end-step wipes wait (`counted-sweep-1d55e848-1303-s3`,
 `counted-sweep-5b90cd0c-1019-s1`). The windows are rare and the games
 cannot tell; the switches are kept for the clearly wrong spends they
 remove.
+
+**54001 A's own window (#7083).** `held-shield-294eda54-2063-s3` (`mana`
+area, second tag `mana-sink`) is the turn-13 window itself, captured by
+replaying precon blc seed 54001, first seating, on develop `4d39eb5f7`
+(where data21 measured it; the game ends on turn 13 with the pin's win,
+as measured). Riot Control is held up on exactly Sea of Clouds and two
+Islands, and Wizard Class's `{2}{U}` level, a row with no stamped cost,
+would tap them. It accepts the pass and rejects the level; the pin casts
+Riot Control into an empty stack and misses it.
+`TestWizardClassKeepsRiotControlsMana` (`suite/issue7083_held_shield_test.go`)
+fails with `HoldUpChargesRows` off. Suite: 927 of 1041 against 926 of 1040
+without the position, no new miss. It adds a position and changes no
+behaviour, so its games are the ones above.
