@@ -1906,6 +1906,14 @@ type Config struct {
 	// the pick is priced as a plain target, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCopyRetargets bool
+	// PriceCombatDoom prices a removal or damage pick at an opposing
+	// creature that this combat's damage still to come from the bot's
+	// creatures already kills at nothing (combat_doom.go, #7099): Boros
+	// Reckoner's damage at the Kellogg that Ainok Survivalist's regular
+	// damage is about to kill. Off, the arena's `heuristic-nocombatdoom`,
+	// the pick is priced as removal of the creature, as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceCombatDoom bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -3640,6 +3648,8 @@ func DefaultConfig() Config {
 		StunSkipsStunned: true,
 		// #7099: a copy's new target by what the copy does.
 		PriceCopyRetargets: true,
+		// #7099: and no pick at what this combat already kills.
+		PriceCombatDoom: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -4437,6 +4447,7 @@ func BaselineConfig() Config {
 	c.BeneficialLandsSkipCreatures = false
 	c.StunSkipsStunned = false
 	c.PriceCopyRetargets = false
+	c.PriceCombatDoom = false
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
