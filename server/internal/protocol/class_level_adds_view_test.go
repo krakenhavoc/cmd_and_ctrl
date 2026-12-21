@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/g" // Gourmand's Talent
+	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/w" // Wizard Class
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -41,14 +42,47 @@ func TestClassLevelRowCarriesWhatTheLevelAdds(t *testing.T) {
 	if got := l2.LevelAdds[0]; got.Fires != "life_gain" || !got.OncePerTurn || got.CreatureTokens != 1 || got.CreatureTokenPower != 3 {
 		t.Errorf("level 2 adds %+v, want a once-a-turn life_gain row making one 3/3", got)
 	}
-	// Level 3's counters declare nothing, so its row carries nothing.
-	if len(l3.LevelAdds) != 0 {
-		t.Errorf("level 3 level_adds = %+v, want none", l3.LevelAdds)
+	// Level 3's counters on each creature, on the same first life gain.
+	if len(l3.LevelAdds) != 1 {
+		t.Fatalf("level 3 level_adds = %+v, want the counters trigger's purpose", l3.LevelAdds)
+	}
+	if got := l3.LevelAdds[0]; got.Fires != "life_gain" || !got.OncePerTurn || got.TeamCounters != 1 {
+		t.Errorf("level 3 adds %+v, want a once-a-turn life_gain row putting a counter on each creature", got)
 	}
 	// The gated trigger is still not one of the permanent's rows.
 	for _, r := range c.AbilityRows {
 		if r.Purpose != nil && r.Purpose.Fires != "" {
 			t.Errorf("level 1 shows a gated row: %+v", r)
 		}
+	}
+}
+
+const wizardClassOracle = "36f68aa3-9955-46f1-bc87-497f16ef5222"
+
+// TestClassLevelRowCarriesItsBecomesLevelTrigger: Wizard Class's
+// "When this Class becomes level 2, draw two cards" is a one-shot
+// (fires becomes_level) the level-2 row carries.
+func TestClassLevelRowCarriesItsBecomesLevelTrigger(t *testing.T) {
+	g := buildActiveGame(t)
+	me := g.Seats[0].ID
+	class := game.NewCard("Wizard Class", me)
+	class.TypeLine = "Enchantment — Class"
+	class.OracleID = wizardClassOracle
+	class.ManaCost = "{U}"
+	class.Controller = me
+	g.Battlefield.PushTop(class)
+
+	c := conditionCardView(t, g, class.InstanceID)
+	var l2 *ActivatedAbilityView
+	for i := range c.ActivatedAbilities {
+		if c.ActivatedAbilities[i].Label == "{2}{U}: Level 2" {
+			l2 = &c.ActivatedAbilities[i]
+		}
+	}
+	if l2 == nil {
+		t.Fatalf("level 2 row not found: %+v", c.ActivatedAbilities)
+	}
+	if len(l2.LevelAdds) != 1 || l2.LevelAdds[0].Fires != "becomes_level" || l2.LevelAdds[0].Draws != 2 {
+		t.Errorf("level 2 level_adds = %+v, want one becomes_level row drawing two", l2.LevelAdds)
 	}
 }

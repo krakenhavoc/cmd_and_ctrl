@@ -2219,6 +2219,22 @@ level 2 declares its Raccoon; the other Classes keep the flat price
 until their gated triggers declare a purpose. `BaselineConfig()` turns
 it off; `heuristic-flatclasslevels` seats today's heuristic without it.
 
+`Config.PriceClassLevelEffects` (the second slice) adds what that yield
+leaves out. A "When this Class becomes level N" trigger fires once, as
+the level-up resolves (`fires: becomes_level`), and is worth that one
+firing, a search counted as a card: Wizard Class's level 2 (two draws),
+Warlock Class's level 2, Artificer Class's level 2 and Cool but Rude's
+level 3 declare it. A repeating row's `team_counters` (Gourmand's
+Talent's level 3, a +1/+1 counter on each creature on each turn's first
+life gain) are priced as `teamCountersPutValue` prices them, once per
+expected firing. `Config.ClassLevelsNotSinks`: a level-up whose
+`level_adds` declare what it buys is not a repeatable mana sink, since
+each level is gained once, so `SinkManaLast` no longer holds it behind
+every cast (as `OneShotCountersNotSinks` does for monstrosity). In game
+120200 Wizard Class's level 2, priced 2.40 for its draws, waited behind
+a 1.90 Ghirapur Orrery and a 0.50 Station activation. Both switches are
+off in `heuristic-noclasseffects`.
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into

@@ -888,12 +888,18 @@ const (
 	// casts a spell"). The row's amounts are what one firing gives its
 	// controller when the caster does not pay.
 	FiresOpponentCast TriggerFrequency = "opponent_cast"
+	// FiresBecomesLevel: once, when its Class becomes the level that
+	// gates it (#7080; Wizard Class's "When this Class becomes level 2,
+	// draw two cards"). The row's amounts are what that one firing
+	// does; the view stamps it on the Class's level-up row (level_adds)
+	// and the bot prices the level-up by it.
+	FiresBecomesLevel TriggerFrequency = "becomes_level"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel:
 		return true
 	}
 	return false

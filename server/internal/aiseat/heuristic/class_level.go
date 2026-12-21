@@ -1,6 +1,9 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // class_level.go — #7080: a Class's level-up is worth what the level
 // adds.
@@ -40,6 +43,15 @@ func (p *Policy) classLevelValue(st *state, src *protocol.CardView, row *protoco
 		if pp.Fires == "" {
 			continue
 		}
+		if p.cfg.PriceClassLevelEffects {
+			if pp.Fires == "becomes_level" {
+				v += st.levelFiringValue(p.cfg, pp)
+				continue
+			}
+			if pp.TeamCounters > 0 {
+				v += st.levelFirings(p.cfg, &self, pp) * st.teamCountersFiring(pp)
+			}
+		}
 		y := st.firingRowYield(p.cfg, &self, pp)
 		// Each firing's creature tokens are worth their declared body,
 		// as a saddled attack's are (declaredTokenBodies), beyond the
@@ -50,4 +62,85 @@ func (p *Policy) classLevelValue(st *state, src *protocol.CardView, row *protoco
 		v += y
 	}
 	return max(v, p.cfg.ActivateBase), true
+}
+
+// #7080, the second slice (Config.PriceClassLevelEffects): what a level
+// adds beyond the repeating rows above.
+//
+//   - A "When this Class becomes level N" trigger fires once, as the
+//     level-up resolves (Fires becomes_level: Wizard Class's two draws,
+//     Warlock Class's card, Artificer Class's and Cool but Rude's
+//     searches). It is worth what that one firing does, a search
+//     counted as a card to hand.
+//   - A repeating row's +1/+1 counters on each of the bot's creatures
+//     (TeamCounters, Gourmand's Talent's level 3) are worth what
+//     teamCountersPutValue prices them at, once per expected firing.
+//     firingValue does not read them, so the yield above leaves them
+//     out.
+//
+// With the switch off such a row keeps the price it had: a one-shot was
+// skipped (firingRowYield knows no becomes_level) and team counters
+// were not counted.
+
+// levelFiringValue is what the one firing of a becomes_level row does.
+func (st *state) levelFiringValue(cfg Config, pp *protocol.PurposeView) float64 {
+	v := st.firingValue(cfg, pp) + st.declaredTokenBodies(cfg, pp)
+	v += st.w.Hand * float64(pp.Tutors)
+	return v + st.teamCountersFiring(pp)
+}
+
+// teamCountersFiring is what one firing's +1/+1 counters on each of the
+// bot's creatures are worth: one per creature that can have counters,
+// times its counter doublers (teamCountersPutValue's weights).
+func (st *state) teamCountersFiring(pp *protocol.PurposeView) float64 {
+	if pp.TeamCounters <= 0 {
+		return 0
+	}
+	n := 0
+	for _, b := range st.bf {
+		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
+			n++
+		}
+	}
+	return float64(n*pp.TeamCounters*st.counterMultiplier()) * (st.w.Power + st.w.Toughness)
+}
+
+// levelFirings is how many times a repeating level row fires over the
+// window firingRowYield counts, for the frequencies a level row
+// declares team counters on; zero for the rest.
+func (st *state) levelFirings(cfg Config, c *protocol.CardView, pp *protocol.PurposeView) float64 {
+	var events float64
+	switch pp.Fires {
+	case "your_upkeep", "your_combat":
+		events = engineTurns
+	case "life_gain":
+		events, _ = st.expectedLifeGain(c)
+		de, _ := st.deathLifeGain(cfg, c)
+		events += de
+	}
+	if pp.OncePerTurn && events > engineTurns {
+		events = engineTurns
+	}
+	return events
+}
+
+// classLevelOneShot reports whether m levels up a Class of the bot's own
+// through a row whose level_adds say what it buys
+// (Config.ClassLevelsNotSinks). A level is gained once (CR 716.2a: the
+// row can be activated only while the Class is at the level below), so
+// it is not a repeatable mana sink: SinkManaLast held Wizard Class's
+// level 2, priced at its two draws, behind a 0.50 Station activation
+// and a 1.90 Ghirapur Orrery in the same window. A row with no
+// level_adds keeps the flat price and waits as before.
+func (p *Policy) classLevelOneShot(st *state, m legal.Move) bool {
+	if !p.cfg.ClassLevelsNotSinks || m.Kind != legal.KindActivate {
+		return false
+	}
+	ap := decode[activateParams](m.Params)
+	src := st.bf[ap.SourceCardID]
+	if src == nil || src.Controller != st.me {
+		return false
+	}
+	row := activatedRow(src, ap.AbilityIndex)
+	return row != nil && len(row.LevelAdds) > 0
 }

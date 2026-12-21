@@ -201,7 +201,8 @@ type PurposeView struct {
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
-	// (#6851), "player_attacks" (#6922) or "your_combat" (#6809), once per event. The row's other amounts are what one
+	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
+	// "becomes_level" (#7080, once), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player

@@ -60,8 +60,9 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{5}{U}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.BecomesLevel(2, "Artificer Class — level 2: reveal until an artifact card, put it into your hand",
-				artificerClassRevealUntilArtifact),
+			// #7080: an artifact card searched out to hand, on the level-up row.
+			effects.TriggerWithPurpose(effects.BecomesLevel(2, "Artificer Class — level 2: reveal until an artifact card, put it into your hand",
+				artificerClassRevealUntilArtifact), game.Purpose{Fires: game.FiresBecomesLevel, Tutors: 1}),
 			effects.AtLevel(3, effects.Targeting(
 				effects.AtYourEndStep("Artificer Class — create a token that's a copy of target artifact you control",
 					func(g *game.Game, item *game.StackItem) error {

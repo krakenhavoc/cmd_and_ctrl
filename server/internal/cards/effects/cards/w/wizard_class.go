@@ -50,8 +50,9 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{4}{U}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.BecomesLevel(2, "Wizard Class — level 2: draw two cards",
-				effects.Do(effects.DrawCards{N: 2})),
+			// #7080: the level-up row is priced by this one firing.
+			effects.TriggerWithPurpose(effects.BecomesLevel(2, "Wizard Class — level 2: draw two cards",
+				effects.Do(effects.DrawCards{N: 2})), game.Purpose{Fires: game.FiresBecomesLevel, Draws: 2}),
 			effects.AtLevel(3, effects.Targeting(
 				effects.WheneverYouDraw("Wizard Class — +1/+1 counter on target creature you control",
 					func(g *game.Game, item *game.StackItem) error {
