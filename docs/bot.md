@@ -1927,6 +1927,11 @@ only while the bot's sources and the other lands in its hand stay below
 `RampWantCap` without it. A surplus land is priced by what it brings the
 hand closer to castable, as above seven sources. `BaselineConfig()` turns
 it off; `heuristic-landfloorall` seats today's heuristic without it.
+`Config.RockCoversLand` (on, `surplus_land.go`) counts a mana rock in hand
+whose mana value the bot's sources already pay as one more source toward
+that cap: at six lands, Frantic Search's discard kept a Mountain over
+Talisman of Creativity and Thermo-Alchemist (`judged-2bbd079a-1393-s0`).
+`heuristic-rocksnoland` turns it off.
 
 ### The order of its own triggers (#6676, S75)
 

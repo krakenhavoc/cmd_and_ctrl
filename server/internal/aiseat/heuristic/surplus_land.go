@@ -25,9 +25,35 @@ func (st *state) landsCoverCap(cfg Config, c *protocol.CardView, sources int) bo
 	}
 	n := sources
 	for _, h := range st.seatHand() {
-		if h.InstanceID != c.InstanceID && isLand(&h) {
+		switch {
+		case h.InstanceID == c.InstanceID:
+		case isLand(&h):
+			n++
+		case cfg.RockCoversLand && castableRock(&h, sources):
+			// #6768 (judged-2bbd079a-1393-s0): a rock its sources cast
+			// is a source too.
 			n++
 		}
 	}
 	return n >= cfg.RampWantCap
+}
+
+// castableRock reports whether hand card h is a mana rock (a noncreature,
+// nonland permanent with a repeatable mana ability, as surplus_rock.go
+// reads one) whose mana value the bot's `sources` already pay: the
+// mana source it adds is one the bot can put down now, as a land drop
+// would (Config.RockCoversLand, #6768).
+//
+// With six lands out, the land drop already used and Frantic Search's
+// discard of two from Talisman of Creativity, Thermo-Alchemist and a
+// Mountain, the Mountain kept DiscardLandFloor as the land toward the
+// seventh source, and the two spells went. The Talisman, castable with
+// the lands Frantic Search untaps, is that seventh source, so the
+// Mountain is a surplus land and goes first; the judge kept the
+// Thermo-Alchemist.
+func castableRock(h *protocol.CardView, sources int) bool {
+	if isCreature(h) || !isPermanentSpell(h) || h.ManaCost == "" || repeatableMana(h) <= 0 {
+		return false
+	}
+	return manaValue(h.ManaCost, 0) <= sources
 }
