@@ -654,3 +654,23 @@ func TestCmdr2S43TectonicGiantTriggersOnlyOffAnOpponentsSpell(t *testing.T) {
 		t.Error("an opponent's spell did not trigger the Giant")
 	}
 }
+
+// #6610: Tectonic Giant's trigger declares what its damage bullet does
+// each time it attacks, and the bullet declares its 3; the exile bullet
+// declares nothing.
+func TestCmdr2S43TectonicGiantDeclaresItsAttackDamage(t *testing.T) {
+	spec, ok := effects.Lookup("0e5e46e3-f9af-47cc-a740-bf808d5cb4b1")
+	if !ok || len(spec.Triggered) != 1 || spec.Triggered[0].Modes == nil || len(spec.Triggered[0].Modes.Options) != 2 {
+		t.Fatalf("Tectonic Giant is not registered with its one modal trigger")
+	}
+	tr := spec.Triggered[0]
+	if tr.Purpose.Fires != game.FiresSelfAttacks || tr.Purpose.DamageEachOpponent != 3 {
+		t.Errorf("the trigger declares %+v, want self_attacks and 3 to each opponent", tr.Purpose)
+	}
+	if p := tr.Modes.Options[0].Purpose; p.DamageEachOpponent != 3 {
+		t.Errorf("the damage bullet declares %+v, want 3 to each opponent", p)
+	}
+	if p := tr.Modes.Options[1].Purpose; p != (game.Purpose{}) {
+		t.Errorf("the exile bullet declares %+v, want nothing", p)
+	}
+}

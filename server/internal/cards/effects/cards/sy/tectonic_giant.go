@@ -21,15 +21,23 @@ import (
 // shared damage to each opponent; the second is Strongbox Raider's exile two,
 // choose one, play it through your next turn.
 //
+// The trigger declares what its first bullet does each time the Giant
+// attacks (#6610): {Fires: self_attacks, DamageEachOpponent: 3}, and the
+// bullet declares the 3 itself, so the bot counts it in a swing and picks
+// it when it is the better bullet.
+//
 // No simplification.
 func init() {
 	trigger := effects.OnAny([]game.EventKind{game.EventAttack, game.EventBecomesTarget}, effects.Cmdr2S43TectonicGiantTrigger,
 		"Tectonic Giant — choose one", func(*game.Game, *game.StackItem) error { return nil })
+	damage := effects.ModeDoing("This creature deals 3 damage to each opponent.", nil,
+		func(item *game.StackItem, ctx *effects.Context, _ int) error {
+			return effects.DamageToEachOpponent(ctx.Game, item, 3)
+		})
+	damage.Purpose = game.Purpose{DamageEachOpponent: 3}
+	trigger.Purpose = game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 3}
 	trigger.Modes = effects.ChooseOne(
-		effects.ModeDoing("This creature deals 3 damage to each opponent.", nil,
-			func(item *game.StackItem, ctx *effects.Context, _ int) error {
-				return effects.DamageToEachOpponent(ctx.Game, item, 3)
-			}),
+		damage,
 		effects.ModeDoing("Exile the top two cards of your library. Choose one of them. Until the end of your next turn, you may play that card.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 				return effects.Cmdr2S43TectonicGiantExile(ctx)

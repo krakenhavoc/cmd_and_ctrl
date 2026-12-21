@@ -4808,7 +4808,8 @@ After that the trigger has resolved and the view's numbers carry it.
 today's heuristic without it. Goreclaw is the one card declaring such a
 row today. Other attack triggers (Hellrider's damage, Edgar Markov's
 counters on Vampires, Tectonic Giant's 3 to each opponent) declare
-nothing yet.
+nothing yet. (Since then Hellrider's pings and Tectonic Giant's damage
+are counted; see the two sections below.)
 
 ### Hellrider's pings in the bot's own swing (#6724, S75)
 
@@ -4826,6 +4827,26 @@ it counts only while the attack is still to come. `firingRowYield` and
 `Priced` read nothing from the row, so Hellrider's cast is priced as
 before. `BaselineConfig()` turns it off; `heuristic-noattackpings`
 seats today's heuristic without it.
+
+### Tectonic Giant's attack damage in the bot's own swing (#6610, S75)
+
+Tectonic Giant's "whenever this creature attacks … choose one" trigger
+has a bullet that deals 3 damage to each opponent. The kill search never
+counted it, so in `judged-1689e581-1531-s3` the bot cast Boros Reckoner
+where Taunt from the Rampart, then the Giant's 3 and 9 power, killed a
+seat on 11. The trigger now declares `{fires: self_attacks,
+damage_each_opponent: 3}` and its damage bullet declares the 3 (the
+exile bullet declares nothing, so the mode pick takes the damage). With
+`Config.SelfAttackDamage` (on, `attack_pings.go`) `lethalCombatWith`
+adds, for each attacker the bot declares, its own `self_attacks` rows'
+`damage_each_opponent`, amplified as that attacker's damage. A token put
+onto the battlefield attacking fires nothing, and the damage counts
+only while the attack is still to come. The judged position's frozen
+view was re-applied additively with the Giant's row and Taunt's
+`opponents_cant_block`, as a live view has them; it passes, and
+`TestTauntThenTectonicGiant` fails with the switch off.
+`BaselineConfig()` turns it off; `heuristic-noselfattackdamage` seats
+today's heuristic without it.
 
 ### Pings toward a kill (#6610, S75)
 
