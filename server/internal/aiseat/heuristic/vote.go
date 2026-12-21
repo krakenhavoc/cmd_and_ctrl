@@ -97,6 +97,13 @@ func (st *state) voteValue(cfg Config, ch *protocol.PendingChoiceView, index *in
 		}
 		return 1 - st.permanentValue(c) + 0.5*float64(tally), "vote for their worst card in the " + v.Zone + ": " + c.Name, true
 	}
+	if cfg.VoteByResult {
+		// #7026 (vote_result.go): the last ballot decides which
+		// permanents leave, ties included.
+		if rv, ok := st.lastVoteResult(cfg, ch, opt); ok {
+			return rv, "vote for the result: " + c.Name, true
+		}
+	}
 	if c.Controller == st.me {
 		return -st.permanentValue(c), "vote against our own " + c.Name, true
 	}

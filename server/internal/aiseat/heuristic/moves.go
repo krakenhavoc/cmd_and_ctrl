@@ -993,6 +993,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
 	}
+	// #7027: a counter at a spell that can't be countered (uncounterable.go).
+	if p.uncounterableDeclined(st, targets, castEntry) {
+		return tapsNoneDeclined, "cast declined: its target can't be countered"
+	}
 	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
@@ -1648,6 +1652,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	if c := st.stack[id]; c != nil {
 		if c.Controller == st.me {
 			return -cfg.CounterValue * 2
+		}
+		if cfg.PriceUncounterable && st.stackItemCantBeCountered(id) {
+			// uncounterable.go: the counter does nothing.
+			return 0
 		}
 		if cfg.PriceCounterRelevance && st.counterIrrelevant(id) {
 			// counter_relevance.go: already countered, or aimed only
