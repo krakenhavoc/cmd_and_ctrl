@@ -230,6 +230,14 @@ type costedSolver struct {
 	deferred    int
 	pain        spendBudget
 	budget      *int
+	// genericOrder is every source in the generic recruiter's order
+	// (orderUnusedByGenericPreference over none used), built at the
+	// first generic() call. A source's rank reads only its own fields
+	// and its permanent's colours across all of srcs, never which
+	// sources are used, and srcs is fixed once the chain is built, so
+	// the order over the unused ones at any leaf is this order with
+	// the used ones skipped, as generic() skips them (perf5).
+	genericOrder []int
 }
 
 // autoTapCostedLocked is #2455's planner: a plan for `cost` that
@@ -663,11 +671,7 @@ func (s *costedSolver) generic() bool {
 			s.unuse(recruited[n])
 		}
 	}
-	plain := make([]tapSource, len(s.srcs))
-	for i := range s.srcs {
-		plain[i] = s.srcs[i].tapSource
-	}
-	order := orderUnusedByGenericPreference(plain, s.used)
+	order := s.genericOrderOnce()
 	next := 0
 	for owner := 0; owner <= s.m; owner++ {
 		units := s.spellGeneric + s.deferred
@@ -701,6 +705,20 @@ func (s *costedSolver) generic() bool {
 		}
 	}
 	return true
+}
+
+// genericOrderOnce is s.genericOrder, sorted on first use. Before
+// perf5 every leaf of the coloured search copied every source and sorted
+// them again, which on a 40-land board was most of a payment's search.
+func (s *costedSolver) genericOrderOnce() []int {
+	if s.genericOrder == nil {
+		plain := make([]tapSource, len(s.srcs))
+		for i := range s.srcs {
+			plain[i] = s.srcs[i].tapSource
+		}
+		s.genericOrder = orderUnusedByGenericPreference(plain, make([]bool, len(s.srcs)))
+	}
+	return s.genericOrder
 }
 
 // freeSlotFor is a free slot of a used source that may pay a generic
