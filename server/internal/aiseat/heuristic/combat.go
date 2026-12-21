@@ -1093,6 +1093,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	if st.myEval != nil {
 		life = st.myEval.Life
 	}
+	// #6791 (Config.BlockLifeGainDrains): the life the attackers'
+	// lifelink drains take, whatever is blocked.
+	life -= p.combatLifeGainDrains(st)
 	desperate := life-through <= p.cfg.BlockChumpLife
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
