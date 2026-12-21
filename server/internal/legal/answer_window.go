@@ -165,9 +165,12 @@ type answerWindow struct {
 	// ability the seat controls (#6523), else uuid.Nil: the item a move
 	// that targets it answers (ownTriggerVerdict).
 	ownTopTrigger uuid.UUID
-	// ownTopSource is that trigger's source card (#6999): a move aimed at
-	// it changes what the trigger does (Otawara bouncing your own Mystic
-	// Remora in response to its cumulative upkeep).
+	// ownTopSource is that trigger's source card (#6999) when the trigger
+	// sacrifices it (sourceThreateningKeywords, #7052): a move aimed at it
+	// changes what the trigger does (Otawara bouncing your own Mystic
+	// Remora in response to its cumulative upkeep). uuid.Nil for a trigger
+	// that leaves its source alone, where a move aimed at the source is
+	// the same play after the trigger resolves.
 	ownTopSource uuid.UUID
 	// ownTopCopiesAbilities is set when that trigger's row declares
 	// CopiesOwnAbilities (#6999: Ulalek, Fused Atrocity): an activation
@@ -221,10 +224,12 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		return
 	}
 	top := g.StackMeta[w.ownTopTrigger]
-	w.ownTopSource = top.SourceCardID
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
+		if sourceThreateningKeywords[game.TriggeredKeyKeyword(&src, top.Label)] {
+			w.ownTopSource = top.SourceCardID
+		}
 	}
 	for id, item := range g.StackMeta {
 		if item == nil || id == w.ownTopTrigger || item.Controller != seat {
@@ -235,6 +240,23 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		}
 		w.ownBelow[id] = true
 	}
+}
+
+// sourceThreateningKeywords are the keyword upkeep triggers that
+// sacrifice their own source unless something is paid or done (#7052):
+// cumulative upkeep (CR 702.24a), echo (CR 702.30), fading (CR 702.32a)
+// and vanishing (CR 702.63a). Only under one of them is a move aimed at
+// the trigger's source a play the trigger changes or loses (#6999's
+// Otawara and Mystic Remora). Any other trigger (Niv-Mizzet's draw,
+// Sheoldred's life gain) leaves a removal spell aimed at its source the
+// same play after it resolves, and stopping for it stopped the seat on
+// every trigger its own creatures made (1,187 idle stops in 216 games).
+// The values are the effects package's TriggeredAbility.Keyword stamps.
+var sourceThreateningKeywords = map[string]bool{
+	game.KeywordCumulativeUpkeep: true,
+	game.KeywordEcho:             true,
+	"fading":                     true,
+	"vanishing":                  true,
 }
 
 // ownTopTrigger is the ID of the stack's top item when it is a triggered
@@ -326,9 +348,10 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 //
 //   - one of its targets is the trigger itself (Strionic Resonator or
 //     Lithoform Engine copying it, a Stifle of your own, #6523);
-//   - one of its targets is the trigger's source (Otawara's channel
-//     bouncing your own Mystic Remora in response to its cumulative
-//     upkeep);
+//   - one of its targets is the trigger's source, when the trigger
+//     sacrifices that source (Otawara's channel bouncing your own Mystic
+//     Remora in response to its cumulative upkeep; #7052 narrowed it to
+//     sourceThreateningKeywords);
 //   - a target slot it declares Copies names another of the seat's items
 //     on the stack (Stella Lee copying your spell below her own
 //     trigger), which the own-stack carve-out would let resolve;
@@ -351,7 +374,7 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 		if r.Kind != game.TargetCard {
 			continue
 		}
-		if r.ID == w.ownTopTrigger || r.ID == w.ownTopSource {
+		if r.ID == w.ownTopTrigger || (w.ownTopSource != uuid.Nil && r.ID == w.ownTopSource) {
 			return &yes
 		}
 		if w.ownBelow[r.ID] && slotCopies(purposes, r.Slot) {

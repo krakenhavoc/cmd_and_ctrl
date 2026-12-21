@@ -796,3 +796,19 @@ func TriggeredKeyPurpose(c *Card, key string) (Purpose, bool) {
 	}
 	return Purpose{}, false
 }
+
+// TriggeredKeyKeyword is the Keyword of c's triggered ability whose Key is
+// `key` (a triggered StackItem's Label), "" when it has none or c has no
+// such trigger (#7052: smart auto-pass reads whether the seat's own
+// trigger on top is a keyword upkeep trigger that sacrifices its source).
+func TriggeredKeyKeyword(c *Card, key string) string {
+	if c == nil || key == "" {
+		return ""
+	}
+	for _, t := range triggersOf(c) {
+		if t.Key == key {
+			return t.Keyword
+		}
+	}
+	return ""
+}

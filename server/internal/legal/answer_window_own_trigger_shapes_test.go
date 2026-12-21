@@ -187,3 +187,23 @@ func TestUlalekDeclaresCopiesOwnAbilities(t *testing.T) {
 		t.Error("Ulalek's trigger does not declare CopiesOwnAbilities")
 	}
 }
+
+// TestAnswersNowOwnTriggerThatLeavesItsSourceAloneKeepsTheVerdict is
+// #7052: a move aimed at the source of the seat's own trigger matches
+// only when the trigger would sacrifice that source (cumulative upkeep,
+// echo, fading, vanishing). A trigger that does nothing to its source (a
+// creature's own "you gain 2 life", Niv-Mizzet's draw) leaves a Lightning
+// Bolt aimed at it the same play after it resolves, so the bolt keeps the
+// verdict it had before #6999 and the own-stack carve-out passes.
+func TestAnswersNowOwnTriggerThatLeavesItsSourceAloneKeepsTheVerdict(t *testing.T) {
+	g, me, _ := ownTopBoard(t, game.StepPrecombatMain)
+	src := battlefieldCard(g, me, creature("Your Drainer", "{2}{B}", 4, 5))
+	bolt := handCard(me, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+	lands(g, me, "Mountain", "Mountain", 1)
+	pushAbilityAW(g, me, src, game.StackItemTriggered, "Your Drainer — you gain 2 life", nil)
+	givePriority(g, me)
+	m := moveNaming(t, g, me.ID, bolt, legal.KindCast, src)
+	if verdictString(m.AnswersNow) == "true" {
+		t.Errorf("Lightning Bolt aimed at the source of your own trigger that leaves it alone: answers_now true, want the verdict it had before #6999 (%s)", m.Label)
+	}
+}
