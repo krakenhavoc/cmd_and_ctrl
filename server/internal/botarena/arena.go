@@ -1947,6 +1947,15 @@ const VariantFlatGraveyard = "flatgraveyard"
 // FlatGraveyardContestant is an arena name only.
 const FlatGraveyardContestant = string(tiers.Heuristic) + "-" + VariantFlatGraveyard
 
+// VariantFlatPrecons3 is today's heuristic without the precon rows
+// #3615's third precon sweep priced (#7010: Config.PriceMonstrosityX
+// false; Config.PriceEdictRows and Config.OneShotCountersNotSinks false),
+// seated as `heuristic-flatprecons3`.
+const VariantFlatPrecons3 = "flatprecons3"
+
+// FlatPrecons3Contestant is an arena name only.
+const FlatPrecons3Contestant = string(tiers.Heuristic) + "-" + VariantFlatPrecons3
+
 // VariantCastNinjas is today's heuristic casting a Ninja in its first
 // main phase whatever this turn's attack, as before #6879
 // (Config.HoldNinjas false), seated as `heuristic-castninjas`.
@@ -2241,6 +2250,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-instantcounterbar` (#6657) is one too.
 // `heuristic-noninjutsu` (#6808) is one too.
 // `heuristic-flatgraveyard` (#7009) is one too.
+// `heuristic-flatprecons3` (#7010) is one too.
 // `heuristic-castninjas` (#6879) is one too.
 // `heuristic-ninjutsubar` (#6879) is one too.
 // `heuristic-noeotedge` (#6593) is one too.
@@ -2728,6 +2738,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNinjutsu}, nil
 	case FlatGraveyardContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatGraveyard}, nil
+	case FlatPrecons3Contestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatPrecons3}, nil
 	case CastNinjasContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastNinjas}, nil
 	case NinjutsuBarContestant:
@@ -3225,7 +3237,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSaddleAttacks:
 		return true
-	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard:
+	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard, VariantFlatPrecons3:
 		return true
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld:
 		return true
@@ -4685,6 +4697,12 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
 		h.PriceGraveyardReturns = false
+		opt.Heuristic = &h
+	case VariantFlatPrecons3:
+		h := heuristic.DefaultConfig()
+		h.PriceMonstrosityX = false
+		h.PriceEdictRows = false
+		h.OneShotCountersNotSinks = false
 		opt.Heuristic = &h
 	case VariantCastNinjas:
 		h := heuristic.DefaultConfig()

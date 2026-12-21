@@ -76,6 +76,28 @@ func (p *Policy) manaSink(st *state, m legal.Move) bool {
 	return true
 }
 
+// oneShotCounters reports whether m activates a monstrosity or adapt row
+// (Config.OneShotCountersNotSinks, #3615's third precon sweep). Such a row
+// is a sink by its cost, but it puts its counters once (CR 701.37a,
+// 701.46a): a second activation buys nothing, so it is not repeatable and
+// is not taken last, after every cast. It still waits for the main phase
+// and for the stack as a sink does. Taken last, it never found the mana:
+// Hydra Broodmaster's Monstrosity X at 5.80 lost its main phase to a 1.69
+// cast, and Zegana's Adapt 4 (5.80) was never used in 4 seat-games of 102
+// precon games.
+func (p *Policy) oneShotCounters(st *state, m legal.Move) bool {
+	if !p.cfg.OneShotCountersNotSinks || m.Kind != legal.KindActivate {
+		return false
+	}
+	ap := decode[activateParams](m.Params)
+	src := st.bf[ap.SourceCardID]
+	if src == nil || src.Controller != st.me {
+		return false
+	}
+	row := activatedRow(src, ap.AbilityIndex)
+	return monstrosityRow(row) || adaptCount(row) > 0
+}
+
 // graveyardExileValue prices a pick its entry declares it exiles from a
 // graveyard (#4559):
 //

@@ -3667,6 +3667,29 @@ leaves the hand; mana and energy are charged as for any activation. Off
 (`BaselineConfig` and the arena's `heuristic-flatgraveyard`) the row keeps
 `ActivateBase`.
 
+**Monstrosity X, one-shot counter rows and an edict row (#7010, #3615;
+`source_counter.go`, `mana_sink.go`, `edict_row.go`).** Two activated rows the precon sweeps found priced at
+the flat `ActivateBase` and never used. Hydra Broodmaster's "{X}{X}{G}:
+Monstrosity X." declares no counters, since X is announced: with
+`PriceMonstrosityX` on it is priced as a declared Monstrosity N is, by the
+X counters the move announces (`Weights.Power + Weights.Toughness` each),
+and below passing once the creature is monstrous. Its becomes-monstrous
+tokens are left out, so the price is a floor. With
+`OneShotCountersNotSinks` on, a monstrosity or adapt row is not one of the
+mana sinks `SinkManaLast` takes after every cast (`mana_sink.go`): it puts
+its counters once, so it competes with the turn's casts on its price.
+Taken last, Hydra Broodmaster's X=4 (5.80) lost its main phase to a 1.69
+cast, and Zegana, Utopian Speaker's Adapt 4 (5.80) was never used in 4
+seat-games. Professor Onyx's "−3: Each
+opponent sacrifices a creature with the greatest power among creatures
+that player controls." declares nothing (ADR 0142 refuses an answer on a
+loyalty row): with `PriceEdictRows` on, an activated row of the bot's own
+permanent whose effect, read off its label, is "Each opponent sacrifices a
+creature" is priced by `edictValue`, each live opponent's least valuable
+creature. Onyx's victim is the greatest power, so that is a floor too.
+Off (`BaselineConfig` and the arena's `heuristic-flatprecons3`, all three
+switches) the rows keep `ActivateBase` and both counter rows are sinks.
+
 **A Ninja waits in hand for ninjutsu (#6879, `ninja_hold.go`).** With
 `HoldNinjas` on, the bot does not cast a Ninja in its first main phase
 (or beginning of combat) when this turn's attack can bring it in by

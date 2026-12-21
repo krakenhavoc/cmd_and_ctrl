@@ -576,7 +576,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			// #5083: the +1/+1 counters the row puts on its own source
 			// (source_counter.go), in place of the flat ActivateBase.
-			if cv, ok := p.sourceCounterValue(st, src, row); ok {
+			if cv, ok := p.sourceCounterValue(st, src, row, cp.XValue); ok {
 				// #6809: a row that does not tap its source gives up no
 				// blocker (source_counter.go).
 				untappedCounterRow = p.cfg.PriceUntappedSourceCounters && !row.TapCost
@@ -614,6 +614,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// creatures (team_counters.go), in place of ActivateBase.
 			if cv, ok := p.teamCountersValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (double the team's counters)", true
+			}
+			// #3615: each opponent sacrifices a creature (edict_row.go),
+			// in place of ActivateBase.
+			if ev, ok := p.edictRowValue(st, src, row, len(cp.Targets)); ok {
+				v, reason, purposed = ev, "activate (each opponent sacrifices a creature)", true
 			}
 			// #6665: each opponent discards (opponent_discard.go).
 			if dv, ok := p.opponentsDiscardValue(st, row); ok {
