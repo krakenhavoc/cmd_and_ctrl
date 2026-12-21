@@ -640,6 +640,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return v, "take the best from outside the game"
 		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
+			// #7074: a rummage's draws (rummage.go).
+			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
+				return v + d, "discard the worst for the draws"
+			}
 			return v, "name the worst, keep the rest"
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {

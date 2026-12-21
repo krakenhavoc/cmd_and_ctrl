@@ -576,6 +576,14 @@ const VariantNoBeneficialRows = "nobeneficialrows"
 // NoBeneficialRowsContestant is an arena name only.
 const NoBeneficialRowsContestant = string(tiers.Heuristic) + "-" + VariantNoBeneficialRows
 
+// VariantNoRummageDraws scores a discard prompt that pays for draws by
+// the cards kept alone, as before #7074 (Config.PriceRummageDraws
+// false), seated as `heuristic-norummagedraws`.
+const VariantNoRummageDraws = "norummagedraws"
+
+// NoRummageDrawsContestant is an arena name only.
+const NoRummageDrawsContestant = string(tiers.Heuristic) + "-" + VariantNoRummageDraws
+
 // VariantNoPassingControl prices Alexios held by the bot as its own
 // permanent, as before #6924 (Config.PricePassingControl false), seated
 // as `heuristic-nopassingcontrol`.
@@ -2557,6 +2565,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoVictimDies}, nil
 	case NoBeneficialRowsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialRows}, nil
+	case NoRummageDrawsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRummageDraws}, nil
 	case NoPassingControlContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingControl}, nil
 	case NoSweepPassingContestant:
@@ -3276,7 +3286,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoRummageDraws, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
 	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoIdleEquipment:
 		return true
@@ -4205,6 +4215,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBeneficialRows:
 		h := heuristic.DefaultConfig()
 		h.PriceBeneficialRows = false
+		opt.Heuristic = &h
+	case VariantNoRummageDraws:
+		h := heuristic.DefaultConfig()
+		h.PriceRummageDraws = false
 		opt.Heuristic = &h
 	case VariantNoPassingControl:
 		h := heuristic.DefaultConfig()
