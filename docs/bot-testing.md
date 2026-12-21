@@ -8637,3 +8637,34 @@ Against the pin, 12 of 128 games played differently and 4 changed winner,
 seatings; to the pin: both seatings of M4 seed 84005). The games cannot
 tell; the change is kept for the two judged decisions it fixes.
 
+
+## Dead to the crack-back anyway: the swing is the only out (#6724, #6791, S75)
+
+`judged-127a9d40-2445-s0` (Kynaios and Tiro at 7 life against the last
+opponent on 1, whose 7/7 land, Atraxa and 3/2 kill the bot whichever one
+Kynaios blocks) and `judged-74ce2d84-1903-s1` (Hakbal at 11 against 14
+flying power, the last opponent on 4): the bot passed, pricing each
+attacker by what it would be worth at home. `Config.DeadAnywayAttacks`
+(`dead_anyway.go`) sends every attacker with power at the last opponent
+when the crack-back kills the bot whatever stays home and the swing could
+kill unblocked. Both positions pass and leave `known-misses.txt`;
+`TestDeadAnywaySwings` fails with the switch off. Off in
+`heuristic-nodeadanyway`.
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
+develop `4d39eb5f7` plus this change, 2026-12-21 UTC. The mixed tables are
+#3615 round 12's M1–M8 as explicit `--tables` lineups.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-nodeadanyway`, mixed M1–M8 | 85000–85007 | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0 | 0 / 0, 64 split |
+| `boteval strength` against the pin, mixed M1–M8 | 85000–85003 | 64 | 31 / 64, 48.4% (36.6–60.4), Elo −11 | 4 current, 5 pinned, 23 split |
+| the same, `heuristic-nodeadanyway` | 85000–85003 | 64 | 30 / 64, 46.9% (35.2–58.9), Elo −22 | 3 current, 5 pinned, 24 split |
+| strength suite | | 1038 positions | 917 against develop's 915, no new miss (pin 457) | |
+
+The rule needs a two-player endgame, so it is rare in four-seat games.
+Against the pin one game of 64 changed: M5 seed 85001, first seating, went
+from a pin win on turn 16 to a bot win on turn 15. The change is kept for
+the two judged decisions it fixes, with no regression in games or the
+suite.
