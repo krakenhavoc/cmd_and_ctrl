@@ -185,9 +185,13 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	}
 	sources := gatherWishedSources(g, controller, excluded, wish)
 	most := map[uuid.UUID]int{}
+	least := map[uuid.UUID]int{}
 	for _, s := range sources {
 		if n := len(s.Slots); n > most[s.CardID] {
 			most[s.CardID] = n
+		}
+		if n := len(s.Slots); least[s.CardID] == 0 || n < least[s.CardID] {
+			least[s.CardID] = n
 		}
 	}
 	keeps := map[uuid.UUID]bool{}
@@ -213,6 +217,24 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			under[e.CardID] = true
 		}
 	}
+	// tapaudit8 (#7037): a permanent the plan leaves out whose fuller
+	// ability makes more than its own (a land enchanted with Weirding
+	// Wood). The planner tapped such an Island for its {U} among five
+	// lands for {3}{W}{U}, and the held cards' climb then swapped it for
+	// Hostile Desert to keep Seal of Cleansing payable, so the plan the
+	// neighbour tries below reach (the Island's two, two Islands and a
+	// Plains, leaving a Plains and the Desert) was never weighed.
+	idle := false
+	for _, s := range sources {
+		if plan.hasCard(s.CardID) || dearSource(s) || s.Keep != keepPlain || least[s.CardID] >= most[s.CardID] {
+			continue
+		}
+		if _, named := excluded[s.CardID]; named {
+			continue
+		}
+		idle = true
+		break
+	}
 	// A plan that floats part of a big source's mana (Sol Ring for a
 	// lone {1}) where leaving that source out has the planner reach for
 	// a utility land instead: the source and every Keep source out.
@@ -228,7 +250,7 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			}
 		}
 	}
-	if !tapsKeep && len(under) == 0 && len(bigs) == 0 {
+	if !tapsKeep && len(under) == 0 && !idle && len(bigs) == 0 {
 		return nil, false
 	}
 	j := &heldJudge{g: g, controller: controller, held: heldCardsFor(g, controller, wish.paidCard()), lands: landDropColors(g, controller), base: excluded,
@@ -278,6 +300,8 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		if tapsKeep {
 			try(keeps, under)
 		}
+	}
+	if len(under) > 0 || idle {
 		// tapaudit7 (#7029): or the source stays in and a neighbour in the plan is
 		// left out, one at a time, so the source pays with its fuller
 		// ability. An Island enchanted with Weirding Wood was tapped for

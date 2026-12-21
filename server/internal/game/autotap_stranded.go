@@ -156,7 +156,20 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 			best, bestScore, bestLeft = c, now, left
 		}
 	}
-	cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource)
+	filter := plainSource
+	cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, filter)
+	if !ok && (wasThrift.dear > 0 || was.keep > 0) {
+		// tapaudit8 (#7039): the first plan already spends something dear
+		// or a utility source, so no plan from the plain candidates alone
+		// may exist: Salvation Colossus {6}{W}{W} needs Talisman of
+		// Progress's {W} (1 damage) beside the one Plains, and the Izzet
+		// Signet the fourth Island could fund was never weighed. Every
+		// candidate is allowed then; consider still takes a plan only when
+		// it spends nothing the first did not (heldThrift) and taps no more
+		// utility sources.
+		filter = nil
+		cplan, ok = g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, filter)
+	}
 	if !ok {
 		return nil, false
 	}
@@ -186,7 +199,7 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 				ex[id] = full
 			}
 			ex[e.CardID] = true
-			if alt, aok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, plainSource); aok {
+			if alt, aok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, filter); aok {
 				consider(alt)
 			}
 		}
