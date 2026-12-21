@@ -4221,6 +4221,21 @@ cards back. Before, Infernal Grasp was held at Goldspan Dragon (+9.08)
 through the end step and then discarded. `heuristic-holdthroughcleanup`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.HoldKeepsColours` (`hold_keeps_colours.go`, #7061), the
+check that this turn's line leaves a held card payable is read the way
+the cast is paid: when the worst-case walk refuses it, the held card's
+coloured symbols are set aside first (`KeepManaSources` locks them, and
+the auto-tapper keeps colours the hand asks for), the line is paid from
+the rest with each rock's mana added as it resolves, and the held card's
+generic mana is paid last. And when a hold passes the turn's last main
+phase with more cards in hand than the maximum hand size, a late mana
+rock the cleanup would discard is cast first if the untapped mana less
+its cost, plus what it makes at once, still pays the dearest held card
+and holdUp's reserve. Before, Sol Ring was held in hand beside Mortify
+and Thought Vessel beside Archivist of Oghma, and the cleanup discarded
+each. `heuristic-holdspendscolours` turns it off; `BaselineConfig`
+leaves it off.
+
 ### Held removal and the attack it opens (#6719, S75)
 
 Held instant removal (#6596) was released in the bot's own main phase

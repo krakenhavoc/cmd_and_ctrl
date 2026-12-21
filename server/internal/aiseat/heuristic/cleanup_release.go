@@ -30,6 +30,15 @@ func (p *Policy) discardedAtCleanup(st *state, m legal.Move) bool {
 		len(st.view.StackItems) > 0 || len(st.view.Stack.Cards) > 0 || st.seat == nil || st.seat.MaxHandSize < 0 {
 		return false
 	}
+	return p.cleanupDiscards(st, m)
+}
+
+// cleanupDiscards reports whether m casts a card from hand that the
+// cleanup's discard to hand size, as the hand stands, would take.
+func (p *Policy) cleanupDiscards(st *state, m legal.Move) bool {
+	if m.Kind != legal.KindCast || st.seat == nil || st.seat.MaxHandSize < 0 {
+		return false
+	}
 	over := len(st.seat.Hand.Cards) - st.seat.MaxHandSize
 	if over <= 0 {
 		return false

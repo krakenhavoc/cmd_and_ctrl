@@ -168,7 +168,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			continue
 		}
 		hc := &planCandidate{index: -1, card: anchor.card, value: h, cost: anchor.cost, instant: true, annotated: true, class: 3, baseClass: 3}
-		if lineLeaves(base, lineCands, hc) {
+		if p.holdLineLeaves(base, lineCands, hc) {
 			// The decision keeps this hold's mana open already.
 			return d, false
 		}
