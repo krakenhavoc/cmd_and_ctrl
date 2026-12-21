@@ -4629,6 +4629,7 @@ Every field is omitted when zero.
 | `damage_to_creature` | damage it deals to one target creature | Glorybringer 4 |
 | `damage_each_opponent` | damage it deals to each opponent | Resolute Survivors 1 |
 | `damage_defender` | on a `creature_attacks` row: the damage one firing deals the player the attacking creature attacks ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724)) | Hellrider 1 |
+| `counter_anthem` | on a `creature_attacks` row: `{kind, threshold, pump}`, each firing puts one `kind` counter on the row's source, and with `threshold` or more on it every creature its controller controls gets `pump` ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724)). Not an amount: `Priced` ignores it | Beastmaster Ascension `{kind: quest, threshold: 7, pump: {power: 5, toughness: 5}}` |
 | `life_gain` | life its controller gains | Resolute Survivors 1 |
 | `awaken_land` | on an alternative cost only: the N of "Awaken N—[cost]", the +1/+1 counters it puts on a land its controller controls as that land becomes a 0/0 Elemental creature with haste ([ADR 0135](decisions/0135-alternative-costs-that-tap-discard-awaken-and-emerge.md) §3). The spell's own `purpose` still applies | Ruinous Path 4 |
 | `extra_land_drops` | on the card only: the additional lands its controller may play, on each of their turns for a permanent and this turn for an instant or sorcery ([#2678](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2678)). On a permanent it is the same number as the static the engine runs | Oracle of Mul Daya 1 |

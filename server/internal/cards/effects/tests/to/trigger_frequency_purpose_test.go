@@ -63,6 +63,13 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 			}
 		}
 	}
+	// #6724: Beastmaster Ascension's quest counter on each attack, and
+	// the +5/+5 at seven.
+	if got := rows("11b5308d-5bc0-4782-875f-a28be36e665d", "Beastmaster Ascension"); len(got) != 1 || got[0].Fires != game.FiresCreatureAttacks ||
+		got[0].CounterAnthem == nil || got[0].CounterAnthem.Kind != "quest" || got[0].CounterAnthem.Threshold != 7 ||
+		got[0].CounterAnthem.Pump.Power != 5 || got[0].CounterAnthem.Pump.Toughness != 5 {
+		t.Errorf("Beastmaster Ascension declares %+v, want one creature_attacks row with a quest anthem of +5/+5 at 7", got)
+	}
 	for _, c := range []struct {
 		oracle, name string
 		want         game.Purpose
@@ -113,6 +120,11 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a ping without fires", effects.PurposeOnTriggered, game.Purpose{DamageDefender: 1}, "without Fires"},
 		{"a negative ping", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: -1}, "negative"},
 		{"a firing that does nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks}, "declares nothing one firing does"},
+		{"a counter anthem per attacker", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}, ""},
+		{"a counter anthem on its own attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}, "does not fire on each creature"},
+		{"a counter anthem without fires", effects.PurposeOnTriggered, game.Purpose{CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}, "without Fires"},
+		{"a counter anthem without a threshold", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, CounterAnthem: &game.CounterAnthem{Kind: "quest", Pump: game.Pump{Power: 5}}}, "threshold of at least 1"},
+		{"a counter anthem that shrinks", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: -1}}}, "only adds"},
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},

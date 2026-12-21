@@ -1224,6 +1224,15 @@ type Config struct {
 	// be declared (attack_pings.go, #6610). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noselfattackdamage`.
 	SelfAttackDamage bool
+	// CounterAnthems counts the anthem a "whenever a creature you control
+	// attacks" row switches on by its counters (Purpose.CounterAnthem:
+	// Beastmaster Ascension's seventh quest counter, +5/+5) in every
+	// check that asks what its swing deals, when the attackers it
+	// declares bring the source to the threshold, while that swing is
+	// still to be declared (counter_anthem.go, #6724). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nocounteranthems`.
+	CounterAnthems bool
 	// PriceAttackPings adds the pings AttackPings counts to the price of a
 	// swing that does not kill: wideValue's damage and attackValue's, at
 	// the rate and threat scale of combat damage (attack_ping_price.go,
@@ -3194,6 +3203,9 @@ func DefaultConfig() Config {
 		AttackPings: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
 		SelfAttackDamage: true,
+		// #6724: Beastmaster Ascension's anthem counts in the bot's own
+		// swing.
+		CounterAnthems: true,
 		// #6868: and in the price of a swing that does not kill.
 		PriceAttackPings: true,
 		// #6728, #6726: the all-in push.
@@ -3982,6 +3994,7 @@ func BaselineConfig() Config {
 	c.ActivatedPumpsInKill = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
+	c.CounterAnthems = false
 	c.PriceAttackPings = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
@@ -4398,6 +4411,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// counterAnthems is Config.CounterAnthems for lethalCombatWith
+	// (counter_anthem.go, #6724).
+	counterAnthems bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -4436,6 +4452,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
 		passingControl:   p.cfg.PricePassingControl,
+		// #6724 (counter_anthem.go).
+		counterAnthems: p.cfg.CounterAnthems,
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
 	}

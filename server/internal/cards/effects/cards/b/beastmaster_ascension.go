@@ -29,11 +29,16 @@ func init() {
 		Name:         "Beastmaster Ascension",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			// #6724: declared, so a bot's swing counts the +5/+5 its
+			// own attack switches on.
+			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, "Beastmaster Ascension — put a quest counter", func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: "quest", N: 1}.Apply(effects.NewContext(g, item))
-			}), "Beastmaster Ascension — put a quest counter on it?"),
+			}), "Beastmaster Ascension — put a quest counter on it?"), game.Purpose{
+				Fires:         game.FiresCreatureAttacks,
+				CounterAnthem: &game.CounterAnthem{Kind: "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}},
+			}),
 		},
 		Static: []game.StaticAbility{{
 			Layer:    game.Layer7PT,
