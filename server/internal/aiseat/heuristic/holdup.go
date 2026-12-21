@@ -283,10 +283,11 @@ func (p *Policy) lineCandidates(st *state, moves []legal.Move, vals []float64, l
 			}
 			out = append(out, &planCandidate{index: i, move: m, card: card, value: vals[i], cost: cost})
 		case legal.KindActivate:
-			if m.Cost == nil || m.Cost.Mana == "" {
+			cost, ok := p.lineActivationCost(st, m)
+			if !ok {
 				continue
 			}
-			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: parseManaCost(m.Cost.Mana, 0), annotated: true, class: 2, baseClass: 2})
+			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: cost, annotated: true, class: 2, baseClass: 2})
 		default:
 			return nil, 0, false
 		}

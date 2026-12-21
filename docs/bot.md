@@ -666,6 +666,25 @@ same mana pays now. The end step before the bot's turn is exempt, as
 everything untaps next. `BaselineConfig()` turns it off;
 `heuristic-sinkspendsheld` seats today's heuristic without it.
 
+**Held-up mana is charged for a row's cost, and kept from instant-speed
+spends** (#7083 `HoldUpChargesRows`, #7084 `InstantKeepsHeldMana`,
+`held_spend.go`). holdUp's check that the window's line leaves a held
+shield's mana open read an activation whose move carries no stamped cost
+(a Class level, Lion Sash's {W}) as free, so a "mana sink last" tapped the
+lands held for Riot Control and Teferi's Protection, and both seats died
+holding the shield (54001 A, 55202 B). The line now charges such an
+activation its row's mana, and outside the bot's own main phase the sink
+guard above also keeps a held shield's or counterspell's mana when the
+sink is worth less than the hold. With `InstantKeepsHeldMana`, at instant
+speed a cast or activation that would leave held instant removal
+uncastable waits unless it is worth more than half the removal (Abrade
+at a Bident with Terminate's only red source, 54406 A), and an opponent's
+"pay {N}?" tax on its own turn is declined on the same terms against the
+removal the bot's last window held (Smothering Tithe with Infernal Grasp
+held, 55302 A). `BaselineConfig()` turns both off;
+`heuristic-freerowsinks` and `heuristic-instantspendsheld` seat today's
+heuristic without one.
+
 **A cast waits for the bot's own stack items** (#6696,
 `CastWaitsForOwnStack`, `cast_own_stack.go`). With only the bot's own items
 on the stack there is nothing to answer, and priority comes back once they

@@ -1445,6 +1445,24 @@ const VariantSinkSpendsHeld = "sinkspendsheld"
 // SinkSpendsHeldContestant is an arena name only.
 const SinkSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantSinkSpendsHeld
 
+// VariantFreeRowSinks is today's heuristic reading an activation with no
+// stamped cost as free in holdUp's line, and letting a mana sink spend a
+// held shield's or counterspell's mana, as before #7083
+// (Config.HoldUpChargesRows false), seated as `heuristic-freerowsinks`.
+const VariantFreeRowSinks = "freerowsinks"
+
+// FreeRowSinksContestant is an arena name only.
+const FreeRowSinksContestant = string(tiers.Heuristic) + "-" + VariantFreeRowSinks
+
+// VariantInstantSpendsHeld is today's heuristic letting an instant-speed
+// cast or activation, or an opponent's tax, spend a held card's mana, as
+// before #7084 (Config.InstantKeepsHeldMana false), seated as
+// `heuristic-instantspendsheld`.
+const VariantInstantSpendsHeld = "instantspendsheld"
+
+// InstantSpendsHeldContestant is an arena name only.
+const InstantSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantInstantSpendsHeld
+
 // VariantAttackerPick is today's heuristic answering an attacker at the
 // bot with a removal card whose best pick is held, however far below
 // that pick the attacker is priced, as before #6767's in-combat slice
@@ -2752,6 +2770,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkOnStack}, nil
 	case SinkSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkSpendsHeld}, nil
+	case FreeRowSinksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
+	case InstantSpendsHeldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantSpendsHeld}, nil
 	case AttackerPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerPick}, nil
 	case NoLoyaltyEOTContestant:
@@ -3450,6 +3472,8 @@ func knownVariant(v string) bool {
 	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard, VariantFlatPrecons3:
 		return true
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
+		return true
+	case VariantFreeRowSinks, VariantInstantSpendsHeld:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -4993,6 +5017,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSinkSpendsHeld:
 		h := heuristic.DefaultConfig()
 		h.SinkKeepsHeldMana = false
+		opt.Heuristic = &h
+	case VariantFreeRowSinks:
+		h := heuristic.DefaultConfig()
+		h.HoldUpChargesRows = false
+		opt.Heuristic = &h
+	case VariantInstantSpendsHeld:
+		h := heuristic.DefaultConfig()
+		h.InstantKeepsHeldMana = false
 		opt.Heuristic = &h
 	case VariantAttackerPick:
 		h := heuristic.DefaultConfig()
