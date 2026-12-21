@@ -3092,7 +3092,7 @@ func swapBookedForFullerSiblings(sources []tapSource, used []bool, consumed [][]
 		best, bestSlots, bestMap := -1, len(sources[i].Slots), []int(nil)
 		for j := range sources {
 			if j == i || used[j] || sources[j].CardID != sources[i].CardID || len(sources[j].Slots) <= bestSlots ||
-				!sameGenericGroup(sources[i], sources[j]) {
+				!sameSiblingGroup(sources[i], sources[j]) {
 				continue
 			}
 			if m, ok := mapBookings(sources[i], consumed[i], booked[i], sources[j]); ok {
@@ -3125,6 +3125,21 @@ func swapBookedForFullerSiblings(sources []tapSource, used []bool, consumed [][]
 		moved = true
 	}
 	return moved
+}
+
+// sameSiblingGroup is sameGenericGroup for two candidates of one
+// permanent, without the hand's colour demand (tapaudit8, #7037). The
+// recruit re-stamps HandDemand on the candidates the plan has not spent
+// (stampScarceDemand), so a booked candidate keeps the gather's stamp
+// while its siblings carry the recruit's, and the two disagree about the
+// one permanent: a land enchanted with Weirding Wood booked for its own
+// {G} beside a green card in hand could not move onto its {G}{G}, and
+// {1}{G} it pays alone read as unpayable. Tapping either candidate spends
+// the same permanent and every colour it makes (#6777), so the demand is
+// the same for both.
+func sameSiblingGroup(a, b tapSource) bool {
+	b.HandDemand = a.HandDemand
+	return sameGenericGroup(a, b)
 }
 
 // mapBookings places each booked slot of `from` on a distinct slot of
