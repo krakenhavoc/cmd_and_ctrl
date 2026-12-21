@@ -117,6 +117,23 @@ func (st *state) castableManaWithin(budget int) int {
 	if st.seat == nil || budget <= 0 {
 		return 0
 	}
+	// #7047: past what every card together costs, the budget buys
+	// nothing more, and the table is no longer than that.
+	total := 0
+	for i := range st.seat.Hand.Cards {
+		if c := &st.seat.Hand.Cards[i]; !isLand(c) {
+			total += max(manaValue(c.ManaCost, 0), 0)
+		}
+	}
+	for i := range st.seat.Command.Cards {
+		c := &st.seat.Command.Cards[i]
+		if !isLand(c) {
+			total += max(manaValue(c.ManaCost, 0)+2*st.seat.CommanderCasts[c.InstanceID], 0)
+		}
+	}
+	if budget >= total {
+		return total
+	}
 	can := make([]bool, budget+1)
 	can[0] = true
 	add := func(c *protocol.CardView, tax int) {

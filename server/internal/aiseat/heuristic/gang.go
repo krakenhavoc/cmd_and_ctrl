@@ -116,6 +116,26 @@ func gangKills(atk *protocol.CardView, blockers []*protocol.CardView) bool {
 	if len(items) == 0 || budget <= 0 {
 		return true
 	}
+	costs := make([]int, len(items))
+	for i, h := range items {
+		costs[i] = h.cost
+	}
+	// #7047: the table is no longer than the items' costs add up to.
+	budget = knapsackCapacity(budget, costs)
+	if budget > knapsackTableLimit && len(items) <= maxSubsetItems {
+		vals := make([]float64, len(items))
+		for i, h := range items {
+			vals[i] = float64(h.damage)
+		}
+		removed := 0
+		for i, take := range bestSubset(costs, vals, budget) {
+			if take {
+				removed += items[i].damage
+			}
+		}
+		return total-removed >= need
+	}
+	budget = min(budget, knapsackTableLimit)
 	best := make([]int, budget+1) // best[c]: most damage removed spending at most c
 	for _, h := range items {
 		for c := budget; c >= h.cost; c-- {
