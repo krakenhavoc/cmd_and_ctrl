@@ -92,6 +92,21 @@ func TestCostedGenericOrderOnceMatchesPerLeafSort(t *testing.T) {
 // of search over every candidate up to 25 times per payment question on
 // a 40-land board, and each one sorted every source again at every leaf.
 func BenchmarkPerf5CostedSearchExhausted(b *testing.B) {
+	g, p, cost := perf5SignetBoard(b)
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if _, ok := g.autoTapCostedLocked(p, cost, 0, nil, &autoTapWish{}); ok {
+		b.Fatal("43 mana paid a cost of 44")
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		g.autoTapCostedLocked(p, cost, 0, nil, &autoTapWish{})
+	}
+}
+
+// perf5SignetBoard is 28 Forests, 12 Islands and three Simic Signets,
+// with a cost one mana more than they make.
+func perf5SignetBoard(b *testing.B) (*Game, *Player, ParsedCost) {
 	const simic = "test-perf5-simic-signet"
 	prev := CatalogManaAbilities
 	CatalogManaAbilities = func(oracleID string) []ManaAbilityShape {
@@ -119,14 +134,5 @@ func BenchmarkPerf5CostedSearchExhausted(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	cost = cost.unfolded()
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	if _, ok := g.autoTapCostedLocked(p, cost, 0, nil, &autoTapWish{}); ok {
-		b.Fatal("43 mana paid a cost of 44")
-	}
-	b.ReportAllocs()
-	for b.Loop() {
-		g.autoTapCostedLocked(p, cost, 0, nil, &autoTapWish{})
-	}
+	return g, p, cost.unfolded()
 }

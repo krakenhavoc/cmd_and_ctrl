@@ -205,6 +205,9 @@ const (
 type costedSrc struct {
 	tapSource
 	pos int
+	// ord is the source's index in the search's ordinary candidates
+	// (costedTwins), or -1 for floating mana and chain members.
+	ord int
 }
 
 // ownedReq is one coloured requirement and the position that owes it.
@@ -238,6 +241,12 @@ type costedSolver struct {
 	// the order over the unused ones at any leaf is this order with
 	// the used ones skipped, as generic() skips them (perf5).
 	genericOrder []int
+	// twins is the search's classes of interchangeable ordinary
+	// candidates (perf6, costedTwins).
+	twins *costedTwins
+	// generic()'s scratch, kept so a leaf allocates nothing (perf6).
+	genBooked    []slotRef
+	genRecruited []int
 }
 
 // autoTapCostedLocked is #2455's planner: a plan for `cost` that
@@ -367,16 +376,22 @@ func keepSources(sources []tapSource, keep func(tapSource) bool) []tapSource {
 // of search budget rather than of candidates. `pool` is the floating
 // mana it may spend (autoTapCostedPooledLocked).
 func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []tapSource, cost ParsedCost, xValue int) (tapPlan, bool, bool) {
-	floating := floatingSources(pool)
+	plan, ok, exhausted, _ := searchCostedChains(costed, ordinary, floatingSources(pool), cost, xValue, autoTapSpendBudget(g, p.ID), AutoTapBudget)
+	return plan, ok, exhausted
+}
 
-	budget := AutoTapBudget
-	painBudget := autoTapSpendBudget(g, p.ID)
+// searchCostedChains is searchCostedLocked's search over every chain of
+// costed sources, shortest first, with `budget` nodes. It also returns
+// the budget left, which the twin skip must leave as it was
+// (autotap_costed_twins.go).
+func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost, xValue int, painBudget spendBudget, budget int) (tapPlan, bool, bool, int) {
 	keys := make([]string, len(costed))
 	for i := range costed {
 		keys[i] = costedShapeKey(costed[i])
 	}
 	chosen := make([]bool, len(costed))
 	var seq []int
+	twins := &costedTwins{ordinary: ordinary, start: budget}
 
 	var try func(size int) (tapPlan, bool)
 	try = func(size int) (tapPlan, bool) {
@@ -384,7 +399,7 @@ func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []t
 			return nil, false
 		}
 		if len(seq) == size {
-			return solveCostedChain(costed, seq, ordinary, floating, cost, xValue, painBudget, &budget)
+			return solveCostedChain(costed, seq, ordinary, floating, cost, xValue, painBudget, &budget, twins)
 		}
 		for i := range costed {
 			if chosen[i] || chainHasCard(costed, seq, costed[i].CardID) {
@@ -410,13 +425,13 @@ func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []t
 	}
 	for size := 1; size <= len(costed) && size <= maxCostedChain; size++ {
 		if plan, ok := try(size); ok {
-			return plan, true, false
+			return plan, true, false, budget
 		}
 		if budget <= 0 {
 			break
 		}
 	}
-	return nil, false, budget <= 0
+	return nil, false, budget <= 0, budget
 }
 
 // netPositiveCosted drops a costed candidate that makes fewer mana
@@ -498,7 +513,8 @@ func chainHasCard(costed []tapSource, seq []int, id uuid.UUID) bool {
 }
 
 // solveCostedChain searches for a plan with this chain of costed
-// sources behind the ordinary ones.
+// sources behind the ordinary ones. `twins` is the search's twin
+// classes (autotap_costed_twins.go), shared by its chains.
 func solveCostedChain(
 	costed []tapSource,
 	seq []int,
@@ -506,9 +522,11 @@ func solveCostedChain(
 	cost ParsedCost,
 	xValue int, painBudget spendBudget,
 	budget *int,
+	twins *costedTwins,
 ) (tapPlan, bool) {
 	m := len(seq)
 	s := &costedSolver{
+		twins:        twins,
 		m:            m,
 		taken:        map[uuid.UUID]bool{},
 		spellGeneric: cost.GenericWithX(xValue),
@@ -520,16 +538,16 @@ func solveCostedChain(
 		s.taken[costed[i].CardID] = true
 	}
 	for _, f := range floating {
-		s.add(costedSrc{tapSource: f, pos: posFloating}, true)
+		s.add(costedSrc{tapSource: f, pos: posFloating, ord: -1}, true)
 	}
-	for _, o := range ordinary {
+	for oi, o := range ordinary {
 		if s.taken[o.CardID] {
 			continue
 		}
-		s.add(costedSrc{tapSource: o, pos: posOrdinary}, false)
+		s.add(costedSrc{tapSource: o, pos: posOrdinary, ord: oi}, false)
 	}
 	for j, i := range seq {
-		s.add(costedSrc{tapSource: costed[i], pos: j}, true)
+		s.add(costedSrc{tapSource: costed[i], pos: j, ord: -1}, true)
 		s.pain.spend(costed[i])
 		s.costGeneric[j] = costed[i].Cost.Generic
 		for _, r := range costed[i].Cost.Required {
@@ -612,6 +630,10 @@ func (s *costedSolver) colored(ri int) bool {
 	// than book one and tap a further land for the other (the second
 	// slot then floats a colour nobody asked for). Both passes try every
 	// source, so which plans exist is unchanged; only the first one found.
+	// perf6: an unused ordinary candidate whose twin (costedTwins) was
+	// tried here and failed fails too, after exactly as many nodes; see
+	// costedTwins for why. failed[k] is that count for twin key k, or -1.
+	var failed []int
 	for pass := 0; pass < 2; pass++ {
 		for i := range s.srcs {
 			// The cycle rule: only mana made before the owner pays it.
@@ -625,6 +647,27 @@ func (s *costedSolver) colored(ri int) bool {
 			if !wasUsed && !s.usable(i) {
 				continue
 			}
+			key := -1
+			if !wasUsed {
+				key = s.twinKey(i)
+			}
+			if key >= 0 {
+				if failed == nil {
+					failed = s.twins.blank(ri)
+				}
+				if n := failed[key]; n >= 0 {
+					if *s.budget < n {
+						*s.budget = 0
+						return false
+					}
+					*s.budget -= n
+					if *s.budget <= 0 {
+						return false
+					}
+					continue
+				}
+			}
+			before := *s.budget
 			for _, k := range matchingFreeSlots(s.srcs[i].tapSource, s.consumed[i], r.req) {
 				if !wasUsed {
 					s.use(i)
@@ -640,6 +683,9 @@ func (s *costedSolver) colored(ri int) bool {
 				if *s.budget <= 0 {
 					return false
 				}
+			}
+			if key >= 0 {
+				failed[key] = before - *s.budget
 			}
 		}
 	}
@@ -660,17 +706,8 @@ func (s *costedSolver) colored(ri int) bool {
 // failure it undoes everything it did, so the coloured search can try
 // its next placement.
 func (s *costedSolver) generic() bool {
-	type booking struct{ i, k int }
-	var booked []booking
-	var recruited []int
-	undo := func() {
-		for n := len(booked) - 1; n >= 0; n-- {
-			s.unbook(booked[n].i, booked[n].k)
-		}
-		for n := len(recruited) - 1; n >= 0; n-- {
-			s.unuse(recruited[n])
-		}
-	}
+	booked := s.genBooked[:0]
+	recruited := s.genRecruited[:0]
 	order := s.genericOrderOnce()
 	next := 0
 	for owner := 0; owner <= s.m; owner++ {
@@ -678,8 +715,15 @@ func (s *costedSolver) generic() bool {
 		if owner < s.m {
 			units = s.costGeneric[owner]
 		}
+		// perf6: the scan for owner's next free slot resumes where the
+		// last one stopped. Booking only takes slots, so the first free
+		// one never moves back, until a recruit adds its own.
+		var colourless, any slotRef
 		for units > 0 {
-			i, k := s.freeSlotFor(owner)
+			i, k := s.nextFreeSlot(owner, &colourless, true)
+			if i < 0 {
+				i, k = s.nextFreeSlot(owner, &any, false)
+			}
 			if i < 0 {
 				// Recruit the next ordinary source the generic order
 				// prefers; position -1 is eligible for every owner.
@@ -692,19 +736,59 @@ func (s *costedSolver) generic() bool {
 					}
 				}
 				if r < 0 {
-					undo()
+					for n := len(booked) - 1; n >= 0; n-- {
+						s.unbook(booked[n].i, booked[n].k)
+					}
+					for n := len(recruited) - 1; n >= 0; n-- {
+						s.unuse(recruited[n])
+					}
+					s.genBooked, s.genRecruited = booked[:0], recruited[:0]
 					return false
 				}
 				s.use(r)
 				recruited = append(recruited, r)
+				colourless, any = slotRef{}, slotRef{}
 				continue
 			}
 			s.book(i, k, owner, genericColorFor(s.srcs[i].Slots[k]))
-			booked = append(booked, booking{i, k})
+			booked = append(booked, slotRef{i, k})
 			units--
 		}
 	}
+	s.genBooked, s.genRecruited = booked[:0], recruited[:0]
 	return true
+}
+
+// slotRef is one slot of one solver source.
+type slotRef struct{ i, k int }
+
+// nextFreeSlot is the first free slot at or after *from, of a used
+// source that may pay a generic mana owner `owner` owes (colourless-only
+// slots alone when `colourless`), or (-1, -1). *from moves to it. Before
+// perf6, generic() scanned every source from the start for each generic
+// mana (freeSlotFor): the first colourless-only slot, else the first
+// free one. Two cursors, one per kind, give the same slot.
+func (s *costedSolver) nextFreeSlot(owner int, from *slotRef, colourless bool) (int, int) {
+	k := from.k
+	for i := from.i; i < len(s.srcs); i, k = i+1, 0 {
+		if !s.used[i] || s.srcs[i].pos >= owner {
+			continue
+		}
+		for ; k < len(s.srcs[i].Slots); k++ {
+			if s.consumed[i][k] || (colourless && !colourlessOnly(s.srcs[i].Slots[k])) {
+				continue
+			}
+			*from = slotRef{i, k}
+			return i, k
+		}
+	}
+	*from = slotRef{len(s.srcs), 0}
+	return -1, -1
+}
+
+// colourlessOnly reports whether a slot makes only {C}.
+func colourlessOnly(slot ProducedManaEntry) bool {
+	return len(slot.Options) == 1 && slot.Options[0] == "C"
 }
 
 // genericOrderOnce is s.genericOrder, sorted on first use. Before
@@ -719,29 +803,6 @@ func (s *costedSolver) genericOrderOnce() []int {
 		s.genericOrder = orderUnusedByGenericPreference(plain, make([]bool, len(s.srcs)))
 	}
 	return s.genericOrder
-}
-
-// freeSlotFor is a free slot of a used source that may pay a generic
-// mana owner `owner` owes, colourless first, or (-1, -1).
-func (s *costedSolver) freeSlotFor(owner int) (int, int) {
-	bi, bk := -1, -1
-	for i := range s.srcs {
-		if !s.used[i] || s.srcs[i].pos >= owner {
-			continue
-		}
-		for k, slot := range s.srcs[i].Slots {
-			if s.consumed[i][k] {
-				continue
-			}
-			if len(slot.Options) == 1 && slot.Options[0] == "C" {
-				return i, k
-			}
-			if bi < 0 {
-				bi, bk = i, k
-			}
-		}
-	}
-	return bi, bk
 }
 
 // plan turns a solved search into the explicit plan the executor
