@@ -6706,7 +6706,8 @@ export interface CardView extends CastSurfaceView {
   // abilities right now, triggered first, each with a short label the
   // SERVER wrote (the stack's label for a triggered or activated row).
   // The art tile counts them in one chip per kind (⚡ ◆ ↻) and lists
-  // the labels on hover or focus. Battlefield and hand only; absent
+  // the labels on hover or focus. Battlefield, hand, command zone and
+  // stack (#6696; the stack lane draws no chips); absent
   // for an uncatalogued card, a keyword-only card and a face-down
   // permanent. The client never reads oracle text for these.
   ability_rows?: AbilityRowView[];

@@ -3187,6 +3187,21 @@ permanent spell, a draw or a ramp spell keeps the instant bar.
 `heuristic-instantcounterbar` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+An opponent's edict engine is priced by what it takes
+(`Config.PriceEdictEngines`, `edict_engine.go`, #6696). A permanent spell
+whose triggered rows declare a death payoff with an untargeted `remove`
+(Grave Pact, Dictate of Erebos: each other player sacrifices a creature
+whenever one of its caster's creatures dies) costs, besides its body, the
+bot's cheapest creatures, one for each edict it makes over a turn or two:
+each such row, times the caster's creatures up to `edictDeathCap` (3),
+times one more trigger for each `death_extra_triggers` its caster
+controls (Teysa Karlov). The stack carries a card's `ability_rows` since
+this change, so the counter can read them. Before it, Grave Pact cast
+beside Dictate of Erebos and Teysa with twenty tokens to feed them was a
+1.2 enchantment, under a pitched Force of Negation's two-card reserve, and
+the bot passed (`judged-048b60bb-2057-s2`). `heuristic-noedictengines`
+turns it off in the arena; `BaselineConfig` leaves it off.
+
 ### A counter priced by what it saves (#6717, S75)
 
 `Config.PriceCounterSaves` (`counter_saves.go`) prices a counter by what

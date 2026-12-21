@@ -294,6 +294,13 @@ type Config struct {
 	// KillGuardValue is what a counterspell guarding that kill is worth
 	// when it is cast (CounterGuardsKill).
 	KillGuardValue float64
+	// PriceEdictEngines prices a counter at an opponent's permanent
+	// spell whose triggered rows make the bot sacrifice a creature for
+	// each death on its caster's side (Grave Pact, Dictate of Erebos) by
+	// the creatures those edicts take from the bot (edict_engine.go,
+	// #6696). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noedictengines`.
+	PriceEdictEngines bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -3783,6 +3790,8 @@ func DefaultConfig() Config {
 		// #6770: a counterspell guards a kill set up for next turn.
 		CounterGuardsKill: true,
 		KillGuardValue:    8.0,
+		// #6696: a counter at Grave Pact by the creatures it takes.
+		PriceEdictEngines: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -4496,6 +4505,7 @@ func BaselineConfig() Config {
 	c.EndStepDrawRoom = false
 	c.HoldAttackBounce = false
 	c.CounterGuardsKill = false
+	c.PriceEdictEngines = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false

@@ -68,7 +68,6 @@ judged-3ac0ec11-1221-s1 judged (cast): Supreme Verdict at 18 life kills nine cre
 judged-cb617918-1012-s2 judged (cast): Austere Command wipes the same board for mana alone; Toxic Deluge for X=20 pays 20 of 34 life when X=5 would do (the frozen list has only X=20; live, the bot's X offer (#6711) adds X=3, 4 and 6 and it casts X=6); chose "Cast Toxic Deluge for X=20"
 
 # Round 9 judged priority windows (#3615): when to pass and when to act. See docs/bot-testing.md "Priority windows, judged".
-judged-048b60bb-2057-s2 judged (response): Grave Pact alongside Dictate of Erebos and Teysa would wipe your board many times over; a free Force of Negation is exactly for this. [#6696]; chose "Pass priority"
 judged-2474832b-1063-s2 judged (response): Flashing Archivist in response to Harrow means it sees the search, giving you a card and a life immediately. [#6696]; chose "Pass priority"
 judged-5b100a3a-509-s0 judged (eot-other): An end-step Harrow ramps two untapped lands and still leaves Swan Song mana up; sacrifice the basic Forest or the Temple, not Tropical Island. [#6696]; chose "Pass priority"
 judged-8aa5d3bb-658-s2 judged (main-hold): Cast Vedalken Archmage first so Jhoira's Familiar with the remaining four mana draws a card and makes a Thopter. [#6696]; chose "Cast Mulldrifter"

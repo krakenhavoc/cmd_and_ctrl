@@ -114,7 +114,13 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 	case sweep || aimed:
 	case isCreature(c) || isPermanentSpell(c):
 		// #7072 (aura_grant.go): an Aura by what it gives its host.
-		v = (st.permanentValue(c) + st.auraGrantThreat(cfg, c, item)) * st.leaderBoost(cfg, item.Controller)
+		body := st.permanentValue(c) + st.auraGrantThreat(cfg, c, item)
+		if cfg.PriceEdictEngines {
+			// #6696 (edict_engine.go): Grave Pact by the creatures its
+			// edicts take from the bot.
+			body += st.edictEngineCost(c, item.Controller)
+		}
+		v = body * st.leaderBoost(cfg, item.Controller)
 		if cfg.PriceCounterSaves && st.lateRock(cfg, c, item.Controller) {
 			v *= lateRockShare
 		}
