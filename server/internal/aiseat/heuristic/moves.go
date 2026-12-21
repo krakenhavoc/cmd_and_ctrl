@@ -1686,6 +1686,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		}
 		// #6658, #6719 (engine_growth.go): the board an engine grows.
 		base += st.engineGrowth(cfg, c)
+		// #6719 (opposing_yield.go): what its declared firing rows yield.
+		base += st.opposingYield(cfg, c)
 		// #6767 (attack_tax_relief.go): the attacks a tax stops.
 		base += st.attackTaxRelief(cfg, c)
 		// #7073 (opponent_amps.go): the damage an amplifier adds.
