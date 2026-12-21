@@ -48,8 +48,9 @@ func init() {
 			Purpose: game.Purpose{SacrificePayoff: &game.SacrificePayoff{SubtypeAnthemCounters: 1, AnthemSubtype: "squirrel"}},
 		}},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{G}, {T}: Create a 1/1 green Squirrel creature token.",
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+			Label: "{G}, {T}: Create a 1/1 green Squirrel creature token.",
+			// #7081: the token's body, priced as Ant Queen's is (#7011).
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 green Squirrel"), N: 1}.Apply(effects.NewContext(g, item))
