@@ -1597,6 +1597,13 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// PriceFreeFaceUp prices a free "you may turn a permanent you control
+	// face up" prompt (Zimone, Bustle, Ugin's Mastery) as the turn-face-up
+	// special action without its mana (free_face_up.go, #6764): every
+	// answer scored the same, so Zimone chose nothing 8 of 8 times. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nofreefaceup`.
+	PriceFreeFaceUp bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -3019,6 +3026,8 @@ func DefaultConfig() Config {
 		PriceCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
+		// #6764: a free turn face up is taken.
+		PriceFreeFaceUp: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -3681,6 +3690,7 @@ func BaselineConfig() Config {
 	c.PriceVictimDies = false
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
+	c.PriceFreeFaceUp = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

@@ -3240,6 +3240,16 @@ bit, and an opponent's counts against the row unless the label says
 `ActivateBase`, so the bot tapped Oran-Rief with nothing entered.
 `heuristic-noenteredcounters` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceFreeFaceUp` (`free_face_up.go`, #6764), a free "you may
+turn a permanent you control face up" prompt (Zimone, Mystery Unraveler's
+second landfall, Bustle, Ugin's Mastery) is priced as the turn-face-up
+special action without its mana: `SpecialActionValue`, the mana spared at
+`SpellPerMana`, and what the face declares it does as it turns up.
+Choosing nothing is 0. Every answer scored the same before, so Zimone
+chose nothing 8 of 8 times in round 13's games. The prompt carries no
+purpose, so its wording is the signal; `free_face_up_bot_test.go` pins it.
+`heuristic-nofreefaceup` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is
