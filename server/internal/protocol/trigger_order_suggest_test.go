@@ -177,7 +177,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 			TriggerTraits{MakesTokens: true}},
 		{"connive keeps its reminder", "Ledger Shredder — connive",
 			`Whenever a player casts their second spell each turn, this creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)`,
-			TriggerTraits{MakesCounters: true, Draws: true, Discards: true}},
+			TriggerTraits{MakesCounters: true, BoostsSelf: true, Draws: true, Discards: true}},
 		{"a token's granted ability", "Ophiomancer — create a Snake",
 			`At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token with deathtouch and "When this creature dies, draw a card."`,
 			TriggerTraits{MakesTokens: true, MakesCreatures: true}},
@@ -763,5 +763,97 @@ func TestSuggestTriggerOrderReadsPowerThresholdsAndLandCounts(t *testing.T) {
 		"Whenever a face-down creature you control enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."})
 	if trail.PutsLands {
 		t.Errorf("Trail of Mystery read as putting a land onto the battlefield: %+v", trail)
+	}
+}
+
+// suggestForSources is suggestFor with each trigger's source named, as
+// the view carries it: a counter or a pump on one creature reaches a
+// power read only when it is the same creature (#7045).
+func suggestForSources(life int, trigs ...[3]string) ([]int, bool, []TriggerTraits) {
+	traits := make([]TriggerTraits, len(trigs))
+	for i, tr := range trigs {
+		traits[i] = TriggerTraitsOf(&StackItemView{Label: tr[0], AbilityText: tr[1], SourceCardID: tr[2]}, nil)
+	}
+	got, sorted := SuggestTriggerOrder(traits, life)
+	return got, sorted, traits
+}
+
+// #7045: "counters before what reads power" and "pumps before what reads
+// power" fired when the counter or pump landed on one creature and the
+// power read was another's (the trig7 audit, seeds 71414 turn 4 and 71108
+// turn 7). Neither order changes anything there, so the batch keeps the
+// order it came in and the reason line names no power rule. The batches
+// where the counter or pump does reach the creature whose power is read
+// still sort.
+func TestSuggestTriggerOrderPowerRulesReadWhoseCreature(t *testing.T) {
+	valgavoth := [3]string{"Valgavoth, Harrower of Souls — put a +1/+1 counter on it and draw a card",
+		"Whenever an opponent loses life for the first time during each of their turns, put a +1/+1 counter on Valgavoth and draw a card.", "valgavoth"}
+	arsonist := [3]string{"Gleeful Arsonist — damage equal to its power to that player",
+		"Whenever an opponent casts a noncreature spell, this creature deals damage equal to its power to that player.", "arsonist"}
+	raptor := [3]string{"Marauding Raptor — 2 damage to the creature that entered; +2/+0 if it is a Dinosaur",
+		"Whenever another creature you control enters, this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature gets +2/+0 until end of turn.", "raptor"}
+	altisaur := [3]string{"Apex Altisaur — it fights up to one target creature you don't control",
+		"When this creature enters, it fights up to one target creature you don't control.", "altisaur"}
+	for _, tc := range []struct {
+		name string
+		a, b [3]string
+	}{
+		{"Valgavoth's counter and Gleeful Arsonist's damage", valgavoth, arsonist},
+		{"Marauding Raptor's pump and Apex Altisaur's fight", raptor, altisaur},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, batch := range [][][3]string{{tc.a, tc.b}, {tc.b, tc.a}} {
+				got, sorted, traits := suggestForSources(30, batch...)
+				if sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+					t.Errorf("batch %q first: order %v (sorted %v), want it kept", batch[0][0], got, sorted)
+				}
+				if why := TriggerOrderSuggestedWhy(traits, 30); strings.Contains(why, "power") {
+					t.Errorf("batch %q first: why %q names a power rule", batch[0][0], why)
+				}
+			}
+		})
+	}
+
+	// The same source: a creature's own counter or pump before its own
+	// power read.
+	selfPump := [3]string{"Pyreswipe Hawk — gets +X/+0 until end of turn, X the greatest mana value among artifacts you control",
+		"Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the greatest mana value among artifacts you control.", "hawk"}
+	selfFight := [3]string{"Grothama — you may have this creature fight Grothama, All-Devouring", "", "hawk"}
+	bane := [3]string{"Bane of Progress — destroy all artifacts and enchantments",
+		"When this creature enters, destroy all artifacts and enchantments. Put a +1/+1 counter on this creature for each permanent destroyed this way.", "bane"}
+	baneFight := [3]string{"Voracious Hydra — fight", "When this creature enters, it fights target creature you don't control.", "bane"}
+	// The creature that entered: The Great Henge's counter is on it, and
+	// Voracious Hydra's fight reads it.
+	henge := [3]string{"The Great Henge — put a +1/+1 counter on it and draw a card",
+		"Whenever a nontoken creature you control enters, put a +1/+1 counter on it and draw a card.", "henge"}
+	hydra := [3]string{"Voracious Hydra — choose one: double its counters, or fight target creature you don't control",
+		"This creature fights target creature you don't control.", "hydra"}
+	// A team pump reaches every creature its controller controls.
+	team := [3]string{"Rally — creatures you control get +1/+1 until end of turn",
+		"Whenever another Ally you control enters, creatures you control get +1/+1 until end of turn.", "rally"}
+	for _, tc := range []struct {
+		name        string
+		first, read [3]string
+		why         string
+	}{
+		{"Pyreswipe Hawk's pump before its Grothama fight", selfPump, selfFight, "pumps before what reads power"},
+		{"Bane of Progress's counters before its own fight", bane, baneFight, "counters before what reads power"},
+		{"The Great Henge's counter before Voracious Hydra's fight", henge, hydra, "counters before what reads power"},
+		{"a team pump before Gleeful Arsonist's damage", team, arsonist, "pumps before what reads power"},
+		{"a team pump before Apex Altisaur's fight", team, altisaur, "pumps before what reads power"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _, _ := suggestForSources(30, tc.read, tc.first)
+			if !reflect.DeepEqual(got, []int{1, 0}) {
+				t.Errorf("order %v: %q must resolve first", got, tc.first[0])
+			}
+			if got, _, _ := suggestForSources(30, tc.first, tc.read); !reflect.DeepEqual(got, []int{0, 1}) {
+				t.Errorf("order %v: %q must stay first", got, tc.first[0])
+			}
+			_, _, traits := suggestForSources(30, tc.first, tc.read)
+			if why := TriggerOrderSuggestedWhy(traits, 30); !strings.Contains(why, tc.why) {
+				t.Errorf("why %q does not name %q", why, tc.why)
+			}
+		})
 	}
 }

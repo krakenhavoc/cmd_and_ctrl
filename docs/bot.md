@@ -1912,7 +1912,13 @@ Ripper); a delayed payment the trigger sets up is not read as its own
 land you control to its owner's hand", so the land can be tapped for mana
 before the return (#6962). A pump until end of turn ("it gets +2/+2")
 resolves before what reads power, and a fight reads power, so Trail of
-Mystery's +2/+2 comes before Temur War Shaman's fight (#6963). A mill or a
+Mystery's +2/+2 comes before Temur War Shaman's fight (#6963). Neither
+power rule moves a pair when the counter or pump lands only on its own
+source and the other trigger reads only its own source's power, from a
+different source (Valgavoth's counter and Gleeful Arsonist's damage,
+Marauding Raptor's +2/+0 and Apex Altisaur's fight): either order does
+the same there. A counter on "it", the creature that entered, or a team
+pump still goes first (#7045). A mill or a
 sacrifice (an annihilator, an edict) resolves before what counts the
 cards or card types in a graveyard (Annihilator before Altar of the
 Goyf), and Mimic Vat's optional imprint before a dying card's own "put

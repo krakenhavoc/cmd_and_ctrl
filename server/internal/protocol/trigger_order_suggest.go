@@ -51,7 +51,10 @@ import (
 //     and may then return it (#6962);
 //   - a pump until end of turn ("it gets +2/+2", Trail of Mystery)
 //     before what reads power, and a fight reads power (Temur War
-//     Shaman: the face-up creature fights with the +2/+2) (#6963);
+//     Shaman: the face-up creature fights with the +2/+2) (#6963).
+//     Neither power rule fires when the counter or pump lands only on
+//     its own source and the reader reads only its own source's power,
+//     from another source (#7045);
 //   - counters or a pump before a pump of "each creature you control
 //     with power 4 or greater" (Goreclaw, Terror of Qal Sisma), whose
 //     set is fixed as it resolves (#7044);
@@ -151,6 +154,18 @@ type TriggerTraits struct {
 	// #7044.
 	PutsLands   bool
 	CountsLands bool
+	// Source is the trigger's source object (the view's
+	// source_card_id). BoostsSelf is a trigger whose every +1/+1 counter
+	// and pump lands on its source ("put a +1/+1 counter on this
+	// creature", Marauding Raptor's "this creature gets +2/+0"), and
+	// ReadsOwnPower one whose only read of a power its controller's
+	// creatures have is its source's ("this creature deals damage equal
+	// to its power", "it fights target creature you don't control").
+	// A counter or a pump on one source then misses a power read on
+	// another, and the power rules leave the pair alone (#7045).
+	Source        string
+	BoostsSelf    bool
+	ReadsOwnPower bool
 	// Surveils is a surveil's N, MillsSelf a trigger's "mill N cards"
 	// of its controller's own library, and GraveyardAtLeast a check of
 	// "N or more cards in your graveyard" (#6964: Aminatou's surveil 2
@@ -325,6 +340,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.MovesDyingCard = true
 	}
 	t.MakesEnergy, t.ReadsEnergy = energyUse(text)
+	t.Source = item.SourceCardID
+	t.BoostsSelf, t.ReadsOwnPower = ownPowerSites(item, pu)
 	if has("you control with power") && (has("gets +") || has("get +")) {
 		t.ReadsPowerAtLeast = true
 	}
@@ -340,6 +357,94 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	t.GraveyardAtLeast = numberBefore(text, " or more cards in your graveyard")
 	return t
+}
+
+// boostMissesPowerRead is whether a's counters or pump land only on its
+// own source and b reads only its own source's power, and the two
+// sources differ (#7045: Valgavoth's counter and Gleeful Arsonist's
+// damage; Marauding Raptor's +2/+0 and Apex Altisaur's fight of a
+// creature its controller doesn't control). Either order then does the
+// same. Without both sources named it is not known to miss.
+func boostMissesPowerRead(a, b TriggerTraits) bool {
+	return a.BoostsSelf && b.ReadsOwnPower && a.Source != "" && b.Source != "" && a.Source != b.Source
+}
+
+// ownPowerSites reads, from the printed clause (or the label's effect
+// when the view carries no clause), whether every counter and pump the
+// trigger makes lands on its own source, and whether the only power of
+// its controller's creatures it reads is its source's (#7045). It
+// answers false whenever it cannot tell, so the power rules keep
+// firing: "it" is the source only when the trigger condition names the
+// source and nothing else ("Whenever this creature attacks, it gets
+// +X/+0"); after "Whenever a nontoken creature you control enters" it
+// is the creature that entered (The Great Henge), which may be the one
+// whose power the other trigger reads.
+func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn bool) {
+	name := item.Label
+	if i := strings.Index(name, " — "); i >= 0 {
+		name = name[:i]
+	} else {
+		name = ""
+	}
+	printed := withoutQuotedAbilities(item.AbilityText)
+	effect := triggerEffectText(printed)
+	cond := ""
+	if printed == "" {
+		if i := strings.Index(item.Label, " — "); i >= 0 {
+			effect = item.Label[i+len(" — "):]
+		}
+	} else if len(effect) < len(printed) {
+		cond = printed[:len(printed)-len(effect)]
+	}
+	effect, cond, name = strings.ToLower(effect), strings.ToLower(cond), strings.ToLower(name)
+	selves := []string{"this creature"}
+	if name != "" {
+		selves = append(selves, name)
+		if i := strings.Index(name, ","); i > 0 {
+			selves = append(selves, name[:i])
+		}
+	}
+	condSelf := false
+	for _, s := range selves {
+		if strings.Contains(cond, s) {
+			condSelf = true
+		}
+	}
+	for _, other := range []string{"another", "a creature", "a nontoken", "a permanent", "target", "that creature",
+		"enchanted", "equipped", "one or more", "your commander", "a token", "an ", "a ", "creatures"} {
+		if strings.Contains(strings.TrimPrefix(strings.TrimPrefix(cond, "whenever "), "when "), other) {
+			condSelf = false
+		}
+	}
+	subjects := selves
+	if condSelf {
+		subjects = append(append([]string{}, selves...), "it")
+	}
+
+	counters := strings.Count(effect, "+1/+1 counter") - strings.Count(effect, "with a +1/+1 counter")
+	pumps := strings.Count(effect, "gets +") + strings.Count(effect, "get +")
+	own := 0
+	for _, s := range subjects {
+		own += strings.Count(effect, "+1/+1 counter on "+s) + strings.Count(effect, "+1/+1 counters on "+s) +
+			strings.Count(effect, s+" gets +")
+	}
+	if counters+pumps > 0 {
+		boostsSelf = own >= counters+pumps
+	} else if pu != nil {
+		boostsSelf = pu.SourceCounters > 0 && pu.EnteringCounters == 0
+	}
+
+	rest, reads := effect, 0
+	for _, s := range subjects {
+		for _, p := range []string{s + " deals damage equal to its power", s + " fights target creature you don't control",
+			s + " fights up to one target creature you don't control"} {
+			reads += strings.Count(rest, p)
+			rest = strings.ReplaceAll(rest, p, "")
+		}
+	}
+	readsOwn = reads > 0 && !strings.Contains(rest, "fight") && !strings.Contains(rest, "power") &&
+		!strings.Contains(rest, "toughness")
+	return boostsSelf, readsOwn
 }
 
 // smallNumbers spells the counts card text prints as words.
@@ -533,6 +638,9 @@ var triggerOrderRules = []triggerOrderRule{
 		return b2f((a.MakesTokens || a.MakesCreatures) && b.CountsBoard)
 	}},
 	{"counters before what reads power", func(a, b TriggerTraits, _ int) float64 {
+		if boostMissesPowerRead(a, b) {
+			return 0
+		}
 		if b.ReadsPowerAtLeast {
 			// #7044: Kalonian Hydra's counters before Goreclaw.
 			return b2f(a.MakesCounters)
@@ -569,6 +677,9 @@ var triggerOrderRules = []triggerOrderRule{
 	{"pumps before what reads power", func(a, b TriggerTraits, _ int) float64 {
 		// #6963: Trail of Mystery's +2/+2 before Temur War Shaman's
 		// fight. A pump that also reads power keeps its place.
+		if boostMissesPowerRead(a, b) {
+			return 0
+		}
 		if b.ReadsPowerAtLeast {
 			// #7044: a +2/+2 can bring a creature into Goreclaw's
 			// "power 4 or greater"; two such pumps cancel.
