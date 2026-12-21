@@ -684,6 +684,13 @@ when its life gain at the offered X keeps the bot alive through that
 damage: current0 had died at 1 life holding Revelation for 3 against a 3/3
 (52014 A). `BaselineConfig()` turns both off; `heuristic-noattackersave`
 and `heuristic-nolifesave` seat today's heuristic without one.
+With `LifeSaveReadsStack` (#7087, `stack_life_save.go`) the loss that
+life gain must outlive also counts what opponents' items on the stack
+declare at the bot: a targeted entry's damage or life loss at its X, and
+a spell's damage or life loss to each opponent. Revelation cast in
+response resolves first, so at 4 life under a Lava Axe it is cast, not
+held for the end step. `heuristic-nostacklifesave` seats today's
+heuristic without it.
 
 **A cast waits for the bot's own stack items** (#6696,
 `CastWaitsForOwnStack`, `cast_own_stack.go`). With only the bot's own items

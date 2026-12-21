@@ -155,8 +155,18 @@ func castLifeGain(card *protocol.CardView, cp castParams) int {
 
 // lifeGainSave reports whether cast move m's life gain keeps the bot
 // alive through the combat damage coming at it, which kills it without.
+// With Config.LifeSaveReadsStack the stack's damage and life loss at
+// the bot count too (stack_life_save.go).
 func (p *Policy) lifeGainSave(st *state, m legal.Move) bool {
-	if !p.cfg.DrawSavesFromLethal || m.Kind != legal.KindCast || !st.blocksKnown() {
+	if !p.cfg.DrawSavesFromLethal || m.Kind != legal.KindCast {
+		return false
+	}
+	combat, stackLoss := st.blocksKnown(), 0
+	if p.cfg.LifeSaveReadsStack && st.myEval != nil {
+		// stack_life_save.go: a burn spell or drain aimed at the bot.
+		stackLoss = st.stackLossAtMe()
+	}
+	if !combat && stackLoss == 0 {
 		return false
 	}
 	cp := decode[castParams](m.Params)
@@ -164,7 +174,7 @@ func (p *Policy) lifeGainSave(st *state, m legal.Move) bool {
 	if gain <= 0 {
 		return false
 	}
-	return st.combatKills(nil, 0) && !st.combatKills(nil, gain)
+	return st.lossKills(combat, stackLoss, 0) && !st.lossKills(combat, stackLoss, gain)
 }
 
 // lifeGainSaveValue is lifeGainSave's credit on a cast's price.

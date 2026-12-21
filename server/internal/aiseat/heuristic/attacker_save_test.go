@@ -139,3 +139,50 @@ func TestRevelationHeldWhenTheAttackDoesNotKill(t *testing.T) {
 		t.Errorf("chose %q (%q), want the draw held for the end step", got, d.Reason)
 	}
 }
+
+func noStackLifeSave() *heuristic.Policy {
+	return withConfig(func(c *heuristic.Config) { c.LifeSaveReadsStack = false })
+}
+
+// lavaAxeTable is an opponent's main phase with its Lava Axe (5 damage
+// to target player) on the stack at the bot, at life with no combat, and
+// Sphinx's Revelation offered at X=3 on five lands.
+func lavaAxeTable(t *testing.T, life int) aiseat.Input {
+	t.Helper()
+	axe := spell(cardID(30), 1, "Lava Axe", "{4}{R}")
+	axe.Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Slot: 0, Damage: 5}}}
+	rev := revelation(cardID(20))
+	v := newView([]protocol.PlayerView{
+		newSeat(0, withHand(rev), withLife(life)),
+		newSeat(1, withHandCount(3)), newSeat(2, withHandCount(3)), newSeat(3, withHandCount(3)),
+	}, withBattlefield(manaLands(5, 0, 100)...), withTurn(8, 1, "precombat_main"), withStack(axe))
+	v.StackItems = []protocol.StackItemView{{ID: "item-axe", Kind: "spell", Controller: seatID(1).String(), Owner: seatID(1).String(),
+		SourceCardID: axe.InstanceID, Targets: []protocol.TargetRefView{{Kind: "player", ID: seatID(0).String()}}}}
+	v.Turn.PriorityHolder = 0
+	return input(0, v, passMove(0), revelationX(t, rev.InstanceID, 3))
+}
+
+// #7087's second half: at 4 life under a Lava Axe, Revelation for 3
+// resolves first and the bot lives on 2. Held for the end step, it dies.
+func TestRevelationCastAgainstBurnOnTheStack(t *testing.T) {
+	in := lavaAxeTable(t, 4)
+	if got := chose(t, in, decide(t, noStackLifeSave(), in)); got != "Pass priority" {
+		t.Fatalf("with LifeSaveReadsStack off chose %q; the test no longer shows the difference", got)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Cast Sphinx's Revelation" {
+		t.Errorf("chose %q (%q), want Revelation in response to the Lava Axe", got, d.Reason)
+	}
+}
+
+// At 10 life the Lava Axe does not kill, and at 1 the 3 life is not
+// enough: the draw is held either way.
+func TestRevelationHeldWhenTheBurnDoesNotDecide(t *testing.T) {
+	for _, life := range []int{10, 1} {
+		in := lavaAxeTable(t, life)
+		on, off := decide(t, heuristic.New(), in), decide(t, noStackLifeSave(), in)
+		if chose(t, in, on) != chose(t, in, off) {
+			t.Errorf("at %d life chose %q (%q), want the same as without the stack read, %q", life, chose(t, in, on), on.Reason, chose(t, in, off))
+		}
+	}
+}
