@@ -695,7 +695,94 @@ func (g *Game) sacrificeAloneLocked(
 			return alone
 		}
 	}
-	return plan
+	return g.fewerBesideDearLocked(controller, sources, cost, xValue, wish, plan)
+}
+
+// fewerBesideDearLocked is #7032 and #7033: a plan that spends a dear
+// source (dearSource: a sacrifice, energy, life) and taps others beside
+// it, where the dear source's mana pays with fewer of the others. Two
+// Treasures under Goldspan Dragon make two mana each and pay {3}{B}
+// alone, but the plan cracked each for one and tapped a Swamp (seed
+// 37705 r7); Command Tower, a Mountain and a Goldspan Treasure paid
+// {2}{R} where the Treasure's two and one land do (seed 37902 r10);
+// Conversion Apparatus's three mana for energy, a Mountain and a Plains
+// paid Satya's {1}{U}{R}{W} and floated one (seed 37500 r7).
+//
+// The alternatives come from the plan's own permanents only. A dear one
+// keeps the ability the plan booked, and a sacrificed one may also use
+// any of its sacrifice candidates that costs nothing more (no life,
+// energy, card or table cost). Every other one keeps its booked ability,
+// and one of those is left out at a time. A plan that pays with fewer
+// entries is taken, and the search goes on from it. So nothing dear is
+// spent that the plan did not spend, no source is added, and a plan that
+// pays without a dear source never reaches here. Ordering only, checked
+// on a clone like any plan.
+func (g *Game) fewerBesideDearLocked(
+	controller uuid.UUID,
+	sources []tapSource,
+	cost ParsedCost,
+	xValue int,
+	wish *autoTapWish,
+	plan tapPlan,
+) tapPlan {
+	if len(plan) < 2 {
+		return plan
+	}
+	dear := map[uuid.UUID]bool{}
+	sacrificed := map[uuid.UUID]bool{}
+	for _, e := range plan {
+		for i := range sources {
+			if sources[i].CardID != e.CardID || sources[i].Ref != e.Ref {
+				continue
+			}
+			if dearSource(sources[i]) {
+				dear[e.CardID] = true
+			}
+			if sources[i].Sacrifices {
+				sacrificed[e.CardID] = true
+			}
+		}
+	}
+	if len(dear) == 0 || len(dear) == len(plan) {
+		return plan
+	}
+	pool := func(cur tapPlan, skip uuid.UUID) []tapSource {
+		booked := map[uuid.UUID]string{}
+		for _, e := range cur {
+			booked[e.CardID] = e.Ref
+		}
+		var out []tapSource
+		for i := range sources {
+			s := sources[i]
+			ref, in := booked[s.CardID]
+			if dear[s.CardID] {
+				clean := sacrificed[s.CardID] && s.Sacrifices && !s.LeavesHand && s.Pain == 0 && s.Energy == 0 && !s.Table
+				if (in && ref == s.Ref) || clean {
+					out = append(out, s)
+				}
+				continue
+			}
+			if in && s.CardID != skip && ref == s.Ref {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	cur := plan
+	for improved := true; improved && len(cur) > 1; {
+		improved = false
+		for _, e := range cur {
+			if dear[e.CardID] {
+				continue
+			}
+			alt, ok := g.solveTapPlanPassLocked(controller, pool(cur, e.CardID), cost, xValue, wish, false)
+			if ok && len(alt) < len(cur) {
+				cur, improved = alt, true
+				break
+			}
+		}
+	}
+	return cur
 }
 
 // widenedBesideDear reports whether the cost has a widened symbol and a

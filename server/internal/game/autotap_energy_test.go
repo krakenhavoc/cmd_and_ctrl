@@ -135,3 +135,42 @@ func TestActivateManaAbilityPaysEnergy(t *testing.T) {
 		t.Errorf("pool = %v, want one mana", p.ManaPool)
 	}
 }
+
+// #7033, seed 37500 r7: Satya, Aetherflux Genius {1}{U}{R}{W} was paid
+// with Conversion Apparatus's three mana for energy, a Mountain and a
+// Plains, floating one. The Apparatus is the only blue, and its three
+// with the Plains pay in full, so the Mountain stays untapped and the lands
+// left still cast a held Mystic Forge.
+func TestAutoTapLeavesALandOutBesideAnEnergySourceThatPays(t *testing.T) {
+	const apparatusOracle = "test-7033-apparatus"
+	withCatalogHook(t, func(oracleID string) []ManaAbilityShape {
+		if oracleID == apparatusOracle {
+			return []ManaAbilityShape{
+				{TapCost: true, Produced: "{C}", Label: "{T}: Add {C}."},
+				{TapCost: true, EnergyCost: 3, Produced: "{W|U|B|R|G}{W|U|B|R|G}{W|U|B|R|G}", Label: "{T}, Pay {E}{E}{E}: Add three mana in any combination of colors."},
+			}
+		}
+		return nil
+	})
+	g := newActiveGame(t)
+	advanceTo(t, g, StepPrecombatMain)
+	p := g.Seats[0]
+	setEnergyForTest(t, g, p, 3)
+	mountain := pushBattlefieldForTest(g, p.ID, "Mountain", "Basic Land — Mountain", "")
+	pushBattlefieldForTest(g, p.ID, "Plains", "Basic Land — Plains", "")
+	pushBattlefieldForTest(g, p.ID, "Plains", "Basic Land — Plains", "")
+	pushPlannerSource(g, p, "Urza's Power Plant", "Land — Urza's Power-Plant", "", tapAbility("{C}"))
+	pushBattlefieldForTest(g, p.ID, "Apparatus", "Artifact", apparatusOracle)
+	pushHandSpell(p, "Mystic Forge", "Artifact", "{4}")
+	pushHandSpell(p, "Aurora Shifter", "Artifact Creature", "{1}{U}")
+
+	if err := castAutoTapped(g, p, "{1}{U}{R}{W}"); err != nil {
+		t.Fatalf("auto-tapped {1}{U}{R}{W}: %v", err)
+	}
+	if tappedForTest(g, mountain) {
+		t.Error("the Mountain was tapped beside an Apparatus whose three mana and a Plains pay")
+	}
+	if n := p.ManaPool.Total(); n != 0 {
+		t.Errorf("%d mana floating, want none: %v", n, p.ManaPool)
+	}
+}

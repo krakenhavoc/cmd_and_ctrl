@@ -235,6 +235,13 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		sources: heldSourceMemo(g, wish)}
 	best := plan
 	bestScore, firstThrift := j.judge(plan, sources)
+	// moreTaps lets the alternative tap more permanents than the plan
+	// (heldThrift.taps), for the overshoot tries alone (#7031): a Forest
+	// enchanted with Utopia Sprawl and Wild Growth makes three, and for
+	// {1}{G} two plain Forests pay in full where it floats one. Such a plan
+	// scores better only by leaving more mana to make, which, from the
+	// same sources for the same cost, is floating less.
+	moreTaps := false
 	try := func(out ...map[uuid.UUID]bool) {
 		ex := make(map[uuid.UUID]bool, len(excluded)+len(keeps)+len(under))
 		for id, full := range excluded {
@@ -253,6 +260,12 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			return
 		}
 		sc, th := j.judge(alt, sources)
+		if moreTaps && th.taps > firstThrift.taps {
+			if sc.payable < bestScore.payable || sc.keep > bestScore.keep || sc.left <= bestScore.left {
+				return
+			}
+			th.taps = firstThrift.taps
+		}
 		if th.noDearerThan(firstThrift) && sc.better(bestScore) {
 			best, bestScore = alt, sc
 		}
@@ -288,6 +301,7 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			}
 		}
 	}
+	moreTaps = true
 	for _, id := range bigs {
 		try(keeps, map[uuid.UUID]bool{id: true})
 	}
