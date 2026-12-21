@@ -1177,6 +1177,13 @@ type Config struct {
 	// protection from a blocker's colours. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolethalsearch`.
 	SearchLethal bool
+	// KillPaysAttackTax counts, in an all-in swing at a seat with an
+	// attack tax (Propaganda, Ghostly Prison, Sphere of Safety), only the
+	// attackers the bot's mana pays the tax for: lethalPush and the kill
+	// search's swing, which counts the mana its line leaves (kill_tax.go,
+	// #7121). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-killfreetax`.
+	KillPaysAttackTax bool
 	// PingKills counts the bot's free ping rows (Walking Ballista's
 	// counters, a tap pinger, an outlet that pings) as damage toward a
 	// kill: it pings an opponent its pings finish now, the kill search
@@ -1225,6 +1232,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// SweepSeesFreeSaves prices a destroy or damage sweep the bot casts
+	// without the opponents' permanents their controller saves for free:
+	// Selfless Spirit's indestructible, a declared `survive` row with a
+	// Saves class and no mana cost (sweep_saves.go, #7123). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-sweepsfreesaves`.
+	SweepSeesFreeSaves bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -3443,7 +3457,9 @@ func DefaultConfig() Config {
 		DevotionDrains: true,
 		// #6610: a kill this turn across several cards and combat.
 		SearchLethal: true,
-		PingKills:    true,
+		// #7121: the swing at a taxed seat is what the mana pays for.
+		KillPaysAttackTax: true,
+		PingKills:         true,
 		// #6762: a locked life total and protection from everything.
 		ReadLockedLife: true,
 		// #6727: a lifelink blocker's gain counts against a kill.
@@ -3457,6 +3473,9 @@ func DefaultConfig() Config {
 		KillCountsRemovalLife: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #7123: Selfless Spirit keeps its controller's board through
+		// the bot's wipe.
+		SweepSeesFreeSaves: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
 		// #6724: and the land drop goes before a kill line's cast.
@@ -4320,6 +4339,7 @@ func BaselineConfig() Config {
 	c.PriceFinishers = false
 	c.DevotionDrains = false
 	c.SearchLethal = false
+	c.KillPaysAttackTax = false
 	c.PingKills = false
 	c.LifelinkBlocks = false
 	c.DamageAmplifiers = false
@@ -4327,6 +4347,7 @@ func BaselineConfig() Config {
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
 	c.SweepAfterKill = false
+	c.SweepSeesFreeSaves = false
 	c.DevelopAfterKill = false
 	c.LandBeforeKill = false
 	c.DeadAnywayAttacks = false
@@ -4681,6 +4702,10 @@ type state struct {
 	threat *TableThreat
 	// leaderMemo is runawayLeader's answer for this decision (#6985).
 	leaderMemo *string
+	// attackOffers is, in a window that offers attacks, the creatures
+	// each seat may be attacked by, from the moves (kill_tax.go, #7121).
+	// Nil outside such a window.
+	attackOffers map[string]map[string]bool
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only
