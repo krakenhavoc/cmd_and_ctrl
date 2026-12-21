@@ -62,8 +62,14 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 	if c == nil {
 		return h, false
 	}
-	for i := range st.view.StackItems {
-		it := &st.view.StackItems[i]
+	items := st.view.StackItems
+	if st.pendingBatch && abilities && len(st.view.PendingTriggers) > 0 {
+		// #7025 (spread_triggers.go): an announced batch-mate's picks
+		// are on their way onto the stack.
+		items = append(append([]protocol.StackItemView(nil), items...), st.view.PendingTriggers...)
+	}
+	for i := range items {
+		it := &items[i]
 		if it.Controller == c.Controller || (except != "" && it.SourceCardID == except) {
 			continue
 		}

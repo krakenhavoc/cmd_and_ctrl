@@ -481,6 +481,13 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 		return p.cfg.DamageChip * value * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c), true
 	case isType(c, "planeswalker"):
 		share := 0.0
+		// #7025 (spread_triggers.go): damage already on its way that
+		// takes every counter leaves nothing for this pick.
+		if p.cfg.SpreadTriggerPicks && !mine {
+			if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok && (h.exiled || h.removed || h.damage >= c.Counters["loyalty"]) {
+				return 0, true
+			}
+		}
 		if !protectedFrom(c, source) {
 			if loyalty := c.Counters["loyalty"]; loyalty <= dmg {
 				share = 1

@@ -346,6 +346,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if cp.Target != nil {
 			targets = append(append([]targetRef(nil), targets...), *cp.Target)
 		}
+		// #7025 (spread_triggers.go): a pick one of the bot's own items
+		// already takes is worth nothing more.
+		if rest, n := p.dropOwnRepeatedPicks(st, ch, targets); n > 0 {
+			return p.repeatedPicksValue(st, m, rest, n)
+		}
 		// #2055: the bot is choosing a target of somebody else's spell
 		// or ability ("of an opponent's choice").
 		if ch != nil && ch.PickTarget != nil && ch.PickTarget.ChosenFor != "" && ch.PickTarget.ChosenFor != st.me {
