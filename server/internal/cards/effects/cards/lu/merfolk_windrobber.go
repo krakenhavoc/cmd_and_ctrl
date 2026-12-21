@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Sacrifice this creature: Draw a card. Activate only if an opponent has eight or more cards in their graveyard.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.SacrificeThis(),
 			Condition: effects.S82OldB089AnOpponentHasEightInGraveyard,
 			Effect:    effects.Do(effects.DrawCards{N: 1}),

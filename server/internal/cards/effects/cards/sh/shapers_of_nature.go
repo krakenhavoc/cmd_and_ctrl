@@ -34,7 +34,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{U}, Remove a +1/+1 counter from a creature you control: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.RemoveCountersFrom(game.CounterPlusOne, 1, "a creature you control", effects.Creature())),
 				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},

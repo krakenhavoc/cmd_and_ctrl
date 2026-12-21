@@ -21,7 +21,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{G}, {T}: Draw a card. This ability costs {1} less to activate for each +1/+1 counter on creatures you control.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{5}{G}"), effects.TapCost()),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessEach(effects.S82BnsB28CountersOnYourCreatures,

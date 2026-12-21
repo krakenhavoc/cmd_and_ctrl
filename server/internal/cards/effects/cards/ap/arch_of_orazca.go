@@ -37,7 +37,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{5}, {T}: Draw a card. Activate only if you have the city's blessing.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 			Condition: effects.YouHaveTheCitysBlessingCondition(),
 			Effect:    effects.B36DrawOne,

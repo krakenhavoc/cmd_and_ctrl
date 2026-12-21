@@ -28,7 +28,7 @@ func S82OneSkullbomb(oracleID, name, label string, manaCost string, targets *gam
 		Activated: []ActivatedAbility{
 			{
 				Label:   "{1}, Sacrifice this artifact: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    Plus(ManaCost("{1}"), SacrificeThis()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return DrawCards{Player: item.Controller, N: 1}.Apply(NewContext(g, item))
@@ -72,7 +72,7 @@ func S82OneSphereDrawLand(oracleID, name, colour string) Spec {
 		}},
 		Activated: []ActivatedAbility{{
 			Label:   "{1}{" + colour + "}, {T}, Sacrifice this land: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    Plus(ManaCost("{1}{"+colour+"}"), TapCost(), SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return DrawCards{Player: item.Controller, N: 1}.Apply(NewContext(g, item))

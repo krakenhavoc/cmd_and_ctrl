@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Remove a counter from a nonland permanent you control: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersFrom("", 1, "a nonland permanent you control", effects.Nonland())),
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

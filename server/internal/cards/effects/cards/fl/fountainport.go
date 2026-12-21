@@ -33,7 +33,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{2}, {T}, Sacrifice a token: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.B08SacrificeAToken()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))

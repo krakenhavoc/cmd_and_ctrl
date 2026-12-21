@@ -31,7 +31,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{counter},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}, {T}: Draw a card. This ability costs {1} less to activate for each modified creature you control.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
 			CostModifiers: []game.CostModifier{
 				effects.ActivationCostsLessEach(effects.NeoB10ModifiedCount,

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice a token: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.B08SacrificeAToken()),
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

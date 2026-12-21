@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"deathtouch", "haste"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Discard a card: Draw a card. If the discarded card was a creature card, amass Orcs 1.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerPump | game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.TapCost(), effects.DiscardACard()),
 			Effect: effects.Do(
 				// The Army waits for a prompt the draw asks (CR 608.2c, #4155).

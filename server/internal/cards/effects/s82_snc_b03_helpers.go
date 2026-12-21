@@ -26,7 +26,7 @@ func SncCyclingTapland(oracleID, name, a, b string) Spec {
 		ManaAbilities: []ManaAbility{DualManaAbility(a, b)},
 		Activated: []ActivatedAbility{{
 			Label:   cost + ", {T}, Sacrifice this land: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    Plus(ManaCost(cost), TapCost(), SacrificeThis()),
 			Effect:  DrawOneCardEffect,
 		}},

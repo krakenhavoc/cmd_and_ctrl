@@ -27,7 +27,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{U}, {T}, Sacrifice a Bird: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 			Cost: effects.Plus(effects.ManaCost("{W}{U}"), effects.TapCost(),
 				game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Bird", effects.Subtype("Bird"))}),
 			Effect: effects.Do(effects.DrawCards{N: 1}),

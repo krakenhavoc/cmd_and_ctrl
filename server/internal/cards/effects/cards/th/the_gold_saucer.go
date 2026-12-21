@@ -36,7 +36,7 @@ func init() {
 			},
 			{
 				Label:   "{3}, {T}, Sacrifice two artifacts: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost(), effects.SacrificeN(2, "two artifacts", effects.Artifact())),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))

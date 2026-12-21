@@ -26,7 +26,7 @@ func init() {
 			},
 			{
 				Label:   "Channel — {U}, Discard this card: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{U}"), effects.DiscardThis()),
 				Zones:   []game.ZoneKind{game.ZoneHand},
 				Effect:  effects.NeoB07DrawsCards(1),

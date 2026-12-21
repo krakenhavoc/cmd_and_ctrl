@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Draw a card. Transform this artifact.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Effect:  effects.MidB12DrawThenTransformThis,
 		}},

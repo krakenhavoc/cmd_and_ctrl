@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}, {T}: Draw a card. This ability costs {1} less to activate for each page counter on this artifact.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessEach(effects.CountersOnSource(page),

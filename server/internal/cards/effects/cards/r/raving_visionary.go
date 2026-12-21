@@ -35,7 +35,7 @@ func init() {
 			},
 			{
 				Label:   "Delirium — {2}{U}, {T}: Draw a card. Activate only if there are four or more card types among cards in your graveyard.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.TapCost()),
 				Condition: func(g *game.Game, controller, _ uuid.UUID) bool {
 					return effects.B16CardTypesInGraveyard(g, controller) >= 4

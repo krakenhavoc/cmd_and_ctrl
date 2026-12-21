@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			effects.MaxSpeedActivated(effects.ActivatedAbility{
 				Label:   "Max speed — {B}, Sacrifice another creature or Vehicle: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 				Cost: effects.Plus(effects.ManaCost("{B}"),
 					effects.SacrificeAnotherN(1, "another creature or Vehicle", effects.Or(effects.Creature(), effects.OfSubtype("Vehicle")))),
 				Effect: func(g *game.Game, item *game.StackItem) error {

@@ -40,7 +40,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice another black creature: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 			Cost: effects.Plus(effects.TapCost(), game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another black creature",
 					effects.Creature(), effects.OfColor("B"))),

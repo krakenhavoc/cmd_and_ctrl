@@ -32,7 +32,7 @@ func init() {
 			Key: muYanlingIslandDraw,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.TapCost(),
 				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			}},

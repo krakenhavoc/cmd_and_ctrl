@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Sacrifice an artifact or creature: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.B30SacrificeAnArtifactOrCreature()),
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

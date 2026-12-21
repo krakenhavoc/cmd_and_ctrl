@@ -40,7 +40,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice two Foods: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.SacrificeN(2, "two Foods", effects.HasSubtype("Food")),
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

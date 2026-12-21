@@ -3568,6 +3568,11 @@ Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},            // Mind S
 `Answers` says what kind of answer and the amounts say how much. Declare
 both where both are true; neither is derived from the other.
 
+An activated row whose effect starts "Draw a card." (a Banner, a
+Cluestone, a cycling land, a rummager, a loyalty "+1: Draw a card.",
+a granted Clue) declares `Draws: 1` beside its `Answers`;
+`TestActivatedDrawACardRowsDeclareDraws` holds the catalog to it (#7051).
+
 **Helpers declare for their rows.** A row built by a shared helper
 (cycling, monstrosity, crew, boast) is declared once, in the helper.
 

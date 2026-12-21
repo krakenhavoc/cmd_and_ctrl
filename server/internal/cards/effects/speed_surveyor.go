@@ -13,7 +13,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 func MaxSpeedSurveyorDraw() ActivatedAbility {
 	return MaxSpeedActivated(ActivatedAbility{
 		Label:   "Max speed — {3}, Exile this card from your graveyard: Draw a card.",
-		Purpose: game.Purpose{Answers: game.AnswerValue},
+		Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Cost:    Plus(ManaCost("{3}"), ExileThis()),
 		Zones:   []game.ZoneKind{game.ZoneGraveyard},
 		Effect: func(g *game.Game, item *game.StackItem) error {

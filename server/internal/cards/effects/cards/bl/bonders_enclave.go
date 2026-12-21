@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{3}, {T}: Draw a card. Activate only if you control a creature with power 4 or greater.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Condition: effects.ControlsAtLeast(1, effects.MatchCreatureWithPowerAtLeast(4)),
 			Effect:    effects.B36DrawOne,

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Discard the last card you drew this turn: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.DiscardTheLastCardYouDrewThisTurn()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return g.DrawNForEffect(item.Controller, 1)

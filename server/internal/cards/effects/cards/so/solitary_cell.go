@@ -36,7 +36,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}, Discard a legendary card: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost: effects.Plus(effects.ManaCost("{1}"), effects.TapCost(),
 				effects.DiscardCardsMatching(1, "a legendary card", func(c game.Card) bool { return c.IsLegendary() })),
 			Effect: func(g *game.Game, item *game.StackItem) error {

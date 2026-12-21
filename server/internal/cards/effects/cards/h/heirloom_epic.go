@@ -1,6 +1,8 @@
 package cardsh
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,6 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{4}, {T}: Draw a card. For each mana in this ability's activation cost, you may tap an untapped creature you control rather than pay that mana. Activate only as a sorcery.",
+			Purpose:      game.Purpose{Draws: 1},
 			Cost:         effects.Plus(effects.TapCost(), effects.TapCreaturesForManaCost("{4}")),
 			SorcerySpeed: true,
 			Effect:       effects.Do(effects.DrawCards{N: 1}),

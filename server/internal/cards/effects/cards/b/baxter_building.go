@@ -35,7 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{4}, {T}: Draw a card. Activate only if you control a creature with toughness 4 or greater.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
 			Condition: effects.ControlsAtLeast(1, mshA1CreatureWithToughnessAtLeast4),
 			Effect:    effects.B36DrawOne,

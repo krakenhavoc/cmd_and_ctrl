@@ -39,8 +39,9 @@ func init() {
 			effects.UntilYourNextTurnToAndByRow("+1: Until your next turn, prevent all damage that would be dealt to and dealt by target permanent an opponent controls.",
 				effects.LoyaltyCost(1)),
 			{
-				Label: "−1: Draw a card. You may play an additional land this turn.",
-				Cost:  effects.LoyaltyCost(-1),
+				Label:   "−1: Draw a card. You may play an additional land this turn.",
+				Purpose: game.Purpose{Draws: 1},
+				Cost:    effects.LoyaltyCost(-1),
 				// The extra land play waits for a prompt the draw asks (CR 608.2c, #4155).
 				Effect: effects.Do(
 					effects.DrawCards{N: 1},

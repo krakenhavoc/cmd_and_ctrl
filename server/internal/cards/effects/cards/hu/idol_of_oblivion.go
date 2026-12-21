@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:     "{T}: Draw a card. Activate only if you created a token this turn.",
-				Purpose:   game.Purpose{Answers: game.AnswerValue},
+				Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:      effects.TapCost(),
 				Condition: idolOfOblivionCreatedATokenThisTurn,
 				Effect:    effects.B36DrawOne,
