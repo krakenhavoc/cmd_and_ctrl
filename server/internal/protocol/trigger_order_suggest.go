@@ -63,6 +63,10 @@ import (
 //     {E}{E}") or reads how much its controller has ("the amount of {E}
 //     you have"), #6942: Satya, Aetherflux Genius before Razorfield
 //     Ripper, Filigree Racer and Aetherstorm Roc.
+//   - a manifest, a manifest dread or a cloak before what turns a
+//     face-down creature its controller controls face up as it
+//     resolves (#7067: Curator Beastie's manifest dread before Ugin's
+//     Mastery): the new face-down creature is one more it may choose.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -143,6 +147,13 @@ type TriggerTraits struct {
 	MillsSelf        int
 	GraveyardAtLeast int
 	Graveyard        int
+	// MakesFaceDown is a trigger that puts a face-down permanent onto
+	// the battlefield (manifest, manifest dread, cloak), and
+	// TurnsFaceUp one that turns a face-down permanent its controller
+	// controls face up, chosen as it resolves rather than targeted
+	// (Ugin's Mastery), #7067.
+	MakesFaceDown bool
+	TurnsFaceUp   bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -312,6 +323,20 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.MillsSelf = numberAfter(text, "mill ")
 	}
 	t.GraveyardAtLeast = numberBefore(text, " or more cards in your graveyard")
+	// #7067: "you may turn a face-down creature you control face up"
+	// picks as it resolves; a targeted "turn target face-down creature
+	// face up" picks as it is put on the stack (CR 603.3d), before any
+	// face-down maker of the batch resolves.
+	if has("manifest") || has("cloak") || has("face down", "battlefield") {
+		t.MakesFaceDown = true
+	}
+	// A manifest's reminder, "(… Turn it face up any time for its mana
+	// cost …)", is not a turn face up.
+	if up := withoutReminder(text); strings.Contains(up, "face up") && !strings.Contains(up, "target") &&
+		(strings.Contains(up, "turn a ") || strings.Contains(up, "turn it ") ||
+			strings.Contains(up, "turn up to ") || strings.Contains(up, "turn any number")) {
+		t.TurnsFaceUp = true
+	}
 	return t
 }
 
@@ -330,6 +355,23 @@ func numberWord(w string) int {
 		}
 	}
 	return 0
+}
+
+// withoutReminder is text without its parenthesized reminder text.
+func withoutReminder(text string) string {
+	var b strings.Builder
+	depth := 0
+	for _, r := range text {
+		switch {
+		case r == '(':
+			depth++
+		case r == ')' && depth > 0:
+			depth--
+		case depth == 0:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // numberAfter is the count written right after key, "surveil 2", "mill
@@ -578,6 +620,13 @@ var triggerOrderRules = []triggerOrderRule{
 		// #6942: Razorfield Ripper both gets and counts energy; a plain
 		// maker goes before it, not the reverse.
 		return b2f(a.MakesEnergy && !a.ReadsEnergy && b.ReadsEnergy)
+	}},
+	{"a face-down creature before what turns one face up", func(a, b TriggerTraits, _ int) float64 {
+		// #7067: Curator Beastie's manifest dread before Ugin's
+		// Mastery's "you may turn a face-down creature you control
+		// face up": a face-down maker only adds to what the "may"
+		// chooses from.
+		return b2f(a.MakesFaceDown && !a.TurnsFaceUp && b.TurnsFaceUp)
 	}},
 }
 
