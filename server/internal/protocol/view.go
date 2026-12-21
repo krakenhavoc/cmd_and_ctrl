@@ -584,6 +584,15 @@ type PendingChoiceView struct {
 	// other prompt, and on one whose card is hidden.
 	Subject *CardView `json:"subject,omitempty"`
 
+	// RetargetItem and RetargetSlot populate a "retarget" prompt (CR
+	// 115.7, #1196): the stack item whose target is being changed and
+	// which of its targets the prompt asks about (#6764). The item is on
+	// the stack, so they show nothing any seat cannot already see. A
+	// bot reads them to weigh the new target against the one the item
+	// has now. Absent on every other prompt.
+	RetargetItem string `json:"retarget_item,omitempty"`
+	RetargetSlot int    `json:"retarget_slot,omitempty"`
+
 	// TypeOptions populates the S26 "choose_creature_type" kind: every
 	// creature type the engine knows (CR 205.3m), for the picker to
 	// filter. Materialised here from game.AllCreatureTypes rather than
@@ -13029,6 +13038,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			pt.Harmful = c.PickTargetHarmful
 			pt.Beneficial = c.PickTargetBeneficial
 			v.PickTarget = pt
+		}
+		if c.Kind == game.PendingChoiceRetarget && c.RetargetItem != uuid.Nil {
+			v.RetargetItem = c.RetargetItem.String()
+			v.RetargetSlot = c.RetargetSlot
 		}
 		// PendingChoiceTriggerOrder — S19 sub-PR 8. Resolve each
 		// pending-trigger ID to its label + source so the reorder

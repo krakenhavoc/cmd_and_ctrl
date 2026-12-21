@@ -1074,6 +1074,13 @@ type TargetPurpose struct {
 	// Declared only beside UntilEndOfTurn "benefit" and a Pump with a
 	// size, on a clause that picks a permanent.
 	Animates bool
+	// Redirects is set when the clause changes the targets of the picked
+	// spell or ability (CR 115.7): Deflecting Swat's "you may choose new
+	// targets for target spell or ability". A reader prices the pick by
+	// what moving its targets is worth, not as a counter of it: nothing
+	// for an item with no targets (#6764). Declared only on a clause that
+	// picks from the stack.
+	Redirects bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -1134,7 +1141,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Copies && !t.Animates
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Copies && !t.Animates && !t.Redirects
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

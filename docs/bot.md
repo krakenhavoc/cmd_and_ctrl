@@ -3445,6 +3445,29 @@ chose nothing 8 of 8 times in round 13's games. The prompt carries no
 purpose, so its wording is the signal; `free_face_up_bot_test.go` pins it.
 `heuristic-nofreefaceup` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceRedirectChoices` (`redirect_choices.go`, #6764), two
+prompts that ask which way an effect cuts on a permanent already chosen
+are priced. A `retarget` prompt (CR 115.7: Deflecting Swat's "you may
+choose new targets") names its stack item (`retarget_item`, `retarget_slot`);
+for an opponent's item, each answer is priced by what the item does to the
+target it ends with, as the bot's own pick of it would be (`targetsValue`),
+and "leave the target unchanged" by the target it has now. The bot's own
+item is not priced there. A "tap or untap that permanent" pick (Merrow
+Reejerey, Gandalf the Grey) names the permanent as its `subject`: an
+opponent's is tapped and the bot's own untapped. Every answer scored the
+same before, so round 13's free Deflecting Swat left an opponent's removal
+on the bot's own permanent and the Reejerey tapped 10 times out of 10.
+`redirect_choices_bot_test.go` pins both prompts' wiring. A cast whose
+target entry declares `redirects` (`TargetPurpose.Redirects`: Deflecting
+Swat, Misdirection, Bolt Bend, Ricochet Trap, Imp's Mischief, Meddle,
+Redirect Lightning, Divert) is priced by what the picked item would do to
+the bot through the targets it has now (its own creature at what losing
+it costs, the bot at `SelfTargetPenalty`, its own spell at a counter's
+price), not as a counter of the item: an item with no targets, the bot's
+own, or one aimed only at opponents gives nothing to move. Before, a free
+Swat was cast at an opponent's Damnation (+29.26).
+`heuristic-flatredirects` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is
