@@ -2853,6 +2853,9 @@ type ActivatedAbility struct {
 	// by LevelUp and by no card file: it names the ability for the spend
 	// restriction "only to gain a Class level" (game.ManaRestrictClassLevel).
 	ClassLevel bool
+	// ClassLevelTo is the level a ClassLevel ability reaches (#7080).
+	// Set by LevelUp beside ClassLevel and by no card file.
+	ClassLevelTo int
 	// Ninjutsu marks a ninjutsu or commander ninjutsu ability (CR
 	// 702.49a, 702.49d; #5672). It gates nothing; it names the keyword
 	// for a cost modifier that prices "ninjutsu abilities"

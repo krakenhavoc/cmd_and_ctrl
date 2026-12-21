@@ -86,6 +86,8 @@ var activatedRowScopes = map[string]rowScope{
 	"EnchantedControllerOnly": rowPublic, "XValues": rowPublic,
 	// #2449: the printed equip keyword (CR 702.6).
 	"Equip": rowPublic, "Reconfigure": rowPublic, "UntapSelf": rowPublic,
+	// #7080: a Class level row's gated purposes, read off the catalog like Purpose.
+	"LevelAdds": rowPublic,
 	// The printed discard clause: the count in "Discard two cards"
 	// and the clause's words. Public — the issue's own line. #4896:
 	// "with different names" is printed text too.

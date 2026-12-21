@@ -109,6 +109,7 @@ func LevelUp(level int, cost game.AbilityCost) ActivatedAbility {
 		Cost:         cost,
 		SorcerySpeed: true,
 		ClassLevel:   true,
+		ClassLevelTo: level,
 		Condition: func(g *game.Game, _ uuid.UUID, source uuid.UUID) bool {
 			return g.ClassLevelFor(source) == level-1
 		},

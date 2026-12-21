@@ -1168,6 +1168,12 @@ type ActivatedAbilityShape struct {
 	// "spend this mana only to ... gain a Class level" (Sorcerer Class,
 	// ManaRestrictClassLevel, matched against ManaSpendContext.ClassLevel).
 	ClassLevel bool
+	// ClassLevelTo is the level a ClassLevel ability makes its Class
+	// (CR 716.2b, "this Class's level becomes N"): 2 for "{2}{G}: Level
+	// 2". Set by effects.LevelUp beside ClassLevel; it names which of
+	// the Class's gated abilities the activation turns on, for the view
+	// (ClassLevelPurposesPtr, #7080). Zero on every other ability.
+	ClassLevelTo int
 
 	// Reconfigure marks both CR 702.151a reconfigure abilities, the
 	// attach and the unattach. Set by effects.Reconfigure and by no

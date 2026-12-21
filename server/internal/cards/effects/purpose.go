@@ -422,6 +422,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.PerOpponent {
 			fail("sets PerOpponent without Fires — it says one firing repeats for each opponent (#6659)")
 		}
+		if p.OncePerTurn {
+			fail("sets OncePerTurn without Fires — it caps how often the row fires (#7080)")
+		}
 		if p.AttackersAtLeast != 0 {
 			fail("sets AttackersAtLeast without Fires player_attacks (#6922)")
 		}
@@ -478,7 +481,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets AttackersAtLeast without Fires player_attacks, or player_attacks without AttackersAtLeast — the row fires on an attack of that many creatures (#6922)")
 	}
 	once := p
-	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast = "", 0, false, 0
+	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	if once.IsZero() && p.EnteringCounters == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")

@@ -210,6 +210,10 @@ type PurposeView struct {
 	// PerOpponent: one firing does the row's amounts once for each
 	// opponent of its controller (#6659): Adeline's Human for each.
 	PerOpponent bool `json:"per_opponent,omitempty"`
+	// OncePerTurn: the row fires at most once each turn, on the first
+	// event (#7080): Gourmand's Talent's "for the first time each turn".
+	// Not an amount: Priced ignores it.
+	OncePerTurn bool `json:"once_per_turn,omitempty"`
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature that fired it (#6595).
 	EnteringCounters int `json:"entering_counters,omitempty"`
@@ -453,7 +457,7 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
-	q.AttackersAtLeast = 0
+	q.AttackersAtLeast, q.OncePerTurn = 0, false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -888,6 +892,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Fires:                       string(p.Fires),
 		AttackersAtLeast:            p.AttackersAtLeast,
 		PerOpponent:                 p.PerOpponent,
+		OncePerTurn:                 p.OncePerTurn,
 		EnteringCounters:            p.EnteringCounters,
 		DrawsAtPower:                p.DrawsAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,

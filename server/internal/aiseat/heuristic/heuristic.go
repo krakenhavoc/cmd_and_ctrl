@@ -1210,6 +1210,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noactivatedpumps`.
 	ActivatedPumpsInKill bool
+	// PriceClassLevels prices a Class's "{cost}: Level N" row by what
+	// the level adds (the row's level_adds, read as an engine's yield)
+	// in place of the flat ActivateBase, never below it
+	// (class_level.go, #7080). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-flatclasslevels`.
+	PriceClassLevels bool
 	// AttackPings counts the damage the bot's "whenever a creature you
 	// control attacks" rows deal (Purpose.Fires creature_attacks with
 	// DamageDefender: Hellrider's 1 for each attacker) in every check
@@ -3206,6 +3212,8 @@ func DefaultConfig() Config {
 		OwnAttackPumps: true,
 		// #7058: and its activated team pumps its open mana pays for.
 		ActivatedPumpsInKill: true,
+		// #7080: a Class's level is priced by what it adds.
+		PriceClassLevels: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
@@ -4002,6 +4010,7 @@ func BaselineConfig() Config {
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
 	c.ActivatedPumpsInKill = false
+	c.PriceClassLevels = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
 	c.CounterAnthems = false

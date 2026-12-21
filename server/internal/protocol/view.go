@@ -6498,6 +6498,15 @@ type ActivatedAbilityView struct {
 	// never activates another player's row without one. Absent when the
 	// card declares none. Public with the row.
 	Purpose *PurposeView `json:"purpose,omitempty"`
+	// LevelAdds is, on a Class's "{cost}: Level N" row (CR 716.2a), the
+	// declared purposes of the triggered abilities level N turns on
+	// (game.ClassLevelPurposesPtr, #7080): Gourmand's Talent's level 2
+	// is a life_gain row that makes a 3/3 Raccoon. A gated ability is
+	// not one of the permanent's rows until its level is reached, so
+	// this is where the bot reads what the activation buys. Absent on
+	// every other row and when the level's abilities declare nothing.
+	// Public with the row.
+	LevelAdds []PurposeView `json:"level_adds,omitempty"`
 }
 
 // CounterCostView describes the counter components of an ability's
@@ -16348,6 +16357,14 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 		// ADR 0106 §1 decision 8 and ADR 0126 §6: what the row does,
 		// and the bot's reason to reach across.
 		v.Purpose = viewOfPurpose(a.Purpose)
+		// #7080: what a Class's level-up turns on (level_adds).
+		if a.ClassLevelTo > 1 {
+			for _, lp := range game.ClassLevelPurposesPtr(&c, a.ClassLevelTo) {
+				if pv := viewOfPurpose(lp); pv != nil {
+					v.LevelAdds = append(v.LevelAdds, *pv)
+				}
+			}
+		}
 		// #1594: a computed life component (War Room's "pay life
 		// equal to the number of colors in your commanders' color
 		// identity") is priced for the controller now, through the

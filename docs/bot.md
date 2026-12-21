@@ -2127,6 +2127,21 @@ an unearth removes one, an encore one per opponent (one per token copy).
 `BaselineConfig()` turns it off; `heuristic-noenterremoval` seats
 today's heuristic without it.
 
+### A Class's level is worth what it adds (#7080, S75)
+
+`Config.PriceClassLevels` (`class_level.go`). A Class's "{cost}: Level N"
+row declares nothing of its own, and the abilities level N turns on are
+not rows of the permanent until it is reached, so the level-up kept the
+flat `ActivateBase` whatever it bought. The view now stamps the declared
+purposes of the triggers gated at level N on the row (`level_adds`).
+The level-up is priced as an engine's cast is (`firingRowYield`): what
+one firing does, its creature tokens at their declared body, times the
+firings expected over `engineTurns`, a `once_per_turn` row's capped at
+one a turn. It never drops below `ActivateBase`. Gourmand's Talent's
+level 2 declares its Raccoon; the other Classes keep the flat price
+until their gated triggers declare a purpose. `BaselineConfig()` turns
+it off; `heuristic-flatclasslevels` seats today's heuristic without it.
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into

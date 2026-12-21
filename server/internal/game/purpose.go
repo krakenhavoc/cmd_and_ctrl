@@ -342,6 +342,10 @@ type Purpose struct {
 	// PerOpponent: true}, a Human for each opponent. Refused without
 	// Fires.
 	PerOpponent bool
+	// OncePerTurn: the row fires at most once each turn, on the first
+	// event of the turn (#7080): Gourmand's Talent's "Whenever you gain
+	// life for the first time each turn". Refused without Fires.
+	OncePerTurn bool
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature whose entering fired it (#6595): Tribute to the
 	// World Tree 2. Refused unless Fires is creature_enters.

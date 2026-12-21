@@ -613,6 +613,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				v, reason, purposed = av, "activate (animate to attack)", true
 				targetV = 0
 			}
+			// #7080: a Class's level-up is worth what the level adds
+			// (class_level.go), in place of ActivateBase.
+			if lv, ok := p.classLevelValue(st, src, row); ok {
+				v, reason, purposed = lv, "activate (Class level: what it adds)", true
+			}
 			// A crew before attackers is worth the crewed Vehicle's
 			// attack (crew_attack.go), in place of ActivateBase.
 			if cv, ok := p.crewAttackValue(st, src, row); ok {
