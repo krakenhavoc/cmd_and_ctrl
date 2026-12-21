@@ -15051,6 +15051,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// card the same weak way `unimplemented` does. Cleared with the
 	// rest of the cost surface.
 	out.CastableHere = false
+	out.ExiledWith = "" // #7119: stamped on face-up cards only
 	out.ClosesOnPass = false
 	// #1389: a foretold card's price is its foretell cost, which names
 	// the card as loudly as its mana cost does.
