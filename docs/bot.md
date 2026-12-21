@@ -2521,6 +2521,18 @@ is the chooser's ("sacrifice any number of lands", or Tragic
 Arrogance's own leg, where what is named is kept) has no sign the rule
 can read, and keeps the enumerator's order.
 
+The engine queues every such leg without an `Of` as `own_permanents`,
+whoever controls the candidates, so Benthic Anomaly's "choose one of
+those creatures to copy" over the opponents' creatures was priced as
+giving one up, and the bot copied the weakest (Anger over Omo, Queen of
+Vesuva, precon 54501 B T5, #7085). With
+`Config.PriceForeignPermanentPicks` (`foreign_picks.go`) a pick naming a
+permanent the bot does not control never gets the give-up price; a
+prompt that copies what it names is worth what the copy would be (the
+named permanent untapped, unharmed and nobody's commander), so the best
+is copied; any other such pick keeps the enumerator's order.
+`heuristic-noforeignpicks` turns it off.
+
 ### An extra land drop (#2678)
 
 `purpose.extra_land_drops` is declared on every card with the engine's
@@ -5397,6 +5409,22 @@ an impulse draw) is priced by what it does: before this, Bombardment's
 free Blasphemous Act read as an undeclared spell and killed the bot at 1
 life into Kokusho (`judged-6308e646-2362-s1`). `BaselineConfig()` turns it off. `heuristic-nosweepdrains` seats
 today's heuristic without it.
+
+Two more parts (#7090). With `Config.PriceActivatedSweepDrains` an
+activated sweep, a planeswalker's minus, pays the same charge and the
+same refusal, where before only a cast one did. With
+`Config.PriceSweepAftermath` (`sweep_aftermath.go`) the sweep's price
+gives each dying creature's own `self_dies` creature tokens back to its
+controller's board (Wurmcoil Engine's two 3/3s), and each death_payoff
+edict of a dying creature's controller (Dictate of Erebos, Grave Pact)
+makes every other live seat sacrifice its cheapest creatures the sweep
+leaves, both times one plus that controller's `death_extra_triggers`.
+Before it, the bot used Elspeth, Sun's Champion's −3 at 21 life into
+Teysa Karlov, Wurmcoil, Kokusho and Dictate (mixed 55205 B T16): it took
+10 from Kokusho, its three Soldiers went to Dictate and four Wurms
+killed it that round. `heuristic-noactivatedsweepdrains`,
+`heuristic-nosweepaftermath` and, for both and #7085's price,
+`heuristic-nocopysweeps` turn them off.
 
 ### A kill that sets off the opponents' death drains (#6917, S75)
 

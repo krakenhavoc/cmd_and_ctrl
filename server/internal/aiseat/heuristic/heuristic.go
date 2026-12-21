@@ -1751,6 +1751,28 @@ type Config struct {
 	// #7086). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noflickers`.
 	PriceFlickers bool
+	// PriceForeignPermanentPicks keeps an own_permanents pick of a
+	// permanent the bot does not control from PriceOwnPermanentPicks'
+	// give-up price, and prices a prompt that copies what it names by what
+	// the named permanents are worth (foreign_picks.go, #7085): Benthic
+	// Anomaly copies Omo, not Anger. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noforeignpicks`.
+	PriceForeignPermanentPicks bool
+	// PriceActivatedSweepDrains charges an activated sweep (a
+	// planeswalker's minus: Elspeth, Sun's Champion's −3) the death drains
+	// it sets off, and refuses one whose drains kill the bot, as
+	// PriceSweepDrains charges a cast one (sweep_drains.go, #7090). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noactivatedsweepdrains`.
+	PriceActivatedSweepDrains bool
+	// PriceSweepAftermath gives a sweep's price back the creature tokens
+	// its victims' own death rows make, and charges every seat the
+	// creatures it sacrifices to the edicts their deaths set off (Dictate
+	// of Erebos), each times the dying creatures' controller's
+	// death_extra_triggers (sweep_aftermath.go, #7090). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosweepaftermath`.
+	PriceSweepAftermath bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -3520,6 +3542,12 @@ func DefaultConfig() Config {
 		StackShrinkPicks: true,
 		// #7086: a flicker removes only a token.
 		PriceFlickers: true,
+		// #7085: what the bot does not control is not its to give up.
+		PriceForeignPermanentPicks: true,
+		// #7090: an activated sweep pays its death drains.
+		PriceActivatedSweepDrains: true,
+		// #7090: a sweep's deaths make tokens and edicts.
+		PriceSweepAftermath: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
@@ -4314,6 +4342,9 @@ func BaselineConfig() Config {
 	c.ExileIgnoresIndestructible = false
 	c.StackShrinkPicks = false
 	c.PriceFlickers = false
+	c.PriceForeignPermanentPicks = false
+	c.PriceActivatedSweepDrains = false
+	c.PriceSweepAftermath = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.BareModesRemove = false

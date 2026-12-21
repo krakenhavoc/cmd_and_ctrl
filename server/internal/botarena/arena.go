@@ -341,6 +341,15 @@ const VariantNoRemovalPicks = "noremovalpicks"
 // NoRemovalPicksContestant is an arena name only.
 const NoRemovalPicksContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalPicks
 
+// VariantNoForeignPicks prices an own_permanents pick of an opponent's
+// permanent as giving it up, as before #7085
+// (Config.PriceForeignPermanentPicks false), seated as
+// `heuristic-noforeignpicks`.
+const VariantNoForeignPicks = "noforeignpicks"
+
+// NoForeignPicksContestant is an arena name only.
+const NoForeignPicksContestant = string(tiers.Heuristic) + "-" + VariantNoForeignPicks
+
 // VariantLoyaltyAfterCast lets a cast outrank a free plus loyalty
 // ability in the bot's own main phase, as before #7088's follow-on
 // (Config.LoyaltyBeforeCast false), seated as
@@ -349,6 +358,33 @@ const VariantLoyaltyAfterCast = "loyaltyaftercast"
 
 // LoyaltyAfterCastContestant is an arena name only.
 const LoyaltyAfterCastContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyAfterCast
+
+// VariantNoActivatedSweepDrains prices an activated sweep without the
+// death drains it sets off, as before #7090
+// (Config.PriceActivatedSweepDrains false), seated as
+// `heuristic-noactivatedsweepdrains`.
+const VariantNoActivatedSweepDrains = "noactivatedsweepdrains"
+
+// NoActivatedSweepDrainsContestant is an arena name only.
+const NoActivatedSweepDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoActivatedSweepDrains
+
+// VariantNoSweepAftermath prices a sweep without its victims' death
+// tokens and the edicts their deaths set off, as before #7090
+// (Config.PriceSweepAftermath false), seated as
+// `heuristic-nosweepaftermath`.
+const VariantNoSweepAftermath = "nosweepaftermath"
+
+// NoSweepAftermathContestant is an arena name only.
+const NoSweepAftermathContestant = string(tiers.Heuristic) + "-" + VariantNoSweepAftermath
+
+// VariantNoCopySweeps turns off #7085's and #7090's prices together
+// (Config.PriceForeignPermanentPicks, PriceActivatedSweepDrains and
+// PriceSweepAftermath false), for their head to head, seated as
+// `heuristic-nocopysweeps`.
+const VariantNoCopySweeps = "nocopysweeps"
+
+// NoCopySweepsContestant is an arena name only.
+const NoCopySweepsContestant = string(tiers.Heuristic) + "-" + VariantNoCopySweeps
 
 // VariantNoWastedTargets disables only #3615's price of an instant's
 // or a sorcery's pick that removes nothing: an indestructible permanent,
@@ -2769,6 +2805,14 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
 	case LoyaltyAfterCastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
+	case NoForeignPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForeignPicks}, nil
+	case NoActivatedSweepDrainsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoActivatedSweepDrains}, nil
+	case NoSweepAftermathContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepAftermath}, nil
+	case NoCopySweepsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCopySweeps}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3554,7 +3598,15 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoRemovalPicks:
 		return true
+	case VariantNoForeignPicks:
+		return true
 	case VariantLoyaltyAfterCast:
+		return true
+	case VariantNoActivatedSweepDrains:
+		return true
+	case VariantNoSweepAftermath:
+		return true
+	case VariantNoCopySweeps:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4471,9 +4523,27 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.StackShrinkPicks = false
 		h.PriceFlickers = false
 		opt.Heuristic = &h
+	case VariantNoForeignPicks:
+		h := heuristic.DefaultConfig()
+		h.PriceForeignPermanentPicks = false
+		opt.Heuristic = &h
 	case VariantLoyaltyAfterCast:
 		h := heuristic.DefaultConfig()
 		h.LoyaltyBeforeCast = false
+		opt.Heuristic = &h
+	case VariantNoActivatedSweepDrains:
+		h := heuristic.DefaultConfig()
+		h.PriceActivatedSweepDrains = false
+		opt.Heuristic = &h
+	case VariantNoSweepAftermath:
+		h := heuristic.DefaultConfig()
+		h.PriceSweepAftermath = false
+		opt.Heuristic = &h
+	case VariantNoCopySweeps:
+		h := heuristic.DefaultConfig()
+		h.PriceForeignPermanentPicks = false
+		h.PriceActivatedSweepDrains = false
+		h.PriceSweepAftermath = false
 		opt.Heuristic = &h
 	case VariantNoWastedTargets:
 		h := heuristic.DefaultConfig()

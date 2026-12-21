@@ -1147,6 +1147,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.sacrificePayoffValue(st, ch, cp.CardIDs); ok {
 			return v, "sacrifice for its payoff"
 		}
+		// #7085: Benthic Anomaly's "choose one of those creatures to
+		// copy" copies the best (foreign_picks.go).
+		if v, ok := p.chosenCopyValue(st, ch, cp.CardIDs); ok {
+			return v, "copy the best"
+		}
 		// #2680: a karoo's return, Lotus Field's sacrifice — give up
 		// the permanent worth least (puts.go).
 		if v, ok := p.ownPermanentsValue(st, ch, cp.CardIDs); ok {
