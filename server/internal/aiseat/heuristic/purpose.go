@@ -406,7 +406,12 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		}
 		var s float64
 		for j := range sweeps {
-			if t := st.sweepShare(c, &sweeps[j], x); t > s {
+			t := st.sweepShare(c, &sweeps[j], x)
+			if t > 0 {
+				// #7123: an opponent's free save (sweep_saves.go).
+				t *= st.freeSaveShare(cfg, c, &sweeps[j])
+			}
+			if t > s {
 				s = t
 			}
 		}

@@ -324,6 +324,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		keepHome = p.cfg.AttackReserve
 	}
 
+	// #7121: the swing at a seat is the creatures offered an attack at
+	// it (kill_tax.go).
+	p.noteAttackOffers(st, moves)
 	// Seats an all-in swing would actually kill. Nothing else the bot
 	// could do this turn is worth more.
 	push := map[string]bool{}
@@ -668,6 +671,9 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 		committed := c.AttackingTarget == def.ID
 		joinable := c.AttackingTarget == "" && !c.Tapped && !c.SummoningSick && !hasKeyword(c, "defender")
+		if joinable && !st.offeredAttack(p.cfg, def.ID, c.InstanceID) {
+			joinable = false
+		}
 		if committed || joinable {
 			attackers = append(attackers, c)
 		}
@@ -682,6 +688,11 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 			attackers = grownByAttackTokens(attackers, st.attackTokensMade())
 		}
 	}
+	// #7121: only the attackers the bot's mana pays the seat's attack
+	// tax for (kill_tax.go). The pumps below read the same open mana; a
+	// seat with both a tax and a pump row is rare, and the trim comes
+	// first so the pumps never pump an attacker that cannot go.
+	attackers = p.payableSwing(st, def.ID, attackers, p.spareMana(st))
 	// #7058: the activated team pumps its open mana pays for
 	// (activated_pumps_kill.go).
 	attackers = st.withActivatedPumps(attackers)
