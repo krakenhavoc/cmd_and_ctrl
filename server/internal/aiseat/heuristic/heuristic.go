@@ -1725,6 +1725,14 @@ type Config struct {
 	// removal of the creature, as before. On in DefaultConfig; off in
 	// BaselineConfig.
 	StunSkipsStunned bool
+	// PriceCopyRetargets prices the bot's new target for a copy of a
+	// spell that harms its pick (copy_retarget.go, #7099): its own
+	// permanent at what losing it costs, and an opposing creature or
+	// planeswalker the copy damages only where the stack's damage plus
+	// the copy's kills it. Off, the arena's `heuristic-nocopyretargets`,
+	// the pick is priced as a plain target, as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceCopyRetargets bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -3320,6 +3328,8 @@ func DefaultConfig() Config {
 		BeneficialLandsSkipCreatures: true,
 		// #7099: no second stun on a creature already stunned.
 		StunSkipsStunned: true,
+		// #7099: a copy's new target by what the copy does.
+		PriceCopyRetargets: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -4056,6 +4066,7 @@ func BaselineConfig() Config {
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialLandsSkipCreatures = false
 	c.StunSkipsStunned = false
+	c.PriceCopyRetargets = false
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
