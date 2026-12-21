@@ -1630,6 +1630,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool
+	// ExileIgnoresIndestructible keeps PriceWastedTargets' whole removal
+	// price on a pick of an indestructible opposing permanent by a cast
+	// whose purpose declares RemovesByExile (wasted_targets.go, #7088):
+	// Anguished Unmaking at Purphoros removes it, Withering Torment does
+	// not. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-indestructibleexile`.
+	ExileIgnoresIndestructible bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -3283,6 +3290,8 @@ func DefaultConfig() Config {
 		NinjutsuPassBar: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
+		// #7088: exile answers an indestructible permanent.
+		ExileIgnoresIndestructible: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
@@ -4026,6 +4035,7 @@ func BaselineConfig() Config {
 	c.HoldNinjas = false
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
+	c.ExileIgnoresIndestructible = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.BareModesRemove = false

@@ -1021,7 +1021,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	}, castEntry, card, card)
 	// #3615: an indestructible permanent, or one picked twice, is not
 	// removed by the pick (wasted_targets.go).
-	waste, idleProxy := p.wastedTargetsValue(st, card, targets, castEntry)
+	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)
 	targetV -= waste
 	// #6568: one-for-one removal at a token (token_removal.go).
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)

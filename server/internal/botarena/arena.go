@@ -307,6 +307,15 @@ const VariantNoAttackerSweeps = "noattackersweeps"
 // NoAttackerSweepsContestant is an arena name only.
 const NoAttackerSweepsContestant = string(tiers.Heuristic) + "-" + VariantNoAttackerSweeps
 
+// VariantIndestructibleExile prices an exile's pick of an
+// indestructible permanent like a destroy's, as before #7088
+// (Config.ExileIgnoresIndestructible false), seated as
+// `heuristic-indestructibleexile`.
+const VariantIndestructibleExile = "indestructibleexile"
+
+// IndestructibleExileContestant is an arena name only.
+const IndestructibleExileContestant = string(tiers.Heuristic) + "-" + VariantIndestructibleExile
+
 // VariantNoWastedTargets disables only #3615's price of an instant's
 // or a sorcery's pick that removes nothing: an indestructible permanent,
 // or one picked twice (Config.PriceWastedTargets false), seated as
@@ -2492,6 +2501,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCounterRelevance}, nil
 	case NoAttackerSweepsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSweeps}, nil
+	case IndestructibleExileContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIndestructibleExile}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3218,6 +3229,8 @@ func knownVariant(v string) bool {
 	case VariantPinned:
 		return true
 	case VariantNoFreeFaceUp:
+		return true
+	case VariantIndestructibleExile:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4105,6 +4118,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoAttackerSweeps:
 		h := heuristic.DefaultConfig()
 		h.PriceAttackerSweeps = false
+		opt.Heuristic = &h
+	case VariantIndestructibleExile:
+		h := heuristic.DefaultConfig()
+		h.ExileIgnoresIndestructible = false
 		opt.Heuristic = &h
 	case VariantNoWastedTargets:
 		h := heuristic.DefaultConfig()
