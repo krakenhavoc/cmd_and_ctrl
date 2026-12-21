@@ -492,6 +492,14 @@ func (g *Game) autoTapTopUpMemoLocked(
 			// the held cards payable, or taps fewer utility sources, and
 			// spends nothing more. Kept only when it funds the cost.
 			if !probe {
+				// tapaudit8: a plan of plain sources that spends nothing
+				// dear the first plan did, where no Signet is at hand for
+				// #6779's costed retry below.
+				if spends.dear {
+					if cheap, cok := g.fewerDearPlainLocked(controller, plan, short, excluded, wish); cok && g.planFundsLocked(p, cheap, short, cost, xValue, ctx) {
+						plan, spends = cheap, spendsOf(cheap, gatherWishedSources(g, controller, excluded, wish))
+					}
+				}
 				if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
 				}
