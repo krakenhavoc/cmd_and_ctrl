@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "2f921740-de98-4276-8196-47a38a1e4591",
 		Name:         "Necromantic Summons",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), Answers: game.AnswerValue},
 		Targets:      effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()

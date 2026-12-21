@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "312a831a-5da9-4a22-9974-f2d90ae3eb75",
 		Name:         "Endless Obedience",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), Answers: game.AnswerValue},
 		TapCost:      effects.Convoke(),
 		Targets:      effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

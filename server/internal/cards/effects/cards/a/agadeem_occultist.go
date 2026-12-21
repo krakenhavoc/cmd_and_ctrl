@@ -28,6 +28,8 @@ func init() {
 			Label:   "{T}: Put target creature card from an opponent's graveyard onto the battlefield under your control if its mana value is less than or equal to the number of Allies you control.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCardInGraveyard("target creature card from an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn())),
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			Purpose: effects.ForTargets(effects.Reanimates(0)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				legal := ctx.LegalTargets()

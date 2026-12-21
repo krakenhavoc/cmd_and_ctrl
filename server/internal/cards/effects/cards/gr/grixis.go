@@ -59,14 +59,15 @@ func init() {
 				"Blue, black, and/or red creature cards in your graveyard have unearth. The unearth cost is equal to the card's mana cost."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WheneverChaosEnsues("Grixis — put target creature card from a graveyard onto the battlefield under your control",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
 						_, _ = effects.ReanimateSingleTarget(ctx, ctx.Controller())
 						return nil
 					}),
-				effects.TargetCreatureInAnyGraveyard()),
+				effects.TargetCreatureInAnyGraveyard()), effects.ForTargets(effects.Reanimates(0))),
 		},
 	})
 }

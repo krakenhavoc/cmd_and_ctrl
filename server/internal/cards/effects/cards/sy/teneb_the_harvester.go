@@ -32,6 +32,8 @@ func init() {
 			}.Apply(effects.NewContext(g, item))
 		})
 	t.Targets = effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature())
+	// #7071: the pick is reanimated, whoever owns the graveyard.
+	t.Purpose = effects.ForTargets(effects.Reanimates(0))
 	effects.Register(effects.Spec{
 		OracleID:        "d41f0357-f1d6-45cc-b8ea-4efa41da1448",
 		Name:            "Teneb, the Harvester",
