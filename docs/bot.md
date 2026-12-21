@@ -1951,7 +1951,19 @@ draw. A manifest, a manifest dread or a cloak resolves before an
 untargeted "you may turn a face-down creature you control face up"
 (Curator Beastie before Ugin's Mastery): the new face-down creature is
 one more for the "may" to choose. A targeted one chose as it went on the
-stack, and a manifest's reminder text is no turn face up (#7067). The
+stack, and a manifest's reminder text is no turn face up (#7067). A
+permanent card put onto the battlefield, or a token copy of one, resolves
+before what counts its controller's devotion (Metamorphosis Fanatic's
+return before Gray Merchant of Asphodel's drain): devotion counts the
+mana symbols of the permanents there as the drain resolves, and a plain
+token has no mana cost, so it is not moved (#7096). Mimic Vat's optional
+imprint resolves before Patron of the Vein's exile of the same dying card,
+whose counters do not depend on the exile (#7100). A +1/+1 counter put on
+the creature that entered (Llanowar Reborn's graft, The Great Henge)
+resolves before what reads that creature's toughness or power (Pantlaza,
+Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
+life" (Phyrexian Arena) is read as a loss, so a life gain goes first
+(#7102). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).

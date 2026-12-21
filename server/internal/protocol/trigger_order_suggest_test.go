@@ -932,3 +932,171 @@ func TestSuggestTriggerOrderPowerRulesReadWhoseCreature(t *testing.T) {
 		})
 	}
 }
+
+// #7096: Gray Merchant of Asphodel's drain counts its controller's
+// devotion to black as it resolves (CR 700.5), so Metamorphosis
+// Fanatic's reanimation goes first: the returned creature's black
+// symbols are counted. The trig11 audit had the drain first (seed 94910,
+// turn 9, with Myr Battlesphere's four Myr). The Myr are tokens with no
+// mana cost, so they add no devotion and keep their place.
+func TestSuggestTriggerOrderPutsPermanentsBeforeDevotion(t *testing.T) {
+	merchant := [2]string{"Gray Merchant of Asphodel — each opponent loses X life, where X is your devotion to black",
+		"When this creature enters, each opponent loses X life, where X is your devotion to black. You gain life equal to the life lost this way."}
+	fanatic := [2]string{"Metamorphosis Fanatic — return up to one target creature card from your graveyard to the battlefield",
+		"When this creature enters, return up to one target creature card from your graveyard to the battlefield with a lifelink counter on it."}
+	battlesphere := [2]string{"Myr Battlesphere — create four 1/1 colorless Myr artifact creature tokens",
+		"When this creature enters, create four 1/1 colorless Myr artifact creature tokens."}
+
+	// The seed 94910 batch, as it would have resolved: the drain first.
+	traits := []TriggerTraits{traitsOf(merchant), traitsOf(battlesphere), traitsOf(fanatic)}
+	// The drain moves to the end, past both; the Myr and the return
+	// keep the order they came in.
+	got, sorted := SuggestTriggerOrder(traits, 40)
+	if !sorted || !reflect.DeepEqual(got, []int{1, 2, 0}) {
+		t.Fatalf("order %v (sorted %v): want [1 2 0], Metamorphosis Fanatic's return before Gray Merchant's drain", got, sorted)
+	}
+	ordered := []TriggerTraits{traits[got[0]], traits[got[1]], traits[got[2]]}
+	if why := TriggerOrderSuggestedWhy(ordered, 40); !strings.Contains(why, "permanents before what counts devotion") {
+		t.Errorf("why %q does not name the devotion rule", why)
+	}
+
+	// Already in the right order: kept.
+	if got, sorted := suggestFor(40, fanatic, merchant); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): the return was first and must stay first", got, sorted)
+	}
+	// A plain token maker adds no devotion: no rule moves it.
+	if got, sorted := suggestFor(40, merchant, battlesphere); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): Myr tokens have no mana cost and must not be moved for devotion", got, sorted)
+	}
+
+	for _, tc := range []struct {
+		name  string
+		tr    [2]string
+		puts  bool
+		reads bool
+	}{
+		{"Metamorphosis Fanatic's return", fanatic, true, false},
+		{"Gray Merchant's drain", merchant, false, true},
+		{"Myr Battlesphere's tokens", battlesphere, false, false},
+		{"Kodama of the East Tree's put", [2]string{"Kodama of the East Tree — put a permanent card from your hand onto the battlefield",
+			"Whenever another nontoken permanent you control enters, if it wasn't put onto the battlefield with this ability, you may put a permanent card with equal or lesser mana value from your hand onto the battlefield."}, true, false},
+		{"a token copy (CR 707.2 copies the mana cost)", [2]string{"Helm of the Host — create a token that's a copy of equipped creature",
+			"At the beginning of combat on your turn, create a token that's a copy of equipped creature, except the token isn't legendary. That token gains haste."}, true, false},
+		{"a land card", [2]string{"Solemn Simulacrum — search for a basic land card and put it onto the battlefield tapped",
+			"When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."}, false, false},
+		{"a blink", [2]string{"Ephemerate — exile target creature you control, then return it to the battlefield",
+			"Exile target creature you control, then return it to the battlefield under its owner's control."}, false, false},
+		{"Thassa's Oracle", [2]string{"Thassa's Oracle — look at the top X cards of your library, where X is your devotion to blue",
+			"When this creature enters, look at the top X cards of your library, where X is your devotion to blue. Put up to one of them on top of your library and the rest on the bottom of your library in a random order."}, false, true},
+	} {
+		tr := traitsOf(tc.tr)
+		if tr.PutsPermanentCard != tc.puts || tr.ReadsDevotion != tc.reads {
+			t.Errorf("%s: PutsPermanentCard %v ReadsDevotion %v, want %v %v", tc.name, tr.PutsPermanentCard, tr.ReadsDevotion, tc.puts, tc.reads)
+		}
+	}
+}
+
+// #7100: Mimic Vat's imprint is a "may", so it goes before Patron of the
+// Vein's exile of the same dying card; the Patron's counters are put on
+// the Vampires either way (the trig12 audit had the Patron first, seed
+// 104101, turns 9 and 10). Mari, the Killing Quill's exile is worth
+// something to its controller, so it keeps its place.
+func TestSuggestTriggerOrderTakesADyingCardBeforeAnotherExile(t *testing.T) {
+	vat := [2]string{"Mimic Vat — exile that card; if you do, return each other card exiled with this artifact to its owner's graveyard",
+		"Imprint — Whenever a nontoken creature dies, you may exile that card. If you do, return each other card exiled with this artifact to its owner's graveyard."}
+	patron := [2]string{"Patron of the Vein — exile the creature and put a +1/+1 counter on each Vampire you control",
+		"Whenever a creature an opponent controls dies, exile it and put a +1/+1 counter on each Vampire you control."}
+	mari := [2]string{"Mari, the Killing Quill — exile it with a hit counter on it",
+		"Whenever a creature an opponent controls dies, exile it with a hit counter on it."}
+
+	traits := []TriggerTraits{traitsOf(patron), traitsOf(vat)}
+	got, sorted := SuggestTriggerOrder(traits, 40)
+	if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Fatalf("order %v (sorted %v): Mimic Vat must resolve before Patron of the Vein", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traits[1], traits[0]}, 40); !strings.Contains(why, "an optional take of a dying card before another exile of it") {
+		t.Errorf("why %q does not name the rule", why)
+	}
+	if got, sorted := suggestFor(40, vat, patron); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): the Vat was first and must stay first", got, sorted)
+	}
+	if got, sorted := suggestFor(40, mari, vat); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): Mari's exile is the player's call and must keep its place", got, sorted)
+	}
+	if tr := traitsOf(mari); tr.ExilesDyingCard {
+		t.Errorf("Mari, the Killing Quill read as a plain exile of the dying card")
+	}
+}
+
+// #7101: Pantlaza, Sun-Favored's "discover X, where X is that creature's
+// toughness" reads the creature that entered as it resolves, so Llanowar
+// Reborn's graft, which moves a +1/+1 counter onto it, goes first (the
+// trig12 audit had Pantlaza first, seed 103806, turn 4). Trostani's
+// "life equal to that creature's toughness" reads the same.
+func TestSuggestTriggerOrderCountersBeforeThatCreaturesToughness(t *testing.T) {
+	graft := [2]string{"Llanowar Reborn — graft: you may move a +1/+1 counter from this permanent onto that creature",
+		"Graft 1 (This land enters with a +1/+1 counter on it. Whenever a creature enters, you may move a +1/+1 counter from this land onto it.)"}
+	pantlaza := [2]string{"Pantlaza, Sun-Favored — discover X",
+		"Whenever Pantlaza or another Dinosaur you control enters, you may discover X, where X is that creature's toughness. Do this only once each turn."}
+	trostani := [2]string{"Trostani — gain life equal to its toughness",
+		"Whenever another creature you control enters, you gain life equal to that creature's toughness."}
+	for _, reader := range [][2]string{pantlaza, trostani} {
+		got, sorted := suggestFor(40, reader, graft)
+		if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+			t.Errorf("%s: order %v (sorted %v), want the graft first", reader[0], got, sorted)
+		}
+		if got, sorted := suggestFor(40, graft, reader); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+			t.Errorf("%s: order %v (sorted %v), the graft was first and must stay first", reader[0], got, sorted)
+		}
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(graft), traitsOf(pantlaza)}, 40); !strings.Contains(why, "counters on the creature that entered before what reads its size") {
+		t.Errorf("why %q does not name the rule", why)
+	}
+	// Evolve's counter and Marauding Raptor's +2/+0 land on another
+	// creature than the one Pantlaza reads, so neither is moved.
+	evolve := [2]string{"Evolve — Ripjaw Raptor entered", ""}
+	raptor := [2]string{"Marauding Raptor — 2 damage to the creature that entered; +2/+0 if it is a Dinosaur",
+		"Whenever another creature you control enters, this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature gets +2/+0 until end of turn."}
+	for _, other := range [][2]string{evolve, raptor} {
+		if got, sorted := suggestFor(40, pantlaza, other); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+			t.Errorf("%s: order %v (sorted %v), want the batch kept", other[0], got, sorted)
+		}
+	}
+	// The Great Henge's counter lands on the creature that entered.
+	henge := [2]string{"The Great Henge — put a +1/+1 counter on it and draw a card",
+		"Whenever a nontoken creature you control enters, put a +1/+1 counter on it and draw a card."}
+	if !traitsOf(henge).CountersOnEntering {
+		t.Errorf("The Great Henge not read as a counter on the creature that entered")
+	}
+}
+
+// #7102: "you draw a card and lose 1 life" names its loser once, before
+// the draw. Phyrexian Arena's loss went before Creeping Bloodsucker's
+// gain in the trig12 audit (seed 104111, turns 17 to 19, at 3 life). At
+// 1 life the Arena first is lethal (CR 704.5a).
+func TestSuggestTriggerOrderReadsADrawAndLoseAsALoss(t *testing.T) {
+	arena := [2]string{"Phyrexian Arena — draw a card, lose 1 life", "At the beginning of your upkeep, you draw a card and lose 1 life."}
+	bloodsucker := [2]string{"Creeping Bloodsucker — 1 damage to each opponent, gain that much life",
+		"At the beginning of your upkeep, this creature deals 1 damage to each opponent. You gain life equal to the damage dealt this way."}
+	for _, life := range []int{3, 1} {
+		got, sorted := suggestFor(life, arena, bloodsucker)
+		if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+			t.Errorf("life %d: order %v (sorted %v), want Creeping Bloodsucker's gain first", life, got, sorted)
+		}
+	}
+	for _, tc := range []struct {
+		name string
+		tr   [2]string
+		lose int
+	}{
+		{"Phyrexian Arena", arena, 1},
+		{"Phyrexian Arena's label alone", [2]string{arena[0], ""}, 1},
+		{"Demonic Covenant", [2]string{"Demonic Covenant — you draw a card and lose 1 life",
+			"Whenever one or more Demons you control attack a player, you draw a card and lose 1 life."}, 1},
+		{"an opponent's loss", [2]string{"Scrawling Crawler — that player loses 1 life", "Whenever an opponent draws a card, that player loses 1 life."}, 0},
+	} {
+		if got := traitsOf(tc.tr).LosesLife; got != tc.lose {
+			t.Errorf("%s: LosesLife %d, want %d", tc.name, got, tc.lose)
+		}
+	}
+}
