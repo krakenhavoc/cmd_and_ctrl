@@ -1172,3 +1172,25 @@ func TestSuggestTriggerOrderCountersOnYourCreaturesBeforeDamageToEach(t *testing
 		t.Errorf("order %v (sorted %v): a counter on the spared source must keep its place", got, sorted)
 	}
 }
+
+// #7130: evolve's counter goes on the evolving creature (CR 702.100a),
+// never on the creature whose entering triggered it. Apex Altisaur's
+// fight reads only its own power, so with both sources named the batch
+// keeps its order (the trig13 audit had evolve moved first, seed 131209,
+// turn 9). With no sources named it is not known to miss, and the evolve
+// still goes first (#6963).
+func TestSuggestTriggerOrderEvolveMissesAnotherSourcesFight(t *testing.T) {
+	evolve := [3]string{"Evolve — Apex Altisaur entered", "", "evolver"}
+	altisaur := [3]string{"Apex Altisaur — it fights up to one target creature you don't control",
+		"When this creature enters, it fights up to one target creature you don't control.", "altisaur"}
+	got, sorted, traits := suggestForSources(30, altisaur, evolve)
+	if sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): the evolve counter misses the Altisaur's fight, want the batch kept", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traits[1], traits[0]}, 30); strings.Contains(why, "power") {
+		t.Errorf("why %q names a power rule", why)
+	}
+	if !traitsOf([2]string{evolve[0], ""}).BoostsSelf {
+		t.Errorf("evolve not read as a counter on its own source")
+	}
+}

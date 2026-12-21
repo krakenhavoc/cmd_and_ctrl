@@ -445,6 +445,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.Source = item.SourceCardID
 	t.BoostsSelf, t.ReadsOwnPower = ownPowerSites(item, pu)
+	// Evolve puts its counter on its own source, the evolving creature
+	// (CR 702.100a), never on the creature whose entering triggered it;
+	// its label names only that creature (#7130, seed 131209 turn 9:
+	// evolve was put before Apex Altisaur's own fight).
+	if strings.HasPrefix(text, "evolve") {
+		t.BoostsSelf = true
+	}
 	if has("you control with power") && (has("gets +") || has("get +")) {
 		t.ReadsPowerAtLeast = true
 	}
