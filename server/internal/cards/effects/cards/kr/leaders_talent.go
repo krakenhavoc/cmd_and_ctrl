@@ -53,8 +53,11 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftAsType(ev, c, "creature")
 			}, "Leader's Talent — you gain 2 life", effects.Do(effects.GainLife{Amount: 2}))),
-			effects.AtLevel(3, effects.WheneverYouCast(nil, "Leader's Talent — put a +1/+1 counter on each creature you control",
+			// #7080: a +1/+1 counter on each of its controller's
+			// creatures for each spell its controller casts.
+			effects.TriggerWithPurpose(effects.AtLevel(3, effects.WheneverYouCast(nil, "Leader's Talent — put a +1/+1 counter on each creature you control",
 				effects.B11PutCounterOnEachCreatureYouControl)),
+				game.Purpose{Fires: game.FiresYouCast, TeamCounters: 1}),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.LevelUp(2, effects.ManaCost("{2}{W}")),

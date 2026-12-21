@@ -71,8 +71,8 @@ import (
 //     of the controller's own or a self_dies trigger, beside a printed
 //     Tokens, or without the token's size (#6917);
 //   - TeamCounters below zero or anywhere but an activated row of the
-//     controller's own, a DeathPayoff trigger or a your_combat or
-//     life_gain trigger (#6665, #6899, #6809, #7080), and
+//     controller's own, a DeathPayoff trigger or a your_combat,
+//     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
 //     TeamSubtype without TeamCounters (#6899);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
@@ -249,8 +249,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
 	}
-	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.DeathPayoff || p.Fires == game.FiresYourCombat || p.Fires == game.FiresLifeGain))) {
-		fail("sets TeamCounters off an activated row of its controller's own, a death_payoff trigger or a your_combat or life_gain trigger, or below zero — it is the counters a row puts on its controller's creatures (#6665, #6899, #6809, #7080)")
+	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.DeathPayoff || p.Fires == game.FiresYourCombat || p.Fires == game.FiresLifeGain || p.Fires == game.FiresYouCast))) {
+		fail("sets TeamCounters off an activated row of its controller's own, a death_payoff trigger or a your_combat, life_gain or you_cast trigger, or below zero — it is the counters a row puts on its controller's creatures (#6665, #6899, #6809, #7080)")
 	}
 	if p.TeamSubtype != "" && p.TeamCounters == 0 {
 		fail("sets TeamSubtype without TeamCounters — it narrows the creatures a team counter reaches (#6899)")
@@ -438,6 +438,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
 		}
+		if p.CastSpells != "" {
+			fail("sets CastSpells without Fires you_cast (#7080)")
+		}
 		if p.DamageDefender != 0 {
 			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
@@ -473,6 +476,14 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}
+	if p.CastSpells != "" && p.Fires != game.FiresYouCast {
+		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
+	}
+	switch p.CastSpells {
+	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary:
+	default:
+		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
+	}
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
 		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")
 	}
@@ -493,7 +504,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once := p
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
-	once.SacrificerPoison, once.SacrificedNoncreatureToken = 0, false
+	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
 	if once.IsZero() && p.EnteringCounters == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
