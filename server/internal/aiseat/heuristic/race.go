@@ -195,6 +195,9 @@ func raceSwing(st *state, moves []legal.Move, def *SeatEval) (committed, joinabl
 			joinable = append(joinable, c)
 		}
 	}
+	if st.raceNeedsPower {
+		joinable = poweredJoiners(st, committed, joinable)
+	}
 	evasiveFirst(st, def, joinable)
 	return committed, joinable
 }
@@ -546,6 +549,10 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 			theirs = append(theirs, c)
 		}
 		crack += crackBackPower(st, theirs, home)
+		if st.crackCmdr && st.myEval != nil && st.cmdrCrackLethal(theirs, home) {
+			// #7055: a commander's lethal hit is a lethal crack-back.
+			crack = max(crack, st.myEval.Life)
+		}
 	}
 
 	// NEXT: my survivors into everything the defender kept, a recast

@@ -2276,6 +2276,14 @@ type Config struct {
 	// needs to block it. Off (the zero value) adds the bonus to every
 	// attack on the focus seat, and a 0/1 token attacks at +1.00.
 	FocusNeedsValue bool
+	// RaceNeedsPower keeps an attacker with no combat power out of the
+	// two-turn race and attrition plans (raceSwing, race_power.go,
+	// #7064), as FocusNeedsValue does for the focus bonus: Birds of
+	// Paradise sorted first as an evasive attacker that deals nothing.
+	// An attacker the attack itself rewards (an attack trigger, exert)
+	// or a swing with an attack-trigger team pump keeps it. On in
+	// DefaultConfig; off in BaselineConfig.
+	RaceNeedsPower bool
 	// GangAwareAttacks prices an attack against every way the defender
 	// can block it, not only the best single block (#2690): any group of
 	// its free blockers that kills the attacker (gangJoin, #1548). A
@@ -2536,6 +2544,13 @@ type Config struct {
 	// (block_credits.go, #6796). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockcredits`.
 	BlockCommanderDamage bool
+	// CrackBackCommanderDamage counts an opposing commander whose next
+	// unblocked hit takes the bot's commander damage from it to the
+	// lethal setting as a lethal crack-back: in crackBackThreat (the
+	// needed-at-home price), the two-turn race and the attrition
+	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
+	// BaselineConfig.
+	CrackBackCommanderDamage bool
 	// BlockNextAttack prices the damage a block of spare creature tokens
 	// saves at the desperate rate when the life this combat leaves is no
 	// more than the power attacking the bot (block_next_attack.go,
@@ -3251,6 +3266,7 @@ func DefaultConfig() Config {
 		FocusByDamage:      true,
 		FocusFullPower:     4,
 		FocusNeedsValue:    true,
+		RaceNeedsPower:     true,
 		GangAwareAttacks:   true,
 		PriceOutnumberLoss: true,
 		RaceEndsSoonest:    true,
@@ -3316,8 +3332,9 @@ func DefaultConfig() Config {
 		BlockCardTradeCost: 1.20,
 		BlockTrickShare:    0.25,
 		// #6796: commander damage and the blocker's own death value.
-		BlockDeathCredits:    true,
-		BlockCommanderDamage: true,
+		BlockDeathCredits:        true,
+		BlockCommanderDamage:     true,
+		CrackBackCommanderDamage: true,
 		// #6791: spare tokens chump inside the next attack.
 		BlockNextAttack: true,
 		// #6637: Mother of Runes saves a blocker.
@@ -3491,6 +3508,7 @@ func BaselineConfig() Config {
 	c.PriceLibraryExileCost = false
 	// #2675, #2690, #2676, #4316: combat priced by what combat does.
 	c.FocusNeedsValue = false
+	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
 	c.Weights.BlockOnlyBody = 0
@@ -3534,6 +3552,7 @@ func BaselineConfig() Config {
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
+	c.CrackBackCommanderDamage = false
 	c.BlockNextAttack = false
 	c.GrantCombatSaves = false
 	c.BlockSavesWalkers = false
@@ -3993,6 +4012,10 @@ type state struct {
 	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
 	// (own_attack_pumps.go, #6724).
 	ownAttackPumps bool
+	// raceNeedsPower is Config.RaceNeedsPower for raceSwing (#7064).
+	raceNeedsPower bool
+	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
+	crackCmdr bool
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
@@ -4023,6 +4046,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
+		raceNeedsPower: p.cfg.RaceNeedsPower,
+		crackCmdr:      p.cfg.CrackBackCommanderDamage,
 		// #6724 (attack_pings.go).
 		attackPings:    p.cfg.AttackPings,
 		passingControl: p.cfg.PricePassingControl,

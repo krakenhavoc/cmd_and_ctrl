@@ -64,6 +64,10 @@ func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float
 		if hasKeyword(a, "infect") {
 			return w + float64(combatPower(a))*perPoison
 		}
+		if p.cfg.CrackBackCommanderDamage && st.cmdrKills(a) {
+			// #7055: its hit ends the game whatever the life total.
+			return w + float64(max(life, combatPower(a), 1))
+		}
 		if cantLose {
 			return w
 		}
@@ -83,8 +87,9 @@ func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float
 			theirs = attackPumped(theirs)
 		}
 		pool = append(pool, theirs...)
-		lost, poisoned := 0, 0
+		lost, poisoned, cmdrDead := 0, 0, false
 		for _, a := range crackUnblocked(st, theirs, home, weight) {
+			cmdrDead = cmdrDead || (p.cfg.CrackBackCommanderDamage && st.cmdrKills(a))
 			if hasKeyword(a, "infect") {
 				poisoned += combatPower(a)
 			} else {
@@ -92,7 +97,7 @@ func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float
 			}
 			poisoned += toxic(a)
 		}
-		if (!cantLose && lost >= life) || poisoned >= budget {
+		if (!cantLose && lost >= life) || poisoned >= budget || cmdrDead {
 			killers++
 		}
 	}
