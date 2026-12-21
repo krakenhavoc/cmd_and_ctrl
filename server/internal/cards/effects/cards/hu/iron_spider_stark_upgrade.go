@@ -44,7 +44,7 @@ func init() {
 			Effect:  effects.B30PutCounterOnEachArtifactCreatureOrVehicleYouControl,
 		}, {
 			Label:   "{2}, Remove two +1/+1 counters from among artifacts you control: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 			Cost: effects.Plus(
 				effects.ManaCost("{2}"),
 				effects.RemoveCountersAmong(game.CounterPlusOne, 2, "artifacts you control", effects.Artifact()),

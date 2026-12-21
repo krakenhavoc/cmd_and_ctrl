@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Sacrifice another creature or artifact: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, Draws: 1},
 			Cost: effects.Plus(effects.ManaCost("{1}{B}"), game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another creature or artifact",
 					effects.Or(effects.Creature(), effects.Artifact()))),

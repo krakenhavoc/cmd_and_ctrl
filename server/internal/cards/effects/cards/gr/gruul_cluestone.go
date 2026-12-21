@@ -28,7 +28,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}{G}, {T}, Sacrifice this artifact: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 			Cost:    game.AbilityCost{Tap: true, SacrificeSelf: true, Mana: "{R}{G}"},
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

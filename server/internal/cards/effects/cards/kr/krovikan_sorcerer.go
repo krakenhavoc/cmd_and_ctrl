@@ -27,7 +27,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{T}, Discard a nonblack card: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 				Cost: effects.Plus(effects.TapCost(), effects.DiscardCardsMatching(1, "a nonblack card",
 					func(c game.Card) bool { return !c.HasColorWord("B") })),
 				Effect: func(g *game.Game, item *game.StackItem) error {

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Pay 2 life: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.PayLife(2)),
 			Effect:  effects.DrawOneCardEffect,
 		}},

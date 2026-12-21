@@ -29,7 +29,7 @@ func AvatarB20CyclingTapland(oracleID, name, a, b string) Spec {
 		ManaAbilities: []ManaAbility{DualManaAbility(a, b)},
 		Activated: []ActivatedAbility{{
 			Label:   "{4}, {T}, Sacrifice this land: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 			Cost:    Plus(ManaCost("{4}"), TapCost(), SacrificeThis()),
 			Effect:  DrawOneCardEffect,
 		}},

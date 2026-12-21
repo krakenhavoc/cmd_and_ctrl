@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "deathtouch"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, Sacrifice another creature or artifact: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, Draws: 1},
 			Cost: effects.Plus(effects.ManaCost("{3}"), game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another creature or artifact",
 					effects.Or(effects.Creature(), effects.Artifact()))),

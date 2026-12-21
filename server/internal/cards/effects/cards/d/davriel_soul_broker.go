@@ -57,9 +57,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: davrielDrawGrant,
 			Activated: []effects.ActivatedAbility{{
-				Label:  "+2: Draw a card.",
-				Cost:   effects.LoyaltyCost(2),
-				Effect: effects.Do(effects.DrawCards{N: 1}),
+				Label:   "+2: Draw a card.",
+				Purpose: game.Purpose{Draws: 1},
+				Cost:    effects.LoyaltyCost(2),
+				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			}},
 			Text: "[+2]: Draw a card.",
 		}},

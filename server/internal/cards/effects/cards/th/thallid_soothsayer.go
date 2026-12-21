@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice a creature: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, Draws: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.SacrificeACreature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))

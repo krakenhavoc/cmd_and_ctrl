@@ -8356,3 +8356,36 @@ none of the changed cards; replayed alone twice with `--parallel 1`, that
 deal gives the same winners and turns for both builds, so it is
 run-to-run variation under `--parallel 2`. The change is kept for the
 judged decisions it fixes, with no regression in the games or the suite.
+
+## Activated "Draw a card." rows declare their draw (#7051, S75)
+
+Catalog declarations, no switch. Found by #3615's third precon sweep (102
+all-heuristic games on develop `2908e671d`, 2026-12-21 UTC, the six precon
+set tables, seeds 80000 + 100·t + g, g = 0–16): Arch of Orazca's "{5},
+{T}: Draw a card." declared only `answers: value`, so it was priced at the
+flat `ActivateBase` (0.50) and at −0.50 whenever anything was on the
+stack; Ayara, First of Locthwain's sacrifice row declared only
+`sac_outlet`. A catalog scan found 136 activated rows in 128 files whose
+whole effect is "Draw a card." with no `Draws`; each now declares
+`Draws: 1`, and `TestDrawRowsDeclareTheirDraw` guards every such row.
+
+Rerun of the sweep's blc, lcc and dsc deals (17 games each) with the
+change: Arch of Orazca prices 1.20 and is used in 4 of the 11 seat-games it
+was offered in (develop 2 of 11, the same deals); Ayara's row in
+lcc-blood-rites is used 3 times (develop once), and stays unused in
+dsc-endless-punishment, where the black creatures it would sacrifice are
+worth more than a card (best −0.85).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, turn budget 60, Wilson 95%
+intervals, no stalls, develop `2908e671d` plus this change:
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| `boteval strength` against the pin, mixed M1–M8, this change | 82000–82003 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11 | 6 / 5, 21 split |
+| the same deals, develop | 82000–82003 | 64 | 34 / 30, 53.1% (41.1–64.8), Elo +22; 61 of 64 games the same winner and turn, one changed winner (M4, seed 82003) | 7 / 5, 20 split |
+| `boteval strength` against the pin, the lcc and blc precon tables, this change and develop | 83000–83007 | 32 | 20 / 12, 62.5% (45.3–77.1), Elo +89, both; every game the same | 7 / 3, 6 split |
+| strength suite | | 1036 positions | 901, as develop (no new miss); the pin 455 | |
+
+Inside noise in games: the change is kept for the clearly wrong prices it
+removes.

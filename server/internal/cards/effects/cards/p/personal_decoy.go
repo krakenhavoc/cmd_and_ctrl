@@ -60,9 +60,10 @@ func init() {
 				Effect: effects.Do(effects.GainLife{Amount: 1}),
 			},
 			{
-				Label:  "−4: Draw a card.",
-				Cost:   effects.LoyaltyCost(-4),
-				Effect: effects.Do(effects.DrawCards{N: 1}),
+				Label:   "−4: Draw a card.",
+				Purpose: game.Purpose{Draws: 1},
+				Cost:    effects.LoyaltyCost(-4),
+				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},
 		},
 	})

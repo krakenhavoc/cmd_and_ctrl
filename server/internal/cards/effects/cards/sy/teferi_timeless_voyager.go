@@ -30,9 +30,10 @@ func init() {
 		StartingLoyalty: 4,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Draw a card.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.DrawCards{N: 1}),
+				Label:   "+1: Draw a card.",
+				Purpose: game.Purpose{Draws: 1},
+				Cost:    effects.LoyaltyCost(1),
+				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},
 			{
 				Label:   "−3: Put target creature on top of its owner's library.",

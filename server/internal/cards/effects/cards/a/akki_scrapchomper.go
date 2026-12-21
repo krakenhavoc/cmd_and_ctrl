@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}, {T}, Sacrifice an artifact or land: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, Draws: 1},
 			Cost: effects.Plus(effects.ManaCost("{1}{R}"), game.AbilityCost{
 				Tap:            true,
 				SacrificeOther: effects.SacrificeSpec("an artifact or land", effects.Or(effects.Artifact(), effects.Land())),
