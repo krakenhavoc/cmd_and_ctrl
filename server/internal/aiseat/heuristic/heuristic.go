@@ -1781,6 +1781,14 @@ type Config struct {
 	// `heuristic-nobeneficialrows`, both are priced as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialRows bool
+	// PriceRummageDraws credits a discard prompt that pays for draws
+	// ("you may discard two cards. If you do, draw three cards",
+	// "discard up to two cards, then draw that many") with the cards it
+	// draws, at Weights.Unknown each (rummage.go, #7074). Off, the
+	// arena's `heuristic-norummagedraws`, the prompt is scored by the
+	// cards kept alone and an optional rummage is always declined. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceRummageDraws bool
 	// PricePassingControl prices a removal pick of a permanent of the
 	// bot's whose control passes to the next player each upkeep
 	// (ControlPassesEachUpkeep: Alexios, Deimos of Kosmos) as a pick of
@@ -3186,6 +3194,8 @@ func DefaultConfig() Config {
 		MarginAtAnswerableKill: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
+		// #7074: a rummage's discard buys its draws.
+		PriceRummageDraws: true,
 		// #6924: Alexios is the opponents' even while the bot holds it.
 		PricePassingControl: true,
 		// #6924: and a sweep that takes it is the opponents' loss.
@@ -3868,6 +3878,7 @@ func BaselineConfig() Config {
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
+	c.PriceRummageDraws = false
 	c.PricePassingControl = false
 	c.SweepPassingControl = false
 	c.PriceAdapt = false

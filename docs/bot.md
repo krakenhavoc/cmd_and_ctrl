@@ -3405,6 +3405,16 @@ together.
   put-back (Brainstorm) leaves on top is priced by `drawValue`, as a
   scry's is, so Ponder goes back over a tenth land.
   `heuristic-nofreechoicevalue`.
+- **Rummages** (`PriceRummageDraws`, `rummage.go`, #7074). A discard of
+  the bot's own cards is scored by what it keeps, so an optional "you may
+  discard two cards. If you do, draw three cards" (Thrilling Discovery)
+  always answered nothing. When the prompt names a draw after its
+  discard ("discard two cards to draw three?", "discard up to two cards,
+  then draw that many"), the answer that discards is credited the cards
+  it draws at `Weights.Unknown` each, under the library clock. Two late
+  lands go for three cards; a hand of strong cards is kept. A loot that
+  draws first names no draw after its discard and is unchanged.
+  `heuristic-norummagedraws`.
 - **Surveil** (`PriceSurveil`, `surveil.go`). A surveil had no rule and
   kept every card on top. It is priced as a scry into the graveyard.
   `heuristic-nosurveil`.
