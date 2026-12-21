@@ -1882,6 +1882,13 @@ type Config struct {
 	// unchanged and the Reejerey always tapped. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-flatredirects`.
 	PriceRedirectChoices bool
+	// PricePlayFreePicks prices a choose_cards pick that plays the named
+	// card for free (`choose_destination: "play_free_exile"`, Evercoat
+	// Ursine's hidden cards) by what the play is worth
+	// (free_play_pick.go, #6764). Off (the baseline and the arena's
+	// `heuristic-noplayfree`) every answer keeps choose_cards' flat
+	// price, and the empty answer, offered first, wins.
+	PricePlayFreePicks bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -3500,6 +3507,8 @@ func DefaultConfig() Config {
 		PriceFreeFaceUp: true,
 		// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
 		PriceRedirectChoices: true,
+		// #6764: Evercoat Ursine's free play.
+		PricePlayFreePicks: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4262,6 +4271,7 @@ func BaselineConfig() Config {
 	c.PriceFreeChoiceValue = false
 	c.PriceFreeFaceUp = false
 	c.PriceRedirectChoices = false
+	c.PricePlayFreePicks = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

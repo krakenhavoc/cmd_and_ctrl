@@ -644,6 +644,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
 			return st.untapPickValue(cp.CardIDs, lookup), "untap our own lands"
 		}
+		// #6764: a pick played for free (Evercoat Ursine,
+		// free_play_pick.go).
+		if v, ok := p.valuePlayFree(st, ch, cp.CardIDs); ok {
+			return v, "play it for free"
+		}
 		// #2680: a prompt that says the named card goes onto the
 		// battlefield is not a discard (puts.go).
 		if v, ok := p.valuePutOntoBattlefield(st, ch, cp.CardIDs); ok {

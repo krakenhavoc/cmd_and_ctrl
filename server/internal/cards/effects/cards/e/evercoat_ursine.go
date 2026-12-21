@@ -61,16 +61,18 @@ func init() {
 						return nil
 					}
 					g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-						Chooser:   item.Controller,
-						Source:    item.SourceCardID,
-						Question:  "Evercoat Ursine — you may play one of the exiled cards without paying its mana cost",
-						Cards:     hidden,
-						Min:       0,
-						Max:       1,
-						LiveZone:  game.ZoneExile,
-						ThenKey:   evercoatUrsinePicked,
-						Carry:     []uuid.UUID{ref.ID},
-						CarryNums: []int{ref.Epoch},
+						Chooser:  item.Controller,
+						Source:   item.SourceCardID,
+						Question: "Evercoat Ursine — you may play one of the exiled cards without paying its mana cost",
+						Cards:    hidden,
+						Min:      0,
+						Max:      1,
+						LiveZone: game.ZoneExile,
+						// #6764: the pick is played free, not given up.
+						Destination: game.ChoosePlayFreeFromExile,
+						ThenKey:     evercoatUrsinePicked,
+						Carry:       []uuid.UUID{ref.ID},
+						CarryNums:   []int{ref.Epoch},
 					})
 					return nil
 				},

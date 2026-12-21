@@ -78,6 +78,11 @@ func TestEvercoatUrsineCombatDamagePlaysOneOfThemAndLeavesTheOther(t *testing.T)
 	}
 	effectstest.AdvanceTo(t, g, game.StepCombatDamage)
 	effectstest.PassPriorityAroundTable(t, g)
+	// #6764: the pick says it plays the card free, so the bot prices it
+	// as a play and not as a card given up.
+	if len(g.PendingChoices) == 0 || g.PendingChoices[0].ChooseDestination != game.ChoosePlayFreeFromExile {
+		t.Errorf("the pick does not declare the free play: %+v", g.PendingChoices)
+	}
 	effectstest.AnswerChooseCards(t, g, me.ID, second)
 	if effectstest.PlayHiddenGrant(g, second) == nil {
 		t.Error("the chosen card has no free play")

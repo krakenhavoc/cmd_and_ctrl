@@ -765,4 +765,11 @@ const (
 	// prices the pick as what it untaps: its own lands are mana, an
 	// opponent's are mana for that opponent (#3615).
 	ChooseUntap ChooseDestination = "untap"
+	// ChoosePlayFreeFromExile: the named card, one the chooser exiled
+	// face down with the asking permanent, is played without paying its
+	// mana cost: a land with the turn's land drop, any other card cast
+	// for {0} (Evercoat Ursine's "you may play one of them", #6764).
+	// The bot prices the pick as the free play it is, so a "you may"
+	// with something worth playing is not declined.
+	ChoosePlayFreeFromExile ChooseDestination = "play_free_exile"
 )

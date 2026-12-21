@@ -434,6 +434,14 @@ const VariantFlatRedirects = "flatredirects"
 // FlatRedirectsContestant is an arena name only.
 const FlatRedirectsContestant = string(tiers.Heuristic) + "-" + VariantFlatRedirects
 
+// VariantNoPlayFree prices a choose_cards pick that plays the named card
+// for free (Evercoat Ursine) at choose_cards' flat price, as before
+// #6764's Config.PricePlayFreePicks, seated as `heuristic-noplayfree`.
+const VariantNoPlayFree = "noplayfree"
+
+// NoPlayFreeContestant is an arena name only.
+const NoPlayFreeContestant = string(tiers.Heuristic) + "-" + VariantNoPlayFree
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -2731,6 +2739,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeFaceUp}, nil
 	case FlatRedirectsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatRedirects}, nil
+	case NoPlayFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayFree}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -3446,7 +3456,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoFreeFaceUp, VariantNoPlayFree:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -5288,6 +5298,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFlatRedirects:
 		h := heuristic.DefaultConfig()
 		h.PriceRedirectChoices = false
+		opt.Heuristic = &h
+	case VariantNoPlayFree:
+		h := heuristic.DefaultConfig()
+		h.PricePlayFreePicks = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
