@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "7e86fb1e-9987-43ba-b59e-0cb03bbdedb6",
 		Name:         "Involuntary Employment",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

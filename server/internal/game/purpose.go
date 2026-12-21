@@ -115,6 +115,21 @@ type Purpose struct {
 	// Untap all lands you control". What it buys is the mana those lands
 	// make again this turn, so a reader prices it by what that mana casts.
 	UntapsLands bool
+	// ShieldsController is set on a flash permanent that keeps combat
+	// damage from killing its controller the turn it enters (#7116):
+	// Selfless Squire's "prevent all damage that would be dealt to you
+	// this turn", Haze Frog's Fog. `prevent` alone does not say so: most
+	// flash creatures that declare it prevent damage to something else, or
+	// only a few points of it.
+	ShieldsController bool
+	// StripsProtection is set on an activated row that takes hexproof,
+	// indestructible or shroud from the permanents its controller's
+	// opponents control until end of turn (#7112): Shadowspear's "{1}:
+	// Permanents your opponents control lose hexproof and
+	// indestructible". It answers nothing by itself, only opens the way
+	// for a removal spell or damage that follows, so such a row declares
+	// `value` and a reader holds it until something follows it.
+	StripsProtection bool
 	// LosesLifeTargetManaValue is set on a spell whose controller loses
 	// life equal to its target's mana value on resolution (#6713): Feed
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
@@ -1127,6 +1142,12 @@ type TargetPurpose struct {
 	// for an item with no targets (#6764). Declared only on a clause that
 	// picks from the stack.
 	Redirects bool
+	// Threatens is set when the clause gives the row's controller control
+	// of the picked permanent until end of turn, untaps it and gives it
+	// haste (#7025, #7118): Act of Treason, Coercive Recruiter. A reader
+	// prices the pick by what it does for that player this turn, not as
+	// removal. Declared only on a clause that picks a permanent.
+	Threatens bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -1187,7 +1208,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -1693,6 +1714,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
+		ShieldsController:           p.ShieldsController || o.ShieldsController,
+		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,

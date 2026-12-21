@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "a2184c37-ee92-40f2-b7d1-97c39ce5f277",
 		Name:         "Limits of Solidarity",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

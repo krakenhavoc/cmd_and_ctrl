@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "1afb9ce6-658e-40e4-a4a2-9a68182a1e73",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

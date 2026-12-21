@@ -24,7 +24,7 @@ func init() {
 		Name:         "Neural Network",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverYouCrankThis("Neural Network", neuralNetworkResolve), effects.TargetCreatureWithPowerAtMostItsControllersGraveyardCreatures()),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverYouCrankThis("Neural Network", neuralNetworkResolve), effects.TargetCreatureWithPowerAtMostItsControllersGraveyardCreatures()), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

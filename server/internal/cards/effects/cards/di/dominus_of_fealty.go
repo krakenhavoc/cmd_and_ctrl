@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(effects.AtYourUpkeep("Dominus of Fealty — gain control of target permanent until end of turn, untap it, it gains haste",
+			effects.Optional(effects.TriggerWithPurpose(effects.Targeting(effects.AtYourUpkeep("Dominus of Fealty — gain control of target permanent until end of turn, untap it, it gains haste",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.FirstLegalTarget(ctx)
@@ -35,7 +35,7 @@ func init() {
 					}
 					return effects.StdB31Threaten(ctx, t, "Dominus of Fealty")
 				}),
-				effects.TargetPermanent("target permanent")),
+				effects.TargetPermanent("target permanent")), effects.ForTargets(effects.ThreatensTarget(0))),
 				"Dominus of Fealty — gain control of target permanent until end of turn?"),
 		},
 	})

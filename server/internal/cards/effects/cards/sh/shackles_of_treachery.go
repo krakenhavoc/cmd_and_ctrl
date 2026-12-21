@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "3466e0be-3e59-4f5e-812e-3250c8bf19aa",
 		Name:         "Shackles of Treachery",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{{
 			Key: grant,

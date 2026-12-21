@@ -20,7 +20,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(jeeringInstigatorTrigger(), effects.Another(effects.TargetCreature("another target creature"))),
+			effects.TriggerWithPurpose(effects.Targeting(jeeringInstigatorTrigger(), effects.Another(effects.TargetCreature("another target creature"))), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

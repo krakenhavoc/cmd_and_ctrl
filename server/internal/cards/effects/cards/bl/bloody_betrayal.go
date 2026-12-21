@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "a2743cb6-564d-43f1-99cc-4ba3ceb2e282",
 		Name:         "Bloody Betrayal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

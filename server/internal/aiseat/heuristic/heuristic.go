@@ -350,6 +350,31 @@ type Config struct {
 	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantspendsheld`.
 	InstantKeepsHeldMana bool
+	// HoldUpChargesSpecials charges a CR 116.2 special action (foretell, turn
+	// face up) its mana in holdUp's line and against held removal. Off, a
+	// special action taps out under a held answer (hold_specials.go, #7115).
+	// On in DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// freespecials`.
+	HoldUpChargesSpecials bool
+	// HoldCommanderShields holds a shield against an opposing commander one
+	// hit from lethal commander damage, and counts a flash permanent that
+	// declares prevent or survive as a shield. Off, a shield is held against
+	// lethal life damage alone, and only an instant is one
+	// (commander_shield.go, #7116). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-shieldlifeonly`.
+	HoldCommanderShields bool
+	// DeclaredRowsPayLife charges the life an activated row costs when the
+	// row's purpose already prices what it does, at the life the opposing
+	// board leaves. Off, the LifePayoff proxy is added on top of a declared
+	// draw (declared_life.go, #7117). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-lifeproxystack`.
+	DeclaredRowsPayLife bool
+	// PriceThreatens prices a clause that gains control of its pick until end
+	// of turn, untaps it and gives it haste by the swing the pick adds to the
+	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// threatenremoval`.
+	PriceThreatens bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -3797,6 +3822,16 @@ func DefaultConfig() Config {
 		HoldUpChargesRows: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
+		// #7115: a special action does not spend a held answer's mana.
+		HoldUpChargesSpecials: true,
+		// #7116: a shield is held against commander damage, and may be a flash
+		// creature.
+		HoldCommanderShields: true,
+		// #7117: a declared row's life is a cost, not a second payoff.
+		DeclaredRowsPayLife: true,
+		// #7025: a threatened creature is worth its attack this turn, not its
+		// removal.
+		PriceThreatens: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		// #7087: a held draw's life gain is cast against lethal combat.
@@ -4504,6 +4539,10 @@ func BaselineConfig() Config {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
+	c.HoldUpChargesSpecials = false
+	c.HoldCommanderShields = false
+	c.DeclaredRowsPayLife = false
+	c.PriceThreatens = false
 	c.CreditAttackerRemoval = false
 	c.DrawSavesFromLethal = false
 	c.LifeSaveReadsStack = false

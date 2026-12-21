@@ -24,7 +24,7 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenYouSetThisSchemeInMotion(name+" — gain control of target creature an opponent controls until end of turn; untap it; +3/+3, trample and haste",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenYouSetThisSchemeInMotion(name+" — gain control of target creature an opponent controls until end of turn; untap it; +3/+3, trample and haste",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					target, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -43,7 +43,7 @@ func init() {
 					return effects.GrantKeywordUntilEOT{Target: target, Keywords: []string{"trample", "haste"},
 						Label: name + " — trample and haste until end of turn"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

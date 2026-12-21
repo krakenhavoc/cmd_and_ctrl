@@ -10,6 +10,7 @@ import (
 func init() {
 	effects.Register(effects.Spec{
 		OracleID: "344cdec9-60b3-42ec-a3d5-41ee1d4f7c6c", Name: "Traitorous Greed", Completeness: effects.CompletenessFull,
+		Purpose: effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets: effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

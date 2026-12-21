@@ -56,22 +56,12 @@ func (p *Policy) attackBounceHoldValue(st *state) (float64, float64) {
 // bot's life in an attack, half of their non-evasive power blocked when
 // the bot has creatures (shieldHoldValue's reading).
 func (p *Policy) lethalAttackReach(st *state) bool {
+	if p.cfg.HoldCommanderShields && st.cmdrHitReach() {
+		// #7116 (commander_shield.go): or by commander damage.
+		return true
+	}
 	if st.myEval == nil || st.myEval.CantLoseLife {
 		return false
 	}
-	t := st.table()
-	for _, o := range st.opps {
-		s := t.Of(o.ID)
-		if s == nil {
-			continue
-		}
-		reach := s.Power
-		if st.myEval.CreatureCount > 0 {
-			reach = s.EvasivePower + (s.Power-s.EvasivePower)/2
-		}
-		if reach >= st.myEval.Life {
-			return true
-		}
-	}
-	return false
+	return p.attackReach(st) >= st.myEval.Life
 }

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "81b61770-2ed5-4a50-84d0-97790002fc5a",
 		Name:         "Song-Mad Treachery",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "bc59977f-b3a7-4bc1-9f20-0a1e36d418ae",
 		Name:         "Spreading Insurrection",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

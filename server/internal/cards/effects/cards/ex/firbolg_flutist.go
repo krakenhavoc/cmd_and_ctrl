@@ -36,7 +36,7 @@ func init() {
 			Triggered: []game.TriggeredAbility{effects.GrantedMyriad("Firbolg Flutist")},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Firbolg Flutist — gain control of target creature you don't control until end of turn; untap it; it gains haste and myriad until end of turn",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Firbolg Flutist — gain control of target creature you don't control until end of turn; untap it; it gains haste and myriad until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -58,7 +58,7 @@ func init() {
 					}
 					return effects.GrantAbilitiesFor{Target: id, Keys: []string{myriadGrant}, Label: "Firbolg Flutist — myriad until end of turn"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature you don't control", effects.OpponentControls())),
+				effects.TargetCreature("target creature you don't control", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

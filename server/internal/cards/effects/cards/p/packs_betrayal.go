@@ -23,7 +23,7 @@ func init() {
 		Name:         "Pack's Betrayal",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Scry: 2},
+		Purpose:      game.Purpose{Scry: 2, Targets: game.ForTargets(effects.ThreatensTarget(0))},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

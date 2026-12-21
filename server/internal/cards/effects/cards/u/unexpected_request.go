@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "f4497af5-8b81-46b3-bb52-eaed1999809b",
 		Name:         "Unexpected Request",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

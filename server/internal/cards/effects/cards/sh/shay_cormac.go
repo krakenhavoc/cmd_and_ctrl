@@ -45,7 +45,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Permanents your opponents control lose hexproof, indestructible, protection, shroud, and ward until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerValue, StripsProtection: true},
 			Cost:    effects.ManaCost("{1}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.UntilEndOfTurn(effects.NewContext(g, item), uuid.Nil, effects.OpponentControls(),

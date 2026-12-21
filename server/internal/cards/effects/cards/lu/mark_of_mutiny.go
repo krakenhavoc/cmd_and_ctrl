@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "5599ddb6-1404-4884-b6ca-c1852a521079",
 		Name:         "Mark of Mutiny",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

@@ -28,6 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		FlashIf: effects.FlashIfYou("as long as you've committed a crime this turn",
 			func(g *game.Game, you uuid.UUID) bool { return effects.YouCommittedACrimeThisTurn(g, you) }),
+		Purpose: effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets: effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

@@ -49,11 +49,11 @@ func init() {
 		Name:         "Coercive Recruiter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && effects.IsPirate(game.ThroughTextOf(source, c))
 			}, "Coercive Recruiter — gain control of target creature until end of turn",
-				coerciveRecruiterEffect), effects.TargetCreature("target creature")),
+				coerciveRecruiterEffect), effects.TargetCreature("target creature")), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

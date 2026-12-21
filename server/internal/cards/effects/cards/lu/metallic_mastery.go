@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "7de034a4-a42a-4e60-9ec9-5e9bb9987cfa",
 		Name:         "Metallic Mastery",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetPermanent("target artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := effects.FirstLegalTarget(ctx)

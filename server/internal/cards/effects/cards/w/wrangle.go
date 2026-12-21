@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "6c7d8b6b-9890-4a94-85fc-f7545c4b1cf7",
 		Name:         "Wrangle",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature with power 4 or less", effects.PowerLE(4)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

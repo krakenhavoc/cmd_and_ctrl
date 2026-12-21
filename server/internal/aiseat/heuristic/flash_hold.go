@@ -85,6 +85,10 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #6969 (cleanup_release.go): not held into a cleanup discard.
 		return false
 	}
+	if p.flashShieldSaves(st, m) {
+		// #7116 (commander_shield.go): it is what the hold was for.
+		return false
+	}
 	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() {
 		return false
 	}

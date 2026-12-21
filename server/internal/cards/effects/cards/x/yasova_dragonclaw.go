@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtBeginningOfYourCombat("Yasova Dragonclaw — you may pay {1}{U/R}{U/R}", func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
 						Chooser:  item.Controller,
@@ -36,7 +36,7 @@ func init() {
 						Then:     yasovaPaid,
 					}.Apply(effects.NewContext(g, item))
 				}),
-				effects.RelativeToSource(effects.TargetCreature("target creature an opponent controls with power less than Yasova Dragonclaw's power", effects.OpponentControls()), effects.LesserPower())),
+				effects.RelativeToSource(effects.TargetCreature("target creature an opponent controls with power less than Yasova Dragonclaw's power", effects.OpponentControls()), effects.LesserPower())), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

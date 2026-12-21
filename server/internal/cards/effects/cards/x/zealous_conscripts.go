@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Zealous Conscripts — gain control of target permanent until end of turn, untap it, it gains haste",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Zealous Conscripts — gain control of target permanent until end of turn, untap it, it gains haste",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -49,7 +49,7 @@ func init() {
 					}
 					return nil
 				}),
-				effects.TargetPermanent("target permanent")),
+				effects.TargetPermanent("target permanent")), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

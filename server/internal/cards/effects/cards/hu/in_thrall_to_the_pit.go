@@ -26,6 +26,7 @@ func init() {
 		Name:          "In Thrall to the Pit",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}{B}")},
+		Purpose:       effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:       effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

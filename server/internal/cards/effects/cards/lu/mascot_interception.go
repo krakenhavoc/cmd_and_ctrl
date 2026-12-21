@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "ae3da0be-2a3f-498a-8854-73d0a5526ec2",
 		Name:         "Mascot Interception",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.ThreatensTarget(0))},
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(3, "This spell costs {3} less to cast if it targets a creature token.",

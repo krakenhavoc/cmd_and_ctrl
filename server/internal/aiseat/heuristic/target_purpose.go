@@ -331,6 +331,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #7025, #7118: a threaten, by the swing its pick adds
+			// (threaten.go).
+			if v, ok := p.threatenValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #6788: a phase-out, by the turns its pick is gone
 			// (phase_out.go).
 			if v, ok := p.phaseOutValue(st, t, e); ok {

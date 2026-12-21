@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "a7b28e04-7a82-43cc-b14e-6f1bc1cf0adb",
 		Name:         "Traumatic Prank",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(effects.ThreatensTarget(0))},
 		Targets:      effects.TargetCreature("target creature"),
 		Grants: []effects.AbilityGrant{
 			{Key: cantBlock, Static: []game.StaticAbility{effects.RestrictSelf(game.CantBlock)}, Text: "This creature can't block."},

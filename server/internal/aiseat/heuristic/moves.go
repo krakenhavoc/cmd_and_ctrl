@@ -64,6 +64,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v += p.lifelinkGrantPayoff(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
 	v += p.lifeGainSaveValue(st, m)
+	// #7116 (commander_shield.go): so is a flash shield.
+	v += p.flashShieldValue(st, m)
 	if m.Cost == nil {
 		return v, reason
 	}
@@ -93,6 +95,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if uv, why, ok := p.lifeBuysUntap(st, m, c); ok {
 		return uv, why
 	}
+	// #7117 (declared_life.go): a declared row's life is only a cost.
+	c += p.declaredRowLife(st, m)
 	return v + c, reason
 }
 
@@ -549,6 +553,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
 			if answerOnly && len(st.view.StackItems) == 0 {
 				return valueInResponse, "defensive answer: nothing on the stack to answer"
+			}
+			// #7112: a strip of the opponents' hexproof and indestructible
+			// (Shadowspear) does nothing by itself, so it waits as the
+			// `restrict` row it used to be declared as did.
+			if p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil && row.Purpose != nil && row.Purpose.StripsProtection {
+				return valueInResponse, "strips protection: nothing follows it"
 			}
 			// #6615: a crew with no attack or block left this turn.
 			if p.cfg.PriceIdleCrew && st.idleCrew(src, row) {

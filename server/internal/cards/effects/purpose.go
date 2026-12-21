@@ -1328,6 +1328,14 @@ func Reanimates(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Reanimates: true}
 }
 
+// ThreatensTarget is the target entry for "gain control of [the pick of
+// clause `slot`] until end of turn. Untap it. It gains haste until end of
+// turn." (#7025): Act of Treason is ForTargets(ThreatensTarget(0)). The bot
+// prices the pick by what it does for the bot this turn, not as removal.
+func ThreatensTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Threatens: true}
+}
+
 // ExilesFromGraveyard is the target entry for an effect that exiles the
 // graveyard card picked for clause `slot` (#4559). `grows` is the card
 // type whose exile puts a +1/+1 counter on the source

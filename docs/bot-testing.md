@@ -9864,3 +9864,21 @@ went to the pin's, on turn 19 where develop won on turn 25 (this
 branch's, as on the earlier base). The windows are rare: no deal of
 either head to head was won twice by one side. The games cannot tell;
 the change is kept for the decisions it fixes.
+
+## Held mana for special actions and commander damage, life as a cost, threatens (#7115, #7116, #7117, #7025, #7118, #7112, S75)
+
+Four switches, each with a unit test that fails with it off:
+
+| switch | contestant without it | test |
+|---|---|---|
+| `HoldUpChargesSpecials` (#7115) | `heuristic-freespecials` | `TestForetellKeepsHeldRemovalMana` (54402 B) |
+| `HoldCommanderShields` (#7116) | `heuristic-shieldlifeonly` | `TestShieldIsHeldAgainstCommanderDamage`, `TestFlashShieldIsCastAgainstTheLethalHit` (54206 A) |
+| `DeclaredRowsPayLife` (#7117) | `heuristic-lifeproxystack` | `TestDeclaredDrawIsNotPaidForUnderALethalBoard` (54508 A) |
+| `PriceThreatens` (#7025, #7118) | `heuristic-threatenremoval` | `TestThreatenHastesTheSickCreatureForTheKill`, `TestThreatenSkipsAGodBelowDevotion` (54106 A) |
+
+#7118's two counted windows, `judged-d7889e01-582-s2` and
+`judged-ca6e3e44-1515-s3`, are answered as the judge did (run from the
+judged18 branch, which is not on develop yet). #7112 changes what six cards
+declare, not a switch (`TestStripRowsDoNotMatchAnOpponentsWindows`).
+
+MEASUREMENTS
