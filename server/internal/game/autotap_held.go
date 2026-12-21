@@ -281,6 +281,7 @@ func sourceFor(sources []tapSource, e plannedTap) (tapSource, bool) {
 func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThrift) {
 	var t heldThrift
 	var sc heldScore
+	bigDear := 0
 	out := make(map[uuid.UUID]bool, len(j.base)+len(plan))
 	for id := range j.base {
 		out[id] = true
@@ -294,6 +295,9 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		}
 		if dearSource(s) {
 			t.dear++
+			if len(s.Slots) > 1 {
+				bigDear++
+			}
 		}
 		t.pain += s.Pain
 		t.energy += s.Energy
@@ -315,7 +319,11 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	// A dear source (a Treasure, a costless once-each-turn ability) is a
 	// last resort by owner decision (#1621), so a plan is never preferred
 	// for leaving an ordinary source untapped by leaning on one harder.
-	if t.dear == 0 {
+	// #7033: a dear source that makes one mana (Talisman of Impulse's
+	// {R}, 1 damage) has no surplus to lean on, so beside it mana left
+	// still counts; every comparison also asks heldThrift.noDearerThan,
+	// so the alternative spends no more of it.
+	if bigDear == 0 {
 		sc.left = manaLeftAfter(plan, sources, nil)
 	}
 	var need [5]bool
@@ -611,10 +619,14 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 // at the end of the step, so a plan of the same cost that uses its mana
 // in full may leave more for later.
 //
-// A plan that spends a dear source (dearSource: a Treasure, life, a card,
-// a costless once-each-turn ability such as Vivi Ornitier's {0}) does not
-// count: those are last resorts by owner decision (#1621), and a plan
-// that floats their surplus is the one that reached for them last.
+// A plan that spends a dear source of more than one mana (dearSource: a
+// Treasure under Goldspan Dragon, Ancient Tomb's life, a costless
+// once-each-turn ability such as Vivi Ornitier's {0}) does not count:
+// those are last resorts by owner decision (#1621), and a plan that
+// floats their surplus is the one that reached for them last. A dear
+// source of one mana (Talisman of Impulse's {R}) has no surplus, so a
+// plan beside it still overshoots when another source floats (#7033:
+// Urza's Tower tapped for a lone {1} beside the Talisman).
 func overshoots(plan tapPlan, sources []tapSource, short ParsedCost) bool {
 	made := 0
 	for _, e := range plan {
@@ -622,7 +634,7 @@ func overshoots(plan tapPlan, sources []tapSource, short ParsedCost) bool {
 		if !ok {
 			continue
 		}
-		if dearSource(s) {
+		if dearSource(s) && len(s.Slots) > 1 {
 			return false
 		}
 		made += len(s.Slots)
