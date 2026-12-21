@@ -262,7 +262,22 @@ func (g *Game) derivedManaLocked(c Card, ab *ManaAbilityShape, visiting map[uuid
 		return nil
 	}
 	seen := map[string]bool{}
-	for _, cand := range g.BattlefieldCardsForEffect() {
+	// #3615 (perf3): the battlefield is walked in place, not through
+	// BattlefieldCardsForEffect's copy. That copy is a whole-battlefield
+	// allocation per derivation, and a derivation runs per derived
+	// ability per question (the view's identity stamp, the enumerator,
+	// the auto-tapper), recursively through every other derived source:
+	// on a 200-permanent board it was most of the view's large
+	// allocations. The walk only reads: nothing below writes the
+	// battlefield, and the one refresh BattlefieldCardsForEffect makes
+	// is made here first, so each candidate is the card the copy held.
+	g.freshForEffectLocked()
+	var cards []Card
+	if g.Battlefield != nil {
+		cards = g.Battlefield.Cards
+	}
+	for i := range cards {
+		cand := cards[i]
 		if cand.InstanceID == c.InstanceID || !ab.DerivedMatch(cand, c.Controller) {
 			continue
 		}

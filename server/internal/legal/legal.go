@@ -951,7 +951,16 @@ func (o Options) withDefaults() Options {
 // abilities, combat declarations, pending choices, mulligan window.
 // Nil when the seat is unknown or the game is not active.
 func EnumerateFor(g *game.Game, seat uuid.UUID) []Move {
-	return EnumerateForWithOptions(g, seat, Options{})
+	if g == nil || seat == uuid.Nil {
+		return nil
+	}
+	// #3615 (perf3): on a room's game the view has usually just
+	// enumerated this seat at this very state (shared_enumeration.go).
+	var out []Move
+	g.ReadSnapshot(func() {
+		out = enumerateDefaultLocked(g, seat, false).Moves
+	})
+	return out
 }
 
 // EnumerateForWithOptions is EnumerateFor with explicit caps.

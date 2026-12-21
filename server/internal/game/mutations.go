@@ -10732,11 +10732,17 @@ func ManaAbilityAddsNoMana(g *Game, playerID, cardID uuid.UUID, ab ManaAbilitySh
 	if g == nil {
 		return false
 	}
+	return manaAbilityAddsNoManaFrom(g, playerID, ab, newManaSlotsReader(g, playerID, cardID, ab))
+}
+
+// manaAbilityAddsNoManaFrom is ManaAbilityAddsNoMana's body with the
+// slots read through `read` (ManaAbilityIdentity).
+func manaAbilityAddsNoManaFrom(g *Game, playerID uuid.UUID, ab ManaAbilityShape, read manaSlotsReader) bool {
 	computed := ab.ProducedFunc != nil || ab.ProducedForPaid != nil || ab.DerivedMatch != nil
 	if !ab.NarrowToCommanderIdentity && !computed {
 		return false
 	}
-	slots, err := manaAbilitySlotsLocked(g, playerID, cardID, &ab, g.maxManaPaymentLocked(playerID, cardID, &ab))
+	slots, err := read()
 	if err != nil {
 		// A broken declaration is not this rule's business.
 		return false

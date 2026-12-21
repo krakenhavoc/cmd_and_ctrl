@@ -3518,6 +3518,22 @@ func (g *Game) ReadSnapshotGen(fn func(gen uint64)) {
 	fn(g.mu.gen.Load())
 }
 
+// ReadGenLocked is the game's write generation for a caller holding
+// g's READ lock, with ok true (#3615, perf3). While a read lock is held
+// no writer can run, so the generation names the state the caller is
+// reading: two read-locked readers that see the same generation read
+// the same state, as ReadSnapshotGen's readers do. Under the WRITE lock
+// ok is false: the writer may still change the state without the
+// generation moving, so nothing may be kept by it.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) ReadGenLocked() (gen uint64, ok bool) {
+	if g.mu.writeHeld() {
+		return 0, false
+	}
+	return g.mu.gen.Load(), true
+}
+
 // ViewTimeDependentLocked reports whether a projection of g depends on
 // the wall clock as well as on g's state: a running real-time timer
 // (S8-20) shows the time it has left. A reader keeping a projection by
