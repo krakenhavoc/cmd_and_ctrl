@@ -15,6 +15,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -399,6 +400,9 @@ func NewRoom(g *game.Game, log *slog.Logger, dumpDir string) *Room {
 	if log == nil {
 		log = slog.Default()
 	}
+	// #3615 (perf3): the view's enumeration of each seat answers the
+	// seats' own asks of the same state (legal/shared_enumeration.go).
+	legal.ShareEnumerations(g)
 	return &Room{
 		Game:    g,
 		log:     log,
