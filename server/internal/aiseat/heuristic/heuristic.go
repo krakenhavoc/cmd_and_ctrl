@@ -1216,6 +1216,22 @@ type Config struct {
 	// (class_level.go, #7080). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-flatclasslevels`.
 	PriceClassLevels bool
+	// PriceClassLevelEffects adds to a level-up's price what
+	// PriceClassLevels' yield leaves out: a "becomes level N" trigger's
+	// one firing (Fires becomes_level) and a repeating row's +1/+1
+	// counters on each of the bot's creatures (class_level.go, #7080).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclasseffects`.
+	PriceClassLevelEffects bool
+	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
+	// declare what it buys from being taken last as SinkManaLast takes
+	// a mana sink (class_level.go, classLevelOneShot): each level is
+	// gained once, so it competes with the turn's casts on its price,
+	// as OneShotCountersNotSinks lets monstrosity. It still waits for
+	// the main phase and the stack as a sink does (#7080). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclasseffects`.
+	ClassLevelsNotSinks bool
 	// AttackPings counts the damage the bot's "whenever a creature you
 	// control attacks" rows deal (Purpose.Fires creature_attacks with
 	// DamageDefender: Hellrider's 1 for each attacker) in every check
@@ -3220,7 +3236,9 @@ func DefaultConfig() Config {
 		// #7058: and its activated team pumps its open mana pays for.
 		ActivatedPumpsInKill: true,
 		// #7080: a Class's level is priced by what it adds.
-		PriceClassLevels: true,
+		PriceClassLevels:       true,
+		PriceClassLevelEffects: true,
+		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
@@ -4020,6 +4038,8 @@ func BaselineConfig() Config {
 	c.OwnAttackPumps = false
 	c.ActivatedPumpsInKill = false
 	c.PriceClassLevels = false
+	c.PriceClassLevelEffects = false
+	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
 	c.CounterAnthems = false
@@ -4866,7 +4886,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if (!isSink || p.oneShotCounters(st, moves[i])) && (best < 0 || v > bestVal) {
+		if (!isSink || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
 		if isSink && p.beforeMain(st) {
@@ -4956,7 +4976,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		// #3615: monstrosity and adapt wait as sinks do, but are not
 		// taken last (mana_sink.go, oneShotCounters).
-		if isSink && !p.oneShotCounters(st, moves[i]) {
+		if isSink && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
 			if anySink < 0 || v > anySinkVal {
 				anySink, anySinkVal, anySinkReason = i, v, reason
 			}

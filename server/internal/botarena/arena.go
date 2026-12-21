@@ -1774,6 +1774,16 @@ const VariantFlatClassLevels = "flatclasslevels"
 // FlatClassLevelsContestant is an arena name only.
 const FlatClassLevelsContestant = string(tiers.Heuristic) + "-" + VariantFlatClassLevels
 
+// VariantNoClassEffects is today's heuristic leaving a Class level's
+// one-shot trigger and team counters out of its level-up price and
+// taking a priced level-up last as a mana sink, as before #7080's second
+// slice (Config.PriceClassLevelEffects and ClassLevelsNotSinks false),
+// seated as `heuristic-noclasseffects`.
+const VariantNoClassEffects = "noclasseffects"
+
+// NoClassEffectsContestant is an arena name only.
+const NoClassEffectsContestant = string(tiers.Heuristic) + "-" + VariantNoClassEffects
+
 // VariantNoEnterRemoval is today's heuristic pricing a creature without
 // its enters trigger's removal, as before #7040
 // (Config.PriceEnterRemoval false), seated as `heuristic-noenterremoval`.
@@ -2899,6 +2909,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoActivatedPumps}, nil
 	case FlatClassLevelsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatClassLevels}, nil
+	case NoClassEffectsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoClassEffects}, nil
 	case FreeDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case NoGrowthContestant:
@@ -3457,6 +3469,8 @@ func knownVariant(v string) bool {
 	case VariantNoActivatedPumps:
 		return true
 	case VariantFlatClassLevels:
+		return true
+	case VariantNoClassEffects:
 		return true
 	case VariantFreeDamage:
 		return true
@@ -4866,6 +4880,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFlatClassLevels:
 		h := heuristic.DefaultConfig()
 		h.PriceClassLevels = false
+		opt.Heuristic = &h
+	case VariantNoClassEffects:
+		h := heuristic.DefaultConfig()
+		h.PriceClassLevelEffects = false
+		h.ClassLevelsNotSinks = false
 		opt.Heuristic = &h
 	case VariantFreeDamage:
 		h := heuristic.DefaultConfig()

@@ -71,7 +71,9 @@ func init() {
 			}, "Cool but Rude — 2 damage to each opponent", func(g *game.Game, item *game.StackItem) error {
 				return effects.DamageToEachOpponent(g, item, 2)
 			})),
-			effects.BecomesLevel(3, "Cool but Rude — level 3: search your library for a card", coolButRudeTutor),
+			// #7080: a tutor, priced on the level-up row.
+			effects.TriggerWithPurpose(effects.BecomesLevel(3, "Cool but Rude — level 3: search your library for a card", coolButRudeTutor),
+				game.Purpose{Fires: game.FiresBecomesLevel, Tutors: 1}),
 		},
 	})
 }

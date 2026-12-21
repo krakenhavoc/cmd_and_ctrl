@@ -48,8 +48,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStepIfAnyCreatureDied("Warlock Class — each opponent loses 1 life",
 				effects.Do(effects.EachOpponentLosesLife{N: 1})),
-			effects.BecomesLevel(2, "Warlock Class — level 2: look at the top three cards of your library, put one into your hand and the rest into your graveyard",
-				warlockClassLook),
+			// #7080: one card to hand, priced as a draw on the level-up row.
+			effects.TriggerWithPurpose(effects.BecomesLevel(2, "Warlock Class — level 2: look at the top three cards of your library, put one into your hand and the rest into your graveyard",
+				warlockClassLook), game.Purpose{Fires: game.FiresBecomesLevel, Draws: 1}),
 			effects.AtLevel(3, effects.AtYourEndStep("Warlock Class — each opponent loses life equal to the life they lost this turn",
 				effects.EachOpponentLosesTheLifeTheyLostThisTurn)),
 		},
