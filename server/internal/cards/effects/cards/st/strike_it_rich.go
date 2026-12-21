@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "c34c17c7-3827-49a2-be25-67f44fdfe150",
 		Name:             "Strike It Rich",
-		Purpose:          game.Purpose{Tokens: 1},
+		Purpose:          game.Purpose{Tokens: 1, Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}")},

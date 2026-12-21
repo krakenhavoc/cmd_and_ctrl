@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ac641490-ca14-48d7-8cc4-b69ce984befa",
 		Name:         "Preordain",
-		Purpose:      game.Purpose{Draws: 1, Scry: 2},
+		Purpose:      game.Purpose{Draws: 1, Scry: 2, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller := ctx.Controller()

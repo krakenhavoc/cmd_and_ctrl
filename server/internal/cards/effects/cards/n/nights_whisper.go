@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7ffae8f8-3006-4969-a339-6d30678f87ea",
 		Name:         "Night's Whisper",
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The life loss waits for a prompt the draw asks (CR 608.2c, #4155).

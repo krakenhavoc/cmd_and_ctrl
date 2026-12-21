@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "5b6bdf5a-2742-4851-92cd-a857a3852836",
 		Name:         "Treasure Cruise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		Delve:        true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DrawCards{Player: ctx.Controller(), N: 3}.Apply(ctx)

@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "84de4fec-2f38-4293-93d3-b3882c5aac14",
 		Name:         "Ambition's Cost",
-		Purpose:      game.Purpose{Draws: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		// The life loss waits for a prompt the draws ask (CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(effects.DrawCards{N: 3}, effects.GainLife{Amount: -3}),

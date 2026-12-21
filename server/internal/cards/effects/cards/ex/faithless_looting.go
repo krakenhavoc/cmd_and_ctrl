@@ -27,7 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "3d6fa57a-aa53-4b5c-b8af-a7612c823117",
 		Name:             "Faithless Looting",
-		Purpose:          game.Purpose{Draws: 2, Discards: 2},
+		Purpose:          game.Purpose{Draws: 2, Discards: 2, Answers: game.AnswerValue},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}")},

@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "12c03a03-36bf-487e-b8be-e55399525da5",
 		Name:         "Mulch",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Cmdr2B15RevealTopTakeAllMatching(ctx.Game, item.Controller, ctx.Source(), 4,
 				"Mulch — reveal the top four cards, lands to your hand and the rest to your graveyard", effects.Land())
