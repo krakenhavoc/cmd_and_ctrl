@@ -523,6 +523,14 @@ const VariantNoDrawPunishers = "nodrawpunishers"
 // NoDrawPunishersContestant is an arena name only.
 const NoDrawPunishersContestant = string(tiers.Heuristic) + "-" + VariantNoDrawPunishers
 
+// VariantNoSacrificePunishers prices a sacrifice under an opponent's Bloodroot Apothecary by the
+// permanent alone as before #7023 (Config.PriceSacrificePunishers false), seated as
+// `heuristic-nosacpunishers`.
+const VariantNoSacrificePunishers = "nosacpunishers"
+
+// NoSacrificePunishersContestant is an arena name only.
+const NoSacrificePunishersContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePunishers
+
 // VariantNoShrinkPicks gives up the cheapest creature to Plague
 // Belcher's -1/-1 counters, as before #6699 (Config.PriceShrinkPicks
 // false), seated as `heuristic-noshrinkpicks`.
@@ -2416,6 +2424,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockDrains}, nil
 	case NoDrawPunishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
+	case NoSacrificePunishersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePunishers}, nil
 	case NoShrinkPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShrinkPicks}, nil
 	case NoTapPicksContestant:
@@ -3065,7 +3075,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoAttackPunishers, VariantNoPunisherKill:
 		return true
-	case VariantNoDrawPunishers:
+	case VariantNoDrawPunishers, VariantNoSacrificePunishers:
 		return true
 	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax, VariantNoSwingLethal:
 		return true
@@ -4041,6 +4051,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoDrawPunishers:
 		h := heuristic.DefaultConfig()
 		h.PriceDrawPunishers = false
+		opt.Heuristic = &h
+	case VariantNoSacrificePunishers:
+		h := heuristic.DefaultConfig()
+		h.PriceSacrificePunishers = false
 		opt.Heuristic = &h
 	case VariantNoShrinkPicks:
 		h := heuristic.DefaultConfig()

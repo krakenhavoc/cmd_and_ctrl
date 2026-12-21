@@ -25,6 +25,10 @@ import (
 // one), so a creature token, or a token the Apothecary's own controller
 // sacrifices, gives nothing. Each sacrifice is its own trigger.
 //
+// The sacrifice trigger declares Fires opponent_sacrifice with
+// SacrificerPoison 2 for a noncreature token (#7023), so a bot facing it
+// prices each Treasure, Food or Blood it sacrifices.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -37,8 +41,15 @@ func init() {
 				effects.WhenThisEnters("Bloodroot Apothecary — you and target opponent each create a Treasure",
 					effects.Cmdr2S33YouAndTargetOpponentEachCreateATreasure),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
-			effects.On(game.EventSacrifice, effects.Cmdr2S33OpponentSacrificedANoncreatureToken,
-				"Bloodroot Apothecary — that player gets two poison counters", effects.Cmdr2S33SacrificerGetsTwoPoison),
+			poisonsSacrificer(),
 		},
 	})
+}
+
+// poisonsSacrificer is the sacrifice trigger with its declared purpose.
+func poisonsSacrificer() game.TriggeredAbility {
+	t := effects.On(game.EventSacrifice, effects.Cmdr2S33OpponentSacrificedANoncreatureToken,
+		"Bloodroot Apothecary — that player gets two poison counters", effects.Cmdr2S33SacrificerGetsTwoPoison)
+	t.Purpose = game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true}
+	return t
 }

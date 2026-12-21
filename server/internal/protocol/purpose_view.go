@@ -219,6 +219,12 @@ type PurposeView struct {
 	// DrawerLosesLife: an opponent_draw row makes the opponent who drew
 	// lose this much life (#6626).
 	DrawerLosesLife int `json:"drawer_loses_life,omitempty"`
+	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
+	// sacrificed this many poison counters (#7023).
+	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
+	// SacrificedNoncreatureToken: an opponent_sacrifice row fires only
+	// for a noncreature token (#7023).
+	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
@@ -858,6 +864,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsAtPower:                p.DrawsAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
+		SacrificerPoison:            p.SacrificerPoison,
+		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
