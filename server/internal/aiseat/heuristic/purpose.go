@@ -291,6 +291,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 			// #3072: each land is also what the bot's landfall payoffs
 			// pay for it (landfall.go): Tatyova's card and life.
 			v += p.landfallValue(st, ps.lands)
+			// #7124 (library_horizon.go): and what they take from the
+			// library under its horizon.
+			v -= p.landsHorizonCost(st, ps.lands, true, p.cfg.PriceLandfallPayoffs, self)
 		}
 		v += p.awakenValue(st, ps.awaken)
 	}
