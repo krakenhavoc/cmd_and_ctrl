@@ -8894,3 +8894,36 @@ removes, with no change in games or the suite.
 Against the pin every game has develop's winner; one (M7 seed 85000,
 second seating) ends on turn 13 instead of 22. The games cannot tell; the
 change is kept for the combat it no longer calls survivable.
+
+## Held-up mana: a row's cost, a shield's sink, instant-speed spends (#7083, #7084, S75)
+
+`Config.HoldUpChargesRows` (#7083) charges an activation with no stamped
+cost its row's mana in holdUp's line, and keeps a held shield's or
+counterspell's mana from a cheaper sink outside the bot's own main phase.
+`Config.InstantKeepsHeldMana` (#7084) makes an instant-speed cast or
+activation, and an opponent's tax on its own turn, wait or decline when it
+would leave held instant removal uncastable and is worth less than half
+of it. `held_spend_test.go` pins 54001 A's sink (`heuristic-freerowsinks`),
+54406 A's Abrade and 55302 A's Smothering Tithe
+(`heuristic-instantspendsheld`).
+
+Develop `7e6c6e377` plus this change, 2026-12-21 UTC, the mixed tables
+M1–M8 of #3615 round 12 as explicit `--tables` lineups, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+lockstep, rotation, turn budget 60, Wilson 95% intervals, no stalls:
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-instantspendsheld` | 100000–100007 | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0 | 0 / 0, 64 split |
+| head to head against `heuristic-freerowsinks` | 100100–100103 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 1 / 1, 30 split |
+| `boteval strength` against the pin | 100200–100203 | 64 | 36 / 28, 56.2% (44.1–67.7), Elo +44 | 9 current, 5 pinned, 18 split |
+| develop against the pin, same deals | 100200–100203 | 64 | 37 / 27, 57.8% (45.6–69.1), Elo +55 | 10 / 5, 17 split |
+| strength suite | | 1040 positions | 926, the same as develop, no new miss | |
+
+Against the pin 63 of 64 games have develop's winner (62 the same turn);
+M1 seed 100202, first seating, went to the pin. A held draw or flash
+creature is left out of `InstantKeepsHeldMana`: priced at its whole cast,
+it made two end-step wipes wait (`counted-sweep-1d55e848-1303-s3`,
+`counted-sweep-5b90cd0c-1019-s1`). The windows are rare and the games
+cannot tell; the switches are kept for the clearly wrong spends they
+remove.
