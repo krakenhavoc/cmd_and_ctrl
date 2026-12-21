@@ -1253,6 +1253,15 @@ const VariantXBeforeLand = "xbeforeland"
 // XBeforeLandContestant is an arena name only.
 const XBeforeLandContestant = string(tiers.Heuristic) + "-" + VariantXBeforeLand
 
+// VariantNoRampFirst is today's heuristic casting a small creature, or
+// removal at one, over a mana rock or a ramp spell on its turns 2 and
+// 3, as before the owner's decision of 2026-12-21 on #6655 and #6625
+// (Config.RampFirstEarly false), seated as `heuristic-norampfirst`.
+const VariantNoRampFirst = "norampfirst"
+
+// NoRampFirstContestant is an arena name only.
+const NoRampFirstContestant = string(tiers.Heuristic) + "-" + VariantNoRampFirst
+
 // VariantCastBeforeFetch is today's heuristic casting before it cracks a
 // fetch land whose land enters untapped, as before #6903
 // (Config.FetchBeforeCasts false), seated as `heuristic-castbeforefetch`.
@@ -2784,6 +2793,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLateIdleRock}, nil
 	case XBeforeLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
+	case NoRampFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRampFirst}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -3373,7 +3384,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand:
+	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -4676,6 +4687,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantXBeforeLand:
 		h := heuristic.DefaultConfig()
 		h.LandBeforeX = false
+		opt.Heuristic = &h
+	case VariantNoRampFirst:
+		h := heuristic.DefaultConfig()
+		h.RampFirstEarly = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()

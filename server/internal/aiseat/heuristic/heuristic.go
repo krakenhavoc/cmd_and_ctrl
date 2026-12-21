@@ -2173,6 +2173,13 @@ type Config struct {
 	// mana (land_hold.go, #6902). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-xbeforeland`.
 	LandBeforeX bool
+	// RampFirstEarly casts a mana rock or a ramp spell before a small
+	// creature, or removal aimed only at small creatures, on the bot's
+	// own turns 2 and 3 (ramp_first.go; the owner's decision of
+	// 2026-12-21 on #6655 and #6625, ADR 0126 §2). A real threat is
+	// still answered. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-norampfirst`.
+	RampFirstEarly bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -3529,6 +3536,8 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
+		// #6655, #6625: ramp first on turns 2 and 3.
+		RampFirstEarly: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -4171,6 +4180,7 @@ func BaselineConfig() Config {
 	c.LandBeforeHold = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
+	c.RampFirstEarly = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
@@ -4718,6 +4728,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
+		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
+		// a ramp spell before a small creature on turns 2 and 3.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
 		// #6724 (sweep_after_kill.go): the swing that kills goes first.
 		d, plan = d2, nil
