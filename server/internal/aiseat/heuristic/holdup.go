@@ -523,6 +523,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			}
 			chance := p.counterHoldChance(st)
 			v := holdCounterShare*p.cfg.CounterValue - st.w.Hand
+			if gv, gc, ok := p.killGuard(st); ok {
+				// #6770: it guards next turn's kill (kill_guard.go).
+				v, chance = max(v, gv), max(chance, gc)
+			}
 			if chance <= 0 || v <= 0 {
 				continue
 			}

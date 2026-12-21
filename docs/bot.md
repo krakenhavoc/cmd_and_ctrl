@@ -4730,7 +4730,11 @@ over Read the Bones and Mana Drain (`judged-0dcc07de-1350-s3`).
 `Config.HoldAttackBounce` makes an attackers-only sweep (Aetherize) a hold
 card while an opponent can attack for the bot's life, at the shield's
 lethal chance. `heuristic-noeotdrawroom` and `heuristic-noattackbouncehold`
-turn them off.
+turn them off. `Config.CounterGuardsKill` (`kill_guard.go`) holds a
+counterspell at `KillGuardValue` (8.0), at the chance an opponent facing
+its death casts an answer (0.7 per live opponent with cards), while the
+bot's next swing already kills the one opponent left: Swan Song kept up
+over Courser of Kruphix. `heuristic-nokillguard` turns it off.
 
 ### Flash creatures wait for the opponents' turns (#6680, S75)
 

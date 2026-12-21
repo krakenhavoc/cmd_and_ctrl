@@ -284,6 +284,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noattackbouncehold`.
 	HoldAttackBounce bool
+	// CounterGuardsKill holds a counterspell at KillGuardValue, at the
+	// chance an opponent facing its death casts an answer, while the
+	// bot's next swing already kills the one opponent left
+	// (kill_guard.go, #6770): Swan Song kept up over Courser of Kruphix.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nokillguard`.
+	CounterGuardsKill bool
+	// KillGuardValue is what a counterspell guarding that kill is worth
+	// when it is cast (CounterGuardsKill).
+	KillGuardValue float64
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -3602,6 +3612,9 @@ func DefaultConfig() Config {
 		EndStepDrawRoom: true,
 		// #6770: Aetherize is held against a lethal attack.
 		HoldAttackBounce: true,
+		// #6770: a counterspell guards a kill set up for next turn.
+		CounterGuardsKill: true,
+		KillGuardValue:    8.0,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -4292,6 +4305,7 @@ func BaselineConfig() Config {
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldAttackBounce = false
+	c.CounterGuardsKill = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
