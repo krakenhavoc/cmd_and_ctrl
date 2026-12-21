@@ -49,3 +49,19 @@ func (p *Policy) landDropDecks(st *state) bool {
 	loss := st.landfallLibraryLoss(p.cfg)
 	return loss > 0 && loss >= st.seat.Library.Count
 }
+
+// searchDecks reports whether a declared purpose that puts lands onto
+// the battlefield (Config.SearchKeepsLibrary) empties the bot's library
+// before its next draw: the lands and tutored cards it takes, plus its
+// own declared landfall draws and mills for each land. Lands is read as
+// searched from the library, as every catalog row but a few "from your
+// hand" ones declares it: at a library of a few cards that errs on the
+// side of keeping the library. A search that finds nothing takes
+// nothing, so this reads the worst case, which is the one that loses.
+func (p *Policy) searchDecks(st *state, ps purposeSet) bool {
+	if !p.cfg.SearchKeepsLibrary || ps.lands <= 0 || st.seat == nil || st.seat.Library.Kind != "library" {
+		return false
+	}
+	loss := ps.lands*(1+st.landfallLibraryLoss(p.cfg)) + max(ps.tutors, 0) + max(ps.selfMill, 0)
+	return loss >= st.seat.Library.Count
+}

@@ -2221,9 +2221,18 @@ a mill, but a card the library loses per land. Greater Good declares its
 draw as `draws_counted: sacrificed_power` (#6790), which the activation
 reads off its sacrifice pick (`countSacrificedDraws`), so the clock and
 the draw price see the sacrificed creature's power in cards. Off (`BaselineConfig`
-and the arena's `heuristic-landfalldecks`) the drop keeps its price. Not
-covered: a search (Kodama's Reach, a fetch land) that takes the last
-cards, whose lands then set off the same rows.
+and the arena's `heuristic-landfalldecks`) the drop keeps its price.
+
+A land search is priced the same way (#6696, `Config.SearchKeepsLibrary`,
+`searchDecks`): a cast or activation that declares `lands` is refused when
+the cards it takes from the library (its `lands`, `tutors` and
+`self_mill_tutor`) plus the landfall draws and mills for each of its lands
+reach the cards left. In the same window Kodama's Reach and Evolving Wilds
+were the next picks once the land drop was refused. `lands` is read as
+searched from the library, as nearly every row that declares it is; a
+"from your hand" row is over-counted by its lands, which only matters a
+card or two from empty. Off in `BaselineConfig` and the arena's
+`heuristic-searchdecks`.
 
 ### A wipe kept for a board worth wiping (#6658, S75)
 

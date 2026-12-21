@@ -1,6 +1,8 @@
 package heuristic_test
 
 import (
+	"context"
+
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
@@ -46,6 +48,66 @@ func TestALandDropThatDecksTheBotIsNotMade(t *testing.T) {
 			d := decide(t, tc.pol, input(0, landfallDeckBoard(tc.library), moves...))
 			if got := moves[d.Index].Label; got != tc.want {
 				t.Fatalf("chose %q (%s), want %q", got, d.Reason, tc.want)
+			}
+		})
+	}
+}
+
+// searchDeckBoard is judged-9685ef5d-1999-s2's other two picks: with
+// Tatyova and Icetill Explorer out and `library` cards left, Kodama's
+// Reach in hand (one land onto the battlefield, one to hand) and a
+// fetch land on the battlefield, with mana for the Reach.
+func searchDeckBoard(library int) (protocol.GameView, protocol.CardView, protocol.CardView) {
+	v := landfallDeckBoard(library)
+	reach := sorcery(cardID(60), 0, "Kodama's Reach", "{2}{G}", &protocol.PurposeView{Lands: 1, Tutors: 1})
+	fetch := fetchLand(cardID(61), 1)
+	for i := range v.Seats {
+		if v.Seats[i].ID == seatID(0).String() {
+			v.Seats[i].Hand.Cards = []protocol.CardView{reach}
+			v.Seats[i].Hand.Count = 1
+		}
+	}
+	v.Battlefield.Cards = append(v.Battlefield.Cards, fetch)
+	for i := range 3 {
+		f := land(cardID(70+i), 0)
+		f.Name, f.TypeLine = "Forest", "Basic Land — Forest"
+		v.Battlefield.Cards = append(v.Battlefield.Cards, f)
+	}
+	return v, reach, fetch
+}
+
+// TestALandSearchThatDecksTheBotIsNotMade is #6696's
+// Config.SearchKeepsLibrary: Kodama's Reach takes two cards from the
+// library and its land sets off Tatyova's draw and Icetill's mill, and
+// Evolving Wilds takes one plus the same two. With the library at or
+// under that, neither is made; with room, each is.
+func TestALandSearchThatDecksTheBotIsNotMade(t *testing.T) {
+	off := heuristic.DefaultConfig()
+	off.SearchKeepsLibrary = false
+	for _, tc := range []struct {
+		name    string
+		library int
+		pol     *heuristic.Policy
+		reach   bool // Kodama's Reach is above passing
+		fetch   bool // the fetch is above passing
+	}{
+		{"three cards: the fetch takes them all", 3, heuristic.New(), false, false},
+		{"four cards: the Reach takes them all", 4, heuristic.New(), false, true},
+		{"five cards: one is left", 5, heuristic.New(), true, true},
+		{"three cards, switch off", 3, heuristic.NewWithConfig(off), true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			v, reach, fetch := searchDeckBoard(tc.library)
+			moves := []legal.Move{passMove(0), castMove(t, 0, reach.InstanceID, "Cast Kodama's Reach"), fetchMove(t, fetch.InstanceID)}
+			vals := map[int]float64{}
+			for _, c := range tc.pol.Rank(context.Background(), input(0, v, moves...)) {
+				vals[c.Index] = c.Value
+			}
+			if got := vals[1] > vals[0]; got != tc.reach {
+				t.Errorf("Kodama's Reach %.2f against passing %.2f: above passing %v, want %v", vals[1], vals[0], got, tc.reach)
+			}
+			if got := vals[2] > vals[0]; got != tc.fetch {
+				t.Errorf("fetch %.2f against passing %.2f: above passing %v, want %v", vals[2], vals[0], got, tc.fetch)
 			}
 		})
 	}
