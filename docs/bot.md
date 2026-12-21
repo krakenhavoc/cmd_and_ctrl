@@ -1940,7 +1940,12 @@ the graveyard, after the mill, is short of the count by no more than
 the surveil's N, which the pre-sort reads from the controller's
 graveyard in the view; otherwise the mill goes first, as a surveil
 before it only arranges the cards it takes, and after it picks the next
-draw. The expert check behind these is
+draw. A manifest, a manifest dread or a cloak resolves before an
+untargeted "you may turn a face-down creature you control face up"
+(Curator Beastie before Ugin's Mastery): the new face-down creature is
+one more for the "may" to choose. A targeted one chose as it went on the
+stack, and a manifest's reminder text is no turn face up (#7067). The
+expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
 
