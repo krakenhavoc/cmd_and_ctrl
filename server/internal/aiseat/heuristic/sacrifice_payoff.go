@@ -49,6 +49,10 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 	}
 	sp, src := st.sacrificePayoffRow(ch)
 	if sp == nil {
+		// #7081: an activated row's prompt (row_sacrifice_payoff.go).
+		sp, src = p.activatedSacrificePayoff(st, ch)
+	}
+	if sp == nil {
 		return 0, false
 	}
 	if len(named) != 1 {
@@ -106,6 +110,9 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 	}
 	if sp.DestroysNonland {
 		v += p.bestDestroyNonland(st, gone)
+	}
+	if sp.DestroysCreatureOrPlaneswalker {
+		v += p.bestDestroyCreatureOrPlaneswalker(st, gone)
 	}
 	v += p.cfg.TokenWeight * float64(sp.Tokens)
 	v += st.w.Hand * float64(sp.Draws)

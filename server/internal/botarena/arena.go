@@ -1421,6 +1421,16 @@ const VariantNoHandX = "nohandx"
 // NoHandXContestant is an arena name only.
 const NoHandXContestant = string(tiers.Heuristic) + "-" + VariantNoHandX
 
+// VariantNoRowSacPayoffs is today's heuristic pricing an activated row
+// that declares a sacrifice payoff (Grist, the Hunger Tide's −2) at the
+// flat activation price and declining its prompt, as before #7081
+// (Config.PriceRowSacrificePayoffs false), seated as
+// `heuristic-norowsacpayoffs`.
+const VariantNoRowSacPayoffs = "norowsacpayoffs"
+
+// NoRowSacPayoffsContestant is an arena name only.
+const NoRowSacPayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoRowSacPayoffs
+
 // VariantNoIdleCrew is today's heuristic crewing a Vehicle whenever the
 // flat activation price clears passing, as before #6615
 // (Config.PriceIdleCrew false), seated as `heuristic-noidlecrew`.
@@ -2772,6 +2782,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBaseX}, nil
 	case NoHandXContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHandX}, nil
+	case NoRowSacPayoffsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRowSacPayoffs}, nil
 	case NoIdleCrewContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleCrew}, nil
 	case NoCrewAttacksContestant:
@@ -3295,7 +3307,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDraws:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX, VariantNoHandX:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks:
 		return true
@@ -4657,6 +4669,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoHandX:
 		h := heuristic.DefaultConfig()
 		h.PriceTeamBaseXHand = false
+		opt.Heuristic = &h
+	case VariantNoRowSacPayoffs:
+		h := heuristic.DefaultConfig()
+		h.PriceRowSacrificePayoffs = false
 		opt.Heuristic = &h
 	case VariantNoDiscardOrder:
 		h := heuristic.DefaultConfig()

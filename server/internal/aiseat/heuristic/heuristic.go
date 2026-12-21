@@ -1931,6 +1931,15 @@ type Config struct {
 	// `heuristic-flatprecons3`, the row keeps the flat activation price.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceEdictRows bool
+	// PriceRowSacrificePayoffs prices an activated row of the bot's own
+	// that declares a SacrificePayoff ("you may sacrifice a creature.
+	// When you do, …") at the best creature to give up for it, and
+	// answers the prompt it asks as a triggered row's is answered
+	// (row_sacrifice_payoff.go, #7081): Grist, the Hunger Tide's −2.
+	// Off, the arena's `heuristic-norowsacpayoffs`, the row keeps the
+	// flat activation price and its prompt is declined. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceRowSacrificePayoffs bool
 	// OneShotCountersNotSinks keeps a monstrosity or adapt row from being
 	// taken last, after every cast, as SinkManaLast takes a mana sink
 	// (mana_sink.go, oneShotCounters): it puts its counters once, so it
@@ -3368,6 +3377,8 @@ func DefaultConfig() Config {
 		PriceMonstrosityX: true,
 		// #3615: an edict row by what the opponents sacrifice.
 		PriceEdictRows: true,
+		// #7081: Grist's −2 by what it destroys less what it sacrifices.
+		PriceRowSacrificePayoffs: true,
 		// #3615: monstrosity and adapt are not repeatable sinks.
 		OneShotCountersNotSinks: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -4070,6 +4081,7 @@ func BaselineConfig() Config {
 	c.PriceAdapt = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false
+	c.PriceRowSacrificePayoffs = false
 	c.OneShotCountersNotSinks = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

@@ -617,15 +617,16 @@ func checkDiscardPayoff(d *game.DiscardPayoff, fail func(string)) {
 }
 
 // checkSacrificePayoff is checkPurpose's half for a declared
-// SacrificePayoff (#6984): on a triggered row only, no negative amount,
+// SacrificePayoff (#6984): on a triggered or activated row only (#7081),
+// no negative amount,
 // an anthem subtype with its counters and only then, and it pays
 // something.
 func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(string)) {
 	if s == nil {
 		return
 	}
-	if slot != PurposeOnTriggered {
-		fail("sets SacrificePayoff off a triggered row — it is what a resolving trigger's optional sacrifice buys (#6984)")
+	if slot != PurposeOnTriggered && slot != PurposeOnActivated {
+		fail("sets SacrificePayoff off a triggered or activated row — it is what a resolving ability's optional sacrifice buys (#6984, #7081)")
 	}
 	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 {
 		fail("has a negative amount")

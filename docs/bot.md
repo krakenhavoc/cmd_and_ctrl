@@ -3812,6 +3812,21 @@ creature. Onyx's victim is the greatest power, so that is a floor too.
 Off (`BaselineConfig` and the arena's `heuristic-flatprecons3`, all three
 switches) the rows keep `ActivateBase` and both counter rows are sinks.
 
+**An activated row's optional sacrifice (#7081, `row_sacrifice_payoff.go`).**
+Grist, the Hunger Tide's "−2: You may sacrifice a creature. When you do,
+destroy target creature or planeswalker." declares
+`SacrificePayoff{DestroysCreatureOrPlaneswalker}`, the field #6984's
+triggered rows use (`sacrifice_payoff.go`). With `PriceRowSacrificePayoffs`
+on, an activated row of the bot's own that declares one is priced at the
+best creature to give up for it, the payoff less that creature's
+sacrifice cost, never below nothing (the sacrifice is a "may"), and the
+"you may sacrifice" prompt it asks as it resolves is answered the same
+way as a triggered row's. Before, the −2 kept `ActivateBase` less two
+loyalty (−0.30, 0 of 251 windows in the precons4 sweep), and the prompt
+scored "unrecognised choice", so "choose nothing" won. Off
+(`BaselineConfig` and the arena's `heuristic-norowsacpayoffs`) both are as
+before.
+
 **A Ninja waits in hand for ninjutsu (#6879, `ninja_hold.go`).** With
 `HoldNinjas` on, the bot does not cast a Ninja in its first main phase
 (or beginning of combat) when this turn's attack can bring it in by
