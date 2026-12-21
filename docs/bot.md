@@ -3168,6 +3168,23 @@ damage pick is priced by whether it kills (`damageKills` already reads
 indestructible). `heuristic-nowastedtargets` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+Three readings narrow it (#7088, #7086, S75). With
+`Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
+kicker) declares `RemovesByExile` keeps the whole price at an
+indestructible permanent: Anguished Unmaking at Purphoros removes it,
+where Withering Torment does not. Eldrazi Confluence's +3/-3 mode
+declares a harm until end of turn (a harm may add power when it also
+takes toughness), and with `Config.StackShrinkPicks`
+(`stacked_shrinks.go`) the toughness several picks of one move take from
+one opposing creature adds up: the creature is priced once, as removed
+when the sum kills it (three -3s on a 7/8), and a spread that kills
+nothing is worth nothing. Its flicker mode declares `Flickers`, and with
+`Config.PriceFlickers` (`flicker_picks.go`) an opposing pick is removal
+only on a token, which can't come back (CR 111.7); any other comes back
+at once (CR 400.7) and is worth nothing. `heuristic-noexileindestructible`,
+`heuristic-nostackshrinks` and `heuristic-noflickers` turn them off, and
+`heuristic-noremovalpicks` all three.
+
 With `Config.PriceStackRemoval` (`stack_doom.go`), the removal already
 on the stack that `PriceStackDoom` reads includes an instant or a
 sorcery that declares `remove` and declares nothing else for its pick:

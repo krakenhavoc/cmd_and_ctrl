@@ -332,6 +332,15 @@ const VariantNoFlickers = "noflickers"
 // NoFlickersContestant is an arena name only.
 const NoFlickersContestant = string(tiers.Heuristic) + "-" + VariantNoFlickers
 
+// VariantNoRemovalPicks turns off #7088's and #7086's prices together
+// (Config.ExileIgnoresIndestructible, StackShrinkPicks and
+// PriceFlickers false), for their head to head, seated as
+// `heuristic-noremovalpicks`.
+const VariantNoRemovalPicks = "noremovalpicks"
+
+// NoRemovalPicksContestant is an arena name only.
+const NoRemovalPicksContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalPicks
+
 // VariantNoWastedTargets disables only #3615's price of an instant's
 // or a sorcery's pick that removes nothing: an indestructible permanent,
 // or one picked twice (Config.PriceWastedTargets false), seated as
@@ -2523,6 +2532,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackShrinks}, nil
 	case NoFlickersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFlickers}, nil
+	case NoRemovalPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3255,6 +3266,8 @@ func knownVariant(v string) bool {
 	case VariantNoStackShrinks:
 		return true
 	case VariantNoFlickers:
+		return true
+	case VariantNoRemovalPicks:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4153,6 +4166,12 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		opt.Heuristic = &h
 	case VariantNoFlickers:
 		h := heuristic.DefaultConfig()
+		h.PriceFlickers = false
+		opt.Heuristic = &h
+	case VariantNoRemovalPicks:
+		h := heuristic.DefaultConfig()
+		h.ExileIgnoresIndestructible = false
+		h.StackShrinkPicks = false
 		h.PriceFlickers = false
 		opt.Heuristic = &h
 	case VariantNoWastedTargets:
