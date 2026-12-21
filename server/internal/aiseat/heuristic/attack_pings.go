@@ -92,3 +92,43 @@ func attackPings(st *state, attackers []*protocol.CardView, extra []*protocol.Da
 	}
 	return total
 }
+
+// selfAttackDamage is the damage the defender of a swing takes from the
+// attackers' own "whenever this creature attacks" rows (#6610): a row
+// that fires as its source attacks (Fires self_attacks) and declares
+// DamageEachOpponent, Tectonic Giant's 3, amplified as its source's
+// damage. Only a declared attacker fires it (a token put onto the
+// battlefield attacking was never declared). Like the pings it counts
+// only while the attack is still to come; afterwards the life shows it.
+// A modal row's declaration is its bullet the bot picks for the swing.
+func selfAttackDamage(st *state, attackers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
+	if st == nil || !st.selfAttackDamage || !st.myTurn || len(attackers) == 0 || !st.attackToCome() {
+		return 0
+	}
+	var amps []*protocol.DamageBonusView
+	ampsRead := false
+	total := 0
+	for _, a := range attackers {
+		if a.Controller != st.me {
+			return 0
+		}
+		if strings.HasPrefix(a.InstanceID, "attack-token:") {
+			continue
+		}
+		for ri := range a.AbilityRows {
+			r := &a.AbilityRows[ri]
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "self_attacks" || r.Purpose.DamageEachOpponent <= 0 {
+				continue
+			}
+			if !ampsRead {
+				amps = st.ampsOf(st.me)
+				if len(extra) > 0 {
+					amps = append(slices.Clip(amps), extra...)
+				}
+				ampsRead = true
+			}
+			total += ampDamage(r.Purpose.DamageEachOpponent, a.Colors, amps)
+		}
+	}
+	return total
+}

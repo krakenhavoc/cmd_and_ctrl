@@ -47,3 +47,37 @@ func TestAttackPingsPerDeclaredAttacker(t *testing.T) {
 		t.Errorf("knob off: %d pings, want 0", got)
 	}
 }
+
+// Tectonic Giant's attack trigger deals its 3 only when the Giant itself
+// is declared: not from home, not as a token put onto the battlefield
+// attacking, and not once the attack is declared (#6610).
+func TestSelfAttackDamageOnlyFromTheAttacker(t *testing.T) {
+	giant := &protocol.CardView{InstanceID: "tg", Name: "Tectonic Giant", Controller: "me", TypeLine: "Creature — Elemental Giant", Power: 3, Toughness: 4, Colors: []string{"R"},
+		AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Label: "Choose one", Purpose: &protocol.PurposeView{Fires: "self_attacks", DamageEachOpponent: 3}}}}
+	gob := &protocol.CardView{InstanceID: "g", Controller: "me", TypeLine: "Creature — Goblin", Power: 1, Toughness: 1}
+	tokGiant := *giant
+	tokGiant.InstanceID = "attack-token:x:0:0"
+	v := &protocol.GameView{Battlefield: protocol.ZoneView{Cards: []protocol.CardView{*giant, *gob}}}
+	st := &state{me: "me", myTurn: true, selfAttackDamage: true, step: "precombat_main", view: v,
+		bf: map[string]*protocol.CardView{"tg": &v.Battlefield.Cards[0], "g": &v.Battlefield.Cards[1]}, stack: map[string]*protocol.CardView{}}
+	if got := selfAttackDamage(st, []*protocol.CardView{giant, gob}, nil); got != 3 {
+		t.Errorf("the Giant and a Goblin: %d, want 3", got)
+	}
+	if got := selfAttackDamage(st, []*protocol.CardView{gob}, nil); got != 0 {
+		t.Errorf("the Goblin alone: %d, want 0 (the Giant stays home)", got)
+	}
+	if got := selfAttackDamage(st, []*protocol.CardView{&tokGiant}, nil); got != 0 {
+		t.Errorf("a token put onto the battlefield attacking: %d, want 0", got)
+	}
+	if got := lethalCombat(st, "them", []*protocol.CardView{giant, gob}, nil); got != 7 {
+		t.Errorf("the unblocked swing: %d, want 4 power and 3 from the trigger", got)
+	}
+	st.myTurn = false
+	if got := selfAttackDamage(st, []*protocol.CardView{giant}, nil); got != 0 {
+		t.Errorf("not the bot's turn: %d, want 0", got)
+	}
+	st.myTurn, st.selfAttackDamage = true, false
+	if got := selfAttackDamage(st, []*protocol.CardView{giant}, nil); got != 0 {
+		t.Errorf("knob off: %d, want 0", got)
+	}
+}

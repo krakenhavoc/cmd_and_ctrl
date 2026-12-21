@@ -1091,7 +1091,7 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	}
 	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #6724:
 	// Hellrider's pings land before any block (attack_pings.go).
-	return netOfLifelink(st, defender, through, attackers, blockers) + attackPings(st, attackers, extra)
+	return netOfLifelink(st, defender, through, attackers, blockers) + attackPings(st, attackers, extra) + selfAttackDamage(st, attackers, extra)
 }
 
 // protectionColorWords maps a colour word of a "protection from <colour>"

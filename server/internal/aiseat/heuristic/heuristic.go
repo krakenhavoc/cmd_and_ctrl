@@ -1188,6 +1188,13 @@ type Config struct {
 	// declared (attack_pings.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpings`.
 	AttackPings bool
+	// SelfAttackDamage counts the damage each opponent takes from an
+	// attacker's own "whenever this creature attacks" row (Purpose.Fires
+	// self_attacks with DamageEachOpponent: Tectonic Giant's 3) in every
+	// check that asks what its swing deals, while that swing is still to
+	// be declared (attack_pings.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noselfattackdamage`.
+	SelfAttackDamage bool
 	// PriceAttackPings adds the pings AttackPings counts to the price of a
 	// swing that does not kill: wideValue's damage and attackValue's, at
 	// the rate and threat scale of combat damage (attack_ping_price.go,
@@ -3075,6 +3082,8 @@ func DefaultConfig() Config {
 		OwnAttackPumps: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
+		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
+		SelfAttackDamage: true,
 		// #6868: and in the price of a swing that does not kill.
 		PriceAttackPings: true,
 		// #6728, #6726: the all-in push.
@@ -3837,6 +3846,7 @@ func BaselineConfig() Config {
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
 	c.AttackPings = false
+	c.SelfAttackDamage = false
 	c.PriceAttackPings = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
@@ -4237,6 +4247,9 @@ type state struct {
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
+	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
+	// (attack_pings.go, #6610).
+	selfAttackDamage bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -4269,8 +4282,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		raceNeedsPower: p.cfg.RaceNeedsPower,
 		crackCmdr:      p.cfg.CrackBackCommanderDamage,
 		// #6724 (attack_pings.go).
-		attackPings:    p.cfg.AttackPings,
-		passingControl: p.cfg.PricePassingControl,
+		attackPings: p.cfg.AttackPings,
+		// #6610 (attack_pings.go).
+		selfAttackDamage: p.cfg.SelfAttackDamage,
+		passingControl:   p.cfg.PricePassingControl,
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
 	}
