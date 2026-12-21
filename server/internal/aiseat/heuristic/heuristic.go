@@ -375,6 +375,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// threatenremoval`.
 	PriceThreatens bool
+	// PriceReplacedValue prices an offer against what it replaces: a free cast
+	// at X=0 against the card in hand, a dredge for lands against the draw
+	// with the hand full of them, a new imprint against the old one
+	// (replaced_value.go, #7119). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-blindswap`.
+	PriceReplacedValue bool
+	// PriceFreeActivations prices a tap row in the last window before the bot
+	// untaps by the counters it puts, and a sacrifice whose creature comes
+	// back at the end step without the body (free_activation.go, #7120). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// idlefree`.
+	PriceFreeActivations bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -3832,6 +3844,10 @@ func DefaultConfig() Config {
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
+		// #7119: an offer is weighed against what it replaces.
+		PriceReplacedValue: true,
+		// #7120: an activation that costs nothing is taken.
+		PriceFreeActivations: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		// #7087: a held draw's life gain is cast against lethal combat.
@@ -4543,6 +4559,8 @@ func BaselineConfig() Config {
 	c.HoldCommanderShields = false
 	c.DeclaredRowsPayLife = false
 	c.PriceThreatens = false
+	c.PriceReplacedValue = false
+	c.PriceFreeActivations = false
 	c.CreditAttackerRemoval = false
 	c.DrawSavesFromLethal = false
 	c.LifeSaveReadsStack = false

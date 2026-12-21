@@ -23,13 +23,14 @@ func TestStripRowsDoNotMatchAnOpponentsWindows(t *testing.T) {
 		for _, tc := range []struct {
 			name string
 			step game.Step
+			seat int
 			cast bool
 		}{
-			{"an opponent's upkeep", game.StepUpkeep, false},
-			{"an opponent's creature spell", game.StepPrecombatMain, true},
+			{"an opponent's upkeep", game.StepUpkeep, 3, false},
+			{"an opponent's creature spell", game.StepPrecombatMain, 1, true},
 		} {
 			t.Run(card.name+", "+tc.name, func(t *testing.T) {
-				b := newKindBoard(t, 1, false)
+				b := newKindBoard(t, tc.seat, false)
 				id := battlefieldCard(b.g, b.seat, game.Card{Name: card.name, TypeLine: card.typeLine, OracleID: card.oracle})
 				for i := 0; i < 3; i++ {
 					battlefieldCard(b.g, b.seat, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
@@ -37,7 +38,7 @@ func TestStripRowsDoNotMatchAnOpponentsWindows(t *testing.T) {
 				advanceTo(t, b.g, tc.step)
 				mana(b.g, b.seat, 4)
 				if tc.cast {
-					pushSpellAW(b.g, b.active, game.Card{Name: "Rampaging Baloths", TypeLine: "Creature — Beast", Power: "6", Toughness: "6"})
+					pushSpellAW(b.g, b.active, game.Card{Name: "Rampaging Baloths", TypeLine: "Creature — Beast", Power: 6, Toughness: 6})
 				}
 				givePriority(b.g, b.seat)
 				moves := legal.EnumerateFor(b.g, b.seat.ID)

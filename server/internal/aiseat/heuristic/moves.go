@@ -387,6 +387,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return v, why
 			}
 		}
+		// #7120: an outlet's counter for a creature the end step returns
+		// (free_activation.go).
+		if v, ok := p.recurredSacrificeValue(st, st.bf[cp.SourceCardID], rowAt(st.bf[cp.SourceCardID], cp.AbilityIndex), cp.SacrificeIDs); ok {
+			return v, "activate (its sacrifice comes back at the end step)"
+		}
 		// #7009: a graveyard row that returns its card, priced by the
 		// creature it gets back (graveyard_return.go).
 		if v, why, ok := p.graveyardReturnValue(st, cp); ok {
@@ -684,6 +689,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #6665: a +1/+1 counter on each of the bot's creatures.
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team)", true
+			}
+			// #7120: a counter on each other creature for a free tap
+			// (free_activation.go).
+			if cv, ok := p.freeTeamCountersValue(st, src, row); ok {
+				v, reason, purposed = cv, "activate (counters on the team, the tap is free)", true
 			}
 			// #6665: creature tokens its source's counters count
 			// (victim_dies.go): Twitching Doll's Spiders.
@@ -1025,6 +1035,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #6659: a God below its devotion enters as an enchantment
 	// (god_devotion.go).
 	card = p.castAsGod(st, card)
+	// #7119: a discover's free cast at X=0 (replaced_value.go).
+	if p.freeXForHand(st, m, cp) {
+		return zeroXActivation, "cast declined: X would be 0, so the card goes to hand"
+	}
 	if castSacrificesAll(card) {
 		return sacrificeAllDeclined, "cast declined: its cost sacrifices everything (#2097)"
 	}

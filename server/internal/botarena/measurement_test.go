@@ -195,6 +195,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-shieldlifeonly":          {Tier: tiers.Heuristic, Variant: botarena.VariantShieldLifeOnly},
 		"heuristic-lifeproxystack":          {Tier: tiers.Heuristic, Variant: botarena.VariantLifeProxyStack},
 		"heuristic-threatenremoval":         {Tier: tiers.Heuristic, Variant: botarena.VariantThreatenRemoval},
+		"heuristic-blindswap":               {Tier: tiers.Heuristic, Variant: botarena.VariantBlindSwap},
+		"heuristic-idlefree":                {Tier: tiers.Heuristic, Variant: botarena.VariantIdleFree},
 		"heuristic-noattackersave":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoAttackerSave},
 		"heuristic-nolifesave":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoLifeSave},
 		"heuristic-nostacklifesave":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoStackLifeSave},

@@ -9865,9 +9865,9 @@ branch's, as on the earlier base). The windows are rare: no deal of
 either head to head was won twice by one side. The games cannot tell;
 the change is kept for the decisions it fixes.
 
-## Held mana for special actions and commander damage, life as a cost, threatens (#7115, #7116, #7117, #7025, #7118, #7112, S75)
+## Held mana for special actions and commander damage, life as a cost, threatens, replaced and free value (#7115, #7116, #7117, #7025, #7118, #7112, #7119, #7120, S75)
 
-Four switches, each with a unit test that fails with it off:
+Six switches, each with a unit test that fails with it off:
 
 | switch | contestant without it | test |
 |---|---|---|
@@ -9875,10 +9875,15 @@ Four switches, each with a unit test that fails with it off:
 | `HoldCommanderShields` (#7116) | `heuristic-shieldlifeonly` | `TestShieldIsHeldAgainstCommanderDamage`, `TestFlashShieldIsCastAgainstTheLethalHit` (54206 A) |
 | `DeclaredRowsPayLife` (#7117) | `heuristic-lifeproxystack` | `TestDeclaredDrawIsNotPaidForUnderALethalBoard` (54508 A) |
 | `PriceThreatens` (#7025, #7118) | `heuristic-threatenremoval` | `TestThreatenHastesTheSickCreatureForTheKill`, `TestThreatenSkipsAGodBelowDevotion` (54106 A) |
+| `PriceReplacedValue` (#7119) | `heuristic-blindswap` | `TestDiscoverKeepsAnXSpellForALaterCast`, `TestDredgeForLandsLooksAtTheHand`, `TestImprintSwapKeepsTheBetterCard` |
+| `PriceFreeActivations` (#7120) | `heuristic-idlefree` | `TestTeamCounterForAFreeTap`, `TestSacrificeTheEndStepReturns` |
 
-#7118's two counted windows, `judged-d7889e01-582-s2` and
-`judged-ca6e3e44-1515-s3`, are answered as the judge did (run from the
-judged18 branch, which is not on develop yet). #7112 changes what six cards
+The seven judged18 windows these issues count are answered as the judge did
+(run from the judged18 branch, which is not on develop yet):
+`judged-d7889e01-582-s2` and `judged-ca6e3e44-1515-s3` (#7118),
+`judged-93eb2719-710-s0`, `judged-ac21c868-2304-s0` and
+`judged-f991b103-1222-s0` (#7119), `judged-0066d9fe-1424-s3` and
+`judged-e650f24c-794-s3` (#7120). #7112 changes what six cards
 declare, not a switch (`TestStripRowsDoNotMatchAnOpponentsWindows`).
 
-MEASUREMENTS
+The games are still being run; their table goes here before the merge.

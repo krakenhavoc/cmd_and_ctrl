@@ -763,6 +763,28 @@ sacrifice makes of it. An own permanent the untap and the haste change nothing
 about is below a pass. `BaselineConfig()` turns it off;
 `heuristic-threatenremoval` seats today's heuristic without it.
 
+**An offer is weighed against what it replaces** (#7119,
+`PriceReplacedValue`, `replaced_value.go`). A discover's free cast of a card
+with {X} in its cost has X = 0, so it is declined and the card goes to hand; a
+cascade's is still cast, since declining loses the card. A dredge that only
+fetches lands (Life from the Loam) is declined for the draw when the bot has
+the lands it wants and two more in hand. Mimic Vat's "you may exile that card"
+is declined when the card already exiled with it (`CardView.exiled_with`) is
+worth more than the creature that died. `BaselineConfig()` turns it off;
+`heuristic-blindswap` seats today's heuristic without it.
+
+**An activation that costs nothing is taken** (#7120,
+`PriceFreeActivations`, `free_activation.go`). "{T}, Remove a +1/+1 counter
+from Mikaeus: Put a +1/+1 counter on each other creature you control" is worth
+the counters it puts less the one it takes, once combat is over on the turn
+before the bot's own: Mikaeus untaps before it could block. In any earlier
+window it keeps its flat price. A sacrifice of a tapped creature to an outlet
+that grows (Carrion Feeder) is free when Meren of Clan Nel Toth's end step
+returns it: its mana value is within the experience counters and the graveyard
+holds no other creature card. A tapped creature that nothing returns keeps its
+whole price, because it untaps on the bot's next turn. `BaselineConfig()`
+turns it off; `heuristic-idlefree` seats today's heuristic without it.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any
