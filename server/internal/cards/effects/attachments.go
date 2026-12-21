@@ -447,6 +447,24 @@ func ControlAttachedBySource() game.StaticAbility {
 	}
 }
 
+// StealsEnchanted reports whether spec is an Aura spell (it targets what
+// it enchants) with ControlAttachedBySource among its statics: a steal
+// that lasts as long as the Aura does. Register declares RemovesByExile
+// on it (#6850), because its target leaves its controller without dying,
+// so a death trigger is had only by a sacrifice in response.
+func StealsEnchanted(spec Spec) bool {
+	if spec.Targets == nil {
+		return false
+	}
+	want := ControlAttachedBySource().Label
+	for _, s := range spec.Static {
+		if s.Layer == game.Layer2Control && s.Label == want {
+			return true
+		}
+	}
+	return false
+}
+
 // EnchantCreature is an Aura's "Enchant creature" clause. It is an
 // ordinary target spec, because at cast time that is exactly what it
 // is (CR 303.4a) — and because the state-based action that keeps the

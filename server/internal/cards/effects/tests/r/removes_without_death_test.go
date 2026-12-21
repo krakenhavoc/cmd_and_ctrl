@@ -30,3 +30,40 @@ func TestRemovalWithoutDeathDeclaresItself(t *testing.T) {
 		t.Errorf("Vraska's 0 declares RemovesByExile")
 	}
 }
+
+// #6850's steals: an Aura that takes control of what it enchants (Mind
+// Control, Control Magic, Treachery) and Agent of Treachery's trigger
+// take the creature without it dying, so they declare RemovesByExile.
+// Act of Treason gives it back at end of turn and declares nothing.
+func TestStealsDeclareRemovesByExile(t *testing.T) {
+	for _, c := range []struct{ id, name string }{
+		{"5912546a-acc2-448c-b042-64bdac5ec129", "Mind Control"},
+		{"cd0d7141-46d2-4aa3-bc77-6b3b4513803e", "Control Magic"},
+		{"8ed57194-7508-4aef-9373-64f7e80612d8", "Treachery"},
+	} {
+		spec, ok := effects.Lookup(c.id)
+		if !ok || spec.Name != c.name {
+			t.Fatalf("%s is not registered under its oracle id", c.name)
+		}
+		if !spec.Purpose.RemovesByExile || !effects.StealsEnchanted(spec) {
+			t.Errorf("%s does not declare RemovesByExile", c.name)
+		}
+	}
+	agent, ok := effects.Lookup("4cd82c7a-86df-4d29-b578-c009208c0d4b")
+	if !ok || agent.Name != "Agent of Treachery" || len(agent.Triggered) == 0 {
+		t.Fatalf("Agent of Treachery is not registered with its triggers")
+	}
+	if !agent.Triggered[0].Purpose.RemovesByExile {
+		t.Errorf("Agent of Treachery's steal does not declare RemovesByExile")
+	}
+	if agent.Purpose.RemovesByExile {
+		t.Errorf("Agent of Treachery's cast declares RemovesByExile; only its trigger steals")
+	}
+	treason, ok := effects.Lookup("9d08af23-9f4a-4097-9abc-3b17475ab744")
+	if !ok || treason.Name != "Act of Treason" {
+		t.Fatalf("Act of Treason is not registered under its oracle id")
+	}
+	if treason.Purpose.RemovesByExile {
+		t.Errorf("Act of Treason declares RemovesByExile; its steal ends at end of turn")
+	}
+}

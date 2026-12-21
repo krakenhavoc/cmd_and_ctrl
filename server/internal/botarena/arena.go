@@ -1918,6 +1918,12 @@ const BareModesContestant = string(tiers.Heuristic) + "-" + VariantBareModes
 // (Config.SacrificeExiledAnyway false), seated as `heuristic-noexiledsacrifice`.
 const VariantNoExiledSacrifice = "noexiledsacrifice"
 
+// VariantNoExiledTriggers is today's heuristic reading only spells and activations for an exile of its creature, not a trigger such as Oblivion Ring's (Config.SacrificeExiledTriggers false, #6850), seated as `heuristic-noexiledtriggers`.
+const VariantNoExiledTriggers = "noexiledtriggers"
+
+// NoExiledTriggersContestant is an arena name only.
+const NoExiledTriggersContestant = string(tiers.Heuristic) + "-" + VariantNoExiledTriggers
+
 // NoExiledSacrificeContestant is an arena name only.
 const NoExiledSacrificeContestant = string(tiers.Heuristic) + "-" + VariantNoExiledSacrifice
 
@@ -2273,6 +2279,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nosaddleattacks` (#6851) is one too.
 // `heuristic-nopingprice` (#6868) is one too.
 // `heuristic-noexiledsacrifice` (#6850) is one too.
+// `heuristic-noexiledtriggers` (#6850) is one too.
 // `heuristic-ownseatfirst` (#6848) is one too.
 // `heuristic-baremodes` (#6849) is one too.
 // `heuristic-instantcounterbar` (#6657) is one too.
@@ -2760,6 +2767,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBareModes}, nil
 	case NoExiledSacrificeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExiledSacrifice}, nil
+	case NoExiledTriggersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExiledTriggers}, nil
 	case NoPingPriceContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPingPrice}, nil
 	case NoSaddleAttacksContestant:
@@ -3270,6 +3279,8 @@ func knownVariant(v string) bool {
 	case VariantBareModes:
 		return true
 	case VariantNoExiledSacrifice:
+		return true
+	case VariantNoExiledTriggers:
 		return true
 	case VariantNoPingPrice:
 		return true
@@ -4719,6 +4730,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoExiledSacrifice:
 		h := heuristic.DefaultConfig()
 		h.SacrificeExiledAnyway = false
+		opt.Heuristic = &h
+	case VariantNoExiledTriggers:
+		h := heuristic.DefaultConfig()
+		h.SacrificeExiledTriggers = false
 		opt.Heuristic = &h
 	case VariantNoPingPrice:
 		h := heuristic.DefaultConfig()

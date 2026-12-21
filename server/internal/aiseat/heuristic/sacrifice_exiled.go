@@ -31,7 +31,11 @@ import (
 // opens by exiling its target. Removal that takes its target without it
 // dying in another way declares it too: Chaos Warp's tuck, and Vraska,
 // Betrayal's Sting's −2 row, which makes the creature a Treasure. A steal
-// loses the death triggers too but declares nothing yet.
+// loses the death triggers too: an Aura that takes control of what it
+// enchants declares it from its static (effects.StealsEnchanted), and so
+// does Agent of Treachery's trigger. Under Config.SacrificeExiledTriggers
+// a triggered item is read by its source's row, so Oblivion Ring's exile
+// and Agent of Treachery's steal count too.
 
 // exiledAnyway reports whether an opponent's spell or ability on the
 // stack targets permanent c and takes it without it dying.
@@ -82,6 +86,14 @@ func (st *state) itemRemovesByExile(it *protocol.StackItemView) bool {
 	case "activated":
 		if _, row := st.stackItemRow(it); row != nil && row.Purpose != nil {
 			return row.Purpose.RemovesByExile
+		}
+	case "triggered":
+		// #6850: Oblivion Ring's exile and Agent of Treachery's steal
+		// are triggers on the permanent that made them.
+		if st.sacExiledTriggers {
+			if _, trig := st.stackItemTrigger(it); trig != nil {
+				return trig.RemovesByExile
+			}
 		}
 	}
 	return false

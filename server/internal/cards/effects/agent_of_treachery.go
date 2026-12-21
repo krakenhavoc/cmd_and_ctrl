@@ -48,6 +48,10 @@ func init() {
 				},
 				Targets: TargetPermanent("target permanent"),
 				Key:     "Agent of Treachery — gain control of target permanent",
+				// #6850: a steal with no stated duration takes its pick
+				// away without it dying, as an exile does, so the bot
+				// whose creature it names sacrifices it in response.
+				Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 						return nil
