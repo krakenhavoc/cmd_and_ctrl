@@ -1849,6 +1849,15 @@ type Config struct {
 	// is the bot's loss, as before. On in DefaultConfig; off in
 	// BaselineConfig.
 	SweepPassingControl bool
+	// KeepAnswerForPassing keeps an answer in hand that can remove such a
+	// permanent the bot holds at the damage it will deal the bot over the
+	// opponents' next turns, or at the removal price of the opponent's
+	// threat it becomes, whichever is more (passing_damage.go, #6924):
+	// the cleanup discard gives up another card before Deadly Rollick
+	// while the bot holds Alexios. Needs PricePassingControl. Off, the
+	// arena's `heuristic-nopassingkeep`, the answer is kept by its mana
+	// value, as before. On in DefaultConfig; off in BaselineConfig.
+	KeepAnswerForPassing bool
 	// PriceAdapt prices an adapt row of the bot's own creature by the
 	// +1/+1 counters it puts, read off its "Adapt N" label, and below
 	// passing once the creature has a +1/+1 counter (adapt.go, #6665):
@@ -3270,6 +3279,8 @@ func DefaultConfig() Config {
 		PricePassingControl: true,
 		// #6924: and a sweep that takes it is the opponents' loss.
 		SweepPassingControl: true,
+		// #6924: an answer kept for the Alexios the bot holds.
+		KeepAnswerForPassing: true,
 		// #6665: adapt by its counters.
 		PriceAdapt: true,
 		// #7010: Monstrosity X by its announced X.
@@ -3963,6 +3974,7 @@ func BaselineConfig() Config {
 	c.PriceBeneficialRows = false
 	c.PricePassingControl = false
 	c.SweepPassingControl = false
+	c.KeepAnswerForPassing = false
 	c.PriceAdapt = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false

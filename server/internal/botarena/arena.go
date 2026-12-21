@@ -583,6 +583,15 @@ const VariantNoSweepPassing = "nosweeppassing"
 // NoSweepPassingContestant is an arena name only.
 const NoSweepPassingContestant = string(tiers.Heuristic) + "-" + VariantNoSweepPassing
 
+// VariantNoPassingKeep keeps an answer to Alexios held by the bot by its
+// mana value, as before #6924's keep half
+// (Config.KeepAnswerForPassing false), seated as
+// `heuristic-nopassingkeep`.
+const VariantNoPassingKeep = "nopassingkeep"
+
+// NoPassingKeepContestant is an arena name only.
+const NoPassingKeepContestant = string(tiers.Heuristic) + "-" + VariantNoPassingKeep
+
 // VariantNoAdapt prices an adapt row at the flat activation price, as
 // before #6665's adapt half (Config.PriceAdapt false), seated as
 // `heuristic-noadapt`.
@@ -2421,6 +2430,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingControl}, nil
 	case NoSweepPassingContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPassing}, nil
+	case NoPassingKeepContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingKeep}, nil
 	case NoAdaptContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAdapt}, nil
 	case NoFreeChoiceValueContestant:
@@ -3137,6 +3148,8 @@ func knownVariant(v string) bool {
 	case VariantNoDoomedLife:
 		return true
 	case VariantNoSweepPassing:
+		return true
+	case VariantNoPassingKeep:
 		return true
 	case VariantNoAdapt:
 		return true
@@ -4027,6 +4040,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSweepPassing:
 		h := heuristic.DefaultConfig()
 		h.SweepPassingControl = false
+		opt.Heuristic = &h
+	case VariantNoPassingKeep:
+		h := heuristic.DefaultConfig()
+		h.KeepAnswerForPassing = false
 		opt.Heuristic = &h
 	case VariantNoAdapt:
 		h := heuristic.DefaultConfig()
