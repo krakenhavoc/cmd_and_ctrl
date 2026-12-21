@@ -1701,6 +1701,15 @@ type Config struct {
 	// and the first listed wins. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceOwnPickGain bool
+	// PriceUndeclaredCounterPicks prices a trigger's pick_target whose
+	// clause is declared neither Beneficial nor Harmful, and whose
+	// wording only puts +1/+1 counters on target creature (Tenured
+	// Inkcaster, Obsessive Skinner), as a Beneficial pick
+	// (counter_picks.go, #7098): the bot's own creature first. Off, the
+	// arena's `heuristic-undeclaredcounters`, the counter is priced as
+	// removal and goes on an opponent's biggest creature, as before. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceUndeclaredCounterPicks bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -3290,6 +3299,8 @@ func DefaultConfig() Config {
 		DrainOthersOnly: true,
 		// #6895: and to the creature it helps most.
 		PriceOwnPickGain: true,
+		// #7098: an undeclared +1/+1 counter pick goes to its own.
+		PriceUndeclaredCounterPicks: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -4023,6 +4034,7 @@ func BaselineConfig() Config {
 	c.StopOptionalLoops = false
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
+	c.PriceUndeclaredCounterPicks = false
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false

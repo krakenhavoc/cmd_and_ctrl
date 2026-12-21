@@ -1805,6 +1805,15 @@ const VariantCastOnOwnFetch = "castonownfetch"
 // CastOnOwnFetchContestant is an arena name only.
 const CastOnOwnFetchContestant = string(tiers.Heuristic) + "-" + VariantCastOnOwnFetch
 
+// VariantUndeclaredCounters is today's heuristic pricing a +1/+1 counter
+// pick declared neither Beneficial nor Harmful (Tenured Inkcaster) as
+// removal, as before #7098 (Config.PriceUndeclaredCounterPicks false),
+// seated as `heuristic-undeclaredcounters`.
+const VariantUndeclaredCounters = "undeclaredcounters"
+
+// UndeclaredCountersContestant is an arena name only.
+const UndeclaredCountersContestant = string(tiers.Heuristic) + "-" + VariantUndeclaredCounters
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2379,6 +2388,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nostacksweeps` (#7070) and `heuristic-noopponentamps` (#7073) are too.
 // `heuristic-noreanimateblocker` (#7071) and `heuristic-auraasbody` (#7072) are too.
 // `heuristic-castonownfetch` (#7015) is one too.
+// `heuristic-undeclaredcounters` (#7098) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -2862,6 +2872,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
 	case CastOnOwnFetchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnFetch}, nil
+	case UndeclaredCountersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUndeclaredCounters}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3408,6 +3420,8 @@ func knownVariant(v string) bool {
 	case VariantNoReanimateBlocker, VariantAuraAsBody:
 		return true
 	case VariantCastOnOwnFetch:
+		return true
+	case VariantUndeclaredCounters:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -4829,6 +4843,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCastOnOwnFetch:
 		h := heuristic.DefaultConfig()
 		h.CastWaitsForOwnLandSearch = false
+		opt.Heuristic = &h
+	case VariantUndeclaredCounters:
+		h := heuristic.DefaultConfig()
+		h.PriceUndeclaredCounterPicks = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()
