@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "c62b5c22-e058-436f-9575-a01cb2112829",
 		Name:         "Redirect Lightning",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerProtect | game.AnswerRemove, Targets: game.ForTargets(effects.RedirectsTarget(0))}, // #6764: a redirect, not a counter
 		AdditionalCost: effects.EitherCost(
 			effects.PayLifeCost(5).Keyed("life"),
 			effects.ManaAdditionalCost("{2}").Keyed("mana"),

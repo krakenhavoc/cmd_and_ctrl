@@ -1007,6 +1007,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Copies && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("copies slot %d beside another change to the same pick (#6758)", e.Slot))
 		}
+		if e.Redirects && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
+			fail(fmt.Sprintf("redirects slot %d, whose clause %q cannot target a spell or an ability on the stack (#6764)", e.Slot, clause.Label))
+		}
+		if e.Redirects && (e.HasPlayerAmount() || e.Damage != 0 || e.DamageIsX || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Copies || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("redirects slot %d beside another change to the same pick (#6764)", e.Slot))
+		}
 		if r := e.Returns; !r.IsZero() {
 			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
@@ -1211,6 +1217,15 @@ func PhasesOutTarget(slot int) game.TargetPurpose {
 // does, not as a counter of the bot's own spell.
 func CopiesTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Copies: true}
+}
+
+// RedirectsTarget is the target entry for a clause that changes the
+// targets of its pick on the stack (CR 115.7, #6764): Deflecting Swat's
+// "you may choose new targets for target spell or ability". The bot
+// prices the pick by what moving its targets is worth, not as a counter
+// of it.
+func RedirectsTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Redirects: true}
 }
 
 // ForTargets is a Purpose that declares only what happens to the

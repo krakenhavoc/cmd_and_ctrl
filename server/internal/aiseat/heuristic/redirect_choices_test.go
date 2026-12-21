@@ -117,3 +117,61 @@ func TestMerrowReejereyUntapsItsOwnAndTapsTheirs(t *testing.T) {
 		t.Errorf("with PriceRedirectChoices off the heuristic chose %q; the test no longer shows the difference", got)
 	}
 }
+
+// swatInHand is the bot's Deflecting Swat, declared as the catalog
+// declares it: an answer that protects and removes, whose one target is
+// a spell or ability whose targets it changes.
+func swatInHand(redirects bool) protocol.CardView {
+	c := spell(cardID(9), 0, "Deflecting Swat", "{2}{R}")
+	answers := []string{"protect", "remove"}
+	c.Purpose = &protocol.PurposeView{Answers: &answers}
+	if redirects {
+		c.Purpose.Targets = &[]protocol.TargetPurposeView{{Slot: 0, Redirects: true}}
+	}
+	return c
+}
+
+// #6764: round 13's logs had Deflecting Swat cast at an opponent's
+// Damnation (+29.26), which has no target to change: priced as a counter
+// of the wipe. A declared redirect of an item with no targets does
+// nothing, so the bot keeps the Swat.
+func TestDeflectingSwatIsNotCastAtASpellWithNoTargets(t *testing.T) {
+	mine := creature(cardID(2), 0, "Edgar Markov", 4, 4)
+	damnation := spell("damnation", 1, "Damnation", "{2}{B}{B}")
+	damnation.TypeLine = "Sorcery"
+	damnation.Purpose = &protocol.PurposeView{Sweep: &protocol.SweepView{Matches: "creatures", How: "destroy"}}
+	item := protocol.StackItemView{ID: "damnation", Kind: "spell", Controller: seatID(1).String(), SourceCardID: "damnation"}
+	for _, tc := range []struct {
+		redirects bool
+		want      string
+	}{{true, "Pass priority"}, {false, "Cast Deflecting Swat targeting Damnation"}} {
+		swat := swatInHand(tc.redirects)
+		v := newView([]protocol.PlayerView{newSeat(0, withHand(swat)), newSeat(1)},
+			withBattlefield(append(lands(3), mine)...), withStack(damnation), withStackItems(item),
+			withTurn(7, 1, "precombat_main"))
+		in := input(0, v, passMove(0), castMove(t, 0, swat.InstanceID, "Cast Deflecting Swat targeting Damnation", cardTarget("damnation")))
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
+			t.Errorf("redirect declared %v: chose %q, want %q", tc.redirects, got, tc.want)
+		}
+	}
+}
+
+// The same Swat at an opponent's removal aimed at the bot's creature is
+// still cast: moving it saves the creature.
+func TestDeflectingSwatIsCastAtRemovalOnItsCreature(t *testing.T) {
+	mine := creature(cardID(2), 0, "Edgar Markov", 4, 4)
+	theirs := creature(cardID(3), 1, "Serra Angel", 4, 4)
+	absence := spell("absence", 1, "Unexplained Absence", "{W}{W}")
+	item := protocol.StackItemView{
+		ID: "absence", Kind: "spell", Controller: seatID(1).String(), SourceCardID: "absence",
+		Targets: []protocol.TargetRefView{{Kind: "card", ID: mine.InstanceID}},
+	}
+	swat := swatInHand(true)
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(swat)), newSeat(1)},
+		withBattlefield(append(lands(3), mine, theirs)...), withStack(absence), withStackItems(item),
+		withTurn(7, 1, "precombat_main"))
+	in := input(0, v, passMove(0), castMove(t, 0, swat.InstanceID, "Cast Deflecting Swat targeting Unexplained Absence", cardTarget("absence")))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Cast Deflecting Swat targeting Unexplained Absence" {
+		t.Errorf("chose %q, want the Swat cast to save Edgar Markov", got)
+	}
+}

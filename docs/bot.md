@@ -3340,7 +3340,15 @@ Reejerey, Gandalf the Grey) names the permanent as its `subject`: an
 opponent's is tapped and the bot's own untapped. Every answer scored the
 same before, so round 13's free Deflecting Swat left an opponent's removal
 on the bot's own permanent and the Reejerey tapped 10 times out of 10.
-`redirect_choices_bot_test.go` pins both prompts' wiring.
+`redirect_choices_bot_test.go` pins both prompts' wiring. A cast whose
+target entry declares `redirects` (`TargetPurpose.Redirects`: Deflecting
+Swat, Misdirection, Bolt Bend, Ricochet Trap, Imp's Mischief, Meddle,
+Redirect Lightning, Divert) is priced by what the picked item would do to
+the bot through the targets it has now (its own creature at what losing
+it costs, the bot at `SelfTargetPenalty`, its own spell at a counter's
+price), not as a counter of the item: an item with no targets, the bot's
+own, or one aimed only at opponents gives nothing to move. Before, a free
+Swat was cast at an opponent's Damnation (+29.26).
 `heuristic-flatredirects` turns it off; `BaselineConfig` leaves it off.
 
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose

@@ -284,6 +284,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #6764: a spell or an ability whose targets the row
+			// changes (redirect_choices.go).
+			if v, ok := st.redirectPickValue(p.cfg, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #4559: a graveyard card the entry exiles (mana_sink.go).
 			if v, ok := p.graveyardExileValue(st, t, e, source); ok {
 				cards += v

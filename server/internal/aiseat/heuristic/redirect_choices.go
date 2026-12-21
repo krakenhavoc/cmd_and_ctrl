@@ -86,3 +86,48 @@ func (st *state) tapOrUntapValue(cfg Config, ch *protocol.PendingChoiceView, ind
 	}
 	return 0, "tap theirs, untap our own", true
 }
+
+// redirectPickValue prices one pick whose entry declares a redirect
+// (TargetPurpose.Redirects: Deflecting Swat, Misdirection, Bolt Bend):
+// the cast changes the targets of the picked spell or ability, so it is
+// worth what that item would do to the bot through the targets it has
+// now, which moving them saves: its own creature or permanent at what
+// losing it costs, the bot itself at SelfTargetPenalty, its own spell at
+// what a counter of it costs. An item with no targets, the bot's own,
+// or one already aimed only at opponents, gives nothing to move. Before
+// #6764 the pick was priced as a counter of the item, so round 13's
+// Deflecting Swat was cast at an opponent's Damnation (+29.26). False
+// when the Config does not price it or the entry declares no redirect.
+func (st *state) redirectPickValue(cfg Config, t targetRef, e *protocol.TargetPurposeView) (float64, bool) {
+	if !cfg.PriceRedirectChoices || e == nil || !e.Redirects || t.Kind == "player" {
+		return 0, false
+	}
+	it := st.stackItem(t.ID)
+	if it == nil || it.Controller == st.me || len(it.Targets) == 0 {
+		return 0, true
+	}
+	var v float64
+	for _, r := range it.Targets {
+		switch {
+		case r.Kind == "player":
+			if r.ID == st.me {
+				v += cfg.SelfTargetPenalty
+			}
+		case st.bf[r.ID] != nil:
+			// What losing it costs: the bot's own creature or permanent.
+			if c := st.bf[r.ID]; c.Controller == st.me {
+				if isCreature(c) {
+					v += st.w.CreatureValue(c)
+				} else {
+					v += st.permanentValue(c)
+				}
+			}
+		case st.stack[r.ID] != nil:
+			// A counter aimed at the bot's own spell.
+			if st.stack[r.ID].Controller == st.me {
+				v += cfg.CounterValue * 2
+			}
+		}
+	}
+	return v, true
+}
