@@ -423,7 +423,9 @@ func (p *Policy) dyingAnywayEligible(st *state, m legal.Move) bool {
 			return false
 		}
 	}
-	return true
+	// #6700 (early_death_growth.go): a blocker that dies before damage
+	// grows the attackers still to hit the bot.
+	return p.earlyDeathGrowth(st, ids) == 0
 }
 
 // rowCostsOnlyManaTapsAndSacrifice is rowCostsOnlyManaAndTaps with a

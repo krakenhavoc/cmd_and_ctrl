@@ -1973,6 +1973,13 @@ type Config struct {
 	// Explorer's mill took the last two cards. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-landfalldecks`.
 	LandfallKeepsLibrary bool
+	// EarlyDeathGrowth keeps a blocker's sacrifice before combat damage
+	// off sacrifice.go's "dying anyway" bar when an opposing team-counter
+	// death payoff (Cordial Vampire) would grow the unblocked attackers
+	// at the bot first (early_death_growth.go, #6700). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-earlydeaths`.
+	EarlyDeathGrowth bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -3277,6 +3284,8 @@ func DefaultConfig() Config {
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
 		LandfallKeepsLibrary: true,
+		// #6700: a blocker sacrificed before damage pumps the attackers.
+		EarlyDeathGrowth: true,
 		// #6595: a planeswalker's loyalty and an Altar's outlet.
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
@@ -3938,6 +3947,7 @@ func BaselineConfig() Config {
 	c.BenefitsNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
+	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
