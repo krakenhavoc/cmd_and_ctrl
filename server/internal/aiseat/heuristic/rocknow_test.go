@@ -63,7 +63,9 @@ func rockOrBearBoard(t *testing.T, fourDrop bool) aiseat.Input {
 // mana does not. The two turns are worth more with the Signet first.
 func TestRockNowWhenItReachesTheFourDrop(t *testing.T) {
 	in := rockOrBearBoard(t, true)
-	off := decideWith(t, in, func(c *heuristic.Config) { c.PlanRockTwoTurns = false })
+	// The board is on turn 3, so ramp first (ramp_first.go) is off too:
+	// this test pins the two-turn comparison alone.
+	off := decideWith(t, in, func(c *heuristic.Config) { c.PlanRockTwoTurns, c.RampFirstEarly = false, false })
 	if got := moveLabel(in, off); got != "Cast Grizzly Bears" {
 		t.Fatalf("with the two-turn comparison off the bot casts %q (%s); this board no longer shows the problem", got, off.Reason)
 	}
@@ -76,11 +78,11 @@ func TestRockNowWhenItReachesTheFourDrop(t *testing.T) {
 	}
 	// With no discount at all next turn is worth nothing, and the bear
 	// wins on this turn alone.
-	if d := decideWith(t, in, func(c *heuristic.Config) { c.PlanNextTurnDiscount = 0 }); moveLabel(in, d) != "Cast Grizzly Bears" {
+	if d := decideWith(t, in, func(c *heuristic.Config) { c.PlanNextTurnDiscount, c.RampFirstEarly = 0, false }); moveLabel(in, d) != "Cast Grizzly Bears" {
 		t.Errorf("at discount 0 the bot casts %q (%s), want the bear", moveLabel(in, d), d.Reason)
 	}
 	// The comparison is the plan's: with the plan off it does not run.
-	if d := decideWith(t, in, func(c *heuristic.Config) { c.PlanTurnMana = false }); moveLabel(in, d) != "Cast Grizzly Bears" {
+	if d := decideWith(t, in, func(c *heuristic.Config) { c.PlanTurnMana, c.RampFirstEarly = false, false }); moveLabel(in, d) != "Cast Grizzly Bears" {
 		t.Errorf("with the plan off the bot casts %q (%s), want the bear", moveLabel(in, d), d.Reason)
 	}
 }
