@@ -1002,6 +1002,15 @@ const VariantNoSelfAttackDamage = "noselfattackdamage"
 // NoSelfAttackDamageContestant is an arena name only.
 const NoSelfAttackDamageContestant = string(tiers.Heuristic) + "-" + VariantNoSelfAttackDamage
 
+// VariantNoCounterAnthems is today's heuristic blind to the anthem its
+// own attack switches on by a source's counters (Beastmaster Ascension)
+// in its swing, as before (Config.CounterAnthems false), seated as
+// `heuristic-nocounteranthems` (#6724).
+const VariantNoCounterAnthems = "nocounteranthems"
+
+// NoCounterAnthemsContestant is an arena name only.
+const NoCounterAnthemsContestant = string(tiers.Heuristic) + "-" + VariantNoCounterAnthems
+
 // VariantFullAuraHost is today's heuristic pricing a buff Aura on its own
 // creature at the host's whole worth, as before #6612
 // (Config.ShareAuraBenefit false), seated as `heuristic-fullaurahost`.
@@ -2319,6 +2328,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noownattackpumps` (#6724) is one too.
 // `heuristic-noattackpings` (#6724) is one too.
 // `heuristic-noselfattackdamage` (#6610) is one too.
+// `heuristic-nocounteranthems` (#6724) is one too.
 // `heuristic-fullaurahost` (#6612) is one too.
 // `heuristic-pushbiggest` (#6773) is one too.
 // `heuristic-nolethalsearch` (#6610) is one too.
@@ -2652,6 +2662,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPings}, nil
 	case NoSelfAttackDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSelfAttackDamage}, nil
+	case NoCounterAnthemsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCounterAnthems}, nil
 	case FullAuraHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
 	case PushBiggestContestant:
@@ -3335,7 +3347,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoBlockerRemoval:
 		return true
-	case VariantNoOwnAttackPumps, VariantNoAttackPings, VariantNoSelfAttackDamage:
+	case VariantNoOwnAttackPumps, VariantNoAttackPings, VariantNoSelfAttackDamage, VariantNoCounterAnthems:
 		return true
 	case VariantNoEngines6:
 		return true
@@ -4437,6 +4449,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSelfAttackDamage:
 		h := heuristic.DefaultConfig()
 		h.SelfAttackDamage = false
+		opt.Heuristic = &h
+	case VariantNoCounterAnthems:
+		h := heuristic.DefaultConfig()
+		h.CounterAnthems = false
 		opt.Heuristic = &h
 	case VariantFullAuraHost:
 		h := heuristic.DefaultConfig()

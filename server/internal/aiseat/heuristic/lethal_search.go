@@ -1063,6 +1063,10 @@ func lethalCombat(st *state, defender string, attackers, blockers []*protocol.Ca
 func lethalCombatWith(st *state, defender string, attackers, blockers []*protocol.CardView, extra []*protocol.DamageBonusView) int {
 	// #6724: the bot's own attack triggers pump before the amplifiers
 	// read power (own_attack_pumps.go).
+	// #6724: Beastmaster Ascension's anthem first, as its controller
+	// would order the triggers so Goreclaw reads the bigger power
+	// (counter_anthem.go).
+	attackers = counterAnthemPumped(st, attackers)
 	attackers = ownAttackPumped(st, attackers)
 	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))

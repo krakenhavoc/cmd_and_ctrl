@@ -3475,7 +3475,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's fourth amendment). A trigger narrower than every creature
-  (Sanctum Seeker's Vampires) declares none.
+  (Sanctum Seeker's Vampires) declares none. A `creature_attacks` trigger
+  that puts a counter on its own source toward an anthem declares
+  `CounterAnthem`: Beastmaster Ascension is `game.Purpose{Fires:
+  game.FiresCreatureAttacks, CounterAnthem: &game.CounterAnthem{Kind:
+  "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
+  ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
+  ADR 0241's amendment of 2026-12-21 on counter anthems).
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

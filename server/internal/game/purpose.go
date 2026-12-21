@@ -412,6 +412,13 @@ type Purpose struct {
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
 	DamageDefender int
+	// CounterAnthem is what one firing of a creature_attacks row builds
+	// toward (#6724): each firing puts one Kind counter on the row's
+	// source, and with Threshold or more on it every creature its
+	// controller controls gets Pump. Beastmaster Ascension's quest
+	// counters, seven for +5/+5. Refused on any other row. A reader
+	// counts the source's counters from the view.
+	CounterAnthem *CounterAnthem
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
 	// LoseLifeEachOpponent is the life each opponent loses, on a
@@ -1282,6 +1289,16 @@ type LandfallPayoff struct {
 // and with the same rules (#3165): printed amounts only, none counted at
 // resolution.
 type CreatureEnterPayoff LandfallPayoff
+
+// CounterAnthem is Purpose.CounterAnthem (#6724): the counter kind one
+// firing puts on the row's source, the count that switches the anthem
+// on, and what the anthem gives each creature its controller controls.
+// Printed amounts.
+type CounterAnthem struct {
+	Kind      string
+	Threshold int
+	Pump      Pump
+}
 
 // DevotionGate is Purpose.CreatureAtDevotion (#6659): the colour letters
 // of the devotion a God counts ("W", "BR") and the printed threshold.
