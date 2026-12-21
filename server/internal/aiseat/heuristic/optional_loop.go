@@ -42,6 +42,32 @@ import (
 // internal/game).
 const optionalLoopCap = 25
 
+// optionalStackCap is how many objects the stack may already hold when the
+// policy is asked a "you may pay" of its own trigger before it reads the
+// prompt as a loop and declines (#7049). Ulalek, Fused Atrocity copies
+// every spell and ability its controller controls, copies included (CR
+// 707.10), so with a copied cascade feeding it each payment doubles the
+// stack: the m3c precon deal at seed 60000 paid fourteen times in one turn
+// and built 30,000 copies, past any wall. A count of yeses like
+// optionalLoopCap cannot stop a loop that doubles in time; the depth of
+// the stack can. No turn outside a loop puts a hundred objects on it.
+const optionalStackCap = 100
+
+// mayPayOnDeepStack reports whether ch is a "you may pay" of the policy's
+// own trigger asked while the stack already holds optionalStackCap
+// objects. A tax an opponent's permanent levies, or an offer any player
+// may take, is not the bot's loop to stop.
+func (p *Policy) mayPayOnDeepStack(st *state, ch *protocol.PendingChoiceView) bool {
+	if !p.cfg.StopOptionalLoops || ch == nil || ch.AnyPlayerOffer != nil || ch.Chooser != st.me {
+		return false
+	}
+	if len(st.view.StackItems) < optionalStackCap {
+		return false
+	}
+	controller, ok := st.controllerOfSource(ch.Source)
+	return ok && controller == st.me
+}
+
 // mayKey names a trigger prompt by its words: the same for every object
 // of a loop, where the source's instance ID is new each time.
 func mayKey(ch *protocol.PendingChoiceView) string {

@@ -1508,7 +1508,10 @@ type Config struct {
 	// turn", and a bot that always says yes never ends the turn: CR
 	// 732.2a leaves stopping an optional loop to its controller, and the
 	// engine's breaker never sees it (every yes is a decision and every
-	// token a new source). On in DefaultConfig; off in BaselineConfig.
+	// token a new source). It also declines a "you may pay" of the
+	// bot's own trigger once the stack holds optionalStackCap objects
+	// (#7049: Ulalek, Fused Atrocity's copies double the stack with
+	// each payment). On in DefaultConfig; off in BaselineConfig.
 	StopOptionalLoops bool
 	// DrainOthersOnly reads a death_payoff row declared
 	// death_payoff_others_only ("whenever another creature dies": Syr
