@@ -2829,6 +2829,20 @@ pings still wins, so a ping that kills a creature beats one at a player.
 `BaselineConfig()` turns it off; `heuristic-keepdoomedcounters` seats
 today's heuristic without it.
 
+A blocker that dies in combat is dying anyway, but sacrificing it before
+combat damage moves its death ahead of the damage. With
+`EarlyDeathGrowth` on (#6700, `early_death_growth.go`), a sacrifice of
+one of the bot's blockers in the declare attackers or declare blockers
+step is not dying anyway when an opposing `death_payoff` row that sees
+any creature die declares `team_counters` (Cordial Vampire) and its
+controller has a matching attacker at the bot that nothing blocks (or
+that tramples): the counters would land before the damage, not after.
+In `judged-babdf269-1398-s1` Umbral Collar Zealot sacrificed a blocking
+Meren for a surveil and put a counter on each of five unblocked Vampires
+first. `BaselineConfig()` turns it off; `heuristic-earlydeaths` seats
+today's heuristic without it. Yahenni's own counter (it grows when an
+opponent's creature dies) is not declared, so it is not counted.
+
 Each `death_payoff` row on a permanent the bot controls (Blood Artist,
 Zulaport Cutthroat, Bastion of Remembrance) takes `DeathPayoff` (0.60)
 off the cost of every creature it sacrifices. A payoff's own row does
