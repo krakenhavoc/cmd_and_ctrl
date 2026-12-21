@@ -1849,6 +1849,16 @@ const VariantUndeclaredCounters = "undeclaredcounters"
 // UndeclaredCountersContestant is an arena name only.
 const UndeclaredCountersContestant = string(tiers.Heuristic) + "-" + VariantUndeclaredCounters
 
+// VariantPartnerOpponent is today's heuristic pricing a partner with
+// tutor's target player (Cazur, Kamber, Laurine) as removal, so the
+// search goes to an opponent, as before judged18's #7098 slice
+// (Config.PricePartnerTutorPicks false), seated as
+// `heuristic-partneropponent`.
+const VariantPartnerOpponent = "partneropponent"
+
+// PartnerOpponentContestant is an arena name only.
+const PartnerOpponentContestant = string(tiers.Heuristic) + "-" + VariantPartnerOpponent
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2433,6 +2443,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noreanimateblocker` (#7071) and `heuristic-auraasbody` (#7072) are too.
 // `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-undeclaredcounters` (#7098) is one too.
+// `heuristic-partneropponent` (#7098) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -2927,6 +2938,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnFetch}, nil
 	case UndeclaredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUndeclaredCounters}, nil
+	case PartnerOpponentContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPartnerOpponent}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3481,6 +3494,8 @@ func knownVariant(v string) bool {
 	case VariantCastOnOwnFetch:
 		return true
 	case VariantUndeclaredCounters:
+		return true
+	case VariantPartnerOpponent:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -4922,6 +4937,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantUndeclaredCounters:
 		h := heuristic.DefaultConfig()
 		h.PriceUndeclaredCounterPicks = false
+		opt.Heuristic = &h
+	case VariantPartnerOpponent:
+		h := heuristic.DefaultConfig()
+		h.PricePartnerTutorPicks = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

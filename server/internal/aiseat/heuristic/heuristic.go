@@ -1733,6 +1733,16 @@ type Config struct {
 	// removal and goes on an opponent's biggest creature, as before. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceUndeclaredCounterPicks bool
+	// PricePartnerTutorPicks prices the target player of a partner with
+	// [name] enters trigger (CR 702.124j: "target player may put [name]
+	// into their hand from their library"), which the catalog declares
+	// neither Beneficial nor Harmful, as a Beneficial pick
+	// (partner_picks.go, #7098): the bot targets itself, the only player
+	// whose library holds the partner. Off, the arena's
+	// `heuristic-partneropponent`, the pick went to an opponent (judged18:
+	// 20 of 20 Cazur, Kamber and Laurine triggers). On in DefaultConfig;
+	// off in BaselineConfig.
+	PricePartnerTutorPicks bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -3345,6 +3355,8 @@ func DefaultConfig() Config {
 		PriceOwnPickGain: true,
 		// #7098: an undeclared +1/+1 counter pick goes to its own.
 		PriceUndeclaredCounterPicks: true,
+		// #7098: a partner with tutor targets itself.
+		PricePartnerTutorPicks: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -4087,6 +4099,7 @@ func BaselineConfig() Config {
 	c.DrainOthersOnly = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
+	c.PricePartnerTutorPicks = false
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
