@@ -1862,6 +1862,13 @@ type Config struct {
 	// first activation is on the stack (#6998). On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-restack`.
 	AbilitiesOnStack bool
+	// SpreadTriggerPicks keeps a trigger of the bot's own off a pick one
+	// of its other items, on the stack or announced in the same batch,
+	// already takes (#7025, spread_triggers.go): a second bounce or steal
+	// of one permanent, a ping at a planeswalker the pending damage
+	// already kills. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nospreadtriggers`.
+	SpreadTriggerPicks bool
 	// PriceUntapPicks prices a free untap pick ("untap up to five
 	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
 	// worth taking, another seat's are not (untap_pick.go, #3615).
@@ -3240,6 +3247,8 @@ func DefaultConfig() Config {
 		// #6750: an activation is not stacked on one that already takes
 		// its pick.
 		AbilitiesOnStack: true,
+		// #7025: a trigger does not repeat a pick its batch-mate takes.
+		SpreadTriggerPicks: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -3921,6 +3930,7 @@ func BaselineConfig() Config {
 	c.OneShotCountersNotSinks = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
+	c.SpreadTriggerPicks = false
 	c.PriceUntapPicks = false
 	c.PricePiles = false
 	c.PriceSurveil = false
@@ -4225,6 +4235,10 @@ type state struct {
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
+	// pendingBatch is Config.SpreadTriggerPicks for stackHarmTo: the
+	// announced triggers waiting in pending_triggers count as the stack
+	// (spread_triggers.go, #7025).
+	pendingBatch bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -4232,6 +4246,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st := &state{
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
+		pendingBatch: p.cfg.SpreadTriggerPicks,
 		w:            p.cfg.Weights,
 		me:           in.Seat.String(),
 		view:         v,
