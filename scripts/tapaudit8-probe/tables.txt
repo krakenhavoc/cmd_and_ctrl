@@ -1,0 +1,11 @@
+0 mono-blue-artifacts,simic-ramp,m3c-tricky-terrain,group-hug
+1 mono-green-stompy,wubrg-dragons,lcc-veloci-ramp-tor,otc-desert-bloom
+2 esper-control,jund-landfall,blc-squirreled-away,mkc-deep-clue-sea
+3 atraxa-superfriends,izzet-spellslinger,m3c-eldrazi-incursion,dsc-miracle-worker
+4 blc-animated-army,lcc-blood-rites,otc-grand-larceny,dsc-death-toll
+5 mkc-blame-game,mkc-revenant-recon,m3c-creative-energy,golgari-reanimator
+6 azorius-counters,dimir-ninjas,lcc-explorers-of-the-deep,blc-family-matters
+7 orzhov-aristocrats,gruul-counters,otc-most-wanted,dsc-endless-punishment
+8 mardu-vampires,selesnya-tokens,mkc-deadly-disguise,m3c-graveyard-overdrive
+9 boros-voltron,mono-red-aggro,lcc-ahoy-mateys,blc-peace-offering
+10 mono-black-aristocrats,mono-white-weenie,otc-quick-draw,dsc-jump-scare
