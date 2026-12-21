@@ -1839,6 +1839,17 @@ func (g *Game) manaAbilityChargesManaGatedLocked(activator uuid.UUID, source Car
 	return g.ManaAbilityChargesManaForEffect(activator, source, ab)
 }
 
+// ManaAbilityChargesManaWith is manaAbilityChargesManaGatedLocked for
+// the view (#7065, perf4): one gate for a whole projection, so a tap-only
+// mana ability on a board with no activation cost increase is answered
+// without pricing it. A nil gate asks every time. Only for a pass that
+// does not change the game.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) ManaAbilityChargesManaWith(gate *ImposedSacrificeGate, activator uuid.UUID, source Card, ab ManaAbilityShape) bool {
+	return g.manaAbilityChargesManaGatedLocked(activator, source, ab, gate)
+}
+
 // ApplyCostModifiers is the read-locked public surface: price `base`
 // through the board's cost modifiers without casting anything. Used
 // by the auto-tap preview endpoint so the plan the client is shown
