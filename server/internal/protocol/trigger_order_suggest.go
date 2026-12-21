@@ -116,7 +116,9 @@ type TriggerTraits struct {
 	// CountsGraveyard is a trigger whose result reads how many cards, or
 	// card types, are in a graveyard (#6964): Altar of the Goyf's "card
 	// types among cards in all graveyards", Cemetery Tampering's "twenty
-	// or more cards in your graveyard".
+	// or more cards in your graveyard", and Winter, Cynical
+	// Opportunist's pick of cards "from your graveyard with four or more
+	// card types among them" (#7043).
 	CountsGraveyard bool
 	// TakesDyingCard is an optional take of the card that died (#6964):
 	// Mimic Vat's "you may exile that card. If you do, …".
@@ -290,7 +292,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.FeedsGraveyard = true
 	}
 	if has("cards in your graveyard") || has("cards in all graveyards") || has("cards in graveyards") ||
-		has("card types among cards in") || has("for each", "card in your graveyard") {
+		has("card types among cards in") || has("for each", "card in your graveyard") ||
+		// #7043: Winter, Cynical Opportunist picks "any number of cards
+		// from your graveyard with four or more card types among them"
+		// as it resolves; a mill first only widens its choice.
+		has("from your graveyard", "card types among them") {
 		t.CountsGraveyard = true
 	}
 	// The Vat's stack label reads "exile that card; if you do, …".

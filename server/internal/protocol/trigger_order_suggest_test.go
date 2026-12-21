@@ -573,6 +573,13 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 	tampering := [2]string{"Cemetery Tampering — you may mill three cards; then if there are twenty or more cards in your graveyard, you may play the exiled card",
 		"At the beginning of your upkeep, you may mill three cards. Then if there are twenty or more cards in your graveyard, you may play the exiled card without paying its mana cost."}
 	mill := [2]string{"Sidisi, Brood Tyrant — mill three cards", "Whenever Sidisi enters or attacks, mill three cards."}
+	// #7043: Winter picks from the graveyard as it resolves, so Demonic
+	// Covenant's mill goes first in either arrival order (seed 72011,
+	// turn 14 of the trig7 audit kept Winter first).
+	covenant := [2]string{"Demonic Covenant — create a 5/5 black Demon with flying, then mill two cards; sacrifice this if they share all card types",
+		"At the beginning of your end step, create a 5/5 black Demon creature token with flying, then mill two cards. If two cards that share all their card types were milled this way, sacrifice this enchantment."}
+	winter := [2]string{"Winter, Cynical Opportunist — you may exile any number of cards from your graveyard with four or more card types among them",
+		"Delirium — At the beginning of your end step, you may exile any number of cards from your graveyard with four or more card types among them. If you do, put a permanent card from among them onto the battlefield with a finality counter on it."}
 	for _, tc := range []struct {
 		name   string
 		batch  [][2]string // in the order they would resolve unasked
@@ -582,6 +589,8 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 		{"Annihilator before Altar of the Goyf", [][2]string{altar, annihilator}, annihilator[0], "graveyard feeders before what counts the graveyard"},
 		{"Mimic Vat before Murderous Rider", [][2]string{rider, vat}, vat[0], "an optional take of a dying card before its own move"},
 		{"a mill before Cemetery Tampering", [][2]string{tampering, mill}, mill[0], "graveyard feeders before what counts the graveyard"},
+		{"Demonic Covenant before Winter", [][2]string{winter, covenant}, covenant[0], "graveyard feeders before what counts the graveyard"},
+		{"Demonic Covenant stays before Winter", [][2]string{covenant, winter}, covenant[0], "graveyard feeders before what counts the graveyard"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, sorted := suggestFor(30, tc.batch...)
