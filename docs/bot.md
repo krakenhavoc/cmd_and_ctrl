@@ -2876,7 +2876,16 @@ that takes a creature without it dying in another way declares
 library, and the row of Vraska, Betrayal's Sting's −2, which turns the
 creature into a Treasure (M3 30305 had Sun Titan under it).
 `heuristic-noexiledsacrifice` turns it off; `BaselineConfig` leaves it
-off.
+off. Two strength-suite positions pin it, both mined from a fresh M1
+table run (24 all-heuristic games, seeds 64100–64123, develop
+`2908e671d`; the binary also carried #6724's `DevelopAfterKill`,
+which never acts in a stack response): `sacrifice-exiled-1da23e27-549-s1` (Path to Exile at
+Wurmcoil Engine, Carrion Feeder on offer) and
+`sacrifice-exiled-4349de2a-1480-s3` (Utter End at Syr Konrad, Phyrexian
+Tower the only outlet). Both pass, and both fail with the switch off
+(`TestSacrificeUnderExilePositions`). In those 24 games every one of the
+5 windows with an exile on the stack and the doomed creature offered as
+a sacrifice was sacrificed; round 12 counted 3 of 34.
 
 A steal takes the creature without it dying too. An Aura spell that
 takes control of what it enchants (Mind Control, Control Magic,
