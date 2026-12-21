@@ -1091,6 +1091,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// DevelopAfterKill keeps a cast that is no piece of any kill line
+	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
+	// for the second main phase when the bot's all-in swing already
+	// kills a seat this turn (develop_after_kill.go, #6724). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nokillorder`.
+	DevelopAfterKill bool
+	// LandBeforeKill plays the turn's untapped land drop before a kill
+	// line's cast (develop_after_kill.go, #6724): the line made its
+	// first move before any land-drop rule ran. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-nokillorder`.
+	LandBeforeKill bool
 	// MenaceBlocks makes the combat block model (matchBlocks) read
 	// menace: an attacker with menace that fewer than two of the
 	// defender's blockers could block goes through (CR 702.111b). Before,
@@ -2890,6 +2902,10 @@ func DefaultConfig() Config {
 		KillRemovesBlockers: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #6724: so does a cast that adds nothing to it.
+		DevelopAfterKill: true,
+		// #6724: and the land drop goes before a kill line's cast.
+		LandBeforeKill: true,
 		// #6610: one blocker cannot stop a menace attacker.
 		MenaceBlocks: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
@@ -3610,6 +3626,8 @@ func BaselineConfig() Config {
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
 	c.SweepAfterKill = false
+	c.DevelopAfterKill = false
+	c.LandBeforeKill = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
 	c.AttackPings = false
@@ -4233,6 +4251,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	// cast before anything the ordinary scoring prefers
 	// (lethal_search.go).
 	if d, ok := p.lethalLine(st, in.Moves); ok {
+		// #6724 (develop_after_kill.go): the turn's untapped land first.
+		if d2, ok := p.landBeforeKill(st, in.Moves, d); ok {
+			return d2, nil, nil
+		}
 		return d, nil, nil
 	}
 
@@ -4258,6 +4280,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
 		// #6724 (sweep_after_kill.go): the swing that kills goes first.
+		d, plan = d2, nil
+	} else if d2, ok := p.developAfterKill(st, in.Moves, d); ok {
+		// #6724 (develop_after_kill.go): before a cast that adds nothing
+		// to it, too.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {

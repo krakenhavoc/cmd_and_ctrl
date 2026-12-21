@@ -894,6 +894,17 @@ const VariantSweepFirst = "sweepfirst"
 // SweepFirstContestant is an arena name only.
 const SweepFirstContestant = string(tiers.Heuristic) + "-" + VariantSweepFirst
 
+// VariantNoKillOrder is today's heuristic without #6724's turn order
+// around a kill: it casts a spell that adds nothing to the kill in its
+// first main phase though its swing already kills a seat
+// (Config.DevelopAfterKill false), and makes a kill line's cast before
+// the turn's land drop (Config.LandBeforeKill false). Seated as
+// `heuristic-nokillorder`.
+const VariantNoKillOrder = "nokillorder"
+
+// NoKillOrderContestant is an arena name only.
+const NoKillOrderContestant = string(tiers.Heuristic) + "-" + VariantNoKillOrder
+
 // VariantNoMenaceBlocks is today's heuristic counting one blocker as
 // stopping a menace attacker, as before #6610's slice
 // (Config.MenaceBlocks false), seated as `heuristic-nomenaceblocks`.
@@ -2068,6 +2079,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocantblock` (#6610) is one too.
 // `heuristic-noblockerremoval` (#6699) is one too.
 // `heuristic-sweepfirst` (#6724) is one too.
+// `heuristic-nokillorder` (#6724) is one too.
 // `heuristic-nomenaceblocks` (#6610) is one too.
 // `heuristic-nopayoffmana` (#6724) is one too.
 // `heuristic-noownattackpumps` (#6724) is one too.
@@ -2374,6 +2386,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockerRemoval}, nil
 	case SweepFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepFirst}, nil
+	case NoKillOrderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillOrder}, nil
 	case NoMenaceBlocksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMenaceBlocks}, nil
 	case NoPayoffManaContestant:
@@ -3009,7 +3023,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoFinishers, VariantNoLethalSearch, VariantNoDeathDrains:
 		return true
-	case VariantNoDevotionDrains, VariantNoAmplifiers, VariantNoCantBlock, VariantSweepFirst:
+	case VariantNoDevotionDrains, VariantNoAmplifiers, VariantNoCantBlock, VariantSweepFirst, VariantNoKillOrder:
 		return true
 	case VariantNoMenaceBlocks, VariantNoPayoffMana:
 		return true
@@ -4058,6 +4072,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSweepFirst:
 		h := heuristic.DefaultConfig()
 		h.SweepAfterKill = false
+		opt.Heuristic = &h
+	case VariantNoKillOrder:
+		h := heuristic.DefaultConfig()
+		h.DevelopAfterKill = false
+		h.LandBeforeKill = false
 		opt.Heuristic = &h
 	case VariantNoMenaceBlocks:
 		h := heuristic.DefaultConfig()

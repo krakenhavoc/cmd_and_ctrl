@@ -1,8 +1,6 @@
 package heuristic
 
 import (
-	"fmt"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -79,33 +77,7 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 			}
 		}
 	}
-	pass, best, bestVal := -1, -1, p.cfg.PassThreshold
-	for i := range moves {
-		switch moves[i].Kind {
-		case legal.KindPass:
-			if pass < 0 {
-				pass = i
-			}
-		case legal.KindLand:
-			if len(st.generalVals) == len(moves) && st.generalVals[i] > bestVal {
-				best, bestVal = i, st.generalVals[i]
-			}
-		}
-	}
-	name := dead.ID
-	for _, s := range st.view.Seats {
-		if s.ID == dead.ID {
-			name = s.Name
-		}
-	}
-	why := fmt.Sprintf("the swing kills %s: %s waits for the second main phase", name, card.Name)
-	if best >= 0 {
-		return aiseat.Decision{Index: best, Reason: fmt.Sprintf("land drop (+%.2f); %s", bestVal, why)}, true
-	}
-	if pass >= 0 {
-		return aiseat.Decision{Index: pass, Reason: why}, true
-	}
-	return d, false
+	return p.swingFirst(st, moves, d, dead, card)
 }
 
 // sweptSwingKills is how many of the opponents in opps the bot's
