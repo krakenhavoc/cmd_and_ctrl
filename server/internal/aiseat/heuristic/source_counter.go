@@ -47,12 +47,24 @@ import (
 
 // sourceCounterValue prices the +1/+1 counters row declares it puts on
 // src, false when this Config or the window does not price them.
-func (p *Policy) sourceCounterValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView) (float64, bool) {
+func (p *Policy) sourceCounterValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, x int) (float64, bool) {
 	// #6665 (adapt.go): an adapt row's counters, read off its label.
 	if v, ok := p.adaptValue(st, src, row); ok {
 		return v, true
 	}
-	if !p.pricesSourceCounters(row) || src == nil || row.Purpose == nil || row.Purpose.SourceCounters <= 0 {
+	n := 0
+	if row != nil && row.Purpose != nil {
+		n = row.Purpose.SourceCounters
+	}
+	// #7010: "Monstrosity X." puts the announced X (CR 701.37a), which
+	// no printed amount can declare: Hydra Broodmaster's {X}{X}{G}.
+	if n == 0 && p.cfg.PriceMonstrosityX && monstrosityXRow(row) {
+		n = x
+		if src != nil && src.Monstrous {
+			n = 1 // priced idle below, whatever X
+		}
+	}
+	if !p.pricesSourceCounters(row) || src == nil || n <= 0 {
 		return 0, false
 	}
 	if st.bf[src.InstanceID] == nil || src.Controller != st.me || !isCreature(src) || row.SacrificeSelf {
@@ -66,7 +78,13 @@ func (p *Policy) sourceCounterValue(st *state, src *protocol.CardView, row *prot
 	if src.Monstrous && monstrosityRow(row) {
 		return idleAdapt, true
 	}
-	return (st.w.Power + st.w.Toughness) * float64(row.Purpose.SourceCounters), true
+	return (st.w.Power + st.w.Toughness) * float64(n), true
+}
+
+// monstrosityXRow reports whether row is a "Monstrosity X." row
+// (effects.MonstrosityX's label), whose counters are the announced X.
+func monstrosityXRow(row *protocol.ActivatedAbilityView) bool {
+	return row != nil && strings.HasSuffix(row.Label, "Monstrosity X.")
 }
 
 // monstrosityRow reports whether row is a "Monstrosity N." row
