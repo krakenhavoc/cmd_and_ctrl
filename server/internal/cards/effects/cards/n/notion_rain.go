@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "f93dbe17-71d1-4542-96ff-81ac6da9513f",
 		Name:         "Notion Rain",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesController: 2}, // #7056
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.Surveil{Player: ctx.Controller(), N: 2, ThenTail: ctx.Tail(notionRainThen)}.Apply(ctx)
 		},

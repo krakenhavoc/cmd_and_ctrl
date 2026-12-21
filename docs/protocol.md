@@ -4576,6 +4576,7 @@ Every field is omitted when zero.
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
+| `damages_controller` | the damage it deals its controller, or the life its controller loses, on resolution (#7056) | Ashes to Ashes 5 |
 | `power_counts_creatures` | a creature whose power is the number of creatures its controller controls, so the tokens it makes as it attacks add to its damage (#6723) | Adeline, Resplendent Cathar |
 | `upkeep_damage_each_player_grows` | the counters it puts on itself in its controller's upkeep before dealing damage equal to its counters to each player, its controller among them (#6793) | Descent into Avernus 2 |
 | `removes_by_exile` | its removal of its target permanent exiles it, or takes it without it dying another way (#6850: into a library, into a Treasure), which indestructible and regeneration do not answer and which sets off no death trigger (#6789); also on an activated row's purpose | Deadly Rollick, Swords to Plowshares, Chaos Warp, Vraska, Betrayal's Sting's −2 |
