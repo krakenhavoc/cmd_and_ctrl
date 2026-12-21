@@ -2309,6 +2309,12 @@ type Config struct {
 	// still answered. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-norampfirst`.
 	RampFirstEarly bool
+	// LandfallPayoffFirst casts a permanent with a declared landfall row
+	// before the turn's land drop, when it is on offer above the bar and
+	// its mana does not crowd out the turn's biggest other cast, so the
+	// land triggers it (landfall_first.go, #6765). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-landbeforepayoff`.
+	LandfallPayoffFirst bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -3712,6 +3718,10 @@ func DefaultConfig() Config {
 		CrackOneShots: true,
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
+		LandBeforeX: true,
+		// #6765: a landfall payoff before the land drop.
+		LandfallPayoffFirst: true,
+		CrackOneShots:       true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -4376,6 +4386,7 @@ func BaselineConfig() Config {
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
 	c.RampFirstEarly = false
+	c.LandfallPayoffFirst = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
@@ -4956,6 +4967,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.fetchBeforeCast(st, in.Moves, d); ok {
 		// #6903 (fetch_first.go): the fetched land's mana is on offer.
+		d, plan = d2, nil
+	} else if d2, ok := p.landfallPayoffFirst(st, in.Moves, d); ok {
+		// #6765 (landfall_first.go): the land triggers the payoff.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {

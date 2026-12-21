@@ -4832,6 +4832,21 @@ threshold; the hold is decided again with the land's mana.
 `BaselineConfig()` turns it off; `heuristic-holdland` seats today's
 heuristic without it.
 
+**A landfall payoff is cast before the land drop** (#6765,
+`LandfallPayoffFirst`, `landfall_first.go`). The land drop is priced far
+above most casts, so the bot played the land and cast the payoff after,
+and that land paid the payoff nothing. In the bot's own main phase with
+the stack empty, a decision that plays a land is replaced by the cast of a
+permanent with a declared landfall row (none priced below nothing) that
+is on offer above the pass threshold, when the mana left after it, with
+the land's mana if it enters untapped and the board's landfall mana,
+still pays for the biggest other card in hand or the command zone. The
+judged17 window that found it (`judged-fcb9299d-1260-s3`, Valakut
+Exploration before Blood Crypt) stays a known miss: Exploration first
+leaves six mana and Lord Windgrace costs seven with its tax.
+`BaselineConfig()` turns it off; `heuristic-landbeforepayoff` seats
+today's heuristic without it.
+
 **A fetch is cracked before the casts** (#6903, `FetchBeforeCasts`,
 `fetch_first.go`). The turn plan counts the mana the untapped sources
 make now and the casts on offer now. A fetch land makes no mana itself,

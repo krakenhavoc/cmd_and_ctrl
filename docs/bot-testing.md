@@ -9573,3 +9573,35 @@ neither loaded run's, so it is timing under load. The games cannot tell
 the change from noise; it is kept for the clearly wrong price and the
 declined prompt it removes (`TestGristSacrificesAnInsectToDestroy`,
 `TestGristPromptSacrificesTheInsect`).
+## A landfall payoff before the land drop (#6765, S75)
+
+`Config.LandfallPayoffFirst` (`landfall_first.go`);
+`heuristic-landbeforepayoff` turns it off. Found by #3615's judged17
+study: `judged-fcb9299d-1260-s3` played Blood Crypt (+8.03) before
+Valakut Exploration (+1.50), so the land paid the payoff nothing that
+turn. A land-drop decision is now replaced by the cast of a permanent
+with a declared landfall row on offer above the bar, when the mana left
+after it, with the land's and the board's landfall mana, still pays for
+the biggest other card the turn could cast. The window itself stays a
+known miss: Exploration first leaves six mana, and Lord Windgrace costs
+seven with its tax, so the expert's line gives up the commander this
+turn.
+
+Decks from the `work/s82-cards` dump with its `reversible_card` printings
+flattened, lockstep, rotation, `--block-grace 0`, turn budget 60, Wilson
+95% intervals, no stalls, develop `ae5257a38` plus this change. The
+head-to-head tables are wide `jund-landfall, atraxa-superfriends,
+group-hug, dimir-ninjas`, curated A, and the m3c and lcc precon tables,
+each deal played twice with the policies' seats swapped.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-landbeforepayoff`, the four tables | 114000–114011, 114100–114111, 114200–114211, 114300–114311 | 96 | 46 / 50, 47.9% (38.2–57.8) | 0 / 2, 46 split |
+| the rule in those games | | | fired 12 times in 8 games (Avenger of Zendikar 4, Valakut Exploration 2, Tatyova, Lotus Cobra, Tireless Tracker, Tireless Provisioner, Sporemound, Omnath, Locus of Rage); the land was played later the same turn every time | |
+| `boteval strength` against the pin, curated and wide tables, this change | 114500–114503 | 40 | 26 / 14, 65.0% (49.5–77.9), Elo +108 | 9 / 3, 8 mirror |
+| the same deals, the switch off | 114500–114503 | 40 | 24 / 16, 60.0% (44.6–73.7), Elo +70; 38 of 40 games the same winner and turn, the other two (simic-ramp, 114500 and 114501 swapped) won by this change | 7 / 3, 10 mirror |
+| strength suite | | 1132 positions | 991 both ways, no new miss | |
+
+The games cannot tell the change from noise; it is kept for the clearly
+wrong order it removes (`TestLandfallPayoffIsCastBeforeTheLand`,
+`TestLandfallEnchantmentIsCastBeforeTheLand`).
