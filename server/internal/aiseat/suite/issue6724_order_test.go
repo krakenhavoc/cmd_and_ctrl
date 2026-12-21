@@ -10,10 +10,15 @@ import (
 
 // TestKillTurnOrder pins #6724's turn order around a kill to the
 // positions each switch fixes, and fails with the switch off:
-//   - Config.DevelopAfterKill: judged-1e740b5f-1581-s0, Alexios swinging
-//     into a seat at 1 goes before a flashed-back Faithless Looting.
 //   - Config.LandBeforeKill: judged-3472ab9b-1034-s0, the Forest before
 //     Craterhoof Behemoth, so the mana creatures stay untapped to attack.
+//
+// Config.DevelopAfterKill's judged-1e740b5f-1581-s0 (Alexios swinging
+// into a seat at 1 before a flashed-back Faithless Looting) left this
+// list when its frozen view gained Alexios's control_passes_each_upkeep,
+// as a live view sends it since #6924: the position then passes with
+// the switch off too. The switch stays pinned by
+// heuristic/develop_after_kill_test.go's TestSwingBeforeTheDryad.
 func TestKillTurnOrder(t *testing.T) {
 	all, err := Load(strengthDir)
 	if err != nil {
@@ -32,7 +37,6 @@ func TestKillTurnOrder(t *testing.T) {
 		id  string
 		off func(*heuristic.Config)
 	}{
-		{"judged-1e740b5f-1581-s0", func(c *heuristic.Config) { c.DevelopAfterKill = false }},
 		{"judged-3472ab9b-1034-s0", func(c *heuristic.Config) { c.LandBeforeKill = false }},
 	} {
 		p, ok := byID[tc.id]
