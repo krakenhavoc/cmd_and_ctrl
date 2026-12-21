@@ -8680,3 +8680,42 @@ The head to head is an exact mirror: the window is rare. The change is
 kept for the judged decision it fixes, with no regression in games or the
 suite.
 
+## A granted row pays for the card it sacrifices (#7079, S75)
+
+`Config.ChargeGrantedSacrifice` (`granted_sacrifice.go`);
+`heuristic-freegrantedsacrifice` turns it off. Found by #3615's fourth
+precon sweep: 228 all-heuristic four-seat games on develop `4d39eb5f7`
+(roll-up 14), the six precon set tables (seeds 50000 + 100·t + g,
+g = 0–9) and 24 mixed tables, one per precon beside an aggro, a combo and
+a control curated deck (seeds 51000 + 100·i + g, g = 0–6). Gourmand's
+Talent makes the bot's artifacts Foods on its turn. The granted row,
+"{2}, {T}, Sacrifice this artifact: You gain 3 life.", declares only
+`value` and has no target, so it kept the flat `ActivateBase` with its
+source free: Sol Ring at 41 life (50000 T12), Swiftfoot Boots (50006 T8),
+Helm of the Host, Lightning Greaves and a 7-mana Rolling Hamsphere
+(50007 T8, T9, T11) and Arcane Signet (51206 T16) went for 3 life each.
+A granted row on a nontoken source now pays `selfSacrificeCost`, as a
+priced row does; a token keeps the proxy.
+
+Replaying the 228 deals with the change: no nontoken artifact sacrificed
+for life (Food and Treasure tokens still are), 224 games the same winner
+and turn, 1 changed winner (50006).
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
+2026-12-21 UTC. The mixed tables M1–M8 are #3615 round 12's, as explicit
+`--tables` lineups.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-freegrantedsacrifice`, the blc precon table and the three Gourmand decks' mixed tables | 61000–61007 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 0 / 0, 32 split |
+| `boteval strength` against the pin, precon tables | 62000–62003 | 48 | 34 / 14, 70.8% (56.8–81.8), Elo +154 | 10 current, 0 pinned, 14 split |
+| the same, with the switch off (develop) | 62000–62003 | 48 | 34 / 14, the same | the same |
+| `boteval strength` against the pin, mixed M1–M8 | 62100–62103 | 64 | 41 / 23, 64.1% (51.8–74.7), Elo +100 | 15 current, 6 pinned, 11 split |
+| the same, with the switch off (develop) | 62100–62103 | 64 | 41 / 23, the same | the same |
+| strength suite | | 1038 positions | 915, as develop (no new miss); the pin 457 | |
+
+The games cannot tell: the window is rare (Gourmand's Talent on the
+battlefield, a nontoken artifact and two spare mana with nothing better).
+The change is kept for the clearly wrong trade it removes
+(`TestGrantedFoodRowPaysForSolRing`, `TestGrantedFoodRowOnATokenKeepsItsProxy`).

@@ -674,7 +674,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// Strip Mine targeting itself would otherwise beat passing.
 			// #4318: purely defensive rows pay this cost in response too;
 			// other untargeted rows without a priced purpose retain their proxy.
-			if row != nil && row.SacrificeSelf && (purposed || len(cp.Targets) > 0 || answerOnly || rider > 0) {
+			// #7079: a granted row that sacrifices a nontoken source pays
+			// for it as well (granted_sacrifice.go).
+			if row != nil && row.SacrificeSelf && (purposed || len(cp.Targets) > 0 || answerOnly || rider > 0 || p.grantedSacrificeCharged(src, row)) {
 				v -= p.selfSacrificeCost(st, src)
 			}
 			// ADR 0142 decision 6 (answers.go): a row declared `value`
