@@ -46,11 +46,13 @@ const PartnerWithKeyMark = " — partner with "
 // PartnerWith is the entry trigger of "Partner with [partner]" on the
 // card named `card`: "When this permanent enters, target player may
 // search their library for a card named [partner], reveal it, put it
-// into their hand, then shuffle" (CR 702.124j).
+// into their hand, then shuffle" (CR 702.124j). The clause is
+// Beneficial (#7098): the search helps the player it picks, so a bot
+// aims it at itself rather than at an opponent.
 func PartnerWith(card, partner string) game.TriggeredAbility {
 	return Targeting(
 		WhenThisEnters(card+PartnerWithKeyMark+partner, partnerWithSearch(partner)),
-		TargetPlayer("target player"))
+		Beneficial(TargetPlayer("target player")))
 }
 
 // IsPartnerWithRow reports whether a triggered row is PartnerWith's.

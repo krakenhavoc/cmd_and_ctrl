@@ -368,7 +368,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #7098: a +1/+1 counter clause declared neither way is read
 		// from its wording (counter_picks.go).
 		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && (ch.PickTarget.Beneficial || st.undeclaredCounterPick(p.cfg, ch)) {
-			return st.beneficialPickValueText(p.cfg, targets, p.beneficialRepeats(st, ch.Source), st.ownPickText(ch), p.cfg.PriceOwnPickGain), "pick target: give it to our own"
+			return st.beneficialPickValueText(p.cfg, targets, p.beneficialRepeats(st, ch.Source), st.ownPickText(ch), p.cfg.PriceOwnPickGain, landOnlyPick(p.cfg, ch)), "pick target: give it to our own"
 		}
 		// #6699: a destroy does nothing to an indestructible permanent
 		// (destroy_targets.go).
@@ -383,6 +383,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return v + st.opponentsChoiceValue(p.cfg, st.me, own), "pick target: a destroy loses our own"
 			}
 			targets = rest
+		}
+		// #7099: a stun at a creature already tapped and stunned does
+		// nothing (stun_picks.go).
+		if st.pickStunsOnly(p.cfg, ch) {
+			targets = st.dropStunned(targets)
+			if st.ownStunLock() {
+				return st.lockedStunValue(p.cfg, targets), "pick target: lock it under the stun lock"
+			}
 		}
 		// #6968: a tap is worth what it stops (tap_targets.go).
 		if p.cfg.PriceTapPicks && st.pickTapsOnly(ch) {
