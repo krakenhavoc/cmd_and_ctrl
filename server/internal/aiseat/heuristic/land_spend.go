@@ -1,8 +1,6 @@
 package heuristic
 
 import (
-	"strings"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -55,86 +53,41 @@ func (p *Policy) landRaisesSpend(st *state, land *protocol.CardView) (more bool)
 	if st.seat == nil {
 		return false
 	}
-	mm := p.manaModel(st)
+	mm := p.landSpendModel(st)
 	after := st.withUntappedLand(land).manaAvailable(mm)
-	costs := st.spendCandidates(after, p.cfg.LandSpellNeedsTarget)
+	costs := p.spendCandidates(st, after, mm)
 	if len(costs) < 2 {
 		// One spell: landUnlocksSpell already answered it.
 		return false
 	}
-	return maxSpend(after, costs) > maxSpend(st.manaAvailable(mm), costs)
+	with, _ := maxSpendSet(after, costs, 0, true)
+	without, _ := maxSpendSet(st.manaAvailable(mm), costs, 0, true)
+	return with > without
 }
 
-// spendCandidates is the hand's and command zone's spells with ordinary
-// printed costs (no X, no additional cost) that units could pay alone,
-// cheapest first, at most landSpendCards of them. With needsTarget, a
-// spell with no legal target now is left out (#6625).
-func (st *state) spendCandidates(units []manaUnit, needsTarget bool) []manaCost {
-	var out []manaCost
-	add := func(card *protocol.CardView, zone string, tax int) {
-		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
-			return
-		}
-		if needsTarget && handCardHasNoTarget(card) {
-			return
-		}
-		cost := parseManaCost(card.ManaCost, 0)
-		cost.generic += tax
-		cost.admits = st.castAdmits(card, zone, card.ActiveFace, 0)
-		if cost.total() == 0 {
-			return
-		}
-		if _, ok := payMana(append([]manaUnit(nil), units...), cost, nil); ok {
-			out = append(out, cost)
-		}
+// landSpendModel is the mana model of the land drop's spend search: the
+// plan's, plus with Config.LandSpendRocks a land's trigger_adds mana
+// (Wolfwillow Haven's extra {G}, #7050).
+func (p *Policy) landSpendModel(st *state) manaModel {
+	mm := p.manaModel(st)
+	if p.cfg.LandSpendRocks {
+		mm.triggerMana = true
 	}
-	for i := range st.seat.Hand.Cards {
-		add(&st.seat.Hand.Cards[i], "hand", 0)
-	}
-	for i := range st.seat.Command.Cards {
-		card := &st.seat.Command.Cards[i]
-		add(card, "command", 2*st.seat.CommanderCasts[card.InstanceID])
-	}
-	for i := 1; i < len(out); i++ {
-		for j := i; j > 0 && out[j].total() < out[j-1].total(); j-- {
-			out[j], out[j-1] = out[j-1], out[j]
+	return mm
+}
+
+// spendCandidates is spendCards less the spells units could not pay
+// alone: the hand's and command zone's spells with ordinary printed
+// costs (no X, no additional cost), cheapest first, at most
+// landSpendCards of them.
+func (p *Policy) spendCandidates(st *state, units []manaUnit, mm manaModel) []spendCard {
+	var out []spendCard
+	for _, c := range p.spendCards(st, mm) {
+		if _, ok := payMana(append([]manaUnit(nil), units...), c.cost, nil); ok {
+			out = append(out, c)
 		}
-	}
-	if len(out) > landSpendCards {
-		out = out[:landSpendCards]
 	}
 	return out
-}
-
-// maxSpend is the most total mana value among costs that units pay
-// together, each paid in turn out of what the ones before it left.
-func maxSpend(units []manaUnit, costs []manaCost) int {
-	best := 0
-	for mask := 1; mask < 1<<len(costs); mask++ {
-		sum := 0
-		for i := range costs {
-			if mask&(1<<i) != 0 {
-				sum += costs[i].total()
-			}
-		}
-		if sum <= best || sum > len(units) {
-			continue
-		}
-		left := append([]manaUnit(nil), units...)
-		ok := true
-		for i := range costs {
-			if mask&(1<<i) == 0 {
-				continue
-			}
-			if left, ok = payMana(left, costs[i], nil); !ok {
-				break
-			}
-		}
-		if ok {
-			best = sum
-		}
-	}
-	return best
 }
 
 // slowLandOnOffer reports that a land drop other than m gives no mana

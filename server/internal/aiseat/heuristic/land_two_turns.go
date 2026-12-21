@@ -40,18 +40,23 @@ type spendCard struct {
 	id        string
 	cost      manaCost
 	commander bool
+	// adds is the mana the card makes this turn once it resolves, with
+	// Config.LandSpendRocks (castAddsMana): a rock's, paid for the
+	// spells after it. Nil without.
+	adds []manaSource
 }
 
-// spendCards is spendCandidates without the "payable now" filter, with
-// each spell's id: the hand's and command zone's spells with ordinary
-// printed costs, cheapest first, at most landSpendCards of them.
-func (st *state) spendCards(needsTarget bool) []spendCard {
+// spendCards is the hand's and command zone's spells with ordinary
+// printed costs (no X, no additional cost), each with its id, cheapest
+// first, at most landSpendCards of them. With LandSpellNeedsTarget a
+// spell with no legal target now is left out (#6625).
+func (p *Policy) spendCards(st *state, mm manaModel) []spendCard {
 	var out []spendCard
 	add := func(card *protocol.CardView, zone string, tax int) {
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
 			return
 		}
-		if needsTarget && handCardHasNoTarget(card) {
+		if p.cfg.LandSpellNeedsTarget && handCardHasNoTarget(card) {
 			return
 		}
 		cost := parseManaCost(card.ManaCost, 0)
@@ -60,7 +65,11 @@ func (st *state) spendCards(needsTarget bool) []spendCard {
 		if cost.total() == 0 {
 			return
 		}
-		out = append(out, spendCard{id: card.InstanceID, cost: cost, commander: zone == "command"})
+		sc := spendCard{id: card.InstanceID, cost: cost, commander: zone == "command"}
+		if p.cfg.LandSpendRocks {
+			sc.adds = castAddsMana(card, purposeSet{}, mm)
+		}
+		out = append(out, sc)
 	}
 	for i := range st.seat.Hand.Cards {
 		add(&st.seat.Hand.Cards[i], "hand", 0)
@@ -80,10 +89,33 @@ func (st *state) spendCards(needsTarget bool) []spendCard {
 	return out
 }
 
-// maxSpendSet is maxSpend over cards, skipping the ones in gone, and the
-// bits of the set it spends: of two sets that spend the same, the one
-// that casts the commander.
-func maxSpendSet(units []manaUnit, cards []spendCard, gone uint) (int, uint) {
+// maxSpendSet is the most total mana value among cards, skipping the
+// ones in gone, that units pay together, each paid in turn out of what
+// the ones before it left, and the bits of the set it spends: of two
+// sets that spend the same, the one that casts the commander. With
+// rocks, a card that adds mana (spendCard.adds) is paid first and its
+// mana joins the units for the rest of the set: this turn's sets only.
+// Next turn's set reads it as a spell, as before #7050, or the two-turn
+// rule's "as much over the two turns" would trade the commander on curve
+// for a rock cast and spent next turn (judged-be9d728a-548-s0, Commander's
+// Sphere).
+func maxSpendSet(units []manaUnit, cards []spendCard, gone uint, rocks bool) (int, uint) {
+	if !rocks {
+		bare := make([]spendCard, len(cards))
+		for i, c := range cards {
+			c.adds = nil
+			bare[i] = c
+		}
+		cards = bare
+	}
+	gain := 0
+	for i := range cards {
+		for _, a := range cards[i].adds {
+			if n := a.net(); n > 0 {
+				gain += n
+			}
+		}
+	}
 	best, bestMask, bestCmd := 0, uint(0), false
 	for mask := uint(1); mask < 1<<len(cards); mask++ {
 		if mask&gone != 0 {
@@ -96,24 +128,50 @@ func maxSpendSet(units []manaUnit, cards []spendCard, gone uint) (int, uint) {
 				cmd = cmd || cards[i].commander
 			}
 		}
-		if sum < best || sum == best && (bestCmd || !cmd) || sum > len(units) {
+		if sum < best || sum == best && (bestCmd || !cmd) || sum > len(units)+gain {
 			continue
 		}
-		left := append([]manaUnit(nil), units...)
-		ok := true
-		for i := range cards {
-			if mask&(1<<i) == 0 {
-				continue
-			}
-			if left, ok = payMana(left, cards[i].cost, nil); !ok {
-				break
-			}
-		}
-		if ok {
+		if paySet(units, cards, mask) {
 			best, bestMask, bestCmd = sum, mask, cmd
 		}
 	}
 	return best, bestMask
+}
+
+// paySet reports that units pay every card in mask: first the ones that
+// add mana, each adding it once paid, then the rest, cheapest first.
+func paySet(units []manaUnit, cards []spendCard, mask uint) bool {
+	left := append([]manaUnit(nil), units...)
+	ok := true
+	for pass := 0; pass < 2; pass++ {
+		for i := range cards {
+			if mask&(1<<i) == 0 || (len(cards[i].adds) > 0) != (pass == 0) {
+				continue
+			}
+			if left, ok = payMana(left, cards[i].cost, nil); !ok {
+				return false
+			}
+			for _, a := range cards[i].adds {
+				left = addSource(left, a, nil)
+			}
+		}
+	}
+	return true
+}
+
+// withCastSources is units plus, next turn, the mana of the cards in set
+// that add mana: a rock cast this turn untaps with the rest.
+func withCastSources(units []manaUnit, cards []spendCard, set uint) []manaUnit {
+	var srcs []manaSource
+	for i := range cards {
+		if set&(1<<i) != 0 {
+			srcs = append(srcs, cards[i].adds...)
+		}
+	}
+	if len(srcs) == 0 {
+		return units
+	}
+	return append(append([]manaUnit(nil), units...), unitsOf(srcs)...)
 }
 
 // nextTurnWith is the bot's state at its next main phase for the spend
@@ -168,12 +226,12 @@ func (p *Policy) taplandNowOverTwoTurns(st *state, slow, fast *protocol.CardView
 	if st.landTwoTurns == nil {
 		st.landTwoTurns = map[string]bool{}
 	}
-	cards := st.spendCards(p.cfg.LandSpellNeedsTarget)
+	mm := p.landSpendModel(st)
+	cards := p.spendCards(st, mm)
 	if len(cards) == 0 {
 		st.landTwoTurns[key] = false
 		return false
 	}
-	mm := p.manaModel(st)
 	// The untapped land next turn in the order that plays fast now.
 	var after *protocol.CardView
 	for i := range st.seat.Hand.Cards {
@@ -183,10 +241,10 @@ func (p *Policy) taplandNowOverTwoTurns(st *state, slow, fast *protocol.CardView
 			break
 		}
 	}
-	nowFast, setFast := maxSpendSet(st.withUntappedLand(fast).manaAvailable(mm), cards, 0)
-	nextFast, setFast2 := maxSpendSet(st.nextTurnWith(fast, after).manaAvailable(mm), cards, setFast)
-	nowSlow, setSlow := maxSpendSet(st.manaAvailable(mm), cards, 0)
-	nextSlow, setSlow2 := maxSpendSet(st.nextTurnWith(slow, fast).manaAvailable(mm), cards, setSlow)
+	nowFast, setFast := maxSpendSet(st.withUntappedLand(fast).manaAvailable(mm), cards, 0, true)
+	nextFast, setFast2 := maxSpendSet(withCastSources(st.nextTurnWith(fast, after).manaAvailable(mm), cards, setFast), cards, setFast, false)
+	nowSlow, setSlow := maxSpendSet(st.manaAvailable(mm), cards, 0, true)
+	nextSlow, setSlow2 := maxSpendSet(withCastSources(st.nextTurnWith(slow, fast).manaAvailable(mm), cards, setSlow), cards, setSlow, false)
 	fastTotal, slowTotal := nowFast+nextFast, nowSlow+nextSlow
 	ok := slowTotal == fastTotal && commanderTurn(cards, setSlow, setSlow2) < commanderTurn(cards, setFast, setFast2)
 	st.landTwoTurns[key] = ok

@@ -110,6 +110,17 @@ type Config struct {
 	// #6765): Myriad Landscape on turn 2 puts Adeline on curve on turn 3. Off (BaselineConfig and
 	// the arena's `heuristic-landoneturn`) prices this turn alone.
 	LandDropTwoTurns bool
+	// LandSpendRocks counts, in the land drop's spend search
+	// (land_spend.go, land_two_turns.go), a mana permanent cast this turn
+	// as a source for the spells after it (castAddsMana: a Signet, a
+	// Talisman, Arcane Signet), and a land's declared trigger_adds mana
+	// (Wolfwillow Haven's extra {G}), #7050. Bello's deck on turn 3 played
+	// Temple of Abandon because the Forest beside it "bought nothing",
+	// while Forest, Gruul Signet and Bello off the Signet was the line.
+	// Off, the arena's `heuristic-nolandspendrocks`, the search reads
+	// only the mana on the battlefield, as before. On in DefaultConfig;
+	// off in BaselineConfig.
+	LandSpendRocks bool
 	// BattleLandEntry reads a battle land's "enters tapped unless you
 	// control two or more basic lands" (purpose
 	// land_entry_basics_at_least, #6765) by the bot's basics, needing
@@ -2859,6 +2870,8 @@ func DefaultConfig() Config {
 		// #6765: the land drop priced by the plays it leaves this turn.
 		LandDropBySpend:  true,
 		LandDropTwoTurns: true,
+		// #7050: a rock cast this turn pays for the spells after it.
+		LandSpendRocks: true,
 		// #6765: a battle land's entry read off the bot's basics.
 		BattleLandEntry: true,
 		// #6625: a spell with no target buys the land drop nothing.
@@ -3571,6 +3584,7 @@ func BaselineConfig() Config {
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
 	c.LandDropTwoTurns = false
+	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
 	c.PriceHandFlashback = false
