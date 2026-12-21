@@ -1437,6 +1437,14 @@ const VariantNoCommanderEngine = "nocommanderengine"
 // NoCommanderEngineContestant is an arena name only.
 const NoCommanderEngineContestant = string(tiers.Heuristic) + "-" + VariantNoCommanderEngine
 
+// VariantNoCountedDrawsLast is today's heuristic ordering the turn plan
+// as before #6655's counted draws (Config.PlanCountedDrawsLast off),
+// seated as `heuristic-nocounteddrawslast`.
+const VariantNoCountedDrawsLast = "nocounteddrawslast"
+
+// NoCountedDrawsLastContestant is an arena name only.
+const NoCountedDrawsLastContestant = string(tiers.Heuristic) + "-" + VariantNoCountedDrawsLast
+
 // VariantKeepOneLand is today's heuristic keeping a one-land six at the
 // stop, as before #6702's second slice (Config.MulliganOneLandTo 0),
 // seated as `heuristic-keeponeland`.
@@ -2508,6 +2516,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandFacts}, nil
 	case NoCommanderEngineContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderEngine}, nil
+	case NoCountedDrawsLastContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCountedDrawsLast}, nil
 	case KeepOneLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneLand}, nil
 	case NoHandFlashbackContestant:
@@ -3043,7 +3053,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
 		return true
-	case VariantNoCommanderEngine:
+	case VariantNoCommanderEngine, VariantNoCountedDrawsLast:
 		return true
 	case VariantNoHandFlashback, VariantNoHandRecast, VariantNoBogDredge:
 		return true
@@ -4334,6 +4344,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCommanderEngine:
 		h := heuristic.DefaultConfig()
 		h.PlanCommanderEngine = 0
+		opt.Heuristic = &h
+	case VariantNoCountedDrawsLast:
+		h := heuristic.DefaultConfig()
+		h.PlanCountedDrawsLast = false
 		opt.Heuristic = &h
 	case VariantKeepOneLand:
 		h := heuristic.DefaultConfig()

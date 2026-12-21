@@ -2060,6 +2060,14 @@ type Config struct {
 	// two-drop. Zero (BaselineConfig and the arena's
 	// `heuristic-nocommanderengine`) prices it like any other card.
 	PlanCommanderEngine float64
+	// PlanCountedDrawsLast orders a turn-plan member whose draw is
+	// counted over the bot's creatures after the creature members that
+	// add to the count (plan_counted_draw.go, #6655): Armorcraft Judge
+	// after the dorks Grumgully puts a counter on, Shamanic Revelation
+	// after the creatures. It also counts a creature whose counted draw
+	// reads its own +1/+1 counter. Off (BaselineConfig and the arena's
+	// `heuristic-nocounteddrawslast`) orders the plan as before.
+	PlanCountedDrawsLast bool
 	// IdleLateRocks casts a mana source with no open deficit in the
 	// turn's last main-phase window when nothing else on offer is priced
 	// above LeftoverThreshold, so its mana is not left unused (ADR 0126
@@ -2811,6 +2819,7 @@ func DefaultConfig() Config {
 		PlanRockTwoTurns:     true,
 		PlanNextTurnDiscount: 0.75,
 		PlanCommanderEngine:  0.50,
+		PlanCountedDrawsLast: true,
 		IdleLateRocks:        true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
@@ -3550,6 +3559,7 @@ func BaselineConfig() Config {
 	c.PlanTriggerMana = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
+	c.PlanCountedDrawsLast = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false

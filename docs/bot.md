@@ -5029,6 +5029,7 @@ and off in `BaselineConfig()`:
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
+| `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `IdleLateRocks` | on | The idle late rock (ADR 0126 §2). |
 | `IdleRockPastWaits` | on | A move the window does not make (an instant or an instant-speed activation, which waits for the end step) no longer vetoes the idle late rock; it keeps its mana (#6754, `idle_rock_waits.go`). |
 | `PlanWeighTaxes` | on | An opponent's tax weighed against the plan. |

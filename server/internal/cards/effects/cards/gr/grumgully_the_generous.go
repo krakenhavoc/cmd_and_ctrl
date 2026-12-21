@@ -38,6 +38,9 @@ func init() {
 		OracleID:     "fa4afcf7-9cf7-4f67-95b9-1f7fe66bf332",
 		Name:         "Grumgully, the Generous",
 		Completeness: effects.CompletenessFull,
+		// #6655, #6595's seam: each other non-Human creature enters
+		// with an additional +1/+1 counter.
+		Purpose: game.Purpose{CreatureEntryCounters: 1},
 		Replacements: []game.ReplacementEffect{
 			effects.B41OtherNonHumanCreaturesYouControlEnterWithACounter(
 				"Grumgully, the Generous: enters with an additional +1/+1 counter"),
