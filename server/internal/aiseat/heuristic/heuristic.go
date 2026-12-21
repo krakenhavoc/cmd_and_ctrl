@@ -1850,6 +1850,13 @@ type Config struct {
 	// every payoff counts its own death, as before. On in DefaultConfig;
 	// off in BaselineConfig.
 	DrainOthersOnly bool
+	// DrainBeforeSwing starts a drain kill from the fodder's deaths
+	// alone (creatures with no drain row, not the commander) when it
+	// kills at least one seat and as many as the all-in swing alone,
+	// rather than only when it kills more (death_drain.go,
+	// fodderDrainKill, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-swingbeforedrain`.
+	DrainBeforeSwing bool
 	// PriceOwnPickGain prices a trigger's pick among the bot's own
 	// creatures by what the effect adds to each (own_pick_gain.go,
 	// #6895): nothing on a Saga creature past its last chapter, for a
@@ -3611,6 +3618,8 @@ func DefaultConfig() Config {
 		StopOptionalLoops: true,
 		// #6918: Syr Konrad does not see his own death.
 		DrainOthersOnly: true,
+		// #6724: a fodder drain kill comes before the swing.
+		DrainBeforeSwing: true,
 		// #6895: and to the creature it helps most.
 		PriceOwnPickGain: true,
 		// #7098: an undeclared +1/+1 counter pick goes to its own.
@@ -4411,6 +4420,7 @@ func BaselineConfig() Config {
 	c.PriceBeneficialPicks = false
 	c.StopOptionalLoops = false
 	c.DrainOthersOnly = false
+	c.DrainBeforeSwing = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialLandsSkipCreatures = false
