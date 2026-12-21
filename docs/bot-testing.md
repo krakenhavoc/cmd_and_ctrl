@@ -5641,6 +5641,8 @@ moves, a new logged reason.
 | run | seeds | games | current / other | share (95% CI) | Elo | deal pairs won both ways (current / other / split) |
 |---|---|---:|---|---|---|---|
 | on against `heuristic-oldbottoms`, curated | 123000–123035 | 216 | 108 / 108 | 50.0% (43.4–56.6) | +0 (−46 to +46) | 0 / 0 / 108 |
+| on against the pin, curated | 123000–123023 | 144 | 85 / 59 | 59.0% (50.9–66.7) | +63 (+6 to +121) | 20 / 7 / 45 |
+| off against the pin, same deals | 123000–123023 | 144 | 85 / 59 | 59.0% (50.9–66.7) | +63 (+6 to +121) | 20 / 7 / 45 |
 
 The curated decks rarely take a second mulligan, so the two policies
 played the same games; the change is kept for the clear mistake it
