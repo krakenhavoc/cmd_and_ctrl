@@ -28,7 +28,7 @@ func poweredJoiners(st *state, committed, joinable []*protocol.CardView) []*prot
 			return joinable
 		}
 	}
-	if st.attackPayoffOnBoard() {
+	if st.attackPayoffOnBoard() || st.ninjutsuReady() {
 		return joinable
 	}
 	out := joinable[:0:0]
@@ -72,6 +72,23 @@ func (st *state) attackPayoffOnBoard() bool {
 		for j := range c.AbilityRows {
 			r := &c.AbilityRows[j]
 			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "creature_attacks" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// ninjutsuReady reports whether a card in the bot's hand or command zone
+// has a ninjutsu row (ninjutsuRow): any unblocked attacker, power or not,
+// can bring it in.
+func (st *state) ninjutsuReady() bool {
+	if st.seat == nil {
+		return false
+	}
+	for _, z := range [][]protocol.CardView{st.seat.Hand.Cards, st.seat.Command.Cards} {
+		for i := range z {
+			if ninjutsuRow(&z[i]) != nil {
 				return true
 			}
 		}

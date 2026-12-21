@@ -77,3 +77,26 @@ func TestRaceKeepsAZeroPowerManaCreatureHome(t *testing.T) {
 		t.Errorf("RaceNeedsPower off should send the Birds as before: sent %v", sent)
 	}
 }
+
+// Mixed M5 seed 76006 (dimir-ninjas): an unblocked Ornithopter was
+// returned for Ninja of the Deep Hours. With a ninjutsu card in hand the
+// 0-power flier is an enabler, and the race may still send it.
+func TestRaceKeepsTheZeroPowerFlierForNinjutsu(t *testing.T) {
+	birds := creature(cardID(90), 0, "Ornithopter", 0, 2, keywords("flying", "shadow"))
+	ninja := creature(cardID(91), 0, "Ninja of the Deep Hours", 2, 2)
+	ninja.ManaCost = "{3}{U}"
+	ninja.ZoneAbilities = []protocol.ActivatedAbilityView{{Index: 0, Label: "Ninjutsu {1}{U}", ManaCost: "{1}{U}"}}
+	v, mine := raceBoard(7, 6, 6, 6, birds)
+	for i := range v.Seats {
+		if v.Seats[i].Seat == 0 {
+			v.Seats[i].Hand.Cards = []protocol.CardView{ninja}
+		}
+	}
+	sent, _ := raceDeclared(t, heuristic.New(), v, append(mine, birds.InstanceID))
+	for _, n := range sent {
+		if n == "Ornithopter" {
+			return
+		}
+	}
+	t.Errorf("with a Ninja in hand the race should still send the 0-power flier: sent %v", sent)
+}
