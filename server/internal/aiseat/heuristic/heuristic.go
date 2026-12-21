@@ -1202,6 +1202,14 @@ type Config struct {
 	// (own_attack_pumps.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpumps`.
 	OwnAttackPumps bool
+	// ActivatedPumpsInKill counts the bot's own repeatable activated
+	// team pump (Purphoros, God of the Forge's {2}{R}: +1/+0), as many
+	// times as its untapped mana pays for it, in the all-in kill check
+	// and the declared attackers' kill, from the beginning of combat to
+	// the declare-blockers step (activated_pumps_kill.go, #7058). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noactivatedpumps`.
+	ActivatedPumpsInKill bool
 	// AttackPings counts the damage the bot's "whenever a creature you
 	// control attacks" rows deal (Purpose.Fires creature_attacks with
 	// DamageDefender: Hellrider's 1 for each attacker) in every check
@@ -3180,6 +3188,8 @@ func DefaultConfig() Config {
 		MenaceBlocks: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
 		OwnAttackPumps: true,
+		// #7058: and its activated team pumps its open mana pays for.
+		ActivatedPumpsInKill: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
@@ -3969,6 +3979,7 @@ func BaselineConfig() Config {
 	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
+	c.ActivatedPumpsInKill = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
 	c.PriceAttackPings = false
@@ -4374,6 +4385,9 @@ type state struct {
 	// ownAttackPumps is Config.OwnAttackPumps for lethalCombatWith
 	// (own_attack_pumps.go, #6724).
 	ownAttackPumps bool
+	// activatedPumpsInKill is Config.ActivatedPumpsInKill
+	// (activated_pumps_kill.go, #7058).
+	activatedPumpsInKill bool
 	// raceNeedsPower is Config.RaceNeedsPower for raceSwing (#7064).
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
@@ -4413,8 +4427,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
-		raceNeedsPower: p.cfg.RaceNeedsPower,
-		crackCmdr:      p.cfg.CrackBackCommanderDamage,
+		// #7058 (activated_pumps_kill.go).
+		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
+		raceNeedsPower:       p.cfg.RaceNeedsPower,
+		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
