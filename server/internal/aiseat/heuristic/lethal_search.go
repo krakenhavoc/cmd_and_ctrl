@@ -170,6 +170,10 @@ type lethalBoard struct {
 	// do not attack (pinger.go).
 	pings   int
 	pingers map[string]bool
+	// spare is the mana the line leaves for an attack tax
+	// (Config.KillPaysAttackTax, kill_tax.go): all of it for the attack
+	// alone, set per line by searchKill.
+	spare int
 }
 
 // lethalLine is the decision a kill line makes in this window, and
@@ -262,10 +266,15 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 		b.drains = st.drainsInReach(b.drainBodies, b.outlet)
 	}
 	b.pings, b.pingers = pingTotal(p.pingSources(st))
+	if p.cfg.KillPaysAttackTax {
+		mm := p.manaModel(st)
+		mm.noCreatures = true
+		b.spare = len(st.manaAvailable(mm))
+	}
 	if b.precomb {
 		b.baseHits = map[string]int{}
 		for _, o := range b.opps {
-			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil, nil, false, nil)
+			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil, nil, false, nil, b.spare)
 		}
 	}
 	return b
@@ -744,11 +753,15 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 				nodes++
 				set = append(set, k)
 				ordered := orderLine(set)
-				plan, kills := p.lineKills(st, b, ordered, nil)
+				// #7121: the tax is paid from what the line leaves.
+				lb := b
+				lb.spare = len(lands) - need
+				plan, kills := p.lineKills(st, lb, ordered, nil)
 				if kills && !lineFeasible(lands, ordered, scratch) {
 					kills = false
 					if len(dorks) > 0 && lineFeasible(base, ordered, scratch) {
-						plan, kills = p.lineKills(st, b, ordered, dorks)
+						lb.spare = len(base) - need
+						plan, kills = p.lineKills(st, lb, ordered, dorks)
 					}
 				}
 				if kills {
@@ -919,7 +932,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		if b.precomb && !wiped {
 			combat = b.baseHits[o.ID]
 			if combatChanged {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped, lineAmps, noBlocks, removed)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, tapped, lineAmps, noBlocks, removed, b.spare)
 			}
 		}
 		total := hit + combat
@@ -958,7 +971,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		for _, o := range b.opps {
 			combat := 0
 			if b.precomb && !wiped {
-				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt, lineAmps, noBlocks, removed)
+				combat = p.teamDamage(st, o, pump, targetPump, bodies, pt, lineAmps, noBlocks, removed, b.spare)
 			}
 			n := o.Life - hitOf(o) - combat
 			if n <= 0 || n > b.pings {
@@ -1001,7 +1014,9 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 // connects for, each creature given pump and its own targetPump, with
 // bodies beside them, against def's best blocks (lethalCombat), or no
 // blocks at all when noBlocks, and without the blockers removed takes.
-func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, amps []*protocol.DamageBonusView, noBlocks bool, removed map[string]bool) int {
+//
+// spare is the mana left for def's attack tax (kill_tax.go).
+func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, amps []*protocol.DamageBonusView, noBlocks bool, removed map[string]bool, spare int) int {
 	var attackers []*protocol.CardView
 	add := func(c *protocol.CardView) {
 		if tapped[c.InstanceID] {
@@ -1030,6 +1045,7 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 	for _, c := range bodies {
 		add(c)
 	}
+	attackers = p.payableSwing(st, def.ID, attackers, spare)
 	blockers := defenderBlockers(st, def.ID)
 	if noBlocks {
 		// #6610: a line's Taunt from the Rampart leaves none.
