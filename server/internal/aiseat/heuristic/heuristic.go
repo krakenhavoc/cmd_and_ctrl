@@ -1673,6 +1673,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosurplusrocks`.
 	SurplusRocks bool
+	// IdleEquipmentKeep is the share of its keep value an Equipment in
+	// hand keeps in the bot's own discard while the bot's noncreature
+	// Equipment on the battlefield is at least as many as its creatures
+	// (idle_equipment.go, #6768): the cleanup discard threw away Swords
+	// to Plowshares and kept a Lightning Greaves with Swiftfoot Boots out
+	// and no creature to wear either. 0.5 in DefaultConfig; 0 (off) in
+	// BaselineConfig and the arena's `heuristic-noidleequipment`.
+	IdleEquipmentKeep float64
 	// PriceEnteredCounters prices an activated row that puts a +1/+1
 	// counter on each creature that entered this turn by the creatures
 	// it counts (entered_counters.go, #6715): Oran-Rief, the Vastwood
@@ -3072,6 +3080,8 @@ func DefaultConfig() Config {
 		PriceAttackTaxRelief: true,
 		// #6764: a rock is no keeper past the mana wanted.
 		SurplusRocks: true,
+		// #6768: an Equipment with no creature to go on is no keeper.
+		IdleEquipmentKeep: 0.5,
 		// #6715: Oran-Rief by what entered this turn.
 		PriceEnteredCounters: true,
 		// #6699: -1/-1 counters on the creature they cost least.
@@ -3739,6 +3749,7 @@ func BaselineConfig() Config {
 	c.KillPricesManaCreatures = false
 	c.PriceAttackTaxRelief = false
 	c.SurplusRocks = false
+	c.IdleEquipmentKeep = 0
 	c.PriceEnteredCounters = false
 	c.PriceShrinkPicks = false
 	c.PriceTapPicks = false
