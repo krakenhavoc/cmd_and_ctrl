@@ -271,6 +271,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-landpickcreatures":       {Tier: tiers.Heuristic, Variant: botarena.VariantLandPickCreatures},
 		"heuristic-restun":                  {Tier: tiers.Heuristic, Variant: botarena.VariantRestun},
 		"heuristic-nocopyretargets":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoCopyRetargets},
+		"heuristic-partneropponent":         {Tier: tiers.Heuristic, Variant: botarena.VariantPartnerOpponent},
 		"heuristic-flatcounters":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatCounters},
 		"heuristic-upkeepactivations":       {Tier: tiers.Heuristic, Variant: botarena.VariantUpkeepActivations},
 		"heuristic-answerstriggers":         {Tier: tiers.Heuristic, Variant: botarena.VariantAnswersTriggers},
