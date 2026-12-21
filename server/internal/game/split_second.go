@@ -189,46 +189,83 @@ var CatalogSplitSecondGrants func(abilityKey string) []SplitSecondGrant
 //
 // Caller must hold g.mu.
 func (g *Game) spellGrantedSplitSecondLocked(item *StackItem) bool {
-	if item == nil || item.Kind != StackItemSpell || CatalogSplitSecondGrants == nil || g.Battlefield == nil {
+	if item == nil || item.Kind != StackItemSpell {
+		return false
+	}
+	sources := g.splitSecondGrantSourcesLocked()
+	if len(sources) == 0 {
 		return false
 	}
 	spell := g.spellCardOnStackLocked(item.ID)
 	if spell == nil {
 		return false
 	}
-	caster := spellCasterOf(item)
-	grants := func(src *Card) bool {
+	return sources.grant(item, *spell)
+}
+
+// splitSecondGrantSource is one permanent or command-zone object that
+// declares split-second grants, read once per question.
+type splitSecondGrantSource struct {
+	controller uuid.UUID
+	grants     []SplitSecondGrant
+	// battlefield is a permanent's grant, which reaches only a spell its
+	// controller controls or cast (spellGrantedSplitSecondLocked's
+	// doc). A face-up plane's or an emblem's is not narrowed so.
+	battlefield bool
+}
+
+type splitSecondGrantSources []splitSecondGrantSource
+
+// splitSecondGrantSourcesLocked collects every object that grants split
+// second right now: the permanents on the battlefield, then the
+// command zone's emblems and face-up planes (CR 901.7, ADR 0216 §6).
+// It is read once per question, not once per spell, so recomputing
+// SplitSecondActive over a stack of n spells costs n checks plus one
+// pass over the board, not n passes over it (#7021: a stack of
+// thousands of Ulalek copies made every new copy quadratic).
+//
+// Caller must hold g.mu.
+func (g *Game) splitSecondGrantSourcesLocked() splitSecondGrantSources {
+	if CatalogSplitSecondGrants == nil || g.Battlefield == nil {
+		return nil
+	}
+	var out splitSecondGrantSources
+	add := func(src *Card, battlefield bool) {
 		key := catalogAbilityKeyOf(src)
 		if key == "" {
-			return false
+			return
 		}
-		for _, gr := range CatalogSplitSecondGrants(key) {
-			if gr.reaches(src.Controller, item, *spell) {
+		if grants := CatalogSplitSecondGrants(key); len(grants) > 0 {
+			out = append(out, splitSecondGrantSource{controller: src.Controller, grants: grants, battlefield: battlefield})
+		}
+	}
+	for i := range g.Battlefield.Cards {
+		add(&g.Battlefield.Cards[i], true)
+	}
+	g.forEachCommandSourceLocked(func(src *Card) bool {
+		add(src, false)
+		return true
+	})
+	return out
+}
+
+// grant reports whether any of the sources gives the spell `item` (whose
+// card is `spell`) split second.
+func (s splitSecondGrantSources) grant(item *StackItem, spell Card) bool {
+	caster := spellCasterOf(item)
+	for _, src := range s {
+		// Only the spell's controller's or its caster's permanents can
+		// grant it anything.
+		if src.battlefield && src.controller != item.Controller && src.controller != caster {
+			continue
+		}
+		for _, gr := range src.grants {
+			if gr.reaches(src.controller, item, spell) {
 				return true
 			}
 		}
-		return false
 	}
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
-		// Only the spell's controller's or its caster's permanents can
-		// grant it anything; skip the catalog read for the rest.
-		if src.Controller != item.Controller && src.Controller != caster {
-			continue
-		}
-		if grants(src) {
-			return true
-		}
-	}
-	// A face-up plane's grant (CR 901.7, ADR 0216 §6): Lake Silencio's
-	// "All spells have split second" reaches every spell, so no
-	// controller is skipped here.
-	found := false
-	g.forEachCommandSourceLocked(func(src *Card) bool {
-		found = grants(src)
-		return !found
-	})
-	return found
+	return false
 }
 
 // SpellHasSplitSecondForEffect reports whether the spell on the stack
