@@ -1911,7 +1911,14 @@ draw, and "Drakes you control each get +X/+X" is a team pump that puts
 a Drake maker first (#6864, round-12 audit). +1/+1 counters go before
 what proliferates them, doubles them or counts the creatures with one,
 and evolve is a counter maker (#6863: Avenger of Zendikar before
-Evolution Sage, Scurry Oak's evolve before Armorcraft Judge). A trigger
+Evolution Sage, Scurry Oak's evolve before Armorcraft Judge). A
+proliferate goes before a doubling of +1/+1 counters, which then doubles
+the counter it adds (#7095: Evolution Sage before Mossborn Hydra). A
+batch of more than six triggers is not priced in every order: it is
+improved by moving one trigger at a time to wherever the order's price
+rises most, so a trigger no rule orders cannot block a move, as it did
+when adjacent swaps left ten Cordial Vampire counters before Clavileño's
+Vampire Demons (#7094). A trigger
 that copies its controller's other triggered abilities (Ulalek, Fused
 Atrocity) resolves before the ones it would copy (#6862). Energy a
 trigger gives ("you get {E}{E}", Satya, Aetherflux Genius) goes before a

@@ -32,6 +32,9 @@ import (
 //   - +1/+1 counters before what reads a creature's power, and before
 //     what proliferates or doubles them or counts the creatures with one
 //     (#6863; evolve is a counter maker);
+//   - a proliferate before a doubling of +1/+1 counters (#7095,
+//     Evolution Sage before Mossborn Hydra): the doubling doubles the
+//     counter the proliferate adds;
 //   - a draw before a discard ("you may discard", a loot's second half)
 //     and before "put a land from your hand" or "put a creature card from
 //     your hand onto the battlefield" (the new card may be one), and such
@@ -114,6 +117,12 @@ type TriggerTraits struct {
 	// triggered abilities on the stack as it resolves (#6862, Ulalek,
 	// Fused Atrocity): it copies only what has not resolved yet.
 	CopiesTriggers bool
+	// Proliferates is a proliferate, and DoublesCounters a doubling of
+	// +1/+1 counters (Mossborn Hydra, Kalonian Hydra), #7095. Both read
+	// the counters already there (ReadsCounters); a proliferate first
+	// adds one that the doubling then doubles.
+	Proliferates    bool
+	DoublesCounters bool
 	// Untaps is a trigger that untaps a permanent of its controller's
 	// (Amulet of Vigor's "untap it"), and ReturnsLand a bounce land's
 	// "return a land you control to its owner's hand" (#6962).
@@ -238,6 +247,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("double the +1/+1 counters") || has("with a +1/+1 counter") {
 		t.ReadsCounters = true
 	}
+	t.Proliferates = has("proliferate")
+	t.DoublesCounters = has("double the number of +1/+1 counters") || has("double its +1/+1 counters") ||
+		has("double the +1/+1 counters")
 	if counts, creatures := boardCount(text); counts {
 		t.CountsCreatures = creatures && !t.CountsBoard
 		t.CountsBoard = true
@@ -706,6 +718,15 @@ var triggerOrderRules = []triggerOrderRule{
 		// counters; a plain maker goes before it, not the reverse.
 		return b2f(a.MakesCounters && !a.ReadsCounters && b.ReadsCounters)
 	}},
+	{"proliferate before a doubling of counters", func(a, b TriggerTraits, _ int) float64 {
+		// #7095: Evolution Sage's proliferate before Mossborn Hydra's
+		// "double the number of +1/+1 counters on this creature" (seed
+		// 94301, turn 8): n counters become 2n+2, not 2n+1. Proliferate
+		// chooses as it resolves and may leave the Hydra out, and a
+		// doubling adds no counter where there was none, so it is
+		// never worse.
+		return b2f(a.Proliferates && !a.DoublesCounters && b.DoublesCounters)
+	}},
 	{"draws before discards", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
 	}},
@@ -805,6 +826,81 @@ var triggerOrderRules = []triggerOrderRule{
 	}},
 }
 
+// moveToImprove improves a batch too large to price every ordering of
+// (#7094): it moves one trigger at a time to wherever the order's price
+// rises most, until no move raises it. Swapping only neighbours stalled
+// behind a trigger no rule orders against the mover: with Murderous
+// Rider's "put it on the bottom" between them, Clavileño's Vampire Demon
+// tokens stayed after ten of Cordial Vampire's "+1/+1 counter on each
+// Vampire you control" (seed 94103, turn 8, an 18-trigger batch). A move
+// that only ties is not made, so what no rule orders keeps its place.
+// Every move strictly raises the price and the passes are bounded, so an
+// intransitive batch cannot spin.
+func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
+	n := len(order)
+	// w[a][b] is what the price gains when trigger a resolves before
+	// trigger b rather than after it.
+	w := make([][]float64, n)
+	for a := range w {
+		w[a] = make([]float64, n)
+		for b := range w[a] {
+			if a != b {
+				w[a][b] = TriggerPrecedence(traits[a], traits[b], life) - TriggerPrecedence(traits[b], traits[a], life)
+			}
+		}
+	}
+	for pass := 0; pass < n*n; pass++ {
+		improved := false
+		for i := 0; i < n; i++ {
+			x := order[i]
+			bestJ, bestGain := i, 1e-9
+			// Earlier: x passes order[j..i-1].
+			gain := 0.0
+			for j := i - 1; j >= 0; j-- {
+				gain += w[x][order[j]]
+				if gain > bestGain {
+					bestJ, bestGain = j, gain
+				}
+			}
+			// Later: order[i+1..j] pass x.
+			gain = 0
+			for j := i + 1; j < n; j++ {
+				gain += w[order[j]][x]
+				if gain > bestGain {
+					bestJ, bestGain = j, gain
+				}
+			}
+			if bestJ == i {
+				continue
+			}
+			if bestJ < i {
+				copy(order[bestJ+1:i+1], order[bestJ:i])
+			} else {
+				copy(order[i:bestJ], order[i+1:bestJ+1])
+			}
+			order[bestJ] = x
+			improved = true
+		}
+		if !improved {
+			break
+		}
+	}
+	// A move can carry a trigger past others it ties with (two Midnight
+	// Reaper triggers swapped on their way past the Bastions' life
+	// gain). Neighbours no rule orders go back to the order they came
+	// in; each swap removes one inversion and leaves the price as it is.
+	for swapped := true; swapped; {
+		swapped = false
+		for i := 0; i+1 < n; i++ {
+			if a, b := order[i], order[i+1]; a > b && w[a][b] == 0 {
+				order[i], order[i+1] = b, a
+				swapped = true
+			}
+		}
+	}
+	return order
+}
+
 func b2f(b bool) float64 {
 	if b {
 		return 1
@@ -826,7 +922,8 @@ func TriggerOrderScore(traits []TriggerTraits, life int) float64 {
 }
 
 // maxExhaustiveTriggerOrder is the largest batch whose every ordering is
-// priced (6! = 720); a larger one is improved by adjacent swaps.
+// priced (6! = 720); a larger one is improved by moving one trigger at a
+// time (moveToImprove).
 const maxExhaustiveTriggerOrder = 6
 
 // SuggestTriggerOrder is the best ordering of traits, given in the base
@@ -866,21 +963,7 @@ func SuggestTriggerOrder(traits []TriggerTraits, life int) (order []int, sorted 
 		})
 		order = bestPerm
 	} else {
-		// Adjacent swaps that strictly improve, bounded so an
-		// intransitive batch cannot spin.
-		for pass := 0; pass < n*n; pass++ {
-			improved := false
-			for i := 0; i+1 < n; i++ {
-				a, b := traits[order[i]], traits[order[i+1]]
-				if TriggerPrecedence(b, a, life) > TriggerPrecedence(a, b, life) {
-					order[i], order[i+1] = order[i+1], order[i]
-					improved = true
-				}
-			}
-			if !improved {
-				break
-			}
-		}
+		order = moveToImprove(traits, order, life)
 	}
 	for i, x := range order {
 		if x != i {
