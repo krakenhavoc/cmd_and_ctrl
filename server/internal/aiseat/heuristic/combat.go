@@ -1127,6 +1127,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	if pickedDrain > 0 && life-through-pickedDrain <= 0 {
 		life -= pickedDrain
 	}
+	// #6791 (Config.BlockHalvingHits): Shredder's hit halves what the
+	// damage leaves (block_halving.go).
+	hv := p.halvingHits(st, incoming, life, through)
+	through = hv.loss(0, 0)
 	desperate := life-through <= p.cfg.BlockChumpLife
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
@@ -1201,7 +1205,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					v += wv
 					reason = "block for my planeswalker"
 				}
-			} else if saved := connects(atk, have) - connects(atk, gang) + bandSaved; saved > 0 {
+			} else if saved := hv.saved(atk, have, gang, connects(atk, have)-connects(atk, gang)+bandSaved); saved > 0 {
 				sv := 0.0
 				if desperate {
 					sv = p.desperateSaved(st, life, through, saved)

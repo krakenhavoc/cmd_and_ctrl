@@ -2798,6 +2798,13 @@ type Config struct {
 	// #6791). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nonextattack`.
 	BlockNextAttack bool
+	// BlockHalvingHits counts the half of the bot's life an attacker's
+	// "deals combat damage to a player, that player loses half their
+	// life" row takes (Purpose.HalvesLife: Shredder, Shadow Master) in
+	// what the combat leaves, and in what a block that stops that
+	// attacker saves (block_halving.go, #6791). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-nohalvinghits`.
+	BlockHalvingHits bool
 	// TapKeepsBlockers charges an activation that taps the bot's
 	// creatures what the crack-back costs with them tapped, as an
 	// attacker is charged (tap_keep.go, #6791), and a creature tapped in
@@ -3640,6 +3647,8 @@ func DefaultConfig() Config {
 		CrackBackCommanderDamage: true,
 		// #6791: spare tokens chump inside the next attack.
 		BlockNextAttack: true,
+		// #6791: Shredder's halving counts in a block.
+		BlockHalvingHits: true,
 		// #6637: Mother of Runes saves a blocker.
 		GrantCombatSaves: true,
 		// #6791: a tap cost pays for the blockers it taps.
@@ -3865,6 +3874,7 @@ func BaselineConfig() Config {
 	c.BlockCommanderDamage = false
 	c.CrackBackCommanderDamage = false
 	c.BlockNextAttack = false
+	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false

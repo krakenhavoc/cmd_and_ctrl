@@ -431,6 +431,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.DamageDefender != 0 {
 			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
+		if p.HalvesLife {
+			fail("sets HalvesLife without Fires — it is what one firing of a combat_damage_to_player row does (#6791)")
+		}
 		return
 	}
 	if slot != PurposeOnTriggered {
@@ -456,6 +459,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
 		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")
+	}
+	if p.HalvesLife && p.Fires != game.FiresCombatDamageToPlayer {
+		fail("sets HalvesLife on a row that does not fire on its source dealing combat damage to a player (#6791)")
 	}
 	if (p.AttackersAtLeast > 0) != (p.Fires == game.FiresPlayerAttacks) {
 		fail("sets AttackersAtLeast without Fires player_attacks, or player_attacks without AttackersAtLeast — the row fires on an attack of that many creatures (#6922)")
