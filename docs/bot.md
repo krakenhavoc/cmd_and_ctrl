@@ -7879,6 +7879,48 @@ open. `BaselineConfig()` turns it off; `heuristic-noopenfree` seats
 today's heuristic with it off. The measurement is in
 [bot-testing.md](bot-testing.md#free-damage-at-an-open-seat-6795-s75).
 
+### An attack that bounces off a blocker (#6795, S75)
+
+An attack **bounces off** when the defender can block it with a creature
+that survives the block and does not kill the attacker: nothing dies and
+no damage gets through. `Config.AttackFreeBlocks` prices it at nothing,
+so Y'shtola 2/4 into a lone 2/3 was passed (#6795's w112). The owner
+decided on 2026-12-21 to narrow that without removing it:
+
+- **Vigilance and no downside: attack.** It costs no blocker, the
+  defender may choose not to block, and it has to respect a trick.
+- **Attack triggers with value: count that value.**
+- **Neither: no value.** Without vigilance it only costs a blocker.
+
+With `Config.AttackBounceOff` (on, `attack_bounce_off.go`):
+
+- A bounce-off needs a free blocker that survives without killing the
+  attacker, and no blocker that kills it, alone or with every other
+  blocker at the seat (a double block). A menace attacker is never one.
+- A vigilant bounce-off with no downside is worth 0.10. A downside is any
+  cost on the attack move (a tax, life, an exert), an opponent's
+  attack-count trigger that fires (Aurelia), an opponent's trigger
+  labelled for a creature that "attacks you", or a "sacrifice" trigger
+  on the attacker itself (Runaway Carriage, Morkrut Necropod, Rotting
+  Giant). The last two are read off the row's label, because the wire
+  declares no purpose for them.
+- The bot's attack triggers are priced on every attack it prices one at
+  a time, a bounce-off or not, because they fire whichever seat is
+  attacked: the attacker's `self_attacks` rows, a saddled Mount's
+  `saddled_attacks` rows, the bot's `creature_attacks` rows, its
+  `you_attack` rows on the first attacker and its own `player_attacks`
+  rows at their count, one firing each (`firingValue` and the bodies of
+  declared tokens, as a saddle prices its payoff). Nothing is counted
+  twice: Hellrider's `damage_defender` stays `pingPrice`'s, and a team
+  pump stays the kill and crack-back checks'.
+- Like an attack at an open seat, the best bounce-off attack above zero
+  with no downside is sent when no attack clears `PassThreshold`.
+
+The keep-home price is unchanged (#6652). `BaselineConfig()` turns it
+off; `heuristic-nobounceoff` seats today's heuristic with it off. The
+measurement is in
+[bot-testing.md](bot-testing.md#attacks-that-bounce-off-a-blocker-6795-s75).
+
 ### An attack at a planeswalker (#6633, S75)
 
 The enumerator offers an attack at every planeswalker an opponent

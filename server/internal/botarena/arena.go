@@ -2106,6 +2106,13 @@ const VariantNoOpenFree = "noopenfree"
 // NoOpenFreeContestant is an arena name only.
 const NoOpenFreeContestant = string(tiers.Heuristic) + "-" + VariantNoOpenFree
 
+// VariantNoBounceOff is today's heuristic pricing an attack that bounces off a blocker at nothing, its attack triggers
+// uncounted, as before #6795's bounce-off price (Config.AttackBounceOff false), seated as `heuristic-nobounceoff`.
+const VariantNoBounceOff = "nobounceoff"
+
+// NoBounceOffContestant is an arena name only.
+const NoBounceOffContestant = string(tiers.Heuristic) + "-" + VariantNoBounceOff
+
 // VariantInstantCounterBar is today's heuristic holding a counter at a spell aimed at it to InstantThreshold, as before
 // #6657's bar (Config.CounterBarAtMe false), seated as `heuristic-instantcounterbar`.
 const VariantInstantCounterBar = "instantcounterbar"
@@ -2477,6 +2484,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
+// `heuristic-nobounceoff` (#6795) is one too.
 // `heuristic-nosaddleattacks` (#6851) is one too.
 // `heuristic-nopingprice` (#6868) is one too.
 // `heuristic-noexiledsacrifice` (#6850) is one too.
@@ -3020,6 +3028,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSaddleAttacks}, nil
 	case NoOpenFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpenFree}, nil
+	case NoBounceOffContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBounceOff}, nil
 	case InstantCounterBarContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantCounterBar}, nil
 	case NoNinjutsuContestant:
@@ -3553,7 +3563,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSaddleAttacks:
 		return true
-	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard, VariantFlatPrecons3:
+	case VariantNoOpenFree, VariantNoBounceOff, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard, VariantFlatPrecons3:
 		return true
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
 		return true
@@ -5093,6 +5103,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOpenFree:
 		h := heuristic.DefaultConfig()
 		h.AttackOpenFree = false
+		opt.Heuristic = &h
+	case VariantNoBounceOff:
+		h := heuristic.DefaultConfig()
+		h.AttackBounceOff = false
 		opt.Heuristic = &h
 	case VariantInstantCounterBar:
 		h := heuristic.DefaultConfig()
