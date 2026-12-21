@@ -3402,6 +3402,17 @@ chose nothing 8 of 8 times in round 13's games. The prompt carries no
 purpose, so its wording is the signal; `free_face_up_bot_test.go` pins it.
 `heuristic-nofreefaceup` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PricePlayFreePicks` (`free_play_pick.go`, #6764), a
+choose_cards pick that declares `choose_destination: "play_free_exile"`
+(`game.ChoosePlayFreeFromExile`: Evercoat Ursine's "you may play one of
+the exiled cards without paying its mana cost") is priced as the play: a
+land by `putGain` when the bot has a land drop left (the engine skips it
+otherwise), any other card by what it resolves into for no mana
+(`resolvedValueFor`), as a free cast from hand is. Choosing nothing is 0.
+Every answer took choose_cards' flat price before, so the Ursine chose
+nothing 7 of 7 times in round 12's games. `heuristic-noplayfree` turns it
+off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is
