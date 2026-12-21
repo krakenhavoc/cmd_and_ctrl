@@ -999,6 +999,13 @@ type Config struct {
 	// (#6920, draw_punisher.go): Sheoldred, the Apocalypse's 2. Off (the
 	// zero value) prices a draw by its cards alone.
 	PriceDrawPunishers bool
+	// PriceSacrificePunishers charges each permanent a move sacrifices
+	// (Treasures its payment cracks included) the poison its opponents'
+	// declared per-sacrifice punishers give the bot, and refuses a move
+	// that reaches ten counters (#7023, sacrifice_punisher.go): Bloodroot
+	// Apothecary's 2 for a noncreature token. Off (the zero value) prices
+	// a sacrifice by the permanent alone.
+	PriceSacrificePunishers bool
 	// LifelinkTeamDrain prices a lifelink grant on the bot's attackers
 	// once they are declared by the damage each deals (blocked or not),
 	// as life at the bot's life price, plus what the bot's declared
@@ -3169,8 +3176,10 @@ func DefaultConfig() Config {
 		IdleLateRocks:        true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
-		PlanWeighTaxes:     true,
-		PlanHoldInstants:   true,
+		// #7023: a token sacrificed under Bloodroot Apothecary costs 2 poison.
+		PriceSacrificePunishers: true,
+		PlanWeighTaxes:          true,
+		PlanHoldInstants:        true,
 		// #6713: a card for an opponent is not worth Mystic Remora's {4},
 		// and Ripples of Undeath's 3 life is read from its question.
 		TaxManaPerCard: taxManaPerCard,
@@ -4012,6 +4021,7 @@ func BaselineConfig() Config {
 	c.ReadPromptLife = false
 	c.PlanHoldInstants = false
 	c.PriceDrawPunishers = false
+	c.PriceSacrificePunishers = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false

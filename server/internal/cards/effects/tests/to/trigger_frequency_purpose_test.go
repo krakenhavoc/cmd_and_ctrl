@@ -53,6 +53,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
 		// #6791: the player its hit damages loses half their life.
 		{"ee82947d-1cf0-4c53-84d4-81f81c6201ee", "Shredder, Shadow Master", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}}},
+		// #7023: two poison to the opponent who sacrificed a noncreature token.
+		{"09ecb8df-2a17-4e5a-814c-474bce54794d", "Bloodroot Apothecary", []game.Purpose{
+			{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true},
+		}},
 	} {
 		got := rows(c.oracle, c.name)
 		if len(got) != len(c.want) {
@@ -117,6 +121,10 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
 		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
 		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},
+		{"the sacrificer's poison", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true}, ""},
+		{"the sacrificer's poison on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, SacrificerPoison: 2}, "does not fire on an opponent sacrificing"},
+		{"the sacrificer's poison without fires", effects.PurposeOnTriggered, game.Purpose{SacrificerPoison: 2}, "without Fires opponent_sacrifice"},
+		{"a sacrifice that does nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificedNoncreatureToken: true}, "declares nothing one firing does"},
 		{"a ping per attacker", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1}, ""},
 		{"a ping per attacker on its own attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageDefender: 1}, "does not fire on each creature"},
 		{"a ping without fires", effects.PurposeOnTriggered, game.Purpose{DamageDefender: 1}, "without Fires"},

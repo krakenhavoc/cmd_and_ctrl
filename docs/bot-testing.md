@@ -9238,3 +9238,32 @@ wide tables hold mardu-vampires (Cordial Vampire) and golgari-reanimator
 
 The games cannot tell the change from noise. It is kept for the judged
 decision it fixes, with no change against the pin.
+
+## Sacrifices under an opponent's Bloodroot Apothecary (#7023, S75)
+
+With `PriceSacrificePunishers` each permanent a move sacrifices, and each
+Treasure its payment cracks, costs the poison an opponent's
+`opponent_sacrifice` row gives (`sacrifice_punisher.go`), and a move that
+reaches ten counters is refused. `sacrifice_punisher_test.go` pins 54000 B
+turn 28: at 34 life and 8 poison the Blood token's draw is a pass
+(`heuristic-nosacpunishers` cracks it), a cast the lands pay is priced as
+without the Apothecary, one that needs the Treasure is charged its two
+counters, and at 8 poison it is refused.
+
+Develop `4d39eb5f7` plus this change, 2026-12-21 UTC, the `work/s82-cards`
+dump with its 35 `reversible_card` printings flattened, lockstep, rotation,
+turn budget 60:
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head, `--baseline heuristic-nosacpunishers` | precon blc (the Apothecary's table) | 91000–91023 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0 | none: 24 split |
+| head to head, the same | precon blc | 91024–91119 | 192 | 95 / 97, 49.5% (42.5–56.5), Elo −4 (−53 to +45) | 1 current, 2 baseline, 93 split |
+| the issue's deal against the pin | precon blc | 54000 | 2 | 1 / 1; `heuristic-nosacpunishers` 0 / 2, as filed | the swapped seating flips to current |
+| against the pin, this change | mixed M1–M8 | 93000–93003 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11 | 5 current, 4 pinned, 23 split |
+| against the pin, develop (`heuristic-nosacpunishers`), same deals | mixed M1–M8 | 93000–93003 | 64 | 33 / 31, every game the same | the same |
+
+Strength suite: 915 of 1038, the same as develop, no new miss. The window is
+rare (one deck holds the Apothecary), so the games cannot tell; the change
+is kept for the game it stops throwing away. The auto-tapper already spends
+a source that sacrifices itself last (`autotap.go` `lastResort`), so a
+Treasure is cracked only when nothing else pays.

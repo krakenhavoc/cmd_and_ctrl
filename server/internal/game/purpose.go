@@ -367,6 +367,15 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
+	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
+	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
+	SacrificerPoison int
+	// SacrificedNoncreatureToken: an opponent_sacrifice row fires only
+	// for a noncreature token (#7023: Bloodroot Apothecary's "an opponent
+	// sacrifices a noncreature token"). False is any permanent. Refused
+	// unless Fires is opponent_sacrifice.
+	SacrificedNoncreatureToken bool
 
 	// The fields below were added for exert (ADR 0130 §9 and its
 	// amendment of 2026-10-07). The heuristic reads them on a row the
@@ -859,12 +868,19 @@ const (
 	// are what one firing puts on its controller's creatures of
 	// TeamSubtype; the bot prices a copy of the trigger by them.
 	FiresYourCombat TriggerFrequency = "your_combat"
+	// FiresOpponentSacrifice: once for each permanent an opponent of its
+	// controller sacrifices (#7023; Bloodroot Apothecary's "whenever an
+	// opponent sacrifices a noncreature token, that player gets two
+	// poison counters"). The row's SacrificerPoison is what one firing
+	// gives the opponent who sacrificed; the bot charges an opponent's
+	// into each sacrifice its own moves make.
+	FiresOpponentSacrifice TriggerFrequency = "opponent_sacrifice"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice:
 		return true
 	}
 	return false
@@ -1695,8 +1711,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
+	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
+		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 	}
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
