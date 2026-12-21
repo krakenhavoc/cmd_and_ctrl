@@ -418,6 +418,14 @@ const VariantNoKillMana = "nokillmana"
 // NoKillManaContestant is an arena name only.
 const NoKillManaContestant = string(tiers.Heuristic) + "-" + VariantNoKillMana
 
+// VariantNoFreeFaceUp prices a free "you may turn a permanent you control
+// face up" prompt flat, as before #6764's Config.PriceFreeFaceUp, seated
+// as `heuristic-nofreefaceup`.
+const VariantNoFreeFaceUp = "nofreefaceup"
+
+// NoFreeFaceUpContestant is an arena name only.
+const NoFreeFaceUpContestant = string(tiers.Heuristic) + "-" + VariantNoFreeFaceUp
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -2304,6 +2312,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleEquipment}, nil
 	case NoTaxReliefContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxRelief}, nil
+	case NoFreeFaceUpContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeFaceUp}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -2936,6 +2946,8 @@ func knownVariant(v string) bool {
 	case VariantNoOthersOnly:
 		return true
 	case VariantPinned:
+		return true
+	case VariantNoFreeFaceUp:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
@@ -4592,6 +4604,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoNinjutsu:
 		h := heuristic.DefaultConfig()
 		h.PriceNinjutsu = false
+		opt.Heuristic = &h
+	case VariantNoFreeFaceUp:
+		h := heuristic.DefaultConfig()
+		h.PriceFreeFaceUp = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
