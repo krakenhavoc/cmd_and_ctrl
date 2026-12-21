@@ -845,6 +845,13 @@ type Config struct {
 	// `heuristic-landfloorall`, which give every land the floor below
 	// seven sources.
 	LandFloorCountsHand bool
+	// RockCoversLand counts a mana rock in hand that the bot's sources
+	// already cast toward LandFloorCountsHand's RampWantCap, as a land in
+	// hand counts (surplus_land.go, #6768): at six lands with Talisman of
+	// Creativity in hand, a Mountain is a surplus land, not the seventh
+	// source. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-rocksnoland`.
+	RockCoversLand bool
 	// PricePutsFromHand prices a choose_cards prompt that puts the card
 	// it names from the bot's hand onto the battlefield (#2680,
 	// puts.go): Uro's land, Eureka Moment, Growth Spiral, the
@@ -3074,6 +3081,8 @@ func DefaultConfig() Config {
 		DiscardLandFloor:    2.50,
 		// #6768: a surplus land is not kept over a spell.
 		LandFloorCountsHand: true,
+		// #6768: a castable rock in hand is a source toward the cap.
+		RockCoversLand:      true,
 		PlanTurnMana:        true,
 		PlanMaxCards:        10,
 		PlanLandDropsAsRamp: true,
@@ -3985,6 +3994,7 @@ func BaselineConfig() Config {
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false
+	c.RockCoversLand = false
 	c.DeathDrains = false
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
