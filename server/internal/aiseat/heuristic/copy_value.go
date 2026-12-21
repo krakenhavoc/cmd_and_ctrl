@@ -57,12 +57,42 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 	if it == nil || it.Kind == "spell" {
 		return 0, false
 	}
+	pv := st.stackAbilityPurpose(it)
 	var ps purposeSet
-	ps.add(st.stackAbilityPurpose(it))
+	ps.add(pv)
+	team, teamOK := p.copiedTeamCountersValue(st, it, pv)
 	if !p.purposePriced(ps) {
+		if teamOK {
+			return team, true
+		}
 		return 0, false
 	}
-	return max(0, p.purposeValue(st, ps, it.XValue, nil, false)), true
+	return max(0, p.purposeValue(st, ps, it.XValue, nil, false)+team), true
+}
+
+// copiedTeamCountersValue is #6809's Config.PriceCopiedTeamCounters: a
+// copy of a triggered row that puts +1/+1 counters on each creature of
+// TeamSubtype its controller controls (Hakbal of the Surging Soul's
+// combat explore, declared `team_counters` 1 on each Merfolk) is worth
+// those counters, one per such creature of the bot's times its counter
+// doublers, at the weights teamCountersPutValue prices Leyline of
+// Abundance's at. A copy that reaches no creature is worth nothing.
+// False when the switch is off, the item is not the bot's, or its row
+// declares no team counters: such a row's purpose prices nothing here,
+// so the copy kept the flat ActivateBase and Strionic Resonator never
+// copied Hakbal (judged-5316555a-1023-s1).
+func (p *Policy) copiedTeamCountersValue(st *state, it *protocol.StackItemView, pv *protocol.PurposeView) (float64, bool) {
+	if !p.cfg.PriceCopiedTeamCounters || it == nil || pv == nil || pv.TeamCounters <= 0 || it.Controller != st.me {
+		return 0, false
+	}
+	sub := strings.ToLower(pv.TeamSubtype)
+	n := 0
+	for _, b := range st.bf {
+		if b.Controller == st.me && isCreature(b) && !b.CantHaveCounters && (sub == "" || hasSubtypeWord(b, sub)) {
+			n++
+		}
+	}
+	return float64(n*pv.TeamCounters*st.counterMultiplier()) * (st.w.Power + st.w.Toughness), true
 }
 
 // stackItem is the stack item with id, nil if there is none.

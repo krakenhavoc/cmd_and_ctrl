@@ -1128,6 +1128,15 @@ const VariantNoEngines9 = "noengines9"
 // NoEngines9Contestant is an arena name only.
 const NoEngines9Contestant = string(tiers.Heuristic) + "-" + VariantNoEngines9
 
+// VariantNoEngines10 is today's heuristic pricing a copy of Hakbal of the
+// Surging Soul's combat explore at nothing, as before #6809's last
+// Strionic Resonator window (Config.PriceCopiedTeamCounters false),
+// seated as `heuristic-noengines10`.
+const VariantNoEngines10 = "noengines10"
+
+// NoEngines10Contestant is an arena name only.
+const NoEngines10Contestant = string(tiers.Heuristic) + "-" + VariantNoEngines10
+
 // VariantNoWalkerAttacks is today's heuristic never attacking a
 // planeswalker, as before #6633 (Config.AttackPlaneswalkers
 // false), seated as `heuristic-nowalkerattacks`.
@@ -2452,6 +2461,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines8}, nil
 	case NoEngines9Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines9}, nil
+	case NoEngines10Contestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines10}, nil
 	case HoldLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldLand}, nil
 	case CastBeforeFetchContestant:
@@ -2998,6 +3009,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines8:
 		return true
 	case VariantNoEngines9:
+		return true
+	case VariantNoEngines10:
 		return true
 	case VariantHoldLand, VariantXBeforeLand:
 		return true
@@ -4219,6 +4232,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.SacrificeSurplusLands = false
 		h.PriceSelfEvasion = false
 		h.PricePlusMinusX = false
+		opt.Heuristic = &h
+	case VariantNoEngines10:
+		h := heuristic.DefaultConfig()
+		h.PriceCopiedTeamCounters = false
 		opt.Heuristic = &h
 	case VariantHoldLand:
 		h := heuristic.DefaultConfig()

@@ -35,8 +35,13 @@ func init() {
 		Name:         "Hakbal of the Surging Soul",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtBeginningOfYourCombat("Hakbal of the Surging Soul — each Merfolk creature you control explores",
-				hakbalEachMerfolkExplores),
+			// #6809: what one firing does, declared for a bot's price of
+			// a copy (Strionic Resonator): a +1/+1 counter on each
+			// Merfolk. An explore that reveals a land puts that land in
+			// hand instead, a card worth at least the counter, so the
+			// counter is the floor of either outcome.
+			effects.TriggerWithPurpose(effects.AtBeginningOfYourCombat("Hakbal of the Surging Soul — each Merfolk creature you control explores",
+				hakbalEachMerfolkExplores), game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 1, TeamSubtype: "Merfolk"}),
 			effects.WheneverThisAttacks("Hakbal of the Surging Soul — you may put a land card from your hand onto the battlefield. If you don't, draw a card",
 				hakbalLandOrDraw),
 		},
