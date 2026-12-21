@@ -2075,6 +2075,23 @@ const VariantAnswersTriggers = "answerstriggers"
 // AnswersTriggersContestant is an arena name only.
 const AnswersTriggersContestant = string(tiers.Heuristic) + "-" + VariantAnswersTriggers
 
+// VariantNoStackSweeps is today's heuristic pricing removal at a
+// permanent a declared sweep on the stack already takes at its full
+// value, as before #7070 (Config.PriceStackSweeps false), seated as
+// `heuristic-nostacksweeps`.
+const VariantNoStackSweeps = "nostacksweeps"
+
+// NoStackSweepsContestant is an arena name only.
+const NoStackSweepsContestant = string(tiers.Heuristic) + "-" + VariantNoStackSweeps
+
+// VariantNoOpponentAmps is today's heuristic pricing removal at an
+// opponent's damage amplifier by its body alone, as before #7073
+// (Config.PriceOpponentAmps false), seated as `heuristic-noopponentamps`.
+const VariantNoOpponentAmps = "noopponentamps"
+
+// NoOpponentAmpsContestant is an arena name only.
+const NoOpponentAmpsContestant = string(tiers.Heuristic) + "-" + VariantNoOpponentAmps
+
 // VariantNoAttackPumps is today's heuristic with the crack-back blind to
 // an opponent's attack-trigger team pump (Goreclaw's), as before #6608's
 // second slice (Config.CrackBackAttackPumps false), seated as
@@ -2313,6 +2330,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-upkeepactivations` (#6700) is one too.
 // `heuristic-answerstriggers` (#6719) is one too.
 // `heuristic-castonownstack` (#6696) is one too.
+// `heuristic-nostacksweeps` (#7070) and `heuristic-noopponentamps` (#7073) are too.
 // `heuristic-castonownfetch` (#7015) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
@@ -2779,6 +2797,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case AnswersTriggersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAnswersTriggers}, nil
+	case NoStackSweepsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackSweeps}, nil
+	case NoOpponentAmpsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpponentAmps}, nil
 	case CastOnOwnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastOnOwnStack}, nil
 	case CastOnOwnFetchContestant:
@@ -3321,6 +3343,8 @@ func knownVariant(v string) bool {
 	case VariantAnswersTriggers:
 		return true
 	case VariantCastOnOwnStack:
+		return true
+	case VariantNoStackSweeps, VariantNoOpponentAmps:
 		return true
 	case VariantCastOnOwnFetch:
 		return true
@@ -4708,6 +4732,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAnswersTriggers:
 		h := heuristic.DefaultConfig()
 		h.WaitPastTriggers = false
+		opt.Heuristic = &h
+	case VariantNoStackSweeps:
+		h := heuristic.DefaultConfig()
+		h.PriceStackSweeps = false
+		opt.Heuristic = &h
+	case VariantNoOpponentAmps:
+		h := heuristic.DefaultConfig()
+		h.PriceOpponentAmps = false
 		opt.Heuristic = &h
 	case VariantCastOnOwnStack:
 		h := heuristic.DefaultConfig()
