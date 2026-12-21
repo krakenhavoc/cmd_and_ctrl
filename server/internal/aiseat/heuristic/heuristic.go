@@ -1237,6 +1237,14 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobestpick`.
 	KeepBestPick bool
+	// BestPickInCombat extends KeepBestPick to a pick released because it
+	// attacks the bot: the card goes at its best held pick when that pick
+	// is worth more than HeldPickMargin above the attacker's price plus
+	// the life its damage costs this combat (held_pick.go, #6767). Off,
+	// an attacker at the bot is always answered, as #6800 had it. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-attackerpick`.
+	BestPickInCombat bool
 	// RemovalByThreat prices a removal pick by the threat its controller
 	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
 	// goes to the table threat model's leader, and an opposing commander
@@ -3098,6 +3106,8 @@ func DefaultConfig() Config {
 		// #6767: one removal card, its best pick held, is not spent on a
 		// weaker one now.
 		KeepBestPick: true,
+		// #6767: an attacker's release is weighed against the best pick.
+		BestPickInCombat: true,
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
@@ -3854,6 +3864,7 @@ func BaselineConfig() Config {
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
+	c.BestPickInCombat = false
 	c.RemovalByThreat = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false

@@ -81,13 +81,13 @@ func TestRemovalGoesAtItsBestPickWhenTheHoldLetsGo(t *testing.T) {
 	}
 }
 
-// A weaker pick attacking the bot is answered now: removing it saves
-// this combat's damage, which its price does not count.
-func TestRemovalAtAnAttackerIsNotHeldForABetterPick(t *testing.T) {
-	bear := creature(cardID(3), 1, "Bear", 2, 2, func(c *protocol.CardView) {
-		c.AttackingTarget = seatID(0).String()
-		c.AttackingTargetKind = "player"
-	})
+// attackerTable: an opponent's declare-attackers step. Seat 1 attacks
+// the bot (on 40) with `atk`; its 6/6 flying Dragon stays home, held for
+// a later window. The bot holds Mortify.
+func attackerTable(t *testing.T, atk protocol.CardView) aiseat.Input {
+	t.Helper()
+	atk.AttackingTarget = seatID(0).String()
+	atk.AttackingTargetKind = "player"
 	mine := cardID(20)
 	dragon := creature(cardID(1), 1, "Dragon", 6, 6, func(c *protocol.CardView) {
 		c.ManaCost = "{4}{R}{R}"
@@ -95,16 +95,52 @@ func TestRemovalAtAnAttackerIsNotHeldForABetterPick(t *testing.T) {
 	})
 	v := newView(
 		[]protocol.PlayerView{newSeat(0, withHand(myMortify(mine))), newSeat(1), newSeat(2)},
-		withBattlefield(append([]protocol.CardView{dragon, bear}, manaLands(3, 0, 100)...)...),
+		withBattlefield(append([]protocol.CardView{dragon, atk}, manaLands(3, 0, 100)...)...),
 		withTurn(9, 1, "declare_attackers"),
 	)
 	v.Turn.PriorityHolder = 0
-	in := input(0, v, passMove(0),
+	return input(0, v, passMove(0),
 		castMove(t, 0, mine, "Mortify the Dragon", cardTarget(dragon.InstanceID)),
-		castMove(t, 0, mine, "Mortify the Bear", cardTarget(bear.InstanceID)))
+		castMove(t, 0, mine, "Mortify the "+atk.Name, cardTarget(atk.InstanceID)))
+}
+
+func noAttackerPick() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.BestPickInCombat = false
+	return heuristic.NewWithConfig(c)
+}
+
+// judged16 (#3615): Deadly Rollick at a 1/1 Plant attacking (+2.68) with
+// Avenger of Zendikar at home (+51.50). A small attacker at a healthy bot
+// is worth less than the card's best pick plus the life it saves, so the
+// card goes at the best pick.
+func TestRemovalAtASmallAttackerGoesAtTheBestPick(t *testing.T) {
+	in := attackerTable(t, creature(cardID(3), 1, "Plant", 1, 1))
+	if got := chose(t, in, decide(t, noAttackerPick(), in)); got != "Mortify the Plant" {
+		t.Fatalf("without BestPickInCombat the heuristic chose %q, want the Plant: the test shows nothing", got)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Mortify the Dragon" || !strings.Contains(d.Reason, "best pick") {
+		t.Errorf("chose %q (%q), want the Dragon at the card's best pick", got, d.Reason)
+	}
+}
+
+// An attacker priced near the best pick is still answered now: removing
+// it saves this combat's damage, which its price does not count.
+func TestRemovalAtABigAttackerIsNotHeldForABetterPick(t *testing.T) {
+	in := attackerTable(t, creature(cardID(3), 1, "Wurm", 6, 6))
 	on, off := chose(t, in, decide(t, heuristic.New(), in)), chose(t, in, decide(t, noBestPick(), in))
-	if on != off {
-		t.Errorf("an attacker at the bot: chose %q with KeepBestPick, %q without", on, off)
+	if on != off || on != "Mortify the Wurm" {
+		t.Errorf("a 6/6 attacker at the bot: chose %q with KeepBestPick, %q without; want the Wurm", on, off)
+	}
+}
+
+// An attack that kills the bot as it stands is answered at the attacker.
+func TestRemovalAtALethalAttackerIsNotMoved(t *testing.T) {
+	in := attackerTable(t, creature(cardID(3), 1, "Plant", 1, 1))
+	in.View.Seats[0].Life = 1
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Mortify the Plant" {
+		t.Errorf("at 1 life facing a 1/1: chose %q, want the Plant", got)
 	}
 }
 
@@ -114,5 +150,8 @@ func TestBaselineDoesNotKeepBestPick(t *testing.T) {
 	}
 	if !heuristic.DefaultConfig().KeepBestPick {
 		t.Error("DefaultConfig does not keep the best pick (#6767)")
+	}
+	if heuristic.BaselineConfig().BestPickInCombat || !heuristic.DefaultConfig().BestPickInCombat {
+		t.Error("BestPickInCombat is on in DefaultConfig and off in BaselineConfig (#6767)")
 	}
 }

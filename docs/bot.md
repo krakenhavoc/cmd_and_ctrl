@@ -4155,10 +4155,25 @@ single move, or the plan's first) casts a card at a pick priced more than
 `HeldPickMargin` (1.0) below the card's best held pick, it casts the card
 at that pick instead. The card is spent now either way. Holding it for the
 better pick instead was measured first and lost games: a held answer often
-never fires (#6770). A pick in combat against the bot is left alone:
+never fires (#6770). A pick in combat against the bot was left alone:
 removing an attacker now saves this combat's damage, which its price does
 not count. `BaselineConfig()` turns it off; `heuristic-nobestpick` seats
-today's heuristic without it. The measurement is in
+today's heuristic without it.
+
+That left the same split on the opponents' turns, where the hold releases
+an attacker: #3615's judged16 round found 63 windows in 52 games, nearly
+all in an opponent's declare-attackers step (Deadly Rollick at a 1/1 Plant
+at +2.68 with Avenger of Zendikar at home at +51.50; Swords to Plowshares
+at a 2/4 at +4.52 over a 12/12 Ghalta at +18.19). With
+`Config.BestPickInCombat` (on, `held_pick.go`'s `attackerSaved`), a pick
+attacking the bot is weighed too: its price plus what its combat damage
+costs the bot (the life curve at everything attacking the bot, or its
+commander-damage track when that costs more). The card moves to its best
+held pick only when that pick is worth more than `HeldPickMargin` above
+that sum and at least `InCombatPickRatio` (2) times it. A lethal attack, a
+blocker and an attacker at one of the bot's permanents are answered as
+before. `heuristic-attackerpick` turns it off. Position:
+`held-pick-7902cea1-883-s0`. The measurement is in
 [bot-testing.md](bot-testing.md#lost-games-on-the-standard-tables-3615-round-11-s75).
 
 ### Removal priced by the threat to the bot (#6719, #6660, S75)
