@@ -2103,6 +2103,37 @@ power-only pump in declare blockers once the viewer blocks.
 without the change. Server-side only: the browser and the MCP seat read
 `answers_now` and keep no copy of the window.
 
+### Amendment of 2026-12-21 (#7109): "this creature can't be blocked" matches only before blocks, on its own attacker
+
+**Problem.** Ghostly Pilferer's "Discard a card: This creature can't be
+blocked this turn." declares `combat_grant`, which matches every combat
+that involves the viewer: declare attackers when the viewer attacks or is
+attacked, and declare blockers and the first-strike damage step while a
+creature of the viewer's attacks or blocks. Evasion is checked as blockers
+are declared (CR 509.1b), and a blocked creature stays blocked
+(CR 509.1h), so after blocks the grant changes nothing; and it is a grant
+to its own creature, so it changes nothing while that creature isn't
+attacking. In the passaudit5 games (216 games, develop `fcce33b6a`) the
+row held 92 matched stops where the heuristic did nothing.
+
+**The rule.** For an activated row whose only grant is "this creature
+can't be blocked" (a pump of its own source with `CantBeBlocked` and no
+power, toughness, keyword, counters, team pump or targeted pump;
+`evasionOnlyGrant`), the `combat_grant` kind matches only in declare
+attackers while the row's source is attacking. Its other declared kinds
+keep their own matches.
+
+**Given up.** Nothing: after blocks the grant does nothing, and a
+creature that isn't attacking can still be granted it in the declare
+attackers step of a combat it attacks in (an extra combat included),
+where the row still matches. A grant that adds a
+keyword (first strike, flying), power or toughness, a cast, and a targeted
+grant are unchanged.
+
+**Tests.** `TestAnswersNowEvasionOnlyGrantMatchesOnlyBeforeBlocksOnItsAttacker`
+and `TestAnswersNowGhostlyPilfererAfterBlocks` (internal/legal) fail
+without the change. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

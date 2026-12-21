@@ -1403,9 +1403,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// the seat has an unblocked attacker.
 									// #7077: and a pump that raises only
 									// power matches only where power counts.
+									// #7109: and "can't be blocked" only
+									// while its creature attacks, before blocks.
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 										e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
-											e.answerWindow().activationVerdict(ab.Purpose, targetsStack,
+											e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
 												selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
