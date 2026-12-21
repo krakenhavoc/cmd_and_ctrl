@@ -45,7 +45,7 @@ func (p *Policy) trimLethalPush(st *state, push map[string]bool) (secured map[st
 	}
 	secured = map[string]bool{}
 	for _, o := range st.opps {
-		if committedKill(st, o) || p.trackKill(st, o, committedAttackers(st, o)) {
+		if committedKill(st, o) || p.trackKill(st, o, st.withActivatedPumps(committedAttackers(st, o))) {
 			secured[o.ID] = true
 			delete(push, o.ID)
 		}
@@ -144,7 +144,8 @@ func committedPower(st *state, def *SeatEval) int {
 	if len(attackers) == 0 {
 		return 0
 	}
-	return unblockedPower(st, def.ID, attackers, defenderBlockers(st, def.ID))
+	// #7058: with the activated team pumps still to be paid for.
+	return unblockedPower(st, def.ID, st.withActivatedPumps(attackers), defenderBlockers(st, def.ID))
 }
 
 // committedAttackers is the bot's creatures already attacking def.

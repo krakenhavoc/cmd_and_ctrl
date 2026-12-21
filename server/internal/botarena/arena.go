@@ -1739,6 +1739,15 @@ const VariantNoFreeBeforeHold = "nofreebeforehold"
 // NoFreeBeforeHoldContestant is an arena name only.
 const NoFreeBeforeHoldContestant = string(tiers.Heuristic) + "-" + VariantNoFreeBeforeHold
 
+// VariantNoActivatedPumps is today's heuristic leaving its own activated
+// team pump, Purphoros's {2}{R}, out of the all-in kill check, as before
+// #7058 (Config.ActivatedPumpsInKill false), seated as
+// `heuristic-noactivatedpumps`.
+const VariantNoActivatedPumps = "noactivatedpumps"
+
+// NoActivatedPumpsContestant is an arena name only.
+const NoActivatedPumpsContestant = string(tiers.Heuristic) + "-" + VariantNoActivatedPumps
+
 // VariantNoEnterRemoval is today's heuristic pricing a creature without
 // its enters trigger's removal, as before #7040
 // (Config.PriceEnterRemoval false), seated as `heuristic-noenterremoval`.
@@ -2836,6 +2845,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeBeforeHold}, nil
 	case NoEnterRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnterRemoval}, nil
+	case NoActivatedPumpsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoActivatedPumps}, nil
 	case FreeDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case NoGrowthContestant:
@@ -3386,6 +3397,8 @@ func knownVariant(v string) bool {
 	case VariantNoFreeBeforeHold:
 		return true
 	case VariantNoEnterRemoval:
+		return true
+	case VariantNoActivatedPumps:
 		return true
 	case VariantFreeDamage:
 		return true
@@ -4777,6 +4790,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEnterRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceEnterRemoval = false
+		opt.Heuristic = &h
+	case VariantNoActivatedPumps:
+		h := heuristic.DefaultConfig()
+		h.ActivatedPumpsInKill = false
 		opt.Heuristic = &h
 	case VariantFreeDamage:
 		h := heuristic.DefaultConfig()

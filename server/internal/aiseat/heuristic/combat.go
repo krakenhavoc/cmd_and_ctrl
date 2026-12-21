@@ -662,6 +662,9 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 			attackers = grownByAttackTokens(attackers, st.attackTokensMade())
 		}
 	}
+	// #7058: the activated team pumps its open mana pays for
+	// (activated_pumps_kill.go).
+	attackers = st.withActivatedPumps(attackers)
 	// #6728: commander damage and poison kill a seat this turn too
 	// (kill_tracks.go), whatever its life.
 	if p.trackKill(st, def, attackers) {

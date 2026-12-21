@@ -2,7 +2,6 @@ package heuristic
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -193,28 +192,7 @@ func (st *state) nextSwing() []*protocol.CardView {
 	if len(out) == 0 {
 		return nil
 	}
-	var pump *protocol.PumpView
-	cost := 0
-	for i := range st.view.Battlefield.Cards {
-		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me {
-			continue
-		}
-		for j := range c.ActivatedAbilities {
-			ab := &c.ActivatedAbilities[j]
-			if ab.Purpose == nil || ab.Purpose.TeamPump == nil || ab.Purpose.TeamPumpPerCreature || ab.TapCost ||
-				ab.ManaCost == "" || strings.Contains(ab.ManaCost, "X") {
-				continue
-			}
-			mv := parseManaCost(ab.ManaCost, 0).total()
-			if mv <= 0 {
-				continue
-			}
-			if pump == nil || mv < cost {
-				pump, cost = ab.Purpose.TeamPump, mv
-			}
-		}
-	}
+	pump, cost := st.cheapestTeamPump()
 	if pump == nil {
 		return out
 	}
