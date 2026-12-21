@@ -82,6 +82,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if refuse {
 		return suicideValue, "would pay its last life"
 	}
+	// #7117 (life_proxy.go): a declared payoff takes no life proxy, and
+	// the life is charged inside the biggest attack coming.
+	c -= p.declaredLifeCharge(st, m)
 	// #7023 (sacrifice_punisher.go): the poison an opponent's Bloodroot
 	// Apothecary gives for each token the move sacrifices.
 	if n := p.moveSacrificePoison(st, m); n > 0 {

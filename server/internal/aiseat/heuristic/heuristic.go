@@ -2694,6 +2694,18 @@ type Config struct {
 	// ability stops being worth it. Griselbrand at 40 draws seven;
 	// Griselbrand at 12 does not.
 	LifePayoff float64
+	// LifeProxyUndeclaredOnly withholds LifePayoff from the life an
+	// activation pays when its row's purpose already prices the payoff
+	// (a draw, a token): the life is a cost only (life_proxy.go, #7117).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-lifeproxy`.
+	LifeProxyUndeclaredOnly bool
+	// LifeChargeReadsAttack charges the life such a row pays at
+	// LifeCostValue from the bot's life less the biggest attack one
+	// opponent can make, when that is dearer (life_proxy.go, #7117). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-lifeproxy`.
+	LifeChargeReadsAttack bool
 	// LifeFloor is the life total a move's cost may never take the
 	// bot below. One: the seat may spend itself to 1 if the
 	// arithmetic really says so, and may never spend itself to 0,
@@ -3840,6 +3852,9 @@ func DefaultConfig() Config {
 		FlashShieldHolds:         true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
+		// #7117: a declared payoff's life is a cost, read against attacks.
+		LifeProxyUndeclaredOnly: true,
+		LifeChargeReadsAttack:   true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		// #7087: a held draw's life gain is cast against lethal combat.
@@ -4552,6 +4567,8 @@ func BaselineConfig() Config {
 	c.HoldReadsCommanderDamage = false
 	c.FlashShieldHolds = false
 	c.InstantKeepsHeldMana = false
+	c.LifeProxyUndeclaredOnly = false
+	c.LifeChargeReadsAttack = false
 	c.CreditAttackerRemoval = false
 	c.DrawSavesFromLethal = false
 	c.LifeSaveReadsStack = false
