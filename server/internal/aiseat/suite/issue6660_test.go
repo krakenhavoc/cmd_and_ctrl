@@ -15,7 +15,11 @@ import (
 // her and the Human her trigger makes, so removing her is not capped at
 // her tax, and Bite Down kills her before Verdurous Gearhulk is cast.
 // The frozen view's Adeline row carries #6659's you_attack declaration,
-// as a live view does. Without the switch a creature is cast instead.
+// as a live view does, and its Bite Down carries #6700's bites
+// declaration, as a live view does since #6929. Each of the two prices
+// alone makes the bite (Bite Down at +8.04 with the switch off, +17.05
+// with PriceBites off, over Avenger of Zendikar's +6.40); with both off a
+// creature is cast instead.
 func TestBiteDownTakesTheAdelineThatMakesTheSwingLethal(t *testing.T) {
 	all, err := Load(strengthDir)
 	if err != nil {
@@ -42,9 +46,10 @@ func TestBiteDownTakesTheAdelineThatMakesTheSwingLethal(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.CommanderSwingLethal = false
+	cfg.PriceBites = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {
-			t.Errorf("%s: with the switch off it still agrees; it is not what fixes it", r.ID)
+			t.Errorf("%s: with CommanderSwingLethal and PriceBites off it still agrees; they are not what fixes it", r.ID)
 		}
 	}
 }

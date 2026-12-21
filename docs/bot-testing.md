@@ -8356,3 +8356,36 @@ none of the changed cards; replayed alone twice with `--parallel 1`, that
 deal gives the same winners and turns for both builds, so it is
 run-to-run variation under `--parallel 2`. The change is kept for the
 judged decisions it fixes, with no regression in the games or the suite.
+
+## Frozen views refreshed: Alexios and the bites (#6696, #6700, S75)
+
+Two declarations reached live views after the judged windows that need
+them were frozen, so those positions still read the old cards. As with
+the `help-opp` re-capture and #6655's Grumgully refresh, the views now
+carry what a live view sends (additive, no other field touched):
+
+- Alexios, Deimos of Kosmos' `control_passes_each_upkeep` (#6924), on the
+  12 positions whose view holds it. `judged-1e740b5f-1625-s0` (#6696:
+  Beast Within at the bot's own Alexios as its control-change trigger
+  waits, at 4 life) and `judged-1e740b5f-1581-s0` (#6722) pass.
+- the `bites` entry on slot 0 of Bite Down, Hard-Hitting Question,
+  Master's Rebuke and Thrash (#6929), on the 8 positions whose view holds
+  one with a purpose. `judged-a8d07aa9-807-s2` (#6700: Bite Down into
+  Spirit Mantle's protection) passes, as its hand-built twin
+  `bite-a8d07aa9-807-s2` already did.
+
+One position goes the other way. `judged-199558c5-1241-s3` passed only
+because, without `bites`, Bite Down was priced as losing the bot's own
+Grumgully, so the bot activated Ozolith, one of the judge's two moves.
+With the bite priced as damage it bites a 1/1 flying Thopter (+1.99) over
+Storm-Kiln Artist (+1.68), the only untapped blocker between Grumgully and
+21 commander damage. Neither the kill search nor the target price sees the
+Ozolith counter and the cleared blocker together. It is a known miss under
+#6719. `TestBiteDownTakesTheAdelineThatMakesTheSwingLethal` now turns
+`PriceBites` off with `CommanderSwingLethal`: with the bite declared,
+either price alone makes the bite at Adeline (+8.04 and +17.05 over
+Avenger of Zendikar's +6.40).
+
+Strength suite: 910 of 1038 against develop `eb070c56f`'s 908 (three
+passes, one loss); the pin 457 on both. Test data only, so no game plays
+differently.
