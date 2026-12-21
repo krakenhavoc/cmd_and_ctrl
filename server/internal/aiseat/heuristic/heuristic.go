@@ -364,6 +364,12 @@ type Config struct {
 	// (attacker_save.go, #7087). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nolifesave`.
 	DrawSavesFromLethal bool
+	// LifeSaveReadsStack adds the damage and life loss opponents' items
+	// on the stack declare at the bot (a burn spell, a targeted drain) to
+	// the loss DrawSavesFromLethal's life gain must outlive
+	// (stack_life_save.go, #7087). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nostacklifesave`.
+	LifeSaveReadsStack bool
 	// CastWaitsForOwnStack holds a cast while the stack holds only the
 	// bot's own items (cast_own_stack.go, #6696): priority comes back
 	// once they resolve, with what they add. On in DefaultConfig; off in
@@ -3678,6 +3684,8 @@ func DefaultConfig() Config {
 		CreditAttackerRemoval: true,
 		// #7087: a held draw's life gain is cast against lethal combat.
 		DrawSavesFromLethal: true,
+		// #7087: and against a burn spell or drain on the stack.
+		LifeSaveReadsStack: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
 		// #7015: and for its own land search, a fetch land cracked first.
@@ -4367,6 +4375,7 @@ func BaselineConfig() Config {
 	c.InstantKeepsHeldMana = false
 	c.CreditAttackerRemoval = false
 	c.DrawSavesFromLethal = false
+	c.LifeSaveReadsStack = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false

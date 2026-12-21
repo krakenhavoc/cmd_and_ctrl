@@ -1577,6 +1577,16 @@ const VariantNoLifeSave = "nolifesave"
 // NoLifeSaveContestant is an arena name only.
 const NoLifeSaveContestant = string(tiers.Heuristic) + "-" + VariantNoLifeSave
 
+// VariantNoStackLifeSave is today's heuristic reading only combat damage
+// in DrawSavesFromLethal's test, not a burn spell or drain on the stack
+// aimed at the bot, as before #7087's second half
+// (Config.LifeSaveReadsStack false), seated as
+// `heuristic-nostacklifesave`.
+const VariantNoStackLifeSave = "nostacklifesave"
+
+// NoStackLifeSaveContestant is an arena name only.
+const NoStackLifeSaveContestant = string(tiers.Heuristic) + "-" + VariantNoStackLifeSave
+
 // VariantAttackerPick is today's heuristic answering an attacker at the
 // bot with a removal card whose best pick is held, however far below
 // that pick the attacker is priced, as before #6767's in-combat slice
@@ -3004,6 +3014,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoLifeSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeSave}, nil
+	case NoStackLifeSaveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackLifeSave}, nil
 	case AttackerPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerPick}, nil
 	case NoLoyaltyEOTContestant:
@@ -3735,7 +3747,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
 		return true
-	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave:
+	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -5379,6 +5391,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLifeSave:
 		h := heuristic.DefaultConfig()
 		h.DrawSavesFromLethal = false
+		opt.Heuristic = &h
+	case VariantNoStackLifeSave:
+		h := heuristic.DefaultConfig()
+		h.LifeSaveReadsStack = false
 		opt.Heuristic = &h
 	case VariantAttackerPick:
 		h := heuristic.DefaultConfig()

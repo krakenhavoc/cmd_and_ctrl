@@ -9618,3 +9618,24 @@ Riot Control into an empty stack and misses it.
 fails with `HoldUpChargesRows` off. Suite: 927 of 1041 against 926 of 1040
 without the position, no new miss. It adds a position and changes no
 behaviour, so its games are the ones above.
+
+**Burn and drains on the stack (#7087, `Config.LifeSaveReadsStack`).**
+`DrawSavesFromLethal`'s test also counts the damage and life loss that
+opponents' stack items declare at the bot (`stack_life_save.go`).
+`TestRevelationCastAgainstBurnOnTheStack` (4 life under a Lava Axe:
+Revelation for 3 is cast in response) fails with the switch off;
+`TestRevelationHeldWhenTheBurnDoesNotDecide` keeps it held at 10 life and
+at 1. Develop `7e6c6e377` plus `feat/bot-r11-holds6-2` plus this change,
+2026-12-21 UTC, mixed M1–M8, otherwise as above:
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-nostacklifesave` | 121000–121003 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 0 / 0, 32 split |
+| `boteval strength` against the pin | 121100–121103 | 64 | 40 / 24, 62.5% (50.3–73.3), Elo +89 | 11 current, 3 pinned, 18 split |
+| `heuristic-nostacklifesave` against the pin, same deals | 121100–121103 | 64 | 39 / 25, 60.9% (48.7–71.9), Elo +77 | 11 / 4, 17 split |
+| strength suite | | 1040 positions | 926, the same as without it, no new miss | |
+
+63 of 64 games against the pin have the same winner (62 the same turn).
+The one flip, M7 seed 121103 second seating, went to the change: lockstep
+games differ only by the switch, and esper-control, which holds the
+Revelation, won it on turn 20 where the pin had won on 16.
