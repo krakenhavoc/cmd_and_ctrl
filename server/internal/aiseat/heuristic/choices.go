@@ -368,6 +368,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #7099: a copy's new target, by what the copied spell does to
+		// it (copy_retarget.go).
+		if v, ok := p.copyRetargetValue(st, ch, targets); ok {
+			return v, "pick target: where the copy does something"
+		}
 		// #6896: an opposing permanent whose ward the bot cannot pay
 		// counters the ability, so its pick is no pick (ward_targets.go).
 		if p.cfg.PriceUnpaidWard {

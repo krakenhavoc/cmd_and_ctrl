@@ -2088,6 +2088,14 @@ const VariantRestun = "restun"
 // RestunContestant is an arena name only.
 const RestunContestant = string(tiers.Heuristic) + "-" + VariantRestun
 
+// VariantNoCopyRetargets is today's heuristic pricing a copy's new target
+// as a plain pick, as before #7099 (Config.PriceCopyRetargets false),
+// seated as `heuristic-nocopyretargets`.
+const VariantNoCopyRetargets = "nocopyretargets"
+
+// NoCopyRetargetsContestant is an arena name only.
+const NoCopyRetargetsContestant = string(tiers.Heuristic) + "-" + VariantNoCopyRetargets
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2709,6 +2717,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-undeclaredcounters` (#7098) is one too.
 // `heuristic-landpickcreatures` (#7098) is one too.
 // `heuristic-restun` (#7099) is one too.
+// `heuristic-nocopyretargets` (#7099) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -3259,6 +3268,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandPickCreatures}, nil
 	case RestunContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRestun}, nil
+	case NoCopyRetargetsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCopyRetargets}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3847,6 +3858,8 @@ func knownVariant(v string) bool {
 	case VariantLandPickCreatures:
 		return true
 	case VariantRestun:
+		return true
+	case VariantNoCopyRetargets:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -5374,6 +5387,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRestun:
 		h := heuristic.DefaultConfig()
 		h.StunSkipsStunned = false
+		opt.Heuristic = &h
+	case VariantNoCopyRetargets:
+		h := heuristic.DefaultConfig()
+		h.PriceCopyRetargets = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

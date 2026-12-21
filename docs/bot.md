@@ -3454,6 +3454,19 @@ priced at its removal price with no commander discount: a locked
 commander stays on the battlefield instead of going home.
 `heuristic-restun` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceCopyRetargets` (`copy_retarget.go`, #7099), the bot's
+pick of a new target for a copy of a spell ("Choose new … for the copy
+(or re-pick the same)": storm, Tempt with Mayhem, Twincast) is priced by
+what the copied spell declares it does. When it removes, exiles or deals
+damage, the bot's own permanent is priced at what losing it costs; an
+opposing creature or planeswalker the copy damages is worth its removal
+price only where the damage already on the stack plus the copy's kills
+it; and an opponent is priced at the copy's damage (`giftsValue`), not
+the flat price of a burn spell of unknown size. A Tempt with Mayhem copy
+of Reality Shift had re-picked the bot's own Atraxa, and a Grapeshot copy
+had gone at a 3/4 it could not kill over a 2-loyalty Kiora.
+`heuristic-nocopyretargets` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PriceBeneficialRows` (#6715), the same price covers the
 bot's own activations: a pick of an activated row's `Beneficial` clause
 (`legal_targets.beneficial` on the row, or on a `zone_abilities` row
