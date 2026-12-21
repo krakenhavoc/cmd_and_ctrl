@@ -428,7 +428,9 @@ func (p *Policy) reanimationValue(st *state, id string, e *protocol.TargetPurpos
 		return 0, true
 	}
 	if isCreature(c) {
-		return st.w.CreatureValue(c), true
+		// #7071 (reanimate_blocker.go): the only blocker for a lethal
+		// commander.
+		return st.w.CreatureValue(c) + p.reanimatedBlockerValue(st, c), true
 	}
 	return st.w.permanentValue(c), true
 }

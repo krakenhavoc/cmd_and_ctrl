@@ -113,7 +113,8 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 	switch {
 	case sweep || aimed:
 	case isCreature(c) || isPermanentSpell(c):
-		v = st.permanentValue(c) * st.leaderBoost(cfg, item.Controller)
+		// #7072 (aura_grant.go): an Aura by what it gives its host.
+		v = (st.permanentValue(c) + st.auraGrantThreat(cfg, c, item)) * st.leaderBoost(cfg, item.Controller)
 		if cfg.PriceCounterSaves && st.lateRock(cfg, c, item.Controller) {
 			v *= lateRockShare
 		}

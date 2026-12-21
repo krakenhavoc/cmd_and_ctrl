@@ -30,10 +30,11 @@ func init() {
 				EachOpponentSacrificesACreatureOrPlaneswalker)),
 			ChapterTrigger(2, "The Eldest Reborn — II: each opponent discards a card",
 				EachOpponentDiscardsOne),
-			ChapterTriggerTargeting(3, "The Eldest Reborn — III: reanimate under your control",
+			// #7071: the pick is reanimated, whoever owns the graveyard.
+			TriggerWithPurpose(ChapterTriggerTargeting(3, "The Eldest Reborn — III: reanimate under your control",
 				TargetCardInGraveyard("target creature or planeswalker card in a graveyard",
 					Or(Creature(), Planeswalker())),
-				EldestRebornReanimate),
+				EldestRebornReanimate), ForTargets(Reanimates(0))),
 		},
 	})
 }

@@ -692,6 +692,14 @@ type Config struct {
 	// OwnPermanentTarget. Needs PriceTargetPurposes. Off (the baseline)
 	// prices the pick as cardTargetValue always did.
 	PriceReanimation bool
+	// ReanimateBlocksLethal adds LethalClockFloor to a declared
+	// reanimation's price when the card would be the bot's only
+	// creature that can block an opposing commander one hit from lethal
+	// (reanimate_blocker.go, #7071): Lyra back from an opponent's
+	// graveyard in front of Aurelia at 18 commander damage, over a
+	// bigger Arvinox that cannot block a flier. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-noreanimateblocker`.
+	ReanimateBlocksLethal bool
 	// ReanimateLeavesWithOwner prices a reanimation pick owned by an
 	// opponent the bot's swing kills this turn at nothing: the card
 	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
@@ -1387,6 +1395,14 @@ type Config struct {
 	// bot can point at it. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-nocounterthreat`.
 	PriceCounterThreat bool
+	// CounterPricesAuraGrant prices countering an opponent's Aura spell
+	// cast on its own creature by what the Aura gives that creature
+	// (double strike, a power bonus, evasion) when the creature can then
+	// attack the bot with no creature of the bot's able to block it
+	// (aura_grant.go, #7072): Battle Mastery on Aurelia. Needs
+	// PriceCounterThreat. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-auraasbody`.
+	CounterPricesAuraGrant bool
 	// KeepCounterThreat is the price a spell needs for the bot's only
 	// counter (counter_threat.go).
 	KeepCounterThreat float64
@@ -3293,6 +3309,10 @@ func DefaultConfig() Config {
 		PriceStackSweeps: true,
 		// #7073: an opponent's damage amplifier is priced by its damage.
 		PriceOpponentAmps: true,
+		// #7071: a reanimated blocker in front of a lethal commander.
+		ReanimateBlocksLethal: true,
+		// #7072: an Aura spell is countered by what it gives its host.
+		CounterPricesAuraGrant: true,
 		// #6764: a rock is no keeper past the mana wanted.
 		SurplusRocks: true,
 		// #6768: an Equipment with no creature to go on is no keeper.
@@ -4002,6 +4022,8 @@ func BaselineConfig() Config {
 	c.PriceAttackTaxRelief = false
 	c.PriceStackSweeps = false
 	c.PriceOpponentAmps = false
+	c.ReanimateBlocksLethal = false
+	c.CounterPricesAuraGrant = false
 	c.SurplusRocks = false
 	c.IdleEquipmentKeep = 0
 	c.PriceEnteredCounters = false
