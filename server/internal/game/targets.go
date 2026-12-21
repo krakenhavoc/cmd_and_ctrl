@@ -2073,23 +2073,30 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 	for _, zk := range spec.Zones {
 		for _, z := range g.zonesOfKindLocked(zk) {
 			for i := range z.Cards {
-				c := z.Cards[i]
-				if hiddenExileCard(zk, &c, src.Controller) {
+				// #7065 (perf4): the live card, not a copy of it. A
+				// copy whose address the targeting gate takes is moved
+				// to the heap, one Card per candidate per walk, and
+				// that was two thirds of a view's allocations on a big
+				// board. Nothing here writes to the candidate (the
+				// walk runs under the read lock), and the predicates
+				// that take a Card by value still get their own copy.
+				c := &z.Cards[i]
+				if hiddenExileCard(zk, c, src.Controller) {
 					continue
 				}
-				if targeting && !g.canBeTargetedWithLocked(restrictions, &c, zk, src) {
+				if targeting && !g.canBeTargetedWithLocked(restrictions, c, zk, src) {
 					continue
 				}
 				if spec.excludesSource(src, c.InstanceID) {
 					continue
 				}
-				if spec.CardOK != nil && !spec.CardOK(g, src.Controller, src.lend(c), zk) {
+				if spec.CardOK != nil && !spec.CardOK(g, src.Controller, src.lend(*c), zk) {
 					continue
 				}
-				if !spec.sourceAdmits(g, src, c) {
+				if !spec.sourceAdmits(g, src, *c) {
 					continue
 				}
-				if !spec.xBoundAdmitsIn(g, c) {
+				if !spec.xBoundAdmitsIn(g, *c) {
 					continue
 				}
 				out.Cards = append(out.Cards, c.InstanceID)
@@ -2403,10 +2410,13 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 			return false
 		}
 		for i := range z.Cards {
-			c := z.Cards[i]
-			if c.InstanceID != ref.ID {
+			// #7065 (perf4): find the card before copying it. The copy
+			// escapes, so copying every card on the way to the one the
+			// ref names put each of them on the heap.
+			if z.Cards[i].InstanceID != ref.ID {
 				continue
 			}
+			c := z.Cards[i]
 			if hiddenExileCard(z.Kind, &c, src.Controller) {
 				return false
 			}
