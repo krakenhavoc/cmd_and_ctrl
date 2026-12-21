@@ -575,6 +575,25 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{swords: {nil, "Swords to Plowshares declares remove: classed as before"}},
 			false, "the seat's own end step is not a stop at the default settings, and nothing is matched"))
 	}
+	// #7052: the seat's own trigger on top that does nothing to its
+	// source. A Lightning Bolt aimed at that source is the same play after
+	// the trigger resolves, so it keeps its verdict and the own-stack
+	// carve-out passes. Only a trigger that sacrifices its source
+	// (cumulative upkeep, echo, fading, vanishing) holds for it.
+	{
+		tb := newTable3376(t, "krakenhavoc")
+		g, me := tb.g, tb.claude
+		drainer := battlefieldCard(g, me, creature("Your Drainer", "{2}{B}", 4, 5))
+		bolt := handCard(me, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+		lands(g, me, "Mountain", "Mountain", 1)
+		advanceTo(t, g, game.StepPrecombatMain)
+		pushAbilityAW(g, me, drainer, game.StackItemTriggered, "Your Drainer — you gain 2 life", nil)
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_trigger_source_left_alone",
+			"the seat's own creature's life-gain trigger alone on the stack; the seat holds Lightning Bolt and a Mountain",
+			declared{bolt: {nil, "the trigger does nothing to its source, so a bolt aimed at it is the same play after it resolves: classed as before (#7052)"}},
+			false, "an own-stack window passes: the top is the seat's trigger, and nothing is matched (#323, #7052)"))
+	}
 	return out
 }
 

@@ -2033,6 +2033,37 @@ The client and the MCP seat need no change.
 `TestAnswersNowCastAtYourOwnEndStepOverYourHandSize` (internal/legal) pins
 the window and what it leaves out.
 
+### Amendment of 2026-12-21 (#7052): the source clause holds only under a trigger that sacrifices its source
+
+**Problem.** The #6999 amendment's second clause matched any move aimed at
+the source of the viewer's own trigger on top of the stack. Its principle
+is "a play the trigger would change or lose", but as written it also matched
+every removal or burn spell that can target the viewer's own creature
+whenever that creature triggered: Lightning Strike at your own Niv-Mizzet
+over its draw trigger, Swords to Plowshares at your own Sheoldred over its
+life gain. In the passaudit3 games (216 games, develop `2908e671d`) that
+made 1,187 own-stack stops where the heuristic did nothing, 5.5 per game,
+and each move was offered again at the next stop.
+
+**The rule.** The source clause now holds only when the trigger is one of
+the keyword upkeep triggers that sacrifice their own source unless
+something is paid or done: cumulative upkeep (CR 702.24a), echo
+(CR 702.30), fading (CR 702.32a) and vanishing (CR 702.63a), read from
+`TriggeredAbility.Keyword` (`game.TriggeredKeyKeyword`,
+`sourceThreateningKeywords`). Mystic Remora's cumulative upkeep, the
+owner's shape on #6999, keeps holding for Otawara. The other three clauses
+(a move aimed at the trigger, a copy of the viewer's spell below it, an
+activation a copying trigger copies) are unchanged.
+
+**Given up.** A non-keyword trigger that sacrifices its own source (Uro's
+"sacrifice it unless it escaped") passes again, as it did before #6999. A
+declared `Purpose` flag can bring it back if wanted.
+
+**Fixture and tests.** `smart_pass_agreement.json` gains
+`own_trigger_source_left_alone` ("pass"), appended.
+`TestAnswersNowOwnTriggerThatLeavesItsSourceAloneKeepsTheVerdict`
+(internal/legal) fails without the change; the Otawara test still passes.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
