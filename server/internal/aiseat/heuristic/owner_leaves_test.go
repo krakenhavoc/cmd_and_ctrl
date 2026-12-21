@@ -3,7 +3,6 @@ package heuristic_test
 import (
 	"testing"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -31,7 +30,7 @@ func TestReanimateNotCastOnTheCardOfTheSeatItKills(t *testing.T) {
 		m := castMove(t, 0, re.InstanceID, "Cast Reanimate targeting Consecrated Sphinx")
 		m.Params = mustJSON(t, map[string]any{"instance_id": re.InstanceID, "from_zone": "hand",
 			"targets": []map[string]string{cardTarget(sphinx.InstanceID)}})
-		var in aiseat.Input = input(0, v, []legal.Move{passMove(0), m}...)
+		in := input(0, v, []legal.Move{passMove(0), m}...)
 		return chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
 	}
 	if got := build(40, heuristic.DefaultConfig()); got == "Pass priority" {
