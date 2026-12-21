@@ -483,3 +483,25 @@ func sortedIntKeys(m map[string]int) []string {
 	sort.Strings(out)
 	return out
 }
+
+// TestCombatFogsDeclarePrevent: every instant whose only effect is
+// "prevent all combat damage that would be dealt this turn" declares
+// the prevent answer, so the heuristic's shield price sees it. Fog
+// declared nothing and was cast at an end step with leftover mana
+// (data22 on #3615: wide 53108 A T16, 53110 A T13).
+func TestCombatFogsDeclarePrevent(t *testing.T) {
+	for _, c := range []struct{ name, oracle string }{
+		{"Fog", "27e9db49-7af7-4bef-ad4c-bf5dfb92030d"},
+		{"Holy Day", "98423a34-f044-4811-b288-56981d604b6e"},
+		{"Moment's Peace", "b6d22228-a45e-4296-9ae2-1649e04b1c53"},
+	} {
+		spec, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s: not registered", c.name)
+			continue
+		}
+		if spec.Purpose.Answers&game.AnswerPrevent == 0 {
+			t.Errorf("%s declares %+v, want the prevent answer", c.name, spec.Purpose)
+		}
+	}
+}
