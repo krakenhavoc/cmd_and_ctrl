@@ -509,6 +509,16 @@ const VariantNoBlockDrains = "noblockdrains"
 // NoBlockDrainsContestant is an arena name only.
 const NoBlockDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoBlockDrains
 
+// VariantNoBlockTargetDrains calls a combat survivable without the
+// attackers' "target opponent loses that much life" rows (Vito, Sanguine
+// Bond) even where the bot is the only opponent they can pick or the
+// drain kills it (Config.BlockTargetDrains false), seated as
+// `heuristic-noblocktargetdrains`.
+const VariantNoBlockTargetDrains = "noblocktargetdrains"
+
+// NoBlockTargetDrainsContestant is an arena name only.
+const NoBlockTargetDrainsContestant = string(tiers.Heuristic) + "-" + VariantNoBlockTargetDrains
+
 // VariantNoLifelinkDrain prices a team lifelink grant after blocks as before #6919
 // (Config.LifelinkTeamDrain false), seated as `heuristic-nolifelinkdrain`.
 const VariantNoLifelinkDrain = "nolifelinkdrain"
@@ -2396,6 +2406,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifelinkDrain}, nil
 	case NoBlockDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockDrains}, nil
+	case NoBlockTargetDrainsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockTargetDrains}, nil
 	case NoDrawPunishersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawPunishers}, nil
 	case NoShrinkPicksContestant:
@@ -3039,7 +3051,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
 		return true
-	case VariantNoLifelinkDrain, VariantNoBlockDrains:
+	case VariantNoLifelinkDrain, VariantNoBlockDrains, VariantNoBlockTargetDrains:
 		return true
 	case VariantNoAttackPunishers, VariantNoPunisherKill:
 		return true
@@ -4009,6 +4021,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLifelinkDrain:
 		h := heuristic.DefaultConfig()
 		h.LifelinkTeamDrain = false
+		opt.Heuristic = &h
+	case VariantNoBlockTargetDrains:
+		h := heuristic.DefaultConfig()
+		h.BlockTargetDrains = false
 		opt.Heuristic = &h
 	case VariantNoBlockDrains:
 		h := heuristic.DefaultConfig()

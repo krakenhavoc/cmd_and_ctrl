@@ -22,44 +22,81 @@ package heuristic
 // whether the combat leaves it at BlockChumpLife or within the next
 // attack.
 //
-// Not counted: "target opponent loses that much" rows (Vito, Sanguine
-// Bond), which may pick another opponent; a lifelinker that dies to a
-// first striker before it deals damage; and life gained other ways.
+// Config.BlockTargetDrains adds the "target opponent loses that much
+// life" rows (Purpose.Fires "life_gain" with LoseLifeThatMuch: Vito,
+// Thorn of the Dusk Rose, Sanguine Bond, Exquisite Blood). Each row
+// takes as much as each lifelinker deals, its whole combat power at any
+// defender (CR 702.15b), twice with double strike. Its controller picks
+// the opponent, so the bot counts it only when it is the one it must
+// pick: when the bot is that seat's only live opponent, or when the
+// drain on top of the combat's damage would kill the bot (the seat
+// takes the kill). drainKills reports the second case.
+//
+// Not counted: a lifelinker that dies to a first striker before it
+// deals damage, and life gained other ways.
 
 // combatLifeGainDrains is the life the bot loses this combat to the
-// opposing "each opponent loses N" life-gain rows its attackers' lifelink
-// fires.
-func (p *Policy) combatLifeGainDrains(st *state) int {
+// opposing life-gain drain rows its attackers' lifelink fires. sure is
+// what it loses whatever its controller picks: the "each opponent
+// loses N" rows, and the "target opponent loses that much" rows of a
+// seat whose only live opponent is the bot. picked is what the other
+// "that much" rows take if their controller picks the bot.
+func (p *Policy) combatLifeGainDrains(st *state) (sure, picked int) {
 	if !p.cfg.BlockLifeGainDrains || st.view == nil || (st.myEval != nil && st.myEval.CantLoseLife) {
-		return 0
+		return 0, 0
 	}
 	perEvent := map[string]int{}
+	thatMuch := map[string]int{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.Controller == st.me || c.Unimplemented {
 			continue
 		}
 		for _, r := range c.AbilityRows {
-			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "life_gain" && r.Purpose.LoseLifeEachOpponent > 0 {
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "life_gain" {
+				continue
+			}
+			if r.Purpose.LoseLifeEachOpponent > 0 {
 				perEvent[c.Controller] += r.Purpose.LoseLifeEachOpponent
+			}
+			if r.Purpose.LoseLifeThatMuch && p.cfg.BlockTargetDrains {
+				thatMuch[c.Controller]++
 			}
 		}
 	}
-	if len(perEvent) == 0 {
-		return 0
+	if len(perEvent) == 0 && len(thatMuch) == 0 {
+		return 0, 0
 	}
-	lost := 0
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
-		n := perEvent[a.Controller]
-		if n == 0 || a.AttackingTarget == "" || !isCreature(a) || !hasKeyword(a, "lifelink") || combatPower(a) <= 0 {
+		n, k := perEvent[a.Controller], thatMuch[a.Controller]
+		if (n == 0 && k == 0) || a.AttackingTarget == "" || !isCreature(a) || !hasKeyword(a, "lifelink") || combatPower(a) <= 0 {
 			continue
 		}
 		events := 1
 		if hasKeyword(a, "double_strike") || hasKeyword(a, "double strike") {
 			events = 2
 		}
-		lost += n * events
+		sure += n * events
+		if k == 0 {
+			continue
+		}
+		if onlyOpponentIsMe(st, a.Controller) {
+			sure += k * lifelinkDealt(a)
+		} else {
+			picked += k * lifelinkDealt(a)
+		}
 	}
-	return lost
+	return sure, picked
+}
+
+// onlyOpponentIsMe reports whether the bot is seat's only live
+// opponent.
+func onlyOpponentIsMe(st *state, seat string) bool {
+	for id, e := range st.evals {
+		if id != seat && id != st.me && e != nil && !e.Eliminated {
+			return false
+		}
+	}
+	return true
 }
