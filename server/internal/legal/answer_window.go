@@ -109,6 +109,13 @@ import (
 // yours targeted by an opponent's item. Power saves nothing from a wipe,
 // an edict or an attack before blockers (CR 704.5f, 704.5g).
 //
+// An activated row whose only grant is "this creature can't be blocked"
+// (evasionOnlyGrant, #7109) matches `combat_grant` only in the declare
+// attackers step while its source is attacking. Evasion is checked as
+// blockers are declared (CR 509.1b) and a blocked creature stays blocked
+// (CR 509.1h), so it changes nothing after blocks or on a creature that
+// isn't attacking.
+//
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
 // anyone gets priority (CR 117.5, 704.5g).
@@ -195,6 +202,12 @@ type answerWindow struct {
 	// wipe, an edict or an attack before blockers, so the pump kind's
 	// other matches do not hold for it.
 	powerPump bool
+	// beforeBlocks is set in the declare attackers step (#7109): blockers
+	// are not declared yet, so "can't be blocked" can still keep an
+	// attacker unblocked. Once they are declared it changes nothing: a
+	// restriction is checked as blockers are declared (CR 509.1b), and a
+	// blocked creature stays blocked (CR 509.1h).
+	beforeBlocks bool
 	// ownUnblocked is set in the declare blockers and first-strike damage
 	// steps when the seat controls an unblocked attacker: the window a
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
@@ -564,6 +577,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 	switch g.Turn.Step {
 	case game.StepDeclareAttackers:
 		w.combatStep = true
+		w.beforeBlocks = true
 		attacked, attacking := false, false
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
@@ -639,9 +653,12 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 
 // activationVerdict is verdict for an activated row, which narrows the
 // pump kind for a row whose pump raises only power (powerOnlyPump,
-// #7077): there `pump` matches only where w.powerPump holds. Every
-// other row is verdict's.
-func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, self *game.Card) *bool {
+// #7077): there `pump` matches only where w.powerPump holds. It narrows
+// the combat_grant kind for a row whose grant is only "this creature
+// can't be blocked" (evasionOnlyGrant, #7109): there `combat_grant`
+// matches only in the declare attackers step while the row's source is
+// attacking. Every other row is verdict's. source is the row's card.
+func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.matched
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
 		matched &^= game.AnswerPump
@@ -649,7 +666,38 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, self
 			matched |= game.AnswerPump
 		}
 	}
+	if p.Answers.Has(game.AnswerCombatGrant) && evasionOnlyGrant(p) {
+		matched &^= game.AnswerCombatGrant
+		if w.beforeBlocks && source != nil && source.AttackingTarget != uuid.Nil {
+			matched |= game.AnswerCombatGrant
+		}
+	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
+}
+
+// evasionOnlyGrant reports whether a row's declared grant is "this
+// creature can't be blocked" and nothing else (Ghostly Pilferer, #7109):
+// a pump of its own source with CantBeBlocked and no power, toughness,
+// keyword or counters, no team pump, and no targeted pump. Such a grant
+// changes a fight only while its creature is attacking and blockers are
+// not yet declared (CR 509.1b, 509.1h): not after blocks, and not on a
+// creature that isn't attacking.
+func evasionOnlyGrant(p game.Purpose) bool {
+	if p.Pump == nil || !p.Pump.CantBeBlocked || p.TeamPump != nil {
+		return false
+	}
+	if p.Pump.Power != 0 || p.Pump.Toughness != 0 || len(p.Pump.Keywords) > 0 || p.Pump.CantBlock {
+		return false
+	}
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	return true
 }
 
 // powerOnlyPump reports whether a row's declared pump raises power and
