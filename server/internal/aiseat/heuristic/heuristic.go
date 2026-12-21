@@ -253,6 +253,19 @@ type Config struct {
 	// (eot_draws.go, #6770). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-nodrawladder`.
 	EndStepDrawLadder bool
+	// EndStepDrawRoom prices a draw instant the main phase holds for
+	// the end step before the bot's turn (HoldUpMana's draw hold, the
+	// ladder above) by the room its hand has through the bot's next
+	// turn, not this turn's cleanup (draw_value.go, #6770). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noeotdrawroom`.
+	EndStepDrawRoom bool
+	// HoldAttackBounce makes an instant that sweeps only the attacking
+	// creatures (Aetherize) a hold card for HoldUpMana while an opponent
+	// can attack for the bot's life (attack_bounce_hold.go, #6770). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noattackbouncehold`.
+	HoldAttackBounce bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -3187,6 +3200,9 @@ func DefaultConfig() Config {
 		// #6593: the end step's cast of a held draw is worth more than
 		// the main phase's.
 		EndStepDrawEdge: 1.0,
+		EndStepDrawRoom: true,
+		// #6770: Aetherize is held against a lethal attack.
+		HoldAttackBounce: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -3812,6 +3828,8 @@ func BaselineConfig() Config {
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.EndStepDrawLadder = false
+	c.EndStepDrawRoom = false
+	c.HoldAttackBounce = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
@@ -4013,6 +4031,10 @@ type state struct {
 	// heldPickBest is, per removal card, its best-priced cast this window
 	// holds for an opponent's turn (held_pick.go).
 	heldPickBest map[string]heldPickAt
+	// drawAtEndStep prices a draw's cards as drawn in the end step
+	// before the bot's turn while a held draw is priced
+	// (Config.EndStepDrawRoom, draw_value.go).
+	drawAtEndStep bool
 	// beforeMyUntap is the end step of a turn after which the bot's
 	// own turn comes next (ADR 0126 §5): the last window before every
 	// permanent the bot controls untaps. Stack or no stack.

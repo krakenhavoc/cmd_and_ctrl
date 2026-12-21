@@ -194,11 +194,6 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 	if len(devs) == 0 {
 		return aiseat.Decision{}, false
 	}
-	type rung struct {
-		move  legal.Move
-		value float64
-		cost  manaCost
-	}
 	// The draw's offered move: the enumerator offers an X spell at its
 	// largest X only.
 	top := -1
@@ -217,31 +212,13 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 	if !ok {
 		return aiseat.Decision{}, false
 	}
-	alone := vals[top]
-	rungs := []rung{{moves[top], alone, cost}}
-	// The smaller X values are priced as the moves they would be.
-	if xs := strings.Count(strings.ToUpper(c.ManaCost), "{X}"); cp.XValue >= 2 && xs > 0 && cost.generic >= cp.XValue*xs {
-		for k := 1; k < drawLadderRungs; k++ {
-			x := cp.XValue - k*cp.XValue/drawLadderRungs
-			if x < 1 || x >= cp.XValue {
-				continue
-			}
-			m, ok := withXValue(moves[top], x)
-			if !ok {
-				continue
-			}
-			v, _ := p.valueOf(st, m)
-			if v <= p.cfg.PassThreshold {
-				continue
-			}
-			rc := cost
-			rc.generic -= (cp.XValue - x) * xs
-			rungs = append(rungs, rung{m, v, rc})
-		}
-	}
+	// #6770: the held draw's cards come in the end step before the
+	// bot's turn (Config.EndStepDrawRoom).
+	alone := p.endStepDrawValue(st, moves[top], vals[top])
+	rungs := append([]drawRung{{moves[top], alone, cost, vals[top]}}, p.drawRungs(st, moves[top], c, cp, cost)...)
 	base := st.manaAvailable(p.manaModel(st))
 	var best holdChoice
-	var bestRung rung
+	var bestRung drawRung
 	for _, r := range rungs {
 		if ctx.Err() != nil {
 			return aiseat.Decision{}, false
@@ -257,6 +234,48 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 	}
 	return aiseat.Decision{Index: best.first.index, Reason: fmt.Sprintf("develop before the end-step draw: %s first, %s held (+%.2f over +%.2f alone)",
 		best.first.card.Name, xLabel(bestRung.move), best.value, alone)}, true
+}
+
+// drawRung is a held X draw at one X: the move it would be, its price
+// and its mana.
+type drawRung struct {
+	move  legal.Move
+	value float64
+	cost  manaCost
+	// plain is the rung's price as cast now, before the end step's room.
+	plain float64
+}
+
+// drawRungs are the smaller X values of an X draw offered as move m (its
+// card, params and cost), drawLadderRungs-1 of them spread evenly below
+// its X, each priced as the move it would be (valueOf), as drawn in the
+// end step before the bot's turn under Config.EndStepDrawRoom. Rungs
+// that do not clear PassThreshold are left out.
+func (p *Policy) drawRungs(st *state, m legal.Move, card *protocol.CardView, cp castParams, cost manaCost) []drawRung {
+	xs := strings.Count(strings.ToUpper(card.ManaCost), "{X}")
+	if cp.XValue < 2 || xs == 0 || cost.generic < cp.XValue*xs {
+		return nil
+	}
+	var out []drawRung
+	for k := 1; k < drawLadderRungs; k++ {
+		x := cp.XValue - k*cp.XValue/drawLadderRungs
+		if x < 1 || x >= cp.XValue {
+			continue
+		}
+		mx, ok := withXValue(m, x)
+		if !ok {
+			continue
+		}
+		plain, _ := p.valueOf(st, mx)
+		v := p.endStepDrawValue(st, mx, plain)
+		if v <= p.cfg.PassThreshold {
+			continue
+		}
+		rc := cost
+		rc.generic -= (cp.XValue - x) * xs
+		out = append(out, drawRung{mx, v, rc, plain})
+	}
+	return out
 }
 
 // withXValue is cast move m announcing X=x instead, its stamped mana

@@ -99,6 +99,12 @@ type holdCard struct {
 	// pick is held removal's target (Config.HoldRemovalMana): another
 	// cast at it this turn is no development beside the hold.
 	pick string
+	// rung is a held X draw at an X smaller than the one offered
+	// (drawRungs): a reserve of its own beside the offered one.
+	rung bool
+	// edgeless is a held draw's value without Config.EndStepDrawEdge:
+	// what it keeps when the line casts the draw itself.
+	edgeless float64
 }
 
 // holdUp is HoldUpMana for the decision d the window would make in the
@@ -145,7 +151,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			}
 			for _, c := range lineCands {
 				if sameCard(c.card, holds[i].card) {
-					holds[i].value /= 1 + p.cfg.EndStepDrawEdge
+					holds[i].value = holds[i].edgeless
 					break
 				}
 			}
@@ -411,6 +417,14 @@ func holdValue(anchor holdAnchor, holds []holdCard) float64 {
 	return v
 }
 
+// endStepEdge is a held draw's value for the end step before the bot's
+// turn: its price there with the room its cards have through the next
+// turn (room, Config.EndStepDrawRoom), or Config.EndStepDrawEdge's share
+// over its price now (plain), whichever is more.
+func (p *Policy) endStepEdge(room, plain float64) float64 {
+	return max(room, plain*(1+p.cfg.EndStepDrawEdge))
+}
+
 // holdCards are the instants in the bot's hand worth more on the
 // opponents' turns, with their prices (see the file comment).
 func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []holdCard {
@@ -418,6 +432,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 	seen := map[string]int{}
 	add := func(h holdCard) {
 		id := h.card.InstanceID
+		if h.rung {
+			// #6770: each X of a held draw is a reserve of its own.
+			id = fmt.Sprintf("%s/%d", id, h.cost.total())
+		}
 		if k, ok := seen[id]; ok {
 			if h.value > out[k].value {
 				out[k] = h
@@ -464,10 +482,25 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
 			}
 		case len(spellTargets(card, cp)) == 0 && castPurpose(card, cp).drawsAny():
-			if vals[i] > p.cfg.PassThreshold {
-				// #6593: the end step's cast is worth more than this
-				// main phase's (Config.EndStepDrawEdge).
-				add(holdCard{card: card, cost: cost, kind: holdSure, value: vals[i] * (1 + p.cfg.EndStepDrawEdge), chance: 1})
+			// #6770: its cards come in the end step before the bot's
+			// turn (Config.EndStepDrawRoom), and #6593: the end step's
+			// cast is worth more than this main phase's
+			// (Config.EndStepDrawEdge).
+			//
+			// The two are one reason (the end step beats this main
+			// phase), so the hold takes the larger, not their sum: summed
+			// they held Pull from Tomorrow for 5 of 8 mana over two
+			// cheap draws and Mana Drain (judged-0dcc07de-1350-s3).
+			if v := p.endStepDrawValue(st, m, vals[i]); v > p.cfg.PassThreshold {
+				add(holdCard{card: card, cost: cost, kind: holdSure, value: p.endStepEdge(v, vals[i]), edgeless: v, chance: 1})
+			}
+			// #6770: and an X draw is held at its smaller X values too,
+			// as drawLadder holds it, so the reserve can leave room for
+			// development (Config.EndStepDrawRoom with EndStepDrawLadder).
+			if p.cfg.EndStepDrawRoom && p.cfg.EndStepDrawLadder {
+				for _, r := range p.drawRungs(st, m, card, cp, cost) {
+					add(holdCard{card: card, cost: r.cost, kind: holdSure, value: p.endStepEdge(r.value, r.plain), edgeless: r.value, chance: 1, rung: true})
+				}
 			}
 		}
 	}
@@ -475,6 +508,15 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 	if st.seat != nil {
 		for i := range st.seat.Hand.Cards {
 			c := &st.seat.Hand.Cards[i]
+			if p.cfg.HoldAttackBounce && c.ManaCost != "" && isAttackBounce(c) {
+				// #6770: Aetherize (attack_bounce_hold.go).
+				if v, chance := p.attackBounceHoldValue(st); v > 0 {
+					cost := parseManaCost(c.ManaCost, 0)
+					cost.admits = st.castAdmits(c, "hand", 0, 0)
+					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
+				}
+				continue
+			}
 			if c.TargetMode != "stack_spell" || !isType(c, "instant") || c.ManaCost == "" {
 				continue
 			}
@@ -521,25 +563,13 @@ func (p *Policy) shieldHoldValue(st *state) (float64, float64) {
 		}
 	}
 	wipe, lethal := 0.0, 0.0
-	t := st.table()
 	for _, o := range st.opps {
 		if o.Hand >= holdWipeHand {
 			wipe = holdWipeChance
 		}
-		if st.myEval == nil || st.myEval.CantLoseLife {
-			continue
-		}
-		s := t.Of(o.ID)
-		if s == nil {
-			continue
-		}
-		reach := s.Power
-		if st.myEval.CreatureCount > 0 {
-			reach = s.EvasivePower + (s.Power-s.EvasivePower)/2
-		}
-		if reach >= st.myEval.Life {
-			lethal = holdLethalChance
-		}
+	}
+	if p.lethalAttackReach(st) {
+		lethal = holdLethalChance
 	}
 	saved := wipe*board + lethal*shieldLethalSave
 	chance := wipe + lethal

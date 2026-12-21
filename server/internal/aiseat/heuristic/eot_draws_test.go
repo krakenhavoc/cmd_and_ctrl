@@ -306,12 +306,14 @@ func TestHeldXDrawLeavesRoomForDevelopment(t *testing.T) {
 		t.Fatalf("without the ladder the heuristic chose %q: the test shows nothing", got)
 	}
 	d := decide(t, heuristic.New(), in)
-	if got := chose(t, in, d); got != "Cast Sporemound" || !strings.Contains(d.Reason, "develop before the end-step draw") {
+	// HoldUpMana weighs the same smaller X values under EndStepDrawRoom
+	// (holdCards), so it may be the hold that casts the 5/5 first.
+	if got := chose(t, in, d); got != "Cast Sporemound" || !strings.Contains(d.Reason, "develop before the end-step draw") && !strings.Contains(d.Reason, "Sporemound first") {
 		t.Errorf("chose %q (%q), want the 5/5 cast with the draw held", got, d.Reason)
 	}
 	// With the 5/5 cast, the draw is the only cast left: it is held.
 	in = pullLadderTable(t, 15)
-	if d := decide(t, heuristic.New(), in); !strings.HasPrefix(d.Reason, "hold for the end step before my turn") {
+	if d := decide(t, heuristic.New(), in); !strings.HasPrefix(d.Reason, "hold for the end step before my turn") && !strings.HasPrefix(d.Reason, "hold up:") {
 		t.Errorf("after the 5/5: chose %q (%q), want the draw held", chose(t, in, d), d.Reason)
 	}
 }
