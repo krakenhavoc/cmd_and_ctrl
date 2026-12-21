@@ -13830,7 +13830,12 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// adventure, an impulse draw), prices it as a permanent (the
 		// battlefield) or sees it coming (the stack). A face-down exile
 		// loses it to the redaction with the rest of its text.
-		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || z.Kind == game.ZoneExile {
+		// #7024: and a graveyard card with a cast of its own from there
+		// (flashback, escape, jump-start, retrace): without it a seat
+		// priced a flashback Deep Analysis's target as if the spell
+		// declared nothing, and gave an opponent the two cards.
+		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || z.Kind == game.ZoneExile ||
+			(z.Kind == game.ZoneGraveyard && graveyardCastable(c)) {
 			cards[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(c))
 		}
 		// #6657: and, on the stack, what each alternative cost's cast
@@ -13851,6 +13856,24 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		Count: len(z.Cards),
 		Cards: cards,
 	}
+}
+
+// graveyardCastable reports whether c, a graveyard card, prints a cast
+// from the graveyard: an alternative cost bound to that zone (flashback,
+// escape, jump-start, retrace; game.AlternativeCostsOfferedFromZone's
+// rule, read without building the list). A cast another permanent
+// grants (Snapcaster Mage, Underworld Breach) is not printed on the card
+// and does not count (#7024).
+func graveyardCastable(c *game.Card) bool {
+	if c.FaceDown {
+		return false
+	}
+	for _, ac := range game.AlternativeCostsFor(game.CatalogKeyOf(c)) {
+		if ac.FromZone == game.ZoneGraveyard {
+			return true
+		}
+	}
+	return false
 }
 
 // SpectatorViewerID is the viewerID of a spectator: a connection with

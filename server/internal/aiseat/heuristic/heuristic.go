@@ -641,6 +641,11 @@ type Config struct {
 	// OwnPermanentTarget. Needs PriceTargetPurposes. Off (the baseline)
 	// prices the pick as cardTargetValue always did.
 	PriceReanimation bool
+	// ReanimateLeavesWithOwner prices a reanimation pick owned by an
+	// opponent the bot's swing kills this turn at nothing: the card
+	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
+	// #7022). On in DefaultConfig.
+	ReanimateLeavesWithOwner bool
 	// PriceGraveyardExile prices a graveyard target a row or spell
 	// declares it exiles (TargetPurpose.Exiles, #4559, mana_sink.go) by
 	// what the exile takes away, plus the +1/+1 counter ExileGrows puts on
@@ -3353,6 +3358,9 @@ func DefaultConfig() Config {
 		Concede:      true,
 		ConcedeLife:  3,
 		ConcedeTurns: 3,
+
+		// #7022: not a card that leaves with the owner the bot kills.
+		ReanimateLeavesWithOwner: true,
 	}
 }
 
@@ -3434,6 +3442,7 @@ func BaselineConfig() Config {
 	c.PriceCantBlock = false
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
+	c.ReanimateLeavesWithOwner = false
 	c.DamageByLethality = false
 	c.DamageChip = 0
 	// #2679: removal net of what its target's controller gets back.
