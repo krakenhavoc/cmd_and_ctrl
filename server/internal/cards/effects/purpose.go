@@ -1001,6 +1001,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.PhasesOut && (e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("phases out slot %d beside another change to the same pick (#6788)", e.Slot))
 		}
+		if e.Flickers && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("flickers slot %d, whose clause %q cannot target a permanent (#7086)", e.Slot, clause.Label))
+		}
+		if e.Flickers && (e.HasPlayerAmount() || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("flickers slot %d beside another change to the same pick (#7086)", e.Slot))
+		}
 		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
 			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
 		}
@@ -1031,9 +1037,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 // checkUntilEndOfTurn is checkTargetPurposes' half for a change that
 // ends with the turn (#4302): a direction of benefit or harm, on a
 // clause that can pick a permanent; a Pump only beside one, that says
-// something, adds nothing negative to a benefit and nothing positive or
-// no keyword to a harm (a harm's keywords are lost, which a Pump cannot
-// say).
+// something, adds nothing negative to a benefit and no toughness, no
+// keyword and no power without a toughness loss to a harm (a harm's
+// keywords are lost, which a Pump cannot say).
 func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail func(string)) {
 	checkPumpX(e, fail)
 	switch e.UntilEndOfTurn {
@@ -1057,7 +1063,9 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	if e.UntilEndOfTurn == game.TargetBenefit && (pm.Power < 0 || pm.Toughness < 0) {
 		fail(fmt.Sprintf("declares a benefit on slot %d that takes power or toughness — that is a harm (#4302)", e.Slot))
 	}
-	if e.UntilEndOfTurn == game.TargetHarm && (pm.Power > 0 || pm.Toughness > 0 || len(pm.Keywords) > 0 || pm.CantBeBlocked) {
+	// #7086: a harm may add power when it also takes toughness, which is
+	// its point (Eldrazi Confluence's "+3/-3").
+	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || pm.CantBeBlocked) {
 		fail(fmt.Sprintf("declares a harm on slot %d that adds power, toughness, a keyword or unblockability (#4302)", e.Slot))
 	}
 	if e.UntilEndOfTurn == game.TargetBenefit && pm.CantBlock {
@@ -1198,6 +1206,15 @@ func CantBlockUntilEOT(slot, power, toughness int) game.TargetPurpose {
 	}
 	e.Pump.CantBlock = true
 	return e
+}
+
+// FlickersTarget is the target entry for a clause that exiles its pick
+// and returns it to the battlefield (#7086): Eldrazi Confluence's "Exile
+// target nonland permanent, then return it to the battlefield tapped
+// under its owner's control" is ForTargets(FlickersTarget(0)). The bot
+// prices the pick as removal only on a token (CR 111.7).
+func FlickersTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Flickers: true}
 }
 
 // PhasesOutTarget is the target entry for a clause that phases its pick

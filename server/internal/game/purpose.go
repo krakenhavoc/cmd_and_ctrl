@@ -996,7 +996,9 @@ type TargetPurpose struct {
 	// Mode's teamwork counter, Monstrous Rage's Role) does not stop a
 	// benefit being declared; it is left unpriced, so the price is a
 	// floor. A change that is partly a harm and partly a benefit, or
-	// whose direction is chosen at resolution, declares nothing.
+	// whose direction is chosen at resolution, declares nothing, except
+	// a printed +N/-M, which is a harm whose point is the toughness it
+	// takes (#7086: Eldrazi Confluence's +3/-3).
 	UntilEndOfTurn TargetEffect
 	// Pump is what the change is, when it is printed in amounts: the
 	// power and toughness it adds (negative for a harm's -N/-N), the
@@ -1044,6 +1046,15 @@ type TargetPurpose struct {
 	// is gone, not as removal (#6788). Declared only on a clause that can
 	// pick a permanent, and on no other change to the same pick.
 	PhasesOut bool
+	// Flickers is set when the clause exiles its picked permanent and
+	// returns it to the battlefield (#7086): Eldrazi Confluence's "Exile
+	// target nonland permanent, then return it to the battlefield tapped
+	// under its owner's control". It comes back as a new object
+	// (CR 400.7), so only a token, which can't come back (CR 111.7), is
+	// removed; a reader prices any other pick as the permanent kept.
+	// Declared only on a clause that can pick a permanent, and on no
+	// other change to the same pick.
+	Flickers bool
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -1119,7 +1130,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Copies && !t.Animates
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

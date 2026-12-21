@@ -32,10 +32,13 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three. You may choose the same mode more than once.", 3, 3,
-			effects.ModeDoing("Target creature gets +3/-3 until end of turn.",
+			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets +3/-3 until end of turn.",
 				effects.TargetCreature("target creature"),
 				effects.BoostTheModesTarget(3, -3, "Eldrazi Confluence — +3/-3")),
-			effects.ModeDoing("Exile target nonland permanent, then return it to the battlefield tapped under its owner's control.",
+				// #7086: a harm whose point is the toughness it takes;
+				// three on one creature add up.
+				effects.ForTargets(effects.HarmUntilEOT(0, 3, -3))),
+			effects.ModeWithPurpose(effects.ModeDoing("Exile target nonland permanent, then return it to the battlefield tapped under its owner's control.",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
@@ -43,7 +46,7 @@ func init() {
 						return nil
 					}
 					return effects.Flicker{Target: t.ID, Tapped: true}.Apply(ctx)
-				}),
+				}), effects.ForTargets(effects.FlickersTarget(0))), // #7086: removes only a token
 			effects.ModeWithPurpose(effects.ModeDoing("Create a 1/1 colorless Eldrazi Scion creature token with \"Sacrifice this token: Add {C}.\"", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.CreateToken{Template: effects.B28EldraziScionToken(), N: 1}.Apply(ctx)

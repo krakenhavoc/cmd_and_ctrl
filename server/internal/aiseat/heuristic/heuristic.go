@@ -1635,8 +1635,21 @@ type Config struct {
 	// whose purpose declares RemovesByExile (wasted_targets.go, #7088):
 	// Anguished Unmaking at Purphoros removes it, Withering Torment does
 	// not. On in DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-indestructibleexile`.
+	// `heuristic-noexileindestructible`.
 	ExileIgnoresIndestructible bool
+	// StackShrinkPicks sums the toughness that several picks of one move
+	// take from the same opposing creature until end of turn, and prices
+	// the creature once, as removed when the sum kills it
+	// (stacked_shrinks.go, #7086): Eldrazi Confluence's +3/-3 three times
+	// on one creature. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nostackshrinks`.
+	StackShrinkPicks bool
+	// PriceFlickers prices an opposing pick a clause exiles and returns to
+	// the battlefield (TargetPurpose.Flickers, Eldrazi Confluence) as
+	// removal only on a token, and at nothing otherwise (flicker_picks.go,
+	// #7086). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noflickers`.
+	PriceFlickers bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -3292,6 +3305,10 @@ func DefaultConfig() Config {
 		PriceWastedTargets: true,
 		// #7088: exile answers an indestructible permanent.
 		ExileIgnoresIndestructible: true,
+		// #7086: shrinks on one creature add up.
+		StackShrinkPicks: true,
+		// #7086: a flicker removes only a token.
+		PriceFlickers: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
@@ -4036,6 +4053,8 @@ func BaselineConfig() Config {
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
 	c.ExileIgnoresIndestructible = false
+	c.StackShrinkPicks = false
+	c.PriceFlickers = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.BareModesRemove = false

@@ -49,7 +49,7 @@ func plainPick(e *protocol.TargetPurposeView) bool {
 	}
 	return e.Damage == 0 && !e.DamageIsX && e.DamagePerTapped == 0 && !givesPlayer(e) &&
 		e.Pump == nil && !e.PumpPowerIsX && !e.PumpToughnessIsX && !e.Reanimates && !e.Exiles &&
-		e.UntilEndOfTurn == ""
+		e.UntilEndOfTurn == "" && !e.Flickers
 }
 
 // wastedTargetsValue is how much of a cast's target price the picks
