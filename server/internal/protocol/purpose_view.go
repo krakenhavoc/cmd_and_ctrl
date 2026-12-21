@@ -202,7 +202,8 @@ type PurposeView struct {
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
-	// "becomes_level" (#7080, once), once per event. The row's other amounts are what one
+	// "becomes_level" (#7080, once) or "you_cast" (#7080, each spell of
+	// CastSpells' kind its controller casts), once per event. The row's other amounts are what one
 	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -235,6 +236,10 @@ type PurposeView struct {
 	// SacrificedNoncreatureToken: an opponent_sacrifice row fires only
 	// for a noncreature token (#7023).
 	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
+	// CastSpells narrows a "you_cast" row to "instant_or_sorcery",
+	// "noncreature" or "legendary" spells; empty is any spell (#7080).
+	// Not an amount: Priced ignores it.
+	CastSpells string `json:"cast_spells,omitempty"`
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
@@ -468,7 +473,7 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
-	q.AttackersAtLeast, q.OncePerTurn = 0, false
+	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -921,6 +926,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawerLosesLife:             p.DrawerLosesLife,
 		SacrificerPoison:            p.SacrificerPoison,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
+		CastSpells:                  p.CastSpells,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}

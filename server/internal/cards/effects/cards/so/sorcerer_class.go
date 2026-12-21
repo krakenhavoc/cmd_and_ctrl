@@ -65,9 +65,13 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DrawThenDiscard(g, item.Controller, item.SourceCardID, 2, 2, "")
 				}),
-			effects.AtLevel(3, effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
+			// #7080: each instant or sorcery deals each opponent the
+			// count cast this turn, at least 1: the declared amount is
+			// that floor, the first spell's.
+			effects.TriggerWithPurpose(effects.AtLevel(3, effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Sorcerer Class — that spell deals damage to each opponent equal to the number of instant and sorcery spells you've cast this turn",
 				sorcererClassDamage)),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, DamageEachOpponent: 1}),
 		},
 	})
 }

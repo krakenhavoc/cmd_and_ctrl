@@ -126,3 +126,14 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **`draws_at_power` without `entering_counters`.** A `creature_enters` row may set `DrawsAtPower` with `Draws` alone: it draws for a creature with at least that power and does nothing for a smaller one. Elemental Bond is `{fires: creature_enters, draws: 1, draws_at_power: 3}`; `checkFires` now requires only `Draws` beside it. Guardian Project is a plain `{fires: creature_enters, draws: 1}`.
 3. **The heuristic** (`Config.PriceDrawEngines`, `aiseat/heuristic/draw_engines.go`; arena `heuristic-nodrawengines`) prices an `opponent_cast` row by one firing for each opponent of its controller on each of its next turns, on the half of them the caster does not pay, for its own cast (`firingRowYield`) and as an opponent's removal target (`opposingYield`), and counts an opponent's `draws_at_power` draw on half of its firings.
 4. As decision 7: nothing here is game state. The strength suite's frozen views holding the three cards carry the new fields, additively, as a live view of the same window does.
+
+## Amendment 2026-12-21: its controller casting a spell
+
+**Context.** #7080: a Class's level-up row is priced by the purposes of the triggers its level turns on (`level_adds`). Four Classes gate a "whenever you cast" trigger at level 3 (Stormchaser's Talent, Sorcerer Class, Leader's Talent, Bard Class), and no frequency named it, so those levels kept the flat activation price. `CastPayoff` (#6610) already says "whenever you cast a spell of a kind", but only for the damage and life loss each cast deals, and it is refused beside `Fires`.
+
+**Decisions.**
+
+1. **A new frequency, `you_cast`** (`game.FiresYouCast`): once for each spell its controller casts of the kind `cast_spells` names. The row's amounts are what one firing does.
+2. **`CastSpells`** (`cast_spells`): `instant_or_sorcery`, `noncreature` (`CastPayoff`'s kinds), `legendary` (`game.CastSpellsLegendary`), or empty for any spell. Refused without `Fires: you_cast` and on an unknown kind (`checkFires`). `TeamCounters` is allowed on a `you_cast` row. Stormchaser's Talent 3 is `{fires: you_cast, cast_spells: instant_or_sorcery, tokens: 1, creature_tokens: 1}` with its 1/1 body; Sorcerer Class 3 `{…, damage_each_opponent: 1}`, the floor of its "the number of instant and sorcery spells you've cast this turn"; Leader's Talent 3 `{fires: you_cast, team_counters: 1}`; Bard Class 3 `{fires: you_cast, cast_spells: legendary, impulse: 2}`. `Priced` ignores both fields.
+3. **The heuristic** (`Config.PriceClassLevelCasts`, `aiseat/heuristic/class_level_casts.go`; arena `heuristic-noclasscasts`) prices such a level row by one firing for each spell of that kind in its hand, at most two a turn over `engineTurns`; an impulsed card at half a card in hand.
+4. As decision 7: nothing here is game state.

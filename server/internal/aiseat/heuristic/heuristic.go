@@ -1280,6 +1280,14 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noclasseffects`.
 	PriceClassLevelEffects bool
+	// PriceClassLevelCasts adds to a level-up's price a level row that
+	// fires on each spell the bot casts (Fires you_cast: Stormchaser's
+	// Talent 3's Otters, Sorcerer Class 3's damage, Leader's Talent 3's
+	// team counters, Bard Class 3's impulse), once per qualifying spell
+	// in hand over engineTurns (class_level_casts.go, #7080). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclasscasts`.
+	PriceClassLevelCasts bool
 	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
 	// declare what it buys from being taken last as SinkManaLast takes
 	// a mana sink (class_level.go, classLevelOneShot): each level is
@@ -3472,6 +3480,7 @@ func DefaultConfig() Config {
 		// #7080: a Class's level is priced by what it adds.
 		PriceClassLevels:       true,
 		PriceClassLevelEffects: true,
+		PriceClassLevelCasts:   true,
 		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
@@ -4335,6 +4344,7 @@ func BaselineConfig() Config {
 	c.ActivatedPumpsInKill = false
 	c.PriceClassLevels = false
 	c.PriceClassLevelEffects = false
+	c.PriceClassLevelCasts = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false

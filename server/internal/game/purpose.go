@@ -379,6 +379,12 @@ type Purpose struct {
 	// sacrifices a noncreature token"). False is any permanent. Refused
 	// unless Fires is opponent_sacrifice.
 	SacrificedNoncreatureToken bool
+	// CastSpells narrows a you_cast row to the spells it fires on
+	// (#7080): CastPayoffInstantOrSorcery (Stormchaser's Talent 3,
+	// Sorcerer Class 3), CastPayoffNoncreature, CastSpellsLegendary (Bard
+	// Class 3), or "" for any spell (Leader's Talent 3). Refused unless
+	// Fires is you_cast.
+	CastSpells string
 
 	// The fields below were added for exert (ADR 0130 §9 and its
 	// amendment of 2026-10-07). The heuristic reads them on a row the
@@ -894,12 +900,17 @@ const (
 	// does; the view stamps it on the Class's level-up row (level_adds)
 	// and the bot prices the level-up by it.
 	FiresBecomesLevel TriggerFrequency = "becomes_level"
+	// FiresYouCast: once for each spell its controller casts of the
+	// kind CastSpells names (#7080; Stormchaser's Talent's level 3,
+	// "Whenever you cast an instant or sorcery spell, create a 1/1
+	// Otter"). The row's amounts are what one firing does.
+	FiresYouCast TriggerFrequency = "you_cast"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast:
 		return true
 	}
 	return false
@@ -1404,6 +1415,9 @@ type CastPayoff struct {
 const (
 	CastPayoffNoncreature      = "noncreature"
 	CastPayoffInstantOrSorcery = "instant_or_sorcery"
+	// CastSpellsLegendary is a you_cast row's legendary spells (#7080:
+	// Bard Class 3). Purpose.CastSpells only; no CastPayoff pays on it.
+	CastSpellsLegendary = "legendary"
 )
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
@@ -1745,9 +1759,11 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// first half's declaration, else the second's.
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
+	out.CastSpells = p.CastSpells
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
+		out.CastSpells = o.CastSpells
 	}
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval

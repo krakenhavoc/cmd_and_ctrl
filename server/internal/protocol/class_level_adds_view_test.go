@@ -86,3 +86,37 @@ func TestClassLevelRowCarriesItsBecomesLevelTrigger(t *testing.T) {
 		t.Errorf("level 2 level_adds = %+v, want one becomes_level row drawing two", l2.LevelAdds)
 	}
 }
+
+const stormchasersTalentOracle = "00c1788d-c52f-4839-9cd8-11fb86c418b6"
+
+// TestClassLevelRowCarriesItsCastTrigger: Stormchaser's Talent's level 3
+// ("Whenever you cast an instant or sorcery spell, create a 1/1 Otter")
+// is a you_cast row of instants and sorceries the level-3 row carries
+// (#7080).
+func TestClassLevelRowCarriesItsCastTrigger(t *testing.T) {
+	g := buildActiveGame(t)
+	me := g.Seats[0].ID
+	class := game.NewCard("Stormchaser's Talent", me)
+	class.TypeLine = "Enchantment — Class"
+	class.OracleID = stormchasersTalentOracle
+	class.ManaCost = "{U}"
+	class.Controller = me
+	g.Battlefield.PushTop(class)
+
+	c := conditionCardView(t, g, class.InstanceID)
+	var l3 *ActivatedAbilityView
+	for i := range c.ActivatedAbilities {
+		if c.ActivatedAbilities[i].Label == "{5}{U}: Level 3" {
+			l3 = &c.ActivatedAbilities[i]
+		}
+	}
+	if l3 == nil {
+		t.Fatalf("level 3 row not found: %+v", c.ActivatedAbilities)
+	}
+	if len(l3.LevelAdds) != 1 {
+		t.Fatalf("level 3 level_adds = %+v, want the Otter trigger's purpose", l3.LevelAdds)
+	}
+	if got := l3.LevelAdds[0]; got.Fires != "you_cast" || got.CastSpells != "instant_or_sorcery" || got.CreatureTokens != 1 || got.CreatureTokenPower != 1 {
+		t.Errorf("level 3 adds %+v, want a you_cast row of instants and sorceries making one 1/1", got)
+	}
+}

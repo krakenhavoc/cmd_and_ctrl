@@ -43,6 +43,10 @@ func (p *Policy) classLevelValue(st *state, src *protocol.CardView, row *protoco
 		if pp.Fires == "" {
 			continue
 		}
+		if p.cfg.PriceClassLevelCasts && pp.Fires == "you_cast" {
+			v += st.classLevelCastsValue(p.cfg, &self, pp)
+			continue
+		}
 		if p.cfg.PriceClassLevelEffects {
 			if pp.Fires == "becomes_level" {
 				v += st.levelFiringValue(p.cfg, pp)

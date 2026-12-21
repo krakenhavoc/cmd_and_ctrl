@@ -51,13 +51,16 @@ func init() {
 		Replacements:  []game.ReplacementEffect{bardClassLegendaryEntersWithCounter()},
 		CostModifiers: []game.CostModifier{reduction},
 		Triggered: []game.TriggeredAbility{
-			effects.AtLevel(3, effects.WheneverYouCast(effects.Legendary(),
+			// #7080: two cards to play this turn for each legendary
+			// spell its controller casts.
+			effects.TriggerWithPurpose(effects.AtLevel(3, effects.WheneverYouCast(effects.Legendary(),
 				"Bard Class — exile the top two cards of your library; you may play them this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ExileTopWithPermission{
 						From: item.Controller, GrantTo: item.Controller, N: 2,
 					}.Apply(effects.NewContext(g, item))
 				})),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsLegendary, Impulse: 2}),
 		},
 	})
 }

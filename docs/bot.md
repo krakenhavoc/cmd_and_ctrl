@@ -2235,6 +2235,16 @@ every cast (as `OneShotCountersNotSinks` does for monstrosity). In game
 a 1.90 Ghirapur Orrery and a 0.50 Station activation. Both switches are
 off in `heuristic-noclasseffects`.
 
+`Config.PriceClassLevelCasts` (the third slice, `class_level_casts.go`).
+A level whose trigger fires on each spell the bot casts (`fires:
+you_cast`, narrowed by `cast_spells`, ADR 0241's amendment) is worth one
+firing for each spell of that kind in the bot's hand, at most two a turn
+over `engineTurns`. A firing is its tokens (at their declared body), its
+damage, its `team_counters` and its `impulse` (half a card each, lost
+unless played that turn). Stormchaser's Talent 3, Sorcerer Class 3,
+Leader's Talent 3 and Bard Class 3 declare it. Off in
+`heuristic-noclasscasts`.
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into
