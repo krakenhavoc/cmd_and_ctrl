@@ -1051,6 +1051,14 @@ type TargetPurpose struct {
 	// prices the pick by what the copy does, not as a counter of it
 	// (#6758, #6667). Declared only on a clause that picks from the stack.
 	Copies bool
+	// Animates is set when the clause makes the picked permanent a
+	// creature until end of turn with Pump's power and toughness as its
+	// own and Pump's keywords (#6665): Llanowar Loamspeaker's "target
+	// land you control becomes a 3/3 Elemental creature with haste".
+	// Pump then carries the new creature's size, not an addition to one.
+	// Declared only beside UntilEndOfTurn "benefit" and a Pump with a
+	// size, on a clause that picks a permanent.
+	Animates bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -1111,7 +1119,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Copies
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Copies && !t.Animates
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

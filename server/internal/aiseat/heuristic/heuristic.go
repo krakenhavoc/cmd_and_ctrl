@@ -957,6 +957,13 @@ type Config struct {
 	// price of a combat grant with nothing to answer. Off (the zero
 	// value) keeps those.
 	PriceSelfEvasion bool
+	// PriceAnimateAttacks prices a row of the bot's own whose target
+	// entry declares Animates (Llanowar Loamspeaker's land made a 3/3
+	// haste creature, #6665, animate_attack.go) by the attack the
+	// animated permanent makes this turn, in place of ActivateBase. Off
+	// (the zero value, and the arena's `heuristic-noanimateattacks`)
+	// keeps ActivateBase.
+	PriceAnimateAttacks bool
 	// PricePlusMinusX prices a row that gives its target "+X/-X until end
 	// of turn" with X announced (Chatterfang, Squirrel General, #6809,
 	// plus_minus_x.go) pick by pick: an opposing creature it kills at its
@@ -3071,6 +3078,7 @@ func DefaultConfig() Config {
 		PriceSacrificePayoffs: true,
 		SacrificeSurplusLands: true,
 		PriceSelfEvasion:      true,
+		PriceAnimateAttacks:   true,
 		PricePlusMinusX:       true,
 		// #6809: a copy of Hakbal's explore is worth its counters.
 		PriceCopiedTeamCounters: true,
@@ -3875,6 +3883,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.PriceSelfEvasion = false
+	c.PriceAnimateAttacks = false
 	c.PricePlusMinusX = false
 	c.PriceCopiedTeamCounters = false
 	c.PayoffManaEngines = false

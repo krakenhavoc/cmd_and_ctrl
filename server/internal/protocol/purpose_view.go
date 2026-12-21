@@ -542,6 +542,10 @@ type TargetPurposeView struct {
 	// Copies: the clause copies the picked spell or ability on the stack
 	// for the row's controller (CR 707.10, #6758).
 	Copies bool `json:"copies,omitempty"`
+	// Animates: the clause makes the picked permanent a creature until
+	// end of turn, of Pump's power and toughness with Pump's keywords
+	// (#6665, Llanowar Loamspeaker).
+	Animates bool `json:"animates,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
@@ -941,6 +945,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut: t.PhasesOut, // #6788
 				Copies:    t.Copies,    // #6758
+				Animates:  t.Animates,  // #6665
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
