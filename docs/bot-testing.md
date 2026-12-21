@@ -9055,3 +9055,37 @@ merged that branch; the suite is on develop `7e6c6e377`.
 
 On the same deals develop `4d39eb5f7` won 34 / 64 and
 `feat/bot-r11-removal7-1` alone 35 / 64.
+
+## Exile at an indestructible permanent, and Eldrazi Confluence's picks (#7088, #7086, S75)
+
+`Config.ExileIgnoresIndestructible` keeps `PriceWastedTargets`' whole
+removal price on a pick of an indestructible opposing permanent by a cast
+that declares `RemovesByExile` (Anguished Unmaking at Purphoros, 52012 A
+T8). `Config.StackShrinkPicks` (`stacked_shrinks.go`) adds up Eldrazi
+Confluence's +3/-3s on one creature, and `Config.PriceFlickers`
+(`flicker_picks.go`) prices its flicker as removal only on a token (54505
+A T5). `exile_indestructible_test.go` and `confluence_picks_test.go` cover
+them, each failing with its switch off. `heuristic-noremovalpicks` turns
+all three off.
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
+2026-12-21 UTC. The head to heads ran on develop `7e6c6e377` plus this
+change, the pin runs on `fcce33b6a` plus it. The mixed tables are #3615
+round 12's M1–M8 as explicit `--tables` lineups.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-noremovalpicks`, precon | 101000–101007 | 96 | 47 / 96, 49.0% (39.2–58.8), Elo −7 | 0 current, 1 baseline, 47 split |
+| head to head against `heuristic-noremovalpicks`, mixed M1–M8 | 104000–104007 | 128 | 62 / 128, 48.4% (40.0–57.0), Elo −11 | 0 current, 2 baseline, 62 split |
+| `boteval strength` against the pin, mixed M1–M8 | 106000–106003 | 64 | 33 / 64, 51.6% (39.6–63.4), Elo +11 | 7 current, 6 pinned, 19 split |
+| the same, develop's behaviour | 106000–106003 | 64 | 33 / 64, 51.6% (39.6–63.4), Elo +11 | 7 current, 6 pinned, 19 split |
+| strength suite | | 1040 positions | 926, the same positions as develop, no new miss (pin 463) | |
+
+Against the pin 4 of 64 games played differently and none changed winner.
+In the head to heads, both mixed deals the baseline won twice are on M1.
+The first, 104000, diverges at T5: esper-control casts Feed the Swarm at
+Sheoldred and plans Despark at Purphoros, God of the Forge, where without
+the change it cast Sol Ring; exiling the indestructible engine is the
+decision #7088 asks for, and the game it loses later is the divergence.
+The games cannot tell; the change is kept for the decisions it fixes.
