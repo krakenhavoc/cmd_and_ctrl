@@ -220,14 +220,34 @@ func (st *state) losses(atk *protocol.CardView, blockers []*protocol.CardView) [
 	}
 	n := len(blockers)
 	cost := make([]int, n)
+	vals := make([]float64, n)
+	for i, b := range blockers {
+		cost[i] = lethalFrom(atk, b)
+		vals[i] = st.w.CombatValue(b)
+	}
+	// No more damage than every killable blocker's lethal damage is
+	// worth a column (#7047): a doubled-counters attacker's power would
+	// otherwise size the table.
+	power = knapsackCapacity(power, cost)
+	if power > knapsackTableLimit {
+		if n <= maxSubsetItems {
+			var out []*protocol.CardView
+			for i, killed := range bestSubset(cost, vals, power) {
+				if killed {
+					out = append(out, blockers[i])
+				}
+			}
+			return out
+		}
+		power = knapsackTableLimit
+	}
 	// best[i][c] is the most value killable among blockers[:i] with c
 	// damage to assign.
 	best := make([][]float64, n+1)
 	best[0] = make([]float64, power+1)
 	for i := 1; i <= n; i++ {
-		cost[i-1] = lethalFrom(atk, blockers[i-1])
 		best[i] = make([]float64, power+1)
-		v := st.w.CombatValue(blockers[i-1])
+		v := vals[i-1]
 		for c := 0; c <= power; c++ {
 			best[i][c] = best[i-1][c]
 			if k := cost[i-1]; k >= 0 && k <= c {
