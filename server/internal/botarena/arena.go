@@ -574,6 +574,15 @@ const VariantNoPassingControl = "nopassingcontrol"
 // NoPassingControlContestant is an arena name only.
 const NoPassingControlContestant = string(tiers.Heuristic) + "-" + VariantNoPassingControl
 
+// VariantHoldSpendsColours walks a held card's line assuming the worst
+// tap and passes the last main phase with a rock the cleanup discards,
+// as before #7061 (Config.HoldKeepsColours false), seated as
+// `heuristic-holdspendscolours`.
+const VariantHoldSpendsColours = "holdspendscolours"
+
+// HoldSpendsColoursContestant is an arena name only.
+const HoldSpendsColoursContestant = string(tiers.Heuristic) + "-" + VariantHoldSpendsColours
+
 // VariantNoSweepPassing charges a sweep's loss of Alexios held by the
 // bot to the bot, as before #6924's sweep half
 // (Config.SweepPassingControl false), seated as
@@ -2358,6 +2367,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialRows}, nil
 	case NoPassingControlContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingControl}, nil
+	case HoldSpendsColoursContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldSpendsColours}, nil
 	case NoSweepPassingContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPassing}, nil
 	case NoAdaptContestant:
@@ -3034,6 +3045,8 @@ func knownVariant(v string) bool {
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
 	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoIdleEquipment:
+		return true
+	case VariantHoldSpendsColours:
 		return true
 	case VariantNoTaxRelief:
 		return true
@@ -3940,6 +3953,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPassingControl:
 		h := heuristic.DefaultConfig()
 		h.PricePassingControl = false
+		opt.Heuristic = &h
+	case VariantHoldSpendsColours:
+		h := heuristic.DefaultConfig()
+		h.HoldKeepsColours = false
 		opt.Heuristic = &h
 	case VariantNoSweepPassing:
 		h := heuristic.DefaultConfig()

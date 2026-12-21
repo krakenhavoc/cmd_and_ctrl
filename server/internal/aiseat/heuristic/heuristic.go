@@ -2002,6 +2002,15 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokeepmana`.
 	KeepManaSources bool
+	// HoldKeepsColours reads holdUp's "this turn's line leaves the held
+	// card payable" check with the held card's coloured symbols kept out
+	// of the line's payment, as KeepManaSources and the auto-tapper pay
+	// it, and the mana a rock in the line makes once it resolves
+	// (hold_keeps_colours.go, #7061). Off, the arena's
+	// `heuristic-holdspendscolours`, the line is walked assuming the
+	// worst tap, and Sol Ring was held in hand beside Mortify and
+	// discarded at cleanup. On in DefaultConfig; off in BaselineConfig.
+	HoldKeepsColours bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -3309,6 +3318,8 @@ func DefaultConfig() Config {
 		OrderDiscards: true,
 		// #6677, #6678: a cast is paid from the sources least worth keeping.
 		KeepManaSources: true,
+		// #7061: a rock beside a held instant, its colours kept.
+		HoldKeepsColours: true,
 		// #6612: a buff Aura is worth a share of its host.
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
@@ -3926,6 +3937,7 @@ func BaselineConfig() Config {
 	c.PriceTeamBaseXHand = false
 	c.OrderDiscards = false
 	c.KeepManaSources = false
+	c.HoldKeepsColours = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
 	c.FetchBeforeCasts = false
@@ -4461,6 +4473,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {
 		// #6787 (land_hold.go): the turn's land drop is not held.
+		d, plan = d2, nil
+	} else if d2, ok := p.rockBeforeHold(st, in.Moves, d); ok {
+		// #7061 (hold_keeps_colours.go): nor a rock the cleanup discards.
 		d, plan = d2, nil
 	} else if d2, ok := p.landBeforeX(st, in.Moves, d); ok {
 		// #6902 (land_hold.go): an X spell's X counts the land drop.
