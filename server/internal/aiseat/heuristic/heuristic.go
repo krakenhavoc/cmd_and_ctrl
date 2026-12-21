@@ -2751,6 +2751,13 @@ type Config struct {
 	// (block_drains.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockdrains`.
 	BlockLifeGainDrains bool
+	// BlockTargetDrains adds, to BlockLifeGainDrains' count, the
+	// attacking seat's "target opponent loses that much life" rows
+	// (Vito, Sanguine Bond) when the bot is that seat's only live
+	// opponent or the drain would kill it (block_drains.go, #6791). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noblocktargetdrains`.
+	BlockTargetDrains bool
 	// BlockTradeCosts prices what a block costs beyond the bodies at a
 	// total that does not need it (block_trade.go, #6797): a token
 	// attacker killed at TokenLossShare, an attacker's own dies row, a
@@ -3621,6 +3628,7 @@ func DefaultConfig() Config {
 		BlockDeathGrowth: true,
 		// #6791: lifelink drains count toward a lethal combat.
 		BlockLifeGainDrains: true,
+		BlockTargetDrains:   true,
 		// #6797: trades at a comfortable total.
 		BlockTradeCosts:    true,
 		BlockCardTradeLife: 20,
@@ -3851,6 +3859,7 @@ func BaselineConfig() Config {
 	c.BlockDeathPunish = false
 	c.BlockDeathGrowth = false
 	c.BlockLifeGainDrains = false
+	c.BlockTargetDrains = false
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false

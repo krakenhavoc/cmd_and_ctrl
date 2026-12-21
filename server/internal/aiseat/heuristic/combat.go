@@ -1120,7 +1120,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	// #6791 (Config.BlockLifeGainDrains): the life the attackers'
 	// lifelink drains take, whatever is blocked.
-	life -= p.combatLifeGainDrains(st)
+	sureDrain, pickedDrain := p.combatLifeGainDrains(st)
+	life -= sureDrain
+	// Config.BlockTargetDrains: a "target opponent loses that much" row
+	// whose controller can kill the bot with it picks the bot.
+	if pickedDrain > 0 && life-through-pickedDrain <= 0 {
+		life -= pickedDrain
+	}
 	desperate := life-through <= p.cfg.BlockChumpLife
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.

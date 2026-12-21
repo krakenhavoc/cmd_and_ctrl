@@ -8823,6 +8823,19 @@ kill unblocked. Both positions pass and leave `known-misses.txt`;
 `TestDeadAnywaySwings` fails with the switch off. Off in
 `heuristic-nodeadanyway`.
 
+## Vito's drain in the block's read of a combat (#6791, S75)
+
+`Config.BlockLifeGainDrains` left the attacking seat's "target opponent
+loses that much life" rows (Vito, Thorn of the Dusk Rose, Sanguine Bond,
+Exquisite Blood) out of the life a combat costs, because their controller
+may pick another opponent. `Config.BlockTargetDrains` (`block_drains.go`)
+counts them, each lifelinker's whole combat damage per row, when the bot
+is that seat's only live opponent, or when that drain on top of the
+combat's damage would kill the bot, since its controller then takes the
+kill. `block_target_drains_test.go` covers both cases, at 16 life in a
+two-player game and at 18 in a four-player one, and each fails with the
+switch off. Off in `heuristic-noblocktargetdrains`.
+
 Decks from the `work/s82-cards` dump with its 35 `reversible_card`
 printings flattened, lockstep, rotation, Wilson 95% intervals, no stalls,
 develop `4d39eb5f7` plus this change, 2026-12-21 UTC. The mixed tables are
@@ -8873,3 +8886,11 @@ mixed tables are #3615 round 12's M1–M8 as explicit `--tables` lineups.
 The rule did not fire in these games: a library a few cards from empty is
 rare inside the turn budget. It is kept for the clearly wrong pick it
 removes, with no change in games or the suite.
+| head to head against `heuristic-noblocktargetdrains`, mixed M1–M8 | 86000–86007 | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0 | 0 / 0, 64 split |
+| `boteval strength` against the pin, mixed M1–M8 | 85000–85003 | 64 | 30 / 64, 46.9% (35.2–58.9), Elo −22 | 3 current, 5 pinned, 24 split |
+| the same, develop's behaviour | 85000–85003 | 64 | 30 / 64, 46.9% (35.2–58.9), Elo −22 | 3 current, 5 pinned, 24 split |
+| strength suite | | 1038 positions | 915, the same as develop, no new miss (pin 457) | |
+
+Against the pin every game has develop's winner; one (M7 seed 85000,
+second seating) ends on turn 13 instead of 22. The games cannot tell; the
+change is kept for the combat it no longer calls survivable.
