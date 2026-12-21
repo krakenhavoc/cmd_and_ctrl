@@ -416,6 +416,10 @@ func (p *Policy) reanimationValue(st *state, id string, e *protocol.TargetPurpos
 	if c == nil {
 		return 0, false
 	}
+	if p.cfg.ReanimateLeavesWithOwner && p.ownerDiesThisTurn(st, c) {
+		// #7022 (owner_leaves.go): it leaves the game with its owner.
+		return 0, true
+	}
 	if isCreature(c) {
 		return st.w.CreatureValue(c), true
 	}

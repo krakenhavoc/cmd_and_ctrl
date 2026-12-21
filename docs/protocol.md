@@ -4544,7 +4544,12 @@ does, which the card's own one-target `purpose` does not say.
 A face-up card in exile carries `purpose` too (#6712), as a hand card
 does, because a seat casts from there (Arcane Bombardment's copies, an
 adventure, an impulse draw). A face-down exile loses it to the
-redaction with the rest of its text.
+redaction with the rest of its text. So does a graveyard card that
+prints a cast from there, an alternative cost bound to the graveyard
+(flashback, escape, jump-start, retrace; #7024): a flashback Deep
+Analysis says its target draws. A graveyard card with no such cost, or
+one only another permanent lets be cast (Snapcaster Mage), carries
+none. Additive.
 
 ```json
 "purpose": {
