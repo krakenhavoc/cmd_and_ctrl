@@ -288,6 +288,14 @@ type Config struct {
 	// the bar, as #4559 did. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-sinkonstack`.
 	SinkWaitsForStack bool
+	// SinkKeepsHeldMana leaves a mana sink unpaid when its mana is what a
+	// card held for a later window still needs: instant removal held for
+	// an opponent's turn, a draw held for the end step before the bot's
+	// turn, a held flash creature (sink_hold.go, #6770). Off, the sink
+	// spends what nothing else wanted this window, as #4559 did. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-sinkspendsheld`.
+	SinkKeepsHeldMana bool
 	// CastWaitsForOwnStack holds a cast while the stack holds only the
 	// bot's own items (cast_own_stack.go, #6696): priority comes back
 	// once they resolve, with what they add. On in DefaultConfig; off in
@@ -3127,6 +3135,8 @@ func DefaultConfig() Config {
 		HoldFlashCreatures: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
+		// #6770: a sink does not spend a held answer's mana.
+		SinkKeepsHeldMana: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
 		// #7015: and for its own land search, a fetch land cracked first.
@@ -3734,6 +3744,7 @@ func BaselineConfig() Config {
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
+	c.SinkKeepsHeldMana = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false
@@ -4523,6 +4534,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if i := p.idleRock(st, moves, vals); i >= 0 {
 			return aiseat.Decision{Index: i, Reason: fmt.Sprintf("cast idle mana source, leftover mana (+%.2f)", p.cfg.LeftoverThreshold)}, nil
 		}
+	}
+	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
+		// #6770 (sink_hold.go): the sink's mana is a held card's.
+		sink = -1
 	}
 	if take < 0 && sink >= 0 {
 		// #4559: the sink spends what nothing else wanted.

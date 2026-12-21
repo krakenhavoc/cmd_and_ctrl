@@ -654,6 +654,18 @@ threatens one of the bot's permanents (`threatsTo`), when it may be an
 answer. A targeted sink (a graveyard exile) is unchanged. `BaselineConfig()`
 turns it off; `heuristic-sinkonstack` seats today's heuristic without it.
 
+**A mana sink leaves a held card's mana** (#6770, `SinkKeepsHeldMana`,
+`sink_hold.go`). A card held for a later window (instant removal held for
+an opponent's turn, a draw held for the end step before the bot's turn, a
+held flash creature) passes the window on purpose, so "taken only when
+nothing else clears the bar" spent its mana: Suspended Sentence was held
+through main phase 2, then Theater of Horrors' ping took its four mana in
+the next opponent's beginning of combat (seed 50406). The sink now waits
+when the mana left after paying it no longer casts a held card that the
+same mana pays now. The end step before the bot's turn is exempt, as
+everything untaps next. `BaselineConfig()` turns it off;
+`heuristic-sinkspendsheld` seats today's heuristic without it.
+
 **A cast waits for the bot's own stack items** (#6696,
 `CastWaitsForOwnStack`, `cast_own_stack.go`). With only the bot's own items
 on the stack there is nothing to answer, and priority comes back once they

@@ -1328,6 +1328,14 @@ const VariantSinkOnStack = "sinkonstack"
 // SinkOnStackContestant is an arena name only.
 const SinkOnStackContestant = string(tiers.Heuristic) + "-" + VariantSinkOnStack
 
+// VariantSinkSpendsHeld is today's heuristic letting a mana sink spend
+// the mana a held card needs, as before #6770 (Config.SinkKeepsHeldMana
+// false), seated as `heuristic-sinkspendsheld`.
+const VariantSinkSpendsHeld = "sinkspendsheld"
+
+// SinkSpendsHeldContestant is an arena name only.
+const SinkSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantSinkSpendsHeld
+
 // VariantNoCrewAttacks is today's heuristic pricing a crew before
 // attackers at the flat activation price, as before the round 7 sweep
 // (Config.PriceCrewAttacks false), seated as `heuristic-nocrewattacks`.
@@ -2474,6 +2482,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKeepMana}, nil
 	case SinkOnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkOnStack}, nil
+	case SinkSpendsHeldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkSpendsHeld}, nil
 	case NoLoyaltyEOTContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
 	case RemovalOnStackContestant:
@@ -3115,7 +3125,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOpenFree, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard:
 		return true
-	case VariantNinjutsuBar, VariantNoEOTEdge:
+	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -4548,6 +4558,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEOTEdge:
 		h := heuristic.DefaultConfig()
 		h.EndStepDrawEdge = 0
+		opt.Heuristic = &h
+	case VariantSinkSpendsHeld:
+		h := heuristic.DefaultConfig()
+		h.SinkKeepsHeldMana = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()
