@@ -30,11 +30,19 @@ import (
 // The charged variant of prevention — "prevent the next N damage",
 // which has to track how much it has absorbed — ships alongside in
 // S30 as PreventNextDamage. Mending Hands is its first caller.
+//
+// Purpose: prevent, like Holy Day and Moment's Peace. Without it the
+// heuristic priced Fog as a plain "cast spell" (+0.10): it passed with
+// Fog in hand through an attack at 6 life, then cast it at the end step
+// with leftover mana, where it does nothing (data22, wide 53108 A T16
+// and 53110 A T13). With it, shieldSave prices the combat damage it
+// stops and the leftover release keeps it.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "27e9db49-7af7-4bef-ad4c-bf5dfb92030d",
 		Name:         "Fog",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PreventAllCombatDamageThisTurn{
 				Label: "Fog: prevent combat damage",
