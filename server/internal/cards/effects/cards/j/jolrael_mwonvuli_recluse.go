@@ -32,7 +32,8 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}{G}: Until end of turn, creatures you control have base power and toughness X/X, where X is the number of cards in your hand.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			// #6665: Mirror Entity's team X/X, X the cards in hand.
+			Purpose: game.Purpose{Answers: game.AnswerPump, TeamBaseX: true, TeamBaseXHand: true},
 			Cost:    effects.ManaCost("{4}{G}{G}"),
 			Effect:  effects.Cmdr2S22CreaturesBecomeXByXForCardsInHand,
 		}},

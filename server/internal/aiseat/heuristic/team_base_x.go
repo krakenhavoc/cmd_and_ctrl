@@ -29,6 +29,14 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //   - anywhere else it is worth nothing yet: before blocks the defender
 //     would block around it, and outside combat it changes nothing.
 //
+// #6665: Jolrael, Mwonvuli Recluse's "{4}{G}{G}: ... base power and
+// toughness X/X, where X is the number of cards in your hand" declares
+// the same TeamBaseX with TeamBaseXHand, and under
+// Config.PriceTeamBaseXHand is priced the same way with X the cards in
+// the bot's hand. It was priced at the flat ActivateBase less its six
+// mana, 0.20 at best, and used in 0 of 52 windows in #3615's judged13.
+// Off, the row keeps that price.
+//
 // X/X is read as the creature's power and toughness: an anthem or a
 // counter on top of the base is not counted, so the price is a floor for
 // a team that has them. X=0 kills every creature the bot controls.
@@ -38,6 +46,14 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 func (p *Policy) teamBaseXValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, x int) (float64, bool) {
 	if !p.cfg.PriceTeamBaseX || src == nil || row == nil || row.Purpose == nil || !row.Purpose.TeamBaseX || src.Controller != st.me {
 		return 0, false
+	}
+	if row.Purpose.TeamBaseXHand {
+		// #6665: Jolrael's X is the cards in the bot's hand as the row
+		// resolves; the activation itself moves no card.
+		if !p.cfg.PriceTeamBaseXHand {
+			return 0, false
+		}
+		x = len(st.seat.Hand.Cards)
 	}
 	if x <= 0 {
 		v := 0.0
