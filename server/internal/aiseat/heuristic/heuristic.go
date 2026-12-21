@@ -1437,6 +1437,12 @@ type Config struct {
 	// and an ability on the stack at nothing, so neither copy is made. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceCopies bool
+	// PriceCopiedTeamCounters prices a copy of the bot's own triggered
+	// row that declares team counters (Hakbal of the Surging Soul's
+	// explore on each Merfolk, #6809, copy_value.go) by the counters it
+	// puts. Off (the zero value) such a row's purpose prices nothing, so
+	// its copy keeps the flat ActivateBase and is never made.
+	PriceCopiedTeamCounters bool
 	// SurviveSavesByThreat prices a `survive` row on the bot's own
 	// creature by the threat it answers (survive_save.go, #6789):
 	// nothing against an exile or sacrifice sweep or a declared targeted
@@ -2868,6 +2874,8 @@ func DefaultConfig() Config {
 		SacrificeSurplusLands: true,
 		PriceSelfEvasion:      true,
 		PricePlusMinusX:       true,
+		// #6809: a copy of Hakbal's explore is worth its counters.
+		PriceCopiedTeamCounters: true,
 		// #6724: a mana engine is dear fodder for a payoff.
 		PayoffManaEngines: true,
 		// #6919: Vito's team lifelink is the damage it gains and drains.
@@ -3617,6 +3625,7 @@ func BaselineConfig() Config {
 	c.SacrificeSurplusLands = false
 	c.PriceSelfEvasion = false
 	c.PricePlusMinusX = false
+	c.PriceCopiedTeamCounters = false
 	c.PayoffManaEngines = false
 	c.RemovalSeesAttackGrowth = false
 	c.LifelinkTeamDrain = false

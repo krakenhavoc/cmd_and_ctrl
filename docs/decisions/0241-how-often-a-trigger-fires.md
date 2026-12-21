@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
-**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922).
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -83,4 +83,15 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 1. **A new frequency, `player_attacks`** (`game.FiresPlayerAttacks`): once each combat ANY player, its controller included, attacks with at least `AttackersAtLeast` creatures. The row's amounts are what one firing does for its controller, and its `DamageEachOpponent` goes to its controller's opponents, whoever attacked.
 2. **`AttackersAtLeast`** (`attackers_at_least`): the threshold. Required on a `player_attacks` row and refused on any other (`checkFires`). Not an amount, so `Priced` ignores it.
 3. **The heuristic** reads an opponent's such row in the attack, not in an engine's yield: the attacker that brings its declared attackers to the threshold is priced by the firing, and kept home when the firing kills the bot, is spare in a kill already made, or costs more than its attack adds (`Config.AttackPunishers`, `attack_punisher.go`; arena `heuristic-noattackpunishers`). A row of its own is not yet priced as an engine.
+4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-21: a trigger at the beginning of combat
+
+**Context.** Strionic Resonator never copied Hakbal of the Surging Soul's "at the beginning of combat on your turn, each Merfolk creature you control explores" (`judged-5316555a-1023-s1`, #6809). #6880 prices a copy of a triggered ability by its row's declared purpose, and Hakbal's row declared none, so the copy kept the flat activation price and the bot passed with the Resonator and two Islands open.
+
+**Decisions.**
+
+1. **A new frequency, `your_combat`** (`game.FiresYourCombat`): once at the beginning of combat on its controller's turn.
+2. **`TeamCounters` (with `TeamSubtype`) is allowed on a `your_combat` row**, beside an activated row of the controller's own and a `death_payoff` trigger. Hakbal's row is `{fires: your_combat, team_counters: 1, team_subtype: Merfolk}`: an explore puts a +1/+1 counter on the creature, or a land card into its controller's hand, a card worth at least the counter, so the counter is the floor of either outcome.
+3. **The heuristic reads it in a copy only** (`Config.PriceCopiedTeamCounters`, `copy_value.go`; arena `heuristic-noengines10`): a copy of the bot's own such trigger is worth one counter per creature of the subtype it controls, times its counter doublers. `firingRowYield` has no case for it, so a cast of the card is priced as before; the yield of a combat trigger over the coming turns is not yet counted.
 4. As decision 7: nothing here is game state.
