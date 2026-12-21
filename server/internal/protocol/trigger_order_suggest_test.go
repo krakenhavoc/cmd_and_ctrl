@@ -580,6 +580,10 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 		"At the beginning of your end step, create a 5/5 black Demon creature token with flying, then mill two cards. If two cards that share all their card types were milled this way, sacrifice this enchantment."}
 	winter := [2]string{"Winter, Cynical Opportunist — you may exile any number of cards from your graveyard with four or more card types among them",
 		"Delirium — At the beginning of your end step, you may exile any number of cards from your graveyard with four or more card types among them. If you do, put a permanent card from among them onto the battlefield with a finality counter on it."}
+	// Mortal Combat checks its "if" again as it resolves (CR 603.4), so
+	// a mill first can only bring it to twenty.
+	combat := [2]string{"Mortal Combat — if twenty or more creature cards are in your graveyard, you win the game",
+		"At the beginning of your upkeep, if twenty or more creature cards are in your graveyard, you win the game."}
 	for _, tc := range []struct {
 		name   string
 		batch  [][2]string // in the order they would resolve unasked
@@ -591,6 +595,7 @@ func TestSuggestTriggerOrderFeedsTheGraveyardBeforeItIsCounted(t *testing.T) {
 		{"a mill before Cemetery Tampering", [][2]string{tampering, mill}, mill[0], "graveyard feeders before what counts the graveyard"},
 		{"Demonic Covenant before Winter", [][2]string{winter, covenant}, covenant[0], "graveyard feeders before what counts the graveyard"},
 		{"Demonic Covenant stays before Winter", [][2]string{covenant, winter}, covenant[0], "graveyard feeders before what counts the graveyard"},
+		{"a mill before Mortal Combat", [][2]string{combat, mill}, mill[0], "graveyard feeders before what counts the graveyard"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, sorted := suggestFor(30, tc.batch...)
@@ -699,16 +704,86 @@ func TestSuggestTriggerOrderPutsEnergyBeforeWhatSpendsOrCountsIt(t *testing.T) {
 		})
 	}
 	// The labels alone, as a view without printed text carries them.
-	for _, l := range []string{ripper[0], racer[0], roc[0]} {
-		if got := TriggerTraitsOf(&StackItemView{Label: l}, nil); !got.ReadsEnergy {
-			t.Errorf("%q: traits = %+v, want an energy reader", l, got)
+	if got := TriggerTraitsOf(&StackItemView{Label: ripper[0]}, nil); !got.CountsEnergy || got.SpendsEnergy {
+		t.Errorf("%q: traits = %+v, want an energy counter that spends none", ripper[0], got)
+	}
+	for _, l := range []string{racer[0], roc[0]} {
+		if got := TriggerTraitsOf(&StackItemView{Label: l}, nil); !got.SpendsEnergy || got.CountsEnergy {
+			t.Errorf("%q: traits = %+v, want an energy spender", l, got)
 		}
 	}
-	if got := TriggerTraitsOf(&StackItemView{Label: satya[0], AbilityText: satya[1]}, nil); !got.MakesEnergy || got.ReadsEnergy {
+	if got := TriggerTraitsOf(&StackItemView{Label: satya[0], AbilityText: satya[1]}, nil); !got.MakesEnergy || got.SpendsEnergy || got.CountsEnergy {
 		t.Errorf("Satya: traits = %+v, want an energy maker that reads none", got)
 	}
 	if got, sorted := suggestFor(30, ripper, ripper); sorted {
 		t.Errorf("two Rippers reordered to %v", got)
+	}
+}
+
+// #7068: the trig9 3-seat audit (seeds 90500, 90512). Blaster Hulk's
+// "you may pay eight {E}" is a payment, so the Hulk is a maker that also
+// spends: Satya goes before it, and it is not put before Razorfield
+// Ripper, whose +X/+X the Hulk's payment would shrink by eight (the
+// player's call, left as given both ways). A counter that spends none
+// goes before a spender that makes none: the Ripper before Filigree
+// Racer or Aetherstorm Roc, either way the batch arrives.
+func TestSuggestTriggerOrderReadsEnergySpendersAndCounters(t *testing.T) {
+	satya := [2]string{"Satya, Aetherflux Genius — create a tapped and attacking token copy; you get {E}{E}",
+		"Whenever Satya attacks, create a tapped and attacking token that's a copy of up to one other target nontoken creature you control. You get {E}{E} (two energy counters). At the beginning of the next end step, sacrifice that token unless you pay an amount of {E} equal to its mana value."}
+	ripper := [2]string{"Razorfield Ripper — you get {E}, then it gets +X/+X",
+		"Whenever this creature or equipped creature attacks, you get {E} (an energy counter), then it gets +X/+X until end of turn, where X is the amount of {E} you have."}
+	racer := [2]string{"Filigree Racer — you may pay {E}{E}",
+		"Whenever this Vehicle attacks, you may pay {E}{E}. When you do, target instant or sorcery card in your graveyard gains jump-start until end of turn."}
+	roc := [2]string{"Aetherstorm Roc — you may pay {E}{E}",
+		"Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it and tap up to one target creature defending player controls."}
+	hulk := [2]string{"Blaster Hulk — you get {E}{E}, then you may pay eight {E}",
+		"Whenever this creature attacks, you get {E}{E}, then you may pay eight {E}. When you pay this way, it deals 8 damage divided as you choose among up to eight targets."}
+
+	for _, tr := range [][2]string{hulk, {hulk[0], ""}} {
+		got := TriggerTraitsOf(&StackItemView{Label: tr[0], AbilityText: tr[1]}, nil)
+		if !got.MakesEnergy || !got.SpendsEnergy || got.CountsEnergy {
+			t.Errorf("Blaster Hulk (text %v): traits = %+v, want a maker that also spends", tr[1] != "", got)
+		}
+	}
+	names := func(batch [][2]string, order []int) []string {
+		out := make([]string, len(order))
+		for i, x := range order {
+			out[i] = strings.SplitN(batch[x][0], " ", 2)[0]
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		name  string
+		batch [][2]string // in the order they would resolve unasked
+		want  []string
+		why   string
+	}{
+		{"Satya before Blaster Hulk", [][2]string{hulk, satya}, []string{"Satya,", "Blaster"}, "energy before what spends or counts it"},
+		{"Ripper before Racer", [][2]string{racer, ripper}, []string{"Razorfield", "Filigree"}, "a count of energy before what spends it"},
+		{"Ripper before Racer, kept", [][2]string{ripper, racer}, []string{"Razorfield", "Filigree"}, ""},
+		{"Ripper before Roc", [][2]string{roc, ripper}, []string{"Razorfield", "Aetherstorm"}, "a count of energy before what spends it"},
+		{"seed 90512: Satya, Ripper, Racer", [][2]string{racer, ripper, satya}, []string{"Satya,", "Razorfield", "Filigree"}, ""},
+		{"Hulk and Ripper kept as given", [][2]string{hulk, ripper}, []string{"Blaster", "Razorfield"}, ""},
+		{"Ripper and Hulk kept as given", [][2]string{ripper, hulk}, []string{"Razorfield", "Blaster"}, ""},
+		{"seed 90500: Satya first, Hulk and Ripper as given", [][2]string{ripper, hulk, satya}, []string{"Satya,", "Razorfield", "Blaster"}, ""},
+		{"seed 90500 swapped", [][2]string{hulk, ripper, satya}, []string{"Satya,", "Blaster", "Razorfield"}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _ := suggestFor(30, tc.batch...)
+			if g := names(tc.batch, got); strings.Join(g, " ") != strings.Join(tc.want, " ") {
+				t.Fatalf("order %v, want %v", g, tc.want)
+			}
+			if tc.why == "" {
+				return
+			}
+			ts := []TriggerTraits{
+				TriggerTraitsOf(&StackItemView{Label: tc.batch[got[0]][0], AbilityText: tc.batch[got[0]][1]}, nil),
+				TriggerTraitsOf(&StackItemView{Label: tc.batch[got[1]][0], AbilityText: tc.batch[got[1]][1]}, nil),
+			}
+			if why := TriggerOrderSuggestedWhy(ts, 30); !strings.Contains(why, tc.why) {
+				t.Errorf("why = %q, want it to name %q", why, tc.why)
+			}
+		})
 	}
 }
 
