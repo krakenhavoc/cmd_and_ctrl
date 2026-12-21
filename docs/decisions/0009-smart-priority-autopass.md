@@ -2064,6 +2064,45 @@ declared `Purpose` flag can bring it back if wanted.
 `TestAnswersNowOwnTriggerThatLeavesItsSourceAloneKeepsTheVerdict`
 (internal/legal) fails without the change; the Otawara test still passes.
 
+### Amendment of 2026-12-21 (#7077): a pump that raises only power matches only where power counts
+
+**Problem.** An activated row that declares `pump` but raises only power
+(Purphoros, God of the Forge's "{2}{R}: Creatures you control get +1/+0",
+a firebreathing "{R}: +1/+0") matched everywhere the `pump` kind matches:
+an opponent's wipe or edict, an untargeted instant or sorcery that might
+be one (CR 115.10), a sweeping ability, an attack on the viewer before
+blockers. Power saves nothing from any of them: lethal damage and a
+toughness of 0 read toughness (CR 704.5f, 704.5g), and destroy, exile and
+sacrifice read neither. In the passaudit4 games (216 games, develop
+`4d39eb5f7`) Purphoros's row alone held 388 of the 1,823 matched stops
+where the heuristic did nothing, the largest single holder.
+
+**The rule.** For an activated row whose declared pump raises power and
+nothing else (a self or team pump with no toughness, keyword or evasion,
+no +1/+1 counters and no targeted pump beside it; `powerOnlyPump`), the
+`pump` kind matches only:
+
+- in declare attackers, when a creature of the viewer's is attacking;
+- in declare blockers and the first-strike damage step, when a creature
+  of the viewer's is attacking or blocking (as for every pump);
+- when an opponent's item on the stack targets a creature the viewer
+  controls: a fight deals damage by power, and "target creature with
+  power N or less" loses a pumped target (CR 608.2b).
+
+Its other declared kinds keep their own matches (a pump that also
+sacrifices keeps `sac_outlet`'s). A pump that raises toughness or grants
+a keyword, a cast, and a targeted pump are unchanged.
+
+**Given up.** Pumping your team in response to an opponent's sweep that
+reads power ("each creature with power 4 or greater") would make it
+worse, so nothing is lost there. An attack on the viewer still stops a
+power-only pump in declare blockers once the viewer blocks.
+
+**Tests.** `TestAnswersNowPowerOnlyPumpMatchesOnlyWherePowerCounts` and
+`TestAnswersNowPurphorosPumpOverAnOpponentsSorcery` (internal/legal) fail
+without the change. Server-side only: the browser and the MCP seat read
+`answers_now` and keep no copy of the window.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

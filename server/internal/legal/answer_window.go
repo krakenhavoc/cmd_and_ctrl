@@ -103,6 +103,12 @@ import (
 //     never animate or makes_blocker, since blockers are declared
 //     (CR 509.1).
 //
+// An activated row whose pump raises only power (powerOnlyPump, #7077)
+// matches `pump` only where power counts: a creature of yours attacking,
+// or attacking or blocking once blockers are declared, or a creature of
+// yours targeted by an opponent's item. Power saves nothing from a wipe,
+// an edict or an attack before blockers (CR 704.5f, 704.5g).
+//
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
 // anyone gets priority (CR 117.5, 704.5g).
@@ -181,6 +187,14 @@ type answerWindow struct {
 	// (Stella Lee) is lost once the trigger resolves and the own-stack
 	// carve-out passes the seat's spell.
 	ownBelow map[uuid.UUID]bool
+	// powerPump is where a row whose pump raises only power matches
+	// (powerOnlyPump, #7077): a creature of the seat's attacking in
+	// declare attackers, attacking or blocking in declare blockers and
+	// the first-strike damage step, or a creature of the seat's targeted
+	// by an opponent's item on the stack. Power saves nothing from a
+	// wipe, an edict or an attack before blockers, so the pump kind's
+	// other matches do not hold for it.
+	powerPump bool
 	// ownUnblocked is set in the declare blockers and first-strike damage
 	// steps when the seat controls an unblocked attacker: the window a
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
@@ -469,6 +483,9 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				if c := battlefieldCardByID(g, r.ID); c != nil {
 					if c.Controller == seat {
 						w.matched |= savingAnswers
+						if c.IsCreature() {
+							w.powerPump = true
+						}
 					}
 				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
 					w.matched |= game.AnswerProtect
@@ -563,6 +580,9 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		if attacked || attacking {
 			w.matched |= savingAnswers | game.AnswerCombatGrant
 		}
+		if attacking {
+			w.powerPump = true
+		}
 		if attacked {
 			w.matched |= game.AnswerAnimate | game.AnswerMakesBlocker
 		}
@@ -594,6 +614,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 		if blocking || attacking {
 			w.matched |= game.AnswerPump | game.AnswerCombatGrant | game.AnswerPrevent
+			w.powerPump = true
 		}
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
@@ -613,10 +634,60 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 // ticked step's stop under "only when I can do something", which the
 // owner kept (2026-10-31, #4734).
 func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *game.Card) *bool {
+	return w.verdictMatching(w.matched, answers, targetsStack, self)
+}
+
+// activationVerdict is verdict for an activated row, which narrows the
+// pump kind for a row whose pump raises only power (powerOnlyPump,
+// #7077): there `pump` matches only where w.powerPump holds. Every
+// other row is verdict's.
+func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, self *game.Card) *bool {
+	matched := w.matched
+	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
+		matched &^= game.AnswerPump
+		if w.powerPump {
+			matched |= game.AnswerPump
+		}
+	}
+	return w.verdictMatching(matched, p.Answers, targetsStack, self)
+}
+
+// powerOnlyPump reports whether a row's declared pump raises power and
+// nothing else: a self or team pump with no toughness, keyword or
+// evasion, no +1/+1 counters, and no targeted pump beside it (a targeted
+// row keeps its windows). Lethal damage and a toughness of 0 read
+// toughness (CR 704.5f, 704.5g), and destroy, exile and sacrifice read
+// neither, so such a pump saves nothing from a threat.
+func powerOnlyPump(p game.Purpose) bool {
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	power := false
+	for _, pump := range []*game.Pump{p.Pump, p.TeamPump} {
+		if pump == nil {
+			continue
+		}
+		if pump.Toughness > 0 || len(pump.Keywords) > 0 || pump.CantBeBlocked {
+			return false
+		}
+		if pump.Power > 0 {
+			power = true
+		}
+	}
+	return power
+}
+
+// verdictMatching is verdict against a given set of matched kinds.
+func (w *answerWindow) verdictMatching(matched, answers game.Answers, targetsStack bool, self *game.Card) *bool {
 	if answers == 0 || answers == game.AnswerValue || answers.HasAny(game.AnswerRemove) {
 		return nil
 	}
-	now := answers.HasAny(w.matched) || (targetsStack && w.oppItem) || w.selfSacrificeMatches(self)
+	now := answers.HasAny(matched) || (targetsStack && w.oppItem) || w.selfSacrificeMatches(self)
 	if !now && w.ownBeginCombat && answers.HasAny(game.AnswerCombatGrant|game.AnswerAnimate) {
 		return nil
 	}

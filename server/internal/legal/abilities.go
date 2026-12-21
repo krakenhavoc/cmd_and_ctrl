@@ -1401,9 +1401,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// trigger on top of the stack answers it.
 									// #6941: and a ninjutsu row matches while
 									// the seat has an unblocked attacker.
+									// #7077: and a pump that raises only
+									// power matches only where power counts.
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 										e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
-											e.answerWindow().verdict(ab.Purpose.Answers, targetsStack,
+											e.answerWindow().activationVerdict(ab.Purpose, targetsStack,
 												selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
