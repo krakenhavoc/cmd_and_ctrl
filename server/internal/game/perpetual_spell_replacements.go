@@ -81,10 +81,13 @@ func (g *Game) perpetualSpellReplacementSourcesLocked() ([]Card, []string) {
 	}
 	if g.Stack != nil {
 		for i := range g.Stack.Cards {
-			c := g.Stack.Cards[i]
-			if len(c.Perpetual) == 0 {
+			// Test the field in place before copying the card: a Card is
+			// large, and this runs for every replacement check, so a deep
+			// stack of copies made it quadratic (#7021).
+			if len(g.Stack.Cards[i].Perpetual) == 0 {
 				continue
 			}
+			c := g.Stack.Cards[i]
 			item := g.StackMeta[c.InstanceID]
 			if item == nil {
 				// The resolving spell has left StackMeta but is still

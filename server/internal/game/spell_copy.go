@@ -605,15 +605,18 @@ func (g *Game) grantCopyKeywordsLocked(gains *copyGrant) {
 // Caller must hold g.mu.
 func (g *Game) stackSpellLocked(spellID uuid.UUID) (Card, *StackItem, bool) {
 	if g.Stack != nil {
-		for _, c := range g.Stack.Cards {
-			if c.InstanceID != spellID {
+		// By index: a Card is large, and copying each one the loop
+		// passes made the view's per-spell reads slow on a deep stack
+		// (#7021).
+		for i := range g.Stack.Cards {
+			if g.Stack.Cards[i].InstanceID != spellID {
 				continue
 			}
 			item, ok := g.StackMeta[spellID]
 			if !ok || item == nil {
 				break
 			}
-			return c, item, true
+			return g.Stack.Cards[i], item, true
 		}
 	}
 	return g.resolvingSpellLocked(spellID)

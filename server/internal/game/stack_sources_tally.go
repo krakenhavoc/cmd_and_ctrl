@@ -23,23 +23,51 @@ import "github.com/google/uuid"
 // distinct sources among the items on the stack now, if that is more.
 // Caller must hold g.mu.
 func (g *Game) noteStackSourcesLocked() {
-	if len(g.StackMeta) == 0 {
+	// Each item is at most one more source, so a stack no larger than the
+	// mark cannot beat it.
+	if len(g.StackMeta) <= g.TurnTally.StackSourcesHigh {
 		return
 	}
-	seen := make(map[uuid.UUID]bool, len(g.StackMeta))
+	// A spell is its own source and no two spells share an ID, so the
+	// spells are counted without a set; only an ability's source, which
+	// two abilities may share or which may be a spell on the stack, needs
+	// one. That keeps the set to the abilities: on a stack of thousands of
+	// spell copies (#7021) this runs once per copy.
+	n := 0
+	var seen map[uuid.UUID]bool
 	for id, item := range g.StackMeta {
 		if item == nil {
 			continue
 		}
-		src := item.SourceCardID
-		if item.Kind == StackItemSpell || src == uuid.Nil {
-			src = id
+		src := stackItemSourceKey(id, item)
+		if src == id {
+			n++
+			continue
 		}
-		seen[src] = true
+		if s := g.StackMeta[src]; s != nil && stackItemSourceKey(src, s) == src {
+			continue // counted as that item
+		}
+		if seen == nil {
+			seen = make(map[uuid.UUID]bool)
+		}
+		if !seen[src] {
+			seen[src] = true
+			n++
+		}
 	}
-	if n := len(seen); n > g.TurnTally.StackSourcesHigh {
+	if n > g.TurnTally.StackSourcesHigh {
 		g.TurnTally.StackSourcesHigh = n
 	}
+}
+
+// stackItemSourceKey is the source an item on the stack counts under: a
+// spell, or an ability with no recorded source, is its own; any other
+// ability is the object it came from.
+func stackItemSourceKey(id uuid.UUID, item *StackItem) uuid.UUID {
+	if item.Kind == StackItemSpell || item.SourceCardID == uuid.Nil {
+		return id
+	}
+	return item.SourceCardID
 }
 
 // MostStackSourcesThisTurnForEffect is the greatest number of spells and
