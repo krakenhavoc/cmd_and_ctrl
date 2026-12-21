@@ -648,6 +648,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if ev, ok := p.edictRowValue(st, src, row, len(cp.Targets)); ok {
 				v, reason, purposed = ev, "activate (each opponent sacrifices a creature)", true
 			}
+			// #7081: "you may sacrifice a creature. When you do, …"
+			// (row_sacrifice_payoff.go), in place of ActivateBase.
+			if sv, ok := p.rowSacrificePayoffValue(st, src, row); ok {
+				v, reason, purposed = sv, "activate (sacrifice for its payoff)", true
+			}
 			// #6665: each opponent discards (opponent_discard.go).
 			if dv, ok := p.opponentsDiscardValue(st, row); ok {
 				if !purposed {

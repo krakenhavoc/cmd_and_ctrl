@@ -73,6 +73,9 @@ func init() {
 			{
 				Label: "−2: You may sacrifice a creature. When you do, destroy target creature or planeswalker.",
 				Cost:  effects.LoyaltyCost(-2),
+				// #7081: what the optional sacrifice buys, for the
+				// activation's price and the prompt's answer.
+				Purpose: game.Purpose{SacrificePayoff: &game.SacrificePayoff{DestroysCreatureOrPlaneswalker: true}},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Grist, the Hunger Tide — sacrifice a creature to destroy target creature or planeswalker?", effects.Creature(), false, gristSacrificed)
 				},

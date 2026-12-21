@@ -173,8 +173,9 @@ type PurposeView struct {
 	// whenever its controller discards a card it matches (ADR 0126's
 	// amendment of 2026-10-06).
 	DiscardPayoff *DiscardPayoffView `json:"discard_payoff,omitempty"`
-	// SacrificePayoff is present on a triggered row that asks "you may
-	// sacrifice" as it resolves and pays out when one goes (#6984).
+	// SacrificePayoff is present on a triggered or activated row that
+	// asks "you may sacrifice" as it resolves and pays out when one goes
+	// (#6984, #7081).
 	SacrificePayoff *SacrificePayoffView `json:"sacrifice_payoff,omitempty"`
 	// OnOpponentDiscard is present on a triggered row of a card that
 	// pays out when an opponent's spell or ability makes its controller
@@ -675,13 +676,16 @@ type DiscardPayoffView struct {
 }
 
 // SacrificePayoffView is game.SacrificePayoff on the wire: what one
-// optional sacrifice of a triggered row buys (#6984).
+// optional sacrifice of a triggered or activated row buys (#6984, #7081).
 type SacrificePayoffView struct {
 	// DamageAtPower: damage equal to the sacrificed creature's power to
 	// any target.
 	DamageAtPower bool `json:"damage_at_power,omitempty"`
 	// DestroysNonland: destroy target nonland permanent.
 	DestroysNonland bool `json:"destroys_nonland,omitempty"`
+	// DestroysCreatureOrPlaneswalker: destroy target creature or
+	// planeswalker (#7081).
+	DestroysCreatureOrPlaneswalker bool `json:"destroys_creature_or_planeswalker,omitempty"`
 	// Tokens is the tokens it creates for its controller.
 	Tokens int `json:"tokens,omitempty"`
 	// Populate is how many times it populates.
@@ -1011,13 +1015,14 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if sp := p.SacrificePayoff; sp != nil {
 		v.SacrificePayoff = &SacrificePayoffView{
-			DamageAtPower:         sp.DamageAtPower,
-			DestroysNonland:       sp.DestroysNonland,
-			Tokens:                sp.Tokens,
-			Populate:              sp.Populate,
-			Draws:                 sp.Draws,
-			SubtypeAnthemCounters: sp.SubtypeAnthemCounters,
-			AnthemSubtype:         sp.AnthemSubtype,
+			DamageAtPower:                  sp.DamageAtPower,
+			DestroysNonland:                sp.DestroysNonland,
+			DestroysCreatureOrPlaneswalker: sp.DestroysCreatureOrPlaneswalker,
+			Tokens:                         sp.Tokens,
+			Populate:                       sp.Populate,
+			Draws:                          sp.Draws,
+			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
+			AnthemSubtype:                  sp.AnthemSubtype,
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {

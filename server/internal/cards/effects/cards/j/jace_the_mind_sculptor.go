@@ -71,6 +71,10 @@ func init() {
 			{
 				Label: "0: Draw three cards, then put two cards from your hand on top of your library in any order.",
 				Cost:  effects.LoyaltyCost(0),
+				// #7081: one card, net: three drawn and two put back. Its
+				// selection is not declared, so the row is priced at
+				// most at what it does, never above.
+				Purpose: game.Purpose{Draws: 1},
 				// The put waits for a prompt the draws ask (CR 608.2c, #4155).
 				Effect: effects.Do(
 					effects.DrawCards{N: 3},

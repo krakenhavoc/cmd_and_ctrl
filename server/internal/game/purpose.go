@@ -274,8 +274,11 @@ type Purpose struct {
 	// Spider's "destroy target nonland permanent", Chitterspitter's acorn
 	// counter, Promise of Aclazotz's populate. The heuristic prices each
 	// answer to that prompt as the payoff less the permanent given up.
-	// Nil is "not a sacrifice payoff". Refused on every other slot. A
-	// pointer so Purpose stays comparable.
+	// It is also set on an ACTIVATED row whose effect asks "you may
+	// sacrifice a creature" the same way (#7081: Grist, the Hunger Tide's
+	// −2), and the heuristic then prices the activation too, at the best
+	// creature to give up. Nil is "not a sacrifice payoff". Refused on
+	// every other slot. A pointer so Purpose stays comparable.
 	SacrificePayoff *SacrificePayoff
 	// OnOpponentDiscard is set on a TRIGGERED row of a card that pays
 	// out when an opponent's spell or ability makes its controller
@@ -1264,6 +1267,9 @@ type SacrificePayoff struct {
 	// DestroysNonland: destroy target nonland permanent (Skyfisher
 	// Spider).
 	DestroysNonland bool
+	// DestroysCreatureOrPlaneswalker: destroy target creature or
+	// planeswalker (#7081: Grist, the Hunger Tide's −2).
+	DestroysCreatureOrPlaneswalker bool
 	// Tokens is the tokens it creates for its controller (Ziatora's
 	// three Treasures).
 	Tokens int
