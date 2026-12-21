@@ -9022,6 +9022,36 @@ because it removes clearly wrong decisions. On develop `ae5257a38` the
 suite goes from 991 to 995 of 1132 (judged 632 to 636 of 773), with no
 new miss.
 
+### A copy's new target (#7099)
+
+`Config.PriceCopyRetargets` (`copy_retarget.go`) prices the bot's new
+target for a copy of a spell by what the copied spell declares it does,
+when it removes, exiles or deals damage: its own permanent at what losing
+it costs, an opposing creature or planeswalker the copy damages at its
+removal price only where the stack's damage plus the copy's kills it, and
+an opponent at the copy's damage. Off, the arena's
+`heuristic-nocopyretargets`, the pick is priced as a plain target.
+
+`judged-3bcf5371-1016-s2` (a Tempt with Mayhem copy of Reality Shift on
+its own Atraxa) and `judged-9aa44a66-1373-s0` (a Grapeshot copy at a 3/4
+Liberator it cannot kill rather than a 2-loyalty Kiora) pass and leave
+`known-misses.txt`. `judged-92088670-2244-s1` stays: the first of two
+Grapeshot copies kills nothing by itself, and the prompt does not say how
+many copies are still to come, so it goes at a player. Its line now says
+so. `TestACopyOfRemovalNeverTakesItsOwnPermanent` and
+`TestAPingCopyGoesWhereTheTotalKills` reproduce the old picks.
+
+| measurement | tables | seeds | games | result |
+|---|---|---|---:|---|
+| head to head against `heuristic-nocopyretargets` | precon OTC (Grapeshot), precon M3C, wide B (atraxa-superfriends) | 110200–110215 | 96 | 48 / 48, 50.0% (40.2–59.8), Elo +0; every deal split |
+| against the pin, with the change | precon | 110300–110303 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; the same winner in all 48 games as without it |
+| against the pin, with the change | wide B | 110400–110407 | 16 | 10 / 16, 62.5% (38.6–81.5), Elo +89; every game the same as without it |
+
+Copies are rare in these games, so they cannot tell the change from
+noise. It is kept because it removes clearly wrong picks. On develop
+`ae5257a38` with #7098's change above, the suite goes from 995 to 997 of
+1132 (judged 636 to 638 of 773), with no new miss.
+
 ## A loyalty ability before a hold: two judged16 positions (#7060, S75)
 
 `Config.FreeBeforeHold` (`free_before_hold.go`, described in
