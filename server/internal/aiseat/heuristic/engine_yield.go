@@ -130,6 +130,9 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 			}
 		}
 		return v
+	case "opponent_cast":
+		// #6719 (draw_engines.go): Rhystic Study.
+		return st.opponentCastYield(cfg, once, len(st.opps))
 	case "life_gain":
 		events, life := st.expectedLifeGain(c)
 		// #6595: the life the bot's death drains gain (death_drain.go).

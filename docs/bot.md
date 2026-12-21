@@ -2259,6 +2259,22 @@ not counted here. Exquisite Blood declares nothing yet, so it is still
 priced as a bare enchantment. `heuristic-noopposingyield` turns it off;
 `BaselineConfig()` leaves it off.
 
+`Config.PriceDrawEngines` (`draw_engines.go`, #6719) counts the card-draw
+engines those rows left out. The catalog declares Rhystic Study
+`{fires: opponent_cast, draws: 1}` (ADR 0241's amendment of 2026-12-21: one
+firing for each spell an opponent of its controller casts), Guardian
+Project `{fires: creature_enters, draws: 1}` and Elemental Bond
+`{fires: creature_enters, draws: 1, draws_at_power: 3}`. An `opponent_cast`
+row yields one firing for each opponent of its controller on each of
+`engineTurns` turns, times `opponentCastUnpaidShare` (0.5), the share of
+casts whose caster does not pay; for the bot's own cast and as an
+opponent's removal target. An opponent's `draws_at_power` row counts its
+draw on `drawsAtPowerShare` (0.5) of its firings, since the bot cannot see
+the creatures in that hand. Loran of the Third Path's destroy now takes an
+opponent's Rhystic Study (2.64) over a 1/1 Thopter token (2.12,
+`judged-e7bdc0fd-1834-s0`). `heuristic-nodrawengines` turns it off;
+`BaselineConfig()` leaves it off.
+
 ### Protection is evasion (#6723, S75)
 
 `Config.ProtectionEvasion` (`protection_evasion.go`). A creature with

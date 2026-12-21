@@ -461,8 +461,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if (p.EnteringCounters != 0 || p.DrawsAtPower != 0) && p.Fires != game.FiresCreatureEnters {
 		fail("sets EnteringCounters or DrawsAtPower on a row that does not fire on a creature entering (#6595)")
 	}
-	if p.DrawsAtPower != 0 && (p.Draws == 0 || p.EnteringCounters == 0) {
-		fail("sets DrawsAtPower without both Draws and EnteringCounters — it splits the row between the two (#6595)")
+	if p.DrawsAtPower != 0 && p.Draws == 0 {
+		fail("sets DrawsAtPower without Draws — it is the power a creature needs for the row's draw (#6595, #6719)")
 	}
 	if p.LoseLifeThatMuch && p.Fires != game.FiresLifeGain {
 		fail("sets LoseLifeThatMuch on a row that does not fire on its controller gaining life (#6595)")

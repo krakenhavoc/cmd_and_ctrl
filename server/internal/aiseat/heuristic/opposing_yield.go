@@ -60,6 +60,10 @@ func (st *state) opposingYield(cfg Config, c *protocol.CardView) float64 {
 		if pp.PerOpponent {
 			once *= float64(st.liveOpponentsOf(c.Controller))
 		}
+		if pp.Fires == "creature_enters" && pp.DrawsAtPower > 0 {
+			// #6719 (draw_engines.go): Elemental Bond's big-creature draw.
+			once += st.opposingDrawsAtPower(cfg, pp)
+		}
 		if once <= 0 {
 			continue
 		}
@@ -70,6 +74,9 @@ func (st *state) opposingYield(cfg Config, c *protocol.CardView) float64 {
 			v += once * float64(st.liveOpponentsOf(c.Controller)*engineTurns)
 		case "creature_enters":
 			v += once * float64(engineCreatureCastsPerTurn*engineTurns)
+		case "opponent_cast":
+			// #6719 (draw_engines.go): Rhystic Study.
+			v += st.opponentCastYield(cfg, once, st.liveOpponentsOf(c.Controller))
 		case "combat_damage_to_player", "you_attack":
 			if isCreature(c) || st.seatControlsCreature(c.Controller) {
 				v += once * engineTurns * engineCombatShare

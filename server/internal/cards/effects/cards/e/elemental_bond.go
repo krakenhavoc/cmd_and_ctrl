@@ -23,10 +23,14 @@ func init() {
 		Name:         "Elemental Bond",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.CurrentPower() >= 3
 			}, "Elemental Bond — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6719: a card for each creature with power 3 or more
+				// that enters under its control (ADR 0241's draws_at_power,
+				// with no counters for a smaller one).
+				game.Purpose{Fires: game.FiresCreatureEnters, Draws: 1, DrawsAtPower: 3}),
 		},
 	})
 }

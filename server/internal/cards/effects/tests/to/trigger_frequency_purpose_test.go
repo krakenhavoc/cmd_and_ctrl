@@ -57,6 +57,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"09ecb8df-2a17-4e5a-814c-474bce54794d", "Bloodroot Apothecary", []game.Purpose{
 			{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true},
 		}},
+		// #6719: the draw engines an opponent's removal is priced by.
+		{"53236dd7-845a-444c-96d5-f41ed7325d8f", "Rhystic Study", []game.Purpose{{Fires: game.FiresOpponentCast, Draws: 1}}},
+		{"4f9e07ae-6341-4b46-9f77-f17ab659d266", "Guardian Project", []game.Purpose{{Fires: game.FiresCreatureEnters, Draws: 1}}},
+		{"d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd", "Elemental Bond", []game.Purpose{{Fires: game.FiresCreatureEnters, Draws: 1, DrawsAtPower: 3}}},
 	} {
 		got := rows(c.oracle, c.name)
 		if len(got) != len(c.want) {
@@ -115,7 +119,7 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"entering counters", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 1}, ""},
 		{"entering counters on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringCounters: 1}, "does not fire on a creature entering"},
 		{"entering counters without fires", effects.PurposeOnTriggered, game.Purpose{EnteringCounters: 1}, "without Fires"},
-		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "without both Draws"},
+		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "DrawsAtPower without Draws"},
 		{"that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}, ""},
 		{"that much on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, LoseLifeThatMuch: true}, "does not fire on its controller gaining life"},
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},

@@ -1595,6 +1595,14 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-noopposingyield`) it is
 	// priced as its body, as before.
 	PriceOpposingYield bool
+	// PriceDrawEngines counts what a card-draw engine yields that the
+	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
+	// row (Rhystic Study) for the bot's own cast and as an opponent's
+	// removal target, and an opponent's `creature_enters` row that draws
+	// only for a big creature (Elemental Bond's draws_at_power). Off (the
+	// baseline and the arena's `heuristic-nodrawengines`) neither is
+	// counted, as before.
+	PriceDrawEngines bool
 	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
 	// engine already on the table (Descent into Avernus,
 	// symmetric_damage.go, #6793) by the race it would win against the
@@ -3415,6 +3423,8 @@ func DefaultConfig() Config {
 		PriceEngineGrowth: true,
 		// #6719: and an opposing engine's yield.
 		PriceOpposingYield: true,
+		// #6719: and a draw engine's opponent_cast and draws_at_power rows.
+		PriceDrawEngines: true,
 		// #6793: a Descent that kills the bot first is worth answering.
 		AnswerSymmetricDamage: true,
 		// #6723: protection from a colour shuts out its blockers.
@@ -4205,6 +4215,7 @@ func BaselineConfig() Config {
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.PriceOpposingYield = false
+	c.PriceDrawEngines = false
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false
 	c.PriceLibraryClock = false

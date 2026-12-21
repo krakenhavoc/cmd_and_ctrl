@@ -880,12 +880,17 @@ const (
 	// gives the opponent who sacrificed; the bot charges an opponent's
 	// into each sacrifice its own moves make.
 	FiresOpponentSacrifice TriggerFrequency = "opponent_sacrifice"
+	// FiresOpponentCast: once for each spell an opponent of its
+	// controller casts (#6719; Rhystic Study's "whenever an opponent
+	// casts a spell"). The row's amounts are what one firing gives its
+	// controller when the caster does not pay.
+	FiresOpponentCast TriggerFrequency = "opponent_cast"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast:
 		return true
 	}
 	return false

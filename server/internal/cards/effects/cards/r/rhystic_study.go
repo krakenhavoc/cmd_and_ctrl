@@ -37,7 +37,8 @@ func init() {
 			Key: "Rhystic Study — draw unless caster pays {1}",
 			// What a decline gives the Study's controller (ADR 0126 §6):
 			// the card a tax-paying bot weighs (ADR 0136, 2026-10-09).
-			Purpose: game.Purpose{Draws: 1},
+			// #6719: and it fires once for each spell an opponent casts.
+			Purpose: game.Purpose{Fires: game.FiresOpponentCast, Draws: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.PayUnless{

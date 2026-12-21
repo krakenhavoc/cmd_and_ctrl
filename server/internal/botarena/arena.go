@@ -1895,6 +1895,15 @@ const VariantNoOpposingYield = "noopposingyield"
 // NoOpposingYieldContestant is an arena name only.
 const NoOpposingYieldContestant = string(tiers.Heuristic) + "-" + VariantNoOpposingYield
 
+// VariantNoDrawEngines is today's heuristic without the draw engines'
+// opponent_cast and opponent draws_at_power yield (Rhystic Study,
+// Elemental Bond), as before #6719's Config.PriceDrawEngines, seated as
+// `heuristic-nodrawengines`.
+const VariantNoDrawEngines = "nodrawengines"
+
+// NoDrawEnginesContestant is an arena name only.
+const NoDrawEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoDrawEngines
+
 // VariantKeepDescent is today's heuristic pricing the removal of a
 // symmetric upkeep damage engine on the table as any enchantment's, as
 // before #6793's second slice (Config.AnswerSymmetricDamage false),
@@ -3049,6 +3058,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGrowth}, nil
 	case NoOpposingYieldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpposingYield}, nil
+	case NoDrawEnginesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawEngines}, nil
 	case KeepDescentContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDescent}, nil
 	case NoProtectionEvasionContestant:
@@ -3616,7 +3627,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDamage:
 		return true
-	case VariantNoGrowth, VariantNoOpposingYield:
+	case VariantNoGrowth, VariantNoOpposingYield, VariantNoDrawEngines:
 		return true
 	case VariantKeepDescent:
 		return true
@@ -5056,6 +5067,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOpposingYield:
 		h := heuristic.DefaultConfig()
 		h.PriceOpposingYield = false
+		opt.Heuristic = &h
+	case VariantNoDrawEngines:
+		h := heuristic.DefaultConfig()
+		h.PriceDrawEngines = false
 		opt.Heuristic = &h
 	case VariantKeepDescent:
 		h := heuristic.DefaultConfig()
