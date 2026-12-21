@@ -181,13 +181,22 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 	// left unpayable.
 	cnow, _ := j.judge(cplan, all)
 	if (!stranded && was.payable < len(j.held)) || (stranded && cnow.payable < len(j.held)) {
-		isCosted := make(map[uuid.UUID]bool, len(costed))
+		// tap10 (#7108): only an entry that books a costed ability is
+		// skipped. A filter land (Rugged Prairie) has a costed ability and
+		// a plain one, and tapped for its {C} it is an ordinary source
+		// like any other, which a held card may want left (Glaring
+		// Fleshraker's {C}, seed 114417).
+		type abilityKey struct {
+			card uuid.UUID
+			ref  string
+		}
+		isCosted := make(map[abilityKey]bool, len(costed))
 		for _, s := range costed {
-			isCosted[s.CardID] = true
+			isCosted[abilityKey{s.CardID, s.Ref}] = true
 		}
 		tries := 0
 		for _, e := range cplan {
-			if isCosted[e.CardID] || tries >= heldSearchCap {
+			if isCosted[abilityKey{e.CardID, e.Ref}] || tries >= heldSearchCap {
 				continue
 			}
 			if full, named := excluded[e.CardID]; named && !full {

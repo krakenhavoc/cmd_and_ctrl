@@ -47,6 +47,9 @@ func TestTapAuditReplay(t *testing.T) {
 	if l := os.Getenv("TAPAUDIT_LOCK"); l != "" {
 		locks = strings.Split(l, ",")
 	}
+	for _, h := range game.AuditHeld(g, doc.Player, doc.Card) {
+		t.Log("held", h)
+	}
 	for _, l := range game.AuditSources(g, doc.Player) {
 		t.Log(l)
 	}

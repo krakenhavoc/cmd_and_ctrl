@@ -3,6 +3,7 @@ package game
 // zz_tapaudit_probe.go — tapaudit8's probe. NOT COMMITTED.
 
 import (
+	"fmt"
 	"encoding/json"
 	"os"
 	"sort"
@@ -342,3 +343,12 @@ func AuditSources(g *Game, playerID uuid.UUID) []string {
 }
 
 func jsonAudit(v any) string { b, _ := json.Marshal(v); return string(b) }
+
+// AuditHeld names the held cards the judge reads, in order.
+func AuditHeld(g *Game, playerID, cardID uuid.UUID) []string {
+	var out []string
+	for _, h := range heldCardsFor(g, playerID, cardID) {
+		out = append(out, fmt.Sprintf("%+v", h))
+	}
+	return out
+}

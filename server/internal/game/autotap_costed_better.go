@@ -54,8 +54,12 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 		sc, th := j.judge(c, all)
 		// judge counts each untapped source's own mana; a Signet left
 		// is worth its net gain only when the mana left can fund it.
+		// As in judge (#7033), a dear source that makes one mana (a
+		// painland's {G}) has no surplus to lean on, so beside it mana
+		// left still counts (#7093); noDearerThan keeps the alternative
+		// from spending more of it.
 		sc.left = 0
-		if th.dear == 0 {
+		if !leansOnBigDear(c, all) {
 			sc.left = manaLeftAfter(c, ordinary, costed)
 		}
 		return sc, th
@@ -134,6 +138,18 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 	return best, true
 }
 
+// leansOnBigDear reports whether `plan` books a dear source that makes
+// more than one mana (a Treasure-like or once-a-turn source with a
+// surplus), beside which mana left does not count (#6933, #7033).
+func leansOnBigDear(plan tapPlan, sources []tapSource) bool {
+	for _, e := range plan {
+		if s, ok := sourceFor(sources, e); ok && dearSource(s) && len(s.Slots) > 1 {
+			return true
+		}
+	}
+	return false
+}
+
 // costedOvershoots is overshoots for a costed plan: the mana its entries
 // make, less what the costed ones owe, is more than `cost` asks for.
 func costedOvershoots(plan tapPlan, sources []tapSource, cost ParsedCost, xValue int) bool {
@@ -143,7 +159,7 @@ func costedOvershoots(plan tapPlan, sources []tapSource, cost ParsedCost, xValue
 		if !ok {
 			continue
 		}
-		if dearSource(s) {
+		if dearSource(s) && len(s.Slots) > 1 {
 			return false
 		}
 		net += len(s.Slots) - s.Cost.Generic - len(s.Cost.Required)
