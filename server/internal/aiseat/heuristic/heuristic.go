@@ -357,6 +357,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noattackersave`.
 	CreditAttackerRemoval bool
+	// EvasiveAttackSave reads the combat damage coming at the bot in an
+	// opponent's declare attackers step when the bot's untapped
+	// creatures can block none of the attackers (fliers against a
+	// ground team), for CreditAttackerRemoval and DrawSavesFromLethal
+	// (attacker_save.go, #7089). Off, an untapped creature of any kind
+	// leaves that step unread. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noevasivesave`.
+	EvasiveAttackSave bool
 	// DrawSavesFromLethal releases a draw instant held for the end step
 	// when its declared X life gain (Purpose.GainLifeX, Sphinx's
 	// Revelation) keeps the bot alive through the combat damage coming
@@ -3799,6 +3807,7 @@ func DefaultConfig() Config {
 		InstantKeepsHeldMana: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
+		EvasiveAttackSave:     true,
 		// #7087: a held draw's life gain is cast against lethal combat.
 		DrawSavesFromLethal: true,
 		// #7087: and against a burn spell or drain on the stack.
@@ -4505,6 +4514,7 @@ func BaselineConfig() Config {
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
 	c.CreditAttackerRemoval = false
+	c.EvasiveAttackSave = false
 	c.DrawSavesFromLethal = false
 	c.LifeSaveReadsStack = false
 	c.CastWaitsForOwnStack = false
