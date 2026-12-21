@@ -239,6 +239,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nofreefaceup":            {Tier: tiers.Heuristic, Variant: botarena.VariantNoFreeFaceUp},
 		"heuristic-flatredirects":           {Tier: tiers.Heuristic, Variant: botarena.VariantFlatRedirects},
 		"heuristic-flatprecons3":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatPrecons3},
+		"heuristic-freegrantedsacrifice":    {Tier: tiers.Heuristic, Variant: botarena.VariantFreeGrantedSacrifice},
 		"heuristic-castninjas":              {Tier: tiers.Heuristic, Variant: botarena.VariantCastNinjas},
 		"heuristic-ninjutsubar":             {Tier: tiers.Heuristic, Variant: botarena.VariantNinjutsuBar},
 		"heuristic-noeotedge":               {Tier: tiers.Heuristic, Variant: botarena.VariantNoEOTEdge},

@@ -3809,7 +3809,14 @@ arena.
   the dying-anyway price, and so does the creature a `sac_outlet` row
   exiles (The Soul Stone). A self-sacrifice row with no priced purpose
   still keeps its proxy unless it declares only a defensive answer
-  under `PriceAnswerOnlyRows`. Mind Stone declares its draw amount and
+  under `PriceAnswerOnlyRows`, or, under `ChargeGrantedSacrifice`
+  (#7079, `granted_sacrifice.go`), another permanent grants it and its
+  source is not a token: Gourmand's Talent's Food row ("{2}, {T},
+  Sacrifice this artifact: You gain 3 life.") pays for the Sol Ring it
+  is on, so the bot no longer trades Sol Ring or Lightning Greaves for 3
+  life, and a Treasure or Food token still cracks it at the flat price.
+  Off in `BaselineConfig` and the arena's
+  `heuristic-freegrantedsacrifice`. Mind Stone declares its draw amount and
   is priced by that amount less the source it spends. Each clears
   `LeftoverThreshold` when that is all it costs besides mana and taps. So a targeted Elder is sacrificed
   for its land in response, and an untargeted one is not.

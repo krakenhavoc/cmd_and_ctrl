@@ -1977,6 +1977,14 @@ type Config struct {
 	// `heuristic-flatprecons3`, the row keeps the flat activation price.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceEdictRows bool
+	// ChargeGrantedSacrifice charges an unpriced, untargeted row that
+	// another permanent grants, and that sacrifices its nontoken source,
+	// for the source, as a priced row is charged (granted_sacrifice.go,
+	// #7079): Gourmand's Talent's Food row no longer trades Sol Ring for 3
+	// life. Off, the arena's `heuristic-freegrantedsacrifice`, the row
+	// keeps the flat ActivateBase with its source free. On in
+	// DefaultConfig; off in BaselineConfig.
+	ChargeGrantedSacrifice bool
 	// OneShotCountersNotSinks keeps a monstrosity or adapt row from being
 	// taken last, after every cast, as SinkManaLast takes a mana sink
 	// (mana_sink.go, oneShotCounters): it puts its counters once, so it
@@ -3474,6 +3482,8 @@ func DefaultConfig() Config {
 		PriceMonstrosityX: true,
 		// #3615: an edict row by what the opponents sacrifice.
 		PriceEdictRows: true,
+		// #7079: a granted row pays for the card it sacrifices.
+		ChargeGrantedSacrifice: true,
 		// #3615: monstrosity and adapt are not repeatable sinks.
 		OneShotCountersNotSinks: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -4197,6 +4207,7 @@ func BaselineConfig() Config {
 	c.PriceAdapt = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false
+	c.ChargeGrantedSacrifice = false
 	c.OneShotCountersNotSinks = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
