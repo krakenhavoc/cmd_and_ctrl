@@ -171,7 +171,8 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 	}
 	if !isLand(c) {
 		// #6764 (surplus_rock.go): a rock is no keeper past the mana wanted.
-		return st.selfReplacingDiscard(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c)))
+		// #6768 (idle_equipment.go): nor an Equipment with nothing to wear it.
+		return st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c))))
 	}
 	if !cfg.DiscardByDistance {
 		return st.cardValue(cfg, c)

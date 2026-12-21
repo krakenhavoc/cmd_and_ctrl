@@ -434,6 +434,15 @@ const VariantNoSurplusRocks = "nosurplusrocks"
 // NoSurplusRocksContestant is an arena name only.
 const NoSurplusRocksContestant = string(tiers.Heuristic) + "-" + VariantNoSurplusRocks
 
+// VariantNoIdleEquipment keeps an Equipment in hand at its full keep
+// value in the bot's own discard whatever Equipment is already out, as
+// before #6768's Config.IdleEquipmentKeep, seated as
+// `heuristic-noidleequipment`.
+const VariantNoIdleEquipment = "noidleequipment"
+
+// NoIdleEquipmentContestant is an arena name only.
+const NoIdleEquipmentContestant = string(tiers.Heuristic) + "-" + VariantNoIdleEquipment
+
 // VariantNoEnteredCounters prices Oran-Rief's "each creature that entered
 // this turn" counters at the flat activation price, as before #6715's
 // Config.PriceEnteredCounters, seated as `heuristic-noenteredcounters`.
@@ -2266,6 +2275,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillMana}, nil
 	case NoSurplusRocksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSurplusRocks}, nil
+	case NoIdleEquipmentContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoIdleEquipment}, nil
 	case NoTaxReliefContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxRelief}, nil
 	case NoEnteredCountersContestant:
@@ -2899,7 +2910,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
 		return true
-	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters:
+	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoIdleEquipment:
 		return true
 	case VariantNoTaxRelief:
 		return true
@@ -3834,6 +3845,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSurplusRocks:
 		h := heuristic.DefaultConfig()
 		h.SurplusRocks = false
+		opt.Heuristic = &h
+	case VariantNoIdleEquipment:
+		h := heuristic.DefaultConfig()
+		h.IdleEquipmentKeep = 0
 		opt.Heuristic = &h
 	case VariantNoTaxRelief:
 		h := heuristic.DefaultConfig()

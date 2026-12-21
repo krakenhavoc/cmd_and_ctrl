@@ -3229,6 +3229,16 @@ surplus land but left a rock at its board price, so at nine sources the
 cleanup discard threw away Exotic Orchard and kept Fellwar Stone.
 `heuristic-nosurplusrocks` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.IdleEquipmentKeep` (`idle_equipment.go`, #6768), an
+Equipment in hand keeps half its keep value in the bot's own discard
+while the bot's noncreature Equipment on the battlefield is at least as
+many as its creatures: it has no creature to go on that the Equipment
+already out could not take. With Swiftfoot Boots out and no creature, the
+cleanup discard threw away Swords to Plowshares and kept Lightning Greaves
+(`judged-4cb170f6-613-s3`). Removal's own price is unchanged: two floors
+for it were tried and dropped. `heuristic-noidleequipment` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.PriceEnteredCounters` (`entered_counters.go`, #6715), an
 activated row of the bot's own whose label puts a +1/+1 counter on each
 creature (of one colour, or that you control) that entered this turn
