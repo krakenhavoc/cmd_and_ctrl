@@ -4478,6 +4478,16 @@ toughness, so an anthem or a counter on top is not counted.
 `BaselineConfig()` turns it off; `heuristic-nobasex` seats today's
 heuristic without it.
 
+Jolrael, Mwonvuli Recluse's "{4}{G}{G}: Until end of turn, creatures you
+control have base power and toughness X/X, where X is the number of cards
+in your hand" was offered in 52 windows of #3615's judged13 games and
+taken in none (#6665): it declared only the `pump` answer, so it kept the
+flat activation price less its six mana. It now declares `team_base_x`
+with `team_base_x_hand`, and with `Config.PriceTeamBaseXHand` it is
+priced as Mirror Entity's row, X the cards in the bot's hand (the
+activation moves no card). Off, the row keeps the flat price;
+`BaselineConfig()` and `heuristic-nohandx` turn it off.
+
 ### A kill this turn across several cards (#6610, S75)
 
 Judged positions (#3615) showed the bot missing kills that no single

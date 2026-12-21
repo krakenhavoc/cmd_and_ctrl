@@ -324,6 +324,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobasex`.
 	PriceTeamBaseX bool
+	// PriceTeamBaseXHand extends PriceTeamBaseX to a row whose X is the
+	// cards in the bot's hand (Purpose.TeamBaseXHand: Jolrael, Mwonvuli
+	// Recluse, #6665). Off (the zero value) such a row keeps the flat
+	// ActivateBase. On in DefaultConfig; the arena's
+	// `heuristic-nohandx` turns it off.
+	PriceTeamBaseXHand bool
 
 	// LandValue prices the once-a-turn land drop. Above every
 	// ordinary cast on purpose — land first, then spend.
@@ -3182,6 +3188,8 @@ func DefaultConfig() Config {
 		LoyaltyInEndStep: true,
 		// #6693: Mirror Entity's X/X is priced after blocks.
 		PriceTeamBaseX: true,
+		// #6665: so is Jolrael's, X the cards in hand.
+		PriceTeamBaseXHand: true,
 		// #6592: the cleanup discard is offered cheapest-to-keep first.
 		OrderDiscards: true,
 		// #6677, #6678: a cast is paid from the sources least worth keeping.
@@ -3785,6 +3793,7 @@ func BaselineConfig() Config {
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
 	c.PriceTeamBaseX = false
+	c.PriceTeamBaseXHand = false
 	c.OrderDiscards = false
 	c.KeepManaSources = false
 	c.DiscardBySources = false

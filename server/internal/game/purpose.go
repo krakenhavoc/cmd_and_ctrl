@@ -564,6 +564,12 @@ type Purpose struct {
 	// than X, and the reader prices each creature by X less its power.
 	// Refused off an activated row of its controller's own.
 	TeamBaseX bool
+	// TeamBaseXHand: a TeamBaseX row's X is the number of cards in its
+	// controller's hand as it resolves, not an announced X (#6665):
+	// Jolrael, Mwonvuli Recluse's "{4}{G}{G}: Until end of turn,
+	// creatures you control have base power and toughness X/X, where X
+	// is the number of cards in your hand". Refused without TeamBaseX.
+	TeamBaseXHand bool
 	// CreatureEntryCounters is the +1/+1 counters each nontoken creature
 	// its controller casts can enter with because of this permanent
 	// (#6595): Rhythm of the Wild's riot 1 (the creature may take haste
