@@ -2370,6 +2370,14 @@ type Config struct {
 	// worst tap, and Sol Ring was held in hand beside Mortify and
 	// discarded at cleanup. On in DefaultConfig; off in BaselineConfig.
 	HoldKeepsColours bool
+	// RockBeforeAnyHold extends HoldKeepsColours' rockBeforeHold past
+	// the cleanup discard: a hold's pass in the turn's last main phase
+	// casts first a late mana rock whose own mana keeps the held card
+	// payable, whether or not the cleanup would discard it
+	// (hold_keeps_colours.go, #7061; judged17's Talisman of Indulgence
+	// beside a held Ulamog's Nullifier). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-rockwaitsforhold`.
+	RockBeforeAnyHold bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -3832,6 +3840,8 @@ func DefaultConfig() Config {
 		KeepManaSources: true,
 		// #7061: a rock beside a held instant, its colours kept.
 		HoldKeepsColours: true,
+		// #7061: and a rock whose mana keeps the hold payable is cast.
+		RockBeforeAnyHold: true,
 		// #6612: a buff Aura is worth a share of its host.
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
@@ -4519,6 +4529,7 @@ func BaselineConfig() Config {
 	c.OrderDiscards = false
 	c.KeepManaSources = false
 	c.HoldKeepsColours = false
+	c.RockBeforeAnyHold = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
 	c.FetchBeforeCasts = false

@@ -88,10 +88,26 @@ func holdUpMana(reason string) int {
 	return n
 }
 
+// Config.RockBeforeAnyHold drops the cleanup condition for a pass one
+// of the hold rewrites made (heldPass): a late rock whose own mana keeps
+// the held card payable costs the hold nothing, and cast now it makes
+// mana from the next turn on, where held in hand it makes none. In
+// judged17's `judged-306ddbea-988-s0` the bot passed with "hold for an
+// opponent's turn: Ulamog's Nullifier" and Talisman of Indulgence in a
+// hand under its maximum size, seven sources untapped: the Talisman
+// costs two, adds one back, and the six left still pay the Nullifier.
+// That pass was in its first main phase, so such a pass is read in
+// either main phase: a rock changes nothing in the combat between them,
+// and the mana a held trick needs is kept as the held card's is.
+
 // rockBeforeHold returns the rock to cast in place of the pass d.
 func (p *Policy) rockBeforeHold(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
-	if !p.cfg.HoldKeepsColours || !st.leftover || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) ||
+	if !p.cfg.HoldKeepsColours || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) ||
 		moves[d.Index].Kind != legal.KindPass || len(st.generalVals) != len(moves) {
+		return d, false
+	}
+	anyHold := p.cfg.RockBeforeAnyHold && heldPass(moves, d)
+	if !st.leftover && !anyHold {
 		return d, false
 	}
 	keep := holdUpMana(d.Reason)
@@ -103,7 +119,7 @@ func (p *Policy) rockBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 	best := -1
 	for i := range moves {
 		m := moves[i]
-		if !p.isIdleRock(st, m) || !p.cleanupDiscards(st, m) || !st.rockLeaves(m, keep) {
+		if !p.isIdleRock(st, m) || (!anyHold && !p.cleanupDiscards(st, m)) || !st.rockLeaves(m, keep) {
 			continue
 		}
 		if best < 0 || repeatableMana(st.castSource(decode[castParams](m.Params).InstanceID)) >
@@ -114,5 +130,9 @@ func (p *Policy) rockBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 	if best < 0 {
 		return d, false
 	}
-	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("mana rock before the hold, discarded at cleanup otherwise (%s)", d.Reason)}, true
+	why := "discarded at cleanup otherwise"
+	if anyHold && !p.cleanupDiscards(st, moves[best]) {
+		why = "its mana keeps the hold"
+	}
+	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("mana rock before the hold, %s (%s)", why, d.Reason)}, true
 }

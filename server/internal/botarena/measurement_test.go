@@ -67,6 +67,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-norummagedraws":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoRummageDraws},
 		"heuristic-nopassingcontrol":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoPassingControl},
 		"heuristic-holdspendscolours":       {Tier: tiers.Heuristic, Variant: botarena.VariantHoldSpendsColours},
+		"heuristic-rockwaitsforhold":        {Tier: tiers.Heuristic, Variant: botarena.VariantRockWaitsForHold},
 		"heuristic-nosweeppassing":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepPassing},
 		"heuristic-nopassingkeep":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoPassingKeep},
 		"heuristic-noadapt":                 {Tier: tiers.Heuristic, Variant: botarena.VariantNoAdapt},

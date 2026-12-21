@@ -712,6 +712,15 @@ const VariantHoldSpendsColours = "holdspendscolours"
 // HoldSpendsColoursContestant is an arena name only.
 const HoldSpendsColoursContestant = string(tiers.Heuristic) + "-" + VariantHoldSpendsColours
 
+// VariantRockWaitsForHold is today's heuristic casting a late mana rock
+// before a hold's pass only when the cleanup would discard it, as
+// before Config.RockBeforeAnyHold (#7061), seated as
+// `heuristic-rockwaitsforhold`.
+const VariantRockWaitsForHold = "rockwaitsforhold"
+
+// RockWaitsForHoldContestant is an arena name only.
+const RockWaitsForHoldContestant = string(tiers.Heuristic) + "-" + VariantRockWaitsForHold
+
 // VariantNoSweepPassing charges a sweep's loss of Alexios held by the
 // bot to the bot, as before #6924's sweep half
 // (Config.SweepPassingControl false), seated as
@@ -2886,6 +2895,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingControl}, nil
 	case HoldSpendsColoursContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldSpendsColours}, nil
+	case RockWaitsForHoldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRockWaitsForHold}, nil
 	case NoSweepPassingContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepPassing}, nil
 	case NoPassingKeepContestant:
@@ -3672,6 +3683,8 @@ func knownVariant(v string) bool {
 	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoIdleEquipment:
 		return true
 	case VariantHoldSpendsColours:
+		return true
+	case VariantRockWaitsForHold:
 		return true
 	case VariantNoTaxRelief:
 		return true
@@ -4662,6 +4675,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantHoldSpendsColours:
 		h := heuristic.DefaultConfig()
 		h.HoldKeepsColours = false
+		opt.Heuristic = &h
+	case VariantRockWaitsForHold:
+		h := heuristic.DefaultConfig()
+		h.RockBeforeAnyHold = false
 		opt.Heuristic = &h
 	case VariantNoSweepPassing:
 		h := heuristic.DefaultConfig()
