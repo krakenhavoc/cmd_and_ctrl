@@ -1165,6 +1165,12 @@ type Config struct {
 	// first move before any land-drop rule ran. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-nokillorder`.
 	LandBeforeKill bool
+	// DeadAnywayAttacks sends every attacker with power at the last
+	// opponent when the crack-back kills the bot whatever it keeps home
+	// and the swing could kill unblocked (dead_anyway.go, #6724, #6791).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodeadanyway`.
+	DeadAnywayAttacks bool
 	// MenaceBlocks makes the combat block model (matchBlocks) read
 	// menace: an attacker with menace that fewer than two of the
 	// defender's blockers could block goes through (CR 702.111b). Before,
@@ -3105,6 +3111,8 @@ func DefaultConfig() Config {
 		DevelopAfterKill: true,
 		// #6724: and the land drop goes before a kill line's cast.
 		LandBeforeKill: true,
+		// #6724, #6791: dead to the crack-back anyway, swing.
+		DeadAnywayAttacks: true,
 		// #6610: one blocker cannot stop a menace attacker.
 		MenaceBlocks: true,
 		// #6724: Goreclaw's attack pump counts in the bot's own swing.
@@ -3880,6 +3888,7 @@ func BaselineConfig() Config {
 	c.SweepAfterKill = false
 	c.DevelopAfterKill = false
 	c.LandBeforeKill = false
+	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
 	c.AttackPings = false
