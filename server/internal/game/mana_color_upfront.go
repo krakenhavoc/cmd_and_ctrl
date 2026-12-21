@@ -58,6 +58,57 @@ func ManaAbilityColorOptions(g *Game, playerID, cardID uuid.UUID, ab ManaAbility
 	if g == nil {
 		return nil
 	}
+	return manaAbilityColorOptionsFrom(g, playerID, cardID, ab, newManaSlotsReader(g, playerID, cardID, ab))
+}
+
+// manaSlotsReader reads one mana ability's output slots, as every
+// "what would this make" reader reads them (manaAbilitySlotsLocked with
+// the largest payment the cost could take), at most once: a second call
+// answers the first's slots and error. The slots are never written in
+// place by the readers that share them (widenChosenColorSlotsLocked
+// copies before it widens), so one reading serves several questions
+// about the same ability at the same instant (#3615, perf3).
+type manaSlotsReader func() ([]ProducedManaEntry, error)
+
+func newManaSlotsReader(g *Game, playerID, cardID uuid.UUID, ab ManaAbilityShape) manaSlotsReader {
+	var (
+		slots []ProducedManaEntry
+		err   error
+		read  bool
+	)
+	return func() ([]ProducedManaEntry, error) {
+		if !read {
+			slots, err = manaAbilitySlotsLocked(g, playerID, cardID, &ab, g.maxManaPaymentLocked(playerID, cardID, &ab))
+			read = true
+		}
+		return slots, err
+	}
+}
+
+// ManaAbilityIdentity answers the three questions the view asks of one
+// mana ability (stampManaIdentity) from ONE reading of its output:
+// ManaAbilityAddsNoMana, ManaAbilityColorOptions and, when the options
+// are not empty, ManaAbilityAddsDifferentColors (false otherwise). Each
+// answer is exactly the one its own function gives; asked separately,
+// the three re-derived the output up to three times, and a derived
+// ability (Exotic Orchard, Reflecting Pool) walks the whole battlefield
+// for each derivation. Read-only. Caller must hold g.mu.
+func ManaAbilityIdentity(g *Game, playerID, cardID uuid.UUID, ab ManaAbilityShape) (addsNoMana bool, colorOptions [][]string, differentColors bool) {
+	if g == nil {
+		return false, nil, false
+	}
+	read := newManaSlotsReader(g, playerID, cardID, ab)
+	addsNoMana = manaAbilityAddsNoManaFrom(g, playerID, ab, read)
+	colorOptions = manaAbilityColorOptionsFrom(g, playerID, cardID, ab, read)
+	if len(colorOptions) > 0 {
+		differentColors = manaAbilityAddsDifferentColorsFrom(read)
+	}
+	return addsNoMana, colorOptions, differentColors
+}
+
+// manaAbilityColorOptionsFrom is ManaAbilityColorOptions' body with the
+// slots read through `read`.
+func manaAbilityColorOptionsFrom(g *Game, playerID, cardID uuid.UUID, ab ManaAbilityShape, read manaSlotsReader) [][]string {
 	if TapOthersAnyNumber(ab.TapOthers) {
 		// #5447: how many slots there are is decided by how many
 		// permanents the activator taps, so no list can be published
@@ -90,7 +141,7 @@ func ManaAbilityColorOptions(g *Game, playerID, cardID uuid.UUID, ab ManaAbility
 		// unless the colours are named with the X.
 		return nil
 	}
-	slots, err := manaAbilitySlotsLocked(g, playerID, cardID, &ab, g.maxManaPaymentLocked(playerID, cardID, &ab))
+	slots, err := read()
 	if err == nil {
 		// #6210: "mana of a color of your choice instead" offers five.
 		slots = g.widenChosenColorSlotsLocked(playerID, cardID, slots, ab.TapCost)
@@ -151,7 +202,13 @@ func ManaAbilityAddsDifferentColors(g *Game, playerID, cardID uuid.UUID, ab Mana
 	if g == nil {
 		return false
 	}
-	slots, err := manaAbilitySlotsLocked(g, playerID, cardID, &ab, g.maxManaPaymentLocked(playerID, cardID, &ab))
+	return manaAbilityAddsDifferentColorsFrom(newManaSlotsReader(g, playerID, cardID, ab))
+}
+
+// manaAbilityAddsDifferentColorsFrom is ManaAbilityAddsDifferentColors'
+// body with the slots read through `read`.
+func manaAbilityAddsDifferentColorsFrom(read manaSlotsReader) bool {
+	slots, err := read()
 	if err != nil {
 		return false
 	}

@@ -7479,7 +7479,7 @@ func enumerateLegalMoves(g *game.Game) (map[string][]LegalMoveView, map[string]*
 		if p == nil {
 			continue
 		}
-		rep := legal.EnumerateReportLocked(g, p.ID, legal.Options{})
+		rep := legal.EnumerateReportDefaultLocked(g, p.ID)
 		all := rep.Moves
 		if len(all) == 0 {
 			continue
@@ -11598,15 +11598,15 @@ func stampManaIdentity(g *game.Game, card *game.Card, controller uuid.UUID, view
 		if i >= len(raw) {
 			continue
 		}
-		views[i].AddsNoMana = game.ManaAbilityAddsNoMana(g, controller, card.InstanceID, raw[i])
 		// #1443: the colour lists a pick would offer, from the same
 		// narrowing the prompt uses. Nil for a fixed output and for an
 		// ability that adds nothing, whose picking slots all narrowed
-		// away.
-		views[i].ColorOptions = game.ManaAbilityColorOptions(g, controller, card.InstanceID, raw[i])
-		if len(views[i].ColorOptions) > 0 {
-			views[i].DifferentColors = game.ManaAbilityAddsDifferentColors(g, controller, card.InstanceID, raw[i])
-		}
+		// away. The three answers share one reading of the ability's
+		// output (#3615, perf3): ManaAbilityAddsNoMana,
+		// ManaAbilityColorOptions and, beside a non-empty list,
+		// ManaAbilityAddsDifferentColors.
+		views[i].AddsNoMana, views[i].ColorOptions, views[i].DifferentColors =
+			game.ManaAbilityIdentity(g, controller, card.InstanceID, raw[i])
 	}
 }
 
