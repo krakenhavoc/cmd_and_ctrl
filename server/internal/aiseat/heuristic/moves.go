@@ -62,6 +62,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v, reason := p.payoffOf(st, m)
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)
+	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
+	v += p.lifeGainSaveValue(st, m)
 	if m.Cost == nil {
 		return v, reason
 	}

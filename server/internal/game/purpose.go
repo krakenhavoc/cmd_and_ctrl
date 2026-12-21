@@ -450,6 +450,11 @@ type Purpose struct {
 	// printed number, so it is a flag the reader multiplies by the cast's
 	// X. Refused off the card.
 	LoseLifeEachOpponentX bool
+	// GainLifeX is set on a spell whose controller gains X life, X the
+	// announced X (#7087): Sphinx's Revelation, Overrule. A flag the
+	// reader multiplies by the cast's X, as LoseLifeEachOpponentX is.
+	// Refused off the card.
+	GainLifeX bool
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the

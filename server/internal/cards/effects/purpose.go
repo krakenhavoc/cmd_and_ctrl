@@ -89,7 +89,8 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
-//   - LoseLifeEachOpponentX anywhere but the card (#6594),
+//   - LoseLifeEachOpponentX anywhere but the card (#6594), GainLifeX
+//     anywhere but the card (#7087),
 //     DevotionDrain anywhere but the card, beside it, or
 //     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
@@ -342,6 +343,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	checkTeamPump(p, slot, fail)
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
+	}
+	if p.GainLifeX && slot != PurposeOnCard {
+		fail("sets GainLifeX off the card — it is the announced X of a spell (#7087)")
 	}
 	if d := p.DevotionDrain; d != "" {
 		if slot != PurposeOnCard {

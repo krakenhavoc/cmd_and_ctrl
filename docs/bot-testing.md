@@ -9360,6 +9360,18 @@ of it. `held_spend_test.go` pins 54001 A's sink (`heuristic-freerowsinks`),
 54406 A's Abrade and 55302 A's Smothering Tithe
 (`heuristic-instantspendsheld`).
 
+## Lethal combat: removal at an attacker and a held life gain (#7089, #7087, S75)
+
+`Config.CreditAttackerRemoval` (#7089) credits a pick that takes an
+attacker out of combat with `shieldLethalSave` when, blocks known, the
+combat damage coming at the bot kills it and without that attacker does
+not. `Config.DrawSavesFromLethal` (#7087) releases a draw instant held for
+the end step, and credits it the same, when its declared X life gain
+(`Purpose.GainLifeX`, new: Sphinx's Revelation, Overrule) keeps the bot
+alive through that damage. `attacker_save_test.go` pins 55705 B's Rapid
+Hybridization (`heuristic-noattackersave`) and 52014 A's Revelation
+(`heuristic-nolifesave`).
+
 Develop `7e6c6e377` plus this change, 2026-12-21 UTC, the mixed tables
 M1–M8 of #3615 round 12 as explicit `--tables` lineups, decks from the
 `work/s82-cards` dump with its 35 `reversible_card` printings flattened,
@@ -9380,3 +9392,13 @@ it made two end-step wipes wait (`counted-sweep-1d55e848-1303-s3`,
 `counted-sweep-5b90cd0c-1019-s1`). The windows are rare and the games
 cannot tell; the switches are kept for the clearly wrong spends they
 remove.
+| head to head against `heuristic-noattackersave` | 100100–100103 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 0 / 0, 32 split |
+| head to head against `heuristic-nolifesave` | 100100–100103 | 64 | 31 / 33, 48.4% (36.6–60.4), Elo −11 | 0 / 1, 31 split |
+| `boteval strength` against the pin | 100200–100203 | 64 | 37 / 27, 57.8% (45.6–69.1), Elo +55 | 10 current, 5 pinned, 17 split |
+| develop against the pin, same deals | 100200–100203 | 64 | 37 / 27, the same; every game the same winner and turn | 10 / 5, 17 split |
+| strength suite | | 1040 positions | 926, the same as develop, no new miss | |
+
+The one deal `heuristic-nolifesave` won both ways (M7 seed 100103), played
+alone with the switch on and with it off, gives the same winners on the
+same turns. The windows are rare and the games cannot tell; the switches
+are kept for the deaths they remove.

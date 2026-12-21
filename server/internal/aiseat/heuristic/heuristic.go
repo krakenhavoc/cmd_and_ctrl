@@ -340,6 +340,20 @@ type Config struct {
 	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantspendsheld`.
 	InstantKeepsHeldMana bool
+	// CreditAttackerRemoval credits removal at an attacker with
+	// shieldLethalSave when the combat damage coming at the bot kills it
+	// and, without that attacker, no longer does (attacker_save.go,
+	// #7089). Off, the pick is priced by the attacker's body alone. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noattackersave`.
+	CreditAttackerRemoval bool
+	// DrawSavesFromLethal releases a draw instant held for the end step
+	// when its declared X life gain (Purpose.GainLifeX, Sphinx's
+	// Revelation) keeps the bot alive through the combat damage coming
+	// at it, and credits that cast with shieldLethalSave
+	// (attacker_save.go, #7087). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nolifesave`.
+	DrawSavesFromLethal bool
 	// CastWaitsForOwnStack holds a cast while the stack holds only the
 	// bot's own items (cast_own_stack.go, #6696): priority comes back
 	// once they resolve, with what they add. On in DefaultConfig; off in
@@ -3602,6 +3616,10 @@ func DefaultConfig() Config {
 		HoldUpChargesRows: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
+		// #7089: removal at an attacker is credited with the kill it stops.
+		CreditAttackerRemoval: true,
+		// #7087: a held draw's life gain is cast against lethal combat.
+		DrawSavesFromLethal: true,
 		// #6696: a cast waits for the bot's own stack items.
 		CastWaitsForOwnStack: true,
 		// #7015: and for its own land search, a fetch land cracked first.
@@ -4282,6 +4300,8 @@ func BaselineConfig() Config {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
+	c.CreditAttackerRemoval = false
+	c.DrawSavesFromLethal = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false

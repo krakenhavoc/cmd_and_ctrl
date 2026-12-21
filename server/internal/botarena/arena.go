@@ -1532,6 +1532,24 @@ const VariantInstantSpendsHeld = "instantspendsheld"
 // InstantSpendsHeldContestant is an arena name only.
 const InstantSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantInstantSpendsHeld
 
+// VariantNoAttackerSave is today's heuristic pricing removal at an
+// attacker by its body alone, whatever lethal damage it stops, as before
+// #7089 (Config.CreditAttackerRemoval false), seated as
+// `heuristic-noattackersave`.
+const VariantNoAttackerSave = "noattackersave"
+
+// NoAttackerSaveContestant is an arena name only.
+const NoAttackerSaveContestant = string(tiers.Heuristic) + "-" + VariantNoAttackerSave
+
+// VariantNoLifeSave is today's heuristic holding a draw instant for the
+// end step through a lethal attack its life gain would survive, as
+// before #7087 (Config.DrawSavesFromLethal false), seated as
+// `heuristic-nolifesave`.
+const VariantNoLifeSave = "nolifesave"
+
+// NoLifeSaveContestant is an arena name only.
+const NoLifeSaveContestant = string(tiers.Heuristic) + "-" + VariantNoLifeSave
+
 // VariantAttackerPick is today's heuristic answering an attacker at the
 // bot with a removal card whose best pick is held, however far below
 // that pick the attacker is priced, as before #6767's in-combat slice
@@ -2924,6 +2942,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
 	case InstantSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantSpendsHeld}, nil
+	case NoAttackerSaveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
+	case NoLifeSaveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeSave}, nil
 	case AttackerPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerPick}, nil
 	case NoLoyaltyEOTContestant:
@@ -3647,7 +3669,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
 		return true
-	case VariantFreeRowSinks, VariantInstantSpendsHeld:
+	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -5259,6 +5281,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantInstantSpendsHeld:
 		h := heuristic.DefaultConfig()
 		h.InstantKeepsHeldMana = false
+		opt.Heuristic = &h
+	case VariantNoAttackerSave:
+		h := heuristic.DefaultConfig()
+		h.CreditAttackerRemoval = false
+		opt.Heuristic = &h
+	case VariantNoLifeSave:
+		h := heuristic.DefaultConfig()
+		h.DrawSavesFromLethal = false
 		opt.Heuristic = &h
 	case VariantAttackerPick:
 		h := heuristic.DefaultConfig()
