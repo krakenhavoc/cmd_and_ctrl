@@ -823,7 +823,8 @@ func TestAnswersNowSelfSacrifice(t *testing.T) {
 
 // TestAnswersNowCasts: a cast reads the announcement's declaration
 // (castAnswersOf). Altar's Reap declares sac_outlet, and matches like
-// one; a cast that declares nothing (Fog), exactly value (Opt) or remove
+// one; a cast that declares nothing (an uncatalogued instant: Fog
+// declares prevent since #7114), exactly value (Opt) or remove
 // (Lightning Bolt) carries no verdict.
 func TestAnswersNowCasts(t *testing.T) {
 	for _, tc := range []struct {
@@ -844,7 +845,7 @@ func TestAnswersNowCasts(t *testing.T) {
 			reap := handCard(b.seat, game.Card{Name: "Altar's Reap", TypeLine: "Instant", ManaCost: "{1}{B}", OracleID: oracleAltarsReapVO})
 			opt := handCard(b.seat, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", OracleID: oracleOptVO})
 			bolt := handCard(b.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
-			fog := handCard(b.seat, game.Card{Name: "Fog", TypeLine: "Instant", ManaCost: "{G}", OracleID: oracleFogVO})
+			undeclared := handCard(b.seat, game.Card{Name: "Instance Instant", TypeLine: "Instant", ManaCost: "{G}"})
 			advanceTo(t, b.g, game.StepPrecombatMain)
 			if tc.threat {
 				pushSpellAW(b.g, b.active, game.Card{Name: "Murder", TypeLine: "Instant", OracleID: oracleMurder},
@@ -857,7 +858,7 @@ func TestAnswersNowCasts(t *testing.T) {
 			wantVerdict(t, moves, "Altar's Reap (sac_outlet)", reap, legal.KindCast, verdict(tc.threat))
 			wantVerdict(t, moves, "Opt (value)", opt, legal.KindCast, nil)
 			wantVerdict(t, moves, "Lightning Bolt (remove)", bolt, legal.KindCast, nil)
-			wantVerdict(t, moves, "Fog (undeclared)", fog, legal.KindCast, nil)
+			wantVerdict(t, moves, "an uncatalogued instant (undeclared)", undeclared, legal.KindCast, nil)
 		})
 	}
 }
@@ -896,13 +897,13 @@ func TestAnswersNowAbsentKeepsTodaysClass(t *testing.T) {
 	stone := battlefieldCard(b.g, b.seat, game.Card{Name: "Mind Stone", TypeLine: "Artifact", ManaCost: "{2}", OracleID: oracleMindStoneHT})
 	opt := handCard(b.seat, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", OracleID: oracleOptVO})
 	cs := handCard(b.seat, game.Card{Name: "Counterspell", TypeLine: "Instant", ManaCost: "{U}{U}", OracleID: oracleCounterspell})
-	fog := handCard(b.seat, game.Card{Name: "Fog", TypeLine: "Instant", ManaCost: "{G}", OracleID: oracleFogVO})
+	undeclared := handCard(b.seat, game.Card{Name: "Instance Instant", TypeLine: "Instant", ManaCost: "{G}"})
 	advanceTo(t, b.g, game.StepPrecombatMain)
 	pushSpellAW(b.g, b.active, game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2})
 	givePriority(b.g, b.seat)
 	moves := legal.EnumerateFor(b.g, b.seat.ID)
 
-	wantVerdict(t, moves, "an undeclared cast (Fog)", fog, legal.KindCast, nil)
+	wantVerdict(t, moves, "an undeclared cast (an uncatalogued instant)", undeclared, legal.KindCast, nil)
 	wantVerdict(t, moves, "a remove cast (Counterspell)", cs, legal.KindCast, nil)
 	wantVerdict(t, moves, "a value cast (Opt)", opt, legal.KindCast, nil)
 	wantVerdict(t, moves, "a run-time row that declares nothing", undeclaredRow, legal.KindActivate, nil)

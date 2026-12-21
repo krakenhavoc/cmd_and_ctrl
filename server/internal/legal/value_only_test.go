@@ -16,7 +16,8 @@ import (
 // Brainstorm, Fact or Fiction, Mystic Confluence drawing three) carries
 // value_only, which smart autopass reads as "no answer to an opponent's
 // stack item" by default. A cast that declares another answer (Altar's
-// Reap: sac_outlet), declares nothing (Fog), targets the stack (Mystic
+// Reap: sac_outlet; Fog: prevent, since #7114), declares nothing (an
+// uncatalogued instant), targets the stack (Mystic
 // Confluence's counter) or targets a creature with an undeclared mode
 // does not.
 
@@ -33,7 +34,7 @@ type valueBoard struct {
 	g                                      *game.Game
 	seat, opp                              *game.Player
 	opt, brainstorm, fof, confluence, reap uuid.UUID
-	fog, bears, oppBears                   uuid.UUID
+	fog, undeclared, bears, oppBears       uuid.UUID
 	oppSpell                               uuid.UUID
 }
 
@@ -62,6 +63,7 @@ func newValueBoard(t *testing.T, oppSpell bool) *valueBoard {
 	b.confluence = handCard(seat, game.Card{Name: "Mystic Confluence", TypeLine: "Instant", ManaCost: "{3}{U}{U}{U}", OracleID: oracleMysticConfluenceVO})
 	b.reap = handCard(seat, game.Card{Name: "Altar's Reap", TypeLine: "Instant", ManaCost: "{1}{B}", OracleID: oracleAltarsReapVO})
 	b.fog = handCard(seat, game.Card{Name: "Fog", TypeLine: "Instant", ManaCost: "{G}", OracleID: oracleFogVO})
+	b.undeclared = handCard(seat, game.Card{Name: "Instance Instant", TypeLine: "Instant", ManaCost: "{G}"})
 	if oppSpell {
 		b.oppSpell = uuid.New()
 		g.WithWriteLock(func() {
@@ -118,7 +120,8 @@ func TestValueOnlyMarksADeclaredValueCast(t *testing.T) {
 			b.wantValueOnly(t, moves, "Brainstorm", b.brainstorm, true)
 			b.wantValueOnly(t, moves, "Fact or Fiction", b.fof, true)
 			b.wantValueOnly(t, moves, "Altar's Reap (sac_outlet)", b.reap, false)
-			b.wantValueOnly(t, moves, "Fog (undeclared)", b.fog, false)
+			b.wantValueOnly(t, moves, "Fog (prevent)", b.fog, false)
+			b.wantValueOnly(t, moves, "an uncatalogued instant (undeclared)", b.undeclared, false)
 		})
 	}
 }
