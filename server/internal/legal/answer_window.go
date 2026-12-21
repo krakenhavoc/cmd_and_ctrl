@@ -154,6 +154,13 @@ type answerWindow struct {
 	// an instant-speed token maker) matches (#6860, ADR 0009's amendment
 	// of 2026-12-18). An activation does not.
 	oppEndEmpty bool
+	// ownEndOverHand is set at the seat's own end step with nothing on
+	// the stack while its hand holds more cards than its maximum hand
+	// size (#7048): the cleanup step will make it discard down to the
+	// maximum (CR 514.1), so a cast from that hand matches
+	// (handSizeVerdict). It holds the IDs of the cards in that hand, and
+	// is nil in every other window.
+	ownEndOverHand map[uuid.UUID]bool
 	// ownTopTrigger is the top item of the stack when it is a triggered
 	// ability the seat controls (#6523), else uuid.Nil: the item a move
 	// that targets it answers (ownTriggerVerdict).
@@ -198,6 +205,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
 	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
+	if active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0 {
+		w.ownEndOverHand = overSizeHand(g, seat)
+	}
 	w.readOwnTop(g, seat)
 	return w
 }
@@ -263,6 +273,45 @@ func ownTopTrigger(g *game.Game, seat uuid.UUID) uuid.UUID {
 // other move keeps `v`.
 func (w *answerWindow) ninjutsuVerdict(ninjutsu bool, v *bool) *bool {
 	if !ninjutsu || !w.ownUnblocked {
+		return v
+	}
+	yes := true
+	return &yes
+}
+
+// overSizeHand is the IDs of the cards in `seat`'s hand when it holds
+// more of them than its maximum hand size (CR 402.2, folded by
+// EffectiveMaxHandSizeLocked: a Reliquary Tower or Thought Vessel lifts
+// it), else nil. No maximum is never over.
+func overSizeHand(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
+	for _, p := range g.Seats {
+		if p == nil || p.ID != seat || p.Hand == nil {
+			continue
+		}
+		max := g.EffectiveMaxHandSizeLocked(p)
+		if max == game.NoMaxHandSize || p.Hand.Size() <= max {
+			return nil
+		}
+		ids := make(map[uuid.UUID]bool, p.Hand.Size())
+		for i := range p.Hand.Cards {
+			ids[p.Hand.Cards[i].InstanceID] = true
+		}
+		return ids
+	}
+	return nil
+}
+
+// handSizeVerdict is #7048's match, laid over a cast's verdict: at the
+// seat's own end step with an empty stack, while its hand holds more
+// cards than its maximum hand size, a cast from that hand matches,
+// whatever it declares. The cleanup step makes the active player discard
+// down to the maximum (CR 514.1), so an instant the seat would cast now
+// is otherwise a card it discards, and smart auto-pass, which passes the
+// seat's own end step at the default settings, would throw that play
+// away. A cast from any other zone (another player's hand included), and
+// every other window, keeps `v`.
+func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
+	if !w.ownEndOverHand[card] {
 		return v
 	}
 	yes := true

@@ -2286,8 +2286,11 @@ func (e *enumerator) castMoveEmitter(
 			// the window.
 			// #6523: and a cast aimed at the seat's own trigger on top
 			// of the stack answers it.
+			// #7048: and a cast from an over-size hand at the seat's own
+			// empty end step answers the cleanup discard.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
-				e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)),
+				e.answerWindow().handSizeVerdict(card.InstanceID,
+					e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

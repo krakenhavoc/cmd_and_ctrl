@@ -546,6 +546,35 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{skulker: {verdict(true), "Ulalek's trigger copies the seat's other activated abilities, so the Skulker's activation is one it changes (#6999)"}},
 			true, "an own-stack window whose top is the seat's trigger holds for an activation it would copy (rule 6, #6999)"))
 	}
+	// #7048: the seat's own empty end step with more cards in hand than
+	// its maximum hand size. The cleanup discard (CR 514.1) would take the
+	// instant it holds, so a cast from that hand matches; at seven cards
+	// Swords to Plowshares declares remove and is classed as before, and
+	// the step passes.
+	for _, over := range []bool{true, false} {
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Plains", "Plains", 1)
+		advanceTo(t, s.g, game.StepEnd)
+		swords := handCard(s.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		n := 7
+		if over {
+			n = 8
+		}
+		padHand(s.seat, n)
+		givePriority(s.g, s.seat)
+		if over {
+			out = append(out, frameOf(t, s.g, s.seat, "own_end_step_over_hand_size",
+				"the seat's own end step, stack empty; the seat holds Swords to Plowshares and seven Islands (eight cards, maximum seven) and a Plains",
+				declared{swords: {verdict(true), "a cast from a hand over the maximum hand size at the seat's own empty end step answers the cleanup discard (#7048)"}},
+				true, "a matched answer with the stack empty holds in any window (rule 7)"))
+			continue
+		}
+		out = append(out, frameOf(t, s.g, s.seat, "own_end_step_at_hand_size",
+			"the seat's own end step, stack empty; the seat holds Swords to Plowshares and six Islands (seven cards, maximum seven) and a Plains",
+			declared{swords: {nil, "Swords to Plowshares declares remove: classed as before"}},
+			false, "the seat's own end step is not a stop at the default settings, and nothing is matched"))
+	}
 	return out
 }
 
