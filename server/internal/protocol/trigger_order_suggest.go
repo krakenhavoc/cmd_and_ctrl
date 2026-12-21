@@ -80,6 +80,15 @@ import (
 //     face-down creature its controller controls face up as it
 //     resolves (#7067: Curator Beastie's manifest dread before Ugin's
 //     Mastery): the new face-down creature is one more it may choose.
+//   - an optional take of a dying card (Mimic Vat) before another
+//     trigger's plain exile of it (#7100, Patron of the Vein), whose
+//     other effects do not depend on the exile;
+//   - a +1/+1 counter put on the creature that entered (a graft) before
+//     what reads that creature's toughness or power as it resolves
+//     (#7101: Pantlaza, Sun-Favored's discover X, Trostani);
+//   - a permanent card put onto the battlefield, or a token copy of one,
+//     before what counts its controller's devotion (#7096: Metamorphosis
+//     Fanatic's reanimation before Gray Merchant of Asphodel's drain).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -150,6 +159,23 @@ type TriggerTraits struct {
 	// (#6964): Murderous Rider's "put it on the bottom of its owner's
 	// library".
 	MovesDyingCard bool
+	// ExilesDyingCard is another trigger's plain exile of the card that
+	// died (#7100): Patron of the Vein's "dies, exile it and put a +1/+1
+	// counter on each Vampire you control", whose counters do not depend
+	// on the exile. Mari, the Killing Quill's "exile it with a hit
+	// counter on it" is worth something to its controller, so it is not
+	// one.
+	ExilesDyingCard bool
+	// CountersOnEntering is a trigger that puts a +1/+1 counter on the
+	// creature whose entering triggered it (Llanowar Reborn's graft,
+	// "move a +1/+1 counter from this land onto it"; The Great Henge),
+	// and ReadsEnteringSize one that reads that creature's toughness or
+	// power as it resolves (Pantlaza, Sun-Favored's discover X,
+	// Trostani's life gain), #7101. It is kept apart from the power rules:
+	// evolve's counter and Marauding Raptor's +2/+0 land on another
+	// creature, so they change nothing Pantlaza reads.
+	CountersOnEntering bool
+	ReadsEnteringSize  bool
 	// MakesEnergy is a trigger that gives its controller energy ("you
 	// get {E}{E}"), SpendsEnergy one that pays it ("you may pay {E}{E}",
 	// Blaster Hulk's "pay eight {E}"), and CountsEnergy one whose result
@@ -199,6 +225,19 @@ type TriggerTraits struct {
 	// (Ugin's Mastery), #7067.
 	MakesFaceDown bool
 	TurnsFaceUp   bool
+	// PutsPermanentCard is a trigger that puts a permanent card onto
+	// the battlefield (Metamorphosis Fanatic's "return up to one target
+	// creature card from your graveyard to the battlefield", Kodama of
+	// the East Tree's put from the hand) or creates a token copy of one,
+	// and ReadsDevotion one whose result counts its controller's
+	// devotion as it resolves (Gray Merchant of Asphodel's "where X is
+	// your devotion to black"), #7096. Devotion counts the mana symbols
+	// in the mana costs of the permanents its controller controls (CR
+	// 700.5), so a card put onto the battlefield first can only add to
+	// it. A plain token has no mana cost and adds nothing; a token copy
+	// copies the mana cost (CR 707.2).
+	PutsPermanentCard bool
+	ReadsDevotion     bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -269,6 +308,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("equal to its toughness") {
 		t.ReadsPower = true
 	}
+	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
+	// creature's toughness" and Trostani's "life equal to that creature's
+	// toughness" read the creature that entered as they resolve.
+	t.ReadsEnteringSize = has("that creature's toughness") || has("that creature's power")
+	t.CountersOnEntering = countersOnEntering(item)
 	// #6963: each creature in a fight deals damage equal to its power
 	// (CR 701.14a), so a fight reads it.
 	if has("fight") {
@@ -322,6 +366,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if n := lifeAmount(text, "you lose "); n > t.LosesLife {
 		t.LosesLife = n
 	}
+	// #7102: "you draw a card and lose 1 life" (Phyrexian Arena,
+	// Demonic Covenant) names its loser once, before the draw.
+	if m := drawAndLose.FindStringSubmatch(text); m != nil {
+		if n := max(atoiSafe(m[1]), 1); n > t.LosesLife {
+			t.LosesLife = n
+		}
+	}
 	if has("life total") || has("or more life") || has("or less life") {
 		t.ReadsLife = true
 	}
@@ -369,6 +420,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("put it on the bottom of its owner's library") || has("shuffle it into its owner's library") {
 		t.MovesDyingCard = true
 	}
+	// The condition names the dying card, so the printed clause is read
+	// whole; its label reads "exile the creature and …".
+	t.ExilesDyingCard = dyingCardExile.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText))) ||
+		has("— exile the creature and")
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.Source = item.SourceCardID
 	t.BoostsSelf, t.ReadsOwnPower = ownPowerSites(item, pu)
@@ -400,8 +455,49 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			strings.Contains(up, "turn up to ") || strings.Contains(up, "turn any number")) {
 		t.TurnsFaceUp = true
 	}
+	t.PutsPermanentCard = permanentCardPut.MatchString(text) || has("token that's a copy of") ||
+		has("tokens that are copies of")
+	t.ReadsDevotion = has("your devotion to")
 	return t
 }
+
+// enteringCondition matches a trigger condition on another creature
+// entering, "whenever a creature enters", "whenever another nontoken
+// creature you control enters" (#7101).
+var enteringCondition = regexp.MustCompile(`whenever (?:a|an|another|one or more) [^,.;]*?\benters?\b`)
+
+// countersOnEntering reports whether a trigger on another creature
+// entering puts a +1/+1 counter on that creature (#7101): graft's "move
+// a +1/+1 counter from this land onto it", The Great Henge's "put a +1/+1
+// counter on it".
+func countersOnEntering(item *StackItemView) bool {
+	p := strings.ToLower(withoutQuotedAbilities(item.AbilityText) + " " + item.Label)
+	if !strings.Contains(p, "+1/+1 counter") {
+		return false
+	}
+	onIt := strings.Contains(p, "onto it") || strings.Contains(p, "onto that creature") ||
+		strings.Contains(p, "counter on it ") || strings.Contains(p, "counter on it.") ||
+		strings.Contains(p, "counter on that creature")
+	return onIt && (enteringCondition.MatchString(p) || strings.HasPrefix(p, "graft") ||
+		strings.Contains(p, "— graft"))
+}
+
+// drawAndLose matches a loss of life its controller takes with a draw,
+// "you draw a card and lose 1 life" (#7102), and its label, "draw a
+// card, lose 1 life".
+var drawAndLose = regexp.MustCompile(`(?:\byou [^.;]*?\band|— draw [^.;]*?,) lose (\d+|x) life`)
+
+// dyingCardExile matches a dies trigger's plain exile of the dying card,
+// "dies, exile it and …" or "dies, exile it." (#7100).
+var dyingCardExile = regexp.MustCompile(`\bdies, exile it(?: and\b|\.|$)`)
+
+// permanentCardPut matches a permanent card put onto the battlefield
+// (#7096): "return up to one target creature card from your graveyard
+// to the battlefield", "put a permanent card with mana value 3 or less
+// from your hand onto the battlefield". A land card has no mana cost and
+// is not one; "return it" or "that card" (a blink) puts back what just
+// left, so it is not one either.
+var permanentCardPut = regexp.MustCompile(`\b(?:creature|permanent|artifact|enchantment|planeswalker|battle) cards?\b[^.;]*\b(?:on)?to the battlefield`)
 
 // boostMissesPowerRead is whether a's counters or pump land only on its
 // own source and b reads only its own source's power, and the two
@@ -802,6 +898,21 @@ var triggerOrderRules = []triggerOrderRule{
 		// library; the Vat's "may" lets the player decline.
 		return b2f(a.TakesDyingCard && !a.MovesDyingCard && b.MovesDyingCard)
 	}},
+	{"counters on the creature that entered before what reads its size", func(a, b TriggerTraits, _ int) float64 {
+		// #7101: Llanowar Reborn's graft before Pantlaza, Sun-Favored's
+		// "discover X, where X is that creature's toughness" (seed
+		// 103806, turn 4). The graft is a "may", and a larger X only
+		// widens what the discover can find.
+		return b2f(a.CountersOnEntering && !a.ReadsEnteringSize && b.ReadsEnteringSize)
+	}},
+	{"an optional take of a dying card before another exile of it", func(a, b TriggerTraits, _ int) float64 {
+		// #7100: Mimic Vat may exile the creature before Patron of the
+		// Vein's trigger exiles it (seed 104101, turns 9 and 10). Once
+		// the Vat has it, the Patron's exile finds nothing, and its
+		// counters are put on the Vampires all the same; the Vat's "may"
+		// lets the player decline.
+		return b2f(a.TakesDyingCard && !a.ExilesDyingCard && b.ExilesDyingCard)
+	}},
 	{"energy before what spends or counts it", func(a, b TriggerTraits, _ int) float64 {
 		// #6942: Razorfield Ripper both gets and counts energy; a plain
 		// maker goes before it, not the reverse. Blaster Hulk gets
@@ -823,6 +934,15 @@ var triggerOrderRules = []triggerOrderRule{
 		// face up": a face-down maker only adds to what the "may"
 		// chooses from.
 		return b2f(a.MakesFaceDown && !a.TurnsFaceUp && b.TurnsFaceUp)
+	}},
+	{"permanents before what counts devotion", func(a, b TriggerTraits, _ int) float64 {
+		// #7096: Metamorphosis Fanatic's reanimation before Gray
+		// Merchant of Asphodel's drain (seed 94910, turn 9). Devotion
+		// is read as the drain resolves (CR 700.5), and a permanent put
+		// onto the battlefield only adds symbols to it. The Fanatic's
+		// target is chosen as it goes on the stack (CR 603.3d), and its
+		// "up to one" may return nothing, so first is never worse.
+		return b2f(a.PutsPermanentCard && !a.ReadsDevotion && b.ReadsDevotion)
 	}},
 }
 
