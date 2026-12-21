@@ -2551,6 +2551,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noblockgrowth`.
 	BlockDeathGrowth bool
+	// BlockLifeGainDrains counts, before a block calls a combat
+	// survivable, the life the attacking seats' declared "whenever you
+	// gain life, each opponent loses N" rows (Marauding Blight-Priest)
+	// take from the bot as their lifelink attackers deal damage
+	// (block_drains.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noblockdrains`.
+	BlockLifeGainDrains bool
 	// BlockTradeCosts prices what a block costs beyond the bodies at a
 	// total that does not need it (block_trade.go, #6797): a token
 	// attacker killed at TokenLossShare, an attacker's own dies row, a
@@ -3364,6 +3371,8 @@ func DefaultConfig() Config {
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
 		BlockDeathGrowth: true,
+		// #6791: lifelink drains count toward a lethal combat.
+		BlockLifeGainDrains: true,
 		// #6797: trades at a comfortable total.
 		BlockTradeCosts:    true,
 		BlockCardTradeLife: 20,
@@ -3589,6 +3598,7 @@ func BaselineConfig() Config {
 	c.BlockPairKills = false
 	c.BlockDeathPunish = false
 	c.BlockDeathGrowth = false
+	c.BlockLifeGainDrains = false
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
