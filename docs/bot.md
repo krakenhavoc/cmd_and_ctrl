@@ -2031,7 +2031,15 @@ the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
 life" (Phyrexian Arena) is read as a loss, so a life gain goes first
-(#7102). The
+(#7102). A +1/+1 counter that lands on a creature the trigger's
+controller controls (evolve, a counter on its source, "on each creature
+you control") resolves before damage dealt to each creature (evolve
+before Raging Swordtooth's "1 damage to each other creature"): the
+counter raises the toughness the damage has to reach. A counter on
+"target creature" may go on another player's creature, so it keeps its
+place, as does a sweep of only the opponents' creatures (#7103, owner
+decision). Evolve's counter is on its own source, the evolving creature,
+so it misses another source's own fight (#7130). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).

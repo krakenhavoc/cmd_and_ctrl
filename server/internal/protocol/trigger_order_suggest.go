@@ -89,6 +89,11 @@ import (
 //   - a permanent card put onto the battlefield, or a token copy of one,
 //     before what counts its controller's devotion (#7096: Metamorphosis
 //     Fanatic's reanimation before Gray Merchant of Asphodel's drain).
+//   - a +1/+1 counter on a creature the trigger's controller controls
+//     before damage dealt to each creature (#7103, owner decision: evolve
+//     before Raging Swordtooth's 1 damage to each other creature). A
+//     counter aimed at a target, which may be another player's creature,
+//     keeps its place.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -238,6 +243,19 @@ type TriggerTraits struct {
 	// copies the mana cost (CR 707.2).
 	PutsPermanentCard bool
 	ReadsDevotion     bool
+	// CountersOnOwn is a +1/+1 counter maker whose counters land only
+	// on creatures its controller controls: evolve, a counter on its
+	// source, "on each creature you control", "on target creature you
+	// control", or on the creature that entered when only "a creature
+	// you control" triggers it. A counter on "target creature" may go
+	// on another player's creature, so it is not one (#7103).
+	// DamagesEachCreature is damage dealt to each creature, or each
+	// other creature (SparesSource), that may reach its controller's
+	// own: "deals 1 damage to each other creature" (Raging Swordtooth),
+	// not "each creature your opponents control".
+	CountersOnOwn       bool
+	DamagesEachCreature bool
+	SparesSource        bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -427,6 +445,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.Source = item.SourceCardID
 	t.BoostsSelf, t.ReadsOwnPower = ownPowerSites(item, pu)
+	// Evolve puts its counter on its own source, the evolving creature
+	// (CR 702.100a), never on the creature whose entering triggered it;
+	// its label names only that creature (#7130, seed 131209 turn 9:
+	// evolve was put before Apex Altisaur's own fight).
+	if strings.HasPrefix(text, "evolve") {
+		t.BoostsSelf = true
+	}
 	if has("you control with power") && (has("gets +") || has("get +")) {
 		t.ReadsPowerAtLeast = true
 	}
@@ -458,7 +483,48 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.PutsPermanentCard = permanentCardPut.MatchString(text) || has("token that's a copy of") ||
 		has("tokens that are copies of")
 	t.ReadsDevotion = has("your devotion to")
+	t.CountersOnOwn = t.MakesCounters && countersOnOwn(item, text, t)
+	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
+		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
+	}
 	return t
+}
+
+// eachCreatureDamage matches damage dealt to each creature, "1 damage to
+// each other creature", "2 damage to each creature and each player", with
+// the rest of its clause (#7103).
+var eachCreatureDamage = regexp.MustCompile(`damage to each (other )?(?:non[a-z]+ )?creature\b([^.;]*)`)
+
+// damageSparesOwn matches a sweep's set that leaves its controller's
+// creatures out, read up to its first "and": "each creature your
+// opponents control", "each creature you don't control", "each creature
+// defending player controls".
+var damageSparesOwn = regexp.MustCompile(`^[^,]*?(?:opponents? controls?|you don't control|defending player controls|target player controls|that player controls)`)
+
+// ownCounterSite matches a +1/+1 counter put on creatures of its
+// controller's: "a +1/+1 counter on each creature you control", "on
+// target creature you control", "on each other Elf you control" (#7103).
+var ownCounterSite = regexp.MustCompile(`\+1/\+1 counters? on (?:each|target|another target|up to (?:one|two|three) (?:other )?target|each other|one or more|any number of target) [^.;,]*?\byou control\b`)
+
+// ownEntering matches a trigger condition on a creature its controller
+// controls entering, "whenever another creature you control enters".
+var ownEntering = regexp.MustCompile(`whenever (?:a|an|another|one or more) [^,.;]*?\byou control enters?\b`)
+
+// countersOnOwn reports whether every +1/+1 counter a counter maker puts
+// lands on a creature its controller controls (#7103). It answers false
+// whenever it cannot tell: a counter on "target creature" is chosen as
+// the trigger goes on the stack (CR 603.3d) and may be another
+// player's, and graft's "whenever a creature enters" may be anyone's.
+func countersOnOwn(item *StackItemView, text string, t TriggerTraits) bool {
+	if strings.HasPrefix(text, "evolve") || t.BoostsSelf {
+		return true
+	}
+	if t.CountersOnEntering {
+		p := strings.ToLower(withoutQuotedAbilities(item.AbilityText))
+		return ownEntering.MatchString(p)
+	}
+	sites := strings.Count(text, "+1/+1 counter on ") + strings.Count(text, "+1/+1 counters on ")
+	return sites > 0 && len(ownCounterSite.FindAllString(text, -1)) >= sites && !strings.Contains(text, "you don't control")
 }
 
 // enteringCondition matches a trigger condition on another creature
@@ -943,6 +1009,20 @@ var triggerOrderRules = []triggerOrderRule{
 		// target is chosen as it goes on the stack (CR 603.3d), and its
 		// "up to one" may return nothing, so first is never worse.
 		return b2f(a.PutsPermanentCard && !a.ReadsDevotion && b.ReadsDevotion)
+	}},
+	{"counters on your creatures before damage to each creature", func(a, b TriggerTraits, _ int) float64 {
+		// #7103, owner decision (2026-12-21): evolve before Raging
+		// Swordtooth's "1 damage to each other creature" (seed 103800,
+		// turn 15). Damage is lethal once it reaches the creature's
+		// toughness (CR 704.5g), and the counter raises that
+		// toughness first; the counter's own condition (evolve's
+		// comparison, CR 702.100a) reads power and toughness, which
+		// damage does not change. A counter on its source misses a
+		// sweep that spares that source.
+		if !a.CountersOnOwn || a.DamagesEachCreature || !b.DamagesEachCreature {
+			return 0
+		}
+		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
 	}},
 }
 
