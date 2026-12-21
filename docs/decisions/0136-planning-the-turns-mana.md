@@ -477,6 +477,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit8_twins_test.go`. Dropping the twin tries fails `TestAutoTapPaysWithABounceLandAloneBesideTwoBasicsOfItsColour`; dropping `fewerDearPlainLocked` fails `TestAutoTapCracksNoTreasureWhereTwoDualLandsPay`. `TestAutoTapPaysWithABounceLandAloneBesideOneBasic` and `TestAutoTapStillCracksATreasureNoDualLandSpares` are the guards.
 
+---
+
+### Amendment 2026-12-21: a painland beside a Signet; a filter land's {C} for a held card ([#7093](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7093), [#7108](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7108))
+
+**Why.** Two boards from tapaudit8 and tap10 that are not owner policy. Tribute to the World Tree {G}{G}{G} (seed 38706) was paid with a Forest, Karplusan Forest, Gruul Signet and Sol Ring, floating a {C}, where a Mountain funds the Signet and Sol Ring's two stay: the costed fallback's check (`betterCostedLocked`) counted mana left, and asked whether the plan overshoots, only for a plan that spends nothing dear, and the painland's one {G} is dear. Boltbender {3}{R} (seed 114417) was paid with Orzhov Signet, Rugged Prairie's {C}, Spectator Seating and a Swamp, where Isolated Chapel in the Prairie's place keeps the {C} that Glaring Fleshraker {2}{C} in hand needs: `unstrandCostedLocked`'s retries (#6995) skipped every permanent that has a costed ability, so the Prairie, tapped for its plain {C}, was never left out.
+
+**What changes.** `betterCostedLocked` and `costedOvershoots` set aside only a dear source of more than one mana (`leansOnBigDear`), as the held cards' judge and `overshoots` already do (the amendment above, #7033). `unstrandCostedLocked`'s retries skip only an entry that books a costed ability (the same permanent and ability ref), not every ability of that permanent.
+
+**Never weaker or stronger.** Ordering only, under the bounds above: the same cost from the same candidates, nothing dearer by `heldThrift` (no more life, Treasures or taps), a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs.** Restoring the dear gate fails `TestAutoTapFundsASignetFromAMountainBesideAPainland` (`autotap_tap10_pain_signet_test.go`); restoring the per-permanent skip fails `TestAutoTapLeavesAFilterLandsColorlessForAHeldCard` (`autotap_tap10_filter_held_test.go`). `TestAutoTapBesideAPainlandPaysNoMoreLifeToSpareSolRing` and `TestAutoTapFilterLandWithNoColorlessHeldCardCracksNoTreasure` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
