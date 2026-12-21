@@ -465,6 +465,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit8_test.go`. Dropping `sameSiblingGroup` fails `TestAutoTapPaysOneAndAColourFromAWeirdingWoodLandAloneBesideAHeldCard`; dropping the idle-source trigger fails `TestAutoTapReachesAnIdleWeirdingWoodLandsTwoBeforeAUtilityLand`; dropping the every-candidate retry fails `TestAutoTapFundsAStrandedSignetWhenThePlanMustSpendTheTalismansColour`. `TestAutoTapLeavesAnIdleWeirdingWoodLandWhenNothingIsGained` and `TestAutoTapFundsAStrandedSignetWithoutTheTalismanWhenPlainsPay` are the guards.
 
+---
+
+### Amendment 2026-12-21: a bounce land beside two basics; a Treasure where two dual lands pay ([#7091](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7091), [#7092](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7092))
+
+**Why.** tapaudit8 (209 games after tap8 and tap9) found 7 worse payments in 7,018 audited casts; 4 are not owner policy, and these two causes are 3 of them. Growth Spiral {G}{U} (seed 38006) was paid with a Forest and Simic Growth Chamber, floating the Chamber's {G}, and Lightning Helix {R}{W} (seed 38913) with a Mountain and Boros Garrison. With one such basic out, the held cards' climb leaves it out and finds the bounce land alone; with two, leaving one out lets the planner take the other, which scores the same, and the climb moves only on a strict improvement. Anguished Unmaking {1}{W}{B} (seed 38704) cracked a Treasure beside Vault of Champions, a Mountain and an untapped Spectator Seating: the coloured pass is first-found, it booked the Vault for {W}, and the Treasure was the only {B} left. #6779's retry for a plan that spends something dear asks only the costed planner, which finds nothing on a board with no source whose ability costs mana.
+
+**What changes.** `climbHeldLocked` tries each planned permanent left out alone, as before, and also together with its unplanned twins of the same name (`unplannedTwinsLocked`; the swap already treats permanents of one name as one choice); twins left out by a step stay out for the next. When the first plan spends something dear, `fewerDearPlainLocked` solves once more from the same candidates less the dear ones, keeping a dear candidate the spell asks for (`Wanted`), and the top-up takes its plan when it spends strictly fewer dear candidates; the held cards' checks then run on it as on any plan.
+
+**Never weaker or stronger.** Ordering only, under the bounds above: the same cost from the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips both, and a changed plan is carried out on a clone first (`planFundsLocked`). A payment that needed a Treasure still cracks one. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit8_twins_test.go`. Dropping the twin tries fails `TestAutoTapPaysWithABounceLandAloneBesideTwoBasicsOfItsColour`; dropping `fewerDearPlainLocked` fails `TestAutoTapCracksNoTreasureWhereTwoDualLandsPay`. `TestAutoTapPaysWithABounceLandAloneBesideOneBasic` and `TestAutoTapStillCracksATreasureNoDualLandSpares` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
