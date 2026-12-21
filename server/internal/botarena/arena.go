@@ -1683,6 +1683,15 @@ const VariantNoGrowth = "nogrowth"
 // NoGrowthContestant is an arena name only.
 const NoGrowthContestant = string(tiers.Heuristic) + "-" + VariantNoGrowth
 
+// VariantNoOpposingYield is today's heuristic pricing an opposing engine
+// as a removal target by its body, without what its declared firing rows
+// yield, as before #6719's Config.PriceOpposingYield, seated as
+// `heuristic-noopposingyield`.
+const VariantNoOpposingYield = "noopposingyield"
+
+// NoOpposingYieldContestant is an arena name only.
+const NoOpposingYieldContestant = string(tiers.Heuristic) + "-" + VariantNoOpposingYield
+
 // VariantKeepDescent is today's heuristic pricing the removal of a
 // symmetric upkeep damage engine on the table as any enchantment's, as
 // before #6793's second slice (Config.AnswerSymmetricDamage false),
@@ -2694,6 +2703,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case NoGrowthContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGrowth}, nil
+	case NoOpposingYieldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpposingYield}, nil
 	case KeepDescentContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDescent}, nil
 	case NoProtectionEvasionContestant:
@@ -3223,7 +3234,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDamage:
 		return true
-	case VariantNoGrowth:
+	case VariantNoGrowth, VariantNoOpposingYield:
 		return true
 	case VariantKeepDescent:
 		return true
@@ -4581,6 +4592,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoGrowth:
 		h := heuristic.DefaultConfig()
 		h.PriceEngineGrowth = false
+		opt.Heuristic = &h
+	case VariantNoOpposingYield:
+		h := heuristic.DefaultConfig()
+		h.PriceOpposingYield = false
 		opt.Heuristic = &h
 	case VariantKeepDescent:
 		h := heuristic.DefaultConfig()

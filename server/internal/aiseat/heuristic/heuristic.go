@@ -1445,6 +1445,13 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-nogrowth`) the board is
 	// priced as it stands, as before.
 	PriceEngineGrowth bool
+	// PriceOpposingYield prices an opposing engine, as a removal target,
+	// with what its declared firing rows (ADR 0241's `fires`: Smothering
+	// Tithe, Rhystic Study, Sheoldred, the Apocalypse) will yield its
+	// controller over engineTurns turns (opposing_yield.go, #6719). Off
+	// (the baseline and the arena's `heuristic-noopposingyield`) it is
+	// priced as its body, as before.
+	PriceOpposingYield bool
 	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
 	// engine already on the table (Descent into Avernus,
 	// symmetric_damage.go, #6793) by the race it would win against the
@@ -3138,6 +3145,8 @@ func DefaultConfig() Config {
 		PriceSymmetricDamage: true,
 		// #6658, #6719: an engine is priced with the board it grows.
 		PriceEngineGrowth: true,
+		// #6719: and an opposing engine's yield.
+		PriceOpposingYield: true,
 		// #6793: a Descent that kills the bot first is worth answering.
 		AnswerSymmetricDamage: true,
 		// #6723: protection from a colour shuts out its blockers.
@@ -3866,6 +3875,7 @@ func BaselineConfig() Config {
 	c.PriceResolutionLife = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
+	c.PriceOpposingYield = false
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false
 	c.PriceLibraryClock = false

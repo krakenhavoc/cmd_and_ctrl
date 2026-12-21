@@ -2115,6 +2115,23 @@ compare in one unit (`judged-41e22c68-1382-s2` still takes Farewell).
 `BaselineConfig()` turns it off; `heuristic-nogrowth` seats today's
 heuristic without it.
 
+`Config.PriceOpposingYield` (`opposing_yield.go`, #6719) adds, to an
+opposing permanent's price as a removal target, what its declared firing
+rows (ADR 0241's `fires`) yield its controller over `engineTurns` turns,
+counted from the controller's side without reading a hand: `your_upkeep`
+once a turn, `opponent_draw` once a turn for each live opponent of its
+controller, `creature_enters` once a turn, and `combat_damage_to_player`
+or `you_attack` on half the turns when its controller has a creature. One
+firing is `firingValue`, the unit `engineYieldValue` prices the bot's own
+engines in; the sum is weighed by `opposingYieldShare` (0.5). Before, only
+the bot's own casts read the yield, so an opponent's Smothering Tithe was
+any utility permanent and Sheoldred, the Apocalypse a 4/5. Rows that fire
+in combat on an attack are read into the attack the bot expects, a
+`self_dies` row is what killing the source gives away, and `life_gain` is
+not counted here. Exquisite Blood declares nothing yet, so it is still
+priced as a bare enchantment. `heuristic-noopposingyield` turns it off;
+`BaselineConfig()` leaves it off.
+
 ### Protection is evasion (#6723, S75)
 
 `Config.ProtectionEvasion` (`protection_evasion.go`). A creature with
