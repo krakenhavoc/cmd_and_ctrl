@@ -356,6 +356,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// who swings, at whom, and that everyone else stays home — because
 	// its crack-back check counted on exactly that reserve (race.go).
 	if len(push) == 0 && len(secured) == 0 {
+		// #6724, #6791: dead to the crack-back whatever stays home, so
+		// the swing is the only out (dead_anyway.go).
+		if d, ok := p.deadAnywayAttack(st, moves); ok {
+			return d, true
+		}
 		// #6897: a planeswalker near its ultimate before any plan
 		// that prices only seats (attack_ultimate.go).
 		var walkerHome []*protocol.CardView
