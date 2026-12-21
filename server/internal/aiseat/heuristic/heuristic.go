@@ -1270,6 +1270,20 @@ type Config struct {
 	// Bolt at a Bear another seat has just Bolted. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nostackdoom`.
 	PriceStackDoom bool
+	// PriceStackSweeps scales removal at a permanent by what a declared
+	// sweep already on the stack leaves of it, from either side, and
+	// prices one the sweep takes whole at nothing (stack_sweep.go,
+	// #7070): Mortify at a creature under the bot's own Wrath of God.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nostacksweeps`.
+	PriceStackSweeps bool
+	// PriceOpponentAmps adds to the removal price of an opponent's
+	// damage amplifier (Torbran) the extra damage it makes that seat's
+	// attackers and pingers deal the bot next turn, at LifeCostValue
+	// (opponent_amps.go, #7073). Needs DamageAmplifiers. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noopponentamps`.
+	PriceOpponentAmps bool
 	// PriceIdlePumps prices a self pump that only adds toughness (Basalt
 	// Gargoyle's "{R}: +0/+1 until end of turn") at valueInResponse
 	// outside combat when nothing on the stack threatens its source
@@ -3170,6 +3184,10 @@ func DefaultConfig() Config {
 		KillPricesManaCreatures: true,
 		// #6767: an attack tax is priced with the attacks it stops.
 		PriceAttackTaxRelief: true,
+		// #7070: removal skips what a sweep on the stack already takes.
+		PriceStackSweeps: true,
+		// #7073: an opponent's damage amplifier is priced by its damage.
+		PriceOpponentAmps: true,
 		// #6764: a rock is no keeper past the mana wanted.
 		SurplusRocks: true,
 		// #6768: an Equipment with no creature to go on is no keeper.
@@ -3860,6 +3878,8 @@ func BaselineConfig() Config {
 	c.PriceTargetOutcomes = false
 	c.KillPricesManaCreatures = false
 	c.PriceAttackTaxRelief = false
+	c.PriceStackSweeps = false
+	c.PriceOpponentAmps = false
 	c.SurplusRocks = false
 	c.IdleEquipmentKeep = 0
 	c.PriceEnteredCounters = false
