@@ -711,3 +711,57 @@ func TestSuggestTriggerOrderPutsEnergyBeforeWhatSpendsOrCountsIt(t *testing.T) {
 		t.Errorf("two Rippers reordered to %v", got)
 	}
 }
+
+// #7044: two readers the trig7 audit found the pre-sort did not read.
+// Kalonian Hydra's doubled counters before Goreclaw's pump of "each
+// creature you control with power 4 or greater" (seed 71704, turn 12):
+// the set Goreclaw pumps is fixed as it resolves (CR 611.2c). Lumra's
+// returned lands before Avenger of Zendikar's "Plant for each land you
+// control" (seed 71707, turn 7), and Solemn Simulacrum's basic land too.
+// Both arrival orders are checked; each batch's other order was already
+// the good one, by luck.
+func TestSuggestTriggerOrderReadsPowerThresholdsAndLandCounts(t *testing.T) {
+	hydra := [2]string{"Kalonian Hydra — double the +1/+1 counters on each creature you control",
+		"Whenever this creature attacks, double the number of +1/+1 counters on each creature you control."}
+	goreclaw := [2]string{"Goreclaw, Terror of Qal Sisma — pump and trample for power-4 creatures",
+		"Whenever Goreclaw attacks, each creature you control with power 4 or greater gets +1/+1 and gains trample until end of turn."}
+	lumra := [2]string{"Lumra — mill four, then return all land cards from your graveyard tapped",
+		"When Lumra enters, mill four cards. Then return all land cards from your graveyard to the battlefield tapped."}
+	avenger := [2]string{"Avenger of Zendikar — a Plant for each land you control",
+		"When this creature enters, create a 0/1 green Plant creature token for each land you control."}
+	solemn := [2]string{"Solemn Simulacrum — search for a basic land",
+		"When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."}
+	for _, tc := range []struct {
+		name          string
+		first, second [2]string
+		why           string
+	}{
+		{"Kalonian Hydra before Goreclaw", hydra, goreclaw, "counters before what reads power"},
+		{"Lumra before Avenger of Zendikar", lumra, avenger, "lands before what counts them"},
+		{"Solemn Simulacrum before Avenger of Zendikar", solemn, avenger, "lands before what counts them"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, batch := range [][][2]string{{tc.second, tc.first}, {tc.first, tc.second}} {
+				got, _ := suggestFor(30, batch...)
+				if batch[got[0]] != tc.first {
+					t.Errorf("batch %q first, order %v: %q must resolve first", batch[0][0], got, tc.first[0])
+				}
+			}
+			if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(tc.first), traitsOf(tc.second)}, 30); !strings.Contains(why, tc.why) {
+				t.Errorf("why %q does not name %q", why, tc.why)
+			}
+		})
+	}
+	// Goreclaw's own +1/+1 still goes before a fight it can grow.
+	shaman := [2]string{"Temur War Shaman — have it fight target creature you don't control",
+		"Whenever a permanent you control is turned face up, if it's a creature, you may have it fight target creature you don't control."}
+	if got, _ := suggestFor(30, shaman, goreclaw); !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("order %v: Goreclaw's pump must still resolve before the fight", got)
+	}
+	// A land put into the hand is not a land on the battlefield.
+	trail := traitsOf([2]string{"Trail of Mystery — search for a basic land card, reveal it, put it into your hand",
+		"Whenever a face-down creature you control enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."})
+	if trail.PutsLands {
+		t.Errorf("Trail of Mystery read as putting a land onto the battlefield: %+v", trail)
+	}
+}

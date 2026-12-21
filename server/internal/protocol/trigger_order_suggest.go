@@ -52,6 +52,12 @@ import (
 //   - a pump until end of turn ("it gets +2/+2", Trail of Mystery)
 //     before what reads power, and a fight reads power (Temur War
 //     Shaman: the face-up creature fights with the +2/+2) (#6963);
+//   - counters or a pump before a pump of "each creature you control
+//     with power 4 or greater" (Goreclaw, Terror of Qal Sisma), whose
+//     set is fixed as it resolves (#7044);
+//   - a land put onto the battlefield (Lumra's returned lands, Solemn
+//     Simulacrum's basic) before what counts the lands its controller
+//     controls (Avenger of Zendikar's Plants) (#7044);
 //   - a mill or a sacrifice before what counts the cards or card types
 //     in a graveyard, and an optional exile of a dying card (Mimic Vat)
 //     before that card's own "put it on the bottom of its owner's
@@ -133,6 +139,18 @@ type TriggerTraits struct {
 	// counts the {E} it has just given.
 	MakesEnergy bool
 	ReadsEnergy bool
+	// ReadsPowerAtLeast is a pump of "each creature you control with
+	// power N or greater" (#7044, Goreclaw, Terror of Qal Sisma): a
+	// counter or a pump first can bring another creature into it. It is
+	// kept apart from ReadsPower so Goreclaw's own +1/+1 still goes
+	// before a fight.
+	ReadsPowerAtLeast bool
+	// PutsLands is a trigger that puts land cards onto the battlefield
+	// (Lumra, Solemn Simulacrum), and CountsLands one whose result
+	// counts the lands its controller controls (Avenger of Zendikar),
+	// #7044.
+	PutsLands   bool
+	CountsLands bool
 	// Surveils is a surveil's N, MillsSelf a trigger's "mill N cards"
 	// of its controller's own library, and GraveyardAtLeast a check of
 	// "N or more cards in your graveyard" (#6964: Aminatou's surveil 2
@@ -307,6 +325,15 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.MovesDyingCard = true
 	}
 	t.MakesEnergy, t.ReadsEnergy = energyUse(text)
+	if has("you control with power") && (has("gets +") || has("get +")) {
+		t.ReadsPowerAtLeast = true
+	}
+	if has("land card") && (has("onto the battlefield") || has("to the battlefield")) {
+		t.PutsLands = true
+	}
+	if has("for each land you control") || has("number of lands you control") {
+		t.CountsLands = true
+	}
 	t.Surveils = numberAfter(text, "surveil ")
 	if !has("target player mills") && !has("each opponent mills") && !has("target opponent mills") {
 		t.MillsSelf = numberAfter(text, "mill ")
@@ -506,6 +533,10 @@ var triggerOrderRules = []triggerOrderRule{
 		return b2f((a.MakesTokens || a.MakesCreatures) && b.CountsBoard)
 	}},
 	{"counters before what reads power", func(a, b TriggerTraits, _ int) float64 {
+		if b.ReadsPowerAtLeast {
+			// #7044: Kalonian Hydra's counters before Goreclaw.
+			return b2f(a.MakesCounters)
+		}
 		return b2f(a.MakesCounters && b.ReadsPower)
 	}},
 	{"counters before what reads them", func(a, b TriggerTraits, _ int) float64 {
@@ -538,12 +569,23 @@ var triggerOrderRules = []triggerOrderRule{
 	{"pumps before what reads power", func(a, b TriggerTraits, _ int) float64 {
 		// #6963: Trail of Mystery's +2/+2 before Temur War Shaman's
 		// fight. A pump that also reads power keeps its place.
+		if b.ReadsPowerAtLeast {
+			// #7044: a +2/+2 can bring a creature into Goreclaw's
+			// "power 4 or greater"; two such pumps cancel.
+			return b2f(a.Pumps && !a.ReadsPower && !a.ReadsPowerAtLeast)
+		}
 		return b2f(a.Pumps && !a.ReadsPower && b.ReadsPower)
 	}},
 	{"untap before a land returns to hand", func(a, b TriggerTraits, _ int) float64 {
 		// #6962: Amulet of Vigor's untap before Simic Growth Chamber's
 		// return, so the untapped land can be tapped for mana first.
 		return b2f(a.Untaps && !a.ReturnsLand && b.ReturnsLand)
+	}},
+	{"lands before what counts them", func(a, b TriggerTraits, _ int) float64 {
+		// #7044: Lumra's returned lands before Avenger of Zendikar's
+		// "Plant for each land you control"; a land put onto the
+		// battlefield only adds to the count.
+		return b2f(a.PutsLands && !a.CountsLands && b.CountsLands)
 	}},
 	{"graveyard feeders before what counts the graveyard", func(a, b TriggerTraits, _ int) float64 {
 		// #6964: a mill or a sacrifice only adds to a graveyard, so
