@@ -82,8 +82,9 @@ func init() {
 		},
 		Activated: []ActivatedAbility{
 			{
-				Label: "+1: Draw a card. At the beginning of the next end step, untap up to two lands.",
-				Cost:  LoyaltyCost(1),
+				Label:   "+1: Draw a card. At the beginning of the next end step, untap up to two lands.",
+				Purpose: game.Purpose{Draws: 1},
+				Cost:    LoyaltyCost(1),
 				// The delayed trigger waits for a prompt the draw asks (CR 608.2c, #4155).
 				Effect: Do(
 					DrawCards{N: 1},

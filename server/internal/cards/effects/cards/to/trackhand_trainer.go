@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{3}{U}{U}: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.ManaCost("{3}{U}{U}"),
 				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},

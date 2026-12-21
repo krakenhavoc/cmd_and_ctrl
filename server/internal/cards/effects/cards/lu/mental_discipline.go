@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, Discard a card: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.DiscardACard()),
 			Effect:  effects.EbDrawACard,
 		}},

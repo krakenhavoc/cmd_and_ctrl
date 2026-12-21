@@ -27,6 +27,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "+1: Draw a card. Target player mills a card.",
+				Purpose: game.Purpose{Draws: 1},
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.TargetPlayer("target player"),
 				Effect: effects.Do(

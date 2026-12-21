@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice Five Hundred Year Diary: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    game.AbilityCost{Mana: "{2}", SacrificeSelf: true},
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

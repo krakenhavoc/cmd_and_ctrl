@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, Discard a creature card: Draw a card. If the discarded card was a Zombie card, create a tapped 2/2 black Zombie creature token.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.DiscardCardsMatching(1, "a creature card", effects.MatchCreature)),
 			// The token waits for the draw's prompt (a dredge offer; CR 608.2c, #4155).
 			Effect: effects.Do(

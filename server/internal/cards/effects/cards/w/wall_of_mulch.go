@@ -23,7 +23,7 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, Sacrifice a Wall: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.SacrificeN(1, "a Wall", effects.HasSubtype("Wall"))),
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

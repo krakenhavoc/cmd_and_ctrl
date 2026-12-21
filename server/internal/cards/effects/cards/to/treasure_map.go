@@ -63,7 +63,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice a Treasure: Draw a card.",
 			Cost:    effects.Plus(effects.TapCost(), game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Treasure", effects.IsTreasure)}),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},
 	})

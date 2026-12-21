@@ -24,7 +24,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{effects.B10EntersWithCounters(effects.OilCounter, 2, "Axiom Engraver: enters with two oil counters on it")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Remove an oil counter from this creature, Discard a card: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersFromThis(effects.OilCounter, 1), effects.DiscardACard()),
 			Effect:  effects.EbDrawACard,
 		}},

@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}, {T}: Draw a card. This ability costs {1} less to activate for each Island you control.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{6}"), effects.TapCost()),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessEach(effects.PermanentsYouControl(effects.Subtype("Island")),

@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}: Draw a card. Activate only if you have exactly seven cards in hand.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.TapCost(),
 			Condition: effects.S82Bns04HandSizeExactly(7),
 			Effect:    effects.Do(effects.DrawCards{N: 1}),

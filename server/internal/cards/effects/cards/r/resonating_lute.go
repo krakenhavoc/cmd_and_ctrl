@@ -70,7 +70,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}: Draw a card. Activate only if you have seven or more cards in your hand.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.TapCost(),
 			Condition: effects.HandSizeAtLeast(7),
 			Effect:    effects.Do(effects.DrawCards{N: 1}),

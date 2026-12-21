@@ -31,7 +31,7 @@ func init() {
 			Label:     "{T}: Draw a card. Activate only if you've cast a noncreature spell this turn.",
 			Cost:      effects.TapCost(),
 			Condition: castANoncreatureSpellThisTurn,
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Effect:    effects.Do(effects.DrawCards{N: 1}),
 		}},
 	})

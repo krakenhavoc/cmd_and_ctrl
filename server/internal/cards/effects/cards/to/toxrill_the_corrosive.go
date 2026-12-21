@@ -53,7 +53,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{B}, Sacrifice a Slug: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.ManaCost("{U}{B}"), game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Slug", effects.Subtype("Slug"))}),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))

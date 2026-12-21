@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}, Pay 2 life: Draw a card. Activate only if an artifact entered the battlefield under your control this turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.Plus(effects.TapCost(), effects.PayLife(2)),
 			Condition: effects.AnArtifactEnteredUnderYouThisTurn,
 			Effect:    effects.DrawOneCardEffect,

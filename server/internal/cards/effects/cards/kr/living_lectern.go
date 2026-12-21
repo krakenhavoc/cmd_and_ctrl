@@ -27,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{1}, Sacrifice this creature: Draw a card. Create a Sorcerer Role token attached to up to one other target creature you control. Activate only as a sorcery.",
+			Purpose:      game.Purpose{Draws: 1},
 			Cost:         effects.Plus(effects.ManaCost("{1}"), effects.SacrificeThis()),
 			Targets:      effects.Another(effects.TargetCreature("up to one other target creature you control", effects.YouControl()).WithCount(0, 1)),
 			SorcerySpeed: true,

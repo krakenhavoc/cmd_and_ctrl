@@ -28,7 +28,7 @@ func init() {
 			Label:   "{3}{G}, Exile this card from your graveyard: Draw a card. You may put a land card from your hand onto the battlefield.",
 			Cost:    effects.Plus(effects.ManaCost("{3}{G}"), effects.ExileThis()),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Effect: effects.Do(
 				effects.DrawCards{N: 1},
 				effects.PutFromHandOntoBattlefield{

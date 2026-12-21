@@ -63,7 +63,7 @@ func init() {
 			},
 			{
 				Label:   "{5}, {T}: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))

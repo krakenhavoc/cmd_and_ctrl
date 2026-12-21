@@ -41,7 +41,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Exile two cards from your graveyard: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.TapCost(), effects.ExileFromGraveyard(2, "two cards", nil)),
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},

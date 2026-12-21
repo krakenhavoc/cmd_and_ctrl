@@ -66,7 +66,7 @@ func init() {
 			},
 			{
 				Label:   "{T}, Pay 4 life: Draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.TapCost(), effects.PayLife(4)),
 				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},

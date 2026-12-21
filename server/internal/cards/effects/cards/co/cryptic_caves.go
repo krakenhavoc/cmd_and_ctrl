@@ -31,7 +31,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{1}, {T}, Sacrifice this land: Draw a card. Activate only if you control five or more lands.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.SacrificeThis()),
 			Condition: effects.ControlsAtLeast(5, effects.MatchLand),
 			Effect:    effects.B36DrawOne,

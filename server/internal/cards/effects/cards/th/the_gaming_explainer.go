@@ -39,8 +39,9 @@ func init() {
 		StartingLoyalty: 5,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Draw a card. Add two mana of any one color. Spend this mana only to cast spells or activate abilities that have reminder text.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Draw a card. Add two mana of any one color. Spend this mana only to cast spells or activate abilities that have reminder text.",
+				Purpose: game.Purpose{Draws: 1},
+				Cost:    effects.LoyaltyCost(1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if err := (effects.DrawCards{N: 1}).Apply(ctx); err != nil {

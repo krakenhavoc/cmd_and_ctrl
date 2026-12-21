@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{2}, {T}: Draw a card. Activate only if you have no cards in hand.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Condition: effects.NoCardsInHand(),
 			Effect:    effects.B36DrawOne,

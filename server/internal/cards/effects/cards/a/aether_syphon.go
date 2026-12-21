@@ -29,7 +29,7 @@ func init() {
 		PrintedKeywords: []string{effects.StartYourEngines},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Draw a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawCards{N: 1}.Apply(effects.NewContext(g, item))

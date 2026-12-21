@@ -36,7 +36,7 @@ func init() {
 		}},
 		Activated: []ActivatedAbility{{
 			Label:     "{1}{W}, {T}: Draw a card. Activate only if you attacked with two or more creatures this turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{Draws: 1, Answers: game.AnswerValue},
 			Cost:      Plus(ManaCost("{1}{W}"), TapCost()),
 			Condition: MinasTirithAttackedWithTwo,
 			Effect:    B36DrawOne,

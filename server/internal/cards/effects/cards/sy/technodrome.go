@@ -33,7 +33,7 @@ func init() {
 		Static:          []game.StaticAbility{effects.CantAttackOrBlockUnlessPowerAtLeast(6)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice another artifact: Draw a card. Put a +1/+1 counter on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerPump},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeAnotherN(1, "another artifact", effects.Artifact())),
 			Effect:  effects.Do(effects.DrawCards{N: 1}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 		}},
