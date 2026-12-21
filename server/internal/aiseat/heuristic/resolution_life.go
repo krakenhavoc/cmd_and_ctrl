@@ -31,23 +31,6 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Off (the baseline and the arena's `heuristic-freeresolutionlife`)
 // each is free, as before.
 
-// graveyardCard is the card with instance id in any seat's graveyard,
-// or nil.
-func (st *state) graveyardCard(id string) *protocol.CardView {
-	if st.view == nil || id == "" {
-		return nil
-	}
-	for i := range st.view.Seats {
-		cs := st.view.Seats[i].Graveyard.Cards
-		for j := range cs {
-			if cs[j].InstanceID == id {
-				return &cs[j]
-			}
-		}
-	}
-	return nil
-}
-
 // resolutionLifeLoss is the life a cast's own resolution takes from its
 // caster: its targets' mana value where it declares
 // LosesLifeTargetManaValue (graveyard targets only under
@@ -70,7 +53,7 @@ func (p *Policy) resolutionLifeLoss(st *state, card *protocol.CardView, cp castP
 		for _, t := range cp.Targets {
 			c := st.bf[t.ID]
 			if c == nil && p.cfg.PriceResolutionLife {
-				c = st.graveyardCard(t.ID)
+				c = st.graveyard[t.ID]
 			}
 			if c != nil {
 				loss += manaValue(c.ManaCost, 0)
