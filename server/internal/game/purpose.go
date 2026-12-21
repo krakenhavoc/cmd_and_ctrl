@@ -120,6 +120,13 @@ type Purpose struct {
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
 	// from the target the move names.
 	LosesLifeTargetManaValue bool
+	// DamagesController is set on a spell that deals this much damage
+	// to its controller, or makes them lose this much life, on
+	// resolution (#7056): Ashes to Ashes 5, Notion Rain 2, Sarkhan's
+	// Rage 2 (when its controller has no Dragon). Like
+	// LosesLifeTargetManaValue it is not a cost (CR 118.1), so a reader
+	// charges it to the cast.
+	DamagesController int
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -1591,6 +1598,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
+		DamagesController:           p.DamagesController + o.DamagesController,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,

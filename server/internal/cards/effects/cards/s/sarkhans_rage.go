@@ -22,8 +22,10 @@ func init() {
 		OracleID:     "3313aa8f-6441-4daa-b8fa-e6144f60bea8",
 		Name:         "Sarkhan's Rage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 5)), Answers: game.AnswerRemove},
-		Targets:      effects.TargetAny(),
+		// #7056: the 2 to its caster is declared whether or not a Dragon
+		// stops it; the bot charges the worse case.
+		Purpose: game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 5)), Answers: game.AnswerRemove, DamagesController: 2},
+		Targets: effects.TargetAny(),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.S82B48DamageToTheFirstTarget(5)),
 			effects.Instruction(func(ctx *effects.Context) error {

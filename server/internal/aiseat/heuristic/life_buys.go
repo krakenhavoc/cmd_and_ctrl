@@ -157,27 +157,16 @@ func (p *Policy) lifeBuysKeep(st *state, ch *protocol.PendingChoiceView, cost le
 }
 
 // lifeBuysTargetLoss is the life a cast whose controller loses its
-// target's mana value charges (Feed the Swarm), and whether the cast
+// target's mana value charges (Feed the Swarm, and Reanimate and Ashes
+// to Ashes's damage under PriceResolutionLife), and whether the cast
 // must be refused because it would leave the bot below LifeFloor.
 func (p *Policy) lifeBuysTargetLoss(st *state, card *protocol.CardView, cp castParams) (float64, bool) {
 	if !p.cfg.PriceLifeBuys || card == nil {
 		return 0, false
 	}
-	loses := false
-	for _, pv := range castPurposeViews(card, cp) {
-		if pv != nil && pv.LosesLifeTargetManaValue {
-			loses = true
-		}
-	}
-	if !loses {
-		return 0, false
-	}
-	mv := 0
-	for _, t := range cp.Targets {
-		if c := st.bf[t.ID]; c != nil {
-			mv += manaValue(c.ManaCost, 0)
-		}
-	}
+	// #7056 (resolution_life.go): a graveyard target's mana value, and
+	// a spell's fixed damage to its caster, under PriceResolutionLife.
+	mv := p.resolutionLifeLoss(st, card, cp)
 	if mv <= 0 {
 		return 0, false
 	}

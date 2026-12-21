@@ -1399,6 +1399,15 @@ type Config struct {
 	// refused below LifeFloor. Off (the baseline and the arena's
 	// `heuristic-freelife`) each is priced as before.
 	PriceLifeBuys bool
+	// PriceResolutionLife charges a cast the life its own resolution
+	// takes from the bot (resolution_life.go, #7056, #7057): a
+	// reanimated card's mana value read from the graveyard (Reanimate), a
+	// declared DamagesController (Ashes to Ashes), and the damage a
+	// removal's gifted creature token sets off as it enters under its
+	// new controller's payoffs (Rapid Hybridization under Purphoros);
+	// refused below LifeFloor. Off (the baseline and the arena's
+	// `heuristic-freeresolutionlife`) each is free, as before.
+	PriceResolutionLife bool
 	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
 	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
 	// kills the bot no later than it kills every live opponent. Off (the
@@ -3056,6 +3065,8 @@ func DefaultConfig() Config {
 		PriceXLifeSweeps: true,
 		// #6713: life is priced by what it buys.
 		PriceLifeBuys: true,
+		// #7056, #7057: and the life a spell's resolution takes.
+		PriceResolutionLife: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
 		PriceSymmetricDamage: true,
 		// #6658, #6719: an engine is priced with the board it grows.
@@ -3771,6 +3782,7 @@ func BaselineConfig() Config {
 	c.FullestTargetSets = false
 	c.PriceXLifeSweeps = false
 	c.PriceLifeBuys = false
+	c.PriceResolutionLife = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.AnswerSymmetricDamage = false

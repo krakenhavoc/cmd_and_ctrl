@@ -22,7 +22,8 @@ func init() {
 		OracleID:     "198d31e4-1ae1-4bf9-a05a-7fa45c0aeddb",
 		Name:         "Command the Dreadhorde",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.Reanimates(0)),
+		// #7056: the damage is its targets' total mana value.
+		Purpose: game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), LosesLifeTargetManaValue: true},
 		Targets: effects.TargetCardInGraveyard("any number of target creature and/or planeswalker cards in graveyards",
 			effects.Or(effects.Creature(), effects.Planeswalker())).WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

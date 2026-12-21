@@ -38,8 +38,9 @@ func init() {
 		Name:         "Reanimate",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreatureInAnyGraveyard(),
-		Purpose:      effects.ForTargets(effects.Reanimates(0)),
-		OnResolve:    effects.ReanimateLosingItsManaValue,
+		// #7056: the life it loses is declared, so the bot charges it.
+		Purpose:   game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), LosesLifeTargetManaValue: true},
+		OnResolve: effects.ReanimateLosingItsManaValue,
 	})
 }
 

@@ -230,6 +230,13 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	if refuse {
 		return v + suicideValue, true
 	}
+	// #7057 (resolution_life.go): and what a gifted token's entering
+	// deals the bot.
+	gv, refuse := p.giftEnterDamageCost(st, targets, entryOf)
+	if refuse {
+		return v + suicideValue, true
+	}
+	dv += gv
 	// #6917 (victim_dies.go): and what the kills' own deaths make.
 	v -= p.victimDiesValue(st, targets, func(t targetRef, c *protocol.CardView) bool {
 		return entryKills(entryOf(t), c, source)
