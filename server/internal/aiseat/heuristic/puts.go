@@ -125,6 +125,11 @@ func (p *Policy) ownPermanentsValue(st *state, ch *protocol.PendingChoiceView, n
 	if !p.cfg.PriceOwnPermanentPicks || ch == nil || ch.ChooseMin != ch.ChooseMax {
 		return 0, false
 	}
+	// #7085: what the bot does not control is not its to give up
+	// (foreign_picks.go).
+	if p.cfg.PriceForeignPermanentPicks && st.namesForeign(named) {
+		return 0, false
+	}
 	var v float64
 	for _, id := range named {
 		v -= st.ownPermanentKeep(st.bf[id])

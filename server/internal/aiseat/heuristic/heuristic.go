@@ -1656,6 +1656,13 @@ type Config struct {
 	// #7086). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noflickers`.
 	PriceFlickers bool
+	// PriceForeignPermanentPicks keeps an own_permanents pick of a
+	// permanent the bot does not control from PriceOwnPermanentPicks'
+	// give-up price, and prices a prompt that copies what it names by what
+	// the named permanents are worth (foreign_picks.go, #7085): Benthic
+	// Anomaly copies Omo, not Anger. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noforeignpicks`.
+	PriceForeignPermanentPicks bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -3317,6 +3324,8 @@ func DefaultConfig() Config {
 		StackShrinkPicks: true,
 		// #7086: a flicker removes only a token.
 		PriceFlickers: true,
+		// #7085: what the bot does not control is not its to give up.
+		PriceForeignPermanentPicks: true,
 		// #6566: no removal at its own permanent.
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
@@ -4064,6 +4073,7 @@ func BaselineConfig() Config {
 	c.ExileIgnoresIndestructible = false
 	c.StackShrinkPicks = false
 	c.PriceFlickers = false
+	c.PriceForeignPermanentPicks = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.BareModesRemove = false

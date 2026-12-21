@@ -340,6 +340,14 @@ const VariantNoRemovalPicks = "noremovalpicks"
 
 // NoRemovalPicksContestant is an arena name only.
 const NoRemovalPicksContestant = string(tiers.Heuristic) + "-" + VariantNoRemovalPicks
+// VariantNoForeignPicks prices an own_permanents pick of an opponent's
+// permanent as giving it up, as before #7085
+// (Config.PriceForeignPermanentPicks false), seated as
+// `heuristic-noforeignpicks`.
+const VariantNoForeignPicks = "noforeignpicks"
+
+// NoForeignPicksContestant is an arena name only.
+const NoForeignPicksContestant = string(tiers.Heuristic) + "-" + VariantNoForeignPicks
 
 // VariantLoyaltyAfterCast lets a cast outrank a free plus loyalty
 // ability in the bot's own main phase, as before #7088's follow-on
@@ -2545,6 +2553,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
 	case LoyaltyAfterCastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
+	case NoForeignPicksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForeignPicks}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
 	case NoStackRemovalContestant:
@@ -3279,6 +3289,7 @@ func knownVariant(v string) bool {
 	case VariantNoFlickers:
 		return true
 	case VariantNoRemovalPicks:
+	case VariantNoForeignPicks:
 		return true
 	case VariantLoyaltyAfterCast:
 		return true
@@ -4186,6 +4197,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.ExileIgnoresIndestructible = false
 		h.StackShrinkPicks = false
 		h.PriceFlickers = false
+	case VariantNoForeignPicks:
+		h := heuristic.DefaultConfig()
+		h.PriceForeignPermanentPicks = false
 		opt.Heuristic = &h
 	case VariantLoyaltyAfterCast:
 		h := heuristic.DefaultConfig()
