@@ -666,6 +666,25 @@ same mana pays now. The end step before the bot's turn is exempt, as
 everything untaps next. `BaselineConfig()` turns it off;
 `heuristic-sinkspendsheld` seats today's heuristic without it.
 
+**Removal and life gain are credited with the lethal combat they stop**
+(#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
+`attacker_save.go`). Removal at an attacker was priced by the attacker's
+body alone, so at 4 life with an unblocked 5/5 Demon token coming the bot
+passed with Rapid Hybridization in hand and died (55705 B). Once blocks
+are known (an opponent's declare blockers step, or its declare attackers
+step when the bot has no untapped creature), a pick that destroys,
+exiles, bounces or phases out an attacker, or deals it lethal damage, is
+credited `shieldLethalSave`, the prevention spell's credit
+(`combatDamageSave`), when the combat damage coming at the bot kills it
+(by life or one commander's damage) and without that attacker no longer
+does. The catalog now declares a spell's X life gain
+(`Purpose.GainLifeX`, `gain_life_x`: Sphinx's Revelation, Overrule), and a
+draw instant held for the end step is released and given the same credit
+when its life gain at the offered X keeps the bot alive through that
+damage: current0 had died at 1 life holding Revelation for 3 against a 3/3
+(52014 A). `BaselineConfig()` turns both off; `heuristic-noattackersave`
+and `heuristic-nolifesave` seat today's heuristic without one.
+
 **A cast waits for the bot's own stack items** (#6696,
 `CastWaitsForOwnStack`, `cast_own_stack.go`). With only the bot's own items
 on the stack there is nothing to answer, and priority comes back once they

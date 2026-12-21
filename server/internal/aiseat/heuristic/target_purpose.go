@@ -222,6 +222,8 @@ func tapsNoneForDamage(c *protocol.CardView, cp castParams) bool {
 func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, self, source *protocol.CardView) (float64, bool) {
 	v, priced := p.pricedTargetsGross(st, targets, entryOf, self, source)
 	v -= p.removalReturnsValue(st, targets, entryOf)
+	// #7089 (attacker_save.go): and the lethal combat damage it stops.
+	v += p.attackerRemovalSave(st, targets, entryOf, source)
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
 	dv, refuse := p.killDrainCost(st, targets, func(t targetRef, c *protocol.CardView) bool {

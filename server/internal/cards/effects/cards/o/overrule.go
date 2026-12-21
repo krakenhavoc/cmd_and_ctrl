@@ -21,9 +21,10 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "fa43d688-99de-4774-ac2d-2d01866eef58",
-		Name:         "Overrule",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		OracleID: "fa43d688-99de-4774-ac2d-2d01866eef58",
+		Name:     "Overrule",
+		// #7087: the life is the announced X.
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, GainLifeX: true},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),
