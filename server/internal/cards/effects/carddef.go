@@ -85,6 +85,7 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			Boast:                 a.Boast,
 			PowerUp:               a.PowerUp,
 			ClassLevel:            a.ClassLevel,
+			ClassLevelTo:          a.ClassLevelTo,
 			Ninjutsu:              a.Ninjutsu,
 			WhileSearchingLibrary: a.WhileSearchingLibrary,
 			AnyTime:               a.AnyTime,

@@ -1739,6 +1739,14 @@ const VariantNoFreeBeforeHold = "nofreebeforehold"
 // NoFreeBeforeHoldContestant is an arena name only.
 const NoFreeBeforeHoldContestant = string(tiers.Heuristic) + "-" + VariantNoFreeBeforeHold
 
+// VariantFlatClassLevels is today's heuristic pricing a Class's level-up
+// at the flat activation price, as before #7080
+// (Config.PriceClassLevels false), seated as `heuristic-flatclasslevels`.
+const VariantFlatClassLevels = "flatclasslevels"
+
+// FlatClassLevelsContestant is an arena name only.
+const FlatClassLevelsContestant = string(tiers.Heuristic) + "-" + VariantFlatClassLevels
+
 // VariantNoEnterRemoval is today's heuristic pricing a creature without
 // its enters trigger's removal, as before #7040
 // (Config.PriceEnterRemoval false), seated as `heuristic-noenterremoval`.
@@ -2836,6 +2844,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeBeforeHold}, nil
 	case NoEnterRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnterRemoval}, nil
+	case FlatClassLevelsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatClassLevels}, nil
 	case FreeDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case NoGrowthContestant:
@@ -3386,6 +3396,8 @@ func knownVariant(v string) bool {
 	case VariantNoFreeBeforeHold:
 		return true
 	case VariantNoEnterRemoval:
+		return true
+	case VariantFlatClassLevels:
 		return true
 	case VariantFreeDamage:
 		return true
@@ -4777,6 +4789,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEnterRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceEnterRemoval = false
+		opt.Heuristic = &h
+	case VariantFlatClassLevels:
+		h := heuristic.DefaultConfig()
+		h.PriceClassLevels = false
 		opt.Heuristic = &h
 	case VariantFreeDamage:
 		h := heuristic.DefaultConfig()
