@@ -1914,6 +1914,12 @@ type Config struct {
 	// the pick is priced as removal of the creature, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCombatDoom bool
+	// PriceSagaChapters prices removal at an opposing noncreature Saga by
+	// the share of its chapters still to come (saga_chapters.go, #6719):
+	// The Mending of Dominaria at lore 1 of 3 at two thirds. Off, the
+	// arena's `heuristic-wholesagas`, it is priced as a whole permanent,
+	// as before. On in DefaultConfig; off in BaselineConfig.
+	PriceSagaChapters bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -3650,6 +3656,8 @@ func DefaultConfig() Config {
 		PriceCopyRetargets: true,
 		// #7099: and no pick at what this combat already kills.
 		PriceCombatDoom: true,
+		// #6719: a Saga is worth the chapters it has left.
+		PriceSagaChapters: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -4448,6 +4456,7 @@ func BaselineConfig() Config {
 	c.StunSkipsStunned = false
 	c.PriceCopyRetargets = false
 	c.PriceCombatDoom = false
+	c.PriceSagaChapters = false
 	c.PriceUnpaidWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
