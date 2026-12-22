@@ -598,6 +598,15 @@ const VariantIdleFreeValue = "idlefreevalue"
 // IdleFreeValueContestant is an arena name only.
 const IdleFreeValueContestant = string(tiers.Heuristic) + "-" + VariantIdleFreeValue
 
+// VariantHasteMoveBare prices a haste Equipment's move onto a
+// summoning-sick creature by that creature's attack alone, without what
+// the old host loses, as before #7283's Config.HasteMoveKeepsShield,
+// seated as `heuristic-hastemovebare`.
+const VariantHasteMoveBare = "hastemovebare"
+
+// HasteMoveBareContestant is an arena name only.
+const HasteMoveBareContestant = string(tiers.Heuristic) + "-" + VariantHasteMoveBare
+
 // VariantCopyPickFlat prices a trigger's pick among the bot's own
 // permanents for a token copy (Satya, Hazel of the Rootbloom) at the flat
 // own-permanent price, as before #3615 judged22's
@@ -3494,6 +3503,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeFights}, nil
 	case IdleFreeValueContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleFreeValue}, nil
+	case HasteMoveBareContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHasteMoveBare}, nil
 	case CopyPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
 	case NoEnteredCountersContestant:
@@ -4326,7 +4337,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantHasteMoveBare:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6483,6 +6494,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.FreeArtifactTeamCounters = false
 		h.EquipHasteToFresh = false
+		opt.Heuristic = &h
+	case VariantHasteMoveBare:
+		h := heuristic.DefaultConfig()
+		h.HasteMoveKeepsShield = false
 		opt.Heuristic = &h
 	case VariantCopyPickFlat:
 		h := heuristic.DefaultConfig()

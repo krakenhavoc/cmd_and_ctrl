@@ -308,6 +308,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-exileputflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantExilePutFlat},
 		"heuristic-freefights":              {Tier: tiers.Heuristic, Variant: botarena.VariantFreeFights},
 		"heuristic-idlefreevalue":           {Tier: tiers.Heuristic, Variant: botarena.VariantIdleFreeValue},
+		"heuristic-hastemovebare":           {Tier: tiers.Heuristic, Variant: botarena.VariantHasteMoveBare},
 		"heuristic-copypickflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantCopyPickFlat},
 		"heuristic-flatprecons3":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatPrecons3},
 		"heuristic-freegrantedsacrifice":    {Tier: tiers.Heuristic, Variant: botarena.VariantFreeGrantedSacrifice},

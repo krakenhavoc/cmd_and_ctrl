@@ -845,6 +845,12 @@ precombat main phase, is worth the attack that creature then makes
 (`attackGivenUp`): Greaves move from Ureni, which attacks without them, to
 Teval. A host that entered this turn keeps them. `BaselineConfig()` turns
 both off; `heuristic-idlefreevalue` seats today's heuristic without them.
+With `HasteMoveKeepsShield` (#7283, `haste_shield.go`), that move is
+charged what the old host loses: its board value less its value without
+the keywords the Equipment grants. A 2/2 token's attack no longer takes
+Greaves' shroud off Atraxa, while Ureni, which keeps its protection from
+white and black, still gives them to Teval. `heuristic-hastemovebare` seats
+today's heuristic without it.
 
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"

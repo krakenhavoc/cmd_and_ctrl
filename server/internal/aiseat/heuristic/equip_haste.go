@@ -62,7 +62,8 @@ func (p *Policy) equipHasteValue(st *state, src *protocol.CardView, cp activateP
 	if pick == nil || pick.Controller != st.me || !isCreature(pick) || !pick.SummoningSick || hasKeyword(pick, "haste") {
 		return 0, false
 	}
-	if host := st.attach.hostOf(src); host != nil {
+	host := st.attach.hostOf(src)
+	if host != nil {
 		if host.InstanceID == pick.InstanceID || st.enteredThisTurn(host.InstanceID) {
 			return 0, false
 		}
@@ -73,5 +74,11 @@ func (p *Policy) equipHasteValue(st *state, src *protocol.CardView, cp activateP
 	if !couldAttack(&hasted) {
 		return 0, false
 	}
-	return p.attackGivenUp(st, &hasted), true
+	v := p.attackGivenUp(st, &hasted)
+	// data28 (haste_shield.go): the old host loses what the Equipment
+	// grants it.
+	if p.cfg.HasteMoveKeepsShield && host != nil && host.Controller == st.me && isCreature(host) {
+		v -= hostGrantLoss(st.w, src, host)
+	}
+	return v, true
 }

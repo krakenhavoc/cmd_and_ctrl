@@ -470,6 +470,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-idlefreevalue`.
 	EquipHasteToFresh bool
+	// HasteMoveKeepsShield charges that move what the old host loses:
+	// its board value less its value without the keywords the
+	// Equipment grants (haste_shield.go, #7283: Greaves left Atraxa
+	// for a fresh 2/2 Zombie's attack). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-hastemovebare`.
+	HasteMoveKeepsShield bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4378,6 +4384,8 @@ func DefaultConfig() Config {
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
+		// #7283: a haste move pays for the shield the old host loses.
+		HasteMoveKeepsShield: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5171,6 +5179,7 @@ func BaselineConfig() Config {
 	c.PricePlayerPickGains = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
+	c.HasteMoveKeepsShield = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
