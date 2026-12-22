@@ -2190,6 +2190,16 @@ const VariantSweepsFreeSaves = "sweepsfreesaves"
 // SweepsFreeSavesContestant is an arena name only.
 const SweepsFreeSavesContestant = string(tiers.Heuristic) + "-" + VariantSweepsFreeSaves
 
+// VariantLandUntapsAsRemoval is today's heuristic pricing an ability that
+// untaps target lands (Magus of the Candelabra) at the flat activation
+// price with its opposing land picks as removal, as before #7134
+// (Config.PriceLandUntaps false), seated as
+// `heuristic-landuntapsasremoval`.
+const VariantLandUntapsAsRemoval = "landuntapsasremoval"
+
+// LandUntapsAsRemovalContestant is an arena name only.
+const LandUntapsAsRemovalContestant = string(tiers.Heuristic) + "-" + VariantLandUntapsAsRemoval
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2814,6 +2824,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocopyretargets` (#7099) is one too.
 // `heuristic-killfreetax` (#7121) is one too.
 // `heuristic-sweepsfreesaves` (#7123) is one too.
+// `heuristic-landuntapsasremoval` (#7134) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -3388,6 +3399,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillFreeTax}, nil
 	case SweepsFreeSavesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepsFreeSaves}, nil
+	case LandUntapsAsRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandUntapsAsRemoval}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3983,7 +3996,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCopyRetargets:
 		return true
-	case VariantKillFreeTax, VariantSweepsFreeSaves:
+	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantLandUntapsAsRemoval:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -5544,6 +5557,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSweepsFreeSaves:
 		h := heuristic.DefaultConfig()
 		h.SweepSeesFreeSaves = false
+		opt.Heuristic = &h
+	case VariantLandUntapsAsRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceLandUntaps = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()
