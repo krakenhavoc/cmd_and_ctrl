@@ -10222,3 +10222,35 @@ board: once after blocks (+43.29) and once before combat for the kill
 (+23.80). The head to head is noise, as a card in one deck of four
 makes it; the switch is kept for the wrong casts it removes, with no
 regression in games or the suite.
+
+### Goblin Surprise's pump mode (#7188, duel1)
+
+Goblin Surprise's first mode ("Creatures you control get +2/+0 until end
+of turn") declares `team_pump` +2/+0, so `PriceModeTeamPumps` prices it
+as above; the tokens mode is unchanged. Tests:
+`TestGoblinSurprisePumpModeDeclaresItsTeamPump` (the catalog) and
+`TestGoblinSurpriseMakesGoblinsOnAnEmptyBoard` (the pump with no creature
+is not cast; with the switch off the proxy casts it). The card is in the
+`standard-goblin-rush` deck only, so the games are Standard 1v1 through
+`botarena.Play` with `Lists` and `StartingLife: 20`, the curated Standard
+decks from the `work/s82-cards` dump, lockstep, `BlockGrace` off, turn
+budget 40, both seatings, on `feat/bot-r11-rows3-1` plus the change,
+2026-12-22 UTC, no stalls:
+
+| run | seeds | games | today's seat wins | deal pairs won both ways (today's / `heuristic-modepumpflat`) |
+|---|---|---:|---|---|
+| Goblin Rush mirror | 202000–202039 | 80 | 42 / 80, 52.5% (41.7–63.1) | 4 / 2, 34 split |
+| today's Goblin Rush against the flat Overgrowth | 202000–202039 | 80 | 21 / 80, 26.2% (17.9–36.8) | |
+| today's Overgrowth against the flat Goblin Rush | 202000–202039 | 80 | 62 / 80, 77.5% (67.2–85.3) | |
+| the three together | | 240 | 125 / 240, 52.1% (45.8–58.3), Elo +14 | |
+| `boteval strength --seeds 8` against the pin, curated tables | 1000–1007 | 48 | 30 / 48, 62.5% (48.4–74.8), Elo +89: every game the winner develop `a27a19a08` had, four a turn or more apart (rows3-1's) | 8 / 2, 14 split |
+| strength suite | | 1,234 positions | 1086 (develop 1085 of the other 1,233), the pin 489, no new miss | |
+
+Before, all 66 casts in 120 self-play games were the pump in the bot's
+own first main phase with nothing attacking, nine with no creature. With
+the change, 40 decision-logged mirror games (seeds 200100–200119) cast it
+54 times: the two Goblins at an opponent's end step 40 times (8 of them
+with no creature of the bot's), the pump after blocks 10 times, and the
+pump before combat 4 times, each a lethal line. The games are noise, as
+one card in one deck makes them; the declaration is kept for the wrong
+casts it removes, with no regression against the pin or in the suite.

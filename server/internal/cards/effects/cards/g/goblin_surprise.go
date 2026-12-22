@@ -25,7 +25,10 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.Mode("Creatures you control get +2/+0 until end of turn."),
+			// #7188: the team pump, so the bot prices the attack or the
+			// blocks it changes rather than the mana value.
+			effects.ModeWithPurpose(effects.Mode("Creatures you control get +2/+0 until end of turn."),
+				game.Purpose{Answers: game.AnswerPump, TeamPump: &game.Pump{Power: 2}}),
 			effects.ModeWithPurpose(effects.Mode("Create two 1/1 red Goblin creature tokens."), game.Purpose{Tokens: 2, CreatureTokens: 2}),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
