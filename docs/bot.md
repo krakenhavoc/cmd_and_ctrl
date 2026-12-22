@@ -2216,7 +2216,10 @@ count, "for each attacking creature" is one, and a count of creatures
 puts only creature makers first (#6799). "Each player draws" is the
 controller's draw too, connive is a draw then a discard, and "a +1/+1
 counter on each Vampire you control" puts a Vampire maker first (#6766,
-three round-10 judged positions). A put from the hand onto the
+three round-10 judged positions), as does the plural "+1/+1 counters on
+each other creature you control" (Canopy Gargantuan before Wolfcaller's
+Howl's Wolves, #7307); "on each of up to two target creatures" counts
+nothing, since its targets are chosen as it goes on the stack. A put from the hand onto the
 battlefield ("a permanent card", "creature cards": Kodama of the East
 Tree, Ghalta) is a creature maker and a hand reader a draw goes before,
 "reveal the top card of your library and put it into your hand" is a

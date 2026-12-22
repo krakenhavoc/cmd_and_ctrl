@@ -941,8 +941,10 @@ var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of 
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
 		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
-		// "A +1/+1 counter on each Vampire you control" (#6766).
-		strings.Contains(text, "+1/+1 counter on each")
+		// "A +1/+1 counter on each Vampire you control" (#6766), and the
+		// plural "+1/+1 counters on each other creature you control"
+		// (#7307).
+		countersOnEachCount(text) >= 0
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
@@ -984,14 +986,14 @@ func pumpedKind(text string) (kind string, ok bool) {
 }
 
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
-// counts, "vampire" (#6766), or "" when it counts every creature.
+// or "+1/+1 counters on each <type>" counts, "vampire" (#6766), "elf"
+// (#7307), or "" when it counts every creature.
 func countedSubtype(text string) string {
-	const key = "+1/+1 counter on each "
-	i := strings.Index(text, key)
+	i := countersOnEachCount(text)
 	if i < 0 {
 		return ""
 	}
-	word := text[i+len(key):]
+	word := text[i:]
 	if j := strings.IndexAny(word, " ,."); j >= 0 {
 		word = word[:j]
 	}
@@ -1000,6 +1002,29 @@ func countedSubtype(text string) string {
 		return ""
 	}
 	return word
+}
+
+// countersOnEachCount finds the first "+1/+1 counter on each " or
+// "+1/+1 counters on each " (#7307) that counts the board as it resolves,
+// and returns the index just after it, or -1 when there is none. "On each
+// of up to two target creatures" is left out: its creatures are chosen as
+// the trigger goes on the stack (CR 603.3d), so a token made first is not
+// among them.
+func countersOnEachCount(text string) int {
+	for _, key := range []string{"+1/+1 counter on each ", "+1/+1 counters on each "} {
+		for off := 0; ; {
+			i := strings.Index(text[off:], key)
+			if i < 0 {
+				break
+			}
+			end := off + i + len(key)
+			if !strings.HasPrefix(text[end:], "of ") {
+				return end
+			}
+			off = end
+		}
+	}
+	return -1
 }
 
 // countsKind reports whether text has "for each <kind>" not followed by
