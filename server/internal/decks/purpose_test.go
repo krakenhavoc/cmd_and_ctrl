@@ -568,6 +568,10 @@ func TestFogsDeclarePreventsOnlyCombatDamage(t *testing.T) {
 		{"Spore Frog", "97db6c39-e690-49b6-93a6-e51b8dfad10b", true},
 		{"Maze of Ith", "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71", true},
 		{"Kor Haven", "276cece9-f9f2-46e6-ae76-daddaa2fb9ab", true},
+		// #7279: "All creatures get -1/-0 until end of turn" lowers only
+		// the damage creatures deal, which matters only in a combat.
+		{"Fyndhorn Pollen", "2f18967d-c2cd-449d-a288-df6343672743", true},
+		{"Bone Flute", "8664a004-d786-4357-8856-2f8f5a9ae24d", true},
 		{"Teferi's Protection", "0d4ecdb1-ec90-497f-a7a4-1c68092b8757", false},
 		{"Selfless Squire", "7d079c78-b2a9-444f-ab54-c61c041baa6d", false},
 	} {

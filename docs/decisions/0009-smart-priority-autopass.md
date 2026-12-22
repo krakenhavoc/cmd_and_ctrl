@@ -2333,6 +2333,42 @@ pin what stays. `TestFogsDeclarePreventsOnlyCombatDamage`
 (internal/decks) pins which rows declare it. The smart-pass agreement
 fixture holds no such frame and is unchanged.
 
+### Amendment of 2026-12-22 (#7279): a -1/-0 to every creature is a combat-only `prevent`
+
+**Problem.** Fyndhorn Pollen's and Bone Flute's "All creatures get -1/-0
+until end of turn" declared `remove` with a creature sweep of `minus 1`.
+A `minus` sweep is -N/-N, so an opponent's activation read as a wipe of
+every X/1 (CR 704.5f) and matched every saving row at the table, and the
+heuristic priced the activation as that wipe. A -1/-0 changes no
+toughness and kills nothing; it only lowers the damage creatures deal.
+In the passaudit9 games (160 games on four-player cube and mixed-precon
+tables) an opponent's Pollen activation held 95 idle matched stops.
+passaudit9 tried `restrict` and dropped it: `restrict` matches every
+opponent's spell for the row's own controller, which added 46 idle stops
+for Pollen's controller.
+
+**Decision.** Both rows declare `prevent` with
+`Purpose.PreventsOnlyCombatDamage` (#7251) and no sweep. Lowering every
+creature's power is a partial fog, and it matters only in a combat that
+involves the viewer: an opponent's activation matches nothing, and the
+viewer's own row matches only where a combat makes `prevent` match. The
+same -N/-0 spells (Marsh Gas, Hell Swarm, Lethargy Trap, Hydrolash, Ego
+Erasure) are left as they are: an untargeted spell reaches unless it
+declares `value` or a sweep (`untargetedSpellReaches`), so they need
+their own change.
+
+**Measured.** On the audit's K5 cube table (16 games, seeds
+290500–290515, lockstep, rotation) Pollen's controller's idle stops held
+by the Pollen row fell from 254 (no verdict) to 82, all in a combat that
+involved them. Every game has the same winner. In 4 games the heuristic
+no longer activates Pollen, which it had done 4 to 46 times a game as a
+sweep; those games run 2 to 4 turns longer.
+
+**Tests.** `TestAnswersNowOpponentsMinusPowerSweepHoldsNoSavingRow` and
+`TestAnswersNowOwnMinusPowerSweepMatchesOnlyACombat` (internal/legal)
+fail without the change; `TestFogsDeclarePreventsOnlyCombatDamage`
+(internal/decks) lists both rows.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

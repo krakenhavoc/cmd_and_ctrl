@@ -28,7 +28,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.CumulativeUpkeep("Fyndhorn Pollen — cumulative upkeep {1}", "{1}")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}: All creatures get -1/-0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 			Cost:    effects.ManaCost("{1}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.BoostUntilEOT{Match: effects.Creature(), Power: -1, Label: "Fyndhorn Pollen — -1/-0 until end of turn"}.Apply(effects.NewContext(g, item))
