@@ -3310,6 +3310,18 @@ type Config struct {
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-blockonehit`.
 	BlockDoubleStrike bool
+	// BlockToxicPoison prices the poison counters a block keeps off the
+	// bot (toxic, and infect's damage, which takes no life) on the
+	// poison track, from the bot's counters plus the other attackers'
+	// (block_poison.go, #7142). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blockignorespoison`.
+	BlockToxicPoison bool
+	// BlockSpareKill adds a blocker to a gang that kills its attacker
+	// with under two toughness to spare when the attacker's controller
+	// has mana open and a card in hand (block_poison.go, #7142). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blockexactkills`.
+	BlockSpareKill bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4261,6 +4273,9 @@ func DefaultConfig() Config {
 		BlockHeldFog: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
+		// #7142: toxic poison, and a kill with damage to spare.
+		BlockToxicPoison: true,
+		BlockSpareKill:   true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -4485,6 +4500,8 @@ func BaselineConfig() Config {
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
 	c.BlockDoubleStrike = false
+	c.BlockToxicPoison = false
+	c.BlockSpareKill = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0

@@ -2444,6 +2444,23 @@ const VariantBlockOneHit = "blockonehit"
 // BlockOneHitContestant is an arena name only.
 const BlockOneHitContestant = string(tiers.Heuristic) + "-" + VariantBlockOneHit
 
+// VariantBlockIgnoresPoison is today's heuristic pricing a block in life
+// only, blind to the toxic and infect poison it stops
+// (Config.BlockToxicPoison false), seated as
+// `heuristic-blockignorespoison` (#7142).
+const VariantBlockIgnoresPoison = "blockignorespoison"
+
+// BlockIgnoresPoisonContestant is an arena name only.
+const BlockIgnoresPoisonContestant = string(tiers.Heuristic) + "-" + VariantBlockIgnoresPoison
+
+// VariantBlockExactKills is today's heuristic leaving a gang kill with
+// no damage to spare as it is (Config.BlockSpareKill false), seated as
+// `heuristic-blockexactkills` (#7142).
+const VariantBlockExactKills = "blockexactkills"
+
+// BlockExactKillsContestant is an arena name only.
+const BlockExactKillsContestant = string(tiers.Heuristic) + "-" + VariantBlockExactKills
+
 // VariantNoCombatGrants is today's heuristic pricing a protection grant
 // only against the stack, as before #6637 (Config.GrantCombatSaves
 // false), seated as `heuristic-nocombatgrants`.
@@ -2959,6 +2976,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nohalvinghits` (#6791) is one too.
 // `heuristic-chumpunderfog` (#3615 blocks1) is one too.
 // `heuristic-blockonehit` (#3615 blocks1) is one too.
+// `heuristic-blockignorespoison` and `heuristic-blockexactkills` (#7142) are too.
 // `heuristic-nocombatgrants` (#6637) is one too.
 // `heuristic-noblockpick` (#6899) is one too.
 // `heuristic-notapkeep` (#6791) is one too.
@@ -3570,6 +3588,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChumpUnderFog}, nil
 	case BlockOneHitContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockOneHit}, nil
+	case BlockIgnoresPoisonContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockIgnoresPoison}, nil
+	case BlockExactKillsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockExactKills}, nil
 	case NoCombatGrantsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatGrants}, nil
 	case NoBlockPickContestant:
@@ -4164,6 +4186,8 @@ func knownVariant(v string) bool {
 	case VariantFlatCounters:
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep, VariantNoHalvingHits, VariantChumpUnderFog, VariantBlockOneHit:
+		return true
+	case VariantBlockIgnoresPoison, VariantBlockExactKills:
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines:
 		return true
@@ -5798,6 +5822,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockOneHit:
 		h := heuristic.DefaultConfig()
 		h.BlockDoubleStrike = false
+		opt.Heuristic = &h
+	case VariantBlockIgnoresPoison:
+		h := heuristic.DefaultConfig()
+		h.BlockToxicPoison = false
+		opt.Heuristic = &h
+	case VariantBlockExactKills:
+		h := heuristic.DefaultConfig()
+		h.BlockSpareKill = false
 		opt.Heuristic = &h
 	case VariantNoNextAttack:
 		h := heuristic.DefaultConfig()
