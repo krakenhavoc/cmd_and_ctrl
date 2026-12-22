@@ -537,6 +537,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs.** Dropping the later rounds fails `TestAutoTapSparesTwoDearSourcesWithTwoSignets` (`autotap_tapaudit9_test.go`); dropping the all-twins try fails `TestAutoTapLeavesBothSwampsBesideABounceLandForAHeldCard` (`autotap_tapaudit9_twins_test.go`). `TestAutoTapStillSpendsTwoDearSourcesWithOneSignet` and `TestAutoTapBounceLandBesideTwoPlannedBasicsNothingHeld` are the guards.
 
+---
+
+### Amendment 2026-12-22: a plain plan before a filter the Keep retry does not need ([#7189](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7189))
+
+**Why.** tapaudit10 audited Standard 1v1 games with two- and three-colour decks (480 games, seed 41000 + 100 × table + game) and found one worse payment in 4,022 audited casts. SP//dr, Piloted by Peni {3}{W}{U} (seed 42322, turn 7) first planned Fabrication Foundry's artifact-only {W}, a `Keep` source. #6834's retry then took the costed planner's plan over the plain candidates, and that planner books at least one costed ability in every plan: it paid two Islands, a Plains, Abandoned Campground and both Surveillance Rooms, one Room filtering the Campground's mana, where the Islands, the Plains and both Rooms' {C} pay and the Campground stays untapped.
+
+**What changes.** When #6834's costed plan funds the cost, `plainKeepingLocked` solves the shortfall once more from the same plain candidates (`plainSource`) with the ordinary planner. Its plan is kept in the costed plan's place when it taps no more permanents (`plannedPermanents`). When #6834 finds no costed plan, nothing changes.
+
+**Never weaker or stronger.** Ordering only, under #6834's bounds: the same cost from a subset of the same candidates, nothing dear and no `Keep` source, a caller's locks and exclusions stay excluded, the affordability probe skips it, and the plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit10_test.go`. Dropping the plain retry fails `TestAutoTapFilterLandsNotFundedWhenPlainLandsPay`. `TestAutoTapFilterLandsWithNoKeepSourcePayAsBefore` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

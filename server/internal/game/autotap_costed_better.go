@@ -444,6 +444,46 @@ func (g *Game) fewerDearPlainLocked(controller uuid.UUID, plan tapPlan, short Pa
 	return alt, true
 }
 
+// plainKeepingLocked is #6834's retry without a costed ability
+// (tapaudit10, #7189). #6834 asks the costed planner for a plan over the plain
+// candidates (plainSource: nothing dear, no Keep rank), and that planner
+// books at least one costed ability in every plan it finds. Where the only
+// costed sources are filter lands (Surveillance Room: {1}, {T}: one mana of
+// any colour), it funds a filter from one more land and taps a permanent
+// the plain candidates did not need: SP//dr {3}{W}{U} paid two Islands, a
+// Plains, Abandoned Campground and two Rooms, one filtering the
+// Campground's mana, where the Islands, the Plains and the Rooms' {C} pay
+// (seed 42322, turn 7).
+//
+// It solves `short` once more from the plain candidates alone. The caller
+// keeps the plan when it taps no more permanents than the costed one.
+// ORDERING ONLY, under #6834's bounds: the same cost from a subset of the
+// same candidates, the caller's locks and exclusions stay excluded, the
+// affordability probe skips it, and the payer carries the plan out on a
+// clone first (planFundsLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) plainKeepingLocked(controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	plain := keepSources(gatherWishedSources(g, controller, excluded, wish), plainSource)
+	if len(plain) == 0 {
+		return nil, false
+	}
+	sortTapSources(plain)
+	return g.solveTapPlanLocked(controller, plain, short, 0, wish)
+}
+
+// plannedPermanents is how many permanents `plan` taps or spends: its
+// distinct cards, the floating pool left out.
+func plannedPermanents(plan tapPlan) int {
+	seen := make(map[uuid.UUID]bool, len(plan))
+	for _, e := range plan {
+		if e.CardID != uuid.Nil {
+			seen[e.CardID] = true
+		}
+	}
+	return len(seen)
+}
+
 // dearCount is how many of `plan`'s entries book a dear candidate.
 func dearCount(plan tapPlan, sources []tapSource) int {
 	n := 0

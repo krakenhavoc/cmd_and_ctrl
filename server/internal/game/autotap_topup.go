@@ -517,6 +517,16 @@ func (g *Game) autoTapTopUpMemoLocked(
 			// and keep it when the payment would fund the cost with it.
 			if spends.keep {
 				if cplan, cok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					// tapaudit10: the costed planner books a costed ability
+					// in every plan, so where plain sources alone pay it may
+					// fund a filter land it does not need. The plain plan over
+					// the same candidates is kept when it taps no more
+					// permanents.
+					if !probe {
+						if alt, aok := g.plainKeepingLocked(controller, short, excluded, wish); aok && plannedPermanents(alt) <= plannedPermanents(cplan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+							return alt, short, true
+						}
+					}
 					return cplan, cost, true
 				}
 			}
