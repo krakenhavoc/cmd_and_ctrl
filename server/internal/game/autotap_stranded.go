@@ -174,6 +174,17 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		return nil, false
 	}
 	consider(cplan)
+	// tapaudit11: the costed planner's first plan is the shortest chain in
+	// its own order, and it may fund a Signet from Sol Ring's spare {C}
+	// and float two (Faerie Trickery {1}{U}{U}, seed 45702 round 6),
+	// which leaves no more mana than the plan it would replace, so the
+	// plan that strands two Signets stood where an Island funding
+	// Darkwater Catacombs pays exactly. It gets betterCostedLocked, the
+	// check the costed fallback's plan and #6779's get (#6988, #7163),
+	// and consider weighs what that returns.
+	if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok {
+		consider(better)
+	}
 	// #6995: when the first plan strands the Signet, the costed plan's own
 	// funding may spend the land a held card needs (seed 36718: Orzhov
 	// Signet funded by the Plains Doomed Traveler wants, a Swamp beside

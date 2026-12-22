@@ -132,10 +132,172 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 			improved = true
 		}
 	}
+	if costedOvershoots(best, all, cost, xValue) {
+		if ex, ok := surplusFundingExclusions(best, ordinary, excluded); ok {
+			for _, keep := range []func(tapSource) bool{cheapSource, nil} {
+				if consider(g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, keep)) {
+					break
+				}
+			}
+		}
+	}
+	if bestScore.payable < len(j.held) || bestScore.keep > 0 {
+		best, bestScore = g.swapCostedLocked(p, cost, xValue, excluded, wish, all, score, best, bestScore, firstThrift)
+	}
 	if samePlan(best, plan) {
 		return nil, false
 	}
 	return best, true
+}
+
+// surplusFundingExclusions is the overshoot try above (tapaudit11): a
+// costed plan that makes more than the cost may fund a Signet from a
+// one-mana source while a planned source that makes two (a bounce land)
+// has a mana to spare. Breya, Etherium Shaper {W}{U}{B}{R} was paid with
+// Azorius Chancery, Watery Grave, Izzet Signet and Talisman of
+// Hierarchy's {C}, floating a {U} (seed 45016, round 4); the climb leaves
+// the Talisman out, and the planner funds the Signet from the next
+// one-mana source its order meets. So it leaves out, at once, every
+// planned one-mana source whose mana funds a costed entry and every
+// unplanned one-mana candidate, which leaves the planner the plan's
+// bigger sources to fund the Signet from. It reports false when the plan
+// funds nothing from a one-mana source.
+func surplusFundingExclusions(plan tapPlan, ordinary []tapSource, excluded map[uuid.UUID]bool) (map[uuid.UUID]bool, bool) {
+	most := map[uuid.UUID]int{}
+	for _, s := range ordinary {
+		if n := len(s.Slots); n > most[s.CardID] {
+			most[s.CardID] = n
+		}
+	}
+	funders := map[uuid.UUID]bool{}
+	for _, e := range plan {
+		for _, f := range e.FundedBy {
+			funders[f.Source] = true
+		}
+	}
+	ex := make(map[uuid.UUID]bool, len(excluded)+len(most))
+	for id, full := range excluded {
+		ex[id] = full
+	}
+	found := false
+	for id, n := range most {
+		if n != 1 || excluded[id] {
+			continue
+		}
+		switch {
+		case funders[id]:
+			found = true
+			ex[id] = true
+		case !plan.hasCard(id):
+			ex[id] = true
+		}
+	}
+	return ex, found
+}
+
+// swapCostedLocked is swapHeldLocked's swap step (#6995) for a costed
+// plan (tapaudit11). The climb above leaves out one planned permanent at
+// a time, and the costed planner then takes the next candidate its order
+// meets, which may be the other land the held card needs: Archwing Dragon
+// {2}{R}{R} was paid with an Island funding Izzet Signet beside
+// Shadowblood Ridge and Sulfurous Springs, and with the Island left out
+// the planner took Hallowed Fountain, so held Distinguished Conjurer
+// {1}{W} stayed unpayable either way and Darkwater Catacombs, which
+// starts the same chain from the Springs' {C}, was never reached (seed
+// 45011, rounds 9-12). So it tries the plans that tap one planned
+// permanent fewer and one named unplanned candidate (every other
+// unplanned candidate left out for that solve), and moves to the one
+// `score` ranks highest while it beats the plan it climbs from and
+// spends nothing `first` did not. Permanents of one name are one choice,
+// and it tries at most heldSearchCap plans.
+//
+// Ordering only, as the climb: the same cost from the same candidates, a
+// caller's locks and exclusions kept, the plan carried out on a clone
+// first by the caller.
+//
+// Caller must hold g.mu.
+func (g *Game) swapCostedLocked(p *Player, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish, all []tapSource,
+	score func(tapPlan) (heldScore, heldThrift), best tapPlan, bestScore heldScore, first heldThrift) (tapPlan, heldScore) {
+	tries := 0
+	for improved := true; improved && tries < heldSearchCap; {
+		improved = false
+		var ins, unplanned []uuid.UUID
+		seenIn := map[string]bool{}
+		seenID := map[uuid.UUID]bool{}
+		for _, s := range all {
+			if best.hasCard(s.CardID) || excluded[s.CardID] || seenID[s.CardID] {
+				continue
+			}
+			seenID[s.CardID] = true
+			unplanned = append(unplanned, s.CardID)
+			if name := g.sourceNameLocked(s.CardID); !seenIn[name] {
+				seenIn[name] = true
+				ins = append(ins, s.CardID)
+			}
+		}
+		if len(ins) == 0 {
+			break
+		}
+		var outs []uuid.UUID
+		seenOut := map[string]bool{}
+		for _, e := range best {
+			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			if name := g.sourceNameLocked(e.CardID); !seenOut[name] {
+				seenOut[name] = true
+				outs = append(outs, e.CardID)
+			}
+		}
+		var next tapPlan
+		var nextScore heldScore
+		for _, out := range outs {
+			outName := g.sourceNameLocked(out)
+			for _, in := range ins {
+				if tries >= heldSearchCap {
+					break
+				}
+				if g.sourceNameLocked(in) == outName {
+					continue
+				}
+				tries++
+				ex := make(map[uuid.UUID]bool, len(excluded)+len(unplanned)+1)
+				for id, full := range excluded {
+					ex[id] = full
+				}
+				for _, id := range unplanned {
+					if id != in {
+						ex[id] = true
+					}
+				}
+				ex[out] = true
+				// The plain candidates first: the costed planner's order
+				// may book a painland's coloured ability where its {C}
+				// starts the same chain. All of them only when the plain
+				// ones find no plan.
+				alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, cheapSource)
+				if !ok {
+					alt, ok = g.autoTapCostedLocked(p, cost, xValue, ex, wish)
+				}
+				if !ok || !alt.hasCard(in) {
+					continue
+				}
+				sc, th := score(alt)
+				if !th.noDearerThan(first) || !sc.better(bestScore) {
+					continue
+				}
+				if next == nil || sc.better(nextScore) {
+					next, nextScore = alt, sc
+				}
+			}
+		}
+		if next != nil {
+			best, bestScore = next, nextScore
+			improved = true
+		}
+	}
+	return best, bestScore
 }
 
 // leansOnBigDear reports whether `plan` books a dear source that makes
