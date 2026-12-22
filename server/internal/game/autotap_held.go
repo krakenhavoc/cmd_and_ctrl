@@ -173,7 +173,23 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// the payment's, so it pays nothing here.
 		if p := j.g.playerByIDLocked(j.controller); p != nil {
 			j.solves++
-			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource)
+			if _, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource); ok {
+				return true
+			}
+			// tapaudit13 (#7292): and with a dear source among the funders, as
+			// the payment's own costed fallback reaches for one after
+			// the cheap candidates (cheapSource, then every candidate).
+			// The ordinary solve above already counts City of Brass or
+			// Mana Confluence, so a held card whose payment needs both
+			// a filter land's chain and such a source read unpayable:
+			// Aether Storm {3}{U} from Talisman of Hierarchy's {C} into
+			// Darkwater Catacombs, a Forest and Mana Confluence (seed
+			// 70107 r7).
+			if !j.dearLeft(out) {
+				return false
+			}
+			j.solves++
+			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), nil)
 			return ok
 		}
 		return false
@@ -187,6 +203,21 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		}
 		for _, c := range lessEachColoredSymbol(h.cost, made) {
 			if solve(c) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// dearLeft reports whether a dear source (dearSource) is among the
+// costed planner's candidates outside `out`: only then can payable's
+// second costed solve find what the cheap one did not.
+func (j *heldJudge) dearLeft(out map[uuid.UUID]bool) bool {
+	wish := j.solveWish()
+	for _, set := range [][]tapSource{gatherSources(j.g, j.controller, out, wish, true), gatherWishedSources(j.g, j.controller, out, wish)} {
+		for _, s := range set {
+			if dearSource(s) {
 				return true
 			}
 		}

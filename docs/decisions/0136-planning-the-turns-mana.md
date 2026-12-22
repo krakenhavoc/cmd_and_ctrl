@@ -573,6 +573,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_sweep8_test.go`. Keeping dear entries out of the one-out tries, or taking the first shorter plan, fails `TestAutoTapPaysThePlainsNotATalismansLifeBesideAGoldspanTreasure`; `TestAutoTapStillPaysATalismansLifeWhenNoPlainSourcePays` is the guard, and `autotap_sacrifice_fuller_test.go` and `autotap_energy_test.go` keep #7032's cases.
 
+---
+
+### Amendment 2026-12-22: the held cards' judge reaches for a dear source in a costed chain ([#7292](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7292))
+
+**Why.** tapaudit13 found Etrata, the Silencer {2}{U}{B} (seed 70107 r7) paid with Command Tower, Selesnya Sanctuary and a Swamp. The payment left Mana Confluence, a Forest, Talisman of Hierarchy and Darkwater Catacombs untapped, and the judge (`heldJudge.payable`) read held Aether Storm {3}{U} as unpayable from them. The Talisman's {C} funds the Catacombs ({U}{B}), and with the Forest and Mana Confluence that is {3}{U}, which the cast's own costed fallback pays. The judge's ordinary solve counts every source, but its costed solve counted only the cheap ones (`cheapSource`), so a card that needs both a chain and a dear source read stranded. Every climb that weighs plans by the held cards scored such a plan as if it stranded the card.
+
+**What changes.** When the cheap costed solve fails and a dear candidate is left, the judge asks the costed planner again with every candidate, as the payment's own costed path does after its cheap retry.
+
+**Never weaker or stronger.** Ordering only. The judge answers whether a held card could still be paid, and no payment's cost or candidates change. A dear source is counted only as payable, never as free: `heldThrift` still keeps a plan from spending more life, and the extra solve counts against the judge's budget (`heldSearchCap × 8`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit13_test.go`. Dropping the second solve fails `TestHeldJudgePaysAFilterChainWithADearSource`, and `TestHeldJudgeStillRefusesWhatNoSourcePays` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
