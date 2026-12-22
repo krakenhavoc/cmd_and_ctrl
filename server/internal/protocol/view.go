@@ -5195,8 +5195,15 @@ type CastSurfaceView struct {
 	// again once it is there, which is what a cast from hand keeps.
 	// Printed on the card, so a viewer shown the card reads it too.
 	// Empty for every card without flashback, a flashback whose cost
-	// is not mana alone, and a card anywhere but a hand.
+	// is not mana alone (or mana and life, FlashbackLife, #7242), and a
+	// card anywhere but a hand.
 	FlashbackCost string `json:"flashback_cost,omitempty"`
+	// FlashbackLife is the life the same flashback cost pays on top of
+	// FlashbackCost's mana (#7242): Deep Analysis's "Flashback—{1}{U},
+	// Pay 3 life" carries FlashbackCost "{1}{U}" and FlashbackLife 3.
+	// Zero for a flashback that is mana alone, and set only beside
+	// FlashbackCost.
+	FlashbackLife int `json:"flashback_life,omitempty"`
 	// JumpStartCost and RetraceCost are FlashbackCost's siblings for a
 	// card in HAND with jump-start (CR 702.133a) or retrace (CR 702.81a),
 	// #6639: the mana part of the graveyard cast, which is the card's own
@@ -8322,6 +8329,7 @@ func handPublicCastSurface(s CastSurfaceView) CastSurfaceView {
 		CantCast:       s.CantCast,
 		// #6639: printed on the card.
 		FlashbackCost: s.FlashbackCost,
+		FlashbackLife: s.FlashbackLife,
 		JumpStartCost: s.JumpStartCost,
 		RetraceCost:   s.RetraceCost,
 	}
@@ -9067,6 +9075,13 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		// #6639: what the graveyard cast will cost once the card is there.
 		if ac := game.AlternativeCostByKey(key, "flashback"); flashbackManaOnly(ac) {
 			out.FlashbackCost = ac.ManaCost
+		} else if ac != nil && ac.Life > 0 {
+			// #7242: mana and life, and nothing else (Deep Analysis).
+			bare := *ac
+			bare.Life = 0
+			if flashbackManaOnly(&bare) {
+				out.FlashbackCost, out.FlashbackLife = ac.ManaCost, ac.Life
+			}
 		}
 	}
 	if kind == game.ZoneHand && haveLive && !live.FaceDown {
@@ -15022,6 +15037,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.AlternativeCosts = nil
 	// #6639: and so does a printed flashback cost.
 	out.FlashbackCost = ""
+	out.FlashbackLife = 0
 	out.JumpStartCost = ""
 	out.RetraceCost = ""
 	// #6900: a printed dredge names the card too.

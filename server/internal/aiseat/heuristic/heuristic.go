@@ -1135,6 +1135,17 @@ type Config struct {
 	// alone, so a payoff with a small body goes before a spent creature
 	// with a bigger one: Vindictive Vampire over Fleshbag Marauder.
 	SacrificePickPayoffs bool
+	// DiscardSeesGraveyard prices a discard the bot picks by what the
+	// card still does (#7242, discard_graveyard.go): a hand card with
+	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
+	// keeps 1 − FuelRecast of its keep value, since it is cast again
+	// from the graveyard, and a spell whose own declared life loss
+	// (Purpose.DamagesController: Anguished Unmaking's 3) is at least the
+	// bot's life is a dead card, kept at nothing. It also stops a hand
+	// cast crediting a flashback whose life the bot can't pay. Off (the
+	// zero value) prices both by mana value, and a flashback that pays
+	// life is not credited at all.
+	DiscardSeesGraveyard bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -3796,6 +3807,8 @@ func DefaultConfig() Config {
 		SacrificeSurplusLands: true,
 		// #7241: a sacrifice pick counts the payoffs it fires.
 		SacrificePickPayoffs: true,
+		// #7242: a discard sees flashback and a lethal life loss.
+		DiscardSeesGraveyard: true,
 		PriceSelfEvasion:     true,
 		PriceAnimateAttacks:  true,
 		PricePlusMinusX:      true,
@@ -4797,6 +4810,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.SacrificePickPayoffs = false
+	c.DiscardSeesGraveyard = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.PricePlusMinusX = false

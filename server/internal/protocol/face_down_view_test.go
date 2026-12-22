@@ -499,6 +499,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		AlternativeCostRequired: true,
 		// #6639: a hand card's printed flashback cost.
 		FlashbackCost: "{2}{R}",
+		// #7242: and the life it pays beside the mana.
+		FlashbackLife: 3,
 		// #6639: jump-start's and retrace's mana.
 		JumpStartCost: "{1}{U}",
 		RetraceCost:   "{R}",
@@ -969,6 +971,7 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	// #6639: the flashback cost is printed on the card, so a viewer
 	// shown the hand card reads it as it reads the mana cost.
 	"FlashbackCost": surfacePublicAnywhere,
+	"FlashbackLife": surfacePublicAnywhere, // #7242: printed beside FlashbackCost
 	"JumpStartCost": surfacePublicAnywhere,
 	"RetraceCost":   surfacePublicAnywhere,
 	// #1686: derived from whose turn it is, the stack, and the

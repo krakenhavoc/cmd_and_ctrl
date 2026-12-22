@@ -3624,6 +3624,13 @@ as it did.
   offer itself is the answer. The heuristic bot credits a cast from hand
   with what the graveyard cast keeps (`Config.PriceHandFlashback`,
   docs/bot.md). Computed on every view, never stored, so no snapshot change.
+- **`CardView.flashback_life`** (int, omitted when zero; #7242) is the life
+  the same flashback cost pays beside its mana. A flashback that is mana and
+  life and nothing else now crosses too: Deep Analysis in hand carries
+  `flashback_cost` `"{1}{U}"` and `flashback_life` `3`. Set only beside
+  `flashback_cost`, stripped with it from a face-down card, and computed on
+  every view, so no snapshot change. The heuristic credits such a flashback
+  only while its life is below the bot's (`Config.DiscardSeesGraveyard`).
 
 ## A hand card's jump-start and retrace costs, and a graveyard's dredge (#6639, #6900)
 

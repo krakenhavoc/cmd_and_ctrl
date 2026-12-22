@@ -84,20 +84,19 @@ var valueIsTheirTarget = map[string]string{
 	"Absorb":                    "counterspell",
 	// Chaos Warp gives its target's owner a random permanent from the
 	// top of their library, which no printed amount says (#2679).
-	"Doom Blade":         "removal",
-	"Go for the Throat":  "removal",
-	"Infernal Grasp":     "removal",
-	"Withering Torment":  "removal",
-	"Anguished Unmaking": "removal",
-	"Mortify":            "removal",
-	"Despark":            "removal",
-	"Murder":             "removal",
-	"Hero's Downfall":    "removal",
-	"Utter End":          "removal",
-	"Void Rend":          "removal",
-	"Chaos Warp":         "removal",
-	"Krosan Grip":        "removal",
-	"Stitch Together":    "reanimation of the target, or its return to hand",
+	"Doom Blade":        "removal",
+	"Go for the Throat": "removal",
+	"Infernal Grasp":    "removal",
+	"Withering Torment": "removal",
+	"Mortify":           "removal",
+	"Despark":           "removal",
+	"Murder":            "removal",
+	"Hero's Downfall":   "removal",
+	"Utter End":         "removal",
+	"Void Rend":         "removal",
+	"Chaos Warp":        "removal",
+	"Krosan Grip":       "removal",
+	"Stitch Together":   "reanimation of the target, or its return to hand",
 	// The first two are stompy and weenie removal. Bite Down declares its
 	// biter (#6700), and Council's Judgment, which has no target, its
 	// pick (picked_removal, #6921), so both are off this list. Ashes to

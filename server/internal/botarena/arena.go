@@ -647,6 +647,15 @@ const VariantNoSacrificePickPayoffs = "nosacpickpayoffs"
 // NoSacrificePickPayoffsContestant is an arena name only.
 const NoSacrificePickPayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePickPayoffs
 
+// VariantDiscardMissesGraveyard prices a discard the bot picks by mana
+// value alone, blind to a flashback it can pay and to a spell whose own
+// life loss would kill it, as before #7242 (Config.DiscardSeesGraveyard
+// false), seated as `heuristic-discardmissesgraveyard`.
+const VariantDiscardMissesGraveyard = "discardmissesgraveyard"
+
+// DiscardMissesGraveyardContestant is an arena name only.
+const DiscardMissesGraveyardContestant = string(tiers.Heuristic) + "-" + VariantDiscardMissesGraveyard
+
 // VariantNoPressLeader chooses an attack's seat without pressing a
 // runaway leader, as before #6985 (Config.PressRunawayLeader false),
 // seated as `heuristic-nopressleader`.
@@ -3407,6 +3416,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPressLeader}, nil
 	case NoSacrificePickPayoffsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePickPayoffs}, nil
+	case DiscardMissesGraveyardContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDiscardMissesGraveyard}, nil
 	case NoSpreadTriggersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSpreadTriggers}, nil
 	case NoLifelinkDrainContestant:
@@ -4242,7 +4253,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
 		return true
-	case VariantNoSacrificePickPayoffs:
+	case VariantNoSacrificePickPayoffs, VariantDiscardMissesGraveyard:
 		return true
 	case VariantNoSpreadTriggers:
 		return true
@@ -5360,6 +5371,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSacrificePickPayoffs:
 		h := heuristic.DefaultConfig()
 		h.SacrificePickPayoffs = false
+		opt.Heuristic = &h
+	case VariantDiscardMissesGraveyard:
+		h := heuristic.DefaultConfig()
+		h.DiscardSeesGraveyard = false
 		opt.Heuristic = &h
 	case VariantNoPressLeader:
 		h := heuristic.DefaultConfig()
