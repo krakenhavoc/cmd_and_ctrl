@@ -35,6 +35,11 @@ func TestBlockKillTheAttackerCanSaveIsNoKill(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.BlockKillSaves = false
+	// #7140's Config.BlockSpendsCheapest charges the double block on
+	// Teysa the Master of Etherium her damage would kill, not the
+	// Thopter, which also sends the Thopter to the Spirit; it is off here
+	// so the test still isolates this switch.
+	cfg.BlockSpendsCheapest = false
 	if r := Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
 		t.Errorf("with BlockKillSaves off it still agrees; the switch is not what fixes it")
 	}

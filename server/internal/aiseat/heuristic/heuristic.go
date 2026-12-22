@@ -3380,6 +3380,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockexactkills`.
 	BlockSpareKill bool
+	// BlockSpendsCheapest has the attacker's damage kill the blockers
+	// that cost the bot most (blockerLoss, the price a block is charged)
+	// and charges a chump the damage its creatures would stop elsewhere
+	// and live (block_spend.go, #7140). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blockspendsany`.
+	BlockSpendsCheapest bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4350,6 +4356,8 @@ func DefaultConfig() Config {
 		// #7142: toxic poison, and a kill with damage to spare.
 		BlockToxicPoison: true,
 		BlockSpareKill:   true,
+		// #7140: the cheaper creature spent.
+		BlockSpendsCheapest: true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -4576,6 +4584,7 @@ func BaselineConfig() Config {
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
 	c.BlockSpareKill = false
+	c.BlockSpendsCheapest = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0

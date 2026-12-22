@@ -66,7 +66,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		return st.lossValue(atk, blockers)
 	}
 	v := 0.0
-	for _, blk := range st.losses(atk, blockers) {
+	for _, blk := range p.blockLosses(st, atk, blockers) {
 		if containsCard(kept, blk) {
 			continue
 		}

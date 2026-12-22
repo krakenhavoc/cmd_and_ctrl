@@ -214,6 +214,12 @@ func (st *state) blockMove(m legal.Move) (*protocol.CardView, []*protocol.CardVi
 // earlier blockers, so a group with a new blocker added at the end
 // loses the ones it was already losing when nothing is worse off.
 func (st *state) losses(atk *protocol.CardView, blockers []*protocol.CardView) []*protocol.CardView {
+	return st.lossesBy(atk, blockers, st.w.CombatValue)
+}
+
+// lossesBy is losses with the attacker's controller killing the most of
+// val rather than of combat value (#7140, Config.BlockSpendsCheapest).
+func (st *state) lossesBy(atk *protocol.CardView, blockers []*protocol.CardView, val func(*protocol.CardView) float64) []*protocol.CardView {
 	power := assignable(atk, blockers)
 	if power <= 0 || len(blockers) == 0 {
 		return nil
@@ -223,7 +229,7 @@ func (st *state) losses(atk *protocol.CardView, blockers []*protocol.CardView) [
 	vals := make([]float64, n)
 	for i, b := range blockers {
 		cost[i] = lethalFrom(atk, b)
-		vals[i] = st.w.CombatValue(b)
+		vals[i] = val(b)
 	}
 	// No more damage than every killable blocker's lethal damage is
 	// worth a column (#7047): a doubled-counters attacker's power would
@@ -1305,7 +1311,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #6637 (Config.GrantCombatSaves): a lone new blocker that a
 			// grant the bot holds would save is not lost.
 			var kept []*protocol.CardView
-			if len(adding) == 1 && containsCard(st.losses(atk, gang), adding[0]) && p.heldGrantSaves(st, atk, adding[0]) {
+			if len(adding) == 1 && containsCard(p.blockLosses(st, atk, gang), adding[0]) && p.heldGrantSaves(st, atk, adding[0]) {
 				kept = adding
 				reason += ", saved by a grant"
 			}
@@ -1316,6 +1322,17 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// comes first.
 			if p.cfg.BlockDeathGrowth && !desperate && !nextLethal {
 				v -= p.deathGrowthCost(st, blockDeaths(st, atk, have, gang, kept))
+			}
+			// #7140 (Config.BlockSpendsCheapest): a chump by a creature
+			// that would stop other damage and live.
+			if bandSaved == 0 {
+				left := through - max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang), 0)
+				v -= p.neededElsewhere(st, moves, atk, adding, gang, func(s int) float64 {
+					if desperate || nextLethal {
+						return p.desperateSaved(st, life, left, s)
+					}
+					return float64(s) * st.w.MarginalLife(life)
+				})
 			}
 			// #6797 (Config.BlockTradeCosts): a card traded at a
 			// comfortable total, and a blocker a pump would kill.

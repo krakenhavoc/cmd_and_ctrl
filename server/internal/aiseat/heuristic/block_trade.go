@@ -95,7 +95,7 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if live < 2 {
 		return 0
 	}
-	n := tradedCards(st.losses(atk, gang), kept) - tradedCards(st.losses(atk, have), nil)
+	n := tradedCards(p.blockLosses(st, atk, gang), kept) - tradedCards(p.blockLosses(st, atk, have), nil)
 	if n <= 0 {
 		return 0
 	}
@@ -131,7 +131,7 @@ func (p *Policy) trickRisk(st *state, atk *protocol.CardView, gang, adding []*pr
 	if hand == 0 || st.openManaOf(atk.Controller) == 0 {
 		return 0
 	}
-	lost := st.losses(atk, gang)
+	lost := p.blockLosses(st, atk, gang)
 	dmg := combatPower(atk)
 	v := 0.0
 	for _, b := range adding {
