@@ -5167,6 +5167,11 @@ Absorb, An Offer You Can't Refuse and Force of Negation in hand, and
 develop casts Pull from Tomorrow for X=5 in its main phase. The change
 passes; develop and the pin miss it. No other position moved.
 
+The cast itself is pinned by `eot-fof-4f3d07ed-1434-s2`, a gated position
+from a logged game (2026-12-22): the end step before the bot's own turn,
+four untapped lands, an empty stack and Fact or Fiction the only instant in
+hand. Casting it is right, and passing wastes the mana.
+
 The change also stops the spell floor lifting a draw counted on the
 board: Pull from Tomorrow for X=0 (draws nothing, discards one) was
 priced +0.10 and cast with two lands in the end step before the bot's
