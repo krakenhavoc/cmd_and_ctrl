@@ -584,6 +584,13 @@ Tampering's "mill three cards?", Barrowgoyf's hit, Shard of Broken Glass. A bot
 declines one that would leave its library too short. The field is omitted when
 the prompt declares no mill.
 
+**Decline-draws hint (#6764):** a `choose_cards` pending choice may carry
+`decline_draws: N` when choosing nothing draws N cards for the chooser: Hakbal
+of the Surging Soul's "you may put a land card from your hand onto the
+battlefield. If you don't, draw a card", and Kynaios and Tiro of Meletis' offer
+to an opponent of its controller. It goes to the chooser only, like the bounds,
+and is omitted when the prompt declares no draw.
+
 
 `activate_mana_ability` also accepts `tap_ids?: ["<uuid>", ...]` for a
 mana ability's `tap_others_options` cost (#758, #5447). This field is

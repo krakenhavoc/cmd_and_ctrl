@@ -982,6 +982,11 @@ type PendingChoiceView struct {
 	// where naming a card from the chooser's hand is giving it up.
 	// Withheld from a non-chooser with the bounds.
 	ChooseDestination string `json:"choose_destination,omitempty"`
+	// DeclineDraws is how many cards naming nothing draws for the
+	// chooser, on a "choose_cards" (#6764: Kynaios and Tiro of Meletis,
+	// Hakbal of the Surging Soul). Absent when the prompt declares none,
+	// and withheld from a non-chooser with the bounds.
+	DeclineDraws int `json:"decline_draws,omitempty"`
 
 	// ChoosePlayers and ChooseSuggested populate the "proliferate"
 	// kind (#2525, CR 701.34a). ChoosePlayers are the seats on offer
@@ -12712,6 +12717,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.ChooseMin = c.ChooseMin
 			v.ChooseMax = c.ChooseMax
 			v.ChooseDestination = string(c.ChooseDestination)
+			v.DeclineDraws = c.DeclineDraws
 			// #4962: with a sideboard seated, an outside pick "with
 			// different names" (Turtles Forever's outside half) is a
 			// choose_cards over the sideboard keyed by the same
@@ -14461,6 +14467,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseMin = 0
 			out[i].ChooseMax = 0
 			out[i].ChooseDestination = ""
+			out[i].DeclineDraws = 0
 			out[i].DistinctNames = false
 			continue
 		}
@@ -14515,6 +14522,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 				out[i].ChooseMin = 0
 				out[i].ChooseMax = 0
 				out[i].ChooseDestination = ""
+				out[i].DeclineDraws = 0
 				out[i].ChooseSuggested = nil
 				out[i].DistinctNames = false
 			}
@@ -14544,6 +14552,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseMin = 0
 			out[i].ChooseMax = 0
 			out[i].ChooseDestination = ""
+			out[i].DeclineDraws = 0
 			// ADR 0187 §2: a per-object offer leg's suggested set is
 			// the chooser's own answer to make, so it goes with the
 			// rest of the pick. The offer and the earlier choices

@@ -558,6 +558,12 @@ type Config struct {
 	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-lostkeepscards`.
 	BlockDeadEitherWay bool
+	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
+	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
+	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
+	// (puts.go, #6764). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-declinedrawsfree`.
+	PriceDeclineDraws bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4596,6 +4602,8 @@ func DefaultConfig() Config {
 		ScaleLifeToTable: true,
 		// #6791: a creature card chumps when the next swing kills either way.
 		BlockDeadEitherWay: true,
+		// #6764: a declined put that draws is worth the card.
+		PriceDeclineDraws: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5417,6 +5425,7 @@ func BaselineConfig() Config {
 	c.BlockBeforeOwnSweep = false
 	c.ScaleLifeToTable = false
 	c.BlockDeadEitherWay = false
+	c.PriceDeclineDraws = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

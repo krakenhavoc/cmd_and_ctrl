@@ -2692,6 +2692,9 @@ export interface PendingChoiceView {
   // "untap" (#3615: "untap up to N lands", the named permanents untap).
   // Absent on a plain discard or look.
   choose_destination?: string;
+  // #6764: kind "choose_cards": how many cards choosing nothing draws for the
+  // chooser ("if you don't, draw a card"). Absent when the card says none.
+  decline_draws?: number;
   // #2525: kind "proliferate" (and ADR 0170's "entry_choose_permanents",
   // suggestion only). The seats on offer beside
   // `options` (player IDs), and the engine's suggested answer

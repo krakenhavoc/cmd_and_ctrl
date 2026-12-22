@@ -43,10 +43,11 @@ func init() {
 func mshA6OriginChapterTwo(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	return PutFromHandOntoBattlefield{
-		Match:    And(Creature(), Subtype("Hero"), ManaValueLE(3)),
-		Optional: true,
-		Label:    "Origin of the Avengers — you may put a Hero creature card with mana value 3 or less from your hand onto the battlefield",
-		ThenTail: MshA6OriginDrawIfNone,
+		Match:        And(Creature(), Subtype("Hero"), ManaValueLE(3)),
+		Optional:     true,
+		Label:        "Origin of the Avengers — you may put a Hero creature card with mana value 3 or less from your hand onto the battlefield",
+		ThenTail:     MshA6OriginDrawIfNone,
+		DeclineDraws: 1,
 	}.Apply(ctx)
 }
 

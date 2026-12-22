@@ -66,9 +66,10 @@ func hakbalEachMerfolkExplores(g *game.Game, item *game.StackItem) error {
 // if no card arrived.
 func hakbalLandOrDraw(g *game.Game, item *game.StackItem) error {
 	return effects.PutFromHandOntoBattlefield{
-		Match:    effects.Land(),
-		Optional: true,
-		Label:    "Hakbal of the Surging Soul — you may put a land card from your hand onto the battlefield",
-		ThenTail: effects.MshA6OriginDrawIfNone,
+		Match:        effects.Land(),
+		Optional:     true,
+		Label:        "Hakbal of the Surging Soul — you may put a land card from your hand onto the battlefield",
+		ThenTail:     effects.MshA6OriginDrawIfNone,
+		DeclineDraws: 1,
 	}.Apply(effects.NewContext(g, item))
 }

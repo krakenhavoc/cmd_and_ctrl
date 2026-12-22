@@ -2102,6 +2102,14 @@ const VariantLostKeepsCards = "lostkeepscards"
 // LostKeepsCardsContestant is an arena name only.
 const LostKeepsCardsContestant = string(tiers.Heuristic) + "-" + VariantLostKeepsCards
 
+// VariantDeclineDrawsFree is today's heuristic with a declined land
+// offer's draw unread, as before #6764 (Config.PriceDeclineDraws false),
+// seated as `heuristic-declinedrawsfree`.
+const VariantDeclineDrawsFree = "declinedrawsfree"
+
+// DeclineDrawsFreeContestant is an arena name only.
+const DeclineDrawsFreeContestant = string(tiers.Heuristic) + "-" + VariantDeclineDrawsFree
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -4021,6 +4029,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAbsoluteLife}, nil
 	case LostKeepsCardsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLostKeepsCards}, nil
+	case DeclineDrawsFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeclineDrawsFree}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4916,6 +4926,8 @@ func knownVariant(v string) bool {
 	case VariantAbsoluteLife:
 		return true
 	case VariantLostKeepsCards:
+		return true
+	case VariantDeclineDrawsFree:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6945,6 +6957,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLostKeepsCards:
 		h := heuristic.DefaultConfig()
 		h.BlockDeadEitherWay = false
+		opt.Heuristic = &h
+	case VariantDeclineDrawsFree:
+		h := heuristic.DefaultConfig()
+		h.PriceDeclineDraws = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()
