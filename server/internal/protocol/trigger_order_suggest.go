@@ -102,6 +102,14 @@ import (
 // attacking creatures misses tokens that don't enter attacking (#7181:
 // Orochi Soul-Reaver's manifest and Drana).
 //
+// A loss of a share of a life total that includes the controller goes
+// before that player's life gain unless the share is lethal (#7197: Dire
+// Fleet Ravager after Lamentation). A feeder of only another player's
+// graveyard misses a count of the controller's own, and reminder text is
+// no sacrifice (#7198: annihilator and Demolisher Spawn, Jadar and
+// Fandaniel). A manifest makes a creature (#7199: Curator Beastie before
+// Salvation Colossus).
+//
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
 
@@ -131,9 +139,14 @@ type TriggerTraits struct {
 	Filters       bool
 	GainsLife     int
 	LosesLife     int
-	ReadsLife     bool
-	CausesDeaths  bool
-	CountsDeaths  bool
+	// LosesLifeShare is the denominator of a share of its controller's
+	// life total the trigger takes, "each player loses a third of their
+	// life, rounded up" (3), "you lose half your life, rounded up" (2),
+	// #7197. Such a loss is not counted in LosesLife.
+	LosesLifeShare int
+	ReadsLife      bool
+	CausesDeaths   bool
+	CountsDeaths   bool
 	// CopiesTriggers is a trigger that copies its controller's other
 	// triggered abilities on the stack as it resolves (#6862, Ulalek,
 	// Fused Atrocity): it copies only what has not resolved yet.
@@ -164,6 +177,14 @@ type TriggerTraits struct {
 	// Opportunist's pick of cards "from your graveyard with four or more
 	// card types among them" (#7043).
 	CountsGraveyard bool
+	// FeedsOthersGraveyard is a feeder whose cards go only to other
+	// players' graveyards: annihilator's "defending player sacrifices",
+	// an opponent's edict or mill. CountsOwnGraveyard is a count of its
+	// controller's graveyard alone, "card types among cards in your
+	// graveyard" (Demolisher Spawn's delirium), which such a feeder
+	// misses (#7198).
+	FeedsOthersGraveyard bool
+	CountsOwnGraveyard   bool
 	// TakesDyingCard is an optional take of the card that died (#6964):
 	// Mimic Vat's "you may exile that card. If you do, …".
 	TakesDyingCard bool
@@ -424,10 +445,20 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			t.LosesLife = n
 		}
 	}
+	if m := lifeShare.FindStringSubmatch(text); m != nil {
+		t.LosesLifeShare = map[string]int{"half": 2, "a third of": 3, "a quarter of": 4}[m[2]]
+		if t.LosesLife == 1 && strings.Contains(m[0], "you lose") {
+			// lifeAmount read "you lose half your life" as a loss of 1.
+			t.LosesLife = 0
+		}
+	}
 	if has("life total") || has("or more life") || has("or less life") {
 		t.ReadsLife = true
 	}
-	if has("sacrifice") && !has("sacrifice it unless") || has("destroy") {
+	// #7198: decayed's reminder, "(… When it attacks, sacrifice it at
+	// end of combat.)", sacrifices nothing as Jadar's trigger resolves.
+	if plain := withoutReminder(text); strings.Contains(plain, "sacrifice") && !strings.Contains(plain, "sacrifice it unless") ||
+		strings.Contains(plain, "destroy") {
 		t.CausesDeaths = true
 	}
 	if has("died this turn") {
@@ -451,6 +482,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	if t.CausesDeaths || has("mill ") || has("mills ") {
 		t.FeedsGraveyard = true
+		t.FeedsOthersGraveyard = othersFeed.MatchString(text) && !ownFeed.MatchString(withoutReminder(text))
 	}
 	if has("cards in your graveyard") || has("cards in all graveyards") || has("cards in graveyards") ||
 		has("card types among cards in") || has("for each", "card in your graveyard") ||
@@ -463,6 +495,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// as it resolves; a mill first only widens its choice.
 		has("from your graveyard", "card types among them") {
 		t.CountsGraveyard = true
+		t.CountsOwnGraveyard = !has("graveyards") && !has("a graveyard") && !has("that player's graveyard") &&
+			!has("their graveyard")
 	}
 	// The Vat's stack label reads "exile that card; if you do, …".
 	if has("exile that card") && (has("you may") || has("if you do")) {
@@ -505,6 +539,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// face-down maker of the batch resolves.
 	if has("manifest") || has("cloak") || has("face down", "battlefield") {
 		t.MakesFaceDown = true
+		// #7199: a manifested or cloaked card is a 2/2 creature (CR
+		// 701.40a, 701.58a, 701.62a), so it is counted or pumped as any
+		// new creature is.
+		if has("manifest") || has("cloak") || has("face down as a", "creature") {
+			t.MakesCreatures = true
+		}
 	}
 	// A manifest's reminder, "(… Turn it face up any time for its mana
 	// cost …)", is not a turn face up.
@@ -528,6 +568,19 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	return t
 }
+
+// lifeShare matches a loss of a share of a life total that includes the
+// trigger's controller (#7197): "each player loses a third of their
+// life", "you lose half your life". "Each opponent loses half their
+// life" does not include them.
+var lifeShare = regexp.MustCompile(`(each player loses|you lose) (half|a third of|a quarter of) (their|your) life`)
+
+// othersFeed and ownFeed tell whose graveyard a feeder fills (#7198):
+// annihilator and an opponent's edict or mill fill only other players'.
+var (
+	othersFeed = regexp.MustCompile(`annihilator|defending player sacrifices|(each|target) opponents? (may )?sacrifices?|(target|each) opponents? mills?|target player (sacrifices|mills)`)
+	ownFeed    = regexp.MustCompile(`\byou (may )?sacrifice|\bsacrifice (it|this|that|a|an|another|target)\b|\bmill |\bdestroy`)
+)
 
 // eachCreatureDamage matches damage dealt to each creature, "1 damage to
 // each other creature", "2 damage to each creature and each player", with
@@ -984,6 +1037,20 @@ var triggerOrderRules = []triggerOrderRule{
 		}
 		return 0.5
 	}},
+	{"a loss of a share of life before life gain", func(a, b TriggerTraits, life int) float64 {
+		// #7197: Dire Fleet Ravager's "a third of their life, rounded
+		// up" before Lamentation's 3 life (seed 172000, turn 8, at 6
+		// life: 7 left, not 6). A gain first only makes the share
+		// larger. When the share would leave its controller at 0 (CR
+		// 704.5a) the gain goes first instead.
+		if a.LosesLifeShare > 0 && a.GainsLife <= 0 && b.GainsLife > 0 && !shareIsLethal(a.LosesLifeShare, life) {
+			return 1
+		}
+		if a.GainsLife > 0 && b.LosesLifeShare > 0 && b.GainsLife <= 0 && shareIsLethal(b.LosesLifeShare, life) {
+			return 10.5
+		}
+		return 0
+	}},
 	{"life gain before what checks life", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.GainsLife > 0 && b.ReadsLife)
 	}},
@@ -1020,6 +1087,12 @@ var triggerOrderRules = []triggerOrderRule{
 		// types (Annihilator before Altar of the Goyf). A count that
 		// feeds too (Cemetery Tampering's own mill) is weighed both
 		// ways and cancels against another such trigger.
+		if a.FeedsOthersGraveyard && b.CountsOwnGraveyard {
+			// #7198: annihilator's sacrifice is the defending
+			// player's; Demolisher Spawn counts only its controller's
+			// graveyard (seed 170701, turn 11).
+			return 0
+		}
 		return b2f(a.FeedsGraveyard && b.CountsGraveyard)
 	}},
 	{"a surveil before a graveyard check only its cards can reach", func(a, b TriggerTraits, _ int) float64 {
@@ -1178,6 +1251,12 @@ func moveToImprove(traits []TriggerTraits, order []int, life int) []int {
 		}
 	}
 	return order
+}
+
+// shareIsLethal reports whether losing 1/share of life, rounded up,
+// leaves 0 or less (#7197).
+func shareIsLethal(share, life int) bool {
+	return life-(life+share-1)/share <= 0
 }
 
 func b2f(b bool) float64 {
