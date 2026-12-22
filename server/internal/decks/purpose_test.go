@@ -545,9 +545,9 @@ func TestFullShieldsDeclareShieldsController(t *testing.T) {
 func TestCombatOnlyFogsDeclarePreventsCombatDamageOnly(t *testing.T) {
 	want := []string{
 		"Angelsong", "Angus Mackenzie", "Arachnogenesis", "Batwing Brume",
-		"Blessed Respite", "Blunt the Assault", "Clinging Mists", "Constant Mists",
+		"Blessed Respite", "Blunt the Assault", "Bone Flute", "Clinging Mists", "Constant Mists",
 		"Darkness", "Dawn Charm", "Dawnstrider", "Druid's Deliverance", "Fog",
-		"Galadhrim Ambush", "Haze Frog", "Haze of Pollen", "Holy Day", "Inkshield",
+		"Fyndhorn Pollen", "Galadhrim Ambush", "Haze Frog", "Haze of Pollen", "Holy Day", "Inkshield",
 		"Jaheira's Respite", "Kami of False Hope", "Knight-Captain of Eos", "Lull",
 		"Moment's Peace", "Pause for Reflection", "Peel Out", "Pollen Lullaby",
 		"Respite", "Revealing Wind", "Root Snare", "Spike Weaver", "Spore Cloud",

@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: All creatures get -1/-0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1}},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsCombatDamageOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.BoostUntilEOT{Match: effects.Creature(), Power: -1, Label: "Bone Flute — -1/-0 until end of turn"}.Apply(effects.NewContext(g, item))
