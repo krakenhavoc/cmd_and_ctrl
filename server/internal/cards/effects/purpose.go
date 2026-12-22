@@ -37,7 +37,8 @@ import (
 //     no cards, names them two ways, or pays nothing (ADR 0126's
 //     amendment of 2026-10-06);
 //   - a LandfallPayoff anywhere but a triggered row, or one that pays
-//     nothing or a negative amount (#3072);
+//     nothing (a Cost or LandSubtype alone) or a negative amount
+//     (#3072, #7135); a LandSubtype on any other payoff;
 //   - a LifeGainPayoff anywhere but a triggered row, one that pays
 //     nothing or a negative amount, or one that gains life (#4979);
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
@@ -123,8 +124,8 @@ import (
 //   - a negative rider, or one on a triggered row (checkRiders, #4978).
 //   - Fires (#6595) off a triggered row, of an unknown frequency, beside
 //     a payoff that already says when it pays, or on a row that declares
-//     nothing one firing does; EnteringCounters or DrawsAtPower off a
-//     creature_enters row, DrawsAtPower without Draws and
+//     nothing one firing does; EnteringCounters, EnteringDamage or
+//     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
 //     DoublesPlusOneCounters off the card or on one with no Replacement,
 //     CreatureEntryCounters off the card or on one with no Static or
@@ -198,6 +199,18 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
 	}
+	if p.LandsFromHand && p.Lands == 0 {
+		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
+	}
+	if p.ExilesHost && slot != PurposeOnActivated {
+		fail("exiles its host (ExilesHost) off an activated row (#7081)")
+	}
+	if (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
+		fail("sets only one of FreeCastTop and FreeCastMaxManaValue (#7041)")
+	}
+	if slot == PurposeOnCard && (p.FreeCastTop != "" || p.FreePlayExiled != "" || p.PutsCreatureFromHandOrTop) {
+		fail("declares on the card a free cast off the library, a free play from exile or a creature put onto the battlefield, which only an activated row's reader prices (#7041, #6665)")
+	}
 	if p.LandsUntapped > p.Lands {
 		fail("says more lands enter untapped (LandsUntapped) than it puts onto the battlefield (Lands) (ADR 0136 §2)")
 	}
@@ -219,8 +232,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets DeathExtraTriggers off the card — a death-trigger doubler is the card's own static (#6610)")
 	}
-	if p.LoseLifeEachOpponent != 0 && (slot != PurposeOnTriggered || (!p.DeathPayoff && p.Fires == "")) {
-		fail("sets LoseLifeEachOpponent off a triggered row that says what one death or one firing does (#6610)")
+	if p.LoseLifeEachOpponent != 0 && slot != PurposeOnMode && (slot != PurposeOnTriggered || (!p.DeathPayoff && p.Fires == "")) {
+		fail("sets LoseLifeEachOpponent off a mode (#6665) or a triggered row that says what one death or one firing does (#6610)")
 	}
 	if p.ExtraLoyaltyActivations != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets ExtraLoyaltyActivations off the card or an activated row of its controller's own — it grants the planeswalkers of whoever resolves it (#4191)")
@@ -407,6 +420,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamPumpMinPower < 0 {
 		fail("has a negative amount")
 	}
+	if p.TeamPumpExceptSubtype != "" && p.TeamPump == nil {
+		fail("sets TeamPumpExceptSubtype without a TeamPump — it says which creatures the TeamPump leaves out (#7155)")
+	}
+	if p.TeamPumpExceptSubtype != "" && p.TeamPumpSubtype != "" {
+		fail("sets TeamPumpExceptSubtype beside a TeamPumpSubtype — a pump reaches one subtype or every creature but one (#7155)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
@@ -414,6 +433,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if c := p.CreatureEnterPayoff; c != nil {
 		l := game.LandfallPayoff(*c)
 		checkLandfallPayoff(&l, fail)
+		if l.LandSubtype != "" {
+			fail("is a creature-enter payoff with a land subtype — LandSubtype is a landfall row's (#7135)")
+		}
 	}
 	checkLifeGainPayoff(p.LifeGainPayoff, fail)
 	checkSweep(p.Sweep, fail)
@@ -433,7 +455,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
+	if p.EnteringCounters < 0 || p.EnteringDamage < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
 		fail("has a negative amount")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
@@ -449,8 +471,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.AttackersAtLeast != 0 {
 			fail("sets AttackersAtLeast without Fires player_attacks (#6922)")
 		}
-		if p.EnteringCounters != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
-			fail("sets EnteringCounters, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595)")
+		if p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
+			fail("sets EnteringCounters, EnteringDamage, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595, #7183)")
 		}
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
@@ -481,8 +503,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DeathPayoff || p.DiscardPayoff != nil || p.LandfallPayoff != nil || p.CreatureEnterPayoff != nil || p.LifeGainPayoff != nil {
 		fail("sets Fires beside a payoff that already says when it pays (#6595)")
 	}
-	if (p.EnteringCounters != 0 || p.DrawsAtPower != 0) && p.Fires != game.FiresCreatureEnters {
-		fail("sets EnteringCounters or DrawsAtPower on a row that does not fire on a creature entering (#6595)")
+	if (p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0) && p.Fires != game.FiresCreatureEnters {
+		fail("sets EnteringCounters, EnteringDamage or DrawsAtPower on a row that does not fire on a creature entering (#6595, #7183)")
 	}
 	if p.DrawsAtPower != 0 && p.Draws == 0 {
 		fail("sets DrawsAtPower without Draws — it is the power a creature needs for the row's draw (#6595, #6719)")
@@ -527,8 +549,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once := p
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
+	once.EnteringDamage = 0
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
-	if once.IsZero() && p.EnteringCounters == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
+	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
 }
@@ -713,10 +736,13 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.Cost < 0 {
 		fail("has a negative landfall amount")
 	}
-	if *l == (game.LandfallPayoff{}) {
+	// #7135: a cost and a land subtype say when it pays, not what.
+	pays := *l
+	pays.Cost, pays.LandSubtype = 0, ""
+	if pays == (game.LandfallPayoff{}) {
 		fail("is a landfall payoff that pays nothing — leave it nil, or set what each land pays")
 	}
 }
@@ -750,6 +776,9 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	}
 	l := game.LandfallPayoff(*g)
 	checkLandfallPayoff(&l, fail)
+	if l.LandSubtype != "" {
+		fail("is a lifegain payoff with a land subtype — LandSubtype is a landfall row's (#7135)")
+	}
 	if g.LifeGain != 0 {
 		fail("is a lifegain payoff that gains life — it would trigger itself; leave LifeGain out (#4979)")
 	}
@@ -1010,6 +1039,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		fail("is an empty list — leave Targets nil")
 	}
 	if !known {
+		// #7071: a clause that says only that its graveyard card goes to
+		// hand is read off the pick the prompt offers, and a slot the built
+		// statement lacks is never asked about (Nantuko Slicer's kicker).
+		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
+			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true}
+		}) {
+			return
+		}
 		fail("is declared on a row whose target clauses are built when it triggers (TargetsFrom), so no slot can be checked")
 	}
 	seen := map[int]bool{}

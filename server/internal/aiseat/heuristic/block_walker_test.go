@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -80,5 +81,75 @@ func TestADoubleBlockLeadsWithTheBlockerThatLives(t *testing.T) {
 	off := decideWith(t, in, func(c *heuristic.Config) { c.BlockPairLeadsBest = false })
 	if got := chose(t, in, off); !strings.Contains(got, roast.InstanceID) {
 		t.Fatalf("knob off: chose %q (%s); want the old first-listed Roastmaster", got, off.Reason)
+	}
+}
+
+// #7139 (Config.BlockKeepsWalkerAlive). judged-e9b379f8-716-s2 cut down:
+// Teysa (2/4) and Elas il-Kor (4/4 deathtouch) attack a Lord Windgrace on
+// 4 loyalty. Lotus Cobra in front of Elas dies and leaves him on 2.
+func TestAChumpThatLeavesMyPlaneswalkerOnTwoLoyaltyKeepsIt(t *testing.T) {
+	windgrace := walkerCard(cardID(1), 0, "Lord Windgrace", 4)
+	cobra := creature(cardID(2), 0, "Lotus Cobra", 2, 1)
+	teysa := creature(cardID(900), 1, "Teysa Karlov", 2, 4, tapped())
+	elas := creature(cardID(901), 1, "Elas il-Kor", 4, 4, keywords("deathtouch"), tapped())
+	teysa.AttackingTarget, elas.AttackingTarget = windgrace.InstanceID, windgrace.InstanceID
+	board := func(cs ...protocol.CardView) aiseat.Input {
+		v := newView([]protocol.PlayerView{newSeat(0, withLife(37)), newSeat(1), newSeat(2), newSeat(3)},
+			withBattlefield(cs...), withTurn(20, 1, "declare_blockers"))
+		return input(0, v,
+			blockMove(t, 0, cobra.InstanceID, teysa.InstanceID),
+			blockMove(t, 0, cobra.InstanceID, elas.InstanceID),
+			finishBlocksMove(0))
+	}
+	in := board(windgrace, cobra, teysa, elas)
+	if d := decideWith(t, in, nil); d.Index != 1 {
+		t.Fatalf("chose %q (%s); want Lotus Cobra in front of Elas", chose(t, in, d), d.Reason)
+	}
+	off := decideWith(t, in, func(c *heuristic.Config) { c.BlockKeepsWalkerAlive = false })
+	if got := chose(t, in, off); got != "No blocks" {
+		t.Fatalf("knob off: chose %q (%s); want the old no-block for half a walker", got, off.Reason)
+	}
+	// With a third attacker he dies either way, and the Cobra stays home.
+	third := creature(cardID(902), 1, "Ape", 3, 3, tapped())
+	third.AttackingTarget = windgrace.InstanceID
+	in = board(windgrace, cobra, teysa, elas, third)
+	if d := decideWith(t, in, nil); chose(t, in, d) != "No blocks" {
+		t.Fatalf("chose %q (%s); want no block, he dies anyway", chose(t, in, d), d.Reason)
+	}
+}
+
+// blocks1's t01w10 cut down: a 9/4 flier attacks Sorin (5) and the only
+// flier the bot has is a Faerie Rogue token. A 6/3 attacks the bot too,
+// with a Vampire token already in front of it; the Rogue or Blood Artist
+// finishes it. Blood Artist does, and the Rogue keeps Sorin.
+func rogueBoard(t *testing.T) aiseat.Input {
+	t.Helper()
+	sorin := walkerCard(cardID(1), 0, "Sorin, Lord of Innistrad", 5)
+	rogue := creature(cardID(2), 0, "Faerie Rogue", 2, 1, keywords("flying"))
+	rogue.IsToken = true
+	artist := creature(cardID(3), 0, "Blood Artist", 1, 1)
+	vampire := creature(cardID(4), 0, "Vampire", 2, 1)
+	vampire.IsToken = true
+	angel := creature(cardID(900), 1, "Angelic Sell-Sword", 9, 4, keywords("flying"), tapped())
+	angel.AttackingTarget = sorin.InstanceID
+	brute := creature(cardID(901), 1, "Brute", 6, 3, tapped())
+	brute.AttackingTarget = seatID(0).String()
+	vampire.BlockingTarget = brute.InstanceID
+	v := newView([]protocol.PlayerView{newSeat(0, withLife(37)), newSeat(1), newSeat(2), newSeat(3)},
+		withBattlefield(sorin, rogue, artist, vampire, angel, brute), withTurn(36, 1, "declare_blockers"))
+	return input(0, v,
+		blockMove(t, 0, rogue.InstanceID, angel.InstanceID),
+		blockMove(t, 0, rogue.InstanceID, brute.InstanceID),
+		blockMove(t, 0, artist.InstanceID, brute.InstanceID),
+		finishBlocksMove(0))
+}
+
+func TestTheOnlyBlockerThatKeepsMyPlaneswalkerIsNotSpentElsewhere(t *testing.T) {
+	in := rogueBoard(t)
+	if d := decideWith(t, in, nil); d.Index != 0 && d.Index != 2 {
+		t.Fatalf("chose %q (%s); want the Rogue left for the Sell-Sword", chose(t, in, d), d.Reason)
+	}
+	if off := decideWith(t, in, func(c *heuristic.Config) { c.BlockKeepsWalkerAlive = false }); off.Index != 1 {
+		t.Fatalf("knob off: chose %d (%s); want the old Rogue in front of the brute", off.Index, off.Reason)
 	}
 }

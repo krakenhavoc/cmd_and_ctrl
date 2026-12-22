@@ -23,7 +23,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}: This creature gets +1/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:    effects.ManaCost("{1}{R}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Torch Drake — +1/+0 until end of turn"),
 		}},

@@ -27,6 +27,7 @@ func init() {
 				return effects.MayChoice{
 					Question: "Summon Undead — mill three cards?",
 					Then:     summonUndeadMill,
+					Mills:    3,
 				}.Apply(ctx)
 			}
 			return summonUndeadReturn(ctx)

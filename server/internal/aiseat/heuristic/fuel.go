@@ -110,7 +110,7 @@ func (p *Policy) fuelValue(st *state, id string) float64 {
 			// enough — the price a discard cost charges (cardValue).
 			return st.w.Hand + st.cardValue(p.cfg, c)
 		}
-		return st.w.Hand + p.resolvedValue(st, c)
+		return st.w.Hand + p.heldCardValue(st, c)
 	}
 	if c := st.bf[id]; c != nil {
 		// Daze's Island: a permanent, priced exactly as the rest of
@@ -280,7 +280,10 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// the floor, the end step before the bot's turn cast it with
 		// two lands.
 		counted := ps.counted && p.cfg.PriceCountedDraws && p.purposePriced(ps)
-		if v < p.cfg.SpellFloor && !sweep && !skips && !counted && !targeted && !c.Unimplemented && untargetedSpell(c) {
+		// #7174 (library_next_turn.go): nor under a draw refused as the
+		// game it loses.
+		refused := p.refusedDraw(v)
+		if v < p.cfg.SpellFloor && !sweep && !skips && !counted && !refused && !targeted && !c.Unimplemented && untargetedSpell(c) {
 			v = p.cfg.SpellFloor
 		}
 	}
@@ -310,4 +313,27 @@ func (st *state) firstCommanderCast(c *protocol.CardView) bool {
 		return false
 	}
 	return st.seat.CommanderCasts[c.InstanceID] == 0
+}
+
+// heldCardValue is what a nonland card in hand is worth once it resolves:
+// resolvedValue, or with Config.FuelReadsAltCosts the best of that and
+// each alternative cost that declares its own purpose (#7204). Cyclonic
+// Rift is held for its overload, a one-sided bounce sweep, not its
+// single-target bounce; priced by the bounce, it was the card Force of
+// Negation pitched over a Divination (170015 A, turn 5).
+func (p *Policy) heldCardValue(st *state, c *protocol.CardView) float64 {
+	v := p.resolvedValue(st, c)
+	if !p.cfg.FuelReadsAltCosts || c == nil {
+		return v
+	}
+	for i := range c.AlternativeCosts {
+		ac := &c.AlternativeCosts[i]
+		if !ac.Purpose.Priced() {
+			continue
+		}
+		var ps purposeSet
+		ps.add(ac.Purpose)
+		v = max(v, p.resolvedValueFor(st, c, 0, ps, true, false))
+	}
+	return v
 }

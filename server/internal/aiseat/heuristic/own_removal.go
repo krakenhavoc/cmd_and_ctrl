@@ -81,10 +81,17 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 	if !p.cfg.PriceOwnRemoval || c == nil || isPermanentSpell(c) || t.Kind != "card" {
 		return false
 	}
-	if bc := st.bf[t.ID]; bc == nil || bc.Controller != st.me || st.passesAway(bc) {
+	bc := st.bf[t.ID]
+	if bc == nil || bc.Controller != st.me || st.passesAway(bc) {
 		return false
 	}
-	if !plainPick(castEntryFor(c, cp, t)) {
+	e := castEntryFor(c, cp, t)
+	if !plainPick(e) {
+		return false
+	}
+	if e != nil && e.Returns != nil && p.salvagesDoomed(st, bc) {
+		// #7206 (net_removal.go): the stack takes it anyway, and the
+		// return is the bot's.
 		return false
 	}
 	pv := castStatementPurpose(c, cp, t)

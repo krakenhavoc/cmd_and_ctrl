@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{R}: This creature gets +2/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 			Cost:    effects.ManaCost("{2}{R}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Fleeting Effigy — +2/+0"),
 		}},

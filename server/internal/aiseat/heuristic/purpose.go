@@ -73,6 +73,10 @@ type purposeSet struct {
 	// landsUntapped is how many of `lands` enter untapped (ADR 0136 §2):
 	// mana the turn plan may spend this turn. Not priced.
 	landsUntapped int
+	// landsFromHand is how many of lands come from the hand, and
+	// landsFromHandUntapped how many of those enter untapped (#7081,
+	// precon_rows.go).
+	landsFromHand, landsFromHandUntapped int
 	// extraLands is the additional land drops it declares (#2678,
 	// puts.go). Not one of hasAmounts' amounts: it is priced under its
 	// own Config switch, beside the purpose rather than in place of a
@@ -133,6 +137,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
 	ps.discards += p.Discards
 	ps.lands += p.Lands
+	if p.LandsFromHand {
+		ps.landsFromHand += p.Lands
+		ps.landsFromHandUntapped += p.LandsUntapped
+	}
 	ps.landsUntapped += p.LandsUntapped
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
@@ -594,6 +602,10 @@ func (p *Policy) discardCost(st *state, id string, castID string, discards []str
 	// #2457: a card that can turn itself into a card (cycling) is a
 	// cheaper discard (self_replacing.go).
 	v := st.selfReplacingDiscard(p.cfg, c, st.cardValue(p.cfg, c))
+	if p.cfg.DiscardKeepsHeldPick {
+		// discard_held.go: a removal card held for a pick costs that pick.
+		v = max(v, st.heldPickValue(id))
+	}
 	if isLand(c) && p.cfg.LastLandDiscard != 0 && st.myMana < p.cfg.LandsWanted && st.seat != nil {
 		kept := 0
 		for i := range st.seat.Hand.Cards {

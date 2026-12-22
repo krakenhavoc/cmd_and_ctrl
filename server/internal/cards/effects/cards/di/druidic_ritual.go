@@ -26,6 +26,7 @@ func init() {
 				return effects.MayChoice{
 					Question: "Druidic Ritual — mill three cards?",
 					Then:     druidicRitualMill,
+					Mills:    3,
 				}.Apply(ctx)
 			}
 			return druidicRitualReturn(ctx)

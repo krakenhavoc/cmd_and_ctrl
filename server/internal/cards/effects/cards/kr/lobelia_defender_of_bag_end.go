@@ -48,11 +48,12 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeN(1, "an artifact", effects.Artifact())),
 			Modes: effects.ChooseOne(
-				effects.ModeDoing("Until end of turn, you may play a card exiled with Lobelia without paying its mana cost.", nil,
+				effects.ModeWithPurpose(effects.ModeDoing("Until end of turn, you may play a card exiled with Lobelia without paying its mana cost.", nil,
 					func(item *game.StackItem, ctx *effects.Context, _ int) error {
 						return lobeliaGrantPlay(ctx, item)
-					}),
-				effects.ModeDoing("Each opponent loses 2 life and you gain 2 life.", nil, effects.EachOpponentLosesTwoYouGainTwo),
+					}), game.Purpose{FreePlayExiled: game.FreePlayFromSource}),
+				effects.ModeWithPurpose(effects.ModeDoing("Each opponent loses 2 life and you gain 2 life.", nil, effects.EachOpponentLosesTwoYouGainTwo),
+					game.Purpose{LoseLifeEachOpponent: 2, LifeGain: 2}),
 			),
 		}},
 	})

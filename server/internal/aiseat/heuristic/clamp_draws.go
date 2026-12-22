@@ -100,3 +100,57 @@ func (p *Policy) clampDrawValue(st *state, src *protocol.CardView, cp activatePa
 	}
 	return p.drawsValue(st, float64(draws), nil) - st.sacrificeLoss(p.cfg, target), true
 }
+
+// #7146 (Config.ClampKillsFirst): an equip of a clamp onto a creature it
+// does not kill is the flat activation price (+0.90), which beat the
+// equip onto a 1/1 elf that draws two (+0.45): the bot made Turntimber
+// Sower a 5/1 (judged-d4e01848-821-s1). A surviving host gains +1/-1 and
+// the promise of a draw when it dies some day; the killing equip draws
+// now. So while an equip of the same Equipment onto another of the
+// bot's creatures would kill it for a price that clears the bar, the
+// surviving host's equip is priced clampSurvivorGap under that price.
+// The equip's own legality is the same for every creature the bot
+// controls at sorcery speed, so the other host is read off the board.
+const clampSurvivorGap = 0.05
+
+// clampSurvivorValue caps an equip of src onto a creature it does not
+// kill. ok is false when the rule does not apply or no killing equip
+// clears bar.
+func (p *Policy) clampSurvivorValue(st *state, src *protocol.CardView, cp activateParams, bar float64) (float64, bool) {
+	if !p.cfg.ClampKillsFirst || !p.cfg.PriceClampDraws || src == nil || src.Controller != st.me {
+		return 0, false
+	}
+	row := rowAt(src, cp.AbilityIndex)
+	if row == nil || !row.Equip {
+		return 0, false
+	}
+	drop, draws, ok := clampRows(src)
+	if !ok {
+		return 0, false
+	}
+	var target *protocol.CardView
+	for _, t := range cp.Targets {
+		if t.Kind != "player" {
+			target = st.bf[t.ID]
+			break
+		}
+	}
+	if target == nil || target.Controller != st.me || !isCreature(target) || target.Toughness-target.DamageMarked <= drop {
+		return 0, false
+	}
+	host := st.attach.hostOf(src)
+	best, found := 0.0, false
+	for _, c := range st.bf {
+		if c.Controller != st.me || !isCreature(c) || c.IsCommander || c.InstanceID == target.InstanceID ||
+			(host != nil && host.InstanceID == c.InstanceID) || c.Toughness-c.DamageMarked > drop {
+			continue
+		}
+		if v := p.drawsValue(st, float64(draws), nil) - st.sacrificeLoss(p.cfg, c); v > bar && (!found || v > best) {
+			best, found = v, true
+		}
+	}
+	if !found {
+		return 0, false
+	}
+	return best - clampSurvivorGap, true
+}

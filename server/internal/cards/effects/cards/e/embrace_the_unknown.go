@@ -23,6 +23,7 @@ func init() {
 		OracleID:         "9f36dd20-350c-4046-b57f-e6b5cc9aa999",
 		Name:             "Embrace the Unknown",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{2}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

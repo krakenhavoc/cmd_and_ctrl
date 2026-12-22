@@ -26,7 +26,7 @@ func init() {
 		Name:            "Arboreal Grazer",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
-		Purpose:         game.Purpose{Lands: 1},
+		Purpose:         game.Purpose{Lands: 1, LandsFromHand: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Arboreal Grazer — you may put a land card from your hand onto the battlefield tapped",
 				effects.Do(effects.MayPutALandFromHandTapped("Arboreal Grazer"))),

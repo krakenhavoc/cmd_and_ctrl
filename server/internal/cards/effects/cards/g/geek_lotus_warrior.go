@@ -35,7 +35,7 @@ func init() {
 				Activated: []effects.ActivatedAbility{{
 					Label:   "{2}: This creature gets +2/+0 until end of turn.",
 					Cost:    effects.ManaCost("{2}"),
-					Purpose: game.Purpose{Answers: game.AnswerPump},
+					Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 					Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Geek Lotus Warrior sticker — +2/+0"),
 				}},
 				Text: "{2}: This creature gets +2/+0 until end of turn.",

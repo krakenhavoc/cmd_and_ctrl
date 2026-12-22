@@ -18,6 +18,9 @@ import (
 // The dies trigger leaves the battlefield with last-known information, so
 // Titania herself (an Elemental) triggers it (CR 603.10a, 608.2h).
 //
+// The Forest trigger declares its token as a landfall payoff that only a
+// Forest pays (#7135), so the bot casts Titania before a Forest drop.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -30,9 +33,10 @@ func init() {
 			Label:  "Play a Forest from your graveyard (Titania, Nature's Force)",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Forest"),
+			effects.TriggerWithPurpose(effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Forest"),
 				"Titania, Nature's Force — create a 5/3 green Elemental creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/3 green Elemental"), N: 1})),
+				game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, LandSubtype: "Forest"}}),
 			effects.Optional(effects.On(game.EventLTB, effects.Cmdr2S14ElementalYouControlDied,
 				"Titania, Nature's Force — you may mill three cards",
 				effects.Do(effects.MillCards{N: 3})),

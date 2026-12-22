@@ -51,10 +51,30 @@ func isShieldSpell(card *protocol.CardView, cp castParams) bool {
 	return pv.Declares("survive") || pv.Declares("protect") || pv.Declares("prevent")
 }
 
+// fullShieldSpell reports whether card is a spell that keeps combat
+// damage from killing its controller and declares something beside its
+// defensive answers (#7169): no permanent, no target, `prevent` and
+// Purpose.ShieldsController. Take the Bait also declares `combat_grant`,
+// Druid's Deliverance `makes_blocker`, Peel Out a token, so
+// defensiveAnswerOnly turns them away from isShieldSpell.
+func fullShieldSpell(card *protocol.CardView, cp castParams) bool {
+	if card == nil || isPermanentSpell(card) || len(spellTargets(card, cp)) > 0 {
+		return false
+	}
+	pv := card.Purpose
+	return pv != nil && pv.ShieldsController && pv.Declares("prevent")
+}
+
+// shieldSpell is isShieldSpell, and with Config.ShieldsWithExtras a
+// fullShieldSpell too.
+func (p *Policy) shieldSpell(card *protocol.CardView, cp castParams) bool {
+	return isShieldSpell(card, cp) || (p.cfg.ShieldsWithExtras && fullShieldSpell(card, cp))
+}
+
 // shieldSave is what a shield spell saves in this window (#6596), and
 // why. Zero when it saves nothing here.
 func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (float64, string) {
-	if !p.cfg.PriceShieldSaves || !isShieldSpell(card, cp) || st.shieldOnStack() {
+	if !p.cfg.PriceShieldSaves || !p.shieldSpell(card, cp) || p.shieldOnStack(st) {
 		return 0, ""
 	}
 	pv := card.Purpose
@@ -96,13 +116,13 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 
 // shieldOnStack reports whether the bot already has a shield spell on the
 // stack.
-func (st *state) shieldOnStack() bool {
+func (p *Policy) shieldOnStack(st *state) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
 		if it.Controller != st.me || it.Kind != "spell" {
 			continue
 		}
-		if c := st.stack[it.SourceCardID]; c != nil && isShieldSpell(c, castParams{}) {
+		if c := st.stack[it.SourceCardID]; c != nil && p.shieldSpell(c, castParams{}) {
 			return true
 		}
 	}
@@ -169,7 +189,7 @@ const shieldIdle = -0.5
 // for any other cast, which keeps its price, and for a modal shield or
 // one whose alternative cost spends other cards.
 func (p *Policy) shieldCastValue(st *state, card *protocol.CardView, cp castParams) (float64, string, bool) {
-	if !p.cfg.PriceShieldSaves || !isShieldSpell(card, cp) || card.Modes != nil || len(cp.AltCostIDs) > 0 {
+	if !p.cfg.PriceShieldSaves || !p.shieldSpell(card, cp) || card.Modes != nil || len(cp.AltCostIDs) > 0 {
 		return 0, "", false
 	}
 	saved, why := p.shieldSave(st, card, cp)

@@ -103,6 +103,9 @@ func (p *Policy) libraryDraws(st *state, n float64) (kept float64, decks bool) {
 	if n > lib {
 		return 0, true
 	}
+	if p.drawLeavesNoTurn(st, lib, n) {
+		return 0, true
+	}
 	under := n - max(lib-float64(p.libraryFloor(st)), 0)
 	return n - min(max(under, 0), n), false
 }

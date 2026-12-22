@@ -578,6 +578,12 @@ Hacker's hit. A bot charges the draw what an opponent's per-draw punisher
 takes and declines one its library can't cover. The field is omitted when the
 prompt declares no draw.
 
+**Mill hint (#7175):** a `confirm` pending choice may carry `accept_mills: N`
+when its "yes" mills N cards from the chooser's own library: Cemetery
+Tampering's "mill three cards?", Barrowgoyf's hit, Shard of Broken Glass. A bot
+declines one that would leave its library too short. The field is omitted when
+the prompt declares no mill.
+
 
 `activate_mana_ability` also accepts `tap_ids?: ["<uuid>", ...]` for a
 mana ability's `tap_others_options` cost (#758, #5447). This field is
@@ -4576,6 +4582,7 @@ Every field is omitted when zero.
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
+| `self_mills` | an activated row whose effect mills its controller's own library that many cards; a mill paid as a cost is the move's `mill` (#7175) | Skola Grovedancer 1 |
 | `shields_controller` | a flash permanent that keeps combat damage from killing its controller the turn it enters (#7116) | Selfless Squire |
 | `strips_protection` | an activated row that takes hexproof, indestructible or shroud from the opponents' permanents until end of turn (#7112) | Shadowspear |
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
@@ -4583,6 +4590,11 @@ Every field is omitted when zero.
 | `enters_removes_creature` | on a creature card, and on a graveyard row that returns it (encore, unearth): the creatures an opponent controls its enters trigger destroys or exiles (#7040) | Ravenous Chupacabra 1 |
 | `power_counts_creatures` | a creature whose power is the number of creatures its controller controls, so the tokens it makes as it attacks add to its damage (#6723) | Adeline, Resplendent Cathar |
 | `upkeep_damage_each_player_grows` | the counters it puts on itself in its controller's upkeep before dealing damage equal to its counters to each player, its controller among them (#6793) | Descent into Avernus 2 |
+| `steals` | on an instant, a sorcery or an Aura: its controller gains control of its target permanent for good, so the permanent leaves the game with its owner ([#7022](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7022)). On the card only; a steal until end of turn declares `threatens` on its target entry | Entrancing Melody, Blatant Thievery, Mind Control |
+| `free_cast_top`, `free_cast_max_mana_value` | on an activated row that looks at one card off the library for each permanent of this subtype its controller controls, and lets them cast one of that mana value or less free ([#7041](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7041)) | Perception Bobblehead `"Bobblehead"`, 3 |
+| `free_play_exiled` | on an activated row, or the mode it is activated with: its controller may play one exiled card free ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)). `"source"` for a card exiled with the row's own source, else the counter on an opponent's exiled card | Lobelia, Defender of Bag End `"source"`, Dauthi Voidwalker `"void"` |
+| `puts_creature_from_hand_or_top` | on an activated row: it puts a creature card from its controller's hand or the top of their library onto the battlefield ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)) | Eladamri, Korvecdal |
+| `exiles_host` | an Aura's activated row that exiles the creature it enchants, which it does not target ([#7081](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7081)). On an activated row only | Redemption Arc, Cooped Up |
 | `removes_by_exile` | its removal of its target permanent exiles it, or takes it without it dying another way (#6850: into a library, into a Treasure), which indestructible and regeneration do not answer and which sets off no death trigger (#6789); also on an activated row's purpose | Deadly Rollick, Swords to Plowshares, Chaos Warp, Vraska, Betrayal's Sting's −2 |
 | `survive_needs_gift` | its `survive` answer holds only when its gift was promised (#6789) | Dawn's Truce |
 | `removes_by_bounce` | its removal of its target permanent returns it to its owner's hand, which indestructible does not answer; kept apart from `removes_by_exile` because the card is not lost (#7088) | Into the Roil, Repulse |
@@ -4598,6 +4610,7 @@ Every field is omitted when zero.
 | `returns_land_on_entry` | the printed mandatory return of a land you control on entry (#4317) | Simic Growth Chamber |
 | `lands` | land cards it puts onto the battlefield | Harrow 2 |
 | `lands_untapped` | how many of those `lands` enter untapped, so their mana can be spent the turn it resolves ([ADR 0136](decisions/0136-planning-the-turns-mana.md) §2). Never more than `lands`; absent when they enter tapped. A land with its own enters-tapped clause still enters tapped | Harrow 2, Nature's Lore 1 |
+| `lands_from_hand` | those `lands` are put from its controller's own hand, so they need a land card there ([#7081](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7081)). Never without `lands` | Growth Spiral, Walking Atlas |
 | `tutors` | cards it searches out to hand or to the top of the library | Demonic Tutor 1 |
 | `tutors_onto_battlefield` | how many of those `tutors` it puts onto the battlefield rather than into the hand ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)). Never more than `tutors` | Kuldotha Forgemaster's row 1 |
 | `self_mill_tutor` | cards it searches out into the graveyard | Entomb 1 |
@@ -4612,7 +4625,7 @@ Every field is omitted when zero.
 | `sacrifice_payoff` | on a triggered row, or an activated row, that asks "you may sacrifice …" as it resolves: what one sacrifice buys, `{damage_at_power, destroys_nonland, destroys_creature_or_planeswalker, tokens, populate, draws, subtype_anthem_counters, anthem_subtype}` ([#6984](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6984), [#7081](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7081)) | Ziatora, the Incinerator `{"damage_at_power": true, "tokens": 3}`, Skyfisher Spider `{"destroys_nonland": true}`, Chitterspitter `{"subtype_anthem_counters": 1, "anthem_subtype": "squirrel"}`, Grist, the Hunger Tide's −2 `{"destroys_creature_or_planeswalker": true}` |
 | `death_payoff` | on a triggered row: it pays out whenever a creature its controller controls dies; the row's other amounts (`lose_life_each_opponent`, `damage_each_opponent`, `life_gain`, a target entry's `life_loss`) are what one death does ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md#amendment-2026-12-15-what-one-death-does)) | Blood Artist |
 | `death_payoff_any_creature` | on a `death_payoff` row: it also fires when a creature another player controls dies ("whenever another creature dies"), what one death does unchanged (#6595) | Blood Artist, Falkenrath Noble |
-| `lose_life_each_opponent` | on a triggered row with `death_payoff` or `fires`: the life each opponent loses on one firing (#6610) | Zulaport Cutthroat 1 |
+| `lose_life_each_opponent` | on a triggered row with `death_payoff` or `fires`: the life each opponent loses on one firing (#6610); on a mode: the life each opponent loses (#6665) | Zulaport Cutthroat 1 |
 | `discard_payoff` | on a triggered row: it pays out whenever its controller discards a card it matches; see below | Mary Read and Anne Bonny |
 | `landfall_payoff` | on a triggered row: it pays out whenever a land enters under its controller's control; see below ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)) | Tatyova, Benthic Druid |
 | `creature_enter_payoff` | on a triggered row: it pays out whenever a creature enters under its controller's control; the same fields as `landfall_payoff`, per creature (#3165) | Purphoros, God of the Forge |
@@ -4621,6 +4634,7 @@ Every field is omitted when zero.
 | `attackers_at_least` | on a `player_attacks` row: how many creatures a player must attack with to fire it (#6922). Not an amount | Aurelia, the Law Above's 3 and 5 |
 | `once_per_turn` | on a row with `fires`: it fires at most once each turn, on the first event (#7080). Not an amount | Gourmand's Talent's level-2 Raccoon ("for the first time each turn") |
 | `entering_counters` | on a `creature_enters` row: the +1/+1 counters it puts on the entering creature (#6595) | Tribute to the World Tree |
+| `entering_damage` | on a `creature_enters` row: the damage its source deals to the entering creature (#7183) | Marauding Raptor |
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |
 | `drawer_loses_life` | on an `opponent_draw` row: the opponent whose draw fired it loses this much life (#6626) | Sheoldred, the Apocalypse |
@@ -4661,6 +4675,7 @@ Every field is omitted when zero.
 | `team_pump` | on an activated row of the controller's own, on the card (a spell's effect or a permanent's enters effect, [#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)), on a spell's mode ([#6610](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6610)), or on a triggered row with `fires` `self_attacks` ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)): what it gives each creature its controller controls until end of turn, with no target, in `pump`'s fields ([#4320](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4320)). A benefit with printed amounts, on a row whose whole effect it is; `pump` is what a row gives its own source | Purphoros, God of the Forge's {2}{R} row `{"power": 1}`; Overrun `{"power": 3, "toughness": 3, "keywords": ["trample"]}`; Akroma's Will's first mode `{"keywords": ["flying", "vigilance", "double strike"]}` |
 | `team_pump_min_power` | `team_pump` reaches only the creatures with at least this power as it resolves ([#6608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6608)) | Goreclaw, Terror of Qal Sisma's attack trigger: `team_pump` `{"power": 1, "toughness": 1, "keywords": ["trample"]}`, `team_pump_min_power` 4, `fires` `self_attacks` |
 | `team_pump_subtype` | `team_pump` reaches only the creatures with this creature subtype ([#6723](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6723)) | Edgar Markov's attack trigger: `team_pump` `{"power": 1, "toughness": 1}`, `team_pump_subtype` `Vampire`, `fires` `self_attacks` |
+| `team_pump_except_subtype` | `team_pump` reaches only the creatures WITHOUT this creature subtype; never beside `team_pump_subtype` ([#7155](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7155)) | Return of the Wildspeaker's second mode: `team_pump` `{"power": 3, "toughness": 3}`, `team_pump_except_subtype` `Human` |
 | `team_pump_per_creature` | `team_pump`'s power and toughness are per creature its controller controls as it resolves ([#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)) | Craterhoof Behemoth: `team_pump` `{"power": 1, "toughness": 1, "keywords": ["trample"]}` with this |
 | `lose_life_each_opponent_x` | on a spell: each opponent loses X life, X the cast's announced X ([#6594](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6594)) | Exsanguinate |
 | `gain_life_x` | on a spell: its controller gains X life, X the cast's announced X ([#7087](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7087)). On the card only | Sphinx's Revelation, Overrule |
@@ -4797,6 +4812,13 @@ controller for each land, as printed amounts:
   creature its controller controls with that creature subtype, or on
   each one when `team_subtype` is absent (Avenger of Zendikar 1 on each
   `Plant`, [#6658](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6658)).
+- `doubles_counters`: it doubles the +1/+1 counters on its source
+  (Mossborn Hydra, [#7135](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7135)).
+- `cost`: generic mana its controller may pay for each payout; the payout
+  is had only if it is paid (Seer's Sundial 2, #7135).
+- `land_subtype`: only a land with this subtype triggers the row
+  (Titania, Nature's Force `Forest`, #7135). Never on
+  `creature_enter_payoff` or `life_gain_payoff`.
 
 A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.
@@ -4865,6 +4887,7 @@ opponent.
 | `reanimates` | the spell puts the picked graveyard card onto the battlefield under its caster's control (#3161); the bot prices the pick as the permanent it becomes, whoever owns the graveyard | Reanimate, Animate Dead |
 | `exiles` | the effect exiles the picked graveyard card (#4559); the bot prices the pick by what the exile takes away, its own card as one its graveyard loses and an opponent's as one their recursion loses | Lion Sash, Scavenging Ooze |
 | `exile_grows` | beside `exiles`: `"permanent"` or `"creature"`, the card type an exiled pick must have for the effect to put a +1/+1 counter on its source (#4559); absent when the exile grows nothing | Lion Sash `"permanent"`, Scavenging Ooze `"creature"` |
+| `exile_counter_at` | beside `exiles`: the mana value an exiled pick must reach for the effect to put a +1/+1 counter on the token it makes ([#6763](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6763)); absent when the pick's mana value changes nothing | Summoner's Sending 4 |
 | `returns` | what the target's **controller** is given when the target is removed (#2679), an object below; absent when nothing comes back | Rapid Hybridization's 3/3 |
 | `phases_out` | `true` when the clause phases the picked permanent out until its controller's next untap step (CR 702.26, [#6788](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6788)). A bot prices the pick by the turns it is gone, not as removal. Only on a clause that can pick a permanent, beside no other change to it | Teferi, Master of Time's −3 |
 | `flickers` | `true` when the clause exiles the picked permanent and returns it to the battlefield (CR 400.7, [#7086](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7086)). A bot prices the pick as removal only on a token, which can't come back (CR 111.7). Only on a clause that can pick a permanent, beside no other change to it | Eldrazi Confluence's second mode |

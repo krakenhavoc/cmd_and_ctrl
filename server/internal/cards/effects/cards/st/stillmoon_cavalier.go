@@ -38,7 +38,7 @@ func init() {
 			},
 			{
 				Label:   "{W/B}{W/B}: This creature gets +1/+0 until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 				Cost:    effects.ManaCost("{W/B}{W/B}"),
 				Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Stillmoon Cavalier — +1/+0 until end of turn"),
 			},

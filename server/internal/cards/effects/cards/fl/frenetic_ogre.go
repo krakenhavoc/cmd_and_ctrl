@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}, Discard a card at random: This creature gets +3/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 3}},
 			Cost:    effects.Plus(effects.ManaCost("{R}"), effects.DiscardAtRandom(1, "a card at random")),
 			Effect:  effects.ThisGetsUntilEndOfTurn(3, 0, "Frenetic Ogre — +3/+0"),
 		}},

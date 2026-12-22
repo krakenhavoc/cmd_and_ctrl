@@ -19,6 +19,9 @@ import (
 // legal pick. Both slots of the second ability must be filled; with
 // one legendary creature on the battlefield it cannot be activated.
 //
+// Both targets are declared Beneficial (#7215): an untap helps what it
+// picks, so a bot aims it at its own permanents.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -29,14 +32,14 @@ func init() {
 			{
 				Label:   "{T}: Untap another target permanent.",
 				Cost:    effects.TapCost(),
-				Targets: effects.Another(effects.TargetPermanent("another target permanent")),
+				Targets: effects.Beneficial(effects.Another(effects.TargetPermanent("another target permanent"))),
 				Effect:  effects.B22UntapEachLegalTarget,
 			},
 			{
 				Label: "{T}: Untap two other target legendary creatures.",
 				Cost:  effects.TapCost(),
-				Targets: effects.Another(effects.TargetCreature("two other target legendary creatures",
-					effects.B05Legendary())).WithCount(2, 2),
+				Targets: effects.Beneficial(effects.Another(effects.TargetCreature("two other target legendary creatures",
+					effects.B05Legendary())).WithCount(2, 2)),
 				Effect: effects.B22UntapEachLegalTarget,
 			},
 		},

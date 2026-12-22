@@ -119,3 +119,30 @@ func TestCombatDoomReadsTheBotsAttacker(t *testing.T) {
 		t.Error("the only blocker of a 3-power attacker, at 3 toughness, is doomed")
 	}
 }
+
+// TestCombatDoomSparesABlockerThatKillsTheAttacker: Goreclaw dies to
+// the pumped Ainok it blocks, but it kills the Ainok too, so a pick at
+// it still saves the bot's attacker and is priced as before (#6767).
+func TestCombatDoomSparesABlockerThatKillsTheAttacker(t *testing.T) {
+	in := loadStrengthPosition(t, "judged-02507ae5-587-s1")
+	in.View.Turn.Step = "declare_blockers"
+	ainok, goreclaw := bfCard(t, in, "Ainok Survivalist"), bfCard(t, in, "Goreclaw, Terror of Qal Sisma")
+	for i := range in.View.Battlefield.Cards {
+		in.View.Battlefield.Cards[i].BlockingTarget = ""
+		in.View.Battlefield.Cards[i].AttackingTarget = ""
+	}
+	ainok.Power = 3
+	ainok.AttackingTarget = goreclaw.Controller
+	goreclaw.BlockingTarget = ainok.InstanceID
+	st := NewWithConfig(DefaultConfig()).newState(in)
+	g := st.bf[goreclaw.InstanceID]
+	if !st.combatDoomed(g) {
+		t.Fatal("Goreclaw is not doomed: the test shows nothing")
+	}
+	if st.combatDoomedAtNothing(g, true) {
+		t.Error("a pick at the blocker that kills the bot's attacker is priced at nothing")
+	}
+	if !st.combatDoomedAtNothing(g, false) {
+		t.Error("with CombatDoomFreesAttackers off the doomed blocker is not priced at nothing")
+	}
+}

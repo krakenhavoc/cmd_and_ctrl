@@ -45,7 +45,9 @@ func init() {
 		Name:         "Overrun",
 		Completeness: effects.CompletenessFull,
 		// #6594: the team pump, so the bot prices the attack it makes.
-		Purpose: game.Purpose{TeamPump: &game.Pump{Power: 3, Toughness: 3, Keywords: []string{"trample"}}},
+		// #7193: `value` too. It touches nothing an opponent controls, so
+		// smart auto-pass doesn't read it as a possible wipe.
+		Purpose: game.Purpose{TeamPump: &game.Pump{Power: 3, Toughness: 3, Keywords: []string{"trample"}}, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			yours := effects.And(effects.Creature(), effects.YouControl())
 			if err := (effects.BoostUntilEOT{

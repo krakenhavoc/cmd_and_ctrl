@@ -122,6 +122,9 @@ func (p *Policy) rockBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 		if !p.isIdleRock(st, m) || (!anyHold && !p.cleanupDiscards(st, m)) || !st.rockLeaves(m, keep) {
 			continue
 		}
+		if anyHold && !p.cleanupDiscards(st, m) && !p.rockKeepsHoldColours(st, moves, i) {
+			continue
+		}
 		if best < 0 || repeatableMana(st.castSource(decode[castParams](m.Params).InstanceID)) >
 			repeatableMana(st.castSource(decode[castParams](moves[best].Params).InstanceID)) {
 			best = i

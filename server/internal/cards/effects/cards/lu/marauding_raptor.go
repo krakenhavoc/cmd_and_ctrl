@@ -31,10 +31,12 @@ func init() {
 			effects.CostsLess(1, "Creature spells you cast cost {1} less to cast.", effects.YourSpell(), effects.CreatureSpell()),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #7183: the 2 damage to each creature entering is declared,
+			// so a bot does not make a 1/1 token that dies at once.
+			effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature()
-			}, label, maraudingRaptorDamage),
+			}, label, maraudingRaptorDamage), game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: 2}),
 		},
 	})
 }

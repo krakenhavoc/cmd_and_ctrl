@@ -56,6 +56,10 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
 		{"on another trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresYourUpkeep, TeamPump: pump}}}}, "off an activated row"},
 		{"a power floor with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpMinPower: 4}}, "without a TeamPump"},
+		// #7155: Return of the Wildspeaker's non-Humans.
+		{"all but a subtype", effects.Spec{Purpose: game.Purpose{TeamPump: pump, TeamPumpExceptSubtype: "Human"}}, ""},
+		{"all but a subtype with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpExceptSubtype: "Human"}}, "without a TeamPump"},
+		{"all but a subtype beside a subtype", effects.Spec{Purpose: game.Purpose{TeamPump: pump, TeamPumpSubtype: "Elf", TeamPumpExceptSubtype: "Human"}}, "beside a TeamPumpSubtype"},
 		{"on an any-player row", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), AnyPlayer: true,
 			Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		{"a shrink", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{Power: -1}})}, "takes power or toughness away"},
@@ -276,5 +280,45 @@ func TestTauntDeclaresNoBlockers(t *testing.T) {
 	}
 	if !s.Purpose.OpponentsCantBlock {
 		t.Errorf("Taunt from the Rampart declares %+v, want OpponentsCantBlock", s.Purpose)
+	}
+}
+
+// TestWildspeakerPumpModeDeclaresItsTeamPump (#7155): Return of the
+// Wildspeaker's second mode is +3/+3 to the non-Humans its caster
+// controls, and the draw mode declares no pump.
+func TestWildspeakerPumpModeDeclaresItsTeamPump(t *testing.T) {
+	s, ok := effects.Lookup("2b76f9e9-cd28-4eaf-8674-215c34263f96")
+	if !ok {
+		t.Fatal("Return of the Wildspeaker is not in the catalog")
+	}
+	if s.Modes == nil || len(s.Modes.Options) != 2 {
+		t.Fatalf("Return of the Wildspeaker has modes %+v, want two", s.Modes)
+	}
+	pump := s.Modes.Options[1].Purpose
+	if got := pump.TeamPump; got == nil || got.Power != 3 || got.Toughness != 3 || len(got.Keywords) != 0 || pump.TeamPumpExceptSubtype != "Human" || pump.TeamPumpSubtype != "" {
+		t.Errorf("the pump mode declares %+v, want TeamPump +3/+3 except Humans", pump)
+	}
+	if s.Modes.Options[0].Purpose.TeamPump != nil || s.Purpose.TeamPump != nil {
+		t.Error("the draw mode or the card declares a team pump")
+	}
+}
+
+// TestGoblinSurprisePumpModeDeclaresItsTeamPump (#7188): Goblin Surprise's
+// first mode is +2/+0 to every creature its caster controls, and the
+// tokens mode declares no pump.
+func TestGoblinSurprisePumpModeDeclaresItsTeamPump(t *testing.T) {
+	s, ok := effects.Lookup("79cd09e8-d738-47c0-9473-b6281bec6935")
+	if !ok {
+		t.Fatal("Goblin Surprise is not in the catalog")
+	}
+	if s.Modes == nil || len(s.Modes.Options) != 2 {
+		t.Fatalf("Goblin Surprise has modes %+v, want two", s.Modes)
+	}
+	pump := s.Modes.Options[0].Purpose
+	if got := pump.TeamPump; got == nil || got.Power != 2 || got.Toughness != 0 || len(got.Keywords) != 0 || pump.TeamPumpSubtype != "" || pump.TeamPumpExceptSubtype != "" {
+		t.Errorf("the pump mode declares %+v, want TeamPump +2/+0 to every creature", pump)
+	}
+	if s.Modes.Options[1].Purpose.TeamPump != nil || s.Purpose.TeamPump != nil {
+		t.Error("the tokens mode or the card declares a team pump")
 	}
 }

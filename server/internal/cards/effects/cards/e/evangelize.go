@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "23a60803-6b0f-48ee-aa3b-12a3c5fc62cf",
 		Name:         "Evangelize",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TheyControl(effects.OfAnOpponentsChoice(
 			effects.TargetCreature("target creature of an opponent's choice they control"))),

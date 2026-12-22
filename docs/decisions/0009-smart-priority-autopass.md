@@ -2208,6 +2208,135 @@ without the change; `TestAnswersNowCombatTargetNotBeforeBlocks` and the
 "another player's fight" case pin what stays. The smart-pass agreement
 fixture holds no such frame and is unchanged.
 
+### Amendment of 2026-12-22 (#7166): saving rows also wait for blocks under your own items
+
+**Problem.** The #7111 amendment above tests for an empty stack. With
+the viewer's own attack trigger on the stack (Clavileño, Hellrider,
+Legion Warboss), the saving kinds still matched in declare attackers, so
+each of the viewer's attack triggers stopped them once more for a
+sacrifice outlet or a protect row before anything could be blocked. In
+the passaudit6 games (216 games, develop `5a79ba555` plus `feat/pass6-1`
+and `feat/passtrig1-1`) that was 81 matched stops where the heuristic did
+nothing (Viscera Seer 30, Aethergeode Miner 20, Riot Control 9,
+Whisperwood Elemental 8).
+
+**Decision.** The test is "no opponent's item on the stack" (`oppItem`,
+which `readStack` sets before `readCombat` runs) instead of "an empty
+stack". The viewer's own items never threaten the viewer (the stack
+reading's rule since #4734), so an own trigger is no more a danger before
+blocks than an empty stack. An opponent's item on the stack still matches
+the four kinds in declare attackers, whatever it does, as #7111 kept.
+Everything else #7111 left unchanged stays unchanged. A play an own
+trigger changes still matches through its own clause (#6523, #6999).
+
+**Tests.** Three `TestAnswersNowByKind` cases (your own attack trigger,
+your own trigger aimed at your attacker, an attack on you with your own
+trigger on the stack) fail without the change; "your own trigger over an
+opponent's" pins that an opponent's item still matches. The smart-pass
+agreement fixture holds no such frame.
+
+### Amendment of 2026-12-22 (#7164): a forced attack matches an opponent's beginning of combat
+
+**Problem.** Bident of Thassa's "{1}{U}, {T}: Creatures your opponents
+control attack this turn if able" declares `combat_grant` and
+`forces_opponents_attack` (#7041). It does something only on an
+opponent's turn before that player declares attackers, since only the
+active player attacks (CR 508.1). `combat_grant` matched only a combat
+that already involved the viewer, so the row never stopped smart
+auto-pass in the one window it is for, and did stop it once an opponent
+had attacked, when it was too late. In 24 logged blc games the bot was
+offered the row in 26 windows, all on its own turn.
+
+**The rule.** For an activated row declaring `forces_opponents_attack`,
+the `combat_grant` kind matches only at an opponent's beginning of combat
+(CR 507.2, the last priority before attackers are declared) while that
+player controls a creature that could attack: untapped, without defender
+and not summoning sick (CR 302.6). Attack restrictions and taxes are not
+read, so it may stop for a creature that turns out unable to attack, but
+never misses one that can. At the viewer's own beginning of combat the
+row keeps the owner's 2026-10-31 carve-out (no verdict).
+
+**Given up.** The opponent's upkeep, draw step and first main phase,
+where the row would also work: one stop per opponent's turn is enough,
+and the beginning of combat sees the board the attack is made from. The
+row no longer matches a combat involving the viewer, where attackers are
+already declared. Every other `combat_grant` row is unchanged.
+
+**Tests.** `TestAnswersNowForcedAttackMatchesAnOpponentsBeginningOfCombat`
+and `TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat`
+(internal/legal) fail without the change. Server-side only.
+
+### Amendment of 2026-12-22 (#7194): firebreathing matches only while its own creature fights
+
+**Problem.** The #7077 amendment matches a power-only pump wherever a
+creature of the viewer's attacks or blocks, or is targeted by an
+opponent's item. That is right for a team pump (Purphoros). A pump of
+its own creature alone, firebreathing's "{R}: This creature gets +1/+0",
+changes nothing while that creature stays home. In the passaudit7 games
+(600 Standard 1v1 games, develop `455ec7d47` plus roll-up 26 and
+`feat/passaudit6-1` and `-2`), Shivan Dragon's row held 157 matched stops
+where the heuristic did nothing. In 61 of them Shivan Dragon was neither
+attacking nor blocking. Its row also declared no `Pump` body, so #7077
+could not tell that it raised only power, and it stopped the viewer at
+every attack on them before blockers.
+
+**The rule.** For an activated row whose power-only pump is of its own
+source, on a creature (`selfCreaturePump`: a `Pump` and no `TeamPump`),
+`pump` matches only where #7077 matches it and that creature is itself
+attacking, blocking in a step where combat counts, or targeted by an
+opponent's item on the stack (`powerCounts`). Shivan Dragon's row
+declares `Pump{Power: 1}`. Unchanged: a team pump, a pump that raises
+toughness or grants a keyword, a self pump on a source that isn't a
+creature (an Equipment or an artifact row), and the row's other kinds.
+
+**Given up.** Nothing: power on a creature that isn't in a fight, and
+isn't the target of one, deals no damage and keeps no target.
+
+**Tests.** `TestAnswersNowSelfPowerPumpMatchesOnlyItsOwnFight` and
+`TestAnswersNowShivanDragonPumpAtHome` (internal/legal) fail without the
+change. Server-side only. 73 more firebreathing rows declare `pump`
+without a body (#7195).
+
+### Amendment of 2026-12-22 (#7227): counters on its own creature match only while that creature fights
+
+**Problem.** #7194's rule covers a pump of its own creature that raises
+only power. A row whose only pump is +1/+1 counters on its own creature
+(adapt, monstrosity, "put a +1/+1 counter on this creature") has the same
+shape, and the pump kind matched it wherever any creature of the viewer's
+attacked or blocked, or the viewer was attacked before blockers. In the
+pass10 games (144 four-player precon games, develop `38a03a4e0` plus
+roll-up 30 and the queued `feat/passaudit7-1` and `feat/pass9-1`), these
+rows held 139 matched stops where the heuristic did nothing and the next
+stop offered the same move again (Benthic Biomancer 57, Giggling
+Skitterspike 29, Incubation Druid 25, Zegana 19, Pteramander 9). With the
+rule below, 91 are left, each with the creature in the fight, targeted or
+under a possible sweep, where growing it is a play. The adapt rows declared `pump` with no body, so nothing could
+tell that they grow only their own creature.
+
+**The rule.** For an activated row whose only pump is `SourceCounters`
+on its own source, on a creature (`selfCountersPump`: no `Pump`, no
+`TeamPump` or `TeamCounters`, no targeted pump), `pump` matches only
+where it matched before and that creature is itself attacking, blocking
+in a step where combat counts, or targeted by an opponent's item on the
+stack (`powerCounts`), or an opponent's item could sweep it
+(`sweepReach`: an untargeted instant or sorcery that could be a wipe,
+CR 115.10, or an ability that declares a sweep reaching the viewer or an
+edict). Toughness keeps a creature alive through damage (CR 704.5g), so
+the sweep case stays, unlike #7194's power-only pump. The 19 adapt rows
+declare `SourceCounters: N`; monstrosity already did. Unchanged: a team
+pump or team counters, a targeted pump, a pump until end of turn, a row
+on a source that isn't a creature, and the row's other kinds.
+
+**Given up.** Nothing: counters on a creature that is not in a fight,
+not targeted and not under a sweep keep nothing of the viewer's this
+window, and the next window that involves the creature offers the row
+again.
+
+**Tests.** `TestAnswersNowSelfCountersMatchOnlyTheirOwnFight` and
+`TestAnswersNowBenthicBiomancerAdaptAtHome` (internal/legal) fail without
+the change. Server-side only; the heuristic prices adapt rows by their
+label first (`adaptValue`), so the declarations move no bot decision.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

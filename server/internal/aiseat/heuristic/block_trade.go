@@ -40,7 +40,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // attacker's own dies row, capped at what a free save of it costs its
 // controller (Config.BlockKillSaves, block_saves.go).
 func (p *Policy) tradeKillValue(st *state, atk *protocol.CardView) float64 {
-	v := p.tradeKillBase(st, atk)
+	v := st.sweptNextTurn(atk, p.tradeKillBase(st, atk))
 	if c, ok := p.killSaveCap(st, atk); ok {
 		v = min(v, c)
 	}
@@ -54,7 +54,7 @@ func (p *Policy) tradeKillBase(st *state, atk *protocol.CardView) float64 {
 		return v
 	}
 	if diesRow(atk) {
-		v = max(v-st.w.Hand*float64(1+st.deathExtraOf(atk.Controller)), 0)
+		v = max(v-p.deathPayback(st, atk), 0)
 	}
 	if atk.IsToken && !atk.IsCommander {
 		v *= p.cfg.TokenLossShare
@@ -95,7 +95,7 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if live < 2 {
 		return 0
 	}
-	n := tradedCards(st.losses(atk, gang), kept) - tradedCards(st.losses(atk, have), nil)
+	n := tradedCards(p.blockLosses(st, atk, gang), kept) - tradedCards(p.blockLosses(st, atk, have), nil)
 	if n <= 0 {
 		return 0
 	}
@@ -131,7 +131,7 @@ func (p *Policy) trickRisk(st *state, atk *protocol.CardView, gang, adding []*pr
 	if hand == 0 || st.openManaOf(atk.Controller) == 0 {
 		return 0
 	}
-	lost := st.losses(atk, gang)
+	lost := p.blockLosses(st, atk, gang)
 	dmg := combatPower(atk)
 	v := 0.0
 	for _, b := range adding {

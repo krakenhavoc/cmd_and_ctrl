@@ -35,7 +35,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Mill two cards.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, SelfMills: 2},
 			Cost:    effects.TapCost(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.MillCards{Player: item.Controller, N: 2}.Apply(effects.NewContext(g, item))

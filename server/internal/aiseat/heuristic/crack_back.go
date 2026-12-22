@@ -78,7 +78,7 @@ func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float
 		var theirs []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
-			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 {
+			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 || st.goadedAway(c) {
 				continue
 			}
 			theirs = append(theirs, c)
@@ -303,12 +303,13 @@ func (w Weights) lifeLossCost(life int, loss float64) float64 {
 
 // homeBlockers is the bot's creatures able to block on the opponents'
 // turns as the attack stands: untapped and not attacking, or attacking
-// with vigilance.
+// with vigilance. With Config.CrackBackReadsGoad, not one that owes an
+// attack this combat (goad_crack.go).
 func homeBlockers(st *state) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || !isCreature(c) || c.Tapped {
+		if c.Controller != st.me || !isCreature(c) || c.Tapped || st.leavesHome(c) {
 			continue
 		}
 		out = append(out, c)

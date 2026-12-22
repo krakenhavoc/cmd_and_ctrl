@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{6}{G/U}{G/U}: Adapt 3.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 3},
 			Cost:    effects.ManaCost("{6}{G/U}{G/U}"),
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 3) },
 		}},

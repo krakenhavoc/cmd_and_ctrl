@@ -46,7 +46,7 @@ func (p *Policy) fetchBeforeCast(st *state, moves []legal.Move, d aiseat.Decisio
 	}
 	best, bestVal := -1, p.cfg.PassThreshold
 	for i := range moves {
-		if st.generalVals[i] <= bestVal || !p.untappedFetch(st, moves[i]) {
+		if st.generalVals[i] <= bestVal || !p.untappedFetch(st, moves[i]) || p.waitsOffTurn(st, moves, moves[i]) {
 			continue
 		}
 		best, bestVal = i, st.generalVals[i]

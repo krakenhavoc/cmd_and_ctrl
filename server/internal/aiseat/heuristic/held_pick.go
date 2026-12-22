@@ -103,6 +103,9 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 			continue
 		}
 		saved, ok := p.attackerSaved(st, t.ID)
+		if !ok {
+			saved, ok = p.blockerSaved(st, t.ID)
+		}
 		if w := v + saved; !ok || best.value <= w+HeldPickMargin || best.value <= InCombatPickRatio*w {
 			return 0, false
 		}
@@ -146,6 +149,65 @@ func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
 		return 0, false
 	}
 	return max(saved, p.commanderSavedAny(st, atk, power)), true
+}
+
+// blockerSaved is what removing the blocker id saves this combat
+// (Config.BestPickBlockers): each of the bot's attackers it blocks that
+// its blockers kill with it and do not kill without it, at the
+// attacker's body, and the damage a trampler it blocks would put through
+// in its place (all of it when it blocks alone, CR 702.19e). A blocker
+// removed from a creature without trample saves no damage: that
+// creature stays blocked (CR 509.1h). ok is false with the switch off,
+// for a pick that blocks none of the bot's attackers, or when the
+// trample damage it lets through would reach the defender's life: that
+// is a kill, answered as before.
+//
+// judged16 (#3615, T3 seed 81307, window 99f7bbe5-587): in its own
+// declare blockers step wubrg-dragons cast Mortify at a 0/2 Ornithopter
+// blocking a Dragon it could not hurt (+2.52), with Lyra Dawnbringer
+// held (+12.58). The Ornithopter's removal saved nothing.
+func (p *Policy) blockerSaved(st *state, id string) (float64, bool) {
+	blk := st.bf[id]
+	if !p.cfg.BestPickBlockers || blk == nil || blk.Controller == st.me {
+		return 0, false
+	}
+	blocked := blk.BlockingTargets
+	if len(blocked) == 0 && blk.BlockingTarget != "" {
+		blocked = []string{blk.BlockingTarget}
+	}
+	saved, any := 0.0, false
+	for _, aid := range blocked {
+		atk := st.bf[aid]
+		if atk == nil || atk.Controller != st.me {
+			continue
+		}
+		any = true
+		blockers := blockersOn(st, aid)
+		others := make([]*protocol.CardView, 0, len(blockers))
+		for _, b := range blockers {
+			if b.InstanceID != id {
+				others = append(others, b)
+			}
+		}
+		if gangKills(atk, blockers) && !gangKills(atk, others) {
+			saved += st.w.CreatureValue(atk)
+		}
+		if !hasKeyword(atk, "trample") {
+			continue
+		}
+		through := combatPower(atk)
+		if len(others) > 0 {
+			through = min(through, max(lethalFrom(atk, blk), 0))
+		}
+		if through <= 0 {
+			continue
+		}
+		if def := st.evals[atk.AttackingTarget]; def != nil && through >= def.Life {
+			return 0, false
+		}
+		saved += float64(through) * p.cfg.DamageToOpponent
+	}
+	return saved, any
 }
 
 // commanderSavedAny is commanderSaved without the block switch: what

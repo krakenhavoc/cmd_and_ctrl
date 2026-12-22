@@ -38,6 +38,7 @@ func init() {
 				return effects.MayChoice{
 					Question: "Shard of Broken Glass — mill two cards?",
 					Then:     shardOfBrokenGlassMill,
+					Mills:    2,
 				}.Apply(ctx)
 			},
 		}},

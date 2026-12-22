@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f9f82958-a7c6-4161-b0d8-fdbf7a3dd911",
 		Name:         "Entrancing Melody",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with mana value X").WithManaValueEqualsX(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

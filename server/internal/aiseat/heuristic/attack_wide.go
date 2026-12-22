@@ -192,7 +192,8 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	if lethal {
 		v += p.cfg.LethalBonus
 	}
-	return v - p.swingHomeCost(st, members), through
+	// #7191: and the casts the members' mana pays for (attack_cast_mana.go).
+	return v - p.swingHomeCost(st, members) - p.castManaCost(st, members), through
 }
 
 // wideLoss is what losing attacker a in a block costs the bot, as

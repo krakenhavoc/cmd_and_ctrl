@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "6874be51-623d-4eaf-a67a-2fcbb9a8ceca",
 		Name:         "Tempt with Bunnies",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{Draws: 1, Tokens: 1, CreatureTokens: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return tempt.Resolve(ctx)
 		},

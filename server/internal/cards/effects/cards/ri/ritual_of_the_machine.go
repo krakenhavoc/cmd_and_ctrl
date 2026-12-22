@@ -17,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "bccd8298-e056-4b91-b090-408c75467b92",
 		Name:           "Ritual of the Machine",
+		Purpose:        game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		Targets:        effects.TargetCreature("target nonartifact, nonblack creature", effects.Not(effects.Artifact()), effects.NonBlack()),

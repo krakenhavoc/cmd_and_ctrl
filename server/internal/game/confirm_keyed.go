@@ -163,6 +163,7 @@ func (g *Game) QueueConfirmKeyedForEffect(p ConfirmPrompt, then ConfirmThen, car
 		DeclineEndsLoop: p.DeclineEndsLoop,
 		AcceptKeepsCard: p.AcceptKeepsCard,
 		AcceptDraws:     p.AcceptDraws,
+		AcceptMills:     p.AcceptMills,
 		GuessShown:      p.GuessShown,
 		PickThen:        then.key,
 		OptionCarry:     copyUUIDs(carry),

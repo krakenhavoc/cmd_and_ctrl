@@ -23,7 +23,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.Mentor("Goblin Banneret — mentor")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}: This creature gets +2/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 			Cost:    effects.ManaCost("{1}{R}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Goblin Banneret — +2/+0 until end of turn"),
 		}},

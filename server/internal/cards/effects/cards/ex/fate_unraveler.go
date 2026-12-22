@@ -31,8 +31,10 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 			},
-			Key:    "Fate Unraveler — 1 damage to the player who drew",
-			Effect: effects.DealOneDamageToPlayerWhoDrew,
+			Key: "Fate Unraveler — 1 damage to the player who drew",
+			// #7140: each card an opponent draws costs them 1 life.
+			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
+			Effect:  effects.DealOneDamageToPlayerWhoDrew,
 		}},
 	})
 }

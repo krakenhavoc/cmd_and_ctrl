@@ -31,7 +31,7 @@ func init() {
 			Label: "{1}{W}: Exile enchanted creature.",
 			Cost:  ManaCost("{1}{W}"),
 			// Removes a permanent with no target (ADR 0142's AnswerRemove).
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, ExilesHost: true},
 			Effect:  ExileEnchantedCreature,
 		}},
 	})

@@ -24,7 +24,7 @@ func init() {
 		OracleID:       "01766d9b-b2af-4a27-9e65-08c82e7d7637",
 		Name:           "Pyretic Charge",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Draws: 4},
+		Purpose:        game.Purpose{Draws: 4, Answers: game.AnswerValue},
 		SpecialActions: []game.SpecialAction{effects.Plot("{3}{R}")},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

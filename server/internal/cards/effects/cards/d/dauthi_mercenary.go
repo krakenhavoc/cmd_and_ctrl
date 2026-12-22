@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"shadow"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: This creature gets +1/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:    effects.ManaCost("{1}{B}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Dauthi Mercenary — +1/+0"),
 		}},

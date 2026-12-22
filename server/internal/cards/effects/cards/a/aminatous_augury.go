@@ -47,6 +47,7 @@ func init() {
 		OracleID:     "c9160997-0305-47f5-9a2f-77588d167da0",
 		Name:         "Aminatou's Augury",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			you := item.Controller
 			return effects.MillToZone{

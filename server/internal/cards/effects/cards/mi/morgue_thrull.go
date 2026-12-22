@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Mill three cards.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, SelfMills: 3},
 			Cost:    effects.SacrificeThis(),
 			Effect:  effects.Do(effects.MillCards{N: 3}),
 		}},

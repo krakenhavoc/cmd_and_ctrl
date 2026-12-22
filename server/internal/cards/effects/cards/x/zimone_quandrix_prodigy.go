@@ -31,7 +31,7 @@ func init() {
 			{
 				Label:   "{1}, {T}: You may put a land card from your hand onto the battlefield tapped.",
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Lands: 1, LandsFromHand: true, Answers: game.AnswerValue},
 				Effect:  effects.Do(effects.MayPutALandFromHandTapped("Zimone, Quandrix Prodigy")),
 			},
 			{

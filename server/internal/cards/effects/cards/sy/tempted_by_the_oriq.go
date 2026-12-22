@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "304450b0-bde6-4d69-bcaf-fb9b9bae2e4b",
 		Name:         "Tempted by the Oriq",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Targets: effects.PerOpponentClauses(game.MaxPlayers-1, "creature or planeswalker with mana value 3 or less",
 			effects.Or(effects.Creature(), effects.Planeswalker()), effects.ManaValueLE(3)),

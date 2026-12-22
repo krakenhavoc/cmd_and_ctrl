@@ -31,7 +31,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.RestrictAttached(game.CantAttack)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap two untapped creatures you control that share a creature type: Exile enchanted creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, ExilesHost: true},
 			Cost:    effects.GapB170TapTwoSharingATypeCost(),
 			Effect:  effects.R41ExileEnchanted,
 		}},

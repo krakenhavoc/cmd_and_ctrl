@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b8647f54-f50b-4bc6-bd44-fda25ef189fa",
 		Name:         "Welcome to the Fold",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Madness:      "{X}{U}{U}",
 		XMatters:     true,

@@ -28,7 +28,7 @@ import (
 // heldCombatFog reports whether the bot holds a shield spell that
 // declares `prevent`, at instant speed, that its open mana pays for.
 func (p *Policy) heldCombatFog(st *state) bool {
-	if !p.cfg.BlockHeldFog || !p.cfg.PriceShieldSaves || st.seat == nil || st.myTurn || st.shieldOnStack() {
+	if !p.cfg.BlockHeldFog || !p.cfg.PriceShieldSaves || st.seat == nil || st.myTurn || p.shieldOnStack(st) {
 		return false
 	}
 	mana := st.openManaOf(st.me)

@@ -38,7 +38,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{B}, {T}, Pay 1 life: Create a 1/1 white and black Vampire creature token with lifelink.",
-				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1},
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"},
 				Cost:    effects.Plus(effects.ManaCost("{B}"), effects.TapCost(), effects.PayLife(1)),
 				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white and black Vampire with lifelink"), N: 1}),
 			},

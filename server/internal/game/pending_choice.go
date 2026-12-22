@@ -1276,6 +1276,13 @@ type PendingChoice struct {
 	// punisher takes, and refuses one its library can't cover.
 	AcceptDraws int
 
+	// AcceptMills is how many cards a "yes" mills from the chooser's own
+	// library, on a "you may mill" confirm (MayChoice.Mills: Cemetery
+	// Tampering's upkeep). Zero when the prompt declares none. A hint on
+	// the wire, like AcceptDraws (#7175): a policy refuses a mill its
+	// library can't spare.
+	AcceptMills int
+
 	// private marks a prompt whose WORDS name a card in a hidden zone
 	// (ADR 0133: the question an opening-hand action asks names the
 	// card in the chooser's hand). The wire keeps the prompt — the

@@ -97,6 +97,7 @@ func barrowgoyfMill(n int) effects.Effect {
 		return effects.MayChoice{
 			Question: "Barrowgoyf — mill " + strconv.Itoa(n) + " cards?",
 			Then:     barrowgoyfAnswer,
+			Mills:    n,
 			Word:     strconv.Itoa(n),
 		}.Apply(effects.NewContext(g, item))
 	}

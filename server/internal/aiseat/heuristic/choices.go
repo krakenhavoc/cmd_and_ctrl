@@ -417,11 +417,16 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			rest, picks := st.splitTapPicks(targets)
 			return st.targetsValue(p.cfg, rest) + p.tapPicksValue(st, picks), "pick target: what the tap stops"
 		}
+		// #7148: Oblivion Sower's lands in exile and a self-mill deck's
+		// own mill (player_picks.go).
+		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
+			return v, why
+		}
 		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).
 		if v, why, ok := p.targetOutcomeValue(st, ch, targets); ok {
-			return v, why
+			return v + p.killMargin(st, ch, targets), why
 		}
 		// #6610: a drain trigger's target player is the opponent
 		// closest to dead (death_drain.go).
@@ -436,7 +441,12 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6679: the bot's own trigger, by what its row declares it does
 		// to the pick (trigger_targets.go).
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
-			return v, "pick target: what the trigger does to it"
+			return v + p.killMargin(st, ch, targets), "pick target: what the trigger does to it"
+		}
+		// #3615 judged22: a token copy of one of its own permanents copies
+		// the one whose copies are worth the most (copy_pick.go).
+		if v, ok := p.tokenCopyPickValue(st, ch, targets); ok {
+			return v, "pick target: the copy worth the most"
 		}
 		// #6895: a pick among its own creatures goes where the effect
 		// adds the most (own_pick_gain.go).
@@ -667,6 +677,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.valuePutOntoBattlefield(st, ch, cp.CardIDs); ok {
 			return v, "put it onto the battlefield"
 		}
+		// #3615 judged21: an own exiled card put onto the battlefield
+		// (Winter, Cynical Opportunist, exile_put.go).
+		if v, ok := p.valueExilePut(st, ch, cp.CardIDs); ok {
+			return v, "put the best exiled card onto the battlefield"
+		}
 		// ADR 0191: a pick over the bot's own sideboard brings the
 		// named cards in from outside the game.
 		if v, ok := st.valueTakenFromOutside(p.cfg, ch, cp.CardIDs); ok {
@@ -684,8 +699,18 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return v, "name the worst, keep the rest"
 		}
+		// #7147: a hideaway hides the card it later plays for free
+		// (hideaway_pick.go).
+		if v, ok := p.valueHideawayPick(st, ch, cp.CardIDs); ok {
+			return v, "hide the best free play"
+		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the library"
+		}
+		// #3615 judged21: Winter's exile pick, by the permanent it then
+		// puts (exile_put.go).
+		if v, ok := p.valueExileForPut(st, ch, cp.CardIDs); ok {
+			return v, "exile the least that holds the best permanent"
 		}
 		if v, ok := st.valueTakenFromGraveyard(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the graveyard"
@@ -834,6 +859,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
 		}
+		// #7175: Cemetery Tampering's "mill three cards?" (self_mill.go).
+		if v, why, ok := p.mayMillAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		if cp.Apply != nil && *cp.Apply {
 			if ch != nil && ch.DeclineEndsLoop {
 				// #2040: accepting would continue a loop the table is
@@ -843,6 +872,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return 0.25, "confirm: decline, to end the loop"
 			}
 			if m.Cost != nil {
+				// survive1 (ward_survive.go): a ward's life paid below the
+				// floor when the removal it guards keeps the bot alive.
+				if v, why, ok := p.wardSurviveValue(st, ch, m.Cost.Life); ok {
+					return v, why
+				}
 				// Same pricing the priority window uses (#547), reached
 				// through a prompt instead of an activated ability:
 				// Sylvan Library's "pay 4 life to keep it" is the same
@@ -923,6 +957,16 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may: the old imprint is worth more"
 			}
 			return 1, "may: keep the better imprint"
+		}
+		// #6763: "you may have it fight Grothama", by what the fight
+		// does (fight_prompt.go).
+		if kind == choiceTriggerPrompt {
+			if decline, ok := p.fightPromptAnswer(st, ch); ok && decline {
+				if cp.Apply != nil && *cp.Apply {
+					return 0.25, "may: the fight loses the creature"
+				}
+				return 1, "may: decline a fight it loses"
+			}
 		}
 		// ADR 0104 (owner decision 8): a "yes" that TRADES the source
 		// for a spell — Perplexing Chimera — is taken only when the
@@ -1166,6 +1210,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6764: "you may put two +1/+1 counters on a creature you
 		// control" (free_value.go).
 		if v, ok := p.counterGiftValue(st, ch, cp.CardIDs); ok {
+			// counter_offer_bar.go: Orzhov Advokist's rider costs the
+			// accept a turn of attacks at the offering seat.
+			if len(cp.CardIDs) > 0 {
+				if c := p.counterOfferAttackCost(st, ch); c > 0 {
+					return v - c, "counters on our own creature, less the attacks the rider bars"
+				}
+			}
 			return v, "counters on our own creature"
 		}
 		// #6984: "you may sacrifice X. When you do, <payoff>": the

@@ -46,6 +46,10 @@ func (st *state) tokenBodyValue(cfg Config, body *protocol.CardView) float64 {
 // tokenBodyValue.
 func (p *Policy) tokensValue(st *state, ps purposeSet) float64 {
 	v := p.cfg.TokenWeight * float64(ps.tokens)
+	if st.doomedTokenBody(p.cfg, ps.tokenBody) && ps.bodiedTokens > 0 {
+		// #7183: they die as they enter (empty_activations.go).
+		return v - p.cfg.TokenWeight*float64(min(ps.bodiedTokens, ps.tokens))
+	}
 	if !p.cfg.PriceTokenBodies || ps.tokenBody == nil || ps.bodiedTokens <= 0 {
 		return v
 	}

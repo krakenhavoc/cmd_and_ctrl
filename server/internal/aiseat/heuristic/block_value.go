@@ -43,7 +43,7 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	v := st.w.CombatValue(c)
 	if !p.cfg.BlockTradesByCard {
-		return v
+		return st.sweptNextTurn(c, v)
 	}
 	if diesRow(c) {
 		// The row pays out as it dies: the body is lost, its abilities
@@ -55,7 +55,7 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	if c.IsToken && !c.IsCommander {
 		v *= p.cfg.TokenLossShare
 	}
-	return v
+	return st.sweptNextTurn(c, v)
 }
 
 // blockLossValue is lossValue with each lost blocker priced by
@@ -66,7 +66,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		return st.lossValue(atk, blockers)
 	}
 	v := 0.0
-	for _, blk := range st.losses(atk, blockers) {
+	for _, blk := range p.blockLosses(st, atk, blockers) {
 		if containsCard(kept, blk) {
 			continue
 		}

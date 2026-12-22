@@ -93,11 +93,12 @@ import (
 //   - declare attackers, after the declaration (CR 508.2): you or yours
 //     is attacked, or you attacked, for the saving kinds and
 //     combat_grant; only you or yours attacked for animate and
-//     makes_blocker. With nothing on the stack, of the saving kinds
-//     only pump matches here (#7111, the owner's decision of
-//     2026-12-21): sac_outlet, survive, protect and prevent wait for
-//     declare blockers (beforeBlocksIdle). An opponent's item on the
-//     stack still matches them as it does in any step;
+//     makes_blocker. With nothing of an opponent's on the stack, of
+//     the saving kinds only pump matches here (#7111, the owner's
+//     decision of 2026-12-21, and #7166 for the seat's own items):
+//     sac_outlet, survive, protect and prevent wait for declare blockers
+//     (beforeBlocksIdle). An opponent's item on the stack still matches
+//     them as it does in any step;
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
@@ -111,7 +112,13 @@ import (
 // matches `pump` only where power counts: a creature of yours attacking,
 // or attacking or blocking once blockers are declared, or a creature of
 // yours targeted by an opponent's item. Power saves nothing from a wipe,
-// an edict or an attack before blockers (CR 704.5f, 704.5g).
+// an edict or an attack before blockers (CR 704.5f, 704.5g). When the
+// pump is of its own creature alone (firebreathing, selfCreaturePump,
+// #7194), that creature has to be the one attacking, blocking or
+// targeted (powerCounts). A row whose only pump is +1/+1 counters on its
+// own creature (selfCountersPump, #7227: adapt, monstrosity) matches the
+// same way, or while an opponent's item could sweep that creature
+// (sweepReach), since toughness keeps it alive through damage.
 //
 // An activated row whose only grant is "this creature can't be blocked"
 // (evasionOnlyGrant, #7109) matches `combat_grant` only in the declare
@@ -125,6 +132,14 @@ import (
 // matches in the declare blockers and first-strike damage steps
 // (combatTargetVerdict, #7132): Labyrinth of Skophos removing an attacker
 // from combat before regular damage.
+//
+// An activated row declaring ForcesOpponentsAttack (Bident of Thassa's
+// "creatures your opponents control attack this turn if able", #7164)
+// matches `combat_grant` only at an opponent's beginning of combat while
+// that player controls a creature that could attack: the one window where
+// the requirement changes the declaration (CR 508.1d). Only the active
+// player attacks, so on the row's controller's own turn it does nothing,
+// and once attackers are declared it is too late.
 //
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
@@ -147,10 +162,11 @@ import (
 const savingAnswers = threatGated
 
 // beforeBlocksIdle are the saving kinds that match nothing in the
-// declare attackers step while the stack is empty (#7111, ADR 0009's
-// amendment of 2026-12-21): what they save is a blocked or blocking
-// creature, and blockers are not declared yet. Pump stays: power and
-// toughness before blocks change the blocks.
+// declare attackers step while no opponent's item is on the stack (#7111
+// and #7166, ADR 0009's amendments of 2026-12-21 and 2026-12-22): what
+// they save is a blocked or blocking creature, and blockers are not
+// declared yet. Pump stays: power and toughness before blocks change the
+// blocks.
 const beforeBlocksIdle = game.AnswerSacOutlet | game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent
 
 // targetOnYou is what an item that targets you threatens (Q4 (a)):
@@ -219,6 +235,14 @@ type answerWindow struct {
 	// wipe, an edict or an attack before blockers, so the pump kind's
 	// other matches do not hold for it.
 	powerPump bool
+	// sweepReach is set when an opponent's item on the stack threatens
+	// every permanent of the seat's of its class rather than a target: an
+	// untargeted instant or sorcery that could be a wipe (CR 115.10), or
+	// an ability that declares a sweep reaching the seat or an edict
+	// (abilityReaches). A row that grows only its own creature still
+	// matches `pump` under it (selfCountersPump): toughness keeps a
+	// creature alive through damage (CR 704.5g).
+	sweepReach bool
 	// beforeBlocks is set in the declare attackers step (#7109): blockers
 	// are not declared yet, so "can't be blocked" can still keep an
 	// attacker unblocked. Once they are declared it changes nothing: a
@@ -238,6 +262,12 @@ type answerWindow struct {
 	// with no verdict of its own matches when it targets one
 	// (combatTargetVerdict). Nil in every other window.
 	seatFight map[uuid.UUID]bool
+	// forcedAttack is set at an opponent's beginning of combat while that
+	// player controls a creature that could attack (#7164): the last
+	// priority before attackers are declared (CR 507.2, 508.1), where a
+	// row declaring ForcesOpponentsAttack (Bident of Thassa) does
+	// something (forcedAttackWindow).
+	forcedAttack bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -259,6 +289,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.matched |= game.AnswerRestrict
 	}
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
+	w.forcedAttack = !active && g.Turn.Step == game.StepBeginCombat && activeCanAttack(g)
 	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
 	if active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0 {
 		w.ownEndOverHand = overSizeHand(g, seat)
@@ -536,9 +567,11 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		}
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			w.matched |= savingAnswers
+			w.sweepReach = true
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			w.matched |= savingAnswers
+			w.sweepReach = true
 		}
 	}
 }
@@ -625,7 +658,13 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			// protect, prevent) wait for declare blockers, which matches
 			// them once a creature is blocked or blocking (CR 509.2). A
 			// pump and a combat grant still change the blocks.
-			if len(stackEntries(g)) == 0 {
+			//
+			// The same holds with only the seat's own items on the stack
+			// (#7166): its own items never threaten it, so its own
+			// attack trigger is no more a danger than an empty stack.
+			// readStack runs first and sets oppItem; an opponent's item
+			// still matches the four kinds here, whatever it does.
+			if !w.oppItem {
 				w.matched &^= beforeBlocksIdle
 			}
 		}
@@ -753,12 +792,27 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // the combat_grant kind for a row whose grant is only "this creature
 // can't be blocked" (evasionOnlyGrant, #7109): there `combat_grant`
 // matches only in the declare attackers step while the row's source is
-// attacking. Every other row is verdict's. source is the row's card.
+// attacking. A row declaring ForcesOpponentsAttack (Bident of Thassa,
+// #7164) matches `combat_grant` only at an opponent's beginning of
+// combat while that player has a creature that could attack
+// (forcedAttack): on its controller's own turn, and once attackers are
+// declared, the requirement does nothing. A power-only pump of its own creature (selfCreaturePump,
+// #7194) matches only while that creature fights (powerCounts). A row
+// whose only pump is +1/+1 counters on its own creature (selfCountersPump:
+// adapt, monstrosity) matches only while that creature fights, or while
+// an opponent's item could sweep it (sweepReach). Every other row is
+// verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.matched
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
 		matched &^= game.AnswerPump
-		if w.powerPump {
+		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
+			matched |= game.AnswerPump
+		}
+	}
+	if p.Answers.Has(game.AnswerPump) && selfCountersPump(p, source) {
+		matched &^= game.AnswerPump
+		if w.sweepReach || w.powerCounts(source) {
 			matched |= game.AnswerPump
 		}
 	}
@@ -768,7 +822,78 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 			matched |= game.AnswerCombatGrant
 		}
 	}
+	if p.Answers.Has(game.AnswerCombatGrant) && p.ForcesOpponentsAttack {
+		matched &^= game.AnswerCombatGrant
+		if w.forcedAttack {
+			matched |= game.AnswerCombatGrant
+		}
+	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
+}
+
+// activeCanAttack reports whether the active player controls a creature
+// that could be declared as an attacker (#7164): untapped, without
+// defender, and not summoning sick (CR 302.6, 508.1a). It reads no
+// attack restriction or tax beyond those, so it can stop the seat for a
+// creature that turns out unable to attack, never miss one that can.
+func activeCanAttack(g *game.Game) bool {
+	as := g.Turn.ActiveSeat
+	if g.Battlefield == nil || as < 0 || as >= len(g.Seats) || g.Seats[as] == nil {
+		return false
+	}
+	ap := g.Seats[as].ID
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == ap && c.IsCreature() && !c.Tapped && !game.HasKeyword(c, "defender") && !game.HasSummoningSickness(c) {
+			return true
+		}
+	}
+	return false
+}
+
+// selfCreaturePump reports whether a row's declared pump is of its own
+// creature alone (#7194): a self pump, with no team pump, on a source
+// that is a creature. Firebreathing ("{R}: This creature gets +1/+0")
+// is one. A self pump on a source that isn't a creature (an artifact
+// row, an Equipment) is left alone: what it pumps isn't the source.
+func selfCreaturePump(p game.Purpose, source *game.Card) bool {
+	return p.Pump != nil && p.TeamPump == nil && source != nil && source.IsCreature()
+}
+
+// selfCountersPump reports whether a row's only pump is +1/+1 counters on
+// its own creature (#7227): adapt ("{1}{U}: Adapt 1"), monstrosity, or
+// "put a +1/+1 counter on this creature", declared as SourceCounters with
+// no pump until end of turn, no team pump or team counters, and no
+// targeted pump, on a source that is a creature. Counters on a creature
+// at home change no combat: unlike a team pump, the row helps only the
+// creature that carries them, and only while it attacks, blocks, is
+// targeted, or could be swept.
+func selfCountersPump(p game.Purpose, source *game.Card) bool {
+	if p.SourceCounters <= 0 || p.Pump != nil || p.TeamPump != nil || p.TeamCounters != 0 {
+		return false
+	}
+	if source == nil || !source.IsCreature() {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	return true
+}
+
+// powerCounts reports whether more power on this one creature can change
+// anything in the window (#7194): it is attacking or blocking in a step
+// where combat counts (as powerPump reads for any of the seat's
+// creatures), or an opponent's item on the stack targets it (a fight, or
+// "target creature with power N or less", CR 608.2b). A +1/+0 on a
+// creature at home changes no combat.
+func (w *answerWindow) powerCounts(c *game.Card) bool {
+	if w.targetedByOpp[c.InstanceID] {
+		return true
+	}
+	return w.combatStep && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil)
 }
 
 // evasionOnlyGrant reports whether a row's declared grant is "this

@@ -2605,7 +2605,9 @@ type pendingChoiceSnapshot struct {
 	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713).
 	AcceptKeepsCard bool `json:"acceptKeepsCard,omitempty"`
 	// AcceptDraws is PendingChoice.AcceptDraws (#6920).
-	AcceptDraws  int    `json:"acceptDraws,omitempty"`
+	AcceptDraws int `json:"acceptDraws,omitempty"`
+	// AcceptMills is PendingChoice.AcceptMills (#7175).
+	AcceptMills  int    `json:"acceptMills,omitempty"`
 	DeclineLabel string `json:"declineLabel,omitempty"`
 	// Private is PendingChoice.private (ADR 0133, #4298): the prompt names a
 	// card in a hidden zone, so the wire strips its words from every viewer
@@ -4387,6 +4389,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		DeclineEndsLoop:       c.DeclineEndsLoop,
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
+		AcceptMills:           c.AcceptMills,
 		Private:               c.private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,
@@ -5703,6 +5706,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		DeclineEndsLoop:       c.DeclineEndsLoop,
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
+		AcceptMills:           c.AcceptMills,
 		private:               c.Private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,

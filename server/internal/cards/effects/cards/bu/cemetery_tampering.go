@@ -47,6 +47,7 @@ func init() {
 					return effects.MayChoice{
 						Question: "Cemetery Tampering — mill three cards?",
 						Then:     cemeteryTamperingMayMill,
+						Mills:    3,
 						Objects:  []game.ObjectRef{item.Params.Object},
 					}.Apply(effects.NewContext(g, item))
 				},

@@ -57,6 +57,7 @@ func init() {
 					return effects.MayChoice{
 						Question: name + " — mill " + strconv.Itoa(item.Trigger.Event.Amount) + " cards?",
 						Then:     rampantFrogantuaMill,
+						Mills:    item.Trigger.Event.Amount,
 						Word:     strconv.Itoa(item.Trigger.Event.Amount),
 					}.Apply(effects.NewContext(g, item))
 				}),

@@ -27,19 +27,31 @@ import "math"
 // drawPunish is the life one card the bot draws makes it lose to its
 // opponents' declared per-draw punishers. Zero when the Config does not
 // price them.
-func (st *state) drawPunish(cfg Config) int {
+func (st *state) drawPunish(cfg Config) int { return st.drawPunishWithout(cfg, "") }
+
+// drawPunishWithout is drawPunish without the permanent skip, one that
+// leaves the battlefield before the draw.
+func (st *state) drawPunishWithout(cfg Config, skip string) int {
 	if !cfg.PriceDrawPunishers || st.view == nil {
 		return 0
 	}
 	n := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me {
+		if c.Controller == st.me || c.InstanceID == skip {
 			continue
 		}
 		for _, r := range c.AbilityRows {
-			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "opponent_draw" && r.Purpose.DrawerLosesLife > 0 {
-				n += r.Purpose.DrawerLosesLife
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "opponent_draw" {
+				continue
+			}
+			n += max(r.Purpose.DrawerLosesLife, 0)
+			// Orcish Bowmasters: 1 damage to any target for each draw. Its
+			// controller may aim it at the seat that drew.
+			if r.Purpose.Targets != nil {
+				for _, t := range *r.Purpose.Targets {
+					n += max(t.Damage, 0)
+				}
 			}
 		}
 	}

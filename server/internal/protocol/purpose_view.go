@@ -82,8 +82,13 @@ type PurposeView struct {
 	// UntapsLands: an activated row that untaps every land its
 	// controller controls (#6713, Beledros Witherbloom).
 	UntapsLands bool `json:"untaps_lands,omitempty"`
+	// SelfMills: an activated row whose effect mills its controller's own
+	// library that many cards (#7175, Skola Grovedancer).
+	SelfMills int `json:"self_mills,omitempty"`
 	// ShieldsController: a flash permanent that keeps combat damage from
-	// killing its controller the turn it enters (#7116, Selfless Squire).
+	// killing its controller the turn it enters (#7116, Selfless Squire),
+	// or a spell that does and declares more than a fog (#7169, Take the
+	// Bait).
 	ShieldsController bool `json:"shields_controller,omitempty"`
 	// StripsProtection: an activated row that takes hexproof,
 	// indestructible or shroud from the opponents' permanents until end
@@ -111,6 +116,24 @@ type PurposeView struct {
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
+	// Steals: its controller gains control of its target permanent for
+	// good (#7022).
+	Steals bool `json:"steals,omitempty"`
+	// ExilesHost: an Aura's activated row that exiles the creature it
+	// enchants (#7081).
+	ExilesHost bool `json:"exiles_host,omitempty"`
+	// FreeCastTop: it looks at the top cards of the library, one for each
+	// permanent of this subtype its controller controls, and one of them of
+	// mana value FreeCastMaxManaValue or less may be cast free (#7041).
+	FreeCastTop          string `json:"free_cast_top,omitempty"`
+	FreeCastMaxManaValue int    `json:"free_cast_max_mana_value,omitempty"`
+	// FreePlayExiled: one exiled card may be played free (#6665): "source"
+	// for those exiled with the row's source, else the counter on an
+	// opponent's exiled card.
+	FreePlayExiled string `json:"free_play_exiled,omitempty"`
+	// PutsCreatureFromHandOrTop: it puts a creature card from the hand or
+	// the top of the library onto the battlefield (#6665).
+	PutsCreatureFromHandOrTop bool `json:"puts_creature_from_hand_or_top,omitempty"`
 	// SurviveNeedsGift: its `survive` answer holds only when its gift
 	// was promised (#6789, Dawn's Truce).
 	SurviveNeedsGift bool `json:"survive_needs_gift,omitempty"`
@@ -130,6 +153,8 @@ type PurposeView struct {
 	// battlefield rather than into the hand (#6665): Kuldotha
 	// Forgemaster 1.
 	TutorsOntoBattlefield int `json:"tutors_onto_battlefield,omitempty"`
+	// LandsFromHand: those lands come from its controller's hand (#7081).
+	LandsFromHand bool `json:"lands_from_hand,omitempty"`
 	// Tutors is the cards it searches out to hand or to the top of the
 	// library.
 	Tutors int `json:"tutors,omitempty"`
@@ -235,6 +260,9 @@ type PurposeView struct {
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature that fired it (#6595).
 	EnteringCounters int `json:"entering_counters,omitempty"`
+	// EnteringDamage is the damage a creature_enters row's source deals
+	// to the creature that fired it (#7183): Marauding Raptor 2.
+	EnteringDamage int `json:"entering_damage,omitempty"`
 	// DrawsAtPower: a creature_enters row draws its Draws for a creature
 	// with at least this power and puts its EnteringCounters on any
 	// other (#6595).
@@ -389,6 +417,10 @@ type PurposeView struct {
 	// TeamPumpSubtype: TeamPump reaches only the creatures with this
 	// creature subtype (#6723): Edgar Markov's attack trigger "Vampire".
 	TeamPumpSubtype string `json:"team_pump_subtype,omitempty"`
+	// TeamPumpExceptSubtype: TeamPump reaches only the creatures
+	// WITHOUT this creature subtype (#7155, Return of the Wildspeaker's
+	// non-Humans).
+	TeamPumpExceptSubtype string `json:"team_pump_except_subtype,omitempty"`
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
@@ -509,6 +541,9 @@ func (p *PurposeView) Priced() bool {
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	// Nor is the damage it deals the creature that fired it, which a
+	// creature token's price reads (#7183, doomed_tokens.go).
+	q.EnteringDamage = 0
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -536,6 +571,8 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// A row's self-mill is cards the library loses, not a payoff (#7175).
+	q.SelfMills = 0
 	// A strip of the opponents' protection only opens the way (#7112).
 	q.StripsProtection = false
 	// Nor does a shield on a creature price its body (#7116).
@@ -554,6 +591,14 @@ func (p *PurposeView) Priced() bool {
 	// A forced attack is priced by its own reader (#7041,
 	// forced_attack.go), which keeps the row's flat price otherwise.
 	q.ForcesOpponentsAttack = false
+	// And who owns what a steal takes (#7022, owner_leaves.go).
+	q.Steals = false
+	// And that an Aura's row exiles its host, or that its lands come from
+	// the hand (#7081, precon_rows.go).
+	q.ExilesHost, q.LandsFromHand = false, false
+	// And what an activated row lets be cast, played or put onto the
+	// battlefield free (#7041, #6665, unused_rows.go).
+	q.FreeCastTop, q.FreeCastMaxManaValue, q.FreePlayExiled, q.PutsCreatureFromHandOrTop = "", 0, "", false
 	// And a ping for each attacker, by the swing it adds to (#6724,
 	// attack_pings.go): the card's cast is priced as before.
 	q.DamageDefender = 0
@@ -646,6 +691,11 @@ type TargetPurposeView struct {
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
 	ExileGrows string `json:"exile_grows,omitempty"`
+	// ExileCounterAt: the mana value an exiled pick must reach for the
+	// effect to put a +1/+1 counter on the token it makes (#6763,
+	// Summoner's Sending 4). Absent when the pick's mana value changes
+	// nothing.
+	ExileCounterAt int `json:"exile_counter_at,omitempty"`
 	// UntilEndOfTurn is "benefit" or "harm": which way a change that ends
 	// with the turn cuts for the picked permanent's controller (#4302).
 	// Absent when the entry declares none.
@@ -792,6 +842,15 @@ type LandfallPayoffView struct {
 	TeamCounters int `json:"team_counters,omitempty"`
 	// TeamSubtype is the creature subtype TeamCounters reaches.
 	TeamSubtype string `json:"team_subtype,omitempty"`
+	// DoublesCounters: it doubles the +1/+1 counters on its source
+	// (#7135).
+	DoublesCounters bool `json:"doubles_counters,omitempty"`
+	// Cost is the generic mana its controller may pay for each payout;
+	// the payout is had only if it is paid (#7135).
+	Cost int `json:"cost,omitempty"`
+	// LandSubtype is the land subtype a land must have to trigger the
+	// row ("Forest"); absent for any land (#7135).
+	LandSubtype string `json:"land_subtype,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -908,6 +967,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
+		SelfMills:                   p.SelfMills,
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
@@ -916,6 +976,13 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile,
+		Steals:                      p.Steals,
+		ExilesHost:                  p.ExilesHost,
+		FreeCastTop:                 p.FreeCastTop,
+		FreeCastMaxManaValue:        p.FreeCastMaxManaValue,
+		FreePlayExiled:              p.FreePlayExiled,
+		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,
+		LandsFromHand:               p.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
@@ -987,6 +1054,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
 		EnteringCounters:            p.EnteringCounters,
+		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
@@ -1018,6 +1086,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.TeamPumpPerCreature = p.TeamPumpPerCreature
 		v.TeamPumpMinPower = p.TeamPumpMinPower
 		v.TeamPumpSubtype = p.TeamPumpSubtype
+		v.TeamPumpExceptSubtype = p.TeamPumpExceptSubtype
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{
@@ -1042,6 +1111,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
+			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {
@@ -1069,6 +1139,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
+				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut: t.PhasesOut, // #6788
 				Flickers:  t.Flickers,  // #7086

@@ -46,6 +46,10 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 	if c == nil || pump == nil || !st.myTurn || !isCreature(c) || hasKeyword(c, "defender") {
 		return 0, false
 	}
+	// grant_reach.go: the grant's own {T} taps c.
+	if p.grantTapsIt(st, c) && c.AttackingTarget == "" {
+		return 0, false
+	}
 	hasty := slices.Contains(pump.Keywords, "haste")
 	// Still to attack with: untapped and not summoning-sick, in a step
 	// before attackers; or already attacking, before damage.
@@ -75,6 +79,11 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 	best, lethal := 0.0, false
 	for _, o := range st.opps {
 		if c.AttackingTarget != "" && c.AttackingTarget != o.ID {
+			continue
+		}
+		// grant_reach.go: a seat c may not attack, or whose attack tax
+		// the mana left after the grant cannot pay.
+		if !p.grantReaches(st, c, o.ID) {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, o.ID, p.cfg.FocusNeedsValue)

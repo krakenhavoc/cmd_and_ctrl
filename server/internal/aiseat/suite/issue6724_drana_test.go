@@ -18,10 +18,7 @@ import (
 // switch the all-in reads 4 short and the bot sends Olivia at heuristic1
 // as a two-turn race.
 func TestDranasHitMakesTheAllInLethal(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-dc8e04b7-1840-s2" {

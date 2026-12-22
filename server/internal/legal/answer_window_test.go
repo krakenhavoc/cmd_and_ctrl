@@ -337,6 +337,38 @@ func TestAnswersNowByKind(t *testing.T) {
 		{"an opponent's declared-value Treasure (Strike It Rich)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, strike)
 		}), onSpell},
+		// #7167: more draw, token and land sorceries that declare
+		// `value`, #7078's shape (50 idle stops in passaudit6's 216 games).
+		{"an opponent's declared-value sorcery (Lock and Load)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Lock and Load", TypeLine: "Sorcery", ManaCost: "{2}{U}", OracleID: "9355db6e-d8eb-43be-9c1d-04f1806dc366"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Embrace the Unknown)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Embrace the Unknown", TypeLine: "Sorcery", ManaCost: "{2}{R}", OracleID: "9f36dd20-350c-4046-b57f-e6b5cc9aa999"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Krenko's Command)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Krenko's Command", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: "9cfe86ae-eebe-44aa-a956-4b3e9e621105"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Tempt with Bunnies)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Tempt with Bunnies", TypeLine: "Sorcery", ManaCost: "{2}{W}", OracleID: "6874be51-623d-4eaf-a67a-2fcbb9a8ceca"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Thunderherd Migration)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Thunderherd Migration", TypeLine: "Sorcery", ManaCost: "{1}{G}", OracleID: "006bbd8b-2007-419d-8b84-9ff73f2f95b7"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Dread Summons)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Dread Summons", TypeLine: "Sorcery", ManaCost: "{X}{B}{B}", OracleID: "642fa01d-025e-44dd-8360-5325e5a28282"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Elemental Eruption)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Elemental Eruption", TypeLine: "Sorcery", ManaCost: "{4}{R}{R}", OracleID: "8629fdef-dbbe-4a97-a7e1-6b1646f4ca0b"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Lingering Souls)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Lingering Souls", TypeLine: "Sorcery", ManaCost: "{2}{W}", OracleID: "0b8c3337-04dd-4798-8203-6d8b8cfb936b"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Aminatou's Augury)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Aminatou's Augury", TypeLine: "Sorcery", ManaCost: "{6}{U}{U}", OracleID: "c9160997-0305-47f5-9a2f-77588d167da0"})
+		}), onSpell},
+		{"an opponent's declared-value sorcery (Pyretic Charge)", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, game.Card{Name: "Pyretic Charge", TypeLine: "Sorcery", ManaCost: "{4}{R}", OracleID: "01766d9b-b2af-4a27-9e65-08c82e7d7637"})
+		}), onSpell},
 		{"an opponent's undeclared untargeted sorcery", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, mystery)
 		}), saving | onSpell},
@@ -457,6 +489,45 @@ func TestAnswersNowByKind(t *testing.T) {
 			givePriority(b.g, b.seat)
 			return b
 		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		// #7166: your own items threaten nothing of yours, so with
+		// only your own items on the stack the four kinds still wait for
+		// declare blockers: your own attack trigger is no reason to stop
+		// for a sacrifice outlet before blocks.
+		{"your attack, with your own attack trigger on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			src := battlefieldCard(b.g, b.seat, creature("Own Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, game.AnswerPump | game.AnswerCombatGrant},
+		{"your attack, with your own trigger aimed at your attacker", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			src := battlefieldCard(b.g, b.seat, creature("Own Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — target attacking creature", nil,
+				game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			givePriority(b.g, b.seat)
+			return b
+		}, game.AnswerPump | game.AnswerCombatGrant},
+		{"an attack on you, with your own trigger on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, attacker(b), b.seat.ID)
+			src := battlefieldCard(b.g, b.seat, creature("Own Trigger Source", "{W}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Trigger Source — whenever a creature attacks you", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"your attack, with your own trigger over an opponent's", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			opp := battlefieldCard(b.g, b.other, creature("Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.other, opp, game.StackItemTriggered, "Attack Trigger Source — whenever a creature attacks", nil)
+			src := battlefieldCard(b.g, b.seat, creature("Own Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant},
 		{"your attack, with an opponent's Murder on your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)

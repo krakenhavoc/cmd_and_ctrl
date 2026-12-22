@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Mill a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, SelfMills: 1},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Effect:  effects.Do(effects.MillCards{N: 1}),
 		}},

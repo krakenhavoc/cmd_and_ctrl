@@ -116,3 +116,24 @@ func TestTargetEntriesRideTheView(t *testing.T) {
 		}
 	})
 }
+
+// TestExileCounterAtRidesTheView pins #6763: Summoner's Sending's "a
+// +1/+1 counter if the exiled card's mana value is 4 or greater" reaches
+// the wire beside `exiles`.
+func TestExileCounterAtRidesTheView(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Exiles: true, ExileCounterAt: 4})})
+	if v == nil || v.Targets == nil {
+		t.Fatal("no target entries")
+	}
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantJSON = `{"targets":[{"slot":0,"exiles":true,"exile_counter_at":4}]}`
+	if string(raw) != wantJSON {
+		t.Errorf("wire = %s, want %s", raw, wantJSON)
+	}
+	if (game.TargetPurpose{ExileCounterAt: 4}).IsZero() {
+		t.Error("an entry with only ExileCounterAt reads as zero")
+	}
+}

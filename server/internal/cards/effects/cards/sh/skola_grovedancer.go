@@ -27,7 +27,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}: Mill a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, SelfMills: 1},
 			Cost:    effects.ManaCost("{2}{G}"),
 			Effect:  effects.Do(effects.MillCards{N: 1}),
 		}},

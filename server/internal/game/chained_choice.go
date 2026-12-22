@@ -212,6 +212,9 @@ type ConfirmPrompt struct {
 	// AcceptDraws is PendingChoice.AcceptDraws (#6920): accepting draws
 	// that many cards for the chooser.
 	AcceptDraws int
+	// AcceptMills is PendingChoice.AcceptMills (#7175): accepting mills
+	// that many cards from the chooser's library.
+	AcceptMills int
 	// GuessShown is PendingChoice.GuessShown: a guess's answer, shown to
 	// a chooser who chooses the outcome (S82 S11-15).
 	GuessShown string

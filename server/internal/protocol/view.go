@@ -956,6 +956,11 @@ type PendingChoiceView struct {
 	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
 	// an opponent's per-draw punisher. Absent when none is declared.
 	AcceptDraws int `json:"accept_draws,omitempty"`
+	// AcceptMills is how many cards a "yes" mills from the chooser's own
+	// library, on a "you may mill" confirm (#7175: Cemetery Tampering's
+	// upkeep). A hint: a bot refuses a mill its library can't spare.
+	// Absent when none is declared.
+	AcceptMills int `json:"accept_mills,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -4059,9 +4064,10 @@ type CardView struct {
 	// empty.
 	ExiledIfItDies []string `json:"exiled_if_it_dies,omitempty"`
 	// ExiledWith is the instance ID of the permanent this card is "exiled
-	// with" (CR 607.2a): Mimic Vat's imprint. On a face-up card in exile
-	// whose exiling permanent is still the object that exiled it; omitted
-	// otherwise. Added in #7119.
+	// with" (CR 607.2a): Mimic Vat's imprint. On a card in exile that the
+	// viewer may look at, whose exiling permanent is still the object that
+	// exiled it; omitted otherwise. Added in #7119, on face-down cards in
+	// #6665.
 	ExiledWith string `json:"exiled_with,omitempty"`
 	// CantBeRegenerated is true for a permanent that can't be
 	// regenerated this turn (ADR 0108 §2 decision 5, CR 701.19c):
@@ -12614,6 +12620,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt {
 			v.AcceptDraws = c.AcceptDraws
 		}
+		// #7175: a "you may mill" says how many it mills.
+		if c.Kind == game.PendingChoiceConfirm {
+			v.AcceptMills = c.AcceptMills
+		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,
 		// which is what the Locked suffix means.
@@ -14928,15 +14938,17 @@ func applyFaceCastStampsFor(c *CardView, viewerID string, mine bool, playingFor 
 	c.Faces = faces
 }
 
-// stampExiledWith fills CardView.ExiledWith on the exile zone's face-up
-// cards. zone.Cards mirrors g.Exile.Cards by index. Caller holds g.mu.
+// stampExiledWith fills CardView.ExiledWith on the exile zone's cards. A
+// face-down card's is cleared for a seat that may not look at it
+// (redactCardForViewer). zone.Cards mirrors g.Exile.Cards by index. Caller
+// holds g.mu.
 func stampExiledWith(zone *ZoneView, g *game.Game) {
 	if g.Exile == nil || g.Battlefield == nil || len(zone.Cards) != len(g.Exile.Cards) {
 		return
 	}
 	for i := range g.Exile.Cards {
 		c := &g.Exile.Cards[i]
-		if c.ExiledWith.ID == uuid.Nil || c.FaceDown {
+		if c.ExiledWith.ID == uuid.Nil {
 			continue
 		}
 		for j := range g.Battlefield.Cards {
@@ -15074,7 +15086,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// card the same weak way `unimplemented` does. Cleared with the
 	// rest of the cost surface.
 	out.CastableHere = false
-	out.ExiledWith = "" // #7119: stamped on face-up cards only
+	out.ExiledWith = "" // #6665: for the seats that may look at it
 	out.ClosesOnPass = false
 	// #1389: a foretold card's price is its foretell cost, which names
 	// the card as loudly as its mana cost does.

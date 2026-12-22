@@ -54,6 +54,10 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	if p.cfg.VoidSelfTargetSacrifice && st.sacrificesOwnTarget(m) {
+		// self_target_sacrifice.go: the cost removes the only pick.
+		return -st.permanentValue(st.bf[decode[activateParams](m.Params).SourceCardID]), "its only target is the source its cost sacrifices"
+	}
 	if p.repeatsOwnStackItem(st, m) {
 		// #6750 (own_stack.go): the same activation is already on the
 		// stack.
@@ -66,6 +70,10 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v += p.lifeGainSaveValue(st, m)
 	// #7116 (commander_shield.go): so is a flash shield.
 	v += p.flashShieldValue(st, m)
+	// #7175 (self_mill.go): a row that mills the bot's own library short.
+	if p.selfMillShort(st, st.activationSelfMills(m)) {
+		return millCostDeclined, "its mill would leave the library too short (#7175)"
+	}
 	if m.Cost == nil {
 		return v, reason
 	}
@@ -358,6 +366,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 	case legal.KindCast:
 		v, reason := p.valueOfCast(st, m)
+		// #7061: the life the bot's own Teval charges for the spell
+		// (own_cast_life.go).
+		v, reason = p.chargeOwnCastLife(st, m, v, reason)
 		// #4324: haste that lets a fresh creature use its {T} ability
 		// (haste_tap.go).
 		if g := p.hasteTapGain(st, m); g > 0 {
@@ -438,6 +449,20 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.clampDrawValue(st, src, cp); ok {
 				return cv, "equip kills its host for the draws"
 			}
+			// #7146: not onto a creature it does not kill while a killing
+			// equip clears the bar (clamp_draws.go).
+			if cv, ok := p.clampSurvivorValue(st, src, cp, p.cfg.PassThreshold); ok {
+				if cv < v {
+					return cv, "equip onto a host it does not kill while another draws"
+				}
+			}
+		}
+		// #7150: a haste Equipment moved onto a summoning-sick creature
+		// is worth the attack it makes this turn (equip_haste.go).
+		if !across {
+			if hv, ok := p.equipHasteValue(st, src, cp); ok {
+				return hv, "equip haste onto a fresh attacker"
+			}
 		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
@@ -446,6 +471,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// the source makes nets nothing (untap_self.go).
 		if !across && src != nil && st.idleSelfUntap(src, cp) {
 			return idleEquipMove, "untap for no net mana"
+		}
+		// #7183: X can only be 0, and the row gives up its source
+		// (empty_activations.go).
+		if p.cfg.RefuseEmptyActivations && !across && zeroXGivesUpSource(src, rowAt(src, cp.AbilityIndex)) {
+			return emptyActivation, "activate: X is 0, so it only gives up its source"
 		}
 		// #7134: a row that untaps target lands is worth the mana it nets
 		// (untap_lands.go), not its picks as removal.
@@ -503,6 +533,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #7022: a steal from the opponent the attack kills this turn
+		// (owner_leaves.go).
+		if row := rowAt(src, cp.AbilityIndex); !across && row != nil && stealLabel(row.Label) && p.onlyDoomedSteals(st, rowTargets) {
+			return valueInResponse, "steal: it leaves with its owner this turn"
+		}
 		// #6715, #6763: "+X/+X or -X/-X" prices an opposing creature
 		// only when -X/-X kills it (target_outcomes.go).
 		if p.cfg.PriceTargetOutcomes && !across && src != nil {
@@ -537,11 +572,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
+		if !across && src != nil {
+			st.grantPay = grantPayOf(src, activatedRow(src, cp.AbilityIndex), cp.XValue)
+		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			return rowHarmful(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
+		st.grantPay = nil
 		targetV += benefitV + tapV + pmV
 		if pmPriced {
 			targetsPriced = true
@@ -549,6 +588,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
+			// #7081: a land put from the hand needs one there.
+			st.handLands(p.cfg, &ps, nil)
 			ps.targetsPriced = targetsPriced
 			// #6790: Greater Good draws the sacrificed creature's power.
 			st.countSacrificedDraws(&ps, cp.SacrificeIDs)
@@ -570,6 +611,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
+			// #7172 (fog_removal.go): a Fog creature against a lethal
+			// attack, blocks known or removal taking it first.
+			if p.fogBeforeRemoval(st, src, row) {
+				return shieldLethalSave, "fog: sacrificed to prevent a lethal attack's combat damage"
+			}
 			if answerOnly && len(st.view.StackItems) == 0 {
 				return valueInResponse, "defensive answer: nothing on the stack to answer"
 			}
@@ -628,6 +674,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					reason += " (ramp curve)"
 				}
 				curveRow = true
+			}
+			// #7081 (precon_rows.go): an Aura's "exile enchanted
+			// creature", worth the creature it is on.
+			if hv, why, ok := p.hostExileValue(st, src, row); ok {
+				if hv <= 0 {
+					return valueInResponse, why
+				}
+				if !purposed {
+					v, purposed = 0, true
+				}
+				v, reason = v+hv, why
 			}
 			// #5083: the +1/+1 counters the row puts on its own source
 			// (source_counter.go), in place of the flat ActivateBase.
@@ -741,6 +798,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// priced by the combat it changes, in place of the {X} proxy.
 			if bv, ok := p.teamBaseXValue(st, src, row, cp.XValue); ok {
 				v, reason, purposed = bv, "activate (team X/X)", true
+			}
+			// #6665, #7041: a free play from exile, a creature put onto the
+			// battlefield, a drain on a mode or a free cast off the library
+			// (unused_rows.go).
+			if sv, why, ok := p.unusedRowsValue(st, src, row, cp.Modes, st.openManaOf(st.me)-st.moveManaCost(m)); ok {
+				if sv <= 0 {
+					return valueInResponse, why
+				}
+				v, reason, purposed = sv, why, true
 			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
@@ -1097,6 +1163,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// permanent of the bot's (OwnPermanentTarget), and it does not make
 	// an untargeted spell a targeted one (SpellFloor).
 	targets := spellTargets(card, cp)
+	// #7022: a steal from the opponent the attack kills this turn
+	// (owner_leaves.go).
+	if card != nil && card.Purpose != nil && card.Purpose.Steals && p.onlyDoomedSteals(st, targets) {
+		return tapsNoneDeclined, "cast declined: what it steals leaves with its owner this turn"
+	}
 	// ADR 0126's amendment of 2026-10-08: a pick the cast's purpose
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
@@ -1145,6 +1216,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this cast names, so an overloaded Rift is a sweep and a
 		// hard-cast one is not.
 		ps := castPurpose(card, cp)
+		// #7081: a land put from the hand needs one there.
+		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
 		if p.cfg.CountSweeps && len(ps.sweeps) > 0 {
 			// #6703: a counted sweep at its count on this board, and the
@@ -1164,7 +1237,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if p.searchDecks(st, ps) {
 			return suicideValue, "cast declined: its search and landfall empty the library"
 		}
-		v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+		// #7155: an announced mode that pumps the team is worth what the
+		// pump does now, in place of the proxy (mode_team_pump.go).
+		if mv, ok := p.modeTeamPumpCastValue(st, card, cp); ok {
+			v += mv
+			reason = "cast team pump"
+		} else {
+			v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+		}
 		// #6594: a team pump on the card is worth the attack it makes
 		// this turn, and the kill (finisher.go).
 		finisherV, finisherWhy := p.finisherCastValue(st, card)
@@ -1230,7 +1310,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		switch {
 		case card.Unimplemented:
 			reason = "cast (unimplemented)"
-		case reason == "cast mana source":
+		case reason == "cast mana source", reason == "cast team pump":
 		case isCreature(card) || isPermanentSpell(card):
 			reason = "cast permanent"
 		case p.cfg.PriceSweeps && len(ps.sweeps) > 0:
@@ -1748,7 +1828,7 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// stack_doom.go: the stack already removes it.
 			return 0
 		}
-		if cfg.PriceCombatDoom && st.combatDoomed(c) {
+		if cfg.PriceCombatDoom && st.combatDoomedAtNothing(c, cfg.CombatDoomFreesAttackers) {
 			// #7099 (combat_doom.go): this combat already kills it.
 			return 0
 		}

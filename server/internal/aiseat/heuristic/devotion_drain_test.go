@@ -27,7 +27,7 @@ func noDevotionDrains() *heuristic.Policy {
 	return heuristic.NewWithConfig(cfg)
 }
 
-// The A 5008 sw window (judged-93bbde3d-1553-s3): the last opponent on
+// The A 5008 sw window (devotion-drain-93bbde3d-1553-s3): the last opponent on
 // 3, Vindictive Vampire ({3}{B}{B}) on the bot's battlefield, Gray
 // Merchant in hand. Its drain is 4 and the game; the bot recast Syr
 // Konrad instead.

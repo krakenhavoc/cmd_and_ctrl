@@ -1,5 +1,7 @@
 package game
 
+import "cmp"
+
 // purpose.go — ADR 0126 §6: a declared purpose for what a spell or an
 // ability does.
 //
@@ -115,12 +117,21 @@ type Purpose struct {
 	// Untap all lands you control". What it buys is the mana those lands
 	// make again this turn, so a reader prices it by what that mana casts.
 	UntapsLands bool
+	// SelfMills is set on an activated row whose effect mills its
+	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
+	// card." 1. Not a payoff, but cards the library loses, which a nearly
+	// empty library cannot spare. A mill paid as a cost is MoveCost.Mill.
+	SelfMills int
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
 	// Selfless Squire's "prevent all damage that would be dealt to you
 	// this turn", Haze Frog's Fog. `prevent` alone does not say so: most
 	// flash creatures that declare it prevent damage to something else, or
-	// only a few points of it.
+	// only a few points of it. #7169: also on a spell that does the same
+	// and declares something beside its defensive answers, so a reader
+	// still knows it for a fog: Take the Bait (`combat_grant`), Druid's
+	// Deliverance (`makes_blocker`), Comeuppance (`remove`), Peel Out (a
+	// token).
 	ShieldsController bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
@@ -171,6 +182,35 @@ type Purpose struct {
 	// −2 row turning a creature into a Treasure. Declared on the card, or
 	// on an activated row's purpose.
 	RemovesByExile bool
+	// Steals is set on an instant or sorcery that gives its controller
+	// control of its target permanent for good (#7022): Entrancing Melody,
+	// Blatant Thievery. The permanent leaves the game with its owner
+	// (CR 800.4a). Register sets it on an Aura that takes control of what
+	// it enchants. A steal until end of turn declares TargetPurpose.Threatens
+	// instead. Declared on the card only.
+	Steals bool
+	// ExilesHost is set on an activated row of an Aura that exiles the
+	// creature it enchants without targeting it (#7081): Redemption Arc's
+	// "{1}{W}: Exile enchanted creature." What it is worth is that
+	// creature. Declared on an activated row only.
+	ExilesHost bool
+	// FreeCastTop is set on a row that looks at the top cards of the
+	// library, one for each permanent its controller controls of the
+	// subtype it names, and lets them cast one of them free, at a mana
+	// value of FreeCastMaxManaValue or less (#7041): Perception Bobblehead
+	// is "Bobblehead" and 3.
+	FreeCastTop          string
+	FreeCastMaxManaValue int
+	// FreePlayExiled is set on an activated row (or its mode) that lets
+	// its controller play one exiled card free (#6665). It says which:
+	// FreePlayFromSource for the cards exiled with the row's own source
+	// (Lobelia, Defender of Bag End), else the counter on an opponent's
+	// exiled card (Dauthi Voidwalker's "void").
+	FreePlayExiled string
+	// PutsCreatureFromHandOrTop is set on an activated row that puts a
+	// creature card from its controller's hand or the top of their library
+	// onto the battlefield (#6665): Eladamri, Korvecdal.
+	PutsCreatureFromHandOrTop bool
 	// SurviveNeedsGift is set on a spell whose `survive` answer holds only
 	// when its gift was promised (#6789): Dawn's Truce's "if the gift was
 	// promised, permanents you control also gain indestructible". A
@@ -203,6 +243,11 @@ type Purpose struct {
 	// it fetches still enters tapped, which the reader cannot know
 	// before the search.
 	LandsUntapped int
+	// LandsFromHand says those Lands are put from its controller's own
+	// hand ("you may put a land card from your hand onto the
+	// battlefield", #7081): Growth Spiral. It is worth nothing to a hand
+	// with no land to spare. Refused without Lands.
+	LandsFromHand bool
 	// Tutors is how many cards it searches out to its controller's
 	// hand or to the top of their library: Demonic Tutor 1, Vampiric
 	// Tutor 1, Cultivate's land to hand 1.
@@ -381,6 +426,11 @@ type Purpose struct {
 	// on the creature whose entering fired it (#6595): Tribute to the
 	// World Tree 2. Refused unless Fires is creature_enters.
 	EnteringCounters int
+	// EnteringDamage is the damage a creature_enters row's source deals
+	// to the creature whose entering fired it (#7183): Marauding Raptor
+	// 2. A creature token of that toughness or less dies on entry.
+	// Refused unless Fires is creature_enters.
+	EnteringDamage int
 	// DrawsAtPower splits a creature_enters row into two branches by the
 	// entering creature's power (#6595): its Draws are drawn for a
 	// creature with at least this power, and its EnteringCounters are
@@ -749,6 +799,13 @@ type Purpose struct {
 	// stay, but the bot reads them for the swing they join. Empty is
 	// every creature.
 	TeamPumpSubtype string
+	// TeamPumpExceptSubtype limits TeamPump to the creatures its
+	// controller controls WITHOUT this creature subtype (#7155): Return
+	// of the Wildspeaker's "Non-Human creatures you control get +3/+3
+	// until end of turn" is TeamPump {Power: 3, Toughness: 3} with
+	// "Human". Empty is every creature. Refused without a TeamPump, and
+	// beside a TeamPumpSubtype.
+	TeamPumpExceptSubtype string
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has
@@ -1105,6 +1162,11 @@ type TargetPurpose struct {
 	// "creature" (Scavenging Ooze). Declared only beside Exiles; empty
 	// when the exile grows nothing.
 	ExileGrows string
+	// ExileCounterAt is the mana value an exiled pick must reach for the
+	// effect to put a +1/+1 counter on the token it makes (#6763):
+	// Summoner's Sending's Spirit, 4. Declared only beside Exiles; zero
+	// when the pick's mana value changes nothing.
+	ExileCounterAt int
 	// UntilEndOfTurn says which way a change the clause makes to the
 	// target PERMANENT cuts for that permanent's controller, when the
 	// whole change ends with the turn (#4302). "Another target creature
@@ -1216,6 +1278,10 @@ type TargetPurpose struct {
 	ToHand bool
 }
 
+// FreePlayFromSource is Purpose.FreePlayExiled for the cards exiled with
+// the row's own source.
+const FreePlayFromSource = "source"
+
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
 // which way a change cuts for the target's controller (#4302, #6757).
 type TargetEffect string
@@ -1278,7 +1344,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 // IsZero reports whether the entry says nothing about its target.
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
-		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
+		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
 		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.ToHand
 }
 
@@ -1438,6 +1504,18 @@ type LandfallPayoff struct {
 	TeamCounters int
 	// TeamSubtype is the creature subtype TeamCounters reaches ("Plant").
 	TeamSubtype string
+	// DoublesCounters: it doubles the +1/+1 counters on its source
+	// (#7135): Mossborn Hydra. What one land pays is the counters its
+	// source has then, which no printed amount says.
+	DoublesCounters bool
+	// Cost is the generic mana its controller may pay for each payout,
+	// "you may pay {2}. If you do" (#7135): Seer's Sundial 2. The payout
+	// is had only when the mana is there; declining costs nothing.
+	Cost int
+	// LandSubtype is the land subtype a land must have to trigger the
+	// row, "whenever a Forest you control enters" (#7135): Titania,
+	// Nature's Force "Forest". Empty for any land. Landfall rows only.
+	LandSubtype string
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -1789,6 +1867,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
+		SelfMills:                   p.SelfMills + o.SelfMills,
 		ShieldsController:           p.ShieldsController || o.ShieldsController,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
@@ -1797,6 +1876,13 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
+		Steals:                      p.Steals || o.Steals,
+		ExilesHost:                  p.ExilesHost || o.ExilesHost,
+		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
+		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
+		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
+		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
+		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
@@ -1844,10 +1930,12 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
+	out.EnteringDamage = p.EnteringDamage
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
+		out.EnteringDamage = o.EnteringDamage
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

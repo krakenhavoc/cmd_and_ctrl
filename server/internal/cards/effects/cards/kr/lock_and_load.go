@@ -22,7 +22,7 @@ func init() {
 		OracleID:       "9355db6e-d8eb-43be-9c1d-04f1806dc366",
 		Name:           "Lock and Load",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Draws: 1},
+		Purpose:        game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		SpecialActions: []game.SpecialAction{effects.Plot("{3}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			others := max(0, ctx.Game.CastTallyFor(item.Controller).InstantSorcery-1)
