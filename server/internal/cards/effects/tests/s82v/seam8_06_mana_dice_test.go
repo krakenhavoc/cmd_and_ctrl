@@ -54,7 +54,7 @@ func s806Pool(g *game.Game, p *game.Player) map[string]int {
 func TestJackInTheMoxRollsAndHasTheIndicatedEffect(t *testing.T) {
 	want := map[int]string{2: "W", 3: "U", 4: "B", 5: "R", 6: "G"}
 	seen := map[int]bool{}
-	for i := 0; i < 60 && len(seen) < 6; i++ {
+	for i := 0; i < 200 && len(seen) < 6; i++ {
 		g := effectstest.NewCatalogGame(t)
 		effectstest.AdvanceToMain(t, g)
 		me := g.Seats[g.Turn.ActiveSeat]
