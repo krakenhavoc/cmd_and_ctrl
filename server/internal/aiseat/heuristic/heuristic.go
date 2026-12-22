@@ -1886,6 +1886,19 @@ type Config struct {
 	// the loot can throw away the creature the bot could have cast first.
 	// On in DefaultConfig; off in BaselineConfig.
 	CastBeforeLoot bool
+	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
+	// an instant removal card the window holds for an opponent's turn
+	// what its best held cast is worth, not its flat card value
+	// (discard_held.go, #7177). On in DefaultConfig (it needs
+	// KeepBestPick, which notes the held casts); off in BaselineConfig
+	// and the arena's `heuristic-discardsheld`.
+	DiscardKeepsHeldPick bool
+	// VoidSelfTargetSacrifice prices an activation whose cost sacrifices
+	// its source, with that source as its only pick, at minus the
+	// source: the ability cannot resolve (self_target_sacrifice.go,
+	// #7182). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-selftargetsac`.
+	VoidSelfTargetSacrifice bool
 	// PricePhaseOut prices a pick a row phases out (TargetPurpose.
 	// PhasesOut: Teferi, Master of Time's −3) as the turns it is gone,
 	// not as removal (phase_out.go, #6788). Off, the arena's
@@ -3162,6 +3175,13 @@ type Config struct {
 	// (attack_open_seat.go, #6609). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-attackblocked`.
 	AttackOpenSeats bool
+	// OwedJoinsKill sends an attacker a requirement forces into combat
+	// (Goblin Rabblemaster's Goblins) at a seat the bot has already
+	// declared a killing swing at, before the seat its ordinary price
+	// prefers (attack_open_seat.go's killUnderway, #7176). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-owedelsewhere`.
+	OwedJoinsKill bool
 	// AttackKeepsBlockers charges an attacker without vigilance what it
 	// is worth on defence until the bot's next untap (crack_back.go,
 	// #6608): the crack-back's cost on the life curve with it tapped
@@ -3956,7 +3976,11 @@ func DefaultConfig() Config {
 		HoldNinjas: true,
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
-		PricePhaseOut:  true,
+		// #7177: a held removal card is no free discard.
+		DiscardKeepsHeldPick: true,
+		// #7182: Seal of Cleansing is not sacrificed at itself.
+		VoidSelfTargetSacrifice: true,
+		PricePhaseOut:           true,
 		// #6758, #6667: a copy is priced by what it does.
 		PriceCopies: true,
 		// #6879: a swap before damage has no later window.
@@ -4387,6 +4411,7 @@ func DefaultConfig() Config {
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
 		AttackOpenSeats: true,
+		OwedJoinsKill:   true,
 		// #6608: an attacker is worth what it blocks next turn.
 		AttackKeepsBlockers: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
@@ -4655,6 +4680,7 @@ func BaselineConfig() Config {
 	c.RaceSparesFreeKills = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
+	c.OwedJoinsKill = false
 	c.AttackKeepsBlockers = false
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
@@ -4865,6 +4891,8 @@ func BaselineConfig() Config {
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.CastBeforeLoot = false
+	c.DiscardKeepsHeldPick = false
+	c.VoidSelfTargetSacrifice = false
 	c.PricePhaseOut = false
 	c.PriceCopies = false
 	c.SurviveSavesByThreat = false

@@ -1979,6 +1979,12 @@ more. The enumerator offers one payment per combination of cards, so
 the bot pays with the cheapest. Unexpected Windfall discarding a spare
 land is cast. Discarding the only land in hand early, it is not.
 
+With `DiscardKeepsHeldPick` (on, #7177), a removal card the window holds
+for an opponent's turn (`hold_removal.go`) costs at least its best held
+cast (`held_pick.go`'s `heldPickBest`) when a cost would discard it. A
+held Lightning Strike at a 3/3 is not pitched to Windfall at its flat
+0.60. `heuristic-discardsheld` seats today's heuristic with it off.
+
 A triggered row can declare a `discard_payoff`. Mary Read and Anne
 Bonny makes a Treasure for each Island, Pirate or Vehicle discarded,
 and Marauding Mako takes a +1/+1 counter for any card. With
@@ -5485,6 +5491,15 @@ its board value. Burnished Hart is a creature and keeps `PriceRampCurve`'s
 rules. `BaselineConfig()` turns it off; `heuristic-keeponeshots` seats
 today's heuristic without it.
 
+**Not at itself (#7182).** Targets are chosen before costs are paid, so
+Seal of Cleansing's "Sacrifice this enchantment: Destroy target artifact
+or enchantment" is offered with the Seal as its pick. Once the cost is
+paid that pick is gone, and the ability does not resolve (CR 608.2b).
+With `Config.VoidSelfTargetSacrifice` (on, `self_target_sacrifice.go`) a
+sacrifice-this activation whose only pick is its own source is priced at
+minus the source, never above a pass. `heuristic-selftargetsac` seats
+today's heuristic with it off.
+
 ### A plus loyalty ability in the end step (#6681, S75)
 
 A loyalty ability may be activated once per turn (CR 606.3), so the
@@ -8675,6 +8690,15 @@ at the seat the attack price likes best (`owedAttack`), not the first
 one listed. `BaselineConfig()` turns it off; `heuristic-attackblocked`
 seats today's heuristic with it off. The measurement is in
 [bot-testing.md](bot-testing.md#attacks-at-an-open-seat-6609-s75).
+
+**An owed attacker joins the kill (#7176).** With `Config.OwedJoinsKill`
+(on), that owed attack goes first at a seat where the bot has already
+declared attackers and the whole swing kills it (`killUnderway`). The
+all-in trim leaves such a creature out of a kill that does not need it,
+but it has to attack anyway, so it adds its damage and its attack
+triggers as margin against the blocks. With no kill under way it is
+priced as before. `heuristic-owedelsewhere` seats today's heuristic with
+it off.
 
 **A runaway leader (#6985).** On #3615 round 13's 3-seat tables the bot
 spent its attack on a trailing seat, killing no one, while one opponent

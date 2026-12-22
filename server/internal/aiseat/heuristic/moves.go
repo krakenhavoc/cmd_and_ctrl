@@ -54,6 +54,10 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	if p.cfg.VoidSelfTargetSacrifice && st.sacrificesOwnTarget(m) {
+		// self_target_sacrifice.go: the cost removes the only pick.
+		return -st.permanentValue(st.bf[decode[activateParams](m.Params).SourceCardID]), "its only target is the source its cost sacrifices"
+	}
 	if p.repeatsOwnStackItem(st, m) {
 		// #6750 (own_stack.go): the same activation is already on the
 		// stack.

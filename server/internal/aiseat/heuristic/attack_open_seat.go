@@ -81,7 +81,8 @@ func (p *Policy) owedAttack(st *state, moves []legal.Move) int {
 	if !p.cfg.AttackOpenSeats {
 		return -1
 	}
-	best, bestVal := -1, 0.0
+	best, bestVal, bestKill := -1, 0.0, false
+	kills := map[string]bool{}
 	for i := range moves {
 		if !moves[i].AlwaysLegal || !plainAttack(moves[i]) {
 			continue
@@ -96,11 +97,41 @@ func (p *Policy) owedAttack(st *state, moves []legal.Move) int {
 		if def.CantLoseLife || def.Life <= 0 {
 			v -= float64(combatPower(atk)) * p.cfg.DamageToOpponent
 		}
-		if best < 0 || v > bestVal {
-			best, bestVal = i, v
+		kill := false
+		if p.cfg.OwedJoinsKill {
+			k, seen := kills[ap.Target]
+			if !seen {
+				k = p.killUnderway(st, def)
+				kills[ap.Target] = k
+			}
+			kill = k
 		}
+		switch {
+		case best < 0, kill && !bestKill:
+		case kill == bestKill && v > bestVal:
+		default:
+			continue
+		}
+		best, bestVal, bestKill = i, v, kill
 	}
 	return best
+}
+
+// killUnderway reports whether the bot has already declared attackers at
+// def and the whole swing there kills it (Config.OwedJoinsKill, #7176): an attacker a requirement forces into combat costs nothing
+// at home, so it joins that kill as margin against the blocks and the
+// attack triggers (Hellrider's) it adds, rather than going at the seat
+// its ordinary price prefers. In 151012 B turn 7 (M1) the Goblin owed
+// by Goblin Rabblemaster went at a seat on 12 while the all-in left its
+// target on 3.
+func (p *Policy) killUnderway(st *state, def *SeatEval) bool {
+	if def.Life <= 0 || def.CantLoseLife || def.NoDamage {
+		return false
+	}
+	if n, _ := declaredAgainst(st, def.ID, false); n == 0 {
+		return false
+	}
+	return p.lethalPush(st, def)
 }
 
 // openSeatsFirst reorders the seats the attrition plan tries

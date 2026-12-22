@@ -1251,6 +1251,33 @@ const VariantFullAuraHost = "fullaurahost"
 // FullAuraHostContestant is an arena name only.
 const FullAuraHostContestant = string(tiers.Heuristic) + "-" + VariantFullAuraHost
 
+// VariantOwedElsewhere sends an attacker a requirement forces into
+// combat at the seat its ordinary price prefers even while the bot's
+// declared swing kills another seat, as before #7176
+// (Config.OwedJoinsKill false), seated as `heuristic-owedelsewhere`.
+const VariantOwedElsewhere = "owedelsewhere"
+
+// OwedElsewhereContestant is an arena name only.
+const OwedElsewhereContestant = string(tiers.Heuristic) + "-" + VariantOwedElsewhere
+
+// VariantDiscardsHeld prices a spell's additional-cost discard of a
+// removal card held for an opponent's turn at its flat card value, as
+// before #7177 (Config.DiscardKeepsHeldPick false), seated as
+// `heuristic-discardsheld`.
+const VariantDiscardsHeld = "discardsheld"
+
+// DiscardsHeldContestant is an arena name only.
+const DiscardsHeldContestant = string(tiers.Heuristic) + "-" + VariantDiscardsHeld
+
+// VariantSelfTargetSac prices a sacrifice-this activation aimed at its
+// own source like any other pick, as before #7182
+// (Config.VoidSelfTargetSacrifice false), seated as
+// `heuristic-selftargetsac`.
+const VariantSelfTargetSac = "selftargetsac"
+
+// SelfTargetSacContestant is an arena name only.
+const SelfTargetSacContestant = string(tiers.Heuristic) + "-" + VariantSelfTargetSac
+
 // VariantPushBiggest is today's heuristic crediting an attacker in the
 // all-in push with all the damage it adds, so its biggest attacker goes
 // at the seat that needs the least, as before #6773
@@ -3495,6 +3522,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFirstStrikeCounters}, nil
 	case FullAuraHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullAuraHost}, nil
+	case OwedElsewhereContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwedElsewhere}, nil
+	case DiscardsHeldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDiscardsHeld}, nil
+	case SelfTargetSacContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSelfTargetSac}, nil
 	case PushBiggestContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPushBiggest}, nil
 	case NoLethalSearchContestant:
@@ -4335,6 +4368,8 @@ func knownVariant(v string) bool {
 	case VariantNoEngines6:
 		return true
 	case VariantFullAuraHost:
+		return true
+	case VariantOwedElsewhere, VariantDiscardsHeld, VariantSelfTargetSac:
 		return true
 	case VariantPushBiggest:
 		return true
@@ -5572,6 +5607,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFullAuraHost:
 		h := heuristic.DefaultConfig()
 		h.ShareAuraBenefit = false
+		opt.Heuristic = &h
+	case VariantOwedElsewhere:
+		h := heuristic.DefaultConfig()
+		h.OwedJoinsKill = false
+		opt.Heuristic = &h
+	case VariantDiscardsHeld:
+		h := heuristic.DefaultConfig()
+		h.DiscardKeepsHeldPick = false
+		opt.Heuristic = &h
+	case VariantSelfTargetSac:
+		h := heuristic.DefaultConfig()
+		h.VoidSelfTargetSacrifice = false
 		opt.Heuristic = &h
 	case VariantPushBiggest:
 		h := heuristic.DefaultConfig()
