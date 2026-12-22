@@ -505,3 +505,33 @@ func TestCombatFogsDeclarePrevent(t *testing.T) {
 		}
 	}
 }
+
+// TestFullShieldsDeclareShieldsController: every instant that keeps
+// combat damage from killing its caster but declares something beside
+// its defensive answers declares ShieldsController, so the heuristic's
+// shield price still sees it (#7169: Take the Bait, held through a
+// lethal attack at survive1's seed 154501, round 12).
+func TestFullShieldsDeclareShieldsController(t *testing.T) {
+	for _, c := range []struct{ name, oracle string }{
+		{"Take the Bait", "5d39cce9-afa1-422a-8e6c-8f50c710a681"},
+		{"Illusionist's Gambit", "333745d9-e930-439b-94d6-3aeea2877f69"},
+		{"Druid's Deliverance", "fde7645a-5f02-4d5f-b38c-8390f325899e"},
+		{"Arachnogenesis", "b655bee5-52d3-467e-b16c-cfc2edf2b1a1"},
+		{"Galadhrim Ambush", "3b22d21f-e19a-40df-840b-a2b7f11f79c2"},
+		{"Inkshield", "da93264e-4e04-401a-9809-e4e1056cf604"},
+		{"Comeuppance", "01f29158-2dc9-4b9d-b726-add5d3fd5782"},
+		{"Channel Harm", "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc"},
+		{"Judgment of Alexander", "eb226c0d-a71b-4f9c-9fce-47d61dcfa8f8"},
+		{"Peel Out", "39b29539-ea4a-4a16-ac83-adf648918366"},
+		{"Jaheira's Respite", "1c19b04d-b307-4f70-b89e-af306374b9db"},
+	} {
+		spec, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s: not registered", c.name)
+			continue
+		}
+		if spec.Purpose.Answers&game.AnswerPrevent == 0 || !spec.Purpose.ShieldsController {
+			t.Errorf("%s declares %+v, want prevent and ShieldsController", c.name, spec.Purpose)
+		}
+	}
+}

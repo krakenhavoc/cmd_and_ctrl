@@ -251,6 +251,15 @@ type Config struct {
 	// value. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noholdup`.
 	PriceShieldSaves bool
+	// ShieldsWithExtras prices a spell that declares `prevent` and
+	// ShieldsController as a shield against the combat damage coming at
+	// the bot, whatever else it declares (shield_save.go, #7169): Take the
+	// Bait's `combat_grant`, Druid's Deliverance's `makes_blocker`, Peel
+	// Out's token. Off, the arena's `heuristic-pureshields`, only a spell
+	// that declares nothing but defensive answers is a shield, and Take
+	// the Bait was held through the attack that killed the bot. On in
+	// DefaultConfig; off in BaselineConfig.
+	ShieldsWithExtras bool
 	// HoldUpMana keeps mana open in the bot's own main phase for an
 	// instant in hand when what that instant is expected to be worth on
 	// the opponents' turns beats what the mana would develop now
@@ -4166,7 +4175,9 @@ func DefaultConfig() Config {
 		// #6596: a shield is priced by its save, and the main phase keeps
 		// mana open for an instant worth more on the opponents' turns.
 		PriceShieldSaves: true,
-		HoldUpMana:       true,
+		// #7169: a fog that does something else too.
+		ShieldsWithExtras: true,
+		HoldUpMana:        true,
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
@@ -4968,6 +4979,7 @@ func BaselineConfig() Config {
 	c.HoldRemovalThroughStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
+	c.ShieldsWithExtras = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.EndStepDrawLadder = false

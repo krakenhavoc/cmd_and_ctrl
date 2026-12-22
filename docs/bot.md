@@ -5131,6 +5131,20 @@ step before the bot's turn no longer casts it as leftover mana. Teferi's
 Protection declares `prevent` since #6596: protection from everything
 prevents all damage to its controller.
 
+**A fog that does something else is a shield too** (#7169,
+`Config.ShieldsWithExtras`, on). A spell that also declares
+`combat_grant`, `makes_blocker`, `remove` or a payoff failed
+`defensiveAnswerOnly`, so it kept the flat cast price: at 16 life against
+23 flying damage mkc-blame-game held Take the Bait through combat and died
+(survive1, seed 154501, round 12). An untargeted, non-permanent spell that
+declares `prevent` and `shields_controller` (`Purpose.ShieldsController`)
+now takes the shield price against the combat damage coming at the bot,
+and is held up for it like any shield. Eleven catalog fogs declare it:
+Take the Bait, Illusionist's Gambit, Druid's Deliverance, Arachnogenesis,
+Galadhrim Ambush, Inkshield, Comeuppance, Channel Harm, Judgment of
+Alexander, Peel Out and Jaheira's Respite (`TestFullShieldsDeclareShieldsController`).
+`heuristic-pureshields` seats today's heuristic without it.
+
 `BaselineConfig()` turns both off; `heuristic-noholdup` seats today's
 heuristic without them. The measurement is in
 [bot-testing.md](bot-testing.md#mana-held-up-for-an-instant-6596-s75).

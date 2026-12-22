@@ -83,7 +83,9 @@ type PurposeView struct {
 	// controller controls (#6713, Beledros Witherbloom).
 	UntapsLands bool `json:"untaps_lands,omitempty"`
 	// ShieldsController: a flash permanent that keeps combat damage from
-	// killing its controller the turn it enters (#7116, Selfless Squire).
+	// killing its controller the turn it enters (#7116, Selfless Squire),
+	// or a spell that does and declares more than a fog (#7169, Take the
+	// Bait).
 	ShieldsController bool `json:"shields_controller,omitempty"`
 	// StripsProtection: an activated row that takes hexproof,
 	// indestructible or shroud from the opponents' permanents until end

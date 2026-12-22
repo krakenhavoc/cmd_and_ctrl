@@ -496,7 +496,7 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: pick})
 				}
 			}
-		case isShieldSpell(card, cp) && card.Modes == nil:
+		case p.shieldSpell(card, cp) && card.Modes == nil:
 			if v, c := p.shieldHoldValue(st); v > 0 {
 				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
 			}

@@ -2700,6 +2700,15 @@ const VariantWardFloor = "wardfloor"
 // WardFloorContestant is an arena name only.
 const WardFloorContestant = string(tiers.Heuristic) + "-" + VariantWardFloor
 
+// VariantPureShields is today's heuristic pricing as a shield only a spell
+// that declares nothing but defensive answers, so Take the Bait and Druid's
+// Deliverance keep the flat cast price (Config.ShieldsWithExtras false),
+// seated as `heuristic-pureshields` (#7169).
+const VariantPureShields = "pureshields"
+
+// PureShieldsContestant is an arena name only.
+const PureShieldsContestant = string(tiers.Heuristic) + "-" + VariantPureShields
+
 // VariantFlatOwnPicks is today's heuristic pricing a trigger's pick among its own creatures flat, the first listed winning, as before #6895 (Config.PriceOwnPickGain false), seated as `heuristic-flatownpicks`.
 const VariantFlatOwnPicks = "flatownpicks"
 
@@ -3168,6 +3177,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-flatdefenders` (#6897) is one too.
 // `heuristic-ignoreward` (#6896) is one too.
 // `heuristic-wardfloor` (#7168) is one too.
+// `heuristic-pureshields` (#7169) is one too.
 // `heuristic-flatownpicks` (#6895) is one too.
 // `heuristic-noopenfree` (#6795) is one too.
 // `heuristic-nobounceoff` (#6795) is one too.
@@ -3847,6 +3857,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIgnoreWard}, nil
 	case WardFloorContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWardFloor}, nil
+	case PureShieldsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPureShields}, nil
 	case FlatOwnPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatOwnPicks}, nil
 	case OwnSeatFirstContestant:
@@ -4437,6 +4449,8 @@ func knownVariant(v string) bool {
 	case VariantIgnoreWard:
 		return true
 	case VariantWardFloor:
+		return true
+	case VariantPureShields:
 		return true
 	case VariantFlatOwnPicks:
 		return true
@@ -6194,6 +6208,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantWardFloor:
 		h := heuristic.DefaultConfig()
 		h.WardPaysToSurvive = false
+		opt.Heuristic = &h
+	case VariantPureShields:
+		h := heuristic.DefaultConfig()
+		h.ShieldsWithExtras = false
 		opt.Heuristic = &h
 	case VariantFlatOwnPicks:
 		h := heuristic.DefaultConfig()
