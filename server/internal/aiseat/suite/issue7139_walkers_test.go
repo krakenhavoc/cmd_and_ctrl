@@ -13,10 +13,7 @@ import (
 // (Config.BlockKeepsWalkerAlive). Each is missed with its switch off;
 // blocks1-keep-windgrace-s0 is Config.BlockSavesWalkers' own case.
 func TestBlocks7139Positions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	alive := func(c *heuristic.Config) { c.BlockKeepsWalkerAlive = false }
 	off := map[string]func(*heuristic.Config){
 		"judged-ff83211e-1056-s1":   alive,

@@ -16,10 +16,7 @@ import (
 // dies into two Wurms (BlockPricesDeathTokens); and Supreme Verdict takes
 // the Rabbits next turn (BlockBeforeOwnSweep).
 func TestBlocks7140Positions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	off := map[string]func(*heuristic.Config){
 		"blocks2-spend-adeline-s0":     func(c *heuristic.Config) { c.BlockSpendsCheapest = false },
 		"blocks2-spend-menace-pair-s0": func(c *heuristic.Config) { c.BlockSpendsCheapest = false },

@@ -17,10 +17,7 @@ import (
 // `returns: {face_down: 1}` declaration, as a live view does. Without
 // the switch the kill search calls Reality Shift lethal and casts it.
 func TestRealityShiftsManifestStillBlocks(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-554ab998-1244-s0" {
