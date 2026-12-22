@@ -941,6 +941,17 @@ type Config struct {
 	// zero value, the baseline and the arena's `heuristic-tappedfetch`)
 	// prices both alike.
 	SearchUntappedLands bool
+	// SearchLandFit (#7184, search_entry.go) refines SearchUntappedLands
+	// for two more shapes: a searched land that asks for life to enter
+	// untapped (a shockland's land_entry "pay_life") costs the cheaper of
+	// that life and the tapped gap, so Underground Sea is taken over
+	// Watery Grave; and a land's unlock bonus also counts what it makes
+	// castable at the bot's next main phase (every source untapped, the
+	// commander included), so a basic for a colour this turn's tapped
+	// lands lack no longer beats the one the hand still needs. Off (the
+	// baseline and the arena's `heuristic-searchlandflat`) prices both as
+	// before.
+	SearchLandFit bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -3984,6 +3995,9 @@ func DefaultConfig() Config {
 		PricePlayFreePicks: true,
 		// #7147: a hideaway hides its best free play.
 		PriceHideawayPicks: true,
+		// #7184: a searched shockland pays for its life, and a searched
+		// basic counts next turn's casts.
+		SearchLandFit: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4845,6 +4859,7 @@ func BaselineConfig() Config {
 	c.PriceRedirectChoices = false
 	c.PricePlayFreePicks = false
 	c.PriceHideawayPicks = false
+	c.SearchLandFit = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

@@ -1582,6 +1582,12 @@ const VariantTappedFetch = "tappedfetch"
 // TappedFetchContestant is an arena name only.
 const TappedFetchContestant = string(tiers.Heuristic) + "-" + VariantTappedFetch
 
+// VariantSearchLandFlat is today's heuristic pricing a searched shockland like an untapped dual and a searched land's unlock by this turn's mana only, as before #7184 (Config.SearchLandFit false), seated as `heuristic-searchlandflat`.
+const VariantSearchLandFlat = "searchlandflat"
+
+// SearchLandFlatContestant is an arena name only.
+const SearchLandFlatContestant = string(tiers.Heuristic) + "-" + VariantSearchLandFlat
+
 // VariantNoWide is today's heuristic pricing attackers one at a time only, without a swing wider than the defender's blockers, as before #6640 (Config.AttackWide false), seated as `heuristic-nowide`.
 const VariantNoWide = "nowide"
 
@@ -3495,6 +3501,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWide}, nil
 	case TappedFetchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTappedFetch}, nil
+	case SearchLandFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchLandFlat}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case KeepDoomedCountersContestant:
@@ -4217,6 +4225,8 @@ func knownVariant(v string) bool {
 	case VariantNoWide:
 		return true
 	case VariantTappedFetch:
+		return true
+	case VariantSearchLandFlat:
 		return true
 	case VariantPaysUpkeep:
 		return true
@@ -5584,6 +5594,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTappedFetch:
 		h := heuristic.DefaultConfig()
 		h.SearchUntappedLands = false
+		opt.Heuristic = &h
+	case VariantSearchLandFlat:
+		h := heuristic.DefaultConfig()
+		h.SearchLandFit = false
 		opt.Heuristic = &h
 	case VariantNoWide:
 		h := heuristic.DefaultConfig()
