@@ -14176,3 +14176,28 @@ The games cannot tell the fix from noise: an opponent's shroud equip with
 removal in hand and the target on the stack is a rare window. The change is
 kept because it removes a clearly wrong decision with no regression in the
 suite or the games.
+
+### A haste Equipment stays on the fresh creature it hastes (#7342)
+
+`Config.EquipKeepsFreshHaste` (`equip_move.go`) reads a move of a haste
+Equipment off a creature that entered this turn, before the attack, onto
+one that did not as idle (see
+[bot.md](bot.md#a-haste-equipment-stays-on-the-fresh-creature-it-hastes-7342-s75)).
+Off, as the arena's `heuristic-equipleavesfresh`, Swiftfoot Boots went
+back and forth between Archmage Emeritus and Liberator five times
+(`judged-cfe6fd3e-2720-s3`). With it the bot passes, the window leaves
+`known-misses.txt`, and no other position changes: 1492 of 1770 with
+judged33-1's switch. Neither `feat/bot-r11-equip2-2` (#7207) nor
+`feat/bot-r11-judged30-2` (#7301) changes this pick.
+`TestBootsStayOnTheCreatureTheyHaste` pins the window with the switch on
+and off, and `TestHostNeedsHasteReadsTheBoard` the host and target it reads.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-equipleavesfresh`, two tables with haste Equipment: azorius-counters, wubrg-dragons, group-hug, blc-squirreled-away; azorius-counters, atraxa-superfriends, gruul-counters, boros-voltron; both seatings, rotated | 863200–863215, 863300–863315 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
+| `boteval strength --tables precon` against the pin, with both judged33 switches | 864000–864003 | 48 | 29 / 19, 60.4% (46.3–73.0), Elo +73; pairs 7 / 2 / 15 split |
+| the same deals without this switch (`--current heuristic-equipleavesfresh`) | 864000–864003 | 48 | identical: every game the same winner on the same turn |
+
+The games cannot tell the fix from noise. It is kept because it removes a
+loop that spends the bot's mana for nothing, with no regression in the
+suite or the games.
