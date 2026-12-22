@@ -2336,6 +2336,49 @@ again.
 `TestAnswersNowBenthicBiomancerAdaptAtHome` (internal/legal) fail without
 the change. Server-side only; the heuristic prices adapt rows by their
 label first (`adaptValue`), so the declarations move no bot decision.
+### Amendment of 2026-12-22 (#7229): an opponent's harmless item doesn't bring the saving rows back before blocks
+
+**Problem.** The #7111 and #7166 amendments kept one case in declare
+attackers: any opponent's item on the stack matched `sac_outlet`,
+`survive`, `protect` and `prevent` through the combat, whatever the item
+did. In four-player games attack triggers are everywhere (a token, a
+land, a Treasure, a card drawn), and each one stopped every player in the
+fight for a sacrifice outlet or a shield before anything could be
+blocked. In the pass10 games (144 four-player precon games) 74 matched
+stops where the heuristic did nothing were held only by saving rows this
+way (Riot Control 17, Master of Dark Rites 16, Woe Strider 14).
+
+**Decision (owner, 2026-12-22).** In declare attackers the combat itself
+never matches the four kinds (`beforeBlocksIdle` in `readCombat`),
+whatever is on the stack. An opponent's item still matches them by what
+it threatens: a target of yours or you, an untargeted instant or sorcery
+that could reach you, an ability that declares a sweep or an edict.
+Unchanged: `pump`, `combat_grant`, `animate`, `makes_blocker`, owner
+answer 4 (a "Sacrifice this creature: …" row on its own attacker), and
+the declare blockers and first-strike damage steps. This replaces the
+"item on the stack" sentence of #7111's decision and the "whatever it
+does" sentence of #7166's.
+
+**Annihilator is not harmless.** The combat used to cover attack triggers
+that make the defending player sacrifice and that no declaration named.
+They are read as threats now, in every step: the annihilator keyword,
+which has no catalog row, by its stack item, for the defending player
+alone (CR 702.86a, `StackItem.AnnihilatorSacrificeOf`), and annihilator X
+(Ulamog, the Defiler), Kozilek, Compleated, Kibo and the Witch-king by
+declaring the edict on their rows.
+
+**Given up.** A sacrifice or a shield before blocks in answer to a
+trigger that threatens nothing by its declaration. An opponent's ability
+that reaches you without a target and declares neither a sweep nor an
+edict no longer stops you there, as it already didn't in any other step.
+The declare blockers step offers the play again, and a pinned stop holds
+declare attackers (§5).
+
+**Tests.** `TestAnswersNowByKind`'s "with the attacker's trigger on the
+stack" and "with your own trigger over an opponent's" cases
+(internal/legal) fail without the change; "with the attacker's trigger
+aimed at your creature" and "with an opponent's Murder on your attacker"
+pin what still matches. Server-side only.
 
 ## Context
 

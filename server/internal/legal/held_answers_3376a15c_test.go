@@ -259,7 +259,7 @@ func heldFrames3376(t *testing.T) []heldFrame {
 		rcUpkeep       = "an opponent's upkeep (restrict)"
 		rcNoSpell      = "no opponent's spell on the stack and not an opponent's upkeep; nothing targets the Captain, which is not in combat"
 		fmNoThreat     = "nothing threatens the seat or its permanents, and no combat involves it"
-		fmAttacked     = "a creature attacks the seat (a combat that involves you)"
+		fmHarmless     = "a creature attacks the seat, and the trigger threatens nothing of the seat's: survive waits for declare blockers (#7229)"
 		fmAtMother     = "an opponent's trigger targets Mother of Runes, a permanent of the seat's"
 		fmAtSeat       = "the trigger targets the seat itself, which protect, prevent and sac_outlet answer and survive does not (Q4)"
 		fmBeforeBlocks = "a creature attacks the seat, but the stack is empty and blockers are not declared: survive waits for declare blockers (#7111)"
@@ -319,8 +319,8 @@ func heldFrames3376(t *testing.T) []heldFrame {
 		pushAbilityAW(tb.g, k, smaug, game.StackItemTriggered, label, ref, game.TargetRef{Kind: game.TargetPlayer, ID: tb.by["Bot 1"].ID})
 		f := heldFrame{name: "3376a15c_smaug_trigger_at_bot1_attack_on_seat",
 			note:  "krakenhavoc's declare attackers: Smaug attacks the seat, its trigger aimed at Bot 1",
-			rcWhy: rcNoSpell, fmSurvive: true, fmWhy: fmAttacked}
-		f.stop, f.stopWhy = stops(stopFM)
+			rcWhy: rcNoSpell, fmWhy: fmHarmless}
+		f.stop, f.stopWhy = quiets()
 		add(f, tb)
 	}
 	// Goreclaw's untargeted trigger during an attack on another player
@@ -553,12 +553,12 @@ func TestHeldAnswersTable3376a15c(t *testing.T) {
 	}
 	// The amendment's count for these window shapes: Ranger-Captain
 	// matches with an opponent's spell on the stack and in an opponent's
-	// upkeep, five of the fifteen; Flawless Maneuver, as survive, in the
-	// attack on the seat with Smaug's trigger on the stack and the trigger
-	// aimed at its permanent. The attack on the seat with the stack empty
-	// waits for declare blockers (#7111).
-	if len(frames) != 15 || rcStops != 5 || fmStops != 2 {
-		t.Errorf("%d frames, Ranger-Captain matches %d and Flawless Maneuver (survive) %d; want 15, 5 and 2", len(frames), rcStops, fmStops)
+	// upkeep, five of the fifteen; Flawless Maneuver, as survive, for the
+	// trigger aimed at its permanent. The attack on the seat waits for
+	// declare blockers, with the stack empty (#7111) or with Smaug's
+	// trigger aimed at another player on it (#7229).
+	if len(frames) != 15 || rcStops != 5 || fmStops != 1 {
+		t.Errorf("%d frames, Ranger-Captain matches %d and Flawless Maneuver (survive) %d; want 15, 5 and 1", len(frames), rcStops, fmStops)
 	}
 	t.Logf("of %d windows, %d stop with Flawless Maneuver as the catalog declares it (column %d)", len(frames), stops, col)
 }

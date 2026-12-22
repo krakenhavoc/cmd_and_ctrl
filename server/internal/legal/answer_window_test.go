@@ -261,6 +261,24 @@ func (b *kindBoard) toBlockers(t *testing.T, blocks map[uuid.UUID]uuid.UUID, def
 	}
 }
 
+// annihilatorAttacker is an untapped annihilator 2 creature of the active
+// player's.
+func annihilatorAttacker(b *kindBoard) uuid.UUID {
+	c := creature("Annihilator Attacker", "{8}", 7, 7)
+	c.Keywords = []string{"annihilator 2"}
+	return battlefieldCard(b.g, b.active, c)
+}
+
+// wantOneStackItem asserts that exactly one item is on the stack.
+func wantOneStackItem(t *testing.T, g *game.Game) {
+	t.Helper()
+	g.WithWriteLock(func() {
+		if len(g.StackMeta) != 1 {
+			t.Fatalf("%d items on the stack, want one", len(g.StackMeta))
+		}
+	})
+}
+
 func TestAnswersNowByKind(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
 	bolt := game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt}
@@ -477,9 +495,10 @@ func TestAnswersNowByKind(t *testing.T) {
 		}, game.AnswerPump | game.AnswerCombatGrant},
 		// #7111 (the owner's decision of 2026-12-21): with nothing on the
 		// stack, sac_outlet, survive, protect and prevent wait for declare
-		// blockers (the four cases above). With an item on the stack in
-		// declare attackers, an opponent's attack trigger that declares
-		// nothing included, the combat matches them as before.
+		// blockers (the four cases above). #7229 (the owner's decision of
+		// 2026-12-22): an opponent's attack trigger that threatens
+		// nothing of yours leaves them unmatched too. An opponent's item
+		// that does threaten you matches them as in any step.
 		{"an attack on you, with the attacker's trigger on the stack", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			a := attacker(b)
@@ -488,7 +507,32 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, "Attack Trigger Source — whenever a creature attacks", nil)
 			givePriority(b.g, b.seat)
 			return b
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"an attack on you, with the attacker's trigger aimed at your creature", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, attacker(b), b.seat.ID)
+			src := battlefieldCard(b.g, b.active, creature("Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, "Attack Trigger Source — damage", nil,
+				game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			givePriority(b.g, b.seat)
+			return b
 		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		// Annihilator is an edict of the defending player with no catalog
+		// row (CR 702.86a): it threatens only the player attacked.
+		{"an attack on you, with annihilator on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, annihilatorAttacker(b), b.seat.ID)
+			wantOneStackItem(t, b.g)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"an attack on another player, with annihilator on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, annihilatorAttacker(b), b.other.ID)
+			wantOneStackItem(t, b.g)
+			givePriority(b.g, b.seat)
+			return b
+		}, 0},
 		// #7166: your own items threaten nothing of yours, so with
 		// only your own items on the stack the four kinds still wait for
 		// declare blockers: your own attack trigger is no reason to stop
@@ -527,7 +571,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"your attack, with an opponent's Murder on your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)

@@ -205,6 +205,15 @@ func init() {
 	})
 }
 
+// AnnihilatorSacrificeOf reports whether this item is a keyword
+// annihilator trigger that will make `seat` sacrifice: the defending
+// player it recorded as it triggered (CR 702.86a, 508.5). The keyword has
+// no catalog row to declare an edict on, so smart auto-pass reads it here
+// (legal's abilityReaches, #7229).
+func (s *StackItem) AnnihilatorSacrificeOf(seat uuid.UUID) bool {
+	return s != nil && s.Kind == StackItemTriggered && s.Body == annihilatorSacrificeKey && s.Params.Player == seat
+}
+
 // annihilatorDefenderLocked is the defending player for the attacker
 // `attacker` as its attack is announced (CR 508.5): read off the
 // creature's attack, and off the event's attack target if the creature

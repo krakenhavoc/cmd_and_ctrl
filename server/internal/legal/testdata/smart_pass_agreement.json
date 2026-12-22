@@ -2262,7 +2262,7 @@
           "cost": {
             "mana": "{0}"
           },
-          "answers_now": true
+          "answers_now": false
         },
         {
           "type": "activate_ability",
@@ -2405,8 +2405,8 @@
         "source": "00000033-0000-4000-8000-000000000000",
         "name": "Flawless Maneuver",
         "kind": "cast",
-        "answers_now": true,
-        "why": "a creature attacks the seat (a combat that involves you)"
+        "answers_now": false,
+        "why": "a creature attacks the seat, and the trigger threatens nothing of the seat's: survive waits for declare blockers (#7229)"
       },
       {
         "source": "00000035-0000-4000-8000-000000000000",
@@ -2423,8 +2423,8 @@
         "why": "declares nothing it answers, or only value: classed as before"
       }
     ],
-    "verdict": "stop",
-    "why": "Flawless Maneuver matches"
+    "verdict": "pass",
+    "why": "nothing the seat holds matches, and the mana is no response"
   },
   {
     "name": "3376a15c_goreclaw_trigger_attack_on_other",
