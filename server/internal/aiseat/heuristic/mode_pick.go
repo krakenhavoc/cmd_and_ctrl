@@ -90,6 +90,10 @@ func (p *Policy) modePickValue(st *state, ch *protocol.PendingChoiceView, modes 
 // modeBulletValue is what one bullet does for the bot: its declared
 // purpose, plus the best legal pick for each of its target clauses.
 func (p *Policy) modeBulletValue(st *state, b *protocol.ModeOptionView) float64 {
+	// #7306: an undeclared bullet read from its plain label.
+	if v, ok := p.plainBulletValue(st, b); ok {
+		return v
+	}
 	var v float64
 	var ps purposeSet
 	ps.add(b.Purpose)

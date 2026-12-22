@@ -1186,6 +1186,15 @@ type Config struct {
 	// when every bullet hurts. Off (the zero value) scores every answer 0
 	// and the enumerator's first, on an "up to" prompt none, is taken.
 	PriceModePicks bool
+	// PricePlainBullets prices a modal trigger's bullet that declares no
+	// purpose and no target by its label when every sentence of it is a
+	// plain one (a Treasure, a draw, a creature token of a printed size,
+	// "you gain/lose N life"), as the same declared purpose would be, its
+	// life loss charged at the life the opposing board leaves (#7306,
+	// plain_bullet.go: Black Market Connections). Off
+	// (`heuristic-noplainbullets`), such a bullet is worth nothing, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PricePlainBullets bool
 	// PriceExtraLandDrops prices a declared extra land drop (#2678,
 	// puts.go): one more land this turn while the bot holds a land it
 	// could not otherwise play, at ManaSource plus the ramp premium,
@@ -4141,6 +4150,8 @@ func DefaultConfig() Config {
 		PricePutsFromHand:      true,
 		PriceOwnPermanentPicks: true,
 		PriceModePicks:         true,
+		// #7306: and an undeclared bullet by its plain label.
+		PricePlainBullets:      true,
 		PriceExtraLandDrops:    true,
 		PriceEntryCounters:     true,
 		ExtraLandDropRecurring: 0.50,
@@ -5242,6 +5253,7 @@ func BaselineConfig() Config {
 	c.PriceOwnPermanentPicks = false
 	// #4674: mode_pick answers.
 	c.PriceModePicks = false
+	c.PricePlainBullets = false
 	c.PriceExtraLandDrops = false
 	c.PriceEntryCounters = false
 	c.ExtraLandDropRecurring = 0

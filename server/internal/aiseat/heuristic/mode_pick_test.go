@@ -273,7 +273,8 @@ func TestAModePickWithoutBulletsKeepsTheFirstAnswer(t *testing.T) {
 // A clause that declares no direction and can pick the bot's own says
 // nothing about which way it cuts, so it is priced at nothing: Charming
 // Prince's "choose one" keeps the enumerator's first bullet rather than
-// blinking a creature for the target's sake, as before #4674.
+// blinking a creature for the target's sake, as before #4674. With
+// #7306's PricePlainBullets on it takes the plain life gain instead.
 func TestAnUndeclaredClauseOverTheBotsOwnIsNotPriced(t *testing.T) {
 	mine := cardID(13)
 	bullets := []bullet{
@@ -282,7 +283,12 @@ func TestAnUndeclaredClauseOverTheBotsOwnIsNotPriced(t *testing.T) {
 		{2, targeting("Exile another target creature you own. Return it to the battlefield under your control at the beginning of the next end step.", false, nil, mine)},
 	}
 	in := modePickInput(t, 1, 1, bullets, withBattlefield(creature(mine, 0, "Grizzly Bears", 2, 2)))
-	if got := pickWith(t, heuristic.New(), in); got != "Scry 2." {
+	if got := pickWith(t, noPlainBullets(), in); got != "Scry 2." {
 		t.Errorf("Charming Prince chose %q, want the first bullet", got)
+	}
+	// #7306: "You gain 3 life." is a plain bullet now, priced above the
+	// unread scry; the blink is still worth nothing.
+	if got := pickWith(t, heuristic.New(), in); got != "You gain 3 life." {
+		t.Errorf("Charming Prince chose %q, want the plain life gain", got)
 	}
 }

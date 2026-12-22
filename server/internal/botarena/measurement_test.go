@@ -359,6 +359,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-krasisbody":              {Tier: tiers.Heuristic, Variant: botarena.VariantKrasisBody},
 		"heuristic-flatleaderboost":         {Tier: tiers.Heuristic, Variant: botarena.VariantFlatLeaderBoost},
 		"heuristic-nolordanthems":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoLordAnthems},
+		"heuristic-noplainbullets":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoPlainBullets},
 		"heuristic-landuntapsasremoval":     {Tier: tiers.Heuristic, Variant: botarena.VariantLandUntapsAsRemoval},
 		"heuristic-nopayoffengines":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoPayoffEngines},
 		"heuristic-commandercap":            {Tier: tiers.Heuristic, Variant: botarena.VariantCommanderCap},

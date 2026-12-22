@@ -7717,6 +7717,25 @@ symmetric edict), and what a bullet gives an opponent besides its target
 A prompt that does not carry its bullets keeps the old answer, the
 first. `heuristic-nomodepicks` is the arena back-out.
 
+**A plain undeclared bullet (#7306).** 219 catalog cards with a modal
+trigger declare no per-mode purpose, so on a "choose one or more" every
+answer scored 0 or less and the enumerator's first won: Black Market
+Connections took Sell Contraband alone every turn, at 37 life as at 5
+(data33, seed 733501 A). With `Config.PricePlainBullets` (on,
+`plain_bullet.go`) a bullet with no declared purpose and no target clause
+whose sentences are all plain ones (a Treasure, a draw, a creature token
+of a printed size with keywords at most, "you gain/lose N life"; the
+bullet's name before " — " and reminder text are left out) is priced as
+the same declared purpose would be. Life gained is worth what losing it
+from the higher total would cost; life lost is charged at the life the
+opposing board leaves, as `DeclaredRowsPayLife` charges a row's, and a
+loss of the bot's last life is never taken while another answer is
+legal. At 37 life on a quiet table Black Market Connections takes the
+card and the 3/2; at 5 facing an attack, Sell Contraband alone. A bullet
+with any other sentence ("Scry 2.", an edict) stays at nothing.
+`BaselineConfig()` turns it off; `heuristic-noplainbullets` seats today's
+heuristic without it.
+
 ## Enumerating an optional additional cost (#664)
 
 A card with kicker, multikicker or buyback is not one cast, it is
