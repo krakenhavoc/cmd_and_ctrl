@@ -747,7 +747,12 @@ func (g *Game) fewerBesideDearLocked(
 			}
 		}
 	}
-	if len(dear) == 0 || len(dear) == len(plan) {
+	// #7246: a plan whose every entry is dear is weighed too, since a dear
+	// entry that is not sacrificed may be left out (#7145). Obelisk Spider
+	// {1}{B}{G} was paid with City of Brass, Sulfurous Springs' {B} and a
+	// Goldspan Treasure's one mana, where the Springs and the Treasure's
+	// two pay it (seed 45103 r7).
+	if len(dear) == 0 || len(sacrificed) == len(plan) {
 		return plan
 	}
 	pool := func(cur tapPlan, skip uuid.UUID) []tapSource {

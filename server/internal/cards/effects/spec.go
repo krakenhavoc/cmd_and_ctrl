@@ -3278,6 +3278,17 @@ type ManaAbility struct {
 	// than by hand.
 	ProducedFunc func(g *game.Game, controller, source uuid.UUID) string
 
+	// ProducedReadsBoard declares that ProducedFunc (or ProducedAmount)
+	// reads its controller's board and not the source itself: the Tron
+	// lands' "add {C}{C}{C} instead if you control an Urza's Mine and an
+	// Urza's Power-Plant" (#7249). The view may then ask it about a card
+	// that is not on the battlefield, as a search option, and send what
+	// it would add on entering beside the row (ManaAbilityView
+	// produces_now). A function that reads the source's power, counters
+	// or chosen colour must leave it false: off the battlefield the
+	// source has none of those yet.
+	ProducedReadsBoard bool
+
 	// ProducedAmount is ProducedFunc for a count-driven output (#3042):
 	// it returns the slot and the count as data (game.ManaAmount), so a
 	// large count never becomes a string. Build one with

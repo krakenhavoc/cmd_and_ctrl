@@ -2342,6 +2342,15 @@ puts no card in a graveyard, so it isn't put before a count of one
 card") is a creature maker too, so it resolves before Sally Pride's
 "+1/+1 counter on each creature you control" or a team pump, and its
 "with a +1/+1 counter on it" no longer reads as a counter reader (#7250).
+A pump that raises the toughness of its controller's own creatures
+(Steel-Plume Marshal's "other attacking creatures you control with flying
+get +2/+2") resolves before damage to each creature, as a +1/+1 counter
+on them does, and damage to "each attacking creature" (Lightmine Field)
+is read as such damage (#7267). A count of the controller's own
+graveyard (Graveblade Marauder's "creature cards in your graveyard")
+resolves before a trigger that takes a card out of it (Archpriest of
+Shadows' "return target creature card from your graveyard"), unless that
+trigger mills first (#7268).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
@@ -2989,6 +2998,34 @@ Atraxa ({G}{W}{U}{B}) next turn, though the Godless Shrine in hand casts
 her too, and only a Forest gave Garruk his green.
 `heuristic-searchnodrop` seats today's heuristic without it.
 
+A mana row whose output is computed (the Tron lands, Gaea's Cradle,
+Cabal Coffers) sends no `produced`, so the bot used to guess one mana of
+no colour for it. With `Config.ReadComputedMana` (on,
+`computed_mana.go`, #7249) the policy reads the row's `produces_now`
+([protocol.md](protocol.md)) as its `produced`, on the battlefield and
+on a search's options, so `repeatableMana`, `producedColors`, the turn
+plan and `manaSources` see an assembled Tron as seven mana. A searched
+land is also priced `Weights.ManaSource` for each mana its computed row
+adds past the first (`searchComputedMana`): Sylvan Scrying takes Urza's
+Tower beside a Mine and a Power-Plant (three mana) over Sunken Hollow,
+and Urza's Mine beside a Tower and a Power-Plant over Command Tower. A
+fixed `{C}{C}` (Ancient Tomb) prices as before. On a search option the
+server stamps `produces_now` only for a row the catalog declares reads
+the board alone (`ProducedReadsBoard`, the Tron lands today).
+`heuristic-computedmanablind` seats today's heuristic without it.
+
+A land the bot gives up is priced by the colours it makes as well as its
+mana, with `Config.LandGiveUpColors` (on, `land_give_up.go`, #7258). That
+covers a sacrifice for a payoff (Yuma, Proud Protector's draw) and a pick
+among its own permanents (Annihilator, a karoo's return). Each colour the
+land makes is worth `LandColorNeed / sources` when the hand or a
+commander asks for it (the sources include the land itself and the lands
+in hand, as `searchColorFit` counts them), or `landColorUnneeded` when
+nothing does. The last red source goes after a fifth Forest. In a land
+audit game Yuma sacrificed Rootbound Crag with four Forests out and
+Cataclysmic Prospecting {X}{R}{R} in hand (otc, seed 250104, seat 1, turn
+11). `heuristic-landgiveupflat` seats today's heuristic without it.
+
 A searched fetch land's later landfall is #7224: the search's options
 do not show a fetch's row, so the search can't tell a fetch from a
 colourless land.
@@ -3581,6 +3618,16 @@ A rock is a noncreature, nonland permanent with a repeatable mana
 ability: a land and a mana creature are never spare, nor a commander.
 `heuristic-nosparemana` turns it off in the arena; `BaselineConfig`
 leaves it off ([bot-testing.md](bot-testing.md#spare-mana-rocks-for-mind-stones-draw-5085-s75)).
+
+With `SpareRockFullWant` on (#7265, `spare_rock_want.go`; on by
+default), the spare test reads what the dearest card in the bot's hand
+or command zone costs (commander tax included), without
+`RampWantCap`. The cap is ramp's target: past seven mana one more source
+is not what stands between a deck and its hand. It is not a reason to
+give up a rock a nine-drop still needs. With seven lands, a tapped
+Commander's Sphere and Zacama, Primal Calamity in hand, the bot cashed
+the Sphere in for a card. Zacama then came a turn late. Ramp's own
+deficit keeps the cap. `heuristic-sparerockcapped` turns it off.
 
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
@@ -6048,6 +6095,23 @@ paid that pick is gone, and the ability does not resolve (CR 608.2b).
 With `Config.VoidSelfTargetSacrifice` (on, `self_target_sacrifice.go`) a
 sacrifice-this activation whose only pick is its own source is priced at
 minus the source, never above a pass. `heuristic-selftargetsac` seats
+today's heuristic with it off.
+
+**Not paid with its own target (#7264).** The mana payment can do the
+same. The auto-tapper pays with whatever is untapped, a creature that
+makes mana by sacrificing itself (an Eldrazi Spawn) included, so a move
+aimed at that creature can lose its target to its own payment.
+With every land tapped and one Eldrazi Spawn, the bot equipped Skullclamp
+({1}) to the Spawn. It paid by sacrificing the Spawn, and the equip was
+countered for want of a target. With `Config.PaymentKeepsTarget` (on,
+`payment_target.go`), a cast or activation whose every target is such a
+creature of the bot's, and whose mana only those targets can pay
+(after the pool, the untapped repeatable sources and the noncreature
+Treasures), is priced below a pass. A payment that must crack such a
+creature is also charged for it: its sacrifice loss, or the cards a
+Skullclamp of the bot's would draw from it, whichever is more. So the
+same bot passes rather than equip Omo, Queen of Vesuva by cracking the
+Spawn, and clamps the Spawn next turn. `heuristic-paysfromtarget` seats
 today's heuristic with it off.
 
 ### A plus loyalty ability in the end step (#6681, S75)

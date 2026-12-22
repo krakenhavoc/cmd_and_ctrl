@@ -122,7 +122,7 @@ func strandsCosted(plan tapPlan, ordinary, costed []tapSource) bool {
 // sources left out are tried too, at most heldSearchCap of them.
 //
 // Caller must hold g.mu.
-func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
 	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
 		return nil, false
 	}
@@ -135,8 +135,15 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		sources: heldSourceMemo(g, wish)}
 	all := append(append([]tapSource(nil), ordinary...), costed...)
 	stranded := strandsCosted(plan, ordinary, costed)
+	// tapaudit12: and when the plan floats mana (overshoots, #6933) beside
+	// a costed source it leaves untapped. Silent Submersible {U}{U} took
+	// Simic Growth Chamber's {G}{U} and Watery Grave's {U}, floating the
+	// {G}, where the Grave funds Sunken Ruins exactly and the Chamber
+	// stays (seed 64501 r6). The plain plans keepHeldCardsLocked and
+	// fullerPlanLocked weigh for an overshoot never fund the filter land.
+	over := overshoots(plan, ordinary, short)
 	was, wasThrift := j.judge(plan, all)
-	if !stranded && was.payable == len(j.held) {
+	if !stranded && !over && was.payable == len(j.held) {
 		return nil, false
 	}
 	wasLeft := manaLeftAfter(plan, ordinary, costed)
@@ -186,8 +193,16 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 	// Signet from Sol Ring's spare {C} and floated more, which leaves no
 	// more mana, so the first plan stood. With Sol Ring left out, the
 	// Island funds the Catacombs and nothing floats (seed 45702 r6).
+	//
+	// tapaudit12: the costed plan's overshoot is measured against `short`,
+	// what the floating pool leaves to pay. Fame {1}{R} from the graveyard
+	// with an {R} floating was paid with the pool and a Swamp beside an
+	// untapped Rakdos Signet; the costed plan funded the Signet from the
+	// Swamp and floated a mana, which against the whole cost read as exact,
+	// so the plan with the Swamp left out (the pool's {R} funds the Signet)
+	// was never tried (seed 64407 r7).
 	cnow, _ := j.judge(cplan, all)
-	if (!stranded && was.payable < len(j.held)) || (stranded && (cnow.payable < len(j.held) || costedOvershoots(cplan, all, cost, xValue))) {
+	if (!stranded && was.payable < len(j.held)) || ((stranded || over) && (cnow.payable < len(j.held) || costedOvershoots(cplan, all, short, 0))) {
 		// tap10 (#7108): only an entry that books a costed ability is
 		// skipped. A filter land (Rugged Prairie) has a costed ability and
 		// a plain one, and tapped for its {C} it is an ordinary source

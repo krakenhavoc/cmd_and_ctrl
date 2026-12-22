@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, Sacrifice another artifact or creature: Put a +1/+1 counter on this Vehicle.",
-				Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerPump, SourceCounters: 1},
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeAnotherN(1, "another artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))),
 				Effect:  effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 			},

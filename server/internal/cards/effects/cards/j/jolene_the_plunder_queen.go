@@ -63,7 +63,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice five Treasures: Put five +1/+1 counters on Jolene.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 5},
 			Cost:    effects.SacrificeN(5, "five Treasures", effects.Subtype("Treasure")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if effects.SourceIsNewObject(g, item) || !effects.OnBattlefield(g, item.SourceCardID) {

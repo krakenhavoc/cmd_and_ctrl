@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice a creature: Put a +1/+1 counter on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet, SourceCounters: 1},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeACreature()),
 			Effect:  effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 		}},

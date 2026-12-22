@@ -6959,6 +6959,18 @@ type ManaAbilityView struct {
 	// turn shows in the next view. Stamped by stampManaTriggerAdds, the
 	// pass with a game handle.
 	TriggerAdds string `json:"trigger_adds,omitempty"`
+	// ProducesNow is, for a row whose output is computed (Produced is
+	// empty: Gaea's Cradle, Cabal Coffers, the Tron lands), the mana
+	// activating it now would add, in Produced's grammar: "{C}{C}{C}"
+	// for an Urza's Tower beside a Mine and a Power-Plant, "{C}" without
+	// them (#7249). On a library search's option it is what the row
+	// would add once the card entered under the searcher's control, and
+	// it is sent there only for a row whose computation reads the board
+	// alone (the catalog's ProducedReadsBoard). Absent for a fixed
+	// output, which Produced already says, and for a row that adds
+	// nothing now (AddsNoMana). Describes the board as it is now.
+	// Stamped by stampManaIdentity, the pass with a game handle.
+	ProducesNow string `json:"produces_now,omitempty"`
 }
 
 // TurnView is the wire representation of the turn cursor. PriorityHolder
@@ -11679,6 +11691,30 @@ func stampManaIdentity(g *game.Game, card *game.Card, controller uuid.UUID, view
 		// ManaAbilityAddsDifferentColors.
 		views[i].AddsNoMana, views[i].ColorOptions, views[i].DifferentColors =
 			game.ManaAbilityIdentity(g, controller, card.InstanceID, raw[i])
+		// #7249: a computed output, as the activation would add it now.
+		if views[i].Produced == "" && !views[i].AddsNoMana {
+			views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[i])
+		}
+	}
+}
+
+// stampManaIfEntered sets ManaAbilityView.ProducesNow on a card that is
+// not on the battlefield (a library search's option, #7249): what each
+// row whose computation reads only the controller's board would add if
+// the card entered under `controller` now. Rows that read the source
+// itself are left alone, since off the battlefield it has no power,
+// counters or chosen colour yet. Caller must hold g's read lock.
+func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, views []ManaAbilityView) {
+	if len(views) == 0 {
+		return
+	}
+	raw := game.ManaAbilitiesOf(card)
+	for i := range views {
+		r := views[i].Index
+		if r < 0 || r >= len(raw) || !raw[r].ProducedReadsBoard || views[i].Produced != "" {
+			continue
+		}
+		views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[r])
 	}
 }
 
@@ -12614,6 +12650,9 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// enters tapped (land_entry) against one that does
 					// not. Only the chooser is sent the list.
 					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
+					// #7249: what a board-read mana row would add
+					// once the card entered (a Tron piece).
+					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
 					v.Options = append(v.Options, cv)
 				}
 			}
