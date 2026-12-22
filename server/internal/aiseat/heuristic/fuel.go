@@ -280,7 +280,10 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// the floor, the end step before the bot's turn cast it with
 		// two lands.
 		counted := ps.counted && p.cfg.PriceCountedDraws && p.purposePriced(ps)
-		if v < p.cfg.SpellFloor && !sweep && !skips && !counted && !targeted && !c.Unimplemented && untargetedSpell(c) {
+		// #7174 (library_next_turn.go): nor under a draw refused as the
+		// game it loses.
+		refused := p.refusedDraw(v)
+		if v < p.cfg.SpellFloor && !sweep && !skips && !counted && !refused && !targeted && !c.Unimplemented && untargetedSpell(c) {
 			v = p.cfg.SpellFloor
 		}
 	}

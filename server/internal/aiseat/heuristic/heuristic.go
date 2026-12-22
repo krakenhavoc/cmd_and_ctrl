@@ -1871,6 +1871,13 @@ type Config struct {
 	// to it. Off (the baseline and the arena's
 	// `heuristic-nolibraryclock`) the draws are priced as before.
 	PriceLibraryClock bool
+	// DrawsKeepNextTurn refuses a draw the bot chooses that leaves its
+	// library fewer cards than the next turn of the library clock
+	// (library_next_turn.go, #7174), as a draw past the last
+	// card is. Needs PriceLibraryClock. Off (the baseline and
+	// the arena's `heuristic-drawspastnextturn`) such a draw is priced at
+	// nothing for the cards under the floor, as before.
+	DrawsKeepNextTurn bool
 	// PriceAttackerSweeps reads an "attacking creatures" sweep
 	// (Aetherize) as the creatures attacking now, which is none outside
 	// combat (#3615). Off, the arena's `heuristic-noattackersweeps`, it
@@ -3984,6 +3991,7 @@ func DefaultConfig() Config {
 		ProtectionEvasion: true,
 		// #6790: the library is a clock.
 		PriceLibraryClock: true,
+		DrawsKeepNextTurn: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
@@ -4910,6 +4918,7 @@ func BaselineConfig() Config {
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false
 	c.PriceLibraryClock = false
+	c.DrawsKeepNextTurn = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.CastBeforeLoot = false

@@ -2434,6 +2434,16 @@ const VariantSweepsFreeSaves = "sweepsfreesaves"
 // SweepsFreeSavesContestant is an arena name only.
 const SweepsFreeSavesContestant = string(tiers.Heuristic) + "-" + VariantSweepsFreeSaves
 
+// VariantDrawsPastNextTurn is today's heuristic pricing a draw that
+// leaves its library short of the next turn's clock at nothing for the
+// cards under the floor, as before #7174
+// (Config.DrawsKeepNextTurn false), seated as
+// `heuristic-drawspastnextturn`.
+const VariantDrawsPastNextTurn = "drawspastnextturn"
+
+// DrawsPastNextTurnContestant is an arena name only.
+const DrawsPastNextTurnContestant = string(tiers.Heuristic) + "-" + VariantDrawsPastNextTurn
+
 // VariantNoCombatDoom is today's heuristic pricing a pick at an opposing
 // creature that this combat's damage already kills as removal, as before
 // #7099's combat slice (Config.PriceCombatDoom false), seated as
@@ -3192,6 +3202,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-restun` (#7099) is one too.
 // `heuristic-nocopyretargets` (#7099) is one too.
 // `heuristic-killfreetax` (#7121) is one too.
+// `heuristic-drawspastnextturn` (#7174) is one too.
 // `heuristic-sweepsfreesaves` (#7123) is one too.
 // `heuristic-nocombatdoom` (#7099) is one too.
 // `heuristic-wholesagas` (#6719) is one too.
@@ -3835,6 +3846,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillFreeTax}, nil
 	case SweepsFreeSavesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepsFreeSaves}, nil
+	case DrawsPastNextTurnContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawsPastNextTurn}, nil
 	case NoCombatDoomContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatDoom}, nil
 	case WholeSagasContestant:
@@ -4479,7 +4492,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCopyRetargets:
 		return true
-	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval:
+	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -6130,6 +6143,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSweepsFreeSaves:
 		h := heuristic.DefaultConfig()
 		h.SweepSeesFreeSaves = false
+		opt.Heuristic = &h
+	case VariantDrawsPastNextTurn:
+		h := heuristic.DefaultConfig()
+		h.DrawsKeepNextTurn = false
 		opt.Heuristic = &h
 	case VariantNoCombatDoom:
 		h := heuristic.DefaultConfig()
