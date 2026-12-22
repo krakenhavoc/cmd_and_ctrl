@@ -15,10 +15,7 @@ import (
 // with ten power on the board. The taps give up the attack and every
 // blocker, so the bot passes.
 func TestATapCostPaysForTheBlockersItTaps(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-f3367ff6-2223-s0" {

@@ -54,10 +54,7 @@ func TestEdgarsAttackCountsInTheAllIn(t *testing.T) {
 // loadIDs is the strength positions with these ids, all of them.
 func loadIDs(t *testing.T, ids ...string) []Position {
 	t.Helper()
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	want := map[string]bool{}
 	for _, id := range ids {
 		want[id] = true

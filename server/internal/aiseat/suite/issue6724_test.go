@@ -16,10 +16,7 @@ import (
 // live view does. Without the switch the tapped Jegantha read as the
 // cheaper body.
 func TestZiatoraFlingsTheDragonNotJegantha(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-2a7bade5-1417-s0" {

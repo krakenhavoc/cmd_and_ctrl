@@ -17,10 +17,7 @@ import (
 // The frozen view's Adeline row carries #6659's you_attack declaration,
 // as a live view does. Without the switch a creature is cast instead.
 func TestBiteDownTakesTheAdelineThatMakesTheSwingLethal(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-c3ad5edc-1189-s2" {

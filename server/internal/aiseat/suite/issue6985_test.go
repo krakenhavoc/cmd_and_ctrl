@@ -21,10 +21,7 @@ var issue6985Positions = map[string]bool{
 // TestRunawayLeaderPositions pins #6985 (Config.PressRunawayLeader):
 // each position is answered with the switch on and missed without it.
 func TestRunawayLeaderPositions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if issue6985Positions[p.ID] {

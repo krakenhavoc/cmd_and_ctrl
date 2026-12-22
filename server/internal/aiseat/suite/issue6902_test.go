@@ -13,10 +13,7 @@ import (
 // was cast for X=7 with a Forest in hand (blc-peace-offering, seed
 // 24505). The Forest first makes it X=8.
 func TestXSpellWaitsForTheLandDrop(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-75853e3d-1466-s3" {

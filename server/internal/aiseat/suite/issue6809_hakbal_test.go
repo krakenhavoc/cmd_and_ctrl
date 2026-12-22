@@ -15,10 +15,7 @@ import (
 // each Merfolk, so the copy is made. Without the switch the row's
 // purpose prices nothing and the bot passes.
 func TestResonatorCopiesHakbalsExplore(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-5316555a-1023-s1" {

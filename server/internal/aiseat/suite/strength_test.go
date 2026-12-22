@@ -2,8 +2,10 @@ package suite
 
 import (
 	"context"
+	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/pinned"
@@ -40,11 +42,38 @@ const strengthDir = "testdata/strength"
 
 var strengthAreas = map[string]bool{"combat": true, "targeting": true, "mana": true, "multiplayer": true, "choice": true, "judged": true}
 
-func TestStrengthSuite(t *testing.T) {
-	positions, err := Load(strengthDir)
-	if err != nil {
-		t.Fatalf("load the strength suite: %v", err)
+// strengthLoad is testdata/strength, read once per test binary. Load is
+// strict and slow: over a thousand gzipped boards, about 20 s under
+// -race on a CI runner. Thirty tests here each read the whole directory
+// to pick out their few positions, so reading it once each pushed the
+// package to the 30-minute `go test -timeout` (#7178). Every caller gets
+// the same positions Load returns, so a test must not edit one: Run only
+// reads them (TestStrengthSuite already hands one slice to two policies),
+// and a test that changes a board reads its own copy with LoadFile(p.path),
+// as TestFreeAttackSparesATapAbility does.
+var strengthLoad struct {
+	once      sync.Once
+	positions []Position
+	err       error
+}
+
+// loadStrength returns the strength suite's positions, sorted by id as
+// Load returns them, reading the directory on the first call only. The
+// slice is a copy, so a caller may filter or reorder it, but the
+// positions in it are shared and read-only.
+func loadStrength(t *testing.T) []Position {
+	t.Helper()
+	strengthLoad.once.Do(func() {
+		strengthLoad.positions, strengthLoad.err = Load(strengthDir)
+	})
+	if strengthLoad.err != nil {
+		t.Fatalf("load the strength suite: %v", strengthLoad.err)
 	}
+	return slices.Clone(strengthLoad.positions)
+}
+
+func TestStrengthSuite(t *testing.T) {
+	positions := loadStrength(t)
 	if len(positions) < 100 {
 		t.Fatalf("the strength suite has %d positions; it is meant to hold at least 100", len(positions))
 	}

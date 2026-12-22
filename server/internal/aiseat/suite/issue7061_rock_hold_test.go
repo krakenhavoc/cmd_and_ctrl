@@ -16,10 +16,7 @@ import (
 // Nullifier: with the switch the rock is cast first, and without it the
 // hold's pass stands.
 func TestRockBeforeTheHeldNullifier(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-306ddbea-988-s0" {

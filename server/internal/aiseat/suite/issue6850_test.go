@@ -16,10 +16,7 @@ import (
 // used to pass. Today's heuristic sacrifices in both; with
 // Config.SacrificeExiledAnyway off it lets the exile resolve.
 func TestSacrificeUnderExilePositions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	want := map[string]bool{"sacrifice-exiled-1da23e27-549-s1": true, "sacrifice-exiled-4349de2a-1480-s3": true}
 	var positions []Position
 	for _, p := range all {

@@ -14,10 +14,7 @@ import (
 // Vampires twice through Cordial Vampire, so no block is the answer.
 // Without the switch the trade is taken.
 func TestBlockChargesTeamCounterDeaths(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-4b0d0181-1971-s2" {

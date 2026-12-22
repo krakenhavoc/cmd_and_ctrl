@@ -22,10 +22,7 @@ var issue6897Positions = map[string]bool{
 // (Config.AttackUltimates, Config.UntaxedFocus): each position is
 // answered as judged with the switches and missed without them.
 func TestAttackTargetsWeighUltimatesAndTaxes(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if issue6897Positions[p.ID] {

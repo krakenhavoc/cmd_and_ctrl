@@ -26,10 +26,7 @@ func TestLoyaltyAbilityBeforeTheHoldPositions(t *testing.T) {
 		"free-before-hold-09be7838-1024-s1": true,
 		"free-before-hold-da8ca022-794-s1":  true,
 	}
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if want[p.ID] {

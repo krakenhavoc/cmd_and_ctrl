@@ -33,10 +33,7 @@ var issue6722Positions = map[string]bool{
 // by #6710's PlanKeepsSweeps (a line holding a sweep is not deferred),
 // merged after the games were played.
 func TestTheWipeThatSavesItIsCast(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if issue6722Positions[p.ID] {

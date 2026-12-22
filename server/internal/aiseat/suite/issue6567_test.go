@@ -16,10 +16,7 @@ import (
 // still gives up Sai: the positions measure the fix, not a quirk of the
 // board.
 func TestAnEdictGivesUpATokenNotSai(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	want := map[string]bool{
 		"sacrifice-token-579c770a-2197-s2": true,
 		"sacrifice-token-579c770a-2280-s2": true,
