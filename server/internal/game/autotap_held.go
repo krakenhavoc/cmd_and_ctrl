@@ -270,11 +270,14 @@ func lessEachColoredSymbol(cost ParsedCost, made []string) []ParsedCost {
 // heldScore is how a plan leaves the player, best first in the order the
 // fields are compared.
 type heldScore struct {
-	payable  int // held cards still payable
-	keep     int // Keep sources tapped (fewer is better)
-	left     int // mana the untapped sources can still make (#6933)
-	coverage int // untapped sources of a colour a held card needs
-	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
+	payable int // held cards still payable
+	keep    int // Keep sources tapped (fewer is better)
+	left    int // mana the untapped sources can still make (#6933)
+	// restricted is the mana the untapped sources could add only to some
+	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
+	restricted int
+	coverage   int // untapped sources of a colour a held card needs
+	colours    int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -286,6 +289,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.left != b.left {
 		return a.left > b.left
+	}
+	if a.restricted != b.restricted {
+		return a.restricted > b.restricted
 	}
 	if a.coverage != b.coverage {
 		return a.coverage > b.coverage
@@ -372,6 +378,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	// so the alternative spends no more of it.
 	if bigDear == 0 {
 		sc.left = manaLeftAfter(plan, sources, nil)
+		sc.restricted = manaLeftRestricted(plan, sources)
 	}
 	var need [5]bool
 	for _, h := range j.held {
