@@ -11295,3 +11295,38 @@ All 48 games against the pin had the same winner on the same turn on
 both builds. The head to heads are noise: a lethal attack into a held
 Take the Bait is rare. The change is kept because it removes a clearly
 wrong decision with no regression in games or the suite.
+
+## A block that keeps the bot's planeswalker alive (goad3, #7139, S75)
+
+judged24 caught two blocks that left the bot's planeswalker to die for
+a cheap block: `judged-ff83211e-1056-s1` (Mirko, Obsessive Theorist
+could block Archmage Emeritus and live, keeping Tezzeret, Betrayer of
+Flesh on 1) and `judged-e9b379f8-716-s2` (Lotus Cobra could chump a
+deathtouch Elas il-Kor and keep Lord Windgrace on 2). `BlockSavesWalkers`
+credited each block a linear share of loyalty, a fifth of Tezzeret and
+half of Windgrace, which lost to the blocker's cost and a pump's risk.
+**The change**, `Config.BlockKeepsWalkerAlive` (`block_walker.go`), is
+in [bot.md](bot.md#a-block-that-keeps-the-bots-planeswalker-alive-7139-s75):
+a block is worth at least the walker's board value at the loyalty it
+leaves, less its value without the block (nothing at 0). Both windows
+pass and leave `known-misses.txt`; `TestBlocks7139Positions` holds each
+to the switch, and `TestABlockThatKeepsMyPlaneswalkerAliveIsDeclared`
+fails with it off.
+
+Decks come from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened; lockstep, rotation, `--block-grace 0`, turn budget
+60. The head to head's tables are the arena decks with the most
+planeswalkers: jund-landfall, atraxa-superfriends, selesnya-tokens and
+golgari-reanimator; mkc-revenant-recon, blc-family-matters,
+blc-squirreled-away and dsc-death-toll.
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-blockwalkershare`, both seatings | the two walker tables above | 360000–360015 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11 | 1 / 0, 31 split |
+| `boteval strength --seeds 8` against the pin, with it | curated | 360100–360107 | 48 | 26 / 22, 54.2% (40.3–67.4), Elo +29 | 4 / 2, 18 split |
+| the same, without it (`--current heuristic-blockwalkershare`) | curated | 360100–360107 | 48 | 26 / 22, identical: every game the same winner on the same turn | 4 / 2, 18 split |
+| strength suite | | | 1,638 positions | 1361 against judged24-1's 1359 (pin 563): the two windows pass, no other position changes | |
+
+The head to head is noise: in 2 of its 32 deals the two seatings
+differ in length at all. The change is kept because it removes a
+clearly wrong decision with no regression in games or the suite.
