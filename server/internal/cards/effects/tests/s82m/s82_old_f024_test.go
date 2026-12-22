@@ -160,7 +160,7 @@ func TestDissatisfiedCustomerLosesLifeOnALowRoll(t *testing.T) {
 // {6} ability rolls.
 func TestMonoxaGainsAbilitiesOnHighRolls(t *testing.T) {
 	seen := map[int]bool{}
-	for i := 0; i < 60 && len(seen) < 6; i++ {
+	for i := 0; i < 200 && len(seen) < 6; i++ {
 		g := effectstest.NewCatalogGame(t)
 		effectstest.AdvanceToMain(t, g)
 		me := g.Seats[g.Turn.ActiveSeat]

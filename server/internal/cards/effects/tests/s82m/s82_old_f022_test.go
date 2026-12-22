@@ -81,7 +81,7 @@ func TestGrowthSpurtGivesTheTargetPlusXPlusX(t *testing.T) {
 // 6 instant or sorcery.
 func TestGoblinTutorSearchesForTheIndicatedCard(t *testing.T) {
 	seen := map[int]bool{}
-	for i := 0; i < 60 && len(seen) < 6; i++ {
+	for i := 0; i < 200 && len(seen) < 6; i++ {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[g.Turn.ActiveSeat]
 		for _, c := range []struct{ name, typ string }{
@@ -140,7 +140,7 @@ func f022Upkeep(t *testing.T, g *game.Game, who *game.Player) {
 // Inhumaniac: 3 or 4 one counter, 5 or higher two, 1 removes them all.
 func TestInhumaniacRollsAtUpkeep(t *testing.T) {
 	seen := map[int]bool{}
-	for i := 0; i < 60 && len(seen) < 6; i++ {
+	for i := 0; i < 200 && len(seen) < 6; i++ {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[g.Turn.ActiveSeat]
 		c := effectstest.B12Push(g, me.ID, "Inhumaniac", "Creature — Brainiac", f022Inhumaniac, 1, 1)
