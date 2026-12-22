@@ -773,6 +773,14 @@ type Purpose struct {
 	// RingTempts is how many times the Ring tempts its controller (CR
 	// 701.54a): Claim the Precious 1.
 	RingTempts int
+	// Populate is how many times it populates (CR 701.36a): a copy of a
+	// creature token its controller controls. Cayth, Famed Mechanist's
+	// populate bullet 1 (#7041).
+	Populate int
+	// Proliferate is how many times it proliferates (CR 701.34a): one
+	// more counter of each kind on any of the permanents and players
+	// its controller chooses. Cayth's proliferate bullet 1 (#7041).
+	Proliferate int
 
 	// Targets is what happens TO each target the statement names, one
 	// entry per target clause (ADR 0126's amendment of 2026-10-08, owner
@@ -1837,6 +1845,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// #4978: the riders. A discover's N is one discover's, so a fused
 	// spell keeps the half that declares one rather than adding them.
 	out.Scry, out.Learn, out.Amass, out.RingTempts = p.Scry+o.Scry, p.Learn+o.Learn, p.Amass+o.Amass, p.RingTempts+o.RingTempts
+	out.Populate, out.Proliferate = p.Populate+o.Populate, p.Proliferate+o.Proliferate
 	out.Discover = p.Discover
 	if out.Discover == 0 {
 		out.Discover = o.Discover

@@ -561,11 +561,11 @@ func checkResolutionMana(rm *game.ResolutionMana, slot PurposeSlot, fail func(st
 // trigger declares its rider on the card, as Mulldrifter's draws are,
 // and a modal trigger's bullet on that bullet.
 func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 {
+	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
 	}
-	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || p.Discover != 0 || p.Amass != 0 || p.RingTempts != 0) {
-		fail("declares a rider (scry, learn, discover, amass, the Ring tempting) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978)")
+	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || p.Discover != 0 || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
+		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978)")
 	}
 }
 
@@ -1410,6 +1410,8 @@ func WithRiders(p, r game.Purpose) game.Purpose {
 	p.Learn += r.Learn
 	p.Amass += r.Amass
 	p.RingTempts += r.RingTempts
+	p.Populate += r.Populate
+	p.Proliferate += r.Proliferate
 	p.Answers |= r.Answers
 	if r.Discover != 0 {
 		p.Discover = r.Discover

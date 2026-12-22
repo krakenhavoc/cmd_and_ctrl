@@ -428,6 +428,11 @@ type PurposeView struct {
 	Discover   int `json:"discover,omitempty"`
 	Amass      int `json:"amass,omitempty"`
 	RingTempts int `json:"ring_tempts,omitempty"`
+	// Populate is the times it populates (CR 701.36a) and Proliferate
+	// the times it proliferates (CR 701.34a), riders too (#7041,
+	// Cayth, Famed Mechanist's two bullets).
+	Populate    int `json:"populate,omitempty"`
+	Proliferate int `json:"proliferate,omitempty"`
 	// Targets is what happens to each target the statement names, one
 	// entry per target clause, keyed by the clause's slot: the slot a
 	// move's `targets[].slot` names, within the statement this purpose
@@ -961,6 +966,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Discover:                    p.Discover,
 		Amass:                       p.Amass,
 		RingTempts:                  p.RingTempts,
+		Populate:                    p.Populate,
+		Proliferate:                 p.Proliferate,
 		Aura:                        string(p.Aura),
 		FlashCleanupSacrifice:       p.FlashCleanupSacrifice,
 		Fires:                       string(p.Fires),

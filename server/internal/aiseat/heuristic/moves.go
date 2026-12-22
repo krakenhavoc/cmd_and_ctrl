@@ -743,6 +743,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// for its source like a priced one: a Hidden Cave's discover
 			// does not come with a free land.
 			rider := p.unpricedRiderValue(st, ps, nil)
+			// #7041: a modal row's best bullet's riders (Cayth's populate
+			// or proliferate, populate_proliferate.go).
+			if !purposed {
+				if mv, ok := p.modalRowRiderValue(st, row); ok && mv > 0 {
+					rider += mv
+					reason = "activate (its best mode)"
+				}
+			}
 			v += rider
 			// #3027: a targeted row also pays for sacrificing its source.
 			// Its target value cannot justify treating the source as free:
