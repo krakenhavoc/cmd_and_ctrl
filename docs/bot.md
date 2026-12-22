@@ -4482,6 +4482,18 @@ each time round has a new token as its source and two answered prompts in it
 `target_mode_label`, since its `reason` is only the target clause.
 `heuristic-copyasremoval` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceBecomeCopyPicks` (`become_copy_pick.go`, #7315), a
+trigger's pick among the bot's own permanents for something to become a copy
+of (Sunfrill Imitator's "become a copy of another target Dinosaur you
+control") is priced by the copy's body, on the same tiebreak as a token
+copy's. Before it every candidate kept the flat price and the first offer
+won: the Imitator copied Ripjaw Raptor over a 7/7 Wakening Sun's Avatar in
+#3615's judged31. A legendary candidate adds nothing. That undersells a
+copy that keeps its own name, as the Imitator's does (the legend rule needs
+the same name, CR 704.5j), because the prompt does not carry the "except its
+name is" clause. `heuristic-becomecopyflat` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
 activation that costs no mana and works at instant speed waits in the
 bot's own main phase when it gives nothing usable this turn. A card-flow
