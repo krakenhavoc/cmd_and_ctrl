@@ -952,6 +952,9 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	// S82 GAP12: which of the asking seat's planeswalkers may pay, under
 	// a permission that is theirs alone.
 	"LoyaltyPay": surfacePrivate,
+	// #6715: what the asking seat could remove with this walker, read off
+	// its own side of the board.
+	"LandingAbilities": surfacePrivate,
 	// ADR 0202: the splice offers are other cards in the asking seat's
 	// hand.
 	"SpliceOffers": surfacePrivate,
