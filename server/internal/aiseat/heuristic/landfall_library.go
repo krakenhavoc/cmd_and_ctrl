@@ -31,7 +31,7 @@ func (st *state) landfallLibraryLoss(cfg Config) int {
 			continue
 		}
 		for _, r := range c.AbilityRows {
-			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.LandfallPayoff != nil {
+			if r.Kind == "triggered" && r.Purpose != nil && landfallRowRead(cfg, r.Purpose.LandfallPayoff) {
 				n += max(r.Purpose.LandfallPayoff.Draws, 0) + max(r.Purpose.LandfallPayoff.Mills, 0)
 			}
 		}

@@ -4789,6 +4789,13 @@ controller for each land, as printed amounts:
   creature its controller controls with that creature subtype, or on
   each one when `team_subtype` is absent (Avenger of Zendikar 1 on each
   `Plant`, [#6658](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6658)).
+- `doubles_counters`: it doubles the +1/+1 counters on its source
+  (Mossborn Hydra, [#7135](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7135)).
+- `cost`: generic mana its controller may pay for each payout; the payout
+  is had only if it is paid (Seer's Sundial 2, #7135).
+- `land_subtype`: only a land with this subtype triggers the row
+  (Titania, Nature's Force `Forest`, #7135). Never on
+  `creature_enter_payoff` or `life_gain_payoff`.
 
 A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.

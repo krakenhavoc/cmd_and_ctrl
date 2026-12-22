@@ -5097,6 +5097,19 @@ threshold; the hold is decided again with the land's mana.
 `BaselineConfig()` turns it off; `heuristic-holdland` seats today's
 heuristic without it.
 
+**Landfall rows that pay by a count, a cost or a land type** (#7135,
+`LandfallPayoffKinds`, `landfall_kinds.go`). lands7's audit found the land
+played before Mossborn Hydra, Seer's Sundial and Titania, Nature's Force,
+whose rows declared no payoff. Each now declares one with a field no
+printed amount can stand in for: `doubles_counters` (the Hydra's land pays
+as many +1/+1 counters as it has, one before it is cast), `cost` (the
+Sundial's optional {2}, taken off its draw's price at half a token a mana)
+and `land_subtype` (Titania's Forest; where the land isn't known, priced
+at the share of the bot's lands that are Forests). Before the land drop
+the payoff goes first only when that land has the subtype and the mana
+left after the cast pays the cost. `BaselineConfig()` turns it off;
+`heuristic-landfallplain` reads those three rows as no landfall row.
+
 **A landfall payoff is cast before the land drop** (#6765,
 `LandfallPayoffFirst`, `landfall_first.go`). The land drop is priced far
 above most casts, so the bot played the land and cast the payoff after,

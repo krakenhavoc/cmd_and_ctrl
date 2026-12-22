@@ -1399,6 +1399,15 @@ const VariantXBeforeLand = "xbeforeland"
 // XBeforeLandContestant is an arena name only.
 const XBeforeLandContestant = string(tiers.Heuristic) + "-" + VariantXBeforeLand
 
+// VariantLandfallPlain is today's heuristic reading a landfall row that
+// declares `doubles_counters`, `cost` or `land_subtype` as no landfall
+// row, as before #7135 (Config.LandfallPayoffKinds false), seated as
+// `heuristic-landfallplain`.
+const VariantLandfallPlain = "landfallplain"
+
+// LandfallPlainContestant is an arena name only.
+const LandfallPlainContestant = string(tiers.Heuristic) + "-" + VariantLandfallPlain
+
 // VariantNoRampFirst is today's heuristic casting a small creature, or
 // removal at one, over a mana rock or a ramp spell on its turns 2 and
 // 3, as before the owner's decision of 2026-12-21 on #6655 and #6625
@@ -3257,6 +3266,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLateIdleRock}, nil
 	case XBeforeLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
+	case LandfallPlainContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandfallPlain}, nil
 	case NoRampFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRampFirst}, nil
 	case LandBeforePayoffContestant:
@@ -3937,6 +3948,8 @@ func knownVariant(v string) bool {
 	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldBottoms:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
+		return true
+	case VariantLandfallPlain:
 		return true
 	case VariantKeepOneShots:
 		return true
@@ -5327,6 +5340,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoRampFirst:
 		h := heuristic.DefaultConfig()
 		h.RampFirstEarly = false
+		opt.Heuristic = &h
+	case VariantLandfallPlain:
+		h := heuristic.DefaultConfig()
+		h.LandfallPayoffKinds = false
 		opt.Heuristic = &h
 	case VariantLandBeforePayoff:
 		h := heuristic.DefaultConfig()

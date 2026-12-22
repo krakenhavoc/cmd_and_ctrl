@@ -72,10 +72,10 @@ func (st *state) boardLandfall(cfg Config) float64 {
 func (st *state) landfallRows(cfg Config, c *protocol.CardView) float64 {
 	var v float64
 	for _, r := range c.AbilityRows {
-		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.LandfallPayoff == nil {
+		if r.Kind != "triggered" || r.Purpose == nil || !landfallRowRead(cfg, r.Purpose.LandfallPayoff) {
 			continue
 		}
-		v += st.landfallRowValue(cfg, r.Purpose.LandfallPayoff)
+		v += st.landfallRowValue(cfg, r.Purpose.LandfallPayoff) + st.landfallDoublingValue(cfg, c, r.Purpose.LandfallPayoff)
 	}
 	return v
 }
@@ -126,7 +126,7 @@ func (st *state) landfallRowValue(cfg Config, l *protocol.LandfallPayoffView) fl
 	v += (st.w.Power + st.w.Toughness) * float64(l.Counters)
 	v += st.w.Energy * float64(l.Energy)
 	v += cfg.DamageToOpponent * float64(l.DamageEachOpponent*len(st.opps))
-	return v
+	return st.landfallKindsAdjust(cfg, l, v)
 }
 
 // landfallValue is what `n` lands entering under the bot's control pay
