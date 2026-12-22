@@ -586,8 +586,19 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 			// Chamber that pays {G}{U} alone was never reached. The second
 			// try leaves the permanent's unplanned twins out with it.
 			outs := [][]uuid.UUID{{e.CardID}}
-			if twins := g.unplannedTwinsLocked(e.CardID, best, sources, excluded, left); len(twins) > 0 {
+			twins := g.unplannedTwinsLocked(e.CardID, best, sources, excluded, left)
+			if len(twins) > 0 {
 				outs = append(outs, append([]uuid.UUID{e.CardID}, twins...))
+			}
+			// tapaudit9 (#7161): and when the plan taps its twins too, every one of
+			// that name at once. With Golgari Rot Farm beside two planned
+			// Swamps, leaving one Swamp out lets the planner take the Rot
+			// Farm beside the other and float a mana, which scores no
+			// better, so the plan that taps the Rot Farm and neither Swamp
+			// (Mask of Griselbrand's {B}{B} kept, seed 39406 r6) was never
+			// reached.
+			if planned := g.plannedTwinsLocked(e.CardID, best, excluded, left); len(planned) > 0 {
+				outs = append(outs, append(append([]uuid.UUID{e.CardID}, planned...), twins...))
 			}
 			for _, out := range outs {
 				if tries >= heldSearchCap {
@@ -644,6 +655,28 @@ func (g *Game) unplannedTwinsLocked(id uuid.UUID, plan tapPlan, sources []tapSou
 		seen[s.CardID] = true
 		if g.sourceNameLocked(s.CardID) == name {
 			out = append(out, s.CardID)
+		}
+	}
+	return out
+}
+
+// plannedTwinsLocked is the other permanents named like `id` that `plan`
+// taps, that are not already left out and that the cast does not
+// sacrifice.
+//
+// Caller must hold g.mu.
+func (g *Game) plannedTwinsLocked(id uuid.UUID, plan tapPlan, excluded, left map[uuid.UUID]bool) []uuid.UUID {
+	name := g.sourceNameLocked(id)
+	var out []uuid.UUID
+	seen := map[uuid.UUID]bool{id: true}
+	for _, e := range plan {
+		// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+		if _, named := excluded[e.CardID]; named || seen[e.CardID] || left[e.CardID] {
+			continue
+		}
+		seen[e.CardID] = true
+		if g.sourceNameLocked(e.CardID) == name {
+			out = append(out, e.CardID)
 		}
 	}
 	return out

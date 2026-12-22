@@ -501,6 +501,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapacts1_trigger_test.go`. Dropping the same-size tries fails `TestAutoTapPaysOneManaWithALandTheTriggerDoesNotDouble`; dropping the all-but-one tries fails `TestAutoTapLeavesDoubledLandsForAHeldCardWhenAManaCreaturePaysExactly`. `TestAutoTapKeepsAManaCreatureUntappedWhenNothingHeldIsAtStake` and `TestAutoTapPaysTwoWithOneDoubledLand` are the guards.
 
+---
+
+### Amendment 2026-12-22: a second dear source left out by a later round; every planned twin left out at once ([#7160](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7160), [#7161](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7161))
+
+**Why.** tapaudit9 (209 games on develop after roll-up 24) found 5 worse payments in 7,180 audited casts. Utter End {2}{W}{B} (seed 39108) was paid with Hallowed Fountain into Orzhov Signet, Mana Confluence and a Treasure, where the Treasure funding Dimir Signet pays and Mana Confluence stays: the first plain plan spends three dear sources, and #7030's retry (`lessDearCostedLocked`) left out one of them at a time, so every plan it found still spent two. Convert to Slime {3}{B}{G} (seed 39406) tapped three Forests and both Swamps beside Golgari Rot Farm, which cannot pay Mask of Griselbrand's {1}{B}{B} in hand; the Rot Farm and the Forests pay and leave both Swamps. The held cards' climb left a planned Swamp out alone, or with its unplanned twins (#7091), and with the other Swamp still in, the planner took the Rot Farm beside it and floated a mana, which scores no better.
+
+**What changes.** `lessDearCostedLocked` repeats: a round that finds a plan spending strictly fewer dear candidates (by the same comparison as before) moves to it and keeps the permanent it left out excluded, and the next round leaves out one more of the new plan's dear permanents, while that plan still spends two or more. `climbHeldLocked` gains a third try per planned permanent when the plan taps others of its name: all of them at once, with any unplanned twins (`plannedTwinsLocked`).
+
+**Never weaker or stronger.** Ordering only, under the bounds above: the same cost from the same candidates, nothing dearer by `heldThrift`, a permanent the cast sacrifices is never left out, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). Between a point of life and a Treasure the planner's tier order still decides (`tapSource.lastResort`), so on the Utter End board the life is paid and both Treasures stay. Manual tapping is untouched.
+
+**Back-outs.** Dropping the later rounds fails `TestAutoTapSparesTwoDearSourcesWithTwoSignets` (`autotap_tapaudit9_test.go`); dropping the all-twins try fails `TestAutoTapLeavesBothSwampsBesideABounceLandForAHeldCard` (`autotap_tapaudit9_twins_test.go`). `TestAutoTapStillSpendsTwoDearSourcesWithOneSignet` and `TestAutoTapBounceLandBesideTwoPlannedBasicsNothingHeld` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
