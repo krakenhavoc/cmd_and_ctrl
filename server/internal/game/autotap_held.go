@@ -39,6 +39,9 @@ import (
 //     life, energy or once-a-turn abilities (dearSource), no more sources
 //     than it taps, no frozen source it did not tap, no fewer of the
 //     sources the spell asks for (the wish, #1212), and no worse riders.
+//     The one exception (#7038, the owner's decision of 2026-12-22): a
+//     plan that leaves more held cards payable may tap one source more
+//     (oneMoreTapLocked).
 //
 // "Payable" is the planner's own answer for the held card's printed cost
 // from the sources this payment leaves, a Signet funded from the others
@@ -425,6 +428,53 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
+	return g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+}
+
+// oneMoreTapLocked is keepHeldCardsLocked's last step (#7038, the owner's
+// decision of 2026-12-22): when `best` still leaves a held card unpayable
+// that the board could pay for, it climbs once more over plans that may
+// tap one source more than the first plan did, and takes one only when it
+// leaves strictly more held cards payable. Stone Idol Generator's {5} from
+// a Forest and two lands that make {C}{C} strands Eldritch Immunity's {C};
+// two Forests, an Island and one of those lands pay it too.
+//
+// Everything else is still bounded by what was spent: no more Treasures,
+// cards, life, energy or once-a-turn abilities, no frozen source more, no
+// fewer wished sources, and no more riders given up than `best` already
+// gave up. Between such plans the one that taps less wins, then the usual
+// order.
+//
+// Caller must hold g.mu.
+func (g *Game) oneMoreTapLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan, first heldThrift) tapPlan {
+	score, spent := j.judge(best, sources)
+	if score.payable == len(j.held) {
+		return best
+	}
+	// A held card the whole board could not pay for, nothing tapped, no
+	// plan makes payable.
+	if ceiling, _ := j.judge(nil, sources); ceiling.payable <= score.payable {
+		return best
+	}
+	bound := first
+	bound.taps++
+	bound.rider = max(first.rider, spent.rider)
+	floor := score.payable
+	best, _ = g.climbHeldLocked(j, controller, short, excluded, wish, sources, best, score,
+		func(sc heldScore, th heldThrift) bool { return sc.payable > floor && th.noDearerThan(bound) },
+		func(a heldScore, at heldThrift, b heldScore, bt heldThrift) bool {
+			if a.payable != b.payable {
+				return a.payable > b.payable
+			}
+			if at.taps != bt.taps {
+				return at.taps < bt.taps
+			}
+			if at.rider != bt.rider {
+				return at.rider < bt.rider
+			}
+			return a.better(b)
+		})
 	return best
 }
 

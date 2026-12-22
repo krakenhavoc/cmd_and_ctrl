@@ -100,6 +100,8 @@ func stampGrantedAbilities(g *game.Game, card *game.Card, c *CardView) {
 		}
 	}
 	c.GrantedAbilities = viewOfGrantedAbilities(g, card)
+	// #7243: the keywords that end with this turn.
+	c.TemporaryKeywords = g.TemporaryKeywordsForEffect(card)
 	c.UnautomatedLenders = viewOfUnautomatedLenders(g, card)
 }
 

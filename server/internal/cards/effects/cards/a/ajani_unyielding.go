@@ -53,7 +53,7 @@ func init() {
 				Label:   "−2: Exile target creature. Its controller gains life equal to its power.",
 				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCreature("target creature"),
-				Purpose: game.Purpose{Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{LifeEqualToPower: true}))},
+				Purpose: game.Purpose{RemovesByExile: true, Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{LifeEqualToPower: true}))},
 				Effect:  swordsToPlowsharesOnResolveAbility,
 			},
 			{

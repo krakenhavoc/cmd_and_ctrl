@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Witch-king, Bringer of Ruin — defending player sacrifices a creature with the least power", witchKingBringerOfRuinEdict),
+			effects.TriggerEdict(effects.WheneverThisAttacks("Witch-king, Bringer of Ruin — defending player sacrifices a creature with the least power", witchKingBringerOfRuinEdict)),
 		},
 	})
 }

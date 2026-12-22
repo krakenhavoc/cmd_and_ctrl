@@ -64,6 +64,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target permanent"),
 				Effect:  karnMinusThree,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label:  "−14: Restart the game, leaving in exile all non-Aura permanent cards exiled with Karn. Then put those cards onto the battlefield under your control.",

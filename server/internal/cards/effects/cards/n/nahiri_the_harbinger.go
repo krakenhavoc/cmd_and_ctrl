@@ -44,7 +44,8 @@ func init() {
 				Cost:  effects.LoyaltyCost(-2),
 				Targets: effects.TargetPermanent("target enchantment, tapped artifact, or tapped creature",
 					effects.Or(effects.Enchantment(), effects.And(effects.Artifact(), tapped), effects.And(effects.Creature(), tapped))),
-				Effect: effects.ExileFirstLegalCardTarget,
+				Effect:  effects.ExileFirstLegalCardTarget,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label: "−8: Search your library for an artifact or creature card, put it onto the battlefield, then shuffle. It gains haste. Return it to your hand at the beginning of the next end step.",

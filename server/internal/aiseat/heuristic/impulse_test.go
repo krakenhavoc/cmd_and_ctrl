@@ -92,8 +92,14 @@ func TestImpulseIsNotTakenWhenTheCardWouldBeLost(t *testing.T) {
 	if act, _ := impulseRank(t, cfg, 0, "precombat_main", 1, true); act >= cfg.PassThreshold {
 		t.Errorf("tapped out with the land drop made: impulse %.2f, want below PassThreshold", act)
 	}
+	// #7146: with a land drop still to make but no mana, only a land can be
+	// played: a chance of a card, not a card.
+	if act, _ := impulseRank(t, cfg, 0, "precombat_main", 1, false); act >= cfg.PassThreshold {
+		t.Errorf("land drop still to make, no mana: impulse %.2f, want below PassThreshold", act)
+	}
+	cfg.ImpulseNeedsMana = false
 	if act, _ := impulseRank(t, cfg, 0, "precombat_main", 1, false); act <= cfg.PassThreshold {
-		t.Errorf("land drop still to make: impulse %.2f, want above PassThreshold", act)
+		t.Errorf("land drop still to make, ImpulseNeedsMana off: impulse %.2f, want above PassThreshold", act)
 	}
 	if act, _ := impulseRank(t, cfg, 1, "precombat_main", 3, false); act >= 0 {
 		t.Errorf("in an opponent's main phase: impulse %.2f, want below zero", act)

@@ -1295,6 +1295,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && allSpareTokens(adding):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
+				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump: the next attack kills either way"
 				default:
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}

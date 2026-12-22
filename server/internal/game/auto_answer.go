@@ -26,7 +26,9 @@ import (
 //   - NextAutoAnswer and AutoAnswer, which the room calls after every
 //     commit to answer a prompt as a commit of its own (§4);
 //   - canPayCostLocked, the read-only "could Always pay pay this?"
-//     (§5).
+//     (§5);
+//   - the decline of a pay-unless its chooser can't pay, which needs no
+//     rule (#6804, auto_answer_cant_pay.go).
 //
 // An automatic answer is not a player decision: it does not restart
 // the CR 732 loop run (§7, loop_breaker.go), and while a loop notice
@@ -369,10 +371,17 @@ func (g *Game) NextAutoAnswer() (choiceID, chooser uuid.UUID, ok bool) {
 // autoAnswerRuleLocked is the chooser's standing answer to c, and
 // whether one applies at all: c has a key, its chooser is a human seat
 // still in the game with a rule for that key, and it is not asked by
-// hand. Caller must hold g.mu.
+// hand. Two answers need no rule: a "never" seat's trigger order (#6721)
+// and a pay-unless its chooser can't pay (#6804). Caller must hold g.mu.
 func (g *Game) autoAnswerRuleLocked(c *PendingChoice) (AutoAnswer, bool) {
 	if g.triggerOrderSuggestedLocked(c) {
 		return autoAnswerSuggested, true
+	}
+	// #6804: a pay-unless the chooser can't pay, whether or not it can
+	// take a standing answer. A Never rule declines it as the rule does,
+	// and an Always has nothing to ask about.
+	if g.cantPayPromptLocked(c) && !g.declinedByRuleLocked(c) {
+		return autoAnswerCantPay, true
 	}
 	if c == nil || c.AutoAnswerKey == "" || c.AskedByHand != "" {
 		return "", false
@@ -394,6 +403,14 @@ func (g *Game) autoAnswerRuleLocked(c *PendingChoice) (AutoAnswer, bool) {
 		return "", false
 	}
 	return answer, true
+}
+
+// declinedByRuleLocked reports whether c's chooser has a Never rule for
+// it, which declines it whether or not they can pay. Caller must hold
+// g.mu.
+func (g *Game) declinedByRuleLocked(c *PendingChoice) bool {
+	p := g.playerByIDLocked(c.Chooser)
+	return p != nil && c.AutoAnswerKey != "" && p.AutoAnswers[c.AutoAnswerKey] == AutoAnswerNever
 }
 
 // autoAnswerHandReasonLocked is why c must be asked by hand despite its
@@ -444,8 +461,10 @@ func (g *Game) MarkAskedByHand(choiceID uuid.UUID, reason AskedByHand) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	// #6721: a "never" seat's trigger order has no key, and is marked
-	// so an undo of its automatic answer asks the player by hand.
-	if _, c := g.findChoiceLocked(choiceID); c != nil && (c.AutoAnswerKey != "" || c.Kind == PendingChoiceTriggerOrder) {
+	// so an undo of its automatic answer asks the player by hand. #6804:
+	// so is a pay-unless declined because it couldn't be paid.
+	if _, c := g.findChoiceLocked(choiceID); c != nil &&
+		(c.AutoAnswerKey != "" || c.Kind == PendingChoiceTriggerOrder || c.Kind == PendingChoicePayUnless) {
 		c.AskedByHand = reason
 	}
 }
@@ -492,6 +511,11 @@ func (g *Game) AutoAnswerTriggerOrder(choiceID uuid.UUID, order []uuid.UUID) (ui
 		if yes {
 			ev.Call = AutoAnswerCallPay
 			ev.Label = c.PayCost
+		}
+		if answer == autoAnswerCantPay {
+			// No rule answered, so there is no key: the chooser's notice
+			// has nothing to offer "Ask me next time" for.
+			ev.Call, ev.Label, ev.AnswerKey = AutoAnswerCallCantPay, c.PayCost, ""
 		}
 	case PendingChoiceTriggerPrompt:
 		ev.Call = AutoAnswerCallNo
@@ -559,7 +583,8 @@ func (g *Game) AutoAnswerTriggerOrder(choiceID uuid.UUID, order []uuid.UUID) (ui
 	return seq, nil
 }
 
-// The four answers an EventAutoAnswer records, in Event.Call.
+// The four answers an EventAutoAnswer records, in Event.Call, beside
+// AutoAnswerCallOrder and AutoAnswerCallCantPay.
 const (
 	AutoAnswerCallPay     = "pay"
 	AutoAnswerCallDontPay = "dont_pay"

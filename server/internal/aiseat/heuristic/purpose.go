@@ -331,7 +331,7 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	// #4978: the riders beside its main effect (riders.go).
 	v += p.riderValue(st, ps.riders, self)
 	if p.cfg.PriceImpulse && ps.impulse > 0 {
-		v += st.impulseValue(ps.impulse)
+		v += st.impulseValue(p.cfg, ps.impulse)
 	}
 	if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 		s := p.sweepValue(st, ps.sweeps, x, ps.sweepSpares)

@@ -426,8 +426,9 @@ const (
 	// LogAutoAnswer — the server answered a prompt with its chooser's
 	// standing answer (ADR 0127 §6): "Bob paid {1} for Rhystic Study
 	// (automatic)". `Call` is the answer ("pay", "dont_pay", "yes",
-	// "no"), public as the answer is in paper; `Label` is the cost paid
-	// on a pay, or the trigger's stack label on an optional trigger,
+	// "no", or "cant_pay" for a pay-unless declined because the player
+	// couldn't pay it, #6804), public as the answer is in paper; `Label`
+	// is the cost on a "pay" or "cant_pay", or the trigger's stack label on an optional trigger,
 	// redacted with the card's name. "(automatic)" is public too: CR
 	// 732.1a asks that the table understand each player's shortcut.
 	LogAutoAnswer LogKind = "auto_answer"
@@ -4657,6 +4658,7 @@ func renderTriggersOrderedText(e LogEvent, actor string) string {
 //
 //	Bob paid {1} for Rhystic Study (automatic)
 //	Bob didn't pay for Rhystic Study (automatic)
+//	Bob couldn't pay {1} for Rhystic Study (automatic)
 //	Alice answered Yes to Consecrated Sphinx — draw two cards (automatic)
 //	Luke ordered Pitiless Plunderer — create a Treasure, then Falkenrath Noble — drain 1 (automatic)
 //
@@ -4672,6 +4674,12 @@ func renderAutoAnswerText(e LogEvent, actor, cardName string) string {
 		return fmt.Sprintf("%s paid %s for %s (automatic)", actor, e.Label, card)
 	case game.AutoAnswerCallDontPay:
 		return fmt.Sprintf("%s didn't pay for %s (automatic)", actor, card)
+	case game.AutoAnswerCallCantPay:
+		// #6804: declined because the player couldn't pay.
+		if e.Label == "" {
+			return fmt.Sprintf("%s couldn't pay for %s (automatic)", actor, card)
+		}
+		return fmt.Sprintf("%s couldn't pay %s for %s (automatic)", actor, e.Label, card)
 	case game.AutoAnswerCallOrder:
 		// ADR 0018's eighth amendment: a remembered trigger order. Label
 		// is the rows' stack labels in resolution order, which the stack

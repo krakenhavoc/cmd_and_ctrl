@@ -32,17 +32,42 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // exiled card: most of the curated decks' spells cost two or more.
 const impulseMana = 2
 
+// impulseLandShare is the chance the exiled card is a land, all a bot with
+// a land drop and no mana can play (#7146, Config.ImpulseNeedsMana): the
+// last Treasure paid for Professional Face-Breaker's impulse while
+// Skullclamp stood ready to spend it on two sure cards
+// (judged-f5f72642-1052-s0).
+const impulseLandShare = 0.4
+
+// oneShotMana counts the bot's one-shot mana tokens. One of them is what
+// the impulse's cost sacrifices.
+func (st *state) oneShotMana() int {
+	n := 0
+	for _, c := range st.bf {
+		if c.Controller == st.me && !c.Tapped && oneShotManaToken(c) {
+			n++
+		}
+	}
+	return n
+}
+
 // impulseValue is what n cards exiled to be played this turn are worth
 // to the bot now.
-func (st *state) impulseValue(n int) float64 {
+func (st *state) impulseValue(cfg Config, n int) float64 {
 	if n <= 0 || !st.sorcerySpeed || st.seat == nil {
 		return 0
 	}
 	// The pool and the repeatable sources only (manaAvailable): a
 	// Treasure may be the one the cost sacrifices.
 	landLeft := st.seat.LandDropsPerTurn > st.seat.LandsPlayedThisTurn
-	if !landLeft && len(st.manaAvailable(manaModel{})) < impulseMana {
-		return 0
+	if len(st.manaAvailable(manaModel{})) < impulseMana {
+		if !landLeft {
+			return 0
+		}
+		// #7146: only a land can be played off it.
+		if cfg.ImpulseNeedsMana && st.oneShotMana()-1 < impulseMana {
+			return st.w.Hand * float64(n) * impulseLandShare
+		}
 	}
 	return st.w.Hand * float64(n)
 }

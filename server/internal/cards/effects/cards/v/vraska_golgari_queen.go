@@ -60,6 +60,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyTheTargetPermanent(item, effects.NewContext(g, item))
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:  "−9: You get an emblem with \"" + emblemText + "\"",

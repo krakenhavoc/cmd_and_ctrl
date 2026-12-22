@@ -192,7 +192,13 @@ func stackThreatens(g *game.Game, seat uuid.UUID) bool {
 // class holds nothing the seat controls does not reach it. An ability
 // with no declared row (a sandbox activation, a trigger built as an
 // unkeyed closure) is not read.
+//
+// Annihilator (CR 702.86a) is an edict of the defending player with no
+// catalog row, so its item is read directly (#7229).
 func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
+	if item.AnnihilatorSacrificeOf(seat) {
+		return true
+	}
 	p, ok := item.AbilityPurpose(battlefieldCardByID(g, item.SourceCardID))
 	if !ok {
 		return false

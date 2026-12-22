@@ -49,6 +49,7 @@ func init() {
 				Effect: effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error { return effects.S82MidDestroyTheTarget(nil, ctx) }),
 					effects.Instruction(lilianaDeathMageLoseTwo)),
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:   "−7: Target opponent loses 2 life for each creature card in their graveyard.",

@@ -37,6 +37,9 @@ func S82GapB21AnaxAsk(ctx *Context, player uuid.UUID) error {
 	put.Player = player
 	put.ThenTail = s82GapB21AnaxTail
 	put.ThenItem = true
+	if player != ctx.Item.Controller {
+		put.DeclineDraws = 1
+	}
 	return ctx.Game.PutByEnteringPlayerForEffect(func() error { return put.Apply(ctx) })
 }
 

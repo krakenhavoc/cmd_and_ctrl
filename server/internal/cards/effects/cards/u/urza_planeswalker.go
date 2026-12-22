@@ -73,6 +73,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				Effect:  effects.ExileFirstTarget,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label: "−10: Artifacts and planeswalkers you control gain indestructible until end of turn. Destroy all nonland permanents.",

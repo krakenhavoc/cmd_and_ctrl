@@ -77170,6 +77170,7 @@ pendingChoices[].damageAssignment.SourceToxic	number:int
 pendingChoices[].damageAssignment.SourceWither	bool
 pendingChoices[].damageAssignment.TrampleOverPlaneswalkers	bool
 pendingChoices[].damageAssignment.UsualTarget	custom(uuid.UUID)
+pendingChoices[].declineDraws	number:int
 pendingChoices[].declineEndsLoop	bool
 pendingChoices[].declineLabel	string
 pendingChoices[].diceRoll	object

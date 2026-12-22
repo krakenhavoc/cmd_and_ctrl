@@ -61,6 +61,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
 				Effect:  effects.DestroyFirstLegalTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "0: Until end of turn, Gideon Jura becomes a 6/6 Human Soldier creature that's still a planeswalker. Prevent all damage that would be dealt to him this turn.",

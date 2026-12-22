@@ -46,7 +46,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(
-				effects.Targeting(
+				effects.TriggerWithPurpose(effects.Targeting(
 					effects.WhenThisEnters("Bloodline Necromancer — return a Vampire or Wizard to the battlefield",
 						func(g *game.Game, item *game.StackItem) error {
 							ctx := effects.NewContext(g, item)
@@ -55,7 +55,7 @@ func init() {
 						}),
 					effects.TargetCardInGraveyard("target Vampire or Wizard creature card in your graveyard",
 						effects.B39IsVampireOrWizardCreatureCard(), effects.YouOwn()),
-				),
+				), game.Purpose{Targets: game.ForTargets(effects.Reanimates(0))}),
 				"Bloodline Necromancer — return it to the battlefield?"),
 		},
 	})

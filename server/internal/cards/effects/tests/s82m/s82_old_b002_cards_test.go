@@ -271,6 +271,42 @@ func TestOldB002KynaiosDrawsAtYourEndStep(t *testing.T) {
 	}
 }
 
+// The offer says what declining it draws (#6764): a card for an opponent
+// of its controller, nothing for the controller, who drew already.
+func TestOldB002KynaiosOfferSaysWhatDecliningDraws(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	oldB002Library(me, 6, "Forest", "Basic Land — Forest")
+	for _, p := range g.Seats {
+		effectstest.MshA6HandCard(p, "Island", "Basic Land — Island", "")
+	}
+	effectstest.BfCardWithOracle(g, me, "Kynaios and Tiro of Meletis", "Legendary Creature — Human Soldier", oldB002Kynaios)
+	oldB002Emit(g, game.Event{Kind: game.EventBeginEndStep, Actor: me.ID})
+	effectstest.PassPriorityAroundTable(t, g)
+	asked := 0
+	for range g.Seats {
+		for _, p := range g.Seats {
+			pick := effectstest.ChooseCardsChoiceFor(g, p.ID)
+			if pick == nil {
+				continue
+			}
+			want := 1
+			if p.ID == me.ID {
+				want = 0
+			}
+			if pick.DeclineDraws != want {
+				t.Errorf("seat %d: declining draws %d, want %d", p.Seat, pick.DeclineDraws, want)
+			}
+			asked++
+			effectstest.AnswerChooseCards(t, g, p.ID)
+			break
+		}
+	}
+	if asked != len(g.Seats) {
+		t.Errorf("%d seats were asked, want %d", asked, len(g.Seats))
+	}
+}
+
 // --- Mathise -----------------------------------------------------------------
 
 func TestOldB002MathiseTriggersOnlyOnBigInstantsAndSorceries(t *testing.T) {

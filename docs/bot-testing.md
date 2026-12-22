@@ -5167,6 +5167,11 @@ Absorb, An Offer You Can't Refuse and Force of Negation in hand, and
 develop casts Pull from Tomorrow for X=5 in its main phase. The change
 passes; develop and the pin miss it. No other position moved.
 
+The cast itself is pinned by `eot-fof-4f3d07ed-1434-s2`, a gated position
+from a logged game (2026-12-22): the end step before the bot's own turn,
+four untapped lands, an empty stack and Fact or Fiction the only instant in
+hand. Casting it is right, and passing wastes the mana.
+
 The change also stops the spell floor lifting a draw counted on the
 board: Pull from Tomorrow for X=0 (draws nothing, discards one) was
 priced +0.10 and cast with two lands in the end step before the bot's
@@ -11545,15 +11550,34 @@ whoever gains from the choice.
   an opponent is then worth 0.05 a card. `judged-e2348c1f-1374-s3` and
   judged18's `judged-cdd808dc-685-s2` pass.
 
-Left on #7148: Ms. Bumbleflower's gifted draw
-(`judged-e0205111-1501-s0`) needs Tataru Taru's off-turn Treasure and
-the attacker's threat read together.
+Gifts to a chosen opponent (Ms. Bumbleflower's draw) came later:
+[Gifts to a chosen opponent](#gifts-to-a-chosen-opponent-7148).
 
 | measurement | games | result |
 |---|---:|---|
 | head to head against `heuristic-playerpickharm`: precon M3C and precon MKC (Oblivion Sower in two decks, Hedron Crab in one), seeds 154000–154011 | 48 | 23 / 48, 47.9% (34.5–61.7), Elo −14; pairs 0 / 1 / 23 split |
 | `boteval strength --tables precon` against the pin | 48 | see #7149's table above (both branches together) |
 | strength suite | 1,301 positions | 1,125 → 1,128 (judged 760 → 763), no new miss |
+
+### Gifts to a chosen opponent (#7148)
+
+`Config.PriceOpponentGifts` (`opponent_gifts.go`,
+`heuristic-giftatthreat` without it). A "target opponent" pick that gives
+the opponent a card, a token or life was priced as harm, so the gift went
+to the seat the bot fears most. It is now read from the trigger's label
+and priced by `giftsValue`. A card given to the player whose turn it is
+costs half a card more, and one drawn outside its drawer's turn is worth
+a token beside Tataru Taru. Generous Plunderer's reflexive prompt names no
+row, so its gift is known by the source's two rows.
+
+`judged-e0205111-1501-s0`, `judged-c2908436-1131-s2` (Ms. Bumbleflower),
+`judged-c0709acc-1450-s3` (Generous Plunderer) and
+`judged-75853e3d-1318-s3` (a forced draw) pass.
+
+| measurement | games | result |
+|---|---:|---|
+| head to head against `heuristic-giftatthreat`: the first curated table (Generous Plunderer) and precon BLC (Ms. Bumbleflower), seeds 157400–157411 | 48 | 28 / 48, 58.3% (44.3–71.2), Elo +58; pairs 5 / 1 / 18 split; no difference detectable |
+| strength suite, on develop `47c6ad6ab` | 1,514 positions | 1,302 → 1,306, no new miss |
 
 ## Landfall rows that pay by a count, a cost or a land type (#7135, S75)
 
@@ -12185,6 +12209,24 @@ Passage), blc-family-matters, otc-most-wanted and group-hug. The games
 cannot tell the switch apart; it is kept for the wasted grants it removes.
 The three `grant_reach_test.go` positions fail with it off.
 
+## Clamp prices and picks by destination (#7243, #7146, #7147)
+
+**The Entomb re-capture.** `judged-acd6d4dd-1164-s3` froze a
+`search_library` prompt from before #7147 added
+`casts_from_graveyard` to its options. Dread Return (flashback) and Woe
+Strider (escape) now carry it in the frozen view, as a live view of the same
+prompt sends (additive, as the `help-opp` re-capture was).
+
+**Measured** on develop `a6a5d431ee` plus the change: `boteval strength
+--no-suite --tables precon --seeds 2 --seed 7300`, 24 games for each switch
+against its own arena variant (`clamptempkept`, `clampwholeloss`,
+`clampdeathsfree`, `impulsenomana`, `librarypickflat`, `entombbest`,
+`bouncelandflat`, `manifestdiscards`). Every run is 12 / 24, Elo +0 (−136 to
++136), all 12 deals split, and all eight runs have the same winning chair on
+the same turn in every game. So no switch changed a result on these seeds:
+the runs show no harm and no strength gain. The evidence for the rules is the
+suite of 1449 positions: 195 misses against develop's 201, and no new one.
+
 ## Attacks for the monarch and the initiative (#7225, S75)
 
 `Config.AttackForCrown` (docs/bot.md, "An attack for the monarch or the
@@ -12313,6 +12355,88 @@ untapped mana buys nothing this turn. A first version without that
 condition lost it. The change is kept for the decisions it fixes; the
 games do not tell it apart from noise.
 
+## A graveyard card by what it does when it comes back (#6699, S75)
+
+`Config.PriceReturnedCards` ([bot.md](bot.md#a-graveyard-card-by-what-it-does-when-it-comes-back-6699-s75))
+needs `purpose` and `ability_rows` on every face-up graveyard card, so the
+frozen positions that turn on one were given the fields a live view now
+carries, computed from the catalog. Ten known misses pass:
+
+| position | picks now | picked before |
+|---|---|---|
+| `judged-50d1e18c-2395-s0` | Gray Merchant of Asphodel | Massacre Wurm |
+| `judged-4b0d0181-2537-s0` | Lumra, Bellow of the Woods | Six |
+| `judged-28f751c7-627-s0` | Metamorphosis Fanatic | Ghalta, Stampede Tyrant |
+| `judged-e650f24c-1411-s3` | Lumra, Bellow of the Woods | Carrion Feeder |
+| `judged-26f227cd-1585-s2` | Fact or Fiction | Preordain |
+| `judged-5f384b17-1019-s0` | Day of Judgment | Absorb |
+| `judged-cd4b4f5e-1422-s3` | Infernal Grasp | Arc Trail |
+| `judged-0ee25883-993-s0` | Intangible Virtue | Esper Sentinel |
+| `judged-6bd493b4-1940-s3` | Titania, Protector of Argoth | Umbral Collar Zealot |
+| `judged-a633373f-1468-s2` | Master of Etherium | Commander's Sphere |
+
+The last three pass with the switch off too: the new fields and the
+cards' declared return are enough. `TestReturnedCardPositions` pins all
+ten. Two stay missed. In `judged-aa250e96-1445-s1` Knight of the White
+Orchid's trigger counts though its condition fails, and in
+`judged-b64d60fb-2001-s0` Cruel Celebrant (3.94) is just under Dusk
+Legion Sergeant (4.10), because a drain counts the same against a seat
+at 3 life as at 40.
+
+**What it costs on the wire.** The seat view without its legal moves, as
+compact JSON, over the 1,518 frozen strength positions with the fields
+added to each graveyard card:
+
+| views | before | after | added |
+|---|---:|---:|---:|
+| all, mean | 85,049 B | 86,592 B | 1,544 B (1.8%) |
+| the tenth with the fullest graveyards (46 cards on average) | 118,198 B | 122,883 B | 4,685 B (4.0%) |
+| the largest (108 graveyard cards, turn 15) | 143,186 B | 155,266 B | 12,080 B (8.4%) |
+
+The WebSocket does not compress, so these are the bytes sent. Deflated,
+the mean would grow from 13,859 to 14,196 B.
+
+**Head to head** against `heuristic-noreturnedcards`, two seats each, 24
+games a row, `--rotate --lockstep --block-grace 0`. The second pair of
+rows replays the seeds of the first with the two contestants swapped.
+
+| decks | seeds | seats start with | on | off |
+|---|---|---|---:|---:|
+| Golgari Reanimator ×2, Mono-Black Aristocrats ×2 | 699500–699523 | on | 5 | 19 |
+| Esper Control ×2, Golgari Reanimator ×2 | 699600–699623 | on | 10 | 14 |
+| as the first row | 699500–699523 | off | 17 | 7 |
+| as the second row | 699600–699623 | off | 18 | 6 |
+| all | | | 50 | 46 |
+
+It is level (52.1%, 95% interval 42–62%), with no stalls. The first 48
+games alone read 15–33, and that is the seating, not the switch.
+Replaying their decisions with the switch both ways, a seat with it on
+chose differently in only 11 games, which went 4–7; the other 37, played
+the same either way, went 11–26. `--rotate` moves the seats but keeps who
+sits after whom, so on a table of paired decks play both orders. The
+switch is kept for the decisions it corrects, not for games won.
+
+The games were played before a damage spell was capped at what its damage
+kills. That cap touches only Diluvian Primordial's and Dire Fleet
+Daredevil's picks, and neither is in these decks.
+
+## The commander's clock and the lethal token engine (#6719, S75)
+
+`boteval strength --no-suite --tables precon`, lockstep, rotation, turn
+budget 60, no stalls.
+
+| today's heuristic against | seeds | games | won | deal pairs won / lost / split |
+|---|---|---:|---:|---|
+| `heuristic-clockflat` | 7400–7403 | 48 | 24 | 0 / 0 / 24 |
+| `heuristic-tokenengineflat` | 7400–7403 | 48 | 24 | 0 / 0 / 24 |
+| the pin | 7200–7202 | 36 | 20 | 3 / 1 / 14 |
+
+Every deal split, so the games show neither a gain nor a loss: the changes
+are kept for the positions they correct. `Config.PriceCommanderClock` passes
+`judged-719e8ad8-868-s3` (Loran takes Lightning Greaves off a two-hit
+Adeline) and `judged-ef3b32d7-1969-s3` (Zinnia, not a Storm Crow token);
+`Config.PriceLethalTokenEngine` passes `judged-155507c1-1321-s1` (Krenko
+beside Purphoros at 6 life).
 ## A taxed kill keeps its mana (#7210, S75)
 
 **`Config.HoldTaxedKillMana`** (`taxed_kill_hold.go`;
@@ -12476,6 +12600,30 @@ the goad adds nothing: an empty board, a wall, a creature the bot has
 goaded already, and a lone opponent whose goaded attackers could kill
 the bot. `TestMassGoadsDeclareIt` pins the three declarations.
 
+## Chumps before a lethal swing, declined draws and walkers that land removal (#6791, #6764, #6715, S75)
+
+Three owner decisions of 2026-12-22, each head to head against its own
+arena variant with `boteval strength --no-suite --seeds 6`: two tables, both
+seatings of each deal, lockstep, rotation, turn budget 60, no stalls. The
+decks come from a local Scryfall dump. The tables were picked to hold the
+cards each switch reads.
+
+| switch (variant) | seeds | games | today's heuristic won | deals won both seatings |
+|---|---|---:|---|---|
+| `BlockDeadEitherWay` (`heuristic-lostkeepscards`) | 679100–679105 | 24 | 11, 45.8% (27.9–64.9) | 0 / 1, 11 split |
+| `PriceDeclineDraws` (`heuristic-declinedrawsfree`) | 679100–679105 | 24 | 15, 62.5% (42.7–78.8) | 3 / 0, 9 split |
+| `PriceLandingAbility` (`heuristic-walkerlandsflat`) | 671700–671705 | 24 | 12, 50.0% (31.4–68.6) | 0 / 0, 12 split |
+
+- Tables for the first two: lcc-explorers-of-the-deep, lcc-ahoy-mateys,
+  lcc-blood-rites, lcc-veloci-ramp-tor; and group-hug, dsc-jump-scare,
+  blc-squirreled-away, selesnya-tokens.
+- Tables for the third: atraxa-superfriends, selesnya-tokens,
+  blc-family-matters, m3c-eldrazi-incursion; and dsc-jump-scare,
+  dsc-endless-punishment, blc-squirreled-away, m3c-tricky-terrain.
+
+24 games show only a large difference, and none of the three shows one. The
+switches are kept for the decisions they correct, which their unit tests
+and positions pin.
 ## Blocks that read what cards do beyond their bodies (blocks3, #7141, S75)
 
 Two of blocks1's four #7141 windows, each cut down to the issue's facts as

@@ -382,6 +382,10 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		ManaAbilities:  []ManaAbilityView{{Index: 0, Label: "Add {U}"}},
 		// ADR 0093: the granted-ability text list. Redacted with the
 		// ability rows it describes.
+		// #7243: a keyword that ends this turn.
+		TemporaryKeywords: []string{"trample"},
+		// #7147: a search option castable from the graveyard.
+		CastsFromGraveyard: true,
 		GrantedAbilities:   []GrantedAbilityView{{Text: "{T}: Add one mana of any color.", SourceID: "grantor", SourceName: "Cryptolith Rite"}},
 		UnautomatedLenders: []GrantedByView{{ID: "lender", Name: "Uncatalogued Elf"}},
 		TextBoxFrom:        "Grizzly Bears",
@@ -515,6 +519,7 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		TapCost:            &TapCostView{Key: "convoke", Options: lt},
 		Delve:              &DelveView{Options: lt, Max: 1},
 		LoyaltyPay:         &LoyaltyPayView{Walkers: []LoyaltyWalkerView{{ID: "walker", Loyalty: 3}}, Max: 1},
+		LandingAbilities:   []LandingAbilityView{{LoyaltyCost: -2, Exiles: true, Targets: []string{"creature"}}},
 		TargetCostNotes:    []string{"This spell costs {1} more to cast for each target beyond the first."},
 		PermissionTypes:    []string{"artifact", "creature"},
 		PhyrexianSymbols:   1,
@@ -954,6 +959,9 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	// S82 GAP12: which of the asking seat's planeswalkers may pay, under
 	// a permission that is theirs alone.
 	"LoyaltyPay": surfacePrivate,
+	// #6715: what the asking seat could remove with this walker, read off
+	// its own side of the board.
+	"LandingAbilities": surfacePrivate,
 	// ADR 0202: the splice offers are other cards in the asking seat's
 	// hand.
 	"SpliceOffers": surfacePrivate,

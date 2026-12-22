@@ -132,8 +132,16 @@ func TestChooseCardsDestinationReachesItsChooserOnly(t *testing.T) {
 			Max:         1,
 			Zone:        game.ZoneHand,
 			Destination: game.ChooseOntoBattlefield,
+			// #6764: "if you don't, draw a card".
+			DeclineDraws: 1,
 		})
 	})
+	if got := FilterViewFor(ViewOfGame(g), me.ID.String()).PendingChoices[0].DeclineDraws; got != 1 {
+		t.Errorf("chooser reads decline_draws %d, want 1", got)
+	}
+	if got := FilterViewFor(ViewOfGame(g), them.ID.String()).PendingChoices[0].DeclineDraws; got != 0 {
+		t.Errorf("opponent reads decline_draws %d, want it withheld", got)
+	}
 	if got := FilterViewFor(ViewOfGame(g), me.ID.String()).PendingChoices[0].ChooseDestination; got != "battlefield" {
 		t.Errorf("chooser reads destination %q, want battlefield", got)
 	}

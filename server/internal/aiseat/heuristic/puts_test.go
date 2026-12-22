@@ -245,3 +245,42 @@ func TestAnExtraLandDropIsPriced(t *testing.T) {
 		t.Errorf("drop unused: Oracle %+.2f, want %+.2f", on, off+cfg.ExtraLandDropRecurring)
 	}
 }
+
+// TestADeclinedPutThatDraws (#6764, Config.PriceDeclineDraws): Hakbal's
+// "you may put a land. If you don't, draw a card" is declined for the
+// card once the bot has its mana, taken while a card in hand still wants
+// the land, and taken when the draw would be its life.
+func TestADeclinedPutThatDraws(t *testing.T) {
+	const choiceID = "choice-put"
+	island := land(cardID(1), 0)
+	hand := []protocol.CardView{island}
+	answer := func(cfg heuristic.Config, life int, bf ...protocol.CardView) string {
+		c := putChoice(choiceID, "battlefield", island)
+		c.DeclineDraws = 1
+		v := newView([]protocol.PlayerView{newSeat(0, withLife(life), withHand(hand...)), newSeat(1)},
+			withBattlefield(bf...), withChoice(c))
+		in := input(0, v,
+			choiceMove(t, 0, choiceID, "choose nothing", ids()),
+			choiceMove(t, 0, choiceID, "put the land", ids(cardID(1))),
+		)
+		return chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
+	}
+	on, off := heuristic.DefaultConfig(), heuristic.DefaultConfig()
+	off.PriceDeclineDraws = false
+	late := lands(8)
+	if got := answer(on, 40, late...); got != "choose nothing" {
+		t.Errorf("with eight lands the bot %s, want the card", got)
+	}
+	if got := answer(off, 40, late...); got != "put the land" {
+		t.Errorf("back-out: the bot %s, want the land, as before", got)
+	}
+	if got := answer(on, 2, append(late, sheoldred(cardID(50), 1))...); got != "put the land" {
+		t.Errorf("at 2 life under Sheoldred the bot %s, want the land", got)
+	}
+	dragon := creature(cardID(2), 0, "Dragon", 6, 6)
+	dragon.ManaCost = "{4}{R}{R}"
+	hand = append(hand, dragon)
+	if got := answer(on, 40, land(cardID(30), 0), land(cardID(31), 0)); got != "put the land" {
+		t.Errorf("with two lands and a six-drop in hand the bot %s, want the land", got)
+	}
+}

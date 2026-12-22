@@ -572,6 +572,17 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 **Never weaker or stronger.** Ordering only, under #7032's bounds: the alternatives come from the plan's own booked candidates (and the sacrificed permanent's clean ones), so nothing is spent that the plan did not spend and no source is added; a caller's locks and exclusions stay excluded, and the plan is carried out on a clone first (`planFundsLocked`). When the painful {W} is needed (no Plains, {5}{W}{W}{W}), it still pays. Manual tapping is untouched.
 
 **Back-outs** are in `autotap_sweep8_test.go`. Keeping dear entries out of the one-out tries, or taking the first shorter plan, fails `TestAutoTapPaysThePlainsNotATalismansLifeBesideAGoldspanTreasure`; `TestAutoTapStillPaysATalismansLifeWhenNoPlainSourcePays` is the guard, and `autotap_sacrifice_fuller_test.go` and `autotap_energy_test.go` keep #7032's cases.
+### Amendment 2026-12-22: one more land tapped to keep a held card payable ([#7038](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7038))
+
+**Decision (owner, 2026-12-22).** Auto-tap may tap one more permanent than its first plan when that keeps more held cards payable and spends nothing dearer.
+
+**Why.** Stone Idol Generator {5} was paid with a Forest, Shrine of the Forsaken Gods and Urza's Power Plant (two mana each), which left the held Eldritch Immunity {C} without a colourless source. Two Forests, an Island and the Power Plant pay the same {5} and keep the Shrine. The held-cards check found that plan and refused it for one tap: 4 against 3 (tapaudit7, seed 37304 r10).
+
+**What changes.** After its climbs and swap, when a held card is still unpayable that the untapped board could pay for, `keepHeldCardsLocked` climbs once more (`oneMoreTapLocked`) over plans that may tap one source more than the first plan. It takes one only when strictly more held cards stay payable. The rest of the thrift rule is unchanged: no more Treasures, cards, life, energy, once-a-turn abilities or frozen sources, and no fewer wished sources. Between such plans the one that taps less wins. The same step takes a plan with no extra tap that the earlier climbs missed.
+
+**Not changed.** Two or more extra taps are still refused. The costed fallback's own check (`betterCostedLocked`, a payment only a Signet's mana can fund) keeps the strict tap count. #7031's trade, more taps to float less, is separate and unchanged.
+
+**Tests.** `TestAutoTapTapsOneMoreLandToKeepAHeldCardPayable` (internal/game) fails without the change. `TestAutoTapOneMoreTapIsBounded` pins that two extra taps, a point of life, or a trade of one held card for another are refused.
 
 ---
 

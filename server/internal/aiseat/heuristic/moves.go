@@ -474,6 +474,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return hv, "equip haste onto a fresh attacker"
 			}
 		}
+		if !across && p.clampOntoFodder(st, src, cp) {
+			return clampFodderValue, "equip onto the creature a sacrifice takes next"
+		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
@@ -1889,6 +1892,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.attackTaxRelief(cfg, c)
 		// #7073 (opponent_amps.go): the damage an amplifier adds.
 		base += st.opponentAmpThreat(cfg, c)
+		// #6719 (commander_clock.go): what shields a clocked commander.
+		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
 		if cfg.PriceSagaChapters {

@@ -111,7 +111,7 @@ func TestUnattachedClampGoesOnTheCreatureItKills(t *testing.T) {
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != kill.Label {
 		t.Errorf("the bot chose %q, want the clamp on the elf it kills", got)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.ClampKillsFirst = false })
+	off := withConfig(func(c *heuristic.Config) { c.ClampKillsFirst, c.ClampReplacementLoss = false, false })
 	if got := chose(t, in, decide(t, off, in)); got != big.Label {
 		t.Errorf("with the switch off the bot chose %q, want the 4/2 it equipped before #7146", got)
 	}
