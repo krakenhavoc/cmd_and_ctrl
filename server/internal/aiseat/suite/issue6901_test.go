@@ -22,10 +22,7 @@ var issue6901Positions = map[string]bool{
 // DamageByKills, FoodByLife): each position is
 // answered as judged with the switches and missed without them.
 func TestChoicesPriceWhatTheyDo(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if issue6901Positions[p.ID] {

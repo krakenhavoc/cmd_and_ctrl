@@ -22,10 +22,7 @@ var issue6895Positions = map[string]bool{
 // TestOwnPickGoesWhereItAdds pins #6895 (Config.PriceOwnPickGain): each
 // position is answered as judged with the switch and missed without it.
 func TestOwnPickGoesWhereItAdds(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if issue6895Positions[p.ID] {

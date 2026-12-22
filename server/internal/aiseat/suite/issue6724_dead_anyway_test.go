@@ -16,10 +16,7 @@ import (
 //   - judged-74ce2d84-1903-s1: Hakbal at 11 life against 14 flying
 //     power and no flier at home, the last opponent on 4.
 func TestDeadAnywaySwings(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	byID := map[string]Position{}
 	for _, p := range all {
 		byID[p.ID] = p

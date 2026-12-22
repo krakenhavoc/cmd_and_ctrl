@@ -19,10 +19,7 @@ import (
 // and the bot passes, the judged miss.
 func TestForceOfNegationAtGravePactPosition(t *testing.T) {
 	const id = "judged-048b60bb-2057-s2"
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == id {

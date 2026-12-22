@@ -14,10 +14,7 @@ import (
 // sent, an attack whose trigger draws a card is sent, and one with
 // neither stays home. With the switch off the first two are passed.
 func TestBounceOffPositions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	want := map[string]bool{"bounce-off-vigilant-s0": true, "bounce-off-trigger-s0": true, "bounce-off-plain-s0": false}
 	var positions []Position
 	for _, p := range all {

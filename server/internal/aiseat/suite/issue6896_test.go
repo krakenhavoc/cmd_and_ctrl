@@ -12,10 +12,7 @@ import (
 // Nelly Borca's suspect with every land tapped goes at Morska, not at
 // Watcher of Hours (ward {3}). Off, it goes at the Watcher.
 func TestNoTriggerAtAWardItCannotPay(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-9e8d50de-1102-s3" {

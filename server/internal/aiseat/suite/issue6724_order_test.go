@@ -20,10 +20,7 @@ import (
 // the switch off too. The switch stays pinned by
 // heuristic/develop_after_kill_test.go's TestSwingBeforeTheDryad.
 func TestKillTurnOrder(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	byID := map[string]Position{}
 	for _, p := range all {
 		byID[p.ID] = p

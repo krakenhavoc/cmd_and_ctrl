@@ -22,10 +22,7 @@ var issue6795Positions = map[string]bool{
 
 func loadIssue6795(t *testing.T) []Position {
 	t.Helper()
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if issue6795Positions[p.ID] {
@@ -66,10 +63,16 @@ func TestFreeDamageAtAnOpenSeatIsSent(t *testing.T) {
 // under the bar, because the attack price does not see what tapping it
 // gives up.
 func TestFreeAttackSparesATapAbility(t *testing.T) {
+	// The board is edited below, so it is read into a copy of its own:
+	// loadStrength's positions are shared by every test in the binary.
 	var memnite []Position
 	for _, p := range loadIssue6795(t) {
 		if p.ID == "judged-96b6fd65-383-s0" {
-			memnite = append(memnite, p)
+			own, err := LoadFile(p.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			memnite = append(memnite, own)
 		}
 	}
 	v := &memnite[0].Input.View

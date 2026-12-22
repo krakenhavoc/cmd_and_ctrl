@@ -15,10 +15,7 @@ import (
 // reads the Forest as idle and plays the tapland.
 func TestRockPaysForTheCommanderPosition(t *testing.T) {
 	const id = "judged-2e4c6255-374-s1"
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == id {

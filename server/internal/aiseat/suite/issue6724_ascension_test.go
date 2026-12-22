@@ -17,10 +17,7 @@ import (
 // counter_anthem declaration, as a live view does. Without the switch
 // the bot casts the wrath.
 func TestAscensionSwingsInsteadOfTheWrath(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-1aa7416f-1626-s3" {

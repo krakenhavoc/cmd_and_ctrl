@@ -16,10 +16,7 @@ import (
 // Plowshares' Ghalta pick (+18.19) for later and released the attacker
 // pick (+4.52), so the card went at Six. Without the switch it still does.
 func TestSwordsLeavesTheSmallAttackerForGhalta(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "held-pick-7902cea1-883-s0" {

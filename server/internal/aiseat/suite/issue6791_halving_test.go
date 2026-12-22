@@ -16,10 +16,7 @@ import (
 // declaration, as a live view does. Without the switch the bot reads 9
 // left and takes the hit.
 func TestOmnathBlocksShredder(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-3b1af09b-2088-s1" {

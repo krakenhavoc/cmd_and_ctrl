@@ -17,10 +17,7 @@ import (
 // the switch off it sacrifices.
 func TestBlockerIsNotSacrificedIntoCordialVampire(t *testing.T) {
 	const id = "judged-babdf269-1398-s1"
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == id {

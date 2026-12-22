@@ -25,10 +25,7 @@ func TestRemovalPositionsFromData19And20(t *testing.T) {
 		"stack-sweep-86316ab8-1348-s0":    func(c *heuristic.Config) { c.PriceStackSweeps = false },
 		"resolution-life-49140958-818-s2": func(c *heuristic.Config) { c.PriceResolutionLife = false },
 	}
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	cur, err := tiers.New(tiers.Heuristic, tiers.Options{})
 	if err != nil {
 		t.Fatal(err)

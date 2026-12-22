@@ -15,10 +15,7 @@ import (
 // Master of Etherium.
 func TestBlockKillTheAttackerCanSaveIsNoKill(t *testing.T) {
 	const id = "judged-8b0e9057-535-s1"
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == id {
