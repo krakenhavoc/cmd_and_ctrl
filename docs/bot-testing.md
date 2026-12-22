@@ -10222,3 +10222,41 @@ board: once after blocks (+43.29) and once before combat for the kill
 (+23.80). The head to head is noise, as a card in one deck of four
 makes it; the switch is kept for the wrong casts it removes, with no
 regression in games or the suite.
+
+## Goblin Surprise's pump mode (#7188, misc7)
+
+Goblin Surprise's first mode declares `team_pump` +2/+0, so
+`Config.PriceModeTeamPumps` (#7155) prices it by the attack or blocks it
+changes. With that alone the pump was held for the blocks in the bot's
+precombat main phase, which the attack decision does not see, so
+`Config.ModePumpsBeforeCombat` (`mode_team_pump.go`,
+`heuristic-modepumpsheld` without it) prices it there by the attack it
+adds. Tests: `goblin_surprise_pump_test.go` (no creature: not cast, below
+the tokens, and cast with `PriceModeTeamPumps` off; the block it turns;
+three Goblins before an open attack: cast, and held without the switch)
+and `TestGoblinSurprisePumpModeDeclaresItsTeamPump`.
+
+Measured 2026-12-22 UTC on `feat/bot-r11-rows3-1` (`12c0543da`) plus the
+change, Standard 1v1 at 20 life (the two curated Standard decks through
+`botarena.Play`, `StartingLife: 20`, turn budget 40, lockstep,
+`BlockGrace` off, both seatings of each deal), decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+Wilson 95% intervals:
+
+| run | seeds | games | result | deal pairs |
+|---|---|---:|---|---|
+| Goblin Rush mirror, change against `heuristic-modepumpflat` | 202000–202199 | 400 | 204 / 196, 51.0% (46.1–55.9), Elo +7 | 7 / 3, 190 split |
+| Goblin Rush mirror, change against `heuristic-modepumpsheld` | 202000–202199 | 400 | 200 / 200, every deal split | |
+| Goblin Rush (change) against Overgrowth (`modepumpflat`) | 203000–203299 | 600 | Goblin Rush 157 | |
+| the same deals, Goblin Rush on `modepumpflat` | 203000–203299 | 600 | Goblin Rush 155; 28 games change winner, 15 to the change, 13 to the proxy (sign test p = 0.85) | |
+| without `ModePumpsBeforeCombat` (held for blocks), against the proxy, same deals | 203000–203099, 204000–204199 | 600 | Goblin Rush 143 against 157; 28 games change winner, 7 to it, 21 to the proxy (p = 0.013) | |
+| `boteval strength --seeds 8 --seed 205000` against the pin, curated | | 48 | 33 / 15, 68.8% (54.7–80.1), Elo +137; rows3-1's binary on the same deals: 33 / 15, every game the same winner (46 on the same turn) | 11 / 2, 11 split |
+| strength suite | | 1,234 | 1086, no new miss; pin 489 | |
+
+Decision logs on 100 of the Overgrowth deals: with the proxy Goblin
+Surprise was cast 72 times, every time the pump in the bot's own
+precombat main phase. Held for the blocks it was cast 58 times: the tokens
+at an opponent's end step 33 times, the pump in combat 24 times and once
+in a main phase, and the Goblin Rush deck won fewer games (above), so the
+hold was dropped for a mode's pump before combat. The change is kept
+for the casts with no creature it removes; games are even with the proxy.

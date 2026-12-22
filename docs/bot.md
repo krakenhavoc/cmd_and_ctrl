@@ -1718,6 +1718,17 @@ opponent's main phase over one tapped Wurmcoil Engine. A cast that names
 another priced mode beside it keeps its old price. The kill search leaves
 out a pump limited by subtype rather than give it to every attacker.
 `heuristic-modepumpflat` is today's heuristic with the switch off.
+Goblin Surprise's first mode declares `team_pump` +2/+0 the same way
+(#7188): the proxy had it cast in the bot's own main phase with nothing
+attacking, nine times with no creature at all; there it is now worth
+nothing, below the tokens mode. With `Config.ModePumpsBeforeCombat` a
+mode's team pump in the bot's own precombat main phase or beginning of
+combat is priced by the attack it adds (`pumpAttackGain`) instead of
+`HoldTeamPumps`' wait for the blocks. The attack decision does not see a
+pump still in hand, so a Goblin Surprise held for blocks kept the
+Goblins home in front of Standard Overgrowth's bigger blockers and was
+spent on end-step tokens: 143 Goblin Rush wins in 600 against 157 with
+the proxy. `heuristic-modepumpsheld` is today's heuristic with it off.
 `TestTeamPumpRowsDeclareTheirPump` holds 21 catalog rows to their words;
 Sauron, the Lidless Eye's drain besides, loyalty abilities and
 `survive`/`protect` rows declare none. The arena's `heuristic-noteampumps`

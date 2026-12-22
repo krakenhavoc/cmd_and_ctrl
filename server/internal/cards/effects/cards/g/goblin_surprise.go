@@ -17,6 +17,8 @@ import (
 // first mode). Mode two makes two of Krenko's Goblins, which count for
 // anything that counts Goblins.
 //
+// The first mode declares its +2/+0 as a team pump (#7188).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -25,7 +27,11 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.Mode("Creatures you control get +2/+0 until end of turn."),
+			// #7188: the first mode declares its team pump, so the bot
+			// prices it by the attack or blocks it changes, not the
+			// card's mana value.
+			effects.ModeWithPurpose(effects.Mode("Creatures you control get +2/+0 until end of turn."),
+				game.Purpose{Answers: game.AnswerPump, TeamPump: &game.Pump{Power: 2}}),
 			effects.ModeWithPurpose(effects.Mode("Create two 1/1 red Goblin creature tokens."), game.Purpose{Tokens: 2, CreatureTokens: 2}),
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

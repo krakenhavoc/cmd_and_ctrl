@@ -67,7 +67,7 @@ func (p *Policy) modeTeamPumpCastValue(st *state, card *protocol.CardView, cp ca
 		combat = combat || inCombatNow(st, c)
 	}
 	reach := func(c *protocol.CardView) bool { return pumpReaches(pv, c) }
-	if hv, ok := p.heldTeamPumpReach(st, pump, lethal, reach); ok {
+	if hv, ok := p.heldTeamPumpReach(st, pump, lethal, reach); ok && !p.modePumpBeforeCombat(st) {
 		return hv, true
 	}
 	if lethal {
@@ -77,6 +77,16 @@ func (p *Policy) modeTeamPumpCastValue(st *state, card *protocol.CardView, cp ca
 		v += p.cfg.CombatGrant
 	}
 	return v, true
+}
+
+// modePumpBeforeCombat reports whether Config.ModePumpsBeforeCombat
+// prices a mode's team pump in the bot's own precombat main phase or
+// beginning of combat by the attack it adds, rather than holding it for
+// the blocks (#7188). The attack decision does not see a pump still in
+// hand, so a held Goblin Surprise left its Goblins home in front of
+// bigger blockers and was spent on tokens instead.
+func (p *Policy) modePumpBeforeCombat(st *state) bool {
+	return p.cfg.ModePumpsBeforeCombat && st.myTurn && (st.step == "precombat_main" || st.step == "begin_combat")
 }
 
 // teamPumpReached is teamPumped for a purpose whose pump reaches only

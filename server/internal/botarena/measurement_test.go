@@ -166,6 +166,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-rowblocker":              {Tier: tiers.Heuristic, Variant: botarena.VariantRowBlocker},
 		"heuristic-flattokens":              {Tier: tiers.Heuristic, Variant: botarena.VariantFlatTokens},
 		"heuristic-modepumpflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantModePumpFlat},
+		"heuristic-modepumpsheld":           {Tier: tiers.Heuristic, Variant: botarena.VariantModePumpsHeld},
 		"heuristic-noengines7":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoEngines7},
 		"heuristic-noengines8":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoEngines8},
 		"heuristic-noengines9":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoEngines9},

@@ -1221,6 +1221,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-modepumpflat`.
 	PriceModeTeamPumps bool
+	// ModePumpsBeforeCombat prices that mode's team pump in the bot's
+	// own precombat main phase and beginning of combat by the attack it
+	// adds (pumpAttackGain) instead of HoldTeamPumps' wait for the
+	// blocks (#7188, mode_team_pump.go): the attack decision does not
+	// see a pump still in hand, so a held Goblin Surprise kept its
+	// Goblins home in front of bigger blockers. With no creature that
+	// can attack it is still worth nothing. Read only with
+	// PriceModeTeamPumps. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-modepumpsheld`.
+	ModePumpsBeforeCombat bool
 	// DevotionDrains counts a permanent's enters drain by devotion
 	// (Purpose.DevotionDrain, Gray Merchant of Asphodel)
 	// at the bot's devotion with the card on the battlefield, in the
@@ -3546,6 +3556,8 @@ func DefaultConfig() Config {
 		PriceFinishers: true,
 		// #7155: Return of the Wildspeaker's pump mode as a team pump.
 		PriceModeTeamPumps: true,
+		// #7188: and before combat by the attack it adds.
+		ModePumpsBeforeCombat: true,
 		// #6724: Gray Merchant's drain is a kill on board.
 		DevotionDrains: true,
 		// #6610: a kill this turn across several cards and combat.
@@ -4456,6 +4468,7 @@ func BaselineConfig() Config {
 	c.PriceFinishers = false
 	// #7155: a mode's team pump was the mana-value proxy.
 	c.PriceModeTeamPumps = false
+	c.ModePumpsBeforeCombat = false
 	c.DevotionDrains = false
 	c.SearchLethal = false
 	c.KillPaysAttackTax = false
