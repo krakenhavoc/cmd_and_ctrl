@@ -345,6 +345,57 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	for _, id := range bigs {
 		try(keeps, map[uuid.UUID]bool{id: true})
 	}
+	// tapacts1: a mana trigger doubles a whole kind of source (Nissa, Who
+	// Shakes the World: every Forest makes {G}{G}). Leaving one doubled
+	// Forest out has the planner take another, or Canopy Vista, a Forest
+	// too, so Chitterspitter's {G} floated a {G} where Hinterland Harbor
+	// pays exactly (seed 135404). So, once per size, every candidate that
+	// makes at least as much as a big source the plan taps is left out,
+	// with the Keep sources and without them (the doubled Forest the plan
+	// taps may itself be a creature Nissa animated). And Arch of Orazca's {5} took three doubled
+	// Forests, floating one and leaving held Ruinous Intrusion {3}{G}
+	// unpayable, where one Forest and Incubation Druid's three pay
+	// exactly and leave two Forests (seed 135413): with two or more big
+	// sources planned, all of them but one are left out.
+	sizes := map[int]bool{}
+	for _, id := range bigs {
+		n := most[id]
+		if sizes[n] {
+			continue
+		}
+		sizes[n] = true
+		peers := map[uuid.UUID]bool{}
+		for _, s := range sources {
+			if dearSource(s) || most[s.CardID] < n {
+				continue
+			}
+			if full, named := excluded[s.CardID]; named && !full {
+				continue
+			}
+			peers[s.CardID] = true
+		}
+		if len(peers) > 1 {
+			try(keeps, peers)
+			try(peers)
+		}
+	}
+	if len(bigs) > 1 {
+		kept := map[string]bool{}
+		for _, id := range bigs {
+			name := g.sourceNameLocked(id)
+			if kept[name] {
+				continue
+			}
+			kept[name] = true
+			rest := map[uuid.UUID]bool{}
+			for _, other := range bigs {
+				if other != id {
+					rest[other] = true
+				}
+			}
+			try(rest)
+		}
+	}
 	if samePlan(best, plan) {
 		return nil, false
 	}
@@ -414,7 +465,8 @@ func dearCount(plan tapPlan, sources []tapSource) int {
 // did.
 //
 // It asks the costed planner once per dear permanent the plan spends, with
-// that permanent left out and every other candidate allowed, and weighs the
+// that permanent left out and every other candidate allowed (and, from the
+// second round on, the ones earlier rounds left out; #7160), and weighs the
 // plans that spend strictly fewer dear candidates and no more of
 // anything else dear (life, energy, frozen sources, riders; heldThrift),
 // leaving at least as many held cards payable; of those it takes the one
@@ -458,41 +510,57 @@ func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		}
 		return n
 	}
-	var best tapPlan
-	var bestThrift heldThrift
-	bestLast := 0
-	tried := map[uuid.UUID]bool{}
-	for _, e := range plan {
-		s, ok := sourceFor(all, e)
-		if !ok || !dearSource(s) || tried[e.CardID] {
-			continue
+	// tapaudit9 (#7160): each round leaves out one more of the current plan's
+	// dear permanents, keeping those an earlier round left out, so a plan
+	// that needs two of the first plan's dear sources out (a Treasure
+	// funding a second Signet in Mana Confluence's place, the other
+	// Treasure kept) is reached. Each round must spend strictly fewer dear
+	// candidates, so there are at most first.dear rounds.
+	var taken tapPlan
+	cur, curScore, curThrift, curEx := plan, firstScore, first, excluded
+	for curThrift.dear >= 2 {
+		var best tapPlan
+		var bestThrift heldThrift
+		var bestScore heldScore
+		var bestEx map[uuid.UUID]bool
+		bestLast := 0
+		tried := map[uuid.UUID]bool{}
+		for _, e := range cur {
+			s, ok := sourceFor(all, e)
+			if !ok || !dearSource(s) || tried[e.CardID] {
+				continue
+			}
+			tried[e.CardID] = true
+			if full, named := excluded[e.CardID]; named && !full {
+				continue // the cast sacrifices it (ADR 0135 §4)
+			}
+			ex := make(map[uuid.UUID]bool, len(curEx)+1)
+			for id, full := range curEx {
+				ex[id] = full
+			}
+			ex[e.CardID] = true
+			alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
+			if !ok {
+				continue
+			}
+			sc, th := j.judge(alt, all)
+			if !(th.dear < curThrift.dear && th.pain <= curThrift.pain && th.energy <= curThrift.energy &&
+				th.frozen <= curThrift.frozen && th.wanted >= curThrift.wanted && th.reads >= curThrift.reads &&
+				th.rider <= curThrift.rider && sc.payable >= curScore.payable) {
+				continue
+			}
+			last := lastResorts(alt)
+			if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
+				best, bestThrift, bestScore, bestLast, bestEx = alt, th, sc, last, ex
+			}
 		}
-		tried[e.CardID] = true
-		if full, named := excluded[e.CardID]; named && !full {
-			continue // the cast sacrifices it (ADR 0135 §4)
+		if best == nil || bestLast > lastResorts(cur) {
+			break
 		}
-		ex := make(map[uuid.UUID]bool, len(excluded)+1)
-		for id, full := range excluded {
-			ex[id] = full
-		}
-		ex[e.CardID] = true
-		alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
-		if !ok {
-			continue
-		}
-		sc, th := j.judge(alt, all)
-		if !(th.dear < first.dear && th.pain <= first.pain && th.energy <= first.energy &&
-			th.frozen <= first.frozen && th.wanted >= first.wanted && th.reads >= first.reads &&
-			th.rider <= first.rider && sc.payable >= firstScore.payable) {
-			continue
-		}
-		last := lastResorts(alt)
-		if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
-			best, bestThrift, bestLast = alt, th, last
-		}
+		taken, cur, curScore, curThrift, curEx = best, best, bestScore, bestThrift, bestEx
 	}
-	if best == nil || bestLast > lastResorts(plan) {
+	if taken == nil {
 		return nil, false
 	}
-	return best, true
+	return taken, true
 }
