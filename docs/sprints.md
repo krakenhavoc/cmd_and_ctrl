@@ -121,11 +121,12 @@ planned just-in-time from the S12 pain-point triage.
 | S75     | Agents at the table: a current seat, quieter turns, sharper bots     | 7     | [#3615](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3615) | —          | in progress |
 | S76     | Cards: incubate, face-down and outside the game                      | 7     | [#3616](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3616) | 2026-10-30 | **done**    |
 | S77     | Discord and social: voice, friends, mod tools and events             | 7     | [#3617](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3617) | —          | in progress |
-| S78     | Launch week: player reports, flakes and first-game polish            | 7     | [#4648](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4648) | —          | in progress |
+| S78     | Launch week: player reports, flakes and first-game polish            | 7     | [#4648](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4648) | 2026-12-11 | **done**    |
 | S79     | Card coverage: every Standard set, newest first                      | 7     | [#4649](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4649) | —          | **done**    |
-| S80     | Table effects: a cue for every common moment                         | 7     | [#4650](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4650) | —          | in progress |
-| S81     | Formats: Standard 1v1 and booster draft                              | 7     | [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) | —          | in progress |
-| S82     | Card coverage: sets outside Standard, newest first                   | 7     | [#5458](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5458) | —          | in progress |
+| S80     | Table effects: a cue for every common moment                         | 7     | [#4650](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4650) | 2026-12-11 | **done**    |
+| S81     | Formats: Standard 1v1 and booster draft                              | 7     | [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) | 2026-12-08 | **done**    |
+| S82     | Card coverage: sets outside Standard, newest first                   | 7     | [#5458](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5458) | 2026-12-11 | **done**    |
+| S83     | Automatic choices: payments and trigger order                        | 7     | [#7309](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7309) | —          | in progress |
 
 On 2026-10-11 the milestones for S37, S41, S47–S49, S51, S52, S54–S57, S60–S64, S68 and S69 were
 closed. Their open stragglers (18 issues) moved to the **Backlog** milestone, to be picked up at the
@@ -3821,6 +3822,8 @@ From the tracker, [#3295](https://github.com/krakenhavoc/cmd_and_ctrl/issues/329
 
 **Done** (2026-10-19 reconciliation, #4171). The tracker [#3295](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3295) closed on 2026-10-16, and all five checklist issues are closed. The milestone's one open issue, [#4109](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4109) (hover zoom for adventurer and prepare cards), is a client bug filed after the sprint's scope was set and stays open on its own.
 
+The 2026-12-22 triage filed three per-action cost issues in this milestone, under the goal's "an action on one costs little more than on a small board": [#7231](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7231) (ability keys rebuilt on every ask), [#7234](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7234) (a dual land's mana rows rebuilt on every planner read) and [#7282](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7282) (a payment check copies the whole event log). The sprint stays done; each has a branch in the roll-up queue.
+
 ---
 
 ## S74 — Table truth: the log, the board and the art say what happened
@@ -3860,7 +3863,7 @@ Opened at the 2026-10-14 triage, mostly from player reports and an agent's game 
 
 Opened at the 2026-10-14 triage, from four-agent MCP-seat games on cmd-dev and a local server.
 
-- [ ] [#3611](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3611): publish an mcpseat release, since rc.1 lacks two weeks of seat fixes
+- [x] [#3611](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3611): publish an mcpseat release, since rc.1 lacks two weeks of seat fixes
 - [x] [#3608](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3608): warn on join when the seat binary is older than the server expects
 - [x] [#3606](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3606): wait_for_decision serves a window that act can't answer while reconnecting
 - [x] [#3607](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3607): full state's log heading, and a log on game_over
@@ -3879,7 +3882,9 @@ Opened at the 2026-10-14 triage, from four-agent MCP-seat games on cmd-dev and a
 
 ### Status
 
-**In progress** (2026-11-19 triage). [#4991](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4991) joined under the goal's "sharper bots": the heuristic never uses Sai, Master Thopterist's draw ability. #5124 measured a fix that uses the ability but doesn't win more, so the owner kept it off and the issue is closed as not planned. The stale 2026-11-05 claim on [#4734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4734) was released; slices 6 to 8 are free.
+**In progress** (2026-12-22 triage). The checklist above is closed: [#3611](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3611) shipped as `mcpseat-v0.1.0-rc.2` on 2026-11-23, and [#4734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4734) is closed too. What runs now is the judged-games work on the heuristic bot and smart auto-pass, tracked on [#3615](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3615) and merged in roll-ups from the queue on [#6980](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6980). The triage put its open issues in this milestone under the goal's "sharper bots" and "quieter turns". First among them is [#7256](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7256) (P1): a four-seat bot game stalls at turn 9 in a loop nobody has diagnosed. Payment and trigger-order findings moved to S83.
+
+Before that: **in progress** (2026-11-19 triage). [#4991](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4991) joined under the goal's "sharper bots": the heuristic never uses Sai, Master Thopterist's draw ability. #5124 measured a fix that uses the ability but doesn't win more, so the owner kept it off and the issue is closed as not planned. The stale 2026-11-05 claim on [#4734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4734) was released; slices 6 to 8 are free.
 
 Before that: **In progress** (2026-11-11 audit, [#5690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5690)). Eighteen of the milestone's 21 issues are closed, including the five the 2026-10-30 triages added: #4320, #4324, #4559, #4765 and #4766. Open: the tracker, [#3611](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3611) (the `mcpseat` release, the owner's call; exit criterion 1 needs it) and [#4734](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4734) (smart auto-pass and held answers), which has slices merged into `develop`, the latest slice 7 in [#5147](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5147).
 
@@ -3929,14 +3934,14 @@ Before that: **in progress** (2026-10-19 reconciliation, #4171). 52 of the miles
 Opened at the 2026-10-14 triage.
 
 - [x] [#3311](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3311): show who is in a table voice room and pull seated players in
-- [ ] [#3313](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3313): friends and recently played with, with live presence
+- [x] [#3313](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3313): friends and recently played with, with live presence
 - [ ] [#3325](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3325): mod tools with approve buttons, ban sync and a mod log
 - [x] [#3327](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3327): mirror in-app bug reports to a Discord forum thread
 - [x] [#3326](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3326): post release notes and ops alerts to Discord webhooks
 - [x] [#3324](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3324): card lookup in Discord chat and a c2-card command
-- [ ] [#3321](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3321): scheduled games as Discord Scheduled Events with RSVP seats
+- [x] [#3321](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3321): scheduled games as Discord Scheduled Events with RSVP seats
 - [x] [#3323](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3323): Linked Roles with CMD & CTRL stats on Discord profiles
-- [ ] [#3312](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3312): an ADR on CMD & CTRL as a Discord Activity in the voice channel
+- [x] [#3312](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3312): an ADR on CMD & CTRL as a Discord Activity in the voice channel
 
 ### Exit criteria
 
@@ -3946,7 +3951,9 @@ Opened at the 2026-10-14 triage.
 
 ### Status
 
-**In progress** (2026-11-11 audit, [#5690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5690)). [#3323](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3323) (Linked Roles) closed on 2026-11-07, merged in [#5231](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5231). Four feature issues are open, each with work on `develop`: [#3313](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3313) has [ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md) and its slices 2 and 3 (Played with, friends and blocks: [#5118](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5118), [#5120](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5120)); [#3321](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3321) has [ADR 0215](decisions/0215-scheduled-games-discord-scheduled-events-and-rsvp-seats.md) and slice 2 (scheduled tables with site RSVPs, [#5264](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5264)); [#3325](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3325) has the mod log, the approve buttons ([#3969](https://github.com/krakenhavoc/cmd_and_ctrl/pull/3969)) and ban sync ([#4550](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4550), off until `CMDCTRL_DISCORD_BAN_SYNC` is set); [#3312](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3312) has [ADR 0214](decisions/0214-cmd-and-ctrl-as-a-discord-activity.md) merged ([#4665](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4665)).
+**In progress** (2026-12-22 triage). Every checklist issue is closed but [#3325](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3325), whose code is merged: ban sync shipped off by default in [#4550](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4550), and what is left is the owner's Discord setup and a live check on prod.
+
+Before that: **in progress** (2026-11-11 audit, [#5690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5690)). [#3323](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3323) (Linked Roles) closed on 2026-11-07, merged in [#5231](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5231). Four feature issues are open, each with work on `develop`: [#3313](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3313) has [ADR 0213](decisions/0213-friends-recently-played-with-and-live-presence.md) and its slices 2 and 3 (Played with, friends and blocks: [#5118](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5118), [#5120](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5120)); [#3321](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3321) has [ADR 0215](decisions/0215-scheduled-games-discord-scheduled-events-and-rsvp-seats.md) and slice 2 (scheduled tables with site RSVPs, [#5264](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5264)); [#3325](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3325) has the mod log, the approve buttons ([#3969](https://github.com/krakenhavoc/cmd_and_ctrl/pull/3969)) and ban sync ([#4550](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4550), off until `CMDCTRL_DISCORD_BAN_SYNC` is set); [#3312](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3312) has [ADR 0214](decisions/0214-cmd-and-ctrl-as-a-discord-activity.md) merged ([#4665](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4665)).
 
 Before that: **In progress** (2026-10-19 reconciliation, #4171). Five of the milestone's 11 issues are closed, four of them checklist items: [#3311](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3311) (voice rooms), [#3324](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3324) (card lookup), [#3326](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3326) (release notes and ops alerts) and [#3327](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3327) (bug reports in a forum thread). [#3325](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3325) has its mod log and approve buttons merged into `develop` in [#3969](https://github.com/krakenhavoc/cmd_and_ctrl/pull/3969) and stays open for ban sync. Open with no feature code merged: #3312 (the Activity ADR), #3313, #3321 and #3323 (its design, [ADR 0163](decisions/0163-discord-linked-roles.md), is merged).
 
@@ -3978,7 +3985,9 @@ Opened at the 2026-10-30 triage of every open issue, on the morning of the soft 
 
 ### Status
 
-**In progress** (2026-11-11 audit, [#5690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5690)). Twenty of the milestone's 23 issues are closed, every checklist item but one among them. Open: the tracker, [#4327](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4327) (staged attack intent: the dashed line merged in [#4817](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4817); the per-player colour waits on the owner) and [#4728](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4728) (attack and block signalling: the black-arrow bug is fixed in [#4813](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4813); the visual proposal waits on the owner).
+**Done** (2026-12-22 triage). The tracker [#4648](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4648) closed on 2026-12-11. The last two issues, [#4327](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4327) and [#4728](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4728), were owner design questions and closed the same day, so the milestone has no open issue.
+
+Before that: **in progress** (2026-11-11 audit, [#5690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5690)). Twenty of the milestone's 23 issues are closed, every checklist item but one among them. Open: the tracker, [#4327](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4327) (staged attack intent: the dashed line merged in [#4817](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4817); the per-player colour waits on the owner) and [#4728](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4728) (attack and block signalling: the black-arrow bug is fixed in [#4813](https://github.com/krakenhavoc/cmd_and_ctrl/pull/4813); the visual proposal waits on the owner).
 
 Before that: **In progress** (second 2026-10-30 triage). [#4497](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4497) (the skipped first target, PR #4760) and [#4651](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4651) (the board glow, PR #4652) are closed. That triage filed three launch-day player reports here: [#4716](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4716) (auto-pay ignores Crypt Ghast's extra mana and sacrifices a Treasure; an owner decision on ADR 0074's Decision 6 is parked), [#4725](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4725) (an opponent's board flickers) and [#4728](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4728) (attack and block arrows draw as solid black shapes on prod). It also filed follow-ups from the day's fixes: [#4767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4767) (the target walk opens an empty optional first clause, from #4497), and [#4763](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4763) and [#4764](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4764) (spawning skips the zone move; Junk and Shard token templates, from #4738). [#4709](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4709), [#4711](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4711) and [#4661](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4661) joined the milestone during the day. #4675, #4736, #4737 and #4738 are closed.
 
@@ -4086,7 +4095,9 @@ Opened at the 2026-10-30 triage. The epic's own five children (#4394 to #4398) c
 
 ### Status
 
-**In progress** (2026-11-23 docs sync). [#4868](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4868) is merged into `develop` in [#5981](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5981) (the fx preview harness under `client/tools/`) and closes on promotion. That leaves the tracker [#4650](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4650) and the epic [#4399](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4399), and the play-test exit checks, which are the owner's.
+**Done** (2026-12-22 triage). The tracker [#4650](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4650) and the epic [#4399](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4399) closed on 2026-12-11 with every checklist issue closed. The exit criteria are play-tests on cmd-dev; the tracker says to reopen it if one fails.
+
+Before that: **in progress** (2026-11-23 docs sync). [#4868](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4868) is merged into `develop` in [#5981](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5981) (the fx preview harness under `client/tools/`) and closes on promotion. That leaves the tracker [#4650](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4650) and the epic [#4399](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4399), and the play-test exit checks, which are the owner's.
 
 Before that: **In progress** (2026-11-19 triage). [#4868](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4868) joined: the owner chose to commit the fx preview harness under `client/tools/` and keep it in future cue issues' "done when".
 
@@ -4119,7 +4130,9 @@ Opened by the owner on 2026-11-10, outside a triage.
 
 ### Status
 
-**In progress** (2026-11-23 docs sync). The formats epic [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) has all seven slices ticked and merged but is still open; the Planechase epic [#4870](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4870) is open with its plane batches 2 to 15 and the bot's rolling policy still to do.
+**Done** (2026-12-22 triage). The formats epic [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) and the Planechase epic [#4870](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4870) both closed on 2026-12-08, and the milestone has no open issue.
+
+Before that: **in progress** (2026-11-23 docs sync). The formats epic [#5431](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5431) has all seven slices ticked and merged but is still open; the Planechase epic [#4870](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4870) is open with its plane batches 2 to 15 and the bot's rolling policy still to do.
 
 Before that: **In progress** (2026-11-19 triage). The Planechase epic [#4870](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4870) joined as the nearest fit for a table variant. ADR 0216 and its three engine and client slices are merged (#4963, #4965, #5352), as is plane batch 1 (#5378). Plane batches 2 to 15 and the bot's rolling policy remain.
 
@@ -4161,11 +4174,56 @@ In all: 2,069 cards, 40 seam issues (Innistrad: Crimson Vow and Innistrad: Midni
 
 ### Status
 
-**In progress** (2026-11-23 docs sync). The catalog split of [#5906](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5906) landed in two PRs, the generator and guard in [#5974](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5974) and the split itself in [#5975](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5975) ([ADR 0225](decisions/0225-splitting-the-card-catalog-package.md)); the issue closes on promotion. The since-AFR run of [#5948](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5948) landed as GAP roll-ups 32 to 45 ([#5962](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5962) to [#6076](https://github.com/krakenhavoc/cmd_and_ctrl/pull/6076), the last batches 218–234); whether every set shows N of N on cmd-dev, the issue's done-when, has not been checked here. Merged into `develop` and closing on promotion: banding [#5723](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5723) ([#5969](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5969), [ADR 0224](decisions/0224-banding.md)), the ante decision [#5724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5724) ([#5978](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5978)), an opponent chooses the mode [#5771](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5771) ([#5973](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5973)), "this turn and next turn" [#5718](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5718) ([#5972](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5972)), snow mana [#5986](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5986) ([#5994](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5994)), pay-unless mid-resolution [#5793](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5793) ([#5992](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5992)), optional life costs [#5782](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5782) ([#5984](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5984)), and the S79-era copy-token fix [#4994](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4994) ([#5988](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5988)). About sixty set batches (one PR per set and batch, #5966 to #6062) landed for the older sets the same days. Still open with no merged fix: licids [#5781](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5781), the leveler band count [#6032](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6032), and the set issues.
+**Done** (2026-12-22 triage). The umbrella [#5458](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5458) closed on 2026-12-11. Of the two cards it left unbuilt, Log Flume ([#6536](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6536)) closed as not planned on 2026-12-22 and Zekes, Acid Rock Fan ([#6537](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6537)) closed on 2026-12-17.
+
+Before that: **in progress** (2026-11-23 docs sync). The catalog split of [#5906](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5906) landed in two PRs, the generator and guard in [#5974](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5974) and the split itself in [#5975](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5975) ([ADR 0225](decisions/0225-splitting-the-card-catalog-package.md)); the issue closes on promotion. The since-AFR run of [#5948](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5948) landed as GAP roll-ups 32 to 45 ([#5962](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5962) to [#6076](https://github.com/krakenhavoc/cmd_and_ctrl/pull/6076), the last batches 218–234); whether every set shows N of N on cmd-dev, the issue's done-when, has not been checked here. Merged into `develop` and closing on promotion: banding [#5723](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5723) ([#5969](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5969), [ADR 0224](decisions/0224-banding.md)), the ante decision [#5724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5724) ([#5978](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5978)), an opponent chooses the mode [#5771](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5771) ([#5973](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5973)), "this turn and next turn" [#5718](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5718) ([#5972](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5972)), snow mana [#5986](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5986) ([#5994](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5994)), pay-unless mid-resolution [#5793](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5793) ([#5992](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5992)), optional life costs [#5782](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5782) ([#5984](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5984)), and the S79-era copy-token fix [#4994](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4994) ([#5988](https://github.com/krakenhavoc/cmd_and_ctrl/pull/5988)). About sixty set batches (one PR per set and batch, #5966 to #6062) landed for the older sets the same days. Still open with no merged fix: licids [#5781](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5781), the leveler band count [#6032](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6032), and the set issues.
 
 Before that: **In progress** (2026-11-19 triage). Set batches have landed on `develop` since 2026-11-12 (Alpha, Ice Age, Exodus, Stronghold, Prophecy and more, and the MH3, M3C, ACR, J25 and PIP first batches in #5831). On 2026-11-19 the owner chose to build every set since AFR with cloud routines, tracked in [#5948](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5948). The 2026-11-19 triage closed 21 seam issues and one card issue those batches filed, each fixed by a PR merged into `develop`, and added [#5906](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5906) (split `internal/cards/effects`, whose compile under `-race -cover` outgrew the CI runner; #5907 dropped `-cover` as the stopgap), [#5723](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5723) (banding), [#5724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5724) (record the owner's ante decision), [#5771](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5771) (an opponent chooses the mode), [#5781](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5781) (licids), [#5782](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5782) (the owner's ADR 0100 amendment: optional costs may include life) and [#5793](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5793) (`PayUnless` on a resolving spell doesn't hold the table; the owner chose to halt every mid-resolution pay-unless, amending ADR 0018 and ADR 0127) and [#4994](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4994) (a copied permanent spell's token isn't "created", CR 111.13; the owner chose ADR 0061 over ADR 0043 Decision 9).
 
 Before that: **Planned** (2026-11-11). Not started; waits on the owner.
+
+---
+
+## S83 — Automatic choices: payments and trigger order
+
+**Phase:** 7 · **Goal:** when the table chooses for a player, it chooses what a careful player would. The auto-tapper doesn't spend life, a Treasure or a held card's mana that another payment saves, and a player's simultaneous triggers are offered in the order they would pick. Tracking issue [#7309](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7309).
+
+Opened at the 2026-12-22 triage. The issues come from the auto-tap and trigger-order audits that ran under S75 (#3615), after more than 70 of their earlier findings had closed. The heuristic bot's own decisions and smart auto-pass stay in S75. Most of these issues already have a branch waiting in the roll-up queue, #6980.
+
+Auto-tapper:
+
+- [ ] [#7038](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7038): may the held-cards check tap one more permanent to keep a held card castable (owner decision)
+- [ ] [#7238](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7238): pays City of Brass, Mana Confluence or painland life where a Signet or filter land pays (what is left is an owner decision: crack a Treasure or pay 1 life)
+- [ ] [#7240](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7240): the costed plan misses a one-for-one swap, such as Sol Ring for Yavimaya Coast
+- [ ] [#7246](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7246): pays City of Brass's life beside Goldspan Treasures where a plain land pays
+- [ ] [#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247): leaves a held card unpayable where another payment of the same cost keeps it (no branch yet)
+- [ ] [#7248](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7248): taps a plain dual where a second filter land or Signet leaves one more mana
+- [ ] [#7272](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7272): floats a bounce land's spare mana where a land funds a filter land exactly
+- [ ] [#7273](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7273): taps a land beside floating mana that could fund a Signet
+- [ ] [#7292](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7292): the held-card judge misses a payment that needs a filter chain and City of Brass
+- [ ] [#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293): floats a bounce land's spare beside a Signet when one dear source is unavoidable
+
+Trigger-order pre-sort:
+
+- [ ] [#7159](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7159): your own damage to each creature goes before a trigger that returns your creature (owner decision 2026-12-22: damage first)
+- [ ] [#7250](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7250): a creature returned to the battlefield counts as a new body
+- [ ] [#7267](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7267): your toughness pump goes before damage to each attacking creature
+- [ ] [#7268](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7268): a count of your graveyard goes before a reanimation from it
+- [ ] [#7288](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7288): an upkeep "sacrifice unless you take from your graveyard" is a take, not a feeder
+- [ ] [#7289](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7289): "for each graveyard with seven or more cards" is a graveyard count
+- [ ] [#7290](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7290): your own discard feeds your graveyard
+- [ ] [#7291](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7291): a count of creatures with power N or less goes before counters and power pumps
+- [ ] [#7298](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7298): prowess, exalted and melee are pumps
+
+### Exit criteria
+
+1. A re-run of the auto-tap audit on develop, with every listed branch merged, finds no payment that spends life, a Treasure or a held card's mana where another payment of the same cost spends less, or each one found has its own issue.
+2. A re-run of the trigger-order audit finds no batch the pre-sort makes worse than the order the triggers happened in.
+3. Every listed issue is closed, or parked with its reason.
+
+### Status
+
+**In progress** (2026-12-22 triage). All but three of the issues have a branch waiting in the roll-up queue. [#7038](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7038) and [#7238](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7238) wait on the owner, and [#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247) is free to pick up.
 
 ---
 
