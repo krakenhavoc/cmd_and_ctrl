@@ -501,6 +501,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap11_chain_test.go`. Dropping the retry fails `TestAutoTapChainsASignetBeforeCrackingATreasure` and `TestAutoTapChainsASignetBeforeCrackingASecondTreasure`. `TestAutoTapStillCracksATreasureNoSignetChainSpares` is the guard.
 
+---
+
+### Amendment 2026-12-22: the held cards' judge gives every plan the same budget ([#7144](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7144))
+
+**Why.** tapacts1's audit found Farewell {4}{W}{W} (seed 135101, the Y'shtola deck) paid with six lands, leaving City of Brass and Dimir Signet: they make {U}{B} between them. With the Signet funded in a land's place, two lands of any colour stay, and with the land drop they pay Counterspell, Cyclonic Rift and three more of the twelve held cards. `unstrandCostedLocked` reached that plan (#6953) and judged it to leave no held card payable. `heldJudge.payable` caps its planner runs at `heldSearchCap` × 8, and the count was kept for the judge's whole life, not reset for each plan. With twelve held cards and eight lands in hand, the first plan judged used up the cap, and every alternative after it read 0 payable, so none could score better than the plan it was weighed against.
+
+**What changes.** `judge` starts the count afresh for each plan, so every plan weighed gets the same cap. A board that never reached the cap is judged exactly as before. Only a board of many held cards and many lands in hand gets more planner runs: at most the cap for each plan judged.
+
+**Never weaker or stronger.** Ordering only. No comparison changes: the judge now reads the plans that came after the first fairly. The same cost is paid from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap11_held_budget_test.go`. Keeping the count across plans fails `TestHeldJudgeBudgetIsPerPlan` and `TestAutoTapTapsASignetInALandsPlaceForHeldCards`. `TestAutoTapLeavesTheSignetWhenNothingHeldIsAtStake` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
