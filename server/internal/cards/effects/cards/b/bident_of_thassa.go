@@ -28,7 +28,9 @@ import (
 // (OpponentsCreaturesAttackIfAble) rather than a snapshot. The engine
 // judges it with every other requirement — a creature that is tapped,
 // summoning sick, or could attack only by paying a Propaganda-style tax
-// is not made to (CR 508.1d).
+// is not made to (CR 508.1d). The row declares the forced attack
+// (#7041), so the bot uses it before an opponent's attack and not on its
+// own turn.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e1afaef7-9fa3-4662-a95f-adfb0da9fd11",
@@ -41,7 +43,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, {T}: Creatures your opponents control attack this turn if able.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, ForcesOpponentsAttack: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

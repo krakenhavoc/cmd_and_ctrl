@@ -655,6 +655,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				v, reason, purposed = av, "activate (animate to attack)", true
 				targetV = 0
 			}
+			// #7041: Bident of Thassa's forced attack, worth the active
+			// opponent's blockers it taps for the bot's turn
+			// (forced_attack.go), and below passing when it forces nothing.
+			if fv, why, ok := p.forcedAttackValue(st, row); ok {
+				if fv == idleForcedAttack {
+					return idleForcedAttack, why
+				}
+				v, reason, purposed = fv, why, true
+			}
 			// #7080: a Class's level-up is worth what the level adds
 			// (class_level.go), in place of ActivateBase.
 			if lv, ok := p.classLevelValue(st, src, row); ok {

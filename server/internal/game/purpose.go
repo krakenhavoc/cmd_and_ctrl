@@ -520,6 +520,14 @@ type Purpose struct {
 	// restriction does it; this only says so, so a reader can count the
 	// attack it opens. Refused off the card.
 	OpponentsCantBlock bool
+	// ForcesOpponentsAttack is set on an activated row after which the
+	// creatures its controller's opponents control attack this turn if
+	// able (#7041, CR 508.1d): Bident of Thassa's "{1}{U}, {T}". Only
+	// the turn's active player's creatures can attack, so a reader
+	// counts that player's creatures, and the requirement does nothing
+	// on its controller's own turn. The engine's requirement does it;
+	// this only says so.
+	ForcesOpponentsAttack bool
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount
