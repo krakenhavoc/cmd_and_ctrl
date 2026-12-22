@@ -1712,6 +1712,16 @@ const VariantNoAttackerSave = "noattackersave"
 // NoAttackerSaveContestant is an arena name only.
 const NoAttackerSaveContestant = string(tiers.Heuristic) + "-" + VariantNoAttackerSave
 
+// VariantNoEvasiveSave is today's heuristic leaving an opponent's
+// declare attackers step unread for an attacker's removal while the bot
+// has any untapped creature, even one that can block none of the
+// attackers, as before #7089's second slice (Config.EvasiveAttackSave
+// false), seated as `heuristic-noevasivesave`.
+const VariantNoEvasiveSave = "noevasivesave"
+
+// NoEvasiveSaveContestant is an arena name only.
+const NoEvasiveSaveContestant = string(tiers.Heuristic) + "-" + VariantNoEvasiveSave
+
 // VariantNoLifeSave is today's heuristic holding a draw instant for the
 // end step through a lethal attack its life gain would survive, as
 // before #7087 (Config.DrawSavesFromLethal false), seated as
@@ -3289,6 +3299,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoLifeSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeSave}, nil
+	case NoEvasiveSaveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEvasiveSave}, nil
 	case NoStackLifeSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackLifeSave}, nil
 	case AttackerPickContestant:
@@ -4083,6 +4095,8 @@ func knownVariant(v string) bool {
 	case VariantIdleFree:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave:
+		return true
+	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -5839,6 +5853,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLifeSave:
 		h := heuristic.DefaultConfig()
 		h.DrawSavesFromLethal = false
+		opt.Heuristic = &h
+	case VariantNoEvasiveSave:
+		h := heuristic.DefaultConfig()
+		h.EvasiveAttackSave = false
 		opt.Heuristic = &h
 	case VariantNoStackLifeSave:
 		h := heuristic.DefaultConfig()

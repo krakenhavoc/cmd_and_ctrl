@@ -24,7 +24,12 @@ import (
 //
 // Blocks must be known for the damage to be read: in the declare
 // blockers step, or in the declare attackers step when the bot has no
-// untapped creature to block with.
+// untapped creature to block with. Config.EvasiveAttackSave (#7089's
+// second slice) also reads the declare attackers step when the bot's
+// untapped creatures can block none of the attackers: a ground team
+// under fliers is no block, and removal there is the only answer
+// before damage. While a blocker could stop an attacker, the step is
+// still not read (the owner's call on #7089).
 
 // incomingCombatDamage is the combat damage coming at the bot from
 // attackers not blocked (or trampling over their blockers), leaving out
@@ -75,8 +80,11 @@ func (st *state) combatKills(skip map[string]bool, gain int) bool {
 // blocksKnown reports whether the combat damage coming at the bot is
 // settled enough to read: an opponent's declare blockers step, or its
 // declare attackers step with no untapped creature of the bot's to
-// block.
-func (st *state) blocksKnown() bool {
+// block. With evasion (Config.EvasiveAttackSave) an untapped creature
+// that can block none of the creatures attacking the bot (couldBlock:
+// fliers against no flier or reach, "can't be blocked", landwalk)
+// leaves the damage settled too.
+func (st *state) blocksKnown(evasion bool) bool {
 	if st.myTurn || st.myEval == nil {
 		return false
 	}
@@ -87,10 +95,24 @@ func (st *state) blocksKnown() bool {
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
 			if c.Controller == st.me && isCreature(c) && !c.Tapped {
-				return false
+				if !evasion || st.blocksAnAttacker(c) {
+					return false
+				}
 			}
 		}
 		return true
+	}
+	return false
+}
+
+// blocksAnAttacker reports whether the bot's creature b could block one
+// of the creatures attacking the bot.
+func (st *state) blocksAnAttacker(b *protocol.CardView) bool {
+	for i := range st.view.Battlefield.Cards {
+		a := &st.view.Battlefield.Cards[i]
+		if a.AttackingTarget == st.me && couldBlock(st, st.me, a, b) {
+			return true
+		}
 	}
 	return false
 }
@@ -108,7 +130,7 @@ func removesAttacker(e *protocol.TargetPurposeView, c, source *protocol.CardView
 // move's picks: shieldLethalSave when the combat damage coming at the bot
 // kills it and, with the attackers the picks remove gone, no longer does.
 func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) float64 {
-	if !p.cfg.CreditAttackerRemoval || !st.blocksKnown() {
+	if !p.cfg.CreditAttackerRemoval || !st.blocksKnown(p.cfg.EvasiveAttackSave) {
 		return 0
 	}
 	skip := map[string]bool{}
@@ -161,7 +183,7 @@ func (p *Policy) lifeGainSave(st *state, m legal.Move) bool {
 	if !p.cfg.DrawSavesFromLethal || m.Kind != legal.KindCast {
 		return false
 	}
-	combat, stackLoss := st.blocksKnown(), 0
+	combat, stackLoss := st.blocksKnown(p.cfg.EvasiveAttackSave), 0
 	if p.cfg.LifeSaveReadsStack && st.myEval != nil {
 		// stack_life_save.go: a burn spell or drain aimed at the bot.
 		stackLoss = st.stackLossAtMe()

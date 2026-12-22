@@ -186,3 +186,68 @@ func TestRevelationHeldWhenTheBurnDoesNotDecide(t *testing.T) {
 		}
 	}
 }
+
+func noEvasiveSave() *heuristic.Policy {
+	return withConfig(func(c *heuristic.Config) { c.EvasiveAttackSave = false })
+}
+
+// demonAttackTable is 55705 B's attack one step earlier, in the
+// declare attackers step: the bot at 6 life with an untapped Grizzly
+// Bears, two 5/5 flying Demon tokens attacking it, and Rapid
+// Hybridization with one land. With ground, a third attacker, a 2/2
+// with no evasion, attacks the bot too.
+func demonAttackTable(t *testing.T, ground bool) aiseat.Input {
+	t.Helper()
+	me := seatID(0).String()
+	demon := func(id string) protocol.CardView {
+		d := creature(id, 1, "Demon", 5, 5, keywords("flying"))
+		d.IsToken = true
+		d.AttackingTarget = me
+		return d
+	}
+	a, b := demon(cardID(1)), demon(cardID(2))
+	bears := creature(cardID(4), 0, "Grizzly Bears", 2, 2)
+	hyb := hybridization(cardID(20))
+	cards := []protocol.CardView{a, b, bears, manaLands(1, 0, 100)[0]}
+	if ground {
+		g := creature(cardID(3), 1, "Raider", 2, 2)
+		g.AttackingTarget = me
+		cards = append(cards, g)
+	}
+	v := newView([]protocol.PlayerView{
+		newSeat(0, withHand(hyb), withLife(6)),
+		newSeat(1, withHandCount(3)),
+		newSeat(2, withHandCount(3)),
+	}, withBattlefield(cards...), withTurn(14, 1, "declare_attackers"))
+	v.Turn.PriorityHolder = 0
+	return input(0, v, passMove(0),
+		castMove(t, 0, hyb.InstanceID, "Hybridize a Demon", cardTarget(a.InstanceID)),
+		castMove(t, 0, hyb.InstanceID, "Hybridize the Bears", cardTarget(bears.InstanceID)))
+}
+
+// Two flying Demons deal 10 to the bot at 6; one gone leaves 5. The
+// untapped Grizzly Bears can block neither, so the declare attackers
+// step is as settled as the declare blockers step will be, and the
+// Hybridization at a Demon is the save. Off, the Bears left the step
+// unread and the bot passed to a block it cannot make.
+func TestRemovalBeforeBlocksWhenNothingBlocksTheFliers(t *testing.T) {
+	in := demonAttackTable(t, false)
+	if got := chose(t, in, decide(t, noEvasiveSave(), in)); got == "Hybridize a Demon" {
+		t.Fatalf("with EvasiveAttackSave off chose %q; the test no longer shows the difference", got)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Hybridize a Demon" {
+		t.Errorf("chose %q (%q), want Rapid Hybridization at a Demon", got, d.Reason)
+	}
+}
+
+// With a ground 2/2 attacking too, the Bears can block it, so the step
+// stays unread (the owner's call on #7089 is still open): the switch
+// changes nothing.
+func TestNoEvasiveSaveWhileABlockerCanBlock(t *testing.T) {
+	in := demonAttackTable(t, true)
+	on, off := decide(t, heuristic.New(), in), decide(t, noEvasiveSave(), in)
+	if chose(t, in, on) != chose(t, in, off) {
+		t.Errorf("chose %q (%q), want the same as without the switch, %q", chose(t, in, on), on.Reason, chose(t, in, off))
+	}
+}
