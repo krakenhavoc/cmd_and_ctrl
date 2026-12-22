@@ -489,6 +489,10 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			if st.doomedOnStack(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack) {
 				return 0, true
 			}
+			if p.cfg.PriceCombatDoom && st.combatDoomed(c) {
+				// #7099 (combat_doom.go): this combat already kills it.
+				return 0, true
+			}
 			if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok {
 				dmg += h.damage
 			}

@@ -135,7 +135,6 @@ judged-da4e49c6-1196-s2 judged (pass-hold): Delving six makes Dig Through Time c
 judged-ef3b32d7-1969-s3 judged (target): A 2/3 token is the least valuable target on a board where Zinnia hits for 8 in the air and Murmuration keeps producing birds. [#6767]; chose "target permanent targeting Storm Crow"
 
 # Judged positions, judged17 (#3615, 2026-12-21): blind judge, second review, develop 47423f476.
-judged-02507ae5-587-s1 judged (target): Kellogg already dies to Ainok Survivalist's regular damage, so Boros Reckoner's 3 damage should kill Olivia, the 3/3 lifelink flier attacking us. [#7099]; chose "any target targeting Kellogg, Dangerous Mind"
 judged-02de36a7-1645-s1 judged (block): Blocking the deathtouch Typhoid Rats with Wurmcoil Engine gains 7 life via lifelink and, with Teysa doubling the death triggers, draws 4 off Skullclamp and makes four 3/3 Wurms, far more than chumping or taking 1. [#3615]; chose "No blocks"
 judged-190a01a9-1374-s0 judged (target): 22 trample power at heuristic3 (18 life) is exactly lethal through two 2/2 chumps, so Regisaur's ping to the face gives the needed margin. [#7099]; chose "any target targeting Myr"
 judged-1e5fffe2-894-s3 judged (cast): heuristic0 is tapped out so Siren Stormtamer cannot protect Shredder, Shadow Master now; Stroke of Midnight on Shredder removes the goaded menace threat that halves every player's life before the window closes. [#3615]; chose "Pass priority"

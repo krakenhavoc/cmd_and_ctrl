@@ -3607,6 +3607,18 @@ of Reality Shift had re-picked the bot's own Atraxa, and a Grapeshot copy
 had gone at a 3/4 it could not kill over a 2-loyalty Kiora.
 `heuristic-nocopyretargets` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceCombatDoom` (`combat_doom.go`, #7099), a removal or
+damage pick at an opposing creature that this combat's damage still to
+come already kills is priced at nothing, as `PriceStackDoom` does for the
+stack. The damage is the bot's blockers' on an attacker, or the bot's
+attacker's on its only blocker. In the first-strike damage step only a
+double striker or a creature without first strike deals any more (CR
+510.4); earlier, a dealer the doomed creature's first strike could kill
+first is left out. Boros Reckoner's trigger had put its damage on a
+Kellogg that Ainok Survivalist's regular damage was about to kill, over
+the Olivia attacking it unblocked. `heuristic-nocombatdoom` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.PriceBeneficialRows` (#6715), the same price covers the
 bot's own activations: a pick of an activated row's `Beneficial` clause
 (`legal_targets.beneficial` on the row, or on a `zone_abilities` row
