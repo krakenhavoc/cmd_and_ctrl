@@ -4067,7 +4067,7 @@ func DefaultConfig() Config {
 		SearchLandFit: true,
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
-		PriceExilePuts:     true,
+		PriceExilePuts:         true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
