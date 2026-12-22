@@ -15,7 +15,8 @@ import (
 // catalog now declares what each one counts (DrawsIsX, DrawsCounted,
 // PileSplit), and this file turns that into cards:
 //
-//   - DrawsIsX: the X the move announces;
+//   - DrawsIsX: the X the move announces (half of it, rounded down,
+//     with HalvesX: Hydroid Krasis, #7138);
 //   - DrawsCounted "creatures": the creatures the bot controls;
 //   - DrawsCounted "greatest_power_non_human": the greatest power among
 //     its non-Human creatures;
@@ -49,7 +50,12 @@ const drawOverflowShare = 0.25
 func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 	n := float64(ps.draws)
 	if ps.drawsX {
-		n += float64(max(x, 0))
+		if ps.halvesX {
+			// #7138: Hydroid Krasis draws half X, rounded down.
+			n += float64(max(x, 0) / 2)
+		} else {
+			n += float64(max(x, 0))
+		}
 	}
 	switch ps.drawsCounted {
 	case "creatures":

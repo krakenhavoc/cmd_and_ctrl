@@ -172,6 +172,10 @@ func castLifeGain(card *protocol.CardView, cp castParams) int {
 	if card == nil || card.Purpose == nil || !card.Purpose.GainLifeX {
 		return 0
 	}
+	if card.Purpose.HalvesX {
+		// #7138: Hydroid Krasis gains half X, rounded down.
+		return max(cp.XValue, 0) / 2
+	}
 	return max(cp.XValue, 0)
 }
 

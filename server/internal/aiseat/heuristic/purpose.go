@@ -56,7 +56,10 @@ type purposeSet struct {
 	// count taken at resolution, and the cards of a pile split. counted
 	// is set when any is declared, so Config.PriceCountedDraws off can
 	// leave the whole purpose unpriced, as it was before they were.
-	drawsX       bool
+	drawsX bool
+	// halvesX is set when the X draw is half the announced X, rounded
+	// down (#7138, Hydroid Krasis): drawnCards takes X/2.
+	halvesX      bool
 	drawsCounted string
 	pileSplit    int
 	counted      bool
@@ -121,6 +124,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p.DrawsIsX || p.DrawsCounted != "" || p.PileSplit != 0 {
 		ps.counted = true
 		ps.drawsX = ps.drawsX || p.DrawsIsX
+		ps.halvesX = ps.halvesX || p.DrawsIsX && p.HalvesX
 		if p.DrawsCounted != "" {
 			ps.drawsCounted = p.DrawsCounted
 		}
@@ -255,6 +259,10 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	}
 	if ps.counted && !p.cfg.PriceCountedDraws {
 		// #6593: priced as it was before the draw was declared.
+		return false
+	}
+	if ps.halvesX && !p.cfg.PriceHalfXDraws {
+		// #7138: priced as it was before Hydroid Krasis declared its draw.
 		return false
 	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||

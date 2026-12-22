@@ -47,11 +47,18 @@ import (
 // toughness check read every printed 0/0 as the importer's stand-in —
 // and what closed it is the printing behind the object
 // (game.Card.ToughnessIsKnown).
+//
+// #7138: the cast trigger's draw and life gain are declared on the card,
+// at half the announced X (DrawsIsX and GainLifeX with HalvesX), so a
+// reader prices the cards against the hand room and the library. They
+// were undeclared, and the ramp seat cast it for X=20 at a 22-card
+// library (seed 124803) with nothing weighing the ten cards.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:                   "6bd872b2-5c40-4e11-9a7f-0136a51b0642",
 		Name:                       "Hydroid Krasis",
 		XMatters:                   true,
+		Purpose:                    game.Purpose{DrawsIsX: true, GainLifeX: true, HalvesX: true},
 		Completeness:               effects.CompletenessFull,
 		PrintedKeywords:            []string{"flying", "trample"},
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters(game.CounterPlusOne)},

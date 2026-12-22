@@ -93,7 +93,8 @@ import (
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
 //   - LoseLifeEachOpponentX anywhere but the card (#6594), GainLifeX
-//     anywhere but the card (#7087),
+//     anywhere but the card (#7087), HalvesX anywhere but the card or
+//     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
 //     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
@@ -356,6 +357,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.GainLifeX && slot != PurposeOnCard {
 		fail("sets GainLifeX off the card — it is the announced X of a spell (#7087)")
+	}
+	if p.HalvesX && (slot != PurposeOnCard || !p.DrawsIsX && !p.GainLifeX) {
+		fail("sets HalvesX off the card or without DrawsIsX or GainLifeX — it halves the announced X they read (#7138)")
 	}
 	if d := p.DevotionDrain; d != "" {
 		if slot != PurposeOnCard {

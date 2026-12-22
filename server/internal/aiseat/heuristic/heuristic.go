@@ -2433,6 +2433,13 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-freedraws`) the row
 	// keeps the flat activation price, as before.
 	PriceSymmetricDraws bool
+	// PriceHalfXDraws prices the draw Hydroid Krasis's cast trigger
+	// declares, half the announced X rounded down (Purpose.HalvesX,
+	// draw_value.go, #7138), so its cards meet the hand room and the
+	// library horizon. Off (BaselineConfig and the arena's
+	// `heuristic-krasisbody`) the cast is priced by its body alone, as
+	// before the draw was declared.
+	PriceHalfXDraws bool
 	// PriceDrawRoom prices a card drawn past the hand the bot can hold
 	// through its next cleanup at a quarter of a card (draw_value.go,
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
@@ -4003,6 +4010,8 @@ func DefaultConfig() Config {
 		PriceDrawRoom:     true,
 		// #6714: a symmetric draw gives the opponents their cards too.
 		PriceSymmetricDraws: true,
+		// #7138: Hydroid Krasis's half-X draw.
+		PriceHalfXDraws: true,
 		// #6703: a counted sweep is priced by its count.
 		CountSweeps: true,
 		// #6756.
@@ -4802,6 +4811,7 @@ func BaselineConfig() Config {
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
 	c.PriceSymmetricDraws = false
+	c.PriceHalfXDraws = false
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
 	c.LeftoverDiscardCasts = false

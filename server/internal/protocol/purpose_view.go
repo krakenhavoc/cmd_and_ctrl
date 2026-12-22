@@ -395,6 +395,9 @@ type PurposeView struct {
 	// GainLifeX: on a spell, its controller gains X life, X the cast's
 	// announced X (#7087): Sphinx's Revelation.
 	GainLifeX bool `json:"gain_life_x,omitempty"`
+	// HalvesX: its draws_is_x and gain_life_x amounts are half the
+	// announced X, rounded down (#7138): Hydroid Krasis.
+	HalvesX bool `json:"halves_x,omitempty"`
 	// DevotionDrain: as it enters, each opponent loses X life, X its
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
@@ -944,6 +947,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		AttackerCounters:            p.AttackerCounters,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,
+		HalvesX:                     p.HalvesX,
 		DevotionDrain:               p.DevotionDrain,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,

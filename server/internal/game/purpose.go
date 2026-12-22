@@ -498,6 +498,12 @@ type Purpose struct {
 	// reader multiplies by the cast's X, as LoseLifeEachOpponentX is.
 	// Refused off the card.
 	GainLifeX bool
+	// HalvesX is set beside DrawsIsX or GainLifeX when the amount is half
+	// the announced X, rounded down (#7138): Hydroid Krasis's "you gain
+	// half X life and draw half X cards. Round down each time." A reader
+	// takes X/2 where it would take X. Refused without one of them, and
+	// off the card.
+	HalvesX bool
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the
@@ -1777,6 +1783,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out := Purpose{
 		Draws:                       p.Draws + o.Draws,
 		DrawsIsX:                    p.DrawsIsX || o.DrawsIsX,
+		HalvesX:                     p.HalvesX || o.HalvesX,
 		DrawsCounted:                p.DrawsCounted,
 		PileSplit:                   p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
