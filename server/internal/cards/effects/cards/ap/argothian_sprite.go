@@ -22,7 +22,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{7}: Put two +1/+1 counters on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 2},
 			Cost:    effects.ManaCost("{7}"),
 			Effect:  effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}),
 		}},

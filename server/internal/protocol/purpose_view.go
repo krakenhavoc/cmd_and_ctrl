@@ -681,6 +681,10 @@ type TargetPurposeView struct {
 	// permanents the cast's "tap any number" cost taps (#3961); Damage is
 	// then absent.
 	DamagePerTapped int `json:"damage_per_tapped,omitempty"`
+	// DamageIsCastMV: the damage is the mana value of the spell whose
+	// cast triggered the ability (#7213, Kaervek the Merciless); Damage
+	// is then absent.
+	DamageIsCastMV bool `json:"damage_is_cast_mv,omitempty"`
 	// Returns is what the target's controller is given when the target
 	// is removed (#2679). Absent when nothing comes back.
 	Returns *TargetReturnView `json:"returns,omitempty"`
@@ -1191,6 +1195,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Copies:    t.Copies,    // #6758
 				Animates:  t.Animates,  // #6665
 				Redirects: t.Redirects, // #6764
+				// #7213
+				DamageIsCastMV: t.DamageIsCastMV,
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

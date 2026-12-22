@@ -751,6 +751,15 @@ const VariantNoSacrificePayoffs = "nosacrificepayoffs"
 // NoSacrificePayoffsContestant is an arena name only.
 const NoSacrificePayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePayoffs
 
+// VariantDiscardMissesGraveyard prices a discard the bot picks by mana
+// value alone, blind to a flashback it can pay and to a spell whose own
+// life loss would kill it, as before #7242 (Config.DiscardSeesGraveyard
+// false), seated as `heuristic-discardmissesgraveyard`.
+const VariantDiscardMissesGraveyard = "discardmissesgraveyard"
+
+// DiscardMissesGraveyardContestant is an arena name only.
+const DiscardMissesGraveyardContestant = string(tiers.Heuristic) + "-" + VariantDiscardMissesGraveyard
+
 // VariantNoPressLeader chooses an attack's seat without pressing a
 // runaway leader, as before #6985 (Config.PressRunawayLeader false),
 // seated as `heuristic-nopressleader`.
@@ -1509,6 +1518,25 @@ const VariantNoLordAnthems = "nolordanthems"
 // NoLordAnthemsContestant is an arena name only.
 const NoLordAnthemsContestant = string(tiers.Heuristic) + "-" + VariantNoLordAnthems
 
+// VariantCastMVFlat is today's heuristic before #7213's near-tie slice:
+// Kaervek's cast-mana-value damage priced at the generic target price
+// (Config.PriceCastMVDamage false), the commander floor kept when the bot
+// is doomed by creature-enter damage on the stack
+// (Config.EnterDoomSkipsClock false) and no near-tie grading
+// (LeaderTieRatio 1), seated as `heuristic-castmvflat`.
+const VariantCastMVFlat = "castmvflat"
+
+// CastMVFlatContestant is an arena name only.
+const CastMVFlatContestant = string(tiers.Heuristic) + "-" + VariantCastMVFlat
+
+// VariantNoTieBoost is today's heuristic with #7213's near-tie grading
+// off (LeaderTieRatio 1) and Kaervek's damage still read, seated as
+// `heuristic-notieboost`.
+const VariantNoTieBoost = "notieboost"
+
+// NoTieBoostContestant is an arena name only.
+const NoTieBoostContestant = string(tiers.Heuristic) + "-" + VariantNoTieBoost
+
 // VariantHoldMarked is today's heuristic holding instant damage for an
 // opponent's turn even when it kills its pick only with the damage marked
 // this turn, as before #6771 (Config.ReleaseMarkedKills false), seated as
@@ -1798,6 +1826,18 @@ const VariantSearchNextUntapped = "searchnextuntapped"
 
 // SearchNextUntappedContestant is an arena name only.
 const SearchNextUntappedContestant = string(tiers.Heuristic) + "-" + VariantSearchNextUntapped
+
+// VariantSearchDestBlind is today's heuristic pricing a searched land as if it entered the battlefield as its own text says, wherever the search puts it, as before #7184's fourth fix (Config.SearchReadsDest false), seated as `heuristic-searchdestblind`.
+const VariantSearchDestBlind = "searchdestblind"
+
+// SearchDestBlindContestant is an arena name only.
+const SearchDestBlindContestant = string(tiers.Heuristic) + "-" + VariantSearchDestBlind
+
+// VariantSearchNoDrop is today's heuristic reading a searched land's next-turn unlock from the battlefield and the searched land alone, without next turn's land drop from the hand, as before #7184's fifth fix (Config.NextTurnHandLand false), seated as `heuristic-searchnodrop`.
+const VariantSearchNoDrop = "searchnodrop"
+
+// SearchNoDropContestant is an arena name only.
+const SearchNoDropContestant = string(tiers.Heuristic) + "-" + VariantSearchNoDrop
 
 // VariantNoWide is today's heuristic pricing attackers one at a time only, without a swing wider than the defender's blockers, as before #6640 (Config.AttackWide false), seated as `heuristic-nowide`.
 const VariantNoWide = "nowide"
@@ -3639,6 +3679,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noresolutionmana` (#4980) is one too.
 // `heuristic-flatleaderboost` (#7213) is one too.
 // `heuristic-nolordanthems` (#7214) is one too.
+// `heuristic-castmvflat` and `heuristic-notieboost` (#7213) are too.
 // `heuristic-triggermana` (#4770) is one too.
 // `heuristic-xpumps` (#4976) is one too.
 // `heuristic-restack` (#6750) is one too.
@@ -4023,6 +4064,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePayoffs}, nil
 	case NoPressLeaderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPressLeader}, nil
+	case DiscardMissesGraveyardContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDiscardMissesGraveyard}, nil
 	case NoSpreadTriggersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSpreadTriggers}, nil
 	case NoLifelinkDrainContestant:
@@ -4181,6 +4224,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatLeaderBoost}, nil
 	case NoLordAnthemsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLordAnthems}, nil
+	case CastMVFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastMVFlat}, nil
+	case NoTieBoostContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTieBoost}, nil
 	case HoldMarkedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldMarked}, nil
 	case NoRemovalManaContestant:
@@ -4217,6 +4264,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchColorsNow}, nil
 	case SearchNextUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchNextUntapped}, nil
+	case SearchDestBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchDestBlind}, nil
+	case SearchNoDropContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchNoDrop}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case EmptyActivationsContestant:
@@ -4973,6 +5024,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
 		return true
+	case VariantDiscardMissesGraveyard:
+		return true
 	case VariantNoSpreadTriggers:
 		return true
 	case VariantNoLifelinkDrain, VariantNoBlockDrains, VariantNoBlockTargetDrains:
@@ -5061,6 +5114,10 @@ func knownVariant(v string) bool {
 		return true
 	case VariantSearchNextUntapped:
 		return true
+	case VariantSearchDestBlind:
+		return true
+	case VariantSearchNoDrop:
+		return true
 	case VariantPaysUpkeep:
 		return true
 	case VariantEmptyActivations:
@@ -5128,6 +5185,8 @@ func knownVariant(v string) bool {
 	case VariantFlatLeaderBoost:
 		return true
 	case VariantNoLordAnthems:
+		return true
+	case VariantCastMVFlat, VariantNoTieBoost:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -6181,6 +6240,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceSacrificePayoffs = false
 		opt.Heuristic = &h
+	case VariantDiscardMissesGraveyard:
+		h := heuristic.DefaultConfig()
+		h.DiscardSeesGraveyard = false
+		opt.Heuristic = &h
 	case VariantNoPressLeader:
 		h := heuristic.DefaultConfig()
 		h.PressRunawayLeader = false
@@ -6510,6 +6573,16 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceLordAnthems = false
 		opt.Heuristic = &h
+	case VariantCastMVFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceCastMVDamage = false
+		h.EnterDoomSkipsClock = false
+		h.LeaderTieRatio = 1
+		opt.Heuristic = &h
+	case VariantNoTieBoost:
+		h := heuristic.DefaultConfig()
+		h.LeaderTieRatio = 1
+		opt.Heuristic = &h
 	case VariantHoldMarked:
 		h := heuristic.DefaultConfig()
 		h.ReleaseMarkedKills = false
@@ -6562,6 +6635,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSearchNextUntapped:
 		h := heuristic.DefaultConfig()
 		h.SearchNextTurnAnyEntry = false
+		opt.Heuristic = &h
+	case VariantSearchDestBlind:
+		h := heuristic.DefaultConfig()
+		h.SearchReadsDest = false
+		opt.Heuristic = &h
+	case VariantSearchNoDrop:
+		h := heuristic.DefaultConfig()
+		h.NextTurnHandLand = false
 		opt.Heuristic = &h
 	case VariantNoWide:
 		h := heuristic.DefaultConfig()

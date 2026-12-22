@@ -342,6 +342,31 @@ func (c *PendingChoice) SearchOtherZone() string {
 	return c.searchResume.data.searchSpec().otherZoneName()
 }
 
+// SearchDest is where a search prompt puts what it takes (#7184): "hand",
+// "battlefield", "library" or "exile", the SearchLibrarySpec's Dest. It is
+// "" for any other prompt and for a search whose destination is not one
+// zone stated in advance: a card that goes to the battlefield only if it
+// has a subtype (OntoBattlefieldIfSubtype), and a found card held for the
+// rest of the effect to place (HoldFound).
+func (c *PendingChoice) SearchDest() string {
+	if c == nil || c.Kind != PendingChoiceSearchLibrary || c.searchResume == nil {
+		return ""
+	}
+	d := c.searchResume.data
+	if d.OntoBattlefieldIfSubtype != "" || d.HoldFound {
+		return ""
+	}
+	return string(d.Dest)
+}
+
+// SearchEntersTapped reports that a search puts a permanent it takes onto
+// the battlefield tapped by its own text (#7184, TappedOnEntry: "put it
+// onto the battlefield tapped", Cultivate, Rampant Growth). A land's own
+// enters-tapped clause is not this; the card's land_entry says that.
+func (c *PendingChoice) SearchEntersTapped() bool {
+	return c.SearchDest() == string(ZoneBattlefield) && c.searchResume.data.TappedOnEntry
+}
+
 // SearchLibrarySkipped reports whether the searcher answered an and/or
 // search's zone question with the other zone alone (#4519): the library is
 // not searched, so it is neither shown nor shuffled.

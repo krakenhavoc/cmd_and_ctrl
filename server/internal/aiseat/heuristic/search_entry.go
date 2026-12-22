@@ -65,9 +65,12 @@ const landUnlockBonus = 0.25
 
 // searchEntryValue is what the way a searched card enters adds to its
 // search price. Zero for a nonland and with the knob off.
-func (p *Policy) searchEntryValue(st *state, c *protocol.CardView) float64 {
+func (p *Policy) searchEntryValue(st *state, c *protocol.CardView, ch *protocol.PendingChoiceView) float64 {
 	if !p.cfg.SearchUntappedLands || c == nil || !isLand(c) {
 		return 0
+	}
+	if v, ok := p.searchDestEntryValue(st, c, ch); ok {
+		return v
 	}
 	gap := st.w.ManaSource - st.w.TappedManaSource
 	if c.Purpose != nil && c.Purpose.LandEntry == "tapped" {
@@ -94,12 +97,47 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView) float64 {
 // castable there without it. The same cost reading as landUnlocksSpell
 // and landUnlocksCommander: printed costs only, no X, no additional cost.
 func (p *Policy) nextTurnUnlock(st *state, land *protocol.CardView) bool {
+	return p.nextTurnUnlockDrop(st, land, false)
+}
+
+// nextTurnUnlockDrop is nextTurnUnlock. With Config.NextTurnHandLand
+// (#7184) next turn's land drop is counted too: one land from the hand
+// that can enter untapped (landEntersUntapped, or a shockland's
+// pay_life) is played beside what the bot controls, the best one for
+// each card, both without the searched land and with it. A card one of
+// those lands casts anyway is no unlock. landIsTheDrop marks a searched
+// land headed for the hand that is itself next turn's land drop, so no
+// second land joins it. judged-4e4c3f58-458-s3 (judged24): Kodama's
+// Reach's Plains "unlocked" Atraxa ({G}{W}{U}{B}) next turn, but the
+// Godless Shrine in hand casts her as well, and only a Forest fixed the
+// deck's green.
+func (p *Policy) nextTurnUnlockDrop(st *state, land *protocol.CardView, landIsTheDrop bool) bool {
 	if st.seat == nil {
 		return false
 	}
 	mm := p.manaModel(st)
-	before := st.nextTurnWith().manaAvailable(mm)
-	after := st.nextTurnWith(land).manaAvailable(mm)
+	before := [][]manaUnit{st.nextTurnWith().manaAvailable(mm)}
+	after := [][]manaUnit{st.nextTurnWith(land).manaAvailable(mm)}
+	if p.cfg.NextTurnHandLand {
+		for i := range st.seat.Hand.Cards {
+			h := &st.seat.Hand.Cards[i]
+			if !isLand(h) || h.InstanceID == land.InstanceID || !p.handLandUntappedNextTurn(st, h) {
+				continue
+			}
+			before = append(before, st.nextTurnWith(h).manaAvailable(mm))
+			if !landIsTheDrop {
+				after = append(after, st.nextTurnWith(land, h).manaAvailable(mm))
+			}
+		}
+	}
+	pays := func(pools [][]manaUnit, cost manaCost) bool {
+		for _, pool := range pools {
+			if _, ok := payMana(append([]manaUnit(nil), pool...), cost, nil); ok {
+				return true
+			}
+		}
+		return false
+	}
 	unlocks := func(card *protocol.CardView, zone string, tax int) bool {
 		if isLand(card) || card.ManaCost == "" || card.AdditionalCost != nil || strings.Contains(card.ManaCost, "{X}") {
 			return false
@@ -107,11 +145,7 @@ func (p *Policy) nextTurnUnlock(st *state, land *protocol.CardView) bool {
 		cost := parseManaCost(card.ManaCost, 0)
 		cost.generic += tax
 		cost.admits = st.castAdmits(card, zone, card.ActiveFace, 0)
-		if _, ok := payMana(append([]manaUnit(nil), before...), cost, nil); ok {
-			return false
-		}
-		_, ok := payMana(append([]manaUnit(nil), after...), cost, nil)
-		return ok
+		return !pays(before, cost) && pays(after, cost)
 	}
 	for i := range st.seat.Hand.Cards {
 		if unlocks(&st.seat.Hand.Cards[i], "hand", 0) {
@@ -147,4 +181,65 @@ func (p *Policy) nextTurnUnlockAnyEntry(st *state, c *protocol.CardView) float64
 		return 0
 	}
 	return landUnlockBonus
+}
+
+// searchDestEntryValue is searchEntryValue for a search whose prompt
+// says where the land goes, when that leaves it no use this turn
+// (Config.SearchReadsDest, #7184). ok is false where searchEntryValue's
+// own reading stands: the switch off, a prompt that does not say, a
+// land the search puts onto the battlefield as its own text says, and a
+// land headed for the hand while a land drop is left to play it.
+//
+//   - Onto the battlefield tapped by the search's own text (Cultivate's
+//     and Kodama's Reach's first land, Rampant Growth): every option
+//     enters tapped, so a land's own enters-tapped clause costs it
+//     nothing more and none unlocks a card this turn; only the next-turn
+//     unlock (nextTurnUnlock) is counted.
+//   - Into the hand with the turn's land drops spent: the land is played
+//     next turn at the earliest. judged-0ffa0b68-1280-s2 (judged23):
+//     Kodama's Reach's second basic went to the hand after the land drop,
+//     and a Swamp "unlocked" Liliana, Dreadhorde General this turn
+//     (landUnlocksSpell), so it beat the Forest the deck's only colour
+//     gap asked for. Its own enters-tapped clause still costs the tapped
+//     gap, as the land drop will pay it next turn, and a shockland
+//     still ties below an otherwise equal land (searchEntryTie).
+func (p *Policy) searchDestEntryValue(st *state, c *protocol.CardView, ch *protocol.PendingChoiceView) (float64, bool) {
+	if !p.cfg.SearchReadsDest || ch == nil || st.seat == nil {
+		return 0, false
+	}
+	var next float64
+	if p.cfg.SearchLandFit && p.nextTurnUnlockDrop(st, c, ch.SearchDest == "hand") {
+		next = landUnlockBonus
+	}
+	switch ch.SearchDest {
+	case "battlefield":
+		if !ch.SearchEntersTapped {
+			return 0, false
+		}
+		return next, true
+	case "hand":
+		if st.seat.LandsPlayedThisTurn < st.seat.LandDropsPerTurn {
+			return 0, false
+		}
+		if c.Purpose != nil {
+			switch c.Purpose.LandEntry {
+			case "tapped":
+				return -(st.w.ManaSource - st.w.TappedManaSource) + next, true
+			case "pay_life":
+				return -searchEntryTie + next, true
+			}
+		}
+		return next, true
+	}
+	return 0, false
+}
+
+// handLandUntappedNextTurn reports that a land in the bot's hand can be
+// played untapped next turn: it enters untapped (landEntersUntapped), or
+// it asks for life to (a shockland's land_entry "pay_life").
+func (p *Policy) handLandUntappedNextTurn(st *state, h *protocol.CardView) bool {
+	if h.Purpose != nil && h.Purpose.LandEntry == "pay_life" {
+		return true
+	}
+	return p.landEntersUntapped(st, h)
 }

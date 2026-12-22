@@ -97,6 +97,40 @@ func castDraws(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *ga
 	return false
 }
 
+// castPreventsCombatOnly reports whether every prevention a cast's
+// announcement declares is of combat damage alone (#7251): each purpose
+// that speaks for it (castDraws's choice of the offer's, the card's or
+// the chosen modes') and declares `prevent` also declares
+// PreventsCombatDamageOnly, and one of them does.
+func castPreventsCombatOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
+	var ps []game.Purpose
+	switch {
+	case offer != nil && offerChangesTheSpell(offer):
+		ps = []game.Purpose{offer.Purpose}
+	case modeSpec == nil || len(modes) == 0:
+		ps = []game.Purpose{own}
+	default:
+		for _, i := range modes {
+			p := own
+			if i >= 0 && i < len(modeSpec.Options) && !modeSpec.Options[i].Purpose.IsZero() {
+				p = modeSpec.Options[i].Purpose
+			}
+			ps = append(ps, p)
+		}
+	}
+	declared := false
+	for _, p := range ps {
+		if !p.Answers.Has(game.AnswerPrevent) {
+			continue
+		}
+		if !p.PreventsCombatDamageOnly {
+			return false
+		}
+		declared = true
+	}
+	return declared
+}
+
 // purposeDraws is whether a declared purpose draws its controller cards.
 func purposeDraws(p game.Purpose) bool {
 	return p.Draws > 0 || p.DrawsIsX || p.DrawsCounted != "" || p.EachPlayerDrawsX

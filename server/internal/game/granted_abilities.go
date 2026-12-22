@@ -113,27 +113,6 @@ func ownAbilityKey(c *Card) string {
 	return catalogKeyOf(c)
 }
 
-// composeAbilityKey appends layered grant keys to an own key. The own
-// key may be empty: an object with no text of its own still has the
-// abilities other effects gave it (ADR 0093 Decision 2 §1), and the
-// composite "|grant:<a>" is what says so.
-func composeAbilityKey(own string, grants []GrantedAbility) string {
-	if len(grants) == 0 {
-		return own
-	}
-	var b strings.Builder
-	b.Grow(len(own) + len(grants)*(len(grantKeySeparator)+len(GrantKeyPrefix)+24))
-	b.WriteString(own)
-	for _, g := range grants {
-		if g.Key == "" {
-			continue
-		}
-		b.WriteString(grantKeySeparator)
-		b.WriteString(g.Key)
-	}
-	return b.String()
-}
-
 // AbilityKeyFromLKI is CatalogAbilityKey for a harvest that holds a
 // last-known-information snapshot instead of a live permanent: the LTB
 // harvest, whose permanent has already left the battlefield and lost its

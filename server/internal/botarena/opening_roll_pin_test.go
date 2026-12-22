@@ -208,6 +208,17 @@ import (
 // the same moves once the seat names and the logged reasons are read the
 // same.
 //
+// #7213 (LeaderTieRatio 1.1): a near-tied leader's removal boost falls
+// toward 1. Seed 107 plays the same 626 opening moves; only the prices
+// logged with seat 0's, seat 1's and seat 3's held Lightning Bolts change
+// (the Bear at +1.55 where it was +1.93, the Drake at +3.18 to +4.41
+// where it was +5.12, the Commander Bear at +1.74 where it was +2.28), and
+// two of seat 0's passes say "nothing worth doing" where they named the
+// Bolt at the Commander Bear. The digest reads them. Seeds 1503
+// and 31 are unchanged. Checked by diffing the move logs with the arena's
+// `heuristic-notieboost` seats, which give the old digest, and with the
+// reasons stripped the two logs are identical.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -262,7 +273,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 626, digest: "2ae05b3bab58d8d47d82f758341c8fb903580dc30ab4b4bcc358fcff8974f188",
+			opening: true, moves: 626, digest: "a4a5a3124ebaf0a9c3c3cd9ebc8ebd8025395dfa93a479004fd59a95a8c6c1d7",
 		},
 	}
 	for _, c := range cases {

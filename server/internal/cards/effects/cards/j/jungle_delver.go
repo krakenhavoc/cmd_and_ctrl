@@ -24,7 +24,7 @@ func init() {
 			Cost:   effects.ManaCost("{3}{G}"),
 			Effect: effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 			// A +1/+1 counter can outgrow damage in response.
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 		}},
 	})
 }

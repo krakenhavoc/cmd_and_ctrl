@@ -2337,6 +2337,45 @@ again.
 the change. Server-side only; the heuristic prices adapt rows by their
 label first (`adaptValue`), so the declarations move no bot decision.
 
+### Amendment of 2026-12-22 (#7251): a fog matches only a combat
+
+**Problem.** A fog ("prevent all combat damage that would be dealt this
+turn": Fog, Holy Day, Moment's Peace, Spore Frog, Arachnogenesis) declares
+`prevent`, the same kind as a row that prevents any damage, and `prevent`
+is a saving kind, so it matched every opponent's item that threatens the
+viewer: targeted removal, an untargeted instant or sorcery that could be
+a wipe, a declared sweep or edict, burn aimed at the viewer. Combat
+damage is dealt only in the combat damage step (CR 510.1), so a fog
+answers none of them. In passaudit8's 164 four-player games a fog alone
+held 241 idle matched stops outside combat (Fog 109, Arachnogenesis 91,
+Spore Frog 41), 6.3% of all pointless matched stops.
+
+**The rule.** A row or spell whose every prevention is of combat damage
+declares `PreventsCombatDamageOnly` beside `prevent` (catalog data, not
+on the wire; `effects.Register` refuses it without `prevent`). Its
+`prevent` matches only where a combat that involves the viewer makes
+`prevent` match (`readCombat`): declare blockers and first-strike damage
+with a creature of the viewer's fighting or an unblocked attacker at the
+viewer, and declare attackers while the viewer is in the combat and an
+opponent's item is on the stack (#7229's question left alone). An item
+on the stack never makes it match. A cast is combat-only when every
+purpose that speaks for its announcement and declares `prevent` declares
+the flag (`castPreventsCombatOnly`). The 36 catalog rows that declare it
+are pinned by `TestCombatOnlyFogsDeclarePreventsCombatDamageOnly`.
+
+**Unchanged.** The row's other kinds (Arachnogenesis's `makes_blocker`
+still matches an opponent's empty end step, #6860); owner answer 4's
+self-sacrifice (Spore Frog targeted, attacking or blocking); every row
+whose prevention reaches non-combat damage (Selfless Squire, a Circle of
+Protection, Teferi's Protection).
+
+**Given up.** Nothing: a prevention of combat damage does nothing until
+combat damage is dealt.
+
+**Tests.** `TestCombatFogMatchesNoStackThreat` (internal/legal) fails
+without the change; `TestCombatFogStillMatchesCombat` pins the combat
+windows. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

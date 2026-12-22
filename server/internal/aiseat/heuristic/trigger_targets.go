@@ -53,12 +53,21 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 			return 0, false
 		}
 	}
+	// #7213: Kaervek's damage is the cast spell's mana value
+	// (cast_mv_damage.go).
+	for i := range *pu.Targets {
+		if _, ok := p.castMVEntry(st, &(*pu.Targets)[i]); !ok {
+			return 0, false
+		}
+	}
 	entryOf := func(t targetRef) *protocol.TargetPurposeView {
 		// One entry: it is this pick's whatever slot the prompt asks.
+		e := entryAt(pu, t.Slot)
 		if len(*pu.Targets) == 1 {
-			return &(*pu.Targets)[0]
+			e = &(*pu.Targets)[0]
 		}
-		return entryAt(pu, t.Slot)
+		e, _ = p.castMVEntry(st, e)
+		return e
 	}
 	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
 	return v, priced

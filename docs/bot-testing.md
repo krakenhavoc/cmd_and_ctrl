@@ -12503,3 +12503,109 @@ All 48 games against the pin had the same winner as develop `6d270a474`,
 46 of them on the same turn. The frozen views holding Elenda were captured
 before her rows carried any purpose, under older labels, so they are left
 as they are.
+
+## A discard pick sees flashback and a lethal life loss (#7242, S75)
+
+`Config.DiscardSeesGraveyard` (`discard_graveyard.go`; off =
+`heuristic-discardmissesgraveyard`), with the new `flashback_life` on the
+wire and Anguished Unmaking's `damages_controller` 3. #3615's judged24
+windows `judged-50945cb6-1177-s1` (connive pitched Lightning Strike over
+Deep Analysis) and `judged-719f0c8c-1807-s2` (at 1 life, a Mountain over
+Anguished Unmaking) are not captured as suite positions yet;
+`TestDiscardPitchesTheFlashbackCard` and
+`TestDiscardPitchesTheSpellThatWouldKillItsCaster` rebuild them and fail
+with the switch off. The third window, `judged-7cfe592e-755-s0`
+(Bloodghast's landfall return), waits on the owner's call on #7242.
+
+Same build, settings and pin runs as #7241 above.
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-discardmissesgraveyard` | izzet-spellslinger, orzhov-aristocrats, esper-control, wubrg-dragons; esper-control, izzet-spellslinger, wubrg-dragons, mono-red-aggro | 72420–72435 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11 | 2 / 1, 29 split |
+
+The games are noise. The change is kept because it removes clearly wrong
+discards with no regression in games or the suite (1248 / 1449 against
+develop's 1248, no new miss).
+
+## Kaervek's damage and the near-tie leader boost (#7213, S75)
+
+`feat/bot-r11-removal3-1` shipped `Config.GradeLeaderBoost`'s runaway
+half and left `LeaderTieRatio` at 1 (off), because at 1.05 or 1.1 the
+suite lost `judged-7ddfb4db-1436-s1`: Kaervek the Merciless's 3 damage
+went at Selvala, not Veyran. That loss was the pick's price, not the
+boost: Kaervek's trigger declared no damage, so Selvala (2/4, 3.02),
+Kynaios and Tiro (3/7, 2.32) and Sai (1/4, 1.84) were priced as removed
+though 3 damage kills none of them, and Veyran (2/2, 3.12) led only on
+the 1.5. **The change** is in [bot.md](bot.md): the trigger declares
+`TargetPurpose.DamageIsCastMV`, `Config.PriceCastMVDamage` prices it as
+the stack spell's mana value in damage, `Config.EnterDoomSkipsClock`
+drops the commander floor when creature-enter damage on the stack
+already kills the bot (`judged-c43c79b5-1427-s0`, which the damage
+alone sent at Bello), and `LeaderTieRatio` ships at 1.1.
+`TestKaervekDamageKeepsVeyranUnderTheTieHalf` and
+`TestADoomedBotSkipsTheCommanderFloor` (suite) each fail with their
+switch off. The five frozen views holding Kaervek gain the row's
+`purpose` additively.
+
+Measured on `feat/bot-r11-removal3-1` (develop `01fb93709`, roll-up 30,
+plus the runaway half), decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, turn budget
+60. `heuristic-castmvflat` is that branch as queued (all three off):
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-castmvflat` | curated | 263000–263007 | 48 | 25 / 23, 52.1% (38.3–65.5), Elo +14 | 2 / 1, 21 split |
+| the same | precon (six tables, DSC's Kaervek deck included) | 263100–263103 | 48 | 23 / 21, 4 stalls (BLC, a loaded host): 52.3% (37.9–66.2), Elo +16 | 1 / 0, 21 split, 2 with a draw |
+| `boteval strength --seeds 4` against the pin, with it | curated | 263200–263203 | 24 | 9 / 22 decided, 40.9% (23.3–61.3) | 1 / 2, 7 split, 2 with a draw |
+| the same, `--current heuristic-castmvflat` | curated | 263200–263203 | 24 | 9 / 23 decided, 39.1% (22.2–59.2); 20 of 24 games the same | 0 / 2, 9 split, 1 with a draw |
+| strength suite | | | 1,311 positions | 1148 with it, 1148 without; the pin 501; no new miss | |
+
+The head to heads are noise. The change is kept because it removes a
+clearly wrong price (3 damage priced as removing a 2/4 or a 3/7) and
+lets the near-tie half ship with no regression in games or the suite.
+
+## Where a searched land goes (#7184, S75)
+
+`Config.SearchReadsDest` and `Config.NextTurnHandLand` (see bot.md,
+after `Config.SearchNextTurnAnyEntry`) came from two Kodama's Reach
+windows. The first is judged23's
+`judged-0ffa0b68-1280-s2` (seed 231000, table 10, round 8,
+atraxa-superfriends). Kodama's Reach's second basic went to the hand
+after the land drop, and a Swamp "unlocked" Liliana, Dreadhorde General
+this turn, so it beat the Forest the deck's only colour gap asked for.
+`feat/bot-r11-lands8-1`'s `SearchColorsAhead` already scored the Forest
+higher; the this-turn bonus outweighed it. The search prompt now carries
+`search_dest` and `search_enters_tapped`, and a land headed for the hand
+with the land drop spent, or put onto the battlefield tapped by the
+search, counts only its next-turn unlock. `search_dest_test.go` pins the
+window, a Cultivate-tapped twin and two controls. The frozen view passes
+once its prompt carries `search_dest: "hand"`.
+
+The second is judged24's `judged-4e4c3f58-458-s3` (seed 240609, table 6,
+round 3, atraxa-superfriends). Kodama's Reach's first basic, put onto the
+battlefield tapped, took a Plains. The Plains "unlocked" Atraxa
+({G}{W}{U}{B}) next turn (`nextTurnUnlock`), though next turn's land drop,
+the Godless Shrine in hand, casts her too. With `NextTurnHandLand` the
+next-turn read plays one untapped land from the hand with and without the
+searched land, and the Forest wins on colour.
+`TestKodamasReachTappedBasicCountsNextTurnsLandDrop` pins it. The frozen
+view passes as it is. lands8-2's `TestASearchTakesTheShocklandWhenTappedCostsNothing`
+turns the switch off with `SearchNextTurnAnyEntry`, since the Plains in
+its hand casts Tyvar next turn either way. Runs: `feat/bot-r11-lands8-2`
+plus the change, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, turn budget 60.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-searchdestblind`, curated and wide | 189000–189011 | 120 | 58 / 60, 49.2% (40.3–58.1), Elo −6; deal pairs 1 / 2 / 56 split, 1 with a draw |
+| `heuristic` vs `heuristic-pinned`, curated | 189100–189107 | 48 | 32 / 16, 66.7% (52.5–78.3), Elo +120; deal pairs 10 / 2 / 12 split |
+| `heuristic-searchdestblind` vs `heuristic-pinned`, same deals | 189100–189107 | 48 | 32 / 16, the same 48 games (winner and turn) |
+| head to head, `heuristic` vs `heuristic-searchnodrop` (both switches on against `NextTurnHandLand` off), curated and wide | 190000–190011 | 120 | 61 / 59, 50.8% (42.0–59.6), Elo +6; deal pairs 1 / 0 / 59 split |
+| `heuristic` vs `heuristic-pinned` with both switches, curated | 189100–189107 | 48 | 32 / 16, 66.7% (52.5–78.3), Elo +120; the same 48 winners as without either (47 on the same turn) |
+
+The first three rows were measured before `NextTurnHandLand` was added.
+Strength suite with both: 1249 of 1449, the same as lands8-2, pin 528,
+no new miss.
+
+The games don't tell either switch apart from noise. Both are kept for
+the decisions they fix.

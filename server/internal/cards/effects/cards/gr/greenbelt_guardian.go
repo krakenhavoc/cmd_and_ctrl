@@ -53,7 +53,7 @@ func init() {
 			},
 			{
 				Label:   "Exhaust — {3}{G}: Put three +1/+1 counters on this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 3},
 				Exhaust: true,
 				Cost:    effects.ManaCost("{3}{G}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {

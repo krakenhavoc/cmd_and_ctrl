@@ -103,7 +103,7 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 		return false
 	}
 	p := combatPower(c)
-	if p <= 0 {
+	if p <= 0 || st.enterDoomed(cfg) {
 		return false
 	}
 	if st.seat.CommanderDamage[c.InstanceID]+p >= st.commanderDamageLimit() {

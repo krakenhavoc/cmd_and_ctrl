@@ -1051,6 +1051,15 @@ type PendingChoiceView struct {
 	// none of its cards and it is neither shuffled nor announced.
 	// Chooser-only.
 	SearchLibrarySkipped bool `json:"search_library_skipped,omitempty"`
+	// SearchDest (#7184) is where a search_library prompt puts what it
+	// takes: "hand", "battlefield", "library" or "exile". Omitted when the
+	// destination depends on the card found (a subtype that goes to the
+	// battlefield instead of the hand) or is left to the rest of the
+	// effect. SearchEntersTapped marks a battlefield search whose own text
+	// puts the card onto the battlefield tapped (Cultivate's first land).
+	// Both are printed on the card, so every seat sees them.
+	SearchDest         string `json:"search_dest,omitempty"`
+	SearchEntersTapped bool   `json:"search_enters_tapped,omitempty"`
 	// SearchOptional (#4134) marks a "you may search" prompt on which
 	// "don't search" is a legal answer right now: the client offers a
 	// "Don't search" button, sent as {choice_id, apply: false}. It is
@@ -5227,8 +5236,15 @@ type CastSurfaceView struct {
 	// again once it is there, which is what a cast from hand keeps.
 	// Printed on the card, so a viewer shown the card reads it too.
 	// Empty for every card without flashback, a flashback whose cost
-	// is not mana alone, and a card anywhere but a hand.
+	// is not mana alone (or mana and life, FlashbackLife, #7242), and a
+	// card anywhere but a hand.
 	FlashbackCost string `json:"flashback_cost,omitempty"`
+	// FlashbackLife is the life the same flashback cost pays on top of
+	// FlashbackCost's mana (#7242): Deep Analysis's "Flashback—{1}{U},
+	// Pay 3 life" carries FlashbackCost "{1}{U}" and FlashbackLife 3.
+	// Zero for a flashback that is mana alone, and set only beside
+	// FlashbackCost.
+	FlashbackLife int `json:"flashback_life,omitempty"`
 	// JumpStartCost and RetraceCost are FlashbackCost's siblings for a
 	// card in HAND with jump-start (CR 702.133a) or retrace (CR 702.81a),
 	// #6639: the mana part of the graveyard cast, which is the card's own
@@ -8358,6 +8374,7 @@ func handPublicCastSurface(s CastSurfaceView) CastSurfaceView {
 		CantCast:       s.CantCast,
 		// #6639: printed on the card.
 		FlashbackCost: s.FlashbackCost,
+		FlashbackLife: s.FlashbackLife,
 		JumpStartCost: s.JumpStartCost,
 		RetraceCost:   s.RetraceCost,
 	}
@@ -9107,6 +9124,13 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		// #6639: what the graveyard cast will cost once the card is there.
 		if ac := game.AlternativeCostByKey(key, "flashback"); flashbackManaOnly(ac) {
 			out.FlashbackCost = ac.ManaCost
+		} else if ac != nil && ac.Life > 0 {
+			// #7242: mana and life, and nothing else (Deep Analysis).
+			bare := *ac
+			bare.Life = 0
+			if flashbackManaOnly(&bare) {
+				out.FlashbackCost, out.FlashbackLife = ac.ManaCost, ac.Life
+			}
 		}
 	}
 	if kind == game.ZoneHand && haveLive && !live.FaceDown {
@@ -12583,6 +12607,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			zonesPending := c.SearchZonesPending()
 			v.SearchOtherZone = c.SearchOtherZone()
 			v.SearchLibrarySkipped = c.SearchLibrarySkipped()
+			v.SearchDest = c.SearchDest()
+			v.SearchEntersTapped = c.SearchEntersTapped()
 			if zonesPending {
 				v.SearchZonesPending = true
 			} else {
@@ -15041,6 +15067,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.AlternativeCosts = nil
 	// #6639: and so does a printed flashback cost.
 	out.FlashbackCost = ""
+	out.FlashbackLife = 0
 	out.JumpStartCost = ""
 	out.RetraceCost = ""
 	// #6900: a printed dredge names the card too.

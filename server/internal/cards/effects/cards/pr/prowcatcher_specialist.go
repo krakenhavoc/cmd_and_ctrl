@@ -35,7 +35,7 @@ func init() {
 		PrintedKeywords: []string{"haste"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Exhaust — {3}{R}: Put two +1/+1 counters on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 2},
 			Exhaust: true,
 			Cost:    effects.ManaCost("{3}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "36d55084-4696-4d16-ab3a-b00f1456603f",
 		Name:         "Spore Cloud",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRestrict},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRestrict, PreventsCombatDamageOnly: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := effects.TapEach(ctx, effects.BlockingCreatures(ctx.Game)); err != nil {
 				return err
