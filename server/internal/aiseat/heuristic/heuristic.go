@@ -3892,6 +3892,14 @@ type Config struct {
 	// (fuel.go, #7204). Off (the baseline and the arena's
 	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
 	FuelReadsAltCosts bool
+	// ImpulsePickPlayable prices a library pick whose named card may be
+	// played this turn only (Florian, Voldaren Scion's "exile one of
+	// those cards (you may play it this turn)") by whether the bot can
+	// play it before the turn ends (impulse_pick.go, #7294, #3615
+	// judged29). Off (the baseline and the arena's
+	// `heuristic-impulseflat`) it takes the tutor price, and Florian
+	// exiles a six-drop with two mana up.
+	ImpulsePickPlayable bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -4871,6 +4879,8 @@ func DefaultConfig() Config {
 		PriceGraveyardToHand: true,
 		// #7204: a held card's fuel price reads its alternative costs.
 		FuelReadsAltCosts: true,
+		// #7294: a this-turn impulse pick takes what it can play.
+		ImpulsePickPlayable: true,
 	}
 }
 
@@ -5457,6 +5467,7 @@ func BaselineConfig() Config {
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
+	c.ImpulsePickPlayable = false
 	return c
 }
 

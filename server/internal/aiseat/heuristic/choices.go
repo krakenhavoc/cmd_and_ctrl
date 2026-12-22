@@ -704,6 +704,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.valueHideawayPick(st, ch, cp.CardIDs); ok {
 			return v, "hide the best free play"
 		}
+		// #7294: Florian's this-turn impulse pick takes what it can play
+		// (impulse_pick.go).
+		if v, ok := st.valueImpulsePick(p.cfg, ch, cp.CardIDs); ok {
+			return v, "exile what we can play this turn"
+		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the library"
 		}
