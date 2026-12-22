@@ -206,8 +206,30 @@ func (l *Lobby) CreateDraft(spec DraftSpec) (draftID, seatID uuid.UUID, err erro
 	if err != nil {
 		return uuid.Nil, uuid.Nil, err
 	}
-	go l.watchDraft(d.ID, entry)
+	l.draftWatchers.Add(1)
+	go func() {
+		defer l.draftWatchers.Done()
+		l.watchDraft(d.ID, entry)
+	}()
 	return d.ID, seatID, nil
+}
+
+// CloseDrafts ends every live draft and waits until no goroutine is
+// watching one. Without it a draft's watcher outlives the lobby and
+// keeps opening match tables (and reading the table clock) after its
+// owner has gone (#7200). Call it only once nothing can create a draft
+// any more: after the HTTP server has stopped.
+func (l *Lobby) CloseDrafts() {
+	l.mu.Lock()
+	ids := make([]uuid.UUID, 0, len(l.drafts))
+	for id := range l.drafts {
+		ids = append(ids, id)
+	}
+	l.mu.Unlock()
+	for _, id := range ids {
+		l.closeDraft(id)
+	}
+	l.draftWatchers.Wait()
 }
 
 // draftEntryOf finds a live draft.

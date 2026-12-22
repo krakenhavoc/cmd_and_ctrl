@@ -115,6 +115,9 @@ func newDraftStackWith(t *testing.T, adjust func(*Config)) *draftStack {
 		defer cancel()
 		hub.Shutdown(ctx)
 		srv.Close()
+		// No draft's watcher may outlive its test: a later test that
+		// swaps the table clock would race with it (#7200).
+		l.CloseDrafts()
 	})
 	return &draftStack{srv: srv, lobby: l, auth: a, hub: hub}
 }
@@ -1108,4 +1111,29 @@ func TestADraftSocketCountsAsAConnection(t *testing.T) {
 		}
 	}
 	t.Fatal("no pong")
+}
+
+// #7200: closing the lobby's drafts ends every one and waits for its
+// watcher, so no draft goroutine outlives the test that made it (a
+// later test that swaps the table clock raced with one).
+func TestCloseDraftsEndsEveryDraftAndItsWatcher(t *testing.T) {
+	s := newDraftStack(t)
+	for range 2 {
+		if resp, out := s.call(t, http.MethodPost, "/draft", "", `{"set":"syn"}`); resp.StatusCode != http.StatusCreated {
+			t.Fatalf("POST /draft: %d %s", resp.StatusCode, out.Error)
+		}
+	}
+	done := make(chan struct{})
+	go func() { s.lobby.CloseDrafts(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("CloseDrafts did not return: a draft watcher is still running")
+	}
+	s.lobby.mu.Lock()
+	left := len(s.lobby.drafts)
+	s.lobby.mu.Unlock()
+	if left != 0 {
+		t.Fatalf("%d drafts still live after CloseDrafts", left)
+	}
 }

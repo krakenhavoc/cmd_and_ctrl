@@ -396,6 +396,9 @@ type Lobby struct {
 	// draft is not a game: it is in memory only and has no entry in
 	// games.
 	drafts map[uuid.UUID]*draftEntry
+	// draftWatchers counts the goroutines watching a draft
+	// (watchDraft), so CloseDrafts can wait for every one to return.
+	draftWatchers sync.WaitGroup
 	// draftRecorder keeps a signed-in person's finished drafts
 	// (draft_matches.go); nil keeps nothing.
 	draftRecorder DraftRecorder
