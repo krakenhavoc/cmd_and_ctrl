@@ -10373,25 +10373,53 @@ func intrinsicLandManaAbilities(c *Card) []ManaAbilityShape {
 	if seen == 0 {
 		return nil
 	}
-	var out []ManaAbilityShape
 	// A land with several basic land types gets one row per type, in
-	// the order the subtypes name them.
-	seen = 0
+	// the order the subtypes name them. #7234: that list is shared too,
+	// one per order (intrinsicLandOrderRows), so a shockland or a triome
+	// no longer allocates its rows on every read.
+	return intrinsicLandOrderRows[intrinsicLandOrder(subtypes)]
+}
+
+// intrinsicLandOrder encodes the distinct basic land types `subtypes`
+// names, in the order it names them, as base-6 digits (landTypeMana's
+// index + 1), first type most significant.
+func intrinsicLandOrder(subtypes []string) uint16 {
+	var seen uint8
+	var code uint16
 	for _, sub := range subtypes {
 		for i, lt := range landTypeMana {
 			if !equalFoldASCII(sub, lt.Subtype) || seen&(1<<i) != 0 {
 				continue
 			}
 			seen |= 1 << i
-			out = append(out, ManaAbilityShape{
-				TapCost:  true,
-				Produced: lt.Produced,
-				Label:    lt.Label,
-			})
+			code = code*6 + uint16(i+1)
 		}
 	}
-	return out
+	return code
 }
+
+// intrinsicLandOrderRows is intrinsicLandManaAbilities' answer for every
+// order of two or more basic land types (#7234): 320 SHARED, READ-ONLY
+// lists under intrinsicLandRows' contract, capacity clipped. Built once
+// and only read after, so it needs no lock.
+var intrinsicLandOrderRows = func() map[uint16][]ManaAbilityShape {
+	out := make(map[uint16][]ManaAbilityShape, 320)
+	var walk func(code uint16, seen uint8, rows []ManaAbilityShape)
+	walk = func(code uint16, seen uint8, rows []ManaAbilityShape) {
+		if len(rows) >= 2 {
+			out[code] = append([]ManaAbilityShape(nil), rows...)[:len(rows):len(rows)]
+		}
+		for i, lt := range landTypeMana {
+			if seen&(1<<i) != 0 {
+				continue
+			}
+			row := ManaAbilityShape{TapCost: true, Produced: lt.Produced, Label: lt.Label}
+			walk(code*6+uint16(i+1), seen|1<<i, append(rows[:len(rows):len(rows)], row))
+		}
+	}
+	walk(0, 0, nil)
+	return out
+}()
 
 // landTypeColorOf returns the single colour letter an intrinsic
 // land ability produces. Only ever called on shapes this file

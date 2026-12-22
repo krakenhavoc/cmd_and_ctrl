@@ -3,6 +3,7 @@ package game
 import (
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/google/uuid"
 )
@@ -423,6 +424,7 @@ func manaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, AbilityOrig
 // surcharge: the rows as their definitions price them.
 func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, AbilityOrigins) {
 	var declared []ManaAbilityShape
+	carried := false // declared is a token's own list, not the catalog's
 	switch {
 	// S24 layer 6: an ability-removing effect takes the DECLARED half
 	// and leaves the INTRINSIC half, and the split is the whole of
@@ -454,6 +456,7 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	// longer has.
 	case len(c.ManaAbilities) > 0 && c.TextBox == nil:
 		declared = c.ManaAbilities
+		carried = true
 	// The OWN key, not CatalogAbilityKey: that one composes the
 	// layered grants in too, and they are the third half below. And
 	// CatalogKey, not c.OracleID: an MDFC back face keys on
@@ -463,6 +466,20 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	}
 	intrinsic := intrinsicLandManaAbilities(c)
 	grants := layeredGrants(c)
+	// #7234: the planner's read (no origins) of a permanent that merges
+	// its own and intrinsic rows with granted ones (every land under
+	// Chromatic Lantern) answers from mergedManaMemo instead of
+	// rebuilding the list. Not for a token's carried list, whose backing
+	// array every clone copies, so it would never hit.
+	var memoKey mergedManaKey
+	memo := false
+	if !wantOrigins && !carried {
+		if memoKey, memo = mergedManaKeyOf(c, declared, intrinsic, grants); memo {
+			if rows, ok := mergedManaMemo.get(memoKey); ok {
+				return rows, nil
+			}
+		}
+	}
 	var granted []ManaAbilityShape
 	var grantedOrigins AbilityOrigins
 	if len(grants) > 0 && CatalogManaAbilities != nil {
@@ -539,7 +556,96 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 		origins = append(origins, grantedOrigins...)
 		origins = append(origins, borrowedOrigins...)
 	}
+	if memo {
+		out = out[:len(out):len(out)]
+		mergedManaMemo.put(memoKey, out)
+	}
 	return out, origins
+}
+
+// mergedManaMemo (#7234) holds untaxedManaAbilityRows' merged no-origins
+// answer for a permanent with granted mana rows, keyed by the identity
+// of every slice the merge reads: the declared catalog rows, the shared
+// intrinsic rows (intrinsicLandRows, intrinsicLandOrderRows) and each
+// grant's catalog rows, in order. The answer is a function of those
+// slices' contents, which the catalog never changes, so the key
+// VALIDATES itself as mergedDefMemo's does: a test that swaps
+// CatalogManaAbilities hands back other slices and simply misses. The
+// map's keys keep those slices alive, so an address is never reused for
+// another slice while its entry stands. The rows handed out are SHARED
+// and READ-ONLY, capacity clipped, as the catalog's own are.
+var mergedManaMemo = &mergedManaCache{}
+
+// mergedManaMemoLimit bounds the memo as mergedDefMemoLimit does: the
+// distinct (card, grant set) pairs a process sees are few, and hitting
+// the bound clears the memo, because a rebuild is cheap and correct.
+const mergedManaMemoLimit = 1024
+
+// mergedManaMaxGrants is the most layered grants a memo key holds; a
+// permanent with more rebuilds its rows as before.
+const mergedManaMaxGrants = 4
+
+type manaRowsRef struct {
+	first *ManaAbilityShape
+	n     int
+}
+
+func manaRowsRefOf(rows []ManaAbilityShape) manaRowsRef {
+	if len(rows) == 0 {
+		return manaRowsRef{}
+	}
+	return manaRowsRef{first: &rows[0], n: len(rows)}
+}
+
+type mergedManaKey struct {
+	declared, intrinsic manaRowsRef
+	grants              [mergedManaMaxGrants]manaRowsRef
+	n                   int
+}
+
+// mergedManaKeyOf is the memo key for this read, or false when the read
+// is not one the memo holds: no grant with mana rows (the fast paths
+// answer those without allocating), more grants than a key holds, or a
+// borrow (ADR 0155), whose rows are built per read.
+func mergedManaKeyOf(c *Card, declared, intrinsic []ManaAbilityShape, grants []GrantedAbility) (mergedManaKey, bool) {
+	var k mergedManaKey
+	if len(grants) == 0 || len(grants) > mergedManaMaxGrants || CatalogManaAbilities == nil || len(layeredBorrows(c)) > 0 {
+		return k, false
+	}
+	any := false
+	for i, gr := range grants {
+		r := CatalogManaAbilities(gr.Key)
+		k.grants[i] = manaRowsRefOf(r)
+		any = any || len(r) > 0
+	}
+	if !any {
+		return k, false
+	}
+	k.declared = manaRowsRefOf(declared)
+	k.intrinsic = manaRowsRefOf(intrinsic)
+	k.n = len(grants)
+	return k, true
+}
+
+type mergedManaCache struct {
+	mu sync.RWMutex
+	m  map[mergedManaKey][]ManaAbilityShape
+}
+
+func (c *mergedManaCache) get(k mergedManaKey) ([]ManaAbilityShape, bool) {
+	c.mu.RLock()
+	rows, ok := c.m[k]
+	c.mu.RUnlock()
+	return rows, ok
+}
+
+func (c *mergedManaCache) put(k mergedManaKey, rows []ManaAbilityShape) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.m == nil || len(c.m) >= mergedManaMemoLimit {
+		c.m = make(map[mergedManaKey][]ManaAbilityShape, 64)
+	}
+	c.m[k] = rows
 }
 
 // grantOccurrence is how many earlier entries in `grants` name the same
