@@ -96,6 +96,12 @@ import (
 //     counter aimed at a target, which may be another player's creature,
 //     keeps its place.
 //
+// A power rule leaves a pair alone when the counters are on a token the
+// trigger creates and the other reads only creatures already set (#7180:
+// Printlifter Ooze and Temur War Shaman's fight), and a count of
+// attacking creatures misses tokens that don't enter attacking (#7181:
+// Orochi Soul-Reaver's manifest and Drana).
+//
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
 
@@ -257,6 +263,26 @@ type TriggerTraits struct {
 	CountersOnOwn       bool
 	DamagesEachCreature bool
 	SparesSource        bool
+	// CountersOnNewToken is a +1/+1 counter maker whose every counter
+	// is on a token it creates (Printlifter Ooze's "the token enters
+	// with X +1/+1 counters on it"), and ReadsBoardPower a power read
+	// that can reach a creature entering later ("the greatest power
+	// among creatures you control"). A fight, "its power" and "that
+	// creature's power" read creatures set before the batch resolves:
+	// the source, the object that triggered it, a target chosen as it
+	// went on the stack (CR 603.3d). The token's counters miss those
+	// (#7180, #7158's seed 160235 batch).
+	CountersOnNewToken bool
+	ReadsBoardPower    bool
+	// CountsAttacking narrows CountsCreatures to attacking creatures
+	// ("a +1/+1 counter on each attacking creature you control"), and
+	// MakesAttackers is a maker whose tokens enter attacking ("tapped
+	// and attacking"). A permanent put onto the battlefield is
+	// attacking only when its effect says so (CR 508.4), so a Treasure
+	// or a manifest made in combat is not counted (#7181, #7158's seed
+	// 160337 batch).
+	CountsAttacking bool
+	MakesAttackers  bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -491,6 +517,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("tokens that are copies of")
 	t.ReadsDevotion = has("your devotion to")
 	t.CountersOnOwn = t.MakesCounters && countersOnOwn(item, text, t)
+	t.CountersOnNewToken = t.MakesCounters && countersOnNewToken(text)
+	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
+		has("total power") || has("power among") || has("with power"))
+	t.CountsAttacking = t.CountsCreatures && has("each attacking creature") && !has("each creature you control") &&
+		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
+	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
@@ -553,6 +585,29 @@ func countersOnEntering(item *StackItemView) bool {
 		strings.Contains(p, "counter on that creature")
 	return onIt && (enteringCondition.MatchString(p) || strings.HasPrefix(p, "graft") ||
 		strings.Contains(p, "— graft"))
+}
+
+// newTokenCounters matches the +1/+1 counters a token is made with,
+// "the token enters with x +1/+1 counters", "a 0/0 ooze token with
+// trample and x +1/+1 counters" (#7180).
+var newTokenCounters = regexp.MustCompile(`\btokens? (?:that )?(?:enters? )?with (?:[a-z]+,? ){0,4}?(?:a|an|one|two|three|four|five|x|\d+) \+1/\+1 counters?`)
+
+// countersOnNewToken reports whether every +1/+1 counter the text puts
+// is one a token it creates is made with (#7180). It answers false
+// whenever another counter site is left, so the power rules keep firing.
+func countersOnNewToken(text string) bool {
+	text = withoutReminder(text)
+	if !strings.Contains(text, "create") {
+		return false
+	}
+	n := 0
+	for _, m := range newTokenCounters.FindAllString(text, -1) {
+		if strings.Contains(m, " put ") || strings.Contains(m, " on ") {
+			return false
+		}
+		n++
+	}
+	return n > 0 && n == strings.Count(text, "+1/+1 counter")
 }
 
 // drawAndLose matches a loss of life its controller takes with a draw,
@@ -868,6 +923,12 @@ var triggerOrderRules = []triggerOrderRule{
 		return 2 * b2f(a.CopiesTriggers && !b.CopiesTriggers)
 	}},
 	{"tokens before what counts them", func(a, b TriggerTraits, _ int) float64 {
+		if b.CountsAttacking && !a.MakesAttackers {
+			// #7181: Orochi Soul-Reaver's Treasure and manifest are not
+			// attacking, so Drana's "each attacking creature" misses
+			// them (CR 508.4).
+			return 0
+		}
 		if b.CountsSubtype != "" {
 			// #6766: a Saproling gets no counter "on each Plant".
 			return b2f(a.MakesCreatures && strings.Contains(a.Creates, b.CountsSubtype))
@@ -885,6 +946,11 @@ var triggerOrderRules = []triggerOrderRule{
 		if b.ReadsPowerAtLeast {
 			// #7044: Kalonian Hydra's counters before Goreclaw.
 			return b2f(a.MakesCounters)
+		}
+		if a.CountersOnNewToken && !b.ReadsBoardPower {
+			// #7180: Printlifter Ooze's new token misses Temur War
+			// Shaman's fight of creatures already set.
+			return 0
 		}
 		return b2f(a.MakesCounters && b.ReadsPower)
 	}},

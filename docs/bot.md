@@ -2124,7 +2124,15 @@ decision). Evolve's counter is on its own source, the evolving creature,
 so it misses another source's own fight (#7130). Evolve's own comparison
 reads the creature that entered as it resolves, so a graft onto that
 creature goes before it, and graft's reminder ("enters with a +1/+1
-counter") is no read of the counters already there (#7157). The
+counter") is no read of the counters already there (#7157). Counters
+on a token the trigger creates (Printlifter Ooze's "the token enters
+with X +1/+1 counters") miss a fight or another read of creatures set
+before it resolves, so they aren't put before Temur War Shaman's fight
+(#7180); a read across the board (Goreclaw) still comes after them. A
+count of attacking creatures (Drana's "each attacking creature you
+control") misses a Treasure or a manifest, which doesn't enter attacking
+(CR 508.4), so only a maker of tapped and attacking tokens goes before
+it (#7181). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
