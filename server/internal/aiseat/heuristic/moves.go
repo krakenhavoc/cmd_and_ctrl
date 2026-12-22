@@ -686,6 +686,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				v += dv
 				reason = "activate (each opponent discards)"
 			}
+			// #6665: the next spell this turn paid in life
+			// (next_spell_life.go), in place of ActivateBase.
+			if nv, ok := p.nextSpellLifeValue(st, m, row); ok {
+				v, reason, purposed = nv, "activate (next spell paid in life)", true
+			}
 			// #6665: a +1/+1 counter on each of the bot's creatures.
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team)", true

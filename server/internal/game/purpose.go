@@ -207,6 +207,11 @@ type Purpose struct {
 	// hand or to the top of their library: Demonic Tutor 1, Vampiric
 	// Tutor 1, Cultivate's land to hand 1.
 	Tutors int
+	// TutorsOntoBattlefield is how many of those Tutors it puts onto
+	// the battlefield rather than into the hand (#6665): Kuldotha
+	// Forgemaster's "Search your library for an artifact card, put it
+	// onto the battlefield" 1. Never more than Tutors.
+	TutorsOntoBattlefield int
 	// SelfMillTutor is how many cards it searches out into its
 	// controller's graveyard: Entomb 1, Buried Alive 3.
 	SelfMillTutor int
@@ -631,6 +636,13 @@ type Purpose struct {
 	// target player's discard is that row's Targets entry instead.
 	// Refused off an activated row of its controller's own.
 	EachOpponentDiscards int
+	// NextSpellForLife: the row lets its controller pay life equal to
+	// the mana value of the next spell they cast this turn rather than
+	// its mana cost (#6665): Marshland Bloodcaster's "{1}{B}, {T}:
+	// Rather than pay the mana cost of the next spell you cast this
+	// turn, you may pay life equal to that spell's mana value." Refused
+	// off an activated row of its controller's own.
+	NextSpellForLife bool
 	// TeamBaseX: the row sets each creature its controller controls to
 	// base power and toughness X/X until end of turn, X the activation's
 	// announced X (#6693): Mirror Entity's "{X}: Until end of turn,
@@ -1756,6 +1768,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
+		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,
 		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
 		Tokens:                      p.Tokens + o.Tokens,
 		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,

@@ -19,6 +19,8 @@ import (
 // (CR 119.4) — {X} counts as 0 (CR 107.3b), and a spell with no mana cost
 // costs none. The promise is spent by the next spell whichever cost it is cast
 // for, and is only an offer: the spell may still be paid for with mana.
+// The row declares NextSpellForLife (#6665), which the bot prices by the
+// card in hand it lets it cast.
 //
 // No simplification.
 func init() {
@@ -29,7 +31,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}, {T}: Rather than pay the mana cost of the next spell you cast this turn, you may pay life equal to that spell's mana value.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, NextSpellForLife: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantNextSpellPromise{From: "Marshland Bloodcaster", Promise: game.NextSpellPromise{
