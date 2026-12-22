@@ -2269,6 +2269,14 @@ type Config struct {
 	// `heuristic-destroyanotherflat`) only "destroy target" and "destroy
 	// up to one target" are read that way.
 	DestroyAnotherOnly bool
+	// SacrificePickPayoffs credits a sacrifice the bot chooses among its
+	// own creatures (an edict, Fleshbag Marauder) with the death_payoff
+	// rows it keeps, as sacrificeCost does for a sacrifice paid as a
+	// cost (sacrifice_pick.go, #7241, #3615 judged24): its own Fleshbag
+	// Marauder took Vindictive Vampire over the spent Marauder. Off (the
+	// baseline and the arena's `heuristic-sacpickflat`) a pick is
+	// sacrificeLoss alone.
+	SacrificePickPayoffs bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4086,6 +4094,7 @@ func DefaultConfig() Config {
 		PriceExilePuts:         true,
 		PriceTokenCopyPicks:    true,
 		DestroyAnotherOnly:     true,
+		SacrificePickPayoffs:   true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4962,6 +4971,7 @@ func BaselineConfig() Config {
 	c.PriceExilePuts = false
 	c.PriceTokenCopyPicks = false
 	c.DestroyAnotherOnly = false
+	c.SacrificePickPayoffs = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

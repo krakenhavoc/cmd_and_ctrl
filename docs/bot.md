@@ -4273,6 +4273,15 @@ together.
   vanilla 3/3. A creature's dies trigger is not on the wire as one, so
   Solemn Simulacrum is still priced as a 2/2 card.
   `heuristic-nosacrificeloss`.
+- **Sacrifice picks keep the payoffs** (`SacrificePickPayoffs`,
+  `sacrifice_pick.go`, #7241). A sacrifice paid as a cost already
+  counted `DeathPayoff` for each `death_payoff` row the bot keeps
+  (`sacrificeCost`); an edict's pick and a sacrifice_choice did not, so
+  a payoff with a small body went first. The bot's own Fleshbag Marauder
+  took Vindictive Vampire over the spent Marauder, whose death the
+  Vampire and Syr Konrad would both have paid for. A pick of the bot's
+  own creatures is now credited `DeathPayoff` per creature for each row
+  that stays. `heuristic-sacpickflat`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal

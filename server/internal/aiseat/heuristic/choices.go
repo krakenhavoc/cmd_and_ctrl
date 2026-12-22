@@ -464,6 +464,8 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				v -= st.sacrificeLoss(p.cfg, c)
 			}
 		}
+		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
+		v += p.sacrificePickPayoffs(st, cp.CardIDs)
 		return v, "sacrifice the least"
 
 	case choiceSearchLibrary:
@@ -655,6 +657,8 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 					v -= st.sacrificeLoss(p.cfg, c)
 				}
 			}
+			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
+			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
 		}
 		// #4683: a blight's pick puts -1/-1 counters on the named
