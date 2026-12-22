@@ -63,7 +63,7 @@ func CircleOfProtection(oracle, name, cost, label, what string, q game.Permanent
 		OracleID:     oracle,
 		Name:         name,
 		Completeness: CompletenessFull,
-		Activated:    append([]ActivatedAbility{NextDamageShieldRow(label, ManaCost(cost), nil, shield)}, more...),
+		Activated:    append([]ActivatedAbility{youShieldRow(NextDamageShieldRow(label, ManaCost(cost), nil, shield))}, more...),
 	}
 }
 
@@ -83,7 +83,7 @@ func ChosenColorShieldRow(label string, cost game.AbilityCost) ActivatedAbility 
 	return ActivatedAbility{
 		Label:   label,
 		Cost:    cost,
-		Purpose: PreventsDamage(),
+		Purpose: PreventsDamageToYou(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			info, ok := ctx.SourcePermanent()
@@ -104,7 +104,7 @@ func ChosenTypeShieldRow(label string, cost game.AbilityCost) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   label,
 		Cost:    cost,
-		Purpose: PreventsDamage(),
+		Purpose: PreventsDamageToYou(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			info, ok := ctx.SourcePermanent()
@@ -144,4 +144,21 @@ func ShieldAgainstTargetCreature(then game.BodyRef, gainPower bool) func(*game.S
 		}
 		return nil
 	}
+}
+
+// PreventsDamageToYou is PreventsDamage for a row whose every prevention
+// is of damage that would be dealt to its controller (#7313,
+// PreventsOnlyDamageToYou): smart auto-pass matches its `prevent` only
+// where a threat reaches the player, not under an item aimed only at a
+// permanent.
+func PreventsDamageToYou() game.Purpose {
+	return game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true}
+}
+
+// youShieldRow is a shield row whose shield is of damage to its
+// controller alone (a Circle of Protection's): it declares
+// PreventsDamageToYou (#7313).
+func youShieldRow(r ActivatedAbility) ActivatedAbility {
+	r.Purpose = PreventsDamageToYou()
+	return r
 }

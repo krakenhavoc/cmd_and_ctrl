@@ -243,6 +243,10 @@ type answerWindow struct {
 	// attacking: where a row declaring AttackersOnlyGrant (Najeela,
 	// #7311) matches `combat_grant`.
 	seatAttacking bool
+	// youPrevent is set where a threat reaches the seat itself, not only
+	// a permanent of its (youThreatened, #7313). A row declaring
+	// PreventsOnlyDamageToYou matches `prevent` only there.
+	youPrevent bool
 	// sweepReach is set when an opponent's item on the stack threatens
 	// every permanent of the seat's of its class rather than a target: an
 	// untargeted instant or sorcery that could be a wipe (CR 115.10), or
@@ -293,6 +297,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	active := isActiveSeat(g, seat)
 	w.readStack(g, seat)
 	w.readCombat(g, seat)
+	w.youPrevent = youThreatened(g, seat)
 	if g.Turn.Step == game.StepUpkeep && !active {
 		w.matched |= game.AnswerRestrict
 	}
@@ -849,7 +854,72 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 	if p.Answers.Has(game.AnswerCombatGrant) && p.AttackersOnlyGrant && !w.seatAttacking {
 		matched &^= game.AnswerCombatGrant
 	}
+	matched = w.youOnlyPrevent(matched, p.PreventsOnlyDamageToYou)
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
+}
+
+// youOnlyPrevent is matched for a row or spell declaring
+// PreventsOnlyDamageToYou (#7313): its `prevent` matches only where a
+// threat reaches the seat itself (youPrevent). A prevention of damage to
+// the player saves no creature or other permanent.
+func (w *answerWindow) youOnlyPrevent(matched game.Answers, youOnly bool) game.Answers {
+	if youOnly && !w.youPrevent {
+		return matched &^ game.AnswerPrevent
+	}
+	return matched
+}
+
+// youThreatened reports whether a threat reaches `seat` itself (#7313):
+// an opponent's item on the stack that targets the seat (Q4 (a)), an
+// untargeted opponent's item that reaches its permanents (a possible
+// wipe, which may deal damage to players too), an attack on it in the
+// declare attackers step, or an attacker unblocked at it in the declare
+// blockers or first-strike damage step (CR 510.1a). An item aimed only at
+// a permanent, and a fight of blocked and blocking creatures, deal no
+// damage to the player.
+func youThreatened(g *game.Game, seat uuid.UUID) bool {
+	for _, e := range stackEntries(g) {
+		if e.controller == seat {
+			continue
+		}
+		targeted := false
+		if e.item != nil {
+			for _, r := range e.item.Targets {
+				switch r.Kind {
+				case game.TargetPlayer:
+					targeted = true
+					if r.ID == seat {
+						return true
+					}
+				case game.TargetCard, game.TargetSelf:
+					targeted = true
+				}
+			}
+		}
+		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
+			return true
+		}
+		if e.item != nil && abilityReaches(g, seat, e.item) {
+			return true
+		}
+	}
+	if g.Battlefield == nil {
+		return false
+	}
+	step := g.Turn.Step
+	if step != game.StepDeclareAttackers && step != game.StepDeclareBlockers && step != game.StepFirstStrikeDamage {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.AttackingTarget == uuid.Nil || g.DefendingPlayerForAttackForEffect(c.AttackingTarget) != seat {
+			continue
+		}
+		if step == game.StepDeclareAttackers || g.UnblockedAttackerForEffect(c.InstanceID) {
+			return true
+		}
+	}
+	return false
 }
 
 // activeCanAttack reports whether the active player controls a creature
@@ -1015,7 +1085,7 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // draws is whether the announcement draws its controller cards
 // (castDraws): at an opponent's empty end step such a cast matches
 // whatever else it declares (#6965).
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, youOnlyPrevent bool, costIDs ...[]uuid.UUID) *bool {
 	if answers != 0 && answers != game.AnswerValue && givesUpCreature(g, costIDs...) {
 		answers |= game.AnswerSacOutlet
 	}
@@ -1031,5 +1101,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, target
 		now := true
 		return &now
 	}
-	return w.verdict(answers, targetsStack, nil)
+	return w.verdictMatching(w.youOnlyPrevent(w.matched, youOnlyPrevent), answers, targetsStack, nil)
 }

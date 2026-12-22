@@ -34,7 +34,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Any player may pay {1}. If no one does, the next time a source of your choice would deal damage to you this turn, prevent that damage.",
 			Cost:    effects.ManaCost("{1}"),
-			Purpose: effects.PreventsDamage(),
+			Purpose: effects.PreventsDamageToYou(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.AnyPlayerPays{
 					Cost:     "{1}",

@@ -2366,6 +2366,43 @@ and extra combat all go to that opponent.
 `TestAnswersNowNajeelaOnlyInYourOwnCombat` (internal/legal) fail without
 the change. Server-side only.
 
+### Amendment of 2026-12-22 (#7313): a prevention of damage to you matches only a threat to you
+
+**Problem.** A row or spell whose only prevention is of damage that would
+be dealt to its controller (Thought Lash's "Prevent the next 1 damage
+that would be dealt to you this turn", Riot Control, Conservator, the
+Circles of Protection) declares a bare `prevent`, one of the saving
+kinds. It matched wherever a threat to anything of the viewer's did: an
+opponent's item aimed only at one of the viewer's permanents, and a fight
+of the viewer's blocked or blocking creatures. A prevention of damage to
+the player saves no permanent. In passaudit11's games (as in #7311's
+amendment) Thought Lash and Riot Control held 40 matched stops where the
+heuristic did nothing, 19 of them where no threat reached the player.
+
+**The rule.** For a row or spell declaring `PreventsOnlyDamageToYou`
+(server-side, not on the wire), `prevent` matches only where it matched
+before and a threat reaches the viewer (`youPrevent`): an opponent's item
+on the stack that targets the viewer (Q4 (a)), an untargeted opponent's
+item that reaches the viewer's permanents (a possible wipe, which may
+deal damage to players too), an attack on the viewer in the declare
+attackers step, or an attacker unblocked at the viewer once blockers are
+declared (CR 510.1a). The shield rows that prevent only damage to you
+declare it: Thought Lash, Riot Control, Shield of the Ages, Rhystic
+Circle, Reverse Damage, Invulnerability, Intervention Pact, Conservator,
+Esper Battlemage's first row, Festival of the Guildpact, Decorated
+Griffin, Reinforced Bulwark, Palliation Accord, Inkshield, Druid's
+Deliverance, and the Circle of Protection family (`CircleOfProtection`,
+`ChosenColorShieldRow`, `ChosenTypeShieldRow`, Circle of Protection:
+Art). A fused spell keeps it only when both halves say so. Every other
+`prevent` row and the row's other kinds are unchanged.
+
+**Given up.** Nothing: an item aimed only at a permanent, or a fight of
+blocked and blocking creatures, deals no damage to the player.
+
+**Tests.** `TestAnswersNowYouOnlyPreventMatchesOnlyAThreatToYou` and
+`TestAnswersNowRiotControlAndThoughtLashOnlyForYou` (internal/legal) fail
+without the change. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
