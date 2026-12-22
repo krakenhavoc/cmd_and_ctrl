@@ -1,6 +1,7 @@
 package game
 
 import (
+	"cmp"
 	"slices"
 	"sort"
 	"strings"
@@ -3008,7 +3009,15 @@ func recruitGeneric(
 	}
 	deficit := need - spare
 	// Recruit additional sources, preferring colorless producers.
-	candidateOrder := orderUnusedByGenericPreference(sources, used)
+	// #7126: with the hand read, the order is re-stamped before each pick
+	// (below) from keys sorted once per call.
+	var candidateOrder []int
+	var order *genericRecruitOrder
+	if needs != nil && recruitSortOnce {
+		order = newGenericRecruitOrder(sources)
+	} else {
+		candidateOrder = orderUnusedByGenericPreference(sources, used)
+	}
 	eligible := func(i int) bool {
 		// #779: same exclusion the coloured pass makes — a colour
 		// candidate whose permanent is already tapped by this plan is
@@ -3018,7 +3027,10 @@ func recruitGeneric(
 	for deficit > 0 {
 		// #6704: what the hand still needs, against what is left untapped
 		// after the sources this plan already spends.
-		if needs != nil {
+		if order != nil {
+			order.stamp(sources, used, *plan, needs, deficit)
+			candidateOrder = order.order(sources, used)
+		} else if needs != nil {
 			stampScarceDemand(sources, used, *plan, needs, deficit)
 			candidateOrder = orderUnusedByGenericPreference(sources, used)
 		}
@@ -3476,171 +3488,209 @@ func sourceColorIdx(s tapSource) []int {
 // #1621: and a costless once-each-turn ability (Vivi Ornitier) comes
 // after everything, the hand included — see tapSource.FreeOncePerTurn.
 func orderUnusedByGenericPreference(sources []tapSource, used []bool) []int {
-	type rank struct {
-		idx        int
-		wanted     bool
-		free       bool
-		leavesHand bool
-		sacrifices bool
-		creature   bool
-		frozen     bool
-		pain       int
-		energy     int
-		costTier   int
-		rider      int8 // #3853: -1 fires, +1 held back
-		reads      bool // #3853: makes a colour the spell reads
-		restricted bool // #3874: restricted mana this cast may spend
-		demand     int  // #3604: distinct colours the hand still wants
-		keep       int8 // #6690: a utility source or a mana creature
-		doomed     bool // #6856: the cast sacrifices its permanent
-		tier       int  // 0 = colorless-only, else how many colours (#2278)
-		slotCnt    int
-	}
-	out := make([]rank, 0, len(sources))
+	out := make([]genericRank, 0, len(sources))
 	tiers := permanentGenericTiers(sources)
 	for i, s := range sources {
 		if used[i] {
 			continue
 		}
-		t := tiers[s.CardID]
-		out = append(out, rank{
-			idx:        i,
-			wanted:     s.Wanted,
-			free:       s.FreeOncePerTurn,
-			leavesHand: s.LeavesHand,
-			sacrifices: s.lastResort(),
-			creature:   s.SacrificesCreature,
-			frozen:     s.Frozen,
-			pain:       s.Pain,
-			energy:     s.Energy,
-			costTier:   s.costTier(),
-			rider:      s.RiderRank,
-			reads:      s.ReadsColor,
-			restricted: s.Restricted,
-			demand:     s.HandDemand,
-			keep:       s.Keep,
-			doomed:     s.Doomed,
-			tier:       t,
-			slotCnt:    len(s.Slots),
-		})
+		out = append(out, genericRankOf(i, s, tiers[s.CardID]))
 	}
 	sort.SliceStable(out, func(a, b int) bool {
-		// #1212: this is where the wish actually bites. A Treasure is
-		// an any-colour source (tier 1) and a Sol Ring is colourless
-		// (tier 0), so without the hint a Hired Hexblade's generic
-		// pip is always paid by the Sol Ring and the card never
-		// draws. Above the tier, because the tier is exactly the
-		// preference being overridden.
-		//
-		// #1215 moved it to the TOP, above the sacrifice tier and the
-		// frozen one. The wish and the tier meet on exactly one kind
-		// of source — a Treasure is both the commonest wished source
-		// and a self-sacrificing one — so a wish ranked below the
-		// tier is a wish that never fires for the family it was
-		// written for. And a wish that is allowed to beat "this
-		// permanent will be DESTROYED" must beat "this permanent
-		// misses one untap" too, which is strictly the cheaper of the
-		// two. One sentence for the whole order: the card being cast
-		// gets the source it asks for, and where it asks for nothing
-		// the planner spends the cheapest thing on the board.
-		if out[a].wanted != out[b].wanted {
-			return out[a].wanted
-		}
-		// #1621: the costless once-each-turn tier, last of all. A Vivi
-		// at power 3 is three any-colour slots and would otherwise be
-		// recruited for a generic pip ahead of the basic land beside it
-		// — and the generic half is exactly where its one activation is
-		// cheapest to waste.
-		if out[a].free != out[b].free {
-			return !out[a].free
-		}
-		// #1228: the generic half is where the hand tier matters most,
-		// for the reason the sacrifice tier does — a Spirit Guide is a
-		// single-colour source and would otherwise be recruited ahead
-		// of nothing at all, but a plan that reached for it to pay one
-		// generic pip a second Mountain could have paid would be
-		// spending a card out of hand behind the player's back. Above
-		// Sacrifices for the reason it is above it in the other
-		// comparator: the first key to differ decides, so "below the
-		// sacrifice tier" is spelled "tested before it".
-		if out[a].leavesHand != out[b].leavesHand {
-			return !out[a].leavesHand
-		}
-		if out[a].sacrifices != out[b].sacrifices {
-			return !out[a].sacrifices
-		}
-		// #1242: the creature sub-tier, in the same place as in the
-		// coloured comparator. An Eldrazi Spawn is colourless (tier 0)
-		// and a Gold is any-colour (tier 1), so without this key the
-		// generic tier would spend the body first.
-		if out[a].creature != out[b].creature {
-			return !out[a].creature
-		}
-		// #2392: the pain tier, in the same place as in the coloured
-		// comparator — a painland's {C} half is an ordinary candidate
-		// and pays the generic pip; its coloured half never does while
-		// anything painless is left.
-		// ADR 0129 §5: the energy tier before the pain tier, as in the
-		// coloured comparator.
-		if out[a].costTier != out[b].costTier {
-			return out[a].costTier < out[b].costTier
-		}
-		if out[a].energy != out[b].energy {
-			return out[a].energy < out[b].energy
-		}
-		if out[a].pain != out[b].pain {
-			return out[a].pain < out[b].pain
-		}
-		// #6856: the permanent the cast sacrifices, as in the coloured
-		// comparator: above the frozen tier, the hand's demand and Keep.
-		if out[a].doomed != out[b].doomed {
-			return out[a].doomed
-		}
-		if out[a].frozen != out[b].frozen {
-			return !out[a].frozen
-		}
-		// #3853: the spell's own riders and readings, above the hand's
-		// demand because they are about THIS cast and the demand is about
-		// a guess at the next one. A source whose rider fires comes first,
-		// one that holds a rider this spell would waste comes last; and a
-		// source that makes a colour the spell reads comes before one that
-		// does not, ahead of the colour-count tier it is overriding (a
-		// converge spell's generic pip wants the Island, not the Sol Ring).
-		if out[a].rider != out[b].rider {
-			return out[a].rider < out[b].rider
-		}
-		if out[a].reads != out[b].reads {
-			return out[a].reads
-		}
-		// #3874: restricted mana this cast may spend goes before mana
-		// any cast could, above the hand's demand: the Ziggurat's {G}
-		// can pay for no noncreature spell in that hand.
-		if out[a].restricted != out[b].restricted {
-			return out[a].restricted
-		}
-		// #3604: a source of a colour the rest of the hand still needs
-		// comes after one of a colour it does not, above the colour-count
-		// tier. Omnath paying Skullclamp's {1} with a Forest while a
-		// second green spell waits is the case; a Mountain pays instead.
-		if out[a].demand != out[b].demand {
-			return out[a].demand < out[b].demand
-		}
-		// #6690: a plain source before a utility one, and that before a
-		// mana creature. Above the colour-count tier, which would spend a
-		// colourless Strip Mine or Mind Stone ahead of the basic beside it.
-		if out[a].keep != out[b].keep {
-			return out[a].keep < out[b].keep
-		}
-		if out[a].tier != out[b].tier {
-			return out[a].tier < out[b].tier
-		}
-		return out[a].slotCnt > out[b].slotCnt
+		return cmpGenericRank(out[a], out[b]) < 0
 	})
 	idxs := make([]int, len(out))
 	for i, r := range out {
 		idxs[i] = r.idx
 	}
 	return idxs
+}
+
+// genericRank is one candidate's keys in the generic recruit's order
+// (orderUnusedByGenericPreference).
+type genericRank struct {
+	idx        int
+	wanted     bool
+	free       bool
+	leavesHand bool
+	sacrifices bool
+	creature   bool
+	frozen     bool
+	pain       int
+	energy     int
+	costTier   int
+	rider      int8 // #3853: -1 fires, +1 held back
+	reads      bool // #3853: makes a colour the spell reads
+	restricted bool // #3874: restricted mana this cast may spend
+	demand     int  // #3604: distinct colours the hand still wants
+	keep       int8 // #6690: a utility source or a mana creature
+	doomed     bool // #6856: the cast sacrifices its permanent
+	tier       int  // 0 = colorless-only, else how many colours (#2278)
+	slotCnt    int
+}
+
+func genericRankOf(i int, s tapSource, tier int) genericRank {
+	return genericRank{
+		idx:        i,
+		wanted:     s.Wanted,
+		free:       s.FreeOncePerTurn,
+		leavesHand: s.LeavesHand,
+		sacrifices: s.lastResort(),
+		creature:   s.SacrificesCreature,
+		frozen:     s.Frozen,
+		pain:       s.Pain,
+		energy:     s.Energy,
+		costTier:   s.costTier(),
+		rider:      s.RiderRank,
+		reads:      s.ReadsColor,
+		restricted: s.Restricted,
+		demand:     s.HandDemand,
+		keep:       s.Keep,
+		doomed:     s.Doomed,
+		tier:       tier,
+		slotCnt:    len(s.Slots),
+	}
+}
+
+// firstIf orders the candidate for which a key holds before the one for
+// which it does not: -1, 0 or +1 as cmp.Compare.
+func firstIf(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case a:
+		return -1
+	}
+	return 1
+}
+
+// cmpGenericRank is the generic recruit's order: the keys above the
+// hand's demand (cmpGenericAbove), the demand, then the keys below it
+// (cmpGenericBelow). The first key to differ decides.
+func cmpGenericRank(a, b genericRank) int {
+	if c := cmpGenericAbove(a, b); c != 0 {
+		return c
+	}
+	// #3604: a source of a colour the rest of the hand still needs
+	// comes after one of a colour it does not, above the colour-count
+	// tier. Omnath paying Skullclamp's {1} with a Forest while a
+	// second green spell waits is the case; a Mountain pays instead.
+	if c := cmp.Compare(a.demand, b.demand); c != 0 {
+		return c
+	}
+	return cmpGenericBelow(a, b)
+}
+
+// cmpGenericAbove is the generic order's keys above the hand's demand.
+// None of them changes while one recruit runs, which is what lets
+// genericRecruitOrder sort them once (#7126).
+func cmpGenericAbove(a, b genericRank) int {
+	// #1212: this is where the wish actually bites. A Treasure is
+	// an any-colour source (tier 1) and a Sol Ring is colourless
+	// (tier 0), so without the hint a Hired Hexblade's generic
+	// pip is always paid by the Sol Ring and the card never
+	// draws. Above the tier, because the tier is exactly the
+	// preference being overridden.
+	//
+	// #1215 moved it to the TOP, above the sacrifice tier and the
+	// frozen one. The wish and the tier meet on exactly one kind
+	// of source — a Treasure is both the commonest wished source
+	// and a self-sacrificing one — so a wish ranked below the
+	// tier is a wish that never fires for the family it was
+	// written for. And a wish that is allowed to beat "this
+	// permanent will be DESTROYED" must beat "this permanent
+	// misses one untap" too, which is strictly the cheaper of the
+	// two. One sentence for the whole order: the card being cast
+	// gets the source it asks for, and where it asks for nothing
+	// the planner spends the cheapest thing on the board.
+	if c := firstIf(a.wanted, b.wanted); c != 0 {
+		return c
+	}
+	// #1621: the costless once-each-turn tier, last of all. A Vivi
+	// at power 3 is three any-colour slots and would otherwise be
+	// recruited for a generic pip ahead of the basic land beside it
+	// — and the generic half is exactly where its one activation is
+	// cheapest to waste.
+	if c := firstIf(!a.free, !b.free); c != 0 {
+		return c
+	}
+	// #1228: the generic half is where the hand tier matters most,
+	// for the reason the sacrifice tier does — a Spirit Guide is a
+	// single-colour source and would otherwise be recruited ahead
+	// of nothing at all, but a plan that reached for it to pay one
+	// generic pip a second Mountain could have paid would be
+	// spending a card out of hand behind the player's back. Above
+	// Sacrifices for the reason it is above it in the other
+	// comparator: the first key to differ decides, so "below the
+	// sacrifice tier" is spelled "tested before it".
+	if c := firstIf(!a.leavesHand, !b.leavesHand); c != 0 {
+		return c
+	}
+	if c := firstIf(!a.sacrifices, !b.sacrifices); c != 0 {
+		return c
+	}
+	// #1242: the creature sub-tier, in the same place as in the
+	// coloured comparator. An Eldrazi Spawn is colourless (tier 0)
+	// and a Gold is any-colour (tier 1), so without this key the
+	// generic tier would spend the body first.
+	if c := firstIf(!a.creature, !b.creature); c != 0 {
+		return c
+	}
+	// #2392: the pain tier, in the same place as in the coloured
+	// comparator — a painland's {C} half is an ordinary candidate
+	// and pays the generic pip; its coloured half never does while
+	// anything painless is left.
+	// ADR 0129 §5: the energy tier before the pain tier, as in the
+	// coloured comparator.
+	if c := cmp.Compare(a.costTier, b.costTier); c != 0 {
+		return c
+	}
+	if c := cmp.Compare(a.energy, b.energy); c != 0 {
+		return c
+	}
+	if c := cmp.Compare(a.pain, b.pain); c != 0 {
+		return c
+	}
+	// #6856: the permanent the cast sacrifices, as in the coloured
+	// comparator: above the frozen tier, the hand's demand and Keep.
+	if c := firstIf(a.doomed, b.doomed); c != 0 {
+		return c
+	}
+	if c := firstIf(!a.frozen, !b.frozen); c != 0 {
+		return c
+	}
+	// #3853: the spell's own riders and readings, above the hand's
+	// demand because they are about THIS cast and the demand is about
+	// a guess at the next one. A source whose rider fires comes first,
+	// one that holds a rider this spell would waste comes last; and a
+	// source that makes a colour the spell reads comes before one that
+	// does not, ahead of the colour-count tier it is overriding (a
+	// converge spell's generic pip wants the Island, not the Sol Ring).
+	if c := cmp.Compare(a.rider, b.rider); c != 0 {
+		return c
+	}
+	if c := firstIf(a.reads, b.reads); c != 0 {
+		return c
+	}
+	// #3874: restricted mana this cast may spend goes before mana
+	// any cast could, above the hand's demand: the Ziggurat's {G}
+	// can pay for no noncreature spell in that hand.
+	return firstIf(a.restricted, b.restricted)
+}
+
+// cmpGenericBelow is the generic order's keys below the hand's demand.
+// Like cmpGenericAbove, none changes while one recruit runs.
+func cmpGenericBelow(a, b genericRank) int {
+	// #6690: a plain source before a utility one, and that before a
+	// mana creature. Above the colour-count tier, which would spend a
+	// colourless Strip Mine or Mind Stone ahead of the basic beside it.
+	if c := cmp.Compare(a.keep, b.keep); c != 0 {
+		return c
+	}
+	if c := cmp.Compare(a.tier, b.tier); c != 0 {
+		return c
+	}
+	return cmp.Compare(b.slotCnt, a.slotCnt)
 }
 
 // tierForGeneric scores a source's "generic-spending preference"
