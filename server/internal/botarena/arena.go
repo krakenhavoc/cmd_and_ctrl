@@ -2402,6 +2402,14 @@ const VariantImpulseFlat = "impulseflat"
 // ImpulseFlatContestant is an arena name only.
 const ImpulseFlatContestant = string(tiers.Heuristic) + "-" + VariantImpulseFlat
 
+// VariantSwitchFlat prices a power/toughness switch pick (Inversion
+// Behemoth) at the flat pick price, as before #7295's
+// Config.PriceSwitchPicks, seated as `heuristic-switchflat`.
+const VariantSwitchFlat = "switchflat"
+
+// SwitchFlatContestant is an arena name only.
+const SwitchFlatContestant = string(tiers.Heuristic) + "-" + VariantSwitchFlat
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4097,6 +4105,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFuelPrintedOnly}, nil
 	case ImpulseFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantImpulseFlat}, nil
+	case SwitchFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSwitchFlat}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -4927,7 +4937,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantImpulseFlat:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantImpulseFlat, VariantSwitchFlat:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
@@ -6991,6 +7001,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantImpulseFlat:
 		h := heuristic.DefaultConfig()
 		h.ImpulsePickPlayable = false
+		opt.Heuristic = &h
+	case VariantSwitchFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceSwitchPicks = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

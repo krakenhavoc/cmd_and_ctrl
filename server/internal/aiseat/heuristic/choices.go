@@ -448,6 +448,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.tokenCopyPickValue(st, ch, targets); ok {
 			return v, "pick target: the copy worth the most"
 		}
+		// #7295: a power/toughness switch by what it does to each pick
+		// (switch_pt_picks.go).
+		if v, ok := p.switchPickValue(st, ch, targets); ok {
+			return v, "pick target: what the switch does"
+		}
 		// #6895: a pick among its own creatures goes where the effect
 		// adds the most (own_pick_gain.go).
 		if v, ok := p.ownPickValue(st, ch, targets); ok {

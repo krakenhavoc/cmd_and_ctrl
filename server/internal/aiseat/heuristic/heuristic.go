@@ -3900,6 +3900,14 @@ type Config struct {
 	// `heuristic-impulseflat`) it takes the tutor price, and Florian
 	// exiles a six-drop with two mana up.
 	ImpulsePickPlayable bool
+	// PriceSwitchPicks prices a pick that switches power and toughness
+	// (Inversion Behemoth) by what the switch does to each creature: the
+	// bot's own only where it still attacks this turn with more toughness
+	// than power, an opponent's only where it has no power and dies
+	// (switch_pt_picks.go, #7295, #3615 judged29). Off (the baseline and
+	// the arena's `heuristic-switchflat`) every creature takes the flat
+	// pick price, and the Behemoth switches its summoning-sick creatures.
+	PriceSwitchPicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -4881,6 +4889,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// #7294: a this-turn impulse pick takes what it can play.
 		ImpulsePickPlayable: true,
+		// #7295: a power/toughness switch by what it does to each pick.
+		PriceSwitchPicks: true,
 	}
 }
 
@@ -5468,6 +5478,7 @@ func BaselineConfig() Config {
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
 	c.ImpulsePickPlayable = false
+	c.PriceSwitchPicks = false
 	return c
 }
 
