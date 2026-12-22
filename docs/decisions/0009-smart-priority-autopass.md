@@ -2539,6 +2539,46 @@ move with a verdict of its own; every other step.
 what stays. Server-side only; the smart-pass agreement fixture holds no
 such frame and is unchanged.
 
+### Amendment of 2026-12-22 (#7334): a target on you matches by what the item does
+
+**Problem.** Q4 (a) had an opponent's item that targets you match
+`protect`, `prevent` and `sac_outlet` whatever the item does. A
+sacrifice outlet only trades away what an edict would take, and
+hexproof or a prevention shield only matters against something that
+harms you. In passaudit11's 96 four-player games, 42 idle stops came
+from items that neither sacrifice nor harm: Atogatog held 13 under
+Go-Shintai's "deals X damage to target player" and Lord Xander's
+discard, and Ms. Bumbleflower's "target opponent draws a card" held
+10.
+
+**The rule (the owner's decisions of 2026-12-22).** An opponent's item
+that targets you matches `sac_outlet` only when it makes you sacrifice,
+and `protect` and `prevent` only when it harms you: damage, life loss,
+discard, mill, or a sacrifice. Exile and destroy count as harm too.
+What the item does is read from the Oracle text of the card it comes
+from (the spell, or an ability's source), through the card database the
+server installs at boot (`game.OracleRulesText`):
+`legal.targetOnYouKinds`. Each line is one ability, and an activated
+ability's cost (before the colon) is not read, so Atogatog's "Sacrifice
+an Atog:" is no edict. For an ability, the player-targeting line whose
+words cover most of the stack item's label is read alone, so Lord
+Xander's discard trigger is not read as his dies trigger's sacrifice.
+
+**When it cannot tell, it keeps all three** (the triage suggestion on
+#7334): no card database (a bare engine, the arena), a source with no
+oracle ID (a token that is no copy) or face down, an ability granted by
+another permanent, a card with no clause the reading knows targets a
+player, or a player-targeting clause whose verb is neither harm nor
+one it reads as harmless (draw, gain life, create, scry, investigate,
+untap). A missed response costs the player more than an extra stop.
+
+**Unchanged.** A target on your permanent or your spell, an untargeted
+spell or an ability that declares a sweep or an edict, and the combat.
+
+**Tests.** `TestTargetOnYouReadsWhatTheItemDoes` (internal/legal) fails
+without the change. `TestAnswersNowByKind`'s Lightning Bolt case is
+unchanged: its tests install no card database. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

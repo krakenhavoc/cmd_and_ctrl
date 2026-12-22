@@ -186,10 +186,12 @@ const savingAnswers = threatGated
 // blocks.
 const beforeBlocksIdle = game.AnswerSacOutlet | game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent
 
-// targetOnYou is what an item that targets you threatens (Q4 (a)):
+// targetOnYou is what an item that targets you can threaten (Q4 (a)):
 // protection or hexproof stops the targeting, damage can be prevented,
 // and a sacrifice outlet trades away what an edict would take.
-// Indestructible and a pump do nothing for a player.
+// Indestructible and a pump do nothing for a player. #7334 narrows it by
+// what the item does (targetOnYouKinds); this is all three, kept when
+// that cannot be read.
 const targetOnYou = game.AnswerProtect | game.AnswerPrevent | game.AnswerSacOutlet
 
 // answerWindow is what the window the seat holds priority in lets a
@@ -581,7 +583,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 			case game.TargetPlayer:
 				targeted = true
 				if r.ID == seat {
-					w.matched |= targetOnYou
+					w.matched |= targetOnYouKinds(g, e)
 				}
 			case game.TargetCard:
 				targeted = true
