@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Prevent all combat damage that would be dealt this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsCombatDamageOnly: true},
 			Cost:    effects.SacrificeThis(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventAllCombatDamageThisTurn{

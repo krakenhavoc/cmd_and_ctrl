@@ -597,6 +597,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit11_test.go`. Dropping the swap step fails `TestAutoTapSwapsSolRingForAPainlandsColorlessToFundASignet`. `TestAutoTapKeepsSolRingFundingWhenOnlyAPainlandsColorCouldSwapIn` is the guard.
 
+---
+
+### Amendment 2026-12-22: a dear source left out with every unplanned dear candidate ([#7238](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7238))
+
+**Why.** tapaudit11 found plans that spend two dear sources where a filter land's mana funds a Signet or a second filter land and one pays. Consult the Necrosages {1}{U}{B} (seed 47402 r11, cube) paid Mana Confluence's life and cracked a Treasure into Darkwater Catacombs beside an untapped Dimir Signet; Atraxa, Praetors' Voice {4}{G}{W}{U}{B} (seed 45909 r17) paid City of Brass's life and cracked a Treasure beside an untapped Sungrass Prairie. #7030's retry (`lessDearCostedLocked`) leaves out one dear permanent per try, and #7160 keeps what earlier rounds left out; with three or four Treasures out, leaving out the painful source had the costed planner crack another Treasure for the filter land's {1}, which spends no fewer dear candidates, so the chain was never weighed.
+
+**What changes.** Each try also leaves the dear permanent out together with every permanent the plan does not tap whose every candidate is dear (`unplannedDear`: a Treasure, City of Brass, Mana Confluence, not a painland, whose {C} is free). The acceptance rule and the order between plans are unchanged: strictly fewer dear candidates, nothing else dear more, as many held cards payable, then the fewest sacrifices (`tapSource.lastResort`). So on both boards the plan that keeps every Treasure is taken, and the one dear source spent is the point of life, the planner's tier order (a sacrifice is reached for after life).
+
+**Never weaker or stronger.** Ordering only, under #6779's bounds: the same cost from a subset of the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and the plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap14_test.go`. Dropping the second try fails `TestAutoTapChainsAFilterLandIntoASignetBesideTreasures` and `TestAutoTapChainsTwoFilterLandsBesideTreasures`. `TestAutoTapStillPaysConfluenceLifeWhenOnlyItStartsTheChain` (no Treasure: Mana Confluence alone starts the chain) and `TestAutoTapStillSpendsTwoDearSourcesWithNoSignetBesideTheCatacombs` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

@@ -26,7 +26,7 @@ func (p *Policy) handFlashbackKept(st *state, c *protocol.CardView) float64 {
 	if c == nil {
 		return 0
 	}
-	if p.cfg.PriceHandFlashback && c.FlashbackCost != "" {
+	if p.cfg.PriceHandFlashback && c.FlashbackCost != "" && st.flashbackPayable(p.cfg, c) {
 		return p.cfg.FuelRecast * (st.w.Hand + p.resolvedValue(st, c))
 	}
 	if p.cfg.PriceHandRecastDiscard && (c.JumpStartCost != "" || c.RetraceCost != "") {

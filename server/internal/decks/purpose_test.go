@@ -84,20 +84,19 @@ var valueIsTheirTarget = map[string]string{
 	"Absorb":                    "counterspell",
 	// Chaos Warp gives its target's owner a random permanent from the
 	// top of their library, which no printed amount says (#2679).
-	"Doom Blade":         "removal",
-	"Go for the Throat":  "removal",
-	"Infernal Grasp":     "removal",
-	"Withering Torment":  "removal",
-	"Anguished Unmaking": "removal",
-	"Mortify":            "removal",
-	"Despark":            "removal",
-	"Murder":             "removal",
-	"Hero's Downfall":    "removal",
-	"Utter End":          "removal",
-	"Void Rend":          "removal",
-	"Chaos Warp":         "removal",
-	"Krosan Grip":        "removal",
-	"Stitch Together":    "reanimation of the target, or its return to hand",
+	"Doom Blade":        "removal",
+	"Go for the Throat": "removal",
+	"Infernal Grasp":    "removal",
+	"Withering Torment": "removal",
+	"Mortify":           "removal",
+	"Despark":           "removal",
+	"Murder":            "removal",
+	"Hero's Downfall":   "removal",
+	"Utter End":         "removal",
+	"Void Rend":         "removal",
+	"Chaos Warp":        "removal",
+	"Krosan Grip":       "removal",
+	"Stitch Together":   "reanimation of the target, or its return to hand",
 	// The first two are stompy and weenie removal. Bite Down declares its
 	// biter (#6700), and Council's Judgment, which has no target, its
 	// pick (picked_removal, #6921), so both are off this list. Ashes to
@@ -534,5 +533,39 @@ func TestFullShieldsDeclareShieldsController(t *testing.T) {
 		if spec.Purpose.Answers&game.AnswerPrevent == 0 || !spec.Purpose.ShieldsController {
 			t.Errorf("%s declares %+v, want prevent and ShieldsController", c.name, spec.Purpose)
 		}
+	}
+}
+
+// TestCombatOnlyFogsDeclarePreventsCombatDamageOnly pins which rows
+// declare PreventsCombatDamageOnly (#7251): the catalog's fogs, whose
+// every prevention is of combat damage, so smart auto-pass matches their
+// `prevent` only in a combat and never under a wipe, removal, edict or
+// burn on the stack. A row that also prevents non-combat damage
+// (Selfless Squire, Teferi's Protection) must not be here.
+func TestCombatOnlyFogsDeclarePreventsCombatDamageOnly(t *testing.T) {
+	want := []string{
+		"Angelsong", "Angus Mackenzie", "Arachnogenesis", "Batwing Brume",
+		"Blessed Respite", "Blunt the Assault", "Clinging Mists", "Constant Mists",
+		"Darkness", "Dawn Charm", "Dawnstrider", "Druid's Deliverance", "Fog",
+		"Galadhrim Ambush", "Haze Frog", "Haze of Pollen", "Holy Day", "Inkshield",
+		"Jaheira's Respite", "Kami of False Hope", "Knight-Captain of Eos", "Lull",
+		"Moment's Peace", "Pause for Reflection", "Peel Out", "Pollen Lullaby",
+		"Respite", "Revealing Wind", "Root Snare", "Spike Weaver", "Spore Cloud",
+		"Spore Flower", "Spore Frog", "Tangle", "Undergrowth", "Winds of Qal Sisma",
+	}
+	var got []string
+	for _, spec := range effects.All() {
+		declares := spec.Purpose.PreventsCombatDamageOnly
+		for _, ab := range spec.Activated {
+			declares = declares || ab.Purpose.PreventsCombatDamageOnly
+		}
+		if declares {
+			got = append(got, spec.Name)
+		}
+	}
+	sort.Strings(got)
+	sort.Strings(want)
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("rows declaring PreventsCombatDamageOnly:\n got %q\nwant %q", got, want)
 	}
 }

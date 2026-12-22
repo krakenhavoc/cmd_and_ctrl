@@ -52,8 +52,8 @@ func gradeOff() Config {
 }
 
 // tieOn is DefaultConfig with GradeLeaderBoost's near-tie half on. It
-// ships off: it lost judged-7ddfb4db-1436-s1 (Kaervek's 3 at Veyran,
-// whose seat leads by 1%) in the strength suite.
+// ships on since Kaervek's damage is read (Config.PriceCastMVDamage),
+// which kept judged-7ddfb4db-1436-s1; tieOn pins the ratio the tests use.
 func tieOn() Config {
 	c := DefaultConfig()
 	c.LeaderTieRatio = 1.1
@@ -62,7 +62,8 @@ func tieOn() Config {
 
 // fbec3218-635 (190202, C, T4): three opponents at 24.5, 23.8 and 23.0.
 // With the near-tie half on, the leader's 3% lead is worth about no
-// boost. Shipped, a lead short of LeaderRunawayRatio keeps LeaderBoost.
+// boost. With the near-tie half off, a lead short of LeaderRunawayRatio
+// keeps LeaderBoost.
 func TestNearTiedLeaderGetsAboutNoBoost(t *testing.T) {
 	scores, bodies := []float64{24.5, 23.8, 23.0}, [][2]int{{2, 2}, {2, 2}, {2, 2}}
 	tie := tieOn()
@@ -73,10 +74,14 @@ func TestNearTiedLeaderGetsAboutNoBoost(t *testing.T) {
 	if b := st.removalBoost(tie, st.bf[cards[1]]); b != 1 {
 		t.Errorf("boost for the second seat = %.3f, want 1", b)
 	}
-	def := DefaultConfig()
-	st, cards = gradeTable(t, def, scores, bodies)
-	if b := st.removalBoost(def, st.bf[cards[0]]); b != def.LeaderBoost {
-		t.Errorf("shipped: boost for a 3%% leader = %.3f, want LeaderBoost %.2f", b, def.LeaderBoost)
+	notie := DefaultConfig()
+	notie.LeaderTieRatio = 1
+	st, cards = gradeTable(t, notie, scores, bodies)
+	if b := st.removalBoost(notie, st.bf[cards[0]]); b != notie.LeaderBoost {
+		t.Errorf("tie half off: boost for a 3%% leader = %.3f, want LeaderBoost %.2f", b, notie.LeaderBoost)
+	}
+	if def := DefaultConfig(); def.LeaderTieRatio <= 1 {
+		t.Errorf("DefaultConfig's LeaderTieRatio = %.2f, want the near-tie half on", def.LeaderTieRatio)
 	}
 	off := gradeOff()
 	st, cards = gradeTable(t, off, scores, bodies)

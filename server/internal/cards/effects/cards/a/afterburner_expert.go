@@ -51,7 +51,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Exhaust — {2}{G}{G}: Put two +1/+1 counters on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 2},
 			Exhaust: true,
 			Cost:    effects.ManaCost("{2}{G}{G}"),
 			Effect:  effects.PlusOneCountersOnThis(2),

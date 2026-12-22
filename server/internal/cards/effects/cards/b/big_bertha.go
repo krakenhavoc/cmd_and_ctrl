@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords:            []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}, {T}: Put a +1/+1 counter on Big Bertha.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.TapCost()),
 			Effect:  effects.PutCounterOnSelf,
 		}},

@@ -1119,6 +1119,25 @@ type Config struct {
 	// only to a land that enters untapped, so a basic beat a dual that
 	// unlocks the same card and makes one more colour.
 	SearchNextTurnAnyEntry bool
+	// SearchReadsDest (#7184, search_entry.go) reads where a land search
+	// puts the land (the prompt's search_dest and search_enters_tapped).
+	// A land headed for the hand after the turn's land drops are spent
+	// makes nothing castable this turn, so only its next-turn unlock
+	// counts; a land the search itself puts onto the battlefield tapped
+	// (Cultivate's first land) unlocks nothing this turn either, and its
+	// own enters-tapped clause costs it nothing more. Off (the baseline
+	// and the arena's `heuristic-searchdestblind`) prices every searched
+	// land as if it entered the battlefield as its own text says.
+	SearchReadsDest bool
+	// NextTurnHandLand (#7184, search_entry.go) counts next turn's land
+	// drop in a searched land's next-turn unlock: one land from the hand
+	// that can enter untapped is played beside the bot's permanents, with
+	// and without the searched land. A card that hand land casts anyway is
+	// no unlock, so a Plains no longer "unlocks" Atraxa next to a Godless
+	// Shrine in hand. Off (the baseline and the arena's
+	// `heuristic-searchnodrop`) reads the battlefield and the searched
+	// land alone.
+	NextTurnHandLand bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -1284,6 +1303,17 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// DiscardSeesGraveyard prices a discard the bot picks by what the
+	// card still does (#7242, discard_graveyard.go): a hand card with
+	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
+	// keeps 1 − FuelRecast of its keep value, since it is cast again
+	// from the graveyard, and a spell whose own declared life loss
+	// (Purpose.DamagesController: Anguished Unmaking's 3) is at least the
+	// bot's life is a dead card, kept at nothing. It also stops a hand
+	// cast crediting a flashback whose life the bot can't pay. Off (the
+	// zero value) prices both by mana value, and a flashback that pays
+	// life is not credited at all.
+	DiscardSeesGraveyard bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -1753,6 +1783,18 @@ type Config struct {
 	// below which GradeLeaderBoost counts the seats near-tied. 1 or less
 	// turns that half off.
 	LeaderTieRatio float64
+	// PriceCastMVDamage prices a trigger's target whose damage is the cast
+	// spell's mana value (Kaervek the Merciless, cast_mv_damage.go, #7213)
+	// as that much damage, so only what it kills is priced as removed. Off
+	// (the baseline and the arena's `heuristic-castmvflat`) the pick keeps
+	// the generic target price.
+	PriceCastMVDamage bool
+	// EnterDoomSkipsClock drops the commander-lethal removal floor while
+	// an opponent's creature spell on the stack sets off creature-enter
+	// damage of at least the bot's life (cast_mv_damage.go, #7213): the
+	// commander's next hit comes too late. Off (the baseline and the
+	// arena's `heuristic-castmvflat`) the floor holds.
+	EnterDoomSkipsClock bool
 	// LeaderRunawayRatio is the ratio from which GradeLeaderBoost counts
 	// the leader running away; the boost reaches LeaderBoostMax at twice
 	// it.
@@ -4210,9 +4252,11 @@ func DefaultConfig() Config {
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
 		SacrificeSurplusLands: true,
-		PriceSelfEvasion:      true,
-		PriceAnimateAttacks:   true,
-		PricePlusMinusX:       true,
+		// #7242: a discard sees flashback and a lethal life loss.
+		DiscardSeesGraveyard: true,
+		PriceSelfEvasion:     true,
+		PriceAnimateAttacks:  true,
+		PricePlusMinusX:      true,
 		// #6809: a copy of Hakbal's explore is worth its counters.
 		PriceCopiedTeamCounters: true,
 		// #6724: a mana engine is dear fodder for a payoff.
@@ -4328,11 +4372,14 @@ func DefaultConfig() Config {
 		LethalClockFloor: lethalClockFloor,
 		// #7213: the leader's boost grows with its lead.
 		GradeLeaderBoost:   true,
-		LeaderTieRatio:     1.0,
+		LeaderTieRatio:     1.1,
 		LeaderRunawayRatio: 2.0,
 		LeaderBoostMax:     2.0,
 		// #7214: a lord is worth what its anthem gives.
 		PriceLordAnthems: true,
+		// #7213: Kaervek's damage is the cast spell's mana value.
+		PriceCastMVDamage:   true,
+		EnterDoomSkipsClock: true,
 		// #6771: a commander whose hit takes the bot's last life.
 		LethalHitByLife: true,
 		// #6660: a commander that makes its seat's swing lethal.
@@ -4535,6 +4582,10 @@ func DefaultConfig() Config {
 		PriceTokenCopyPicks:    true,
 		SacrificePickPayoffs:   true,
 		LeftoverKeepsTreasures: true,
+		// #7184: and reads where the search puts the land.
+		SearchReadsDest: true,
+		// #7184: and counts next turn's land drop from the hand.
+		NextTurnHandLand: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -5326,6 +5377,7 @@ func BaselineConfig() Config {
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
+	c.DiscardSeesGraveyard = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.PricePlusMinusX = false
@@ -5394,6 +5446,8 @@ func BaselineConfig() Config {
 	c.RemovalByThreat = false
 	c.GradeLeaderBoost = false
 	c.PriceLordAnthems = false
+	c.PriceCastMVDamage = false
+	c.EnterDoomSkipsClock = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
 	c.ReleaseMarkedKills = false
@@ -5506,6 +5560,8 @@ func BaselineConfig() Config {
 	c.SearchNextTurnAnyEntry = false
 	c.SacrificePickPayoffs = false
 	c.LeftoverKeepsTreasures = false
+	c.SearchReadsDest = false
+	c.NextTurnHandLand = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

@@ -30,7 +30,9 @@ func init() {
 		OracleID:     "c7b72d38-0aa0-4e17-9dd5-9276d7cb21ec",
 		Name:         "Kaervek the Merciless",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{{
+		// #7213: the trigger's target takes the cast spell's mana value in
+		// damage, which the bot reads to price only what that damage kills.
+		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventCast},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B15OpponentCastSpell(ev, source)
@@ -47,6 +49,6 @@ func init() {
 				return item
 			},
 			Effect: effects.DealAmountFromParamsToFirstTarget,
-		}},
+		}, effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsCastMV: true}))},
 	})
 }

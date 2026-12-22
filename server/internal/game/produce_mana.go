@@ -383,9 +383,16 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 	if CatalogReplacements == nil || g.Battlefield == nil {
 		return false
 	}
+	// #7234: through pointers. This runs once per costed payment search,
+	// and copying every permanent (a Card is over a kilobyte) into the
+	// key read was most of its time on a big board. The designation gate
+	// is read after the watch, so a replacement that watches something
+	// else costs no copy either; both are plain reads.
 	for i := range g.Battlefield.Cards {
-		for _, eff := range CatalogReplacements(CatalogAbilityKey(g.Battlefield.Cards[i])) {
-			if eff.ActiveWhen.Active(g.Battlefield.Cards[i]) && eventKindMatches(eff.Watches, RepEventProduceMana) {
+		c := &g.Battlefield.Cards[i]
+		reps := CatalogReplacements(catalogAbilityKeyOf(c))
+		for j := range reps {
+			if eventKindMatches(reps[j].Watches, RepEventProduceMana) && reps[j].ActiveWhen.Active(*c) {
 				return true
 			}
 		}
@@ -395,8 +402,9 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 	// permanent's, so the planner must price it too.
 	found := false
 	g.forEachEmblemLocked(func(src *Card) bool {
-		for _, eff := range CatalogReplacements(CatalogAbilityKey(*src)) {
-			if eff.ActiveWhen.Active(*src) && eventKindMatches(eff.Watches, RepEventProduceMana) {
+		reps := CatalogReplacements(catalogAbilityKeyOf(src))
+		for j := range reps {
+			if eventKindMatches(reps[j].Watches, RepEventProduceMana) && reps[j].ActiveWhen.Active(*src) {
 				found = true
 				return false
 			}
