@@ -57,7 +57,7 @@ func (p *Policy) fogBeforeRemoval(st *state, src *protocol.CardView, row *protoc
 	default:
 		return false
 	}
-	if st.shieldOnStack() || st.fogOnStack() {
+	if p.shieldOnStack(st) || st.fogOnStack() {
 		return false
 	}
 	if st.step == "declare_blockers" || st.step == "first_strike_damage" {
