@@ -643,6 +643,15 @@ const VariantCopyPickFlat = "copypickflat"
 // CopyPickFlatContestant is an arena name only.
 const CopyPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyPickFlat
 
+// VariantCopyAsRemoval prices a pick a token copies among other players'
+// permanents (Venser, Fervent Forger) as if it removed the permanent, as
+// before #7256's Config.PriceOpposingCopyPicks, seated as
+// `heuristic-copyasremoval`.
+const VariantCopyAsRemoval = "copyasremoval"
+
+// CopyAsRemovalContestant is an arena name only.
+const CopyAsRemovalContestant = string(tiers.Heuristic) + "-" + VariantCopyAsRemoval
+
 // VariantActivateNow takes a free instant-speed activation that gives
 // nothing usable this turn in the bot's own main phase, as before #7217's
 // Config.ActivationsWaitOffTurn, seated as `heuristic-activatenow`.
@@ -3812,6 +3821,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantForeignExileFlat}, nil
 	case CopyPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
+	case CopyAsRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyAsRemoval}, nil
 	case ActivateNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantActivateNow}, nil
 	case DestroyAnotherFlatContestant:
@@ -4702,7 +4713,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantDestroyAnotherFlat, VariantActivateNow:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantCopyAsRemoval, VariantDestroyAnotherFlat, VariantActivateNow:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -6988,6 +6999,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.FreeArtifactTeamCounters = false
 		h.EquipHasteToFresh = false
+		opt.Heuristic = &h
+	case VariantCopyAsRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceOpposingCopyPicks = false
 		opt.Heuristic = &h
 	case VariantForeignExileFlat:
 		h := heuristic.DefaultConfig()

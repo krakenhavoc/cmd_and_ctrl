@@ -474,6 +474,27 @@ func PickTargetDivideForEffect(c *PendingChoice) *DivideSpec {
 	return clause.Divide
 }
 
+// PickTargetModeLabelForEffect is the oracle bullet of the mode whose
+// target a trigger's pick_target prompt is asking for (CR 603.3c: the
+// modes are chosen before the targets), for the view: Venser, Fervent
+// Forger's "Create two tokens that are copies of target permanent an
+// opponent controls. …". Empty for an ability with no modes and for a
+// prompt that is not a trigger's target walk.
+func PickTargetModeLabelForEffect(c *PendingChoice) string {
+	if c == nil || c.Kind != PendingChoicePickTarget || c.pickTargetResume == nil {
+		return ""
+	}
+	f := c.pickTargetResume
+	if f.modeSpec == nil || f.step < 0 || f.step >= len(f.steps) {
+		return ""
+	}
+	option := f.steps[f.step].Option
+	if option < 0 || option >= len(f.modeSpec.Options) {
+		return ""
+	}
+	return f.modeSpec.Options[option].Label
+}
+
 // PickTargetDefaultDistribution is EvenDistribution for one answer to a
 // trigger's pick_target prompt: the refs answer the prompt's current
 // step. Nil when the step divides nothing.

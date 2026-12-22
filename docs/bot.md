@@ -4441,6 +4441,20 @@ won: Satya copied Ledger Shredder over Wurmcoil Engine at 4 life in
 #3615's judged22, and Hazel copied a Treasure over a Squirrel in judged21.
 `heuristic-copypickflat` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceOpposingCopyPicks` (`copy_opposing_pick.go`, #7256), a
+pick a token copies among other players' permanents (Venser, Fervent
+Forger's "Create two tokens that are copies of target permanent an opponent
+controls") is worth its body times the copies the bot keeps. The legend rule
+keeps one copy of a legendary permanent, and none when the bot already
+controls one with that name. Before it the pick was priced as removal, so
+the best permanent to destroy won. A Venser copied an opponent's Venser,
+each copy's trigger did the same, and the game never ended (seed 49605 on
+the `ta11c` cube decks, turn 5). The loop breaker does not count that loop:
+each time round has a new token as its source and two answered prompts in it
+(ADR 0055 §3). A modal trigger's wording comes from the prompt's
+`target_mode_label`, since its `reason` is only the target clause.
+`heuristic-copyasremoval` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
 activation that costs no mana and works at instant speed waits in the
 bot's own main phase when it gives nothing usable this turn. A card-flow

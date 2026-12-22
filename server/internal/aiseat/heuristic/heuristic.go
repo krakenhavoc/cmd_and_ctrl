@@ -2530,6 +2530,15 @@ type Config struct {
 	// `heuristic-copypickflat`) every candidate keeps the flat
 	// OwnPermanentTarget and the enumerator's first offer wins.
 	PriceTokenCopyPicks bool
+	// PriceOpposingCopyPicks prices a pick a token copies among other
+	// players' permanents (Venser, Fervent Forger's "Create two tokens
+	// that are copies of target permanent an opponent controls") by the
+	// copies the bot keeps, and a legendary one by the legend rule: one
+	// copy, or none when the bot already controls that permanent
+	// (copy_opposing_pick.go, #7256). Off (the baseline and the arena's
+	// `heuristic-copyasremoval`) the pick is priced as if it removed the
+	// permanent, and a Venser copying a Venser never stops.
+	PriceOpposingCopyPicks bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -4471,6 +4480,8 @@ func DefaultConfig() Config {
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
 		PriceExilePuts:         true,
+		// #7256: a token copy of another player's permanent.
+		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
 		DestroyAnotherOnly:     true,
@@ -5434,6 +5445,7 @@ func BaselineConfig() Config {
 	c.PriceExilePuts = false
 	c.PriceForeignExilePuts = false
 	c.PriceTokenCopyPicks = false
+	c.PriceOpposingCopyPicks = false
 	c.ActivationsWaitOffTurn = false
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false

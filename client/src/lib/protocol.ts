@@ -2751,6 +2751,9 @@ export interface PendingChoiceView {
   // mode_pick.
   mode_chosen_for?: string;
   mode_spell_name?: string;
+  // #7256: on a modal trigger's pick_target, the bullet of the chosen
+  // mode the target is for. `reason` is only the target clause.
+  target_mode_label?: string;
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
