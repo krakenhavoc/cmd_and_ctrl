@@ -2176,6 +2176,38 @@ the 3376a15c frame `3376a15c_empty_declare_attackers_attack_on_seat`
 the stack pin what stays. `smart_pass_agreement.json` was regenerated for
 that frame, which now passes.
 
+### Amendment of 2026-12-22 (#7132): a targeted move with no verdict matches on a creature in your fight once blockers are declared
+
+**Problem.** Rule 7 holds a move with no verdict only in the declare
+attackers and declare blockers steps (`keyWindow`, `smartPassApplies`). In
+the first-strike damage step only a matched move holds. Labyrinth of
+Skophos ("{4}, {T}: Remove target attacking or blocking creature from
+combat") declares no answers, so its move carried no `answers_now`, and
+smart auto-pass passed an opponent's first-strike damage step away while
+the heuristic removed the attacker there (pass6, seed 131207, turn 9).
+Whisk Away and the other "target attacking or blocking creature" cards
+that declare `remove` carry no verdict either.
+
+**Decision.** In the declare blockers and first-strike damage steps, a
+cast or activation that carries no verdict of its own (an undeclared row,
+or one that declares `remove`) carries `answers_now: true` when it
+targets a creature in a fight that involves the seat
+(`combatTargetVerdict`, `seatFight`): a creature of the seat's attacking
+or blocking, a creature attacking the seat or what it controls
+(CR 506.3), and every creature blocking or blocked by one of those
+(CR 509.1h). The first-strike damage step is the last window before
+regular combat damage (CR 510.4). Unchanged: a move with a verdict keeps
+it (a row that declares its kinds is judged by them, Q2); a target in
+another player's fight; the declare attackers step, where the old flags
+already hold a targeted move; the regular combat damage step and end of
+combat. Server-side only: the browser and the MCP seat read the verdict.
+
+**Tests.** `TestAnswersNowCombatTargetFirstStrikeStep` and
+`TestAnswersNowCombatTargetDeclareBlockersStep` (internal/legal) fail
+without the change; `TestAnswersNowCombatTargetNotBeforeBlocks` and the
+"another player's fight" case pin what stays. The smart-pass agreement
+fixture holds no such frame and is unchanged.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
