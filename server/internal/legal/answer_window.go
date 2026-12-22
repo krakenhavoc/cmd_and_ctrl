@@ -238,6 +238,11 @@ type answerWindow struct {
 	// wipe, an edict or an attack before blockers, so the pump kind's
 	// other matches do not hold for it.
 	powerPump bool
+	// seatAttacking is set in the declare attackers, declare blockers and
+	// first-strike damage steps while a creature of the seat's is
+	// attacking: where a row declaring AttackersOnlyGrant (Najeela,
+	// #7311) matches `combat_grant`.
+	seatAttacking bool
 	// sweepReach is set when an opponent's item on the stack threatens
 	// every permanent of the seat's of its class rather than a target: an
 	// untargeted instant or sorcery that could be a wipe (CR 115.10), or
@@ -678,6 +683,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 		if attacking {
 			w.powerPump = true
+			w.seatAttacking = true
 		}
 		if attacked {
 			w.matched |= game.AnswerAnimate | game.AnswerMakesBlocker
@@ -712,6 +718,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			w.matched |= game.AnswerPump | game.AnswerCombatGrant | game.AnswerPrevent
 			w.powerPump = true
 		}
+		w.seatAttacking = attacking
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
 		}
@@ -804,7 +811,10 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // #7164) matches `combat_grant` only at an opponent's beginning of
 // combat while that player has a creature that could attack
 // (forcedAttack): on its controller's own turn, and once attackers are
-// declared, the requirement does nothing. A power-only pump of its own creature (selfCreaturePump,
+// declared, the requirement does nothing. A row declaring
+// AttackersOnlyGrant (Najeela, #7311) matches `combat_grant` only while
+// the seat is attacking (seatAttacking): on an opponent's turn its grant
+// goes to that opponent's attackers. A power-only pump of its own creature (selfCreaturePump,
 // #7194) matches only while that creature fights (powerCounts). A row
 // whose only pump is +1/+1 counters on its own creature (selfCountersPump:
 // adapt, monstrosity) matches only while that creature fights, or while
@@ -835,6 +845,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		if w.forcedAttack {
 			matched |= game.AnswerCombatGrant
 		}
+	}
+	if p.Answers.Has(game.AnswerCombatGrant) && p.AttackersOnlyGrant && !w.seatAttacking {
+		matched &^= game.AnswerCombatGrant
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }

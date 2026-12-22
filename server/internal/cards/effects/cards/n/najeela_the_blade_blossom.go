@@ -43,7 +43,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{W}{U}{B}{R}{G}: Untap all attacking creatures. They gain trample, lifelink, and haste until end of turn. After this phase, there is an additional combat phase. Activate only during combat.",
-			Purpose:   game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose:   game.Purpose{Answers: game.AnswerCombatGrant, AttackersOnlyGrant: true},
 			Cost:      effects.ManaCost("{W}{U}{B}{R}{G}"),
 			Condition: duringACombatPhase(),
 			Effect:    najeelaUntapAndCombat,

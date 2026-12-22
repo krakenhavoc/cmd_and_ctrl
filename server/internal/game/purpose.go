@@ -593,6 +593,16 @@ type Purpose struct {
 	// does it; this only says so, so a reader can price the attacks it
 	// turns away. Refused off the card.
 	GoadsOpponents bool
+	// AttackersOnlyGrant is set on a `combat_grant` row whose grant is to
+	// every attacking creature, whoever controls it (#7311): Najeela, the
+	// Blade-Blossom's "Untap all attacking creatures. They gain trample,
+	// lifelink, and haste until end of turn. After this phase, there is an
+	// additional combat phase." Only the active player's creatures attack
+	// (CR 506.2), so on an opponent's turn the row helps that opponent's
+	// attack and nothing of its controller's. Server-side only: smart
+	// auto-pass reads it (internal/legal, answer_window.go) to match the
+	// grant only while the seat is attacking; it is not on the wire.
+	AttackersOnlyGrant bool
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount

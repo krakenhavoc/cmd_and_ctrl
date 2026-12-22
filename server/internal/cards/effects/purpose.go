@@ -101,7 +101,9 @@ import (
 //     but the card, adding nothing or naming a letter outside WUBRG
 //     (#6638), OpponentsCantBlock anywhere but the card (#6610),
 //     ForcesOpponentsAttack anywhere but an activated row (#7041),
-//     GoadsOpponents anywhere but the card (#7154), and
+//     GoadsOpponents anywhere but the card (#7154),
+//     AttackersOnlyGrant anywhere but an activated row declaring
+//     combat_grant (#7311), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
 //     (#6657, #6717), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
@@ -405,6 +407,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ForcesOpponentsAttack && slot != PurposeOnActivated {
 		fail("sets ForcesOpponentsAttack off an activated row — it is Bident of Thassa's row's requirement on the opponents' creatures (#7041)")
+	}
+	if p.AttackersOnlyGrant && (slot != PurposeOnActivated || !p.Answers.Has(game.AnswerCombatGrant)) {
+		fail("sets AttackersOnlyGrant off an activated combat_grant row — it is Najeela's grant to every attacking creature (#7311)")
 	}
 	if p.CounterRefundsMana && slot != PurposeOnCard {
 		fail("sets CounterRefundsMana off the card — it is the refund of a counterspell (#6657)")

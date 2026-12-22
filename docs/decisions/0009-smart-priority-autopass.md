@@ -2337,6 +2337,35 @@ again.
 the change. Server-side only; the heuristic prices adapt rows by their
 label first (`adaptValue`), so the declarations move no bot decision.
 
+### Amendment of 2026-12-22 (#7311): a grant to every attacking creature matches only your own attack
+
+**Problem.** Najeela, the Blade-Blossom's "{W}{U}{B}{R}{G}: Untap all
+attacking creatures. They gain trample, lifelink, and haste until end of
+turn. After this phase, there is an additional combat phase. Activate
+only during combat." declares `combat_grant`, which matches in any combat
+that involves the viewer. Only the active player's creatures attack
+(CR 506.2), so in an opponent's combat the row untaps and grants that
+opponent's attackers and gives that opponent the extra combat: it never
+helps the viewer. In passaudit11's games (96 four-player games on new
+single-set precon, cube Commander and mixed tables, develop `ff841eeed`
+plus the queued smart-pass branches), Najeela's row held 154 matched
+stops where the heuristic did nothing, 48 of them in an
+opponent's combat.
+
+**The rule.** For an activated row declaring `AttackersOnlyGrant`
+(server-side, not on the wire), `combat_grant` matches only where it
+matched before and a creature of the viewer's is attacking, in the
+declare attackers, declare blockers or first-strike damage step
+(`seatAttacking`). Najeela's row declares it. Every other `combat_grant`
+row, and the row's other kinds, are unchanged.
+
+**Given up.** Nothing: in an opponent's combat the row's untap, keywords
+and extra combat all go to that opponent.
+
+**Tests.** `TestAnswersNowAttackersOnlyGrantMatchesOnlyYourOwnAttack` and
+`TestAnswersNowNajeelaOnlyInYourOwnCombat` (internal/legal) fail without
+the change. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
