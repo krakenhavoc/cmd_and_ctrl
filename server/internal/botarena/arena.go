@@ -1999,6 +1999,12 @@ const VariantNoFogSave = "nofogsave"
 // NoFogSaveContestant is an arena name only.
 const NoFogSaveContestant = string(tiers.Heuristic) + "-" + VariantNoFogSave
 
+// VariantSearchEntryRaw is today's heuristic pricing a searched battle, check or slow land as untapped whatever the board and giving the next-turn unlock only to a land that enters untapped, as before #7266 (Config.SearchEntryByBoard false), seated as `heuristic-searchentryraw`.
+const VariantSearchEntryRaw = "searchentryraw"
+
+// SearchEntryRawContestant is an arena name only.
+const SearchEntryRawContestant = string(tiers.Heuristic) + "-" + VariantSearchEntryRaw
+
 // VariantNoEvasiveSave is today's heuristic leaving an opponent's
 // declare attackers step unread for an attacker's removal while the bot
 // has any untapped creature, even one that can block none of the
@@ -3868,6 +3874,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFogSave}, nil
+	case SearchEntryRawContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchEntryRaw}, nil
 	case NoLifeSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeSave}, nil
 	case NoEvasiveSaveContestant:
@@ -4745,6 +4753,8 @@ func knownVariant(v string) bool {
 	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
+		return true
+	case VariantSearchEntryRaw:
 		return true
 	case VariantInstantShrinksX:
 		return true
@@ -6714,6 +6724,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFogSave:
 		h := heuristic.DefaultConfig()
 		h.FogBeforeRemoval = false
+		opt.Heuristic = &h
+	case VariantSearchEntryRaw:
+		h := heuristic.DefaultConfig()
+		h.SearchEntryByBoard = false
 		opt.Heuristic = &h
 	case VariantNoLifeSave:
 		h := heuristic.DefaultConfig()

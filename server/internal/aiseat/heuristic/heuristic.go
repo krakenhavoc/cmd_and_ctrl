@@ -1032,6 +1032,16 @@ type Config struct {
 	// baseline and the arena's `heuristic-searchlandflat`) prices both as
 	// before.
 	SearchLandFit bool
+	// SearchEntryByBoard (#7266, search_entry.go) reads a searched land's
+	// entry with landEntry, so a battle land with fewer than two basics
+	// out, a check land without its type and a slow land early are charged
+	// the tapped gap like a tapland; and gives the next-turn unlock to a
+	// land however it enters, so a shockland or tapped dual that makes the
+	// same colour as a basic next turn earns the same bonus. Off (the
+	// baseline and the arena's `heuristic-searchentryraw`), only a raw
+	// land_entry "tapped" is charged and the unlock needs an untapped
+	// entry.
+	SearchEntryByBoard bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -4252,6 +4262,8 @@ func DefaultConfig() Config {
 		// #7184: a searched shockland pays for its life, and a searched
 		// basic counts next turn's casts.
 		SearchLandFit: true,
+		// #7266: a searched land's entry is read from the board.
+		SearchEntryByBoard: true,
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
 		PriceExilePuts:         true,
@@ -5161,6 +5173,7 @@ func BaselineConfig() Config {
 	c.PricePlayFreePicks = false
 	c.PriceHideawayPicks = false
 	c.SearchLandFit = false
+	c.SearchEntryByBoard = false
 	c.RefuseEmptyActivations = false
 	c.PriceExilePuts = false
 	c.PriceTokenCopyPicks = false

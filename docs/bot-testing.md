@@ -11565,3 +11565,31 @@ group-hug and dsc-miracle-worker; and mono-blue-artifacts (Rogue's
 Passage), blc-family-matters, otc-most-wanted and group-hug. The games
 cannot tell the switch apart; it is kept for the wasted grants it removes.
 The three `grant_reach_test.go` positions fail with it off.
+
+## A searched land's entry read from the board (#7266, S75)
+
+`Config.SearchEntryByBoard`
+([bot.md](bot.md#a-searched-lands-entry-is-read-from-the-board-7266-s75))
+fixes data27's two land-search shapes: a battle land priced as untapped
+with no basics out (3-seat 56209 A, Canopy Vista over Temple Garden) and
+the next-turn unlock given only to a land that enters untapped (mixed
+55104 A, a Forest over Overgrown Tomb). `search_entry_board_test.go` pins
+both boards, failing with the switch off, and the Vista uncharged with
+two basics out. A land whose entry the view does not state still earns no
+unlock, which keeps `judged-7d148c25-702-s1` (its shocklands were captured
+before `pay_life`). Runs: develop `4c0cc390d` plus the change,
+`boteval strength`, lockstep, rotation, turn budget 60, the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened.
+
+| run | tables | seeds | games | result | deals won both seatings (on / off / split) |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-searchentryraw` | atraxa-superfriends, golgari-reanimator, jund-landfall, selesnya-tokens; atraxa-superfriends, golgari-reanimator, lcc-veloci-ramp-tor, mardu-vampires | 412000–412015 | 64 | 36 / 64, 56.2% (44.1–67.7), Elo +44 | 4 / 0 / 28 |
+| `boteval strength --seeds 8` against the pin | curated | 413000–413007 | 48 | 32 / 48, 66.7% (52.5–78.3), Elo +120 | 10 / 2 / 12 |
+| the same, develop `4c0cc390d` | curated | 413000–413007 | 48 | 33 / 48, 68.8% (54.7–80.1), Elo +137 | 11 / 2 / 11 |
+| strength suite | | | 1,514 positions | 1297 (develop 1297), the pin 538, no new miss | |
+
+Against the pin 47 of the 48 games had the same winner as develop; one
+(seed 413005, seats swapped) went to the pin on turn 10 instead of today's
+heuristic on turn 9. The change is kept for the two decisions it fixes;
+the games do not tell it apart from noise.
+

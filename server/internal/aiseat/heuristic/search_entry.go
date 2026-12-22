@@ -70,6 +70,9 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	gap := st.w.ManaSource - st.w.TappedManaSource
+	if p.cfg.SearchEntryByBoard {
+		return p.searchEntryByBoard(st, c, gap)
+	}
 	if c.Purpose != nil && c.Purpose.LandEntry == "tapped" {
 		return -gap
 	}
@@ -83,6 +86,41 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView) float64 {
 		return landUnlockBonus
 	}
 	return 0
+}
+
+// searchEntryByBoard is searchEntryValue under Config.SearchEntryByBoard
+// (#7266). The entry is landEntry's, the one the land drop already reads:
+// a battle land, check land, slow land or fast land has no raw
+// land_entry, only a condition, and was priced as untapped however the
+// board stood (3-seat 56209 A: Canopy Vista with no basics out beat
+// Temple Garden and a Forest). The unlock bonus is the sum of two reads:
+// this turn's, for a land that enters untapped (landUnlocksSpell), and
+// the next main phase's, for any land, since every land is untapped by
+// then (mixed 55104 A: a Forest earned +0.25 for green next turn and
+// Overgrown Tomb, which makes the same green, nothing). Either earns
+// landUnlockBonus once. A land whose entry is unknown still earns
+// neither.
+func (p *Policy) searchEntryByBoard(st *state, c *protocol.CardView, gap float64) float64 {
+	entry := p.landEntry(st, c)
+	var v float64
+	switch {
+	case entry == "tapped":
+		v = -gap
+	case entry == "pay_life" && p.cfg.SearchLandFit:
+		if !st.untappedManaBuysSomething() {
+			v = -searchEntryTie
+		} else {
+			v = -min(gap, st.w.LifeCostValue(st.myLife(), searchEntryLife))
+		}
+	}
+	// A land whose entry the view does not state (a shockland captured
+	// before land_entry "pay_life") earns no unlock, as before.
+	untapped := p.landEntersUntapped(st, c)
+	known := untapped || entry == "tapped" || entry == "pay_life"
+	if (untapped && p.landUnlocksSpell(st, c)) || (known && p.cfg.SearchLandFit && p.nextTurnUnlock(st, c)) {
+		v += landUnlockBonus
+	}
+	return v
 }
 
 // nextTurnUnlock reports that land makes a card in hand, or the

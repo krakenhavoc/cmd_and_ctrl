@@ -2838,6 +2838,24 @@ every source it controls untapped and the commander at its tax included
 fit decides. `BaselineConfig()` turns it off; `heuristic-searchlandflat`
 seats today's heuristic without it.
 
+### A searched land's entry is read from the board (#7266, S75)
+
+`searchEntryValue` charged the tapped gap only when a land's raw
+`land_entry` was `tapped`. A battle land, check land, slow land or fast
+land has no raw entry, only a condition, so it was priced as untapped
+however the board stood: Three Visits with no basics out took Canopy
+Vista, which needs two, over Temple Garden (3-seat 56209 A). And the
+next-turn unlock was given only to a land that enters untapped, so a
+Forest earned +0.25 for green next turn and Overgrown Tomb, which makes
+the same green and black too, earned nothing (mixed 55104 A). With
+`Config.SearchEntryByBoard` (on, `search_entry.go`) the entry is
+`landEntry`'s, the one the land drop reads, and the unlock bonus is
+earned once by either this turn's unlock for a land that enters untapped
+or the next main phase's for any land whose entry the view states (one
+it does not, a shockland captured before `pay_life`, still earns
+neither). `BaselineConfig()` turns it off; `heuristic-searchentryraw`
+seats today's heuristic without it.
+
 ### Putting a card onto the battlefield, and giving up a permanent (#2680)
 
 A `choose_cards` prompt over the bot's own hand is scored as a discard:
