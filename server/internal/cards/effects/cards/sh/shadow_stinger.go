@@ -35,7 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap another untapped Rogue you control: This creature gains deathtouch until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"deathtouch"}}},
 			Cost:    effects.TapAnotherUntapped("another untapped Rogue you control", effects.HasSubtype("Rogue")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -11,7 +11,7 @@ import (
 func S82BnsB12GrantForLife(keyword string) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   "Pay 2 life: This creature gains " + keyword + " until end of turn.",
-		Purpose: game.Purpose{Answers: game.AnswerPump},
+		Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{keyword}}},
 		Cost:    PayLife(2),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)

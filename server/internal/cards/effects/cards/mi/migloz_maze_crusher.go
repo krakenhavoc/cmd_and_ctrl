@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, Remove an oil counter from Migloz: It gains vigilance and menace until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance", "menace"}}},
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.RemoveCountersFromThis(effects.S82OneB12Oil, 1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.UntilEndOfTurn(effects.NewContext(g, item), item.SourceCardID, nil,

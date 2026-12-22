@@ -32,7 +32,7 @@ func init() {
 			},
 			{
 				Label:   "{W/B}: This creature gains first strike until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 				Cost:    effects.ManaCost("{W/B}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Stillmoon Cavalier — first strike until end of turn"),
 			},

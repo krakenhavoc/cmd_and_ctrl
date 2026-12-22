@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay 2 life: This creature gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.PayLife(2),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Shadowcloak Vampire — flying until end of turn"),
 		}},

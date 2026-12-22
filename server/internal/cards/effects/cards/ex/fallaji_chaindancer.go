@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gains double strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"double strike"}}},
 			Cost:    effects.ManaCost("{2}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("double strike", "Fallaji Chaindancer — double strike until end of turn"),
 		}},

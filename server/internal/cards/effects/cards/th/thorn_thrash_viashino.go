@@ -25,7 +25,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{effects.Devour("Thorn-Thrash Viashino", 2)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: This creature gains trample until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"trample"}}},
 			Cost:    effects.ManaCost("{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantKeywordUntilEOT{Target: item.SourceCardID, Keywords: []string{"trample"},

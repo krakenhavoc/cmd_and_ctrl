@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{W}: This creature gains vigilance and lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance", "lifelink"}}},
 			Cost:    effects.ManaCost("{5}{W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.UntilEndOfTurn(effects.NewContext(g, item), item.SourceCardID, nil, "Stonehorn Chanter — vigilance and lifelink",

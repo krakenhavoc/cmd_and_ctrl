@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains flying until end of turn.",
 			Cost:    effects.DiscardACard(),
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Putrid Imp — flying until end of turn"),
 		}},
 	})

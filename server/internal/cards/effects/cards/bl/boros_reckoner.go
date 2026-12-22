@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R/W}: This creature gains first strike until end of turn.",
 			Cost:    effects.ManaCost("{R/W}"),
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantKeywordUntilEOT{Target: effects.NewContext(g, item).Source(), Keywords: []string{"first strike"}, Label: label}.Apply(effects.NewContext(g, item))
 			},

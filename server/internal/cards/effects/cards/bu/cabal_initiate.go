@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 			Cost:    effects.DiscardACard(),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Cabal Initiate — lifelink until end of turn"),
 		}},

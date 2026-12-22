@@ -36,7 +36,7 @@ func OldD014SelfPTWhileYourGraveyardIsEmpty(power, toughness int) game.StaticAbi
 func OldD014DiscardForKeywordRow(name, mana, keyword string) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   mana + ", Discard a card: This creature gains " + keyword + " until end of turn.",
-		Purpose: game.Purpose{Answers: game.AnswerPump},
+		Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{keyword}}},
 		Cost:    Plus(ManaCost(mana), DiscardACard()),
 		Effect:  ThisGainsKeywordUntilEndOfTurn(keyword, name+" — "+keyword+" until end of turn"),
 	}

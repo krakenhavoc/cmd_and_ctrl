@@ -23,7 +23,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: This creature gains vigilance and lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance", "lifelink"}}},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.UntilEndOfTurn(effects.NewContext(g, item), item.SourceCardID, nil, "Sunmane Pegasus — vigilance and lifelink",

@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}: This creature gains vigilance until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance"}}},
 			Cost:    effects.ManaCost("{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("vigilance", "Towering Thunderfist — vigilance until end of turn"),
 		}},

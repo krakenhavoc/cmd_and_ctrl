@@ -20,7 +20,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   label,
 			Cost:    effects.DiscardACard(),
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Patrol Hound — first strike until end of turn"),
 		}},
 	})

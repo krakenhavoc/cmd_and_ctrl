@@ -27,7 +27,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.ManaCost("{R}"),
 			Effect:  effects.ThisCreatureUntilEOT("Ironclaw Buzzardiers — flying until end of turn", 0, 0, "flying"),
 		}},
