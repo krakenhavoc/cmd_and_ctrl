@@ -2743,6 +2743,18 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-oldbottoms`.
 	OpeningBottom bool
+	// OpeningBottomSpells changes two of OpeningBottom's prices so a
+	// keep after a mulligan holds spells (opening_bottom.go, #3615
+	// mull1): a land past the wanted count keeps nothing beside fewer
+	// than two spells, with no discount for bottomed lands once the
+	// wanted ones are kept (seeds 155006 and 160005 kept five lands and
+	// one spell in six cards, 155019 four and one in five); and a colour
+	// the kept spells need that nothing kept makes costs the colour
+	// cover, where before each covered colour earned it (160008 kept an
+	// off-colour seven-drop over Talisman of Hierarchy). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-floodbottoms`.
+	OpeningBottomSpells bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -4310,7 +4322,8 @@ func DefaultConfig() Config {
 		LandfallPayoffBeforeRamp: true,
 		LandfallPayoffBySpend:    true,
 		// The London mulligan's bottom keeps the opening's ramp.
-		OpeningBottom: true,
+		OpeningBottom:       true,
+		OpeningBottomSpells: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -5060,6 +5073,7 @@ func BaselineConfig() Config {
 	c.LandfallPayoffBeforeRamp = false
 	c.LandfallPayoffBySpend = false
 	c.OpeningBottom = false
+	c.OpeningBottomSpells = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false

@@ -2717,6 +2717,20 @@ it); and every other spell keeps its discard price, discounted again for
 the land drops the bottomed lands no longer give it. The measurement is
 in [bot-testing.md](bot-testing.md#opening-audit-mulligans-the-bottom-and-turns-13-3615-s75).
 
+`Config.OpeningBottomSpells` (on; off in `BaselineConfig` and the
+arena's `heuristic-floodbottoms`) changes two of those prices after
+#3615's mull1 audit. A land past the wanted count keeps nothing while the
+keep holds fewer than two spells, and a keep that already holds the
+wanted lands takes no discount for the lands it bottoms: before it, a
+spell's discount for being one mana further away outweighed half a land,
+so six-card keeps came out as five lands and one spell (Kalonian Hydra
+and Panharmonicon went under a fifth land). And a colour the kept spells
+need that nothing kept makes now costs 0.5, where before each covered
+colour earned 0.5: the bonus paid for the colour a spell added to the
+need, so a Commander's Sphere hand kept Benthic Anomaly, a blue
+seven-drop, over Talisman of Hierarchy beside two lands. The measurement
+is in [bot-testing.md](bot-testing.md#mulligan-audit-mull1-kept-hands-against-the-same-hands-thrown-back-3615-s75).
+
 ### Which land a search takes (#2677)
 
 A library search scores each answer by `cardValue`, and every land is

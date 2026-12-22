@@ -1567,6 +1567,15 @@ const VariantOldBottoms = "oldbottoms"
 // OldBottomsContestant is an arena name only.
 const OldBottomsContestant = string(tiers.Heuristic) + "-" + VariantOldBottoms
 
+// VariantFloodBottoms is today's heuristic keeping a London mulligan's
+// fifth land over its second spell and paying the bottom's colour cover
+// for each needed colour kept, as before Config.OpeningBottomSpells
+// (#3615 mull1), seated as `heuristic-floodbottoms`.
+const VariantFloodBottoms = "floodbottoms"
+
+// FloodBottomsContestant is an arena name only.
+const FloodBottomsContestant = string(tiers.Heuristic) + "-" + VariantFloodBottoms
+
 // VariantCastBeforeFetch is today's heuristic casting before it cracks a
 // fetch land whose land enters untapped, as before #6903
 // (Config.FetchBeforeCasts false), seated as `heuristic-castbeforefetch`.
@@ -3628,6 +3637,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldPayoffOrder}, nil
 	case OldBottomsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldBottoms}, nil
+	case FloodBottomsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFloodBottoms}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -3982,6 +3993,9 @@ func (s SeatSpec) Label() string {
 type Config struct {
 	// Seats are the contestants, in their game-0 order. At least two.
 	Seats []SeatSpec
+	// wrapSeat, when set, wraps the policy in chair pos: the tests'
+	// way to force one decision and replay the rest (mulligan audit).
+	wrapSeat func(pos int, p aiseat.Policy) aiseat.Policy
 	// Games is how many to play. At least one.
 	Games int
 	// Seed is the first game's seed; game i uses Seed+i, so two runs
@@ -4343,7 +4357,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms:
+	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms, VariantFloodBottoms:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -4839,6 +4853,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 				_ = gameLog.Close()
 			}
 			return GameResult{}, err
+		}
+		if cfg.wrapSeat != nil {
+			pol = cfg.wrapSeat(pos, pol)
 		}
 		raw := &samples{}
 		tally := newCardTally()
@@ -5825,6 +5842,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantOldBottoms:
 		h := heuristic.DefaultConfig()
 		h.OpeningBottom = false
+		opt.Heuristic = &h
+	case VariantFloodBottoms:
+		h := heuristic.DefaultConfig()
+		h.OpeningBottomSpells = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()

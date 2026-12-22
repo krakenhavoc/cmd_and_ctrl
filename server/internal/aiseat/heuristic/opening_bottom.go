@@ -28,10 +28,19 @@ import (
 //     first. Up to openingLandsWanted of them keep DiscardLandFloor each,
 //     the next one half of it, and any beyond that, or any land that
 //     makes no mana alone past the wanted count, a surplus land's
-//     landWantedValue.
+//     landWantedValue. With OpeningBottomSpells a land past the wanted
+//     count keeps nothing while the keep holds fewer than two spells,
+//     and a keep that holds the wanted lands takes no discount below for
+//     the lands it bottoms: five lands and one spell is not a six-card
+//     opening (#3615 mull1, seeds 155006, 160005, 155019).
 //   - Each colour the kept spells' pips need and the kept lands and
 //     ramp make is worth openingColourCover: bottoming the only black
-//     source of a black hand costs that.
+//     source of a black hand costs that. With OpeningBottomSpells it is
+//     the other way round, each needed colour nothing kept makes costs
+//     openingColourCover and a covered one is neutral: the bonus made
+//     a spell worth keeping for the colour it added to the need, so
+//     seed 160008 bottomed Talisman of Hierarchy and kept Benthic
+//     Anomaly, a seven-drop, beside two lands.
 //   - A mana rock, mana creature or land search the kept lands can cast
 //     by the turn after the kept lands run out (openingRamp) keeps at
 //     least DiscardLandFloor: in a Commander opening it is a land drop.
@@ -135,6 +144,9 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 	var v float64
 	for i, l := range lands {
 		switch {
+		case i >= want && cfg.OpeningBottomSpells && len(spells) < 2:
+			// Past the wanted lands beside one spell or none: a
+			// spell is worth more than another land here.
 		case !makesManaAlone(l) && i >= want:
 			v += surplus
 		case i < want:
@@ -168,11 +180,15 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		return manaValue(a.ManaCost, 0) - manaValue(b.ManaCost, 0)
 	})
 	ramps := 0
+	// With OpeningBottomSpells a keep that already holds the lands it
+	// wants takes no discount for the lands it bottoms: those were
+	// surplus, and the library holds the rest of the deck's.
+	enough := cfg.OpeningBottomSpells && manaLands >= want
 	for _, c := range spells {
 		kv := st.handKeepValue(cfg, c)
 		// handKeepValue counts every land in hand as a future drop;
 		// the bottomed ones are not.
-		if extra := keptShort(st, c, lands, sources) - st.manaShort(c, sources, ""); extra > 0 && cfg.DiscardByDistance {
+		if extra := keptShort(st, c, lands, sources) - st.manaShort(c, sources, ""); extra > 0 && cfg.DiscardByDistance && !enough {
 			kv *= math.Pow(cfg.DistanceDiscount, float64(extra))
 		}
 		if openingRamp(c, lands, manaLands) {
@@ -192,7 +208,14 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		}
 	}
 	for k := range need {
-		if wild || makes[k] {
+		covered := wild || makes[k]
+		switch {
+		case cfg.OpeningBottomSpells && !covered:
+			// A colour the kept spells need and nothing kept makes
+			// costs the cover; a covered one is neutral, so a spell
+			// is not kept for the colour it adds to the need.
+			v -= openingColourCover
+		case !cfg.OpeningBottomSpells && covered:
 			v += openingColourCover
 		}
 	}

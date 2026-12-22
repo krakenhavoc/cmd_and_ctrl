@@ -197,6 +197,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-landbeforepayoff":        {Tier: tiers.Heuristic, Variant: botarena.VariantLandBeforePayoff},
 		"heuristic-oldpayofforder":          {Tier: tiers.Heuristic, Variant: botarena.VariantOldPayoffOrder},
 		"heuristic-oldbottoms":              {Tier: tiers.Heuristic, Variant: botarena.VariantOldBottoms},
+		"heuristic-floodbottoms":            {Tier: tiers.Heuristic, Variant: botarena.VariantFloodBottoms},
 		"heuristic-castbeforefetch":         {Tier: tiers.Heuristic, Variant: botarena.VariantCastBeforeFetch},
 		"heuristic-lateidlerock":            {Tier: tiers.Heuristic, Variant: botarena.VariantLateIdleRock},
 		"heuristic-keeponeshots":            {Tier: tiers.Heuristic, Variant: botarena.VariantKeepOneShots},
