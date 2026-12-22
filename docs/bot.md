@@ -1758,6 +1758,10 @@ and the card stays in hand: it had been cast with no creature, and in an
 opponent's main phase over one tapped Wurmcoil Engine. A cast that names
 another priced mode beside it keeps its old price. The kill search leaves
 out a pump limited by subtype rather than give it to every attacker.
+Goblin Surprise's first mode declares `team_pump` +2/+0 (#7188): in 120
+Standard 1v1 games every one of its 66 casts had been that mode in the
+bot's own first main phase with nothing attacking, nine with no creature
+at all, while the two-Goblins mode stayed at its token price.
 `heuristic-modepumpflat` is today's heuristic with the switch off.
 `TestTeamPumpRowsDeclareTheirPump` holds 21 catalog rows to their words;
 Sauron, the Lidless Eye's drain besides, loyalty abilities and

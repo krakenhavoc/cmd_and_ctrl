@@ -302,3 +302,23 @@ func TestWildspeakerPumpModeDeclaresItsTeamPump(t *testing.T) {
 		t.Error("the draw mode or the card declares a team pump")
 	}
 }
+
+// TestGoblinSurprisePumpModeDeclaresItsTeamPump (#7188): Goblin Surprise's
+// first mode is +2/+0 to every creature its caster controls, and the
+// tokens mode declares no pump.
+func TestGoblinSurprisePumpModeDeclaresItsTeamPump(t *testing.T) {
+	s, ok := effects.Lookup("79cd09e8-d738-47c0-9473-b6281bec6935")
+	if !ok {
+		t.Fatal("Goblin Surprise is not in the catalog")
+	}
+	if s.Modes == nil || len(s.Modes.Options) != 2 {
+		t.Fatalf("Goblin Surprise has modes %+v, want two", s.Modes)
+	}
+	pump := s.Modes.Options[0].Purpose
+	if got := pump.TeamPump; got == nil || got.Power != 2 || got.Toughness != 0 || len(got.Keywords) != 0 || pump.TeamPumpSubtype != "" || pump.TeamPumpExceptSubtype != "" {
+		t.Errorf("the pump mode declares %+v, want TeamPump +2/+0 to every creature", pump)
+	}
+	if s.Modes.Options[1].Purpose.TeamPump != nil || s.Purpose.TeamPump != nil {
+		t.Error("the tokens mode or the card declares a team pump")
+	}
+}
