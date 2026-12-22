@@ -35,7 +35,7 @@ func init() {
 			Label:     "{5}, Sacrifice this Aura: Exile enchanted creature. Create a 1/1 white Ally creature token. Activate only during your turn.",
 			Cost:      effects.Plus(effects.ManaCost("{5}"), effects.SacrificeThis()),
 			Condition: effects.DuringYourTurn(),
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, ExilesHost: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := effects.ExileEnchantedCreature(g, item); err != nil {
 					return err

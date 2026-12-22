@@ -1,5 +1,7 @@
 package game
 
+import "cmp"
+
 // purpose.go — ADR 0126 §6: a declared purpose for what a spell or an
 // ability does.
 //
@@ -180,6 +182,35 @@ type Purpose struct {
 	// −2 row turning a creature into a Treasure. Declared on the card, or
 	// on an activated row's purpose.
 	RemovesByExile bool
+	// Steals is set on an instant or sorcery that gives its controller
+	// control of its target permanent for good (#7022): Entrancing Melody,
+	// Blatant Thievery. The permanent leaves the game with its owner
+	// (CR 800.4a). Register sets it on an Aura that takes control of what
+	// it enchants. A steal until end of turn declares TargetPurpose.Threatens
+	// instead. Declared on the card only.
+	Steals bool
+	// ExilesHost is set on an activated row of an Aura that exiles the
+	// creature it enchants without targeting it (#7081): Redemption Arc's
+	// "{1}{W}: Exile enchanted creature." What it is worth is that
+	// creature. Declared on an activated row only.
+	ExilesHost bool
+	// FreeCastTop is set on a row that looks at the top cards of the
+	// library, one for each permanent its controller controls of the
+	// subtype it names, and lets them cast one of them free, at a mana
+	// value of FreeCastMaxManaValue or less (#7041): Perception Bobblehead
+	// is "Bobblehead" and 3.
+	FreeCastTop          string
+	FreeCastMaxManaValue int
+	// FreePlayExiled is set on an activated row (or its mode) that lets
+	// its controller play one exiled card free (#6665). It says which:
+	// FreePlayFromSource for the cards exiled with the row's own source
+	// (Lobelia, Defender of Bag End), else the counter on an opponent's
+	// exiled card (Dauthi Voidwalker's "void").
+	FreePlayExiled string
+	// PutsCreatureFromHandOrTop is set on an activated row that puts a
+	// creature card from its controller's hand or the top of their library
+	// onto the battlefield (#6665): Eladamri, Korvecdal.
+	PutsCreatureFromHandOrTop bool
 	// SurviveNeedsGift is set on a spell whose `survive` answer holds only
 	// when its gift was promised (#6789): Dawn's Truce's "if the gift was
 	// promised, permanents you control also gain indestructible". A
@@ -192,7 +223,8 @@ type Purpose struct {
 	// names only destroy and lethal damage), but the card is not lost,
 	// so it is kept apart from RemovesByExile: a reader that sacrifices
 	// its own target in response to an exile must not do so against a
-	// bounce. Declared on the card only.
+	// bounce. Declared on the card, or on a modal spell's bounce mode
+	// (Cryptic Command's "Return target permanent", #7088).
 	RemovesByBounce bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
@@ -212,6 +244,11 @@ type Purpose struct {
 	// it fetches still enters tapped, which the reader cannot know
 	// before the search.
 	LandsUntapped int
+	// LandsFromHand says those Lands are put from its controller's own
+	// hand ("you may put a land card from your hand onto the
+	// battlefield", #7081): Growth Spiral. It is worth nothing to a hand
+	// with no land to spare. Refused without Lands.
+	LandsFromHand bool
 	// Tutors is how many cards it searches out to its controller's
 	// hand or to the top of their library: Demonic Tutor 1, Vampiric
 	// Tutor 1, Cultivate's land to hand 1.
@@ -1242,6 +1279,10 @@ type TargetPurpose struct {
 	ToHand bool
 }
 
+// FreePlayFromSource is Purpose.FreePlayExiled for the cards exiled with
+// the row's own source.
+const FreePlayFromSource = "source"
+
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
 // which way a change cuts for the target's controller (#4302, #6757).
 type TargetEffect string
@@ -1836,6 +1877,13 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
+		Steals:                      p.Steals || o.Steals,
+		ExilesHost:                  p.ExilesHost || o.ExilesHost,
+		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
+		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
+		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
+		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
+		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,

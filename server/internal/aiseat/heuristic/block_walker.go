@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"maps"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // block_walker.go is Config.BlockSavesWalkers (#6899): a block in front
 // of an attacker aimed at the bot's own planeswalker is priced by the
@@ -21,6 +25,26 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // or past its loyalty). What the other attackers at the same walker
 // already remove counts first, so a block that only trims overkill is
 // worth nothing. This is the mirror of attack_walker.go's price.
+//
+// The share undersells a walker the block keeps alive on little loyalty
+// (#7139, Config.BlockKeepsWalkerAlive). Veyran (4) and Archmage Emeritus
+// (2) attacked a Tezzeret on 5; Mirko could block the Archmage and live,
+// leaving Tezzeret on 1, and the share of that was a fifth of a walker
+// (judged-ff83211e-1056-s1). But a walker on 1 loyalty is still a walker,
+// which activates next turn, and the evaluation prices it so: a flat value
+// plus a little a counter. So a block that turns its death off is worth
+// the walker's board value at the loyalty it is left on, when that is
+// more than the share.
+//
+// Blocks are declared one at a time, each the best single move, so the one
+// creature that could keep the walker was spent elsewhere first: at 37 the
+// only flier, a Faerie Rogue token, joined a double block that Blood
+// Artist could have filled, and Angelic Sell-Sword killed Sorin (blocks1
+// t01w10). With the switch on, when a single creature is the only one
+// whose block for the walker is worth making, its block of any other
+// attacker is charged what the best other creature's block there is
+// worth. Taking the walker's attacker first then leaves that block to the
+// other creature. Not at a desperate total, where life comes first.
 
 // walkerSaved is what a block that turns atk's blockers from have into
 // gang keeps of the bot's planeswalker atk attacks. ok is false when
@@ -57,5 +81,69 @@ func (p *Policy) walkerSaved(st *state, atk *protocol.CardView, have, gang []*pr
 	if kept <= 0 {
 		return 0, true
 	}
-	return kept * st.permanentValue(w), true
+	v := kept * st.permanentValue(w)
+	if left := loyalty - others - connects(atk, gang); p.cfg.BlockKeepsWalkerAlive && left > 0 && share(connects(atk, have)) >= 1 {
+		alive := *w
+		alive.Counters = maps.Clone(w.Counters)
+		alive.Counters["loyalty"] = left
+		v = max(v, st.permanentValue(&alive))
+	}
+	return v, true
+}
+
+// blockCand is one block decideBlock scored: move i blocks atk with
+// adding, and walker marks a block that keeps loyalty.
+type blockCand struct {
+	i      int
+	atk    *protocol.CardView
+	adding []*protocol.CardView
+	v      float64
+	lead   float64
+	reason string
+	walker bool
+}
+
+// chargeWalkerKeepers charges the only creature whose block for the bot's
+// planeswalker is worth making, on every other attacker, the value of the
+// best block another creature could make there.
+func chargeWalkerKeepers(cands []blockCand) {
+	keeps := map[string]map[string]bool{} // walker's attacker -> creatures
+	for _, c := range cands {
+		if c.walker && c.v > 0 && len(c.adding) == 1 {
+			if keeps[c.atk.InstanceID] == nil {
+				keeps[c.atk.InstanceID] = map[string]bool{}
+			}
+			keeps[c.atk.InstanceID][c.adding[0].InstanceID] = true
+		}
+	}
+	charge := make([]float64, len(cands))
+	for i, c := range cands {
+		keeper := false
+		for atk, by := range keeps {
+			if atk == c.atk.InstanceID || len(by) != 1 {
+				continue
+			}
+			for _, b := range c.adding {
+				keeper = keeper || by[b.InstanceID]
+			}
+		}
+		if !keeper {
+			continue
+		}
+		for _, o := range cands {
+			if o.atk.InstanceID != c.atk.InstanceID || o.v <= charge[i] {
+				continue
+			}
+			shared := false
+			for _, b := range o.adding {
+				shared = shared || containsCard(c.adding, b)
+			}
+			if !shared {
+				charge[i] = o.v
+			}
+		}
+	}
+	for i := range cands {
+		cands[i].v -= charge[i]
+	}
 }

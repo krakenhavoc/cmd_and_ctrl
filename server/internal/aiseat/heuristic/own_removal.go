@@ -95,10 +95,17 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 		return false
 	}
 	pv := castStatementPurpose(c, cp, t)
-	if pv == nil && p.cfg.BareModesRemove {
+	if qualifiesOnly(pv) && p.cfg.BareModesRemove {
 		pv = bareModeCardPurpose(c, cp, t)
 	}
 	return removesOwn(pv)
+}
+
+// qualifiesOnly reports whether a mode's purpose declares nothing, or
+// only how its removal removes (#7088: Cryptic Command's bounce mode
+// declares RemovesByBounce and no Answers), so it reads as a bare mode.
+func qualifiesOnly(pv *protocol.PurposeView) bool {
+	return pv == nil || pv.Answers == nil && !pv.Priced()
 }
 
 // bareModeCardPurpose is the card's purpose for pick t of a chosen mode

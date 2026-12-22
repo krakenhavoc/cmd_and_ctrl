@@ -797,9 +797,18 @@ func TestRealDumpPurposeAudit(t *testing.T) {
 	}
 }
 
+// handLandToBfText is a land put from hand onto the battlefield (#7081:
+// Eureka Moment), with "tapped" captured when it enters tapped.
+var handLandToBfText = regexp.MustCompile(`(?i)\bland cards? from your hand onto the battlefield( tapped)?`)
+
 // readsLandsUntapped reports whether a card's text puts a searched-out
-// card onto the battlefield without "tapped".
+// card, or a land from hand, onto the battlefield without "tapped".
 func readsLandsUntapped(text string) bool {
+	for _, m := range handLandToBfText.FindAllStringSubmatch(text, -1) {
+		if m[1] == "" {
+			return true
+		}
+	}
 	for _, m := range searchToBfText.FindAllStringSubmatch(text, -1) {
 		if m[1] == "" {
 			return true

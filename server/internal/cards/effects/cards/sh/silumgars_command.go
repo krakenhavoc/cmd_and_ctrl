@@ -30,9 +30,9 @@ func init() {
 			effects.ModeDoing("Counter target noncreature spell.",
 				effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 				effects.CounterTheModesTarget),
-			effects.ModeDoing("Return target permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target permanent to its owner's hand.",
 				effects.TargetPermanent("target permanent"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets -3/-3 until end of turn.",
 				effects.TargetCreature("target creature"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {

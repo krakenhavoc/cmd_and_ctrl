@@ -100,7 +100,7 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 		// removes by exile keeps the whole price, as stack_doom.go's
 		// read of a trigger's removal does. So does a bounce
 		// (RemovesByBounce).
-		if c := st.bf[t.ID]; c != nil && hasKeyword(c, "indestructible") && !exiles {
+		if c := st.bf[t.ID]; c != nil && hasKeyword(c, "indestructible") && !exiles && !p.modeBounces(card, cp, t) {
 			waste += (1 - indestructibleShare) * v
 			continue
 		}
@@ -110,6 +110,19 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 		return waste, 1
 	}
 	return waste, 0
+}
+
+// modeBounces reports whether pick t belongs to a chosen mode whose own
+// purpose declares RemovesByBounce (Config.BounceModesIgnoreIndestructible,
+// #7088): Cryptic Command's "Return target permanent to its owner's
+// hand." Only the mode's purpose counts, so a modal card's other modes
+// (Crosis's Charm's destroys) keep the indestructible discount.
+func (p *Policy) modeBounces(card *protocol.CardView, cp castParams, t targetRef) bool {
+	if !p.cfg.BounceModesIgnoreIndestructible || card.Modes == nil || len(cp.Modes) == 0 {
+		return false
+	}
+	pv := castStatementPurpose(card, cp, t)
+	return pv != nil && pv.RemovesByBounce
 }
 
 // castRemovesByExile reports whether the purpose of the way card is cast

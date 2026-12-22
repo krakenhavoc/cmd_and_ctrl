@@ -27,7 +27,7 @@ func init() {
 		Name:         "Lullmage's Domination",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature with mana value X").WithManaValueEqualsX(),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Steals: true}, // #7022: its pick leaves with its owner
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(3, "This spell costs {3} less to cast if it targets a creature whose controller has eight or more cards in their graveyard.",
 				func(g *game.Game, _ uuid.UUID, c game.Card) bool {

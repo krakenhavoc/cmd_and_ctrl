@@ -27,9 +27,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Return target nonland permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target nonland permanent to its owner's hand.",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeDoing("Return target instant or sorcery card from your graveyard to your hand.",
 				effects.TargetCardInGraveyard("target instant or sorcery card in your graveyard", effects.Or(effects.Instant(), effects.Sorcery()), effects.YouOwn()),
 				effects.ReturnTheModesGraveyardTargetToHand),

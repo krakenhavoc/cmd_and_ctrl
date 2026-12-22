@@ -23,7 +23,7 @@ func init() {
 		Name:         "Whirlpool Whelm",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ClashWithAnOpponent{Then: ctx.ItemTail(whirlpoolWhelmClashed)}.Apply(ctx)
 		},

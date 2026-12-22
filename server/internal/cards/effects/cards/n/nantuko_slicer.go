@@ -35,6 +35,7 @@ func init() {
 			}
 			return nil
 		})
+	enters.Purpose = effects.ForTargets(effects.ToHandTarget(1))
 	enters.TargetsFrom = func(_ game.TriggerContext, source *game.Card, _ *game.Game) *game.TargetSpec {
 		yours := effects.TargetCardInGraveyard("target card from your graveyard", effects.YouOwn())
 		if game.CardKickedTimes(*source) <= 0 {

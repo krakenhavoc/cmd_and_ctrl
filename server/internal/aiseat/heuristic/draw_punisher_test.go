@@ -68,3 +68,37 @@ func TestDrawUnderSheoldredCostsLife(t *testing.T) {
 		t.Errorf("Divination under my own Sheoldred %g, want %g: only an opponent's punishes", mine, without)
 	}
 }
+
+// TestDrawUnderBowmastersCostsLife: Orcish Bowmasters' 1 damage to any
+// target for each card an opponent draws is charged as life the drawing
+// bot may lose (owner decision, #6920). At 2 life Divination's two cards
+// can be the bot's life; at 30 the draw is only cheaper.
+func TestDrawUnderBowmastersCostsLife(t *testing.T) {
+	d := drawTwo(cardID(1))
+	moves := []legal.Move{passMove(0), castMove(t, 0, d.InstanceID, "Cast Divination")}
+	bow := func(controller int, fires string) protocol.CardView {
+		c := creature(cardID(20), controller, "Orcish Bowmasters", 1, 1)
+		c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "1 damage to any target, then amass Orcs 1",
+			Purpose: &protocol.PurposeView{Fires: fires, Targets: &[]protocol.TargetPurposeView{{Damage: 1}}}}}
+		return c
+	}
+	view := func(life int, c protocol.CardView) protocol.GameView {
+		return newView([]protocol.PlayerView{newSeat(0, withLife(life), withHand(d)), newSeat(1)},
+			withBattlefield(append(manaLands(4, 0, 90), c)...), withTurn(8, 0, "precombat_main"))
+	}
+	if i, why := decideOn(t, heuristic.New(), view(2, bow(1, "opponent_draw")), moves...); i != 0 {
+		t.Errorf("at 2 life under Bowmasters the bot drew two (%s)", why)
+	}
+	if i, why := decideOn(t, noDrawPunishers(), view(2, bow(1, "opponent_draw")), moves...); i != 1 {
+		t.Errorf("back-out: the bot passed (%s); want the draw", why)
+	}
+	price := func(c protocol.CardView) float64 {
+		return rankValue(t, heuristic.New(), input(0, view(30, c), moves...), "Cast Divination")
+	}
+	if with, without := price(bow(1, "opponent_draw")), price(bow(1, "")); !(with < without) {
+		t.Errorf("Divination under Bowmasters %g, without the declaration %g; want it dearer", with, without)
+	}
+	if mine, plain := price(bow(0, "opponent_draw")), price(bow(0, "")); mine != plain {
+		t.Errorf("Divination under my own Bowmasters %g, want %g", mine, plain)
+	}
+}

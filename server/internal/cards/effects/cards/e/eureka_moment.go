@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "0e2c11b2-d95f-4402-9a4a-afd3f7ffb8be",
 		Name:         "Eureka Moment",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue}, // #4734: draw and a land answer nothing
+		Purpose:      game.Purpose{Draws: 2, Lands: 1, LandsUntapped: 1, LandsFromHand: true, Answers: game.AnswerValue}, // #4734: draw and a land answer nothing
 		OnResolve: effects.ResolveSteps(
 			// The land waits for a prompt the draws ask (CR 608.2c, #4155).
 			effects.DrawCards{N: 2},

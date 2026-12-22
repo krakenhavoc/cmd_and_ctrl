@@ -38,7 +38,7 @@ func init() {
 				Label:         "two untapped creatures you control",
 			}}),
 			Condition: effects.DuringYourTurn(),
-			Purpose:   game.Purpose{Answers: game.AnswerValue},
+			Purpose:   game.Purpose{PutsCreatureFromHandOrTop: true, Answers: game.AnswerValue},
 			Effect:    gapB51EladamriReveal,
 		}},
 	})

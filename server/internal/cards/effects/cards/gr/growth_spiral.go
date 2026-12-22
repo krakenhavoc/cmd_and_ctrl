@@ -36,7 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "34bcc217-dd91-45a0-90d7-a94d02f1f317",
 		Name:         "Growth Spiral",
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue}, // #7081: the draw
+		Purpose:      game.Purpose{Draws: 1, Lands: 1, LandsUntapped: 1, LandsFromHand: true, Answers: game.AnswerValue}, // #7081: the draw, and the land
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The land offer waits for a prompt the draw asks (CR 608.2c, #4155).

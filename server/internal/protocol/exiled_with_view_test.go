@@ -9,9 +9,10 @@ import (
 )
 
 // #7119: a face-up card in exile names the permanent it is exiled with
-// (CR 607.2a) while that permanent is the object that exiled it. A
-// face-down card, a card linked to nothing, and a card whose permanent
-// left and came back name none.
+// (CR 607.2a) while that permanent is the object that exiled it. A card
+// linked to nothing, and a card whose permanent left and came back, name
+// none. #6665: a face-down card names it too, but not to a seat that may
+// not look at the card.
 func TestExiledWithNamesTheLinkedPermanent(t *testing.T) {
 	vat, gone := uuid.New(), uuid.New()
 	g := &game.Game{
@@ -25,9 +26,14 @@ func TestExiledWithNamesTheLinkedPermanent(t *testing.T) {
 	}
 	zone := ZoneView{Cards: make([]CardView, len(g.Exile.Cards))}
 	stampExiledWith(&zone, g)
-	for i, want := range []string{vat.String(), "", "", ""} {
+	for i, want := range []string{vat.String(), vat.String(), "", ""} {
 		if got := zone.Cards[i].ExiledWith; got != want {
 			t.Errorf("card %d: exiled_with %q, want %q", i, got, want)
 		}
+	}
+	hidden := zone.Cards[1]
+	hidden.FaceDown = true
+	if got := redactCardForViewer(hidden, false).ExiledWith; got != "" {
+		t.Errorf("a face-down card names %q to a seat that may not look at it", got)
 	}
 }

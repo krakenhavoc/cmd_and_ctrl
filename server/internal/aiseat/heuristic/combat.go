@@ -485,6 +485,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				reason += fmt.Sprintf(" (threat ×%.2f)", f)
 			}
 		}
+		// #7225: a hit on the monarch or the initiative takes it
+		// (crown_attack.go).
+		if !push[ap.Target] {
+			if c, why := p.crownStealValue(st, atk, def, reason); c > 0 {
+				v += c
+				reason += why
+			}
+		}
 		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
 			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
 			v += p.focusBonus(atk)
@@ -1195,8 +1203,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			set = b
 		}
 	}
+	// #7140 (Config.BlockBeforeOwnSweep): bodies my sweeper takes next.
+	if !desperate && !nextLethal {
+		st.blockSweep = p.ownNextSweep(st)
+	}
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
+	var cands []blockCand
 	// #6701 (Config.BlockPairKills): a first pass records each
 	// creature's best single block by attacker, so a double block is
 	// charged what its partner would have done elsewhere.
@@ -1239,6 +1252,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			have := blockersOn(st, atk.InstanceID)
 			gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
 			v := 0.0
+			walker := false
 			reason := "trade"
 			if len(adding) > 1 {
 				reason = "menace block"
@@ -1252,6 +1266,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				// #6899 (Config.BlockSavesWalkers): loyalty, not life.
 				if wv > 0 {
 					v += wv
+					walker = true
 					reason = "block for my planeswalker"
 				}
 			} else if saved := hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved); saved > 0 {
@@ -1294,6 +1309,12 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason += " against poison"
 				}
 			}
+			// #7226 (Config.BlockForCrown): the monarch or the
+			// initiative this block keeps (crown_block.go).
+			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 {
+				v += cv
+				reason += ", keeps the crown"
+			}
 			// #7142 (Config.BlockSpareKill): a kill with no damage to
 			// spare made safe against a pump or a draw.
 			if sk := p.spareKillValue(st, atk, have, gang); sk > 0 {
@@ -1328,6 +1349,27 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if p.cfg.BlockDeathGrowth && !desperate && !nextLethal {
 				v -= p.deathGrowthCost(st, blockDeaths(st, atk, have, gang, kept))
 			}
+			// #7140 (Config.BlockReadsClampDeaths): the clamp on a creature
+			// this block loses, and what its draws cost.
+			clamp := func(have, gang, kept []*protocol.CardView) float64 {
+				if fogCovers {
+					return 0
+				}
+				before := p.blockLosses(st, atk, have)
+				var dying []*protocol.CardView
+				for _, c := range p.blockLosses(st, atk, gang) {
+					if !containsCard(before, c) && !containsCard(kept, c) {
+						dying = append(dying, c)
+					}
+				}
+				var killed *protocol.CardView
+				if gangKills(atk, gang) {
+					killed = atk
+				}
+				left := life - through + max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang), 0)
+				return p.clampDeathValue(st, dying, killed, left)
+			}
+			v += clamp(have, gang, kept)
 			// #7140 (Config.BlockSpendsCheapest): a chump by a creature
 			// that would stop other damage and live.
 			if bandSaved == 0 {
@@ -1342,7 +1384,11 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #6797 (Config.BlockTradeCosts): a card traded at a
 			// comfortable total, and a blocker a pump would kill.
 			v -= p.cardTradeCost(st, atk, gang, have, desperate, kept...)
-			v -= p.trickRisk(st, atk, gang, adding, desperate)
+			// #7235 (Config.BlockFreeSurvivors): a free block is not
+			// charged a trick nothing on the board shows (block_free.go).
+			if !p.freeBlockSkipsTrick(st, atk, have, adding, gang) {
+				v -= p.trickRisk(st, atk, gang, adding, desperate)
+			}
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
 			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {
@@ -1366,7 +1412,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 						}
 					}
 					return alt
-				})
+				}, func(pair []*protocol.CardView) float64 { return clamp(nil, pair, nil) })
 				if partner != nil && pv > v {
 					v = pv
 					reason = "double block to kill, with " + partner.Name
@@ -1399,12 +1445,20 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if p.cfg.BlockPairLeadsBest && len(have) == 0 && len(adding) == 1 && single != nil {
 				lead = single[adding[0].InstanceID][atk.InstanceID]
 			}
-			if best < 0 || v > bestVal+pairTie || v > bestVal-pairTie && lead > bestLead {
-				best, bestVal, bestReason, bestLead = i, v, reason, lead
-			}
-			if set != nil && set.after(atk, adding) == blockSurvives && (saving < 0 || v > savingVal) {
-				saving, savingVal, savingReason = i, v, reason
-			}
+			cands = append(cands, blockCand{i: i, atk: atk, adding: adding, v: v, lead: lead, reason: reason, walker: walker})
+		}
+	}
+	// #7139 (Config.BlockKeepsWalkerAlive): the one creature that can keep
+	// a planeswalker is not spent where another will do (block_walker.go).
+	if p.cfg.BlockKeepsWalkerAlive && !desperate && !nextLethal {
+		chargeWalkerKeepers(cands)
+	}
+	for _, c := range cands {
+		if best < 0 || c.v > bestVal+pairTie || c.v > bestVal-pairTie && c.lead > bestLead {
+			best, bestVal, bestReason, bestLead = c.i, c.v, c.reason, c.lead
+		}
+		if set != nil && set.after(c.atk, c.adding) == blockSurvives && (saving < 0 || c.v > savingVal) {
+			saving, savingVal, savingReason = c.i, c.v, c.reason
 		}
 	}
 	if saving >= 0 && (saving != best || bestVal <= 0) {

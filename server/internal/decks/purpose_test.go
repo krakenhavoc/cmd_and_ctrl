@@ -181,6 +181,7 @@ func targetEntriesIn(s effects.Spec, slot string) int {
 //
 // The fetch lands' activations declare their land since #3146.
 var curatedLandsUntapped = map[string]int{
+	"Eureka Moment": 1, // a land from hand (#7081)
 	"Harrow":        2,
 	"Nature's Lore": 1,
 	"Three Visits":  1,

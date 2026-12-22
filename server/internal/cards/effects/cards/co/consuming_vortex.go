@@ -14,7 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "863bb8d8-4571-4775-87e3-d6f3ec88c835",
 		Name:         "Consuming Vortex",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{3}{U}"),
 		Targets:      effects.TargetCreature("target creature"),

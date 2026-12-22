@@ -376,7 +376,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6896: an opposing permanent whose ward the bot cannot pay
 		// counters the ability, so its pick is no pick (ward_targets.go).
 		if p.cfg.PriceUnpaidWard {
-			targets = st.dropUnpaidWard(targets)
+			targets = st.dropUnpaidWard(targets, p.cfg.FaceDownWard)
 			// A suspect or goad by the whole body it turns away.
 			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.ownPickText(ch)) {
 				return st.goadTargetsValue(p.cfg, targets), "pick target: goad the biggest body"
@@ -393,7 +393,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6699: a destroy does nothing to an indestructible permanent
 		// (destroy_targets.go).
 		// Its own permanent is lost to it, priced as a Harmful pick is.
-		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(ch) {
+		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(p.cfg, ch) {
 			rest, own := st.splitOwn(st.dropIndestructible(targets))
 			if len(own) > 0 {
 				v, ok := p.triggerTargetValue(st, ch, rest)
@@ -426,7 +426,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).
 		if v, why, ok := p.targetOutcomeValue(st, ch, targets); ok {
-			return v, why
+			return v + p.killMargin(st, ch, targets), why
 		}
 		// #6610: a drain trigger's target player is the opponent
 		// closest to dead (death_drain.go).
@@ -441,7 +441,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6679: the bot's own trigger, by what its row declares it does
 		// to the pick (trigger_targets.go).
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
-			return v, "pick target: what the trigger does to it"
+			return v + p.killMargin(st, ch, targets), "pick target: what the trigger does to it"
 		}
 		// #3615 judged22: a token copy of one of its own permanents copies
 		// the one whose copies are worth the most (copy_pick.go).

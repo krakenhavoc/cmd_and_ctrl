@@ -40,6 +40,11 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	if src == nil || (src.Controller != "" && src.Controller != st.me) {
 		return 0, false
 	}
+	// #7022: a steal from the opponent the attack kills this turn
+	// (owner_leaves.go).
+	if triggerSteals(src, ch.SharedTargetKey) && p.onlyDoomedSteals(st, targets) {
+		return 0, true
+	}
 	pu := triggerRowTargets(src, ch.SharedTargetKey)
 	if pu == nil {
 		// #7025 (threaten.go): a steal until end of turn whose row

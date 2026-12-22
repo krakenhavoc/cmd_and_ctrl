@@ -51,7 +51,7 @@ func init() {
 			},
 			{
 				Label:   "{2}, Sacrifice Insidious Fungus: Draw a card, then you may put a land from your hand onto the battlefield tapped",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Lands: 1, LandsFromHand: true, Answers: game.AnswerValue},
 				Cost:    fungusCost,
 				Effect: effects.Do(
 					effects.DrawCards{N: 1},

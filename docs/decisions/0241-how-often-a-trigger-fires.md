@@ -147,3 +147,14 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 1. **`AttackerCounters`** (`attacker_counters`) on a `combat_damage_to_player` row: the +1/+1 counters one firing puts on each attacking creature its controller controls. Drana, Liberator of Malakir declares `{fires: combat_damage_to_player, attacker_counters: 1}`. Refused below 0, without `Fires` and on any other frequency (`checkFires`). `Priced` ignores it, so the card's cast is priced as before.
 2. **The heuristic** (`Config.FirstStrikeHitCounters`, `aiseat/heuristic/first_strike_counters.go`; arena `heuristic-nofirststrikecounters`) adds, in every check that asks what its own swing deals (`lethalCombatWith`), the declared counters of each first or double striker in the swing that no blocker can block, times its counter doublers, to each attacker without first strike or double strike, while that swing is still to be declared. A first striker has dealt its damage by then and a double striker's first hit has not had them, so neither is counted bigger.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-22: a draw punisher that hits any target
+
+**Context.** Orcish Bowmasters deals 1 damage to any target whenever an opponent draws a card, except the first in that player's draw step. `drawer_loses_life` would say something untrue: the drawer loses life only if the controller aims there (#6920).
+
+**Decisions** (owner, 2026-12-22).
+
+1. **The row keeps its own shape**: `{fires: opponent_draw, targets: [{slot: 0, damage: 1}]}`. It also fires when Bowmasters enters, which nothing here says.
+2. **The heuristic** (`Config.PriceDrawPunishers`) charges the drawing bot that damage as life for each card, the worst of the targets the controller can pick.
+3. **It adds no engine yield.** Decision 6 expects one draw a turn from each opponent, which is the draw Bowmasters exempts.
+4. As decision 7: nothing here is game state.

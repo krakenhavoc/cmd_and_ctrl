@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "1c2829b7-f73f-4023-95f3-9cd40b4125d7",
 		Name:         "Voyage's End",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

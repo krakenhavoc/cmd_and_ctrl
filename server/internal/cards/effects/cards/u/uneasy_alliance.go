@@ -35,6 +35,7 @@ func init() {
 			Label:        "{5}, Sacrifice this Aura: Exile enchanted creature. You create a 1/1 black Ninja creature token. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{5}"), effects.SacrificeThis()),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{ExilesHost: true, CreatureTokens: 1, Tokens: 1},
 			Effect:       uneasyAllianceExileThenNinja,
 		}},
 	})

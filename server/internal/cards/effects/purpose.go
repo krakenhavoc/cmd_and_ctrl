@@ -199,6 +199,18 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
 	}
+	if p.LandsFromHand && p.Lands == 0 {
+		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
+	}
+	if p.ExilesHost && slot != PurposeOnActivated {
+		fail("exiles its host (ExilesHost) off an activated row (#7081)")
+	}
+	if (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
+		fail("sets only one of FreeCastTop and FreeCastMaxManaValue (#7041)")
+	}
+	if slot == PurposeOnCard && (p.FreeCastTop != "" || p.FreePlayExiled != "" || p.PutsCreatureFromHandOrTop) {
+		fail("declares on the card a free cast off the library, a free play from exile or a creature put onto the battlefield, which only an activated row's reader prices (#7041, #6665)")
+	}
 	if p.LandsUntapped > p.Lands {
 		fail("says more lands enter untapped (LandsUntapped) than it puts onto the battlefield (Lands) (ADR 0136 §2)")
 	}
@@ -220,8 +232,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets DeathExtraTriggers off the card — a death-trigger doubler is the card's own static (#6610)")
 	}
-	if p.LoseLifeEachOpponent != 0 && (slot != PurposeOnTriggered || (!p.DeathPayoff && p.Fires == "")) {
-		fail("sets LoseLifeEachOpponent off a triggered row that says what one death or one firing does (#6610)")
+	if p.LoseLifeEachOpponent != 0 && slot != PurposeOnMode && (slot != PurposeOnTriggered || (!p.DeathPayoff && p.Fires == "")) {
+		fail("sets LoseLifeEachOpponent off a mode (#6665) or a triggered row that says what one death or one firing does (#6610)")
 	}
 	if p.ExtraLoyaltyActivations != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets ExtraLoyaltyActivations off the card or an activated row of its controller's own — it grants the planeswalkers of whoever resolves it (#4191)")
@@ -1027,6 +1039,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		fail("is an empty list — leave Targets nil")
 	}
 	if !known {
+		// #7071: a clause that says only that its graveyard card goes to
+		// hand is read off the pick the prompt offers, and a slot the built
+		// statement lacks is never asked about (Nantuko Slicer's kicker).
+		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
+			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true}
+		}) {
+			return
+		}
 		fail("is declared on a row whose target clauses are built when it triggers (TargetsFrom), so no slot can be checked")
 	}
 	seen := map[int]bool{}

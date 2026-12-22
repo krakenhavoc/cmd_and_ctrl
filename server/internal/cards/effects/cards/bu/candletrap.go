@@ -50,7 +50,7 @@ func init() {
 			Label:     "Coven — {2}{W}, Sacrifice this Aura: Exile enchanted creature. Activate only if you control three or more creatures with different powers.",
 			Cost:      effects.Plus(effects.ManaCost("{2}{W}"), effects.SacrificeThis()),
 			Condition: effects.TrekB48Coven,
-			Purpose:   game.Purpose{Answers: game.AnswerRemove},
+			Purpose:   game.Purpose{Answers: game.AnswerRemove, ExilesHost: true},
 			Effect:    effects.ExileEnchantedCreature,
 		}},
 	})
