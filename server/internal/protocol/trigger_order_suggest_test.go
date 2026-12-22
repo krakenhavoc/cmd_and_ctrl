@@ -1225,3 +1225,37 @@ func TestSuggestTriggerOrderGraftBeforeEvolve(t *testing.T) {
 		t.Errorf("proliferate no longer read as reading counters")
 	}
 }
+
+// #7158: Jacked Rabbit's "tokens equal to this creature's power" reads
+// only its own source's power, so Pyreswipe Hawk's "it gets +X/+0", on
+// the Hawk, misses it (the trigaudit2 audit moved the Hawk first for
+// "pumps before what reads power", seed 160003, turn 22).
+func TestSuggestTriggerOrderOwnPumpMissesAnotherSourcesOwnPowerRead(t *testing.T) {
+	rabbit := [3]string{"Jacked Rabbit — create a number of 1/1 white Rabbit tokens equal to its power",
+		"Whenever this creature attacks, create a number of 1/1 white Rabbit creature tokens equal to this creature's power.", "rabbit"}
+	hawk := [3]string{"Pyreswipe Hawk — gets +X/+0 until end of turn, X the greatest mana value among artifacts you control",
+		"Whenever this creature attacks, it gets +X/+0 until end of turn, where X is the greatest mana value among artifacts you control.", "hawk"}
+	got, sorted, traits := suggestForSources(30, rabbit, hawk)
+	if sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v): the Hawk's pump misses the Rabbit's read, want the batch kept", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traits[1], traits[0]}, 30); strings.Contains(why, "power") {
+		t.Errorf("why %q names a power rule", why)
+	}
+	if !traits[0].ReadsOwnPower {
+		t.Errorf("Jacked Rabbit not read as reading only its own power")
+	}
+	// With the Rabbit's own pump (one source) the pump still goes first.
+	selfPump := [3]string{"Jacked Rabbit — it gets +2/+0 until end of turn",
+		"Whenever this creature attacks, it gets +2/+0 until end of turn.", "rabbit"}
+	if got, sorted, _ := suggestForSources(30, rabbit, selfPump); !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("order %v (sorted %v): a pump on the reader itself must go first", got, sorted)
+	}
+	// "its power" after a condition on another creature reads that
+	// creature, which a pump on "it" may reach: not an own read.
+	other := [2]string{"Wrathful Raptors — the damaged Dinosaur deals that much damage",
+		"Whenever a Dinosaur you control is dealt damage, it deals damage equal to its power to any target."}
+	if traitsOf(other).ReadsOwnPower {
+		t.Errorf("a read of another creature's power taken as an own read")
+	}
+}

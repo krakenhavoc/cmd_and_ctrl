@@ -649,8 +649,14 @@ func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn b
 
 	rest, reads := effect, 0
 	for _, s := range subjects {
+		// #7158: Jacked Rabbit's "tokens equal to this creature's
+		// power" reads its source's power too.
+		owner := s + "'s"
+		if s == "it" {
+			owner = "its"
+		}
 		for _, p := range []string{s + " deals damage equal to its power", s + " fights target creature you don't control",
-			s + " fights up to one target creature you don't control"} {
+			s + " fights up to one target creature you don't control", "equal to " + owner + " power"} {
 			reads += strings.Count(rest, p)
 			rest = strings.ReplaceAll(rest, p, "")
 		}
