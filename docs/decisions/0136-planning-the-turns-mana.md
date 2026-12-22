@@ -585,6 +585,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap14_test.go`. Dropping the second try fails `TestAutoTapChainsAFilterLandIntoASignetBesideTreasures` and `TestAutoTapChainsTwoFilterLandsBesideTreasures`. `TestAutoTapStillPaysConfluenceLifeWhenOnlyItStartsTheChain` (no Treasure: Mana Confluence alone starts the chain) and `TestAutoTapStillSpendsTwoDearSourcesWithNoSignetBesideTheCatacombs` are the guards.
 
+---
+
+### Amendment 2026-12-22: a costed plan's source left out with one unplanned plain candidate at a time ([#7240](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7240))
+
+**Why.** #7240 lists ten tapaudit11 boards where `feat/tap13-1`'s climb still misses a one-for-one swap: Nim Shambler {2}{B}{B} (seed 45904 r6) had Sol Ring fund Golgari Signet and float a {C} where Yavimaya Coast's {C} funds it. tap14's audit (four-seat cube tables, seed 49000 + 100 × table + game) found the same on Seacoast Drake {1}{U} (seed 49806 r2) paid with Sol Ring funding Dimir Signet, floating a {C}, while a Mountain that funds the Signet exactly stayed untapped. `betterCostedLocked`'s climb left Sol Ring out, and the costed planner funded the Signet from Shivan Reef's {C}, which leaves no {U} for a held Veiled Apparition {1}{U}, so the step scored worse and the climb stopped. #7222's try (Sol Ring and every unplanned plain candidate out) leaves nothing to fund the Signet.
+
+**What changes.** When the plan leaves two or more plain candidates untapped, the climb also leaves each plain entry out together with one of them at a time, so the chain is funded from the candidate the held cards need least. The tries stay within `heldSearchCap`, and the scoring and the thrift rule are unchanged.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap14_float_test.go`. Dropping the one-at-a-time try fails `TestAutoTapFundsASignetFromAPainlandsColorlessNotSolRing` (Nim Shambler) and `TestAutoTapFundsASignetFromAMountainNotSolRing` (Seacoast Drake). The guards: `TestAutoTapFloatsSolRingsColorlessRatherThanPayCityOfBrassLife` (only City of Brass's mana would fund the Signet exactly, so Sol Ring's {C} floats and no life is paid) and `TestAutoTapFundsASignetFromAPainlandsColorlessWithoutAMountain` (no Mountain: the Reef's {C} funds the Signet and Sol Ring stays for the held card).
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

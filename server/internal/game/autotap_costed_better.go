@@ -120,6 +120,18 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 			if !e.Costed {
 				if spare := unplannedPlain(best, ordinary, excluded, left); len(spare) > 0 {
 					outs = append(outs, append([]uuid.UUID{e.CardID}, spare...))
+					// tap14: or together with one of them at a time, so the
+					// chain is funded from the candidate the held cards need
+					// least. Leaving out Sol Ring, which funded Dimir Signet
+					// and floated a {C} for Seacoast Drake {1}{U}, had the
+					// planner fund the Signet from Shivan Reef's {C}, which
+					// leaves no {U} for a held {1}{U}; with the Reef left out
+					// too, the Mountain funds it (seed 49806 r2).
+					if len(spare) > 1 {
+						for _, id := range spare {
+							outs = append(outs, []uuid.UUID{e.CardID, id})
+						}
+					}
 				}
 			}
 			for _, out := range outs {
