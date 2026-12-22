@@ -643,6 +643,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit12_test.go`. Dropping the overshoot trigger, or the overshoot condition on the alternatives, fails `TestAutoTapFundsAFilterLandRatherThanFloatABounceLandsSpare`. Measuring against the whole cost again fails `TestAutoTapFundsASignetFromTheFloatingPoolRatherThanTapALand`. The guards are `TestAutoTapKeepsAPlainPlanThatFloatsNothingBesideAFilterLand`, `TestAutoTapFloatsABounceLandsSpareWhenNothingElseFundsTheFilter` and `TestAutoTapTapsTheSwampIntoTheSignetWhenThePoolIsNotEnough`.
 
+---
+
+### Amendment 2026-12-22: a plan that still overshoots is trimmed to its own permanents ([#7320](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7320))
+
+**Why.** tapaudit14 found Giant Spider {3}{G} (seed 81400 r12) paid with a Forest and Gaea's Cradle, six creatures out, floating three mana, where the Cradle pays alone and the Forest stays untapped. The planner pays the {G} with a Forest and the generic with the Cradle. `keepHeldCardsLocked`'s climb leaves one permanent (and its same-name twins) out and lets the planner split the cost again over every other candidate: with the Forests left out it paid the {G} with Woodland Cemetery, which strands a held {B} card, so that plan scored worse and the Cradle alone was never tried.
+
+**What changes.** After the climbs and the swap, a plan that still makes more mana than the cost asks for (`overshoots`) goes through `trimOvershootLocked`: it tries the plans that tap only the plan's own permanents with one of them left out, every unplanned candidate excluded from that solve, and moves to the best one the held-cards judge ranks higher, while one does. It tries at most `heldSearchCap` plans.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, nothing dearer by `heldThrift` than the first plan, a caller's locks and exclusions kept, a permanent the cast sacrifices never left out, the affordability probe skipped, and a changed plan carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit14_test.go`. Dropping the trim fails `TestAutoTapPaysWithGaeasCradleAloneBesideAHeldBlackCard`; `TestAutoTapStillTapsAForestBesideAColourlessBigLand` is the guard (a {C}-only land cannot pay the {G}, so one Forest is still tapped).
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
