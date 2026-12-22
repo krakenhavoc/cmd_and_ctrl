@@ -2373,6 +2373,13 @@ type Config struct {
 	// nothing". On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nountappicks`.
 	PriceUntapPicks bool
+	// PriceLandUntaps prices an activation whose whole text untaps target
+	// lands (Magus of the Candelabra, Ley Druid) by the mana it nets:
+	// below passing when it nets none, the flat ActivateBase otherwise,
+	// never its land picks as removal (untap_lands.go, #7134). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-landuntapsasremoval`.
+	PriceLandUntaps bool
 	// PricePiles prices a pile split and the pick of a pile (Fact or
 	// Fiction) by what the piles' cards are worth to who gets them
 	// (piles.go, #3615). Before, both prompts kept the enumerator's first
@@ -3989,6 +3996,8 @@ func DefaultConfig() Config {
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
 		PriceUntapPicks: true,
+		// #7134: Magus of the Candelabra untaps for the mana it nets.
+		PriceLandUntaps: true,
 		// #3615: Fact or Fiction's piles, split and picked.
 		PricePiles: true,
 		// #3615: a surveil bins what a scry would bottom.
@@ -4802,6 +4811,7 @@ func BaselineConfig() Config {
 	c.AbilitiesOnStack = false
 	c.SpreadTriggerPicks = false
 	c.PriceUntapPicks = false
+	c.PriceLandUntaps = false
 	c.PricePiles = false
 	c.PriceSurveil = false
 	c.PriceSacrificeLoss = false

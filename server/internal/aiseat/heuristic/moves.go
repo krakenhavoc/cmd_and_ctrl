@@ -447,6 +447,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && src != nil && st.idleSelfUntap(src, cp) {
 			return idleEquipMove, "untap for no net mana"
 		}
+		// #7134: a row that untaps target lands is worth the mana it nets
+		// (untap_lands.go), not its picks as removal.
+		if !across {
+			if v, why, ok := p.landUntapValue(st, cp); ok {
+				return v, why
+			}
+		}
 		// #4191: one more loyalty activation for each of the bot's
 		// planeswalkers (loyalty_grant.go), worth something only in its
 		// own main phase with walkers to use it.
