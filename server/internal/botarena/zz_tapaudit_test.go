@@ -97,3 +97,31 @@ func TestTapAuditReplayAll(t *testing.T) {
 		t.Logf("RESULT %s %s %d %v", e.Name(), b, pool, err)
 	}
 }
+
+func TestTapAuditHeld(t *testing.T) {
+	path := os.Getenv("TAPAUDIT_REPLAY")
+	if path == "" {
+		t.Skip("probe")
+	}
+	idx := cards.NewIndex()
+	if _, err := idx.Load(os.Getenv("CMDCTRL_SCRYFALL_DUMP")); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(path)
+	var doc struct {
+		Snapshot json.RawMessage `json:"snapshot"`
+		Player   uuid.UUID       `json:"player"`
+		Card     uuid.UUID       `json:"card"`
+	}
+	json.Unmarshal(raw, &doc)
+	var snap game.GameSnapshot
+	json.Unmarshal(doc.Snapshot, &snap)
+	g, err := snap.Restore()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, set := range strings.Split(os.Getenv("TAPAUDIT_TAPSETS"), ";") {
+		m, costs := game.AuditHeldAfterTapping(g, doc.Player, doc.Card, strings.Split(set, ","))
+		t.Logf("tap %s -> held %b %v", set, m, costs)
+	}
+}

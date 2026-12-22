@@ -292,7 +292,7 @@ func auditFill(c *Game, playerID, cardID uuid.UUID, m *auditMetrics) {
 		}
 	}
 	m.Left = lo
-	j := &heldJudge{g: c, controller: playerID, held: heldCardsFor(c, playerID, cardID), lands: landDropColors(c, playerID), base: map[uuid.UUID]bool{}}
+	j := &heldJudge{g: c, controller: playerID, held: heldCardsFor(c, playerID, cardID), lands: landDropColors(c, playerID), base: map[uuid.UUID]bool{}, probeFull: true}
 	j.sources = heldSourceMemo(c, nil)
 	m.HeldN = len(j.held)
 	for i, h := range j.held {
@@ -386,3 +386,34 @@ func auditTriggersFrom(g *Game, src uuid.UUID) int {
 	}
 	return n
 }
+
+// AuditHeldAfterTapping taps the named sources (probe only) and reports
+// the held judge's bitmask and each held card's cost.
+func AuditHeldAfterTapping(g *Game, playerID, cardID uuid.UUID, names []string) (uint64, []string) {
+	c := g.Clone()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, n := range names {
+		for i := range c.Battlefield.Cards {
+			x := &c.Battlefield.Cards[i]
+			if x.Name == n && x.Controller == playerID && !x.Tapped {
+				x.Tapped = true
+				break
+			}
+		}
+	}
+	j := &heldJudge{g: c, controller: playerID, held: heldCardsFor(c, playerID, cardID), lands: landDropColors(c, playerID), base: map[uuid.UUID]bool{}, probeFull: true}
+	j.sources = heldSourceMemo(c, nil)
+	var m uint64
+	var costs []string
+	for i, h := range j.held {
+		j.solves = 0
+		if j.payable(h, map[uuid.UUID]bool{}) {
+			m |= 1 << uint(i)
+		}
+		costs = append(costs, h.cost.String())
+	}
+	return m, costs
+}
+
+var auditOldJudge = os.Getenv("TAPAUDIT_OLDJUDGE") != ""

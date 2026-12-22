@@ -551,6 +551,14 @@ func (g *Game) autoTapTopUpMemoLocked(
 				// a Signet may still spare a second.
 				if !probe {
 					if cplan, cok := g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+						// tapaudit13 (#7293): weighed as the cheap costed plan is
+						// above. Unexpected Windfall {2}{R}{R} beside City
+						// of Brass funded Rakdos Signet from a Swamp and
+						// floated Golgari Rot Farm's spare {G}, where the
+						// Rot Farm's {B} funds it (seed 72206 r7).
+						if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
+							cplan = better
+						}
 						return cplan, cost, true
 					}
 				}
