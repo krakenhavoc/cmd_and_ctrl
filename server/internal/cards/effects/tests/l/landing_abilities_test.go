@@ -1,4 +1,4 @@
-package testsu
+package testsl
 
 import (
 	"slices"
@@ -22,7 +22,8 @@ func TestVraskaInHandListsHerLandingRemoval(t *testing.T) {
 		me.Hand.PushTop(game.Card{
 			InstanceID: id, Name: "Vraska, Betrayal's Sting", TypeLine: "Legendary Planeswalker — Vraska",
 			ManaCost: "{4}{B}{B/P}", Colors: []string{"B"}, StartingLoyalty: 6,
-			OracleID: vraskaBetrayalsStingOracle, Owner: me.ID, Controller: me.ID,
+			OracleID: "05d09c55-f551-4cb4-a8d2-4811dccc848d", Owner: me.ID, Controller: me.ID,
+			KnownBy: map[uuid.UUID]bool{me.ID: true},
 		})
 		g.Battlefield.PushTop(game.Card{
 			InstanceID: bear, Name: "Grizzly Bears", TypeLine: "Creature — Bear", Power: 2, Toughness: 2,

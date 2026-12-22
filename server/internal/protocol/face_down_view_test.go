@@ -512,6 +512,7 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		TapCost:            &TapCostView{Key: "convoke", Options: lt},
 		Delve:              &DelveView{Options: lt, Max: 1},
 		LoyaltyPay:         &LoyaltyPayView{Walkers: []LoyaltyWalkerView{{ID: "walker", Loyalty: 3}}, Max: 1},
+		LandingAbilities:   []LandingAbilityView{{LoyaltyCost: -2, Exiles: true, Targets: []string{"creature"}}},
 		TargetCostNotes:    []string{"This spell costs {1} more to cast for each target beyond the first."},
 		PermissionTypes:    []string{"artifact", "creature"},
 		PhyrexianSymbols:   1,

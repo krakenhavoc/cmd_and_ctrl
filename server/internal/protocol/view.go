@@ -9000,6 +9000,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// permission this cast claims, as the engine's validator reads it.
 	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
 		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
+	}
+	// #6715: what a planeswalker could remove the turn it lands.
+	if haveLive {
 		out.LandingAbilities = landingAbilitiesOf(g, src, live)
 	}
 	// #746: the printed clauses of a per-target price, for the X
