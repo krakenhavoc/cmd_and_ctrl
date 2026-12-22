@@ -93,12 +93,13 @@ import (
 //   - declare attackers, after the declaration (CR 508.2): you or yours
 //     is attacked, or you attacked, for the saving kinds and
 //     combat_grant; only you or yours attacked for animate and
-//     makes_blocker. With nothing of an opponent's on the stack, of
-//     the saving kinds only pump matches here (#7111, the owner's
-//     decision of 2026-12-21, and #7166 for the seat's own items):
-//     sac_outlet, survive, protect and prevent wait for declare blockers
+//     makes_blocker. Of the saving kinds the combat matches only pump
+//     here (#7111, the owner's decision of 2026-12-21; #7166 for the
+//     seat's own items; #7229, the owner's decision of 2026-12-22, for an
+//     opponent's item that threatens nothing of the seat's): sac_outlet,
+//     survive, protect and prevent wait for declare blockers
 //     (beforeBlocksIdle). An opponent's item on the stack still matches
-//     them as it does in any step;
+//     them through what it threatens, as it does in any step;
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
@@ -161,12 +162,12 @@ import (
 // threat (threatGated).
 const savingAnswers = threatGated
 
-// beforeBlocksIdle are the saving kinds that match nothing in the
-// declare attackers step while no opponent's item is on the stack (#7111
-// and #7166, ADR 0009's amendments of 2026-12-21 and 2026-12-22): what
-// they save is a blocked or blocking creature, and blockers are not
-// declared yet. Pump stays: power and toughness before blocks change the
-// blocks.
+// beforeBlocksIdle are the saving kinds the combat does not match in the
+// declare attackers step (#7111, #7166 and #7229, ADR 0009's amendments
+// of 2026-12-21 and 2026-12-22): what they save is a blocked or blocking
+// creature, and blockers are not declared yet. Pump stays: power and
+// toughness before blocks change the blocks. An opponent's item on the
+// stack still matches them through what it threatens (readStack).
 const beforeBlocksIdle = game.AnswerSacOutlet | game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent
 
 // targetOnYou is what an item that targets you threatens (Q4 (a)):
@@ -650,23 +651,22 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 		}
 		if attacked || attacking {
-			w.matched |= savingAnswers | game.AnswerCombatGrant
-			// #7111 (the owner's decision of 2026-12-21): with nothing on
-			// the stack, nothing of the seat's is in danger from the
-			// combat before blockers are declared, so the kinds that only
-			// save or trade away a creature (sac_outlet, survive,
-			// protect, prevent) wait for declare blockers, which matches
-			// them once a creature is blocked or blocking (CR 509.2). A
-			// pump and a combat grant still change the blocks.
+			// #7111 (the owner's decision of 2026-12-21): nothing of the
+			// seat's is in danger from the combat before blockers are
+			// declared, so the kinds that only save or trade away a
+			// creature (sac_outlet, survive, protect, prevent) wait for
+			// declare blockers, which matches them once a creature is
+			// blocked or blocking (CR 509.2). A pump and a combat grant
+			// still change the blocks.
 			//
-			// The same holds with only the seat's own items on the stack
-			// (#7166): its own items never threaten it, so its own
-			// attack trigger is no more a danger than an empty stack.
-			// readStack runs first and sets oppItem; an opponent's item
-			// still matches the four kinds here, whatever it does.
-			if !w.oppItem {
-				w.matched &^= beforeBlocksIdle
-			}
+			// That holds whatever is on the stack: the seat's own items
+			// never threaten it (#7166), and an opponent's item matches
+			// what it threatens through readStack, which runs first, so
+			// an opponent's attack trigger that threatens nothing of the
+			// seat's is no more a danger than an empty stack (#7229, the
+			// owner's decision of 2026-12-22). Only what the combat adds
+			// is narrowed here.
+			w.matched |= (savingAnswers | game.AnswerCombatGrant) &^ beforeBlocksIdle
 		}
 		if attacking {
 			w.powerPump = true

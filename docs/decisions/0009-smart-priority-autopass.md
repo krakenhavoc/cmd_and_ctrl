@@ -2152,11 +2152,13 @@ declare attackers step, `sac_outlet`, `survive`, `protect` and `prevent`
 match nothing (`beforeBlocksIdle` in `readCombat`). The declare blockers
 and first-strike damage steps match them as before. Unchanged: `pump`,
 `combat_grant`, `animate` and `makes_blocker` (power, evasion and an
-extra blocker before blocks change the blocks); an item on the stack in
-declare attackers, an opponent's attack trigger included, which matches
-the saving kinds through the combat and through its own threat as
-before; and owner answer 4 (ADR 0142), a "Sacrifice this creature: …"
-row on its own attacking creature.
+extra blocker before blocks change the blocks); an opponent's item on
+the stack that threatens the viewer, which matches the saving kinds
+through its own threat (`readStack`) as before; and owner answer 4
+(ADR 0142), a "Sacrifice this creature: …" row on its own attacking
+creature. (Until #7229, below, any item on the stack, an opponent's
+harmless attack trigger included, also matched them through the combat;
+#7166 and #7229 narrowed that to nothing.)
 
 **The owner's condition: stopping there by hand.** A player who wants to
 act before blocks still can, and nothing new was needed in the client:
@@ -2225,7 +2227,8 @@ which `readStack` sets before `readCombat` runs) instead of "an empty
 stack". The viewer's own items never threaten the viewer (the stack
 reading's rule since #4734), so an own trigger is no more a danger before
 blocks than an empty stack. An opponent's item on the stack still matches
-the four kinds in declare attackers, whatever it does, as #7111 kept.
+the four kinds in declare attackers, whatever it does, as #7111 kept
+(until #7229, below).
 Everything else #7111 left unchanged stays unchanged. A play an own
 trigger changes still matches through its own clause (#6523, #6999).
 
@@ -2336,6 +2339,45 @@ again.
 `TestAnswersNowBenthicBiomancerAdaptAtHome` (internal/legal) fail without
 the change. Server-side only; the heuristic prices adapt rows by their
 label first (`adaptValue`), so the declarations move no bot decision.
+
+### Amendment of 2026-12-22 (#7229): saving rows also wait for blocks under an opponent's harmless item
+
+**Problem.** After #7111 and #7166, any opponent's item on the stack in
+the declare attackers step still made the combat match `sac_outlet`,
+`survive`, `protect` and `prevent`, whatever the item did. Attack
+triggers are everywhere in four-player Commander (Combat Calligrapher,
+Hakbal, Martial Impetus, Goldspan Dragon, Angelic Sell-Sword), so each one
+stopped the player attacked, and every other player in the fight, for a
+sacrifice outlet or a prevent spell before anything could be blocked. In
+pass10's 144 four-player precon games (seeds 250000 + 100·t + g) that was
+the largest single window: 218 pointless matched stops in declare
+attackers with an opponent's item on the stack, 74 of them held only by
+saving rows (Riot Control, Master of Dark Rites, Woe Strider…).
+
+**Decision (owner, 2026-12-22).** In declare attackers the combat never
+adds the four kinds (`beforeBlocksIdle`), whatever is on the stack: an
+opponent's item that threatens nothing of the viewer's leaves them
+unmatched, as an empty stack (#7111) and the viewer's own items (#7166)
+already do. What an opponent's item threatens still matches them through
+the stack reading (`readStack`): an item that targets the viewer's
+creature or the viewer, an untargeted instant or sorcery that could reach
+the viewer, and an ability that declares a sweep or an edict. Unchanged:
+everything #7111 left unchanged, the declare blockers and first-strike
+damage steps, and the `oppItem` flag a counter reads.
+
+**Given up.** A sacrifice made before blocks in answer to a harmless
+attack trigger, which the declare blockers step offers again. A player
+who wants that window pins it on the phase track or ticks the step, as
+#7111 records.
+
+**Tests.** `TestAnswersNowByKind`'s "an attack on you, with the
+attacker's trigger on the stack" and "your attack, with your own trigger
+over an opponent's", and the 3376a15c frame
+`3376a15c_smaug_trigger_at_bot1_attack_on_seat` (Smaug's trigger aimed at
+another player during an attack on the seat), fail without the change.
+Two new cases pin what stays: the attacker's trigger aimed at the
+viewer's creature, and an opponent's Murder on it. `smart_pass_agreement.json`
+was regenerated for that frame, which now passes.
 
 ## Context
 
