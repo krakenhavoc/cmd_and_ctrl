@@ -2235,6 +2235,37 @@ trigger on the stack) fail without the change; "your own trigger over an
 opponent's" pins that an opponent's item still matches. The smart-pass
 agreement fixture holds no such frame.
 
+### Amendment of 2026-12-22 (#7164): a forced attack matches an opponent's beginning of combat
+
+**Problem.** Bident of Thassa's "{1}{U}, {T}: Creatures your opponents
+control attack this turn if able" declares `combat_grant` and
+`forces_opponents_attack` (#7041). It does something only on an
+opponent's turn before that player declares attackers, since only the
+active player attacks (CR 508.1). `combat_grant` matched only a combat
+that already involved the viewer, so the row never stopped smart
+auto-pass in the one window it is for, and did stop it once an opponent
+had attacked, when it was too late. In 24 logged blc games the bot was
+offered the row in 26 windows, all on its own turn.
+
+**The rule.** For an activated row declaring `forces_opponents_attack`,
+the `combat_grant` kind matches only at an opponent's beginning of combat
+(CR 507.2, the last priority before attackers are declared) while that
+player controls a creature that could attack: untapped, without defender
+and not summoning sick (CR 302.6). Attack restrictions and taxes are not
+read, so it may stop for a creature that turns out unable to attack, but
+never misses one that can. At the viewer's own beginning of combat the
+row keeps the owner's 2026-10-31 carve-out (no verdict).
+
+**Given up.** The opponent's upkeep, draw step and first main phase,
+where the row would also work: one stop per opponent's turn is enough,
+and the beginning of combat sees the board the attack is made from. The
+row no longer matches a combat involving the viewer, where attackers are
+already declared. Every other `combat_grant` row is unchanged.
+
+**Tests.** `TestAnswersNowForcedAttackMatchesAnOpponentsBeginningOfCombat`
+and `TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat`
+(internal/legal) fail without the change. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

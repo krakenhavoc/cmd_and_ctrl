@@ -127,6 +127,14 @@ import (
 // (combatTargetVerdict, #7132): Labyrinth of Skophos removing an attacker
 // from combat before regular damage.
 //
+// An activated row declaring ForcesOpponentsAttack (Bident of Thassa's
+// "creatures your opponents control attack this turn if able", #7164)
+// matches `combat_grant` only at an opponent's beginning of combat while
+// that player controls a creature that could attack: the one window where
+// the requirement changes the declaration (CR 508.1d). Only the active
+// player attacks, so on the row's controller's own turn it does nothing,
+// and once attackers are declared it is too late.
+//
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
 // anyone gets priority (CR 117.5, 704.5g).
@@ -240,6 +248,12 @@ type answerWindow struct {
 	// with no verdict of its own matches when it targets one
 	// (combatTargetVerdict). Nil in every other window.
 	seatFight map[uuid.UUID]bool
+	// forcedAttack is set at an opponent's beginning of combat while that
+	// player controls a creature that could attack (#7164): the last
+	// priority before attackers are declared (CR 507.2, 508.1), where a
+	// row declaring ForcesOpponentsAttack (Bident of Thassa) does
+	// something (forcedAttackWindow).
+	forcedAttack bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -261,6 +275,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.matched |= game.AnswerRestrict
 	}
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
+	w.forcedAttack = !active && g.Turn.Step == game.StepBeginCombat && activeCanAttack(g)
 	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
 	if active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0 {
 		w.ownEndOverHand = overSizeHand(g, seat)
@@ -761,7 +776,12 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // the combat_grant kind for a row whose grant is only "this creature
 // can't be blocked" (evasionOnlyGrant, #7109): there `combat_grant`
 // matches only in the declare attackers step while the row's source is
-// attacking. Every other row is verdict's. source is the row's card.
+// attacking. A row declaring ForcesOpponentsAttack (Bident of Thassa,
+// #7164) matches `combat_grant` only at an opponent's beginning of
+// combat while that player has a creature that could attack
+// (forcedAttack): on its controller's own turn, and once attackers are
+// declared, the requirement does nothing. Every other row is verdict's.
+// source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.matched
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
@@ -776,7 +796,33 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 			matched |= game.AnswerCombatGrant
 		}
 	}
+	if p.Answers.Has(game.AnswerCombatGrant) && p.ForcesOpponentsAttack {
+		matched &^= game.AnswerCombatGrant
+		if w.forcedAttack {
+			matched |= game.AnswerCombatGrant
+		}
+	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
+}
+
+// activeCanAttack reports whether the active player controls a creature
+// that could be declared as an attacker (#7164): untapped, without
+// defender, and not summoning sick (CR 302.6, 508.1a). It reads no
+// attack restriction or tax beyond those, so it can stop the seat for a
+// creature that turns out unable to attack, never miss one that can.
+func activeCanAttack(g *game.Game) bool {
+	as := g.Turn.ActiveSeat
+	if g.Battlefield == nil || as < 0 || as >= len(g.Seats) || g.Seats[as] == nil {
+		return false
+	}
+	ap := g.Seats[as].ID
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == ap && c.IsCreature() && !c.Tapped && !game.HasKeyword(c, "defender") && !game.HasSummoningSickness(c) {
+			return true
+		}
+	}
+	return false
 }
 
 // evasionOnlyGrant reports whether a row's declared grant is "this
