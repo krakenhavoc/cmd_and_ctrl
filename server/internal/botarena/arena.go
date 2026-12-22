@@ -2199,6 +2199,14 @@ const VariantNoCombatDoom = "nocombatdoom"
 // NoCombatDoomContestant is an arena name only.
 const NoCombatDoomContestant = string(tiers.Heuristic) + "-" + VariantNoCombatDoom
 
+// VariantWholeSagas is today's heuristic pricing removal at an opposing
+// Saga as a whole permanent whatever its lore, as before #6719's Saga
+// slice (Config.PriceSagaChapters false), seated as `heuristic-wholesagas`.
+const VariantWholeSagas = "wholesagas"
+
+// WholeSagasContestant is an arena name only.
+const WholeSagasContestant = string(tiers.Heuristic) + "-" + VariantWholeSagas
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2824,6 +2832,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-killfreetax` (#7121) is one too.
 // `heuristic-sweepsfreesaves` (#7123) is one too.
 // `heuristic-nocombatdoom` (#7099) is one too.
+// `heuristic-wholesagas` (#6719) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -3400,6 +3409,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepsFreeSaves}, nil
 	case NoCombatDoomContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatDoom}, nil
+	case WholeSagasContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWholeSagas}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -3995,7 +4006,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCopyRetargets:
 		return true
-	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantNoCombatDoom:
+	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantNoCombatDoom, VariantWholeSagas:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -5560,6 +5571,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCombatDoom:
 		h := heuristic.DefaultConfig()
 		h.PriceCombatDoom = false
+		opt.Heuristic = &h
+	case VariantWholeSagas:
+		h := heuristic.DefaultConfig()
+		h.PriceSagaChapters = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

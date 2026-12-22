@@ -3619,6 +3619,15 @@ Kellogg that Ainok Survivalist's regular damage was about to kill, over
 the Olivia attacking it unblocked. `heuristic-nocombatdoom` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.PriceSagaChapters` (`saga_chapters.go`, #6719), removal at
+an opposing noncreature Saga is priced at the share of its chapters still
+to come: a chapter whose lore counter is on it has already triggered, and
+the Saga goes after its last (CR 704.5s). Loran of the Third Path's
+destroy had taken The Mending of Dominaria at lore 1 of 3 over an
+opponent's Guardian Project. A Saga creature and a Saga that transforms
+keep their whole price. `heuristic-wholesagas` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.PriceBeneficialRows` (#6715), the same price covers the
 bot's own activations: a pick of an activated row's `Beneficial` clause
 (`legal_targets.beneficial` on the row, or on a `zone_abilities` row

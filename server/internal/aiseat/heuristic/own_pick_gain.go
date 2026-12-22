@@ -169,8 +169,16 @@ func (st *state) powerAlreadyLethal(c *protocol.CardView) bool {
 // its final chapter: it is sacrificed once that chapter resolves (CR
 // 704.5s), so nothing put on it lasts.
 func sagaLeaving(c *protocol.CardView) bool {
+	last := sagaFinalChapter(c)
+	return last > 0 && c.Counters["lore"] >= last
+}
+
+// sagaFinalChapter is a Saga's final chapter number, read from its
+// triggered rows' chapter numerals ("I, II: ..."); 0 for a card that is
+// not a Saga or shows no chapter row.
+func sagaFinalChapter(c *protocol.CardView) int {
 	if c == nil || !strings.Contains(c.TypeLine, "Saga") {
-		return false
+		return 0
 	}
 	last := 0
 	for i := range c.AbilityRows {
@@ -188,7 +196,7 @@ func sagaLeaving(c *protocol.CardView) bool {
 			}
 		}
 	}
-	return last > 0 && c.Counters["lore"] >= last
+	return last
 }
 
 // romanChapter reads a chapter numeral, I to X; 0 when s is not one.
