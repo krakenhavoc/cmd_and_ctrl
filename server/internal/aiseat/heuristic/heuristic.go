@@ -478,6 +478,39 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-playerpickharm`.
 	PricePlayerPickGains bool
+	// StealLeavesWithOwner prices a steal of a permanent whose owner the
+	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// stealsdoomed`.
+	StealLeavesWithOwner bool
+	// ChargeOwnCastLife charges a cast the life the bot's own Teval takes
+	// for it (own_cast_life.go, #7061). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-owncastlifefree`.
+	ChargeOwnCastLife bool
+	// PricePreconRows prices "exile enchanted creature" by the creature an
+	// Aura is on, and a land put onto the battlefield from the hand only when
+	// the hand holds one to spare (precon_rows.go, #7081). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// preconrowsflat`.
+	PricePreconRows bool
+	// DamagePicksReadCombat prices a trigger's or a copy's target by the
+	// damage that lands beside it: a point at a seat the swing kills with none
+	// to spare is worth its margin, and a copy counts the copies still to be
+	// aimed
+	// (combat_picks.go, #7099). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-blindpicks`.
+	DamagePicksReadCombat bool
+	// BounceIgnoresIndestructible reads a spell that returns its target to its
+	// owner's hand (RemovesByBounce) as one indestructible does not answer: no
+	// discount on the target it picks, and no indestructible save against one
+	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
+	BounceIgnoresIndestructible bool
+	// PriceUnusedRows prices the activated rows that put a card onto the
+	// battlefield, play one free from exile, drain each opponent as a mode or
+	// pay for a spell with life (unused_rows.go, #6665). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-unusedrows`.
+	PriceUnusedRows bool
 	// FreeArtifactTeamCounters extends PriceFreeActivations' free tap to
 	// a row that puts a +1/+1 counter on each artifact creature the bot
 	// controls, its source included (free_activation.go, #7150: Steel
@@ -492,6 +525,28 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-idlefreevalue`.
 	EquipHasteToFresh bool
+	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
+	// alive, where the attackers at it would otherwise kill it, at the
+	// walker's board value with the loyalty it is left on (block_walker.go,
+	// #7139). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-walkershareonly`.
+	BlockKeepsWalkerAlive bool
+	// BlockPricesDeathTokens takes the creature tokens an attacker's own dies
+	// trigger makes off what a block gains by killing it (Wurmcoil Engine's
+	// two 3/3 Wurms) (block_kill_tokens.go, #7140). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-deathtokensfree`.
+	BlockPricesDeathTokens bool
+	// BlockReadsClampDeaths counts the cards a clamped blocker's death draws
+	// (Skullclamp), and the life opposing draw punishers take for them out of
+	// what the combat leaves (block_clamp_deaths.go, #7140). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-clampdeathblind`.
+	BlockReadsClampDeaths bool
+	// BlockBeforeOwnSweep discounts, in a block, the creatures a sweeper in
+	// the bot's hand takes on its next turn, both the blocker it spends and
+	// the attacker it kills (block_own_sweep.go, #7140). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-blocksweepblind`.
+	BlockBeforeOwnSweep bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -2097,12 +2152,6 @@ type Config struct {
 	// not. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noexileindestructible`.
 	ExileIgnoresIndestructible bool
-	// BounceIgnoresIndestructible does the same for a cast whose purpose
-	// declares RemovesByBounce (wasted_targets.go, #7088): Into the Roil
-	// returns an indestructible Purphoros to its owner's hand. On in
-	// DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-nobounceindestructible`.
-	BounceIgnoresIndestructible bool
 	// BounceModesIgnoreIndestructible does the same for a pick of a
 	// chosen mode whose own purpose declares RemovesByBounce
 	// (wasted_targets.go, #7088): Cryptic Command's or Mystic
@@ -4583,9 +4632,29 @@ func DefaultConfig() Config {
 		ClampKillsFirst: true,
 		// #7148: a player pick goes where it gains the most.
 		PricePlayerPickGains: true,
+		// #7022: a stolen permanent leaves with its owner.
+		StealLeavesWithOwner: true,
+		// #7061: its own Teval's life is part of a cast's price.
+		ChargeOwnCastLife: true,
+		// #7081: an Aura exiles its host for what that is worth, and a hand land
+		// needs a land in hand.
+		PricePreconRows: true,
+		// #7099: a pick in combat reads the damage already coming.
+		DamagePicksReadCombat: true,
+		// #6665: a row that cheats a card out is worth the card.
+		PriceUnusedRows: true,
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
+		// #7139: a planeswalker a block keeps alive is worth its board value at
+		// the loyalty left.
+		BlockKeepsWalkerAlive: true,
+		// #7140: an attacker that dies into tokens is worth less to kill.
+		BlockPricesDeathTokens: true,
+		// #7140: a clamped blocker's death draws, into the opponents' punishers.
+		BlockReadsClampDeaths: true,
+		// #7140: bodies my sweeper takes next turn are nearly spent already.
+		BlockBeforeOwnSweep: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5409,8 +5478,17 @@ func BaselineConfig() Config {
 	c.SacrificedRockUntaps = false
 	c.ClampKillsFirst = false
 	c.PricePlayerPickGains = false
+	c.StealLeavesWithOwner = false
+	c.ChargeOwnCastLife = false
+	c.PricePreconRows = false
+	c.DamagePicksReadCombat = false
+	c.PriceUnusedRows = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
+	c.BlockKeepsWalkerAlive = false
+	c.BlockPricesDeathTokens = false
+	c.BlockReadsClampDeaths = false
+	c.BlockBeforeOwnSweep = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
@@ -5622,8 +5700,11 @@ type state struct {
 	// does inside Evaluate (#727).
 	attach attachIndex
 
-	seat         *protocol.PlayerView
-	myEval       *SeatEval
+	seat   *protocol.PlayerView
+	myEval *SeatEval
+	// blockSweep is the sweeps of the sweeper the bot casts on its next
+	// turn, set while it declares blocks (block_own_sweep.go).
+	blockSweep   []protocol.SweepView
 	myMana       int
 	turn         int
 	step         string
@@ -5681,6 +5762,9 @@ type state struct {
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
+	// bounceRemovalKnown is Config.BounceIgnoresIndestructible for
+	// threatsTo: nor is one that declares RemovesByBounce (#7088).
+	bounceRemovalKnown bool
 	// sacExiledTriggers is Config.SacrificeExiledTriggers for
 	// itemRemovesByExile (sacrifice_exiled.go, #6850).
 	sacExiledTriggers bool
@@ -5746,7 +5830,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6638 (damage_bonus.go).
 		damageAmps: p.cfg.DamageAmplifiers,
 		// #6789 (answers.go): a declared exile is no destroy.
-		exileRemovalKnown: p.cfg.SurviveSavesByThreat,
+		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
+		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,
 		// #6850 (sacrifice_exiled.go).
 		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).

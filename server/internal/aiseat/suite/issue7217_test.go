@@ -20,10 +20,7 @@ func TestFreeActivationsWaitPositions(t *testing.T) {
 		"judged-5822daf4-1420-s1": true,
 		"judged-af6bbc96-565-s1":  true,
 	}
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if ids[p.ID] {

@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "11e637b4-6ce0-4514-98d6-02a2d073f73b",
 		Name:         "Blue Sun's Twilight",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets: effects.TargetCreature("target creature with mana value X or less").

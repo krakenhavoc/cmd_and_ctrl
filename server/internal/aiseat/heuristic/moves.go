@@ -366,6 +366,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 	case legal.KindCast:
 		v, reason := p.valueOfCast(st, m)
+		// #7061: the life the bot's own Teval charges for the spell
+		// (own_cast_life.go).
+		v, reason = p.chargeOwnCastLife(st, m, v, reason)
 		// #4324: haste that lets a fresh creature use its {T} ability
 		// (haste_tap.go).
 		if g := p.hasteTapGain(st, m); g > 0 {
@@ -530,6 +533,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #7022: a steal from the opponent the attack kills this turn
+		// (owner_leaves.go).
+		if row := rowAt(src, cp.AbilityIndex); !across && row != nil && stealLabel(row.Label) && p.onlyDoomedSteals(st, rowTargets) {
+			return valueInResponse, "steal: it leaves with its owner this turn"
+		}
 		// #6715, #6763: "+X/+X or -X/-X" prices an opposing creature
 		// only when -X/-X kills it (target_outcomes.go).
 		if p.cfg.PriceTargetOutcomes && !across && src != nil {
@@ -580,6 +588,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
+			// #7081: a land put from the hand needs one there.
+			st.handLands(p.cfg, &ps, nil)
 			ps.targetsPriced = targetsPriced
 			// #6790: Greater Good draws the sacrificed creature's power.
 			st.countSacrificedDraws(&ps, cp.SacrificeIDs)
@@ -664,6 +674,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					reason += " (ramp curve)"
 				}
 				curveRow = true
+			}
+			// #7081 (precon_rows.go): an Aura's "exile enchanted
+			// creature", worth the creature it is on.
+			if hv, why, ok := p.hostExileValue(st, src, row); ok {
+				if hv <= 0 {
+					return valueInResponse, why
+				}
+				if !purposed {
+					v, purposed = 0, true
+				}
+				v, reason = v+hv, why
 			}
 			// #5083: the +1/+1 counters the row puts on its own source
 			// (source_counter.go), in place of the flat ActivateBase.
@@ -777,6 +798,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// priced by the combat it changes, in place of the {X} proxy.
 			if bv, ok := p.teamBaseXValue(st, src, row, cp.XValue); ok {
 				v, reason, purposed = bv, "activate (team X/X)", true
+			}
+			// #6665, #7041: a free play from exile, a creature put onto the
+			// battlefield, a drain on a mode or a free cast off the library
+			// (unused_rows.go).
+			if sv, why, ok := p.unusedRowsValue(st, src, row, cp.Modes, st.openManaOf(st.me)-st.moveManaCost(m)); ok {
+				if sv <= 0 {
+					return valueInResponse, why
+				}
+				v, reason, purposed = sv, why, true
 			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
@@ -1133,6 +1163,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// permanent of the bot's (OwnPermanentTarget), and it does not make
 	// an untargeted spell a targeted one (SpellFloor).
 	targets := spellTargets(card, cp)
+	// #7022: a steal from the opponent the attack kills this turn
+	// (owner_leaves.go).
+	if card != nil && card.Purpose != nil && card.Purpose.Steals && p.onlyDoomedSteals(st, targets) {
+		return tapsNoneDeclined, "cast declined: what it steals leaves with its owner this turn"
+	}
 	// ADR 0126's amendment of 2026-10-08: a pick the cast's purpose
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
@@ -1181,6 +1216,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this cast names, so an overloaded Rift is a sweep and a
 		// hard-cast one is not.
 		ps := castPurpose(card, cp)
+		// #7081: a land put from the hand needs one there.
+		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
 		if p.cfg.CountSweeps && len(ps.sweeps) > 0 {
 			// #6703: a counted sweep at its count on this board, and the

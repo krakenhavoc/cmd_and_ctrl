@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8bb51dd2-cc62-48ea-ae8e-52351073a8c9",
 		Name:         "Blatant Thievery",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.PerOpponentRequiredClauses("permanent"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -26,7 +26,8 @@ import (
 //   - the bot's own permanent: what losing it costs (below nothing);
 //   - an opposing creature or planeswalker the copy deals damage to:
 //     its removal price if the damage the stack already holds for it
-//     plus the copy's kills it, else nothing: a third ping at a 5/9
+//     plus the copy's, and that of the copies still to be aimed, kills
+//     it, less the damage those copies could deal a player, else nothing: a third ping at a 5/9
 //     it cannot kill is wasted while a 2-loyalty Kiora dies to it;
 //   - an opponent the copy deals damage to: that damage at the seat
 //     (giftsValue), not the flat price of a burn spell of unknown size;
@@ -76,6 +77,7 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 	if !harms {
 		return 0, false
 	}
+	copies := st.copiesToAim(cfg, ch)
 	var v float64
 	var rest []targetRef
 	for _, t := range targets {
@@ -107,16 +109,27 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 		}
 		switch {
 		case isCreature(c):
-			if damageKills(src, c, pending+dmg) {
-				v += st.cardTargetValue(cfg, t.ID)
+			if n := copiesToKill(dmg, copies, func(n int) bool { return damageKills(src, c, pending+n) }); n > 0 {
+				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
 			}
 		case isType(c, "planeswalker"):
-			if !protectedFrom(c, src) && pending+dmg >= c.Counters["loyalty"] {
-				v += st.cardTargetValue(cfg, t.ID)
+			if n := copiesToKill(dmg, copies, func(n int) bool { return pending+n >= c.Counters["loyalty"] }); n > 0 && !protectedFrom(c, src) {
+				v += st.cardTargetValue(cfg, t.ID) - float64((n-1)*dmg)*cfg.DamageToOpponent
 			}
 		default:
 			rest = append(rest, t)
 		}
 	}
 	return v + st.targetsValue(cfg, rest), true
+}
+
+// copiesToKill is how many of the copies left to aim, each dealing dmg,
+// it takes to kill the pick, or 0 when they do not.
+func copiesToKill(dmg, copies int, dies func(damage int) bool) int {
+	for n := 1; n <= copies; n++ {
+		if dies(n * dmg) {
+			return n
+		}
+	}
+	return 0
 }

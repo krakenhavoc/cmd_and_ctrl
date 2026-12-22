@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b98f6ff6-780f-420e-af22-67c9834db2a9",
 		Name:         "Bilbo's Burglaring",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -5,7 +5,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // devotion_drain.go is Config.DevotionDrains (#6724): a permanent whose
 // enters effect drains each opponent by its controller's devotion.
 //
-// In A 5008 sw (#3615 round 9, judged-93bbde3d-1553-s3) the last
+// In A 5008 sw (#3615 round 9, devotion-drain-93bbde3d-1553-s3) the last
 // opponent was on 3 and the bot held Gray Merchant of Asphodel with
 // Vindictive Vampire on the battlefield: four devotion to black, a
 // drain of 4, the game. It recast Syr Konrad instead and lost. The

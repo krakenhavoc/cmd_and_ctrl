@@ -426,7 +426,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).
 		if v, why, ok := p.targetOutcomeValue(st, ch, targets); ok {
-			return v, why
+			return v + p.killMargin(st, ch, targets), why
 		}
 		// #6610: a drain trigger's target player is the opponent
 		// closest to dead (death_drain.go).
@@ -441,7 +441,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6679: the bot's own trigger, by what its row declares it does
 		// to the pick (trigger_targets.go).
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
-			return v, "pick target: what the trigger does to it"
+			return v + p.killMargin(st, ch, targets), "pick target: what the trigger does to it"
 		}
 		// #3615 judged22: a token copy of one of its own permanents copies
 		// the one whose copies are worth the most (copy_pick.go).

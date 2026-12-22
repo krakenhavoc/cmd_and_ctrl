@@ -39,7 +39,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: You may put a land card from your hand onto the battlefield. If you control ten or more lands, flip this creature.",
 			Cost:    effects.TapCost(),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Lands: 1, LandsUntapped: 1, LandsFromHand: true, Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				put := effects.MayPutALandFromHand("Budoka Gardener")
 				put.ThenTail = budokaGardenerFlip

@@ -33,6 +33,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "021d654e-b731-40d0-a18e-eaff43f9fdb9",
 		Name:           "New Blood",
+		Purpose:        game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.TapUntappedCost(1, "an untapped Vampire you control", effects.Creature(), effects.Subtype("Vampire")),
 		Targets:        effects.TargetCreature("target creature"),

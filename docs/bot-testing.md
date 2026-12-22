@@ -2959,9 +2959,9 @@ beside Vindictive Vampire: a drain of 4. It recast Syr Konrad and lost.
 The drain was declared nowhere, so the kill search counted nothing.
 Gray Merchant now declares `DevotionDrain` and
 `Config.DevotionDrains` counts it (bot.md [A drain by devotion](bot.md#a-drain-by-devotion-6724-s75)).
-The judged position's view is frozen without the declaration, so it
-stays a known miss; `devotion-drain-93bbde3d-1553-s3` is the same board
-with today's view of the card, and passes (the pin misses it).
+The judged position's view was frozen without the declaration, so it was
+dropped (owner decision 2026-12-22); `devotion-drain-93bbde3d-1553-s3` is
+the same board with today's view of the card, and passes (the pin misses it).
 `devotion_drain_test.go` pins the kill, and no kill with Gary's own two
 pips at a seat on 3.
 
@@ -11522,6 +11522,133 @@ holds Steel Overseer or a haste Equipment, so it is run-to-run variance, not
 the change. Strength suite: 1180 of 1371 against the base's 1178, the pin
 516 on both, no new miss. The games can't tell the two apart; the change is
 kept for the two decisions it fixes.
+## Blocks that keep the planeswalker (#7139, S75)
+
+**Windows.** `judged-ff83211e-1056-s1` and `judged-e9b379f8-716-s2` are
+judged24's frozen views. blocks1's own two, t12w05 (seed 142206) and
+t01w10 (seed 141105), were never captured and their lineups were not kept,
+so `blocks1-keep-windgrace-s0` and `blocks1-keep-sorin-s0` are rebuilt by
+hand from the issue's table. The Windgrace board already passed before
+this change, on `BlockSavesWalkers`: nothing here shows what made the real
+one fail. The other three fail with `Config.BlockKeepsWalkerAlive` off
+(`TestBlocks7139Positions`). The rule is in
+[bot.md](bot.md#a-block-keeps-the-planeswalker-alive-7139-s75).
+
+Measured 2026-12-22 on develop `a6a5d431e` plus the change, the precon
+tables, lockstep, both seatings:
+
+| run | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-walkershareonly` | 271390–271391 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0 | 0 / 0, 12 split |
+| strength suite | | 1,453 positions | 1,252 (develop 1,248 of 1,449), no new miss | |
+
+Every deal split, so 24 games say only that nothing broke. The change is
+kept for the wrong decisions it removes.
+
+## Death tokens, clamp draws and the next sweep in a block (#7140, S75)
+
+**Windows.** Four frozen views pass and leave `known-misses.txt`:
+`judged-94c1385b-2824-s1` (`BlockPricesDeathTokens`),
+`judged-42ac4ba2-2171-s3` (`BlockBeforeOwnSweep`), and
+`judged-d4e01848-1784-s1` (#7146) and `judged-7e2e82a8-2457-s0`
+(`BlockReadsClampDeaths`). blocks1's t04w12 (seed 141402) was never
+captured. `blocks1-spend-stormtamer-s0` rebuilds it by hand with Yuriko
+clamped (2/2), which is what lets the double block kill Face-Breaker, and
+Fate Unraveler on the attacker's side. There the old bot trades Yuriko
+with Scrawling Crawler rather than double-blocking, and the new one
+chumps the Crawler with Siren Stormtamer by a narrow margin (7.20 to
+7.15). `TestBlocks7140Positions` holds each to its switch. The review of
+judged-42ac4ba2 calls the 4/4 Elemental indestructible and card-drawing;
+the frozen view shows a plain token, which Bello does not animate. The
+answer still holds, for the 4 damage and the Verdict in hand. The rules
+are in [bot.md](bot.md#what-a-blocker-and-a-kill-are-worth-7140-s75).
+
+Measured 2026-12-22 on develop `a6a5d431e` plus #7139's change and this
+one, the precon tables, lockstep, both seatings:
+
+| head to head against | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| `heuristic-deathtokensfree` | 271400–271401 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0 | 0 / 0, 12 split |
+| `heuristic-clampdeathblind` | 271410–271411 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0 | 0 / 0, 12 split |
+| `heuristic-blocksweepblind` | 271420–271421 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0 | 0 / 0, 12 split |
+
+The strength suite goes from 1,252 of 1,453 to 1,257 of 1,454, with no new
+miss; the pin passes 530. The games cannot tell the switches from noise.
+They are kept because each removes a clearly wrong declaration.
+
+## Rows that cheat a card out, steals, combat picks and precon rows (#6665, #7022, #7041, #7061, #7081, #7099, S75)
+
+Five switches, described in [bot.md](bot.md). Unit tests show each
+difference with its switch off: `unused_rows_test.go`,
+`combat_picks_test.go`, `owner_leaves_test.go`, `precon_rows_test.go` and
+`own_cast_life_test.go`.
+
+Measured 2026-12-22 on the precon tables, lockstep, both seatings, seeds
+7300–7301 (24 games). The head to heads ran on develop `a6a5d431e` plus the
+five switches, the pinned run and the suite on `4c0cc390d` with #7139 and
+#7140 too:
+
+| run | games | result |
+|---|---:|---|
+| `heuristic-unusedrows` | 24 | 12 / 12, every deal split |
+| `heuristic-blindpicks` | 24 | 12 / 12, every deal split |
+| `heuristic-stealsdoomed` | 24 | 12 / 12, every deal split |
+| `heuristic-preconrowsflat` | 24 | 12 / 12 † |
+| `heuristic-owncastlifefree` | 24 | 12 / 12 † |
+| `heuristic-pinned`, seeds 7200–7202 | 36 | 20 / 16, 55.6% (39.6–70.5), Elo +39 |
+
+† Measured on the change before it was merged onto `a6a5d431e`.
+
+The rows are used. 64 all-heuristic games with decision logs, 16 on each of
+the otc, m3c, mkc and blc tables (seeds 17000, 27000, 37000 and 47000 on, no
+stalls), count the games where each was used of those where it was offered:
+
+| row | games used / offered |
+|---|---|
+| Bident of Thassa's forced attack | 6 / 8 |
+| Cayth, Famed Mechanist's populate (proliferate: 0 / 3) | 2 / 3 |
+| Chitterspitter's Squirrel | 6 / 6 |
+| Growth Spiral | 4 / 4 |
+| Grist, the Hunger Tide's -2 | 2 / 2 |
+| Lobelia, Defender of Bag End's play | 2 / 2 |
+| Perception Bobblehead's top-card play | 0 / 0, never out with its mana |
+| Redemption Arc's exile (the Arc itself: 2 / 2) | 0 / 1 |
+| Jace, the Mind Sculptor's 0 | 0 / 5: it took the -1 or the +2 |
+
+No arena table holds Dauthi Voidwalker or Eladamri, Korvecdal, so those two
+have unit tests only.
+
+No stalls. The head to heads say only that nothing broke: these cards are
+seldom drawn, and 24 games can't show a small gain. What the change is kept
+for is in the strength suite, where four known misses pass:
+`judged-11908ba4-1450-s3` (a rock under the bot's own Teval at 8 life),
+`judged-190a01a9-1374-s0` (Raging Regisaur's ping beside a lethal swing),
+`judged-92088670-2244-s1` (Grapeshot copies still to be aimed) and
+`judged-9f2bab54-1650-s1` (Persistent Constrictor's -1/-1 counter).
+
+## Seven disputed positions settled (#6610, #6696, #6724, #6765, #6897, S75)
+
+Owner decision, 2026-12-22. Five are relabelled **arguable**, as
+[the first five were](#five-disputed-attack-windows-relabelled-arguable-6897-6723-6608-s75):
+the label accepts the bot's move as well as the judge's.
+
+| position | why it is arguable |
+|---|---|
+| `judged-90f1fdbc-931-s0` (Adeline) | The swing connects for 15 of heuristic3's 17, so it is not a kill. |
+| `judged-a0f75f6e-1600-s2` (Incinerate) | It leaves heuristic1 on 2: value, not a kill. |
+| `judged-5b100a3a-509-s0` (Harrow) | A later opponent end step casts the same Harrow and keeps more mana open until then. |
+| `judged-fcb9299d-1260-s3` (Valakut Exploration) | Windgrace costs 7 with one tax; Exploration first leaves 6 mana. |
+| `judged-9e8d50de-1264-s1` (Watcher of Hours) | The attack trades a card each for the bot and the leader against 6 damage to the leader. |
+
+`judged-4ca5d1f8-1527-s1` (Valgavoth) was wrong and is turned round:
+heuristic2 has protection from everything (Teferi's Protection), so the
+"guaranteed" commander damage is prevented. It now accepts the attack at
+heuristic3 and rejects the one at heuristic2.
+`judged-93bbde3d-1553-s3` is dropped for its copy with today's view.
+
+`judged-6574b032-1382-s1` keeps its label and stays a known miss. With
+Aurelia blocking The Ur-Dragon, heuristic0 goes from 12 to 7, and Ziatora,
+put in by the attack trigger, sacrifices Tiamat for 7 at the end step.
 
 ## Folio of Fancies under the bot's own Scrawling Crawler (#6724, S75)
 
