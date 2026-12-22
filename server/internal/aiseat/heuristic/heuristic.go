@@ -4484,6 +4484,14 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-noshroudwindow`) it
 	// keeps the instant bar.
 	RemovalBeforeShroud bool
+	// EquipKeepsFreshHaste reads a move of a haste Equipment off a
+	// creature that entered this turn, before the bot's attack, onto one
+	// that did not as idle (equip_move.go's hostNeedsHaste, #3615
+	// judged33): the host needs the haste to attack. Off (the baseline
+	// and the arena's `heuristic-equipleavesfresh`) the #2449 value
+	// comparison alone decides, and with #7150's haste rule the bot
+	// could move the Equipment back and forth.
+	EquipKeepsFreshHaste bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5617,6 +5625,8 @@ func DefaultConfig() Config {
 		PutSeesZeroBody: true,
 		// judged33: removal before an equip gives its target shroud.
 		RemovalBeforeShroud: true,
+		// judged33: a haste Equipment stays on the fresh creature it hastes.
+		EquipKeepsFreshHaste: true,
 	}
 }
 
@@ -6285,6 +6295,7 @@ func BaselineConfig() Config {
 	c.PriceManaValueAnimate = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
+	c.EquipKeepsFreshHaste = false
 	return c
 }
 

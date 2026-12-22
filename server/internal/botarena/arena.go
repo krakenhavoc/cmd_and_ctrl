@@ -2931,6 +2931,14 @@ const VariantNoShroudWindow = "noshroudwindow"
 // NoShroudWindowContestant is an arena name only.
 const NoShroudWindowContestant = string(tiers.Heuristic) + "-" + VariantNoShroudWindow
 
+// VariantEquipLeavesFresh lets a haste Equipment move off a creature that
+// entered this turn before the attack, as before #3615 judged33's
+// Config.EquipKeepsFreshHaste, seated as `heuristic-equipleavesfresh`.
+const VariantEquipLeavesFresh = "equipleavesfresh"
+
+// EquipLeavesFreshContestant is an arena name only.
+const EquipLeavesFreshContestant = string(tiers.Heuristic) + "-" + VariantEquipLeavesFresh
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4905,6 +4913,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPutZeroBody}, nil
 	case NoShroudWindowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShroudWindow}, nil
+	case EquipLeavesFreshContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5849,7 +5859,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantNoShroudWindow:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantNoShroudWindow, VariantEquipLeavesFresh:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8243,6 +8253,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoShroudWindow:
 		h := heuristic.DefaultConfig()
 		h.RemovalBeforeShroud = false
+		opt.Heuristic = &h
+	case VariantEquipLeavesFresh:
+		h := heuristic.DefaultConfig()
+		h.EquipKeepsFreshHaste = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

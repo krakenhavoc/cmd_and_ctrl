@@ -340,7 +340,6 @@ judged-299253d8-920-s0 judged (target): Grow Wanderer loyalty and add an age cou
 judged-304f69a8-1803-s2 judged (target): Drain the lowest-life opponent, heuristic1 at 14. [#7148]
 judged-3b87c178-1365-s2 judged (block): Wurmcoil deathtouch kills Sun Titan, gains life, leaves two Wurm tokens if it dies. [#7141]
 judged-73611313-893-s3 judged (target): Draw a card now and still play Breeding Pool as next turn's land drop; putting it in loses a card. [#6764]
-judged-cfe6fd3e-2720-s3 judged (activate): Swiftfoot Boots is already on Archmage Emeritus, cast this turn, giving it the haste it needs; moving it to Liberator (which can already attack) gains nothing and spends Dovin's Veto's mana. [#7342]
 judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#3615]
 judged-f89d3a49-881-s1 judged (target): Overgrown Tomb adds a second black source so Yawgmoth's BB is castable; the other Forests add no needed color. [#7343]
 judged-6bf484b6-633-s1 judged (choice): Three lands are already in hand, so bin the Swamp and keep Arcane Signet to ramp toward the 5-6 drops. [#7331]
