@@ -2210,6 +2210,23 @@ type Config struct {
 	// arena's `heuristic-wholesagas`, it is priced as a whole permanent,
 	// as before. On in DefaultConfig; off in BaselineConfig.
 	PriceSagaChapters bool
+	// PriceOpposingPayoffs adds to PriceOpposingYield an opposing
+	// permanent's creature-enter and cast payoff rows, which say what
+	// they pay but not how often (opposing_payoffs.go, #7211): Purphoros,
+	// God of the Forge's 2 damage to each opponent per creature, and
+	// Guttersnipe's per instant or sorcery. Off, the arena's
+	// `heuristic-nopayoffengines`, they are priced as the body, as before.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceOpposingPayoffs bool
+	// CommanderCapYield adds one turn of an opposing commander's declared
+	// engine yield (PriceOpposingYield's rows, PriceOpposingPayoffs's
+	// included) to #2679's cap on removal at it (net_removal.go,
+	// commander_engine.go, #7212): the cap is its tax and one turn of
+	// what it does, and for Purphoros, God of the Forge that turn is its
+	// damage, not its noncreature body. Off, the arena's
+	// `heuristic-commandercap`, the turn is its combat power alone, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	CommanderCapYield bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -4150,6 +4167,10 @@ func DefaultConfig() Config {
 		CombatDoomFreesAttackers: true,
 		// #6719: a Saga is worth the chapters it has left.
 		PriceSagaChapters: true,
+		// #7211: an opposing damage payoff, Purphoros, is an engine.
+		PriceOpposingPayoffs: true,
+		// #7212: an engine commander's cap counts a turn of its engine.
+		CommanderCapYield: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// survive1: a ward's life paid when the removal it guards is
@@ -5063,6 +5084,8 @@ func BaselineConfig() Config {
 	c.PriceCombatDoom = false
 	c.CombatDoomFreesAttackers = false
 	c.PriceSagaChapters = false
+	c.PriceOpposingPayoffs = false
+	c.CommanderCapYield = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
 	c.AttackUltimates = false

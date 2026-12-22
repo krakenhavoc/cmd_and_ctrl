@@ -2580,6 +2580,24 @@ const VariantLandUntapsAsRemoval = "landuntapsasremoval"
 // LandUntapsAsRemovalContestant is an arena name only.
 const LandUntapsAsRemovalContestant = string(tiers.Heuristic) + "-" + VariantLandUntapsAsRemoval
 
+// VariantNoPayoffEngines is today's heuristic pricing removal at an
+// opposing creature-enter or cast payoff, Purphoros or Guttersnipe, by its
+// body alone, as before #7211 (Config.PriceOpposingPayoffs
+// false), seated as `heuristic-nopayoffengines`.
+const VariantNoPayoffEngines = "nopayoffengines"
+
+// NoPayoffEnginesContestant is an arena name only.
+const NoPayoffEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoPayoffEngines
+
+// VariantCommanderCap is today's heuristic capping removal at an
+// opposing commander at its tax and one turn of its combat power, whatever
+// engine it is, as before #7212 (Config.CommanderCapYield false), seated
+// as `heuristic-commandercap`.
+const VariantCommanderCap = "commandercap"
+
+// CommanderCapContestant is an arena name only.
+const CommanderCapContestant = string(tiers.Heuristic) + "-" + VariantCommanderCap
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -3291,6 +3309,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-sweepsfreesaves` (#7123) is one too.
 // `heuristic-nocombatdoom` (#7099) is one too.
 // `heuristic-wholesagas` (#6719) is one too.
+// `heuristic-nopayoffengines` (#7211) and `heuristic-commandercap` (#7212) are too.
 // `heuristic-drawspasthorizon` (#7124) is one too.
 // `heuristic-killwipefirst` (#6610) is one too.
 // `heuristic-krasisbody` (#7138) is one too.
@@ -3963,6 +3982,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKrasisBody}, nil
 	case LandUntapsAsRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandUntapsAsRemoval}, nil
+	case NoPayoffEnginesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPayoffEngines}, nil
+	case CommanderCapContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderCap}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -4598,6 +4621,8 @@ func knownVariant(v string) bool {
 	case VariantNoCopyRetargets:
 		return true
 	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval:
+		return true
+	case VariantNoPayoffEngines, VariantCommanderCap:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -6288,6 +6313,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandUntapsAsRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceLandUntaps = false
+		opt.Heuristic = &h
+	case VariantNoPayoffEngines:
+		h := heuristic.DefaultConfig()
+		h.PriceOpposingPayoffs = false
+		opt.Heuristic = &h
+	case VariantCommanderCap:
+		h := heuristic.DefaultConfig()
+		h.CommanderCapYield = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

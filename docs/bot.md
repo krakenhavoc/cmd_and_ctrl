@@ -3943,6 +3943,33 @@ opponent's Guardian Project. A Saga creature and a Saga that transforms
 keep their whole price. `heuristic-wholesagas` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.PriceOpposingPayoffs` (`opposing_payoffs.go`, #7211), the
+opposing yield also reads a triggered row that says what it pays but not
+how often: a `creature_enter_payoff` (Purphoros, God of the Forge,
+Impact Tremors, Witty Roastmaster) at `engineCreatureCastsPerTurn` firings
+a turn, as a `creature_enters` row, and a `cast_payoff` (Guttersnipe,
+Firebrand Archer, Y'shtola) at `engineCastsPerTurn` (1). One firing is
+`landfallRowValue` of what it pays its controller, `DamageToOpponent` for
+each point at each of that seat's opponents, weighed by
+`opposingYieldShare` with the rest. Purphoros below its devotion had been
+a 4-mana enchantment at 3.50, under a 2/3 pinger. `heuristic-nopayoffengines`
+turns it off; `BaselineConfig` leaves it off.
+
+With `Config.CommanderCapYield` (`commander_engine.go`, #7212), #2679's
+cap on removal at an opposing commander, its tax and one turn of the
+commander, counts that turn as its combat power plus one turn of what its
+declared engine rows yield (`opposingYield` before `opposingYieldShare`,
+over one of `engineTurns`). The cap still applies. Purphoros below its
+devotion deals no combat damage, and a turn without it is a turn without
+its 2 damage to each opponent per creature. In `judged-f50eed11-668-s1`
+Bronzebeak Foragers had exiled a Brimstone Vandal over Purphoros; with
+both switches it takes the God. A commander that declares no engine is
+capped as before. A rule that lifted the cap whenever the owner's mana fell
+short of the recast was tried and dropped: early in the game every owner
+is short, and it spent Swords to Plowshares on a turn-3 Veyran
+(`judged-152bdc18-352-s2`). `heuristic-commandercap` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.PriceBeneficialRows` (#6715), the same price covers the
 bot's own activations: a pick of an activated row's `Beneficial` clause
 (`legal_targets.beneficial` on the row, or on a `zone_abilities` row
