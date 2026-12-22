@@ -96,14 +96,15 @@ var winterExiled = effects.CardTail("tail/winter-cynical-opportunist-exiled", fu
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  o.Tail.Player,
-		Source:   o.Tail.Source,
-		Question: "Winter, Cynical Opportunist — put a permanent card from among the exiled cards onto the battlefield with a finality counter on it",
-		Cards:    permanents,
-		Min:      1,
-		Max:      1,
-		ThenKey:  winterPut,
-		LiveZone: game.ZoneExile,
+		Chooser:     o.Tail.Player,
+		Source:      o.Tail.Source,
+		Question:    "Winter, Cynical Opportunist — put a permanent card from among the exiled cards onto the battlefield with a finality counter on it",
+		Cards:       permanents,
+		Min:         1,
+		Max:         1,
+		ThenKey:     winterPut,
+		LiveZone:    game.ZoneExile,
+		Destination: game.ChooseOntoBattlefield,
 	})
 	return nil
 })

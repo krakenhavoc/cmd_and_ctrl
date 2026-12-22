@@ -4084,6 +4084,22 @@ aiseat test pins that wording. Before it the pick took the library tutor
 price, which hid a Mountain over Kalonian Hydra in #3615's judged20.
 `heuristic-hideawaysearch` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceExilePuts` (`exile_put.go`, #7190), Winter, Cynical
+Opportunist's delirium is priced by the permanent it puts. Its put prompt
+now declares the battlefield (`game.ChooseOntoBattlefield`), and a pick
+over the bot's own exiled cards with that destination takes the take floor
+plus the card's `cardValue`. A creature card with printed toughness 0 and
+an {X} in its cost (Walking Ballista) is worth only the floor, because put
+rather than cast it enters with X = 0 and dies. The exile pick before it
+("…from your graveyard with four or more card types among them") is priced
+as the best permanent among the named cards less 0.05 for each card exiled,
+so the smallest set that holds that permanent wins. It is matched by its
+question's wording, which an aiseat test pins against the real card. Before
+it the exile was a graveyard take that summed every card, so the bot exiled
+its whole graveyard, and the put took choose_cards' flat price, so it put
+Walking Ballista as a 0/0 over Demolisher Spawn in #3615's judged21.
+`heuristic-exileputflat` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is

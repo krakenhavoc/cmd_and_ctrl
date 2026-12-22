@@ -2216,6 +2216,13 @@ type Config struct {
 	// nothing. Off (the baseline and the arena's
 	// `heuristic-emptyactivations`) both keep their old prices.
 	RefuseEmptyActivations bool
+	// PriceExilePuts prices a pick that puts one of the bot's own exiled
+	// cards onto the battlefield (Winter, Cynical Opportunist) by the
+	// card's cardValue, and a 0/0 with an {X} cost, which enters dead, at
+	// the floor (exile_put.go, #3615 judged21). Off (the baseline and the
+	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
+	// price and the enumerator's order chooses.
+	PriceExilePuts bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4009,6 +4016,7 @@ func DefaultConfig() Config {
 		SearchLandFit: true,
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
+		PriceExilePuts:     true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4872,6 +4880,7 @@ func BaselineConfig() Config {
 	c.PriceHideawayPicks = false
 	c.SearchLandFit = false
 	c.RefuseEmptyActivations = false
+	c.PriceExilePuts = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

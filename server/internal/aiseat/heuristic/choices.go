@@ -672,6 +672,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.valuePutOntoBattlefield(st, ch, cp.CardIDs); ok {
 			return v, "put it onto the battlefield"
 		}
+		// #3615 judged21: an own exiled card put onto the battlefield
+		// (Winter, Cynical Opportunist, exile_put.go).
+		if v, ok := p.valueExilePut(st, ch, cp.CardIDs); ok {
+			return v, "put the best exiled card onto the battlefield"
+		}
 		// ADR 0191: a pick over the bot's own sideboard brings the
 		// named cards in from outside the game.
 		if v, ok := st.valueTakenFromOutside(p.cfg, ch, cp.CardIDs); ok {
@@ -696,6 +701,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the library"
+		}
+		// #3615 judged21: Winter's exile pick, by the permanent it then
+		// puts (exile_put.go).
+		if v, ok := p.valueExileForPut(st, ch, cp.CardIDs); ok {
+			return v, "exile the least that holds the best permanent"
 		}
 		if v, ok := st.valueTakenFromGraveyard(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the graveyard"

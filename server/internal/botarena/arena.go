@@ -562,6 +562,15 @@ const VariantHideawaySearch = "hideawaysearch"
 // HideawaySearchContestant is an arena name only.
 const HideawaySearchContestant = string(tiers.Heuristic) + "-" + VariantHideawaySearch
 
+// VariantExilePutFlat prices a pick that puts an own exiled card onto
+// the battlefield (Winter, Cynical Opportunist) at choose_cards' flat
+// price, as before #3615 judged21's Config.PriceExilePuts, seated as
+// `heuristic-exileputflat`.
+const VariantExilePutFlat = "exileputflat"
+
+// ExilePutFlatContestant is an arena name only.
+const ExilePutFlatContestant = string(tiers.Heuristic) + "-" + VariantExilePutFlat
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -3317,6 +3326,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayFree}, nil
 	case HideawaySearchContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHideawaySearch}, nil
+	case ExilePutFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4118,7 +4129,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6214,6 +6225,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantHideawaySearch:
 		h := heuristic.DefaultConfig()
 		h.PriceHideawayPicks = false
+		opt.Heuristic = &h
+	case VariantExilePutFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceExilePuts = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
