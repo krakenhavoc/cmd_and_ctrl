@@ -3211,6 +3211,26 @@ Replaying a tax window offline from the decision log answers it as if
 no plan was chosen, unless the plan window before it is replayed first
 on the same policy.
 
+### A ward's life paid to stay alive (#7168, S75)
+
+A ward that asks for life (Valgavoth, Harrower of Souls: "Ward—Pay 2
+life") is a `confirm` whose accept branch costs that life, and
+`costValue` prices life steeply near death, so below about ten life the
+bot let the ward counter its own spell. In survive1's seed 153001
+(round 10) m3c-tricky-terrain, on 9 life, cast Beast Within at an
+attacking Valgavoth (9/9) with Pitiless Plunderer (1/4) beside it,
+declined the 2 life and took 10. Paying left 7 life and 1 to take.
+
+`Config.WardPaysToSurvive` (on, `ward_survive.go`): in an opponent's
+combat, when the ward's source attacks the bot, the bot's own spell or
+ability on the stack targets it and declares `remove`, the combat damage
+coming at the bot kills it with that creature (`combatKills`, from
+`attacker_save.go`) and does not without it after the life is paid, the
+accept branch is worth `shieldLethalSave` over the decline. Before
+blockers every attacker at the bot counts as unblocked, so it pays only
+when it lives even blocking nothing. `BaselineConfig()` turns it off;
+`heuristic-wardfloor` seats today's heuristic without it.
+
 ### The bot's own upkeep cost (#6635, S75)
 
 A mana "unless you pay" was paid whenever it could be, which is right for

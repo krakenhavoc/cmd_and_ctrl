@@ -863,6 +863,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return 0.25, "confirm: decline, to end the loop"
 			}
 			if m.Cost != nil {
+				// survive1 (ward_survive.go): a ward's life paid below the
+				// floor when the removal it guards keeps the bot alive.
+				if v, why, ok := p.wardSurviveValue(st, ch, m.Cost.Life); ok {
+					return v, why
+				}
 				// Same pricing the priority window uses (#547), reached
 				// through a prompt instead of an activated ability:
 				// Sylvan Library's "pay 4 life to keep it" is the same

@@ -2117,6 +2117,14 @@ type Config struct {
 	// arena's `heuristic-ignoreward`, both are priced as removal. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceUnpaidWard bool
+	// WardPaysToSurvive pays a ward's life (Valgavoth's "pay 2 life")
+	// below the life floor when the bot's own removal is aimed at an
+	// opponent's creature attacking it, the combat damage coming at it
+	// kills it if that creature stays, and it lives through the rest
+	// after paying (ward_survive.go, #7168). Off, the arena's
+	// `heuristic-wardfloor`, the floor declines it and the bot dies. On
+	// in DefaultConfig; off in BaselineConfig.
+	WardPaysToSurvive bool
 	// AttackUltimates attacks an opponent's planeswalker one or two
 	// turns from its ultimate, when the attack puts the ultimate back,
 	// before the race and attrition plans (attack_ultimate.go, #6897).
@@ -3992,6 +4000,9 @@ func DefaultConfig() Config {
 		PriceSagaChapters: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
+		// survive1: a ward's life paid when the removal it guards is
+		// what keeps the bot alive.
+		WardPaysToSurvive: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
 		// for a tax.
 		AttackUltimates: true,
@@ -4874,6 +4885,7 @@ func BaselineConfig() Config {
 	c.PriceCombatDoom = false
 	c.PriceSagaChapters = false
 	c.PriceUnpaidWard = false
+	c.WardPaysToSurvive = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
 	c.SacrificeDiesCredit = false
