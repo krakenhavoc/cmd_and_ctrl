@@ -654,6 +654,20 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit12_test.go`. Dropping the overshoot trigger, or the overshoot condition on the alternatives, fails `TestAutoTapFundsAFilterLandRatherThanFloatABounceLandsSpare`. Measuring against the whole cost again fails `TestAutoTapFundsASignetFromTheFloatingPoolRatherThanTapALand`. The guards are `TestAutoTapKeepsAPlainPlanThatFloatsNothingBesideAFilterLand`, `TestAutoTapFloatsABounceLandsSpareWhenNothingElseFundsTheFilter` and `TestAutoTapTapsTheSwampIntoTheSignetWhenThePoolIsNotEnough`.
 
+---
+
+### Amendment 2026-12-22: the held-card judge widens its costed solve to every candidate ([#7292](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7292))
+
+**Why.** tapaudit13 found the held-card judge (`heldJudge.payable`, [#6857 and #6858](#amendment-2026-12-18-the-payment-is-weighed-whole-against-the-held-cards-6857-6858)) reading a card unpayable that the payment itself pays. Seed 70107 r7: Etrata, the Silencer was paid and left Mana Confluence, a Forest, Talisman of Hierarchy and Darkwater Catacombs untapped. Held Aether Storm {3}{U} is payable from them: the Talisman's {C} funds the Catacombs, and its {U}{B}, the Forest and Mana Confluence pay. The judge asks the ordinary planner, which may use every candidate but funds no costed source, and the costed planner over the cheap candidates only (`cheapSource`), so a payment that needs both a filter land's chain and a dear source read unpayable. The payment's own costed fallback (`autoTapCostedLocked`) takes every candidate and pays it. Every climb that counts payable held cards scored such a plan as if it stranded the card.
+
+**What changes.** When the cheap costed solve finds no plan and a dear candidate is among the sources left (`heldJudge.dearLeft`), the judge asks the costed planner once more over every candidate, as the costed fallback does. With no dear candidate left the widened solve could find nothing new, so it is skipped, and the solve count still caps the judge.
+
+**Never weaker or stronger.** The judge decides only which of the plans paying the same cost is carried out; it pays nothing. A held card now reads payable exactly when a payment from those sources would pay it. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap16_test.go`. Dropping the widened solve fails `TestHeldJudgeReadsAFilterChainBesideCityOfBrassPayable`; `TestHeldJudgeStillReadsTooLittleManaUnpayable` is the guard ({3}{U} from three mana, {4}{U} from four with City of Brass).
+
+---
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
