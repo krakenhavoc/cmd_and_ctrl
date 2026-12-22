@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "194166ad-0179-42a3-86b9-ba7f322ec576",
 		Name:         "Blade Splicer",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Blade Splicer — create a 3/3 Phyrexian Golem",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 colorless Phyrexian Golem artifact"), N: 1})),

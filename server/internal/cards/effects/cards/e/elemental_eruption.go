@@ -29,7 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8629fdef-dbbe-4a97-a7e1-6b1646f4ca0b",
 		Name:         "Elemental Eruption",
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "flying,prowess"},
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

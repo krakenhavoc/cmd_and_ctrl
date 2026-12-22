@@ -65,7 +65,7 @@ func init() {
 			{
 				Label:   "−11: Destroy up to six target nonland permanents, then create six 2/2 green Cat Warrior creature tokens with forestwalk.",
 				Cost:    effects.LoyaltyCost(-11),
-				Purpose: game.Purpose{Tokens: 6},
+				Purpose: game.Purpose{Tokens: 6, CreatureTokens: 6, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "forestwalk"},
 				Targets: effects.TargetPermanent("up to six target nonland permanents", effects.Nonland()).WithCount(0, 6),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

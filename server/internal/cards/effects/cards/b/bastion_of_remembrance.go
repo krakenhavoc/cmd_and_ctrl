@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c7f33cea-2ec8-4081-9208-a5b1d86721b3",
 		Name:         "Bastion of Remembrance",
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Bastion of Remembrance — create a 1/1 Human Soldier", effects.Do(effects.CreateToken{

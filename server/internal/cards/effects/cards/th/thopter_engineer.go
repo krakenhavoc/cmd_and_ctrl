@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "4ac53b34-20d2-4a53-bade-4f998fb6ae67",
 		Name:         "Thopter Engineer",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Thopter Engineer — create a 1/1 Thopter with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1})),

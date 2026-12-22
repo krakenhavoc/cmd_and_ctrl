@@ -43,7 +43,7 @@ func init() {
 			{
 				Label:   "0: Create two 2/2 black and green Wolf creature tokens with \"When this token dies, put a loyalty counter on each Garruk you control.\"",
 				Cost:    effects.LoyaltyCost(0),
-				Purpose: game.Purpose{Tokens: 2},
+				Purpose: game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect:  effects.Do(effects.CreateToken{Template: effects.Cmdr2S51WolfToken(), N: 2}),
 			},
 			{

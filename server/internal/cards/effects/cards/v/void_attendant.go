@@ -33,7 +33,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}, Put a card an opponent owns from exile into that player's graveyard: Create a 1/1 colorless Eldrazi Scion creature token. It has \"Sacrifice this token: Add {C}.\"",
-			Purpose: game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.ProcessCards(1, "a card an opponent owns from exile", nil)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.CreateToken{Controller: item.Controller, Template: effects.B28EldraziScionToken(), N: 1}.Apply(effects.NewContext(g, item))

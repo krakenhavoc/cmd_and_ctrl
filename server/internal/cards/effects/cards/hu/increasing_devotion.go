@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "7a5ff4d4-27b7-47d4-ba88-970c63c4e3fb",
 		Name:             "Increasing Devotion",
-		Purpose:          game.Purpose{Tokens: 5},
+		Purpose:          game.Purpose{Tokens: 5, CreatureTokens: 5, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.CostWithPurpose(effects.Flashback("{7}{W}{W}"), game.Purpose{Tokens: 10})},
