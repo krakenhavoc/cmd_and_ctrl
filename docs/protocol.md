@@ -4623,7 +4623,6 @@ Every field is omitted when zero.
 | `removes_by_exile` | its removal of its target permanent exiles it, or takes it without it dying another way (#6850: into a library, into a Treasure), which indestructible and regeneration do not answer and which sets off no death trigger (#6789); also on an activated row's purpose | Deadly Rollick, Swords to Plowshares, Chaos Warp, Vraska, Betrayal's Sting's −2 |
 | `survive_needs_gift` | its `survive` answer holds only when its gift was promised (#6789) | Dawn's Truce |
 | `destroys_target` | a loyalty ability that destroys its single target permanent (#6715); a loyalty row declares no `answers` (ADR 0142) | Ob Nixilis Reignited's −3 |
-| `removes_by_bounce` | its removal of its target permanent returns it to its owner's hand, which indestructible does not answer; kept apart from `removes_by_exile` because the card is not lost (#7088) | Into the Roil, Repulse |
 | `removes_by_bounce` | its removal of its target permanent returns it to its owner's hand, which indestructible does not answer; kept apart from `removes_by_exile` because the card is not lost (#7088); on a card, or on a modal spell's bounce mode | Into the Roil, Repulse; Cryptic Command's bounce mode |
 | `each_player_draws_x` | each player, its controller among them, draws the X the move announces, so `draws` stays absent (#6714) | Folio of Fancies |
 | `discards` | cards its controller discards on resolution (a discard paid as a cost is `additional_cost`'s) | Faithless Looting 2 |

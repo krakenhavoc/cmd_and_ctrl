@@ -184,7 +184,14 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 	}
 	if st.tokenEngineLethal(cfg, c) {
 		// #6719 (token_engine_lethal.go): Krenko beside Purphoros.
-		v = max(v, tokenEngineFloor*cfg.LethalClockFloor)
+		floor := tokenEngineFloor * cfg.LethalClockFloor
+		if cfg.GradeLeaderBoost && cfg.LeaderBoost > 0 {
+			// #7213 raises the price of everything a runaway leader has.
+			// What kills the bot next turn keeps its place above that,
+			// whichever seat controls it.
+			floor *= max(1, st.gradedLeaderBoost(cfg)/cfg.LeaderBoost)
+		}
+		v = max(v, floor)
 	}
 	return v
 }

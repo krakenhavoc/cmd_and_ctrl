@@ -2224,6 +2224,7 @@ const VariantManifestDiscards = "manifestdiscards"
 
 // ManifestDiscardsContestant is an arena name only.
 const ManifestDiscardsContestant = string(tiers.Heuristic) + "-" + VariantManifestDiscards
+
 // VariantNoReturnedCards is today's heuristic with a graveyard return
 // priced by the card's body or mana value, as before #6699
 // (Config.PriceReturnedCards false), seated as
@@ -2232,6 +2233,7 @@ const VariantNoReturnedCards = "noreturnedcards"
 
 // NoReturnedCardsContestant is an arena name only.
 const NoReturnedCardsContestant = string(tiers.Heuristic) + "-" + VariantNoReturnedCards
+
 // VariantClockFlat is today's heuristic with a commander's removal capped
 // at its tax until its next hit kills, as before #6719
 // (Config.PriceCommanderClock false), seated as `heuristic-clockflat`.
@@ -2248,6 +2250,7 @@ const VariantTokenEngineFlat = "tokenengineflat"
 
 // TokenEngineFlatContestant is an arena name only.
 const TokenEngineFlatContestant = string(tiers.Heuristic) + "-" + VariantTokenEngineFlat
+
 // VariantGiftAtThreat is today's heuristic with a gift to a chosen
 // opponent aimed at the biggest threat, as before #7148
 // (Config.PriceOpponentGifts false), seated as `heuristic-giftatthreat`.
@@ -5176,10 +5179,13 @@ func knownVariant(v string) bool {
 	case VariantBounceLandFlat:
 		return true
 	case VariantManifestDiscards:
+		return true
 	case VariantNoReturnedCards:
+		return true
 	case VariantClockFlat:
 		return true
 	case VariantTokenEngineFlat:
+		return true
 	case VariantGiftAtThreat:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
@@ -7286,9 +7292,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantManifestDiscards:
 		h := heuristic.DefaultConfig()
 		h.ManifestKeepsCreature = false
+		opt.Heuristic = &h
 	case VariantNoReturnedCards:
 		h := heuristic.DefaultConfig()
 		h.PriceReturnedCards = false
+		opt.Heuristic = &h
 	case VariantClockFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceCommanderClock = false
@@ -7296,6 +7304,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTokenEngineFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceLethalTokenEngine = false
+		opt.Heuristic = &h
 	case VariantGiftAtThreat:
 		h := heuristic.DefaultConfig()
 		h.PriceOpponentGifts = false
