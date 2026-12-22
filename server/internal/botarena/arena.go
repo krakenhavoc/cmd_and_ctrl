@@ -40,6 +40,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/rand/v2"
+	"os"
 	"path/filepath"
 	"reflect"
 	"sort"
@@ -5049,6 +5050,12 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	}
 
 	g := game.NewGame()
+	if os.Getenv("TAPAUDIT_FORMAT") == "standard" { // probe only (tapaudit10)
+		std := game.FormatStandard
+		if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{Format: &std}); err != nil {
+			return GameResult{}, err
+		}
+	}
 	for pos := 0; pos < n; pos++ {
 		spec := cfg.Seats[order[pos]]
 		list, err := seatDeck(cfg, spec)
