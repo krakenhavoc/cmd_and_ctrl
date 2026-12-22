@@ -573,6 +573,52 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_sweep8_test.go`. Keeping dear entries out of the one-out tries, or taking the first shorter plan, fails `TestAutoTapPaysThePlainsNotATalismansLifeBesideAGoldspanTreasure`; `TestAutoTapStillPaysATalismansLifeWhenNoPlainSourcePays` is the guard, and `autotap_sacrifice_fuller_test.go` and `autotap_energy_test.go` keep #7032's cases.
 
+### Amendment 2026-12-22: a Signet funded from the plan's own spare mana; a stranded Signet's costed plan weighed when it floats ([#7222](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7222), [#7223](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7223), [#7230](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7230))
+
+**Why.** tapaudit11 (four- and five-colour Commander decks, seed 45000 + 100 × table + game) found three shapes the costed checks do not reach. Breya {W}{U}{B}{R} (seed 45016 r4) funded Izzet Signet from Talisman of Hierarchy's {C} and floated Azorius Chancery's spare {U}; `betterCostedLocked` left the Talisman out, and the costed planner took Talisman of Creativity's {C}, which scores no better. Archwing Dragon {2}{R}{R} (seed 45011) started the Signet chain from an Island; left out, the planner started it from Hallowed Fountain, the other land held Distinguished Conjurer {1}{W} needs, so the chain Sulfurous Springs' {C} starts through Darkwater Catacombs was never reached. Faerie Trickery {1}{U}{U} (seed 45702 r6) tapped an Island, Watery Grave and Sol Ring, floating a {C} and stranding two Signets and the Catacombs; #6931's retry took the costed planner's first plan, which funded a Signet from Sol Ring's spare {C} and floated more, so it left no more mana, and the alternatives (#6953, #6995) ran only while a held card was unpayable.
+
+**What changes.** `betterCostedLocked`'s climb also leaves out each plain entry together with every plain candidate the plan leaves untapped (`unplannedPlain`), so the chain is funded from the plan's own spare mana or from a costed source. `unstrandCostedLocked` tries its one-out alternatives also when the plan strands a Signet and the costed plan makes more mana than the cost (`costedOvershoots`).
+
+**Never weaker or stronger.** Ordering only, under the bounds of the checks extended: the same cost from a subset of the same candidates, nothing dearer by `heldThrift` (no life, Treasure or tap more), a caller's locks and exclusions stay excluded, the affordability probe skips both, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap13_test.go`. Dropping the spare-candidates try fails `TestAutoTapStartsASignetChainFromAFilterLandForAHeldCard` and `TestAutoTapFundsASignetFromABounceLandsSpareMana`; dropping the overshoot condition fails `TestAutoTapFundsAFilterLandBeforeFloatingSolRing`. `TestAutoTapPaysNoLifeToStartAChainForAHeldCard` is the guard: City of Brass's {R} would spare the held card's Island, and no life is paid for it.
+
+---
+
+### Amendment 2026-12-22: the costed plan's one-for-one swap step ([#7240](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7240))
+
+**Why.** tapaudit11 audited four- and five-colour Commander decks and 40-card cube decks heavy in filter, pain and bounce lands, Signets and Talismans (seed 45000 or 46000 + 100 × table + game). It found 142 worse payments in 15,955 audited casts on develop `38a03a4e0`. Replayed from their snapshots, tap13's wider climb (the amendment above) pays 20 of those boards the better way. Ten more need one planned permanent traded for one specific unplanned one. Nim Shambler {2}{B}{B} (seed 45904) was paid with Golgari Rot Farm and Golgari Signet funded by Sol Ring, floating Sol Ring's other {C}, where Yavimaya Coast's {C} funds the Signet exactly. Leaving Sol Ring out alone, or with every unplanned plain candidate, lets the planner take what its order meets first, and neither try reaches the Coast.
+
+**What changes.** When the costed plan still leaves a held card unpayable or taps a `Keep` source after the climb, `swapCostedLocked` tries the plans that tap one planned permanent fewer and one named unplanned candidate, with every other unplanned candidate left out for that solve. It asks the plain candidates (`cheapSource`) first and every candidate only when they find no plan. This is #6995's swap step (`swapHeldLocked`) for the costed plan: permanents of one name are one choice, it makes at most `heldSearchCap` tries, and it moves while the plan scores better and spends nothing dearer.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, a permanent the cast sacrifices is never left out, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit11_test.go`. Dropping the swap step fails `TestAutoTapSwapsSolRingForAPainlandsColorlessToFundASignet`. `TestAutoTapKeepsSolRingFundingWhenOnlyAPainlandsColorCouldSwapIn` is the guard.
+
+---
+
+### Amendment 2026-12-22: a second costed source in a plain one's place ([#7248](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7248))
+
+**Why.** tap14's four-seat cube audit (seed 49000 + 100 × table + game) found costed plans that fund a filter land or a Signet from a plain source while a second costed source stays untapped, where that source, funded inside the plan, pays in the plain source's place and leaves its mana to make. Snow Hound {2}{W} (seed 49406 r19) funded Skycloud Expanse from Adarkar Wastes' {C} beside an untapped Azorius Signet: Talisman of Progress's {C} funds the Signet and the Signet's {U} funds the Expanse, and the Wastes stays untapped. `betterCostedLocked`'s climb ran only while a held card was unpayable, a Keep source was tapped or the plan overshot, so that plan was never weighed.
+
+**What changes.** The climb also runs when the plan funds a costed source and another net-positive costed source (one that makes more than it owes) is untapped, not excluded and not doomed (`unplannedCostedBeside`). The climb, its scoring (held cards payable, Keep sources tapped, then mana left, counting a Signet left by its net gain) and its thrift rule (nothing dearer, no more taps) are unchanged, so a plan is taken only when it leaves more mana to make and spends nothing more.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched. The cost is more climbs on boards with two or more costed sources; each stays within `heldSearchCap` solves.
+
+**Back-outs** are in `autotap_tap15_costed_test.go`. Restoring the early return fails `TestAutoTapChainsASignetIntoAFilterLandToKeepAPainland`; `TestAutoTapKeepsTheShorterChainWhenTheSignetNeedsMoreTaps` (funding the Signet would tap one more permanent) is the guard.
+
+---
+
+### Amendment 2026-12-22: the plain source left untapped makes the most colours ([#7248](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7248))
+
+**Why.** Replayed from tap14's audit snapshots, the 49506 r11 board (Pitiless Plunderer, six mana with an opponent's tax) and the 49807 r9 board (Nightshade Schemers {4}{B}) now fund Darkwater Catacombs or Shadowblood Ridge in a plain source's place, as the amendment above makes them. But of the two plain sources the plan could leave untapped, the climb left the basic (an Island, a Swamp) and tapped the dual (Watery Grave, Steam Vents). Each plan leaves one mana to make, so the climb kept whichever it met first. The 49411 r8 board (Vorstclaw) already pays as filed.
+
+**What changes.** `heldScore` gains a last tie-break, `colours`: how many of the five colours the plain sources the plan leaves untapped make between them for a tap alone (`coloursLeftAfter`). A dear candidate (a painland's coloured half, City of Brass, a Treasure: `dearSource`) counts for nothing, so a painland left beside a basic is worth only its {C}, and #7222's Archwing Dragon board still keeps the Island. Only `betterCostedLocked`'s score sets it, so every other planner that reads `heldScore` compares zeros and is unchanged. It follows the generic recruit's order (#2278): what stays untapped should make as many colours as it can. It ranks after held cards payable, Keep sources tapped, mana left and held-colour coverage, so a held card that needs the basic's colour still keeps the basic.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, nothing dearer by `heldThrift` and no more taps, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_follow4_test.go`. Dropping the tie-break fails `TestAutoTapLeavesWateryGraveNotAnIslandBesideFundedCatacombs` and `TestAutoTapLeavesSteamVentsNotASwampBesideAFundedRidge`; `TestAutoTapLeavesTheSwampAHeldCardNeedsOverSteamVents` (a held {B} keeps a Swamp) is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

@@ -1,6 +1,8 @@
 package game
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 )
 
@@ -62,11 +64,19 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 		if !leansOnBigDear(c, all) {
 			sc.left = manaLeftAfter(c, ordinary, costed)
 		}
+		// follow4 (#7248): last, the plan that leaves the plain sources
+		// making more colours, as the generic recruit's order does
+		// (#2278). Funding Darkwater Catacombs in a plain source's place
+		// left the Island and tapped Watery Grave (seed 49506 r11), and
+		// funding Shadowblood Ridge left a Swamp and tapped Steam Vents
+		// (49807 r9): each leaves one mana to make, so the climb kept
+		// whichever plan it met first.
+		sc.colours = coloursLeftAfter(c, ordinary)
 		return sc, th
 	}
 	best := plan
 	bestScore, firstThrift := score(plan)
-	if bestScore.payable == len(j.held) && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) {
+	if bestScore.payable == len(j.held) && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) && !unplannedCostedBeside(plan, costed, excluded) {
 		return nil, false
 	}
 
@@ -91,7 +101,7 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 		improved = false
 		var nextPlan tapPlan
 		var nextScore heldScore
-		var nextOut uuid.UUID
+		var nextOut []uuid.UUID
 		seen := map[uuid.UUID]bool{}
 		for _, e := range best {
 			if tries >= heldSearchCap {
@@ -105,37 +115,191 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 			if full, named := excluded[e.CardID]; named && !full {
 				continue
 			}
-			tries++
-			ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+1)
-			for id, full := range excluded {
-				ex[id] = full
+			// tap13 (#7222, #7223): a plain source the plan taps is also
+			// left out together with every plain candidate the plan leaves
+			// untapped, so the chain is funded from the plan's own spare
+			// mana or from a costed source. Leaving out the Talisman whose
+			// {C} funded Izzet Signet had the planner take the other
+			// Talisman's, which scores no better, so Azorius Chancery's
+			// spare {U} never funded it (Breya, seed 45016 r4); leaving out
+			// the Island that started the chain had it take Hallowed
+			// Fountain, the other land Distinguished Conjurer needs, so the
+			// chain Sulfurous Springs' {C} starts through Darkwater
+			// Catacombs was never reached (Archwing Dragon, seed 45011).
+			outs := [][]uuid.UUID{{e.CardID}}
+			if !e.Costed {
+				if spare := unplannedPlain(best, ordinary, excluded, left); len(spare) > 0 {
+					outs = append(outs, append([]uuid.UUID{e.CardID}, spare...))
+				}
 			}
-			for id := range left {
-				ex[id] = true
-			}
-			ex[e.CardID] = true
-			alt, ok := g.autoTapCostedLocked(p, cost, xValue, ex, wish)
-			if !ok {
-				continue
-			}
-			sc, th := score(alt)
-			if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
-				continue
-			}
-			if nextPlan == nil || sc.better(nextScore) {
-				nextPlan, nextScore, nextOut = alt, sc, e.CardID
+			for _, out := range outs {
+				if tries >= heldSearchCap {
+					break
+				}
+				tries++
+				ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+len(out))
+				for id, full := range excluded {
+					ex[id] = full
+				}
+				for id := range left {
+					ex[id] = true
+				}
+				for _, id := range out {
+					ex[id] = true
+				}
+				alt, ok := g.autoTapCostedLocked(p, cost, xValue, ex, wish)
+				if !ok {
+					continue
+				}
+				sc, th := score(alt)
+				if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
+					continue
+				}
+				if nextPlan == nil || sc.better(nextScore) {
+					nextPlan, nextScore, nextOut = alt, sc, out
+				}
 			}
 		}
 		if nextPlan != nil {
 			best, bestScore = nextPlan, nextScore
-			left[nextOut] = true
+			for _, id := range nextOut {
+				left[id] = true
+			}
 			improved = true
 		}
+	}
+	if bestScore.payable < len(j.held) || bestScore.keep > 0 {
+		best, bestScore = g.swapCostedLocked(p, cost, xValue, excluded, wish, all, score, best, bestScore, firstThrift)
 	}
 	if samePlan(best, plan) {
 		return nil, false
 	}
 	return best, true
+}
+
+// unplannedPlain is the permanents with an ordinary mana ability that
+// `plan` does not tap and that are not already left out: the plain
+// candidates the costed planner reaches for in a left-out source's place.
+// A permanent the cast sacrifices (ADR 0135 §4) is not among them.
+func unplannedPlain(plan tapPlan, ordinary []tapSource, excluded, left map[uuid.UUID]bool) []uuid.UUID {
+	var out []uuid.UUID
+	seen := map[uuid.UUID]bool{}
+	for _, s := range ordinary {
+		if seen[s.CardID] || left[s.CardID] || plan.hasCard(s.CardID) {
+			continue
+		}
+		seen[s.CardID] = true
+		if _, named := excluded[s.CardID]; named {
+			continue
+		}
+		out = append(out, s.CardID)
+	}
+	return out
+}
+
+// swapCostedLocked is swapHeldLocked's swap step (#6995) for a costed
+// plan (tapaudit11). The climb above leaves out a planned permanent, alone
+// or with every unplanned plain candidate (tap13), and the costed planner
+// then takes what its order meets first among the rest. Neither try names
+// the one source that should come in: Nim Shambler {2}{B}{B} was paid with
+// Golgari Rot Farm and Golgari Signet funded by Sol Ring, floating Sol
+// Ring's other {C}, and neither try reached the plan in which Yavimaya
+// Coast's {C} funds the Signet and the four mana are exact (seed 45904,
+// round 6). So it tries the plans that tap one
+// planned permanent fewer and one named unplanned candidate (every other
+// unplanned candidate left out for that solve, the plain candidates asked
+// before all of them), and moves to the one `score` ranks highest while it
+// beats the plan it climbs from and spends nothing `first` did not.
+// Permanents of one name are one choice, and it tries at most
+// heldSearchCap plans.
+//
+// Ordering only, as the climb: the same cost from the same candidates, a
+// caller's locks and exclusions kept, the plan carried out on a clone
+// first by the caller.
+//
+// Caller must hold g.mu.
+func (g *Game) swapCostedLocked(p *Player, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish, all []tapSource,
+	score func(tapPlan) (heldScore, heldThrift), best tapPlan, bestScore heldScore, first heldThrift) (tapPlan, heldScore) {
+	tries := 0
+	for improved := true; improved && tries < heldSearchCap; {
+		improved = false
+		var ins, unplanned []uuid.UUID
+		seenIn := map[string]bool{}
+		seenID := map[uuid.UUID]bool{}
+		for _, s := range all {
+			if best.hasCard(s.CardID) || excluded[s.CardID] || seenID[s.CardID] {
+				continue
+			}
+			seenID[s.CardID] = true
+			unplanned = append(unplanned, s.CardID)
+			if name := g.sourceNameLocked(s.CardID); !seenIn[name] {
+				seenIn[name] = true
+				ins = append(ins, s.CardID)
+			}
+		}
+		if len(ins) == 0 {
+			break
+		}
+		var outs []uuid.UUID
+		seenOut := map[string]bool{}
+		for _, e := range best {
+			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			if name := g.sourceNameLocked(e.CardID); !seenOut[name] {
+				seenOut[name] = true
+				outs = append(outs, e.CardID)
+			}
+		}
+		var next tapPlan
+		var nextScore heldScore
+		for _, out := range outs {
+			outName := g.sourceNameLocked(out)
+			for _, in := range ins {
+				if tries >= heldSearchCap {
+					break
+				}
+				if g.sourceNameLocked(in) == outName {
+					continue
+				}
+				tries++
+				ex := make(map[uuid.UUID]bool, len(excluded)+len(unplanned)+1)
+				for id, full := range excluded {
+					ex[id] = full
+				}
+				for _, id := range unplanned {
+					if id != in {
+						ex[id] = true
+					}
+				}
+				ex[out] = true
+				// The plain candidates first: the costed planner's order
+				// may book a painland's coloured ability where its {C}
+				// starts the same chain. All of them only when the plain
+				// ones find no plan.
+				alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, cheapSource)
+				if !ok {
+					alt, ok = g.autoTapCostedLocked(p, cost, xValue, ex, wish)
+				}
+				if !ok || !alt.hasCard(in) {
+					continue
+				}
+				sc, th := score(alt)
+				if !th.noDearerThan(first) || !sc.better(bestScore) {
+					continue
+				}
+				if next == nil || sc.better(nextScore) {
+					next, nextScore = alt, sc
+				}
+			}
+		}
+		if next != nil {
+			best, bestScore = next, nextScore
+			improved = true
+		}
+	}
+	return best, bestScore
 }
 
 // leansOnBigDear reports whether `plan` books a dear source that makes
@@ -678,4 +842,62 @@ func (g *Game) lessDearFallbackLocked(p *Player, plan tapPlan, cost ParsedCost, 
 		}
 	}
 	return g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish)
+}
+
+// unplannedCostedBeside reports whether `plan` funds a costed source
+// (a Signet, a filter land) while another net-positive costed source is
+// left untapped (#7248). That source, funded inside the plan, may pay in
+// a plain source's place and leave the plain source's mana to make:
+// Snow Hound {2}{W} funded Skycloud Expanse from Adarkar Wastes beside an
+// untapped Azorius Signet, which Talisman of Progress's {C} funds and
+// whose {U} funds the Expanse (seed 49406 r19).
+func unplannedCostedBeside(plan tapPlan, costed []tapSource, excluded map[uuid.UUID]bool) bool {
+	funds := false
+	for _, e := range plan {
+		funds = funds || e.Costed
+	}
+	if !funds {
+		return false
+	}
+	for _, s := range costed {
+		if s.Doomed || plan.hasCard(s.CardID) {
+			continue
+		}
+		if _, named := excluded[s.CardID]; named {
+			continue
+		}
+		if len(s.Slots) > s.Cost.Generic+len(s.Cost.Required) {
+			return true
+		}
+	}
+	return false
+}
+
+// coloursLeftAfter is how many of the five colours the plain sources
+// `plan` leaves untapped can make between them for a tap alone (follow4,
+// #7248). A permanent the plan taps, or one the cast sacrifices, makes
+// none, and a dear candidate (a painland's coloured half, City of Brass,
+// a Treasure: dearSource) counts for nothing, so a painland left beside a
+// basic is worth its {C} only (Archwing Dragon, #7222).
+func coloursLeftAfter(plan tapPlan, ordinary []tapSource) int {
+	var had [5]bool
+	for _, s := range ordinary {
+		if s.Doomed || dearSource(s) || plan.hasCard(s.CardID) {
+			continue
+		}
+		for _, slot := range s.Slots {
+			for _, opt := range slot.Options {
+				if k := strings.Index("WUBRG", opt); k >= 0 && len(opt) == 1 {
+					had[k] = true
+				}
+			}
+		}
+	}
+	n := 0
+	for _, ok := range had {
+		if ok {
+			n++
+		}
+	}
+	return n
 }
