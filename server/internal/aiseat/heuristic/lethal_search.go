@@ -151,13 +151,16 @@ type lethalBoard struct {
 	// each creature-enter payoff's damage with its source's colours,
 	// for the bot's amplifiers; amps those amplifiers (damage_bonus.go).
 	payoffCols [][]string
-	enterHits  []colouredHit
-	amps       []*protocol.DamageBonusView
-	extra      int
-	onEnter    int
-	opps       []*SeatEval
-	precomb    bool
-	baseHits   map[string]int
+	// payoffBodies marks each payoff whose source is a creature, which a
+	// sweep of the bot's own creatures takes with it (Config.KillWipeLast).
+	payoffBodies []bool
+	enterHits    []colouredHit
+	amps         []*protocol.DamageBonusView
+	extra        int
+	onEnter      int
+	opps         []*SeatEval
+	precomb      bool
+	baseHits     map[string]int
 	// drains is set when a drain line is worth counting
 	// (Config.DeathDrains, a drain row and an outlet in reach);
 	// drainBodies is the bot's battlefield in the death count, outlet
@@ -237,6 +240,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 			if cp := r.Purpose.CastPayoff; cp != nil {
 				b.payoffs = append(b.payoffs, *cp)
 				b.payoffCols = append(b.payoffCols, c.Colors)
+				b.payoffBodies = append(b.payoffBodies, isCreature(c))
 			}
 			if ce := r.Purpose.CreatureEnterPayoff; ce != nil {
 				b.onEnter += ce.DamageEachOpponent
@@ -490,6 +494,11 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	case k.amp != nil:
 		// #6638: an amplifier goes first, so the damage after it counts.
 		k.rank = -1
+	case k.wipesOwn && p.cfg.KillWipeLast:
+		// #6610 (closeout1, seed 124402): a sweep of the bot's own
+		// creatures goes last, so the creatures' cast payoffs pay for
+		// every spell before it and for its own cast.
+		k.rank = 4
 	case k.creature && len(k.payoffs) > 0:
 		k.rank = 0
 	case k.creature:
@@ -825,6 +834,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	face := map[string]int{}
 	payoffs := slices.Clone(b.payoffs)
 	payoffCols := slices.Clone(b.payoffCols)
+	payoffBodies := slices.Clone(b.payoffBodies)
 	var pump *protocol.PumpView
 	perCreature := false
 	var targetPump map[string]*protocol.PumpView
@@ -880,6 +890,12 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		payoffs = append(payoffs, k.payoffs...)
 		for range k.payoffs {
 			payoffCols = append(payoffCols, k.cols)
+			payoffBodies = append(payoffBodies, true)
+		}
+		if k.wipesOwn && p.cfg.KillWipeLast {
+			// #6610: the sweep takes the creatures whose payoffs it
+			// triggered; no spell after it is paid for by them.
+			payoffs, payoffCols, payoffBodies = withoutBodies(payoffs, payoffCols, payoffBodies)
 		}
 		if k.pump != nil {
 			pump = mergePump(pump, k.pump)
@@ -1174,4 +1190,24 @@ func lineDrain(b lethalBoard, line []*killPiece) (each, target int, ok bool) {
 type colouredHit struct {
 	dmg  int
 	cols []string
+}
+
+// withoutBodies drops the cast payoffs whose source is a creature
+// (Config.KillWipeLast): what is left after a sweep of the bot's own
+// creatures. cols and bodies run beside payoffs.
+func withoutBodies(payoffs []protocol.CastPayoffView, cols [][]string, bodies []bool) ([]protocol.CastPayoffView, [][]string, []bool) {
+	var p []protocol.CastPayoffView
+	var c [][]string
+	var b []bool
+	for i := range payoffs {
+		if i < len(bodies) && bodies[i] {
+			continue
+		}
+		p = append(p, payoffs[i])
+		if i < len(cols) {
+			c = append(c, cols[i])
+		}
+		b = append(b, false)
+	}
+	return p, c, b
 }

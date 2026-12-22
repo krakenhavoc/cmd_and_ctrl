@@ -2243,6 +2243,15 @@ const VariantDrawsPastHorizon = "drawspasthorizon"
 // DrawsPastHorizonContestant is an arena name only.
 const DrawsPastHorizonContestant = string(tiers.Heuristic) + "-" + VariantDrawsPastHorizon
 
+// VariantKillWipeFirst is today's heuristic casting a kill line's sweep of
+// its own creatures in the order found and counting the swept creatures'
+// cast payoffs for every spell after it, as before #6610's closeout1 slice
+// (Config.KillWipeLast false), seated as `heuristic-killwipefirst`.
+const VariantKillWipeFirst = "killwipefirst"
+
+// KillWipeFirstContestant is an arena name only.
+const KillWipeFirstContestant = string(tiers.Heuristic) + "-" + VariantKillWipeFirst
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -2879,6 +2888,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-nocombatdoom` (#7099) is one too.
 // `heuristic-wholesagas` (#6719) is one too.
 // `heuristic-drawspasthorizon` (#7124) is one too.
+// `heuristic-killwipefirst` (#6610) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -3465,6 +3475,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWholeSagas}, nil
 	case DrawsPastHorizonContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawsPastHorizon}, nil
+	case KillWipeFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillWipeFirst}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -4064,7 +4076,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCopyRetargets:
 		return true
-	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon:
+	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -5645,6 +5657,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDrawsPastHorizon:
 		h := heuristic.DefaultConfig()
 		h.DrawsKeepHorizon = false
+		opt.Heuristic = &h
+	case VariantKillWipeFirst:
+		h := heuristic.DefaultConfig()
+		h.KillWipeLast = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

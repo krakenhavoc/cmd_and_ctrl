@@ -1291,6 +1291,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepsfreesaves`.
 	SweepSeesFreeSaves bool
+	// KillWipeLast casts a kill line's sweep of the bot's own creatures
+	// after its other spells, and counts no cast payoff of a creature it
+	// removes for a spell after it (lethal_search.go, #6610: closeout1's
+	// seed 124402, "Damnation, then Austere Command" counted Y'shtola's
+	// trigger for both, and Damnation killed Y'shtola first). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-killwipefirst`.
+	KillWipeLast bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -3575,6 +3583,8 @@ func DefaultConfig() Config {
 		// #7123: Selfless Spirit keeps its controller's board through
 		// the bot's wipe.
 		SweepSeesFreeSaves: true,
+		// #6610: a kill line's own wipe goes last.
+		KillWipeLast: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
 		// #6724: and the land drop goes before a kill line's cast.
@@ -4475,6 +4485,7 @@ func BaselineConfig() Config {
 	c.KillCountsRemovalLife = false
 	c.SweepAfterKill = false
 	c.SweepSeesFreeSaves = false
+	c.KillWipeLast = false
 	c.DevelopAfterKill = false
 	c.LandBeforeKill = false
 	c.DeadAnywayAttacks = false
