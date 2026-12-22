@@ -3259,6 +3259,12 @@ func fullerSibling(sources []tapSource, order []int, eligible func(int) bool, pi
 // swap a source for a better-fitting one; across groups the order stands,
 // so no fit preference can reach for a Treasure to save a Sol Ring's
 // spare mana.
+//
+// tap18 (#7358): and restricted mana this cast may spend (#3874), which
+// the order ranks first (ADR 0040 §4). Without it the fit traded Mishra's
+// Workshop's artifact-only {C}{C}{C} for Sol Ring for a {2} artifact, to
+// float nothing, and left the Workshop that pays only for artifacts
+// (Prismatic Lens, seed 88209 r15).
 func sameGenericGroup(a, b tapSource) bool {
 	return a.Wanted == b.Wanted &&
 		a.FreeOncePerTurn == b.FreeOncePerTurn &&
@@ -3271,6 +3277,7 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.Frozen == b.Frozen &&
 		a.RiderRank == b.RiderRank &&
 		a.ReadsColor == b.ReadsColor &&
+		a.Restricted == b.Restricted &&
 		a.HandDemand == b.HandDemand &&
 		a.Keep == b.Keep &&
 		a.Doomed == b.Doomed

@@ -1636,3 +1636,24 @@ no colour for anyone else; nothing on the wire changes.
 **Cards.** Victory Chimes and Valleymaker (Full). Tests: `game/mana_chosen_player_fixed_test.go` (the chosen
 opponent's pool, choosing yourself, refusals before payment, never auto-tapped) and the two cards' tests under
 `cards/effects/tests/u/`.
+
+## Amendment 2026-12-22 — the overshoot fit keeps restricted mana first (#7358)
+
+**The gap.** §4's restricted-first rule reaches the generic recruit as `cmpGenericAbove`'s last key (#3874), so Mishra's
+Workshop ({C}{C}{C}, artifact spells only) is the first pick for a {2} artifact. #3604's overshoot fit then swaps a pick
+that makes more than the deficit for one that fits, among candidates `sameGenericGroup` calls interchangeable, and that
+test compared every key above the colour tier except `Restricted`. So Prismatic Lens {2} (tap18, seed 88209 r15) tapped
+Sol Ring beside an untapped Workshop: the mana that pays for any spell was spent, and the mana that pays only for
+artifacts was kept.
+
+**The change.** `sameGenericGroup` also compares `Restricted`. The fit no longer trades restricted mana the cast may
+spend for unrestricted mana; the Workshop pays, and its spare {C} floats and empties as restricted mana does. Between
+two plain sources the fit is unchanged (Sol Ring beside an Island for a lone {1} still taps the Island), and a spell the
+restriction does not admit never sees the Workshop as a candidate.
+
+**Bounds.** Ordering only: the same candidates, the same payability, no wire, snapshot or Config change. It needs the
+held-cards judge to leave restricted mana out of mana left (#7325's fix): without that the judge reads the untapped
+Workshop as three mana left and its climb puts Sol Ring back. Tests: `game/autotap_tap18_test.go`
+(`TestAutoTapSpendsMishrasWorkshopNotSolRingForAnArtifact` fails with the key removed;
+`TestAutoTapLeavesMishrasWorkshopForANonArtifact` and `TestAutoTapStillPaysALoneGenericWithAnIslandBesideSolRing` are
+the guards).
