@@ -398,6 +398,15 @@ type Config struct {
 	// draw (declared_life.go, #7117). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-lifeproxystack`.
 	DeclaredRowsPayLife bool
+	// RiderRowsPayLife counts an activated row whose purpose declares a
+	// rider (scry, populate, proliferate, ...) and nothing else priced as
+	// declared for DeclaredRowsPayLife: the rider is what the life buys, so
+	// the life is a cost, not the LifePayoff proxy (#7187, declared_life.go).
+	// Staff of Compleation's "{T}, Pay 3 life: Proliferate." with no counter
+	// on the table was +1.19, all of it the proxy for the life. Needs
+	// DeclaredRowsPayLife and PriceRiders. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-riderlifeproxy`.
+	RiderRowsPayLife bool
 	// PriceThreatens prices a clause that gains control of its pick until end
 	// of turn, untaps it and gives it haste by the swing the pick adds to the
 	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
@@ -4270,6 +4279,8 @@ func DefaultConfig() Config {
 		MillsKeepLibrary: true,
 		// #7117: a declared row's life is a cost, not a second payoff.
 		DeclaredRowsPayLife: true,
+		// #7187: so is a rider row's.
+		RiderRowsPayLife: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
@@ -5059,6 +5070,7 @@ func BaselineConfig() Config {
 	c.HoldCommanderShields = false
 	c.MillsKeepLibrary = false
 	c.DeclaredRowsPayLife = false
+	c.RiderRowsPayLife = false
 	c.PriceThreatens = false
 	c.PriceReplacedValue = false
 	c.PriceFreeActivations = false

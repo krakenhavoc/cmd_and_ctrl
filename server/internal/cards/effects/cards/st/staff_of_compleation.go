@@ -51,14 +51,19 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "{T}, Pay 1 life: Destroy target permanent you own.",
-				Cost:    effects.Plus(effects.TapCost(), effects.PayLife(1)),
-				Targets: effects.TargetPermanent("target permanent you own", effects.YouOwn()),
+				Label: "{T}, Pay 1 life: Destroy target permanent you own.",
+				Cost:  effects.Plus(effects.TapCost(), effects.PayLife(1)),
+				// #7187: the clause destroys what it picks, so a pick of the
+				// bot's own land is priced at the land (harmful_target.go),
+				// not as a pump of it.
+				Targets: effects.Harmful(effects.TargetPermanent("target permanent you own", effects.YouOwn())),
 				Effect:  effects.DestroyFirstLegalCardTarget,
 			},
 			{
-				Label:   "{T}, Pay 3 life: Proliferate.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Label: "{T}, Pay 3 life: Proliferate.",
+				// #7187: the proliferate is declared as a rider (#7041), so
+				// with nothing to proliferate the row buys nothing.
+				Purpose: game.Purpose{Answers: game.AnswerPump, Proliferate: 1},
 				Cost:    effects.Plus(effects.TapCost(), effects.PayLife(3)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.Proliferate{}.Apply(effects.NewContext(g, item))
