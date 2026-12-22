@@ -266,7 +266,33 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			}
 		}
 	}
-	if !tapsKeep && len(under) == 0 && !idle && len(bigs) == 0 {
+	// tap12 (#7162): the plan taps one-mana sources while a plain source
+	// that makes more stays untapped. With Forsaken Monument out (each
+	// {C} makes another), Hedron Archive's {4} took Urza's Mine, a
+	// Mountain and the Forest where the Mine and a Talisman pay exactly
+	// and leave the Forest for a held {2}{G} (seed 39308). Leaving one
+	// basic out had the planner take the other, so every one-mana
+	// candidate is left out at once.
+	smalls := map[uuid.UUID]bool{}
+	tapsSmall, idleBig := false, false
+	for _, s := range sources {
+		if dearSource(s) {
+			continue
+		}
+		if full, named := excluded[s.CardID]; named && !full {
+			continue
+		}
+		if most[s.CardID] == 1 {
+			smalls[s.CardID] = true
+			tapsSmall = tapsSmall || plan.hasCard(s.CardID)
+		} else if !plan.hasCard(s.CardID) && s.Keep == keepPlain {
+			idleBig = true
+		}
+	}
+	if !tapsSmall || !idleBig {
+		smalls = nil
+	}
+	if !tapsKeep && len(under) == 0 && !idle && len(bigs) == 0 && len(smalls) == 0 {
 		return nil, false
 	}
 	j := &heldJudge{g: g, controller: controller, held: heldCardsFor(g, controller, wish.paidCard()), lands: landDropColors(g, controller), base: excluded,
@@ -395,6 +421,9 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			}
 			try(rest)
 		}
+	}
+	if len(smalls) > 0 {
+		try(smalls)
 	}
 	if samePlan(best, plan) {
 		return nil, false

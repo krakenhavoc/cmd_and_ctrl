@@ -549,6 +549,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit10_test.go`. Dropping the plain retry fails `TestAutoTapFilterLandsNotFundedWhenPlainLandsPay`. `TestAutoTapFilterLandsWithNoKeepSourcePayAsBefore` is the guard.
 
+---
+
+### Amendment 2026-12-22: the #6779 costed plan weighed for the held cards; every one-mana source left out beside an untapped bigger one ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163), [#7162](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7162))
+
+**Why.** tapaudit9 left two worse payments that tapaudit9-1 does not reach. Dig Through Time, {3}{U}{U} after delve (seed 39318), was paid with an Island, Izzet Signet funded by a Mountain, Reliquary Tower and Talisman of Creativity tapped for {C}, where a second Mountain pays the same and leaves the Talisman, which pays either held Lightning Bolt or Swan Song. The first plain plan spent the Talisman's painful {U}, so #6779's retry asked the costed planner with every dear candidate left out and returned its plan unweighed: the Talisman's {C} is not dear, and the costed planner met it before the third Mountain. Hedron Archive {4} beside Forsaken Monument (seed 39308) took Urza's Mine, a Mountain and the Forest, where the Mine and a Talisman, each {C}{C}, pay exactly and leave the Forest for held Vile Redeemer {2}{G}. The first plan was the Mine, the Mountain and a Talisman, five mana; the held cards' climb left the Talisman out and the planner took the Forest, and leaving either basic out had it take the other.
+
+**What changes.** #6779's costed plan gets `betterCostedLocked`, the check the costed fallback's plan already gets (#6988), before it is returned. `fullerPlanLocked` gains one try: when the plan taps a one-mana source while a plain candidate that makes more stays untapped, every candidate that makes one mana (nothing dear, nothing the cast sacrifices) is left out at once. A plan that taps fewer permanents is taken only when it scores better and spends nothing dearer, as for the other tries.
+
+**Never weaker or stronger.** Ordering only, under the bounds of the checks extended: the same cost from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, the affordability probe skips both, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap12_test.go`. Dropping the check on #6779's plan fails `TestAutoTapLeavesATalismanForAHeldCardWhereAMountainPays`; dropping the one-mana try fails `TestAutoTapPaysWithTwoDoubledColorlessSourcesBesideForsakenMonument`. `TestAutoTapTalismanBesideMountainsNothingHeld` and `TestAutoTapPaysFourWithoutForsakenMonument` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

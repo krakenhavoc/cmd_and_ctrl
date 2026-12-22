@@ -537,6 +537,14 @@ func (g *Game) autoTapTopUpMemoLocked(
 			// the payment would fund the cost with it.
 			if spends.dear {
 				if cplan, cok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, cheapSource); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+					// tap12 (#7163): the costed plan is weighed for the
+					// held cards as the fallback's is: it took a
+					// Talisman's {C} where a Mountain pays the same.
+					if !probe {
+						if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
+							cplan = better
+						}
+					}
 					return cplan, cost, true
 				}
 				// tapaudit7 (#7030): one dear candidate is unavoidable, and
