@@ -271,6 +271,12 @@ type answerWindow struct {
 	// row declaring ForcesOpponentsAttack (Bident of Thassa) does
 	// something (forcedAttackWindow).
 	forcedAttack bool
+	// combatPrevent is set when a combat that involves the seat makes
+	// `prevent` match (readCombat), as opposed to an item on the stack
+	// (#7251): the only place a prevention of combat damage alone
+	// (Purpose.PreventsCombatDamageOnly: Fog, Spore Frog,
+	// Arachnogenesis) does anything (CR 510.1).
+	combatPrevent bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -658,7 +664,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 		}
 		if attacked || attacking {
-			w.matched |= savingAnswers | game.AnswerCombatGrant
+			combat := savingAnswers | game.AnswerCombatGrant
 			// #7111 (the owner's decision of 2026-12-21): with nothing on
 			// the stack, nothing of the seat's is in danger from the
 			// combat before blockers are declared, so the kinds that only
@@ -673,8 +679,10 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			// readStack runs first and sets oppItem; an opponent's item
 			// still matches the four kinds here, whatever it does.
 			if !w.oppItem {
-				w.matched &^= beforeBlocksIdle
+				combat &^= beforeBlocksIdle
 			}
+			w.matched |= combat
+			w.combatPrevent = combat.Has(game.AnswerPrevent)
 		}
 		if attacking {
 			w.powerPump = true
@@ -715,6 +723,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
 		}
+		w.combatPrevent = blocking || attacking || unblockedAtYou
 		w.seatFight = seatFight(g, seat)
 	}
 }
@@ -811,7 +820,7 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
-	matched := w.matched
+	matched := w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly)
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
@@ -837,6 +846,23 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		}
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
+}
+
+// combatOnlyPrevent narrows `prevent` in matched for a move whose every
+// prevention is of combat damage (#7251): it matches only where a combat
+// that involves the seat makes `prevent` match (combatPrevent), never
+// from an item on the stack. A fog answers no wipe, removal, edict or
+// burn: combat damage is dealt only in the combat damage step (CR 510.1,
+// 615). Every other kind in matched is left as it is.
+func (w *answerWindow) combatOnlyPrevent(matched game.Answers, combatOnly bool) game.Answers {
+	if !combatOnly {
+		return matched
+	}
+	matched &^= game.AnswerPrevent
+	if w.combatPrevent {
+		matched |= game.AnswerPrevent
+	}
+	return matched
 }
 
 // activeCanAttack reports whether the active player controls a creature
@@ -1002,7 +1028,10 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // draws is whether the announcement draws its controller cards
 // (castDraws): at an opponent's empty end step such a cast matches
 // whatever else it declares (#6965).
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws bool, costIDs ...[]uuid.UUID) *bool {
+//
+// combatOnly is whether every prevention the announcement declares is of
+// combat damage alone (castPreventsCombatOnly, #7251).
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if answers != 0 && answers != game.AnswerValue && givesUpCreature(g, costIDs...) {
 		answers |= game.AnswerSacOutlet
 	}
@@ -1018,5 +1047,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, target
 		now := true
 		return &now
 	}
-	return w.verdict(answers, targetsStack, nil)
+	return w.verdictMatching(w.combatOnlyPrevent(w.matched, combatOnly), answers, targetsStack, nil)
 }

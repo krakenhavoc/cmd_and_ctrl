@@ -13,6 +13,10 @@ import (
 func searchNextUntapped() *heuristic.Policy {
 	off := heuristic.DefaultConfig()
 	off.SearchNextTurnAnyEntry = false
+	// #7184's NextTurnHandLand counts next turn's land drop, and the
+	// Plains in hand casts Tyvar next turn with Command Tower and Temple
+	// Garden, so the Forest's next-turn bonus needs it off too.
+	off.NextTurnHandLand = false
 	return heuristic.NewWithConfig(off)
 }
 

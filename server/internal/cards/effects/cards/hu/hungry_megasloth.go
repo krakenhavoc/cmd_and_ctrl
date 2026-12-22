@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Put a +1/+1 counter on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Effect:  effects.PutCounterOnSelf,
 		}},

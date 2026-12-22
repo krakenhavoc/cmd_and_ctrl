@@ -44,6 +44,7 @@ import (
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
 //     activated row, or a Pump that gives nothing (ADR 0130's
 //     amendment of 2026-10-07);
+//   - PreventsCombatDamageOnly without AnswerPrevent (#7251);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
@@ -358,6 +359,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.Answers != 0 && !answersSlot(slot) && !(slot == PurposeOnTriggered && p.Answers == game.AnswerRemove) {
 		fail("declares Answers off an activated row, the card, a spell's mode or an alternative cost, other than AnswerRemove (an edict) on a triggered one — nothing reads it there (ADR 0142 §2 and its amendment of 2026-10-30, ADR 0009 #3882)")
+	}
+	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
+		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)

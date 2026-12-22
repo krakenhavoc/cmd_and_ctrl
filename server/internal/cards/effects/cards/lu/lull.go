@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d53f4c24-8deb-485a-b03a-945211fdf10d",
 		Name:         "Lull",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsCombatDamageOnly: true},
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

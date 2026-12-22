@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Waterbend {5}: Put a +1/+1 counter on this creature. Activate only during your turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerPump},
+			Purpose:   game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost:      effects.WaterbendCost("{5}"),
 			Condition: effects.DuringYourTurn(),
 			Effect:    effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),

@@ -40,7 +40,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Exhaust — {5}{U}{U}: Put three +1/+1 counters on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 3},
 			Exhaust: true,
 			Cost:    effects.ManaCost("{5}{U}{U}"),
 			Effect:  effects.PlusOneCountersOnThis(3),

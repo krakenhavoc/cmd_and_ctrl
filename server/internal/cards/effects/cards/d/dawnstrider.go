@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, {T}, Discard a card: Prevent all combat damage that would be dealt this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsCombatDamageOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.TapCost(), effects.DiscardACard()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventAllCombatDamageThisTurn{Label: "Dawnstrider: prevent combat damage"}.Apply(effects.NewContext(g, item))

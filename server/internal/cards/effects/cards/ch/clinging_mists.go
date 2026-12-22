@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9be48462-2ec0-4d28-9977-f0232e8a1333",
 		Name:         "Clinging Mists",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsCombatDamageOnly: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{Label: "Clinging Mists: prevent combat damage"}).Apply(ctx); err != nil {

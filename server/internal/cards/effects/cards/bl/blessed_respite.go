@@ -22,7 +22,7 @@ func init() {
 		Name:         "Blessed Respite",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsCombatDamageOnly: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) > 0 && item.Targets[0].Kind == game.TargetPlayer && ctx.IsTargetLegal(item.Targets[0]) {
 				if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, item.Targets[0].ID); err != nil {

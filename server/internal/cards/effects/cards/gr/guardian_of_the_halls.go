@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{G}{G}: Put three +1/+1 counters on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 3},
 			Cost:    effects.ManaCost("{5}{G}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {
