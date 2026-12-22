@@ -4882,6 +4882,7 @@ opponent.
 | `life_equal_to_power` | the target's controller gains life equal to the target's power, counted at resolution | Swords to Plowshares |
 | `lands` | land cards the target's controller may put onto the battlefield | Path to Exile, Assassin's Trophy 1 |
 | `lands_untapped` | how many of those enter untapped | Assassin's Trophy 1 |
+| `face_down` | face-down 2/2 creatures the target's controller puts onto the battlefield (a manifest, a manifest dread; [#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724)) | Reality Shift, Unwanted Remake 1 |
 
 Every amount but `slot` is omitted when zero, and `targets` is absent
 when there are none. A clause with no entry says nothing about its

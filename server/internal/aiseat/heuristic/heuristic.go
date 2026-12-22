@@ -1325,6 +1325,13 @@ type Config struct {
 	// (lethal_search.go, #7059, #7062). On in DefaultConfig; off in
 	// BaselineConfig.
 	KillCountsRemovalLife bool
+	// KillCountsFaceDown keeps a blocker in the kill search's count when
+	// its removal hands its controller a face-down 2/2 (Returns.FaceDown:
+	// Reality Shift's manifest, Unwanted Remake's manifest dread), as
+	// Pongify's Ape already is (lethal_search.go, #6724,
+	// judged-554ab998-1244-s0). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nofacedownblocker`.
+	KillCountsFaceDown bool
 	// SweepAfterKill keeps a sweep for the second main phase when the
 	// bot's all-in swing already kills a seat this turn and the sweep's
 	// line kills no more (sweep_after_kill.go, #6724). On in
@@ -3673,6 +3680,8 @@ func DefaultConfig() Config {
 		// #6699: removing a blocker opens a kill.
 		KillRemovesBlockers:   true,
 		KillCountsRemovalLife: true,
+		// #6724: Reality Shift's manifest blocks in its place.
+		KillCountsFaceDown: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
 		// #7123: Selfless Spirit keeps its controller's board through
@@ -4606,6 +4615,7 @@ func BaselineConfig() Config {
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
+	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false

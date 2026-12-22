@@ -659,6 +659,9 @@ type TargetReturnView struct {
 	LifeEqualToPower bool `json:"life_equal_to_power,omitempty"`
 	Lands            int  `json:"lands,omitempty"`
 	LandsUntapped    int  `json:"lands_untapped,omitempty"`
+	// FaceDown is the face-down 2/2 creatures the target's controller
+	// puts onto the battlefield (a manifest, a manifest dread), #6724.
+	FaceDown int `json:"face_down,omitempty"`
 }
 
 // SavesView is game.Saves on the wire: the class of its controller's
@@ -1058,6 +1061,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				out[i].Returns = &TargetReturnView{
 					CreatureTokens: r.CreatureTokens, TokenPower: r.TokenPower, TokenToughness: r.TokenToughness,
 					LifeEqualToPower: r.LifeEqualToPower, Lands: r.Lands, LandsUntapped: r.LandsUntapped,
+					FaceDown: r.FaceDown,
 				}
 			}
 		}
