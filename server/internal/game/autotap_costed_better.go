@@ -767,24 +767,41 @@ func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 			if full, named := excluded[e.CardID]; named && !full {
 				continue // the cast sacrifices it (ADR 0135 §4)
 			}
-			ex := make(map[uuid.UUID]bool, len(curEx)+1)
-			for id, full := range curEx {
-				ex[id] = full
+			// tap14 (#7238): the dear permanent is also left out together
+			// with every dear candidate the plan leaves untapped, so the
+			// costed planner funds the chain from the plan's own sources.
+			// With four Treasures out, leaving out Mana Confluence had the
+			// planner crack another Treasure for Darkwater Catacombs' {1}
+			// rather than chain the Catacombs' {U} into Dimir Signet, which
+			// spends no more dear candidates (Consult the Necrosages, seed
+			// 47402 r11); City of Brass and Sungrass Prairie beside three
+			// Treasures likewise (Atraxa, seed 45909 r17).
+			outs := [][]uuid.UUID{{e.CardID}}
+			if spare := unplannedDear(cur, all, curEx); len(spare) > 0 {
+				outs = append(outs, append([]uuid.UUID{e.CardID}, spare...))
 			}
-			ex[e.CardID] = true
-			alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
-			if !ok {
-				continue
-			}
-			sc, th := j.judge(alt, all)
-			if !(th.dear < curThrift.dear && th.pain <= curThrift.pain && th.energy <= curThrift.energy &&
-				th.frozen <= curThrift.frozen && th.wanted >= curThrift.wanted && th.reads >= curThrift.reads &&
-				th.rider <= curThrift.rider && sc.payable >= curScore.payable) {
-				continue
-			}
-			last := lastResorts(alt)
-			if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
-				best, bestThrift, bestScore, bestLast, bestEx = alt, th, sc, last, ex
+			for _, out := range outs {
+				ex := make(map[uuid.UUID]bool, len(curEx)+len(out))
+				for id, full := range curEx {
+					ex[id] = full
+				}
+				for _, id := range out {
+					ex[id] = true
+				}
+				alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
+				if !ok {
+					continue
+				}
+				sc, th := j.judge(alt, all)
+				if !(th.dear < curThrift.dear && th.pain <= curThrift.pain && th.energy <= curThrift.energy &&
+					th.frozen <= curThrift.frozen && th.wanted >= curThrift.wanted && th.reads >= curThrift.reads &&
+					th.rider <= curThrift.rider && sc.payable >= curScore.payable) {
+					continue
+				}
+				last := lastResorts(alt)
+				if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
+					best, bestThrift, bestScore, bestLast, bestEx = alt, th, sc, last, ex
+				}
 			}
 		}
 		if best == nil || bestLast > lastResorts(cur) {
@@ -796,6 +813,33 @@ func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		return nil, false
 	}
 	return taken, true
+}
+
+// unplannedDear is the permanents `plan` does not tap whose every
+// candidate is dear (dearSource: a Treasure, City of Brass, Mana
+// Confluence), and that are not already left out. A painland, whose {C}
+// costs nothing, is not among them, nor is a permanent the cast
+// sacrifices (ADR 0135 §4).
+func unplannedDear(plan tapPlan, sources []tapSource, excluded map[uuid.UUID]bool) []uuid.UUID {
+	cheap := map[uuid.UUID]bool{}
+	for _, s := range sources {
+		if !dearSource(s) {
+			cheap[s.CardID] = true
+		}
+	}
+	var out []uuid.UUID
+	seen := map[uuid.UUID]bool{}
+	for _, s := range sources {
+		if seen[s.CardID] || cheap[s.CardID] || plan.hasCard(s.CardID) {
+			continue
+		}
+		seen[s.CardID] = true
+		if _, named := excluded[s.CardID]; named {
+			continue
+		}
+		out = append(out, s.CardID)
+	}
+	return out
 }
 
 // lessDearFallbackLocked is #6779's and #7030's retries for the costed
