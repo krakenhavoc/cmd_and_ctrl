@@ -1852,6 +1852,14 @@ const VariantShieldLifeOnly = "shieldlifeonly"
 // ShieldLifeOnlyContestant is an arena name only.
 const ShieldLifeOnlyContestant = string(tiers.Heuristic) + "-" + VariantShieldLifeOnly
 
+// VariantMillsFree is today's heuristic taking a "you may mill" and a row
+// that mills its own library whatever the library holds, as before #7175
+// (Config.MillsKeepLibrary false), seated as `heuristic-millsfree`.
+const VariantMillsFree = "millsfree"
+
+// MillsFreeContestant is an arena name only.
+const MillsFreeContestant = string(tiers.Heuristic) + "-" + VariantMillsFree
+
 // VariantLifeProxyStack is today's heuristic adding the life-payment proxy
 // on top of a declared payoff, as before #7117 (Config.DeclaredRowsPayLife
 // false), seated as `heuristic-lifeproxystack`.
@@ -3665,6 +3673,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeSpecials}, nil
 	case ShieldLifeOnlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShieldLifeOnly}, nil
+	case MillsFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantMillsFree}, nil
 	case LifeProxyStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLifeProxyStack}, nil
 	case ThreatenRemovalContestant:
@@ -4520,6 +4530,8 @@ func knownVariant(v string) bool {
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
 		return true
 	case VariantFreeSpecials, VariantShieldLifeOnly, VariantLifeProxyStack:
+		return true
+	case VariantMillsFree:
 		return true
 	case VariantThreatenRemoval:
 		return true
@@ -6394,6 +6406,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantShieldLifeOnly:
 		h := heuristic.DefaultConfig()
 		h.HoldCommanderShields = false
+		opt.Heuristic = &h
+	case VariantMillsFree:
+		h := heuristic.DefaultConfig()
+		h.MillsKeepLibrary = false
 		opt.Heuristic = &h
 	case VariantLifeProxyStack:
 		h := heuristic.DefaultConfig()

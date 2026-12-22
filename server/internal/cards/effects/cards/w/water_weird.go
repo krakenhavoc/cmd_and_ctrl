@@ -39,7 +39,7 @@ func init() {
 				if !ok {
 					return nil
 				}
-				return effects.MayChoice{Question: "Water Weird — mill a card?", Then: waterWeirdMill}.Apply(ctx)
+				return effects.MayChoice{Question: "Water Weird — mill a card?", Then: waterWeirdMill, Mills: 1}.Apply(ctx)
 			}),
 		},
 		Activated: []effects.ActivatedAbility{effects.ThisGetsRow("{1}{U}", 1, -1, "Water Weird")},

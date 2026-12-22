@@ -118,6 +118,13 @@ type MayChoice struct {
 	// which is what "you may draw" and "each player may draw" mean.
 	Drawer uuid.UUID
 
+	// Mills, when above zero, says the YES branch mills that many cards
+	// from the chooser's own library (Cemetery Tampering's "you may mill
+	// three cards"). It changes nothing the answer does: the prompt
+	// carries it (PendingChoice.AcceptMills, #7175) so a policy can
+	// refuse a mill its library can't spare.
+	Mills int
+
 	// Then is the answer, a REGISTERED one (MayAnswer, MayYes, MayYesNo,
 	// #4264), and Carry the plain data it is handed: the prompt holds no
 	// closure, so a table waiting on it is a restore point. It runs with
@@ -219,12 +226,15 @@ func (m MayChoice) Apply(ctx *Context) error {
 	}
 	// #6920: the prompt says how many cards a yes draws, when the
 	// chooser is the one who draws them.
+	// #7175: and how many a yes mills from the chooser's library.
+	acceptMills := max(m.Mills, 0)
 	acceptDraws := 0
 	if m.Draws > 0 && (m.Drawer == uuid.Nil || m.Drawer == chooser) {
 		acceptDraws = m.Draws
 	}
 	_, err := ctx.Game.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
 		AcceptDraws:     acceptDraws,
+		AcceptMills:     acceptMills,
 		Chooser:         chooser,
 		Source:          ctx.Source(),
 		Question:        m.Question,

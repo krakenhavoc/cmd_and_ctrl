@@ -82,6 +82,9 @@ type PurposeView struct {
 	// UntapsLands: an activated row that untaps every land its
 	// controller controls (#6713, Beledros Witherbloom).
 	UntapsLands bool `json:"untaps_lands,omitempty"`
+	// SelfMills: an activated row whose effect mills its controller's own
+	// library that many cards (#7175, Skola Grovedancer).
+	SelfMills int `json:"self_mills,omitempty"`
 	// ShieldsController: a flash permanent that keeps combat damage from
 	// killing its controller the turn it enters (#7116, Selfless Squire),
 	// or a spell that does and declares more than a fog (#7169, Take the
@@ -548,6 +551,8 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// A row's self-mill is cards the library loses, not a payoff (#7175).
+	q.SelfMills = 0
 	// A strip of the opponents' protection only opens the way (#7112).
 	q.StripsProtection = false
 	// Nor does a shield on a creature price its body (#7116).
@@ -929,6 +934,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
+		SelfMills:                   p.SelfMills,
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,

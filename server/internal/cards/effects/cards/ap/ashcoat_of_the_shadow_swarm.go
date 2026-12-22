@@ -48,6 +48,7 @@ func init() {
 					return effects.MayChoice{
 						Question: "Ashcoat of the Shadow Swarm — mill four cards?",
 						Then:     ashcoatMill,
+						Mills:    4,
 					}.Apply(ctx)
 				}),
 		},

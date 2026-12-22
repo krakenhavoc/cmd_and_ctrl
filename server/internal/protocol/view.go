@@ -956,6 +956,11 @@ type PendingChoiceView struct {
 	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
 	// an opponent's per-draw punisher. Absent when none is declared.
 	AcceptDraws int `json:"accept_draws,omitempty"`
+	// AcceptMills is how many cards a "yes" mills from the chooser's own
+	// library, on a "you may mill" confirm (#7175: Cemetery Tampering's
+	// upkeep). A hint: a bot refuses a mill its library can't spare.
+	// Absent when none is declared.
+	AcceptMills int `json:"accept_mills,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -12613,6 +12618,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// #6920: a "you may draw" says how many it draws.
 		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt {
 			v.AcceptDraws = c.AcceptDraws
+		}
+		// #7175: a "you may mill" says how many it mills.
+		if c.Kind == game.PendingChoiceConfirm {
+			v.AcceptMills = c.AcceptMills
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

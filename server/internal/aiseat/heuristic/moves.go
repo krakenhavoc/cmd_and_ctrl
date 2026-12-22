@@ -70,6 +70,10 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	v += p.lifeGainSaveValue(st, m)
 	// #7116 (commander_shield.go): so is a flash shield.
 	v += p.flashShieldValue(st, m)
+	// #7175 (self_mill.go): a row that mills the bot's own library short.
+	if p.selfMillShort(st, st.activationSelfMills(m)) {
+		return millCostDeclined, "its mill would leave the library too short (#7175)"
+	}
 	if m.Cost == nil {
 		return v, reason
 	}

@@ -115,6 +115,11 @@ type Purpose struct {
 	// Untap all lands you control". What it buys is the mana those lands
 	// make again this turn, so a reader prices it by what that mana casts.
 	UntapsLands bool
+	// SelfMills is set on an activated row whose effect mills its
+	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
+	// card." 1. Not a payoff, but cards the library loses, which a nearly
+	// empty library cannot spare. A mill paid as a cost is MoveCost.Mill.
+	SelfMills int
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
 	// Selfless Squire's "prevent all damage that would be dealt to you
@@ -1817,6 +1822,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDrawsX:            p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
+		SelfMills:                   p.SelfMills + o.SelfMills,
 		ShieldsController:           p.ShieldsController || o.ShieldsController,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,

@@ -385,6 +385,13 @@ type Config struct {
 	// (commander_shield.go, #7116). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-shieldlifeonly`.
 	HoldCommanderShields bool
+	// MillsKeepLibrary refuses an optional mill of the bot's own library, a
+	// "you may mill" confirm (PendingChoiceView.AcceptMills) or a row whose
+	// effect mills it (Purpose.SelfMills), that would leave the library
+	// under the floor a mill cost keeps. Off, both are taken whatever the
+	// library holds (self_mill.go, #7175). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-millsfree`.
+	MillsKeepLibrary bool
 	// DeclaredRowsPayLife charges the life an activated row costs when the
 	// row's purpose already prices what it does, at the life the opposing
 	// board leaves. Off, the LifePayoff proxy is added on top of a declared
@@ -4251,6 +4258,8 @@ func DefaultConfig() Config {
 		// #7116: a shield is held against commander damage, and may be a flash
 		// creature.
 		HoldCommanderShields: true,
+		// #7175: an optional self-mill keeps the library's floor.
+		MillsKeepLibrary: true,
 		// #7117: a declared row's life is a cost, not a second payoff.
 		DeclaredRowsPayLife: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
@@ -5039,6 +5048,7 @@ func BaselineConfig() Config {
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.HoldCommanderShields = false
+	c.MillsKeepLibrary = false
 	c.DeclaredRowsPayLife = false
 	c.PriceThreatens = false
 	c.PriceReplacedValue = false

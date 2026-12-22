@@ -30,6 +30,7 @@ func init() {
 				return effects.MayChoice{
 					Question: "Another Chance — mill two cards?",
 					Then:     anotherChanceMill,
+					Mills:    2,
 				}.Apply(ctx)
 			}
 			return anotherChanceReturn(ctx)
