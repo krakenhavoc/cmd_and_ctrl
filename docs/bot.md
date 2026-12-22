@@ -2205,7 +2205,14 @@ is read as such damage (#7267). A count of the controller's own
 graveyard (Graveblade Marauder's "creature cards in your graveyard")
 resolves before a trigger that takes a card out of it (Archpriest of
 Shadows' "return target creature card from your graveyard"), unless that
-trigger mills first (#7268).
+trigger mills first (#7268). An upkeep "sacrifice this creature unless
+you exile the top creature card of your graveyard" (Barrow Ghoul, Anurid
+Scavenger) is such a take, not a feeder, and a count that is a condition
+checked as it resolves (Oversold Cemetery's "four or more creature cards
+in your graveyard") goes before it even though it takes a card itself
+(#7288). "Draw a card for each graveyard with seven or more cards in it"
+counts graveyards, so a mill goes first (#7289), and a discard of the
+controller's own card (a loot) feeds their graveyard (#7290).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
