@@ -24,6 +24,10 @@ import (
 // rest under the library in a random order; with no hit the whole library
 // goes under. "Elf" and "Elemental" are words of Nissa's text (CR 612.2).
 //
+// The landfall row declares its one mana (game.LandfallPayoff{Mana: 1},
+// #6765), as Lotus Cobra's does: the bot casts Nissa before the turn's land
+// drop so the land pays for itself twice. The reveal is not declared.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -31,7 +35,7 @@ func init() {
 		Name:         "Nissa, Resurgent Animist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall(nissaResurgentAnimistLabel, nissaResurgentAnimistResolve),
+			effects.LandfallPaying(nissaResurgentAnimistLabel, game.LandfallPayoff{Mana: 1}, nissaResurgentAnimistResolve),
 		},
 	})
 }

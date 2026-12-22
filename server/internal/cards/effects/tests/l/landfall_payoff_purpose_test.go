@@ -24,6 +24,7 @@ func TestLandfallPayoffDeclarations(t *testing.T) {
 		{"2d3e6549-6cc6-434f-a189-ba3b55e64c34", "Rampaging Baloths", game.LandfallPayoff{Tokens: 1}},
 		{"46779609-4fa7-4fd2-b5b4-7d4d749339e6", "Courser of Kruphix", game.LandfallPayoff{LifeGain: 1}},
 		{"579225b5-50e2-4891-8871-0bf6dbc07e33", "Omnath, Locus of the Void", game.LandfallPayoff{Mana: 2}},
+		{"c1fc5923-c3cd-448a-98d1-c154661c2812", "Nissa, Resurgent Animist", game.LandfallPayoff{Mana: 1}},
 		{"cb0eb84d-b41b-4147-aa7c-089b7fabd835", "Undergrowth Champion", game.LandfallPayoff{Counters: 1}},
 		{"be6cab52-b3ae-46a2-a581-2468a49bff25", "Architect of the Untamed", game.LandfallPayoff{Energy: 1}},
 		{"65385311-1158-4e94-892a-683997706ca8", "Sabotender", game.LandfallPayoff{DamageEachOpponent: 1}},

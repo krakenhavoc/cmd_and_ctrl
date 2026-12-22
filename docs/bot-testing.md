@@ -10245,3 +10245,14 @@ games cannot tell; the change is kept for the clear mistakes it removes:
 `TestLandfallPayoffFirstBySpend` and
 `TestLandfallManaPayoffFirstCountsItsOwnMana` fail with their switch
 off.
+
+**Nissa, Resurgent Animist's landfall mana** (`feat/bot-r11-lands7-2`,
+#7135). Her landfall row now declares `LandfallPayoff{Mana: 1}`, as Lotus
+Cobra's does, so `LandfallPayoffFirst` casts her before the land. The
+audit's four Nissa windows (jund-landfall seeds 142400 round 4 and 142413
+rounds 7, 8 and 9), replayed with the declaration added to their views,
+all take the judge's pick. It is a catalog declaration, read only through
+the switches above. Against the pin on the wide jund-landfall table,
+seeds 145000–145011, 24 games: 14 / 23 decided (60.9%, 40.8–77.8, Elo
++77) with it and the same without it; 20 of 24 games the same winner and
+turn, two flips each way. Suite 1076 / 1233 both ways.
