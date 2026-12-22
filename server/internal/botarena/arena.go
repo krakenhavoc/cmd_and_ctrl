@@ -562,6 +562,15 @@ const VariantHideawaySearch = "hideawaysearch"
 // HideawaySearchContestant is an arena name only.
 const HideawaySearchContestant = string(tiers.Heuristic) + "-" + VariantHideawaySearch
 
+// VariantFogIgnoresCantCast counts a held Fog stamped `cant_cast` as one
+// the bot can cast, so it skips the chump the Fog would make needless, as
+// before #3615 judged25's Config.HeldFogReadsCantCast, seated as
+// `heuristic-fogignorescantcast`.
+const VariantFogIgnoresCantCast = "fogignorescantcast"
+
+// FogIgnoresCantCastContestant is an arena name only.
+const FogIgnoresCantCastContestant = string(tiers.Heuristic) + "-" + VariantFogIgnoresCantCast
+
 // VariantExilePutFlat prices a pick that puts an own exiled card onto
 // the battlefield (Winter, Cynical Opportunist) at choose_cards' flat
 // price, as before #3615 judged21's Config.PriceExilePuts, seated as
@@ -3384,6 +3393,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHideawaySearch}, nil
 	case ExilePutFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
+	case FogIgnoresCantCastContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFogIgnoresCantCast}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4197,7 +4208,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFogIgnoresCantCast:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6323,6 +6334,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantExilePutFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceExilePuts = false
+		opt.Heuristic = &h
+	case VariantFogIgnoresCantCast:
+		h := heuristic.DefaultConfig()
+		h.HeldFogReadsCantCast = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
