@@ -245,8 +245,18 @@ func TestAutoAnswerAlwaysPaysFromRealManaOrAsks(t *testing.T) {
 		t.Fatal(err)
 	}
 	payer.ManaPool = nil
+	// A Signet: auto-pay can't cover the tax with it alone, and because
+	// it is a mana source the prompt is asked rather than declined for
+	// the player (#6804).
+	withCatalogHook(t, func(oracleID string) []ManaAbilityShape {
+		if oracleID == "zz-signet" {
+			return []ManaAbilityShape{{TapCost: true, ManaCost: "{1}", Produced: "{W}{U}", Label: "{1}, {T}: Add {W}{U}"}}
+		}
+		return nil
+	})
+	pushBattlefieldForTest(g, payer.ID, "Signet", "Artifact", "zz-signet")
 	if _, _, ok := g.NextAutoAnswer(); ok {
-		t.Fatal("Always pay answered a tax nothing can pay")
+		t.Fatal("Always pay answered a tax auto-pay can't cover")
 	}
 	if tax.AskedByHand != AskedByHandNoMana {
 		t.Fatalf("AskedByHand = %q, want %q", tax.AskedByHand, AskedByHandNoMana)

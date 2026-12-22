@@ -1,0 +1,150 @@
+package game
+
+import "github.com/google/uuid"
+
+// auto_answer_cant_pay.go — a pay-unless its chooser can't pay is not
+// asked (#6804, ADR 0127's 2026-12-22 amendment).
+//
+// "Pay {1}?" with every land tapped has one answer: a player can't pay a
+// cost without the resources to pay it fully (CR 118.3), and "[do
+// something] unless you pay" then does the something (CR 118.12a). The
+// room gives that answer for them, through ADR 0127's machinery: a commit
+// of its own, a free undo that asks the prompt by hand, and a log line
+// marked "(automatic)".
+//
+// The test is a proof, not the payment planner's opinion. A player may
+// activate mana abilities while a payment is asked for (CR 605.3a),
+// including ones the auto-tapper never plans: a sacrifice outlet, a
+// Signet, a Spirit Guide in hand. So the prompt is skipped only when the
+// mana that player could possibly have is counted and is short.
+
+// autoAnswerCantPay is the rule an unpayable pay-unless is answered with:
+// decline. It is read from the board, not filed under a key, so it is
+// never Valid and set_auto_answers cannot set it.
+const autoAnswerCantPay AutoAnswer = "cant_pay"
+
+// AutoAnswerCallCantPay is Event.Call for that answer: the player didn't
+// pay because they couldn't.
+const AutoAnswerCallCantPay = "cant_pay"
+
+// cantPayPromptLocked reports whether c is a pay-unless the room declines
+// because its chooser can't possibly pay it. The chooser is a human seat
+// still in the game that no one else controls (ADR 0167 §4), no loop
+// notice is up (ADR 0127 §7), and the prompt is not asked by hand. A seat
+// that owes another answer than a pay-unless or a yes/no is asked, since
+// that answer may be the colour of mana on its way. Caller must hold g.mu.
+func (g *Game) cantPayPromptLocked(c *PendingChoice) bool {
+	if c == nil || c.Kind != PendingChoicePayUnless || c.AskedByHand != "" || g.LoopNotice != nil {
+		return false
+	}
+	p := g.playerByIDLocked(c.Chooser)
+	if p == nil || p.Eliminated || p.IsBot || g.ControllerOfPlayerLocked(p.ID) != p.ID {
+		return false
+	}
+	f := payUnlessFrameOf(c)
+	if f == nil || f.action != nil || !f.tap.Empty() {
+		return false
+	}
+	for _, o := range g.PendingChoices {
+		if o != nil && o.Chooser == p.ID && o.Kind != PendingChoicePayUnless && o.Kind != PendingChoiceConfirm {
+			return false
+		}
+	}
+	return g.provablyShortOfManaLocked(p, f.cost)
+}
+
+// provablyShortOfManaLocked reports whether p has less mana than cost
+// charges, counting everything they could possibly make: each token
+// floating, whatever it may be spent on, and the most each untapped
+// source could add. It answers false, "can't tell", for a cost that isn't
+// a fixed amount of mana and whenever any mana ability p might activate
+// is one the count doesn't cover (possibleManaLocked). A colour p can't
+// make is not counted as short either. Caller must hold g.mu.
+func (g *Game) provablyShortOfManaLocked(p *Player, cost ParsedCost) bool {
+	if cost.XSlots != 0 || cost.VarSlots != 0 || cost.LandDrops != 0 ||
+		g.LifeGrantedCostForEffect(p.ID, cost).PhyrexianSymbols() > 0 {
+		return false
+	}
+	need := cost.totalManaWithX(0)
+	if len(p.ManaPool) >= need {
+		return false
+	}
+	most, known := g.possibleManaLocked(p)
+	return known && len(p.ManaPool)+most < need
+}
+
+// possibleManaLocked is the most mana p's untapped sources could add, and
+// whether that is known. A source is counted when its ability is one the
+// auto-tapper plans and costs {T}, so it is used once. Any other mana
+// ability p might activate makes the answer unknown: one that owes mana
+// or a choice (a Signet, a sacrifice outlet), one with no {T}, one in the
+// hand or graveyard, one of another player's permanents, one a player or
+// emblem has, and one the catalog hasn't automated. So does anything that
+// changes how much a counted source adds. Caller must hold g.mu.
+func (g *Game) possibleManaLocked(p *Player) (most int, known bool) {
+	if len(g.PlayerManaAbilitiesLocked(p.ID)) > 0 {
+		return 0, false
+	}
+	for _, pile := range []struct {
+		zone  *Zone
+		where ZoneKind
+	}{{p.Hand, ZoneHand}, {p.Graveyard, ZoneGraveyard}} {
+		if pile.zone == nil {
+			continue
+		}
+		for i := range pile.zone.Cards {
+			for _, ab := range ManaAbilitiesOf(&pile.zone.Cards[i]) {
+				if ManaAbilityFunctionsFromZone(ab, pile.where) {
+					return 0, false
+				}
+			}
+		}
+	}
+	if g.Battlefield == nil {
+		return 0, true
+	}
+	type rowID struct {
+		card uuid.UUID
+		ref  string
+	}
+	planned := map[rowID]int{}
+	for _, s := range gatherTapSources(g, p.ID, nil, 0) {
+		id := rowID{s.CardID, s.Ref}
+		planned[id] = max(planned[id], len(s.Slots))
+	}
+	foreignUnautomated := false
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != p.ID {
+			if g.MayReachManaAcrossLocked(p.ID, *c) {
+				return 0, false
+			}
+			foreignUnautomated = foreignUnautomated || MayMakeManaUnautomatedOf(c)
+			continue
+		}
+		if MayMakeManaUnautomatedOf(c) {
+			return 0, false
+		}
+		rows, origins := ManaAbilitiesWithOriginsOf(c)
+		best := 0
+		for j := range rows {
+			ab := &rows[j]
+			if !ManaAbilityFunctionsFromZone(*ab, ZoneBattlefield) ||
+				g.manaSourceTappedOut(c, ab) || g.manaTapBlockedBySicknessLocked(c, ab, p.ID) {
+				continue
+			}
+			n, ok := planned[rowID{c.InstanceID, origins.At(j).Ref}]
+			if !ok || !ab.TapCost {
+				return 0, false
+			}
+			best = max(best, n)
+		}
+		most += best
+	}
+	// Mana Reflection, Mana Flare, or a card the catalog hasn't automated
+	// that might be one: a source p does have may add more than it says.
+	if most > 0 && (foreignUnautomated || g.producesManaReplacementsExistLocked() || g.manaTriggersExistLocked()) {
+		return 0, false
+	}
+	return most, true
+}

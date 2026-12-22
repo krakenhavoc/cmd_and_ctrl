@@ -92,11 +92,49 @@ func TestAutoAnswerRhysticStudyAlwaysPayTapsALand(t *testing.T) {
 	}
 }
 
-func TestAutoAnswerRhysticStudyAlwaysPayWithNothingAsks(t *testing.T) {
+// #6804: with no mana and no way to make any, the tax is declined for the
+// caster with no standing answer set, and the log says why. With a land
+// untapped it is asked.
+func TestAutoAnswerRhysticStudyUnpayableIsDeclined(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	caster := g.Seats[0]
 	tax := rhysticTaxOpen(t, g)
 	caster.ManaPool = nil
+	land := effectstest.PushLandFor(g, caster.ID, "Island", "Basic Land — Island")
+	if n := effectstest.AutoAnswerAll(t, g); n != 0 || tax.AskedByHand != "" {
+		t.Fatalf("answered %d (asked by hand %q) with an Island untapped, want the caster asked", n, tax.AskedByHand)
+	}
+	for i := range g.Battlefield.Cards {
+		if g.Battlefield.Cards[i].InstanceID == land {
+			g.Battlefield.Cards[i].Tapped = true
+		}
+	}
+	if n := effectstest.AutoAnswerAll(t, g); n != 1 {
+		t.Fatalf("answered %d with nothing to pay with, want the tax", n)
+	}
+	if effectstest.LatestChoiceOfKind(g, game.PendingChoicePayUnless) != nil {
+		t.Error("the tax is still open")
+	}
+	if draw := effectstest.LatestChoiceOfKind(g, game.PendingChoiceConfirm); draw == nil || draw.Chooser != g.Seats[1].ID {
+		t.Errorf("Study's controller was not offered the draw: %+v", draw)
+	}
+	logged := false
+	for _, ev := range g.Events {
+		logged = logged || ev.Kind == game.EventAutoAnswer && ev.Call == game.AutoAnswerCallCantPay && ev.Actor == caster.ID
+	}
+	if !logged {
+		t.Error("no cant_pay automatic answer in the log")
+	}
+}
+
+func TestAutoAnswerRhysticStudyAlwaysPayShortOfManaAsks(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	caster := g.Seats[0]
+	tax := rhysticTaxOpen(t, g)
+	caster.ManaPool = nil
+	// Mana auto-pay can't use alone: a Signet owes {1} first (#6804 asks
+	// whenever the player has a source that might pay).
+	effectstest.PushPermanentForTest(g, caster.ID, "Azorius Signet", effectstest.AzoriusSignetOracle, "Artifact")
 	if err := g.SetAutoAnswers(caster.ID, map[string]game.AutoAnswer{tax.AutoAnswerKey: game.AutoAnswerAlways}); err != nil {
 		t.Fatal(err)
 	}
