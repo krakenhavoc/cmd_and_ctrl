@@ -2184,7 +2184,15 @@ before a count of the controller's own graveyard (Demolisher Spawn's
 delirium); a count of all graveyards (Altar of the Goyf) still comes
 after it (#7198). A manifest, a manifest dread or a cloak is a creature
 maker, so it resolves before a team pump (Curator Beastie before
-Salvation Colossus) or a count of creatures (#7199). The
+Salvation Colossus) or a count of creatures (#7199). A loss of half an
+opponent's life (Shredder, Shadow Master's "that player loses half their
+life" after combat damage) resolves before a fixed loss that may reach
+that opponent (Yuriko's "each opponent loses life equal to …", Massacre
+Wurm's "that player loses 2 life"), which would only shrink the half; a
+halving that can reach its controller (Havoc Festival) keeps its place
+(#7232). A sacrifice of tokens only (Satya's "sacrifice the token")
+puts no card in a graveyard, so it isn't put before a count of one
+(#7233). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).

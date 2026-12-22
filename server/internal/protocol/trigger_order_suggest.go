@@ -110,6 +110,11 @@ import (
 // Fandaniel). A manifest makes a creature (#7199: Curator Beastie before
 // Salvation Colossus).
 //
+// A loss of half an opponent's life goes before a fixed loss that may
+// reach that opponent (#7232: Shredder, Shadow Master before Yuriko and
+// Massacre Wurm), and a sacrifice of tokens only feeds no graveyard
+// (#7233: Satya, Aetherflux Genius and Winter).
+//
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
 
@@ -144,9 +149,19 @@ type TriggerTraits struct {
 	// life, rounded up" (3), "you lose half your life, rounded up" (2),
 	// #7197. Such a loss is not counted in LosesLife.
 	LosesLifeShare int
-	ReadsLife      bool
-	CausesDeaths   bool
-	CountsDeaths   bool
+	// HalvesOpponentsLife is a loss of half a player's life, rounded up,
+	// that never reaches its controller: "that player" after "deals
+	// combat damage to a player" (Shredder, Shadow Master; the row's
+	// halves_life), "each opponent", "target opponent". OpponentsLose is
+	// a fixed loss of life or damage that may reach an opponent: "each
+	// opponent loses life equal to …" (Yuriko), Massacre Wurm's "that
+	// player loses 2 life", "3 damage to each opponent". A fixed loss
+	// before the halving only shrinks the share (#7232).
+	HalvesOpponentsLife bool
+	OpponentsLose       bool
+	ReadsLife           bool
+	CausesDeaths        bool
+	CountsDeaths        bool
 	// CopiesTriggers is a trigger that copies its controller's other
 	// triggered abilities on the stack as it resolves (#6862, Ulalek,
 	// Fused Atrocity): it copies only what has not resolved yet.
@@ -452,6 +467,17 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			t.LosesLife = 0
 		}
 	}
+	// #7232: a halving that never reaches its controller, and a
+	// fixed loss that may reach an opponent (seed 270808, turn 6:
+	// Shredder, Shadow Master's half after Yuriko's losses).
+	if m := opponentHalving.FindStringSubmatch(text); m != nil &&
+		(m[1] != "that player" || combatToPlayer.MatchString(strings.ToLower(item.AbilityText))) {
+		t.HalvesOpponentsLife = true
+	}
+	if pu != nil && pu.HalvesLife {
+		t.HalvesOpponentsLife = true
+	}
+	t.OpponentsLose = opponentLoss.MatchString(withoutReminder(text))
 	if has("life total") || has("or more life") || has("or less life") {
 		t.ReadsLife = true
 	}
@@ -481,7 +507,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.CausesDeaths = true
 	}
 	if t.CausesDeaths || has("mill ") || has("mills ") {
-		t.FeedsGraveyard = true
+		// A sacrificed token leaves no card in a graveyard: it ceases to
+		// exist there (CR 111.7, 704.5d). Satya, Aetherflux Genius's
+		// "sacrifice the token unless you pay" is no feeder (#7233,
+		// seed 270209 turns 5 and 6, before Winter, Cynical Opportunist);
+		// the token still dies, so CausesDeaths stays.
+		t.FeedsGraveyard = !sacrificesOnlyTokens(text)
 		t.FeedsOthersGraveyard = othersFeed.MatchString(text) && !ownFeed.MatchString(withoutReminder(text))
 	}
 	if has("cards in your graveyard") || has("cards in all graveyards") || has("cards in graveyards") ||
@@ -574,6 +605,41 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 // life", "you lose half your life". "Each opponent loses half their
 // life" does not include them.
 var lifeShare = regexp.MustCompile(`(each player loses|you lose) (half|a third of|a quarter of) (their|your) life`)
+
+// opponentHalving matches a loss of half a player's life that is an
+// opponent's when "that player" was dealt combat damage (combatToPlayer
+// on the printed condition): Shredder, Shadow Master, Blood Tribute,
+// Betor. Havoc Festival's "that player" is whoever's upkeep it is, its
+// controller included, and is not read as one. opponentLoss matches a
+// fixed loss of life or damage that may reach an opponent: "each
+// opponent loses life equal to …", "that player loses 2 life", "deals 3
+// damage to each opponent" (#7232).
+var (
+	opponentHalving = regexp.MustCompile(`(each opponent|target opponent|defending player|that player) loses half (?:their|his or her) life`)
+	combatToPlayer  = regexp.MustCompile(`deals combat damage to (?:a player|an opponent|one or more (?:of your )?opponents)`)
+	opponentLoss    = regexp.MustCompile(`(?:each opponent|each other player|target opponent|that player|defending player|each player|target player|its controller|that creature's controller) loses (?:\d+|x|life)\b|\bdeals? (?:\d+ |x )?damage(?: equal to [^.;]*?)? to (?:each opponent|each other player|target opponent|that player|defending player|each player|that creature's controller)\b`)
+)
+
+// tokenSacrifice matches a sacrifice of tokens only: "sacrifice the
+// token", "sacrifice the tokens", "sacrifice the Shade token".
+var tokenSacrifice = regexp.MustCompile(`sacrifice (?:the|that|those|these|each) (?:[a-z]+ )?tokens?\b`)
+
+// sacrificesOnlyTokens reports whether every card a feeder's text would
+// put into a graveyard is a token's (#7233): a token sacrifice with
+// no other sacrifice, destroy, mill or annihilator in the clause.
+func sacrificesOnlyTokens(text string) bool {
+	plain := withoutReminder(text)
+	if !tokenSacrifice.MatchString(plain) {
+		return false
+	}
+	rest := tokenSacrifice.ReplaceAllString(plain, "")
+	for _, w := range []string{"sacrifice", "destroy", "mill", "annihilator"} {
+		if strings.Contains(rest, w) {
+			return false
+		}
+	}
+	return true
+}
 
 // othersFeed and ownFeed tell whose graveyard a feeder fills (#7198):
 // annihilator and an opponent's edict or mill fill only other players'.
@@ -1050,6 +1116,15 @@ var triggerOrderRules = []triggerOrderRule{
 			return 10.5
 		}
 		return 0
+	}},
+	{"a halving of an opponent's life before their other losses", func(a, b TriggerTraits, _ int) float64 {
+		// #7232: Shredder, Shadow Master's "that player loses half
+		// their life, rounded up" before Yuriko's "each opponent loses
+		// life equal to that card's mana value" (seed 270808, turn 6): at
+		// 20 life, 3 then the half leaves 8, the half then 3 leaves 7. A
+		// fixed loss first only shrinks the share, and the halving never
+		// reaches its controller.
+		return b2f(a.HalvesOpponentsLife && !a.OpponentsLose && b.OpponentsLose && !b.HalvesOpponentsLife)
 	}},
 	{"life gain before what checks life", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.GainsLife > 0 && b.ReadsLife)
