@@ -3590,6 +3590,24 @@ beside Dictate of Erebos and Teysa with twenty tokens to feed them was a
 the bot passed (`judged-048b60bb-2057-s2`). `heuristic-noedictengines`
 turns it off in the arena; `BaselineConfig` leaves it off.
 
+Two kinds of spell that are not permanents put power on the table, and
+the mana-value share priced them as a draw (#7203, `counter_puts.go`).
+With `Config.CounterTeamPumps`, a team pump (Overrun, Craterhoof
+Behemoth's enters pump) cast by the active player before its attack is
+priced by what it adds to that player's swing at the bot: every creature
+of the caster's that can attack this turn, pumped and not, against the
+bot's untapped creatures (`unblockedPower`). The added damage is priced
+on the life curve and shared among the caster's opponents, unless the
+pumped swing kills the bot and the unpumped one does not: then it is the
+whole loss and `CrackBackDeath`. With `Config.CounterReanimations`, a
+spell with a declared reanimation (Dread Return, Reanimate) is priced at
+no less than the body it returns, times the leader boost. In the
+instant10 audit esper-control passed Counterspell on an Overrun at 23
+life and took 27 (seed 170012, table A), and held Mana Drain off a Dread
+Return on Sheoldred, the Apocalypse, whose caster won (170013).
+`heuristic-pumpcountersflat` turns both off in the arena;
+`BaselineConfig` leaves them off.
+
 ### A counter priced by what it saves (#6717, S75)
 
 `Config.PriceCounterSaves` (`counter_saves.go`) prices a counter by what

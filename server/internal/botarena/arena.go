@@ -2693,6 +2693,16 @@ const VariantNoEdictEngines = "noedictengines"
 // NoEdictEnginesContestant is an arena name only.
 const NoEdictEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoEdictEngines
 
+// VariantPumpCountersFlat is today's heuristic pricing a counter at an
+// opponent's team pump (Overrun) or reanimation spell (Dread Return) at
+// its mana value, as before #7203 (Config.CounterTeamPumps and
+// Config.CounterReanimations false), seated as
+// `heuristic-pumpcountersflat`.
+const VariantPumpCountersFlat = "pumpcountersflat"
+
+// PumpCountersFlatContestant is an arena name only.
+const PumpCountersFlatContestant = string(tiers.Heuristic) + "-" + VariantPumpCountersFlat
+
 // VariantRocksNoLand is today's heuristic keeping a land in hand at the
 // discard floor beside a mana rock its sources cast, as before #6768's
 // Frantic Search slice (Config.RockCoversLand false), seated as
@@ -4026,6 +4036,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillGuard}, nil
 	case NoEdictEnginesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEdictEngines}, nil
+	case PumpCountersFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpCountersFlat}, nil
 	case RocksNoLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRocksNoLand}, nil
 	case NoTapKeepContestant:
@@ -4630,7 +4642,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny:
 		return true
-	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines:
+	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat:
 		return true
 	case VariantNoPowerSweeps:
 		return true
@@ -6403,6 +6415,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEdictEngines:
 		h := heuristic.DefaultConfig()
 		h.PriceEdictEngines = false
+		opt.Heuristic = &h
+	case VariantPumpCountersFlat:
+		h := heuristic.DefaultConfig()
+		h.CounterTeamPumps = false
+		h.CounterReanimations = false
 		opt.Heuristic = &h
 	case VariantRocksNoLand:
 		h := heuristic.DefaultConfig()

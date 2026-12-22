@@ -318,6 +318,20 @@ type Config struct {
 	// #6696). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noedictengines`.
 	PriceEdictEngines bool
+	// CounterTeamPumps prices a counter at an opponent's team-pump spell
+	// (Overrun, Craterhoof Behemoth), cast by the active player before
+	// its attack, by what the pump adds to that player's swing at the
+	// bot: the added damage on the life curve, shared among the caster's
+	// opponents, or the whole loss and CrackBackDeath when the pumped
+	// swing kills the bot (counter_puts.go, #7203). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-pumpcountersflat`.
+	CounterTeamPumps bool
+	// CounterReanimations prices a counter at an opponent's spell with a
+	// declared reanimation (Dread Return, Reanimate) at no less than the
+	// body it returns, times the leader boost (counter_puts.go, #7203).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-pumpcountersflat`.
+	CounterReanimations bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -4364,6 +4378,10 @@ func DefaultConfig() Config {
 		KillGuardValue:    8.0,
 		// #6696: a counter at Grave Pact by the creatures it takes.
 		PriceEdictEngines: true,
+		// #7203: a counter at Overrun by the swing it makes, at Dread
+		// Return by the body it returns.
+		CounterTeamPumps:    true,
+		CounterReanimations: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -5182,6 +5200,8 @@ func BaselineConfig() Config {
 	c.HoldAttackBounce = false
 	c.CounterGuardsKill = false
 	c.PriceEdictEngines = false
+	c.CounterTeamPumps = false
+	c.CounterReanimations = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false

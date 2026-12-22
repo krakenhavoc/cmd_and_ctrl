@@ -127,6 +127,19 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 	default:
 		v = counterSpellShare * cfg.SpellPerMana * float64(manaValue(c.ManaCost, item.XValue))
 	}
+	if !sweep && !aimed {
+		// #7203 (counter_puts.go): what the spell puts on the table.
+		if cfg.CounterReanimations {
+			if r, ok := st.reanimatedThreat(cfg, c, item); ok {
+				v = max(v, r)
+			}
+		}
+		if cfg.CounterTeamPumps {
+			if s, ok := st.pumpSwingThreat(cfg, c, item); ok {
+				v += s
+			}
+		}
+	}
 	return v, war, true
 }
 
