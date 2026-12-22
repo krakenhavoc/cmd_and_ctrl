@@ -234,6 +234,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-removalonstack`.
 	HoldRemovalThroughStack bool
+	// OpensAttackOnEmptyStack lets held instant removal go for the attack
+	// its pick opens only with the stack empty (hold_removal.go, #6767):
+	// with anything on the stack, priority comes back in the same main
+	// phase once it resolves, and the attack is weighed on the board it
+	// leaves. Off, the attack releases the cast in response to the bot's
+	// own spell, as before. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-opensonstack`.
+	OpensAttackOnEmptyStack bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -4260,6 +4268,8 @@ func DefaultConfig() Config {
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
+		// #6767: an opened attack releases removal at sorcery speed only.
+		OpensAttackOnEmptyStack: true,
 		KeepAnswers:             true,
 		KeepAnswerThreat:        keepAnswerThreat,
 		// #6596: a shield is priced by its save, and the main phase keeps
@@ -5082,6 +5092,7 @@ func BaselineConfig() Config {
 	c.HoldOpensAttackMin = 0
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
+	c.OpensAttackOnEmptyStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false

@@ -28,7 +28,13 @@ import (
 //     opens that attack: the swing cant_block.go prices (swingAt) gains
 //     more than opensAttackBar at the pick's controller when the pick
 //     cannot block. That is the one reason to cast removal at sorcery
-//     speed.
+//     speed. Since #6767 (Config.OpensAttackOnEmptyStack) it holds only
+//     with the stack empty: with the bot's own spell still on the stack,
+//     priority comes back in the same main phase once it resolves (CR
+//     117.3b, CR 500.2), and the attack is weighed on the board the
+//     spell leaves. judged17's `judged-4871e3e6-1443-s2`: Abrade at a
+//     3/3 Cazur in response to the bot's own Chaos Warp on Baneslayer
+//     Angel, where the judge let the Warp resolve and kept Abrade.
 //
 // With an opponent's spell or ability on the stack the cast is not held:
 // it may answer what is there. The bot's own trigger is no such reason.
@@ -74,7 +80,7 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 	if len(targets) == 0 {
 		return false
 	}
-	opensAttack := st.myTurn && attackAhead(st.step)
+	opensAttack := st.myTurn && attackAhead(st.step) && !(p.cfg.OpensAttackOnEmptyStack && st.stackBusy())
 	for _, t := range targets {
 		if t.Kind != "card" {
 			return false
@@ -100,6 +106,12 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		}
 	}
 	return true
+}
+
+// stackBusy reports whether anything, the bot's own or an opponent's,
+// is on the stack.
+func (st *state) stackBusy() bool {
+	return len(st.view.StackItems) > 0 || len(st.view.Stack.Cards) > 0
 }
 
 // opponentOnStack reports whether anything on the stack is an opponent's:

@@ -4945,7 +4945,16 @@ an opponent's turn: <move> (+x.xx)`. It is cast when one of these holds
 - it is the bot's own turn before its attack, and removing the pick
   opens that attack: the swing `cant_block.go` prices (`swingAt`, plus
   `LethalBonus` when it turns into a kill) gains more than
-  `PassThreshold` at the pick's controller.
+  `PassThreshold` at the pick's controller. Since #6767
+  (`Config.OpensAttackOnEmptyStack`, on) only with the stack empty: with
+  anything on it, the bot's own spell included, priority comes back in
+  the same main phase once it resolves (CR 117.3b, CR 500.2), and the
+  attack is weighed on the board it leaves. judged17's
+  `judged-4871e3e6-1443-s2` cast Abrade at a 3/3 Cazur in response to the
+  bot's own Chaos Warp on Baneslayer Angel; the judge let the Warp
+  resolve and kept Abrade. `heuristic-opensonstack` turns it off; the
+  measurement is in
+  [bot-testing.md](bot-testing.md#an-opened-attack-waits-for-the-stack-6767-s75).
 
 A held cast is neither the window's best move nor a member of the turn
 plan, so the mana goes to what the bot develops and the card waits with

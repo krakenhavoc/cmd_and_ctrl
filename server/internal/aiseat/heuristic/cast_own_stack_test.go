@@ -12,10 +12,22 @@ import (
 // waits while the stack holds only the bot's own items.
 
 func castOnOwnStack() *heuristic.Policy {
-	c := heuristic.DefaultConfig()
+	c := ownStackConfig()
 	c.CastWaitsForOwnStack = false
 	return heuristic.NewWithConfig(c)
 }
+
+// ownStackConfig is DefaultConfig with #6767's OpensAttackOnEmptyStack
+// off. The Murder below is cast for the attack it opens, which since
+// that switch waits for any item on the stack; these tests isolate
+// which of the bot's own items hold every cast.
+func ownStackConfig() heuristic.Config {
+	c := heuristic.DefaultConfig()
+	c.OpensAttackOnEmptyStack = false
+	return c
+}
+
+func ownStackPolicy() *heuristic.Policy { return heuristic.NewWithConfig(ownStackConfig()) }
 
 // ownTriggerTable is the bot's precombat main with its own draw trigger
 // on the stack (judged-033c5c40-2011-s0's Hydroid Krasis), Murder in
@@ -50,7 +62,7 @@ func ownTriggerTable(t *testing.T, theirs bool) aiseat.Input {
 // keeps the cast for the window after; without the switch it cast.
 func TestCastWaitsForTheBotsOwnTrigger(t *testing.T) {
 	in := ownTriggerTable(t, false)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+	if got := chose(t, in, decide(t, ownStackPolicy(), in)); got != "Pass priority" {
 		t.Errorf("with only its own trigger on the stack the heuristic chose %q, want to let it resolve", got)
 	}
 	if got := chose(t, in, decide(t, castOnOwnStack(), in)); got == "Pass priority" {
@@ -63,7 +75,7 @@ func TestCastWaitsForTheBotsOwnTrigger(t *testing.T) {
 func TestCastNotHeldWithAnOpponentsItem(t *testing.T) {
 	in := ownTriggerTable(t, true)
 	want := chose(t, in, decide(t, castOnOwnStack(), in))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != want {
+	if got := chose(t, in, decide(t, ownStackPolicy(), in)); got != want {
 		t.Errorf("with an opponent's spell on the stack the heuristic chose %q, want %q as with the switch off", got, want)
 	}
 }
@@ -73,7 +85,7 @@ func TestCastNotHeldWithAnOpponentsItem(t *testing.T) {
 func TestCastNotHeldForAnOwnItemThatAddsNothing(t *testing.T) {
 	in := ownTriggerTable(t, false)
 	in.View.StackItems[0].Label = "Havoc Eater — goad up to one target creature, then put X +1/+1 counters on this creature"
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Pass priority" {
+	if got := chose(t, in, decide(t, ownStackPolicy(), in)); got == "Pass priority" {
 		t.Errorf("with its own counters trigger on the stack the heuristic passed; want the cast priced as before")
 	}
 }
@@ -87,10 +99,10 @@ func TestCastWaitsForTheBotsOwnFetch(t *testing.T) {
 	in.View.StackItems[0].Kind = "activated"
 	in.View.StackItems[0].Label = "{T}, Pay 1 life, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield, then shuffle."
 	in.View.StackItems[0].AbilityText = in.View.StackItems[0].Label
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+	if got := chose(t, in, decide(t, ownStackPolicy(), in)); got != "Pass priority" {
 		t.Errorf("with only its own fetch on the stack the heuristic chose %q, want to let it resolve", got)
 	}
-	c := heuristic.DefaultConfig()
+	c := ownStackConfig()
 	c.CastWaitsForOwnLandSearch = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got == "Pass priority" {
 		t.Errorf("with CastWaitsForOwnLandSearch off the heuristic passed; the test no longer shows the difference")
@@ -98,7 +110,7 @@ func TestCastWaitsForTheBotsOwnFetch(t *testing.T) {
 	// A fetch land naming basic land types, Polluted Delta's.
 	in.View.StackItems[0].Label = "{T}, Pay 1 life, Sacrifice Polluted Delta: Search your library for an Island or Swamp card, put it onto the battlefield, then shuffle."
 	in.View.StackItems[0].AbilityText = ""
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+	if got := chose(t, in, decide(t, ownStackPolicy(), in)); got != "Pass priority" {
 		t.Errorf("with only its own Polluted Delta on the stack the heuristic chose %q, want to let it resolve", got)
 	}
 }
@@ -109,7 +121,7 @@ func TestCastNotHeldForAnOwnCreatureSearch(t *testing.T) {
 	in := ownTriggerTable(t, false)
 	in.View.StackItems[0].Kind = "activated"
 	in.View.StackItems[0].Label = "{2}, {T}, Sacrifice a creature: Search your library for a creature card with mana value equal to 1 plus the sacrificed creature's mana value, put that card onto the battlefield, then shuffle."
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Pass priority" {
+	if got := chose(t, in, decide(t, ownStackPolicy(), in)); got == "Pass priority" {
 		t.Errorf("with its own creature search on the stack the heuristic passed; want the cast priced as before")
 	}
 }

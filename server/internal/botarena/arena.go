@@ -1767,6 +1767,16 @@ const VariantRemovalOnStack = "removalonstack"
 // RemovalOnStackContestant is an arena name only.
 const RemovalOnStackContestant = string(tiers.Heuristic) + "-" + VariantRemovalOnStack
 
+// VariantOpensOnStack is today's heuristic letting the attack a held
+// removal's pick opens release the cast with something on the stack,
+// the bot's own spell included, as before #6767's stack slice
+// (Config.OpensAttackOnEmptyStack false), seated as
+// `heuristic-opensonstack`.
+const VariantOpensOnStack = "opensonstack"
+
+// OpensOnStackContestant is an arena name only.
+const OpensOnStackContestant = string(tiers.Heuristic) + "-" + VariantOpensOnStack
+
 // VariantNoBaseX is today's heuristic pricing Mirror Entity's team X/X
 // by the {X} proxy, as before #6693 (Config.PriceTeamBaseX false), seated
 // as `heuristic-nobasex`.
@@ -3183,6 +3193,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-attackerpick` (#6767) is one too.
 // `heuristic-blockerpick` (#6767) is one too.
 // `heuristic-doomblockers` (#6767) is one too.
+// `heuristic-opensonstack` (#6767) is one too.
 // `heuristic-landfloorall` (#6768) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
@@ -3761,6 +3772,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
 	case RemovalOnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRemovalOnStack}, nil
+	case OpensOnStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOpensOnStack}, nil
 	case NoBaseXContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBaseX}, nil
 	case NoHandXContestant:
@@ -4385,7 +4398,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDraws:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantOpensOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks, VariantEarlyDeaths:
 		return true
@@ -5941,6 +5954,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLoyaltyEOT:
 		h := heuristic.DefaultConfig()
 		h.LoyaltyInEndStep = false
+		opt.Heuristic = &h
+	case VariantOpensOnStack:
+		h := heuristic.DefaultConfig()
+		h.OpensAttackOnEmptyStack = false
 		opt.Heuristic = &h
 	case VariantRemovalOnStack:
 		h := heuristic.DefaultConfig()
