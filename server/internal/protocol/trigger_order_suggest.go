@@ -116,6 +116,10 @@ import (
 // (#7233: Satya, Aetherflux Genius and Winter). A creature card returned
 // to the battlefield makes a creature (#7250: Valkyrie's Call before Sally
 // Pride's counters), and its "with a +1/+1 counter on it" reads none.
+// Damage dealt to each creature goes before a trigger that puts its
+// controller's creature onto the battlefield (#7159, owner decision:
+// Kozilek's Return before Artisan of Kozilek's reanimation); a maker of
+// another player's creature or a token copy keeps its place.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -347,6 +351,16 @@ type TriggerTraits struct {
 	// set (#7291).
 	CountsPowerAtMost bool
 	RaisesPower       bool
+	// MakesOwnCreature is a creature maker whose new creature enters
+	// under its controller's control: a creature token it creates, a
+	// reanimation ("return target creature card from your graveyard to
+	// the battlefield", Artisan of Kozilek), a put from its hand, a
+	// manifest. A maker of another player's creature ("target opponent
+	// creates"), a return under its owner's control from any graveyard,
+	// and a copy of a creature already there (Benthic Anomaly, whose
+	// copy reads the creatures a sweep may kill first) are not one. It
+	// goes after damage dealt to each creature (#7159).
+	MakesOwnCreature bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -657,7 +671,26 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
 	t.CountsPowerAtMost = powerAtMost.MatchString(text)
 	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
+	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	return t
+}
+
+// othersCreature matches a creature made for, or put under the control
+// of, another player: "target opponent creates", "each player creates",
+// "under target opponent's control" (#7159).
+var othersCreature = regexp.MustCompile(`\b(?:opponents?|players?|controllers?)\b[^.;,]*?\bcreates?\b|\bopponent's control\b`)
+
+// ownCreatureMaker reports whether a creature maker's new creature enters
+// under its controller's control (#7159). It answers false whenever it
+// cannot tell: a maker for another player, a return "under its owner's
+// control" of a card from any graveyard, and a token copy, whose
+// original (Benthic Anomaly's opponents' creatures) a sweep resolving
+// first may kill.
+func ownCreatureMaker(text string) bool {
+	if strings.Contains(text, "copy of") || strings.Contains(text, "copies of") || othersCreature.MatchString(text) {
+		return false
+	}
+	return !(strings.Contains(text, "from a graveyard") && strings.Contains(text, "owner's control"))
 }
 
 // toughnessPump matches a pump that raises toughness, "gets +2/+2",
@@ -1447,6 +1480,16 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
+	}},
+	{"damage to each creature before your new creatures", func(a, b TriggerTraits, _ int) float64 {
+		// #7159, owner decision (2026-12-22), the counterpart of #7103:
+		// Kozilek's Return's "5 damage to each creature" before Artisan
+		// of Kozilek's reanimation (seed 160510, turn 10). A creature
+		// put onto the battlefield after the damage is dealt is not
+		// dealt it, so it is not destroyed by it (CR 704.5g); its
+		// enters triggers happen either way. Damage counted by the board (tokens before what
+		// counts them) keeps that rule's order.
+		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature)
 	}},
 	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
 		// #7268: Graveblade Marauder's "loses life equal to the number

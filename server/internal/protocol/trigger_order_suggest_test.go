@@ -180,7 +180,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 			TriggerTraits{MakesCounters: true, BoostsSelf: true, CountersOnOwn: true, Draws: true, Discards: true, RaisesPower: true}},
 		{"a token's granted ability", "Ophiomancer — create a Snake",
 			`At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token with deathtouch and "When this creature dies, draw a card."`,
-			TriggerTraits{MakesTokens: true, MakesCreatures: true}},
+			TriggerTraits{MakesTokens: true, MakesCreatures: true, MakesOwnCreature: true}},
 		{"scry keeps its words", "Temple of Mystery — scry 1",
 			`When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)`,
 			TriggerTraits{Filters: true}},
