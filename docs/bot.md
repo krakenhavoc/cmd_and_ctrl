@@ -2192,7 +2192,12 @@ Wurm's "that player loses 2 life"), which would only shrink the half; a
 halving that can reach its controller (Havoc Festival) keeps its place
 (#7232). A sacrifice of tokens only (Satya's "sacrifice the token")
 puts no card in a graveyard, so it isn't put before a count of one
-(#7233). The
+(#7233). A creature card returned to the battlefield (Valkyrie's Call's
+"return that card to the battlefield", a reanimation of "target creature
+card") is a creature maker too, so it resolves before Sally Pride's
+"+1/+1 counter on each creature you control" or a team pump, and its
+"with a +1/+1 counter on it" no longer reads as a counter reader (#7250).
+The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
