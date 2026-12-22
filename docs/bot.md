@@ -822,6 +822,18 @@ A grant until the end of the next turn (Tectonic Giant) and Expressive
 Iteration's bottom pick keep the tutor price. `BaselineConfig()` turns it
 off; `heuristic-impulseflat` seats today's heuristic without it.
 
+**A power/toughness switch is priced by what it does** (#7295,
+`PriceSwitchPicks`, `switch_pt_picks.go`). Inversion Behemoth's "switch the
+power and toughness of each of any number of target creatures" declares
+neither Harmful nor Beneficial, so each of the bot's own creatures took the
+flat `OwnPermanentTarget` and each opponent's the removal price: the Behemoth
+switched its summoning-sick Ulalek and itself to X/2 (#3615's judged29). Each
+own creature is now worth `OwnPermanentTarget` only when it can still attack
+this turn with more toughness than power, and costs that much otherwise. An
+opponent's creature is worth its removal price only when it has no power and
+dies to the switch. `BaselineConfig()` turns it off; `heuristic-switchflat`
+seats today's heuristic without it.
+
 **A threaten is worth its attack** (#7025, #7118, `PriceThreatens`,
 `threaten.go`). "Gain control of target creature until end of turn. Untap it.
 It gains haste" was priced as removal of its pick, so Coercive Recruiter took

@@ -11790,3 +11790,34 @@ The games cannot tell the fix from noise: Florian's trigger fires only in a
 postcombat main after damage, on one precon. The change is kept because it
 removes a clearly wrong decision with no regression in the suite or the
 games.
+
+### A power/toughness switch priced by what it does (#7295)
+
+`Config.PriceSwitchPicks` (`switch_pt_picks.go`) prices a pick whose
+wording switches power and toughness (Inversion Behemoth's "switch the power
+and toughness of each of any number of target creatures until end of turn")
+creature by creature. The bot's own creature keeps `OwnPermanentTarget` only
+when it can still attack this turn (the bot's turn before attackers,
+untapped, not summoning sick unless it has haste, no defender) with more
+toughness than power, and costs `OwnPermanentTarget` otherwise. An
+opponent's creature with no power dies to the switch and keeps its removal
+price; any other opponent's creature is worth nothing. Off, as the arena's
+`heuristic-switchflat`, every own creature took the flat pick price and every
+opponent's the removal price, so the answer naming the most creatures won:
+the Behemoth switched its summoning-sick Ulalek and itself to X/2, and an
+opponent's 4/4 (`judged-ccb83300-643-s2`). With it that window passes and
+leaves `known-misses.txt`, and no other position changes: 1347 of 1559.
+`TestInversionBehemothLeavesItsSickCreaturesAlone` pins the window with the
+switch on and off, and `TestASwitchPricesEachCreatureByWhatItDoes` the guard:
+an untapped 2/9 is switched to swing as a 9/2, a tapped one and a 5/5 are
+not, and an opponent's 0/4 dies to it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-switchflat`, two tables with m3c-eldrazi-incursion (Inversion Behemoth): with dsc-jump-scare, mono-red-aggro and azorius-counters; with mono-green-stompy, lcc-blood-rites and esper-control; both seatings, rotated, on develop `47c6ad6ab` | 424000–424011, 424100–424111 | 48 | 25 / 23, 52.1% (38.3–65.5), Elo +14; pairs 1 / 0 / 23 split |
+| `boteval strength --tables precon` against the pin, with both judged29 changes | 425600–425603 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 10 / 4 / 10 split |
+| the same deals without this one (`--current heuristic-switchflat`) | 425600–425603 | 48 | identical: every game the same winner on the same turn |
+
+The games cannot tell the fix from noise: the Behemoth is one card in one
+precon. The change is kept because it removes a clearly wrong decision with
+no regression in the suite or the games.
