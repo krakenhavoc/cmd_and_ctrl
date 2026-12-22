@@ -689,6 +689,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return v, "name the worst, keep the rest"
 		}
+		// #7147: a hideaway hides the card it later plays for free
+		// (hideaway_pick.go).
+		if v, ok := p.valueHideawayPick(st, ch, cp.CardIDs); ok {
+			return v, "hide the best free play"
+		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the library"
 		}

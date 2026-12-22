@@ -554,6 +554,14 @@ const VariantNoPlayFree = "noplayfree"
 // NoPlayFreeContestant is an arena name only.
 const NoPlayFreeContestant = string(tiers.Heuristic) + "-" + VariantNoPlayFree
 
+// VariantHideawaySearch prices a hideaway's face-down exile (Evercoat
+// Ursine) at the library tutor price, as before #7147's
+// Config.PriceHideawayPicks, seated as `heuristic-hideawaysearch`.
+const VariantHideawaySearch = "hideawaysearch"
+
+// HideawaySearchContestant is an arena name only.
+const HideawaySearchContestant = string(tiers.Heuristic) + "-" + VariantHideawaySearch
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -3295,6 +3303,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatRedirects}, nil
 	case NoPlayFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPlayFree}, nil
+	case HideawaySearchContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHideawaySearch}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4092,7 +4102,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6172,6 +6182,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoPlayFree:
 		h := heuristic.DefaultConfig()
 		h.PricePlayFreePicks = false
+		opt.Heuristic = &h
+	case VariantHideawaySearch:
+		h := heuristic.DefaultConfig()
+		h.PriceHideawayPicks = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

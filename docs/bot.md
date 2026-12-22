@@ -4030,6 +4030,18 @@ Every answer took choose_cards' flat price before, so the Ursine chose
 nothing 7 of 7 times in round 12's games. `heuristic-noplayfree` turns it
 off; `BaselineConfig` leaves it off.
 
+With `Config.PriceHideawayPicks` (`hideaway_pick.go`, #7147), a hideaway's
+face-down exile (CR 702.75a: Evercoat Ursine, Cemetery Tampering, Fight
+Rigging) is priced as the free play the hidden card becomes: a nonland
+card at what it resolves into (`resolvedValueFor`) plus `SpellPerMana`
+per mana the free play saves, a land at the take floor. The prompt
+declares no destination, so it is matched by `effects.Hideaway`'s
+question ("— exile one of them face down", over the bot's own library;
+Vivien, Champion of the Wilds asks the same and is left out), and an
+aiseat test pins that wording. Before it the pick took the library tutor
+price, which hid a Mountain over Kalonian Hydra in #3615's judged20.
+`heuristic-hideawaysearch` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is

@@ -2188,6 +2188,14 @@ type Config struct {
 	// `heuristic-noplayfree`) every answer keeps choose_cards' flat
 	// price, and the empty answer, offered first, wins.
 	PricePlayFreePicks bool
+	// PriceHideawayPicks prices a hideaway's face-down exile (Evercoat
+	// Ursine, Windbrisk Heights) by the free play the hidden card will
+	// be: a nonland card at what it resolves into plus SpellPerMana per
+	// mana it saves, a land at the take floor (hideaway_pick.go,
+	// #7147). Off (the baseline and the arena's
+	// `heuristic-hideawaysearch`) the pick keeps the library tutor price,
+	// which hid a Mountain over Kalonian Hydra.
+	PriceHideawayPicks bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -3974,6 +3982,8 @@ func DefaultConfig() Config {
 		PriceRedirectChoices: true,
 		// #6764: Evercoat Ursine's free play.
 		PricePlayFreePicks: true,
+		// #7147: a hideaway hides its best free play.
+		PriceHideawayPicks: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4834,6 +4844,7 @@ func BaselineConfig() Config {
 	c.PriceFreeFaceUp = false
 	c.PriceRedirectChoices = false
 	c.PricePlayFreePicks = false
+	c.PriceHideawayPicks = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
