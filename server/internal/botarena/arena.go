@@ -2922,6 +2922,15 @@ const VariantPutZeroBody = "putzerobody"
 // PutZeroBodyContestant is an arena name only.
 const PutZeroBodyContestant = string(tiers.Heuristic) + "-" + VariantPutZeroBody
 
+// VariantNoShroudWindow keeps the instant bar on removal aimed at a
+// creature an equip on the stack is about to give shroud or hexproof, as
+// before #3615 judged33's Config.RemovalBeforeShroud, seated as
+// `heuristic-noshroudwindow`.
+const VariantNoShroudWindow = "noshroudwindow"
+
+// NoShroudWindowContestant is an arena name only.
+const NoShroudWindowContestant = string(tiers.Heuristic) + "-" + VariantNoShroudWindow
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4894,6 +4903,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantMVAnimateFlat}, nil
 	case PutZeroBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPutZeroBody}, nil
+	case NoShroudWindowContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShroudWindow}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5838,7 +5849,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantNoShroudWindow:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8228,6 +8239,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPutZeroBody:
 		h := heuristic.DefaultConfig()
 		h.PutSeesZeroBody = false
+		opt.Heuristic = &h
+	case VariantNoShroudWindow:
+		h := heuristic.DefaultConfig()
+		h.RemovalBeforeShroud = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

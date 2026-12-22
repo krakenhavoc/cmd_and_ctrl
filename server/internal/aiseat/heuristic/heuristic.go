@@ -4476,6 +4476,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-putzerobody`) it is priced as
 	// its cast at X=0.
 	PutSeesZeroBody bool
+	// RemovalBeforeShroud lets an instant-speed move aimed at an
+	// opponent's creature that an equip on the stack is about to give
+	// shroud or hexproof (Lightning Greaves, Swiftfoot Boots) clear
+	// PassThreshold instead of InstantThreshold (shroud_window.go,
+	// #3615 judged33): it is the last window to target that creature.
+	// Off (the baseline and the arena's `heuristic-noshroudwindow`) it
+	// keeps the instant bar.
+	RemovalBeforeShroud bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5607,6 +5615,8 @@ func DefaultConfig() Config {
 		PriceManaValueAnimate: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
 		PutSeesZeroBody: true,
+		// judged33: removal before an equip gives its target shroud.
+		RemovalBeforeShroud: true,
 	}
 }
 
@@ -6274,6 +6284,7 @@ func BaselineConfig() Config {
 	c.PriceBecomeCopyPicks = false
 	c.PriceManaValueAnimate = false
 	c.PutSeesZeroBody = false
+	c.RemovalBeforeShroud = false
 	return c
 }
 
@@ -7116,6 +7127,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// bot has no later window for that spell.
 			bar = p.cfg.PassThreshold
 			reason += ", counter at a spell aimed at the bot"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.beforeShroud(st, moves[i]) {
+			// judged33 (shroud_window.go): the last window before an
+			// equip gives the target shroud or hexproof.
+			bar = p.cfg.PassThreshold
+			reason += ", last window before shroud"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareGrantSave(st, moves[i]) {
 			// #4312: a grant that keeps a permanent the stack would
 			// remove, with mana the rest of the turn does not need.

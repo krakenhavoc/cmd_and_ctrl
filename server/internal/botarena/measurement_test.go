@@ -457,6 +457,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-becomecopyflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantBecomeCopyFlat},
 		"heuristic-mvanimateflat":           {Tier: tiers.Heuristic, Variant: botarena.VariantMVAnimateFlat},
 		"heuristic-putzerobody":             {Tier: tiers.Heuristic, Variant: botarena.VariantPutZeroBody},
+		"heuristic-noshroudwindow":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoShroudWindow},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

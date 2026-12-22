@@ -343,7 +343,6 @@ judged-73611313-893-s3 judged (target): Draw a card now and still play Breeding 
 judged-cfe6fd3e-2720-s3 judged (activate): Swiftfoot Boots is already on Archmage Emeritus, cast this turn, giving it the haste it needs; moving it to Liberator (which can already attack) gains nothing and spends Dovin's Veto's mana. [#7342]
 judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#3615]
 judged-f89d3a49-881-s1 judged (target): Overgrown Tomb adds a second black source so Yawgmoth's BB is castable; the other Forests add no needed color. [#7343]
-judged-bff0022b-2888-s1 judged (activate): Kill Atraxa with Go for the Throat in response to the Greaves equip, before it gains shroud; Infernal Grasp would cost 2 life at 7 life. [#7341]
 judged-6bf484b6-633-s1 judged (choice): Three lands are already in hand, so bin the Swamp and keep Arcane Signet to ramp toward the 5-6 drops. [#7331]
 judged-9d38fcd0-1535-s1 judged (target): Red is the scarcest color for Ur-Dragon (only Tower, Orchard, Jegantha); Sacred Foundry adds R and W, best dual available. [#7343]
 judged-ff7f3bc2-1933-s3 judged (block): Facing 27 damage; chump Ur-Dragon with Skydiver saves 10 and commander damage, Daredevil can chump Jegantha too. [#6791]
