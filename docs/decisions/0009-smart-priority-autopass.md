@@ -2379,6 +2379,51 @@ Two new cases pin what stays: the attacker's trigger aimed at the
 viewer's creature, and an opponent's Murder on it. `smart_pass_agreement.json`
 was regenerated for that frame, which now passes.
 
+### Amendment of 2026-12-22 (#7173): a threat waits until no harmless opponent's item sits above it
+
+**Problem.** The stack reading reads every opponent's item, not only the
+top one, so a threat anywhere in the stack matches the saving kinds. A
+spell cast into a table of "whenever a player casts" triggers (Veyran,
+Young Pyromancer, Ms. Bumbleflower, prowess) puts those triggers above
+it, and they resolve one at a time. Each resolution gave the viewer
+priority again with the same threat underneath, so smart auto-pass
+stopped once per trigger for the same sacrifice outlet or shield. In
+passaudit6's 216 games 129 such stops formed 65 chains, so 64 were
+repeats (Pongify under ten Dragon Elemental and Veyran triggers with Riot
+Control held: 18 stops in one chain).
+
+**Decision (owner, 2026-12-22, option 2).** An opponent's item matches
+the saving kinds through its own threat only while no opponent's item
+that threatens nothing sits above it (`stackRead.buriedUnder`, by
+`StackItem.Seq`). Cast triggers go on the stack above the spell before
+anyone gets priority (CR 117.5, 603.3), so the viewer first stops for
+the threat once the harmless items above it have resolved and it is on
+top. A threatening item above it (a trigger aimed at the viewer's
+creature) matches as its own item, and the viewer's own items bury
+nothing. What waits is the threat: the saving kinds it matches, owner
+answer 4 on the creature it targets, the power-only pump's target, and
+#7227's sweep reading (`sweepReach`).
+Unchanged: `restrict` and `graveyard` (an opponent's spell, a target in
+a graveyard), the counter's "an opponent's item on the stack", the
+combat's own matches, and an item with no `Seq` (a snapshot older than
+the field), which keeps the old reading.
+
+**Given up.** Answering before the triggers above the threat resolve
+(option 1), for example before a prowess pump lands on the creature a
+Pongify targets. The play is not lost: the threat is still there when it
+reaches the top, and passaudit6's replay offered every one of those
+moves again at a later stop. Option 3 (stop once per threat) needs state
+across windows, which the per-enumeration reading does not keep.
+
+**Tests.** `TestAnswersNowThreatUnderHarmlessTrigger` (Murder, Wrath of
+God and Lightning Bolt under one or three harmless triggers, the
+caster's or another opponent's; a threatening trigger above the Murder
+under a harmless one) and `TestAnswersNowSelfSacrificeUnderHarmlessTrigger`
+(internal/legal) fail without the change; the same file pins the threat
+alone, over a trigger, under the viewer's own trigger, under a
+threatening trigger, and a second threat on top. The smart-pass
+agreement fixture holds no such frame and is unchanged.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

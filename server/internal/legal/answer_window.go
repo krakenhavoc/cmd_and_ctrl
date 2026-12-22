@@ -156,6 +156,12 @@ import (
 // ability lives with no card of its own (game/stack.go), and from the
 // spell cards in g.Stack. A spell card that carries no metadata (a bare
 // test fixture) reads as an untargeted spell.
+//
+// A threat under an opponent's item that threatens nothing matches none
+// of the saving kinds until that item has resolved (#7173, the owner's
+// option 2 of 2026-12-22): a "whenever a player casts" trigger above an
+// opponent's Murder stops nobody for the Murder; the window where the
+// Murder is on top does.
 
 // savingAnswers are the kinds that keep or trade away something of
 // yours (ADR 0009 amendment #4734, Q1): the same five #3555 gated on a
@@ -523,58 +529,142 @@ func stackEntries(g *game.Game) []stackEntry {
 
 // readStack reads what the opponents' items on the stack let each kind
 // answer.
+//
+// A threat that sits under an opponent's item that threatens nothing is
+// read as no threat yet (#7173, the owner's option 2, ADR 0009's
+// amendment of 2026-12-22): a spell cast into a table of "whenever a
+// player casts" triggers puts them above it before anyone gets priority,
+// and each resolves in turn with the same threat underneath. The seat
+// stops once those have resolved and the threat is on top. A threatening
+// item above it matches as its own item, and the seat's own items bury
+// nothing. Only what an item threatens waits (stackRead.threat, its
+// targets for owner answer 4, powerPump and sweepReach); restrict,
+// graveyard and the counter's oppItem read every opponent's item as
+// before.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
+	var reads []stackRead
 	for _, e := range stackEntries(g) {
 		if e.controller == seat {
 			continue
 		}
 		w.oppItem = true
-		if e.spell() {
-			w.matched |= game.AnswerRestrict | game.AnswerGraveyard
-		}
-		var targets []game.TargetRef
-		if e.item != nil {
-			targets = e.item.Targets
-		}
-		targeted := false
-		for _, r := range targets {
-			switch r.Kind {
-			case game.TargetPlayer:
-				targeted = true
-				if r.ID == seat {
-					w.matched |= targetOnYou
-				}
-			case game.TargetCard:
-				targeted = true
-				if w.targetedByOpp == nil {
-					w.targetedByOpp = map[uuid.UUID]bool{}
-				}
-				w.targetedByOpp[r.ID] = true
-				if c := battlefieldCardByID(g, r.ID); c != nil {
-					if c.Controller == seat {
-						w.matched |= savingAnswers
-						if c.IsCreature() {
-							w.powerPump = true
-						}
-					}
-				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
-					w.matched |= game.AnswerProtect
-				} else if inAGraveyard(g, r.ID) {
-					w.matched |= game.AnswerGraveyard
-				}
-			case game.TargetSelf:
-				targeted = true
+		reads = append(reads, readStackEntry(g, seat, e))
+	}
+	for _, r := range reads {
+		w.matched |= r.other
+		buried := r.threat != 0 && r.buriedUnder(reads)
+		for _, id := range r.targeted {
+			if buried && r.mine[id] {
+				continue
 			}
+			if w.targetedByOpp == nil {
+				w.targetedByOpp = map[uuid.UUID]bool{}
+			}
+			w.targetedByOpp[id] = true
 		}
-		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
-			w.matched |= savingAnswers
-			w.sweepReach = true
+		if buried {
+			continue
 		}
-		if e.item != nil && abilityReaches(g, seat, e.item) {
-			w.matched |= savingAnswers
+		w.matched |= r.threat
+		if r.powerPump {
+			w.powerPump = true
+		}
+		if r.sweepReach {
 			w.sweepReach = true
 		}
 	}
+}
+
+// stackRead is what one opponent's item on the stack lets each kind
+// answer (readStackEntry).
+type stackRead struct {
+	// seq is the item's StackMeta Seq, 0 when it has none (a bare spell
+	// fixture, or a snapshot older than the field).
+	seq uint64
+	// threat is the saving kinds the item matches: what it threatens of
+	// the seat's. Zero for an item that threatens nothing.
+	threat game.Answers
+	// other is the rest: restrict and graveyard.
+	other game.Answers
+	// targeted is every card the item targets (targetedByOpp), and mine
+	// those of them the seat controls on the battlefield.
+	targeted []uuid.UUID
+	mine     map[uuid.UUID]bool
+	// powerPump is set when the item targets a creature of the seat's.
+	powerPump bool
+	// sweepReach is set when the item threatens every permanent of the
+	// seat's of its class rather than a target (answerWindow.sweepReach).
+	sweepReach bool
+}
+
+// buriedUnder reports whether an opponent's item that threatens nothing
+// sits above this one (#7173). An item with no Seq is never above or
+// below anything: it keeps today's reading.
+func (r stackRead) buriedUnder(reads []stackRead) bool {
+	if r.seq == 0 {
+		return false
+	}
+	for _, o := range reads {
+		if o.threat == 0 && o.seq > r.seq {
+			return true
+		}
+	}
+	return false
+}
+
+// readStackEntry reads one opponent's item on the stack.
+func readStackEntry(g *game.Game, seat uuid.UUID, e stackEntry) stackRead {
+	var r stackRead
+	if e.item != nil {
+		r.seq = e.item.Seq
+	}
+	if e.spell() {
+		r.other |= game.AnswerRestrict | game.AnswerGraveyard
+	}
+	var targets []game.TargetRef
+	if e.item != nil {
+		targets = e.item.Targets
+	}
+	targeted := false
+	for _, t := range targets {
+		switch t.Kind {
+		case game.TargetPlayer:
+			targeted = true
+			if t.ID == seat {
+				r.threat |= targetOnYou
+			}
+		case game.TargetCard:
+			targeted = true
+			r.targeted = append(r.targeted, t.ID)
+			if c := battlefieldCardByID(g, t.ID); c != nil {
+				if c.Controller == seat {
+					r.threat |= savingAnswers
+					if r.mine == nil {
+						r.mine = map[uuid.UUID]bool{}
+					}
+					r.mine[t.ID] = true
+					if c.IsCreature() {
+						r.powerPump = true
+					}
+				}
+			} else if it := g.StackMeta[t.ID]; it != nil && it.Controller == seat {
+				r.threat |= game.AnswerProtect
+			} else if inAGraveyard(g, t.ID) {
+				r.other |= game.AnswerGraveyard
+			}
+		case game.TargetSelf:
+			targeted = true
+		}
+	}
+	if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
+		r.threat |= savingAnswers
+		r.sweepReach = true
+	}
+	if e.item != nil && abilityReaches(g, seat, e.item) {
+		r.threat |= savingAnswers
+		r.sweepReach = true
+	}
+	return r
 }
 
 // inAGraveyard reports whether the card with this id is in any player's
