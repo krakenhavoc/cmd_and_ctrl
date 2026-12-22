@@ -631,6 +631,12 @@ type Config struct {
 	// (token_engine_lethal.go, #6719). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-tokenengineflat`.
 	PriceLethalTokenEngine bool
+	// PriceOpponentGifts prices a "target opponent" pick that hands the
+	// opponent something (a card, a token, life) as the gift it is, so it goes
+	// to the seat it helps least, not as harm to the seat the bot fears most
+	// (opponent_gifts.go, #7148). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-giftatthreat`.
+	PriceOpponentGifts bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4775,6 +4781,9 @@ func DefaultConfig() Config {
 		// #6719: Krenko beside Purphoros at 6 life is priced at LethalClockFloor
 		// or more.
 		PriceLethalTokenEngine: true,
+		// #7148: a gift to a chosen opponent goes where it helps the bot's rivals
+		// least and pays the bot most.
+		PriceOpponentGifts: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5625,6 +5634,7 @@ func BaselineConfig() Config {
 	c.PriceReturnedCards = false
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
+	c.PriceOpponentGifts = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

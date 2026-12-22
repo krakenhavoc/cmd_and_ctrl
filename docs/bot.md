@@ -3648,6 +3648,17 @@ permanents or commander read its graveyard and its library keeps 30
 cards past the mill. `heuristic-playerpickharm` turns it off in the
 arena; `BaselineConfig` leaves it off.
 
+**Gifts to a chosen opponent** (`Config.PriceOpponentGifts`,
+`opponent_gifts.go`, #7148). A "target opponent" pick of the bot's own
+trigger that gives that opponent cards, tokens or life (Ms. Bumbleflower,
+Generous Plunderer) is priced as a gift by `giftsValue`, which weighs the
+strongest opponent twice, so it goes to the seat it helps least and not
+to the biggest threat. A card given to the player whose turn it is costs
+half a card more, and one an opponent draws outside their turn is worth a
+token beside Tataru Taru. A label that also takes something (a discard, a
+loss of life) keeps its price. `heuristic-giftatthreat` turns it off in
+the arena; `BaselineConfig` leaves it off.
+
 The Altars' mana abilities sacrifice a creature, so the bot does not
 activate them for floating mana. The auto-tapper uses them when a cast
 needs the mana, as it always did.

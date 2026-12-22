@@ -2248,6 +2248,13 @@ const VariantTokenEngineFlat = "tokenengineflat"
 
 // TokenEngineFlatContestant is an arena name only.
 const TokenEngineFlatContestant = string(tiers.Heuristic) + "-" + VariantTokenEngineFlat
+// VariantGiftAtThreat is today's heuristic with a gift to a chosen
+// opponent aimed at the biggest threat, as before #7148
+// (Config.PriceOpponentGifts false), seated as `heuristic-giftatthreat`.
+const VariantGiftAtThreat = "giftatthreat"
+
+// GiftAtThreatContestant is an arena name only.
+const GiftAtThreatContestant = string(tiers.Heuristic) + "-" + VariantGiftAtThreat
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -4236,6 +4243,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClockFlat}, nil
 	case TokenEngineFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTokenEngineFlat}, nil
+	case GiftAtThreatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantGiftAtThreat}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -5171,6 +5180,7 @@ func knownVariant(v string) bool {
 	case VariantClockFlat:
 		return true
 	case VariantTokenEngineFlat:
+	case VariantGiftAtThreat:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -7286,6 +7296,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTokenEngineFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceLethalTokenEngine = false
+	case VariantGiftAtThreat:
+		h := heuristic.DefaultConfig()
+		h.PriceOpponentGifts = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

@@ -11194,15 +11194,34 @@ whoever gains from the choice.
   an opponent is then worth 0.05 a card. `judged-e2348c1f-1374-s3` and
   judged18's `judged-cdd808dc-685-s2` pass.
 
-Left on #7148: Ms. Bumbleflower's gifted draw
-(`judged-e0205111-1501-s0`) needs Tataru Taru's off-turn Treasure and
-the attacker's threat read together.
+Gifts to a chosen opponent (Ms. Bumbleflower's draw) came later:
+[Gifts to a chosen opponent](#gifts-to-a-chosen-opponent-7148).
 
 | measurement | games | result |
 |---|---:|---|
 | head to head against `heuristic-playerpickharm`: precon M3C and precon MKC (Oblivion Sower in two decks, Hedron Crab in one), seeds 154000–154011 | 48 | 23 / 48, 47.9% (34.5–61.7), Elo −14; pairs 0 / 1 / 23 split |
 | `boteval strength --tables precon` against the pin | 48 | see #7149's table above (both branches together) |
 | strength suite | 1,301 positions | 1,125 → 1,128 (judged 760 → 763), no new miss |
+
+### Gifts to a chosen opponent (#7148)
+
+`Config.PriceOpponentGifts` (`opponent_gifts.go`,
+`heuristic-giftatthreat` without it). A "target opponent" pick that gives
+the opponent a card, a token or life was priced as harm, so the gift went
+to the seat the bot fears most. It is now read from the trigger's label
+and priced by `giftsValue`. A card given to the player whose turn it is
+costs half a card more, and one drawn outside its drawer's turn is worth
+a token beside Tataru Taru. Generous Plunderer's reflexive prompt names no
+row, so its gift is known by the source's two rows.
+
+`judged-e0205111-1501-s0`, `judged-c2908436-1131-s2` (Ms. Bumbleflower),
+`judged-c0709acc-1450-s3` (Generous Plunderer) and
+`judged-75853e3d-1318-s3` (a forced draw) pass.
+
+| measurement | games | result |
+|---|---:|---|
+| head to head against `heuristic-giftatthreat`: the first curated table (Generous Plunderer) and precon BLC (Ms. Bumbleflower), seeds 157400–157411 | 48 | 28 / 48, 58.3% (44.3–71.2), Elo +58; pairs 5 / 1 / 18 split; no difference detectable |
+| strength suite, on develop `47c6ad6ab` | 1,514 positions | 1,302 → 1,306, no new miss |
 
 ## Landfall rows that pay by a count, a cost or a land type (#7135, S75)
 

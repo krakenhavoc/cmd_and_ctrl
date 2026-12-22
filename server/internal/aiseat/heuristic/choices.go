@@ -422,6 +422,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
 			return v, why
 		}
+		// #7148: a card, a token or life given to a chosen opponent
+		// (opponent_gifts.go).
+		if v, ok := p.opponentGiftValue(st, ch, targets); ok {
+			return v, "pick target: the gift where it helps the bot most"
+		}
 		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).
