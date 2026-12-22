@@ -51,7 +51,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Choose an exiled card an opponent owns with a void counter on it. You may play it this turn without paying its mana cost.",
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{FreePlayExiled: dauthiVoidCounter, Answers: game.AnswerValue},
 			Effect:  dauthiVoidwalkerPlay,
 		}},
 	})

@@ -49,6 +49,7 @@ func Register(spec Spec) {
 	// without it dying, as an exile does.
 	if StealsEnchanted(spec) {
 		spec.Purpose.RemovesByExile = true
+		spec.Purpose.Steals = true // #7022
 	}
 	// ADR 0126 §6: what a declared Purpose may say, slot by slot.
 	CheckSpecPurposes(spec)

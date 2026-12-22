@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{W}: Exile enchanted creature. Create a Blood token.",
 			Cost:    effects.ManaCost("{4}{W}"),
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Tokens: 1},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, ExilesHost: true, Tokens: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if id := effects.CoopedUpHost(g, item.SourceCardID); id != uuid.Nil {

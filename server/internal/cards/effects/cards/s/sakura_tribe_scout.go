@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: You may put a land card from your hand onto the battlefield.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Lands: 1, LandsUntapped: 1, LandsFromHand: true, Answers: game.AnswerValue},
 			Cost:    effects.TapCost(),
 			Effect:  effects.Do(effects.MayPutALandFromHand("Sakura-Tribe Scout")),
 		}},

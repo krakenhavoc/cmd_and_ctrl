@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: You may put a land card from your hand onto the battlefield.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Lands: 1, LandsUntapped: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Lands: 1, LandsUntapped: 1, LandsFromHand: true},
 			Cost:    effects.TapCost(),
 			Effect:  effects.Do(effects.MayPutALandFromHand("Walking Atlas")),
 		}},

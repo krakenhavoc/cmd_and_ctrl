@@ -38,7 +38,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{C}: Exile enchanted creature.",
 			Cost:    effects.ManaCost("{2}{C}"),
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, ExilesHost: true},
 			Effect:  effects.ExileEnchantedCreature,
 		}},
 	})

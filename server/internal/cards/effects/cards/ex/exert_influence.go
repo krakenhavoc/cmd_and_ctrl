@@ -22,7 +22,7 @@ func init() {
 		ReadsManaSpent:      game.ReadsOwnPayment,
 		WantsDistinctColors: true,
 		Targets:             effects.Harmful(effects.TargetCreature("target creature")),
-		Purpose:             game.Purpose{Answers: game.AnswerRemove},
+		Purpose:             game.Purpose{Answers: game.AnswerRemove, Steals: true}, // #7022: its pick leaves with its owner
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

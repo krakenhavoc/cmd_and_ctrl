@@ -25,7 +25,7 @@ func init() {
 		OracleID:           "8930b1ce-80ac-48b6-a368-ccff9fd01d38",
 		Name:               "Jabari's Influence",
 		Completeness:       effects.CompletenessFull,
-		Purpose:            game.Purpose{Answers: game.AnswerRemove},
+		Purpose:            game.Purpose{Answers: game.AnswerRemove, Steals: true}, // #7022: its pick leaves with its owner
 		CastCondition:      effects.CastOnlyAfterCombat,
 		CastConditionLabel: "Cast this spell only after combat.",
 		Targets: effects.TargetCreature("target nonartifact, nonblack creature that attacked you this turn",

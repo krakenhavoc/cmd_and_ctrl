@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "51df0203-578d-47e1-a9f7-a13445f597d7",
 		Name:         "Lessons from Life",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Draws: 3, Lands: 1, LandsFromHand: true, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 3},
 			effects.Instruction(func(ctx *effects.Context) error {

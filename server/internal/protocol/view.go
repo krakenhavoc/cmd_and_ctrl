@@ -4064,9 +4064,10 @@ type CardView struct {
 	// empty.
 	ExiledIfItDies []string `json:"exiled_if_it_dies,omitempty"`
 	// ExiledWith is the instance ID of the permanent this card is "exiled
-	// with" (CR 607.2a): Mimic Vat's imprint. On a face-up card in exile
-	// whose exiling permanent is still the object that exiled it; omitted
-	// otherwise. Added in #7119.
+	// with" (CR 607.2a): Mimic Vat's imprint. On a card in exile that the
+	// viewer may look at, whose exiling permanent is still the object that
+	// exiled it; omitted otherwise. Added in #7119, on face-down cards in
+	// #6665.
 	ExiledWith string `json:"exiled_with,omitempty"`
 	// CantBeRegenerated is true for a permanent that can't be
 	// regenerated this turn (ADR 0108 §2 decision 5, CR 701.19c):
@@ -14937,15 +14938,17 @@ func applyFaceCastStampsFor(c *CardView, viewerID string, mine bool, playingFor 
 	c.Faces = faces
 }
 
-// stampExiledWith fills CardView.ExiledWith on the exile zone's face-up
-// cards. zone.Cards mirrors g.Exile.Cards by index. Caller holds g.mu.
+// stampExiledWith fills CardView.ExiledWith on the exile zone's cards. A
+// face-down card's is cleared for a seat that may not look at it
+// (redactCardForViewer). zone.Cards mirrors g.Exile.Cards by index. Caller
+// holds g.mu.
 func stampExiledWith(zone *ZoneView, g *game.Game) {
 	if g.Exile == nil || g.Battlefield == nil || len(zone.Cards) != len(g.Exile.Cards) {
 		return
 	}
 	for i := range g.Exile.Cards {
 		c := &g.Exile.Cards[i]
-		if c.ExiledWith.ID == uuid.Nil || c.FaceDown {
+		if c.ExiledWith.ID == uuid.Nil {
 			continue
 		}
 		for j := range g.Battlefield.Cards {
@@ -15083,7 +15086,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// card the same weak way `unimplemented` does. Cleared with the
 	// rest of the cost surface.
 	out.CastableHere = false
-	out.ExiledWith = "" // #7119: stamped on face-up cards only
+	out.ExiledWith = "" // #6665: for the seats that may look at it
 	out.ClosesOnPass = false
 	// #1389: a foretold card's price is its foretell cost, which names
 	// the card as loudly as its mana cost does.

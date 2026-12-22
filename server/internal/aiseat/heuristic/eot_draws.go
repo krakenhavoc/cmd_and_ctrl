@@ -91,6 +91,7 @@ func isEndStepDraw(cfg Config, st *state, m legal.Move) (*protocol.CardView, cas
 		return nil, cp, false
 	}
 	ps := castPurpose(card, cp)
+	st.handLands(cfg, &ps, card)
 	finds := ps.drawsAny() || cfg.HoldSelectionForEndStep && ps.tutors > 0
 	if len(spellTargets(card, cp)) > 0 || !finds || ps.lands > 0 {
 		return nil, cp, false

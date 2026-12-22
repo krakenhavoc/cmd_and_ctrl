@@ -32,7 +32,7 @@ func init() {
 			Label: "{3}{W}{W}, Sacrifice this Aura: Exile enchanted creature.",
 			Cost:  effects.Plus(effects.ManaCost("{3}{W}{W}"), effects.SacrificeThis()),
 			// Removes a permanent with no target (ADR 0142's AnswerRemove).
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, ExilesHost: true},
 			Effect:  effects.ExileEnchantedCreature,
 		}},
 	})

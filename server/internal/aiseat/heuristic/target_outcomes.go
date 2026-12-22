@@ -96,6 +96,9 @@ func (p *Policy) targetOutcomeValue(st *state, ch *protocol.PendingChoiceView, t
 	case strings.Contains(label, "exile target player's graveyard"):
 		return st.graveyardHateValue(p.cfg, targets), "pick target: the graveyard worth exiling", true
 	}
+	if v, ok := p.opposingShrinkValue(st, ch, src, label, targets); ok {
+		return v, "pick target: what the -1/-1 counters do", true
+	}
 	if m := plainDamageLabel.FindStringSubmatch(label); m != nil && triggerRowTargets(src, ch.SharedTargetKey) == nil {
 		n, err := strconv.Atoi(m[1])
 		if err == nil && n > 0 {

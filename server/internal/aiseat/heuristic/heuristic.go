@@ -448,6 +448,39 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-playerpickharm`.
 	PricePlayerPickGains bool
+	// StealLeavesWithOwner prices a steal of a permanent whose owner the
+	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// stealsdoomed`.
+	StealLeavesWithOwner bool
+	// ChargeOwnCastLife charges a cast the life the bot's own Teval takes
+	// for it (own_cast_life.go, #7061). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-owncastlifefree`.
+	ChargeOwnCastLife bool
+	// PricePreconRows prices "exile enchanted creature" by the creature an
+	// Aura is on, and a land put onto the battlefield from the hand only when
+	// the hand holds one to spare (precon_rows.go, #7081). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// preconrowsflat`.
+	PricePreconRows bool
+	// DamagePicksReadCombat prices a trigger's or a copy's target by the
+	// damage that lands beside it: a point at a seat the swing kills with none
+	// to spare is worth its margin, and a copy counts the copies still to be
+	// aimed
+	// (combat_picks.go, #7099). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-blindpicks`.
+	DamagePicksReadCombat bool
+	// BounceIgnoresIndestructible reads a spell that returns its target to its
+	// owner's hand (RemovesByBounce) as one indestructible does not answer: no
+	// discount on the target it picks, and no indestructible save against one
+	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
+	BounceIgnoresIndestructible bool
+	// PriceUnusedRows prices the activated rows that put a card onto the
+	// battlefield, play one free from exile, drain each opponent as a mode or
+	// pay for a spell with life (unused_rows.go, #6665). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-unusedrows`.
+	PriceUnusedRows bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -2000,12 +2033,6 @@ type Config struct {
 	// not. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noexileindestructible`.
 	ExileIgnoresIndestructible bool
-	// BounceIgnoresIndestructible does the same for a cast whose purpose
-	// declares RemovesByBounce (wasted_targets.go, #7088): Into the Roil
-	// returns an indestructible Purphoros to its owner's hand. On in
-	// DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-nobounceindestructible`.
-	BounceIgnoresIndestructible bool
 	// StackShrinkPicks sums the toughness that several picks of one move
 	// take from the same opposing creature until end of turn, and prices
 	// the creature once, as removed when the sum kills it
@@ -4307,6 +4334,17 @@ func DefaultConfig() Config {
 		ClampKillsFirst: true,
 		// #7148: a player pick goes where it gains the most.
 		PricePlayerPickGains: true,
+		// #7022: a stolen permanent leaves with its owner.
+		StealLeavesWithOwner: true,
+		// #7061: its own Teval's life is part of a cast's price.
+		ChargeOwnCastLife: true,
+		// #7081: an Aura exiles its host for what that is worth, and a hand land
+		// needs a land in hand.
+		PricePreconRows: true,
+		// #7099: a pick in combat reads the damage already coming.
+		DamagePicksReadCombat: true,
+		// #6665: a row that cheats a card out is worth the card.
+		PriceUnusedRows: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5092,6 +5130,11 @@ func BaselineConfig() Config {
 	c.SacrificedRockUntaps = false
 	c.ClampKillsFirst = false
 	c.PricePlayerPickGains = false
+	c.StealLeavesWithOwner = false
+	c.ChargeOwnCastLife = false
+	c.PricePreconRows = false
+	c.DamagePicksReadCombat = false
+	c.PriceUnusedRows = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
@@ -5357,6 +5400,9 @@ type state struct {
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
+	// bounceRemovalKnown is Config.BounceIgnoresIndestructible for
+	// threatsTo: nor is one that declares RemovesByBounce (#7088).
+	bounceRemovalKnown bool
 	// sacExiledTriggers is Config.SacrificeExiledTriggers for
 	// itemRemovesByExile (sacrifice_exiled.go, #6850).
 	sacExiledTriggers bool
@@ -5422,7 +5468,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6638 (damage_bonus.go).
 		damageAmps: p.cfg.DamageAmplifiers,
 		// #6789 (answers.go): a declared exile is no destroy.
-		exileRemovalKnown: p.cfg.SurviveSavesByThreat,
+		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
+		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,
 		// #6850 (sacrifice_exiled.go).
 		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).

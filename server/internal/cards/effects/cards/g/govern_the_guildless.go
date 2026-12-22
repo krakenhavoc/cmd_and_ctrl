@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a9a0605d-295a-47e6-9f49-3c82a7ef1e7b",
 		Name:         "Govern the Guildless",
+		Purpose:      game.Purpose{Steals: true}, // #7022: its pick leaves with its owner
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target monocolored creature", govGuildlessMonocolored),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

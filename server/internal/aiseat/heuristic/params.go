@@ -129,6 +129,9 @@ type activateParams struct {
 	// its owner's hand" cost returns (#1213): ninjutsu's unblocked
 	// attacker (#6808).
 	ReturnIDs []string `json:"return_ids"`
+	// Modes are the bullets a modal row is activated with (#7041: Cayth's
+	// populate or proliferate), as ModeSpec indexes.
+	Modes []int `json:"modes"`
 }
 
 type specialActionParams struct {

@@ -116,6 +116,24 @@ type PurposeView struct {
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
+	// Steals: its controller gains control of its target permanent for
+	// good (#7022).
+	Steals bool `json:"steals,omitempty"`
+	// ExilesHost: an Aura's activated row that exiles the creature it
+	// enchants (#7081).
+	ExilesHost bool `json:"exiles_host,omitempty"`
+	// FreeCastTop: it looks at the top cards of the library, one for each
+	// permanent of this subtype its controller controls, and one of them of
+	// mana value FreeCastMaxManaValue or less may be cast free (#7041).
+	FreeCastTop          string `json:"free_cast_top,omitempty"`
+	FreeCastMaxManaValue int    `json:"free_cast_max_mana_value,omitempty"`
+	// FreePlayExiled: one exiled card may be played free (#6665): "source"
+	// for those exiled with the row's source, else the counter on an
+	// opponent's exiled card.
+	FreePlayExiled string `json:"free_play_exiled,omitempty"`
+	// PutsCreatureFromHandOrTop: it puts a creature card from the hand or
+	// the top of the library onto the battlefield (#6665).
+	PutsCreatureFromHandOrTop bool `json:"puts_creature_from_hand_or_top,omitempty"`
 	// SurviveNeedsGift: its `survive` answer holds only when its gift
 	// was promised (#6789, Dawn's Truce).
 	SurviveNeedsGift bool `json:"survive_needs_gift,omitempty"`
@@ -135,6 +153,8 @@ type PurposeView struct {
 	// battlefield rather than into the hand (#6665): Kuldotha
 	// Forgemaster 1.
 	TutorsOntoBattlefield int `json:"tutors_onto_battlefield,omitempty"`
+	// LandsFromHand: those lands come from its controller's hand (#7081).
+	LandsFromHand bool `json:"lands_from_hand,omitempty"`
 	// Tutors is the cards it searches out to hand or to the top of the
 	// library.
 	Tutors int `json:"tutors,omitempty"`
@@ -571,6 +591,14 @@ func (p *PurposeView) Priced() bool {
 	// A forced attack is priced by its own reader (#7041,
 	// forced_attack.go), which keeps the row's flat price otherwise.
 	q.ForcesOpponentsAttack = false
+	// And who owns what a steal takes (#7022, owner_leaves.go).
+	q.Steals = false
+	// And that an Aura's row exiles its host, or that its lands come from
+	// the hand (#7081, precon_rows.go).
+	q.ExilesHost, q.LandsFromHand = false, false
+	// And what an activated row lets be cast, played or put onto the
+	// battlefield free (#7041, #6665, unused_rows.go).
+	q.FreeCastTop, q.FreeCastMaxManaValue, q.FreePlayExiled, q.PutsCreatureFromHandOrTop = "", 0, "", false
 	// And a ping for each attacker, by the swing it adds to (#6724,
 	// attack_pings.go): the card's cast is priced as before.
 	q.DamageDefender = 0
@@ -943,6 +971,13 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile,
+		Steals:                      p.Steals,
+		ExilesHost:                  p.ExilesHost,
+		FreeCastTop:                 p.FreeCastTop,
+		FreeCastMaxManaValue:        p.FreeCastMaxManaValue,
+		FreePlayExiled:              p.FreePlayExiled,
+		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,
+		LandsFromHand:               p.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
