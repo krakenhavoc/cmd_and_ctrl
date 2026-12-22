@@ -22,7 +22,9 @@ import (
 // each recipient carries its own fabricate, the counter goes on the
 // recipient, and the trigger ends with the recipient's abilities or Cayth's.
 // A token entering is not given it. The activated ability is modal, the
-// mode chosen as it is announced (CR 602.2b).
+// mode chosen as it is announced (CR 602.2b). Each bullet declares its
+// keyword action as a rider (#7041), so the bot prices the activation by
+// the better of the two.
 //
 // No simplification.
 func init() {
@@ -46,15 +48,26 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Modes: effects.ChooseOne(
-				effects.ModeDoing("Populate.", nil, func(_ *game.StackItem, ctx *effects.Context, _ int) error {
+				caythMode("Populate.", game.Purpose{Populate: 1}, func(ctx *effects.Context) error {
 					return effects.Populate{}.Apply(ctx)
 				}),
-				effects.ModeDoing("Proliferate.", nil, func(_ *game.StackItem, ctx *effects.Context, _ int) error {
+				caythMode("Proliferate.", game.Purpose{Proliferate: 1}, func(ctx *effects.Context) error {
 					return effects.Proliferate{}.Apply(ctx)
 				}),
 			),
 		}},
 	})
+}
+
+// caythMode is one bullet of the activated ability with its declared
+// purpose (#7041), which the bot reads to price the activation and to
+// choose the bullet.
+func caythMode(label string, purpose game.Purpose, apply func(*effects.Context) error) game.ModeOption {
+	m := effects.ModeDoing(label, nil, func(_ *game.StackItem, ctx *effects.Context, _ int) error {
+		return apply(ctx)
+	})
+	m.Purpose = purpose
+	return m
 }
 
 const caythFabricateGrant = "cayth-famed-mechanist/fabricate"

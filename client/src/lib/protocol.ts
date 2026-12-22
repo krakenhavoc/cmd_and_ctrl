@@ -5342,6 +5342,10 @@ export interface PurposeView {
   discover?: number;
   amass?: number;
   ring_tempts?: number;
+  // #7041: times it populates (CR 701.36a) and proliferates (CR
+  // 701.34a), riders too. Bot data.
+  populate?: number;
+  proliferate?: number;
   // #3072: on a landfall row, what it pays for each land that enters
   // under its controller's control.
   landfall_payoff?: LandfallPayoffView;

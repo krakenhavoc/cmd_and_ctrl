@@ -31,6 +31,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // the slots it names.
 type riderSet struct {
 	scry, learn, amass, ringTempts int
+	// populate and proliferate are the times it populates and
+	// proliferates (#7041, populate_proliferate.go).
+	populate, proliferate int
 	// discovers is how many discovers, discoverMana the sum of their N.
 	discovers, discoverMana int
 }
@@ -41,6 +44,8 @@ func (r *riderSet) add(p *protocol.PurposeView) {
 	r.learn += p.Learn
 	r.amass += p.Amass
 	r.ringTempts += p.RingTempts
+	r.populate += p.Populate
+	r.proliferate += p.Proliferate
 	if p.Discover > 0 {
 		r.discovers++
 		r.discoverMana += p.Discover
@@ -49,7 +54,8 @@ func (r *riderSet) add(p *protocol.PurposeView) {
 
 // any reports whether a rider is declared.
 func (r riderSet) any() bool {
-	return r.scry != 0 || r.learn != 0 || r.amass != 0 || r.ringTempts != 0 || r.discovers != 0
+	return r.scry != 0 || r.learn != 0 || r.amass != 0 || r.ringTempts != 0 || r.discovers != 0 ||
+		r.populate != 0 || r.proliferate != 0
 }
 
 // riderValue is what the declared riders are worth to the bot. `self`
@@ -80,6 +86,7 @@ func (p *Policy) riderValue(st *state, r riderSet, self *protocol.CardView) floa
 		}
 		v += t
 	}
+	v += p.populateProliferateValue(st, r)
 	return v
 }
 

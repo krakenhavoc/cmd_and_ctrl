@@ -316,6 +316,14 @@ const VariantNoExileIndestructible = "noexileindestructible"
 // NoExileIndestructibleContestant is an arena name only.
 const NoExileIndestructibleContestant = string(tiers.Heuristic) + "-" + VariantNoExileIndestructible
 
+// VariantNoPopulate prices populate and proliferate riders at nothing,
+// as before #7041 (Config.PricePopulateProliferate false), seated as
+// `heuristic-nopopulate`.
+const VariantNoPopulate = "nopopulate"
+
+// NoPopulateContestant is an arena name only.
+const NoPopulateContestant = string(tiers.Heuristic) + "-" + VariantNoPopulate
+
 // VariantNoStackShrinks prices each of a move's shrinks on one creature
 // on its own, as before #7086 (Config.StackShrinkPicks false), seated
 // as `heuristic-nostackshrinks`.
@@ -2922,6 +2930,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSweeps}, nil
 	case NoExileIndestructibleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExileIndestructible}, nil
+	case NoPopulateContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPopulate}, nil
 	case NoStackShrinksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackShrinks}, nil
 	case NoFlickersContestant:
@@ -3745,7 +3755,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoExileIndestructible:
 		return true
-	case VariantNoStackShrinks:
+	case VariantNoStackShrinks, VariantNoPopulate:
 		return true
 	case VariantNoFlickers:
 		return true
@@ -4681,6 +4691,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoExileIndestructible:
 		h := heuristic.DefaultConfig()
 		h.ExileIgnoresIndestructible = false
+		opt.Heuristic = &h
+	case VariantNoPopulate:
+		h := heuristic.DefaultConfig()
+		h.PricePopulateProliferate = false
 		opt.Heuristic = &h
 	case VariantNoStackShrinks:
 		h := heuristic.DefaultConfig()

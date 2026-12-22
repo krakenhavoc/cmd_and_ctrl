@@ -2769,6 +2769,14 @@ type Config struct {
 	// BaselineConfig, and the arena's `heuristic-noriders`) prices them
 	// at nothing, as before: Preordain is Opt's draw and no more.
 	PriceRiders bool
+	// PricePopulateProliferate prices a declared populate and proliferate
+	// rider (#7041, populate_proliferate.go): the best creature token the
+	// bot controls, and the counters the engine's suggested proliferate
+	// adds. A modal activated row whose own purpose prices nothing adds
+	// its best bullet's riders to ActivateBase (Cayth, Famed Mechanist).
+	// Needs PriceRiders. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-nopopulate`.
+	PricePopulateProliferate bool
 	// ScryWeight is one card scried, in cards in hand (Weights.Hand),
 	// up to ScryCap cards: a look that fixes the next draws.
 	ScryWeight float64
@@ -3982,6 +3990,8 @@ func DefaultConfig() Config {
 		LearnWeight:     0.30,
 		DiscoverPerMana: 0.30,
 		RingTempt:       0.80,
+		// #7041: populate and proliferate.
+		PricePopulateProliferate: true,
 
 		DredgePlaySoon:     0.50,
 		DredgeLibraryFloor: 10,
@@ -4631,6 +4641,7 @@ func BaselineConfig() Config {
 	c.OfferXLifeSteps = false
 	// #4978: riders priced at nothing.
 	c.PriceRiders = false
+	c.PricePopulateProliferate = false
 	// #2693: the mulligan counted lands only.
 	c.KeepNeedsCast = false
 	c.KeepCastReach = 0
