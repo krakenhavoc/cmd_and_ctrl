@@ -3506,6 +3506,19 @@ bet is that the stack resolves: nothing on the wire says a counter is
 coming. `heuristic-nostackdoom` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+The same read turns a salvage around (#7206, `Config.SalvageDoomedOwn`,
+`net_removal.go`). Removal with a declared return (Pongify's 3/3, Beast
+Within's, Generous Gift's) at the bot's own permanent is priced as the
+return less the permanent lost, so it is held. When an opponent's item
+on the stack already removes that permanent (`doomedOnStack`), it is
+lost either way: the cast is priced at the return alone, creature tokens
+counted for a commander too, and it resolves first and leaves the
+opponent's spell without its target. In the instant10 audit (seed
+170010, table A) simic-ramp at 5 life passed with Pongify, priced at
+−5.05, while esper-control's Mortify destroyed its commander Tatyova.
+`heuristic-nosalvage` turns it off in the arena; `BaselineConfig` leaves
+it off.
+
 ### A counter for a spell that touches the bot (#3615, S75)
 
 A counter's target, an opponent's spell on the stack, is priced at the

@@ -332,6 +332,14 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-pumpcountersflat`.
 	CounterReanimations bool
+	// SalvageDoomedOwn prices removal with a declared return (Pongify,
+	// Beast Within) at the bot's own permanent that an opponent's item
+	// on the stack already removes at the return alone: the permanent is
+	// lost either way, and resolving first leaves the bot the token and
+	// the opponent's spell without its target (net_removal.go, #7206).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosalvage`.
+	SalvageDoomedOwn bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -4382,6 +4390,8 @@ func DefaultConfig() Config {
 		// Return by the body it returns.
 		CounterTeamPumps:    true,
 		CounterReanimations: true,
+		// #7206: Pongify at its own creature the stack already takes.
+		SalvageDoomedOwn: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -5202,6 +5212,7 @@ func BaselineConfig() Config {
 	c.PriceEdictEngines = false
 	c.CounterTeamPumps = false
 	c.CounterReanimations = false
+	c.SalvageDoomedOwn = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
