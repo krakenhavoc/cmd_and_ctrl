@@ -713,11 +713,14 @@ func (g *Game) sacrificeAloneLocked(
 // keeps the ability the plan booked, and a sacrificed one may also use
 // any of its sacrifice candidates that costs nothing more (no life,
 // energy, card or table cost). Every other one keeps its booked ability,
-// and one of those is left out at a time. A plan that pays with fewer
-// entries is taken, and the search goes on from it. So nothing dear is
-// spent that the plan did not spend, no source is added, and a plan that
-// pays without a dear source never reaches here. Ordering only, checked
-// on a clone like any plan.
+// and one of those that is not sacrificed is left out at a time, a dear
+// one included (#7145: Talisman of Progress's {W} for 1 damage beside a
+// Goldspan Treasure, where an untapped Plains pays it). Of the plans that
+// pay with fewer entries, the one spending the least life, then energy,
+// is taken (the first found on a tie), and the search goes on from it.
+// So nothing dear is spent that the plan did not spend, no source is
+// added, and a plan that pays without a dear source never reaches here.
+// Ordering only, checked on a clone like any plan.
 func (g *Game) fewerBesideDearLocked(
 	controller uuid.UUID,
 	sources []tapSource,
@@ -756,6 +759,9 @@ func (g *Game) fewerBesideDearLocked(
 		for i := range sources {
 			s := sources[i]
 			ref, in := booked[s.CardID]
+			if s.CardID == skip {
+				continue
+			}
 			if dear[s.CardID] {
 				clean := sacrificed[s.CardID] && s.Sacrifices && !s.LeavesHand && s.Pain == 0 && s.Energy == 0 && !s.Table
 				if (in && ref == s.Ref) || clean {
@@ -763,24 +769,53 @@ func (g *Game) fewerBesideDearLocked(
 				}
 				continue
 			}
-			if in && s.CardID != skip && ref == s.Ref {
+			if in && ref == s.Ref {
 				out = append(out, s)
 			}
 		}
 		return out
 	}
+	// #7145: what a shorter plan still spends beside its sacrifice. Every
+	// one-out plan comes from the same booked candidates, so none spends
+	// more than `cur`; of those that pay, the one spending the least life,
+	// then energy, is taken, and the first found on a tie, as before.
+	spent := func(c tapPlan) (pain, energy int) {
+		for _, e := range c {
+			if s, ok := sourceFor(sources, e); ok {
+				pain += s.Pain
+				energy += s.Energy
+			}
+		}
+		return pain, energy
+	}
 	cur := plan
 	for improved := true; improved && len(cur) > 1; {
 		improved = false
+		var best tapPlan
+		bestPain, bestEnergy := 0, 0
 		for _, e := range cur {
-			if dear[e.CardID] {
+			// The sacrificed permanent is what the others are tapped
+			// beside. A dear source that is not sacrificed (a painful
+			// {W}, an energy payment) may be left out like any other
+			// (#7145): Talisman of Progress's {W} for 1 damage beside a
+			// Goldspan Treasure, where an untapped Plains pays it.
+			if sacrificed[e.CardID] {
 				continue
 			}
 			alt, ok := g.solveTapPlanPassLocked(controller, pool(cur, e.CardID), cost, xValue, wish, false)
-			if ok && len(alt) < len(cur) {
-				cur, improved = alt, true
-				break
+			if !ok || len(alt) >= len(cur) {
+				continue
 			}
+			pain, energy := spent(alt)
+			if best == nil || pain < bestPain || (pain == bestPain && energy < bestEnergy) {
+				best, bestPain, bestEnergy = alt, pain, energy
+			}
+			if pain == 0 && energy == 0 {
+				break // nothing found later spends less
+			}
+		}
+		if best != nil {
+			cur, improved = best, true
 		}
 	}
 	return cur

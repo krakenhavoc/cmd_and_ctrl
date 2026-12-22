@@ -561,6 +561,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap12_test.go`. Dropping the check on #6779's plan fails `TestAutoTapLeavesATalismanForAHeldCardWhereAMountainPays`; dropping the one-mana try fails `TestAutoTapPaysWithTwoDoubledColorlessSourcesBesideForsakenMonument`. `TestAutoTapTalismanBesideMountainsNothingHeld` and `TestAutoTapPaysFourWithoutForsakenMonument` are the guards.
 
+---
+
+### Amendment 2026-12-22: a painful source left out beside a sacrifice ([#7145](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7145))
+
+**Why.** tapacts1 found Salvation Colossus {6}{W}{W} (seed 135316 t8) paid with Talisman of Progress's {W} for 1 damage beside a Treasure under Goldspan Dragon, while an untapped Plains that pays the same {W} stayed out; nothing held was payable from the Plains alone. The first plan was right: the Plains and the Talisman's {W}, the lands, Urza's Power Plant and the Treasure's one. `fewerBesideDearLocked` (#7032) then let the Treasure make its two and left out one other entry to shorten the plan, but it never left out a dear one, so it dropped the first plain entry it could, the Plains, and kept the life.
+
+**What changes.** `fewerBesideDearLocked` may leave out any entry the plan does not sacrifice, a painful or energy one included, and of the shorter plans that pay it takes the one spending the least life, then energy, the first found on a tie. A plan found spending neither ends the round, so a board with no painful or energy entry beside the sacrifice is planned exactly as before.
+
+**Never weaker or stronger.** Ordering only, under #7032's bounds: the alternatives come from the plan's own booked candidates (and the sacrificed permanent's clean ones), so nothing is spent that the plan did not spend and no source is added; a caller's locks and exclusions stay excluded, and the plan is carried out on a clone first (`planFundsLocked`). When the painful {W} is needed (no Plains, {5}{W}{W}{W}), it still pays. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_sweep8_test.go`. Keeping dear entries out of the one-out tries, or taking the first shorter plan, fails `TestAutoTapPaysThePlainsNotATalismansLifeBesideAGoldspanTreasure`; `TestAutoTapStillPaysATalismansLifeWhenNoPlainSourcePays` is the guard, and `autotap_sacrifice_fuller_test.go` and `autotap_energy_test.go` keep #7032's cases.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

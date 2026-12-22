@@ -219,10 +219,15 @@ func TestHeuristicLastVoteDoesNotTieItsOwnPermanentIn(t *testing.T) {
 		return input(0, v, moves...)
 	}
 	in := build()
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Atraxa" {
+	// Seat 2 holds every opposing permanent and runs away from seat 1;
+	// GradeLeaderBoost (#7213) would weigh its Dragon above the bot's
+	// own Vraska. The tie rule is checked at the flat boost.
+	flat := heuristic.DefaultConfig()
+	flat.GradeLeaderBoost = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(flat), in)); got != "Atraxa" {
 		t.Errorf("the last voter voted for %q, want Atraxa (2-1, keeping its own Vraska)", got)
 	}
-	c := heuristic.DefaultConfig()
+	c := flat
 	c.VoteByResult = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got == "Atraxa" {
 		t.Errorf("with VoteByResult off the bot also voted Atraxa; the test no longer shows the difference")

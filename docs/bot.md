@@ -798,6 +798,15 @@ that picks through a Harmful clause is charged its life too. Needs
 `DeclaredRowsPayLife` and `PriceRiders`. `BaselineConfig()` turns it off;
 `heuristic-riderlifeproxy` seats today's heuristic without it.
 
+**A held card's fuel price reads its alternative costs** (#7204,
+`FuelReadsAltCosts`, `fuel.go`). A card in hand that a cost would spend (a
+pitch, a discard) was priced by `resolvedValue` of its own purpose, so
+Cyclonic Rift counted as its single-target bounce and Force of Negation
+exiled it over a Divination (170015 A, turn 5). It is now priced at the best
+of its own purpose and each alternative cost's declared purpose, the
+overload's one-sided bounce sweep for the Rift. `BaselineConfig()` turns it
+off; `heuristic-fuelprintedonly` seats today's heuristic without it.
+
 **A threaten is worth its attack** (#7025, #7118, `PriceThreatens`,
 `threaten.go`). "Gain control of target creature until end of turn. Untap it.
 It gains haste" was priced as removal of its pick, so Coercive Recruiter took
@@ -2298,7 +2307,15 @@ before a count of the controller's own graveyard (Demolisher Spawn's
 delirium); a count of all graveyards (Altar of the Goyf) still comes
 after it (#7198). A manifest, a manifest dread or a cloak is a creature
 maker, so it resolves before a team pump (Curator Beastie before
-Salvation Colossus) or a count of creatures (#7199). The
+Salvation Colossus) or a count of creatures (#7199). A loss of half an
+opponent's life (Shredder, Shadow Master's "that player loses half their
+life" after combat damage) resolves before a fixed loss that may reach
+that opponent (Yuriko's "each opponent loses life equal to …", Massacre
+Wurm's "that player loses 2 life"), which would only shrink the half; a
+halving that can reach its controller (Havoc Festival) keeps its place
+(#7232). A sacrifice of tokens only (Satya's "sacrifice the token")
+puts no card in a graveyard, so it isn't put before a count of one
+(#7233). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
@@ -4343,6 +4360,25 @@ won: Satya copied Ledger Shredder over Wurmcoil Engine at 4 life in
 #3615's judged22, and Hazel copied a Treasure over a Squirrel in judged21.
 `heuristic-copypickflat` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
+activation that costs no mana and works at instant speed waits in the
+bot's own main phase when it gives nothing usable this turn. A card-flow
+row (its effect only scries, surveils or draws) that costs only a tap
+waits while the bot has no untapped mana and no land to play; the end step
+before the bot's turn takes it (ADR 0126 §5), so Temple Bell's card reaches
+the opponents a turn cycle later. A row that also costs life is not held,
+since no later window would take it. A card-flow sacrifice outlet keeps an
+untapped creature, a blocker (Woe Strider's Goat). A fetch waits unless the
+land it puts down untapped makes castable a card in hand or the command
+zone that no cast on offer names, by colour, either beside the cheapest
+cast on offer or in place of the casts (a static "<type> spells you cast
+cost {N} less" row counted, The Ur-Dragon's for Tiamat), or a landfall
+payoff is out or on offer. A card that is a mana source does not count
+when a mana source's cast is already on offer. A waiting fetch is cracked
+at `PassThreshold` in the end step before the bot's turn, so its life is
+paid on an opponent's turn (Bloodstained Mire under Valgavoth).
+`heuristic-activatenow` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is
@@ -5175,6 +5211,19 @@ maximum size; the Talisman costs two and adds one back, and the six
 sources left still pay the Nullifier. `heuristic-rockwaitsforhold`
 turns it off; `BaselineConfig` leaves it off.
 
+`Config.RockKeepsHoldColours` (data25, #3615 round 11) makes that check
+read colours for a rock the cleanup would not discard. The count alone
+cast Azorius Signet in place of the pass that held Go for the Throat on
+Swamp, Mountain and Tropical Island (52106 B, turn 4): three lands less
+two plus the Signet's net one is two, but the land left either feeds
+the Signet for {W}{U} or makes its own one mana, so {1}{B} is never
+there. With the switch on the rock is paid from the untapped mana, its
+own mana is added as the plan adds it (a Signet's {1} input included),
+and every held card payable before must still be payable
+(`rock_hold_colours.go`). A rock the cleanup would discard keeps the
+count, since it is spent either way. `heuristic-rockholdcount` turns it
+off; `BaselineConfig` leaves it off.
+
 ### Held removal and the attack it opens (#6719, S75)
 
 Held instant removal (#6596) was released in the bot's own main phase
@@ -5296,6 +5345,20 @@ fifteen Humans: 29 goes through without her, 32 with her and her Human,
 so Bite Down kills her now. The margin there is the one token, and the
 pin also kills her. `BaselineConfig()` turns it off;
 `heuristic-noswinglethal` seats today's heuristic without it.
+
+**A runaway leader (#7213).** `LeaderBoost` was all or nothing: 1.5
+for a leader 3% ahead and the same 1.5 for golgari-reanimator at 103
+against the other seat's 28 (`882969c9-2515`, 190605 W1 T13), whose
+Sheoldred stayed while Generous Gift went at a Nighthawk. With
+`Config.GradeLeaderBoost` (on, `gradedLeaderBoost`) the leader's removal
+boost follows its Score over the second opponent's: from
+`LeaderRunawayRatio` (2) it climbs to `LeaderBoostMax` (2), reached at
+twice that ratio; below it the leader keeps 1.5, and a duel keeps 1.5.
+`LeaderTieRatio` would also take the boost toward 1 for a near-tied
+leader; it ships at 1 (off), because it lost
+`judged-7ddfb4db-1436-s1` (Kaervek's 3 at Veyran, whose seat leads by
+1%). `BaselineConfig()` turns it off; `heuristic-flatleaderboost` seats
+today's heuristic without it.
 
 ### A kill that needs this turn's marked damage (#6771, S75)
 

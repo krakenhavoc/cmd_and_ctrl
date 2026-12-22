@@ -2297,6 +2297,46 @@ isn't the target of one, deals no damage and keeps no target.
 change. Server-side only. 73 more firebreathing rows declare `pump`
 without a body (#7195).
 
+### Amendment of 2026-12-22 (#7227): counters on its own creature match only while that creature fights
+
+**Problem.** #7194's rule covers a pump of its own creature that raises
+only power. A row whose only pump is +1/+1 counters on its own creature
+(adapt, monstrosity, "put a +1/+1 counter on this creature") has the same
+shape, and the pump kind matched it wherever any creature of the viewer's
+attacked or blocked, or the viewer was attacked before blockers. In the
+pass10 games (144 four-player precon games, develop `38a03a4e0` plus
+roll-up 30 and the queued `feat/passaudit7-1` and `feat/pass9-1`), these
+rows held 139 matched stops where the heuristic did nothing and the next
+stop offered the same move again (Benthic Biomancer 57, Giggling
+Skitterspike 29, Incubation Druid 25, Zegana 19, Pteramander 9). With the
+rule below, 91 are left, each with the creature in the fight, targeted or
+under a possible sweep, where growing it is a play. The adapt rows declared `pump` with no body, so nothing could
+tell that they grow only their own creature.
+
+**The rule.** For an activated row whose only pump is `SourceCounters`
+on its own source, on a creature (`selfCountersPump`: no `Pump`, no
+`TeamPump` or `TeamCounters`, no targeted pump), `pump` matches only
+where it matched before and that creature is itself attacking, blocking
+in a step where combat counts, or targeted by an opponent's item on the
+stack (`powerCounts`), or an opponent's item could sweep it
+(`sweepReach`: an untargeted instant or sorcery that could be a wipe,
+CR 115.10, or an ability that declares a sweep reaching the viewer or an
+edict). Toughness keeps a creature alive through damage (CR 704.5g), so
+the sweep case stays, unlike #7194's power-only pump. The 19 adapt rows
+declare `SourceCounters: N`; monstrosity already did. Unchanged: a team
+pump or team counters, a targeted pump, a pump until end of turn, a row
+on a source that isn't a creature, and the row's other kinds.
+
+**Given up.** Nothing: counters on a creature that is not in a fight,
+not targeted and not under a sweep keep nothing of the viewer's this
+window, and the next window that involves the creature offers the row
+again.
+
+**Tests.** `TestAnswersNowSelfCountersMatchOnlyTheirOwnFight` and
+`TestAnswersNowBenthicBiomancerAdaptAtHome` (internal/legal) fail without
+the change. Server-side only; the heuristic prices adapt rows by their
+label first (`adaptValue`), so the declarations move no bot decision.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

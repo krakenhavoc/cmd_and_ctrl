@@ -62,9 +62,17 @@ func TestEncoreRemovalIsCountedPerCopy(t *testing.T) {
 		moves := []legal.Move{passMove(0), activateMove(t, 0, lam.InstanceID, "Lamentation: Encore {6}{B}{B}", nil)}
 		return valueOf(t, pol, v, 1, moves...)
 	}
+	// One Dragon makes its seat a runaway leader, and GradeLeaderBoost
+	// (#7213) would weigh it above three level seats' Dragons: this test
+	// counts removals, so every seat's boost is the flat one.
+	flat := heuristic.DefaultConfig()
+	flat.GradeLeaderBoost = false
+	noEnter := flat
+	noEnter.PriceEnterRemoval = false
+	on, off := heuristic.NewWithConfig(flat), heuristic.NewWithConfig(noEnter)
 	one := opposingThreats()[:1]
-	on1, off1 := price(heuristic.New(), one...), price(noEnterRemoval(), one...)
-	on3, off3 := price(heuristic.New(), opposingThreats()...), price(noEnterRemoval(), opposingThreats()...)
+	on1, off1 := price(on, one...), price(off, one...)
+	on3, off3 := price(on, opposingThreats()...), price(off, opposingThreats()...)
 	if on1 <= off1 {
 		t.Errorf("encore with one Dragon scored %.2f, %.2f without the removal", on1, off1)
 	}

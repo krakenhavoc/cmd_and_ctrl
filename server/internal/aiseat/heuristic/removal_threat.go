@@ -45,9 +45,52 @@ func (st *state) removalBoost(cfg Config, c *protocol.CardView) float64 {
 		return st.leaderBoost(cfg, c.Controller)
 	}
 	if l := st.table().Leader(); l != nil && l.ID == c.Controller && c.Controller != st.me {
+		if cfg.GradeLeaderBoost {
+			return st.gradedLeaderBoost(cfg)
+		}
 		return cfg.LeaderBoost
 	}
 	return 1
+}
+
+// gradedLeaderBoost is Config.GradeLeaderBoost (#7213): the leader's
+// removal boost follows how far its Score leads the second opponent's,
+// r = leader / second, instead of being all or nothing. Golgari-reanimator
+// at 103 against the other seat's 28 (882969c9-2515) got the same 1.5 as a
+// 3% lead (fbec3218-635), and its Sheoldred stayed while Generous Gift
+// went at the other seat's Nighthawk.
+//
+//   - Below LeaderTieRatio the leader is near-tied, and the boost falls
+//     toward 1 with its lead. A ratio of 1 or less leaves this half off.
+//   - From LeaderRunawayRatio up the leader is running away, and the
+//     boost climbs from LeaderBoost to LeaderBoostMax, which it reaches at
+//     twice that ratio. LeaderBoostMax at LeaderBoost leaves this half off.
+//   - Between the two, LeaderBoost, as before.
+//
+// A duel keeps LeaderBoost: with one opponent there is nobody to grade it
+// against. A second opponent with no Score is a runaway.
+func (st *state) gradedLeaderBoost(cfg Config) float64 {
+	t := st.table()
+	lb := cfg.LeaderBoost
+	if len(t.Ranked) < 2 {
+		return lb
+	}
+	lead, second := t.Ranked[0].Score, t.Ranked[1].Score
+	if lead <= 0 {
+		return lb
+	}
+	run := cfg.LeaderRunawayRatio
+	if second <= 0 {
+		return max(lb, cfg.LeaderBoostMax)
+	}
+	r := lead / second
+	if tie := cfg.LeaderTieRatio; tie > 1 && r < tie {
+		return 1 + (lb-1)*max(r-1, 0)/(tie-1)
+	}
+	if run > 1 && r > run && cfg.LeaderBoostMax > lb {
+		return lb + (cfg.LeaderBoostMax-lb)*min((r-run)/run, 1)
+	}
+	return lb
 }
 
 // commanderLethalNext reports whether opposing commander c kills the bot
