@@ -54,7 +54,10 @@ import (
 //     targets you only protect, prevent and sac_outlet; an item that
 //     targets a spell or ability you control only protect. A permanent
 //     spell threatens nothing: its enters trigger is judged as an item of
-//     its own (CR 603.3). Your own items never threaten you;
+//     its own (CR 603.3). Your own items never threaten you. A threat
+//     with an opponent's item above it that threatens nothing of yours
+//     matches once that item has resolved, not under it (#7173,
+//     readStack);
 //   - restrict: an opponent's upkeep (the first step anyone gets
 //     priority in, CR 502.4 and 503.1), or an opponent's spell on the
 //     stack, a copy included (CR 707.10). Never an opponent's ability;
@@ -187,8 +190,9 @@ type answerWindow struct {
 	// first-strike damage step: where owner answer 4's attacking or
 	// blocking creature can still be saved.
 	combatStep bool
-	// targetedByOpp holds every card an opponent's item on the stack
-	// targets: owner answer 4's threatened creature.
+	// targetedByOpp holds every card targeted by an opponent's item on the
+	// stack that threatens the seat and has no harmless one above it
+	// (readStack): owner answer 4's threatened creature.
 	targetedByOpp map[uuid.UUID]bool
 	// ownBeginCombat is set at the seat's own beginning of combat with no
 	// opponent's item on the stack: where an unmatched animate or
@@ -520,9 +524,33 @@ func stackEntries(g *game.Game) []stackEntry {
 	return out
 }
 
+// stackThreat is what one opponent's item on the stack threatens of the
+// seat's (Q4): the saving kinds that answer it, and every card it targets.
+type stackThreat struct {
+	seq       uint64
+	kinds     game.Answers
+	powerPump bool
+	targets   []uuid.UUID
+}
+
 // readStack reads what the opponents' items on the stack let each kind
 // answer.
+//
+// A threat with an opponent's item above it that threatens nothing of the
+// seat's is read as nothing for now (#7173, the owner's decision of
+// 2026-12-22: a threat stops the seat once, not again under each trigger
+// above it). Every item above resolves on its own and each player gets
+// priority again (CR 117.3b, 405.5), so the threat matches when it is on
+// top, as it then is: with a target changed meanwhile, or not at all if it
+// is gone. An item above that threatens the seat matches as its own item
+// and covers nothing, and neither do the seat's own items.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
+	var threats []stackThreat
+	// harmlessAbove is the highest Seq of an opponent's item that
+	// threatens nothing of the seat's (CR 405.2: the order they were put
+	// on the stack). A zero Seq (a spell card with no metadata, a legacy
+	// snapshot) says nothing about order, so it covers nothing.
+	var harmlessAbove uint64
 	for _, e := range stackEntries(g) {
 		if e.controller == seat {
 			continue
@@ -572,8 +600,72 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			w.matched |= savingAnswers
 			w.sweepReach = true
+		t := w.readThreat(g, seat, e)
+		if t.kinds != 0 {
+			threats = append(threats, t)
+		} else if t.seq > harmlessAbove {
+			harmlessAbove = t.seq
 		}
 	}
+	for _, t := range threats {
+		if t.seq != 0 && t.seq < harmlessAbove {
+			continue
+		}
+		w.matched |= t.kinds
+		w.powerPump = w.powerPump || t.powerPump
+		for _, id := range t.targets {
+			if w.targetedByOpp == nil {
+				w.targetedByOpp = map[uuid.UUID]bool{}
+			}
+			w.targetedByOpp[id] = true
+		}
+	}
+}
+
+// readThreat reads what an opponent's item threatens of the seat's. The
+// graveyard kind is no threat to the seat, so it is matched here, wherever
+// the item is on the stack.
+func (w *answerWindow) readThreat(g *game.Game, seat uuid.UUID, e stackEntry) stackThreat {
+	t := stackThreat{}
+	var targets []game.TargetRef
+	if e.item != nil {
+		t.seq = e.item.Seq
+		targets = e.item.Targets
+	}
+	targeted := false
+	for _, r := range targets {
+		switch r.Kind {
+		case game.TargetPlayer:
+			targeted = true
+			if r.ID == seat {
+				t.kinds |= targetOnYou
+			}
+		case game.TargetCard:
+			targeted = true
+			t.targets = append(t.targets, r.ID)
+			if c := battlefieldCardByID(g, r.ID); c != nil {
+				if c.Controller == seat {
+					t.kinds |= savingAnswers
+					if c.IsCreature() {
+						t.powerPump = true
+					}
+				}
+			} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
+				t.kinds |= game.AnswerProtect
+			} else if inAGraveyard(g, r.ID) {
+				w.matched |= game.AnswerGraveyard
+			}
+		case game.TargetSelf:
+			targeted = true
+		}
+	}
+	if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
+		t.kinds |= savingAnswers
+	}
+	if e.item != nil && abilityReaches(g, seat, e.item) {
+		t.kinds |= savingAnswers
+	}
+	return t
 }
 
 // inAGraveyard reports whether the card with this id is in any player's

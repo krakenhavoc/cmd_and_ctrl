@@ -2380,6 +2380,41 @@ stack" and "with your own trigger over an opponent's" cases
 aimed at your creature" and "with an opponent's Murder on your attacker"
 pin what still matches. Server-side only.
 
+### Amendment of 2026-12-22 (#7173): a threat stops you once, not again under each trigger above it
+
+**Problem.** The stack reading judges every opponent's item, not only the
+top one. A spell cast into a table of "whenever a player casts" triggers
+sits under them, and they resolve one at a time, each giving everyone
+priority again (CR 117.3b). The same threat stopped the viewer once per
+trigger for the same sacrifice outlet or shield: a Pongify under ten
+triggers was 18 stops. In the passaudit6 games (216 games) 129 matched
+stops where the heuristic did nothing were in 65 such chains, so 64 were
+repeats.
+
+**Decision (owner, 2026-12-22).** A threat stops you once. It is matched
+when nothing harmless of an opponent's is above it on the stack, so the
+one stop is the last one before it resolves (`readStack`). Of the issue's
+options this is the second. It needs no memory of earlier windows, and it
+can't miss a change: whatever the items above did to the threat (a new
+target, a second threat, the threat countered) is there to read when you
+stop. An item above that threatens you is matched as its own item, at
+once, and hides nothing below it. Your own items hide nothing either.
+This covers what an item threatens: `protect`, `survive`, `pump`,
+`prevent`, `sac_outlet`, and owner answer 4's targeted creature.
+Unchanged: `restrict`, `graveyard` and a counterspell, which answer an
+opponent's item wherever it is on the stack; combat; and every move with
+no verdict.
+
+**Given up.** Answering the threat before the triggers above it resolve.
+It matters when one of them would take the answer away without targeting
+it or declaring a sweep or an edict. The hold toggle and a pinned stop
+still hold there.
+
+**Tests.** `TestAnswersNowThreatUnderHarmlessItems` (internal/legal)
+fails without the change and pins that a new threat above still stops and
+that a threat whose target changed is read as it is on top. Server-side
+only: the browser and the MCP seat read the verdict.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
