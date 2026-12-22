@@ -234,6 +234,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-removalonstack`.
 	HoldRemovalThroughStack bool
+	// OpensAttackOnEmptyStack lets held instant removal go for the attack
+	// its pick opens only with the stack empty (hold_removal.go, #6767):
+	// with anything on the stack, priority comes back in the same main
+	// phase once it resolves, and the attack is weighed on the board it
+	// leaves. Off, the attack releases the cast in response to the bot's
+	// own spell, as before. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-opensonstack`.
+	OpensAttackOnEmptyStack bool
 	// KeepAnswers keeps the only instant answers in hand for a real
 	// threat (keep_answers.go, #6626): an instant that removes an opposing
 	// permanent priced below KeepAnswerThreat, shared among the instant
@@ -481,6 +489,20 @@ type Config struct {
 	// pay for a spell with life (unused_rows.go, #6665). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-unusedrows`.
 	PriceUnusedRows bool
+	// FreeArtifactTeamCounters extends PriceFreeActivations' free tap to
+	// a row that puts a +1/+1 counter on each artifact creature the bot
+	// controls, its source included (free_activation.go, #7150: Steel
+	// Overseer untapped at an opponent's end step). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-idlefreevalue`.
+	FreeArtifactTeamCounters bool
+	// EquipHasteToFresh prices an equip of the bot's haste Equipment
+	// (Lightning Greaves) onto a summoning-sick creature of its own, in
+	// its precombat main phase, by the attack the creature then makes
+	// (equip_haste.go, #7150: Greaves left on Ureni while Teval sat out).
+	// Off, equip_move.go prices it by the two bodies only. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-idlefreevalue`.
+	EquipHasteToFresh bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -1621,6 +1643,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attackerpick`.
 	BestPickInCombat bool
+	// BestPickBlockers extends BestPickInCombat to a pick released
+	// because it blocks one of the bot's attackers: the blocker is priced
+	// with what removing it saves this combat (the attacker it would
+	// help kill, a trampler's damage it soaks), and the card goes at its
+	// best held pick when that is worth more (held_pick.go, #6767). Off,
+	// a blocker is always answered. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blockerpick`.
+	BestPickBlockers bool
 	// RemovalByThreat prices a removal pick by the threat its controller
 	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
 	// goes to the table threat model's leader, and an opposing commander
@@ -2186,6 +2216,13 @@ type Config struct {
 	// the pick is priced as removal of the creature, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCombatDoom bool
+	// CombatDoomFreesAttackers keeps PriceCombatDoom off a blocker of
+	// the bot's attacker whose removal saves that attacker (a deathtouch
+	// blocker it would trade with) or puts a trampler's lethal damage
+	// through to its defender (combat_doom.go's combatDoomedAtNothing,
+	// #6767): that pick is priced as before #7099. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-doomblockers`.
+	CombatDoomFreesAttackers bool
 	// PriceSagaChapters prices removal at an opposing noncreature Saga by
 	// the share of its chapters still to come (saga_chapters.go, #6719):
 	// The Mending of Dominaria at lore 1 of 3 at two thirds. Off, the
@@ -2314,6 +2351,14 @@ type Config struct {
 	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
 	// price and the enumerator's order chooses.
 	PriceExilePuts bool
+	// PriceTokenCopyPicks prices a trigger's pick among the bot's own
+	// permanents for a token copy (Satya, Aetherflux Genius; Hazel of the
+	// Rootbloom) by the copies it makes: the permanent's body without its
+	// counters, twice for "or two if it's a <subtype>" (copy_pick.go,
+	// #3615 judged22). Off (the baseline and the arena's
+	// `heuristic-copypickflat`) every candidate keeps the flat
+	// OwnPermanentTarget and the enumerator's first offer wins.
+	PriceTokenCopyPicks bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -2662,6 +2707,19 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawspasthorizon`.
 	DrawsKeepHorizon bool
+	// PriceFightPrompts answers a "you may have it fight <creature>"
+	// trigger prompt of the bot's own creature by what the fight does
+	// (fightValue), declining a fight that only loses the creature
+	// (fight_prompt.go, #6763: Valgavoth into Grothama's 10/8). Off, the
+	// prompt is taken as free value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-freefights`.
+	PriceFightPrompts bool
+	// PriceExileTokenCounter adds the +1/+1 counter a graveyard exile
+	// puts on its token for a pick of at least TargetPurpose.ExileCounterAt
+	// mana value (mana_sink.go, #6763: Summoner's Sending's Spirit). Needs
+	// PriceGraveyardExile. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-freefights`.
+	PriceExileTokenCounter bool
 	// SearchKeepsLibrary prices a cast or activation that puts lands
 	// from the library onto the battlefield as a loss when the cards it
 	// searches out, plus the bot's own declared landfall draws and mills
@@ -3967,6 +4025,8 @@ func DefaultConfig() Config {
 		KeepBestPick: true,
 		// #6767: an attacker's release is weighed against the best pick.
 		BestPickInCombat: true,
+		// #6767: so is a blocker's.
+		BestPickBlockers: true,
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
@@ -4103,6 +4163,8 @@ func DefaultConfig() Config {
 		PriceCopyRetargets: true,
 		// #7099: and no pick at what this combat already kills.
 		PriceCombatDoom: true,
+		// #6767: except at a blocker whose removal frees the attacker.
+		CombatDoomFreesAttackers: true,
 		// #6719: a Saga is worth the chapters it has left.
 		PriceSagaChapters: true,
 		// #6896: no trigger at a ward it cannot pay.
@@ -4142,6 +4204,7 @@ func DefaultConfig() Config {
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
 		PriceExilePuts:         true,
+		PriceTokenCopyPicks:    true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4247,6 +4310,9 @@ func DefaultConfig() Config {
 		LandfallKeepsLibrary: true,
 		// #7124: a draw past the hand under the library horizon.
 		DrawsKeepHorizon: true,
+		// #6763: a fight prompt and Summoner's Sending's counter.
+		PriceFightPrompts:      true,
+		PriceExileTokenCounter: true,
 		// #6696: a search for lands that decks the bot.
 		SearchKeepsLibrary: true,
 		// #6700: a blocker sacrificed before damage pumps the attackers.
@@ -4268,6 +4334,8 @@ func DefaultConfig() Config {
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
+		// #6767: an opened attack releases removal at sorcery speed only.
+		OpensAttackOnEmptyStack: true,
 		KeepAnswers:             true,
 		KeepAnswerThreat:        keepAnswerThreat,
 		// #6596: a shield is priced by its save, and the main phase keeps
@@ -4345,6 +4413,9 @@ func DefaultConfig() Config {
 		DamagePicksReadCombat: true,
 		// #6665: a row that cheats a card out is worth the card.
 		PriceUnusedRows: true,
+		// #7150: Steel Overseer's free tap and a haste equip.
+		FreeArtifactTeamCounters: true,
+		EquipHasteToFresh:        true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -4941,6 +5012,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
+	c.BestPickBlockers = false
 	c.RemovalByThreat = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
@@ -5016,6 +5088,7 @@ func BaselineConfig() Config {
 	c.StunSkipsStunned = false
 	c.PriceCopyRetargets = false
 	c.PriceCombatDoom = false
+	c.CombatDoomFreesAttackers = false
 	c.PriceSagaChapters = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
@@ -5036,6 +5109,7 @@ func BaselineConfig() Config {
 	c.SearchLandFit = false
 	c.RefuseEmptyActivations = false
 	c.PriceExilePuts = false
+	c.PriceTokenCopyPicks = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
@@ -5088,6 +5162,8 @@ func BaselineConfig() Config {
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
+	c.PriceFightPrompts = false
+	c.PriceExileTokenCounter = false
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false
@@ -5099,6 +5175,7 @@ func BaselineConfig() Config {
 	c.HoldOpensAttackMin = 0
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
+	c.OpensAttackOnEmptyStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false
@@ -5135,6 +5212,8 @@ func BaselineConfig() Config {
 	c.PricePreconRows = false
 	c.DamagePicksReadCombat = false
 	c.PriceUnusedRows = false
+	c.FreeArtifactTeamCounters = false
+	c.EquipHasteToFresh = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

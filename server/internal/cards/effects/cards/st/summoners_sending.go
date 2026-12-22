@@ -30,8 +30,9 @@ func init() {
 				summonersSendingExile),
 				effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature())),
 				// #6763: the pick is exiled, so the bot's own creature
-				// card is a loss, not a recursion target.
-				effects.ForTargets(game.TargetPurpose{Slot: 0, Exiles: true})),
+				// card is a loss, not a recursion target; a card of mana
+				// value 4 or more also buys the Spirit its counter.
+				effects.ForTargets(game.TargetPurpose{Slot: 0, Exiles: true, ExileCounterAt: 4})),
 				"Summoner's Sending — exile target creature card from a graveyard?"),
 		},
 	})

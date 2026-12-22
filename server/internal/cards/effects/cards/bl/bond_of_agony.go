@@ -17,8 +17,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "8e7bd5ae-005a-47d8-90bc-69f48cd8793d",
-		Name:           "Bond of Agony",
+		OracleID: "8e7bd5ae-005a-47d8-90bc-69f48cd8793d",
+		Name:     "Bond of Agony",
+		// #7193: life loss only, so smart auto-pass doesn't read it as a
+		// possible wipe.
+		Purpose:        game.Purpose{Answers: game.AnswerValue},
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.PayXLifeCost(),

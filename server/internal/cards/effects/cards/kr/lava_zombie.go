@@ -25,7 +25,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.GatingReturn("Lava Zombie", "B", "R")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gets +1/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:    effects.ManaCost("{2}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Lava Zombie — +1/+0 until end of turn"),
 		}},

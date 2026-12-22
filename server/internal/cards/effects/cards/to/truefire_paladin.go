@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{R}{W}: This creature gets +2/+0 until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 				Cost:    effects.ManaCost("{R}{W}"),
 				Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Truefire Paladin — +2/+0 until end of turn"),
 			},

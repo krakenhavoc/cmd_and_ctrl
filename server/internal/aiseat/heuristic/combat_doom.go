@@ -105,3 +105,55 @@ func (st *state) combatDamageLeft(d, c *protocol.CardView, firstDone bool) int {
 	}
 	return combatDamage(d)
 }
+
+// combatDoomedAtNothing is combatDoomed for pricing a pick at c. With
+// frees (Config.CombatDoomFreesAttackers, #6767) a doomed creature whose
+// removal still changes this combat for the bot is priced as before. That is a blocker of one of the bot's attackers
+// whose removal saves the attacker (its blockers kill it with c and not
+// without it), or puts a trampler's damage through to a defender it
+// kills (all of it once no blocker is left, CR 702.19e). A blocker that
+// does neither leaves the attacker blocked (CR 509.1h): its removal buys
+// nothing combat does not already do.
+func (st *state) combatDoomedAtNothing(c *protocol.CardView, frees bool) bool {
+	return st.combatDoomed(c) && !(frees && st.removalFreesAttacker(c))
+}
+
+// removalFreesAttacker reports whether removing blocker c saves one of
+// the bot's attackers it blocks or lets a trampler's lethal damage past.
+func (st *state) removalFreesAttacker(c *protocol.CardView) bool {
+	blocked := c.BlockingTargets
+	if len(blocked) == 0 && c.BlockingTarget != "" {
+		blocked = []string{c.BlockingTarget}
+	}
+	for _, id := range blocked {
+		a := st.bf[id]
+		if a == nil || a.Controller != st.me {
+			continue
+		}
+		blockers := blockersOn(st, id)
+		others := make([]*protocol.CardView, 0, len(blockers))
+		for _, b := range blockers {
+			if b.InstanceID != c.InstanceID {
+				others = append(others, b)
+			}
+		}
+		if gangKills(a, blockers) && !gangKills(a, others) {
+			return true
+		}
+		if !hasKeyword(a, "trample") {
+			continue
+		}
+		def := st.evals[a.AttackingTarget]
+		if def == nil {
+			continue
+		}
+		through := combatPower(a)
+		for _, b := range others {
+			through -= max(lethalFrom(a, b), 0)
+		}
+		if through >= def.Life && through-max(lethalFrom(a, c), 0) < def.Life {
+			return true
+		}
+	}
+	return false
+}

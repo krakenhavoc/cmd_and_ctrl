@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{R}: This creature gets +3/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 3}},
 			Cost:    effects.ManaCost("{2}{R}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(3, 0, "Sun-Collared Raptor — +3/+0 until end of turn"),
 		}},

@@ -2266,6 +2266,37 @@ already declared. Every other `combat_grant` row is unchanged.
 and `TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat`
 (internal/legal) fail without the change. Server-side only.
 
+### Amendment of 2026-12-22 (#7194): firebreathing matches only while its own creature fights
+
+**Problem.** The #7077 amendment matches a power-only pump wherever a
+creature of the viewer's attacks or blocks, or is targeted by an
+opponent's item. That is right for a team pump (Purphoros). A pump of
+its own creature alone, firebreathing's "{R}: This creature gets +1/+0",
+changes nothing while that creature stays home. In the passaudit7 games
+(600 Standard 1v1 games, develop `455ec7d47` plus roll-up 26 and
+`feat/passaudit6-1` and `-2`), Shivan Dragon's row held 157 matched stops
+where the heuristic did nothing. In 61 of them Shivan Dragon was neither
+attacking nor blocking. Its row also declared no `Pump` body, so #7077
+could not tell that it raised only power, and it stopped the viewer at
+every attack on them before blockers.
+
+**The rule.** For an activated row whose power-only pump is of its own
+source, on a creature (`selfCreaturePump`: a `Pump` and no `TeamPump`),
+`pump` matches only where #7077 matches it and that creature is itself
+attacking, blocking in a step where combat counts, or targeted by an
+opponent's item on the stack (`powerCounts`). Shivan Dragon's row
+declares `Pump{Power: 1}`. Unchanged: a team pump, a pump that raises
+toughness or grants a keyword, a self pump on a source that isn't a
+creature (an Equipment or an artifact row), and the row's other kinds.
+
+**Given up.** Nothing: power on a creature that isn't in a fight, and
+isn't the target of one, deals no damage and keeps no target.
+
+**Tests.** `TestAnswersNowSelfPowerPumpMatchesOnlyItsOwnFight` and
+`TestAnswersNowShivanDragonPumpAtHome` (internal/legal) fail without the
+change. Server-side only. 73 more firebreathing rows declare `pump`
+without a body (#7195).
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

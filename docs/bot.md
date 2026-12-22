@@ -890,6 +890,17 @@ holds no other creature card. A tapped creature that nothing returns keeps its
 whole price, because it untaps on the bot's next turn. `BaselineConfig()`
 turns it off; `heuristic-idlefree` seats today's heuristic without it.
 
+With `FreeArtifactTeamCounters` (#7150), the same free tap covers a row that
+puts a +1/+1 counter on each artifact creature the bot controls, its source
+included: Steel Overseer is tapped at the end step before the bot's turn,
+when it untaps before it could block. With `EquipHasteToFresh`
+(`equip_haste.go`), an equip of a haste Equipment (Lightning Greaves,
+Swiftfoot Boots) onto a summoning-sick creature of the bot's own, in its
+precombat main phase, is worth the attack that creature then makes
+(`attackGivenUp`): Greaves move from Ureni, which attacks without them, to
+Teval. A host that entered this turn keeps them. `BaselineConfig()` turns
+both off; `heuristic-idlefreevalue` seats today's heuristic without them.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any
@@ -3953,7 +3964,13 @@ double striker or a creature without first strike deals any more (CR
 first is left out. Boros Reckoner's trigger had put its damage on a
 Kellogg that Ainok Survivalist's regular damage was about to kill, over
 the Olivia attacking it unblocked. `heuristic-nocombatdoom` turns it off;
-`BaselineConfig` leaves it off.
+`BaselineConfig` leaves it off. With `Config.CombatDoomFreesAttackers`
+(`combatDoomedAtNothing`, #6767), a doomed blocker of the bot's attacker
+whose removal still changes the combat is priced as before: one whose
+blockers kill the attacker with it and not without it (a deathtouch
+blocker), or one whose removal puts a trampler's lethal damage through
+(CR 702.19e). Without it the bot let its 4/4 trade with a 1/2 deathtouch
+blocker it held Mortify for. `heuristic-doomblockers` turns it off.
 
 With `Config.PriceSagaChapters` (`saga_chapters.go`, #6719), removal at
 an opposing noncreature Saga is priced at the share of its chapters still
@@ -3996,6 +4013,18 @@ round-10 judged study found priced as removal:
   Class) prefers an untapped land, which can attack this turn;
 - **"exile target player's graveyard"** (Bojuka Bog) is worth what is in
   the graveyard, a creature card more, not the seat's threat.
+
+With `Config.PriceFightPrompts` (`fight_prompt.go`, #6763), the bot's own
+"you may have it fight <creature>" trigger prompt (Grothama,
+All-Devouring's grant on every other creature) is answered by the same
+fight price, the prompt's named creature read from its text: a fight that
+only loses the bot's creature is declined. Valgavoth, attacking unblockably
+in the air, no longer fights the 10/8 Grothama. With
+`Config.PriceExileTokenCounter` (`mana_sink.go`), a graveyard exile that
+declares `exile_counter_at` (Summoner's Sending, 4) adds the token's
++1/+1 counter to a pick of at least that mana value, so an opponent's
+Grothama or Kykar goes before their two-drop. `heuristic-freefights` turns
+both off; `BaselineConfig` leaves them off.
 
 An activated row that gives its target "+X/+X or -X/-X" with X a count
 of the bot's permanents (Liliana of the Dark Realms' −3, #6715) prices an
@@ -4219,6 +4248,23 @@ it the exile was a graveyard take that summed every card, so the bot exiled
 its whole graveyard, and the put took choose_cards' flat price, so it put
 Walking Ballista as a 0/0 over Demolisher Spawn in #3615's judged21.
 `heuristic-exileputflat` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.PriceTokenCopyPicks` (`copy_pick.go`, #7216), a trigger's
+pick among the bot's own permanents for a token copy (Satya, Aetherflux
+Genius's attacking copy, Hazel of the Rootbloom's "a copy of target token
+you control, or two if it's a Squirrel", Echoing Assault) is priced by the
+copies it makes. Each candidate counts at its board value as an untapped,
+unsick body without its counters, twice when the wording says "or two if
+it's a" one of its subtypes. That gain is a tiebreak under
+`OwnPermanentTarget`. A copy of a legendary permanent adds nothing, since
+the legend rule keeps one of the two. The rule reads the prompt's wording
+("token copy", or "token" with "copy of"), as `own_pick_gain.go` does,
+because a token copy of a permanent declares nothing on the wire.
+`copy_value.go` is the sibling for a copy of a spell or ability on the
+stack. Before it every candidate kept the flat price and the first offer
+won: Satya copied Ledger Shredder over Wurmcoil Engine at 4 life in
+#3615's judged22, and Hazel copied a Treasure over a Squirrel in judged21.
+`heuristic-copypickflat` turns it off; `BaselineConfig` leaves it off.
 
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
@@ -4994,7 +5040,16 @@ an opponent's turn: <move> (+x.xx)`. It is cast when one of these holds
 - it is the bot's own turn before its attack, and removing the pick
   opens that attack: the swing `cant_block.go` prices (`swingAt`, plus
   `LethalBonus` when it turns into a kill) gains more than
-  `PassThreshold` at the pick's controller.
+  `PassThreshold` at the pick's controller. Since #6767
+  (`Config.OpensAttackOnEmptyStack`, on) only with the stack empty: with
+  anything on it, the bot's own spell included, priority comes back in
+  the same main phase once it resolves (CR 117.3b, CR 500.2), and the
+  attack is weighed on the board it leaves. judged17's
+  `judged-4871e3e6-1443-s2` cast Abrade at a 3/3 Cazur in response to the
+  bot's own Chaos Warp on Baneslayer Angel; the judge let the Warp
+  resolve and kept Abrade. `heuristic-opensonstack` turns it off; the
+  measurement is in
+  [bot-testing.md](bot-testing.md#an-opened-attack-waits-for-the-stack-6767-s75).
 
 A held cast is neither the window's best move nor a member of the turn
 plan, so the mana goes to what the bot develops and the card waits with
@@ -5106,6 +5161,23 @@ blocker and an attacker at one of the bot's permanents are answered as
 before. `heuristic-attackerpick` turns it off. Position:
 `held-pick-7902cea1-883-s0`. The measurement is in
 [bot-testing.md](bot-testing.md#lost-games-on-the-standard-tables-3615-round-11-s75).
+
+A blocker was still answered whatever it cost: judged16's `99f7bbe5-587`
+(table T3, seed 81307) cast Mortify at a 0/2 Ornithopter blocking the bot's
+Dragon (+2.52) in its own declare blockers step, with Lyra Dawnbringer held
+(+12.58). Removing a blocker leaves the attacker blocked (CR 509.1h), so it
+saves only what the blocker would do. With `Config.BestPickBlockers` (on,
+`held_pick.go`'s `blockerSaved`), a pick blocking one of the bot's
+attackers is priced with what removing it saves: each attacker its
+blockers kill with it and not without it, at that attacker's body, and the
+damage a trampler it blocks would put through in its place (all of it when
+it blocks alone, CR 702.19e). The same margin and ratio as an attacker's
+then decide. A trampler's blocker whose removal lets lethal damage through
+is answered as before. A 0/2 blocker the attacker kills is already priced
+at nothing by `PriceCombatDoom` above, so this decides a blocker that
+survives the combat (a 0/5 Wall). `heuristic-blockerpick` turns it off. The
+measurement is in
+[bot-testing.md](bot-testing.md#a-blockers-release-weighed-against-the-cards-best-pick-6767-s75).
 
 ### Removal priced by the threat to the bot (#6719, #6660, S75)
 

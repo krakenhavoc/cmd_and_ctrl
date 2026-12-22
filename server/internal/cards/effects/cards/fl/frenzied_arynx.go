@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordRiot, "trample"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{R}{G}: This creature gets +3/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 3}},
 			Cost:    effects.ManaCost("{4}{R}{G}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(3, 0, "Frenzied Arynx — +3/+0"),
 		}},

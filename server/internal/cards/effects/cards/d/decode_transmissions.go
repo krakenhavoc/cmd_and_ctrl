@@ -2,6 +2,7 @@ package cardsd
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Decode Transmissions — Sorcery {2}{B} (Edge of Eternities):
@@ -19,8 +20,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "42510758-6167-420b-bb70-65f914b7a259",
-		Name:         "Decode Transmissions",
+		OracleID: "42510758-6167-420b-bb70-65f914b7a259",
+		Name:     "Decode Transmissions",
+		// #7193: life loss only, so smart auto-pass doesn't read it as a
+		// possible wipe.
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 2},

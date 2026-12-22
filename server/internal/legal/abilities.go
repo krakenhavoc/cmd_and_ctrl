@@ -1402,7 +1402,9 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// #6941: and a ninjutsu row matches while
 									// the seat has an unblocked attacker.
 									// #7077: and a pump that raises only
-									// power matches only where power counts.
+									// power matches only where power counts
+									// (#7194: for firebreathing, where its
+									// own creature fights).
 									// #7109: and "can't be blocked" only
 									// while its creature attacks, before blocks.
 									// #7132: and a move with no verdict that

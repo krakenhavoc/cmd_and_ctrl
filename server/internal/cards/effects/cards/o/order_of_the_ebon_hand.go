@@ -33,7 +33,7 @@ func init() {
 			},
 			{
 				Label:   "{B}{B}: This creature gets +1/+0 until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 				Cost:    effects.ManaCost("{B}{B}"),
 				Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Order of the Ebon Hand — +1/+0 until end of turn"),
 			},

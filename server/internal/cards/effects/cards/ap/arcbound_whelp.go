@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "modular 2"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature gets +1/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:    effects.ManaCost("{R}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Arcbound Whelp — +1/+0 until end of turn"),
 		}},

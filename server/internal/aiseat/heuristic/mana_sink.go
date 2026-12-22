@@ -139,6 +139,11 @@ func (p *Policy) graveyardExileValue(st *state, t targetRef, e *protocol.TargetP
 	if source != nil && st.bf[source.InstanceID] != nil && exileGrowsOn(e.ExileGrows, c) {
 		v += st.w.Power + st.w.Toughness
 	}
+	// #6763: Summoner's Sending's Spirit takes a +1/+1 counter for a
+	// card of mana value 4 or more (TargetPurpose.ExileCounterAt).
+	if p.cfg.PriceExileTokenCounter && e.ExileCounterAt > 0 && manaValue(c.ManaCost, 0) >= e.ExileCounterAt {
+		v += st.w.Power + st.w.Toughness
+	}
 	return v, true
 }
 

@@ -691,6 +691,11 @@ type TargetPurposeView struct {
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
 	ExileGrows string `json:"exile_grows,omitempty"`
+	// ExileCounterAt: the mana value an exiled pick must reach for the
+	// effect to put a +1/+1 counter on the token it makes (#6763,
+	// Summoner's Sending 4). Absent when the pick's mana value changes
+	// nothing.
+	ExileCounterAt int `json:"exile_counter_at,omitempty"`
 	// UntilEndOfTurn is "benefit" or "harm": which way a change that ends
 	// with the turn cuts for the picked permanent's controller (#4302).
 	// Absent when the entry declares none.
@@ -1134,6 +1139,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
+				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut: t.PhasesOut, // #6788
 				Flickers:  t.Flickers,  // #7086

@@ -579,6 +579,34 @@ const VariantExilePutFlat = "exileputflat"
 // ExilePutFlatContestant is an arena name only.
 const ExilePutFlatContestant = string(tiers.Heuristic) + "-" + VariantExilePutFlat
 
+// VariantFreeFights takes a "you may have it fight" prompt as free value
+// and prices Summoner's Sending's exile without its token's counter, as
+// before #6763's Config.PriceFightPrompts and
+// Config.PriceExileTokenCounter, seated as `heuristic-freefights`.
+const VariantFreeFights = "freefights"
+
+// FreeFightsContestant is an arena name only.
+const FreeFightsContestant = string(tiers.Heuristic) + "-" + VariantFreeFights
+
+// VariantIdleFreeValue leaves Steel Overseer's free end-step tap at the
+// flat activation price and prices a haste Equipment's move onto a
+// summoning-sick creature by the two bodies only, as before #7150's
+// Config.FreeArtifactTeamCounters and Config.EquipHasteToFresh, seated as
+// `heuristic-idlefreevalue`.
+const VariantIdleFreeValue = "idlefreevalue"
+
+// IdleFreeValueContestant is an arena name only.
+const IdleFreeValueContestant = string(tiers.Heuristic) + "-" + VariantIdleFreeValue
+
+// VariantCopyPickFlat prices a trigger's pick among the bot's own
+// permanents for a token copy (Satya, Hazel of the Rootbloom) at the flat
+// own-permanent price, as before #3615 judged22's
+// Config.PriceTokenCopyPicks, seated as `heuristic-copypickflat`.
+const VariantCopyPickFlat = "copypickflat"
+
+// CopyPickFlatContestant is an arena name only.
+const CopyPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyPickFlat
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -1767,6 +1795,16 @@ const VariantRemovalOnStack = "removalonstack"
 // RemovalOnStackContestant is an arena name only.
 const RemovalOnStackContestant = string(tiers.Heuristic) + "-" + VariantRemovalOnStack
 
+// VariantOpensOnStack is today's heuristic letting the attack a held
+// removal's pick opens release the cast with something on the stack,
+// the bot's own spell included, as before #6767's stack slice
+// (Config.OpensAttackOnEmptyStack false), seated as
+// `heuristic-opensonstack`.
+const VariantOpensOnStack = "opensonstack"
+
+// OpensOnStackContestant is an arena name only.
+const OpensOnStackContestant = string(tiers.Heuristic) + "-" + VariantOpensOnStack
+
 // VariantNoBaseX is today's heuristic pricing Mirror Entity's team X/X
 // by the {X} proxy, as before #6693 (Config.PriceTeamBaseX false), seated
 // as `heuristic-nobasex`.
@@ -2032,6 +2070,25 @@ const VariantAttackerPick = "attackerpick"
 
 // AttackerPickContestant is an arena name only.
 const AttackerPickContestant = string(tiers.Heuristic) + "-" + VariantAttackerPick
+
+// VariantBlockerPick is today's heuristic answering a blocker of its
+// attacker with a removal card whose best pick is held, whatever the
+// block costs it, as before #6767's blocker slice
+// (Config.BestPickBlockers false), seated as `heuristic-blockerpick`.
+const VariantBlockerPick = "blockerpick"
+
+// BlockerPickContestant is an arena name only.
+const BlockerPickContestant = string(tiers.Heuristic) + "-" + VariantBlockerPick
+
+// VariantDoomBlockers is today's heuristic pricing a pick at a blocker
+// of its attacker that combat kills at nothing even when removing it
+// saves the attacker or lets a trampler's lethal damage through, as
+// before #6767's fix to #7099 (Config.CombatDoomFreesAttackers false),
+// seated as `heuristic-doomblockers`.
+const VariantDoomBlockers = "doomblockers"
+
+// DoomBlockersContestant is an arena name only.
+const DoomBlockersContestant = string(tiers.Heuristic) + "-" + VariantDoomBlockers
 
 // VariantNoCrewAttacks is today's heuristic pricing a crew before
 // attackers at the flat activation price, as before the round 7 sweep
@@ -3204,6 +3261,9 @@ const PinnedContestant = pinned.Name
 // `heuristic-nofirststriketeam` (#6729) is one too.
 // `heuristic-nobestpick` (#6767) is one too.
 // `heuristic-attackerpick` (#6767) is one too.
+// `heuristic-blockerpick` (#6767) is one too.
+// `heuristic-doomblockers` (#6767) is one too.
+// `heuristic-opensonstack` (#6767) is one too.
 // `heuristic-landfloorall` (#6768) is one too.
 // `heuristic-nodeathdrains` (#6610, #6595) is one too.
 // `heuristic-noengines6` (#6595) is one too.
@@ -3472,6 +3532,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHideawaySearch}, nil
 	case ExilePutFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
+	case FreeFightsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeFights}, nil
+	case IdleFreeValueContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleFreeValue}, nil
+	case CopyPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -3784,10 +3850,16 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackLifeSave}, nil
 	case AttackerPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerPick}, nil
+	case BlockerPickContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockerPick}, nil
+	case DoomBlockersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDoomBlockers}, nil
 	case NoLoyaltyEOTContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLoyaltyEOT}, nil
 	case RemovalOnStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRemovalOnStack}, nil
+	case OpensOnStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOpensOnStack}, nil
 	case NoBaseXContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBaseX}, nil
 	case NoHandXContestant:
@@ -4306,7 +4378,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -4412,7 +4484,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDraws:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantOpensOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks, VariantEarlyDeaths:
 		return true
@@ -4612,7 +4684,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoOpenFree, VariantNoBounceOff, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard, VariantFlatPrecons3, VariantFreeGrantedSacrifice:
 		return true
-	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
+	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick, VariantBlockerPick, VariantDoomBlockers:
 		return true
 	case VariantFreeSpecials, VariantShieldLifeOnly, VariantLifeProxyStack:
 		return true
@@ -5979,6 +6051,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.LoyaltyInEndStep = false
 		opt.Heuristic = &h
+	case VariantOpensOnStack:
+		h := heuristic.DefaultConfig()
+		h.OpensAttackOnEmptyStack = false
+		opt.Heuristic = &h
 	case VariantRemovalOnStack:
 		h := heuristic.DefaultConfig()
 		h.HoldRemovalThroughStack = false
@@ -6460,6 +6536,20 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceExilePuts = false
 		opt.Heuristic = &h
+	case VariantFreeFights:
+		h := heuristic.DefaultConfig()
+		h.PriceFightPrompts = false
+		h.PriceExileTokenCounter = false
+		opt.Heuristic = &h
+	case VariantIdleFreeValue:
+		h := heuristic.DefaultConfig()
+		h.FreeArtifactTeamCounters = false
+		h.EquipHasteToFresh = false
+		opt.Heuristic = &h
+	case VariantCopyPickFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceTokenCopyPicks = false
+		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
 		h.PriceGraveyardReturns = false
@@ -6588,6 +6678,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAttackerPick:
 		h := heuristic.DefaultConfig()
 		h.BestPickInCombat = false
+		opt.Heuristic = &h
+	case VariantBlockerPick:
+		h := heuristic.DefaultConfig()
+		h.BestPickBlockers = false
+		opt.Heuristic = &h
+	case VariantDoomBlockers:
+		h := heuristic.DefaultConfig()
+		h.CombatDoomFreesAttackers = false
 		opt.Heuristic = &h
 	case VariantNoSweepPlan:
 		h := heuristic.DefaultConfig()

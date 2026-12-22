@@ -112,7 +112,10 @@ import (
 // matches `pump` only where power counts: a creature of yours attacking,
 // or attacking or blocking once blockers are declared, or a creature of
 // yours targeted by an opponent's item. Power saves nothing from a wipe,
-// an edict or an attack before blockers (CR 704.5f, 704.5g).
+// an edict or an attack before blockers (CR 704.5f, 704.5g). When the
+// pump is of its own creature alone (firebreathing, selfCreaturePump,
+// #7194), that creature has to be the one attacking, blocking or
+// targeted (powerCounts).
 //
 // An activated row whose only grant is "this creature can't be blocked"
 // (evasionOnlyGrant, #7109) matches `combat_grant` only in the declare
@@ -780,13 +783,15 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // #7164) matches `combat_grant` only at an opponent's beginning of
 // combat while that player has a creature that could attack
 // (forcedAttack): on its controller's own turn, and once attackers are
-// declared, the requirement does nothing. Every other row is verdict's.
+// declared, the requirement does nothing. A power-only pump of its own creature (selfCreaturePump,
+// #7194) matches only while that creature fights (powerCounts). Every
+// other row is verdict's.
 // source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.matched
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
 		matched &^= game.AnswerPump
-		if w.powerPump {
+		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
 			matched |= game.AnswerPump
 		}
 	}
@@ -823,6 +828,28 @@ func activeCanAttack(g *game.Game) bool {
 		}
 	}
 	return false
+}
+
+// selfCreaturePump reports whether a row's declared pump is of its own
+// creature alone (#7194): a self pump, with no team pump, on a source
+// that is a creature. Firebreathing ("{R}: This creature gets +1/+0")
+// is one. A self pump on a source that isn't a creature (an artifact
+// row, an Equipment) is left alone: what it pumps isn't the source.
+func selfCreaturePump(p game.Purpose, source *game.Card) bool {
+	return p.Pump != nil && p.TeamPump == nil && source != nil && source.IsCreature()
+}
+
+// powerCounts reports whether more power on this one creature can change
+// anything in the window (#7194): it is attacking or blocking in a step
+// where combat counts (as powerPump reads for any of the seat's
+// creatures), or an opponent's item on the stack targets it (a fight, or
+// "target creature with power N or less", CR 608.2b). A +1/+0 on a
+// creature at home changes no combat.
+func (w *answerWindow) powerCounts(c *game.Card) bool {
+	if w.targetedByOpp[c.InstanceID] {
+		return true
+	}
+	return w.combatStep && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil)
 }
 
 // evasionOnlyGrant reports whether a row's declared grant is "this
