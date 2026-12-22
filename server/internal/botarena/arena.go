@@ -2547,6 +2547,16 @@ const VariantNoBlockPick = "noblockpick"
 // NoBlockPickContestant is an arena name only.
 const NoBlockPickContestant = string(tiers.Heuristic) + "-" + VariantNoBlockPick
 
+// VariantBlockWalkerShare is today's heuristic pricing a block in front
+// of an attacker at its own planeswalker by the linear share of loyalty
+// it keeps, even when the block keeps the walker alive
+// (Config.BlockKeepsWalkerAlive false), seated as
+// `heuristic-blockwalkershare` (#7139).
+const VariantBlockWalkerShare = "blockwalkershare"
+
+// BlockWalkerShareContestant is an arena name only.
+const BlockWalkerShareContestant = string(tiers.Heuristic) + "-" + VariantBlockWalkerShare
+
 // VariantNoBlockSaves is today's heuristic pricing a block's kill of an
 // attacker its controller can save for free (Selfless Spirit) at the
 // whole kill, as before #6701's last window (Config.BlockKillSaves
@@ -3218,6 +3228,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-blockspendsany` (#7140) is one too.
 // `heuristic-nocombatgrants` (#6637) is one too.
 // `heuristic-noblockpick` (#6899) is one too.
+// `heuristic-blockwalkershare` (#7139) is one too.
 // `heuristic-notapkeep` (#6791) is one too.
 // `heuristic-nopowersweeps` (#6788) is one too.
 // `heuristic-nooneshotcasts` (#6666) is one too.
@@ -3885,6 +3896,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatGrants}, nil
 	case NoBlockPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockPick}, nil
+	case BlockWalkerShareContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockWalkerShare}, nil
 	case NoBlockSavesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockSaves}, nil
 	case NoDrawLadderContestant:
@@ -4495,6 +4508,8 @@ func knownVariant(v string) bool {
 	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny:
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines:
+		return true
+	case VariantBlockWalkerShare:
 		return true
 	case VariantNoPowerSweeps:
 		return true
@@ -6210,6 +6225,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BlockSavesWalkers = false
 		h.BlockPairLeadsBest = false
+		opt.Heuristic = &h
+	case VariantBlockWalkerShare:
+		h := heuristic.DefaultConfig()
+		h.BlockKeepsWalkerAlive = false
 		opt.Heuristic = &h
 	case VariantNoBlockSaves:
 		h := heuristic.DefaultConfig()

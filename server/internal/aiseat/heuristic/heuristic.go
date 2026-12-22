@@ -3481,6 +3481,14 @@ type Config struct {
 	// keeps, not by life (block_walker.go, #6899). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-noblockpick`.
 	BlockSavesWalkers bool
+	// BlockKeepsWalkerAlive credits a block in front of the bot's own
+	// planeswalker with at least the walker's board value at the loyalty
+	// the block leaves it, less its value at the loyalty it would have
+	// without the block (nothing at 0), so a block that keeps the walker
+	// alive keeps all of it, not a linear share of its loyalty
+	// (block_walker.go, #7139). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-blockwalkershare`.
+	BlockKeepsWalkerAlive bool
 	// BlockPairLeadsBest breaks a tie between the two halves of one
 	// double block by each blocker's own single block on that attacker
 	// (#6899): the blocker that does better alone is declared first, so
@@ -4517,6 +4525,8 @@ func DefaultConfig() Config {
 		// double block led by its better half.
 		BlockSavesWalkers:  true,
 		BlockPairLeadsBest: true,
+		// #7139: a walker kept alive is kept whole.
+		BlockKeepsWalkerAlive: true,
 		// #6701: a kill its controller can undo for free.
 		BlockKillSaves: true,
 		// blocks1: no chump under a held Fog.
@@ -4750,6 +4760,7 @@ func BaselineConfig() Config {
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
 	c.BlockSavesWalkers = false
+	c.BlockKeepsWalkerAlive = false
 	c.BlockPairLeadsBest = false
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false

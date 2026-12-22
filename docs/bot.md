@@ -8091,6 +8091,31 @@ player whole. A blocked one without trample still connects
 for nothing. `BaselineConfig()` turns it off; `heuristic-blockonehit`
 seats today's heuristic without it.
 
+### A block that keeps the bot's planeswalker alive (#7139, S75)
+
+`Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices the damage
+a block stops on an attacker aimed at the bot's own planeswalker by the
+share of its loyalty the block keeps. That share is linear, so a block
+that leaves Tezzeret, Betrayer of Flesh on 1 of his 5 keeps a fifth of
+him, although a walker on 1 is still on the battlefield, activates next
+turn and goes up again, and one on 0 is a card gone (CR 704.5i), with a
+commander walker's tax up by two. Mirko, Obsessive Theorist (1/3) could
+block Archmage Emeritus (2/2) and live, the Archmage and Veyran being
+exactly lethal on Tezzeret; the fifth did not beat the risk of a pump,
+and the bot took no block (`judged-ff83211e-1056-s1`). Lotus Cobra did
+not chump a deathtouch Elas il-Kor to keep Lord Windgrace on 2 of 4
+(`judged-e9b379f8-716-s2`).
+
+`Config.BlockKeepsWalkerAlive` (on): such a block is worth at least the
+walker's board value at the loyalty the block leaves it, less its value
+at the loyalty it would have without the block, nothing at 0. The board
+value already prices being on the battlefield (`Permanent` and
+`Planeswalker`) apart from each counter (`Loyalty`), so a block that
+keeps the walker alive keeps all of it, and a block in front of a walker
+that lives or dies either way is priced as before. `BaselineConfig()`
+turns it off; `heuristic-blockwalkershare` seats today's heuristic
+without it.
+
 ### Toxic poison, and a kill with damage to spare (#7142, blocks2, S75)
 
 A block priced what it stopped in life only. Toxic N gives a player the
