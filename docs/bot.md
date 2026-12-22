@@ -2173,7 +2173,18 @@ before it resolves, so they aren't put before Temur War Shaman's fight
 count of attacking creatures (Drana's "each attacking creature you
 control") misses a Treasure or a manifest, which doesn't enter attacking
 (CR 508.4), so only a maker of tapped and attacking tokens goes before
-it (#7181). The
+it (#7181). A loss of a share of a life total that includes the
+controller (Dire Fleet Ravager's "each player loses a third of their
+life, rounded up") resolves before that player's life gain, which would
+only make the share larger, unless the share would take them to 0; then
+the gain goes first (#7197). Decayed's reminder text ("sacrifice it at
+end of combat") is no sacrifice, and a sacrifice or mill that fills only
+another player's graveyard (annihilator, an opponent's edict) isn't put
+before a count of the controller's own graveyard (Demolisher Spawn's
+delirium); a count of all graveyards (Altar of the Goyf) still comes
+after it (#7198). A manifest, a manifest dread or a cloak is a creature
+maker, so it resolves before a team pump (Curator Beastie before
+Salvation Colossus) or a count of creatures (#7199). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
