@@ -1448,6 +1448,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocounteranthems`.
 	CounterAnthems bool
+	// FirstStrikeHitCounters counts, in every check that asks what the
+	// bot's swing deals, the +1/+1 counters a first striker's hit puts
+	// on each attacker before the regular damage step (Purpose.
+	// AttackerCounters: Drana, Liberator of Malakir), when no blocker
+	// can stop that hit, while the swing is still to be declared
+	// (first_strike_counters.go, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nofirststrikecounters`.
+	FirstStrikeHitCounters bool
 	// PriceAttackPings adds the pings AttackPings counts to the price of a
 	// swing that does not kill: wideValue's damage and attackValue's, at
 	// the rate and threat scale of combat damage (attack_ping_price.go,
@@ -3713,6 +3721,8 @@ func DefaultConfig() Config {
 		// #6724: Beastmaster Ascension's anthem counts in the bot's own
 		// swing.
 		CounterAnthems: true,
+		// #6724: Drana's first-strike hit grows the rest of the swing.
+		FirstStrikeHitCounters: true,
 		// #6868: and in the price of a swing that does not kill.
 		PriceAttackPings: true,
 		// #6728, #6726: the all-in push.
@@ -4632,6 +4642,7 @@ func BaselineConfig() Config {
 	c.AttackPings = false
 	c.SelfAttackDamage = false
 	c.CounterAnthems = false
+	c.FirstStrikeHitCounters = false
 	c.PriceAttackPings = false
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
@@ -5108,6 +5119,9 @@ type state struct {
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
+	// firstStrikeHitCounters is Config.FirstStrikeHitCounters for
+	// lethalCombatWith (first_strike_counters.go, #6724).
+	firstStrikeHitCounters bool
 	// pendingBatch is Config.SpreadTriggerPicks for stackHarmTo: the
 	// announced triggers waiting in pending_triggers count as the stack
 	// (spread_triggers.go, #7025).
@@ -5153,6 +5167,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		passingControl:   p.cfg.PricePassingControl,
 		// #6724 (counter_anthem.go).
 		counterAnthems: p.cfg.CounterAnthems,
+		// #6724 (first_strike_counters.go).
+		firstStrikeHitCounters: p.cfg.FirstStrikeHitCounters,
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
 	}

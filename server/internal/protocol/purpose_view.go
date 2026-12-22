@@ -293,6 +293,10 @@ type PurposeView struct {
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's.
 	HalvesLife bool `json:"halves_life,omitempty"`
+	// AttackerCounters: on a combat_damage_to_player row, the +1/+1
+	// counters one firing puts on each attacking creature its controller
+	// controls (#6724): Drana, Liberator of Malakir's 1.
+	AttackerCounters int `json:"attacker_counters,omitempty"`
 	// LifeGain is the life its controller gains.
 	LifeGain int `json:"life_gain,omitempty"`
 	// AwakenLand is the N of "Awaken N—[cost]": the +1/+1 counters put
@@ -544,6 +548,9 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
+	// And a hit's counters on the attackers, by the swing they add to
+	// (#6724, first_strike_counters.go).
+	q.AttackerCounters = 0
 	return q != PurposeView{}
 }
 
@@ -922,6 +929,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponent:          p.DamageEachOpponent,
 		DamageDefender:              p.DamageDefender,
 		HalvesLife:                  p.HalvesLife,
+		AttackerCounters:            p.AttackerCounters,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,
 		DevotionDrain:               p.DevotionDrain,

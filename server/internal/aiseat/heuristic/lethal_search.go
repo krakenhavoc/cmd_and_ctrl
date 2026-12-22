@@ -1106,6 +1106,9 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	// (counter_anthem.go).
 	attackers = counterAnthemPumped(st, attackers)
 	attackers = ownAttackPumped(st, attackers)
+	// #6724: Drana's first-strike hit puts its counters on the rest
+	// before the regular damage step (first_strike_counters.go).
+	attackers = firstStrikeHitCountered(st, defender, attackers, blockers)
 	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {

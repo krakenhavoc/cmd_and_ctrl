@@ -473,6 +473,12 @@ type Purpose struct {
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's. Refused on any other row.
 	HalvesLife bool
+	// AttackerCounters: on a combat_damage_to_player row, the +1/+1
+	// counters one firing puts on each attacking creature its controller
+	// controls (#6724): Drana, Liberator of Malakir's 1. With first
+	// strike they land before the regular damage step (CR 510.4). Refused
+	// on any other row.
+	AttackerCounters int
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
 	// LoseLifeEachOpponent is the life each opponent loses, on a
