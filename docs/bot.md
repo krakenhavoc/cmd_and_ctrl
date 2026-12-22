@@ -9206,6 +9206,19 @@ worth, not its 1/1 body). `BaselineConfig()` turns it off;
 measurement is in
 [bot-testing.md](bot-testing.md#attackers-kept-home-6608-s75).
 
+An attacker with a mana ability is also charged the mana it would have
+made (#7191, `Config.AttackKeepsCastMana`, `attack_cast_mana.go`): a
+creature that attacks without vigilance is tapped, so its mana ability
+can't be activated after combat. The charge is what the bot's hand casts this turn with
+the mana it can make now, plus a land drop still to come, less what it
+casts with the attackers' mana gone (`castableHandValue`, as
+`tax_before_main.go` prices a tax). Judged21's Llanowar Elves swung for
+1 with a Chromatic Lantern in hand and three mana untapped, and the
+Lantern waited a turn. A hand that needs none of that mana costs the
+attack nothing. The single attack, the wide swing (`wideValue`) and the
+attack at a planeswalker carry it; the race and the all-in kill do not.
+`heuristic-dorksattack` seats today's heuristic with it off.
+
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
 the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but

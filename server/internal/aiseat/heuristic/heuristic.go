@@ -3341,6 +3341,15 @@ type Config struct {
 	// kills is lost at its board value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockersathome`.
 	AttackKeepsBlockers bool
+	// AttackKeepsCastMana charges an attack with an untapped mana
+	// creature without vigilance the casts its mana pays for this turn
+	// (attack_cast_mana.go, #7191): what the bot's hand casts with the
+	// mana it can make now (and a land drop still to come) less what it
+	// casts with the attackers' mana gone. Llanowar Elves swung for 1
+	// and the Chromatic Lantern in hand lost its third mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-dorksattack`.
+	AttackKeepsCastMana bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -4599,6 +4608,8 @@ func DefaultConfig() Config {
 		OwedJoinsKill:   true,
 		// #6608: an attacker is worth what it blocks next turn.
 		AttackKeepsBlockers: true,
+		// #7191: a mana creature's attack costs the casts its mana pays for.
+		AttackKeepsCastMana: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers: true,
 		// #6640: a swing wider than the defender's blockers.
@@ -4867,6 +4878,7 @@ func BaselineConfig() Config {
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
 	c.AttackKeepsBlockers = false
+	c.AttackKeepsCastMana = false
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false

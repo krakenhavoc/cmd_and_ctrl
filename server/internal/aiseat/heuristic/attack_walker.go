@@ -142,5 +142,10 @@ func (p *Policy) walkerAttack(st *state, m legal.Move, atk *protocol.CardView, h
 		v -= k
 		reason += fmt.Sprintf(" (needed at home −%.2f)", k)
 	}
+	// #7191: the casts its mana pays for (attack_cast_mana.go).
+	if k := p.castManaCost(st, []*protocol.CardView{atk}); k > 0 {
+		v -= k
+		reason += fmt.Sprintf(" (its mana −%.2f)", k)
+	}
 	return v, reason, true
 }
