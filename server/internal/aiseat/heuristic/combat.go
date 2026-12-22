@@ -1149,6 +1149,9 @@ func landwalkBites(st *state, defender string, atk *protocol.CardView) bool {
 // decideBlock picks one block to declare, or reports that the bot is
 // done blocking.
 func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bool) {
+	// #7141 (Config.BlockOwnDamageBonus): the bot's own damage bonus
+	// and halving in who dies (block_own_amps.go).
+	st = p.blockAmpState(st)
 	// Everything currently pointed at this seat, with whatever already
 	// blocks it (#1706: a creature blocking several attackers is in
 	// front of each).
@@ -1328,6 +1331,12 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				if len(have) > 0 {
 					reason = "gang block to kill"
 				}
+			}
+			// #7141 (Config.BlockFreeGangKills): a step of a gang whose
+			// deaths the bot's payoffs pay for (block_free_gang.go).
+			if fv := p.freeGangKill(st, moves, atk, gang, adding); fv > 0 {
+				v += fv
+				reason = "gang block to kill, its deaths paid for"
 			}
 			// The attacker assigns its damage among the whole group, so
 			// the group loses whichever of them that damage can kill

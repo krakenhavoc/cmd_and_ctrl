@@ -1481,6 +1481,15 @@ otherwise keep, and it needs to clear only `LeftoverThreshold`
   where seat 1's turn begins, and it opened this window for the wrong
   bot. A view without the field (an older server) falls back to that walk.
 
+A Treasure's mana does not empty: it keeps to the next turn until it is
+sacrificed. With `LeftoverKeepsTreasures` (`leftover_treasure.go`, #7244),
+a move whose mana is more than the bot's untapped repeatable sources make
+(the source a row taps left out) is not leftover, since the auto-tapper
+would crack a Treasure, a Gold or a Lotus Petal to pay it; it keeps the
+normal threshold. The bot had cracked three Treasures for Tocasia's Dig
+Site's surveil 1 in the end step before its turn.
+`heuristic-leftovertreasures` turns it off; `BaselineConfig` leaves it off.
+
 ### Extra and skipped turns (#3566)
 
 A whole turn is priced by one weight, `Weights.Turn` (6.00: a draw, a land
@@ -2315,7 +2324,12 @@ Wurm's "that player loses 2 life"), which would only shrink the half; a
 halving that can reach its controller (Havoc Festival) keeps its place
 (#7232). A sacrifice of tokens only (Satya's "sacrifice the token")
 puts no card in a graveyard, so it isn't put before a count of one
-(#7233). The
+(#7233). A creature card returned to the battlefield (Valkyrie's Call's
+"return that card to the battlefield", a reanimation of "target creature
+card") is a creature maker too, so it resolves before Sally Pride's
+"+1/+1 counter on each creature you control" or a team pump, and its
+"with a +1/+1 counter on it" no longer reads as a counter reader (#7250).
+The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
@@ -4424,6 +4438,19 @@ price let the enumerator's first offer, nothing, win: three free lands
 declined in #3615's judged22 (`judged-4edd8c21-588-s0`).
 `heuristic-foreignexileflat` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceConvertPicks` (`convert_pick.go`, #6764), Currency
+Converter's "put a card exiled with this artifact into its owner's
+graveyard", asked once its tap is paid, is priced by the token the pick
+makes: a land card's Treasure at `foodTreasureValue`'s price (a mana
+source while the hand holds a card the bot's sources cannot cast yet,
+half that otherwise), any other card's 2/2 Rogue as the body it is.
+Choosing nothing is 0. The prompt declares
+`choose_destination: "graveyard_for_token"`
+(`game.ChooseGraveyardForToken`). Before it every answer had
+choose_cards' flat price and the enumerator's first offer, nothing, won:
+12 of 12 in #3615's round 12 and `judged-edc8a9d9-2098-s0` in judged22.
+`heuristic-convertflat` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PriceTokenCopyPicks` (`copy_pick.go`, #7216), a trigger's
 pick among the bot's own permanents for a token copy (Satya, Aetherflux
 Genius's attacking copy, Hazel of the Rootbloom's "a copy of target token
@@ -4585,6 +4612,15 @@ together.
   vanilla 3/3. A creature's dies trigger is not on the wire as one, so
   Solemn Simulacrum is still priced as a 2/2 card.
   `heuristic-nosacrificeloss`.
+- **Sacrifice picks keep the payoffs** (`SacrificePickPayoffs`,
+  `sacrifice_pick.go`, #7241). A sacrifice paid as a cost already
+  counted `DeathPayoff` for each `death_payoff` row the bot keeps
+  (`sacrificeCost`); an edict's pick and a sacrifice_choice did not, so
+  a payoff with a small body went first. The bot's own Fleshbag Marauder
+  took Vindictive Vampire over the spent Marauder, whose death the
+  Vampire and Syr Konrad would both have paid for. A pick of the bot's
+  own creatures is now credited `DeathPayoff` per creature for each row
+  that stays. `heuristic-sacpickflat`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal
@@ -6091,7 +6127,9 @@ bot cast Hellrider over Torbran then Fable of the Mirror-Breaker
 `Purpose.DamageBonus` (`plus`, `times`, `colors`; refused off the card,
 adding nothing, or outside WUBRG): Torbran +2 for a red source, Fiery
 Emancipation and City on Fire ×3, Twinflame Tyrant, Angrath's Marauders
-and Gisela, Blade of Goldnight ×2. With
+and Gisela, Blade of Goldnight ×2. Gisela also declares `halves_taken`
+(#7141): half of each damage event to her controller or its permanents
+is prevented, read by a block (`Config.BlockOwnDamageBonus`). With
 `Config.DamageAmplifiers` (on, `damage_bonus.go`) the bot reads it in
 three places:
 
@@ -8605,6 +8643,50 @@ trick risk unless the attacker has prowess (`block_free.go`). A blocker
 needed elsewhere is still charged that (`neededElsewhere`).
 `BaselineConfig()` turns it off; `heuristic-blocktrickanyway` seats
 today's heuristic without it.
+
+### A block reads what cards do beyond their bodies (#7141, blocks3, S75)
+
+Two of blocks1's four #7141 windows, each behind its own switch:
+
+- **The bot's own damage bonus and halving** (`Config.BlockOwnDamageBonus`,
+  on, `block_own_amps.go`). `decideBlock` read every creature's power as
+  the damage it deals. With Gisela, Blade of Goldnight on the bot's side
+  its blockers deal double and the attackers at it deal half, rounded
+  down, so its 6/6 Imperial Hellkite kills a 10/10 Hydra Broodmaster and
+  lives (t06w12). Gisela's `damage_bonus` now also declares
+  `halves_taken` (`DamageBonus.HalvesTaken`, additive). With the switch
+  on, the block reads a copy of the board on which each of the bot's
+  creatures has the power its own `damage_bonus` rows give it against an
+  opponent's permanent, and, under a `halves_taken`, each attacker at the
+  bot or its permanents has half its power. What a card is worth is still
+  priced off the card as it is (`baseCard`).
+- **A gang of free deaths** (`Config.BlockFreeGangKills`, on,
+  `block_free_gang.go`). Blocks are declared one at a time, and every
+  step of a gang of small blockers before the last adds a death and no
+  kill, so the bot stopped at one Spirit chumping Valgavoth while its
+  Dictate of Erebos, doubled by Teysa Karlov, made each of those deaths
+  free (t13w05). With the switch on, a block whose new blockers all die
+  for free (`blockerLoss` no more than `ownDeathCredit`) is also credited
+  the attacker's kill when the other free creatures offered a block of it,
+  biggest power first, complete a gang that kills it.
+
+`BaselineConfig()` turns both off; `heuristic-blockownamps` and
+`heuristic-blockfreegang` seat today's heuristic without each.
+
+A third window, Elenda's growth, is `Config.BlockSourceGrowth` (on,
+`block_growth.go`). Elenda, the Dusk Rose's "whenever another creature
+dies, put a +1/+1 counter on Elenda" row now declares a `death_payoff`
+on any other creature with `source_counters` 1. `source_counters` was
+allowed only on an activated row; it is now also allowed on a
+`death_payoff` trigger, as `team_counters` is. With the switch on,
+#6899's `deathGrowthCost` charges a block the counters its deaths put on
+an opposing source that survives the combat, the way it charges
+Cordial Vampire's team counters. The bot's own such row is priced per
+death by its counters in `deathRowValue`, not by the generic
+`DeathPayoff`. In t13w07 (seed 142305, round 12) Evolution Sage blocked a
+Soldier token whose death put two counters on Elenda under Teysa, when it
+could have killed the 1/1 Elenda and lived. Now it kills her.
+`heuristic-nosourcegrowth` seats today's heuristic without it.
 
 ### A block keeps the planeswalker alive (#7139, S75)
 
