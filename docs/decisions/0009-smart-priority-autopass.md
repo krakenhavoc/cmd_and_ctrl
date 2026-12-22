@@ -2176,6 +2176,21 @@ the 3376a15c frame `3376a15c_empty_declare_attackers_attack_on_seat`
 the stack pin what stays. `smart_pass_agreement.json` was regenerated for
 that frame, which now passes.
 
+**Follow-up of 2026-12-22 (#7166): the seat's own items count as an
+empty stack.** passaudit6 (216 games) found 81 matched stops where the
+seat's own attack trigger (Clavileño, Hellrider, Aethergeode Miner) was
+the only thing on the stack, and every saving row stopped it once more
+before blocks. The seat's own items never threaten it (`readStack` skips
+them), so the test is now `opponentOnStack`: with nothing of another
+player's on the stack, `beforeBlocksIdle` applies. An opponent's item
+there, alone or under the seat's own, still matches the saving kinds as
+before. Unchanged: pump and combat grants, owner answer 4, the declare
+blockers and first-strike damage steps. `TestAnswersNowByKind`'s cases
+"your attack, with your own attack trigger on the stack", "… your own
+trigger aimed at your attacker" and "an attack on you, with your own
+trigger on the stack" fail without the change; "your attack, with your
+trigger over an opponent's" pins what stays.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
