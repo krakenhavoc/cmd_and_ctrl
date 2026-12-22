@@ -3668,6 +3668,24 @@ The heuristic bot reads all three (`Config.PriceHandRecastDiscard`,
 `Config.ExileReadsDredge`, docs/bot.md). Computed on every view, never
 stored, so no snapshot change.
 
+## A graveyard spell's cost on this board: `cost_on_board` (#7322)
+
+One additive field on `CardView`. A client that ignores it behaves exactly
+as it did.
+
+- **`CardView.cost_on_board`** (string, omitted when empty) is, on an
+  instant or sorcery card in a GRAVEYARD that prints its own cost modifier
+  (CR 601.2f: "This spell costs {1} less to cast for each creature on the
+  battlefield"), the mana its owner would pay to cast it on this board,
+  every modifier in, in brace notation: Blasphemous Act with six creatures
+  out carries `"{2}{R}"`. The card and the board are public, so every
+  viewer reads it; an unknown card never carries it. Absent for a card
+  that prints no modifier of its own and in every other zone.
+
+The heuristic bot reads it for Dire Fleet Daredevil's pick
+(`Config.CastPickNeedsMana`, docs/bot.md). Computed on every view, never
+stored, so no snapshot change.
+
 ## The cost picker's own clock: `printed_cost_timing_closed` and `timing_closed` (#1686, 2026-09-28)
 
 Two additive fields, and a fix to a HAND-zone gap the ones above never
@@ -4902,6 +4920,7 @@ opponent.
 | `copies` | `true` when the clause copies the picked spell or ability on the stack for the row's controller (CR 707.10, [#6758](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6758)). A bot prices the pick by what the copy does, not as a counter of its own spell. Only on a clause that picks from the stack, beside no other change to it | Stella Lee, Twincast, Strionic Resonator |
 | `threatens` | `true` when the row's controller gains control of the picked permanent until end of turn, untaps it and gives it haste ([#7025](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7025)). A bot prices the pick by what it does for the bot this turn, not as removal | Act of Treason, Coercive Recruiter |
 | `to_hand` | `true` when the clause puts the picked graveyard card, or a duplicate of it, into the row's controller's hand ([#7071](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7071)). A bot prices the pick by what the card is worth in its hand, whoever owns the graveyard | Bind to Secrecy |
+| `casts_pick` | `true` when the clause exiles the picked graveyard card and lets the row's controller cast it this turn, paying its cost ([#7322](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7322)). A bot casts the row's source only while that spell can still be paid for this turn | Dire Fleet Daredevil |
 | `animates` | `true` when the clause makes the picked permanent a creature until end of turn whose power and toughness are `pump`'s, with `pump`'s keywords ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)). `pump` then carries the new creature's size, not an addition to one. Only beside `until_end_of_turn` `"benefit"`, on a clause that can pick a permanent. A bot prices the row by the attack the animated permanent makes | Llanowar Loamspeaker, with `pump` `{"power": 3, "toughness": 3, "keywords": ["haste"]}` |
 | `until_end_of_turn` | `"benefit"` or `"harm"`: which way a change to the picked permanent that ends with the turn cuts for that permanent's controller (#4302). A bot aims a benefit at its own permanent and a harm at an opponent's, and prices it by what it does this turn | Heliod, Sun-Crowned's lifelink `"benefit"`, Vilis's -1/-1 `"harm"` |
 | `pump` | that change in printed amounts, beside `until_end_of_turn`: `power` and `toughness` added (negative for a harm), the `keywords` a benefit grants (`protection` for protection from a quality chosen at resolution), and `cant_be_blocked: true` for "can't be blocked this turn" (#4312), and `cant_block: true` for a harm's "can't block this turn" ([#4977](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4977)), which an opt-in bot price (`PriceCantBlock`) reads as the attack it opens before blockers rather than as removal; absent for an amount counted at resolution (+X/+X) with nothing else printed. A spell or a mode declares the same entry (#4312) | Heliod `{"keywords": ["lifelink"]}`, Vilis `{"power": -1, "toughness": -1}`, Rogue's Passage `{"cant_be_blocked": true}`, Daring Discovery `{"cant_block": true}`, Giant Growth `{"power": 3, "toughness": 3}` |

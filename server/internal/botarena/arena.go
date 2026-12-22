@@ -3050,6 +3050,15 @@ const VariantNoSalvage = "nosalvage"
 // NoSalvageContestant is an arena name only.
 const NoSalvageContestant = string(tiers.Heuristic) + "-" + VariantNoSalvage
 
+// VariantStrandPick is today's heuristic casting Dire Fleet Daredevil
+// whether or not the spell it exiles can still be paid for this turn, as
+// before #7322 (Config.CastPickNeedsMana false), seated as
+// `heuristic-strandpick`.
+const VariantStrandPick = "strandpick"
+
+// StrandPickContestant is an arena name only.
+const StrandPickContestant = string(tiers.Heuristic) + "-" + VariantStrandPick
+
 // VariantRocksNoLand is today's heuristic keeping a land in hand at the
 // discard floor beside a mana rock its sources cast, as before #6768's
 // Frantic Search slice (Config.RockCoversLand false), seated as
@@ -4544,6 +4553,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpCountersFlat}, nil
 	case NoSalvageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSalvage}, nil
+	case StrandPickContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStrandPick}, nil
 	case RocksNoLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRocksNoLand}, nil
 	case NoTapKeepContestant:
@@ -5187,6 +5198,8 @@ func knownVariant(v string) bool {
 	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth:
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat, VariantNoSalvage:
+		return true
+	case VariantStrandPick:
 		return true
 	case VariantBlockTrickAnyway:
 		return true
@@ -7098,6 +7111,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSalvage:
 		h := heuristic.DefaultConfig()
 		h.SalvageDoomedOwn = false
+		opt.Heuristic = &h
+	case VariantStrandPick:
+		h := heuristic.DefaultConfig()
+		h.CastPickNeedsMana = false
 		opt.Heuristic = &h
 	case VariantRocksNoLand:
 		h := heuristic.DefaultConfig()

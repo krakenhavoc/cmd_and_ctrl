@@ -1094,6 +1094,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.ToHand && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
 			fail(fmt.Sprintf("puts slot %d into a hand from a graveyard, whose clause %q cannot target a card in a graveyard (#7071)", e.Slot, clause.Label))
 		}
+		if e.CastsPick && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
+			fail(fmt.Sprintf("casts slot %d from a graveyard, whose clause %q cannot target a card in a graveyard (#7322)", e.Slot, clause.Label))
+		}
 		if e.Exiles && e.Reanimates {
 			fail(fmt.Sprintf("both exiles and reanimates slot %d (#4559)", e.Slot))
 		}
@@ -1417,6 +1420,14 @@ func Reanimates(slot int) game.TargetPurpose {
 // graveyard, not at the flat price of an opponent's graveyard card.
 func ToHandTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, ToHand: true}
+}
+
+// CastsPickTarget is the target entry for an effect that exiles the
+// graveyard card picked for clause `slot` and lets its controller cast it
+// this turn, paying its cost (#7322): Dire Fleet Daredevil's enters. The
+// bot casts the source only while that spell can still be paid this turn.
+func CastsPickTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, CastsPick: true}
 }
 
 // ThreatensTarget is the target entry for "gain control of [the pick of

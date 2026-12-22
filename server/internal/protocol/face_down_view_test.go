@@ -289,6 +289,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		FaceDownKind:        "exiled",
 		PhasedOut:           true,
 		Dredge:              2,
+		CostOnBoard:         "{2}{R}",
 		FaceVisible:         true,
 		KnownByYou:          true,
 		KnownBySeats:        []string{"stamped-by-the-filter"},

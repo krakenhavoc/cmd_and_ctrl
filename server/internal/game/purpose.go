@@ -1307,6 +1307,13 @@ type TargetPurpose struct {
 	// whoever owns the graveyard. Declared only on a clause that picks a
 	// card in a graveyard.
 	ToHand bool
+	// CastsPick is set when the clause exiles the picked graveyard card
+	// and lets the row's controller cast it this turn only, paying its
+	// cost (#7322): Dire Fleet Daredevil. A reader casting the row's
+	// source asks whether that spell can still be paid this turn after
+	// it, since a card not cast stays in exile. Declared only on a clause
+	// that picks a card in a graveyard.
+	CastsPick bool
 }
 
 // FreePlayFromSource is Purpose.FreePlayExiled for the cards exiled with
@@ -1376,7 +1383,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.ToHand
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.ToHand && !t.CastsPick
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

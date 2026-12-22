@@ -4158,6 +4158,15 @@ type CardView struct {
 	// zone and a dredge another permanent grants. Computed on every view,
 	// never stored.
 	Dredge int `json:"dredge,omitempty"`
+	// CostOnBoard is, for an instant or sorcery card in a graveyard that
+	// prints its own cost modifier ("This spell costs {1} less to cast
+	// for each creature on the battlefield"), the mana its owner would
+	// pay to cast it on this board, every modifier in, in brace notation
+	// (#7322). A seat that may cast it from there or from exile this turn
+	// (Dire Fleet Daredevil) reads it in place of the printed cost. The
+	// card and the board are public, so every viewer reads it. Empty for
+	// every other card and zone. Computed on every view, never stored.
+	CostOnBoard string `json:"cost_on_board,omitempty"`
 	// KnownByYou reports whether the viewer is currently a knower
 	// of this card's identity (S13.5). Computed per-viewer at
 	// FilterViewFor time. When false, printed characteristics
@@ -7412,6 +7421,8 @@ func viewOfGameLocked(g *game.Game) GameView {
 		anyGrant := g.AnyCastPermissionsForEffect()
 		stampExiledWith(&view.Exile, g)
 		stampLegalTargets(g, view.Seats, anyGrant)
+		// #7322: a graveyard spell's own cost on this board.
+		stampGraveyardCostOnBoard(g, view.Seats)
 		if anyGrant {
 			// #3955: the cards a seat owns outside the game that a
 			// permission lets it cast or play.
@@ -15110,6 +15121,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.RetraceCost = ""
 	// #6900: a printed dredge names the card too.
 	out.Dredge = 0
+	// #7322: and so does what its own cost modifier makes it cost.
+	out.CostOnBoard = ""
 	// #1012: and "this one cannot be cast for the cost in its corner"
 	// says the card prints a zone-bound price, which is the same leak
 	// one step removed.

@@ -700,6 +700,9 @@ type TargetPurposeView struct {
 	// ToHand: the clause puts the picked graveyard card, or a duplicate
 	// of it, into the row's controller's hand (#7071).
 	ToHand bool `json:"to_hand,omitempty"`
+	// CastsPick: the clause exiles the picked graveyard card and lets the
+	// row's controller cast it this turn, paying its cost (#7322).
+	CastsPick bool `json:"casts_pick,omitempty"`
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
@@ -1162,6 +1165,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Flickers:  t.Flickers,  // #7086
 				Threatens: t.Threatens, // #7025
 				ToHand:    t.ToHand,    // #7071
+				CastsPick: t.CastsPick, // #7322
 				Copies:    t.Copies,    // #6758
 				Animates:  t.Animates,  // #6665
 				Redirects: t.Redirects, // #6764
