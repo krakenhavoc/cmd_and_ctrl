@@ -1945,6 +1945,14 @@ const VariantNoAttackerSave = "noattackersave"
 // NoAttackerSaveContestant is an arena name only.
 const NoAttackerSaveContestant = string(tiers.Heuristic) + "-" + VariantNoAttackerSave
 
+// VariantNoFogSave is today's heuristic holding a creature's own Fog
+// (Spore Frog) through a lethal attack, blocks known or removal taking
+// it first, as before #7172 (Config.FogBeforeRemoval false), seated as `heuristic-nofogsave`.
+const VariantNoFogSave = "nofogsave"
+
+// NoFogSaveContestant is an arena name only.
+const NoFogSaveContestant = string(tiers.Heuristic) + "-" + VariantNoFogSave
+
 // VariantNoEvasiveSave is today's heuristic leaving an opponent's
 // declare attackers step unread for an attacker's removal while the bot
 // has any untapped creature, even one that can block none of the
@@ -3714,6 +3722,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerPickHarm}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
+	case NoFogSaveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFogSave}, nil
 	case NoLifeSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeSave}, nil
 	case NoEvasiveSaveContestant:
@@ -4562,7 +4572,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm:
 		return true
-	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
+	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
 	case VariantInstantShrinksX:
 		return true
@@ -6477,6 +6487,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()
 		h.CreditAttackerRemoval = false
+		opt.Heuristic = &h
+	case VariantNoFogSave:
+		h := heuristic.DefaultConfig()
+		h.FogBeforeRemoval = false
 		opt.Heuristic = &h
 	case VariantNoLifeSave:
 		h := heuristic.DefaultConfig()

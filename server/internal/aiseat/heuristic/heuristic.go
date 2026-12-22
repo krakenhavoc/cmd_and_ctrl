@@ -455,6 +455,17 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noattackersave`.
 	CreditAttackerRemoval bool
+	// FogBeforeRemoval credits a creature's own Fog (Spore Frog's
+	// "Sacrifice this creature: Prevent all combat damage that would be
+	// dealt this turn") with shieldLethalSave on an opponent's turn before
+	// its combat damage when the combat damage coming at the bot kills it
+	// once blocks are known, or when an opponent's item on the stack would
+	// remove the creature first and the attack that opponent can make
+	// this turn kills the bot (fog_removal.go, #7172). Off, the row is
+	// held as a defensive answer with nothing to answer. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nofogsave`.
+	FogBeforeRemoval bool
 	// EvasiveAttackSave reads the combat damage coming at the bot in an
 	// opponent's declare attackers step when the bot's untapped
 	// creatures can block none of the attackers (fliers against a
@@ -4299,6 +4310,9 @@ func DefaultConfig() Config {
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
+		// #7172: a Fog creature is sacrificed under removal before a
+		// lethal attack.
+		FogBeforeRemoval: true,
 		// #7087: a held draw's life gain is cast against lethal combat.
 		DrawSavesFromLethal: true,
 		// #7087: and against a burn spell or drain on the stack.
@@ -5079,6 +5093,7 @@ func BaselineConfig() Config {
 	c.ClampKillsFirst = false
 	c.PricePlayerPickGains = false
 	c.CreditAttackerRemoval = false
+	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
 	c.DrawSavesFromLethal = false
 	c.LifeSaveReadsStack = false

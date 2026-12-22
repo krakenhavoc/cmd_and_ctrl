@@ -5194,6 +5194,27 @@ Alexander, Peel Out and Jaheira's Respite (`TestFullShieldsDeclareShieldsControl
 heuristic without them. The measurement is in
 [bot-testing.md](bot-testing.md#mana-held-up-for-an-instant-6596-s75).
 
+**A Fog creature** (`fog_removal.go`, `Config.FogBeforeRemoval`, on,
+#7172). Spore Frog's row ("Sacrifice this creature: Prevent all combat
+damage that would be dealt this turn") declares only `prevent`, so it was
+a defensive answer with nothing to answer, and `combatDamageSave` prices
+only a spell: the bot held it in the declare blockers step through a
+lethal attack, and with a bounce on the stack nothing weighed an attack
+not yet declared (in 153500 group-hug, on 26 life, let Ephara's Dispersal
+bounce the Frog in the attacker's precombat main and died to 26 flying
+power). An untargeted row that sacrifices its own source and declares
+`prevent` alone is now credited `shieldLethalSave` on an opponent's turn
+before its combat damage, with no Fog or shield of the bot's already on
+the stack, when either blocks are known and the combat damage still
+coming at the bot kills it, or an opponent's item on the stack targets
+the source (or a declared sweep there takes it) and the active seat's
+attack kills the bot: the creatures attacking the bot once attackers are
+declared, or else every creature of the active seat's that could attack
+this turn, against the bot's untapped creatures other than the source,
+matched as the crack-back matches them, by life or one commander's damage.
+`BaselineConfig()` turns it off; `heuristic-nofogsave` seats today's
+heuristic without it.
+
 ### Which sources pay for a cast (#6677, #6678, S75)
 
 A cast move is sent with `auto_tap`, so the engine's auto-tapper picks the

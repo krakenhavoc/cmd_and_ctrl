@@ -590,6 +590,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
+			// #7172 (fog_removal.go): a Fog creature against a lethal
+			// attack, blocks known or removal taking it first.
+			if p.fogBeforeRemoval(st, src, row) {
+				return shieldLethalSave, "fog: sacrificed to prevent a lethal attack's combat damage"
+			}
 			if answerOnly && len(st.view.StackItems) == 0 {
 				return valueInResponse, "defensive answer: nothing on the stack to answer"
 			}
