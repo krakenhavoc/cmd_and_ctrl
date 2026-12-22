@@ -2119,6 +2119,16 @@ type Config struct {
 	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
 	// priced as removal. On in DefaultConfig; off in BaselineConfig.
 	PriceTapPicks bool
+	// PriceForcedAttacks prices a row that makes the opponents' creatures
+	// attack this turn if able (Purpose.ForcesOpponentsAttack, Bident of
+	// Thassa, #7041, forced_attack.go): below passing on the bot's own
+	// turn, after attackers are declared, with nothing to force or when
+	// the forced attack could kill the bot; else each non-vigilant
+	// attacker of the active opponent's priced as a tap pick, the blocker
+	// it leaves tapped for the bot's turn. Off, the arena's
+	// `heuristic-noforcedattacks`, the row keeps the flat ActivateBase. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceForcedAttacks bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -3739,6 +3749,8 @@ func DefaultConfig() Config {
 		PriceShrinkPicks: true,
 		// #6968: a tap is worth what it stops.
 		PriceTapPicks: true,
+		// #7041: Bident of Thassa's forced attack.
+		PriceForcedAttacks: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
 		// #6970: an answerable kill keeps its spare attackers.
@@ -4526,6 +4538,7 @@ func BaselineConfig() Config {
 	c.PriceEnteredCounters = false
 	c.PriceShrinkPicks = false
 	c.PriceTapPicks = false
+	c.PriceForcedAttacks = false
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false

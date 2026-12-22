@@ -316,6 +316,14 @@ const VariantNoExileIndestructible = "noexileindestructible"
 // NoExileIndestructibleContestant is an arena name only.
 const NoExileIndestructibleContestant = string(tiers.Heuristic) + "-" + VariantNoExileIndestructible
 
+// VariantNoForcedAttacks keeps Bident of Thassa's forced attack at the
+// flat activation price, as before #7041 (Config.PriceForcedAttacks
+// false), seated as `heuristic-noforcedattacks`.
+const VariantNoForcedAttacks = "noforcedattacks"
+
+// NoForcedAttacksContestant is an arena name only.
+const NoForcedAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoForcedAttacks
+
 // VariantNoStackShrinks prices each of a move's shrinks on one creature
 // on its own, as before #7086 (Config.StackShrinkPicks false), seated
 // as `heuristic-nostackshrinks`.
@@ -2922,6 +2930,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSweeps}, nil
 	case NoExileIndestructibleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExileIndestructible}, nil
+	case NoForcedAttacksContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForcedAttacks}, nil
 	case NoStackShrinksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackShrinks}, nil
 	case NoFlickersContestant:
@@ -3745,7 +3755,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoExileIndestructible:
 		return true
-	case VariantNoStackShrinks:
+	case VariantNoStackShrinks, VariantNoForcedAttacks:
 		return true
 	case VariantNoFlickers:
 		return true
@@ -4681,6 +4691,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoExileIndestructible:
 		h := heuristic.DefaultConfig()
 		h.ExileIgnoresIndestructible = false
+		opt.Heuristic = &h
+	case VariantNoForcedAttacks:
+		h := heuristic.DefaultConfig()
+		h.PriceForcedAttacks = false
 		opt.Heuristic = &h
 	case VariantNoStackShrinks:
 		h := heuristic.DefaultConfig()

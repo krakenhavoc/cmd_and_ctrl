@@ -391,6 +391,10 @@ type PurposeView struct {
 	// opponents control can block this turn (#6610): Taunt from the
 	// Rampart.
 	OpponentsCantBlock bool `json:"opponents_cant_block,omitempty"`
+	// ForcesOpponentsAttack: on an activated row, the creatures its
+	// controller's opponents control attack this turn if able (#7041):
+	// Bident of Thassa.
+	ForcesOpponentsAttack bool `json:"forces_opponents_attack,omitempty"`
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
@@ -520,6 +524,9 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift = false, false
+	// A forced attack is priced by its own reader (#7041,
+	// forced_attack.go), which keeps the row's flat price otherwise.
+	q.ForcesOpponentsAttack = false
 	// And a ping for each attacker, by the swing it adds to (#6724,
 	// attack_pings.go): the card's cast is priced as before.
 	q.DamageDefender = 0
@@ -903,6 +910,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeX:                   p.GainLifeX,
 		DevotionDrain:               p.DevotionDrain,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
+		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
 		CounterRefundsMana:          p.CounterRefundsMana,
 		CounterUnlessPays:           p.CounterUnlessPays,
 		LifeGain:                    p.LifeGain,
