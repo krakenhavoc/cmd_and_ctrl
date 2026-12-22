@@ -116,6 +116,10 @@ import (
 // (#7233: Satya, Aetherflux Genius and Winter). A creature card returned
 // to the battlefield makes a creature (#7250: Valkyrie's Call before Sally
 // Pride's counters), and its "with a +1/+1 counter on it" reads none.
+// Damage dealt to each creature goes before a trigger that puts its
+// controller's creature onto the battlefield (#7159, owner decision:
+// Kozilek's Return before Artisan of Kozilek's reanimation); a maker of
+// another player's creature or a token copy keeps its place.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -321,6 +325,42 @@ type TriggerTraits struct {
 	// 160337 batch).
 	CountsAttacking bool
 	MakesAttackers  bool
+	// PumpsOwnToughness is a pump until end of turn that raises
+	// toughness and lands only on creatures its controller controls:
+	// "other attacking creatures you control with flying get +2/+2"
+	// (Steel-Plume Marshal), "target creature you control gets +1/+1",
+	// "this creature gets +2/+2". A +X/+0 or a pump of "target creature"
+	// is not one. Like a +1/+1 counter on your creature (#7103), it goes
+	// before damage to each creature (#7267).
+	PumpsOwnToughness bool
+	// TakesFromOwnGraveyard is a trigger that takes a card out of its
+	// controller's graveyard: "return target creature card from your
+	// graveyard to the battlefield" (Archpriest of Shadows), "… to your
+	// hand", "exile … from your graveyard". A count of that graveyard
+	// resolving after it counts one card fewer (#7268).
+	TakesFromOwnGraveyard bool
+	// ChecksOwnGraveyardSize is a condition on how many cards are in its
+	// controller's graveyard, "if you have four or more creature cards in
+	// your graveyard", checked again as it resolves (CR 603.4)
+	// (#7288).
+	ChecksOwnGraveyardSize bool
+	// CountsPowerAtMost is a read of creatures "with power 2 or less"
+	// (Arabella, Abandoned Doll's count, Haazda Vigilante's target), and
+	// RaisesPower a +1/+1 counter, a pump of +1 or more power, or a
+	// doubling of power: one first can only take a creature out of that
+	// set (#7291).
+	CountsPowerAtMost bool
+	RaisesPower       bool
+	// MakesOwnCreature is a creature maker whose new creature enters
+	// under its controller's control: a creature token it creates, a
+	// reanimation ("return target creature card from your graveyard to
+	// the battlefield", Artisan of Kozilek), a put from its hand, a
+	// manifest. A maker of another player's creature ("target opponent
+	// creates"), a return under its owner's control from any graveyard,
+	// and a copy of a creature already there (Benthic Anomaly, whose
+	// copy reads the creatures a sweep may kill first) are not one. It
+	// goes after damage dealt to each creature (#7159).
+	MakesOwnCreature bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -517,6 +557,22 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.FeedsGraveyard = !sacrificesOnlyTokens(text)
 		t.FeedsOthersGraveyard = othersFeed.MatchString(text) && !ownFeed.MatchString(withoutReminder(text))
 	}
+	// #7288: an upkeep "sacrifice this creature unless you exile the
+	// top creature card of your graveyard" (Barrow Ghoul, Anurid
+	// Scavenger) is the take a player who keeps the creature makes, not a
+	// feeder (seeds 330609 turn 5, 331204 turns 14 and 15).
+	if unlessGraveyardTake.MatchString(withoutReminder(text)) {
+		t.FeedsGraveyard, t.FeedsOthersGraveyard = false, false
+		t.TakesFromOwnGraveyard = true
+	}
+	// #7290: a discard of its controller's own card feeds their
+	// graveyard (Wharf Infiltrator's loot before Hallowed Spiritkeeper's
+	// count, seed 331112, turn 12). "Target player discards" may be
+	// anyone's and is left as it was.
+	if ownDiscard.MatchString(withoutReminder(text)) {
+		t.FeedsGraveyard = true
+		t.FeedsOthersGraveyard = false
+	}
 	if has("cards in your graveyard") || has("cards in all graveyards") || has("cards in graveyards") ||
 		has("card types among cards in") || has("for each", "card in your graveyard") ||
 		// Mortal Combat's "if twenty or more creature cards are in
@@ -526,10 +582,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// #7043: Winter, Cynical Opportunist picks "any number of cards
 		// from your graveyard with four or more card types among them"
 		// as it resolves; a mill first only widens its choice.
-		has("from your graveyard", "card types among them") {
+		has("from your graveyard", "card types among them") ||
+		// #7289: The Master of Lake-town's "draw a card for each
+		// graveyard with seven or more cards in it" (seed 331104, turn 6).
+		has("for each graveyard with") {
 		t.CountsGraveyard = true
 		t.CountsOwnGraveyard = !has("graveyards") && !has("a graveyard") && !has("that player's graveyard") &&
-			!has("their graveyard")
+			!has("their graveyard") && !has("each graveyard")
 	}
 	// The Vat's stack label reads "exile that card; if you do, …".
 	if has("exile that card") && (has("you may") || has("if you do")) {
@@ -607,8 +666,115 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
+	t.PumpsOwnToughness = t.Pumps && pumpsOwnToughness(withoutReminder(text), t)
+	t.TakesFromOwnGraveyard = t.TakesFromOwnGraveyard || ownGraveyardTake.MatchString(withoutReminder(text))
+	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
+	t.CountsPowerAtMost = powerAtMost.MatchString(text)
+	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
+	// #7298: Prowess, Exalted and Melee reach the view with their
+	// engine label only, no printed "gets +" to read. Each is a +1/+1
+	// until end of turn on a creature its controller controls, so it
+	// goes before damage to each creature as a pump of that creature
+	// does (#7267): marked damage stays until cleanup (CR 514.2).
+	if onSource, ok := keywordPumps[item.Label]; ok && strings.TrimSpace(item.AbilityText) == "" {
+		t.Pumps, t.PumpsOwnToughness, t.RaisesPower = true, true, true
+		t.BoostsSelf = t.BoostsSelf || onSource
+	}
+	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	return t
 }
+
+// keywordPumps are the keyword triggers whose stack label is all the
+// view carries (internal/game's prowessLabel, meleeLabel and
+// exaltedLabel), by whether the +1/+1 lands on the trigger's own source:
+// Prowess's "this creature gets +1/+1" (CR 702.108a) and Melee's "it
+// gets +1/+1 … for each opponent" (CR 702.121a) do; Exalted's lands on
+// the creature its controller attacks with alone (CR 702.83a), which may
+// be another (#7298).
+var keywordPumps = map[string]bool{
+	"Prowess — +1/+1 until end of turn":                          true,
+	"Melee — +1/+1 until end of turn for each opponent attacked": true,
+	"Exalted — +1/+1 until end of turn":                          false,
+}
+
+// othersCreature matches a creature made for, or put under the control
+// of, another player: "target opponent creates", "each player creates",
+// "under target opponent's control" (#7159).
+var othersCreature = regexp.MustCompile(`\b(?:opponents?|players?|controllers?)\b[^.;,]*?\bcreates?\b|\bopponent's control\b`)
+
+// ownCreatureMaker reports whether a creature maker's new creature enters
+// under its controller's control (#7159). It answers false whenever it
+// cannot tell: a maker for another player, a return "under its owner's
+// control" of a card from any graveyard, and a token copy, whose
+// original (Benthic Anomaly's opponents' creatures) a sweep resolving
+// first may kill.
+func ownCreatureMaker(text string) bool {
+	if strings.Contains(text, "copy of") || strings.Contains(text, "copies of") || othersCreature.MatchString(text) {
+		return false
+	}
+	return !(strings.Contains(text, "from a graveyard") && strings.Contains(text, "owner's control"))
+}
+
+// toughnessPump matches a pump that raises toughness, "gets +2/+2",
+// "get +1/+1", "gets +x/+x"; a "+x/+0" raises none. ownPumpSite matches
+// one whose subject is creatures its controller controls: "other
+// attacking creatures you control with flying get +2/+2", "target
+// creature you control gets +1/+1" (#7267).
+var (
+	toughnessPump = regexp.MustCompile(`\bgets? \+(?:\d+|x)/\+(?:[1-9]\d*|x)\b`)
+	ownPumpSite   = regexp.MustCompile(`\bcreatures? you control\b[^.;]*?\bgets? \+(?:\d+|x)/\+(?:[1-9]\d*|x)\b`)
+)
+
+// pumpsOwnToughness reports whether a pump raises toughness and every
+// pump in the text lands on a creature its controller controls (#7267):
+// its source (BoostsSelf), or "creatures you control". It answers false
+// whenever it cannot tell: a pump of "target creature" is chosen as the
+// trigger goes on the stack (CR 603.3d) and may be another player's.
+func pumpsOwnToughness(text string, t TriggerTraits) bool {
+	if !toughnessPump.MatchString(text) || strings.Contains(text, "you don't control") {
+		return false
+	}
+	if t.BoostsSelf {
+		return true
+	}
+	pumps := strings.Count(text, "gets +") + strings.Count(text, "get +")
+	return len(ownPumpSite.FindAllString(text, -1)) >= pumps
+}
+
+// ownGraveyardTake matches a card taken out of its controller's
+// graveyard: "return target creature card from your graveyard to the
+// battlefield", "exile any number of cards from your graveyard", "put
+// target creature card from your graveyard on top of your library"
+// (#7268). "From an opponent's graveyard" and Mimic Vat's "exile that
+// card" are not.
+var ownGraveyardTake = regexp.MustCompile(`\b(?:return|put|exile|shuffle)\b[^.;]*?\bfrom your graveyard\b`)
+
+// unlessGraveyardTake matches a sacrifice its controller avoids by taking
+// a card out of their graveyard: "sacrifice this creature unless you
+// exile the top creature card of your graveyard", "… unless you put a
+// card from your graveyard on the bottom of your library" (#7288).
+// graveyardThreshold matches a check of how many cards are in its
+// controller's graveyard: "four or more creature cards in your
+// graveyard", "seven or more cards in your graveyard", "twenty or more
+// creature cards are in your graveyard" (#7288).
+var graveyardThreshold = regexp.MustCompile(`\bor more (?:[a-z]+ )?cards (?:are )?in your graveyard\b`)
+
+// powerAtMost matches a read of creatures by a power ceiling, "creatures
+// you control with power 2 or less"; powerRaise a pump of +1 or more
+// power, "gets +2/+0", "get +1/+1", or a doubling, "double its power"
+// (#7291). A "+0/+3" or a "-1/-0" raises none.
+var (
+	powerAtMost = regexp.MustCompile(`\bwith power (?:\d+|x) or less\b`)
+	powerRaise  = regexp.MustCompile(`\bgets? \+(?:[1-9]\d*|x)/|\bdouble (?:its|the|this creature's|that creature's) power\b`)
+)
+
+var unlessGraveyardTake = regexp.MustCompile(`\bsacrifice [^.;]*?\bunless you (?:exile|put|return|shuffle)\b[^.;]*?\b(?:from|of) your graveyard\b`)
+
+// ownDiscard matches a discard of its controller's own card: a loot's
+// "draw a card, then discard a card", "you may draw a card; if you do,
+// discard a card", "you may discard a card", a label's "— discard a
+// card", "each player discards" (#7290).
+var ownDiscard = regexp.MustCompile(`(?:\byou (?:may )?discard|\beach player discards|(?:then|do,|— ) ?discard) (?:a|an|one|two|three|x|that|up to|your)\b`)
 
 // lifeShare matches a loss of a share of a life total that includes the
 // trigger's controller (#7197): "each player loses a third of their
@@ -661,7 +827,7 @@ var (
 // eachCreatureDamage matches damage dealt to each creature, "1 damage to
 // each other creature", "2 damage to each creature and each player", with
 // the rest of its clause (#7103).
-var eachCreatureDamage = regexp.MustCompile(`damage to each (other )?(?:non[a-z]+ )?creature\b([^.;]*)`)
+var eachCreatureDamage = regexp.MustCompile(`damage to each (other )?(?:(?:non[a-z]+|attacking|blocking|tapped|untapped) )?creature\b([^.;]*)`)
 
 // damageSparesOwn matches a sweep's set that leaves its controller's
 // creatures out, read up to its first "and": "each creature your
@@ -1002,14 +1168,33 @@ var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of 
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
 		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
-		// "A +1/+1 counter on each Vampire you control" (#6766).
-		strings.Contains(text, "+1/+1 counter on each")
+		// "A +1/+1 counter on each Vampire you control" (#6766), and the
+		// plural, "+1/+1 counters on each other creature you control"
+		// (Canopy Gargantuan, #7307). "On each of up to two target
+		// creatures" picks its creatures as it goes on the stack.
+		strings.Contains(text, "+1/+1 counter on each") || pluralCountersOnEach(text)
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// pluralCountersOnEach reports "+1/+1 counters on each …" that is not
+// "on each of" some targets (#7307).
+func pluralCountersOnEach(text string) bool {
+	const key = "+1/+1 counters on each "
+	for rest := text; ; {
+		i := strings.Index(rest, key)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(key):]
+		if !strings.HasPrefix(rest, "of ") {
+			return true
+		}
+	}
 }
 
 // pumpedKind reads a team pump by creature type, "drakes you control
@@ -1047,10 +1232,13 @@ func pumpedKind(text string) (kind string, ok bool) {
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
 // counts, "vampire" (#6766), or "" when it counts every creature.
 func countedSubtype(text string) string {
-	const key = "+1/+1 counter on each "
+	key := "+1/+1 counter on each "
 	i := strings.Index(text, key)
 	if i < 0 {
-		return ""
+		key = "+1/+1 counters on each "
+		if i = strings.Index(text, key); i < 0 {
+			return ""
+		}
 	}
 	word := text[i+len(key):]
 	if j := strings.IndexAny(word, " ,."); j >= 0 {
@@ -1206,6 +1394,17 @@ var triggerOrderRules = []triggerOrderRule{
 		}
 		return b2f(a.Pumps && !a.ReadsPower && b.ReadsPower)
 	}},
+	{"a count of creatures with power N or less before what raises power", func(a, b TriggerTraits, _ int) float64 {
+		// #7291: Arabella, Abandoned Doll's "X is the number of creatures
+		// you control with power 2 or less" before Gleam of Battle's
+		// counters (seed 330801, turn 9) and Overclocked Electromancer's
+		// doubling (seed 330809, turn 8). A power raise first can only
+		// take a creature out of the count. Haazda Vigilante's "target
+		// creature you control with power 2 or less" is checked again as
+		// it resolves (CR 608.2b), so it goes before another raise, and
+		// two such triggers cancel.
+		return b2f(a.CountsPowerAtMost && b.RaisesPower)
+	}},
 	{"untap before a land returns to hand", func(a, b TriggerTraits, _ int) float64 {
 		// #6962: Amulet of Vigor's untap before Simic Growth Chamber's
 		// return, so the untapped land can be tapped for mana first.
@@ -1311,6 +1510,52 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
+	}},
+	{"pumps of your creatures before damage to each creature", func(a, b TriggerTraits, _ int) float64 {
+		// #7267: Steel-Plume Marshal's "other attacking creatures you
+		// control with flying get +2/+2" before the same player's
+		// Lightmine Field's damage to each attacking creature (seed
+		// 312200, turn 10). As with #7103's counters (the owner's
+		// decision of 2026-12-21), the toughness is raised before the
+		// damage is checked against it (CR 704.5g), and the pump lasts
+		// until end of turn either way. A pump on its source misses a
+		// sweep that spares that source.
+		if !a.PumpsOwnToughness || a.DamagesEachCreature || !b.DamagesEachCreature {
+			return 0
+		}
+		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
+	}},
+	{"damage to each creature before your new creatures", func(a, b TriggerTraits, _ int) float64 {
+		// #7159, owner decision (2026-12-22), the counterpart of #7103:
+		// Kozilek's Return's "5 damage to each creature" before Artisan
+		// of Kozilek's reanimation (seed 160510, turn 10). A creature
+		// put onto the battlefield after the damage is dealt is not
+		// dealt it, so it is not destroyed by it (CR 704.5g); its
+		// enters triggers happen either way. Damage counted by the board (tokens before what
+		// counts them) keeps that rule's order.
+		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature)
+	}},
+	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
+		// #7268: Graveblade Marauder's "loses life equal to the number
+		// of creature cards in your graveyard" before Archpriest of
+		// Shadows' "return target creature card from your graveyard to
+		// the battlefield" (seed 312007, turn 11). The return's target
+		// is chosen as it goes on the stack (CR 603.3d), so the count
+		// first changes nothing it returns; a take first only shrinks
+		// the count. A count that takes cards itself (Winter, Cynical
+		// Opportunist) keeps its place, and a take that mills its
+		// controller first (Teval, the Balanced Scale's "mill three
+		// cards. Then you may return a land card") is a feeder, put
+		// before the count by the feeder rule.
+		// A count that is a condition checked as it resolves (Oversold
+		// Cemetery's "if you have four or more creature cards in your
+		// graveyard", CR 603.4) goes first even though it takes a card
+		// too: its target is chosen as it goes on the stack (CR 603.3d),
+		// and a take first can only fail the condition (#7288, seed
+		// 331204, turns 14 and 15, before Barrow Ghoul).
+		ownFeeder := b.FeedsGraveyard && !b.FeedsOthersGraveyard
+		counts := a.CountsOwnGraveyard && (!a.TakesFromOwnGraveyard || a.ChecksOwnGraveyardSize)
+		return b2f(counts && b.TakesFromOwnGraveyard && !ownFeeder)
 	}},
 }
 

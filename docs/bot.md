@@ -2342,6 +2342,44 @@ puts no card in a graveyard, so it isn't put before a count of one
 card") is a creature maker too, so it resolves before Sally Pride's
 "+1/+1 counter on each creature you control" or a team pump, and its
 "with a +1/+1 counter on it" no longer reads as a counter reader (#7250).
+A pump that raises the toughness of its controller's own creatures
+(Steel-Plume Marshal's "other attacking creatures you control with flying
+get +2/+2") resolves before damage to each creature, as a +1/+1 counter
+on them does, and damage to "each attacking creature" (Lightmine Field)
+is read as such damage (#7267). A count of the controller's own
+graveyard (Graveblade Marauder's "creature cards in your graveyard")
+resolves before a trigger that takes a card out of it (Archpriest of
+Shadows' "return target creature card from your graveyard"), unless that
+trigger mills first (#7268). An upkeep "sacrifice this creature unless
+you exile the top creature card of your graveyard" (Barrow Ghoul, Anurid
+Scavenger) is such a take, not a feeder, and a count that is a condition
+checked as it resolves (Oversold Cemetery's "four or more creature cards
+in your graveyard") goes before it even though it takes a card itself
+(#7288). "Draw a card for each graveyard with seven or more cards in it"
+counts graveyards, so a mill goes first (#7289), and a discard of the
+controller's own card (a loot) feeds their graveyard (#7290).
+A count of creatures "with power 2 or less" (Arabella, Abandoned Doll)
+resolves before a +1/+1 counter, a pump of +1 or more power or a
+doubling of power, which can only take a creature out of it; Haazda
+Vigilante's target with that ceiling goes first the same way (#7291).
+Damage dealt to each creature (Kozilek's
+Return's "5 damage to each creature") resolves before a trigger that
+puts its controller's creature onto the battlefield (Artisan of
+Kozilek's reanimation, a creature token, a manifest), so the new
+creature is not dealt it: the counterpart of a counter on your creature
+going first (#7159, owner decision). A maker of another player's
+creature ("target opponent creates"), a return from any graveyard under
+its owner's control, and a token copy (Benthic Anomaly's copy of the
+creatures the sweep may kill) keep their places, as does damage whose
+amount counts the board. Prowess, Exalted and Melee carry only their
+label ("Prowess — +1/+1 until end of turn"), which is read as a +1/+1
+on its controller's creature, so Monastery Swiftspear's Prowess goes
+before Tibor and Lumia's "1 damage to each creature without flying"
+(#7298). "+1/+1 counters on each other creature you control" (Canopy
+Gargantuan's upkeep) counts the board as the singular "+1/+1 counter on
+each creature you control" does, so Wolfcaller's Howl's Wolves come
+first and get their counters (#7307); "on each of up to two target
+creatures" does not.
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
