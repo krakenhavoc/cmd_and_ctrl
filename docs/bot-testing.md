@@ -9533,8 +9533,10 @@ Gearhulk window passes with the fix below), the 27 windows only the pin
 misses, and one agreement per kind. judged19's
 `judged-83f8642e-725-s0` (Evercoat Ursine's hideaway) passes on this base
 since judged20's hideaway pricing, so its line leaves
-`known-misses.txt`. The whole suite is 1579 positions: today's heuristic
-passes 1312 and the pin 552.
+`known-misses.txt`. On develop `01fb93709` (roll-up 30) three earlier
+Commander's Sphere known misses (#7149, judged20–22) pass too and leave
+it. The whole suite is 1582 positions: today's heuristic passes 1323 and
+the pin 552.
 
 ### Destroy another target (#6699)
 
