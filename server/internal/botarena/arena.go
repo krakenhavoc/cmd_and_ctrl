@@ -2606,6 +2606,15 @@ const VariantCommanderCap = "commandercap"
 // CommanderCapContestant is an arena name only.
 const CommanderCapContestant = string(tiers.Heuristic) + "-" + VariantCommanderCap
 
+// VariantCounterOffersFree is today's heuristic pricing an opponent's counter
+// offer whose rider bars its attacks at that opponent (Orzhov Advokist,
+// Noble Heritage) by the counters alone (Config.CounterOfferBarsAttacks
+// false), seated as `heuristic-counteroffersfree`.
+const VariantCounterOffersFree = "counteroffersfree"
+
+// CounterOffersFreeContestant is an arena name only.
+const CounterOffersFreeContestant = string(tiers.Heuristic) + "-" + VariantCounterOffersFree
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -3342,6 +3351,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-killwipefirst` (#6610) is one too.
 // `heuristic-krasisbody` (#7138) is one too.
 // `heuristic-landuntapsasremoval` (#7134) is one too.
+// `heuristic-counteroffersfree` (#7208) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -4016,6 +4026,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPayoffEngines}, nil
 	case CommanderCapContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderCap}, nil
+	case CounterOffersFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterOffersFree}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -4659,6 +4671,8 @@ func knownVariant(v string) bool {
 	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval:
 		return true
 	case VariantNoPayoffEngines, VariantCommanderCap:
+		return true
+	case VariantCounterOffersFree:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -6361,6 +6375,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCommanderCap:
 		h := heuristic.DefaultConfig()
 		h.CommanderCapYield = false
+		opt.Heuristic = &h
+	case VariantCounterOffersFree:
+		h := heuristic.DefaultConfig()
+		h.CounterOfferBarsAttacks = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

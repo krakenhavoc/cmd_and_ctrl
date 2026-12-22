@@ -1210,6 +1210,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6764: "you may put two +1/+1 counters on a creature you
 		// control" (free_value.go).
 		if v, ok := p.counterGiftValue(st, ch, cp.CardIDs); ok {
+			// counter_offer_bar.go: Orzhov Advokist's rider costs the
+			// accept a turn of attacks at the offering seat.
+			if len(cp.CardIDs) > 0 {
+				if c := p.counterOfferAttackCost(st, ch); c > 0 {
+					return v - c, "counters on our own creature, less the attacks the rider bars"
+				}
+			}
 			return v, "counters on our own creature"
 		}
 		// #6984: "you may sacrifice X. When you do, <payoff>": the

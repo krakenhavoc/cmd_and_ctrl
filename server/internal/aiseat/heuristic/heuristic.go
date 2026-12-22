@@ -2325,6 +2325,13 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// CounterOfferBarsAttacks charges an opponent's counter offer whose
+	// rider bars the accepting player's attacks at that opponent (Orzhov
+	// Advokist, Noble Heritage) the attacks it gives up: one hit of each
+	// creature that could attack that seat, divided among the live
+	// opponents (counter_offer_bar.go, #7208). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-counteroffersfree`.
+	CounterOfferBarsAttacks bool
 	// PriceFreeFaceUp prices a free "you may turn a permanent you control
 	// face up" prompt (Zimone, Bustle, Ugin's Mastery) as the turn-face-up
 	// special action without its mana (free_face_up.go, #6764): every
@@ -4224,7 +4231,8 @@ func DefaultConfig() Config {
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
-		PriceFreeChoiceValue: true,
+		PriceFreeChoiceValue:    true,
+		CounterOfferBarsAttacks: true,
 		// #6764: a free turn face up is taken.
 		PriceFreeFaceUp: true,
 		// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
@@ -5138,6 +5146,7 @@ func BaselineConfig() Config {
 	c.PriceVictimDies = false
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
+	c.CounterOfferBarsAttacks = false
 	c.PriceFreeFaceUp = false
 	c.PriceRedirectChoices = false
 	c.PricePlayFreePicks = false
