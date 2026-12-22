@@ -19,12 +19,13 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "0a557383-596b-4b8f-b81f-21706fef7b63",
-		Name:           "Rally for the Throne",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"W"},
-		Purpose:        game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerMakesBlocker},
+		OracleID:        "0a557383-596b-4b8f-b81f-21706fef7b63",
+		Name:            "Rally for the Throne",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"W"},
+		WantsColorCount: 3,
+		Purpose:         game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerMakesBlocker},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.CreateToken{Template: effects.TokenCard("1/1 white Human"), N: 2}.Apply(ctx)

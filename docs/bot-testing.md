@@ -12738,6 +12738,69 @@ no new miss.
 The games don't tell either switch apart from noise. Both are kept for
 the decisions they fix.
 
+## Delve paid with cards nothing uses (#7318, S75)
+
+`Config.DelveSavesMana` (see bot.md, after **Delve**) came from
+`judged-078ef0df-2808-s0` (seed 680103, turn 16, esper-control): Treasure
+Cruise paid with {7}{U}, thirteen cards the bot could not use in its
+graveyard, and Negate, two mana rocks and Loran in hand. It now delves seven.
+`TestTreasureCruiseDelvesPosition` pins the window and
+`delve_saves_test.go` the cases on either side of it. Runs: two tables,
+esper-control and izzet-spellslinger (both hold Treasure Cruise and Dig
+Through Time) with blc-animated-army and mono-blue-artifacts, and with
+m3c-creative-energy and dsc-jump-scare; lockstep, rotation, turn budget 60.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-delveflat` | 792000–792005 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0; all 12 pairs split |
+| `heuristic` vs `heuristic-pinned` | 792100–792105 | 24 | 16 / 8, 66.7% (46.7–82.0), Elo +120; deal pairs 5 / 1 / 6 split |
+| `heuristic-delveflat` vs `heuristic-pinned`, same deals | 792100–792105 | 24 | 16 / 8, the same 24 winners (23 on the same turn) |
+
+Strength suite with it: 1436 of 1645, pin 573, no new miss. The games
+cannot tell the switch from noise. It is kept for the decision it fixes.
+## Which land Copy Land copies (#7260, S75)
+
+`Config.PriceCopiedLand` ([bot.md](bot.md#which-land-copy-land-copies-7260-s75))
+prices a copied land as the bot's own. Head to head against
+`heuristic-copylandflat`, `boteval strength --no-suite --seeds 6 --seed
+726000` on two tables with both decks that hold Copy Land
+(m3c-tricky-terrain, m3c-creative-energy, m3c-eldrazi-incursion,
+m3c-graveyard-overdrive; and m3c-tricky-terrain, m3c-creative-energy,
+lcc-blood-rites, otc-most-wanted), lockstep, rotation, turn budget 60, no
+stalls: 12 of 24, 50.0% (31.4–68.6), all 12 deals split. The land audit found
+one such window in 36 games, so games were not expected to tell it apart. The
+switch is kept for the decision it corrects: `copy_land_test.go` rebuilds the
+audit's board and hand (seed 250201, turn 7), and
+`TestHeuristicCopyLandReadsTheRealLands` plays the real card; both fail with
+the switch off. The suite has no new miss.
+
+## Sylvan Library names the spare lands (#7302, S75)
+
+judged30's `judged-b373cc7d-1290-s1` (mono-green-stompy, seed 471611,
+round 8): of Forest, Sol Ring and Forest drawn, on seven mana sources, all
+three answers to Sylvan Library's pick scored 0.30 and the first offered
+won. The bot named Forest and Sol Ring and paid 8 life to keep both.
+`Config.PriceSylvanPick` (`sylvan_pick.go`, [bot.md](bot.md);
+`heuristic-sylvanflat` without it) prices the pick by the cards it keeps
+for nothing, a land past the turn's land drops at half, and declines to pay
+for such a land. The window passes, and fails with the switch off
+(`TestSylvanLibraryNamesTheForests`).
+
+| measurement | games | result |
+|---|---:|---|
+| head to head against `heuristic-sylvanflat`, seeds 730200–730205: lcc-veloci-ramp-tor, m3c-eldrazi-incursion, mono-green-stompy, dsc-endless-punishment; and wubrg-dragons, mono-green-stompy, blc-peace-offering, dsc-jump-scare | 24 | 12 / 24, 50.0% (31.4–68.6), Elo 0; all 12 deals split; no stalls |
+
+Three of the eight chairs hold Sylvan Library, one copy each, so 24 games
+show only that nothing else moved.
+
+## Bloodroot Apothecary or Kalonian Hydra (#6715, S75)
+
+Owner decision, 2026-12-22. `judged-d5b862da-1836-s1` (Ms. Bumbleflower's
+counter and flying, against a player on 8 poison) is relabelled
+**arguable**: the label accepts the bot's Kalonian Hydra as well as the
+judge's Bloodroot Apothecary. Neither kills. The Hydra leaves the opponent
+at about 6 life; the Apothecary leaves it at about 12 and threatens lethal
+poison, but Kodama of the East Tree can block it. No behaviour changed.
 ## What a computed mana row makes (#7249, S75)
 
 The Tron lands' mana row is computed (a `ProducedFunc`), so the view sent

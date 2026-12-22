@@ -17,11 +17,12 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "d511573b-35c7-4934-aa46-906e14101664",
-		Name:           "Silverflame Ritual",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"W"},
+		OracleID:        "d511573b-35c7-4934-aa46-906e14101664",
+		Name:            "Silverflame Ritual",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"W"},
+		WantsColorCount: 3,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.B11PutCounterOnEachCreatureYouControl(ctx.Game, ctx.Item)

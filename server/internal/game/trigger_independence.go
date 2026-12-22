@@ -2076,7 +2076,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert, "PrintedAbilityRows": defFieldInert,
 	"GrantedReplacements": defFieldInert, // a grant bundle's own slot: merged into the composite's Replacements (copy_grants.go)
 	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentActivated": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "SetInMotionChoosesOpponent": defFieldInert, "CommanderTaxInLife": defFieldInert, "OpponentCommanderDamageMultiplier": defFieldInert, "OldCompanion": defFieldInert, "SecretCommanders": defFieldInert, "ChosenPlayerCommanderLimit": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
-	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,
+	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "WantsColorCount": defFieldInert, "ReadsManaSpent": defFieldInert,
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,
 	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert, "MulliganRevealLookTop": defFieldInert, "ReverseMiracleCost": defFieldInert, "ScrycastCost": defFieldInert,

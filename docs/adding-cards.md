@@ -2264,6 +2264,12 @@ made by hand reads as it was made. Do not set it for a colour the cost
 already prints as a pip, which is paid in that colour whatever the
 planner prefers.
 
+When the card asks for more than one mana of that colour, also set
+`Spec.WantsColorCount` (#7330): 3 for adamant, 7 for Sundering Stroke,
+`game.WantsEveryColoredMana` for a card that counts all of it (Soul Burn).
+Leave it 0 for "if {R} was spent", where one is enough. Without it auto-pay
+stops protecting the colour after one mana, so adamant could be missed.
+
 A fully funded floating pool is spent and recorded in either payment
 mode. A waived payment (an insufficient pool in permissive mode, or a
 Cast anyway the pool cannot cover) spends what the pool can and waives

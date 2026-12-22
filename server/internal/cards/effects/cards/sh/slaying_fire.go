@@ -32,13 +32,14 @@ import (
 // (#3855, ADR 0068 amendment 2026-10-15).
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "1e94e647-9150-4b22-aa9f-d195f64fb20a",
-		Name:           "Slaying Fire",
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
-		ReadsManaSpent: game.ReadsOwnPayment,
-		Completeness:   effects.CompletenessFull,
-		WantsColors:    []string{"R"},
-		Targets:        effects.TargetAny(),
+		OracleID:        "1e94e647-9150-4b22-aa9f-d195f64fb20a",
+		Name:            "Slaying Fire",
+		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		Completeness:    effects.CompletenessFull,
+		WantsColors:     []string{"R"},
+		WantsColorCount: 3,
+		Targets:         effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			damage := 3
 			if effects.AdamantSpent(ctx, "R", 3) {
