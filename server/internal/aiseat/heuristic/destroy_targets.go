@@ -24,10 +24,14 @@ import (
 
 // destroyOnlyLabel reports whether an ability's text destroys its target
 // and says nothing that would still act on an indestructible one: an
-// exile, a return, damage, a sacrifice, a counter or a tap.
-func destroyOnlyLabel(label string) bool {
+// exile, a return, damage, a sacrifice, a counter or a tap. With
+// Config.DestroyAnotherOnly (#3615 judged23) "destroy another target"
+// counts too: Noxious Gearhulk's life is gained only "if a creature is
+// destroyed this way", so an indestructible pick gives nothing at all.
+func destroyOnlyLabel(cfg Config, label string) bool {
 	l := strings.ToLower(label)
-	if !strings.Contains(l, "destroy target") && !strings.Contains(l, "destroy up to one target") {
+	if !strings.Contains(l, "destroy target") && !strings.Contains(l, "destroy up to one target") &&
+		!(cfg.DestroyAnotherOnly && strings.Contains(l, "destroy another target")) {
 		return false
 	}
 	for _, other := range []string{"exile", "return", "damage", "sacrifice", "counter", "tap ", "owner's hand", "library", "-x/-x", "gets -", "get -"} {
@@ -51,12 +55,12 @@ func sharedKeyLabel(key string) string {
 // pickDestroysOnly reports whether a pick_target of the bot's own
 // trigger destroys its pick and nothing else: by the label its
 // SharedTargetKey names, else by its source's only triggered row.
-func (st *state) pickDestroysOnly(ch *protocol.PendingChoiceView) bool {
+func (st *state) pickDestroysOnly(cfg Config, ch *protocol.PendingChoiceView) bool {
 	if ch == nil || ch.PickTarget == nil {
 		return false
 	}
 	if l := sharedKeyLabel(ch.SharedTargetKey); l != "" {
-		return destroyOnlyLabel(l)
+		return destroyOnlyLabel(cfg, l)
 	}
 	src := st.bf[ch.Source]
 	if src == nil || src.Controller != st.me {
@@ -70,7 +74,7 @@ func (st *state) pickDestroysOnly(ch *protocol.PendingChoiceView) bool {
 			n++
 		}
 	}
-	return n == 1 && destroyOnlyLabel(label)
+	return n == 1 && destroyOnlyLabel(cfg, label)
 }
 
 // indestructibleOpposing reports whether t names an opposing

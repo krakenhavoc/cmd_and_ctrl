@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "cfee4ba9-3cf2-4e8b-a4a7-21974828cd54",
 		Name:         "Select for Inspection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target tapped creature", effects.HobB3TappedCreature()),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error { return effects.BounceToHand{Target: id}.Apply(ctx) }),

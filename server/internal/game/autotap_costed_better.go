@@ -91,7 +91,7 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 		improved = false
 		var nextPlan tapPlan
 		var nextScore heldScore
-		var nextOut uuid.UUID
+		var nextOut []uuid.UUID
 		seen := map[uuid.UUID]bool{}
 		for _, e := range best {
 			if tries >= heldSearchCap {
@@ -105,30 +105,56 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 			if full, named := excluded[e.CardID]; named && !full {
 				continue
 			}
-			tries++
-			ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+1)
-			for id, full := range excluded {
-				ex[id] = full
+			// tap13 (#7222, #7223): a plain source the plan taps is also
+			// left out together with every plain candidate the plan leaves
+			// untapped, so the chain is funded from the plan's own spare
+			// mana or from a costed source. Leaving out the Talisman whose
+			// {C} funded Izzet Signet had the planner take the other
+			// Talisman's, which scores no better, so Azorius Chancery's
+			// spare {U} never funded it (Breya, seed 45016 r4); leaving out
+			// the Island that started the chain had it take Hallowed
+			// Fountain, the other land Distinguished Conjurer needs, so the
+			// chain Sulfurous Springs' {C} starts through Darkwater
+			// Catacombs was never reached (Archwing Dragon, seed 45011).
+			outs := [][]uuid.UUID{{e.CardID}}
+			if !e.Costed {
+				if spare := unplannedPlain(best, ordinary, excluded, left); len(spare) > 0 {
+					outs = append(outs, append([]uuid.UUID{e.CardID}, spare...))
+				}
 			}
-			for id := range left {
-				ex[id] = true
-			}
-			ex[e.CardID] = true
-			alt, ok := g.autoTapCostedLocked(p, cost, xValue, ex, wish)
-			if !ok {
-				continue
-			}
-			sc, th := score(alt)
-			if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
-				continue
-			}
-			if nextPlan == nil || sc.better(nextScore) {
-				nextPlan, nextScore, nextOut = alt, sc, e.CardID
+			for _, out := range outs {
+				if tries >= heldSearchCap {
+					break
+				}
+				tries++
+				ex := make(map[uuid.UUID]bool, len(excluded)+len(left)+len(out))
+				for id, full := range excluded {
+					ex[id] = full
+				}
+				for id := range left {
+					ex[id] = true
+				}
+				for _, id := range out {
+					ex[id] = true
+				}
+				alt, ok := g.autoTapCostedLocked(p, cost, xValue, ex, wish)
+				if !ok {
+					continue
+				}
+				sc, th := score(alt)
+				if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
+					continue
+				}
+				if nextPlan == nil || sc.better(nextScore) {
+					nextPlan, nextScore, nextOut = alt, sc, out
+				}
 			}
 		}
 		if nextPlan != nil {
 			best, bestScore = nextPlan, nextScore
-			left[nextOut] = true
+			for _, id := range nextOut {
+				left[id] = true
+			}
 			improved = true
 		}
 	}
@@ -136,6 +162,26 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 		return nil, false
 	}
 	return best, true
+}
+
+// unplannedPlain is the permanents with an ordinary mana ability that
+// `plan` does not tap and that are not already left out: the plain
+// candidates the costed planner reaches for in a left-out source's place.
+// A permanent the cast sacrifices (ADR 0135 §4) is not among them.
+func unplannedPlain(plan tapPlan, ordinary []tapSource, excluded, left map[uuid.UUID]bool) []uuid.UUID {
+	var out []uuid.UUID
+	seen := map[uuid.UUID]bool{}
+	for _, s := range ordinary {
+		if seen[s.CardID] || left[s.CardID] || plan.hasCard(s.CardID) {
+			continue
+		}
+		seen[s.CardID] = true
+		if _, named := excluded[s.CardID]; named {
+			continue
+		}
+		out = append(out, s.CardID)
+	}
+	return out
 }
 
 // leansOnBigDear reports whether `plan` books a dear source that makes

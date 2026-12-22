@@ -54,9 +54,9 @@ func init() {
 			effects.ModeDoing("Counter target activated or triggered ability.",
 				effects.AbilityOnStack("target activated or triggered ability"),
 				effects.CounterTheModesTarget),
-			effects.ModeDoing("Return target nonland permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target nonland permanent to its owner's hand.",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeDoing("Create a token that's a copy of target creature you control.",
 				effects.TargetCreature("target creature you control", effects.YouControl()),
 				effects.TokenCopyTheModesTarget),

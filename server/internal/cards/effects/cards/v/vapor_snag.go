@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "a1408bae-ed5f-4837-a1a7-438dc30a2786",
 		Name:         "Vapor Snag",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.NphThenItsControllerLosesOne(func(ctx *effects.Context, id uuid.UUID) error { return effects.BounceToHand{Target: id}.Apply(ctx) }),
 	})

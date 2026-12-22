@@ -485,6 +485,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				reason += fmt.Sprintf(" (threat ×%.2f)", f)
 			}
 		}
+		// #7225: a hit on the monarch or the initiative takes it
+		// (crown_attack.go).
+		if !push[ap.Target] {
+			if c, why := p.crownStealValue(st, atk, def, reason); c > 0 {
+				v += c
+				reason += why
+			}
+		}
 		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
 			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
 			v += p.focusBonus(atk)
@@ -1301,6 +1309,12 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason += " against poison"
 				}
 			}
+			// #7226 (Config.BlockForCrown): the monarch or the
+			// initiative this block keeps (crown_block.go).
+			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 {
+				v += cv
+				reason += ", keeps the crown"
+			}
 			// #7142 (Config.BlockSpareKill): a kill with no damage to
 			// spare made safe against a pump or a draw.
 			if sk := p.spareKillValue(st, atk, have, gang); sk > 0 {
@@ -1370,7 +1384,11 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #6797 (Config.BlockTradeCosts): a card traded at a
 			// comfortable total, and a blocker a pump would kill.
 			v -= p.cardTradeCost(st, atk, gang, have, desperate, kept...)
-			v -= p.trickRisk(st, atk, gang, adding, desperate)
+			// #7235 (Config.BlockFreeSurvivors): a free block is not
+			// charged a trick nothing on the board shows (block_free.go).
+			if !p.freeBlockSkipsTrick(st, atk, have, adding, gang) {
+				v -= p.trickRisk(st, atk, gang, adding, desperate)
+			}
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
 			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {

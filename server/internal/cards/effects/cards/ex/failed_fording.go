@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "fe4bbe82-1d6b-4f3d-8cc0-f6df22d9e9fb",
 		Name:         "Failed Fording",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.BounceTheTarget(nil, ctx) }),

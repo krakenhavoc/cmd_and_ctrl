@@ -35,9 +35,9 @@ func init() {
 			effects.ModeDoing("Counter target black-bordered spell.",
 				effects.TargetSpell("target black-bordered spell", effects.F167Bordered("black")),
 				effects.CounterTheModesTarget),
-			effects.ModeDoing("Return target creature to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeDoing("Untap each permanent you control with a watermark.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.F169UntapEachPermanentYouControlWithAWatermark(ctx)

@@ -26,9 +26,9 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerRemove | game.AnswerCombatGrant},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Return target Aura attached to a creature to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target Aura attached to a creature to its owner's hand.",
 				effects.BattlefieldSpec("permanent", "target Aura attached to a creature", effects.OldB717AuraOnACreature),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeDoing("Regenerate target green creature.",
 				effects.TargetCreature("target green creature", effects.OfColor("G")),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
