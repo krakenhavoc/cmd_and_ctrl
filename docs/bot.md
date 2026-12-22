@@ -835,6 +835,17 @@ holds no other creature card. A tapped creature that nothing returns keeps its
 whole price, because it untaps on the bot's next turn. `BaselineConfig()`
 turns it off; `heuristic-idlefree` seats today's heuristic without it.
 
+With `FreeArtifactTeamCounters` (#7150), the same free tap covers a row that
+puts a +1/+1 counter on each artifact creature the bot controls, its source
+included: Steel Overseer is tapped at the end step before the bot's turn,
+when it untaps before it could block. With `EquipHasteToFresh`
+(`equip_haste.go`), an equip of a haste Equipment (Lightning Greaves,
+Swiftfoot Boots) onto a summoning-sick creature of the bot's own, in its
+precombat main phase, is worth the attack that creature then makes
+(`attackGivenUp`): Greaves move from Ureni, which attacks without them, to
+Teval. A host that entered this turn keeps them. `BaselineConfig()` turns
+both off; `heuristic-idlefreevalue` seats today's heuristic without them.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any

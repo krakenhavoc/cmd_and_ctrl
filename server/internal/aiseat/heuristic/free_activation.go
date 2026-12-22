@@ -50,13 +50,24 @@ func (st *state) tapIsFree() bool {
 // other creature the bot controls, in a window where the tap is free, less
 // the +1/+1 counters it takes off its source.
 func (p *Policy) freeTeamCountersValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView) (float64, bool) {
-	if !p.cfg.PriceFreeActivations || src == nil || row == nil || src.Controller != st.me || !row.TapCost || !st.tapIsFree() ||
-		!strings.Contains(strings.ToLower(row.Label), "put a +1/+1 counter on each other creature you control") {
+	if !p.cfg.PriceFreeActivations || src == nil || row == nil || src.Controller != st.me || !row.TapCost || !st.tapIsFree() {
+		return 0, false
+	}
+	label := strings.ToLower(row.Label)
+	// counts reports whether the row's counter goes on b.
+	var counts func(id string, b *protocol.CardView) bool
+	switch {
+	case strings.Contains(label, "put a +1/+1 counter on each other creature you control"):
+		counts = func(id string, b *protocol.CardView) bool { return id != src.InstanceID && isCreature(b) }
+	case p.cfg.FreeArtifactTeamCounters && strings.Contains(label, "put a +1/+1 counter on each artifact creature you control"):
+		// #7150: Steel Overseer, itself included.
+		counts = func(_ string, b *protocol.CardView) bool { return isCreature(b) && isType(b, "artifact") }
+	default:
 		return 0, false
 	}
 	n := 0
 	for id, b := range st.bf {
-		if id != src.InstanceID && b.Controller == st.me && isCreature(b) && !b.CantHaveCounters {
+		if b.Controller == st.me && counts(id, b) && !b.CantHaveCounters {
 			n++
 		}
 	}

@@ -456,6 +456,20 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-playerpickharm`.
 	PricePlayerPickGains bool
+	// FreeArtifactTeamCounters extends PriceFreeActivations' free tap to
+	// a row that puts a +1/+1 counter on each artifact creature the bot
+	// controls, its source included (free_activation.go, #7150: Steel
+	// Overseer untapped at an opponent's end step). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-idlefreevalue`.
+	FreeArtifactTeamCounters bool
+	// EquipHasteToFresh prices an equip of the bot's haste Equipment
+	// (Lightning Greaves) onto a summoning-sick creature of its own, in
+	// its precombat main phase, by the attack the creature then makes
+	// (equip_haste.go, #7150: Greaves left on Ureni while Teval sat out).
+	// Off, equip_move.go prices it by the two bodies only. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-idlefreevalue`.
+	EquipHasteToFresh bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4352,6 +4366,9 @@ func DefaultConfig() Config {
 		ClampKillsFirst: true,
 		// #7148: a player pick goes where it gains the most.
 		PricePlayerPickGains: true,
+		// #7150: Steel Overseer's free tap and a haste equip.
+		FreeArtifactTeamCounters: true,
+		EquipHasteToFresh:        true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5142,6 +5159,8 @@ func BaselineConfig() Config {
 	c.SacrificedRockUntaps = false
 	c.ClampKillsFirst = false
 	c.PricePlayerPickGains = false
+	c.FreeArtifactTeamCounters = false
+	c.EquipHasteToFresh = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

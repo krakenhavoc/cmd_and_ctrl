@@ -588,6 +588,16 @@ const VariantFreeFights = "freefights"
 // FreeFightsContestant is an arena name only.
 const FreeFightsContestant = string(tiers.Heuristic) + "-" + VariantFreeFights
 
+// VariantIdleFreeValue leaves Steel Overseer's free end-step tap at the
+// flat activation price and prices a haste Equipment's move onto a
+// summoning-sick creature by the two bodies only, as before #7150's
+// Config.FreeArtifactTeamCounters and Config.EquipHasteToFresh, seated as
+// `heuristic-idlefreevalue`.
+const VariantIdleFreeValue = "idlefreevalue"
+
+// IdleFreeValueContestant is an arena name only.
+const IdleFreeValueContestant = string(tiers.Heuristic) + "-" + VariantIdleFreeValue
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -3473,6 +3483,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
 	case FreeFightsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeFights}, nil
+	case IdleFreeValueContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleFreeValue}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4303,7 +4315,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6455,6 +6467,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceFightPrompts = false
 		h.PriceExileTokenCounter = false
+		opt.Heuristic = &h
+	case VariantIdleFreeValue:
+		h := heuristic.DefaultConfig()
+		h.FreeArtifactTeamCounters = false
+		h.EquipHasteToFresh = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

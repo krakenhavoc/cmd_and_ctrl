@@ -307,6 +307,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-hideawaysearch":          {Tier: tiers.Heuristic, Variant: botarena.VariantHideawaySearch},
 		"heuristic-exileputflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantExilePutFlat},
 		"heuristic-freefights":              {Tier: tiers.Heuristic, Variant: botarena.VariantFreeFights},
+		"heuristic-idlefreevalue":           {Tier: tiers.Heuristic, Variant: botarena.VariantIdleFreeValue},
 		"heuristic-flatprecons3":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatPrecons3},
 		"heuristic-freegrantedsacrifice":    {Tier: tiers.Heuristic, Variant: botarena.VariantFreeGrantedSacrifice},
 		"heuristic-castninjas":              {Tier: tiers.Heuristic, Variant: botarena.VariantCastNinjas},

@@ -454,6 +454,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 			}
 		}
+		// #7150: a haste Equipment moved onto a summoning-sick creature
+		// is worth the attack it makes this turn (equip_haste.go).
+		if !across {
+			if hv, ok := p.equipHasteValue(st, src, cp); ok {
+				return hv, "equip haste onto a fresh attacker"
+			}
+		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
