@@ -2120,7 +2120,10 @@ counter raises the toughness the damage has to reach. A counter on
 "target creature" may go on another player's creature, so it keeps its
 place, as does a sweep of only the opponents' creatures (#7103, owner
 decision). Evolve's counter is on its own source, the evolving creature,
-so it misses another source's own fight (#7130). The
+so it misses another source's own fight (#7130). Evolve's own comparison
+reads the creature that entered as it resolves, so a graft onto that
+creature goes before it, and graft's reminder ("enters with a +1/+1
+counter") is no read of the counters already there (#7157). The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).

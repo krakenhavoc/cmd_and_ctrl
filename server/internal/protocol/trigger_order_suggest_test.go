@@ -1194,3 +1194,34 @@ func TestSuggestTriggerOrderEvolveMissesAnotherSourcesFight(t *testing.T) {
 		t.Errorf("evolve not read as a counter on its own source")
 	}
 }
+
+// #7157: evolve compares the creature that entered with the evolving
+// creature as it resolves (CR 702.100a, an intervening "if" checked
+// again then, CR 603.4), so Llanowar Reborn's graft, which moves a +1/+1
+// counter onto that creature, goes first. The trigaudit2 audit (seed
+// 160135, turn 18) had evolve first, for "counters before what reads
+// them": graft's reminder, "enters with a +1/+1 counter on it", was read
+// as a trigger whose result grows with the counters already there.
+func TestSuggestTriggerOrderGraftBeforeEvolve(t *testing.T) {
+	evolve := [2]string{"Evolve — Wayta, Trainer Prodigy entered", ""}
+	graft := [2]string{"Llanowar Reborn — graft: you may move a +1/+1 counter from this permanent onto that creature",
+		"Graft 1 (This land enters with a +1/+1 counter on it. Whenever a creature enters, you may move a +1/+1 counter from this land onto it.)"}
+	got, sorted := suggestFor(30, evolve, graft)
+	if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("order %v (sorted %v), want the graft before evolve", got, sorted)
+	}
+	if got, sorted := suggestFor(30, graft, evolve); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("order %v (sorted %v), the graft was first and must stay first", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(graft), traitsOf(evolve)}, 30); !strings.Contains(why, "counters on the creature that entered before what reads its size") {
+		t.Errorf("why %q does not name the rule", why)
+	}
+	if traitsOf(graft).ReadsCounters {
+		t.Errorf("graft's reminder read as a trigger that reads the counters already there")
+	}
+	// A real reader of counters still is one.
+	sage := [2]string{"Evolution Sage — proliferate", "Whenever a land you control enters, proliferate."}
+	if !traitsOf(sage).ReadsCounters {
+		t.Errorf("proliferate no longer read as reading counters")
+	}
+}
