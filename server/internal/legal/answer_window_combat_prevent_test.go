@@ -110,6 +110,28 @@ func TestAnswersNowFogMatchesOnlyACombat(t *testing.T) {
 			givePriority(b.g, b.seat)
 			return b, r
 		}, true, true, true},
+		// #7261: an unblocked attacker of yours is dealt no combat damage
+		// (CR 510.1a), so no prevention helps it; a blocked one is.
+		{"your attacker, unblocked", func(t *testing.T) (*kindBoard, fogRows) {
+			b, r := fogBoard(t, 0)
+			b.attack(t, b.bear, b.other.ID)
+			b.toBlockers(t, nil, b.other)
+			return b, r
+		}, false, false, false},
+		{"your attacker, blocked", func(t *testing.T) (*kindBoard, fogRows) {
+			b, r := fogBoard(t, 0)
+			b.attack(t, b.bear, b.other.ID)
+			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.otherBear: b.bear}, b.other)
+			return b, r
+		}, true, true, true},
+		// Spore Frog attacking keeps owner answer 4 (sacrifice while it
+		// attacks), unblocked or not.
+		{"Spore Frog attacking, unblocked", func(t *testing.T) (*kindBoard, fogRows) {
+			b, r := fogBoard(t, 0)
+			b.attack(t, r.frog, b.other.ID)
+			b.toBlockers(t, nil, b.other)
+			return b, r
+		}, false, true, false},
 		{"another player's fight, an opponent's sorcery on the stack", func(t *testing.T) (*kindBoard, fogRows) {
 			b, r := fogBoard(t, 1)
 			a := attacker(b)

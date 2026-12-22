@@ -104,7 +104,9 @@ import (
 //     for protect, survive and sac_outlet, and for protect also an
 //     unblocked creature attacking you or yours; a creature you control
 //     blocking or attacking, blocked or not, for pump and combat_grant;
-//     that, or an unblocked creature attacking you or yours, for prevent;
+//     a creature you control blocking or blocked, or an unblocked
+//     creature attacking you or yours, for prevent (#7261: an unblocked
+//     attacker of yours is dealt no combat damage, CR 510.1a);
 //     never animate or makes_blocker, since blockers are declared
 //     (CR 509.1).
 //
@@ -692,11 +694,15 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 		if blocking || blocked {
 			w.matched |= game.AnswerProtect | game.AnswerSurvive | game.AnswerSacOutlet
+			// #7261: prevent saves a creature of the seat's only where
+			// combat damage is dealt to it, a blocker or a blocked
+			// attacker. An unblocked attacker is dealt none (CR 510.1a).
+			w.matched |= game.AnswerPrevent
+			w.combatPrevent = true
 		}
 		if blocking || attacking {
-			w.matched |= game.AnswerPump | game.AnswerCombatGrant | game.AnswerPrevent
+			w.matched |= game.AnswerPump | game.AnswerCombatGrant
 			w.powerPump = true
-			w.combatPrevent = true
 		}
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent

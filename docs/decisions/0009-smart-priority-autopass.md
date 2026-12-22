@@ -2333,6 +2333,35 @@ pin what stays. `TestFogsDeclarePreventsOnlyCombatDamage`
 (internal/decks) pins which rows declare it. The smart-pass agreement
 fixture holds no such frame and is unchanged.
 
+### Amendment of 2026-12-22 (#7261): prevent waits for a block on your own attack
+
+**Problem.** The combat table above matched `prevent` in the declare
+blockers and first-strike damage steps whenever a creature the viewer
+controls is in combat, an unblocked attacker included. An unblocked
+attacker is dealt no combat damage (CR 510.1a): it assigns its damage to
+what it attacks, and nothing assigns damage to it. On the viewer's own
+attack, once nobody blocks, a prevention row has nothing of theirs to
+save. In the passaudit8 games (on #7251's build) that held 75 matched
+stops where the heuristic did nothing and the replay offered the same
+move again: Fog 25, Teferi's Protection 19, Spore Frog 16, Arachnogenesis
+15.
+
+**Decision.** In those two steps `prevent` matches a creature the viewer
+controls only while it is blocking or blocked, as `protect`, `survive`
+and `sac_outlet` already do; an unblocked creature attacking the viewer
+or what they control still matches it. The table row for `prevent` reads
+"a creature you control is blocking or blocked, or an unblocked creature
+attacks you or yours". `pump` and `combat_grant` keep the unblocked
+attacker (more damage is a play), owner answer 4 keeps a "Sacrifice this
+creature" row while its creature attacks, and the declare attackers step
+is unchanged.
+
+**Tests.** `TestAnswersNowByKind`'s "your attacker, unblocked" case and
+`TestAnswersNowFogMatchesOnlyACombat`'s "your attacker, unblocked" and
+"Spore Frog attacking, unblocked" cases fail without the change; "your
+attacker, blocked" pins what stays. The smart-pass agreement fixture
+holds no such frame and is unchanged.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

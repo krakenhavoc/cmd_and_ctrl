@@ -556,12 +556,14 @@ func TestAnswersNowByKind(t *testing.T) {
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.otherBear: b.bear}, b.other)
 			return b
 		}, saving | game.AnswerCombatGrant},
+		// #7261: no combat damage is dealt to an unblocked attacker
+		// (CR 510.1a), so prevent waits for a block.
 		{"declare blockers: your attacker, unblocked", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
 			b.toBlockers(t, nil, b.other)
 			return b
-		}, game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"declare blockers: an attack on another player", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, attacker(b), b.other.ID)
