@@ -247,6 +247,7 @@ type heldScore struct {
 	keep     int // Keep sources tapped (fewer is better)
 	left     int // mana the untapped sources can still make (#6933)
 	coverage int // untapped sources of a colour a held card needs
+	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -259,7 +260,10 @@ func (a heldScore) better(b heldScore) bool {
 	if a.left != b.left {
 		return a.left > b.left
 	}
-	return a.coverage > b.coverage
+	if a.coverage != b.coverage {
+		return a.coverage > b.coverage
+	}
+	return a.colours > b.colours
 }
 
 // heldThrift is what a plan spends besides its taps, for rule 2 above.
