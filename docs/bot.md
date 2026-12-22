@@ -2379,7 +2379,13 @@ before Tibor and Lumia's "1 damage to each creature without flying"
 Gargantuan's upkeep) counts the board as the singular "+1/+1 counter on
 each creature you control" does, so Wolfcaller's Howl's Wolves come
 first and get their counters (#7307); "on each of up to two target
-creatures" does not.
+creatures" does not. "Target creature you control with power 2 or less
+gets +1/+0" (Slimy Dualleech) is a ceiling, not Goreclaw's "power 4 or
+greater", so it goes before Training Regimen's counter on that creature
+(#7335). Pathbreaker Ibex's "+X/+X, where X is the greatest power among
+creatures you control" reads power, and a label that is only a pump of
+its source ("Slimy Piper — +1/+1 until end of turn") is a pump, so the
+pump goes first (#7336).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player

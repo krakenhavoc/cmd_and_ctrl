@@ -430,7 +430,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.Creates = text[i:]
 	}
 	if has("equal to its power") || has("equal to that creature's power") || has("equal to the greatest power") ||
-		has("equal to its toughness") {
+		has("equal to its toughness") ||
+		// #7336: Pathbreaker Ibex's "+X/+X …, where X is the greatest
+		// power among creatures you control", read as it resolves.
+		has("is the greatest power among") {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -611,7 +614,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if strings.HasPrefix(text, "evolve") {
 		t.BoostsSelf = true
 	}
-	if has("you control with power") && (has("gets +") || has("get +")) {
+	// #7335: "target creature you control with power 2 or less gets
+	// +1/+0" (Slimy Dualleech) is a ceiling, read by CountsPowerAtMost;
+	// only "with power N or greater" (Goreclaw) is a floor.
+	if has("you control with power") && (has("gets +") || has("get +")) && !powerAtMost.MatchString(text) {
 		t.ReadsPowerAtLeast = true
 	}
 	if has("land card") && (has("onto the battlefield") || has("to the battlefield")) {
@@ -679,6 +685,15 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if onSource, ok := keywordPumps[item.Label]; ok && strings.TrimSpace(item.AbilityText) == "" {
 		t.Pumps, t.PumpsOwnToughness, t.RaisesPower = true, true, true
 		t.BoostsSelf = t.BoostsSelf || onSource
+	} else if m := labelPump.FindStringSubmatch(strings.ToLower(item.Label)); m != nil && strings.TrimSpace(item.AbilityText) == "" {
+		// #7336: a self pump whose engine label names no subject,
+		// "Slimy Piper — +1/+1 until end of turn (…)", "Eagle of the
+		// Great Shelf — +1/+1 until end of turn for each other creature
+		// you control", "Nighthowl Pursuer — ferocious: +2/+2 until end
+		// of turn": the +N/+M lands on the trigger's source.
+		t.Pumps, t.BoostsSelf = true, true
+		t.RaisesPower = t.RaisesPower || m[1] != "0"
+		t.PumpsOwnToughness = m[2] != "0"
 	}
 	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	return t
@@ -696,6 +711,11 @@ var keywordPumps = map[string]bool{
 	"Melee — +1/+1 until end of turn for each opponent attacked": true,
 	"Exalted — +1/+1 until end of turn":                          false,
 }
+
+// labelPump matches a label whose effect is a pump with no subject,
+// "<source> — +1/+1 until end of turn …", "<source> — ferocious: +2/+2
+// until end of turn" (#7336): its power and toughness raises.
+var labelPump = regexp.MustCompile(`^[^—]+ — (?:[a-z ]+: )?\+(\d+|x)/\+(\d+|x) until end of turn\b`)
 
 // othersCreature matches a creature made for, or put under the control
 // of, another player: "target opponent creates", "each player creates",
