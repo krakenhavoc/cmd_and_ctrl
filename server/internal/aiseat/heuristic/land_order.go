@@ -13,6 +13,12 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 		return suicideValue, "land drop declined: its landfall draws and mills empty the library"
 	}
 	v, why := p.landDropOrder(st, m)
+	// #7124 (library_horizon.go): its landfall draws past the hand,
+	// under the library horizon.
+	if hv, ok := p.landDropHorizonValue(st, v, st.castSource(decode[castParams](m.Params).InstanceID)); ok {
+		v = hv
+		why += ": its landfall draws and mills dig under the library horizon"
+	}
 	// Only on the drop's ordinary price: a bounce land held back for the
 	// turn's casts (PassThreshold + bounceAfterCasts) keeps its place.
 	if p.cfg.OrderLandDrops && p.cfg.LandDropColours && v >= p.cfg.LandValue-1 {

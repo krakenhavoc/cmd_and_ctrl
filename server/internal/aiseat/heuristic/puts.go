@@ -107,7 +107,9 @@ func (p *Policy) putGain(st *state, c *protocol.CardView, tapped bool) float64 {
 		g = mana + p.rampFor(st, c, 1)
 	}
 	// #3072: the land triggers the bot's landfall payoffs (landfall.go).
-	return g + st.landColorFit(p.cfg, c) + p.landfallValue(st, 1)
+	// #7124 (library_horizon.go): its landfall draws and mills under the
+	// library horizon.
+	return g + st.landColorFit(p.cfg, c) + p.landfallValue(st, 1) - p.landsHorizonCost(st, 1, false, p.cfg.PriceLandfallPayoffs, nil)
 }
 
 // ownPermanentsValue scores one answer to an own_permanents pick: a

@@ -2391,6 +2391,16 @@ type Config struct {
 	// Explorer's mill took the last two cards. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-landfalldecks`.
 	LandfallKeepsLibrary bool
+	// DrawsKeepHorizon prices a card the bot draws past its hand room as
+	// a card of its library, not a quarter of a card, once the library
+	// left would last fewer than libraryHorizonTurns turns of the
+	// library clock; a land it puts onto the battlefield is charged the
+	// same for its declared landfall draws (library_horizon.go, #7124:
+	// Shamanic Revelation for 20 into a 56-card library, Tatyova's draws
+	// on every extra land). Needs PriceLibraryClock and PriceDrawRoom.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-drawspasthorizon`.
+	DrawsKeepHorizon bool
 	// SearchKeepsLibrary prices a cast or activation that puts lands
 	// from the library onto the battlefield as a loss when the cards it
 	// searches out, plus the bot's own declared landfall draws and mills
@@ -3857,6 +3867,8 @@ func DefaultConfig() Config {
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
 		LandfallKeepsLibrary: true,
+		// #7124: a draw past the hand under the library horizon.
+		DrawsKeepHorizon: true,
 		// #6696: a search for lands that decks the bot.
 		SearchKeepsLibrary: true,
 		// #6700: a blocker sacrificed before damage pumps the attackers.
@@ -4617,6 +4629,7 @@ func BaselineConfig() Config {
 	c.BenefitsNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
+	c.DrawsKeepHorizon = false
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false

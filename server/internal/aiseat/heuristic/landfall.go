@@ -236,6 +236,9 @@ func (p *Policy) fetchLandfallValue(st *state, ps purposeSet) float64 {
 		return 0
 	}
 	v := p.landfallValue(st, ps.lands)
+	// #7124 (library_horizon.go): the lands it takes from the library and
+	// their landfall draws and mills, under the library horizon.
+	v -= p.landsHorizonCost(st, ps.lands, true, p.cfg.PriceLandfallPayoffs, nil)
 	if net := ps.lands - 1; net > 0 && p.cfg.PricePurposes {
 		v += st.w.ManaSource*float64(net) + p.rampFor(st, nil, net)
 	}

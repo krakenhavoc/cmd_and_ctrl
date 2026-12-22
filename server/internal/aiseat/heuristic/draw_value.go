@@ -130,22 +130,29 @@ func (p *Policy) drawsValue(st *state, n float64, self *protocol.CardView) float
 func (p *Policy) drawsValueUnpunished(st *state, n float64, self *protocol.CardView) float64 {
 	// #6790 (library_clock.go): a draw past the library's last card
 	// loses the game, and the cards under the clock's floor buy nothing.
+	drawn := n
 	n, decks := p.libraryDraws(st, n)
 	if decks {
 		return suicideValue
 	}
-	if n <= 0 {
-		return 0
-	}
 	if !p.cfg.PriceDrawRoom {
+		if n <= 0 {
+			return 0
+		}
 		return st.w.Hand * n
 	}
 	room := st.drawRoom(self)
-	if n <= room {
-		return st.w.Hand * n
+	// #7124 (library_horizon.go): a card past the room drawn under the
+	// horizon costs a card of the library.
+	cost := p.drawHorizonCost(st, drawn, room)
+	switch {
+	case n <= 0:
+		return -cost
+	case n <= room:
+		return st.w.Hand*n - cost
 	}
 	kept := max(room, 0)
-	return st.w.Hand * (kept + drawOverflowShare*(n-kept))
+	return st.w.Hand*(kept+drawOverflowShare*(n-kept)) - cost
 }
 
 // drawRoom is how many more cards the bot can hold through its next
