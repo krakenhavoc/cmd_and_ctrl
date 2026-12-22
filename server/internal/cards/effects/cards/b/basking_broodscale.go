@@ -22,7 +22,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}: Adapt 1.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost:    effects.ManaCost("{1}{G}"),
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 1) },
 		}},

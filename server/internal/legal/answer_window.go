@@ -115,7 +115,10 @@ import (
 // an edict or an attack before blockers (CR 704.5f, 704.5g). When the
 // pump is of its own creature alone (firebreathing, selfCreaturePump,
 // #7194), that creature has to be the one attacking, blocking or
-// targeted (powerCounts).
+// targeted (powerCounts). A row whose only pump is +1/+1 counters on its
+// own creature (selfCountersPump, #7227: adapt, monstrosity) matches the
+// same way, or while an opponent's item could sweep that creature
+// (sweepReach), since toughness keeps it alive through damage.
 //
 // An activated row whose only grant is "this creature can't be blocked"
 // (evasionOnlyGrant, #7109) matches `combat_grant` only in the declare
@@ -232,6 +235,14 @@ type answerWindow struct {
 	// wipe, an edict or an attack before blockers, so the pump kind's
 	// other matches do not hold for it.
 	powerPump bool
+	// sweepReach is set when an opponent's item on the stack threatens
+	// every permanent of the seat's of its class rather than a target: an
+	// untargeted instant or sorcery that could be a wipe (CR 115.10), or
+	// an ability that declares a sweep reaching the seat or an edict
+	// (abilityReaches). A row that grows only its own creature still
+	// matches `pump` under it (selfCountersPump): toughness keeps a
+	// creature alive through damage (CR 704.5g).
+	sweepReach bool
 	// beforeBlocks is set in the declare attackers step (#7109): blockers
 	// are not declared yet, so "can't be blocked" can still keep an
 	// attacker unblocked. Once they are declared it changes nothing: a
@@ -556,9 +567,11 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		}
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			w.matched |= savingAnswers
+			w.sweepReach = true
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			w.matched |= savingAnswers
+			w.sweepReach = true
 		}
 	}
 }
@@ -784,14 +797,22 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // combat while that player has a creature that could attack
 // (forcedAttack): on its controller's own turn, and once attackers are
 // declared, the requirement does nothing. A power-only pump of its own creature (selfCreaturePump,
-// #7194) matches only while that creature fights (powerCounts). Every
-// other row is verdict's.
-// source is the row's card.
+// #7194) matches only while that creature fights (powerCounts). A row
+// whose only pump is +1/+1 counters on its own creature (selfCountersPump:
+// adapt, monstrosity) matches only while that creature fights, or while
+// an opponent's item could sweep it (sweepReach). Every other row is
+// verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.matched
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
+			matched |= game.AnswerPump
+		}
+	}
+	if p.Answers.Has(game.AnswerPump) && selfCountersPump(p, source) {
+		matched &^= game.AnswerPump
+		if w.sweepReach || w.powerCounts(source) {
 			matched |= game.AnswerPump
 		}
 	}
@@ -837,6 +858,29 @@ func activeCanAttack(g *game.Game) bool {
 // row, an Equipment) is left alone: what it pumps isn't the source.
 func selfCreaturePump(p game.Purpose, source *game.Card) bool {
 	return p.Pump != nil && p.TeamPump == nil && source != nil && source.IsCreature()
+}
+
+// selfCountersPump reports whether a row's only pump is +1/+1 counters on
+// its own creature (#7227): adapt ("{1}{U}: Adapt 1"), monstrosity, or
+// "put a +1/+1 counter on this creature", declared as SourceCounters with
+// no pump until end of turn, no team pump or team counters, and no
+// targeted pump, on a source that is a creature. Counters on a creature
+// at home change no combat: unlike a team pump, the row helps only the
+// creature that carries them, and only while it attacks, blocks, is
+// targeted, or could be swept.
+func selfCountersPump(p game.Purpose, source *game.Card) bool {
+	if p.SourceCounters <= 0 || p.Pump != nil || p.TeamPump != nil || p.TeamCounters != 0 {
+		return false
+	}
+	if source == nil || !source.IsCreature() {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	return true
 }
 
 // powerCounts reports whether more power on this one creature can change

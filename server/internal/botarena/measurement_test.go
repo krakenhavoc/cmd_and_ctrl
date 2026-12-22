@@ -73,6 +73,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nopassingcontrol":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoPassingControl},
 		"heuristic-holdspendscolours":       {Tier: tiers.Heuristic, Variant: botarena.VariantHoldSpendsColours},
 		"heuristic-rockwaitsforhold":        {Tier: tiers.Heuristic, Variant: botarena.VariantRockWaitsForHold},
+		"heuristic-rockholdcount":           {Tier: tiers.Heuristic, Variant: botarena.VariantRockHoldCount},
 		"heuristic-nosweeppassing":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepPassing},
 		"heuristic-nopassingkeep":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoPassingKeep},
 		"heuristic-noadapt":                 {Tier: tiers.Heuristic, Variant: botarena.VariantNoAdapt},
@@ -313,6 +314,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-freefights":              {Tier: tiers.Heuristic, Variant: botarena.VariantFreeFights},
 		"heuristic-idlefreevalue":           {Tier: tiers.Heuristic, Variant: botarena.VariantIdleFreeValue},
 		"heuristic-copypickflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantCopyPickFlat},
+		"heuristic-activatenow":             {Tier: tiers.Heuristic, Variant: botarena.VariantActivateNow},
 		"heuristic-flatprecons3":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatPrecons3},
 		"heuristic-freegrantedsacrifice":    {Tier: tiers.Heuristic, Variant: botarena.VariantFreeGrantedSacrifice},
 		"heuristic-castninjas":              {Tier: tiers.Heuristic, Variant: botarena.VariantCastNinjas},
@@ -333,6 +335,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-drawspasthorizon":        {Tier: tiers.Heuristic, Variant: botarena.VariantDrawsPastHorizon},
 		"heuristic-killwipefirst":           {Tier: tiers.Heuristic, Variant: botarena.VariantKillWipeFirst},
 		"heuristic-krasisbody":              {Tier: tiers.Heuristic, Variant: botarena.VariantKrasisBody},
+		"heuristic-flatleaderboost":         {Tier: tiers.Heuristic, Variant: botarena.VariantFlatLeaderBoost},
 		"heuristic-landuntapsasremoval":     {Tier: tiers.Heuristic, Variant: botarena.VariantLandUntapsAsRemoval},
 		"heuristic-nopayoffengines":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoPayoffEngines},
 		"heuristic-commandercap":            {Tier: tiers.Heuristic, Variant: botarena.VariantCommanderCap},
@@ -363,6 +366,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noround6attacks":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoRound6Attacks},
 		"heuristic-noleftoverdiscards":      {Tier: tiers.Heuristic, Variant: botarena.VariantNoLeftoverDiscards},
 		"heuristic-reshield":                {Tier: tiers.Heuristic, Variant: botarena.VariantReshield},
+		"heuristic-fuelprintedonly":         {Tier: tiers.Heuristic, Variant: botarena.VariantFuelPrintedOnly},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

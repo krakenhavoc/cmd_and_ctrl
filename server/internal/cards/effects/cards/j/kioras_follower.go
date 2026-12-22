@@ -20,6 +20,10 @@ import (
 // Follower itself is never a target, and a token copy of it is, as
 // printed. The effect also declines its own instance at resolution.
 //
+// The target is declared Beneficial (#7215): an untap helps the permanent
+// it picks, so a bot aims it at its own permanents and does not price an
+// opponent's as a removal target. Any permanent is still a legal target.
+//
 // No further simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -29,7 +33,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Untap another target permanent.",
 			Cost:    effects.TapCost(),
-			Targets: effects.Another(effects.TargetPermanent("another target permanent")),
+			Targets: effects.Beneficial(effects.Another(effects.TargetPermanent("another target permanent"))),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {

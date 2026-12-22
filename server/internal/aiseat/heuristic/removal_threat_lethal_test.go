@@ -60,7 +60,11 @@ func TestRemovalGoesAtACommanderOneHitFromLethal(t *testing.T) {
 	in = input(0, v, passMove(0),
 		castMove(t, 0, cardID(20), "Murder the commander", cardTarget(cmdr.InstanceID)),
 		castMove(t, 0, cardID(21), "Cast Gearhulk"))
-	on := rankValue(t, heuristic.New(), in, "Murder the commander")
+	// Seat 1 runs away from seat 2 here, and GradeLeaderBoost (#7213)
+	// weighs it above LeaderBoost: the cap is compared at the flat boost.
+	flat := heuristic.DefaultConfig()
+	flat.GradeLeaderBoost = false
+	on := rankValue(t, heuristic.NewWithConfig(flat), in, "Murder the commander")
 	off := rankValue(t, noRemovalThreat(), in, "Murder the commander")
 	if on > off+1e-9 {
 		t.Errorf("at 10 commander damage removing the commander priced %.3f, want no more than %.3f", on, off)
