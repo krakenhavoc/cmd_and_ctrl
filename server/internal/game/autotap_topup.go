@@ -551,6 +551,12 @@ func (g *Game) autoTapTopUpMemoLocked(
 				// a Signet may still spare a second.
 				if !probe {
 					if cplan, cok := g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+						// tap16 (#7293): weighed as the cheap costed plan
+						// above is. It funded a Signet from a Swamp and
+						// floated a bounce land's spare.
+						if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
+							cplan = better
+						}
 						return cplan, cost, true
 					}
 				}

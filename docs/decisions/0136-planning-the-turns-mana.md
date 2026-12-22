@@ -668,6 +668,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-22: #7030's plan weighed for the held cards and the overshoot ([#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293))
+
+**Why.** tapaudit13 found Unexpected Windfall {2}{R}{R} (seed 72206 r7) paid with City of Brass, Golgari Rot Farm, Rakdos Signet and a Swamp beside Karplusan Forest. The Swamp funded the Signet and the Rot Farm's spare {G} floated, where the Rot Farm's {B} funds the Signet and three permanents pay with one point of life. One dear source is unavoidable there, so #6779's cheap costed retry finds nothing and [#7030's](#amendment-2026-12-19-a-neighbour-left-out-for-a-fuller-ability-a-signet-spares-a-second-dear-source-7029-7030) `lessDearCostedLocked` finds the plan. That plan was carried out as the costed planner first built it: the cheap costed plan just above it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), and this one never did.
+
+**What changes.** `lessDearCostedLocked`'s plan gets `betterCostedLocked` before it is returned, as #6779's costed plan and the costed fallback's do.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap16_dear_test.go`. Dropping the check fails `TestAutoTapFundsASignetFromABounceLandBesideCityOfBrass`; `TestAutoTapPaysNoLifeBesideTheRotFarmWithAMountain` is the guard (with a Mountain in City of Brass's place no life is paid and the Rot Farm stays untapped). The test needs the [held-card judge's widened solve](#amendment-2026-12-22-the-held-card-judge-widens-its-costed-solve-to-every-candidate-7292): without it the climb scores every plan here as leaving nothing payable and keeps the first.
+
+---
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
