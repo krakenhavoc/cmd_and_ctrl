@@ -57,8 +57,11 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) {
 			continue
 		}
-		left := total - st.manaSpentBy(moves[i])
-		if left < st.biggestOtherCastWithin(total, c.InstanceID) {
+		if keeps, known := p.payoffFirstKeepsSpend(st, land, gain > 0, c); known {
+			if !keeps {
+				continue
+			}
+		} else if left := total - st.manaSpentBy(moves[i]); left < st.biggestOtherCastWithin(total, c.InstanceID) {
 			continue
 		}
 		best, bestVal = i, st.generalVals[i]
@@ -67,6 +70,61 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		return d, false
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("landfall payoff before the land drop (+%.2f)", bestVal)}, true
+}
+
+// payoffFirstKeepsSpend is Config.LandfallPayoffBySpend (#6765): it
+// reports whether casting payoff before the land drop still lets the turn
+// cast as much mana value as playing the land first, by land_spend.go's
+// spend search. The payoff is paid from the mana without the land; the
+// land's mana, when it enters untapped, joins what is left. known is
+// false when the search cannot price the payoff (the switch is off, or
+// the payoff has X, an additional cost, is past the search's cheapest
+// cards or is not payable in its mana model), and the caller keeps the
+// biggest-other-cast guard.
+//
+// The guard it replaces asked whether the mana left after the payoff
+// paid for the biggest other card the turn could cast, whether or not
+// the bot would cast it: in lands7's simic-ramp turn (curated A, seed 142006,
+// round 6) Titania's Command at six kept Tatyova, Benthic Druid behind
+// Rejuvenating Springs, and the bot then cast Tatyova and Courser of
+// Kruphix, which Tatyova first pays for too, one card short.
+func (p *Policy) payoffFirstKeepsSpend(st *state, land *protocol.CardView, untapped bool, payoff *protocol.CardView) (keeps, known bool) {
+	if !p.cfg.LandfallPayoffBySpend || st.seat == nil {
+		return false, false
+	}
+	mm := p.landSpendModel(st)
+	cards := p.spendCards(st, mm)
+	pi := -1
+	for i := range cards {
+		if cards[i].id == payoff.InstanceID {
+			pi = i
+		}
+	}
+	if pi < 0 {
+		return false, false
+	}
+	before := st.manaAvailable(mm)
+	after := before
+	if untapped {
+		after = st.withUntappedLand(land).manaAvailable(mm)
+	}
+	// The land's landfall mana: the board's (Nissa, Resurgent Animist)
+	// whichever goes first, and the payoff's own (Lotus Cobra) only when
+	// it goes first. Read as one mana of any colour each.
+	after = withAnyMana(after, st.boardLandfallMana(p.cfg))
+	with, _ := maxSpendSet(after, cards, 0, p.cfg.LandSpendRocks)
+	if _, ok := payMana(append([]manaUnit(nil), before...), cards[pi].cost, nil); !ok {
+		// The move is on offer, so the model misreads a source: keep
+		// the old guard.
+		return false, false
+	}
+	rest, ok := payMana(append([]manaUnit(nil), after...), cards[pi].cost, nil)
+	if !ok {
+		return false, false
+	}
+	rest = withAnyMana(rest, ownLandfallMana(payoff)*st.landfallTriggers(p.cfg))
+	got, _ := maxSpendSet(rest, cards, 1<<pi, p.cfg.LandSpendRocks)
+	return cards[pi].cost.total()+got >= with, true
 }
 
 // paysOnLandfall reports whether c has a declared landfall row and none
@@ -125,4 +183,101 @@ func (st *state) biggestOtherCastWithin(mana int, without string) int {
 		consider(c, 2*st.seat.CommanderCasts[c.InstanceID])
 	}
 	return want
+}
+
+// landfallPayoffBeforeRamp is Config.LandfallPayoffBeforeRamp (#6765):
+// a landfall payoff the bot can cast now goes down before a spell of its
+// own that puts lands onto the battlefield, when the turn's mana still
+// pays for that spell after the payoff.
+//
+// `judged-af32aa6c-300-s1` (simic-ramp, round 3): with six mana the bot
+// cast Three Visits, then Tatyova, Benthic Druid, so Three Visits'
+// Forest drew nothing. Tatyova first leaves one mana; the land drop adds
+// one, and Three Visits still resolves this turn with Tatyova seeing its
+// Forest, one more card and one more life.
+//
+// The rule casts the same two cards in the other order, so it only
+// fires when both orders cast both: the mana after the payoff, with the
+// land drop's if an untapped land is on offer and the board's and the
+// payoff's own landfall mana, pays for the land spell. Either order then
+// ends the turn with the same mana left. A small creature payoff on the
+// bot's turns 2 and 3 never goes ahead of ramp (RampFirstEarly, the
+// owner's decision of 2026-12-21).
+func (p *Policy) landfallPayoffBeforeRamp(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
+	if !p.cfg.LandfallPayoffBeforeRamp || !st.sorcerySpeed || !st.myTurn || d.Index < 0 || d.Index >= len(moves) ||
+		moves[d.Index].Kind != legal.KindCast || len(st.generalVals) != len(moves) {
+		return d, false
+	}
+	cp := decode[castParams](moves[d.Index].Params)
+	ramp := st.castSource(cp.InstanceID)
+	if ramp == nil || isLand(ramp) || castPurpose(ramp, cp).lands <= 0 || st.paysOnLandfall(p.cfg, ramp) {
+		return d, false
+	}
+	need := st.manaSpentBy(moves[d.Index])
+	gain := 0
+	for i := range moves {
+		if moves[i].Kind != legal.KindLand {
+			continue
+		}
+		if l := st.castSource(decode[castParams](moves[i].Params).InstanceID); l != nil && p.landEntersUntapped(st, l) {
+			gain = 1
+			break
+		}
+	}
+	// The turn plan's mana model counts Sol Ring's two, where myMana
+	// counts its sources.
+	total := len(st.manaAvailable(p.manaModel(st))) + gain
+	if gain > 0 {
+		total += st.boardLandfallMana(p.cfg)
+	}
+	early := p.cfg.RampFirstEarly && st.view != nil &&
+		st.view.Turn.Number >= rampFirstFirstRound && st.view.Turn.Number <= rampFirstLastRound
+	best, bestVal := -1, p.cfg.PassThreshold
+	for i := range moves {
+		if i == d.Index || moves[i].Kind != legal.KindCast || st.generalVals[i] <= bestVal {
+			continue
+		}
+		c := st.castSource(decode[castParams](moves[i].Params).InstanceID)
+		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) {
+			continue
+		}
+		if early && p.rampFirstYields(st, moves[i]) {
+			continue
+		}
+		left := total - st.manaSpentBy(moves[i])
+		if gain > 0 {
+			left += ownLandfallMana(c) * st.landfallTriggers(p.cfg)
+		}
+		if left < need {
+			continue
+		}
+		best, bestVal = i, st.generalVals[i]
+	}
+	if best < 0 {
+		return d, false
+	}
+	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("landfall payoff before %s (+%.2f)", moves[d.Index].Label, bestVal)}, true
+}
+
+// ownLandfallMana is the mana c's own landfall rows add for one land.
+func ownLandfallMana(c *protocol.CardView) int {
+	n := 0
+	for _, r := range c.AbilityRows {
+		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.LandfallPayoff != nil {
+			n += r.Purpose.LandfallPayoff.Mana
+		}
+	}
+	return n
+}
+
+// withAnyMana is units plus n mana of any colour.
+func withAnyMana(units []manaUnit, n int) []manaUnit {
+	if n <= 0 {
+		return units
+	}
+	out := append([]manaUnit(nil), units...)
+	for range n {
+		out = append(out, manaAnyColor)
+	}
+	return out
 }

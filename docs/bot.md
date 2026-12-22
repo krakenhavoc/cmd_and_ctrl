@@ -5112,6 +5112,32 @@ leaves six mana and Lord Windgrace costs seven with its tax.
 `BaselineConfig()` turns it off; `heuristic-landbeforepayoff` seats
 today's heuristic without it.
 
+With `LandfallPayoffBySpend` that last condition is the land drop's
+spend search (`land_spend.go`) instead: the payoff goes first when the
+turn still casts as much mana value after it, the payoff paid without the
+land's mana and the land's mana added to what is left, with the board's
+landfall mana both ways and the payoff's own (Lotus Cobra) when it goes
+first. The biggest other card in hand is no reason to wait when the bot
+would not cast it: on curated A (seed 142006, round 6) Titania's Command at six kept Tatyova,
+Benthic Druid behind Rejuvenating Springs, and the bot then cast Tatyova
+and Courser of Kruphix, which Tatyova first also pays for. A payoff the
+search cannot price (X, an additional cost) keeps the old condition.
+
+**A landfall payoff is cast before a land spell** (#6765,
+`LandfallPayoffBeforeRamp`, `landfall_first.go`). The turn plan cast
+Three Visits and then Tatyova, so Three Visits' Forest drew nothing
+(`judged-af32aa6c-300-s1`), and Nature's Lore went before Tatyova the
+same way (`judged-7b89f72a-1106-s0`). In the bot's own main phase with
+the stack empty, a decision that casts the bot's own spell that puts
+lands onto the battlefield is replaced by the cast of a permanent with a
+declared landfall row above the pass threshold, when the plan's mana
+model, plus one for an untapped land drop on offer, the board's landfall
+mana and the payoff's own, still pays for the land spell after the
+payoff. Both orders then cast the same two cards and leave the same mana.
+A small creature payoff on the bot's turns 2 and 3 never goes ahead of
+ramp (`RampFirstEarly`). `BaselineConfig()` turns both switches off;
+`heuristic-oldpayofforder` seats today's heuristic without them.
+
 **A fetch is cracked before the casts** (#6903, `FetchBeforeCasts`,
 `fetch_first.go`). The turn plan counts the mana the untapped sources
 make now and the casts on offer now. A fetch land makes no mana itself,

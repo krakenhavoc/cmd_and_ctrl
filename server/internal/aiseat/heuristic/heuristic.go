@@ -2529,6 +2529,20 @@ type Config struct {
 	// land triggers it (landfall_first.go, #6765). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-landbeforepayoff`.
 	LandfallPayoffFirst bool
+	// LandfallPayoffBeforeRamp casts a permanent with a declared landfall
+	// row before the bot's own spell that puts lands onto the battlefield
+	// (Three Visits before Tatyova, Benthic Druid), when the turn's mana
+	// still pays for that spell after it (landfall_first.go, #6765). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-oldpayofforder`.
+	LandfallPayoffBeforeRamp bool
+	// LandfallPayoffBySpend lets LandfallPayoffFirst cast the payoff
+	// before the land drop whenever the turn still casts as much mana
+	// value after it, by the land drop's spend search, in place of asking
+	// that the mana left pay for the biggest other card the turn could
+	// cast (landfall_first.go, #6765). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-oldpayofforder`.
+	LandfallPayoffBySpend bool
 	// OpeningBottom prices the London mulligan's bottom pick (CR 103.5)
 	// by the hand it keeps as a whole: the lands it wants, the colours
 	// its spells need, and its ramp kept as a land drop
@@ -4000,7 +4014,9 @@ func DefaultConfig() Config {
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
 		// #6765: a landfall payoff before the land drop.
-		LandfallPayoffFirst: true,
+		LandfallPayoffFirst:      true,
+		LandfallPayoffBeforeRamp: true,
+		LandfallPayoffBySpend:    true,
 		// The London mulligan's bottom keeps the opening's ramp.
 		OpeningBottom: true,
 		// #6666: a one-shot permanent's cast keeps its card.
@@ -4698,6 +4714,8 @@ func BaselineConfig() Config {
 	c.LandBeforeX = false
 	c.RampFirstEarly = false
 	c.LandfallPayoffFirst = false
+	c.LandfallPayoffBeforeRamp = false
+	c.LandfallPayoffBySpend = false
 	c.OpeningBottom = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
@@ -5286,6 +5304,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landfallPayoffFirst(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): the land triggers the payoff.
+		d, plan = d2, nil
+	} else if d2, ok := p.landfallPayoffBeforeRamp(st, in.Moves, d); ok {
+		// #6765 (landfall_first.go): so does a land spell's land.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {

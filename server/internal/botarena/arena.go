@@ -1399,6 +1399,17 @@ const VariantLandBeforePayoff = "landbeforepayoff"
 // LandBeforePayoffContestant is an arena name only.
 const LandBeforePayoffContestant = string(tiers.Heuristic) + "-" + VariantLandBeforePayoff
 
+// VariantOldPayoffOrder is today's heuristic casting its own land
+// spell (Three Visits) before a landfall payoff it casts that turn, and
+// keeping a payoff behind the land drop whenever the mana left would not
+// pay for the turn's biggest other card, as before lands7's #6765 slice
+// (Config.LandfallPayoffBeforeRamp and Config.LandfallPayoffBySpend
+// false), seated as `heuristic-oldpayofforder`.
+const VariantOldPayoffOrder = "oldpayofforder"
+
+// OldPayoffOrderContestant is an arena name only.
+const OldPayoffOrderContestant = string(tiers.Heuristic) + "-" + VariantOldPayoffOrder
+
 // VariantXBeforeLand is today's heuristic casting an X spell before the
 // untapped land drop that would raise its X, as before #6902
 // (Config.LandBeforeX false), seated as `heuristic-xbeforeland`.
@@ -3291,6 +3302,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRampFirst}, nil
 	case LandBeforePayoffContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforePayoff}, nil
+	case OldPayoffOrderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldPayoffOrder}, nil
 	case OldBottomsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldBottoms}, nil
 	case KeepOneShotsContestant:
@@ -3968,7 +3981,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldBottoms:
+	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -5369,6 +5382,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandBeforePayoff:
 		h := heuristic.DefaultConfig()
 		h.LandfallPayoffFirst = false
+		opt.Heuristic = &h
+	case VariantOldPayoffOrder:
+		h := heuristic.DefaultConfig()
+		h.LandfallPayoffBeforeRamp = false
+		h.LandfallPayoffBySpend = false
 		opt.Heuristic = &h
 	case VariantOldBottoms:
 		h := heuristic.DefaultConfig()
