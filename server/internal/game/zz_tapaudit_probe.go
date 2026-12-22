@@ -48,6 +48,7 @@ type auditRecord struct {
 	Card   string       `json:"card"`
 	Cost   string       `json:"cost"`
 	Casts  int          `json:"casts"`
+	XV     int          `json:"xv"`
 	Chosen auditMetrics `json:"chosen"`
 	Better auditMetrics `json:"better"`
 	Locks  []string     `json:"locks"`
@@ -57,7 +58,7 @@ type auditRecord struct {
 }
 
 func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) {
-	if auditOut == nil || !params.AutoTap || len(params.LockedSources) > 0 || params.XValue > 0 {
+	if auditOut == nil || !params.AutoTap || len(params.LockedSources) > 0 {
 		return
 	}
 	auditMu.Lock()
@@ -92,12 +93,12 @@ func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) 
 			}
 		}
 	}
-	if card == nil || strings.Contains(card.ManaCost, "X") {
-		if card != nil {
-			auditSkipX++
-			auditOut.WriteString("{\"x\":1}\n")
-		}
+	if card == nil {
 		return
+	}
+	xTag := ""
+	if strings.Contains(card.ManaCost, "X") {
+		xTag = ",\"xv\":" + itoaAudit(params.XValue)
 	}
 	var chosenP *auditMetrics
 	run := func(locks []uuid.UUID) (auditMetrics, bool) {
@@ -128,7 +129,7 @@ func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) 
 		return
 	}
 	auditCasts++
-	auditOut.WriteString("{\"a\":1,\"seq\":" + itoaAudit(auditSeq) + "}\n")
+	auditOut.WriteString("{\"a\":1,\"seq\":" + itoaAudit(auditSeq) + xTag + "}\n")
 	type node struct{ locks []uuid.UUID }
 	queue := []node{}
 	seen := map[string]bool{}
@@ -177,7 +178,7 @@ func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) 
 		return
 	}
 	rec := auditRecord{Seq: auditSeq, Game: pre.ID.String(), Turn: pre.Turn.Round, Card: card.Name, Cost: card.ManaCost,
-		Chosen: chosen, Better: *best}
+		Chosen: chosen, Better: *best, XV: params.XValue}
 	byID := map[uuid.UUID]*Card{}
 	for i := range pre.Battlefield.Cards {
 		byID[pre.Battlefield.Cards[i].InstanceID] = &pre.Battlefield.Cards[i]
