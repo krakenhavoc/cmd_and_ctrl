@@ -62,7 +62,7 @@ func (st *state) auraHostPrice(cfg Config, purpose string, t targetRef) (float64
 		return -st.hostWorth(cfg, c), true
 	}
 	if purpose == auraBenefit {
-		if cfg.ShareAuraBenefit {
+		if cfg.ShareAuraBenefit && (isCreature(c) || !cfg.WholeLandAuraBenefit) {
 			return auraBenefitShare * st.hostWorth(cfg, c), true
 		}
 		return st.hostWorth(cfg, c), true
