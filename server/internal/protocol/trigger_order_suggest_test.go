@@ -180,7 +180,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 			TriggerTraits{MakesCounters: true, BoostsSelf: true, CountersOnOwn: true, Draws: true, Discards: true}},
 		{"a token's granted ability", "Ophiomancer — create a Snake",
 			`At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token with deathtouch and "When this creature dies, draw a card."`,
-			TriggerTraits{MakesTokens: true, MakesCreatures: true, PutsOwnCreature: true}},
+			TriggerTraits{MakesTokens: true, MakesCreatures: true}},
 		{"scry keeps its words", "Temple of Mystery — scry 1",
 			`When this land enters, scry 1. (Look at the top card of your library. You may put that card on the bottom.)`,
 			TriggerTraits{Filters: true}},
@@ -1170,70 +1170,6 @@ func TestSuggestTriggerOrderCountersOnYourCreaturesBeforeDamageToEach(t *testing
 		"Whenever another creature you control dies, put a +1/+1 counter on this creature.", "S"}
 	if got, sorted, _ := suggestForSources(40, [3]string{swordtooth[0], swordtooth[1], "S"}, selfCounter); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
 		t.Errorf("order %v (sorted %v): a counter on the spared source must keep its place", got, sorted)
-	}
-}
-
-// #7159, owner decision (2026-12-22), the counterpart of #7103: damage to
-// each creature goes before a trigger that puts its controller's creature
-// onto the battlefield, so the new creature isn't dealt it.
-func TestSuggestTriggerOrderDamageToEachBeforeYourNewCreature(t *testing.T) {
-	artisan := [2]string{"Artisan of Kozilek — return target creature card from your graveyard to the battlefield",
-		"When you cast this spell, you may return target creature card from your graveyard to the battlefield."}
-	kozileksReturn := [2]string{"Kozilek's Return — exile it from your graveyard; if you do, it deals 5 damage to each creature",
-		"Whenever you cast an Eldrazi creature spell with mana value 7 or greater, you may exile this card from your graveyard. If you do, this card deals 5 damage to each creature."}
-
-	// The seed 160510 batch, as it came: the reanimation first.
-	got, sorted := suggestFor(40, artisan, kozileksReturn)
-	if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
-		t.Fatalf("order %v (sorted %v): the 5 damage must resolve before the creature returns", got, sorted)
-	}
-	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(kozileksReturn), traitsOf(artisan)}, 40); !strings.Contains(why, "damage to each creature before your new creature") {
-		t.Errorf("why %q does not name the rule", why)
-	}
-	if got, sorted := suggestFor(40, kozileksReturn, artisan); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
-		t.Errorf("order %v (sorted %v): the damage was first and must stay first", got, sorted)
-	}
-
-	for _, tc := range []struct {
-		name string
-		tr   [2]string
-		own  bool
-	}{
-		{"a reanimation", artisan, true},
-		{"a creature token", [2]string{"Maker — create a 1/1 white Soldier creature token",
-			"Whenever you cast a spell, create a 1/1 white Soldier creature token."}, true},
-		{"a creature token by its label alone", [2]string{"Maker — create two 2/2 black Zombies", ""}, true},
-		{"a creature card from the hand", [2]string{"Putter — put a creature card from your hand onto the battlefield", ""}, true},
-		{"a manifest", [2]string{"Curator Beastie — manifest dread", "Whenever this creature enters or attacks, manifest dread."}, true},
-		{"a token copy (Benthic Anomaly)", [2]string{"Benthic Anomaly — create a token that's a copy of one of them",
-			"When you cast this spell, choose two target creatures an opponent controls. You create a token that's a copy of one of them, except it's a 1/1 creature token."}, false},
-		{"an opponent's token", [2]string{"Giver — each opponent creates a 1/1 green Snake creature token",
-			"Whenever you cast a spell, each opponent creates a 1/1 green Snake creature token."}, false},
-		{"every player's reanimation", [2]string{"Exhumer — each player returns a creature card from their graveyard to the battlefield",
-			"When you cast this spell, each player returns a creature card from their graveyard to the battlefield."}, false},
-		{"a creature for its owner", [2]string{"Returner — put target creature card from a graveyard onto the battlefield under its owner's control", ""}, false},
-		{"an amass", [2]string{"Orc — amass Orcs 2", "Whenever you cast a spell, amass Orcs 2."}, false},
-		{"a Treasure", [2]string{"Hoarder — create a Treasure token", "Whenever you cast a spell, create a Treasure token."}, false},
-		{"a creature card to the hand", [2]string{"Regrower — return target creature card from your graveyard to your hand", ""}, false},
-		{"a counter on a creature", [2]string{"Trainer — put a +1/+1 counter on target creature", ""}, false},
-	} {
-		if got := traitsOf(tc.tr).PutsOwnCreature; got != tc.own {
-			t.Errorf("%s: PutsOwnCreature %v, want %v", tc.name, got, tc.own)
-		}
-		if tc.own {
-			if got, sorted := suggestFor(40, tc.tr, kozileksReturn); !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
-				t.Errorf("%s: order %v (sorted %v), want the damage first", tc.name, got, sorted)
-			}
-		} else if got, sorted := suggestFor(40, tc.tr, kozileksReturn); strings.Contains(tc.name, "Benthic") && (sorted || !reflect.DeepEqual(got, []int{0, 1})) {
-			t.Errorf("%s: order %v (sorted %v), want the batch kept", tc.name, got, sorted)
-		}
-	}
-
-	// Damage to only the opponents' creatures leaves the new one alone.
-	oneSided := [2]string{"Hellrider-like — 1 damage to each creature your opponents control",
-		"Whenever this creature attacks, it deals 1 damage to each creature your opponents control."}
-	if got, sorted := suggestFor(40, artisan, oneSided); sorted || !reflect.DeepEqual(got, []int{0, 1}) {
-		t.Errorf("a one-sided sweep: order %v (sorted %v), want the batch kept", got, sorted)
 	}
 }
 

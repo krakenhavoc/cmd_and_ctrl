@@ -94,12 +94,7 @@ import (
 //     before damage dealt to each creature (#7103, owner decision: evolve
 //     before Raging Swordtooth's 1 damage to each other creature). A
 //     counter aimed at a target, which may be another player's creature,
-//     keeps its place;
-//   - damage dealt to each creature before a trigger that puts a creature
-//     of its controller's onto the battlefield (#7159, owner decision:
-//     Kozilek's Return's 5 damage before Artisan of Kozilek's
-//     reanimation). A token copy keeps its place: the sweep may kill what
-//     it copies.
+//     keeps its place.
 //
 // A power rule leaves a pair alone when the counters are on a token the
 // trigger creates and the other reads only creatures already set (#7180:
@@ -304,13 +299,6 @@ type TriggerTraits struct {
 	CountersOnOwn       bool
 	DamagesEachCreature bool
 	SparesSource        bool
-	// PutsOwnCreature is a trigger that puts a creature onto the
-	// battlefield under its controller's control: a creature token it
-	// creates, a creature card it returns or puts there, a manifest. Not
-	// a token copy, which may copy what a sweep would kill (Benthic
-	// Anomaly), not an amass, which may only grow an Army already there,
-	// and not one that may give another player the creature (#7159).
-	PutsOwnCreature bool
 	// CountersOnNewToken is a +1/+1 counter maker whose every counter
 	// is on a token it creates (Printlifter Ooze's "the token enters
 	// with X +1/+1 counters on it"), and ReadsBoardPower a power read
@@ -609,35 +597,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
-	t.PutsOwnCreature = putsOwnCreature(text, t)
 	return t
-}
-
-// ownCreatureToken matches a creature token a trigger creates, and
-// ownCreatureCard a creature card it returns or puts onto the battlefield
-// (#7159).
-var (
-	ownCreatureToken = regexp.MustCompile(`\bcreates? [^.;]*?(?:creature tokens?\b|\b(?:\d+|x)/(?:\d+|x)\b)`)
-	ownCreatureCard  = regexp.MustCompile(`\b(?:return|put) [^.;]*?\bcreature cards?\b[^.;]*?\b(?:on)?to the battlefield`)
-)
-
-// othersCreature matches a text that has another player make or put the
-// creature, or may give it to one: "each opponent creates", "its
-// controller creates", "under their owners' control" (#7159).
-var othersCreature = regexp.MustCompile(`\b(?:opponents?|players?|controller|owner) (?:may )?(?:creates?|returns?|puts?|manifests?|cloaks?)\b|\bunder (?:an? |target |each |that |its |their )?(?:opponent|player|owner|controller)s?['’]s? control|\bunder their control`)
-
-// putsOwnCreature is TriggerTraits.PutsOwnCreature. It answers false
-// whenever it cannot tell whose the creature is, so the batch keeps its
-// order.
-func putsOwnCreature(text string, t TriggerTraits) bool {
-	plain := withoutReminder(text)
-	if !t.MakesCreatures && !t.PutsPermanentCard ||
-		strings.Contains(plain, "copy of") || strings.Contains(plain, "copies of") || strings.Contains(plain, "amass") ||
-		othersCreature.MatchString(plain) {
-		return false
-	}
-	return ownCreatureToken.MatchString(plain) || ownCreatureCard.MatchString(plain) ||
-		strings.Contains(plain, "manifest") || strings.Contains(plain, "cloak ")
 }
 
 // lifeShare matches a loss of a share of a life total that includes the
@@ -1290,14 +1250,6 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
-	}},
-	{"damage to each creature before your new creature", func(a, b TriggerTraits, _ int) float64 {
-		// #7159, owner decision (2026-12-22): Kozilek's Return's "5
-		// damage to each creature" before Artisan of Kozilek's "return
-		// target creature card from your graveyard to the battlefield"
-		// (seed 160510, turn 10). The creature comes back undamaged, and
-		// its enters triggers happen either way.
-		return b2f(a.DamagesEachCreature && !a.PutsOwnCreature && b.PutsOwnCreature && !b.DamagesEachCreature)
 	}},
 }
 

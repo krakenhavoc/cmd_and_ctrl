@@ -561,12 +561,6 @@ type Config struct {
 	// the attacker it kills (block_own_sweep.go, #7140). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-blocksweepblind`.
 	BlockBeforeOwnSweep bool
-	// ScaleLifeToTable scales the bars and the curve life is priced by
-	// (BlockChumpLife, ReserveLife, Weights.DangerLife, Weights.LifeDanger) by
-	// the table's starting life, so a 20-life table is not played as if every
-	// seat were half dead (table_life.go, #7192). On in DefaultConfig; off in
-	// BaselineConfig and the arena's `heuristic-absolutelife`.
-	ScaleLifeToTable bool
 	// BlockDeadEitherWay lets a creature card chump, not only a token, when
 	// the attacking player's next swing kills the bot whether it chumps now or
 	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
@@ -4803,8 +4797,6 @@ func DefaultConfig() Config {
 		BlockReadsClampDeaths: true,
 		// #7140: bodies my sweeper takes next turn are nearly spent already.
 		BlockBeforeOwnSweep: true,
-		// #7192: the life bars are scaled to the table's starting life.
-		ScaleLifeToTable: true,
 		// #6791: a creature card chumps when the next swing kills either way.
 		BlockDeadEitherWay: true,
 		// #6764: a declined put that draws is worth the card.
@@ -5681,7 +5673,6 @@ func BaselineConfig() Config {
 	c.BlockPricesDeathTokens = false
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
-	c.ScaleLifeToTable = false
 	c.BlockDeadEitherWay = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
@@ -6024,7 +6015,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
-		w:            p.cfg.Weights.atTableLife(p.cfg.tableLife(v)),
+		w:            p.cfg.Weights,
 		me:           in.Seat.String(),
 		view:         v,
 		bf:           make(map[string]*protocol.CardView, len(v.Battlefield.Cards)),

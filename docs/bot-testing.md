@@ -11852,24 +11852,7 @@ group-hug and dsc-miracle-worker; and mono-blue-artifacts (Rogue's
 Passage), blc-family-matters, otc-most-wanted and group-hug. The games
 cannot tell the switch apart; it is kept for the wasted grants it removes.
 The three `grant_reach_test.go` positions fail with it off.
-## The life bars at a 20-life table (#7192, S75)
 
-`Config.ScaleLifeToTable` against `heuristic-absolutelife`, two seats,
-`--starting-life 20 --rotate --lockstep --block-grace 0`. Each contestant
-keeps its deck, so the mixed pairing is played both ways round.
-
-| decks (today's heuristic first) | seeds | games | today's heuristic won |
-|---|---|---:|---:|
-| Goblin Rush mirror | 201000–201299 | 300 | 145 |
-| Overgrowth mirror | 202000–202299 | 300 | 149 |
-| Goblin Rush, Overgrowth | 203000–203299 | 300 | 64 |
-| Overgrowth, Goblin Rush | 203000–203299 | 300 | 227 |
-| all | | 1200 | 585, 48.8% (45.9–51.6) |
-
-No stalls. It is level: the change is kept for the decision it corrects (a
-chump at 12 life facing 7, `table_life_test.go`), not for games won. At 40
-life nothing changes, so Commander tables and the strength suite are as
-before.
 ## Clamp prices and picks by destination (#7243, #7146, #7147)
 
 **The Entomb re-capture.** `judged-acd6d4dd-1164-s3` froze a
@@ -12260,3 +12243,28 @@ a vanilla creature (it fails with the switch off) and the cases where
 the goad adds nothing: an empty board, a wall, a creature the bot has
 goaded already, and a lone opponent whose goaded attackers could kill
 the bot. `TestMassGoadsDeclareIt` pins the three declarations.
+
+## Chumps before a lethal swing, declined draws and walkers that land removal (#6791, #6764, #6715, S75)
+
+Three owner decisions of 2026-12-22, each head to head against its own
+arena variant with `boteval strength --no-suite --seeds 6`: two tables, both
+seatings of each deal, lockstep, rotation, turn budget 60, no stalls. The
+decks come from a local Scryfall dump. The tables were picked to hold the
+cards each switch reads.
+
+| switch (variant) | seeds | games | today's heuristic won | deals won both seatings |
+|---|---|---:|---|---|
+| `BlockDeadEitherWay` (`heuristic-lostkeepscards`) | 679100–679105 | 24 | 11, 45.8% (27.9–64.9) | 0 / 1, 11 split |
+| `PriceDeclineDraws` (`heuristic-declinedrawsfree`) | 679100–679105 | 24 | 15, 62.5% (42.7–78.8) | 3 / 0, 9 split |
+| `PriceLandingAbility` (`heuristic-walkerlandsflat`) | 671700–671705 | 24 | 12, 50.0% (31.4–68.6) | 0 / 0, 12 split |
+
+- Tables for the first two: lcc-explorers-of-the-deep, lcc-ahoy-mateys,
+  lcc-blood-rites, lcc-veloci-ramp-tor; and group-hug, dsc-jump-scare,
+  blc-squirreled-away, selesnya-tokens.
+- Tables for the third: atraxa-superfriends, selesnya-tokens,
+  blc-family-matters, m3c-eldrazi-incursion; and dsc-jump-scare,
+  dsc-endless-punishment, blc-squirreled-away, m3c-tricky-terrain.
+
+24 games show only a large difference, and none of the three shows one. The
+switches are kept for the decisions they correct, which their unit tests
+and positions pin.
