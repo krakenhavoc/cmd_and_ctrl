@@ -269,9 +269,13 @@ func annihilatorAttacker(b *kindBoard) uuid.UUID {
 	return battlefieldCard(b.g, b.active, c)
 }
 
-// wantOneStackItem asserts that exactly one item is on the stack.
-func wantOneStackItem(t *testing.T, g *game.Game) {
+// putAttackTriggerOnStack has the active player pass, which locks the
+// attack in and puts its one trigger on the stack (CR 508.1, 603.3).
+func putAttackTriggerOnStack(t *testing.T, g *game.Game) {
 	t.Helper()
+	if err := g.PassPriority(); err != nil {
+		t.Fatalf("PassPriority: %v", err)
+	}
 	g.WithWriteLock(func() {
 		if len(g.StackMeta) != 1 {
 			t.Fatalf("%d items on the stack, want one", len(g.StackMeta))
@@ -522,14 +526,14 @@ func TestAnswersNowByKind(t *testing.T) {
 		{"an attack on you, with annihilator on the stack", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, annihilatorAttacker(b), b.seat.ID)
-			wantOneStackItem(t, b.g)
+			putAttackTriggerOnStack(t, b.g)
 			givePriority(b.g, b.seat)
 			return b
 		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
 		{"an attack on another player, with annihilator on the stack", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, annihilatorAttacker(b), b.other.ID)
-			wantOneStackItem(t, b.g)
+			putAttackTriggerOnStack(t, b.g)
 			givePriority(b.g, b.seat)
 			return b
 		}, 0},
