@@ -192,6 +192,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-tappedfetch":             {Tier: tiers.Heuristic, Variant: botarena.VariantTappedFetch},
 		"heuristic-searchlandflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantSearchLandFlat},
 		"heuristic-searchcolorsnow":         {Tier: tiers.Heuristic, Variant: botarena.VariantSearchColorsNow},
+		"heuristic-searchcolorsum":          {Tier: tiers.Heuristic, Variant: botarena.VariantSearchColorSum},
 		"heuristic-searchnextuntapped":      {Tier: tiers.Heuristic, Variant: botarena.VariantSearchNextUntapped},
 		"heuristic-searchdestblind":         {Tier: tiers.Heuristic, Variant: botarena.VariantSearchDestBlind},
 		"heuristic-searchnodrop":            {Tier: tiers.Heuristic, Variant: botarena.VariantSearchNoDrop},

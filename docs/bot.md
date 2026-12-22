@@ -3141,6 +3141,31 @@ buy something, the land that enters untapped keeps its edge, so
 `judged-7d148c25-702-s1` still takes Underground Sea for Infernal Grasp.
 `heuristic-searchnextuntapped` seats today's heuristic without it.
 
+### A land search fills the colour a card is short of (#7343, S75)
+
+judged33 found three searches that ignored what the hand needed. Three
+Visits took Canopy Vista, a third white source, over Overgrown Tomb, the
+second black source Yawgmoth, Thran Physician's {B}{B} needs
+(`judged-f89d3a49-881-s1`). Farseek took Raffine's Tower, three colours
+the deck had, over Sacred Foundry, the dual for red, the colour it had
+least of (`judged-9d38fcd0-1535-s1`). Rampant Growth took an Island
+beside an Island in hand while Titania, Nature's Force made a 5/3 for
+each Forest that entered (`judged-5cc7c03c-972-s3`). The colour fit
+summed every colour a land makes, so a tri-land outscored a dual for the
+colour the deck lacked, and nothing read a land-type payoff.
+
+With `Config.SearchFillsShortColor` (on, `search_short_color.go`) a
+searched land is priced by its best colour, plus `landColorUnneeded` for
+each other colour it makes. Each colour it makes that one card the bot
+needs (in hand, in the command zone, or its commander on the
+battlefield) has more pips of than the bot has sources (battlefield and
+lands in hand) adds 0.5, above the 0.45 between an untapped and a tapped
+source: a tapped land costs one mana this turn, a missing colour keeps
+the card uncastable. A landfall row that pays only for one land subtype
+(`land_subtype`, Titania's Forest) adds its full payout for a land that
+has it. The search alone reads it. `BaselineConfig()` turns it off;
+`heuristic-searchcolorsum` seats today's heuristic without it.
+
 With `Config.SearchReadsDest` (on, `search_entry.go`) a land search reads
 where the land goes, from the prompt's `search_dest` and
 `search_enters_tapped`. A land headed for the hand after the turn's land

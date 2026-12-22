@@ -14,6 +14,7 @@ import (
 func searchLandFitOff() *heuristic.Policy {
 	off := heuristic.DefaultConfig()
 	off.SearchLandFit = false
+	off.SearchFillsShortColor = false // #7343 reads the commander's short colour on its own
 	return heuristic.NewWithConfig(off)
 }
 

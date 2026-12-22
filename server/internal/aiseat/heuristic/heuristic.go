@@ -1264,6 +1264,18 @@ type Config struct {
 	// baseline and the arena's `heuristic-searchcolorsnow`) reads the
 	// hand, the command zone and the battlefield's sources only.
 	SearchColorsAhead bool
+	// SearchFillsShortColor (#7343, search_short_color.go) prices a
+	// searched land by its best colour rather than the sum of its
+	// colours, adds searchShortColorBonus for each colour it makes that
+	// a card the bot needs has more pips of than the bot has sources,
+	// and adds what a landfall row that pays only for a land subtype
+	// (Titania, Nature's Force's Forest) pays for a land that has it.
+	// Overgrown Tomb beats Canopy Vista for Yawgmoth's {B}{B}, Sacred
+	// Foundry beats Raffine's Tower in a deck short of red, and a Forest
+	// beats a second Island beside Titania. Off (the baseline and the
+	// arena's `heuristic-searchcolorsum`) prices it as SearchColorsAhead
+	// does.
+	SearchFillsShortColor bool
 	// SearchNextTurnAnyEntry (#7184, search_entry.go) gives SearchLandFit's
 	// next-turn unlock bonus to a searched land whatever way it enters: a
 	// tapped land, a shockland let in tapped, or a land a search puts
@@ -4983,6 +4995,8 @@ func DefaultConfig() Config {
 		DestroyAnotherOnly:  true,
 		// #7184: and reads the commander's colours and the lands in hand.
 		SearchColorsAhead: true,
+		// #7343: and fills the colour a card is short of first.
+		SearchFillsShortColor: true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
 		SearchNextTurnAnyEntry: true,
 		// #7249: a computed mana row reads as what it adds now.
@@ -6073,6 +6087,7 @@ func BaselineConfig() Config {
 	c.ModeBulletsReadText = false
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
+	c.SearchFillsShortColor = false
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false

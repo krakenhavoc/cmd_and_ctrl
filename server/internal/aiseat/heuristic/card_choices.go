@@ -134,6 +134,9 @@ func (st *state) landColorFit(cfg Config, c *protocol.CardView) float64 {
 // searchValue is what taking one card out of the bot's own library is
 // worth: cardValue, plus a land's landColorFit.
 func (st *state) searchValue(cfg Config, c *protocol.CardView) float64 {
+	if v, ok := st.searchShortColorValue(cfg, c); ok {
+		return st.cardValue(cfg, c) + v
+	}
 	if cfg.SearchColorsAhead {
 		return st.cardValue(cfg, c) + st.searchColorFit(cfg, c)
 	}

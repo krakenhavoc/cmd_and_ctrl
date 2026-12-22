@@ -1978,6 +1978,12 @@ const VariantSearchColorsNow = "searchcolorsnow"
 // SearchColorsNowContestant is an arena name only.
 const SearchColorsNowContestant = string(tiers.Heuristic) + "-" + VariantSearchColorsNow
 
+// VariantSearchColorSum is today's heuristic pricing a searched land by the sum of its colours, with no short-colour bonus and no land-subtype payoff, as before #7343 (Config.SearchFillsShortColor false), seated as `heuristic-searchcolorsum`.
+const VariantSearchColorSum = "searchcolorsum"
+
+// SearchColorSumContestant is an arena name only.
+const SearchColorSumContestant = string(tiers.Heuristic) + "-" + VariantSearchColorSum
+
 // VariantSearchNextUntapped is today's heuristic giving a searched land's next-turn unlock bonus only to a land that enters untapped, as before #7184's third fix (Config.SearchNextTurnAnyEntry false), seated as `heuristic-searchnextuntapped`.
 const VariantSearchNextUntapped = "searchnextuntapped"
 
@@ -4649,6 +4655,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchLandFlat}, nil
 	case SearchColorsNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchColorsNow}, nil
+	case SearchColorSumContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchColorSum}, nil
 	case SearchNextUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchNextUntapped}, nil
 	case SearchDestBlindContestant:
@@ -5550,6 +5558,8 @@ func knownVariant(v string) bool {
 	case VariantSearchLandFlat:
 		return true
 	case VariantSearchColorsNow:
+		return true
+	case VariantSearchColorSum:
 		return true
 	case VariantSearchNextUntapped:
 		return true
@@ -7106,6 +7116,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSearchColorsNow:
 		h := heuristic.DefaultConfig()
 		h.SearchColorsAhead = false
+		opt.Heuristic = &h
+	case VariantSearchColorSum:
+		h := heuristic.DefaultConfig()
+		h.SearchFillsShortColor = false
 		opt.Heuristic = &h
 	case VariantSearchNextUntapped:
 		h := heuristic.DefaultConfig()
