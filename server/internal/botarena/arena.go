@@ -1819,6 +1819,24 @@ const VariantNoClampDraws = "noclampdraws"
 // NoClampDrawsContestant is an arena name only.
 const NoClampDrawsContestant = string(tiers.Heuristic) + "-" + VariantNoClampDraws
 
+// VariantTappedRockSac is today's heuristic charging a tapped mana rock
+// that its own row sacrifices its tapped value, as before #7149
+// (Config.SacrificedRockUntaps false), seated as
+// `heuristic-tappedrocksac`.
+const VariantTappedRockSac = "tappedrocksac"
+
+// TappedRockSacContestant is an arena name only.
+const TappedRockSacContestant = string(tiers.Heuristic) + "-" + VariantTappedRockSac
+
+// VariantClampAnyHost is today's heuristic pricing a clamp's equip onto
+// a creature it does not kill at the flat activation price, as before
+// #7146 (Config.ClampKillsFirst false), seated as
+// `heuristic-clampanyhost`.
+const VariantClampAnyHost = "clampanyhost"
+
+// ClampAnyHostContestant is an arena name only.
+const ClampAnyHostContestant = string(tiers.Heuristic) + "-" + VariantClampAnyHost
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -3527,6 +3545,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleFree}, nil
 	case NoClampDrawsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoClampDraws}, nil
+	case TappedRockSacContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTappedRockSac}, nil
+	case ClampAnyHostContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampAnyHost}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoLifeSaveContestant:
@@ -4350,7 +4372,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6192,6 +6214,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoClampDraws:
 		h := heuristic.DefaultConfig()
 		h.PriceClampDraws = false
+		opt.Heuristic = &h
+	case VariantTappedRockSac:
+		h := heuristic.DefaultConfig()
+		h.SacrificedRockUntaps = false
+		opt.Heuristic = &h
+	case VariantClampAnyHost:
+		h := heuristic.DefaultConfig()
+		h.ClampKillsFirst = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

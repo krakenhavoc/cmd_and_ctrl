@@ -405,6 +405,18 @@ type Config struct {
 	// (clamp_draws.go, #3615 judged19: Skullclamp). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-noclampdraws`.
 	PriceClampDraws bool
+	// SacrificedRockUntaps charges a tapped mana rock that a row
+	// sacrifices for its own effect its untapped value: the tapped
+	// discount is for this turn only (sacrificed_rock.go, #7149:
+	// Commander's Sphere's draw). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-tappedrocksac`.
+	SacrificedRockUntaps bool
+	// ClampKillsFirst prices a clamp's equip onto a creature it does not
+	// kill just under the best equip of it that kills one for a price
+	// over the bar (clamp_draws.go, #7146: Skullclamp on a 4/2 over a
+	// 1/1 elf). Needs PriceClampDraws. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-clampanyhost`.
+	ClampKillsFirst bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4127,6 +4139,10 @@ func DefaultConfig() Config {
 		PriceFreeActivations: true,
 		// #3615 judged19: Skullclamp's equip is priced by its draws.
 		PriceClampDraws: true,
+		// #7149: a sacrificed rock costs its untapped value.
+		SacrificedRockUntaps: true,
+		// #7146: a clamp goes on the creature it kills first.
+		ClampKillsFirst: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -4888,6 +4904,8 @@ func BaselineConfig() Config {
 	c.PriceReplacedValue = false
 	c.PriceFreeActivations = false
 	c.PriceClampDraws = false
+	c.SacrificedRockUntaps = false
+	c.ClampKillsFirst = false
 	c.CreditAttackerRemoval = false
 	c.EvasiveAttackSave = false
 	c.DrawSavesFromLethal = false

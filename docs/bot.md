@@ -3292,6 +3292,16 @@ ability: a land and a mana creature are never spare, nor a commander.
 `heuristic-nosparemana` turns it off in the arena; `BaselineConfig`
 leaves it off ([bot-testing.md](bot-testing.md#spare-mana-rocks-for-mind-stones-draw-5085-s75)).
 
+With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
+default), a rock that is not spare costs its *untapped* value even when
+it has been tapped for mana this turn: being tapped is a discount for
+this turn only, and a sacrificed rock is gone for every turn after.
+Before, a tapped Commander's Sphere cost 0.55, so its draw netted +0.65
+and the bot gave up its only green source on turn 4, and its seventh
+mana with a seven-drop in hand. A rock that will not untap keeps its
+tapped value. `heuristic-tappedrocksac` turns it off in the arena;
+`BaselineConfig` leaves it off.
+
 The Altars' mana abilities sacrifice a creature, so the bot does not
 activate them for floating mana. The auto-tapper uses them when a cast
 needs the mana, as it always did.

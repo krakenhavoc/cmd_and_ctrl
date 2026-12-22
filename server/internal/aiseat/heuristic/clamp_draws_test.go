@@ -92,3 +92,27 @@ func TestClampLeavesTheCommander(t *testing.T) {
 		t.Errorf("the bot chose %q: it clamped its own commander for two cards", got)
 	}
 }
+
+// #7146, judged-d4e01848-821-s1: an unattached clamp, a 4/2 and a 1/1
+// elf. The equip onto the 4/2 (flat price) beat the elf that draws two;
+// with Config.ClampKillsFirst the elf comes first.
+func TestUnattachedClampGoesOnTheCreatureItKills(t *testing.T) {
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withBattlefield(
+			creature(cardID(1), 0, "Turntimber Sower", 4, 2),
+			creature(cardID(2), 0, "Elvish Mystic", 1, 1, tapped()),
+			skullclamp(cardID(3), 0),
+			land(cardID(10), 0),
+			land(cardID(11), 0),
+		))
+	big := clampMove(t, cardID(3), cardID(1), "Turntimber Sower")
+	kill := clampMove(t, cardID(3), cardID(2), "Elvish Mystic")
+	in := input(0, v, passMove(0), big, kill)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != kill.Label {
+		t.Errorf("the bot chose %q, want the clamp on the elf it kills", got)
+	}
+	off := withConfig(func(c *heuristic.Config) { c.ClampKillsFirst = false })
+	if got := chose(t, in, decide(t, off, in)); got != big.Label {
+		t.Errorf("with the switch off the bot chose %q, want the 4/2 it equipped before #7146", got)
+	}
+}

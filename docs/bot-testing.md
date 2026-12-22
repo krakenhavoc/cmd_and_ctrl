@@ -10583,3 +10583,40 @@ with no creature of the bot's), the pump after blocks 10 times, and the
 pump before combat 4 times, each a lethal line. The games are noise, as
 one card in one deck makes them; the declaration is kept for the wrong
 casts it removes, with no regression against the pin or in the suite.
+
+### A tapped rock's sacrifice, and the clamp's host (#7149, #7146)
+
+`Config.SacrificedRockUntaps` (`sacrificed_rock.go`,
+`heuristic-tappedrocksac` without it). A mana rock that its own row
+sacrifices was charged its board value, and a tapped permanent's board
+value is discounted for being tapped. That discount is for this turn
+only. A tapped Commander's Sphere cost 0.55, so "Sacrifice this
+artifact: Draw a card" netted +0.65 over the bar. Now a tapped rock that
+untaps as usual costs its untapped value (1.00), and the draw nets +0.20,
+under it. A spare rock (`spare_mana.go`) still costs
+`SpareManaSourceCost`, so a Sphere the hand no longer needs is cashed in.
+`judged-0cd3667a-561-s0` (the only green source on turn 4) and
+`judged-c996218c-1466-s2` (the seventh mana for Broodmate Tyrant) now
+pass.
+
+`Config.ClampKillsFirst` (`clamp_draws.go`, `heuristic-clampanyhost`
+without it). An equip of a clamp onto a creature it does not kill kept
+the flat activation price (+0.90), over the equip onto a 1/1 elf that
+draws two (+0.45). While an equip of the same clamp onto another of the
+bot's creatures kills it for a price over the bar, the surviving host's
+equip is now priced 0.05 under that. In `judged-d4e01848-821-s1` the
+clamp no longer goes on Turntimber Sower, but the window still misses:
+Thrill of Possibility (+0.60) now outranks the elf's equip, which pays
+the elf's whole board value (1.95) for two cards (2.40).
+
+| measurement | games | result |
+|---|---:|---|
+| head to head against `heuristic-tappedrocksac`: the six precon tables (every deck holds Commander's Sphere), both seatings of each deal, seeds 153000–153007 | 96 | 46 / 96, 47.9% (38.2–57.8), Elo −14; pairs 0 / 2 / 46 split |
+| head to head against `heuristic-clampanyhost`: the six precon tables, seeds 155000–155003 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0; every pair split |
+| `boteval strength --tables precon` against the pin, with both changes and #7148's (`feat/bot-r11-picks2-2`), seeds 156000–156003 | 48 | 33 / 15, 68.8% (54.7–80.1), Elo +137; pairs 11 / 2 / 11 split |
+| the same deals without them (`feat/bot-r11-judged19-1` on develop `5a79ba555`) | 48 | 32 / 16, 66.7% (52.5–78.3), Elo +120; 47 of 48 games the same winner, one flipped to today's |
+| strength suite | 1,301 positions | 1,123 → 1,125 (judged 758 → 760), the pin 498, no new miss |
+
+Neither switch can be told from noise in games: Sphere's draw and a
+clamp's host are small edges. Both are kept because they remove a
+clearly wrong decision with no regression in games or the suite.

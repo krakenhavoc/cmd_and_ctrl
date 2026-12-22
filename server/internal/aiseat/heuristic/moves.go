@@ -438,6 +438,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.clampDrawValue(st, src, cp); ok {
 				return cv, "equip kills its host for the draws"
 			}
+			// #7146: not onto a creature it does not kill while a killing
+			// equip clears the bar (clamp_draws.go).
+			if cv, ok := p.clampSurvivorValue(st, src, cp, p.cfg.PassThreshold); ok {
+				if cv < v {
+					return cv, "equip onto a host it does not kill while another draws"
+				}
+			}
 		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
 			return idleEquipMove, "equip or reconfigure for no proven gain"

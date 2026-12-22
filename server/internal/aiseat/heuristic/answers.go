@@ -581,7 +581,9 @@ func (p *Policy) selfSacrificeCost(st *state, src *protocol.CardView) float64 {
 	if p.crackedFree(st, src) {
 		return 0
 	}
-	v := p.spareManaCost(st, src, nil, st.permanentValue(src))
+	// #7149: a tapped mana rock costs the rock it is next turn
+	// (sacrificed_rock.go).
+	v := p.spareManaCost(st, src, nil, p.sacrificedRockValue(st, src))
 	if !p.cfg.PriceAnswers || !p.cfg.SacrificeDyingAnyway {
 		return v
 	}
