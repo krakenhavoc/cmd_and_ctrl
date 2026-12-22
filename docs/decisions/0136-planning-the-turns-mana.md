@@ -573,6 +573,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_sweep8_test.go`. Keeping dear entries out of the one-out tries, or taking the first shorter plan, fails `TestAutoTapPaysThePlainsNotATalismansLifeBesideAGoldspanTreasure`; `TestAutoTapStillPaysATalismansLifeWhenNoPlainSourcePays` is the guard, and `autotap_sacrifice_fuller_test.go` and `autotap_energy_test.go` keep #7032's cases.
 
+---
+
+### Amendment 2026-12-22: #7030's one-dear costed plan weighed as the cheap one is ([#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293))
+
+**Why.** tapaudit13 found Unexpected Windfall {2}{R}{R} (seed 72206 r7) paid with City of Brass, Golgari Rot Farm, Rakdos Signet and a Swamp. The Swamp funded the Signet, and the Rot Farm's spare {G} floated. The Rot Farm's {B} can fund the Signet, so three permanents pay for the same one point of life and the Swamp stays untapped. The ordinary plan spent two life, and the cheap costed retry (#6779) found nothing, since the Signet makes only one {R}. `lessDearCostedLocked` (#7030) then found the plan that spends one dear source and returned it as the costed planner first built it. Only the cheap retry's plan was weighed by `betterCostedLocked` (#7163).
+
+**What changes.** `lessDearCostedLocked`'s plan also gets `betterCostedLocked` before it is returned, and a better plan is kept only when the payment would fund the cost with it (`planFundsLocked`).
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift` (no more life, Treasures or taps than the plan it climbs from), a caller's locks and exclusions stay excluded, and the affordability probe skips it. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit13_float_test.go`. Dropping the check fails `TestAutoTapFundsASignetFromABounceLandBesideCityOfBrass`, and `TestAutoTapPaysWindfallWithoutLifeBesideAMountain` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
