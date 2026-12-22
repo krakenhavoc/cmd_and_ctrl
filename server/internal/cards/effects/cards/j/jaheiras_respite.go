@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "1c19b04d-b307-4f70-b89e-af306374b9db",
 		Name:         "Jaheira's Respite",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1, Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Lands: 1, Tutors: 1, Answers: game.AnswerPrevent, ShieldsController: true},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				n := effects.CreaturesAttackingPlayer(ctx.Game, ctx.Controller())

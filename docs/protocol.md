@@ -4576,7 +4576,7 @@ Every field is omitted when zero.
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows only (ADR 0106) | Xantcha 2 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
-| `shields_controller` | a flash permanent that keeps combat damage from killing its controller the turn it enters (#7116) | Selfless Squire |
+| `shields_controller` | a flash permanent that keeps combat damage from killing its controller the turn it enters (#7116), or a spell that prevents the combat damage to its controller beside what else it does (#7169) | Selfless Squire, Take the Bait |
 | `strips_protection` | an activated row that takes hexproof, indestructible or shroud from the opponents' permanents until end of turn (#7112) | Shadowspear |
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `damages_controller` | the damage it deals its controller, or the life its controller loses, on resolution (#7056) | Ashes to Ashes 5 |

@@ -51,14 +51,41 @@ func isShieldSpell(card *protocol.CardView, cp castParams) bool {
 	return pv.Declares("survive") || pv.Declares("protect") || pv.Declares("prevent")
 }
 
+// isFogShield reports whether card is #7169's Fog with more on it: a
+// spell that declares `prevent` and ShieldsController, whatever else it
+// declares (Take the Bait's combat grant, Druid's Deliverance's token,
+// Comeuppance's damage). Only its prevention is priced as a shield.
+func isFogShield(card *protocol.CardView) bool {
+	return card != nil && !isPermanentSpell(card) && card.Purpose != nil &&
+		card.Purpose.ShieldsController && card.Purpose.Declares("prevent")
+}
+
+// isShield is isShieldSpell, widened by Config.PriceFogExtras to a Fog
+// with more on it (isFogShield). extra says the card is a shield only
+// that way.
+func (p *Policy) isShield(card *protocol.CardView, cp castParams) (ok, extra bool) {
+	if isShieldSpell(card, cp) {
+		return true, false
+	}
+	if p.cfg.PriceFogExtras && isFogShield(card) {
+		return true, true
+	}
+	return false, false
+}
+
 // shieldSave is what a shield spell saves in this window (#6596), and
 // why. Zero when it saves nothing here.
 func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (float64, string) {
-	if !p.cfg.PriceShieldSaves || !isShieldSpell(card, cp) || st.shieldOnStack() {
+	ok, extra := p.isShield(card, cp)
+	if !p.cfg.PriceShieldSaves || !ok || st.shieldOnStack(p) {
 		return 0, ""
 	}
 	pv := card.Purpose
 	survive, protect := pv.Declares("survive"), pv.Declares("protect")
+	if extra {
+		// Only the Fog's prevention shields the bot's side.
+		survive, protect = false, false
+	}
 	if survive && pv.SurviveNeedsGift && cp.GiftOpponent == "" && p.cfg.SurviveSavesByThreat {
 		// #6789: Dawn's Truce's indestructible comes with its gift only.
 		survive = false
@@ -82,7 +109,11 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 		}
 	}
 	if pv.Declares("prevent") {
-		if v, lethal := st.combatDamageSave(); v > 0 {
+		if v, lethal := st.combatDamageSave(); v > 0 && (lethal || !extra) {
+			// A Fog with more on it is a shield against lethal damage
+			// only (#7169): short of that, what else it does is
+			// priced as it was, and the card is kept for the hit that
+			// kills.
 			saved += v
 			if lethal {
 				why += ", shield: prevents lethal combat damage"
@@ -96,14 +127,16 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 
 // shieldOnStack reports whether the bot already has a shield spell on the
 // stack.
-func (st *state) shieldOnStack() bool {
+func (st *state) shieldOnStack(p *Policy) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
 		if it.Controller != st.me || it.Kind != "spell" {
 			continue
 		}
-		if c := st.stack[it.SourceCardID]; c != nil && isShieldSpell(c, castParams{}) {
-			return true
+		if c := st.stack[it.SourceCardID]; c != nil {
+			if ok, _ := p.isShield(c, castParams{}); ok {
+				return true
+			}
 		}
 	}
 	return false
@@ -167,12 +200,18 @@ const shieldIdle = -0.5
 // nothing, whatever it costs (Flawless Maneuver is free with a commander
 // out, and was cast in the bot's own main phase for nothing). ok is false
 // for any other cast, which keeps its price, and for a modal shield or
-// one whose alternative cost spends other cards.
+// one whose alternative cost spends other cards. A Fog with more on it
+// (Config.PriceFogExtras) that saves nothing keeps its own price too: what
+// else it does may be worth the cast.
 func (p *Policy) shieldCastValue(st *state, card *protocol.CardView, cp castParams) (float64, string, bool) {
-	if !p.cfg.PriceShieldSaves || !isShieldSpell(card, cp) || card.Modes != nil || len(cp.AltCostIDs) > 0 {
+	ok, extra := p.isShield(card, cp)
+	if !p.cfg.PriceShieldSaves || !ok || card.Modes != nil || len(cp.AltCostIDs) > 0 {
 		return 0, "", false
 	}
 	saved, why := p.shieldSave(st, card, cp)
+	if saved <= 0 && extra {
+		return 0, "", false
+	}
 	if saved <= 0 {
 		return shieldIdle, "cast declined: a shield with nothing to save (#6596)", true
 	}
@@ -180,4 +219,10 @@ func (p *Policy) shieldCastValue(st *state, card *protocol.CardView, cp castPara
 		saved -= st.w.Hand
 	}
 	return saved, "cast shield" + why, true
+}
+
+// isShieldCard is isShield's first answer.
+func (p *Policy) isShieldCard(card *protocol.CardView, cp castParams) bool {
+	ok, _ := p.isShield(card, cp)
+	return ok
 }

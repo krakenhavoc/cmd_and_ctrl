@@ -120,7 +120,10 @@ type Purpose struct {
 	// Selfless Squire's "prevent all damage that would be dealt to you
 	// this turn", Haze Frog's Fog. `prevent` alone does not say so: most
 	// flash creatures that declare it prevent damage to something else, or
-	// only a few points of it.
+	// only a few points of it. #7169: also set on a Fog that does more
+	// beside its prevention (Take the Bait's goad, Druid's Deliverance's
+	// populate, Comeuppance's reflected damage), so a reader can price
+	// its shield whatever else it declares.
 	ShieldsController bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's

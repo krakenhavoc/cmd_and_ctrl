@@ -370,6 +370,14 @@ type Config struct {
 	// (commander_shield.go, #7116). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-shieldlifeonly`.
 	HoldCommanderShields bool
+	// PriceFogExtras prices a spell that declares `prevent` and
+	// ShieldsController as a shield (PriceShieldSaves) whatever else it
+	// declares: a goad, a token, a land, removal. Off, only a spell whose
+	// whole purpose is defensive is a shield, and Take the Bait keeps its
+	// flat price through a lethal attack (shield_save.go, #7169). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-fogsflat`.
+	PriceFogExtras bool
 	// DeclaredRowsPayLife charges the life an activated row costs when the
 	// row's purpose already prices what it does, at the life the opposing
 	// board leaves. Off, the LifePayoff proxy is added on top of a declared
@@ -3910,6 +3918,8 @@ func DefaultConfig() Config {
 		// #7116: a shield is held against commander damage, and may be a flash
 		// creature.
 		HoldCommanderShields: true,
+		// #7169: a Fog with more on it is still a shield.
+		PriceFogExtras: true,
 		// #7117: a declared row's life is a cost, not a second payoff.
 		DeclaredRowsPayLife: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
@@ -4637,6 +4647,7 @@ func BaselineConfig() Config {
 	c.InstantKeepsHeldMana = false
 	c.HoldUpChargesSpecials = false
 	c.HoldCommanderShields = false
+	c.PriceFogExtras = false
 	c.DeclaredRowsPayLife = false
 	c.PriceThreatens = false
 	c.PriceReplacedValue = false
