@@ -489,6 +489,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs.** Restoring the dear gate fails `TestAutoTapFundsASignetFromAMountainBesideAPainland` (`autotap_tap10_pain_signet_test.go`); restoring the per-permanent skip fails `TestAutoTapLeavesAFilterLandsColorlessForAHeldCard` (`autotap_tap10_filter_held_test.go`). `TestAutoTapBesideAPainlandPaysNoMoreLifeToSpareSolRing` and `TestAutoTapFilterLandWithNoColorlessHeldCardCracksNoTreasure` are the guards.
 
+---
+
+### Amendment 2026-12-22: a mana trigger that doubles a kind of land ([#7136](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7136))
+
+**Why.** tapacts1 audited what the earlier audits left out: auto-paid activated abilities (mana sinks, equip), X spells, and costs paid at instant speed or during combat (152 games, 3,004 such payments). Two of the three worse payments share one cause. With Nissa, Who Shakes the World out, every Forest makes {G}{G}. Chitterspitter's {G} (seed 135404) was paid with a Forest, floating a {G}, where Hinterland Harbor pays exactly: leaving one doubled Forest out had the planner take another, or Canopy Vista, a Forest too. Arch of Orazca's {5} (seed 135413) took three doubled Forests, floating one and leaving held Ruinous Intrusion {3}{G} unpayable, where one Forest and Incubation Druid's three pay exactly and leave two Forests: that plan is reached only by leaving two of the planned Forests out at once.
+
+**What changes.** `fullerPlanLocked`'s overshoot tries (#6933, #7031) gain two. Once for each size of big source the plan taps, every candidate that makes at least as much is left out, with the `Keep` sources and without them. And with two or more big sources planned, all of them but one are left out (once per name). The same rule as the other overshoot tries takes a result: a plan that taps more permanents must leave as many held cards payable, tap no more `Keep` sources and leave strictly more mana to make; any other must score better and spend nothing dearer.
+
+**Never weaker or stronger.** Ordering only, under the bounds above: the same cost from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). `Keep` still comes before mana left, so a mana creature is not tapped only to float less. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapacts1_trigger_test.go`. Dropping the same-size tries fails `TestAutoTapPaysOneManaWithALandTheTriggerDoesNotDouble`; dropping the all-but-one tries fails `TestAutoTapLeavesDoubledLandsForAHeldCardWhenAManaCreaturePaysExactly`. `TestAutoTapKeepsAManaCreatureUntappedWhenNothingHeldIsAtStake` and `TestAutoTapPaysTwoWithOneDoubledLand` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
