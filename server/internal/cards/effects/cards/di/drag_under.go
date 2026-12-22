@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "021d8596-782a-4cfd-8b70-ac5bb8a5aff1",
 		Name:         "Drag Under",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BounceTargetThenDrawACard,
 	})

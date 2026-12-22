@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "275257ea-3c72-4ca9-b2fc-e50efa071bdb",
 		Name:             "Energize",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerRemove},
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:          effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.TrekB6BeamMeUp("{3}{U}")},

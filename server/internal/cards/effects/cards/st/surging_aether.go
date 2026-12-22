@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "060b1a76-22a4-48a5-a353-4d0501367956",
 		Name:         "Surging Aether",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target permanent"),
 		Triggered:    []game.TriggeredAbility{effects.S82OldB566Ripple("Surging Aether", 4)},
 		OnResolve:    effects.BounceTheTarget,

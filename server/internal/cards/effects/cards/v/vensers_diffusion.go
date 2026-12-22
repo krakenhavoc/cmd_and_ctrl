@@ -23,7 +23,7 @@ func init() {
 		Name:         "Venser's Diffusion",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.OldD092NonlandPermanentOrSuspendedCard(),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve:    effects.BounceTheTarget,
 	})
 }

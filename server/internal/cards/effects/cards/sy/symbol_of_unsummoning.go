@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "c44f1a81-269b-4f05-8ff2-e7ce19a93937",
 		Name:         "Symbol of Unsummoning",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{Draws: 1, RemovesByBounce: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BounceTargetThenDrawACard,
 	})

@@ -14,7 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "37069c66-c17a-40ac-80f4-14ef49d18008",
 		Name:         "Machine Over Matter",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		SelfCostModifiers: []game.CostModifier{

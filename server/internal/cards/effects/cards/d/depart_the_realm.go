@@ -20,7 +20,7 @@ func init() {
 		OracleID:       "ae069ba4-8ca6-4eda-8f5d-fc82072d7d40",
 		Name:           "Depart the Realm",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:        effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		SpecialActions: []game.SpecialAction{effects.Foretell("{U}")},
 		OnResolve:      effects.BounceTheTarget,

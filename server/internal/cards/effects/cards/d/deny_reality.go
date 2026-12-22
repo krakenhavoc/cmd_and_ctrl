@@ -24,7 +24,7 @@ func init() {
 		Name:         "Deny Reality",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Triggered:    []game.TriggeredAbility{effects.Cascade()},
 		OnResolve:    effects.BounceTheTarget,
 	})

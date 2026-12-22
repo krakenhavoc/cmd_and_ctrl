@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "a2fe10b8-857e-4881-85ef-24a0f96a3d79",
 		Name:         "Hoodwink",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target artifact, enchantment, or land", effects.Or(effects.Artifact(), effects.Enchantment(), effects.Land())),
 		OnResolve:    effects.BounceTheTarget,
 	})

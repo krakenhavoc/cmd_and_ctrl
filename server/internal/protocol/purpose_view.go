@@ -114,6 +114,10 @@ type PurposeView struct {
 	// SurviveNeedsGift: its `survive` answer holds only when its gift
 	// was promised (#6789, Dawn's Truce).
 	SurviveNeedsGift bool `json:"survive_needs_gift,omitempty"`
+	// RemovesByBounce: its removal of its target permanent returns it to
+	// its owner's hand (#7088, Into the Roil), which indestructible does
+	// not answer.
+	RemovesByBounce bool `json:"removes_by_bounce,omitempty"`
 	// Discards is the cards its controller discards on resolution.
 	Discards int `json:"discards,omitempty"`
 	// Lands is the land cards it puts onto the battlefield.
@@ -514,7 +518,7 @@ func (p *PurposeView) Priced() bool {
 	q.PowerCountsCreatures = false
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
-	q.RemovesByExile, q.SurviveNeedsGift = false, false
+	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
 	// And a ping for each attacker, by the swing it adds to (#6724,
 	// attack_pings.go): the card's cast is priced as before.
 	q.DamageDefender = 0
@@ -869,6 +873,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
+		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,

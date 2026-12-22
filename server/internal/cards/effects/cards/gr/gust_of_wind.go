@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "7cfc14ce-9940-4c61-9daa-2c6dbf1a80ad",
 		Name:         "Gust of Wind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove, RemovesByBounce: true},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if you control a creature with flying.",
 				effects.YouControlA(effects.And(effects.Creature(), effects.HasKeyword("flying")))),

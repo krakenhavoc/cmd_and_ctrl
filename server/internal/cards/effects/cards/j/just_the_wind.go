@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "761ebd6a-8f53-46fa-b3cd-16616b773007",
 		Name:         "Just the Wind",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Madness:      "{U}",
 		Targets:      effects.TargetCreature("target creature"),

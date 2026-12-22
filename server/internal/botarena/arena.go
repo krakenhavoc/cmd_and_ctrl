@@ -316,6 +316,15 @@ const VariantNoExileIndestructible = "noexileindestructible"
 // NoExileIndestructibleContestant is an arena name only.
 const NoExileIndestructibleContestant = string(tiers.Heuristic) + "-" + VariantNoExileIndestructible
 
+// VariantNoBounceIndestructible prices a bounce's pick of an
+// indestructible permanent like a destroy's, as before #7088's bounce
+// half (Config.BounceIgnoresIndestructible false), seated as
+// `heuristic-nobounceindestructible`.
+const VariantNoBounceIndestructible = "nobounceindestructible"
+
+// NoBounceIndestructibleContestant is an arena name only.
+const NoBounceIndestructibleContestant = string(tiers.Heuristic) + "-" + VariantNoBounceIndestructible
+
 // VariantNoStackShrinks prices each of a move's shrinks on one creature
 // on its own, as before #7086 (Config.StackShrinkPicks false), seated
 // as `heuristic-nostackshrinks`.
@@ -2912,6 +2921,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSweeps}, nil
 	case NoExileIndestructibleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoExileIndestructible}, nil
+	case NoBounceIndestructibleContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBounceIndestructible}, nil
 	case NoStackShrinksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackShrinks}, nil
 	case NoFlickersContestant:
@@ -3731,7 +3742,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree:
 		return true
-	case VariantNoExileIndestructible:
+	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
 	case VariantNoStackShrinks:
 		return true
@@ -4667,6 +4678,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoExileIndestructible:
 		h := heuristic.DefaultConfig()
 		h.ExileIgnoresIndestructible = false
+		opt.Heuristic = &h
+	case VariantNoBounceIndestructible:
+		h := heuristic.DefaultConfig()
+		h.BounceIgnoresIndestructible = false
 		opt.Heuristic = &h
 	case VariantNoStackShrinks:
 		h := heuristic.DefaultConfig()

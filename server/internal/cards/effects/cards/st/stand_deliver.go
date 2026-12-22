@@ -40,7 +40,7 @@ func init() {
 		OracleID:     "6343aa78-2df6-41f3-9366-4933f9e6a93e#1",
 		Name:         "Deliver",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve:    effects.BounceTheTarget,
 	})

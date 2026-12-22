@@ -28,7 +28,7 @@ func init() {
 		OracleID:      "c7b235e1-746e-4467-be54-4e11e2bf6362",
 		Name:          "Johann's Stopgap",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Draws: 1},
+		Purpose:       game.Purpose{Draws: 1, RemovesByBounce: true},
 		Targets:       effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
 		SelfCostModifiers: []game.CostModifier{
