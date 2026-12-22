@@ -2581,6 +2581,31 @@ spell or an ability that declares a sweep or an edict, and the combat.
 the change. `TestAnswersNowByKind`'s Lightning Bolt case is
 unchanged: its tests install no card database. Server-side only.
 
+### Amendment of 2026-12-22 (#7350): a grant of declaration keywords waits for nothing after blocks
+
+**Problem.** A row that gives its own creature only keywords that
+matter as attackers or blockers are declared (flying, reach, menace,
+fear, intimidate, shadow, horsemanship, skulk, vigilance) kept its
+`combat_grant` match in the declare blockers and first-strike damage
+steps of every fight its creature was in. Blocks are checked as
+blockers are declared (CR 509.1b) and a blocked creature stays blocked
+(CR 509.1h), so after blocks the grant changes nothing. In
+passaudit12's 108 four-player games, Olivia's Dragoon's flying and
+Migloz, Maze Crusher's vigilance and menace held idle stops there.
+
+**The rule.** `declarationOnlyGrant`: a self grant (no team or
+targeted pump, no power, toughness or counters) of only those keywords
+matches no `combat_grant` once blockers are declared. Unchanged: the
+declare attackers step (flying on a creature that could block a flier,
+menace on an attacker being declared), #7109's "can't be blocked" rule,
+and a grant with any other keyword (first strike, trample, deathtouch,
+protection). Haste is left out: it also lets a creature use a {T}
+ability.
+
+**Tests.** `TestAnswersNowDeclarationOnlyGrantWaitsForNothingAfterBlocks`
+(internal/legal) fails 6 of 8 cases without the change. Server-side
+only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

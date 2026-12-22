@@ -877,7 +877,10 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // seat's own turn: in an opponent's combat only that opponent's
 // creatures attack (CR 506.2), and the extra combat phase is theirs. A grant of fight keywords to
 // its own creature (selfFightGrant, #7278) matches `combat_grant` only
-// while that creature is attacking or blocking. A power-only pump of its own creature (selfCreaturePump,
+// while that creature is attacking or blocking. A grant to its own creature of
+// keywords that only change how blockers are declared (declarationOnlyGrant,
+// passaudit12: flying, menace, vigilance) matches no `combat_grant`
+// once blockers are declared. A power-only pump of its own creature (selfCreaturePump,
 // #7194) matches only while that creature fights (powerCounts), and so
 // does a self pump that adds only power and fight keywords
 // (selfFightPump, #7280). A row
@@ -906,6 +909,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		}
 	}
 	if p.Answers.Has(game.AnswerCombatGrant) && selfFightGrant(p, source) && !inFight(source) {
+		matched &^= game.AnswerCombatGrant
+	}
+	if p.Answers.Has(game.AnswerCombatGrant) && w.combatStep && !w.beforeBlocks && declarationOnlyGrant(p, source) {
 		matched &^= game.AnswerCombatGrant
 	}
 	if p.Answers.Has(game.AnswerCombatGrant) && p.ForcesOpponentsAttack {
@@ -964,6 +970,49 @@ func activeCanAttack(g *game.Game) bool {
 // row, an Equipment) is left alone: what it pumps isn't the source.
 func selfCreaturePump(p game.Purpose, source *game.Card) bool {
 	return p.Pump != nil && p.TeamPump == nil && source != nil && source.IsCreature()
+}
+
+// declarationOnlyGrant reports whether a row's declared grant is one or
+// more keywords for its own creature that only matter as attackers or
+// blockers are declared (declarationKeywords): Migloz, Maze Crusher's
+// "gains vigilance and menace", Olivia's Dragoon's flying. A self grant
+// (no team pump, no targeted pump) on a creature, with no power,
+// toughness, counters or blocking clause. Blocks are checked as blockers
+// are declared (CR 509.1b) and a blocked creature stays blocked (CR
+// 509.1h), so in the declare blockers and first-strike damage steps such
+// a grant changes nothing (passaudit12).
+func declarationOnlyGrant(p game.Purpose, source *game.Card) bool {
+	if !selfCreaturePump(p, source) || len(p.Pump.Keywords) == 0 {
+		return false
+	}
+	if p.Pump.Power != 0 || p.Pump.Toughness != 0 || p.Pump.CantBlock {
+		return false
+	}
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	for _, k := range p.Pump.Keywords {
+		if !declarationKeywords[k] {
+			return false
+		}
+	}
+	return true
+}
+
+// declarationKeywords are the keywords declarationOnlyGrant reads as
+// mattering only while attackers or blockers are declared: the evasion
+// and blocking keywords, and vigilance, which only keeps an attacker
+// untapped as it is declared. Haste is not one: it also lets a creature
+// use a {T} ability.
+var declarationKeywords = map[string]bool{
+	"flying": true, "reach": true, "menace": true, "fear": true,
+	"intimidate": true, "shadow": true, "horsemanship": true,
+	"skulk": true, "vigilance": true,
 }
 
 // selfCountersPump reports whether a row's only pump is +1/+1 counters on
