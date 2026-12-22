@@ -1192,6 +1192,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
+	var cands []blockCand
 	// #6701 (Config.BlockPairKills): a first pass records each
 	// creature's best single block by attacker, so a double block is
 	// charged what its partner would have done elsewhere.
@@ -1234,6 +1235,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			have := blockersOn(st, atk.InstanceID)
 			gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
 			v := 0.0
+			walker := false
 			reason := "trade"
 			if len(adding) > 1 {
 				reason = "menace block"
@@ -1247,6 +1249,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				// #6899 (Config.BlockSavesWalkers): loyalty, not life.
 				if wv > 0 {
 					v += wv
+					walker = true
 					reason = "block for my planeswalker"
 				}
 			} else if saved := hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved); saved > 0 {
@@ -1394,12 +1397,20 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if p.cfg.BlockPairLeadsBest && len(have) == 0 && len(adding) == 1 && single != nil {
 				lead = single[adding[0].InstanceID][atk.InstanceID]
 			}
-			if best < 0 || v > bestVal+pairTie || v > bestVal-pairTie && lead > bestLead {
-				best, bestVal, bestReason, bestLead = i, v, reason, lead
-			}
-			if set != nil && set.after(atk, adding) == blockSurvives && (saving < 0 || v > savingVal) {
-				saving, savingVal, savingReason = i, v, reason
-			}
+			cands = append(cands, blockCand{i: i, atk: atk, adding: adding, v: v, lead: lead, reason: reason, walker: walker})
+		}
+	}
+	// #7139 (Config.BlockKeepsWalkerAlive): the one creature that can keep
+	// a planeswalker is not spent where another will do (block_walker.go).
+	if p.cfg.BlockKeepsWalkerAlive && !desperate && !nextLethal {
+		chargeWalkerKeepers(cands)
+	}
+	for _, c := range cands {
+		if best < 0 || c.v > bestVal+pairTie || c.v > bestVal-pairTie && c.lead > bestLead {
+			best, bestVal, bestReason, bestLead = c.i, c.v, c.reason, c.lead
+		}
+		if set != nil && set.after(c.atk, c.adding) == blockSurvives && (saving < 0 || c.v > savingVal) {
+			saving, savingVal, savingReason = c.i, c.v, c.reason
 		}
 	}
 	if saving >= 0 && (saving != best || bestVal <= 0) {

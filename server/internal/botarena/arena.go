@@ -2015,6 +2015,14 @@ const VariantUnusedRows = "unusedrows"
 
 // UnusedRowsContestant is an arena name only.
 const UnusedRowsContestant = string(tiers.Heuristic) + "-" + VariantUnusedRows
+// VariantWalkerShareOnly is today's heuristic with a block that keeps its
+// planeswalker alive priced by the share of loyalty it keeps, as before
+// #7139 (Config.BlockKeepsWalkerAlive false), seated as
+// `heuristic-walkershareonly`.
+const VariantWalkerShareOnly = "walkershareonly"
+
+// WalkerShareOnlyContestant is an arena name only.
+const WalkerShareOnlyContestant = string(tiers.Heuristic) + "-" + VariantWalkerShareOnly
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -3838,6 +3846,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindPicks}, nil
 	case UnusedRowsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUnusedRows}, nil
+	case WalkerShareOnlyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerShareOnly}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4695,6 +4705,8 @@ func knownVariant(v string) bool {
 	case VariantBlindSwap:
 		return true
 	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm:
+		return true
+	case VariantWalkerShareOnly:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6654,6 +6666,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantUnusedRows:
 		h := heuristic.DefaultConfig()
 		h.PriceUnusedRows = false
+		opt.Heuristic = &h
+	case VariantWalkerShareOnly:
+		h := heuristic.DefaultConfig()
+		h.BlockKeepsWalkerAlive = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

@@ -8310,6 +8310,31 @@ declaration as a whole could lose more than it needed to.
 `BaselineConfig()` turns it off; `heuristic-blockspendsany` seats
 today's heuristic without it.
 
+### A block keeps the planeswalker alive (#7139, S75)
+
+`Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices a block in
+front of an attacker at the bot's planeswalker by the share of its loyalty
+the block keeps. Two gaps left walkers to die beside a cheap chump.
+
+`Config.BlockKeepsWalkerAlive` (on) closes both:
+
+- **Alive on little loyalty.** Teysa (2) and Elas il-Kor (4) attacked
+  Lord Windgrace on 4. Lotus Cobra in front of Elas leaves him on 2, half
+  a walker by the share, so the bot took no blocks. A walker on 2 still
+  activates next turn. A block that turns its death off is worth the
+  walker's board value at the loyalty it is left on, when that is more
+  than the share. A walker that dies either way is still worth nothing.
+- **The only keeper.** Blocks are declared one at a time, so the one flier
+  that could stop Angelic Sell-Sword at Sorin went into a double block
+  that Blood Artist could have filled. When a single creature is the only
+  one whose block for a walker is worth making, its block of any other
+  attacker is charged the best block another creature could make there.
+  Not at a desperate total, or when the next attack is lethal: life comes
+  first.
+
+`BaselineConfig()` turns it off; `heuristic-walkershareonly` seats today's
+heuristic without it.
+
 ### Combat priced by what combat does (#2675, #2690, #2676)
 
 Three fixes from the 2026-10-08 review games, each a knob that

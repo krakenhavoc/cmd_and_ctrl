@@ -233,6 +233,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-preconrowsflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantPreconRowsFlat},
 		"heuristic-blindpicks":              {Tier: tiers.Heuristic, Variant: botarena.VariantBlindPicks},
 		"heuristic-unusedrows":              {Tier: tiers.Heuristic, Variant: botarena.VariantUnusedRows},
+		"heuristic-walkershareonly":         {Tier: tiers.Heuristic, Variant: botarena.VariantWalkerShareOnly},
 		"heuristic-noattackersave":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoAttackerSave},
 		"heuristic-nofogsave":               {Tier: tiers.Heuristic, Variant: botarena.VariantNoFogSave},
 		"heuristic-nolifesave":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoLifeSave},

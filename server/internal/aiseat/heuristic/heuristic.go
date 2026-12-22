@@ -503,6 +503,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-idlefreevalue`.
 	EquipHasteToFresh bool
+	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
+	// alive, where the attackers at it would otherwise kill it, at the
+	// walker's board value with the loyalty it is left on (block_walker.go,
+	// #7139). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-walkershareonly`.
+	BlockKeepsWalkerAlive bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4416,6 +4422,9 @@ func DefaultConfig() Config {
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
+		// #7139: a planeswalker a block keeps alive is worth its board value at
+		// the loyalty left.
+		BlockKeepsWalkerAlive: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5214,6 +5223,7 @@ func BaselineConfig() Config {
 	c.PriceUnusedRows = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
+	c.BlockKeepsWalkerAlive = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
