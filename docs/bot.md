@@ -9494,12 +9494,30 @@ heuristic prices a move between two of its own creatures below passing
 unless the new host, as it stands, is worth more than the current host
 is with the Equipment on it. Re-equipping the creature it is already on
 does nothing (CR 701.3b) and is never taken. The first equip of an
-unattached Equipment keeps its old price. Comparing the new host
+unattached Equipment keeps its old price on its best host (below). Comparing the new host
 without the Equipment against the old one with it is what makes the
 Equipment come to rest: the move back can never also look better.
-Choosing the best host, such as moving Greaves onto a summoning-sick
-creature for haste, is still out of scope ([ADR
-0126](decisions/0126-bots-that-play-their-decks.md)).
+
+**An Equipment or a buff Aura goes on the creature it adds most to**
+([#7205](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7205),
+`Config.PriceAttachHosts`, `attach_host.go`). The first equip used to
+be the same flat price on every host, so the bot took the first
+creature listed, the biggest body: Greaves on a creature that could
+already attack, Warhammer on one cast this turn. The heuristic now
+reads the attachment's static grant ("Attached creature gets +2/+0 and
+has trample.") and prices each host by this turn's attack with it, the
+lasting body (a keyword the host already has adds nothing) and a first
+shield at a share of the host's worth. The best host keeps the old
+price, so whether to equip at all is unchanged. A buff Aura (Rancor,
+Battle Mastery) is ranked the same way, by the gain alone, so a bigger
+body no longer wins by its size; a grant that lowers toughness
+(Skullclamp) keeps its old price. `heuristic-flatattachhosts` turns it
+off in the arena. A haste Equipment moved off one of the bot's
+creatures onto a summoning-sick one is priced by `EquipHasteToFresh`
+(#7150, `equip_haste.go`); with `PriceAttachHosts` that price is for
+moves only, and a first equip is ranked here, so one equip is not
+priced two ways (Greaves stays off a Sangromancer that already has
+haste and hexproof).
 
 Reconfigure follows the same host comparison (#4321,
 `Config.PriceReconfigure`), using the row's `reconfigure` flag. A first

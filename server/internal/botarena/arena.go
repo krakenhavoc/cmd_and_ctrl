@@ -1486,6 +1486,15 @@ const VariantModePumpFlat = "modepumpflat"
 // ModePumpFlatContestant is an arena name only.
 const ModePumpFlatContestant = string(tiers.Heuristic) + "-" + VariantModePumpFlat
 
+// VariantFlatAttachHosts is today's heuristic pricing the first equip of
+// an Equipment flat on every host and a buff Aura by its host's worth
+// alone, as before #7205 (Config.PriceAttachHosts false), seated as
+// `heuristic-flatattachhosts`.
+const VariantFlatAttachHosts = "flatattachhosts"
+
+// FlatAttachHostsContestant is an arena name only.
+const FlatAttachHostsContestant = string(tiers.Heuristic) + "-" + VariantFlatAttachHosts
+
 // VariantNoEngines7 is today's heuristic pricing a sorcery-speed +1/+1
 // counter row of a creature's own (outlast, #6665) and a return of the
 // lands in its graveyard (Aftermath Analyst, #6809) at the flat
@@ -3243,6 +3252,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-rowblocker` (#7008) is one too.
 // `heuristic-flattokens` (#7011) is one too.
 // `heuristic-modepumpflat` (#7155) is one too.
+// `heuristic-flatattachhosts` (#7205) is one too.
 // `heuristic-holdland` (#6787) is one too.
 // `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-castbeforefetch` (#6903) is one too.
@@ -3712,6 +3722,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatTokens}, nil
 	case ModePumpFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePumpFlat}, nil
+	case FlatAttachHostsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatAttachHosts}, nil
 	case NoEngines7Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines7}, nil
 	case NoEngines8Contestant:
@@ -4461,6 +4473,8 @@ func knownVariant(v string) bool {
 	case VariantFlatTokens:
 		return true
 	case VariantModePumpFlat:
+		return true
+	case VariantFlatAttachHosts:
 		return true
 	case VariantNoEngines7:
 		return true
@@ -5903,6 +5917,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantModePumpFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceModeTeamPumps = false
+		opt.Heuristic = &h
+	case VariantFlatAttachHosts:
+		h := heuristic.DefaultConfig()
+		h.PriceAttachHosts = false
 		opt.Heuristic = &h
 	case VariantNoEngines7:
 		h := heuristic.DefaultConfig()

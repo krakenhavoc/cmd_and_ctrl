@@ -822,6 +822,15 @@ type Config struct {
 	// attaches and holds unattach rows whose benefit is not modelled (#4321).
 	// Off preserves the flat activation price for arena comparisons.
 	PriceReconfigure bool
+	// PriceAttachHosts prices the first equip of an Equipment and the
+	// cast of a buff Aura at one of the bot's creatures by what the
+	// attachment's static grant adds to that creature against the best
+	// one it may go on (attach_host.go, #7205): this turn's attack, the
+	// lasting body with keywords it already has counting for nothing, and
+	// a first shield. The best host keeps the old price. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-flatattachhosts`.
+	PriceAttachHosts bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -3802,6 +3811,8 @@ func DefaultConfig() Config {
 		// #4302: a change until end of turn, priced by what it does now.
 		PriceTemporaryEffects: true,
 		PriceReconfigure:      true,
+		// #7205: an attachment's host by what its grant adds there.
+		PriceAttachHosts: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -4734,6 +4745,8 @@ func BaselineConfig() Config {
 	// #4302: a change until end of turn priced as an ordinary target.
 	c.PriceTemporaryEffects = false
 	c.PriceReconfigure = false
+	// #7205: the first equip was flat on every host.
+	c.PriceAttachHosts = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0
