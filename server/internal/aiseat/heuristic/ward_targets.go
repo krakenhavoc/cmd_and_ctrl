@@ -64,6 +64,13 @@ func faceDownWard(c *protocol.CardView) bool {
 // cannot pay now. With faceDown, a disguised or cloaked permanent's
 // ward {2} counts.
 func (st *state) wardUnpayable(c *protocol.CardView, faceDown bool) bool {
+	return st.wardUnpayableAfter(c, faceDown, 0, 0)
+}
+
+// wardUnpayableAfter is wardUnpayable once the bot has spent `mana` of
+// its untapped mana and `cards` cards of its hand on the move that
+// targets c (ward_cast.go, #7275). faceDown is wardUnpayable's.
+func (st *state) wardUnpayableAfter(c *protocol.CardView, faceDown bool, mana, cards int) bool {
 	if c == nil || c.Controller == st.me || st.seat == nil {
 		return false
 	}
@@ -79,11 +86,11 @@ func (st *state) wardUnpayable(c *protocol.CardView, faceDown bool) bool {
 		return st.myEval == nil || st.myEval.Life <= n
 	}
 	if strings.Contains(cost, "discard") {
-		return len(st.seat.Hand.Cards) == 0
+		return len(st.seat.Hand.Cards)-cards <= 0
 	}
 	if strings.HasPrefix(cost, "{") {
 		mc := parseManaCost(cost, 0)
-		have := st.myMana + protocol.ManaPoolTotal(st.seat.ManaPool)
+		have := st.myMana + protocol.ManaPoolTotal(st.seat.ManaPool) - mana
 		return mc.total() > have
 	}
 	return false

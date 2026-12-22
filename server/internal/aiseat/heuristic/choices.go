@@ -1146,7 +1146,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				} else {
 					n = *ch.PayDamage
 				}
-				if st.myLife()-n < phyrexianLifeFloor {
+				if st.myLife()-n < st.lifeBar(phyrexianLifeFloor) {
 					return phyrexianLifeDeclined, "the life would take it below the floor"
 				}
 				return 0.75, "pay with life"
@@ -1157,11 +1157,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			// below it, and below the all-mana payment above it.
 			// #6713: Ripples of Undeath's "pay {1} and 3 life", whose
 			// life half rides only the question, takes the same floor.
-			if n := p.promptLifeCost(ch); kind == choicePayUnless && n > 0 && st.myLife()-n < phyrexianLifeFloor {
+			if n := p.promptLifeCost(ch); kind == choicePayUnless && n > 0 && st.myLife()-n < st.lifeBar(phyrexianLifeFloor) {
 				return phyrexianLifeDeclined, "the life would take it below the floor"
 			}
 			if kind == choicePayUnless && m.Cost != nil && m.Cost.PhyrexianLife > 0 {
-				if st.myLife()-m.Cost.Life < phyrexianLifeFloor {
+				if st.myLife()-m.Cost.Life < st.lifeBar(phyrexianLifeFloor) {
 					return phyrexianLifeDeclined, "Phyrexian life would take it below the floor"
 				}
 				return 0.75, "pay with life"

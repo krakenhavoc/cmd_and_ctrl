@@ -592,7 +592,8 @@ func (g *Game) canPayCostLocked(p *Player, cost ParsedCost, source uuid.UUID) bo
 	if p == nil {
 		return false
 	}
-	trial := g.cloneLocked()
+	trial, lent := g.cloneForTrialLocked()
+	defer g.returnTrialLog(lent)
 	tp := trial.playerByIDLocked(p.ID)
 	if tp == nil {
 		return false

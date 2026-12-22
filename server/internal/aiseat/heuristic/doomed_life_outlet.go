@@ -37,5 +37,5 @@ func (p *Policy) doomedLifeOK(st *state, c *legal.MoveCost) bool {
 	if c.PhyrexianLife > 0 || c.TargetTaxLife > 0 || st.myEval == nil {
 		return false
 	}
-	return st.myEval.Life-c.Life >= doomedOutletLifeAfter
+	return st.myEval.Life-c.Life >= st.lifeBar(doomedOutletLifeAfter)
 }

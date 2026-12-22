@@ -53,7 +53,7 @@ func (st *state) anyPlayerEachValue(ch *protocol.PendingChoiceView, named []stri
 			worth += v
 		}
 	}
-	if st.myLife()-len(named)*ch.AnyPlayerOffer.EachLife < phyrexianLifeFloor {
+	if st.myLife()-len(named)*ch.AnyPlayerOffer.EachLife < st.lifeBar(phyrexianLifeFloor) {
 		return phyrexianLifeDeclined, "any player: the life would take it below the floor", true
 	}
 	// More lands saved is always better than fewer, and among equally

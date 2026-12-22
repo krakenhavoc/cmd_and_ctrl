@@ -1445,6 +1445,12 @@ type Game struct {
 	// Defer-cleared, so it is false between actions.
 	layerPassing bool
 
+	// trialLogLent is set while a throwaway trial clone writes its
+	// events into this game's spare event-log capacity
+	// (cloneForTrialLocked, #7282). Atomic: trials run under the read
+	// lock, so two readers may ask at once, and only one may borrow.
+	trialLogLent atomic.Bool
+
 	mu gameMutex
 }
 

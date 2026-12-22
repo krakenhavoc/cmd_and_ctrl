@@ -10373,9 +10373,13 @@ func intrinsicLandManaAbilities(c *Card) []ManaAbilityShape {
 	if seen == 0 {
 		return nil
 	}
-	var out []ManaAbilityShape
 	// A land with several basic land types gets one row per type, in
-	// the order the subtypes name them.
+	// the order the subtypes name them. #7234: the rows are a function
+	// of that order alone, so they are shared too (sharedIntrinsicRows):
+	// the order is the code, one base-6 digit per type.
+	var order [len(landTypeMana)]uint8
+	n := 0
+	var code uint16
 	seen = 0
 	for _, sub := range subtypes {
 		for i, lt := range landTypeMana {
@@ -10383,14 +10387,12 @@ func intrinsicLandManaAbilities(c *Card) []ManaAbilityShape {
 				continue
 			}
 			seen |= 1 << i
-			out = append(out, ManaAbilityShape{
-				TapCost:  true,
-				Produced: lt.Produced,
-				Label:    lt.Label,
-			})
+			order[n] = uint8(i)
+			n++
+			code = code*6 + uint16(i) + 1
 		}
 	}
-	return out
+	return intrinsicRowsFor(code, order[:n])
 }
 
 // landTypeColorOf returns the single colour letter an intrinsic

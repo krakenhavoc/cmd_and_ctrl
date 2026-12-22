@@ -39,7 +39,7 @@ func (p *Policy) commanderSaved(st *state, atk *protocol.CardView, through, save
 		lethal = s.CommanderDamage
 	}
 	left := lethal - st.seat.CommanderDamage[atk.InstanceID]
-	if left-through <= p.cfg.BlockChumpLife {
+	if left-through <= st.lifeBar(p.cfg.BlockChumpLife) {
 		return p.desperateSaved(st, left, through, saved)
 	}
 	return st.w.LifeCostValue(left, through) - st.w.LifeCostValue(left, through-saved)

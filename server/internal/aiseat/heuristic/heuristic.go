@@ -1170,6 +1170,13 @@ type Config struct {
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
 	// is priced alike and the first offered goes.
 	LandGiveUpColors bool
+	// SearchEntryByBoard (#7266, search_entry_board.go) reads a searched
+	// land's entry with landEntry, the land drop's resolver, so a battle
+	// land with fewer than two basics out, a check land without its type
+	// and a slow land early pay the tapped gap. Off (the baseline and the
+	// arena's `heuristic-searchentryraw`) reads the land's own land_entry
+	// only, so such a land is priced as if it entered untapped.
+	SearchEntryByBoard bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -2668,6 +2675,54 @@ type Config struct {
 	// (9) in hand. Off (the baseline and the arena's
 	// `heuristic-sparerockcapped`) the want is capped at RampWantCap.
 	SpareRockFullWant bool
+	// RemovalRowsHarmOwn prices an activated row that destroys or exiles
+	// its pick, and declares no purpose for it (Seal of Cleansing), at a
+	// pick of the bot's own permanent by what losing that permanent
+	// costs (own_removal_row.go, #7274, #3615 judged27). Off (the
+	// baseline and the arena's `heuristic-ownremovalflat`) such a pick
+	// keeps the flat OwnPermanentTarget, so the row is spent on the
+	// bot's own Arcane Signet as a mana sink.
+	RemovalRowsHarmOwn bool
+	// CastReadsWard declines a cast whose pick is an opponent's
+	// permanent with a ward the bot cannot pay once the spell is paid
+	// for, since the ward counters it (ward_cast.go, #7275, #3615
+	// judged27). Off (the baseline and the arena's `heuristic-castignoresward`)
+	// only a trigger's pick reads ward (PriceUnpaidWard), and Pongify is
+	// cast at Hulking Raptor's ward {2} with one mana left.
+	CastReadsWard bool
+	// ReserveCountsBlockers counts the bot's untapped creatures that can
+	// block toward the attack reserve (AttackReserve below ReserveLife,
+	// attack_reserve.go, #3615 judged28), not only the creatures offered
+	// an attack: a summoning-sick creature cannot attack but blocks the
+	// crack-back. At 13 life with Kamber and Laurine summoning sick,
+	// Olivia, Opulent Outlaw was the reserve and never attacked into a
+	// table with no untapped flyer. Off (the baseline and the arena's
+	// `heuristic-reservebyattackers`) only the creatures offered an attack
+	// count.
+	ReserveCountsBlockers bool
+	// FightRowsHarmOwn prices an activated fight row whose fight is
+	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
+	// Ulvenwald Tracker) by what it does to them, below passing, unless
+	// a permanent of the bot's pays for its creatures being dealt damage
+	// (own_fight_row.go, #7274, #3615 judged27). Off (the baseline and
+	// the arena's `heuristic-ownfightflat`) both picks keep the flat
+	// OwnPermanentTarget and the row keeps ActivateBase.
+	FightRowsHarmOwn bool
+	// OwnFlickersPriced prices a declared flicker of the bot's own
+	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
+	// mode) by what it does to it: a token is gone, and a nontoken
+	// permanent with no enters trigger, out of combat and with nothing
+	// on the stack at it, gains nothing (flicker_picks.go, #7274). Off
+	// (the baseline and `heuristic-ownflickerflat`) such a pick keeps
+	// the flat OwnPermanentTarget.
+	OwnFlickersPriced bool
+	// IdleKeywordGrants holds a self grant of a combat keyword until end
+	// of turn (Boros Reckoner's first strike) in the bot's own turn after
+	// combat, with nothing on the stack threatening the source, for the
+	// stack, as an idle toughness pump waits (idle_keyword_grant.go,
+	// #7274). Off (the baseline and `heuristic-idlekeywordgrant`) it
+	// keeps the flat ActivateBase there.
+	IdleKeywordGrants bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4076,6 +4131,14 @@ type Config struct {
 	// will chump-block to survive, throwing away creatures it would
 	// otherwise keep.
 	BlockChumpLife int
+	// ScaleLifeToStart reads BlockChumpLife, BlockCardTradeLife,
+	// Weights.DangerLife (and with it the life curve) and the floors
+	// pegged to it as shares of the table's starting life over
+	// StartingLife (start_life.go, #7192): a 20-life duel chumps at 4
+	// and feels danger under 5, a 40-life Commander table keeps 8 and
+	// 10. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-fixedlife`.
+	ScaleLifeToStart bool
 	// AttackReserve is how many untapped creatures the bot keeps
 	// home as blockers when an opponent's board threatens it, and
 	// ReserveLife is the life total below which it starts doing so.
@@ -4084,6 +4147,12 @@ type Config struct {
 	// never commits never wins.
 	AttackReserve int
 	ReserveLife   int
+	// ScaleReserveLife reads ReserveLife as a share of the table's
+	// starting life under ScaleLifeToStart (start_life.go, #7192): a
+	// 20-life duel keeps a body home under 13, not from its first turn.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-fixedreserve`.
+	ScaleReserveLife bool
 
 	// AttackTaxPenalty is what one point of CR 508.1h attack tax costs
 	// an attack's value (ADR 0080, #1063) — Propaganda's {2} is worth
@@ -4641,6 +4710,14 @@ func DefaultConfig() Config {
 		NextTurnHandLand:   true,
 		PaymentKeepsTarget: true,
 		SpareRockFullWant:  true,
+		RemovalRowsHarmOwn: true,
+		CastReadsWard:      true,
+		// #7266: and reads a conditional land's entry off the board.
+		SearchEntryByBoard:    true,
+		ReserveCountsBlockers: true,
+		FightRowsHarmOwn:      true,
+		OwnFlickersPriced:     true,
+		IdleKeywordGrants:     true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -5159,8 +5236,12 @@ func DefaultConfig() Config {
 		MulliganOneLandTo: 5,
 
 		BlockChumpLife: 8,
-		AttackReserve:  1,
-		ReserveLife:    25,
+		// #7192 (start_life.go).
+		ScaleLifeToStart: true,
+		AttackReserve:    1,
+		ReserveLife:      25,
+		// #7192 (start_life.go).
+		ScaleReserveLife: true,
 		// #6570: a desperate block's points priced on the life curve.
 		BlockLifeCurve: true,
 		// One point of tax ≈ one point of power through: at
@@ -5382,6 +5463,8 @@ func BaselineConfig() Config {
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
+	c.ScaleLifeToStart = false
+	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
@@ -5626,6 +5709,13 @@ func BaselineConfig() Config {
 	c.NextTurnHandLand = false
 	c.PaymentKeepsTarget = false
 	c.SpareRockFullWant = false
+	c.RemovalRowsHarmOwn = false
+	c.CastReadsWard = false
+	c.SearchEntryByBoard = false
+	c.ReserveCountsBlockers = false
+	c.FightRowsHarmOwn = false
+	c.OwnFlickersPriced = false
+	c.IdleKeywordGrants = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
@@ -6063,6 +6153,10 @@ type state struct {
 	// firstStrikeHitCounters is Config.FirstStrikeHitCounters for
 	// lethalCombatWith (first_strike_counters.go, #6724).
 	firstStrikeHitCounters bool
+	// startLife is the table's starting life when Config.ScaleLifeToStart
+	// is on and the view names one; 0 leaves the life bars as configured
+	// (start_life.go, #7192).
+	startLife int
 	// pendingBatch is Config.SpreadTriggerPicks for stackHarmTo: the
 	// announced triggers waiting in pending_triggers count as the stack
 	// (spread_triggers.go, #7025).
@@ -6121,6 +6215,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7270 (opponent_cards.go).
 		castsTheirCards: p.cfg.CastSeesOpponentCards,
 	}
+	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)
 	st.attach = newAttachIndex(v.Battlefield.Cards)

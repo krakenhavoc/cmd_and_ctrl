@@ -99,7 +99,7 @@ func (st *state) redirectToMeValue(ch *protocol.PendingChoiceView, yes bool) (fl
 		return 0, "redirect: not a creature of mine"
 	case ch.RedirectAmount < effectiveToughness(c):
 		return 0, "redirect: my creature survives the damage"
-	case st.myLife()-ch.RedirectAmount < phyrexianLifeFloor:
+	case st.myLife()-ch.RedirectAmount < st.lifeBar(phyrexianLifeFloor):
 		return 0, "redirect: would take me below my life floor"
 	}
 	return 1, "redirect: take the damage to save my creature"

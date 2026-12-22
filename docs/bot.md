@@ -2350,7 +2350,16 @@ is read as such damage (#7267). A count of the controller's own
 graveyard (Graveblade Marauder's "creature cards in your graveyard")
 resolves before a trigger that takes a card out of it (Archpriest of
 Shadows' "return target creature card from your graveyard"), unless that
-trigger mills first (#7268).
+trigger mills first (#7268). Damage dealt to each creature (Kozilek's
+Return's "5 damage to each creature") resolves before a trigger that
+puts its controller's creature onto the battlefield (Artisan of
+Kozilek's reanimation, a creature token, a manifest), so the new
+creature is not dealt it: the counterpart of a counter on your creature
+going first (#7159, owner decision). A maker of another player's
+creature ("target opponent creates"), a return from any graveyard under
+its owner's control, and a token copy (Benthic Anomaly's copy of the
+creatures the sweep may kill) keep their places, as does damage whose
+amount counts the board.
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
@@ -3025,6 +3034,15 @@ nothing does. The last red source goes after a fifth Forest. In a land
 audit game Yuma sacrificed Rootbound Crag with four Forests out and
 Cataclysmic Prospecting {X}{R}{R} in hand (otc, seed 250104, seat 1, turn
 11). `heuristic-landgiveupflat` seats today's heuristic without it.
+
+Both prices read a searched land's own `land_entry`. A battle land, check
+land, slow land or fast land has an empty one and a condition, so Three
+Visits with Drowned Catacomb and Overgrown Tomb out and no basic took
+Canopy Vista, which enters tapped, over Temple Garden (data27, 3-seat
+56209 A). With `Config.SearchEntryByBoard` (on, `search_entry_board.go`,
+#7266) the search reads the entry with `landEntry`, the land drop's own
+resolver, so such a land pays the tapped gap when its condition fails.
+`heuristic-searchentryraw` seats today's heuristic without it.
 
 A searched fetch land's later landfall is #7224: the search's options
 do not show a fetch's row, so the search can't tell a fetch from a
@@ -4570,6 +4588,56 @@ when a mana source's cast is already on offer. A waiting fetch is cracked
 at `PassThreshold` in the end step before the bot's turn, so its life is
 paid on an opponent's turn (Bloodstained Mire under Valgavoth).
 `heuristic-activatenow` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.RemovalRowsHarmOwn` (`own_removal_row.go`, #7274), an
+activated row that destroys or exiles its pick, never returns it, and
+declares no purpose entry for the pick (Seal of Cleansing's "Sacrifice
+this enchantment: Destroy target artifact or enchantment.") prices a pick
+of the bot's own permanent as `harmful_target.go` prices a Harmful
+clause: at what losing the permanent costs. A row whose only picks are the
+bot's own then ranks below passing. A pick at an opponent's permanent keeps
+its price. It is `own_removal.go`'s rule for a cast that declares `remove`
+(#6566), read from the row's label because the row declares nothing.
+Before it such a pick kept the flat `OwnPermanentTarget`, so the row was
+spent as a "mana sink last" on the bot's own Arcane Signet in #3615's
+judged27. A fight between two of the bot's own creatures (Wayta) and a
+flicker have their own readings (below). `heuristic-ownremovalflat` turns
+it off; `BaselineConfig` leaves it off.
+
+With `Config.CastReadsWard` (`ward_cast.go`, #7275), a cast whose pick is
+an opponent's permanent with a ward the bot cannot pay after paying for
+the spell is declined below passing, because the ward counters it (CR
+702.21a). The reader is `ward_targets.go`'s, which `Config.PriceUnpaidWard`
+(#6896) applies to a trigger's pick: a mana ward against the untapped mana
+left once the spell's own mana (`moveManaCost`) is spent, a life ward
+against the bot's life, and a discard ward against the hand without the
+cast card. Before it, in #3615's judged27, Pongify was cast at Hulking
+Raptor (ward {2}) with one mana left after the {U}.
+`heuristic-castignoresward` turns it off; `BaselineConfig` leaves it off.
+
+Three more readings close #7274's other judged27 windows, each its own
+switch. With `Config.FightRowsHarmOwn` (`own_fight_row.go`), an activated
+fight row that declares nothing ("Target creature you control fights
+another target creature", Wayta, Trainer Prodigy and Ulvenwald Tracker, or
+"This creature fights another target creature") is priced, when both
+fighters are the bot's own creatures, by `fightValue` (what each death
+costs) below passing, in place of two flat `OwnPermanentTarget` picks and
+`ActivateBase`. It has no opinion while a permanent of the bot's has a
+triggered row that fires when a creature is dealt damage (enrage, Boros
+Reckoner): for that deck the fight is the point. A fight at an opponent's
+creature keeps its price. With `Config.OwnFlickersPriced`
+(`flicker_picks.go`), a declared flicker (`flickers`, Eldrazi
+Confluence's second mode) of the bot's own permanent is priced by what it
+does: a token is gone (its board value), and a nontoken permanent with no
+enters trigger, out of combat and with nothing on the stack harming it,
+gains nothing; anything else keeps the own-permanent price. With
+`Config.IdleKeywordGrants` (`idle_keyword_grant.go`), a row that gives its
+own source one combat keyword until end of turn (Boros Reckoner's first
+strike) waits for the stack in the bot's own postcombat main phase and end
+step, unless the stack threatens the source, as an idle toughness pump
+does (`idle_pump.go`). `heuristic-ownfightflat`, `heuristic-ownflickerflat`
+and `heuristic-idlekeywordgrant` turn each off; `BaselineConfig` leaves all
+three off.
 
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
@@ -8631,6 +8699,36 @@ Blocks that are not desperate keep `MarginalLife`. `BaselineConfig()`
 turns it off; `heuristic-noblockcurve` seats today's heuristic with
 the flat price.
 
+### Life bars as a share of the starting life (#7192, S75)
+
+`BlockChumpLife` (8) and `Weights.DangerLife` (10) were absolute totals
+tuned for a 40-life Commander table, where 8 is a fifth of the starting
+life. At a 20-life duel it is two fifths, so most of a Standard game was
+played "desperate": in 120 Standard self-play games the bot chumped 62
+times with 5 or more life to spare after taking the hit, throwing an
+attacker away to save two or three points.
+
+With `Config.ScaleLifeToStart` (on, `start_life.go`; the owner's decision
+of 2026-12-22 on #7192) each bar is the same share of the table's starting
+life (`settings.starting_life`) that it is of 40, rounded half up: a
+20-life seat chumps at 4 and feels danger under 5, a 30-life seat uses 6
+and 8, and a 40-life table, or a view without settings, keeps 8 and 10.
+`DangerLife` carries the life curve with it (`MarginalLife`,
+`LifeCostValue`, the crack-back's `lifeLossCost`), and the same switch
+scales the bars defined by it or by the same 40-life share:
+`BlockCardTradeLife` (20), `phyrexianLifeFloor` (10) and
+`doomedOutletLifeAfter` (10). `FinishLife` and `ConcedeLife` (3),
+`LifeFloor` (1) and `doomedOutletMaxLife` (2) stay absolute: they measure
+a burn spell's reach or a single payment, not a share of the game.
+`BaselineConfig()` turns it off; `heuristic-fixedlife` seats today's
+heuristic with the absolute bars.
+
+`Config.ScaleReserveLife` (on) scales `ReserveLife` (25) the same way,
+under `ScaleLifeToStart`: the bot keeps `AttackReserve` bodies home below
+13 at a 20-life table rather than from its first turn. It changes
+attacks rather than blocks, so it has its own switch;
+`heuristic-fixedreserve` seats today's heuristic without it.
+
 ### A combat's drains before a block calls it survivable (#6791, S75)
 
 `Config.BlockLifeGainDrains` (on, `block_drains.go`) takes, before a
@@ -9826,6 +9924,18 @@ Goreclaw's attack trigger makes it an 8/8 trampler.
   budget). Menace still counts as unblockable. Whether an opponent alone
   kills the bot is still read the pessimistic way. `heuristic-nocrackbacktrample`
   turns it off.
+
+Below `ReserveLife` (25), with an opposing creature on the table, the bot
+also keeps `AttackReserve` (1) bodies home before any price is read: an
+attacker is skipped while the bodies left number no more than the
+reserve. With `Config.ReserveCountsBlockers` (on, `attack_reserve.go`,
+#7284) those bodies are the bot's untapped creatures that can block (a
+goaded one or a suspected one is not counted), not only the creatures
+offered an attack. A summoning-sick creature cannot attack but blocks
+the crack-back: at 13 life, with Kamber and Laurine summoning sick,
+Olivia, Opulent Outlaw was the only creature offered an attack, so she
+stayed home though no opponent had an untapped flyer.
+`heuristic-reservebyattackers` turns it off.
 
 `BaselineConfig()` turns both off.
 

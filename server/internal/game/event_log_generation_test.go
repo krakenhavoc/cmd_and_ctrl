@@ -59,6 +59,9 @@ func TestEventLogIsReplacedOnlyWhereTheGenerationMoves(t *testing.T) {
 		// by marking its own EventResolve, emitted under the same lock.
 		"deferResolveLogLineLocked": "bumps eventLogGen",
 		"cloneLocked":               "fills a new *Game",
+		// a throwaway trial clone borrows the original's spare log
+		// capacity; its own log is a new slice header on a new *Game.
+		"cloneForTrialLocked": "fills a new *Game",
 		// #3856: the restarted game is built fresh by NewGame and
 		// adopted through RestoreFrom, which bumps the generation.
 		"buildRestartedGameLocked":    "fills a new *Game",
