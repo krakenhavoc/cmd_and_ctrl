@@ -7855,6 +7855,9 @@ func stampLegalTargets(g *game.Game, seats []PlayerView, anyGrant bool) {
 					s.applyPublicTo(c, zone.kind)
 					c.stampsFor(caster, s)
 					stampCastableFaces(g, caster, c, zone.kind, grant, true)
+					if zone.kind == game.ZoneGraveyard && live != nil {
+						stampGrantedGraveyardPurpose(c, live)
+					}
 					continue
 				}
 				// Hand and the command zone, by the same rule
@@ -13914,6 +13917,22 @@ func graveyardCastable(c *game.Card) bool {
 	return false
 }
 
+// stampGrantedGraveyardPurpose gives c, a graveyard card that some seat
+// may cast from there, its declared purpose when viewOfZone gave it none
+// (#7024). viewOfZone stamps it only on a card that prints its own
+// graveyard cast (graveyardCastable); a cast another permanent grants
+// (Snapcaster Mage's flashback, Mission Briefing, Underworld Breach's
+// escape, Lurrus) is known only here, where the grant opens the card.
+// Without it a seat priced the granted cast's targets as if the spell
+// declared nothing. The purpose is printed text about a card in a
+// public zone, so it is public, as viewOfZone's is.
+func stampGrantedGraveyardPurpose(c *CardView, live *game.Card) {
+	if c.Purpose != nil || live.FaceDown {
+		return
+	}
+	c.Purpose = viewOfPurpose(game.CardPurposeOfPtr(live))
+}
+
 // SpectatorViewerID is the viewerID of a spectator: a connection with
 // no seat that is not the admin (#1588, ADR 0069's 2026-09-30
 // amendment). It is not a UUID, so no seat's ID can equal it and no
@@ -15757,6 +15776,9 @@ func stampGrantedPermissions(g *game.Game, seats []PlayerView, zone *ZoneView, l
 			continue
 		}
 		v.ExilePlay = exilePlayViewOf(g, card, perm)
+		if kind == game.ZoneGraveyard {
+			stampGrantedGraveyardPurpose(v, &live.Cards[i])
+		}
 		// Each holder's own answer, including their own grant: the
 		// public `exile_play` above names whichever live permission
 		// came first, and a client whose seat holds the second one
