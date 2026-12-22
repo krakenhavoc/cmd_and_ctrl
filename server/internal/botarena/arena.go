@@ -2293,6 +2293,15 @@ const VariantNoKillGuard = "nokillguard"
 // NoKillGuardContestant is an arena name only.
 const NoKillGuardContestant = string(tiers.Heuristic) + "-" + VariantNoKillGuard
 
+// VariantNoEdictEngines is today's heuristic pricing a counter at an
+// opponent's Grave Pact by the enchantment's body, as before #6696's
+// edict-engine price (Config.PriceEdictEngines false), seated as
+// `heuristic-noedictengines`.
+const VariantNoEdictEngines = "noedictengines"
+
+// NoEdictEnginesContestant is an arena name only.
+const NoEdictEnginesContestant = string(tiers.Heuristic) + "-" + VariantNoEdictEngines
+
 // VariantRocksNoLand is today's heuristic keeping a land in hand at the
 // discard floor beside a mana rock its sources cast, as before #6768's
 // Frantic Search slice (Config.RockCoversLand false), seated as
@@ -3439,6 +3448,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackBounceHold}, nil
 	case NoKillGuardContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoKillGuard}, nil
+	case NoEdictEnginesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEdictEngines}, nil
 	case RocksNoLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRocksNoLand}, nil
 	case NoTapKeepContestant:
@@ -4012,7 +4023,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep, VariantNoHalvingHits:
 		return true
-	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand:
+	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines:
 		return true
 	case VariantNoPowerSweeps:
 		return true
@@ -5633,6 +5644,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoKillGuard:
 		h := heuristic.DefaultConfig()
 		h.CounterGuardsKill = false
+		opt.Heuristic = &h
+	case VariantNoEdictEngines:
+		h := heuristic.DefaultConfig()
+		h.PriceEdictEngines = false
 		opt.Heuristic = &h
 	case VariantRocksNoLand:
 		h := heuristic.DefaultConfig()

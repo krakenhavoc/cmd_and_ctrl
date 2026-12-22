@@ -13852,10 +13852,14 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// is drawn in. #6659: and the command zone, where a seat decides
 		// to cast its commander as it decides from the hand: without
 		// them a bot priced every commander's cast as a bare body.
+		// #6696: and the stack, where a seat deciding whether to counter
+		// a permanent spell reads what its triggered rows will do on the
+		// battlefield (Grave Pact's edict for each death). The stack
+		// lane draws no art-tile chips, so the client shows nothing new.
 		command := z.Kind == game.ZoneCommand
 		if onBattlefield {
 			cards[i].AbilityRows = viewOfBattlefieldAbilityRowsPtr(c)
-		} else if z.Kind == game.ZoneHand || command {
+		} else if z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack {
 			cards[i].AbilityRows = viewOfAbilityRowsPtr(c)
 		}
 		// ADR 0126 §6: what the card does, where a seat decides to
