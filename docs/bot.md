@@ -735,6 +735,33 @@ top of `PriceClampDraws` and `ClampKillsFirst`:
 `heuristic-clampdeathsfree` and `heuristic-impulsenomana` seat today's
 heuristic without one.
 
+**A pick is priced by where the card goes** (#7147, `library_pick.go`).
+Four picks used `cardValue`, a card's worth as a board piece:
+
+- `LibraryPicksByHand`: a library look whose prompt puts the card into the
+  bot's hand (Dragonlord Ojutai, Dig Through Time, Professor Onyx) prices it
+  as a card in hand (`nonlandKeepValue`). An instant the bot can cast is
+  worth at least a card (`Weights.Hand`), and one it can't cast yet is
+  discounted once, however far off it is. A land or a plain mana rock is a
+  spare (0.30 a mana) with seven sources, with two lands in hand, or with one
+  land in hand and five sources.
+- `PriceGraveyardSearch`: a search into the bot's graveyard (Entomb, Buried
+  Alive) prices what the card does there. A reanimation spell cast from the
+  graveyard itself (`CardView.casts_from_graveyard`: Dread Return) is worth
+  half the best creature already there. A creature is worth what it adds over
+  that one, a quarter of it with no reanimation to hand. A land is worth
+  nothing.
+- `SearchBounceLand`: a land that returns a land as it enters, searched onto
+  the battlefield with a land drop open and no land in hand, earns one more
+  `ManaSource`: the returned land is that drop.
+- `ManifestKeepsCreature`: a creature card manifested from hand keeps half
+  its keep value, since it can be turned face up for its mana cost
+  (CR 701.40b).
+
+`BaselineConfig()` turns all four off; `heuristic-librarypickflat`,
+`heuristic-entombbest`, `heuristic-bouncelandflat` and
+`heuristic-manifestdiscards` seat today's heuristic without one.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

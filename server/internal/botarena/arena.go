@@ -2161,6 +2161,40 @@ const VariantImpulseNoMana = "impulsenomana"
 // ImpulseNoManaContestant is an arena name only.
 const ImpulseNoManaContestant = string(tiers.Heuristic) + "-" + VariantImpulseNoMana
 
+// VariantLibraryPickFlat is today's heuristic pricing a library look's
+// pick into hand by its worth on the board, as before #7147
+// (Config.LibraryPicksByHand false), seated as `heuristic-
+// librarypickflat`.
+const VariantLibraryPickFlat = "librarypickflat"
+
+// LibraryPickFlatContestant is an arena name only.
+const LibraryPickFlatContestant = string(tiers.Heuristic) + "-" + VariantLibraryPickFlat
+
+// VariantEntombBest is today's heuristic taking the best board piece in a
+// search that puts it into the graveyard, as before #7147
+// (Config.PriceGraveyardSearch false), seated as `heuristic-entombbest`.
+const VariantEntombBest = "entombbest"
+
+// EntombBestContestant is an arena name only.
+const EntombBestContestant = string(tiers.Heuristic) + "-" + VariantEntombBest
+
+// VariantBounceLandFlat is today's heuristic giving a searched bounce land
+// no credit for the land it returns, as before #7147
+// (Config.SearchBounceLand false), seated as `heuristic-bouncelandflat`.
+const VariantBounceLandFlat = "bouncelandflat"
+
+// BounceLandFlatContestant is an arena name only.
+const BounceLandFlatContestant = string(tiers.Heuristic) + "-" + VariantBounceLandFlat
+
+// VariantManifestDiscards is today's heuristic pricing a creature card
+// manifested from hand as a discard, as before #7147
+// (Config.ManifestKeepsCreature false), seated as `heuristic-
+// manifestdiscards`.
+const VariantManifestDiscards = "manifestdiscards"
+
+// ManifestDiscardsContestant is an arena name only.
+const ManifestDiscardsContestant = string(tiers.Heuristic) + "-" + VariantManifestDiscards
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -4094,6 +4128,14 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampDeathsFree}, nil
 	case ImpulseNoManaContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantImpulseNoMana}, nil
+	case LibraryPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLibraryPickFlat}, nil
+	case EntombBestContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEntombBest}, nil
+	case BounceLandFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBounceLandFlat}, nil
+	case ManifestDiscardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantManifestDiscards}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -5002,6 +5044,14 @@ func knownVariant(v string) bool {
 	case VariantClampDeathsFree:
 		return true
 	case VariantImpulseNoMana:
+		return true
+	case VariantLibraryPickFlat:
+		return true
+	case VariantEntombBest:
+		return true
+	case VariantBounceLandFlat:
+		return true
+	case VariantManifestDiscards:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -7058,6 +7108,22 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantImpulseNoMana:
 		h := heuristic.DefaultConfig()
 		h.ImpulseNeedsMana = false
+		opt.Heuristic = &h
+	case VariantLibraryPickFlat:
+		h := heuristic.DefaultConfig()
+		h.LibraryPicksByHand = false
+		opt.Heuristic = &h
+	case VariantEntombBest:
+		h := heuristic.DefaultConfig()
+		h.PriceGraveyardSearch = false
+		opt.Heuristic = &h
+	case VariantBounceLandFlat:
+		h := heuristic.DefaultConfig()
+		h.SearchBounceLand = false
+		opt.Heuristic = &h
+	case VariantManifestDiscards:
+		h := heuristic.DefaultConfig()
+		h.ManifestKeepsCreature = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

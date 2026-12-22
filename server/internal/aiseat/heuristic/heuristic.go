@@ -596,6 +596,23 @@ type Config struct {
 	// chance that it is a land (impulse.go, #7146). On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-impulsenomana`.
 	ImpulseNeedsMana bool
+	// LibraryPicksByHand prices a card taken from a library look into hand as
+	// a card in hand (library_pick.go, #7147). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-librarypickflat`.
+	LibraryPicksByHand bool
+	// PriceGraveyardSearch prices a search into the graveyard by what the card
+	// does there (library_pick.go, #7147). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-entombbest`.
+	PriceGraveyardSearch bool
+	// SearchBounceLand credits a searched land that returns a land with the
+	// land drop it gives back (library_pick.go, #7147). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-bouncelandflat`.
+	SearchBounceLand bool
+	// ManifestKeepsCreature keeps part of a creature card manifested from
+	// hand, which can be turned face up (library_pick.go, #7147). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// manifestdiscards`.
+	ManifestKeepsCreature bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4649,6 +4666,15 @@ func DefaultConfig() Config {
 		CreditClampDeaths: true,
 		// #7146: an impulse with no mana left plays only a land.
 		ImpulseNeedsMana: true,
+		// #7147: a pick into hand is priced as a card in hand.
+		LibraryPicksByHand: true,
+		// #7147: a search into the graveyard is priced by what the card does
+		// there.
+		PriceGraveyardSearch: true,
+		// #7147: a searched bounce land gives back a land drop.
+		SearchBounceLand: true,
+		// #7147: a manifested creature card can be turned face up.
+		ManifestKeepsCreature: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5477,6 +5503,10 @@ func BaselineConfig() Config {
 	c.ClampReplacementLoss = false
 	c.CreditClampDeaths = false
 	c.ImpulseNeedsMana = false
+	c.LibraryPicksByHand = false
+	c.PriceGraveyardSearch = false
+	c.SearchBounceLand = false
+	c.ManifestKeepsCreature = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

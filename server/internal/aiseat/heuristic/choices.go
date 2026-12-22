@@ -489,8 +489,13 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		var v float64
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			if p.cfg.PriceGraveyardSearch && intoYourGraveyard(ch) {
+				// #7147 (library_pick.go): Entomb.
+				v += st.graveyardSearchValue(p.cfg, c)
+				continue
+			}
 			// #6634: and how a land enters (search_entry.go).
-			v += st.searchValue(p.cfg, c) + p.searchEntryValue(st, c)
+			v += st.searchValue(p.cfg, c) + p.searchEntryValue(st, c) + st.bounceLandDrop(p.cfg, ch, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -1304,6 +1309,10 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 		}
 		if slices.Contains(named, id) {
 			if manifest {
+				if cfg.ManifestKeepsCreature && isCreature(c) && c.ManaCost != "" {
+					// #7147 (library_pick.go): it can be turned face up.
+					kept += manifestCreatureKeep * st.handKeepValue(cfg, c)
+				}
 				continue
 			}
 			// Named is discarded: what the bot's own discard payoffs
@@ -1389,6 +1398,11 @@ func (st *state) valueTakenFromLibrary(cfg Config, ch *protocol.PendingChoiceVie
 	}
 	var v float64
 	for _, id := range named {
+		if cfg.LibraryPicksByHand && intoYourHand(ch) {
+			// #7147 (library_pick.go).
+			v += libraryTakeFloor + st.libraryPickValue(cfg, opts[id])
+			continue
+		}
 		v += libraryTakeFloor + st.searchValue(cfg, opts[id])
 	}
 	return v, true

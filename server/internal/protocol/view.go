@@ -4910,6 +4910,12 @@ type CardView struct {
 	// cleared with it. Bot data: a creature is priced for what it will
 	// still be next turn.
 	TemporaryKeywords []string `json:"temporary_keywords,omitempty"`
+	// CastsFromGraveyard says a card a library search offers can be cast
+	// from the graveyard by its own text (flashback, escape, "you may cast
+	// this card from your graveyard"), so a search into the graveyard can
+	// tell Dread Return from Zombify (#7147). Set on search_library options
+	// only, which only the searcher is sent.
+	CastsFromGraveyard bool `json:"casts_from_graveyard,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -12599,6 +12605,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// enters tapped (land_entry) against one that does
 					// not. Only the chooser is sent the list.
 					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
+					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
 					v.Options = append(v.Options, cv)
 				}
 			}
@@ -15179,6 +15186,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// holds a field to.
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
+	out.CastsFromGraveyard = false
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""

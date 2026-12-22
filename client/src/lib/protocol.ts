@@ -6722,6 +6722,9 @@ export interface CardView extends CastSurfaceView {
   // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
   // permanent until the end of the current turn. Never a keyword it prints.
   temporary_keywords?: string[];
+  // #7147 (bot data) — a search_library option its owner may cast from the
+  // graveyard by its own text (flashback, escape).
+  casts_from_graveyard?: boolean;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.

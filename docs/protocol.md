@@ -3621,6 +3621,19 @@ as it did.
   `exile_play`. The bit was still PUBLIC after #1015; #1055 below is
   where it stopped being.
 
+## A search option that casts from the graveyard (#7147)
+
+One additive field on `CardView`. A client that ignores it behaves exactly
+as it did.
+
+- **`CardView.casts_from_graveyard`** (bool, omitted when false) marks a
+  `search_library` option its owner may cast from the graveyard by its own
+  text: flashback, escape, or "you may cast this card from your graveyard".
+  Dread Return carries it, Zombify does not. Only the searcher is sent the
+  options. The heuristic bot reads it when the search puts the card into its
+  graveyard (`Config.PriceGraveyardSearch`, docs/bot.md). Computed on every
+  view, never stored, so no snapshot change.
+
 ## A hand card's flashback cost (#6639)
 
 One additive field on `CardView`. A client that ignores it behaves exactly
