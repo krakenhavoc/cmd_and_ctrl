@@ -32,6 +32,8 @@ import (
 // the printed card — "whenever A land" is per-land, unlike the "one
 // or more" batch wording.
 //
+// The landfall row declares its draw and its optional {2} (#7135).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -39,7 +41,8 @@ func init() {
 		Name:         "Seer's Sundial",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Seer's Sundial — pay {2} to draw a card",
+			effects.LandfallPaying("Seer's Sundial — pay {2} to draw a card",
+				game.LandfallPayoff{Draws: 1, Cost: 2},
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
 						Chooser:  item.Controller,

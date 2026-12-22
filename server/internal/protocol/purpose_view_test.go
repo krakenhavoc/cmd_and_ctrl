@@ -240,6 +240,18 @@ func TestLandfallPayoffOnTheWire(t *testing.T) {
 	}
 }
 
+// #7135: doubling, a cost and a land subtype ride with the payoff.
+func TestLandfallPayoffKindsOnTheWire(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, DoublesCounters: true, Cost: 2, LandSubtype: "Forest"}})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"landfall_payoff":{"tokens":1,"doubles_counters":true,"cost":2,"land_subtype":"Forest"}}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+}
+
 // #4979: a lifegain payoff rides the wire under life_gain_payoff.
 func TestLifeGainPayoffOnTheWire(t *testing.T) {
 	v := viewOfPurpose(game.Purpose{LifeGainPayoff: &game.LifeGainPayoff{Counters: 1}})

@@ -1445,6 +1445,18 @@ type LandfallPayoff struct {
 	TeamCounters int
 	// TeamSubtype is the creature subtype TeamCounters reaches ("Plant").
 	TeamSubtype string
+	// DoublesCounters: it doubles the +1/+1 counters on its source
+	// (#7135): Mossborn Hydra. What one land pays is the counters its
+	// source has then, which no printed amount says.
+	DoublesCounters bool
+	// Cost is the generic mana its controller may pay for each payout,
+	// "you may pay {2}. If you do" (#7135): Seer's Sundial 2. The payout
+	// is had only when the mana is there; declining costs nothing.
+	Cost int
+	// LandSubtype is the land subtype a land must have to trigger the
+	// row, "whenever a Forest you control enters" (#7135): Titania,
+	// Nature's Force "Forest". Empty for any land. Landfall rows only.
+	LandSubtype string
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each

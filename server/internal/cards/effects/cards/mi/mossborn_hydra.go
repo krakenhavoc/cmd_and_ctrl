@@ -26,6 +26,9 @@ import (
 //     so Doubling Season and Hardened Scales apply to the doubling as
 //     printed.
 //
+// The landfall row declares DoublesCounters (#7135), so the bot casts the
+// Hydra before the land that doubles it.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -46,7 +49,7 @@ func init() {
 			Label: "Mossborn Hydra: enters with a +1/+1 counter",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Mossborn Hydra — double its +1/+1 counters (landfall)", func(g *game.Game, item *game.StackItem) error {
+			effects.LandfallPaying("Mossborn Hydra — double its +1/+1 counters (landfall)", game.LandfallPayoff{DoublesCounters: true}, func(g *game.Game, item *game.StackItem) error {
 				c, ok := g.LookupCardForEffect(item.SourceCardID)
 				if !ok || c.Counters == nil {
 					return nil

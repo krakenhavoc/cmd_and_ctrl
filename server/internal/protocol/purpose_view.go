@@ -796,6 +796,15 @@ type LandfallPayoffView struct {
 	TeamCounters int `json:"team_counters,omitempty"`
 	// TeamSubtype is the creature subtype TeamCounters reaches.
 	TeamSubtype string `json:"team_subtype,omitempty"`
+	// DoublesCounters: it doubles the +1/+1 counters on its source
+	// (#7135).
+	DoublesCounters bool `json:"doubles_counters,omitempty"`
+	// Cost is the generic mana its controller may pay for each payout;
+	// the payout is had only if it is paid (#7135).
+	Cost int `json:"cost,omitempty"`
+	// LandSubtype is the land subtype a land must have to trigger the
+	// row ("Forest"); absent for any land (#7135).
+	LandSubtype string `json:"land_subtype,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -1047,6 +1056,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
+			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

@@ -54,7 +54,7 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 			continue
 		}
 		c := st.castSource(decode[castParams](moves[i].Params).InstanceID)
-		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) {
+		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) || !st.landfallFiresFor(p.cfg, c, land, total-st.manaSpentBy(moves[i])) {
 			continue
 		}
 		if keeps, known := p.payoffFirstKeepsSpend(st, land, gain > 0, c); known {
@@ -132,7 +132,7 @@ func (p *Policy) payoffFirstKeepsSpend(st *state, land *protocol.CardView, untap
 func (st *state) paysOnLandfall(cfg Config, c *protocol.CardView) bool {
 	found := false
 	for _, r := range c.AbilityRows {
-		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.LandfallPayoff == nil {
+		if r.Kind != "triggered" || r.Purpose == nil || !landfallRowRead(cfg, r.Purpose.LandfallPayoff) {
 			continue
 		}
 		if st.landfallRowValue(cfg, r.Purpose.LandfallPayoff) < 0 {

@@ -1046,6 +1046,14 @@ type Config struct {
 	// doubling of a Tatyova already out. Off (the zero value) prices
 	// the cast by its body alone.
 	PriceLandfallCasts bool
+	// LandfallPayoffKinds reads a landfall row's `doubles_counters`
+	// (Mossborn Hydra), `cost` (Seer's Sundial's {2}) and `land_subtype`
+	// (Titania, Nature's Force's Forest): the payoff is priced by them,
+	// and goes before the land drop only when that land and the mana left
+	// make it pay. Off, a row declaring any of them is read as no landfall
+	// row (landfall_kinds.go, #7135). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-landfallplain`.
+	LandfallPayoffKinds bool
 	// PriceFetchLandfall adds, to a fetch land's activation (a land
 	// that sacrifices itself to put `lands` onto the battlefield), what
 	// the bot's landfall payoffs pay for each land it puts down, and
@@ -3685,6 +3693,7 @@ func DefaultConfig() Config {
 		PriceLandfallPayoffs:   true,
 		PriceLandfallDoublers:  true,
 		PriceLandfallCasts:     true,
+		LandfallPayoffKinds:    true,
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceLifeGainPayoffs:   true,
@@ -4664,6 +4673,7 @@ func BaselineConfig() Config {
 	// #3146: landfall doublers, payoff casts and fetch lands.
 	c.PriceLandfallDoublers = false
 	c.PriceLandfallCasts = false
+	c.LandfallPayoffKinds = false
 	c.PriceFetchLandfall = false
 	// #3165: creature-enter payoffs on tokens.
 	c.PriceTokenPayoffs = false
