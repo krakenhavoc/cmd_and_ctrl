@@ -556,6 +556,13 @@ func (g *Game) autoTapTopUpMemoLocked(
 		// The checks the ordinary plan gets above (Keep, held cards,
 		// overshoot), for the costed plan: autotap_costed_better.go.
 		if !probe {
+			// tap11 (#7143): #6779's and #7030's retries, which the
+			// ordinary plan gets above, for a costed plan that spends
+			// a Treasure or the like: a longer Signet chain may pay
+			// without it.
+			if cplan, cok := g.lessDearFallbackLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+				plan = cplan
+			}
 			if better, bok := g.betterCostedLocked(p, plan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
 				plan = better
 			}
