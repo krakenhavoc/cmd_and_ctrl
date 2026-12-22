@@ -135,7 +135,13 @@ type heldJudge struct {
 	held       []heldCard
 	lands      [][]string
 	base       map[uuid.UUID]bool
-	solves     int
+	// solves counts the planner runs of the plan being judged, against
+	// payable's cap. judge starts it afresh for every plan (tap11,
+	// #7144): kept across the judge's life, the first plan judged on a
+	// board of many held cards and many lands in hand spent all of it,
+	// and every alternative after it read no held card payable, so none
+	// could score better than the plan it was weighed against.
+	solves int
 	// sources is the source memo every solve gathers through
 	// (ManaSourceMemo, #6736). A solve's wish is neutral, so its gather
 	// is the board's sources less the solve's exclusions: one walk of the
@@ -279,6 +285,7 @@ func sourceFor(sources []tapSource, e plannedTap) (tapSource, bool) {
 
 // judge scores `plan` and what it spends.
 func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThrift) {
+	j.solves = 0
 	var t heldThrift
 	var sc heldScore
 	bigDear := 0

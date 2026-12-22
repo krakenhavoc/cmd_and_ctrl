@@ -501,6 +501,30 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapacts1_trigger_test.go`. Dropping the same-size tries fails `TestAutoTapPaysOneManaWithALandTheTriggerDoesNotDouble`; dropping the all-but-one tries fails `TestAutoTapLeavesDoubledLandsForAHeldCardWhenAManaCreaturePaysExactly`. `TestAutoTapKeepsAManaCreatureUntappedWhenNothingHeldIsAtStake` and `TestAutoTapPaysTwoWithOneDoubledLand` are the guards.
 
+---
+
+### Amendment 2026-12-22: a Signet chain before a Treasure in the costed fallback ([#7143](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7143))
+
+**Why.** tapacts1's audit (152 games, seeds 135000 + 100 × table + game) found two Ur-Dragon boards with every land tapped. There no ordinary plan pays, and the costed fallback (#2455) takes its shortest Signet chain. Teval, Arbiter of Virtue {1}{B}{G}{U} (seed 135309) was paid with Arcane, Boros and Simic Signets and a Treasure, where Boros Signet's spare mana also funds the untapped Dimir Signet and the four Signets pay exactly. Beledros Witherbloom {4}{B}{G} (seed 135308) cracked two Treasures where Simic Signet pays in one's place. #6779's retry (every dear candidate left out) and #7030's (one at a time) ran only after an ordinary plan. `betterCostedLocked` cannot take the longer chain either, because a Signet tapped counts as a `Keep` source and a Treasure does not.
+
+**What changes.** `lessDearFallbackLocked` runs both retries on the fallback's plan when it spends a dear candidate. It first asks the costed planner with every dear candidate left out (`cheapSource`), then, when that finds nothing and the plan spends two, uses `lessDearCostedLocked`'s one-at-a-time tries. A plan with no dear candidate is taken only when it spends nothing else dear the first did not (`heldThrift`, taps aside, the trade #6779 already makes) and leaves as many held cards payable. Then `betterCostedLocked` runs on the result as before.
+
+**Never weaker or stronger.** Ordering only, under #6779's bounds: the same cost from the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). A payment that needs a Treasure still cracks one. Life still comes before a sacrifice: on a Treasure Cruise board the re-run found (table 1, round 22), the Treasure is now kept and City of Brass's point of life is still paid. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap11_chain_test.go`. Dropping the retry fails `TestAutoTapChainsASignetBeforeCrackingATreasure` and `TestAutoTapChainsASignetBeforeCrackingASecondTreasure`. `TestAutoTapStillCracksATreasureNoSignetChainSpares` is the guard.
+
+---
+
+### Amendment 2026-12-22: the held cards' judge gives every plan the same budget ([#7144](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7144))
+
+**Why.** tapacts1's audit found Farewell {4}{W}{W} (seed 135101, the Y'shtola deck) paid with six lands, leaving City of Brass and Dimir Signet: they make {U}{B} between them. With the Signet funded in a land's place, two lands of any colour stay, and with the land drop they pay Counterspell, Cyclonic Rift and three more of the twelve held cards. `unstrandCostedLocked` reached that plan (#6953) and judged it to leave no held card payable. `heldJudge.payable` caps its planner runs at `heldSearchCap` × 8, and the count was kept for the judge's whole life, not reset for each plan. With twelve held cards and eight lands in hand, the first plan judged used up the cap, and every alternative after it read 0 payable, so none could score better than the plan it was weighed against.
+
+**What changes.** `judge` starts the count afresh for each plan, so every plan weighed gets the same cap. A board that never reached the cap is judged exactly as before. Only a board of many held cards and many lands in hand gets more planner runs: at most the cap for each plan judged.
+
+**Never weaker or stronger.** Ordering only. No comparison changes: the judge now reads the plans that came after the first fairly. The same cost is paid from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap11_held_budget_test.go`. Keeping the count across plans fails `TestHeldJudgeBudgetIsPerPlan` and `TestAutoTapTapsASignetInALandsPlaceForHeldCards`. `TestAutoTapLeavesTheSignetWhenNothingHeldIsAtStake` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
