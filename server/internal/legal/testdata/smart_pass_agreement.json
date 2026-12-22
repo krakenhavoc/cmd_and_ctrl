@@ -530,6 +530,16 @@
             "known_by_you": true,
             "auto": true,
             "mana_cost": "{3}{R}{R}",
+            "ability_rows": [
+              {
+                "kind": "triggered",
+                "label": "Deals damage equal to the number of Treasures you control to any target"
+              },
+              {
+                "kind": "triggered",
+                "label": "Create a Treasure token"
+              }
+            ],
             "abilities": [
               "flying",
               "haste"
@@ -1319,6 +1329,12 @@
             "known_by_you": true,
             "auto": true,
             "mana_cost": "{6}{G}{G}",
+            "ability_rows": [
+              {
+                "kind": "static",
+                "label": "Ability-changing effect"
+              }
+            ],
             "abilities": [
               "trample"
             ]
