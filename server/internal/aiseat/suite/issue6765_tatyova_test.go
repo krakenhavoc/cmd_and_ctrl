@@ -19,10 +19,7 @@ import (
 func tatyovaPosition(t *testing.T) Position {
 	t.Helper()
 	const id = "judged-af32aa6c-300-s1"
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	for _, p := range all {
 		if p.ID == id {
 			return p

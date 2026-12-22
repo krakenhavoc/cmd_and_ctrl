@@ -13,10 +13,7 @@ import (
 // and a free blocker that makes a no-spare gang kill safe
 // (Config.BlockSpareKill). Each is missed with its switch off.
 func TestBlocks7142Positions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	off := map[string]func(*heuristic.Config){
 		"blocks2-toxic-apothecary-s0":   func(c *heuristic.Config) { c.BlockToxicPoison = false },
 		"blocks2-spare-kill-crawler-s0": func(c *heuristic.Config) { c.BlockSpareKill = false },
