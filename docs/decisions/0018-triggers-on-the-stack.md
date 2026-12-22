@@ -5324,3 +5324,31 @@ No closure route is added.
   seat keeps the old path, and a given order is placed and logged with no key.
   `trigger_order_memory_test.go`: `never` still leaves a remembered order unused.
   `trigger_order_logged_test.go`: a `never` seat's skipped batch is still logged as its choice.
+
+## Amendment 2026-12-22 — the suggested order puts your damage to each creature before your new creature (#7159) · Accepted · S75
+
+Issue [#7159](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7159).
+
+### What was wrong
+
+No rule of the suggested order (`protocol/trigger_order_suggest.go`) put damage dealt to each creature before a
+trigger that puts its controller's creature onto the battlefield. Casting Artisan of Kozilek with Kozilek's Return
+in the graveyard suggested the reanimation first, so the returned creature was dealt the 5 damage.
+
+### Owner decision (2026-12-22)
+
+The damage goes first. It is the counterpart of the decision on #7103 (a +1/+1 counter on your own creature goes
+before damage to each creature).
+
+### Decision
+
+A trigger that deals damage to each creature, its controller's included, is suggested before a trigger of the same
+player that puts a creature onto the battlefield under that player's control: a creature token it creates, a
+creature card it returns or puts there, a manifest or a cloak (`TriggerTraits.PutsOwnCreature`). These keep their
+place: a token copy, since the damage may kill what it copies (Benthic Anomaly); an amass, which may only grow an
+Army already there; a maker that may give the creature to another player; and damage to only the opponents'
+creatures. The new creature is not dealt damage, so a player who wants it to die for a dies trigger orders the
+batch by hand (CR 603.3b). It is a suggestion for a player who is asked, the order a `never` seat gets, and the
+order the bots use.
+
+**Tests.** `TestSuggestTriggerOrderDamageToEachBeforeYourNewCreature` (internal/protocol) fails without the change.

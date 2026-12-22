@@ -2284,7 +2284,13 @@ before Raging Swordtooth's "1 damage to each other creature"): the
 counter raises the toughness the damage has to reach. A counter on
 "target creature" may go on another player's creature, so it keeps its
 place, as does a sweep of only the opponents' creatures (#7103, owner
-decision). Evolve's counter is on its own source, the evolving creature,
+decision). Damage dealt to each creature resolves before a trigger that
+puts a creature of its controller's onto the battlefield, a creature
+token, a manifest or a creature card returned (Kozilek's Return's 5 damage
+before Artisan of Kozilek's reanimation), so the new creature isn't dealt
+it. A token copy keeps its place, since the damage may kill what it
+copies, and so does a maker that may give the creature to another player
+(#7159, owner decision). Evolve's counter is on its own source, the evolving creature,
 so it misses another source's own fight (#7130). Evolve's own comparison
 reads the creature that entered as it resolves, so a graft onto that
 creature goes before it, and graft's reminder ("enters with a +1/+1
