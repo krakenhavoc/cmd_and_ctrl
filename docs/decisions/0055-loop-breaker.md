@@ -728,3 +728,25 @@ wins, a changing one is offered the shortcut and never draws, an
 optional one is never called, a decision under the notice prevents the
 draw, a replay never draws) and `protocol/loop_draw_view_test.go` (the
 wire and the log line).
+
+## Amendment (2026-12-22, #7354): a draining batch of activations is not a loop either
+
+The 2026-10-07 amendment's option A measured only triggered
+resolutions. A player (or a bot) that stacks one activated ability many
+times and then makes a decision, such as declaring attackers, leaves a
+batch that drains with no decision between its resolutions. The run
+reached the threshold, the notice went up as a trigger loop (the
+decision had cleared `LoopActivated`), and `PassFeedsLoop` held every
+bot seat's pass: seed 836904 B stalled on 26 activations of Aethersphere
+Harvester's lifelink ability.
+
+Activated resolutions are now measured the same way, against a low of
+their own (`TurnTally.LoopActLow`). A separate low, because an activation
+can leave an empty stack behind it as a spell does, and sharing `LoopLow`
+would let it set a low that the trigger batch it causes could never
+beat. A loop of activations leaves the same work behind each time round,
+so it makes no new low and still trips, and its run is kept across any
+progress by `LoopActivated` as before. Spells are still not measured.
+
+Pinned by `TestADrainingBatchOfActivationsAfterADecisionIsNotALoop` and
+`TestAnActivationLoopAboveOtherItemsStillTrips` (`activation_loop_test.go`).
