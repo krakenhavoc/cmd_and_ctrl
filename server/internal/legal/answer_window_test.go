@@ -457,6 +457,45 @@ func TestAnswersNowByKind(t *testing.T) {
 			givePriority(b.g, b.seat)
 			return b
 		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		// #7166: your own items threaten nothing of yours, so with
+		// only your own items on the stack the four kinds still wait for
+		// declare blockers: your own attack trigger is no reason to stop
+		// for a sacrifice outlet before blocks.
+		{"your attack, with your own attack trigger on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			src := battlefieldCard(b.g, b.seat, creature("Own Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, game.AnswerPump | game.AnswerCombatGrant},
+		{"your attack, with your own trigger aimed at your attacker", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			src := battlefieldCard(b.g, b.seat, creature("Own Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — target attacking creature", nil,
+				game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			givePriority(b.g, b.seat)
+			return b
+		}, game.AnswerPump | game.AnswerCombatGrant},
+		{"an attack on you, with your own trigger on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, attacker(b), b.seat.ID)
+			src := battlefieldCard(b.g, b.seat, creature("Own Trigger Source", "{W}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Trigger Source — whenever a creature attacks you", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"your attack, with your own trigger over an opponent's", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			opp := battlefieldCard(b.g, b.other, creature("Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.other, opp, game.StackItemTriggered, "Attack Trigger Source — whenever a creature attacks", nil)
+			src := battlefieldCard(b.g, b.seat, creature("Own Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant},
 		{"your attack, with an opponent's Murder on your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)

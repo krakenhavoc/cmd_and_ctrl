@@ -93,11 +93,12 @@ import (
 //   - declare attackers, after the declaration (CR 508.2): you or yours
 //     is attacked, or you attacked, for the saving kinds and
 //     combat_grant; only you or yours attacked for animate and
-//     makes_blocker. With nothing on the stack, of the saving kinds
-//     only pump matches here (#7111, the owner's decision of
-//     2026-12-21): sac_outlet, survive, protect and prevent wait for
-//     declare blockers (beforeBlocksIdle). An opponent's item on the
-//     stack still matches them as it does in any step;
+//     makes_blocker. With nothing of an opponent's on the stack, of
+//     the saving kinds only pump matches here (#7111, the owner's
+//     decision of 2026-12-21, and #7166 for the seat's own items):
+//     sac_outlet, survive, protect and prevent wait for declare blockers
+//     (beforeBlocksIdle). An opponent's item on the stack still matches
+//     them as it does in any step;
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
@@ -147,10 +148,11 @@ import (
 const savingAnswers = threatGated
 
 // beforeBlocksIdle are the saving kinds that match nothing in the
-// declare attackers step while the stack is empty (#7111, ADR 0009's
-// amendment of 2026-12-21): what they save is a blocked or blocking
-// creature, and blockers are not declared yet. Pump stays: power and
-// toughness before blocks change the blocks.
+// declare attackers step while no opponent's item is on the stack (#7111
+// and #7166, ADR 0009's amendments of 2026-12-21 and 2026-12-22): what
+// they save is a blocked or blocking creature, and blockers are not
+// declared yet. Pump stays: power and toughness before blocks change the
+// blocks.
 const beforeBlocksIdle = game.AnswerSacOutlet | game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent
 
 // targetOnYou is what an item that targets you threatens (Q4 (a)):
@@ -625,7 +627,13 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			// protect, prevent) wait for declare blockers, which matches
 			// them once a creature is blocked or blocking (CR 509.2). A
 			// pump and a combat grant still change the blocks.
-			if len(stackEntries(g)) == 0 {
+			//
+			// The same holds with only the seat's own items on the stack
+			// (#7166): its own items never threaten it, so its own
+			// attack trigger is no more a danger than an empty stack.
+			// readStack runs first and sets oppItem; an opponent's item
+			// still matches the four kinds here, whatever it does.
+			if !w.oppItem {
 				w.matched &^= beforeBlocksIdle
 			}
 		}

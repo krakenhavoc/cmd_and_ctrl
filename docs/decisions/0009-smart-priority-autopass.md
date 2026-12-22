@@ -2208,6 +2208,33 @@ without the change; `TestAnswersNowCombatTargetNotBeforeBlocks` and the
 "another player's fight" case pin what stays. The smart-pass agreement
 fixture holds no such frame and is unchanged.
 
+### Amendment of 2026-12-22 (#7166): saving rows also wait for blocks under your own items
+
+**Problem.** The #7111 amendment above tests for an empty stack. With
+the viewer's own attack trigger on the stack (Clavileño, Hellrider,
+Legion Warboss), the saving kinds still matched in declare attackers, so
+each of the viewer's attack triggers stopped them once more for a
+sacrifice outlet or a protect row before anything could be blocked. In
+the passaudit6 games (216 games, develop `5a79ba555` plus `feat/pass6-1`
+and `feat/passtrig1-1`) that was 81 matched stops where the heuristic did
+nothing (Viscera Seer 30, Aethergeode Miner 20, Riot Control 9,
+Whisperwood Elemental 8).
+
+**Decision.** The test is "no opponent's item on the stack" (`oppItem`,
+which `readStack` sets before `readCombat` runs) instead of "an empty
+stack". The viewer's own items never threaten the viewer (the stack
+reading's rule since #4734), so an own trigger is no more a danger before
+blocks than an empty stack. An opponent's item on the stack still matches
+the four kinds in declare attackers, whatever it does, as #7111 kept.
+Everything else #7111 left unchanged stays unchanged. A play an own
+trigger changes still matches through its own clause (#6523, #6999).
+
+**Tests.** Three `TestAnswersNowByKind` cases (your own attack trigger,
+your own trigger aimed at your attacker, an attack on you with your own
+trigger on the stack) fail without the change; "your own trigger over an
+opponent's" pins that an opponent's item still matches. The smart-pass
+agreement fixture holds no such frame.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
