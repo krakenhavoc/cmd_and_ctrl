@@ -453,6 +453,8 @@ func TestAutoAnswerIgnoresAnUnknownAnswer(t *testing.T) {
 	g := newActiveGame(t)
 	var drew bool
 	tax := queueTestTax(t, g, g.Seats[0].ID, g.Seats[1].ID, &drew)
+	// The payer can pay: a tax they can't is declined with no rule (#6804).
+	g.Seats[0].ManaPool.AddMana(ManaToken{Color: "C"})
 	g.Seats[0].AutoAnswers = map[string]AutoAnswer{tax.AutoAnswerKey: "sometimes"}
 	if _, _, ok := g.NextAutoAnswer(); ok {
 		t.Error("an unknown answer was acted on")

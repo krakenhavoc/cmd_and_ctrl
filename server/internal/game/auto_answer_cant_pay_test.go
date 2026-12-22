@@ -119,6 +119,10 @@ func TestAnUnpayablePayUnlessCountsWhatThePlayerCouldMake(t *testing.T) {
 			forest(g, p)
 			p.ManaPool.AddMana(ManaToken{Color: "G"})
 		}, false},
+		{"two of the same mana floating, held as one run", "{2}", func(_ *Game, p *Player) {
+			p.ManaPool.AddMana(ManaToken{Color: "C"})
+			p.ManaPool.AddMana(ManaToken{Color: "C"})
+		}, false},
 		{"enough mana of the wrong colour", "{U}", forest, false},
 		{"restricted mana floating", "{1}", func(_ *Game, p *Player) {
 			p.ManaPool.AddMana(ManaToken{Color: "C", Restrictions: []string{ManaRestrictCast}})

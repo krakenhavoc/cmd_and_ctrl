@@ -66,11 +66,13 @@ func (g *Game) provablyShortOfManaLocked(p *Player, cost ParsedCost) bool {
 		return false
 	}
 	need := cost.totalManaWithX(0)
-	if len(p.ManaPool) >= need {
+	// Total, not len: the pool holds equal mana as one counted run.
+	floating := p.ManaPool.Total()
+	if floating >= need {
 		return false
 	}
 	most, known := g.possibleManaLocked(p)
-	return known && len(p.ManaPool)+most < need
+	return known && floating+most < need
 }
 
 // possibleManaLocked is the most mana p's untapped sources could add, and
