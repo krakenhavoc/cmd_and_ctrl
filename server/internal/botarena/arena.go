@@ -2232,6 +2232,22 @@ const VariantNoReturnedCards = "noreturnedcards"
 
 // NoReturnedCardsContestant is an arena name only.
 const NoReturnedCardsContestant = string(tiers.Heuristic) + "-" + VariantNoReturnedCards
+// VariantClockFlat is today's heuristic with a commander's removal capped
+// at its tax until its next hit kills, as before #6719
+// (Config.PriceCommanderClock false), seated as `heuristic-clockflat`.
+const VariantClockFlat = "clockflat"
+
+// ClockFlatContestant is an arena name only.
+const ClockFlatContestant = string(tiers.Heuristic) + "-" + VariantClockFlat
+
+// VariantTokenEngineFlat is today's heuristic with an opposing token maker
+// about to kill the bot priced as its body, as before #6719
+// (Config.PriceLethalTokenEngine false), seated as
+// `heuristic-tokenengineflat`.
+const VariantTokenEngineFlat = "tokenengineflat"
+
+// TokenEngineFlatContestant is an arena name only.
+const TokenEngineFlatContestant = string(tiers.Heuristic) + "-" + VariantTokenEngineFlat
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -4216,6 +4232,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantManifestDiscards}, nil
 	case NoReturnedCardsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoReturnedCards}, nil
+	case ClockFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClockFlat}, nil
+	case TokenEngineFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTokenEngineFlat}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -5148,6 +5168,9 @@ func knownVariant(v string) bool {
 		return true
 	case VariantManifestDiscards:
 	case VariantNoReturnedCards:
+	case VariantClockFlat:
+		return true
+	case VariantTokenEngineFlat:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -7256,6 +7279,13 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoReturnedCards:
 		h := heuristic.DefaultConfig()
 		h.PriceReturnedCards = false
+	case VariantClockFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceCommanderClock = false
+		opt.Heuristic = &h
+	case VariantTokenEngineFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceLethalTokenEngine = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

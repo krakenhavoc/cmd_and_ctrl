@@ -106,11 +106,7 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if p <= 0 {
 		return false
 	}
-	limit := 21
-	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
-		limit = s.CommanderDamage
-	}
-	if st.seat.CommanderDamage[c.InstanceID]+p >= limit {
+	if st.seat.CommanderDamage[c.InstanceID]+p >= st.commanderDamageLimit() {
 		return true
 	}
 	// #6771: a hit for the bot's whole life total kills it as surely
@@ -178,11 +174,17 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 	base := full
 	if !lethal {
 		// #2679: a commander comes back from the command zone.
-		base = st.commanderRemovalValue(cfg, c, full)
+		// #6719 (commander_clock.go): the less so, the nearer it is to
+		// killing the bot.
+		base = st.clockedRemovalValue(cfg, c, st.commanderRemovalValue(cfg, c, full), full)
 	}
 	v := base * cfg.RemovalConfidence * st.removalBoost(cfg, c)
 	if lethal {
 		v = max(v, cfg.LethalClockFloor)
+	}
+	if st.tokenEngineLethal(cfg, c) {
+		// #6719 (token_engine_lethal.go): Krenko beside Purphoros.
+		v = max(v, tokenEngineFloor*cfg.LethalClockFloor)
 	}
 	return v
 }

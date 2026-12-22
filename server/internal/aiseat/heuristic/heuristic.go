@@ -621,6 +621,16 @@ type Config struct {
 	// (returned_card.go, #6699). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noreturnedcards`.
 	PriceReturnedCards bool
+	// PriceCommanderClock prices an opposing commander's removal, and what
+	// shields it, by the hits it needs to kill the bot by commander damage
+	// (commander_clock.go, #6719). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-clockflat`.
+	PriceCommanderClock bool
+	// PriceLethalTokenEngine prices an opposing token maker whose next
+	// activation kills the bot through creature-enter damage as what kills it
+	// (token_engine_lethal.go, #6719). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-tokenengineflat`.
+	PriceLethalTokenEngine bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4759,6 +4769,12 @@ func DefaultConfig() Config {
 		ManifestKeepsCreature: true,
 		// #6699: a graveyard return is priced by what the card does.
 		PriceReturnedCards: true,
+		// #6719: a commander two or three hits from killing the bot is priced
+		// nearer its full value.
+		PriceCommanderClock: true,
+		// #6719: Krenko beside Purphoros at 6 life is priced at LethalClockFloor
+		// or more.
+		PriceLethalTokenEngine: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5607,6 +5623,8 @@ func BaselineConfig() Config {
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false
+	c.PriceCommanderClock = false
+	c.PriceLethalTokenEngine = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

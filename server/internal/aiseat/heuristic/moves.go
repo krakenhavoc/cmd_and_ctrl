@@ -1856,6 +1856,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.attackTaxRelief(cfg, c)
 		// #7073 (opponent_amps.go): the damage an amplifier adds.
 		base += st.opponentAmpThreat(cfg, c)
+		// #6719 (commander_clock.go): what shields a clocked commander.
+		base += st.clockShield(cfg, c)
 		if cfg.PriceSagaChapters {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)

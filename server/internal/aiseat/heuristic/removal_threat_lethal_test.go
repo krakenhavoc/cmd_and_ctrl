@@ -54,8 +54,9 @@ func TestRemovalGoesAtACommanderOneHitFromLethal(t *testing.T) {
 		t.Errorf("with RemovalByThreat off the heuristic removed the commander too; the test no longer shows the difference")
 	}
 
-	// At 10 commander damage the next hit does not kill: the cap stands.
-	me.CommanderDamage = map[string]int{cmdr.InstanceID: 10}
+	// At 5 commander damage it is four hits away, past the clock
+	// commander_clock.go prices (#6719): the cap stands.
+	me.CommanderDamage = map[string]int{cmdr.InstanceID: 5}
 	v.Seats[0] = me
 	in = input(0, v, passMove(0),
 		castMove(t, 0, cardID(20), "Murder the commander", cardTarget(cmdr.InstanceID)),
@@ -67,7 +68,7 @@ func TestRemovalGoesAtACommanderOneHitFromLethal(t *testing.T) {
 	on := rankValue(t, heuristic.NewWithConfig(flat), in, "Murder the commander")
 	off := rankValue(t, noRemovalThreat(), in, "Murder the commander")
 	if on > off+1e-9 {
-		t.Errorf("at 10 commander damage removing the commander priced %.3f, want no more than %.3f", on, off)
+		t.Errorf("at 5 commander damage removing the commander priced %.3f, want no more than %.3f", on, off)
 	}
 }
 
