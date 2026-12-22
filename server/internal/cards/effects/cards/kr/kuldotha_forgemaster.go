@@ -25,7 +25,9 @@ import (
 // sickness applies (CR 302.6).
 //
 // The search is the shared library search straight onto the
-// battlefield; the searcher picks the artifact.
+// battlefield; the searcher picks the artifact. The row declares it as
+// one tutor that goes onto the battlefield (#6665), which the bot prices
+// above a tutor to hand.
 //
 // No simplification. Declared skipped on #387 until #747 gave the cost
 // a shape.
@@ -36,7 +38,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice three artifacts: Search your library for an artifact card, put it onto the battlefield, then shuffle.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1, TutorsOntoBattlefield: 1},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeN(3, "three artifacts", effects.Artifact())),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

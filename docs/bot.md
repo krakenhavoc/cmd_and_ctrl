@@ -2913,6 +2913,32 @@ left out: declared creature tokens are priced at the flat `TokenWeight`,
 which knows no power or toughness, so three 2/2 Spiders priced below the
 2/2 Doll they replace.
 
+Marshland Bloodcaster's "{1}{B}, {T}: Rather than pay the mana cost of
+the next spell you cast this turn, you may pay life equal to that
+spell's mana value" declares `next_spell_for_life` (#6665). Under
+`PriceNextSpellLife` (`next_spell_life.go`) it is worth the best card
+in hand the bot can cast in this window and could not pay for with the
+mana left after the row: `NextSpellLifeShare` (0.5) of that card's worth
+(a permanent's board value, a spell's `SpellPerMana` per mana value),
+less the life, and never past `LifeFloor`. With no such card it is below
+passing. `heuristic-nonextlife` seats today's heuristic without it. On
+the OTC precon table (12 games, seeds 148100–148111) the row was taken
+twice in 1 of 4 seat-games, each time followed by a cast paid in life
+(Olivia, Opulent Outlaw for 4, Orochi Soul-Reaver for 6), against 0 of
+85 windows with the switch off.
+
+Kuldotha Forgemaster's "{T}, Sacrifice three artifacts: Search your
+library for an artifact card, put it onto the battlefield" declares
+`tutors: 1, tutors_onto_battlefield: 1` (#6665). A tutor to hand (1.8)
+did not pay for the tapped 3/5 and three Treasures. Under
+`PriceBattlefieldTutors` each card searched out onto the battlefield is
+worth `BattlefieldTutorWeight` (1.0) more hands than one to hand, the
+cast it skips, so three spare Treasures buy the search and three 4/4
+artifact creatures do not. Only the Forgemaster declares it so far; the
+other onto-the-battlefield searches (Soul of Mirrodin, Yisan, Sisay)
+still declare a plain `tutors`. `heuristic-nofieldtutors` seats today's
+heuristic without it.
+
 Ghostly Pilferer's "Discard a card: This creature can't be blocked this
 turn" also declares what it gives its source (`pump` with
 `cant_be_blocked`), and under `PriceSelfEvasion` (`self_evasion.go`,

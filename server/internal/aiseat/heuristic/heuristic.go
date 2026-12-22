@@ -1173,6 +1173,25 @@ type Config struct {
 	// opponent with a card in hand (#6665, opponent_discard.go). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noengines8`.
 	PriceOpponentDiscards bool
+	// PriceNextSpellLife prices a row that lets the bot pay life rather
+	// than the mana cost of its next spell this turn
+	// (`next_spell_for_life`, #6665, next_spell_life.go: Marshland
+	// Bloodcaster) by the best card in hand it lets the bot cast now and
+	// could not otherwise, at NextSpellLifeShare of its worth, less the
+	// life. Off, the arena's `heuristic-nonextlife`, the row keeps the
+	// flat ActivateBase.
+	PriceNextSpellLife bool
+	// PriceBattlefieldTutors adds BattlefieldTutorWeight hands for each
+	// card a purpose searches out onto the battlefield rather than into
+	// the hand (`tutors_onto_battlefield`, #6665: Kuldotha Forgemaster),
+	// the cast it skips. Off, the arena's `heuristic-nofieldtutors`, such
+	// a card is priced as a tutor to hand.
+	PriceBattlefieldTutors bool
+	// BattlefieldTutorWeight is that extra, in hands (purpose.go).
+	BattlefieldTutorWeight float64
+	// NextSpellLifeShare is the share of a card's worth that casting it
+	// this turn, for life, is worth (next_spell_life.go).
+	NextSpellLifeShare float64
 	// PriceTeamPumps prices an activated row of the bot's own that
 	// declares a team pump until end of turn (Purpose.TeamPump, #4320,
 	// team_pump.go): Purphoros, God of the Forge's "{2}{R}: Creatures you
@@ -3485,7 +3504,11 @@ func DefaultConfig() Config {
 		// #6809: Aftermath Analyst's lands, counted in the graveyard.
 		PriceGraveyardLands: true,
 		// #6665: Tinybones' discard.
-		PriceOpponentDiscards: true,
+		PriceOpponentDiscards:  true,
+		PriceNextSpellLife:     true,
+		PriceBattlefieldTutors: true,
+		BattlefieldTutorWeight: 1.0,
+		NextSpellLifeShare:     0.5,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
@@ -4385,6 +4408,10 @@ func BaselineConfig() Config {
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false
+	c.PriceNextSpellLife = false
+	c.PriceBattlefieldTutors = false
+	c.BattlefieldTutorWeight = 0
+	c.NextSpellLifeShare = 0
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false

@@ -29,6 +29,7 @@ import (
 //
 //   - a negative amount;
 //   - more LandsUntapped than Lands (ADR 0136 §2);
+//   - TutorsOntoBattlefield below zero or more than Tutors (#6665);
 //   - ControllerLosesLife anywhere but an any-player activated row,
 //     where the activator and the controller differ (ADR 0106);
 //   - DeathPayoff anywhere but a triggered row;
@@ -78,6 +79,8 @@ import (
 //     controller's own (#6809);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
+//   - NextSpellForLife anywhere but an activated row of the
+//     controller's own (#6665);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693), and TeamBaseXHand without it
 //     (#6665);
@@ -190,6 +193,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter {
 		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power or creatures_with_plus_one_counter (#6593, #6790, #6655)")
 	}
+	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
+		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
+	}
 	if p.LandsUntapped > p.Lands {
 		fail("says more lands enter untapped (LandsUntapped) than it puts onto the battlefield (Lands) (ADR 0136 §2)")
 	}
@@ -257,6 +263,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.EachOpponentDiscards < 0 || (p.EachOpponentDiscards != 0 && slot != PurposeOnActivated) {
 		fail("sets EachOpponentDiscards off an activated row of its controller's own, or below zero — it is what the activator's opponents discard (#6665)")
+	}
+	if p.NextSpellForLife && slot != PurposeOnActivated {
+		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")
 	}
 	switch p.ReturnsSource {
 	case "":

@@ -738,6 +738,24 @@ const VariantNoAdapt = "noadapt"
 // NoAdaptContestant is an arena name only.
 const NoAdaptContestant = string(tiers.Heuristic) + "-" + VariantNoAdapt
 
+// VariantNoNextLife prices a row that lets the next spell be paid in life
+// at the flat activation price, as before #6665's Marshland Bloodcaster
+// half (Config.PriceNextSpellLife false), seated as
+// `heuristic-nonextlife`.
+const VariantNoNextLife = "nonextlife"
+
+// NoNextLifeContestant is an arena name only.
+const NoNextLifeContestant = string(tiers.Heuristic) + "-" + VariantNoNextLife
+
+// VariantNoFieldTutors prices a card searched out onto the battlefield as
+// one searched out to hand, as before #6665's Kuldotha Forgemaster half
+// (Config.PriceBattlefieldTutors false), seated as
+// `heuristic-nofieldtutors`.
+const VariantNoFieldTutors = "nofieldtutors"
+
+// NoFieldTutorsContestant is an arena name only.
+const NoFieldTutorsContestant = string(tiers.Heuristic) + "-" + VariantNoFieldTutors
+
 // VariantNoStackRemoval reads only declared damage and exiles on the
 // stack as removal on removal (Config.PriceStackRemoval false), seated
 // as `heuristic-nostackremoval` (#3615).
@@ -2960,6 +2978,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPassingKeep}, nil
 	case NoAdaptContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAdapt}, nil
+	case NoNextLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNextLife}, nil
+	case NoFieldTutorsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFieldTutors}, nil
 	case NoFreeChoiceValueContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
 	case NoMassReturnsContestant:
@@ -3790,6 +3812,10 @@ func knownVariant(v string) bool {
 	case VariantNoPassingKeep:
 		return true
 	case VariantNoAdapt:
+		return true
+	case VariantNoNextLife:
+		return true
+	case VariantNoFieldTutors:
 		return true
 	case VariantNoSurveil:
 		return true
@@ -4768,6 +4794,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoAdapt:
 		h := heuristic.DefaultConfig()
 		h.PriceAdapt = false
+		opt.Heuristic = &h
+	case VariantNoNextLife:
+		h := heuristic.DefaultConfig()
+		h.PriceNextSpellLife = false
+		opt.Heuristic = &h
+	case VariantNoFieldTutors:
+		h := heuristic.DefaultConfig()
+		h.PriceBattlefieldTutors = false
 		opt.Heuristic = &h
 	case VariantNoFreeChoiceValue:
 		h := heuristic.DefaultConfig()
