@@ -321,8 +321,16 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 			alone++
 		}
 	}
+	fodderOnly := false
 	if dp.kills <= alone {
-		return aiseat.Decision{}, false
+		// #6724 (Config.DrainBeforeSwing): a kill the swing would also
+		// make is taken by the fodder's deaths before combat.
+		fp, ok := p.fodderDrainKill(st, moves, b, alone)
+		if !ok {
+			return aiseat.Decision{}, false
+		}
+		each, target = drainOut(fodderBodies(b.drainBodies))
+		dp, fodderOnly = fp, true
 	}
 	byID := map[string]*drainBody{}
 	for i := range b.drainBodies {
@@ -349,6 +357,9 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 			continue
 		}
 		r := d.deathRank()
+		if fodderOnly && r != 0 {
+			continue
+		}
 		if best < 0 || r < bestRank || (r == bestRank && d.value < bestValue) {
 			best, bestRank, bestValue = i, r, d.value
 		}
@@ -366,6 +377,67 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 		Index:  best,
 		Reason: fmt.Sprintf("drain kill: sacrifice for the death triggers (%d each, %d targeted) kills %d, %s first", each, target, dp.kills, name),
 	}, true
+}
+
+// fodderBodies is bodies with only the fodder dying in the count:
+// every creature with no drain row, no death-trigger doubler, no outlet
+// and not the commander (deathRank 0). The rest stay on the battlefield,
+// their rows still draining.
+func fodderBodies(bodies []drainBody) []drainBody {
+	out := slices.Clone(bodies)
+	for i := range out {
+		if out[i].deathRank() != 0 {
+			out[i].creature = false
+		}
+	}
+	return out
+}
+
+// fodderDrainKill is Config.DrainBeforeSwing (#6724's judged18 window
+// judged-b915aa92-1464-s1). drainSacrifice starts a drain kill only when
+// it ends more seats than the attack alone. When both end the same seats
+// the bot passed to combat: there Warren Soultrader, Syr Konrad and
+// Falkenrath Noble drained a seat at 6 out with three fodder deaths
+// (Phyrexian Wurm, Plague Belcher, Burnished Hart), and the bot swung
+// instead, a kill blocks, a fog or a flash blocker can still stop. The
+// drain before combat is certain and costs only the fodder; the payoffs,
+// the commander and the outlet stay to swing. So with the switch on,
+// a drain from the fodder's deaths alone that kills at least one seat
+// and at least as many as the attack alone starts too, when the
+// outlet's life cost for every fodder death leaves the bot alive.
+func (p *Policy) fodderDrainKill(st *state, moves []legal.Move, b lethalBoard, alone int) (lethalPlan, bool) {
+	if !p.cfg.DrainBeforeSwing || !b.precomb {
+		return lethalPlan{}, false
+	}
+	fodder := fodderBodies(b.drainBodies)
+	each, target := drainOut(fodder)
+	if each+target <= 0 {
+		return lethalPlan{}, false
+	}
+	dp := drainKills(b.opps, func(*SeatEval) int { return 0 }, each, target)
+	if dp.kills == 0 || dp.kills < alone {
+		return lethalPlan{}, false
+	}
+	deaths := 0
+	for i := range fodder {
+		if fodder[i].creature && !fodder[i].outlet {
+			deaths++
+		}
+	}
+	life := 0
+	for i := range moves {
+		src, _, ok := st.freeOutletSacrifice(moves[i])
+		if !ok {
+			continue
+		}
+		if r := rowAt(src, decode[activateParams](moves[i].Params).AbilityIndex); r != nil {
+			life = max(life, r.LifeCost)
+		}
+	}
+	if st.myEval == nil || life*deaths >= st.myEval.Life {
+		return lethalPlan{}, false
+	}
+	return dp, true
 }
 
 // drainsWithout reports whether a death_payoff row that sees the death

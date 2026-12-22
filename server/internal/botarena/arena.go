@@ -427,6 +427,14 @@ const VariantNoOthersOnly = "noothersonly"
 // NoOthersOnlyContestant is an arena name only.
 const NoOthersOnlyContestant = string(tiers.Heuristic) + "-" + VariantNoOthersOnly
 
+// VariantSwingBeforeDrain starts a drain kill only when it ends more
+// seats than the all-in swing alone, as before #6724's judged18 window
+// (Config.DrainBeforeSwing false), seated as `heuristic-swingbeforedrain`.
+const VariantSwingBeforeDrain = "swingbeforedrain"
+
+// SwingBeforeDrainContestant is an arena name only.
+const SwingBeforeDrainContestant = string(tiers.Heuristic) + "-" + VariantSwingBeforeDrain
+
 // VariantNoDestroyIndestructible prices a destroy trigger's or row's pick
 // of an indestructible permanent as removal, as before #6699
 // (Config.PriceDestroyIndestructible false), seated as
@@ -2997,6 +3005,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBeneficialPicks}, nil
 	case NoOthersOnlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOthersOnly}, nil
+	case SwingBeforeDrainContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSwingBeforeDrain}, nil
 	case NoDestroyIndestructibleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDestroyIndestructible}, nil
 	case NoKillDrainsContestant:
@@ -3794,7 +3804,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDiscardSources:
 		return true
-	case VariantNoOthersOnly:
+	case VariantNoOthersOnly, VariantSwingBeforeDrain:
 		return true
 	case VariantPinned:
 		return true
@@ -4800,6 +4810,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoOthersOnly:
 		h := heuristic.DefaultConfig()
 		h.DrainOthersOnly = false
+		opt.Heuristic = &h
+	case VariantSwingBeforeDrain:
+		h := heuristic.DefaultConfig()
+		h.DrainBeforeSwing = false
 		opt.Heuristic = &h
 	case VariantNoDestroyIndestructible:
 		h := heuristic.DefaultConfig()
