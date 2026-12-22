@@ -35,10 +35,16 @@ func init() {
 		Name:            "Drana, Liberator of Malakir",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "first strike"},
-		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer("Drana — a +1/+1 counter on each attacking creature you control", func(g *game.Game, item *game.StackItem) error {
-				return effects.B13PutCounterOnEach(effects.NewContext(g, item), effects.B13AttackingCreaturesYouControl(g, item.Controller))
-			}),
-		},
+		Triggered:       []game.TriggeredAbility{dranaHit()},
 	})
+}
+
+// dranaHit is Drana's trigger, declared (#6724): one firing puts a
+// +1/+1 counter on each attacking creature its controller controls.
+func dranaHit() game.TriggeredAbility {
+	t := effects.WheneverThisDealsCombatDamageToAPlayer("Drana — a +1/+1 counter on each attacking creature you control", func(g *game.Game, item *game.StackItem) error {
+		return effects.B13PutCounterOnEach(effects.NewContext(g, item), effects.B13AttackingCreaturesYouControl(g, item.Controller))
+	})
+	t.Purpose = game.Purpose{Fires: game.FiresCombatDamageToPlayer, AttackerCounters: 1}
+	return t
 }
