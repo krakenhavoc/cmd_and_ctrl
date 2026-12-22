@@ -571,6 +571,14 @@ const VariantFogIgnoresCantCast = "fogignorescantcast"
 // FogIgnoresCantCastContestant is an arena name only.
 const FogIgnoresCantCastContestant = string(tiers.Heuristic) + "-" + VariantFogIgnoresCantCast
 
+// VariantRegoad prices a goad at a creature the bot already goaded at
+// the creature's body, as before #3615 judged25's Config.GoadSkipsGoaded,
+// seated as `heuristic-regoad`.
+const VariantRegoad = "regoad"
+
+// RegoadContestant is an arena name only.
+const RegoadContestant = string(tiers.Heuristic) + "-" + VariantRegoad
+
 // VariantExilePutFlat prices a pick that puts an own exiled card onto
 // the battlefield (Winter, Cynical Opportunist) at choose_cards' flat
 // price, as before #3615 judged21's Config.PriceExilePuts, seated as
@@ -3395,6 +3403,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
 	case FogIgnoresCantCastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFogIgnoresCantCast}, nil
+	case RegoadContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRegoad}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4208,7 +4218,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFogIgnoresCantCast:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFogIgnoresCantCast, VariantRegoad:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6338,6 +6348,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFogIgnoresCantCast:
 		h := heuristic.DefaultConfig()
 		h.HeldFogReadsCantCast = false
+		opt.Heuristic = &h
+	case VariantRegoad:
+		h := heuristic.DefaultConfig()
+		h.GoadSkipsGoaded = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

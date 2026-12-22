@@ -519,6 +519,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// judged25: a goad at a creature the bot already goaded does
+		// nothing (goad_regoad.go).
+		if p.cfg.GoadSkipsGoaded && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && goadOnlyLabel(row.Label) {
+				rowTargets = st.dropRegoads(rowTargets)
+			}
+		}
 		// #6715, #6763: "+X/+X or -X/-X" prices an opposing creature
 		// only when -X/-X kills it (target_outcomes.go).
 		if p.cfg.PriceTargetOutcomes && !across && src != nil {

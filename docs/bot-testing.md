@@ -11088,3 +11088,22 @@ The games cannot tell the fix from noise: the window needs Dromoka
 attacking a seat that holds a Fog. It is kept because it removes a clearly
 wrong decision, one that lost the game, with no regression in the suite or
 the games.
+
+### A second goad by the bot (#7253)
+
+`Config.GoadSkipsGoaded` (`goad_regoad.go`) prices a goad at a creature
+the bot has already goaded at nothing. Off, as the arena's
+`heuristic-regoad`, Laurine, the Diversion paid {2} and a Mercenary to goad
+Nelly Borca a second time (`judged-7dd0826f-3023-s1`; judged23's
+`judged-061a0ad8-2520-s2` is the same window on a Blood). The judged25
+window passes and leaves `known-misses.txt`, and no other suite position
+changes (1296 of 1509). `TestTheBotDoesNotGoadACreatureItAlreadyGoaded`
+fails with the switch off.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-regoad`, otc-most-wanted (Laurine) with mkc-blame-game, dimir-ninjas and lcc-ahoy-mateys, alternate chairs, both seatings, rotated | 266000–266015 | 32 | 17 / 15, 53.1% (36.4–69.1), Elo +22; pairs 1 / 0 / 15 split |
+| `boteval strength --tables precon` against the pin, with both judged25 switches | 267000–267003 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44; every game the same winner on the same turn as develop |
+
+The games cannot tell it from noise: Laurine is in one precon. It is kept
+because it removes a clearly wrong decision with no regression.

@@ -8051,6 +8051,16 @@ died, where Zinnia on the Ur-Dragon left it on 3.
 `heuristic-fogignorescantcast` turns it off; `BaselineConfig()` leaves it
 off.
 
+`Config.GoadSkipsGoaded` (on, `goad_regoad.go`, #7253): a goad at a
+creature the bot has already goaded is worth nothing. Goad lasts until the
+goading player's next turn, so the second goad ends with the first and adds
+no attack. A goad-only row ("Goad target creature.", Laurine, the
+Diversion) drops such a pick, and a goad trigger prices it at nothing. A
+creature goaded only by another seat keeps its price: the bot's goad adds
+the bot to the seats it must not attack. Without it Laurine paid {2} and a
+sacrifice to goad Nelly Borca again. `heuristic-regoad` turns it off;
+`BaselineConfig()` leaves it off.
+
 ### A double striker's two hits in a block (#3615 blocks1, S75)
 
 `decideBlock` read the damage coming at the bot as each attacker's

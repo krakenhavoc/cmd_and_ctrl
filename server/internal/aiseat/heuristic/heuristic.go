@@ -3484,6 +3484,12 @@ type Config struct {
 	// bot blocked nothing and took 33 at 26 life. Off (the baseline and
 	// the arena's `heuristic-fogignorescantcast`) the stamp is not read.
 	HeldFogReadsCantCast bool
+	// GoadSkipsGoaded prices a goad at a creature the bot has already
+	// goaded at nothing: the second goad ends when the first does and
+	// adds no attack (goad_regoad.go, #3615 judged25). Laurine paid {2}
+	// and a sacrifice to goad Nelly Borca again. Off (the baseline and the
+	// arena's `heuristic-regoad`) the pick keeps its body price.
+	GoadSkipsGoaded bool
 	// BlockDoubleStrike counts a double striker's two hits in the damage
 	// a block reads as coming at the bot and as saved (block_double_strike.go,
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
@@ -4503,6 +4509,8 @@ func DefaultConfig() Config {
 		BlockHeldFog: true,
 		// judged25: a Fog the table stops casting is no Fog.
 		HeldFogReadsCantCast: true,
+		// judged25: no second goad by the bot on one creature.
+		GoadSkipsGoaded: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
 		// #7142: toxic poison, and a kill with damage to spare.
@@ -4736,6 +4744,7 @@ func BaselineConfig() Config {
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
 	c.HeldFogReadsCantCast = false
+	c.GoadSkipsGoaded = false
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
 	c.BlockSpareKill = false
