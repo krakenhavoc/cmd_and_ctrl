@@ -1128,7 +1128,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if p.searchDecks(st, ps) {
 			return suicideValue, "cast declined: its search and landfall empty the library"
 		}
-		v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+		// #7155: an announced mode that pumps the team is worth what the
+		// pump does now, in place of the proxy (mode_team_pump.go).
+		if mv, ok := p.modeTeamPumpCastValue(st, card, cp); ok {
+			v += mv
+			reason = "cast team pump"
+		} else {
+			v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+		}
 		// #6594: a team pump on the card is worth the attack it makes
 		// this turn, and the kill (finisher.go).
 		finisherV, finisherWhy := p.finisherCastValue(st, card)
@@ -1194,7 +1201,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		switch {
 		case card.Unimplemented:
 			reason = "cast (unimplemented)"
-		case reason == "cast mana source":
+		case reason == "cast mana source", reason == "cast team pump":
 		case isCreature(card) || isPermanentSpell(card):
 			reason = "cast permanent"
 		case p.cfg.PriceSweeps && len(ps.sweeps) > 0:

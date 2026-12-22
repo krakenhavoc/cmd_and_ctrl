@@ -709,6 +709,13 @@ type Purpose struct {
 	// stay, but the bot reads them for the swing they join. Empty is
 	// every creature.
 	TeamPumpSubtype string
+	// TeamPumpExceptSubtype limits TeamPump to the creatures its
+	// controller controls WITHOUT this creature subtype (#7155): Return
+	// of the Wildspeaker's "Non-Human creatures you control get +3/+3
+	// until end of turn" is TeamPump {Power: 3, Toughness: 3} with
+	// "Human". Empty is every creature. Refused without a TeamPump, and
+	// beside a TeamPumpSubtype.
+	TeamPumpExceptSubtype string
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has

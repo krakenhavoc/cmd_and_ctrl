@@ -373,6 +373,10 @@ type PurposeView struct {
 	// TeamPumpSubtype: TeamPump reaches only the creatures with this
 	// creature subtype (#6723): Edgar Markov's attack trigger "Vampire".
 	TeamPumpSubtype string `json:"team_pump_subtype,omitempty"`
+	// TeamPumpExceptSubtype: TeamPump reaches only the creatures
+	// WITHOUT this creature subtype (#7155, Return of the Wildspeaker's
+	// non-Humans).
+	TeamPumpExceptSubtype string `json:"team_pump_except_subtype,omitempty"`
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
@@ -967,6 +971,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.TeamPumpPerCreature = p.TeamPumpPerCreature
 		v.TeamPumpMinPower = p.TeamPumpMinPower
 		v.TeamPumpSubtype = p.TeamPumpSubtype
+		v.TeamPumpExceptSubtype = p.TeamPumpExceptSubtype
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{

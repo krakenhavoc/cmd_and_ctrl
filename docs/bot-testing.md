@@ -10186,3 +10186,39 @@ refresh made `judged-199558c5-1241-s3` a new miss.
 Test data only, so no game plays differently. Strength suite on develop
 `2fa3864fc` (roll-up 22): 1017 of 1143 against develop's 1016, the pin 477
 on both, no new miss.
+## A spell mode's team pump (#7155, rows3)
+
+`Config.PriceModeTeamPumps` (`mode_team_pump.go`, `heuristic-modepumpflat`
+without it). Return of the Wildspeaker's second mode now declares
+`team_pump` +3/+3 with `team_pump_except_subtype` `Human`, and a cast of
+that mode alone is priced as an activated team pump is, in place of the
+mana-value proxy (1.80). The position is `judged-f4529dcd-1597-s2`: the
+issue's game `4797f0f7`, seat 2, seq 1597, replayed on develop `5a79ba555`
+(game ids are random per run): its own main phase, Kodama's Reach on the
+stack, no creature, and the bot cast the pump. Develop and the pin miss
+it. The frozen view carries the new declaration on the card's pump mode,
+added as the server now sends it.
+
+Measured 2026-12-22 UTC on develop `5a79ba555` plus the change, curated
+table A (mono-red-aggro, simic-ramp, esper-control,
+mono-black-aristocrats) unless noted, decks from the `work/s82-cards` dump
+with its 35 `reversible_card` printings flattened, lockstep, rotation,
+turn budget 60, `--block-grace 0`, Wilson 95% intervals, no stalls:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head against `heuristic-modepumpflat`, both seatings | 151000–151047 | 96 | 49 / 47, 51.0% (41.2–60.8), Elo +7 | 4 / 3, 41 split |
+| `boteval strength --seeds 8` against the pin, curated tables | 152000–152007 | 48 | 34 / 14, 70.8% (56.8–81.8), Elo +154 | 13 / 3, 8 mirror |
+| the same, develop's binary | 152000–152007 | 48 | 34 / 14: every game the same winner, five a turn or more apart | 13 / 3, 8 mirror |
+| strength suite | | 1,234 positions | 1081 (develop 1080 of the other 1,233); the new position passes, no new miss; pin 489 | |
+
+All-heuristic self-play on table A, seeds 150000–150023 (24 games,
+decision logs): develop cast the pump mode in 4 windows, the four of the
+issue's table (no creature; an opponent's main over a tapped Wurmcoil;
+a lone Hydroid Krasis; 16 creatures before a wide attack). With the
+change the first three pass (two hold Pull from Tomorrow for the end
+step, X=9 and X=5), and the pump was cast twice, both on a 16-creature
+board: once after blocks (+43.29) and once before combat for the kill
+(+23.80). The head to head is noise, as a card in one deck of four
+makes it; the switch is kept for the wrong casts it removes, with no
+regression in games or the suite.
