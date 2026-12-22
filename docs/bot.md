@@ -2125,7 +2125,8 @@ power rule moves a pair when the counter or pump lands only on its own
 source and the other trigger reads only its own source's power, from a
 different source (Valgavoth's counter and Gleeful Arsonist's damage,
 Marauding Raptor's +2/+0 and Apex Altisaur's fight): either order does
-the same there. A counter on "it", the creature that entered, or a team
+the same there; "tokens equal to this creature's power" (Jacked Rabbit)
+is such a read too (#7158). A counter on "it", the creature that entered, or a team
 pump still goes first (#7045). A mill or a
 sacrifice (an annihilator, an edict) resolves before what counts the
 cards or card types in a graveyard (Annihilator before Altar of the
