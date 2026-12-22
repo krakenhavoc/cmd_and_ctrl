@@ -463,6 +463,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if hv, ok := p.equipHasteValue(st, src, cp); ok {
 				return hv, "equip haste onto a fresh attacker"
 			}
+		}
 		if !across && p.clampOntoFodder(st, src, cp) {
 			return clampFodderValue, "equip onto the creature a sacrifice takes next"
 		}

@@ -2127,6 +2127,7 @@ const VariantWalkerLandsFlat = "walkerlandsflat"
 
 // WalkerLandsFlatContestant is an arena name only.
 const WalkerLandsFlatContestant = string(tiers.Heuristic) + "-" + VariantWalkerLandsFlat
+
 // VariantClampTempKept is today's heuristic charging a clamped creature
 // for the keywords it has only until end of turn, as before #7243
 // (Config.ClampDropsTemporary false), seated as `heuristic-clamptempkept`.
@@ -5035,6 +5036,7 @@ func knownVariant(v string) bool {
 	case VariantDeclineDrawsFree:
 		return true
 	case VariantWalkerLandsFlat:
+		return true
 	case VariantClampEquipped:
 		return true
 	case VariantClampTempKept:
@@ -7093,6 +7095,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantWalkerLandsFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceLandingAbility = false
+		opt.Heuristic = &h
 	case VariantClampTempKept:
 		h := heuristic.DefaultConfig()
 		h.ClampDropsTemporary = false
