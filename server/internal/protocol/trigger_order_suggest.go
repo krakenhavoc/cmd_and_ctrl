@@ -671,8 +671,30 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
 	t.CountsPowerAtMost = powerAtMost.MatchString(text)
 	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
+	// #7298: Prowess, Exalted and Melee reach the view with their
+	// engine label only, no printed "gets +" to read. Each is a +1/+1
+	// until end of turn on a creature its controller controls, so it
+	// goes before damage to each creature as a pump of that creature
+	// does (#7267): marked damage stays until cleanup (CR 514.2).
+	if onSource, ok := keywordPumps[item.Label]; ok && strings.TrimSpace(item.AbilityText) == "" {
+		t.Pumps, t.PumpsOwnToughness, t.RaisesPower = true, true, true
+		t.BoostsSelf = t.BoostsSelf || onSource
+	}
 	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	return t
+}
+
+// keywordPumps are the keyword triggers whose stack label is all the
+// view carries (internal/game's prowessLabel, meleeLabel and
+// exaltedLabel), by whether the +1/+1 lands on the trigger's own source:
+// Prowess's "this creature gets +1/+1" (CR 702.108a) and Melee's "it
+// gets +1/+1 … for each opponent" (CR 702.121a) do; Exalted's lands on
+// the creature its controller attacks with alone (CR 702.83a), which may
+// be another (#7298).
+var keywordPumps = map[string]bool{
+	"Prowess — +1/+1 until end of turn":                          true,
+	"Melee — +1/+1 until end of turn for each opponent attacked": true,
+	"Exalted — +1/+1 until end of turn":                          false,
 }
 
 // othersCreature matches a creature made for, or put under the control

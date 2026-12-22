@@ -2226,7 +2226,11 @@ going first (#7159, owner decision). A maker of another player's
 creature ("target opponent creates"), a return from any graveyard under
 its owner's control, and a token copy (Benthic Anomaly's copy of the
 creatures the sweep may kill) keep their places, as does damage whose
-amount counts the board.
+amount counts the board. Prowess, Exalted and Melee carry only their
+label ("Prowess — +1/+1 until end of turn"), which is read as a +1/+1
+on its controller's creature, so Monastery Swiftspear's Prowess goes
+before Tibor and Lumia's "1 damage to each creature without flying"
+(#7298).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
