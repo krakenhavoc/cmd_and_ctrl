@@ -63,7 +63,17 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		// stack.
 		return restackedValue, "the same activation is already on the stack"
 	}
+	// #3615 judged26 (payment_target.go): the mana payment sacrifices
+	// every pick, as the cost does above.
+	if p.paymentTakesTargets(st, m) {
+		return emptyActivation, "paying its mana sacrifices its only target"
+	}
 	v, reason := p.payoffOf(st, m)
+	// judged26: a creature the payment sacrifices (an Eldrazi Spawn).
+	if bc := p.paymentBodyCost(st, m); bc > 0 {
+		v -= bc
+		reason += " (its payment sacrifices a creature)"
+	}
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
@@ -1559,6 +1569,12 @@ func (p *Policy) rampFor(st *state, card *protocol.CardView, amount int) float64
 // `card` (nil for none), and its commanders in the command zone with
 // their tax, capped at RampWantCap. Zero with no seat in the view.
 func (p *Policy) manaWant(st *state, card *protocol.CardView) int {
+	return min(p.manaWantFull(st, card), p.cfg.RampWantCap)
+}
+
+// manaWantFull is manaWant without the RampWantCap: the most mana any
+// one card in the bot's hand or command zone (its tax included) costs.
+func (p *Policy) manaWantFull(st *state, card *protocol.CardView) int {
 	if st.seat == nil {
 		return 0
 	}
@@ -1577,9 +1593,6 @@ func (p *Policy) manaWant(st *state, card *protocol.CardView) int {
 	for i := range st.seat.Command.Cards {
 		c := &st.seat.Command.Cards[i]
 		consider(c, 2*st.seat.CommanderCasts[c.InstanceID])
-	}
-	if want > p.cfg.RampWantCap {
-		want = p.cfg.RampWantCap
 	}
 	return want
 }
@@ -1623,7 +1636,8 @@ func (st *state) castSource(id string) *protocol.CardView {
 			}
 		}
 	}
-	return nil
+	// #7270 (opponent_cards.go): an opponent's card the bot may cast.
+	return st.theirCastSource(id)
 }
 
 // layoutPrototype is Scryfall's layout for a prototype card, as

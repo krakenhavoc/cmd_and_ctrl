@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Discard a creature card: Put a +1/+1 counter on this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 				Cost:    effects.DiscardCardsMatching(1, "a creature card", func(c game.Card) bool { return c.IsCreature() }),
 				Effect:  effects.PlusOneCountersOnThis(1),
 			},

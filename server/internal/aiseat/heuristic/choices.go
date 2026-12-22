@@ -492,7 +492,8 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
 			// #6634: and how a land enters (search_entry.go).
-			v += st.searchValue(p.cfg, c) + p.searchEntryValue(st, c, ch)
+			// #7249: and the mana a computed row adds (a Tron piece).
+			v += st.searchValue(p.cfg, c) + p.searchEntryValue(st, c, ch) + p.searchComputedMana(st, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every

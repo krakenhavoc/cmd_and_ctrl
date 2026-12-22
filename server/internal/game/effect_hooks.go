@@ -696,6 +696,11 @@ type ManaAbilityShape struct {
 	// This is ONE hook, not two: the closure ratchet counts func fields.
 	ProducedFunc func(g *Game, controller, source uuid.UUID) ManaOutput
 
+	// ProducedReadsBoard: ProducedFunc reads the controller's board, not
+	// the source, so ManaAbilityProducesLocked may answer it for a card
+	// in another zone (#7249, the Tron lands). Catalog data.
+	ProducedReadsBoard bool
+
 	// DerivesFromOtherSources marks an ability that asks OTHER
 	// permanents what THEY could produce — Exotic Orchard, Reflecting
 	// Pool, Fellwar Stone. Such an ability declares DerivedMatch

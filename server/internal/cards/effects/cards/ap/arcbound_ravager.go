@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"modular 1"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice an artifact: Put a +1/+1 counter on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("an artifact", effects.Artifact())},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -134,7 +134,8 @@ func (p *Policy) ownPermanentsValue(st *state, ch *protocol.PendingChoiceView, n
 	}
 	var v float64
 	for _, id := range named {
-		v -= st.ownPermanentKeep(st.bf[id])
+		// #7258: a land by the colours it makes too (land_give_up.go).
+		v -= st.ownPermanentKeep(st.bf[id]) + p.landGiveUpColors(st, st.bf[id])
 	}
 	return v, true
 }

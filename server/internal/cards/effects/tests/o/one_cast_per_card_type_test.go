@@ -301,6 +301,10 @@ func TestAminatousAuguryCastsOneOfEachNonlandTypeFree(t *testing.T) {
 func TestAminatousAuguryLandIsNeverCastAndTheOfferIsOptional(t *testing.T) {
 	g, me, ids := augurTable(t, "Artifact Land", "Basic Land — Island", "Creature — Bear",
 		"Instant", "Sorcery", "Enchantment", "Artifact", "Creature — Wolf")
+	// #7259: the land pick says where it goes, for a reader of the prompt.
+	if len(g.PendingChoices) == 0 || g.PendingChoices[0].ChooseDestination != game.ChooseOntoBattlefield {
+		t.Fatalf("the land pick declares no battlefield destination: %+v", g.PendingChoices)
+	}
 	effectstest.AnswerChooseCards(t, g, me.ID)
 	if effectstest.BattlefieldHasName(g, "Artifact Land") || effectstest.BattlefieldHasName(g, "Basic Land — Island") {
 		t.Fatal("a land entered though none was chosen")

@@ -74,9 +74,10 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 // A commander that just came down is not a 10-point fling.
 func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []string) float64 {
 	if v, ok := p.surplusLandSacrifice(st, c); ok {
-		return v
+		// #7258: and the colours it makes (land_give_up.go).
+		return v + p.landGiveUpColors(st, c)
 	}
-	v := p.sacrificeCost(st, named)
+	v := p.sacrificeCost(st, named) + p.landGiveUpColors(st, c)
 	keep := 1.0
 	if p.cfg.SacrificeDyingAnyway {
 		keep -= p.dyingAnyway(st, c)
