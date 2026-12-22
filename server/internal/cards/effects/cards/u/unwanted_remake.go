@@ -23,8 +23,10 @@ func init() {
 		OracleID:     "90aa9113-5148-486b-a1c6-b4230e6d3e41",
 		Name:         "Unwanted Remake",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		Targets:      effects.TargetCreature("target creature"),
+		// #6724: its controller's manifest dread is a 2/2 that can block.
+		Purpose: game.Purpose{Answers: game.AnswerRemove,
+			Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{FaceDown: 1}))},
+		Targets: effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok {

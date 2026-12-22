@@ -539,7 +539,8 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 // creature is never counted, whatever the removal (an exile it would
 // survive is not told apart from a destroy, so the search stays on the
 // safe side), and neither is a removal that hands its controller a
-// creature (Pongify) or a creature whose trigger makes tokens
+// creature (Pongify; with Config.KillCountsFaceDown, Reality Shift's
+// face-down 2/2) or a creature whose trigger makes tokens
 // (leavesABlocker). given is the life the removal hands each removed
 // creature's controller (Returns.LifeEqualToPower: Swords to
 // Plowshares, #7059).
@@ -558,6 +559,11 @@ func (p *Policy) blockersRemoved(st *state, card *protocol.CardView, cp castPara
 		e := castEntryFor(card, cp, t)
 		if e != nil && e.Returns != nil && e.Returns.CreatureTokens > 0 {
 			// Pongify's 3/3 Ape blocks in its place.
+			continue
+		}
+		if p.cfg.KillCountsFaceDown && e != nil && e.Returns != nil && e.Returns.FaceDown > 0 {
+			// Reality Shift's manifest is a 2/2 that blocks in its place
+			// (#6724).
 			continue
 		}
 		if e != nil && !e.Exiles && (e.Damage > 0 || e.DamageIsX) {

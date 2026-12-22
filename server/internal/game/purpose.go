@@ -1210,6 +1210,11 @@ type TargetReturn struct {
 	// LandsUntapped is how many of those Lands enter untapped:
 	// Assassin's Trophy 1, Path to Exile 0. Never more than Lands.
 	LandsUntapped int
+	// FaceDown is the face-down 2/2 creatures the target's controller
+	// puts onto the battlefield: Reality Shift's manifest and Unwanted
+	// Remake's manifest dread 1 (#6724). Not tokens, so CreatureTokens
+	// does not count them.
+	FaceDown int
 }
 
 // IsZero reports whether nothing comes back.

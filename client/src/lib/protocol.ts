@@ -5486,6 +5486,7 @@ export interface TargetReturnView {
   life_equal_to_power?: boolean;
   lands?: number;
   lands_untapped?: number;
+  face_down?: number;
 }
 
 // LandfallPayoffView is what a landfall row pays its controller for each
