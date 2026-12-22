@@ -1168,14 +1168,33 @@ var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of 
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
 		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
-		// "A +1/+1 counter on each Vampire you control" (#6766).
-		strings.Contains(text, "+1/+1 counter on each")
+		// "A +1/+1 counter on each Vampire you control" (#6766), and the
+		// plural, "+1/+1 counters on each other creature you control"
+		// (Canopy Gargantuan, #7307). "On each of up to two target
+		// creatures" picks its creatures as it goes on the stack.
+		strings.Contains(text, "+1/+1 counter on each") || pluralCountersOnEach(text)
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// pluralCountersOnEach reports "+1/+1 counters on each …" that is not
+// "on each of" some targets (#7307).
+func pluralCountersOnEach(text string) bool {
+	const key = "+1/+1 counters on each "
+	for rest := text; ; {
+		i := strings.Index(rest, key)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(key):]
+		if !strings.HasPrefix(rest, "of ") {
+			return true
+		}
+	}
 }
 
 // pumpedKind reads a team pump by creature type, "drakes you control
@@ -1213,10 +1232,13 @@ func pumpedKind(text string) (kind string, ok bool) {
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
 // counts, "vampire" (#6766), or "" when it counts every creature.
 func countedSubtype(text string) string {
-	const key = "+1/+1 counter on each "
+	key := "+1/+1 counter on each "
 	i := strings.Index(text, key)
 	if i < 0 {
-		return ""
+		key = "+1/+1 counters on each "
+		if i = strings.Index(text, key); i < 0 {
+			return ""
+		}
 	}
 	word := text[i+len(key):]
 	if j := strings.IndexAny(word, " ,."); j >= 0 {

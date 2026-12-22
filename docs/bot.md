@@ -2353,7 +2353,11 @@ amount counts the board. Prowess, Exalted and Melee carry only their
 label ("Prowess — +1/+1 until end of turn"), which is read as a +1/+1
 on its controller's creature, so Monastery Swiftspear's Prowess goes
 before Tibor and Lumia's "1 damage to each creature without flying"
-(#7298).
+(#7298). "+1/+1 counters on each other creature you control" (Canopy
+Gargantuan's upkeep) counts the board as the singular "+1/+1 counter on
+each creature you control" does, so Wolfcaller's Howl's Wolves come
+first and get their counters (#7307); "on each of up to two target
+creatures" does not.
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
