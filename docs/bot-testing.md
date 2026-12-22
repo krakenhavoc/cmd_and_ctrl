@@ -11035,6 +11035,42 @@ Neither switch can be told from noise in games: Sphere's draw and a
 clamp's host are small edges. Both are kept because they remove a
 clearly wrong decision with no regression in games or the suite.
 
+### A clamped creature's Equipment stays (#7243)
+
+`Config.ClampKeepsEquipment` (`clamp_equipment.go`,
+`heuristic-clampequipped` without it). `Config.PriceClampDraws` charged
+the creature a clamp kills its whole board value, keywords and pump from
+its own Equipment included. But an Equipment does not die with its
+creature: it stays on the battlefield and takes its grant to the next
+host. Swiftfoot Boots' hexproof and haste added 2.10 to the loss of a
+Birds of Paradise (data26, wide 53111 A, turn 11: the equip priced
+−2.15). Lightning Greaves' haste and shroud added 1.10, enough to pass
+on two cards for a 1/1 elf. The creature is now priced without the
+power, toughness and keywords its attached Equipment's static rows grant
+("Attached creature gets +N/+M and has …", "… has …"). An Aura's grant
+is still charged, because the Aura goes with the creature. A keyword
+granted until end of turn (Localized Destruction's indestructible, 56603
+A) is still charged too, because the view does not mark it as
+temporary. Unit tests: `TestClampTakesTheCardsFromACreatureWearingEquipment`,
+`TestClampPricesBootedBirdsAsTheBareBirds` and
+`TestClampTakesOffAnEquipmentPump`, each failing with the switch off.
+
+Measured 2026-12-22 UTC on develop `01fb93709` (roll-up 30) plus the
+change. Decks come from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened. Lockstep, rotation, turn budget
+60, Wilson 95% intervals, no stalls.
+
+| run | games | result |
+|---|---:|---|
+| head to head against `heuristic-clampequipped`, `--tables all`, seeds 260000–260015 | 160 | 80 / 80, 50.0% (42.3–57.7), Elo +0; every pair split |
+| against the pin, `--seeds 8` (curated, 1000–1007), branch and develop | 48 | 30 / 18 on both, 62.5% (48.4–74.8), Elo +89; all 48 games identical |
+| data26's 33 flipped deals (develop against `26468e061`), branch against develop | 33 | all 33 identical |
+| strength suite | 1,311 | 1,148 on both (judged 783), the pin 501, no new miss |
+
+The games can't tell the switch apart. In 53111 A the bare Birds still
+prices at −0.05 against two cards (its flying is 1.50 of a 1.95 body), so
+the game does not change. It is kept for the price it fixes.
+
 ### Player picks by who gains (#7148)
 
 `Config.PricePlayerPickGains` (`player_picks.go`,

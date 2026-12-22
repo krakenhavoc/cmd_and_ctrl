@@ -1999,6 +1999,15 @@ const VariantClampAnyHost = "clampanyhost"
 // ClampAnyHostContestant is an arena name only.
 const ClampAnyHostContestant = string(tiers.Heuristic) + "-" + VariantClampAnyHost
 
+// VariantClampEquipped is today's heuristic charging the creature a clamp
+// kills the power, toughness and keywords its own Equipment grants, as
+// before #7243 (Config.ClampKeepsEquipment false), seated as
+// `heuristic-clampequipped`.
+const VariantClampEquipped = "clampequipped"
+
+// ClampEquippedContestant is an arena name only.
+const ClampEquippedContestant = string(tiers.Heuristic) + "-" + VariantClampEquipped
+
 // VariantPlayerPickHarm is today's heuristic pricing a player pick as
 // plain harm to the opponent, whoever gains from it, as before #7148
 // (Config.PricePlayerPickGains false), seated as
@@ -4014,6 +4023,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTappedRockSac}, nil
 	case ClampAnyHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampAnyHost}, nil
+	case ClampEquippedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampEquipped}, nil
 	case PlayerPickHarmContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerPickHarm}, nil
 	case StealsDoomedContestant:
@@ -4941,6 +4952,7 @@ func knownVariant(v string) bool {
 	case VariantDeclineDrawsFree:
 		return true
 	case VariantWalkerLandsFlat:
+	case VariantClampEquipped:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6922,6 +6934,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantClampAnyHost:
 		h := heuristic.DefaultConfig()
 		h.ClampKillsFirst = false
+		opt.Heuristic = &h
+	case VariantClampEquipped:
+		h := heuristic.DefaultConfig()
+		h.ClampKeepsEquipment = false
 		opt.Heuristic = &h
 	case VariantPlayerPickHarm:
 		h := heuristic.DefaultConfig()

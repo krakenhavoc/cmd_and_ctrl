@@ -472,6 +472,13 @@ type Config struct {
 	// 1/1 elf). Needs PriceClampDraws. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-clampanyhost`.
 	ClampKillsFirst bool
+	// ClampKeepsEquipment charges the creature a clamp kills without the
+	// power, toughness and keywords its own attached Equipment grants:
+	// the Equipment stays on the battlefield (clamp_equipment.go, #7243:
+	// Swiftfoot Boots' hexproof and haste on a Birds of Paradise). Needs
+	// PriceClampDraws. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-clampequipped`.
+	ClampKeepsEquipment bool
 	// PricePlayerPickGains prices a player pick by who gains from it:
 	// Oblivion Sower at the opponent with lands in exile, a mill at the
 	// bot itself when its graveyard pays (player_picks.go, #7148). On in
@@ -4578,6 +4585,8 @@ func DefaultConfig() Config {
 		SacrificedRockUntaps: true,
 		// #7146: a clamp goes on the creature it kills first.
 		ClampKillsFirst: true,
+		// #7243: a clamped creature's Equipment stays.
+		ClampKeepsEquipment: true,
 		// #7148: a player pick goes where it gains the most.
 		PricePlayerPickGains: true,
 		// #7022: a stolen permanent leaves with its owner.
@@ -5418,6 +5427,7 @@ func BaselineConfig() Config {
 	c.PriceClampDraws = false
 	c.SacrificedRockUntaps = false
 	c.ClampKillsFirst = false
+	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
