@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: Creatures your opponents control lose hexproof and indestructible until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerValue, StripsProtection: true},
 			Cost:    effects.ManaCost("{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.UntilEndOfTurn(effects.NewContext(g, item), uuid.Nil,

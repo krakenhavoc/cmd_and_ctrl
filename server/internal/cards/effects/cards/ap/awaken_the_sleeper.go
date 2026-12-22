@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "d4df1710-7402-45a7-966f-b51ddc087fbe",
 		Name:         "Awaken the Sleeper",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

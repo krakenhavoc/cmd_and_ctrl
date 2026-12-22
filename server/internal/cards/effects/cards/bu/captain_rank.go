@@ -38,6 +38,7 @@ func init() {
 			Label:    "Command Codes — {4}: Gain control of target creature until end of turn. Untap that creature. Until end of turn, it gains haste and can't attack its owner. Activate only once.",
 			Zones:    effects.RankZone,
 			Cost:     effects.ManaCost("{4}"),
+			Purpose:  effects.ForTargets(effects.ThreatensTarget(0)),
 			Targets:  effects.TargetCreature("target creature"),
 			OnlyOnce: true,
 			Effect: func(g *game.Game, item *game.StackItem) error {

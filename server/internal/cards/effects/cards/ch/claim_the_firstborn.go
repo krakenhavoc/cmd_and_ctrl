@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "9bb82829-05e8-4cdd-91e4-b837a620bfc8",
 		Name:         "Claim the Firstborn",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature with mana value 3 or less", effects.ManaValueLE(3)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)

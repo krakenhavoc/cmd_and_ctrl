@@ -39,7 +39,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Until end of turn, creatures your opponents control lose hexproof and shroud and can't have hexproof or shroud.",
-			Purpose: game.Purpose{Answers: game.AnswerRestrict},
+			Purpose: game.Purpose{Answers: game.AnswerValue, StripsProtection: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.LoseAndCantHaveUntilEOT{

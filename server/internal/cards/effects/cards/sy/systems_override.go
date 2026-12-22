@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "4c9d9d47-1eb6-4981-ba83-d5ec04906e71",
 		Name:         "Systems Override",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

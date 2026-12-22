@@ -54,7 +54,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}: Permanents your opponents control lose hexproof and indestructible until end of turn",
-				Purpose: game.Purpose{Answers: game.AnswerRestrict},
+				Purpose: game.Purpose{Answers: game.AnswerValue, StripsProtection: true},
 				Cost:    effects.ManaCost("{1}"),
 				Effect:  shadowspearStrip,
 			},

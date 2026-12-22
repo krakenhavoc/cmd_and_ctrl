@@ -160,6 +160,8 @@ func (p *Policy) moveCost(st *state, m legal.Move) (manaCost, bool) {
 		return st.planCastCost(m, card, cp)
 	case legal.KindActivate:
 		return p.sinkCost(st, m)
+	case legal.KindSpecialAction:
+		return p.chargedSpecial(st, m)
 	}
 	return manaCost{}, false
 }

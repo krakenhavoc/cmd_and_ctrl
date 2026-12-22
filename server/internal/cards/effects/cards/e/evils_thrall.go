@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "d7562f89-4808-44ab-8dc9-fc4078e8a47b",
 		Name:         "Evil's Thrall",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

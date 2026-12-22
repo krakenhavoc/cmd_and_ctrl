@@ -18,7 +18,7 @@ func init() {
 		Name:         "Enthralling Victor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Enthralling Victor — gain control of target creature an opponent controls with power 2 or less until end of turn, untap it, it gains haste",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Enthralling Victor — gain control of target creature an opponent controls with power 2 or less until end of turn, untap it, it gains haste",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -37,7 +37,7 @@ func init() {
 					}
 					return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"haste"}, Label: "Enthralling Victor — haste until end of turn"}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature an opponent controls with power 2 or less", effects.OpponentControls(), effects.PowerLE(2))),
+				effects.TargetCreature("target creature an opponent controls with power 2 or less", effects.OpponentControls(), effects.PowerLE(2))), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

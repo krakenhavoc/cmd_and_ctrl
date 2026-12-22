@@ -1646,6 +1646,54 @@ const VariantInstantSpendsHeld = "instantspendsheld"
 // InstantSpendsHeldContestant is an arena name only.
 const InstantSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantInstantSpendsHeld
 
+// VariantFreeSpecials is today's heuristic letting a special action spend
+// a held answer's mana, as before #7115 (Config.HoldUpChargesSpecials
+// false), seated as `heuristic-freespecials`.
+const VariantFreeSpecials = "freespecials"
+
+// FreeSpecialsContestant is an arena name only.
+const FreeSpecialsContestant = string(tiers.Heuristic) + "-" + VariantFreeSpecials
+
+// VariantShieldLifeOnly is today's heuristic holding a shield against
+// lethal life damage alone, as before #7116 (Config.HoldCommanderShields
+// false), seated as `heuristic-shieldlifeonly`.
+const VariantShieldLifeOnly = "shieldlifeonly"
+
+// ShieldLifeOnlyContestant is an arena name only.
+const ShieldLifeOnlyContestant = string(tiers.Heuristic) + "-" + VariantShieldLifeOnly
+
+// VariantLifeProxyStack is today's heuristic adding the life-payment proxy
+// on top of a declared payoff, as before #7117 (Config.DeclaredRowsPayLife
+// false), seated as `heuristic-lifeproxystack`.
+const VariantLifeProxyStack = "lifeproxystack"
+
+// LifeProxyStackContestant is an arena name only.
+const LifeProxyStackContestant = string(tiers.Heuristic) + "-" + VariantLifeProxyStack
+
+// VariantThreatenRemoval is today's heuristic pricing "gain control until
+// end of turn" as removal, as before #7025 (Config.PriceThreatens false),
+// seated as `heuristic-threatenremoval`.
+const VariantThreatenRemoval = "threatenremoval"
+
+// ThreatenRemovalContestant is an arena name only.
+const ThreatenRemovalContestant = string(tiers.Heuristic) + "-" + VariantThreatenRemoval
+
+// VariantBlindSwap is today's heuristic taking an offer at the value of
+// the new thing alone, as before #7119 (Config.PriceReplacedValue false),
+// seated as `heuristic-blindswap`.
+const VariantBlindSwap = "blindswap"
+
+// BlindSwapContestant is an arena name only.
+const BlindSwapContestant = string(tiers.Heuristic) + "-" + VariantBlindSwap
+
+// VariantIdleFree is today's heuristic leaving a free team counter or a
+// recurred sacrifice unused, as before #7120 (Config.PriceFreeActivations
+// false), seated as `heuristic-idlefree`.
+const VariantIdleFree = "idlefree"
+
+// IdleFreeContestant is an arena name only.
+const IdleFreeContestant = string(tiers.Heuristic) + "-" + VariantIdleFree
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -3186,6 +3234,18 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
 	case InstantSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantSpendsHeld}, nil
+	case FreeSpecialsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeSpecials}, nil
+	case ShieldLifeOnlyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShieldLifeOnly}, nil
+	case LifeProxyStackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLifeProxyStack}, nil
+	case ThreatenRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantThreatenRemoval}, nil
+	case BlindSwapContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindSwap}, nil
+	case IdleFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleFree}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoLifeSaveContestant:
@@ -3966,6 +4026,14 @@ func knownVariant(v string) bool {
 	case VariantNoOpenFree, VariantNoBounceOff, VariantInstantCounterBar, VariantNoNinjutsu, VariantCastNinjas, VariantFlatGraveyard, VariantFlatPrecons3, VariantFreeGrantedSacrifice:
 		return true
 	case VariantNinjutsuBar, VariantNoEOTEdge, VariantSinkSpendsHeld, VariantAttackerPick:
+		return true
+	case VariantFreeSpecials, VariantShieldLifeOnly, VariantLifeProxyStack:
+		return true
+	case VariantThreatenRemoval:
+		return true
+	case VariantBlindSwap:
+		return true
+	case VariantIdleFree:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave:
 		return true
@@ -5676,6 +5744,30 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantInstantSpendsHeld:
 		h := heuristic.DefaultConfig()
 		h.InstantKeepsHeldMana = false
+		opt.Heuristic = &h
+	case VariantFreeSpecials:
+		h := heuristic.DefaultConfig()
+		h.HoldUpChargesSpecials = false
+		opt.Heuristic = &h
+	case VariantShieldLifeOnly:
+		h := heuristic.DefaultConfig()
+		h.HoldCommanderShields = false
+		opt.Heuristic = &h
+	case VariantLifeProxyStack:
+		h := heuristic.DefaultConfig()
+		h.DeclaredRowsPayLife = false
+		opt.Heuristic = &h
+	case VariantThreatenRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceThreatens = false
+		opt.Heuristic = &h
+	case VariantBlindSwap:
+		h := heuristic.DefaultConfig()
+		h.PriceReplacedValue = false
+		opt.Heuristic = &h
+	case VariantIdleFree:
+		h := heuristic.DefaultConfig()
+		h.PriceFreeActivations = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

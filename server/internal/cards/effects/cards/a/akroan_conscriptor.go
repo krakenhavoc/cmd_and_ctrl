@@ -19,7 +19,7 @@ func init() {
 		Name:         "Akroan Conscriptor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Heroic("Akroan Conscriptor — gain control of another target creature until end of turn, untap it, it gains haste (heroic)",
+			effects.TriggerWithPurpose(effects.Targeting(effects.Heroic("Akroan Conscriptor — gain control of another target creature until end of turn, untap it, it gains haste (heroic)",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					target, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -36,7 +36,7 @@ func init() {
 					return effects.GrantKeywordUntilEOT{Target: target, Keywords: []string{"haste"},
 						Label: "Akroan Conscriptor — haste until end of turn"}.Apply(ctx)
 				}),
-				effects.Another(effects.TargetCreature("another target creature"))),
+				effects.Another(effects.TargetCreature("another target creature"))), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

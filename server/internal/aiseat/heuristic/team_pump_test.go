@@ -175,20 +175,19 @@ func TestTeamHasteLetsFreshCreaturesAttack(t *testing.T) {
 
 // TestShadowspearWaitsForSomethingToStrip: Shadowspear's "{1}: Permanents
 // your opponents control lose hexproof and indestructible until end of
-// turn." declares only `restrict`, which #4318 holds until the stack has
-// something to answer: in the bot's main phase with no opposing hexproof
-// or indestructible permanent, and in its own combat with attackers, it
-// passes.
+// turn." declares `value` and StripsProtection (#7112), which is held: in
+// the bot's main phase with no opposing hexproof or indestructible
+// permanent, and in its own combat with attackers, it passes.
 func TestShadowspearWaitsForSomethingToStrip(t *testing.T) {
 	src := cardID(1)
 	spear := protocol.CardView{
 		InstanceID: src, Name: "Shadowspear", Owner: seatID(0).String(), Controller: seatID(0).String(),
 		TypeLine: "Legendary Artifact — Equipment", ManaCost: "{1}", KnownByYou: true,
 	}
-	restrict := []string{"restrict"}
+	value := []string{"value"}
 	spear.ActivatedAbilities = []protocol.ActivatedAbilityView{{
 		Index: 0, Label: "{1}: Permanents your opponents control lose hexproof and indestructible until end of turn", ManaCost: "{1}",
-		Purpose: &protocol.PurposeView{Answers: &restrict},
+		Purpose: &protocol.PurposeView{Answers: &value, StripsProtection: true},
 	}}
 	strip := activateMove(t, 0, src, "Shadowspear: strip hexproof and indestructible", &legal.MoveCost{Mana: "{1}"})
 	for _, step := range []string{"precombat_main", "declare_attackers", "postcombat_main"} {

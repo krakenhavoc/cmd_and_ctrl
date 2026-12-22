@@ -272,6 +272,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		Stickers:              []StickerView{{Kind: "ability", Text: "Menace", TicketCost: 2, Sheet: "Night Brushwagg Ringmaster"}},
 		DamageMarked:          1,
 		RegenerationShields:   2,
+		ExiledWith:            "00000000-0000-4000-8000-0000000000e1",
 		ExiledIfItDies:        []string{"Lava Coil"},
 		CantBeRegenerated:     true,
 		DetainedBy:            []string{"Lavinia of the Tenth"},

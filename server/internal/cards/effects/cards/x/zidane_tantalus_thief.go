@@ -31,10 +31,10 @@ func init() {
 		Name:         "Zidane, Tantalus Thief",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Zidane, Tantalus Thief — gain control of target creature an opponent controls until end of turn; untap it; it gains lifelink and haste",
 					zidaneThreaten),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
 			effects.On(game.EventControlChanged, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventControlChanged && ev.Target == source.Controller &&
 					ev.Actor != uuid.Nil && ev.Actor != source.Controller

@@ -46,6 +46,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}{R}{R}, {T}: Gain control of target artifact until end of turn. Untap it. It gains haste until end of turn.",
 			Cost:    effects.Plus(effects.ManaCost("{R}{R}{R}"), effects.TapCost()),
+			Purpose: effects.ForTargets(effects.ThreatensTarget(0)),
 			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

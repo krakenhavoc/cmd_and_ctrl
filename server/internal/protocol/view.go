@@ -4058,6 +4058,11 @@ type CardView struct {
 	// what killing the creature does. Battlefield only; omitted when
 	// empty.
 	ExiledIfItDies []string `json:"exiled_if_it_dies,omitempty"`
+	// ExiledWith is the instance ID of the permanent this card is "exiled
+	// with" (CR 607.2a): Mimic Vat's imprint. On a face-up card in exile
+	// whose exiling permanent is still the object that exiled it; omitted
+	// otherwise. Added in #7119.
+	ExiledWith string `json:"exiled_with,omitempty"`
 	// CantBeRegenerated is true for a permanent that can't be
 	// regenerated this turn (ADR 0108 §2 decision 5, CR 701.19c):
 	// Incinerate's or Whippoorwill's mark. Public; battlefield only.
@@ -7366,6 +7371,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		// in almost every game, it costs a walk of the battlefield,
 		// and a bot's decision loop pays for every frame it builds.
 		anyGrant := g.AnyCastPermissionsForEffect()
+		stampExiledWith(&view.Exile, g)
 		stampLegalTargets(g, view.Seats, anyGrant)
 		if anyGrant {
 			// #3955: the cards a seat owns outside the game that a
@@ -14899,6 +14905,26 @@ func applyFaceCastStampsFor(c *CardView, viewerID string, mine bool, playingFor 
 	c.Faces = faces
 }
 
+// stampExiledWith fills CardView.ExiledWith on the exile zone's face-up
+// cards. zone.Cards mirrors g.Exile.Cards by index. Caller holds g.mu.
+func stampExiledWith(zone *ZoneView, g *game.Game) {
+	if g.Exile == nil || g.Battlefield == nil || len(zone.Cards) != len(g.Exile.Cards) {
+		return
+	}
+	for i := range g.Exile.Cards {
+		c := &g.Exile.Cards[i]
+		if c.ExiledWith.ID == uuid.Nil || c.FaceDown {
+			continue
+		}
+		for j := range g.Battlefield.Cards {
+			if b := &g.Battlefield.Cards[j]; b.InstanceID == c.ExiledWith.ID && b.ObjectEpoch == c.ExiledWith.Epoch {
+				zone.Cards[i].ExiledWith = c.ExiledWith.ID.String()
+				break
+			}
+		}
+	}
+}
+
 // redactCardForViewer applies the S13.5 visibility rule to a single
 // card. When `known` is true the card keeps every printed
 // characteristic; when false, every field derived from the card's
@@ -15025,6 +15051,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// card the same weak way `unimplemented` does. Cleared with the
 	// rest of the cost surface.
 	out.CastableHere = false
+	out.ExiledWith = "" // #7119: stamped on face-up cards only
 	out.ClosesOnPass = false
 	// #1389: a foretold card's price is its foretell cost, which names
 	// the card as loudly as its mana cost does.

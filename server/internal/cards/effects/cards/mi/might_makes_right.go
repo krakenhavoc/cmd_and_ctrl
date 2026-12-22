@@ -27,7 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIfYou("you control each creature on the battlefield with the greatest power",
 				effects.S82OldB359YouControlEachCreatureWithTheGreatestPower,
-				effects.Targeting(
+				effects.TriggerWithPurpose(effects.Targeting(
 					effects.AtBeginningOfYourCombat("Might Makes Right — gain control of target creature an opponent controls until end of turn, untap it, it gains haste",
 						func(g *game.Game, item *game.StackItem) error {
 							ctx := effects.NewContext(g, item)
@@ -37,7 +37,7 @@ func init() {
 							}
 							return effects.StdB31Threaten(ctx, t, "Might Makes Right")
 						}),
-					effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))),
+					effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0)))),
 		},
 	})
 }

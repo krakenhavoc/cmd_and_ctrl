@@ -26,7 +26,7 @@ func init() {
 		Name:         "Dominating Vampire",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Dominating Vampire — gain control of target creature with mana value at most the number of Vampires you control until end of turn, untap it, it gains haste",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Dominating Vampire — gain control of target creature with mana value at most the number of Vampires you control until end of turn, untap it, it gains haste",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)
@@ -52,7 +52,7 @@ func init() {
 				effects.TargetCreature("target creature with mana value less than or equal to the number of Vampires you control",
 					func(g *game.Game, caster uuid.UUID, c game.Card) bool {
 						return c.ManaValue() <= effects.VowB05VampiresControlledBy(g, caster, c.TextSubtype("Vampire"))
-					})),
+					})), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

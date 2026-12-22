@@ -42,7 +42,11 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	}
 	pu := triggerRowTargets(src, ch.SharedTargetKey)
 	if pu == nil {
-		return 0, false
+		// #7025 (threaten.go): a steal until end of turn whose row
+		// declares nothing is read from its label.
+		if pu = p.threatenRow(st, ch); pu == nil {
+			return 0, false
+		}
 	}
 	entryOf := func(t targetRef) *protocol.TargetPurposeView {
 		// One entry: it is this pick's whatever slot the prompt asks.

@@ -43,6 +43,7 @@ func init() {
 			{
 				Label:   "−3: Gain control of target creature until end of turn. Untap it. It gains haste until end of turn. Sacrifice it at the beginning of the next end step if it has mana value 3 or less.",
 				Cost:    effects.LoyaltyCost(-3),
+				Purpose: effects.ForTargets(effects.ThreatensTarget(0)),
 				Targets: effects.TargetCreature("target creature"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

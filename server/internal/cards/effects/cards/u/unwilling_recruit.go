@@ -20,6 +20,7 @@ func init() {
 		Name:         "Unwilling Recruit",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

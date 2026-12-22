@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "d74de74f-be0f-4809-8b7a-1bd58ee85551",
 		Name:         "Tentative Connection",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(3, "This spell costs {3} less to cast if you control a creature with menace.",

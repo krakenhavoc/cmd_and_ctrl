@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "060e7187-0c7d-4022-9a1f-36a6f75314ca",
 		Name:         "Goatnap",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

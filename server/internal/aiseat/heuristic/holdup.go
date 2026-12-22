@@ -119,7 +119,10 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		return d, false
 	}
 	if k := moves[d.Index].Kind; k != legal.KindCast && k != legal.KindActivate {
-		return d, false
+		// #7115 (hold_specials.go): a special action that costs mana.
+		if _, ok := p.chargedSpecial(st, moves[d.Index]); !ok {
+			return d, false
+		}
 	}
 	holds := p.holdCards(st, moves, vals)
 	if len(holds) == 0 {
@@ -286,6 +289,12 @@ func (p *Policy) lineCandidates(st *state, moves []legal.Move, vals []float64, l
 			cost, ok := p.lineActivationCost(st, m)
 			if !ok {
 				continue
+			}
+			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: cost, annotated: true, class: 2, baseClass: 2})
+		case legal.KindSpecialAction:
+			cost, ok := p.chargedSpecial(st, m)
+			if !ok {
+				return nil, 0, false
 			}
 			out = append(out, &planCandidate{index: i, move: m, value: vals[i], cost: cost, annotated: true, class: 2, baseClass: 2})
 		default:
@@ -457,11 +466,20 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			continue
 		}
 		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
-		if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
+		shield := p.flashShield(card)
+		if card == nil || !shield && (!isType(card, "instant") || isPermanentSpell(card)) {
 			continue
 		}
 		cost, ok := st.planCastCost(m, card, cp)
 		if !ok {
+			continue
+		}
+		if shield {
+			// #7116 (commander_shield.go): Selfless Squire, against a
+			// lethal attack alone.
+			if v, c := p.attackBounceHoldValue(st); v > 0 {
+				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
+			}
 			continue
 		}
 		switch {

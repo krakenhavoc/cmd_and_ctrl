@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "fd5651f7-52f8-4845-8a1b-32e5d2e9b00e",
 		Name:         "Hijack",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -59,6 +59,10 @@ func (p *Policy) dredgeValue(st *state, ch *protocol.PendingChoiceView, yes bool
 		return draw - 1, "dredge: the library is too short to mill"
 	}
 	card := st.dredgedCard(p.cfg, ch)
+	if p.dredgeForUnplayableLands(st, card) {
+		// #7119 (replaced_value.go).
+		return draw - 1, "dredge: more lands than the bot can play"
+	}
 	v := st.cardValue(p.cfg, card)
 	if card != nil {
 		if st.playableSoon(p.cfg, card) {

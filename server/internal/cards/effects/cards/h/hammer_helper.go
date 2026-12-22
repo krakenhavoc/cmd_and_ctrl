@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "fb9d7439-2108-4407-9c85-943efe71b106",
 		Name:         "Hammer Helper",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.FirstLegalBattlefieldTarget(ctx)

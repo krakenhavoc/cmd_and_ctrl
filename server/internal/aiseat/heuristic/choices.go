@@ -916,6 +916,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may: decline, yes would not help"
 		}
+		// #7119: an imprint worth more than its replacement
+		// (replaced_value.go).
+		if kind == choiceTriggerPrompt && p.imprintDowngrade(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the old imprint is worth more"
+			}
+			return 1, "may: keep the better imprint"
+		}
 		// ADR 0104 (owner decision 8): a "yes" that TRADES the source
 		// for a spell — Perplexing Chimera — is taken only when the
 		// spell is worth the creature: mana value 5 or more, or a

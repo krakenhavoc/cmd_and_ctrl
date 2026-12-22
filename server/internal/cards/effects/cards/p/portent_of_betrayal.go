@@ -20,7 +20,7 @@ func init() {
 		Name:         "Portent of Betrayal",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Scry: 1},
+		Purpose:      game.Purpose{Scry: 1, Targets: game.ForTargets(effects.ThreatensTarget(0))},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) > 0 && item.Targets[0].Kind == game.TargetCard {
 				target := item.Targets[0].ID

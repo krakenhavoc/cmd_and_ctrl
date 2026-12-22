@@ -26,6 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{3}{R}: Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn. Activate only as a sorcery.",
 			Cost:         effects.ManaCost("{3}{R}"),
+			Purpose:      effects.ForTargets(effects.ThreatensTarget(0)),
 			Targets:      effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 			SorcerySpeed: true,
 			Effect:       captivatingCrewEffect,

@@ -32,9 +32,9 @@ func init() {
 		Name:         "Sauron, the Lidless Eye",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Sauron — gain control of target creature an opponent controls until end of turn, untap it, it gains haste",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Sauron — gain control of target creature an opponent controls until end of turn, untap it, it gains haste",
 				sauronSteal),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}{R}: Creatures you control get +2/+0 until end of turn. Each opponent loses 2 life.",

@@ -45,10 +45,10 @@ func init() {
 			Text: "Whenever this creature deals combat damage to a player, create that many tapped Treasure tokens.",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Grilka, Widowed Warrior — gain control of target creature until end of turn; untap it; it gains trample, haste and a Treasure trigger", grilkaThreaten),
 				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
-			),
+			), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }

@@ -26,9 +26,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Conquering Manticore — gain control of target creature an opponent controls until end of turn, untap it, it gains haste",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Conquering Manticore — gain control of target creature an opponent controls until end of turn, untap it, it gains haste",
 				effects.S82OldB398ThreatenTarget("Conquering Manticore")),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())), effects.ForTargets(effects.ThreatensTarget(0))),
 		},
 	})
 }
