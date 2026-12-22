@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "8fe7436b-2467-486e-8a2d-7cbf21a65da9",
 		Name:         "Consign",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve:    effects.BounceTheTarget,
 	})

@@ -21,7 +21,7 @@ func init() {
 		OracleID:      "eb421a1b-147f-422b-bb8d-483a182a4096",
 		Name:          "Vacuumelt",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{2}{U}", 20)},
 		Triggered:     []game.TriggeredAbility{effects.Replicate()},

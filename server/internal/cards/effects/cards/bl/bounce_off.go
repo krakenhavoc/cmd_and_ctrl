@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d9c29e6e-5949-4599-bf74-b9539e753f76",
 		Name:         "Bounce Off",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or Vehicle", effects.Or(effects.Creature(), effects.HasSubtype("Vehicle"))),
 		OnResolve:    effects.BounceTheTarget,

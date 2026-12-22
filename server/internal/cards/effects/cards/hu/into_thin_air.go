@@ -25,7 +25,7 @@ func init() {
 			effects.AffinityFor("Affinity for artifacts", effects.Artifact()),
 		},
 		Targets:   effects.TargetPermanent("target artifact", effects.Artifact()),
-		Purpose:   game.Purpose{Answers: game.AnswerRemove},
+		Purpose:   game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve: effects.BounceTheTarget,
 	})
 }

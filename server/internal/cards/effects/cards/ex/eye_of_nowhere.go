@@ -20,7 +20,7 @@ func init() {
 		Name:         "Eye of Nowhere",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		OnResolve:    effects.BounceTheTarget,
 	})
 }

@@ -3509,7 +3509,12 @@ Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an
 indestructible permanent: Anguished Unmaking at Purphoros removes it,
-where Withering Torment does not. Eldrazi Confluence's +3/-3 mode
+where Withering Torment does not. `Config.BounceIgnoresIndestructible`
+does the same for a cast that declares `RemovesByBounce` (Into the
+Roil, Repulse: 36 single-target bounce instants and sorceries declare
+it), kept apart from `RemovesByExile` so the bot does not sacrifice its
+own target in response to a bounce that only returns it to hand;
+`heuristic-nobounceindestructible` turns it off. Eldrazi Confluence's +3/-3 mode
 declares a harm until end of turn (a harm may add power when it also
 takes toughness), and with `Config.StackShrinkPicks`
 (`stacked_shrinks.go`) the toughness several picks of one move take from

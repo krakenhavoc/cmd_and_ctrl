@@ -24,7 +24,7 @@ func init() {
 		Name:            "Eject",
 		Completeness:    effects.CompletenessFull,
 		CantBeCountered: true,
-		Purpose:         game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, Draws: 1, RemovesByBounce: true},
 		Targets:         effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve:       effects.BounceTargetThenDrawACard,
 	})

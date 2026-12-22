@@ -27,7 +27,7 @@ func init() {
 		Name:             "Dematerialize",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetPermanent("target permanent"),
-		Purpose:          game.Purpose{Answers: game.AnswerRemove},
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{U}{U}")},
 		OnResolve:        effects.BounceTheTarget,

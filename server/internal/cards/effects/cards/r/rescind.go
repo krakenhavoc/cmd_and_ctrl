@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "3f487c8e-a923-4031-b0a7-04f778544fe0",
 		Name:         "Rescind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve:    effects.BounceTheTarget,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},

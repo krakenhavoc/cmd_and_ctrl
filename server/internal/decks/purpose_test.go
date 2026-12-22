@@ -317,7 +317,7 @@ func specDeclaresPurpose(s effects.Spec) bool {
 // survive holds (#6789), which PurposeView.Priced leaves out too.
 func declaresBeyondAnswers(p game.Purpose) bool {
 	p.Answers = 0
-	p.RemovesByExile, p.SurviveNeedsGift = false, false
+	p.RemovesByExile, p.SurviveNeedsGift, p.RemovesByBounce = false, false, false
 	return !p.IsZero()
 }
 

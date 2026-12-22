@@ -61,3 +61,38 @@ func TestExileRemovalTakesTheIndestructibleGod(t *testing.T) {
 		t.Errorf("Grip at the God priced %.3f with the switch and %.3f without; a destroy should not change", on, off)
 	}
 }
+
+// myRoil is the bot's Into the Roil: removal that declares it bounces.
+func myRoil(id string) protocol.CardView {
+	c := spell(id, 0, "Into the Roil", "{1}{U}")
+	c.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}, RemovesByBounce: true}
+	return c
+}
+
+// #7088's bounce half: Into the Roil returns an indestructible Purphoros
+// to its owner's hand (CR 702.12b), so it goes at the God over a smaller
+// creature, and with Config.BounceIgnoresIndestructible off it does not.
+func TestBounceRemovalTakesTheIndestructibleGod(t *testing.T) {
+	god := creature(cardID(1), 1, "Purphoros", 6, 5, func(c *protocol.CardView) {
+		c.Abilities = []string{"indestructible"}
+	})
+	bear := creature(cardID(2), 2, "Bear", 3, 3)
+	roil := cardID(20)
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withHand(myRoil(roil))), newSeat(1), newSeat(2)},
+		withBattlefield(append([]protocol.CardView{god, bear}, manaLands(3, 0, 100)...)...),
+		withTurn(5, 0, "precombat_main"),
+	)
+	in := input(0, v, passMove(0),
+		castMove(t, 0, roil, "Roil the God", cardTarget(god.InstanceID)),
+		castMove(t, 0, roil, "Roil the Bear", cardTarget(bear.InstanceID)))
+	if got := chose(t, in, decide(t, noHoldRemoval(), in)); got != "Roil the God" {
+		t.Errorf("the heuristic chose %q, want the bounce at the God", got)
+	}
+	c := heuristic.DefaultConfig()
+	c.HoldInstantRemoval = false
+	c.BounceIgnoresIndestructible = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != "Roil the Bear" {
+		t.Errorf("with BounceIgnoresIndestructible off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}

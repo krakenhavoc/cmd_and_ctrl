@@ -20,7 +20,7 @@ func init() {
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,
-		Purpose:            game.Purpose{Answers: game.AnswerRemove},
+		Purpose:            game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:            effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve:          effects.BounceTheTarget,
 	})

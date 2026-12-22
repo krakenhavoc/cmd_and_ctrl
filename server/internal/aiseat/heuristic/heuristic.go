@@ -1843,6 +1843,12 @@ type Config struct {
 	// not. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noexileindestructible`.
 	ExileIgnoresIndestructible bool
+	// BounceIgnoresIndestructible does the same for a cast whose purpose
+	// declares RemovesByBounce (wasted_targets.go, #7088): Into the Roil
+	// returns an indestructible Purphoros to its owner's hand. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nobounceindestructible`.
+	BounceIgnoresIndestructible bool
 	// StackShrinkPicks sums the toughness that several picks of one move
 	// take from the same opposing creature until end of turn, and prices
 	// the creature once, as removed when the sum kills it
@@ -3737,6 +3743,8 @@ func DefaultConfig() Config {
 		PriceWastedTargets: true,
 		// #7088: exile answers an indestructible permanent.
 		ExileIgnoresIndestructible: true,
+		// #7088: so does a bounce.
+		BounceIgnoresIndestructible: true,
 		// #7086: shrinks on one creature add up.
 		StackShrinkPicks: true,
 		// #7086: a flicker removes only a token.
@@ -4585,6 +4593,7 @@ func BaselineConfig() Config {
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
 	c.ExileIgnoresIndestructible = false
+	c.BounceIgnoresIndestructible = false
 	c.StackShrinkPicks = false
 	c.PriceFlickers = false
 	c.PriceForeignPermanentPicks = false

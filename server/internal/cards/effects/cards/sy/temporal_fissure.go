@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8a9525f4-74a6-44f0-a1b1-d57937d7783b",
 		Name:         "Temporal Fissure",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target permanent"),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve:    effects.BounceTheTarget,

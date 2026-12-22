@@ -177,6 +177,14 @@ type Purpose struct {
 	// reader prices the survive only on a cast that promises the gift.
 	// Declared on the card only.
 	SurviveNeedsGift bool
+	// RemovesByBounce is set on a spell whose removal of its target
+	// permanent returns it to its owner's hand (#7088): Into the Roil,
+	// Repulse. Indestructible does not answer it either (CR 702.12b
+	// names only destroy and lethal damage), but the card is not lost,
+	// so it is kept apart from RemovesByExile: a reader that sacrifices
+	// its own target in response to an exile must not do so against a
+	// bounce. Declared on the card only.
+	RemovesByBounce bool
 	// Discards is how many cards its controller discards on
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
@@ -1744,6 +1752,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
+		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,

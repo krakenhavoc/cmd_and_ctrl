@@ -67,7 +67,8 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 	if !p.cfg.PriceWastedTargets || card == nil || isPermanentSpell(card) || len(targets) == 0 {
 		return 0, 0
 	}
-	exiles := p.cfg.ExileIgnoresIndestructible && castRemovesByExile(card, cp)
+	exiles := p.cfg.ExileIgnoresIndestructible && castRemovesByExile(card, cp) ||
+		p.cfg.BounceIgnoresIndestructible && card.Purpose != nil && card.Purpose.RemovesByBounce
 	var waste float64
 	all := true
 	repeats := 0
@@ -97,7 +98,8 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 		// #7088: exile ignores indestructible (CR 702.12b names only
 		// destroy and lethal damage), so a cast that declares it
 		// removes by exile keeps the whole price, as stack_doom.go's
-		// read of a trigger's removal does.
+		// read of a trigger's removal does. So does a bounce
+		// (RemovesByBounce).
 		if c := st.bf[t.ID]; c != nil && hasKeyword(c, "indestructible") && !exiles {
 			waste += (1 - indestructibleShare) * v
 			continue

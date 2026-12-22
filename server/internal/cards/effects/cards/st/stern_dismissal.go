@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "319d5cf8-ab72-401e-b04e-c13a7a6c1aac",
 		Name:         "Stern Dismissal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets: effects.TargetPermanent("target creature or enchantment an opponent controls",
 			effects.Or(effects.Creature(), effects.Enchantment()), effects.OpponentControls()),
 		OnResolve: effects.BounceTheTarget,
