@@ -31,7 +31,7 @@ func init() {
 			effects.SpikeMovesACounter(),
 			{
 				Label:   "{1}, Remove a +1/+1 counter from this creature: Prevent all combat damage that would be dealt this turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPrevent},
+				Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.RemoveCountersFromThis(game.CounterPlusOne, 1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.PreventAllCombatDamageThisTurn{Label: "Spike Weaver: prevent combat damage"}.Apply(effects.NewContext(g, item))

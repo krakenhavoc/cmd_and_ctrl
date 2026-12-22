@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "98423a34-f044-4811-b288-56981d604b6e",
 		Name:         "Holy Day",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PreventAllCombatDamageThisTurn{

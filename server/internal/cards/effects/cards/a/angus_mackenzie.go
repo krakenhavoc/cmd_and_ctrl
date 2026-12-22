@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{W}{U}, {T}: Prevent all combat damage that would be dealt this turn. Activate only before the combat damage step.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 			Cost:    effects.Plus(effects.ManaCost("{G}{W}{U}"), effects.TapCost()),
 			Condition: func(g *game.Game, controller, source uuid.UUID) bool {
 				return effects.OldB755BeforeTheCombatDamageStep(g, controller, game.Card{})

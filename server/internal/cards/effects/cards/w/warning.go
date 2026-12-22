@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c5ba0f0f-65c5-4ffa-987a-f320b401ec8f",
 		Name:         "Warning",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target attacking creature", effects.AttackingCreature()),
 		OnResolve:    effects.ShieldAgainstTargetsSpell(true),

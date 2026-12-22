@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1b9dd2b6-d14d-4c1e-9885-00ab2c0bf8da",
 		Name:         "Telekinesis",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -14,7 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f627e125-15af-4e53-b34e-82b60e4ec87b",
 		Name:         "Tangle",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{Label: "Tangle: prevent combat damage"}).Apply(ctx); err != nil {

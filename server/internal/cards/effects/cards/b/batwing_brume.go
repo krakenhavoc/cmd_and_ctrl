@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "fc8247f5-f7b2-4fc4-a9ea-90babad5fa42",
 		Name:           "Batwing Brume",
-		Purpose:        game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:        game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"W", "B"},

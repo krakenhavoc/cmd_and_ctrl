@@ -2297,6 +2297,42 @@ isn't the target of one, deals no damage and keeps no target.
 change. Server-side only. 73 more firebreathing rows declare `pump`
 without a body (#7195).
 
+### Amendment of 2026-12-22 (#7251): a fog's `prevent` matches only a combat
+
+**Problem.** A fog ("Prevent all combat damage that would be dealt this
+turn": Fog, Holy Day, Spore Frog, Arachnogenesis) declares `prevent`, a
+saving kind, so it matched every opponent's item that threatens the
+viewer: targeted removal, an untargeted instant or sorcery that could be a
+wipe, a declared sweep or edict. No item on the stack deals combat damage
+(CR 510.1), so a fog prevents nothing any of them does. In the passaudit8
+games (164 games on all-wide and all-curated four-player tables, develop
+`a6a5d431e` plus the queued pass branches) a fog alone held 241 matched
+stops outside the combat steps where the heuristic did nothing and the
+replay's next stop offered it again (Fog 109, Arachnogenesis 91, Spore
+Frog 41).
+
+**Decision.** A row or spell whose every prevention is of combat damage
+declares `Purpose.PreventsOnlyCombatDamage` (server-side, not on the
+wire). Its `prevent` answer matches only where a combat that involves the
+viewer makes `prevent` match (the combat table above, with #7111's and
+#7166's declare attackers rule), never from an item on the stack. The
+flag is set on the catalog's fogs and on the shared rows whose shield is
+combat-only (Maze of Ith's family, Kor Haven's, "to and by this
+creature"); a row whose shield reaches other damage (Selfless Squire,
+Teferi's Protection, a Circle of Protection) does not declare it.
+
+**Unchanged.** Every other kind the row declares, owner answer 4 (Spore
+Frog sacrificing itself while targeted, attacking or blocking), the
+opponent's empty end step for a fog that also declares `makes_blocker`
+(#6860), and a fog in declare attackers with an opponent's item on the
+stack (#7229's question).
+
+**Tests.** `TestAnswersNowFogMatchesOnlyACombat` (internal/legal) fails
+without the change; its combat cases and the kind board's prevent relic
+pin what stays. `TestFogsDeclarePreventsOnlyCombatDamage`
+(internal/decks) pins which rows declare it. The smart-pass agreement
+fixture holds no such frame and is unchanged.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

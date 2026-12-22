@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, Sacrifice a Soldier: Prevent all combat damage that would be dealt this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent | game.AnswerSacOutlet, PreventsOnlyCombatDamage: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}"), game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Soldier", effects.Subtype("Soldier"))}),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventAllCombatDamageThisTurn{Label: "Knight-Captain of Eos: prevent combat damage"}.Apply(effects.NewContext(g, item))

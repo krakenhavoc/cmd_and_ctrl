@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "959bcf99-3c9a-4f99-98b2-13514d3dac16",
 		Name:         "Energy Arc",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("any number of target creatures").WithCount(0, 0),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

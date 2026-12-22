@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice a snow land: Prevent all combat damage that would be dealt this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.SacrificeN(1, "a snow land", effects.Land(), effects.Snow())),
 			Effect:  effects.PreventAllCombatDamageB831("Sunstone"),
 		}},

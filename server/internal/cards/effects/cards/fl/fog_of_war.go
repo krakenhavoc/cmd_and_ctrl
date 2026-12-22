@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "103ca069-0bfe-4976-bee1-75406273875d",
 		Name:         "Fog of War",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		// The prevention waits for a prompt the life gain asks (a CR 616 order; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

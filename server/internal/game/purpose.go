@@ -131,6 +131,16 @@ type Purpose struct {
 	// Deliverance (`makes_blocker`), Comeuppance (`remove`), Peel Out (a
 	// token).
 	ShieldsController bool
+	// PreventsOnlyCombatDamage is set on a row or spell whose every
+	// prevention is of combat damage (#7251): a fog, "Prevent all combat
+	// damage that would be dealt this turn" (Fog, Holy Day, Spore Frog,
+	// Arachnogenesis), and a shield of combat damage dealt to or by a
+	// creature (Feint, Maze of Ith's family). Its `prevent` answers only a
+	// combat: no item on the stack deals combat damage (CR 510.1), so a
+	// wipe, an edict, targeted removal or a burn spell is nothing it
+	// prevents. Server-side only: smart auto-pass reads it
+	// (internal/legal, answer_window.go); it is not on the wire.
+	PreventsOnlyCombatDamage bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -1811,6 +1821,13 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	return p
 }
 
+// combatOnlyPrevent reports whether every prevention p declares is of
+// combat damage: it declares none, or declares PreventsOnlyCombatDamage.
+// A fused spell's halves (plus) keep the flag only when both say so.
+func (p Purpose) combatOnlyPrevent() bool {
+	return !p.Answers.Has(AnswerPrevent) || p.PreventsOnlyCombatDamage
+}
+
 // plus is what two effects declare together: a fused split spell
 // does both halves (fuse). Amounts add; a sweep is the first
 // half's when it has one, else the second's. The target entries are
@@ -1829,6 +1846,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UntapsLands:                 p.UntapsLands || o.UntapsLands,
 		SelfMills:                   p.SelfMills + o.SelfMills,
 		ShieldsController:           p.ShieldsController || o.ShieldsController,
+		PreventsOnlyCombatDamage:    p.combatOnlyPrevent() && o.combatOnlyPrevent() && (p.PreventsOnlyCombatDamage || o.PreventsOnlyCombatDamage),
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,

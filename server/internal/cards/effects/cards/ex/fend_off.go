@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fa8f3827-8cd9-4896-ab0c-26fecacceb40",
 		Name:         "Fend Off",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ShieldAgainstTargetsSpell(true),

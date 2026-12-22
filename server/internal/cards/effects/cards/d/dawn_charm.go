@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a8f5cfa7-4956-4182-8e44-acf3493239f0",
 		Name:         "Dawn Charm",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerSurvive | game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerSurvive | game.AnswerRemove, PreventsOnlyCombatDamage: true},
 		Modes: effects.ChooseOne(
 			effects.Mode("Prevent all combat damage that would be dealt this turn."),
 			effects.Mode("Regenerate target creature.", effects.TargetCreature("target creature")),

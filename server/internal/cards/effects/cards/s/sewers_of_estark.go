@@ -27,7 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2482f98a-eadf-450d-9e73-fc441b572862",
 		Name:         "Sewers of Estark",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

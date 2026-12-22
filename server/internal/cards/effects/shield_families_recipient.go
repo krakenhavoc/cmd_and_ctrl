@@ -91,7 +91,7 @@ func UntapAttackerToAndByRow(label string, cost game.AbilityCost, targets *game.
 		Label:   label,
 		Cost:    cost,
 		Targets: targets,
-		Purpose: PreventsDamage(),
+		Purpose: PreventsCombatDamage(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return UntapThenToAndBy(NewContext(g, item))
 		},
@@ -121,7 +121,7 @@ func ToAndByThisRow(label string, cost game.AbilityCost) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   label,
 		Cost:    cost,
-		Purpose: PreventsDamage(),
+		Purpose: PreventsCombatDamage(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return ApplyShieldThis(g, item, ToAndByShield(ShieldTarget{}, true))
 		},

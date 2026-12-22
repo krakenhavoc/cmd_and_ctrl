@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b655bee5-52d3-467e-b16c-cfc2edf2b1a1",
 		Name:         "Arachnogenesis",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, ShieldsController: true}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, ShieldsController: true, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The shield waits for a prompt the Spiders' creation asks (CR 608.2c, #4155).

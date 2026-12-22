@@ -28,7 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "feb5e9a9-500a-4f20-881d-c97d052953ce",
 		Name:             "Snag",
-		Purpose:          game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:          game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.DiscardInstead("a Forest card", effects.HasSubtype("Forest"))},
 		OnResolve:        effects.SourceShieldSpell(effects.CombatShieldAgainstCreatures(game.DamageSourceFilter{Combat: game.SourceCombatUnblocked})),

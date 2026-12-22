@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1dd64972-5713-4c25-b7a5-a35a56886ef4",
 		Name:         "Defend the Hearth",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.SourceShieldSpell(effects.CombatDamageToPlayersShield()),
 	})

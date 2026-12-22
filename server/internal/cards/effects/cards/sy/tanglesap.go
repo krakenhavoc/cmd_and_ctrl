@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a533df83-782f-4f77-a0be-312ae56f6447",
 		Name:         "Tanglesap",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.SourceShieldSpell(effects.CombatShieldAgainstCreatures(game.DamageSourceFilter{
 			Except: []game.PermanentQuery{{Keyword: "trample"}},

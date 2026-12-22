@@ -535,3 +535,53 @@ func TestFullShieldsDeclareShieldsController(t *testing.T) {
 		}
 	}
 }
+
+// TestFogsDeclarePreventsOnlyCombatDamage (#7251): a row or spell whose
+// every prevention is of combat damage declares PreventsOnlyCombatDamage,
+// so smart auto-pass matches its `prevent` only in a combat. A prevention
+// that reaches other damage does not.
+func TestFogsDeclarePreventsOnlyCombatDamage(t *testing.T) {
+	purposeOf := func(oracle string) (game.Purpose, bool) {
+		spec, ok := effects.Lookup(oracle)
+		if !ok {
+			return game.Purpose{}, false
+		}
+		if spec.Purpose.Answers.Has(game.AnswerPrevent) {
+			return spec.Purpose, true
+		}
+		for _, ab := range spec.Activated {
+			if ab.Purpose.Answers.Has(game.AnswerPrevent) {
+				return ab.Purpose, true
+			}
+		}
+		return game.Purpose{}, true
+	}
+	for _, c := range []struct {
+		name, oracle string
+		want         bool
+	}{
+		{"Fog", "27e9db49-7af7-4bef-ad4c-bf5dfb92030d", true},
+		{"Holy Day", "98423a34-f044-4811-b288-56981d604b6e", true},
+		{"Moment's Peace", "b6d22228-a45e-4296-9ae2-1649e04b1c53", true},
+		{"Arachnogenesis", "b655bee5-52d3-467e-b16c-cfc2edf2b1a1", true},
+		{"Haze Frog", "d4cbf16d-6da8-4018-8398-8e263ef6c69e", true},
+		{"Spore Frog", "97db6c39-e690-49b6-93a6-e51b8dfad10b", true},
+		{"Maze of Ith", "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71", true},
+		{"Kor Haven", "276cece9-f9f2-46e6-ae76-daddaa2fb9ab", true},
+		{"Teferi's Protection", "0d4ecdb1-ec90-497f-a7a4-1c68092b8757", false},
+		{"Selfless Squire", "7d079c78-b2a9-444f-ab54-c61c041baa6d", false},
+	} {
+		p, ok := purposeOf(c.oracle)
+		if !ok {
+			t.Errorf("%s: not registered", c.name)
+			continue
+		}
+		if !p.Answers.Has(game.AnswerPrevent) {
+			t.Errorf("%s declares %+v, want the prevent answer", c.name, p)
+			continue
+		}
+		if p.PreventsOnlyCombatDamage != c.want {
+			t.Errorf("%s: PreventsOnlyCombatDamage %v, want %v", c.name, p.PreventsOnlyCombatDamage, c.want)
+		}
+	}
+}

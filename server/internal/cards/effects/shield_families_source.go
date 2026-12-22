@@ -63,7 +63,8 @@ func ShieldAgainstTargetsRow(label string, cost game.AbilityCost, targets *game.
 		Label:   label,
 		Cost:    cost,
 		Targets: targets,
-		Purpose: PreventsDamage(),
+		// #7251: a combat-only shield prevents nothing off a combat.
+		Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: combatOnly},
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return shieldAgainstEachTarget(NewContext(g, item), combatOnly)
 		},

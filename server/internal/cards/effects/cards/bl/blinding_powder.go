@@ -29,7 +29,7 @@ func init() {
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "Unattach Blinding Powder: Prevent all combat damage that would be dealt to this creature this turn.",
-				Purpose: effects.PreventsDamage(),
+				Purpose: effects.PreventsCombatDamage(),
 				Cost:    effects.UnattachTheGrantor(),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.ApplyShieldThis(g, item, effects.PreventDamageFromSource{CombatOnly: true})

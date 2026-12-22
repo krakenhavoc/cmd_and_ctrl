@@ -37,7 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c850a29e-dc40-4ab6-89f1-d501a1a350d1",
 		Name:         "Constant Mists",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		Completeness: effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{
 			effects.BuybackSacrifice("a land", effects.Land()),

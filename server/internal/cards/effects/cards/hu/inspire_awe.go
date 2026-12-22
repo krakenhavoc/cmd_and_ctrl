@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9ca539cd-9876-4c13-b220-d553c17f2378",
 		Name:         "Inspire Awe",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent, Scry: 2},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, Scry: 2, PreventsOnlyCombatDamage: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			shield := effects.PreventDamageFromSource{CombatOnly: true, Protect: effects.ShieldAnything, Filter: game.DamageSourceFilter{

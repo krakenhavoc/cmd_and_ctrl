@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "56ea8f6b-a765-44e7-bf0e-4d4a2405684b",
 		Name:         "Commencement of Festivities",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.SourceShieldSpell(effects.CombatDamageToPlayersShield()),
 	})

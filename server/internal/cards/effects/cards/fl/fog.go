@@ -42,7 +42,7 @@ func init() {
 		OracleID:     "27e9db49-7af7-4bef-ad4c-bf5dfb92030d",
 		Name:         "Fog",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PreventAllCombatDamageThisTurn{
 				Label: "Fog: prevent combat damage",

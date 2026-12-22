@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ca8f6e19-6ef3-4d77-8312-867767ffeda6",
 		Name:         "Terrifying Presence",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.SourceShieldSpell(effects.CombatShieldAgainstCreatures(game.DamageSourceFilter{}).OtherThanTarget(0)),

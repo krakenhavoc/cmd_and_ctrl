@@ -31,6 +31,13 @@ func PreventsDamage() game.Purpose {
 	return game.Purpose{Answers: game.AnswerPrevent}
 }
 
+// PreventsCombatDamage is PreventsDamage for a row whose every
+// prevention is of combat damage (#7251, PreventsOnlyCombatDamage):
+// smart auto-pass matches its `prevent` only in a combat.
+func PreventsCombatDamage() game.Purpose {
+	return game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}
+}
+
 // alsoAnswers is a shared row with more answers declared beside its
 // helper's: a shield whose cost sacrifices a creature is a sacrifice
 // outlet too (Circle of Despair, Martyr's Cause), which the guard's cost

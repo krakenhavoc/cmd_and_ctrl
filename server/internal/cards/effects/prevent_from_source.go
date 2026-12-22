@@ -346,7 +346,11 @@ func SourceShieldSpell(shield PreventDamageFromSource) func(*game.StackItem, *Co
 // sourceShieldRow is an activated ability whose whole effect is a source
 // shield (the shared row, next_damage_shield_cards.go).
 func SourceShieldRow(label string, cost game.AbilityCost, targets *game.TargetSpec, shield PreventDamageFromSource) ActivatedAbility {
-	return NextDamageShieldRow(label, cost, targets, shield)
+	row := NextDamageShieldRow(label, cost, targets, shield)
+	if shield.CombatOnly {
+		row.Purpose.PreventsOnlyCombatDamage = true // #7251
+	}
+	return row
 }
 
 // --- the follow-ups (CR 615.5) ----------------------------------------

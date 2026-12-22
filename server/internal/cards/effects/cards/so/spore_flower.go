@@ -24,7 +24,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.S82OldB853SporeUpkeep("Spore Flower")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove three spore counters from this creature: Prevent all combat damage that would be dealt this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 			Cost:    effects.S82OldB853SporeCost(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventAllCombatDamageThisTurn{Label: "Spore Flower: prevent combat damage"}.Apply(effects.NewContext(g, item))

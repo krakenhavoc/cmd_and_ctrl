@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e2ef027d-0ef7-4c8b-a594-3918290b02d9",
 		Name:         "Serene Sunset",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetsCountedByX(effects.TargetCreature("X target creatures")),
 		OnResolve:    effects.ShieldAgainstTargetsSpell(true),

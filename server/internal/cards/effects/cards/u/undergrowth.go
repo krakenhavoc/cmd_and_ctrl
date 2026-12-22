@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "f125b6b0-c5ff-44d1-bf99-ebc537d37fc3",
 		Name:          "Undergrowth",
-		Purpose:       game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:       game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.OptionalAdditionalMana("{2}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

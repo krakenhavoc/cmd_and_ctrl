@@ -257,6 +257,11 @@ type answerWindow struct {
 	// row declaring ForcesOpponentsAttack (Bident of Thassa) does
 	// something (forcedAttackWindow).
 	forcedAttack bool
+	// combatPrevent is set when a combat that involves the seat, not an
+	// item on the stack, makes `prevent` match (readCombat): the only
+	// windows where a row that prevents only combat damage
+	// (Purpose.PreventsOnlyCombatDamage, #7251) can prevent anything.
+	combatPrevent bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -654,6 +659,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			if !w.oppItem {
 				w.matched &^= beforeBlocksIdle
 			}
+			w.combatPrevent = w.oppItem
 		}
 		if attacking {
 			w.powerPump = true
@@ -690,9 +696,11 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		if blocking || attacking {
 			w.matched |= game.AnswerPump | game.AnswerCombatGrant | game.AnswerPrevent
 			w.powerPump = true
+			w.combatPrevent = true
 		}
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
+			w.combatPrevent = true
 		}
 		w.seatFight = seatFight(g, seat)
 	}
@@ -788,7 +796,7 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // other row is verdict's.
 // source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
-	matched := w.matched
+	matched := w.matchedPrevent(p.PreventsOnlyCombatDamage)
 	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
@@ -907,6 +915,23 @@ func powerOnlyPump(p game.Purpose) bool {
 	return power
 }
 
+// matchedPrevent is w.matched for a move whose every prevention is of
+// combat damage when combatOnly is set (Purpose.PreventsOnlyCombatDamage,
+// #7251): `prevent` matches only where a combat that involves the seat
+// makes it match (combatPrevent), never from an opponent's item on the
+// stack, since no item deals combat damage (CR 510.1). Every other kind,
+// and every other move, keeps w.matched.
+func (w *answerWindow) matchedPrevent(combatOnly bool) game.Answers {
+	if !combatOnly {
+		return w.matched
+	}
+	m := w.matched &^ game.AnswerPrevent
+	if w.combatPrevent {
+		m |= game.AnswerPrevent
+	}
+	return m
+}
+
 // verdictMatching is verdict against a given set of matched kinds.
 func (w *answerWindow) verdictMatching(matched, answers game.Answers, targetsStack bool, self *game.Card) *bool {
 	if answers == 0 || answers == game.AnswerValue || answers.HasAny(game.AnswerRemove) {
@@ -949,8 +974,9 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 //
 // draws is whether the announcement draws its controller cards
 // (castDraws): at an opponent's empty end step such a cast matches
-// whatever else it declares (#6965).
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws bool, costIDs ...[]uuid.UUID) *bool {
+// whatever else it declares (#6965). combatOnlyPrevent is the card's
+// Purpose.PreventsOnlyCombatDamage (#7251, matchedPrevent).
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnlyPrevent bool, costIDs ...[]uuid.UUID) *bool {
 	if answers != 0 && answers != game.AnswerValue && givesUpCreature(g, costIDs...) {
 		answers |= game.AnswerSacOutlet
 	}
@@ -966,5 +992,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, target
 		now := true
 		return &now
 	}
-	return w.verdict(answers, targetsStack, nil)
+	return w.verdictMatching(w.matchedPrevent(combatOnlyPrevent), answers, targetsStack, nil)
 }

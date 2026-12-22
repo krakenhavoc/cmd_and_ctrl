@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "dccd0533-fda0-41ff-b540-c4f1bb32fc95",
 		Name:         "Blunt the Assault",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				n := len(ctx.CreatureIDs())

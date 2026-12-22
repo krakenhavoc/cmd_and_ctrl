@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4ea19457-97ef-4ac8-b67c-41be1109ca73",
 		Name:         "Falling Timber",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 		Completeness: effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.KickerSacrifice("a land", effects.Land()),
 			effects.Clauses(

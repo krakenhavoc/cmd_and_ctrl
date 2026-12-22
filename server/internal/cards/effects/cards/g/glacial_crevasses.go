@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a snow Mountain: Prevent all combat damage that would be dealt this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true},
 			Cost:    effects.SacrificeN(1, "a snow Mountain", effects.Land(), effects.Snow(), effects.HasSubtype("Mountain")),
 			Effect:  effects.PreventAllCombatDamageB832("Glacial Crevasses"),
 		}},

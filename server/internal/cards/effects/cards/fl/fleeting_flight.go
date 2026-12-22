@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6336401f-4e2d-4ebe-8c5b-24aa6f516abf",
 		Name:         "Fleeting Flight",
-		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		// Each sentence is a step: the keyword and the shield wait for a prompt

@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1f085891-0d99-46a6-8f09-b84f44d701f8",
 		Name:         "Hunter's Ambush",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyCombatDamage: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.SourceShieldSpell(effects.CombatShieldAgainstCreatures(game.DamageSourceFilter{
 			Except: []game.PermanentQuery{effects.QueryColors("G")},
