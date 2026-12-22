@@ -14262,6 +14262,9 @@
                 "mana_cost": "{1}{W}",
                 "purpose": {
                   "tokens": 2,
+                  "creature_tokens": 2,
+                  "creature_token_power": 1,
+                  "creature_token_toughness": 1,
                   "answers": [
                     "makes_blocker"
                   ]
