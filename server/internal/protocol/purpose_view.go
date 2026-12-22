@@ -235,6 +235,9 @@ type PurposeView struct {
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature that fired it (#6595).
 	EnteringCounters int `json:"entering_counters,omitempty"`
+	// EnteringDamage is the damage a creature_enters row's source deals
+	// to the creature that fired it (#7183): Marauding Raptor 2.
+	EnteringDamage int `json:"entering_damage,omitempty"`
 	// DrawsAtPower: a creature_enters row draws its Draws for a creature
 	// with at least this power and puts its EnteringCounters on any
 	// other (#6595).
@@ -513,6 +516,9 @@ func (p *PurposeView) Priced() bool {
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	// Nor is the damage it deals the creature that fired it, which a
+	// creature token's price reads (#7183, doomed_tokens.go).
+	q.EnteringDamage = 0
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -1000,6 +1006,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
 		EnteringCounters:            p.EnteringCounters,
+		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,

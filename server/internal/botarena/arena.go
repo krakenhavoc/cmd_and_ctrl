@@ -1576,6 +1576,12 @@ const VariantPaysUpkeep = "paysupkeep"
 // PaysUpkeepContestant is an arena name only.
 const PaysUpkeepContestant = string(tiers.Heuristic) + "-" + VariantPaysUpkeep
 
+// VariantEmptyActivations is today's heuristic making an activation whose only result is a loss, Hourglass of the Lost at X = 0 or a token its own Marauding Raptor kills, as before #7183 (Config.RefuseEmptyActivations false), seated as `heuristic-emptyactivations`.
+const VariantEmptyActivations = "emptyactivations"
+
+// EmptyActivationsContestant is an arena name only.
+const EmptyActivationsContestant = string(tiers.Heuristic) + "-" + VariantEmptyActivations
+
 // VariantTappedFetch is today's heuristic pricing a searched land that enters tapped like one that does not, as before #6634 (Config.SearchUntappedLands false), seated as `heuristic-tappedfetch`.
 const VariantTappedFetch = "tappedfetch"
 
@@ -3505,6 +3511,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchLandFlat}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
+	case EmptyActivationsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyActivations}, nil
 	case KeepDoomedCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDoomedCounters}, nil
 	case KeepWipesContestant:
@@ -4229,6 +4237,8 @@ func knownVariant(v string) bool {
 	case VariantSearchLandFlat:
 		return true
 	case VariantPaysUpkeep:
+		return true
+	case VariantEmptyActivations:
 		return true
 	case VariantKeepDoomedCounters:
 		return true
@@ -5590,6 +5600,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPaysUpkeep:
 		h := heuristic.DefaultConfig()
 		h.PriceOwnUpkeep = false
+		opt.Heuristic = &h
+	case VariantEmptyActivations:
+		h := heuristic.DefaultConfig()
+		h.RefuseEmptyActivations = false
 		opt.Heuristic = &h
 	case VariantTappedFetch:
 		h := heuristic.DefaultConfig()

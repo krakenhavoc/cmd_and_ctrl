@@ -124,8 +124,8 @@ import (
 //   - a negative rider, or one on a triggered row (checkRiders, #4978).
 //   - Fires (#6595) off a triggered row, of an unknown frequency, beside
 //     a payoff that already says when it pays, or on a row that declares
-//     nothing one firing does; EnteringCounters or DrawsAtPower off a
-//     creature_enters row, DrawsAtPower without Draws and
+//     nothing one firing does; EnteringCounters, EnteringDamage or
+//     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
 //     DoublesPlusOneCounters off the card or on one with no Replacement,
 //     CreatureEntryCounters off the card or on one with no Static or
@@ -443,7 +443,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 // LoseLifeThatMuch a life_gain row's. DoublesPlusOneCounters and
 // CreatureEntryCounters are the card's own statics.
 func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
-	if p.EnteringCounters < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
+	if p.EnteringCounters < 0 || p.EnteringDamage < 0 || p.DrawsAtPower < 0 || p.CreatureEntryCounters < 0 || p.DrawerLosesLife < 0 || p.SacrificerPoison < 0 || p.DamageDefender < 0 || p.AttackersAtLeast < 0 {
 		fail("has a negative amount")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
@@ -459,8 +459,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.AttackersAtLeast != 0 {
 			fail("sets AttackersAtLeast without Fires player_attacks (#6922)")
 		}
-		if p.EnteringCounters != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
-			fail("sets EnteringCounters, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595)")
+		if p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
+			fail("sets EnteringCounters, EnteringDamage, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595, #7183)")
 		}
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
@@ -491,8 +491,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DeathPayoff || p.DiscardPayoff != nil || p.LandfallPayoff != nil || p.CreatureEnterPayoff != nil || p.LifeGainPayoff != nil {
 		fail("sets Fires beside a payoff that already says when it pays (#6595)")
 	}
-	if (p.EnteringCounters != 0 || p.DrawsAtPower != 0) && p.Fires != game.FiresCreatureEnters {
-		fail("sets EnteringCounters or DrawsAtPower on a row that does not fire on a creature entering (#6595)")
+	if (p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0) && p.Fires != game.FiresCreatureEnters {
+		fail("sets EnteringCounters, EnteringDamage or DrawsAtPower on a row that does not fire on a creature entering (#6595, #7183)")
 	}
 	if p.DrawsAtPower != 0 && p.Draws == 0 {
 		fail("sets DrawsAtPower without Draws — it is the power a creature needs for the row's draw (#6595, #6719)")
@@ -537,8 +537,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once := p
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
+	once.EnteringDamage = 0
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
-	if once.IsZero() && p.EnteringCounters == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
+	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
 }

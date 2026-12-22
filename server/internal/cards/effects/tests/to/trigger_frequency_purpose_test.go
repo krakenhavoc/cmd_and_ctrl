@@ -43,6 +43,11 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"78427103-9543-41fb-b6d4-72963fe87275", "The Great Henge", []game.Purpose{
 			{Fires: game.FiresCreatureEnters, Draws: 1, EnteringCounters: 1},
 		}},
+		// #7183: 2 damage to each other creature entering under its
+		// controller's control.
+		{"b3fe2f61-c58e-4ebc-a5e3-99d6b6f62caf", "Marauding Raptor", []game.Purpose{
+			{Fires: game.FiresCreatureEnters, EnteringDamage: 2},
+		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
 		// #6659: a Human for each opponent, each time its controller attacks.
@@ -119,6 +124,10 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"entering counters", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 1}, ""},
 		{"entering counters on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringCounters: 1}, "does not fire on a creature entering"},
 		{"entering counters without fires", effects.PurposeOnTriggered, game.Purpose{EnteringCounters: 1}, "without Fires"},
+		{"entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: 2}, ""},
+		{"entering damage on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringDamage: 2}, "does not fire on a creature entering"},
+		{"entering damage without fires", effects.PurposeOnTriggered, game.Purpose{EnteringDamage: 2}, "without Fires"},
+		{"negative entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: -1}, "negative"},
 		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "DrawsAtPower without Draws"},
 		{"that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}, ""},
 		{"that much on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, LoseLifeThatMuch: true}, "does not fire on its controller gaining life"},

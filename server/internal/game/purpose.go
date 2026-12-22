@@ -381,6 +381,11 @@ type Purpose struct {
 	// on the creature whose entering fired it (#6595): Tribute to the
 	// World Tree 2. Refused unless Fires is creature_enters.
 	EnteringCounters int
+	// EnteringDamage is the damage a creature_enters row's source deals
+	// to the creature whose entering fired it (#7183): Marauding Raptor
+	// 2. A creature token of that toughness or less dies on entry.
+	// Refused unless Fires is creature_enters.
+	EnteringDamage int
 	// DrawsAtPower splits a creature_enters row into two branches by the
 	// entering creature's power (#6595): its Draws are drawn for a
 	// creature with at least this power, and its EnteringCounters are
@@ -1863,10 +1868,12 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
+	out.EnteringDamage = p.EnteringDamage
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
+		out.EnteringDamage = o.EnteringDamage
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

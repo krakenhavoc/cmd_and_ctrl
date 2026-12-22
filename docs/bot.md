@@ -2925,6 +2925,27 @@ curve won no more than the seats without
 `heuristic-rampcurve` turns it on in the arena; `BaselineConfig` leaves
 it off too.
 
+### An activation that only costs the bot (#7183, S75)
+
+Two judged20 activations bought nothing. Hourglass of the Lost had just
+entered with no time counters, and the bot activated "{T}, remove X time
+counters and exile it" at X = 0 (`judged-9d3d033c-616-s0`): the row
+declares no purpose, so it took the flat `ActivateBase`. And Glass-Cast
+Heart made a 1/1 Vampire while the bot's own Marauding Raptor deals 2
+damage to each other creature entering under its control
+(`judged-9dc5766f-1253-s0`). With `Config.RefuseEmptyActivations` (on,
+`empty_activations.go`) an undeclared row of the bot's own that gives up
+its source (`exile_self` or `sacrifice_self`) and removes a variable
+number of counters of a kind the source holds none of is priced below
+the pass; with counters on the source it keeps `ActivateBase`. Marauding
+Raptor's row now declares `entering_damage` 2 on its `creature_enters`
+row (protocol.md), Glass-Cast Heart's Vampire row its 1/1 lifelink body,
+and a creature token whose declared toughness the bot's own entering
+damage reaches (summed over its permanents) is worth nothing in
+`tokensValue`; its creature-enter payoffs keep their price.
+`BaselineConfig()` turns it off; `heuristic-emptyactivations` seats
+today's heuristic without it.
+
 ### One more loyalty activation (#4191)
 
 The Chain Veil's "{4}, {T}: For each planeswalker you control, you may

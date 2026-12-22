@@ -2207,6 +2207,15 @@ type Config struct {
 	// `heuristic-hideawaysearch`) the pick keeps the library tutor price,
 	// which hid a Mountain over Kalonian Hydra.
 	PriceHideawayPicks bool
+	// RefuseEmptyActivations prices below the pass an activation whose
+	// only result on this board is a loss (empty_activations.go, #7183):
+	// an undeclared row that gives up its source and removes X counters
+	// it holds none of (Hourglass of the Lost at X = 0), and a creature
+	// token whose declared toughness the bot's own entering damage
+	// reaches (Glass-Cast Heart's Vampire under Marauding Raptor), worth
+	// nothing. Off (the baseline and the arena's
+	// `heuristic-emptyactivations`) both keep their old prices.
+	RefuseEmptyActivations bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -3998,6 +4007,8 @@ func DefaultConfig() Config {
 		// #7184: a searched shockland pays for its life, and a searched
 		// basic counts next turn's casts.
 		SearchLandFit: true,
+		// #7183: an activation that only costs the bot is not made.
+		RefuseEmptyActivations: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4860,6 +4871,7 @@ func BaselineConfig() Config {
 	c.PricePlayFreePicks = false
 	c.PriceHideawayPicks = false
 	c.SearchLandFit = false
+	c.RefuseEmptyActivations = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

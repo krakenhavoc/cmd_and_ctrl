@@ -4621,6 +4621,7 @@ Every field is omitted when zero.
 | `attackers_at_least` | on a `player_attacks` row: how many creatures a player must attack with to fire it (#6922). Not an amount | Aurelia, the Law Above's 3 and 5 |
 | `once_per_turn` | on a row with `fires`: it fires at most once each turn, on the first event (#7080). Not an amount | Gourmand's Talent's level-2 Raccoon ("for the first time each turn") |
 | `entering_counters` | on a `creature_enters` row: the +1/+1 counters it puts on the entering creature (#6595) | Tribute to the World Tree |
+| `entering_damage` | on a `creature_enters` row: the damage its source deals to the entering creature (#7183) | Marauding Raptor |
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |
 | `drawer_loses_life` | on an `opponent_draw` row: the opponent whose draw fired it loses this much life (#6626) | Sheoldred, the Apocalypse |
