@@ -71,18 +71,21 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView) float64 {
 	}
 	gap := st.w.ManaSource - st.w.TappedManaSource
 	if c.Purpose != nil && c.Purpose.LandEntry == "tapped" {
-		return -gap
+		return -gap + p.nextTurnUnlockAnyEntry(st, c)
 	}
 	if p.cfg.SearchLandFit && c.Purpose != nil && c.Purpose.LandEntry == "pay_life" {
 		if !st.untappedManaBuysSomething() {
-			return -searchEntryTie
+			return -searchEntryTie + p.nextTurnUnlockAnyEntry(st, c)
 		}
 		return -min(gap, st.w.LifeCostValue(st.myLife(), searchEntryLife))
 	}
-	if p.landEntersUntapped(st, c) && (p.landUnlocksSpell(st, c) || p.cfg.SearchLandFit && p.nextTurnUnlock(st, c)) {
-		return landUnlockBonus
+	if p.landEntersUntapped(st, c) {
+		if p.landUnlocksSpell(st, c) || p.cfg.SearchLandFit && p.nextTurnUnlock(st, c) {
+			return landUnlockBonus
+		}
+		return 0
 	}
-	return 0
+	return p.nextTurnUnlockAnyEntry(st, c)
 }
 
 // nextTurnUnlock reports that land makes a card in hand, or the
@@ -122,4 +125,26 @@ func (p *Policy) nextTurnUnlock(st *state, land *protocol.CardView) bool {
 		}
 	}
 	return false
+}
+
+// nextTurnUnlockAnyEntry is landUnlockBonus for a searched land that
+// enters tapped (by its own text, a shockland let in tapped, or a search
+// that puts it tapped) when it makes a card castable at the bot's next
+// main phase (nextTurnUnlock), Config.SearchNextTurnAnyEntry (#7184).
+// By then it is untapped like any other land. Without it the bonus went
+// only to a land that enters untapped, so Three Visits took a Forest
+// over Overgrown Tomb, which unlocks Tyvar next turn just the same and
+// adds black (audit game 62968b88, seat 3, turn 2).
+//
+// Only while one more untapped mana buys nothing this turn
+// (untappedManaBuysSomething), when entering tapped costs nothing. While
+// it buys something, the land that enters untapped keeps the edge: in
+// judged-7d148c25-702-s1 Underground Sea casts Infernal Grasp now, and
+// Hallowed Fountain, which would only cast Teval next turn, must not tie
+// it. Zero otherwise.
+func (p *Policy) nextTurnUnlockAnyEntry(st *state, c *protocol.CardView) float64 {
+	if !p.cfg.SearchNextTurnAnyEntry || !p.cfg.SearchLandFit || st.untappedManaBuysSomething() || !p.nextTurnUnlock(st, c) {
+		return 0
+	}
+	return landUnlockBonus
 }

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "fbc7350c-d392-44bf-92f7-8dd4743a73b4",
 		Name:         "Serum Snare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard || !ctx.IsTargetLegal(item.Targets[0]) {

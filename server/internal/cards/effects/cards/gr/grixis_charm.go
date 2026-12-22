@@ -26,9 +26,9 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Return target permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target permanent to its owner's hand.",
 				effects.TargetPermanent("target permanent"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets -4/-4 until end of turn.",
 				effects.TargetCreature("target creature"),
 				effects.BoostTheModesTarget(-4, -4, "Grixis Charm — -4/-4")),

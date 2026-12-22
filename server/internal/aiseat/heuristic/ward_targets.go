@@ -45,13 +45,32 @@ func wardCost(c *protocol.CardView) (string, bool) {
 	return "", false
 }
 
+// faceDownWard reports a face-down permanent whose face-down state has
+// ward {2}: disguise (CR 702.168a) and cloak (CR 701.58a). The view shows
+// a face-down permanent with no abilities (CR 708.2), so wardCost cannot
+// see it (#7099, Config.FaceDownWard).
+func faceDownWard(c *protocol.CardView) bool {
+	if c == nil || !c.FaceDown {
+		return false
+	}
+	switch c.FaceDownKind {
+	case "disguised", "disguised_granted", "cloaked":
+		return true
+	}
+	return false
+}
+
 // wardUnpayable reports a permanent of an opponent's whose ward the bot
-// cannot pay now.
-func (st *state) wardUnpayable(c *protocol.CardView) bool {
+// cannot pay now. With faceDown, a disguised or cloaked permanent's
+// ward {2} counts.
+func (st *state) wardUnpayable(c *protocol.CardView, faceDown bool) bool {
 	if c == nil || c.Controller == st.me || st.seat == nil {
 		return false
 	}
 	cost, ok := wardCost(c)
+	if !ok && faceDown && faceDownWard(c) {
+		cost, ok = "{2}", true
+	}
 	if !ok || cost == "" {
 		return false
 	}
@@ -72,10 +91,10 @@ func (st *state) wardUnpayable(c *protocol.CardView) bool {
 
 // dropUnpaidWard drops the picks of opposing permanents whose ward the
 // bot cannot pay.
-func (st *state) dropUnpaidWard(targets []targetRef) []targetRef {
+func (st *state) dropUnpaidWard(targets []targetRef, faceDown bool) []targetRef {
 	var out []targetRef
 	for _, t := range targets {
-		if t.Kind != "player" && st.wardUnpayable(st.bf[t.ID]) {
+		if t.Kind != "player" && st.wardUnpayable(st.bf[t.ID], faceDown) {
 			continue
 		}
 		out = append(out, t)

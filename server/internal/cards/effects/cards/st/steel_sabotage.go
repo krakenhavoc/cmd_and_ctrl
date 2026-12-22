@@ -25,7 +25,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Counter target artifact spell.", effects.TargetSpell("target artifact spell", effects.Artifact()), effects.CounterTheModesTarget),
-			effects.ModeDoing("Return target artifact to its owner's hand.", effects.TargetPermanent("target artifact", effects.Artifact()), effects.BounceTheModesTarget),
+			effects.ModeWithPurpose(effects.ModeDoing("Return target artifact to its owner's hand.", effects.TargetPermanent("target artifact", effects.Artifact()), effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 		),
 	})
 }

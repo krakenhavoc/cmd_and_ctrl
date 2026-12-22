@@ -30,7 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8cb36a67-9206-4665-a03f-64f52ba559c4",
 		Name:         "Into the Flood Maw",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		Gift: effects.GiftATappedFish().Instead(

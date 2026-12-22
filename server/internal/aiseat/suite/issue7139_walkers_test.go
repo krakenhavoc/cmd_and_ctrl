@@ -12,11 +12,17 @@ import (
 // planeswalker alive is made, and its only keeper is not spent elsewhere
 // (Config.BlockKeepsWalkerAlive). Each is missed with its switch off;
 // blocks1-keep-windgrace-s0 is Config.BlockSavesWalkers' own case.
+// judged-ff83211e-1056-s1's block is also a free one (Mirko 1/3 survives
+// Archmage 2/2), which Config.BlockFreeSurvivors (#7235) makes on its
+// own, so that position turns both off.
 func TestBlocks7139Positions(t *testing.T) {
 	all := loadStrength(t)
 	alive := func(c *heuristic.Config) { c.BlockKeepsWalkerAlive = false }
 	off := map[string]func(*heuristic.Config){
-		"judged-ff83211e-1056-s1":   alive,
+		"judged-ff83211e-1056-s1": func(c *heuristic.Config) {
+			c.BlockKeepsWalkerAlive = false
+			c.BlockFreeSurvivors = false
+		},
 		"judged-e9b379f8-716-s2":    alive,
 		"blocks1-keep-sorin-s0":     alive,
 		"blocks1-keep-windgrace-s0": func(c *heuristic.Config) { c.BlockSavesWalkers = false },

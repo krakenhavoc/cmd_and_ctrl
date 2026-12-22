@@ -32,7 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a6e12be3-4166-4bd7-8254-e28b7c8588c7",
 		Name:            "Expel from Orazca",
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordAscend},
 		Targets:         effects.TargetPermanent("target nonland permanent", effects.Nonland()),

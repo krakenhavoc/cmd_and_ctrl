@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "0ab090db-f8fc-42ff-95db-e9370796db97",
 		Name:         "Perilous Voyage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target nonland permanent you don't control", effects.Nonland(), effects.OpponentControls()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

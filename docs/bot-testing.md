@@ -9548,6 +9548,106 @@ The games cannot tell the fix from noise: a token-copy pick comes up a few
 times a game on two decks. The fix is kept because it removes a clearly
 wrong decision with no regression in the suite or the games.
 
+## Judged positions, judged23 (#3615, S75)
+
+judged22's method on develop `38a03a4e0` (roll-up 29) plus the queued
+`feat/bot-r11-judged22-1` (with judged20's and judged21's branches under
+it). 240 all-heuristic four-seat games on 20 new lineups shaped like
+judged22's (ten of two curated or wide decks and two precons from
+different sets, five of three and one, five of one and three), drawn with
+Python's `random.Random(230000)` and checked against every lineup listed
+on #3615. Table *t* (1–20) played 12 games at seeds 230000 + 100·*t* +
+*g*, *g* = 0–11 (`--rotate --lockstep --block-grace 0`, turn budget 60,
+escalated decision logs, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened to their front face). 0 stalls, 0
+draws, median game 12 rounds.
+
+The sample is judged22's, with one difference: the ×3 weight meant for
+rounds 4–10 was applied to the view's `turn.number` read as a turn count,
+so it went to windows in rounds 13 and later instead (the sampler's bug,
+found after judging). Every other rule held: windows with two or more
+distinct non-mana moves and no two moves sharing a label, ×4 for a seat
+that lost and ×1.5 for three or more non-mana moves, at most one window
+per game and kind, and a quota per table of 5 target, 3 activate, 2
+cast, 2 block, 2 attack, 1 pass/hold, 1 choice and, on odd tables, 1 land
+drop (each table sampled with `random.Random(230022 + t)`). That is 330
+windows, 286 from seats that lost. Twenty blind passes judged the sheets,
+one table each. The 49 clear windows the bot got wrong were re-derived by
+a second review with the bot's move shown: 35 kept, 11 arguable, 3 where
+the judge was wrong. Two more kept windows are not misses either: the
+decision log shows the bot used the free activation the judge wanted
+(Steel Overseer, Teferi, Master of Time's +1) later the same turn, in the
+end step. That leaves 33 misses. `suite run` reproduced the in-game pick
+on 329 of the 330 windows; the one it does not
+(`judged-a4ad57e1-2425-s1`) is not a miss.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees | judged22 misses | judged21 misses | judged20 misses | judged19 misses |
+|---|---:|---|---:|---|---:|---:|---:|---:|
+| cast | 40 (17, 4) | 39 (98%, 87–100) | 1 (2%) | 34 (85%) | 8% | 15% | 12% | 10% |
+| activate | 60 (13, 14) | 58 (97%, 89–99) | 2 (3%) | 55 (92%) | 22% | 8% | 12% | 13% |
+| target | 100 (30, 8) | 80 (80%, 71–87) | 20 (20%) | 71 (71%) | 8% | 8% | 7% | 12% |
+| block | 40 (17, 1) | 36 (90%, 77–96) | 4 (10%) | 40 (100%) | 0% | 5% | 5% | 2% |
+| attack | 40 (18, 0) | 36 (90%, 77–96) | 4 (10%) | 33 (82%) | 5% | 10% | 2% | 0% |
+| pass / hold | 20 (2, 8) | 19 (95%, 76–99) | 1 (5%) | 18 (90%) | 5% | 5% | 0% | 5% |
+| choice | 20 (6, 6) | 20 (100%, 84–100) | 0 (0%) | 18 (90%) | 0% | 0% | 5% | 0% |
+| land | 10 (1, 0) | 9 (90%, 60–98) | 1 (10%) | 7 (70%) | 0% | 10% | 10% | 10% |
+| **all** | **330 (104, 41)** | **297 (90%, 86–93)** | **33 (10.0%, 7–14)** | **276 (84%)** | 8.2% (6–12) | 8.2% (6–12) | 7.3% (5–11) | 8.2% (6–12) |
+
+The arguable count holds the 88 windows the blind passes called arguable
+and the 16 clear ones the review set aside. The overall rate, 10.0%
+(7–14), is inside the last four rounds' intervals, though at the top of
+them; the late-round weighting above may account for part of it. Target
+picks are the outlier this round: 20 of 100 (20%, 13–29), against 7–12%
+in judged19–22. Six of the twenty are graveyard returns priced by
+`cardValue` alone (#6699: Meren of Clan Nel Toth and Metamorphosis
+Fanatic over a lethal Gray Merchant of Asphodel, Amphin Mutineer left in
+the graveyard with Danitha at 28 power, Rot Farm), three are land-or-card
+choices (#6764), two land searches (#7184) and two discards (#7177).
+Activations fell back to 2 of 60. Blocks rose to 4 of 40, and the pin
+got all four right: three of them are #7235 (new): two free blocks
+today's heuristic skips and one block by the creature that gains
+nothing. 27 of the 33 misses are shared with the pin. One new
+issue: #7235. The other misses are windows on #6699, #6764, #6765,
+#7147, #7177, #7184 and #7216, and thirteen single windows on #3615.
+
+**In the suite.** 68 more `judged` positions, tagged by kind with a third
+tag for the reviewer's cause, `pin-miss` or `agree`: the 33 misses, with
+the bot's move as a reject (32 have a `known-misses.txt` line; the
+Gearhulk window passes with the fix below), the 27 windows only the pin
+misses, and one agreement per kind. judged19's
+`judged-83f8642e-725-s0` (Evercoat Ursine's hideaway) passes on this base
+since judged20's hideaway pricing, so its line leaves
+`known-misses.txt`. On develop `01fb93709` (roll-up 30) three earlier
+Commander's Sphere known misses (#7149, judged20–22) pass too and leave
+it. The whole suite is 1582 positions: today's heuristic passes 1323 and
+the pin 552.
+
+### Destroy another target (#6699)
+
+`Config.DestroyAnotherOnly` (`destroy_targets.go`) reads a trigger's or
+row's `destroy another target …` as a destroy and nothing else, so
+`PriceDestroyIndestructible` (#6699) drops an opposing indestructible
+pick from it as it does from `destroy target …`. Off, as the arena's
+`heuristic-destroyanotherflat`, Noxious Gearhulk's enters trigger went to
+Heliod, Sun-Crowned (`judged-f94b2687-1558-s3`), which it cannot destroy:
+no creature left and no life gained, with Archangel of Thune on the same
+board. With it that window passes, and no other position changes.
+`destroy_another_test.go` pins the window and the label reading with the
+switch on and off.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-destroyanotherflat`, decks golgari-reanimator (Noxious Gearhulk) and mono-white-weenie (Heliod, Sun-Crowned) at alternate chairs, both seatings, rotated | 238000–238015, 238100–238115, 238200–238215, 238300–238315 | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0; pairs 0 / 0 / 64 split |
+| `boteval strength --tables precon` against the pin, with the change | 238600–238603 | 48 | 26 / 22, 54.2% (40.3–67.4), Elo +29; pairs 6 / 4 / 14 split |
+| the same deals without it (`--current heuristic-destroyanotherflat`) | 238600–238603 | 48 | identical: every game the same winner on the same turn |
+
+The games cannot tell the fix from noise: Gearhulk is in one arena deck,
+its trigger resolves once or twice a game, and only an indestructible
+creature on the other side changes its pick. Every head-to-head deal was
+won by the same deck in both seatings. The change is kept because it
+removes a clearly wrong decision with no regression in the suite or the
+games.
+
 ## A loyalty ability before a hold: two judged16 positions (#7060, S75)
 
 `Config.FreeBeforeHold` (`free_before_hold.go`, described in
@@ -11768,3 +11868,131 @@ against its own arena variant (`clamptempkept`, `clampwholeloss`,
 the same turn in every game. So no switch changed a result on these seeds:
 the runs show no harm and no strength gain. The evidence for the rules is the
 suite of 1449 positions: 195 misses against develop's 201, and no new one.
+
+## Attacks for the monarch and the initiative (#7225, S75)
+
+`Config.AttackForCrown` (docs/bot.md, "An attack for the monarch or the
+initiative") prices an attack at the seat holding the monarch or the
+initiative that is expected to connect at `Config.CrownCards` (2) cards a
+crown, once per combat. `heuristic-crownblind` is the switch off.
+
+**The audit table.** No arena table has more than one monarch card
+(Court of Locthwain in otc-grand-larceny), so the audit and the head to
+head used the otc precon table with monarch and initiative cards swapped
+into the first mainboard slots of each deck, in a local file that is not
+committed (the list is in #7225). In 16 all-heuristic games on develop
+`38a03a4e0` (seeds 310000–310015) the bot sent 16 attacks at another seat
+while the monarch had nothing untapped and the same attacker was offered
+an attack at it, and 19 for the initiative.
+
+**Unit tests.** `crown_attack_test.go`: with three open seats the attack
+goes at the monarch's (or the initiative's) seat, which is last in the
+threat order and is not chosen with the switch off; a blocker that can
+take the attacker, a creature of the bot's already attacking the holder,
+and the bot holding the monarch itself leave the choice as the switch off.
+
+**Games.** Develop `38a03a4e0` plus the change, 2026-12-22 UTC, decks
+from the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, lockstep, rotation, turn budget 60, Wilson 95% intervals, no
+stalls.
+
+| run | tables, seeds | games | result | paired |
+|---|---|---:|---|---|
+| head to head against `heuristic-crownblind` | the audit table, 330000–330023 | 48 | 25 / 23, 52.1% (38.3–65.5), Elo +14 | 5 / 4, 15 split |
+| against the pin | curated, 350000–350007 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44 | 5 / 2, 17 split |
+| head to head against `heuristic-crownblind` | lcc precons (two Regal Behemoths), 360000–360015 | 32 | 16 / 16, 50.0% (33.6–66.4), Elo +0 | 0 / 0, 16 split |
+
+The curated tables hold no monarch or initiative card, so the pin run
+plays the same games as develop. The suite is unchanged: 1140 of 1308, no
+new miss (judged 775 of 943). Replaying the audit's 16 seeds with the
+change (and #7226's block), the rule fired on 54 attack decisions, and
+attacks past an open monarch fell from 16 to 9 and past an open
+initiative holder from 19 to 8. What is left are swings a two-turn race,
+the attrition plan or an all-in kill decides as a whole, which price
+seats, not crowns. The switch is kept for the wrong decision it removes,
+with no regression in games or the suite.
+
+## Blocks that keep the monarch (#7226, S75)
+
+`Config.BlockForCrown` (docs/bot.md, "A block that keeps the monarch or
+the initiative") credits a block that stops an attacker at the bot while
+it holds the monarch or the initiative with `Config.CrownCards` cards a
+crown, when every other attacker that would connect can get a blocker of
+its own. `heuristic-crownunguarded` is the switch off. The branch is
+based on #7225's (`crownsHeld` and `CrownCards`).
+
+**Unit tests.** `crown_block_test.go`: the monarch (or the initiative) on
+36 chumps a lone 4/4 Elemental token with a Squirrel token, which it
+passes with the switch off or with the monarch elsewhere; two attackers
+against one blocker (seed 310013 turn 8) and a chump in front of a
+trampler are unchanged; two attackers with a blocker each start the
+blocks. Seed 310014's own window offered a 4/4 card for the token, which
+`cardTradeCost` still prices below the crown at 36: it stays a pass.
+
+**Games.** Develop `38a03a4e0` plus #7225's branch and the change,
+2026-12-22 UTC, the same setup as #7225's measurement (its audit table is
+described there).
+
+| run | tables, seeds | games | result | paired |
+|---|---|---:|---|---|
+| head to head against `heuristic-crownunguarded` | the audit table, 340000–340023 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44 | 3 / 0, 21 split |
+| head to head against `heuristic-crownunguarded` | lcc precons, 360000–360015 | 32 | 17 / 15, 53.1% (36.4–69.1), Elo +22 | 1 / 0, 15 split |
+| against the pin | curated, 350000–350007 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44 | 5 / 2, 17 split; the same games as #7225's run |
+
+The suite is unchanged: 1140 of 1308, no new miss. On the audit's 16
+seeds the rule fired on 18 block decisions; the bot kept the monarch in
+7 of the 54 combats it was attacked in (4 of 42 before) and the
+initiative in 2 of 39 (2 of 28). Most crowns are still lost to more
+attackers than blockers, where no block keeps them.
+
+## A land search reads the commander out and the lands in hand (#7184, S75)
+
+`Config.SearchColorsAhead` ([bot.md](bot.md#a-land-search-reads-the-commander-out-and-the-lands-in-hand-7184-s75))
+fixes two judged22 searches of #7184 in a Lord Windgrace deck:
+`judged-4f508dcf-739-s2` (Rampant Growth took a Swamp) and
+`judged-54c718ea-736-s0` (Earthbender Ascension took a Forest). Both take
+the Mountain now and leave `known-misses.txt`. `search_colors_test.go`
+pins them, plus a hand-only case that is unchanged. Runs: the queued
+`judged22-1` branch with `acts3-1` merged in, plus the change. `boteval
+strength`, lockstep, rotation, turn budget 60, the `work/s82-cards` dump
+with its 35 `reversible_card` printings flattened.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-searchcolorsnow`, curated and wide | 186000–186015 | 160 | 81 / 79, 50.6% (43.0–58.3), Elo +4; deal pairs 4 / 3 / 73 split |
+| `heuristic` vs `heuristic-pinned`, curated | 186100–186103, 186200–186207 | 72 | 43 / 29, 59.7% (48.2–70.3), Elo +68 |
+| `heuristic-searchcolorsnow` vs `heuristic-pinned`, same deals | 186100–186103, 186200–186207 | 72 | 43 / 29, 59.7% (48.2–70.3), Elo +68 |
+
+70 of the 72 pin games have the same winner both ways. Strength suite
+on that base: 1225 of 1436 against 1223, the pin 526 on both. Rebased on
+develop `6d270a474` (roll-up 31), where judged22's positions are not yet
+in: 1249 of 1449 against develop's 1248 (`judged-54c718ea-736-s0`
+passes). No other position changes its answer. The games don't tell the change apart
+from noise; it is kept for the two decisions it fixes.
+
+## A searched land's next-turn unlock for a tapped entry (#7184, S75)
+
+`Config.SearchNextTurnAnyEntry` (see bot.md, the section above's
+`Config.SearchColorsAhead`) came from a land audit of 16 all-heuristic
+games. Seeds 187000–187007 used jund-landfall, simic-ramp, wubrg-dragons
+and atraxa-superfriends; seeds 187100–187107 used boros-voltron,
+golgari-reanimator, mardu-vampires and esper-control. In those games
+Three Visits took a basic Forest over Overgrown Tomb (seed 187000, seat
+3, turn 2), and Knight of the White Orchid took a Plains over Sacred
+Foundry (seed 187106, seat 2, turn 6). Each of those lands enters tapped
+for free and unlocks the same card next turn. Both windows replayed from
+the decision logs now take the dual. `search_next_turn_test.go` pins the
+first. Runs: `feat/bot-r11-lands8-1` plus the change, the same settings.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-searchnextuntapped`, curated and wide | 188000–188011 | 120 | 61 / 59, 50.8% (42.0–59.6), Elo +6; deal pairs 1 / 0 / 59 split |
+| `heuristic` vs `heuristic-pinned`, curated | 188100–188107 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44 |
+| `heuristic-searchnextuntapped` vs `heuristic-pinned`, same deals | 188100–188107 | 48 | 28 / 20, 58.3% (44.3–71.2), Elo +58 |
+
+47 of the 48 pin games are the same game both ways. Strength suite: 1225
+of 1436 on both. `judged-7d148c25-702-s1` (Underground Sea for Infernal
+Grasp) still passes, because the bonus applies only while one more
+untapped mana buys nothing this turn. A first version without that
+condition lost it. The change is kept for the decisions it fixes; the
+games do not tell it apart from noise.

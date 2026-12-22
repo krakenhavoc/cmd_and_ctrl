@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "98014ad2-7a2b-45f5-808c-edd4d0b2c597",
 		Name:         "Lost in the Mist",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets: effects.TargetSpell("target spell").Then(
 			effects.TargetPermanent("target permanent")),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

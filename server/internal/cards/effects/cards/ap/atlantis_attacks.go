@@ -41,9 +41,9 @@ func init() {
 					return effects.CreateToken{Controller: t.ID, Template: effects.TokenCard("6/5 blue Leviathan with hexproof"), N: 1}.Apply(ctx)
 				}),
 				effects.ForTargets(game.TargetPurpose{Slot: 0, Tokens: 1})),
-			effects.ModeDoing("Return one or two target nonland permanents to their owners' hands.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return one or two target nonland permanents to their owners' hands.",
 				effects.TargetPermanent("one or two target nonland permanents", effects.Nonland()).WithCount(1, 2),
-				effects.BounceTheModesTargets),
+				effects.BounceTheModesTargets), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 		).InsteadIf(2, effects.TeamworkUsed),
 	})
 }

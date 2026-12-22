@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "624bdbfb-b611-43b6-a3c5-cc8b11dbfaae",
 		Name:         "Consign to Dream",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

@@ -64,3 +64,51 @@ func TestATriggerSkipsAWardItCannotPay(t *testing.T) {
 		}
 	}
 }
+
+// judged-1971e4b2-1140-s0 (#7099, Config.FaceDownWard): a face-down
+// cloaked or disguised 2/2 has ward {2} (CR 701.58a, CR 702.168a), which
+// its view does not show. With every land tapped the trigger at it is
+// countered, so the pick goes at the 1/1; with two lands it is payable and
+// the bigger body wins. A face-down permanent that is only manifested has
+// no ward.
+func TestATriggerReadsAFaceDownWard(t *testing.T) {
+	blind := heuristic.DefaultConfig()
+	blind.FaceDownWard = false
+	for _, tc := range []struct {
+		name, kind string
+		lands      int
+		want       string
+	}{
+		{"cloaked, no mana", "cloaked", 0, "at the Elf"},
+		{"disguised, no mana", "disguised", 0, "at the Elf"},
+		{"cloaked, two lands", "cloaked", 2, "at the face-down"},
+		{"manifested, no mana", "manifested", 0, "at the face-down"},
+	} {
+		src := creature(cardID(9), 0, "Source", 1, 1)
+		hidden := creature(cardID(1), 1, "", 2, 2, func(c *protocol.CardView) {
+			c.FaceDown, c.FaceDownKind = true, tc.kind
+		})
+		elf := creature(cardID(2), 1, "Elf", 1, 1)
+		bf := []protocol.CardView{src, hidden, elf}
+		for i := 0; i < tc.lands; i++ {
+			bf = append(bf, land(cardID(20+i), 0))
+		}
+		view := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+			withBattlefield(bf...),
+			withTurn(6, 0, "precombat_main"),
+			withChoice(protocol.PendingChoiceView{
+				ID: "pick", Kind: "pick_target", Chooser: seatID(0).String(), Reason: "target creature",
+				Source: src.InstanceID, PickTarget: &protocol.LegalTargetsView{Min: 1, Max: 1, Cards: []string{hidden.InstanceID, elf.InstanceID}},
+			}))
+		in := input(0, view,
+			choiceMove(t, 0, "pick", "at the face-down", map[string]any{"target": cardTarget(hidden.InstanceID)}),
+			choiceMove(t, 0, "pick", "at the Elf", map[string]any{"target": cardTarget(elf.InstanceID)}),
+		)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
+			t.Errorf("%s: the heuristic chose %q, want %q", tc.name, got, tc.want)
+		}
+		if got := chose(t, in, decide(t, heuristic.NewWithConfig(blind), in)); got != "at the face-down" {
+			t.Errorf("%s: with FaceDownWard off the heuristic chose %q; the bigger body should win as before", tc.name, got)
+		}
+	}
+}

@@ -179,8 +179,15 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 	// Signet funded by the Plains Doomed Traveler wants, a Swamp beside
 	// it), so the alternatives are tried then too while a held card is
 	// left unpayable.
+	// tap13 (#7230): and when the costed plan floats mana. Its funding is
+	// the planner's first find, unweighed: Faerie Trickery {1}{U}{U}
+	// strands Orzhov and Golgari Signet and Darkwater Catacombs on the
+	// Island, Watery Grave and Sol Ring, and the costed plan funded a
+	// Signet from Sol Ring's spare {C} and floated more, which leaves no
+	// more mana, so the first plan stood. With Sol Ring left out, the
+	// Island funds the Catacombs and nothing floats (seed 45702 r6).
 	cnow, _ := j.judge(cplan, all)
-	if (!stranded && was.payable < len(j.held)) || (stranded && cnow.payable < len(j.held)) {
+	if (!stranded && was.payable < len(j.held)) || (stranded && (cnow.payable < len(j.held) || costedOvershoots(cplan, all, cost, xValue))) {
 		// tap10 (#7108): only an entry that books a costed ability is
 		// skipped. A filter land (Rugged Prairie) has a costed ability and
 		// a plain one, and tapped for its {C} it is an ordinary source
