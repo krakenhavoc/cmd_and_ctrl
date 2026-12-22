@@ -585,6 +585,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit11_test.go`. Dropping the swap step fails `TestAutoTapSwapsSolRingForAPainlandsColorlessToFundASignet`. `TestAutoTapKeepsSolRingFundingWhenOnlyAPainlandsColorCouldSwapIn` is the guard.
 
+---
+
+### Amendment 2026-12-22: a second costed source in a plain one's place ([#7248](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7248))
+
+**Why.** tap14's four-seat cube audit (seed 49000 + 100 × table + game) found costed plans that fund a filter land or a Signet from a plain source while a second costed source stays untapped, where that source, funded inside the plan, pays in the plain source's place and leaves its mana to make. Snow Hound {2}{W} (seed 49406 r19) funded Skycloud Expanse from Adarkar Wastes' {C} beside an untapped Azorius Signet: Talisman of Progress's {C} funds the Signet and the Signet's {U} funds the Expanse, and the Wastes stays untapped. `betterCostedLocked`'s climb ran only while a held card was unpayable, a Keep source was tapped or the plan overshot, so that plan was never weighed.
+
+**What changes.** The climb also runs when the plan funds a costed source and another net-positive costed source (one that makes more than it owes) is untapped, not excluded and not doomed (`unplannedCostedBeside`). The climb, its scoring (held cards payable, Keep sources tapped, then mana left, counting a Signet left by its net gain) and its thrift rule (nothing dearer, no more taps) are unchanged, so a plan is taken only when it leaves more mana to make and spends nothing more.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched. The cost is more climbs on boards with two or more costed sources; each stays within `heldSearchCap` solves.
+
+**Back-outs** are in `autotap_tap15_costed_test.go`. Restoring the early return fails `TestAutoTapChainsASignetIntoAFilterLandToKeepAPainland`; `TestAutoTapKeepsTheShorterChainWhenTheSignetNeedsMoreTaps` (funding the Signet would tap one more permanent) is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
