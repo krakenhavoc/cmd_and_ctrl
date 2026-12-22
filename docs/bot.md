@@ -2197,6 +2197,15 @@ puts no card in a graveyard, so it isn't put before a count of one
 card") is a creature maker too, so it resolves before Sally Pride's
 "+1/+1 counter on each creature you control" or a team pump, and its
 "with a +1/+1 counter on it" no longer reads as a counter reader (#7250).
+A pump that raises the toughness of its controller's own creatures
+(Steel-Plume Marshal's "other attacking creatures you control with flying
+get +2/+2") resolves before damage to each creature, as a +1/+1 counter
+on them does, and damage to "each attacking creature" (Lightmine Field)
+is read as such damage (#7267). A count of the controller's own
+graveyard (Graveblade Marauder's "creature cards in your graveyard")
+resolves before a trigger that takes a card out of it (Archpriest of
+Shadows' "return target creature card from your graveyard"), unless that
+trigger mills first (#7268).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
