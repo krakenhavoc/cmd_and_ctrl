@@ -2015,6 +2015,7 @@ const VariantUnusedRows = "unusedrows"
 
 // UnusedRowsContestant is an arena name only.
 const UnusedRowsContestant = string(tiers.Heuristic) + "-" + VariantUnusedRows
+
 // VariantWalkerShareOnly is today's heuristic with a block that keeps its
 // planeswalker alive priced by the share of loyalty it keeps, as before
 // #7139 (Config.BlockKeepsWalkerAlive false), seated as
@@ -6686,6 +6687,7 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPlayerPickHarm:
 		h := heuristic.DefaultConfig()
 		h.PricePlayerPickGains = false
+		opt.Heuristic = &h
 	case VariantStealsDoomed:
 		h := heuristic.DefaultConfig()
 		h.StealLeavesWithOwner = false
