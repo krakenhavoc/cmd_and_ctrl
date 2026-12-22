@@ -1,0 +1,51 @@
+package heuristic
+
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// block_fog.go is Config.BlockHeldFog (#3615, blocks1): a chump is not
+// spent on damage a Fog the bot holds will prevent.
+//
+// After blockers are declared, shieldSave (shield_save.go) casts a held
+// shield that declares `prevent` (Riot Control, Holy Day, Moment's
+// Peace, Fog) whenever the combat damage left coming at the bot is
+// lethal. decideBlock did not know that: facing lethal it chumped with
+// whatever it had, then cast the Fog, which prevented the very damage
+// the chumps had died to stop. In blocks1's blind audit it did so in
+// all three windows where it held Riot Control, twice sending Zinnia,
+// its commander, to the command zone (seeds 142009, 142403 and 142406).
+//
+// With the switch on, when the damage the declaration as it stands
+// lets through is lethal and the bot holds such a spell it can cast
+// now, a block is worth no life: it is scored for what it kills and
+// loses only, and only while what it lets through is still lethal, so
+// the Fog still comes. The planeswalker's loyalty (block_walker.go) is
+// unchanged: a Fog that prevents damage to the bot does not save it.
+
+// heldCombatFog reports whether the bot holds a shield spell that
+// declares `prevent`, at instant speed, that its open mana pays for.
+func (p *Policy) heldCombatFog(st *state) bool {
+	if !p.cfg.BlockHeldFog || !p.cfg.PriceShieldSaves || st.seat == nil || st.myTurn || st.shieldOnStack() {
+		return false
+	}
+	mana := st.openManaOf(st.me)
+	for i := range st.seat.Hand.Cards {
+		c := &st.seat.Hand.Cards[i]
+		if !instantSpeed(c) || !isShieldSpell(c, castParams{}) || !c.Purpose.Declares("prevent") {
+			continue
+		}
+		if manaValue(c.ManaCost, 0) <= mana {
+			return true
+		}
+	}
+	return false
+}
+
+// instantSpeed reports whether a card in hand can be cast in another
+// player's combat: an instant, or a card with flash.
+func instantSpeed(c *protocol.CardView) bool {
+	return strings.Contains(strings.ToLower(c.TypeLine), "instant") || hasKeyword(c, "flash")
+}

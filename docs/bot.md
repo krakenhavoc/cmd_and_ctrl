@@ -7612,6 +7612,44 @@ controller takes the kill). `BaselineConfig()` turns both off;
 `heuristic-noblockdrains` seats today's heuristic without either, and
 `heuristic-noblocktargetdrains` without the second.
 
+### No chump under a held Fog (#3615 blocks1, S75)
+
+After blockers are declared, `shieldSave` casts a held shield that
+declares `prevent` (Riot Control, Holy Day, Moment's Peace, Fog) when
+the combat damage still coming at the bot is lethal. The block planner
+did not know it would: facing lethal it chumped with what it had, then
+cast the Fog, which prevented the damage the chumps had died for. Zinnia,
+Valley's Voice went to the command zone twice that way in blocks1's
+games.
+
+`Config.BlockHeldFog` (on, `block_fog.go`): when the damage the
+declaration lets through is lethal and the bot holds such a spell at
+instant speed that its open mana pays for, a block saves no life. It is
+scored only for what it kills and loses, and it is not taken at all when
+what it saves would end the lethal, since the Fog would then stay in
+hand. A double block's half is priced the same way. A planeswalker's
+loyalty is unchanged: the Fog prevents damage to the bot, not to its
+walker. `BaselineConfig()` turns it off; `heuristic-chumpunderfog` seats
+today's heuristic without it.
+
+### A double striker's two hits in a block (#3615 blocks1, S75)
+
+`decideBlock` read the damage coming at the bot as each attacker's
+`connects`, one hit of its power, so an unblocked double striker counted
+half. Aurelia, the Law Above with Embercleave and three others came at
+the bot on 23 for 25; it read 14, chumped one attacker and passed a free
+block of a 3/3 first striker with Stella Lee (2/4), ending on 3 rather
+than 6.
+
+`Config.BlockDoubleStrike` (on, `block_double_strike.go`): in the
+desperate test, the life a block saves and the commander-damage track,
+an unblocked double striker connects for twice its power (CR 702.4b).
+A blocked one with trample connects for twice its power less what its
+blockers absorb: its first hit kills them, and its second goes to the
+player whole. A blocked one without trample still connects
+for nothing. `BaselineConfig()` turns it off; `heuristic-blockonehit`
+seats today's heuristic without it.
+
 ### Combat priced by what combat does (#2675, #2690, #2676)
 
 Three fixes from the 2026-10-08 review games, each a knob that

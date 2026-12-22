@@ -1146,7 +1146,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// one.
 	through := 0
 	for id, c := range incoming {
-		through += connects(c, blockersOn(st, id))
+		through += p.blockConnects(c, blockersOn(st, id))
 	}
 	life := StartingLife
 	if st.myEval != nil {
@@ -1165,17 +1165,20 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// damage leaves (block_halving.go).
 	hv := p.halvingHits(st, incoming, life, through)
 	through = hv.loss(0, 0)
-	desperate := life-through <= p.cfg.BlockChumpLife
+	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
+	// prevent is not chumped.
+	fogCovers := life-through <= 0 && p.heldCombatFog(st)
+	desperate := life-through <= p.cfg.BlockChumpLife && !fogCovers
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
-	nextLethal := !desperate && p.nextAttackLethal(life, through, incoming)
+	nextLethal := !desperate && !fogCovers && p.nextAttackLethal(life, through, incoming)
 
 	// #3066 (Config.BlockSetSurvives): when finishing now would kill
 	// the bot, a block after which no way of spending the free
 	// creatures survives is ruled out, as long as some block on offer
 	// leaves one (blockset.go).
 	var set *blockSet
-	if p.cfg.BlockSetSurvives {
+	if p.cfg.BlockSetSurvives && !fogCovers {
 		if b := newBlockSet(st, moves); b.dies() {
 			set = b
 		}
@@ -1239,22 +1242,33 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					v += wv
 					reason = "block for my planeswalker"
 				}
-			} else if saved := hv.saved(atk, have, gang, connects(atk, have)-connects(atk, gang)+bandSaved); saved > 0 {
+			} else if saved := hv.saved(atk, have, gang, p.blockConnects(atk, have)-p.blockConnects(atk, gang)+bandSaved); saved > 0 {
+				if fogCovers {
+					// The Fog comes only while the damage left is
+					// lethal; a block that ends that is not taken.
+					if life-(through-saved) > 0 {
+						continue
+					}
+					saved = 0
+				}
 				sv := 0.0
-				if desperate {
+				switch {
+				case fogCovers:
+					// No life to save: the Fog prevents it.
+				case desperate:
 					sv = p.desperateSaved(st, life, through, saved)
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
-				} else if nextLethal && allSpareTokens(adding) {
+				case nextLethal && allSpareTokens(adding):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
-				} else {
+				default:
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}
 				// #6796 (Config.BlockCommanderDamage): the commander's
 				// own track, when it is the nearer.
-				if cv := p.commanderSaved(st, atk, connects(atk, have), saved); cv > sv {
+				if cv := p.commanderSaved(st, atk, p.blockConnects(atk, have), saved); cv > sv {
 					sv = cv
 					reason = "block for commander damage"
 				}
@@ -1296,6 +1310,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// that kill the attacker together.
 			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {
 				pv, partner := p.pairBlockValue(st, moves, atk, adding[0], func(s int) float64 {
+					if fogCovers {
+						// A pair that ends the lethal sends the Fog home.
+						if life-(through-s) > 0 {
+							return -shieldLethalSave
+						}
+						return 0
+					}
 					if desperate {
 						return p.desperateSaved(st, life, through, s)
 					}
