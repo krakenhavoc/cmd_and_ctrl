@@ -607,3 +607,26 @@ func TestValidateOneCardsLimitDoesNotLiftAnother(t *testing.T) {
 		t.Errorf("rats flagged: %v", err)
 	}
 }
+
+// #7349: a snow basic's type line is "Basic Snow Land — Mountain", so a
+// test for the text "Basic Land" missed it and a Commander deck of
+// Snow-Covered basics failed singleton. Wastes is a basic land with no
+// basic land type.
+func TestValidateSnowBasicsAndWastesNotSingleton(t *testing.T) {
+	list := buildValidDeck()
+	for i := range list.Mainboard {
+		switch {
+		case i < 40:
+			list.Mainboard[i] = basicLegal("Snow-Covered Plains", "Basic Snow Land — Plains", "W")
+		case i < 60:
+			list.Mainboard[i] = basicLegal("Wastes", "Basic Land")
+		}
+	}
+	if err := Validate(list, game.FormatCommander); err != nil {
+		t.Errorf("snow basics and Wastes: got %v, want nil", err)
+	}
+	// A snow land without the Basic supertype is still singleton.
+	list.Mainboard[0] = basicLegal("Snow-Covered Ruin", "Snow Land")
+	list.Mainboard[1] = basicLegal("Snow-Covered Ruin", "Snow Land")
+	assertHasViolation(t, Validate(list, game.FormatCommander), CodeSingleton)
+}

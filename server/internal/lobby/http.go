@@ -4088,7 +4088,7 @@ func libraryFallbackName(list *deck.List) string {
 // deck" and overwrite each other under the update rule.
 func constructedFallbackName(list *deck.List) string {
 	for _, c := range list.Mainboard {
-		if !strings.Contains(c.TypeLine, "Basic Land") {
+		if !game.IsBasicLandTypeLine(c.TypeLine) {
 			name, _, _ := strings.Cut(c.Name, " // ")
 			return name + " deck"
 		}

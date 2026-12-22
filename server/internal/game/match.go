@@ -731,7 +731,21 @@ func CheckMatchDeck(spec FormatSpec, main, side []Card, fixed int, ownText map[s
 // isBasicLandCard is the deck checker's test for a basic land (CR
 // 100.2a), on a game card.
 func isBasicLandCard(c Card) bool {
-	return strings.Contains(c.TypeLine, "Basic Land")
+	return IsBasicLandTypeLine(c.TypeLine)
+}
+
+// IsBasicLandTypeLine reports whether a printed type line is a basic
+// land's: the Basic supertype and the Land type on its front face. It
+// reads the words, not the text "Basic Land", because a snow basic
+// prints "Basic Snow Land — Forest" (#7349, as #1334 found for
+// effects.IsBasicLand). Wastes ("Basic Land") has no land subtype and
+// is a basic land too. The deck checks use it: deck.Validate's
+// singleton exemption, CheckMatchDeck's copy limit and the lobby's
+// name for a pasted deck.
+func IsBasicLandTypeLine(typeLine string) bool {
+	front, _, _ := strings.Cut(typeLine, " // ")
+	super, types, _ := parseTypeLine(front)
+	return typeListHas(super, "Basic") && typeListHas(types, "Land")
 }
 
 // SetSideboardReady readies a player up for the next game, or takes it

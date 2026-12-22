@@ -455,6 +455,16 @@ func TestCheckMatchDeck(t *testing.T) {
 	if err := CheckMatchDeck(spec, main, filler(15), 0, nil); err != nil {
 		t.Errorf("twenty Mountains: %v", err)
 	}
+	// #7349: a snow basic and Wastes are basic lands too; a nonbasic
+	// snow land is not.
+	main = append(append(filler(30), cards("Snow-Covered Mountain", 20, "Basic Snow Land — Mountain")...), cards("Wastes", 10, "Basic Land")...)
+	if err := CheckMatchDeck(spec, main, filler(15), 0, nil); err != nil {
+		t.Errorf("twenty Snow-Covered Mountains and ten Wastes: %v", err)
+	}
+	main = append(filler(55), cards("Ice Tunnel", 5, "Snow Land")...)
+	if err := CheckMatchDeck(spec, main, filler(15), 0, nil); !errors.Is(err, ErrSideboardIllegal) {
+		t.Errorf("five of a nonbasic snow land: %v", err)
+	}
 	main = append(filler(50), cards("Hare Apparent", 10, "Creature — Rabbit Noble")...)
 	if err := CheckMatchDeck(spec, main, filler(15), 0, map[string]bool{"Hare Apparent": true}); err != nil {
 		t.Errorf("ten of a card whose text allows any number: %v", err)

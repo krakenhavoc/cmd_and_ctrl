@@ -506,7 +506,7 @@ func commanderPoolViolation(c cards.Card, casual bool) *Violation {
 // line rather than a hard-coded name list so Wastes, Snow-Covered
 // Forest, and any future basics land correctly.
 func isBasicLand(c cards.Card) bool {
-	return strings.Contains(c.TypeLine, "Basic Land")
+	return game.IsBasicLandTypeLine(c.TypeLine)
 }
 
 // allCards returns a slice over the commanders + mainboard for
