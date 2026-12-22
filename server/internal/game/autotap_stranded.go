@@ -39,6 +39,14 @@ import (
 // what it owes) when the ordinary mana left could pay the cheapest
 // costed source's cost. A permanent the cast sacrifices makes nothing
 // afterwards.
+//
+// tapaudit15: nor is a candidate's restricted output (#3874: Ancient
+// Ziggurat's mana, creature spells only) mana left. It is a candidate
+// only because the cast being paid for admits it, and the comparators
+// spend it on that cast before mana any spell could use (ADR 0040 §4);
+// counted here, a plan that left the Ziggurat untapped and tapped a
+// Forest read as leaving as much (seed 87002 r4). A permanent's
+// unrestricted candidate (Cavern of Souls' {C}) still counts.
 func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
 	in := make(map[uuid.UUID]bool, len(plan))
 	for _, e := range plan {
@@ -46,7 +54,7 @@ func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
 	}
 	most := map[uuid.UUID]int{}
 	for _, s := range ordinary {
-		if in[s.CardID] || s.Doomed {
+		if in[s.CardID] || s.Doomed || s.Restricted {
 			continue
 		}
 		if n := len(s.Slots); n > most[s.CardID] {
