@@ -685,6 +685,21 @@ held, 55302 A). `BaselineConfig()` turns both off;
 `heuristic-freerowsinks` and `heuristic-instantspendsheld` seat today's
 heuristic without one.
 
+**A held X draw keeps its X** (#6770 `InstantKeepsHeldX`,
+`held_xdraw.go`). `InstantKeepsHeldMana` leaves a held draw out, because
+the end step still casts it. An X draw is different: mana spent before
+that end step is cards Pull from Tomorrow no longer draws, and the mana
+is gone at the bot's untap. Curated 150000, game `2375e93c`, seat 0,
+round 9: simic-ramp held Pull for X=9 (+7.20) through an opponent's main
+phase, cast Return of the Wildspeaker's pump mode there (+1.80, over one
+tapped Wurmcoil Engine), and drew 3 in the end step. Now, outside the
+bot's own main phase and the end step before its turn, a cast,
+activation or mana sink that leaves the held draw a smaller X waits when
+the draw's price falls by more than the spend is worth. Both X values
+come from the bot's own mana model. A counterspell at a wipe still goes.
+`judged-2375e93c-1835-s0` is the window. `BaselineConfig()` turns it off;
+`heuristic-instantshrinksx` seats today's heuristic without it.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

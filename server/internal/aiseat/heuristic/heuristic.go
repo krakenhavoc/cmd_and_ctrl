@@ -350,6 +350,12 @@ type Config struct {
 	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantspendsheld`.
 	InstantKeepsHeldMana bool
+	// InstantKeepsHeldX makes an instant-speed cast, activation or mana
+	// sink wait when it would shrink the X of a draw held for the end step
+	// before the bot's turn (Pull from Tomorrow) by more than it is worth
+	// (held_xdraw.go, #6770). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-instantshrinksx`.
+	InstantKeepsHeldX bool
 	// HoldUpChargesSpecials charges a CR 116.2 special action (foretell, turn
 	// face up) its mana in holdUp's line and against held removal. Off, a
 	// special action taps out under a held answer (hold_specials.go, #7115).
@@ -3853,6 +3859,8 @@ func DefaultConfig() Config {
 		HoldUpChargesRows: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
+		// #6770: an instant-speed spend keeps a held X draw's X.
+		InstantKeepsHeldX: true,
 		// #7115: a special action does not spend a held answer's mana.
 		HoldUpChargesSpecials: true,
 		// #7116: a shield is held against commander damage, and may be a flash
@@ -4576,6 +4584,7 @@ func BaselineConfig() Config {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
+	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.HoldCommanderShields = false
 	c.DeclaredRowsPayLife = false
@@ -5468,6 +5477,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// it would leave a held card worth more uncastable.
 		take = -1
 	}
+	xNote := ""
+	if why, ok := p.takeShrinksHeldX(st, moves, take, takeVal, heldDraw); ok {
+		// #6770 (held_xdraw.go): the take costs a held X draw more
+		// cards than it is worth.
+		take, xNote = -1, why
+	}
+	if take < 0 && sink >= 0 {
+		if why, ok := p.takeShrinksHeldX(st, moves, sink, sinkVal, heldDraw); ok {
+			sink, xNote = -1, why
+		}
+	}
 	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
 		sink = -1
@@ -5487,7 +5507,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for an opponent's turn: %s (+%.2f)", moves[heldRem].Label, heldRemVal)}, nil
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
-		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)", moves[heldDraw].Label, heldDrawVal)}, nil
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)%s", moves[heldDraw].Label, heldDrawVal, xNote)}, nil
 	}
 	if passIdx >= 0 && heldNinja >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for ninjutsu this combat: %s (+%.2f)", moves[heldNinja].Label, heldNinjaVal)}, nil

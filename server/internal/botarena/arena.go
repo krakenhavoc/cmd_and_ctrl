@@ -1646,6 +1646,15 @@ const VariantInstantSpendsHeld = "instantspendsheld"
 // InstantSpendsHeldContestant is an arena name only.
 const InstantSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantInstantSpendsHeld
 
+// VariantInstantShrinksX is today's heuristic letting an instant-speed
+// cast, activation or mana sink spend a held X draw's mana however few
+// cards it is worth, as before #6770's held_xdraw.go
+// (Config.InstantKeepsHeldX false), seated as `heuristic-instantshrinksx`.
+const VariantInstantShrinksX = "instantshrinksx"
+
+// InstantShrinksXContestant is an arena name only.
+const InstantShrinksXContestant = string(tiers.Heuristic) + "-" + VariantInstantShrinksX
+
 // VariantFreeSpecials is today's heuristic letting a special action spend
 // a held answer's mana, as before #7115 (Config.HoldUpChargesSpecials
 // false), seated as `heuristic-freespecials`.
@@ -3224,6 +3233,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
 	case InstantSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantSpendsHeld}, nil
+	case InstantShrinksXContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantInstantShrinksX}, nil
 	case FreeSpecialsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeSpecials}, nil
 	case ShieldLifeOnlyContestant:
@@ -4022,6 +4033,8 @@ func knownVariant(v string) bool {
 	case VariantIdleFree:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave:
+		return true
+	case VariantInstantShrinksX:
 		return true
 	case VariantNoSweepPlan:
 		return true
@@ -5726,6 +5739,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantInstantSpendsHeld:
 		h := heuristic.DefaultConfig()
 		h.InstantKeepsHeldMana = false
+		opt.Heuristic = &h
+	case VariantInstantShrinksX:
+		h := heuristic.DefaultConfig()
+		h.InstantKeepsHeldX = false
 		opt.Heuristic = &h
 	case VariantFreeSpecials:
 		h := heuristic.DefaultConfig()
