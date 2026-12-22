@@ -131,7 +131,9 @@ import (
 // declaring remove) that targets a creature in a fight that involves you
 // matches in the declare blockers and first-strike damage steps
 // (combatTargetVerdict, #7132): Labyrinth of Skophos removing an attacker
-// from combat before regular damage.
+// from combat before regular damage. A move declaring remove aimed only
+// at the seat's own unblocked attackers answers nothing there (#7299):
+// they are dealt no combat damage (CR 510.1a).
 //
 // An activated row declaring ForcesOpponentsAttack (Bident of Thassa's
 // "creatures your opponents control attack this turn if able", #7164)
@@ -262,6 +264,10 @@ type answerWindow struct {
 	// with no verdict of its own matches when it targets one
 	// (combatTargetVerdict). Nil in every other window.
 	seatFight map[uuid.UUID]bool
+	// ownUnblocked is set with seatFight (#7299): the seat's own
+	// unblocked attackers. They are dealt no combat damage (CR 510.1a),
+	// so a removal aimed only at them saves nothing (combatTargetVerdict).
+	ownUnblockedAttackers map[uuid.UUID]bool
 	// forcedAttack is set at an opponent's beginning of combat while that
 	// player controls a creature that could attack (#7164): the last
 	// priority before attackers are declared (CR 507.2, 508.1), where a
@@ -691,6 +697,10 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 					blocked = true
 				} else if g.UnblockedAttackerForEffect(c.InstanceID) {
 					w.ownUnblocked = true
+					if w.ownUnblockedAttackers == nil {
+						w.ownUnblockedAttackers = map[uuid.UUID]bool{}
+					}
+					w.ownUnblockedAttackers[c.InstanceID] = true
 				}
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
@@ -758,15 +768,32 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // window before regular combat damage (CR 510.4), and nothing else there
 // holds a move that carries no match. A move with a verdict keeps it: a
 // row that declares its kinds is judged by them (Q2).
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, v *bool) *bool {
+//
+// A move that declares remove and targets in the fight only the seat's
+// own unblocked attackers answers nothing (#7299): an unblocked attacker
+// is dealt no combat damage (CR 510.1a), so removing it saves nothing and
+// only takes its damage away, as ADR 0009 already reads `prevent` there
+// (#7261). An undeclared row keeps the match, since it could be a pump.
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, answers game.Answers, v *bool) *bool {
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}
+	removes := answers.Has(game.AnswerRemove)
+	ownOnly := false
 	for _, r := range targets {
-		if r.Kind == game.TargetCard && w.seatFight[r.ID] {
-			yes := true
-			return &yes
+		if r.Kind != game.TargetCard || !w.seatFight[r.ID] {
+			continue
 		}
+		if removes && w.ownUnblockedAttackers[r.ID] {
+			ownOnly = true
+			continue
+		}
+		yes := true
+		return &yes
+	}
+	if ownOnly {
+		no := false
+		return &no
 	}
 	return v
 }

@@ -1412,7 +1412,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// once blockers are declared.
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 										e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
-											e.answerWindow().combatTargetVerdict(targets,
+											e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Answers,
 												e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
 													selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))),
 									Params: mustJSON(activateParams{

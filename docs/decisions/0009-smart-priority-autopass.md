@@ -2337,6 +2337,32 @@ again.
 the change. Server-side only; the heuristic prices adapt rows by their
 label first (`adaptValue`), so the declarations move no bot decision.
 
+### Amendment of 2026-12-22 (#7299): a removal aimed only at your own unblocked attacker answers nothing
+
+**Problem.** #7132's combat target match counts the seat's own unblocked
+attackers as part of its fight, so a move declaring `remove` aimed at one
+(Swords to Plowshares, Path to Exile, Pongify on your own unblocked
+attacker) matched in your own declare blockers and first-strike damage
+steps. passaudit10 (125 four-player games, seeds 340000 + 100·t + g) found
+151 such stops where the seat did nothing and its next stop offered the
+same moves.
+
+**Decision.** In those two steps, a cast or activation that declares
+`remove`, carries no other verdict, and targets in the seat's fight only
+the seat's own unblocked attackers carries `answers_now: false`
+(`combatTargetVerdict`). An unblocked attacker is dealt no combat damage
+(CR 510.1a), so there is nothing to save it from, and removing it only
+takes its damage away; the #7261 amendment reads `prevent` the same way.
+Unchanged: the same move aimed at a blocked attacker of yours, at your
+blocker, at what blocks or attacks you, or at an unblocked attacker coming
+at you; and a move that declares nothing (Labyrinth of Skophos, Walking
+Ballista's ping, Higure), which keeps #7132's match, since an undeclared
+row could be a pump.
+
+**Tests.** `TestAnswersNowCombatTargetOwnUnblockedAttacker`
+(internal/legal) fails without the change; #7132's tests pin what stays.
+Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

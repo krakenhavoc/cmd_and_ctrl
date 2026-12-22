@@ -153,3 +153,71 @@ func moveTargetIDs(t *testing.T, m legal.Move) []string {
 	}
 	return out
 }
+
+// #7299: an unblocked attacker is dealt no combat damage (CR 510.1a),
+// so a removal aimed at the seat's own unblocked attacker saves nothing
+// and only takes its damage away. A move that declares remove (Whisk
+// Away) and targets only such an attacker answers nothing in the
+// declare blockers and first-strike damage steps; aimed at the seat's
+// blocked attacker or what blocks it, it still matches. A move that
+// declares nothing (Labyrinth of Skophos) keeps #7132's match, since an
+// undeclared row could be a pump (passaudit10, seed 340100 turn 4: Path
+// to Exile on the seat's own unblocked Aurelia).
+func TestAnswersNowCombatTargetOwnUnblockedAttacker(t *testing.T) {
+	// ownAttackBoard is combatTargetBoard with the seat as the active
+	// player, attacking the other seat with `n` creatures.
+	ownAttackBoard := func(t *testing.T, n int) (*kindBoard, uuid.UUID, uuid.UUID, []uuid.UUID) {
+		t.Helper()
+		b := newKindBoard(t, 0, false)
+		lab := battlefieldCard(b.g, b.seat, labyrinthOfSkophos)
+		for i := 0; i < 4; i++ {
+			battlefieldCard(b.g, b.seat, basic("Island", "Island"))
+		}
+		whisk := whiskAway
+		whisk.InstanceID = uuid.New()
+		whisk.Owner, whisk.Controller = b.seat.ID, b.seat.ID
+		b.seat.Hand.PushTop(whisk)
+		// A first striker, so the first-strike damage step happens.
+		attackers := []uuid.UUID{battlefieldCard(b.g, b.seat, firstStriker)}
+		for len(attackers) < n {
+			attackers = append(attackers, battlefieldCard(b.g, b.seat, creature("Seat Attacker", "{2}{G}", 3, 3)))
+		}
+		advanceTo(t, b.g, game.StepDeclareAttackers)
+		for _, a := range attackers {
+			if err := b.g.DeclareAttacker(a, b.other.ID); err != nil {
+				t.Fatalf("DeclareAttacker: %v", err)
+			}
+		}
+		return b, lab, whisk.InstanceID, attackers
+	}
+	for _, step := range []game.Step{game.StepDeclareBlockers, game.StepFirstStrikeDamage} {
+		t.Run("unblocked, "+string(step), func(t *testing.T) {
+			b, lab, whisk, attackers := ownAttackBoard(t, 1)
+			b.toBlockers(t, nil, b.other)
+			advanceTo(t, b.g, step)
+			givePriority(b.g, b.seat)
+			moves := legal.EnumerateFor(b.g, b.seat.ID)
+			got := targetVerdicts(t, moves, whisk, legal.KindCast)
+			if got[attackers[0].String()] != "false" {
+				t.Errorf("Whisk Away on the seat's unblocked attacker: answers_now %s, want false (all %v)", got[attackers[0].String()], got)
+			}
+			lg := targetVerdicts(t, moves, lab, legal.KindActivate)
+			if lg[attackers[0].String()] != "true" {
+				t.Errorf("Labyrinth of Skophos (undeclared) on it: answers_now %s, want true (all %v)", lg[attackers[0].String()], lg)
+			}
+		})
+	}
+	t.Run("one blocked, one unblocked", func(t *testing.T) {
+		b, _, whisk, attackers := ownAttackBoard(t, 2)
+		blocked, unblocked := attackers[0], attackers[1]
+		b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.otherBear: blocked}, b.other)
+		givePriority(b.g, b.seat)
+		got := targetVerdicts(t, legal.EnumerateFor(b.g, b.seat.ID), whisk, legal.KindCast)
+		want := map[string]string{blocked.String(): "true", b.otherBear.String(): "true", unblocked.String(): "false"}
+		for id, v := range want {
+			if got[id] != v {
+				t.Errorf("target %s: answers_now %s, want %s (all %v)", id, got[id], v, got)
+			}
+		}
+	})
+}
