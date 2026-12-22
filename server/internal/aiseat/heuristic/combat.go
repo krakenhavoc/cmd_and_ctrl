@@ -1146,7 +1146,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// one.
 	through := 0
 	for id, c := range incoming {
-		through += p.blockConnects(c, blockersOn(st, id))
+		// #7142 (Config.BlockToxicPoison): infect takes no life.
+		through += p.lifeThrough(c, blockersOn(st, id))
 	}
 	life := StartingLife
 	if st.myEval != nil {
@@ -1242,7 +1243,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					v += wv
 					reason = "block for my planeswalker"
 				}
-			} else if saved := hv.saved(atk, have, gang, p.blockConnects(atk, have)-p.blockConnects(atk, gang)+bandSaved); saved > 0 {
+			} else if saved := hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved); saved > 0 {
 				if fogCovers {
 					// The Fog comes only while the damage left is
 					// lethal; a block that ends that is not taken.
@@ -1273,6 +1274,20 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason = "block for commander damage"
 				}
 				v += sv
+			}
+			// #7142 (Config.BlockToxicPoison): the poison counters the
+			// block keeps off the bot.
+			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 {
+				v += pv
+				if reason == "trade" || reason == "menace block" {
+					reason += " against poison"
+				}
+			}
+			// #7142 (Config.BlockSpareKill): a kill with no damage to
+			// spare made safe against a pump or a draw.
+			if sk := p.spareKillValue(st, atk, have, gang); sk > 0 {
+				v += sk
+				reason = "gang block, a kill with damage to spare"
 			}
 			if gangKills(atk, gang) && !gangKills(atk, have) {
 				v += p.tradeKillValue(st, atk)

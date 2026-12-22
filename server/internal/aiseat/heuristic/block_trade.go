@@ -82,6 +82,10 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if !p.cfg.BlockTradeCosts || desperate || st.myEval == nil || st.myEval.Life <= p.cfg.BlockCardTradeLife {
 		return 0
 	}
+	// #7142 (Config.BlockToxicPoison): nor on the poison track.
+	if p.poisonUncomfortable(st) {
+		return 0
+	}
 	live := 0
 	for _, o := range st.opps {
 		if o.Life > 0 {

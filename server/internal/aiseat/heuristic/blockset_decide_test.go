@@ -48,6 +48,8 @@ func blockedWith(t *testing.T, in aiseat.Input, on bool) (string, string) {
 		c.BlockLifeCurve = false
 		// #6796's commander track prices the same blocks on its own.
 		c.BlockCommanderDamage = false
+		// #7142's poison price does the same for toxic.
+		c.BlockToxicPoison = false
 	})
 	if d.Index < 0 || in.Moves[d.Index].Kind != legal.KindBlock {
 		return "", d.Reason
