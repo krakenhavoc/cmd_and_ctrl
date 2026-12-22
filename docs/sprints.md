@@ -4214,6 +4214,7 @@ Trigger-order pre-sort:
 - [ ] [#7290](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7290): your own discard feeds your graveyard
 - [ ] [#7291](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7291): a count of creatures with power N or less goes before counters and power pumps
 - [ ] [#7298](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7298): prowess, exalted and melee are pumps
+- [ ] [#7307](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7307): "+1/+1 counters on each other creature" counts the board
 
 ### Exit criteria
 
@@ -4223,7 +4224,7 @@ Trigger-order pre-sort:
 
 ### Status
 
-**In progress** (2026-12-22 triage). All but three of the issues have a branch waiting in the roll-up queue. [#7038](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7038) and [#7238](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7238) wait on the owner, and [#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247) is free to pick up.
+**In progress** (2026-12-22 triage). Most of the issues have a branch waiting in the roll-up queue. [#7038](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7038) and [#7238](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7238) wait on the owner, and [#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247) and [#7307](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7307) have no branch yet.
 
 ---
 
