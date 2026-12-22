@@ -2555,28 +2555,30 @@ discard, and Ms. Bumbleflower's "target opponent draws a card" held
 that targets you matches `sac_outlet` only when it makes you sacrifice,
 and `protect` and `prevent` only when it harms you: damage, life loss,
 discard, mill, or a sacrifice. Exile and destroy count as harm too.
-What the item does is read from the Oracle text of the card it comes
-from (the spell, or an ability's source), through the card database the
-server installs at boot (`game.OracleRulesText`):
-`legal.targetOnYouKinds`. Each line is one ability, and an activated
+What the item does is read from Oracle text (`legal.targetOnYouKinds`):
+an ability's own printed clause first (`oracletext.AbilityText`, the
+text the stack shows, #3830), otherwise the whole text of the card it
+comes from, through the card database the server installs at boot
+(`game.OracleRulesText`). Each line is one ability, and an activated
 ability's cost (before the colon) is not read, so Atogatog's "Sacrifice
-an Atog:" is no edict. For an ability, the player-targeting line whose
-words cover most of the stack item's label is read alone, so Lord
-Xander's discard trigger is not read as his dies trigger's sacrifice.
+an Atog:" is no edict. When the whole card is read for an ability (a
+reflexive trigger, such as Go-Shintai's), the player-targeting line
+whose words cover most of the stack item's label is read alone.
 
 **When it cannot tell, it keeps all three** (the triage suggestion on
 #7334): no card database (a bare engine, the arena), a source with no
-oracle ID (a token that is no copy) or face down, an ability granted by
-another permanent, a card with no clause the reading knows targets a
-player, or a player-targeting clause whose verb is neither harm nor
+oracle ID (a token that is no copy), a source face down or in a hand or
+library, a copy, an ability granted by another permanent, a card with
+no clause the reading knows targets a player, or a player-targeting clause whose verb is neither harm nor
 one it reads as harmless (draw, gain life, create, scry, investigate,
 untap). A missed response costs the player more than an extra stop.
 
 **Unchanged.** A target on your permanent or your spell, an untargeted
 spell or an ability that declares a sweep or an edict, and the combat.
 
-**Tests.** `TestTargetOnYouReadsWhatTheItemDoes` (internal/legal) fails
-without the change. `TestAnswersNowByKind`'s Lightning Bolt case is
+**Tests.** `TestTargetOnYouReadsWhatTheItemDoes` and
+`TestTargetOnYouReadsTheAbilitysOwnClause` (internal/legal) fail without
+the change. `TestAnswersNowByKind`'s Lightning Bolt case is
 unchanged: its tests install no card database. Server-side only.
 
 ## Context

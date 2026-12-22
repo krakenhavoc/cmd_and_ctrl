@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -21,23 +22,22 @@ import (
 // opponent draws a card" matches none of them.
 //
 // The engine declares what an item does to a targeted player only in
-// places (Purpose.Targets), so the reading is the item's Oracle text, from
-// the card database the server installs at boot (game.OracleRulesText).
-// When it cannot tell (no database, a token with no oracle ID, a face-down
-// or granted source, a player-targeting clause whose verb it does not
-// know) it keeps all three: a missed response costs the player more than
-// an extra stop.
+// places (Purpose.Targets), so the reading is the item's Oracle text. An
+// ability's own printed clause comes first (oracletext.AbilityText, the
+// text the stack shows, #3830). Otherwise, for a spell or an ability no
+// single clause answers (a reflexive trigger), it is the card's text
+// from the card database the server installs at boot
+// (game.OracleRulesText). When it cannot tell (no text, a token with no
+// oracle ID, a face-down, hidden or granted source, a player-targeting
+// clause whose verb it does not know) it keeps all three: a missed
+// response costs the player more than an extra stop.
 
 // targetOnYouKinds is what the opponent's item `e`, which targets the
 // seat, lets the saving kinds answer through that target.
 func targetOnYouKinds(g *game.Game, e stackEntry) game.Answers {
-	text, ok := stackEntryText(g, e)
+	text, label, ok := stackEntryText(g, e)
 	if !ok {
 		return targetOnYou
-	}
-	label := ""
-	if e.card == nil && e.item != nil {
-		label = e.item.Label
 	}
 	r := readTargetOnYouText(text, label)
 	if !r.known {
@@ -53,24 +53,42 @@ func targetOnYouKinds(g *game.Game, e stackEntry) game.Answers {
 	return k
 }
 
-// stackEntryText is the Oracle text of the card the item comes from: the
-// spell itself, or an ability's source wherever it is now. false when
-// nothing can be read.
-func stackEntryText(g *game.Game, e stackEntry) (string, bool) {
-	if game.OracleRulesText == nil {
-		return "", false
-	}
+// stackEntryText is the Oracle text the item is read from, and for a
+// card's whole text read for an ability, the item's label to pick its
+// line with. false when nothing can be read.
+func stackEntryText(g *game.Game, e stackEntry) (text, label string, ok bool) {
 	c := e.card
 	if c == nil && e.item != nil {
-		if e.item.GrantedBy != uuid.Nil {
-			return "", false
+		if e.item.GrantedBy != uuid.Nil || e.item.IsCopy {
+			return "", "", false
 		}
 		c = cardAnywhere(g, e.item.SourceCardID)
+		if c == nil || hiddenSource(g, c) {
+			return "", "", false
+		}
+		if ref := e.item.Params.Ability; ref != nil {
+			if t := oracletext.AbilityText(*ref); t != "" {
+				return t, "", true
+			}
+		}
+		label = e.item.Label
 	}
-	if c == nil || c.FaceDown || c.OracleID == "" {
-		return "", false
+	if c == nil || c.FaceDown || c.OracleID == "" || game.OracleRulesText == nil {
+		return "", "", false
 	}
-	return game.OracleRulesText(c.OracleID)
+	text, ok = game.OracleRulesText(c.OracleID)
+	return text, label, ok
+}
+
+// hiddenSource: the ability's source is face down, or in a hand or a
+// library, where reading its text could tell the seat what it is (the
+// stack view's ability_text hides the same, protocol.abilityTextOf).
+func hiddenSource(g *game.Game, c *game.Card) bool {
+	if c.FaceDown {
+		return true
+	}
+	z := g.FindCardZoneForEffect(c.InstanceID)
+	return z != nil && (z.Kind == game.ZoneHand || z.Kind == game.ZoneLibrary)
 }
 
 // cardAnywhere is the card with this id in whatever zone holds it, or nil.

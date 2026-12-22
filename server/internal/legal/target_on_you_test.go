@@ -3,6 +3,9 @@ package legal_test
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -112,6 +115,46 @@ func TestReadTargetOnYouAtogatogCostIsNoEdict(t *testing.T) {
 	givePriority(b.g, b.seat)
 	// No player-targeting clause is read, so all three are kept.
 	b.check(t, game.AnswerProtect|game.AnswerPrevent|game.AnswerSacOutlet)
+}
+
+// TestTargetOnYouReadsTheAbilitysOwnClause reads a catalog ability's own
+// printed clause (oracletext.AbilityText, as the stack shows it), with no
+// card database installed: Lord Xander's enters trigger is a discard, not
+// his dies trigger's sacrifice, and Ms. Bumbleflower's is a draw.
+func TestTargetOnYouReadsTheAbilitysOwnClause(t *testing.T) {
+	texts := map[string]oracletext.Card{
+		"d17bfa94-5046-46ae-80af-be5d1d35af13": {Name: "Lord Xander, the Collector", Faces: []oracletext.Face{{Name: "Lord Xander, the Collector", Text: "When Lord Xander enters, target opponent discards half the cards in their hand, rounded down.\nWhenever Lord Xander attacks, defending player mills half their library, rounded down.\nWhen Lord Xander dies, target opponent sacrifices half the nonland permanents they control of their choice, rounded down."}}},
+		"25636214-c6ea-4655-a5e8-98e735da5b05": {Name: "Ms. Bumbleflower", Faces: []oracletext.Face{{Name: "Ms. Bumbleflower", Text: "Vigilance\nWhenever you cast a spell, target opponent draws a card. Put a +1/+1 counter on target creature. It gains flying until end of turn. If this is the second time this ability has resolved this turn, you draw two cards."}}},
+	}
+	oracletext.SetSource(func(id uuid.UUID) (oracletext.Card, bool) {
+		c, ok := texts[id.String()]
+		return c, ok
+	})
+	t.Cleanup(func() { oracletext.SetSource(nil) })
+
+	xander := game.Card{Name: "Lord Xander, the Collector", TypeLine: "Legendary Creature — Vampire Demon Noble", ManaCost: "{4}{U}{B}{R}", OracleID: "d17bfa94-5046-46ae-80af-be5d1d35af13", Power: 6, Toughness: 6}
+	bumble := game.Card{Name: "Ms. Bumbleflower", TypeLine: "Legendary Creature — Rabbit Citizen", ManaCost: "{1}{G}{W}{U}", OracleID: "25636214-c6ea-4655-a5e8-98e735da5b05", Power: 1, Toughness: 5}
+	cases := []struct {
+		name  string
+		card  game.Card
+		label string
+		want  game.Answers
+	}{
+		{"Lord Xander's discard", xander, "discards half", game.AnswerProtect | game.AnswerPrevent},
+		{"Lord Xander's edict", xander, "sacrifices half", game.AnswerProtect | game.AnswerPrevent | game.AnswerSacOutlet},
+		{"Ms. Bumbleflower's draw", bumble, "draws a card", 0},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			b := newKindBoard(t, 1, false)
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			ref, label := triggerRefAW(t, tc.card, tc.label)
+			src := battlefieldCard(b.g, b.active, tc.card)
+			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, label, ref, targetPlayer(b.seat))
+			givePriority(b.g, b.seat)
+			b.check(t, tc.want)
+		})
+	}
 }
 
 func targetPlayer(p *game.Player) game.TargetRef {
