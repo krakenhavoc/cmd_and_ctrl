@@ -85,7 +85,8 @@ import (
 //     other effects do not depend on the exile;
 //   - a +1/+1 counter put on the creature that entered (a graft) before
 //     what reads that creature's toughness or power as it resolves
-//     (#7101: Pantlaza, Sun-Favored's discover X, Trostani);
+//     (#7101: Pantlaza, Sun-Favored's discover X, Trostani), and
+//     evolve's comparison of that creature with its own (#7157);
 //   - a permanent card put onto the battlefield, or a token copy of one,
 //     before what counts its controller's devotion (#7096: Metamorphosis
 //     Fanatic's reanimation before Gray Merchant of Asphodel's drain).
@@ -300,8 +301,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if strings.HasPrefix(text, "evolve") {
 		t.MakesCounters = true
 	}
+	// Graft's reminder, "(This land enters with a +1/+1 counter on
+	// it. …)", reads no counter as the trigger resolves (#7157).
 	if has("proliferate") || has("double the number of +1/+1 counters") || has("double its +1/+1 counters") ||
-		has("double the +1/+1 counters") || has("with a +1/+1 counter") {
+		has("double the +1/+1 counters") || strings.Contains(withoutReminder(text), "with a +1/+1 counter") {
 		t.ReadsCounters = true
 	}
 	t.Proliferates = has("proliferate")
@@ -329,7 +332,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
 	// creature's toughness" and Trostani's "life equal to that creature's
 	// toughness" read the creature that entered as they resolve.
-	t.ReadsEnteringSize = has("that creature's toughness") || has("that creature's power")
+	t.ReadsEnteringSize = has("that creature's toughness") || has("that creature's power") ||
+		// #7157: evolve compares the creature that entered with its own
+		// as it resolves (CR 702.100a, an intervening "if", CR 603.4), so
+		// a graft onto that creature first can only help it.
+		strings.HasPrefix(text, "evolve")
 	t.CountersOnEntering = countersOnEntering(item)
 	// #6963: each creature in a fight deals damage equal to its power
 	// (CR 701.14a), so a fight reads it.
