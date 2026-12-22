@@ -154,7 +154,10 @@ import (
 // The stack is read from g.StackMeta, where an activated or triggered
 // ability lives with no card of its own (game/stack.go), and from the
 // spell cards in g.Stack. A spell card that carries no metadata (a bare
-// test fixture) reads as an untargeted spell.
+// test fixture) reads as an untargeted spell. An opponent's legacy "goad
+// — the goad ends" delayed trigger (game.StackItem.EndsOnlyExpiredGoads,
+// #7228) is read as nothing: it ends no goad in this binary, and the
+// cards it lists ride as Targets but are no target (CR 115.1).
 
 // savingAnswers are the kinds that keep or trade away something of
 // yours (ADR 0009 amendment #4734, Q1): the same five #3555 gated on a
@@ -525,6 +528,11 @@ func stackEntries(g *game.Game) []stackEntry {
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	for _, e := range stackEntries(g) {
 		if e.controller == seat {
+			continue
+		}
+		// #7228: the legacy "the goad ends" trigger ends nothing, and the
+		// cards it lists are no target (CR 115.1).
+		if e.item.EndsOnlyExpiredGoads() {
 			continue
 		}
 		w.oppItem = true

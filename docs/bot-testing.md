@@ -11920,3 +11920,166 @@ Grasp) still passes, because the bonus applies only while one more
 untapped mana buys nothing this turn. A first version without that
 condition lost it. The change is kept for the decisions it fixes; the
 games do not tell it apart from noise.
+
+## A taxed kill keeps its mana (#7210, S75)
+
+**`Config.HoldTaxedKillMana`** (`taxed_kill_hold.go`;
+`heuristic-spendsbeforetax` turns it off). In seed 211001 (#3615's
+`endgame1` audit) otc-most-wanted went four turns heads-up against group
+hug behind Sphere of Safety with 24 to 60 power and no attack: each first
+main phase spent the mana the {2}-a-creature tax needed. With the switch,
+in the bot's precombat main phase, when the swing the untapped mana pays
+for kills a seat that charges an attack tax (#7121's count) and the pick
+is a cast or activation whose mana would leave too little for that swing
+to kill, the bot plays its land drop or goes to combat instead. A kill
+line's own cast, and a board with a drain or ping kill in reach, are left
+as they were. `TestTheBotKeepsTheManaATaxedKillNeeds` (a {4} activation
+before a Propaganda kill: held with eight Forests, made with twelve) and
+`TestATaxedKillHoldsACastDevelopAfterKillLetsThrough` fail with it off.
+A taxed attack that does not kill this turn is not weighed against the
+spend; that is the owner question on #7210.
+
+Measured on develop `38a03a4e0` plus the change, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+lockstep, rotation, turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head against `heuristic-spendsbeforetax`, four tables with Propaganda, Ghostly Prison or Sphere of Safety decks, both seatings | 260000–260315 | 125 | 63 / 125, 50.4% (41.8–59.0), Elo +3 | 0 / 0, 61 split |
+| `boteval strength --seeds 8` against the pin, curated tables | 320000–320007 | 48 | 26 / 48, 54.2% (40.3–67.4), Elo +29 | |
+| the same deals with `--current heuristic-spendsbeforetax` (the switch off) | 320000–320007 | 48 | 26 / 48: all 48 the same winner on the same turn | |
+| strength suite | | 1,308 positions | 1140 on and off (pin 501), no new miss; after the rebase onto develop `6d270a474`, 1248 / 1449 as develop, no new miss | |
+
+The head to head's tables were group-hug with simic-ramp, otc-most-wanted
+and mono-blue-artifacts; blc-peace-offering, dimir-ninjas, mono-red-aggro
+and gruul-counters; dsc-miracle-worker, blc-family-matters, boros-voltron
+and mono-green-stompy; and group-hug with lcc-explorers-of-the-deep,
+simic-ramp and otc-most-wanted (three games of the first table's first
+half were lost to the machine running out of memory, so 125 of 128). In 16
+all-heuristic games on the two group-hug tables (seeds 310000–310107) the
+hold fired 8 times (Olivia, Opulent Outlaw's {12} counters, Mulldrifter,
+Bladegriff Prototype). The games cannot tell the switch apart; it is kept
+for the clearly wrong spends it removes.
+
+## A drain kill against Carmen's life gain (#6724, S75)
+
+judged21's `judged-521bde34-1496-s3` (seed 176208, seat 3, turn 28): the
+bot had Teysa Karlov, Bastion of Remembrance and Spawning Pit out and
+Carrion Feeder in hand, against heuristic1 on 2 with Carmen, Cruel
+Skymarcher. It sacrificed Teysa for a "2 each" drain kill; Carmen gave 1
+back, heuristic1 sat on 1, and every later sacrifice netted nothing.
+**The change**, `Config.DrainCountsSacrificeGain` (`sacrifice_gain.go`),
+is in [bot.md](bot.md#death-drains-6610-6595-s75): Carmen's row declares
+`fires: opponent_sacrifice`, `life_gain: 1`, the drain count takes that
+back for each creature it sacrifices, and a creature outlet can die to
+another outlet. The bot now casts Carrion Feeder ("lethal line: Carrion
+Feeder kills heuristic1 (0 to spare)"), and with the Feeder out it
+sacrifices the Feeder before Teysa. The position's frozen view carries
+Carmen's declaration (additive); it passes and leaves
+`known-misses.txt`. `TestCarmensGainKeepsTeysa` (suite) and
+`TestCarmensGainKeepsTeysaForTheDrain` and
+`TestTheFeederDiesToThePitBeforeTeysa` fail with the switch off.
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-blindsacgain` | judged21 table 12 (mono-white-weenie, lcc-blood-rites, dimir-ninjas, orzhov-aristocrats), curated C, the LCC precons, curated A | 220000–220007 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 0 / 0, 32 split |
+| `boteval strength --seeds 8` against the pin, with it | curated | 220100–220107 | 48 | 34 / 14, 70.8% (56.8–81.8), Elo +154 | 13 / 3, 8 split |
+| the same, develop `6d270a474` | curated | 220100–220107 | 48 | 34 / 14, 70.8% (56.8–81.8), Elo +154 | 13 / 3, 8 split |
+| strength suite | | | 1,449 positions | 1249 against develop's 1248; the pin 528; no new miss | |
+
+All 48 games against the pin had the same winner on the same turn on
+both builds, and the head to head split every deal: a drain kill into
+Carmen is rare. The change is kept because it removes a clearly wrong
+decision with no regression in games or the suite.
+
+## Oblivion Sower takes the exiled lands (#6764, S75)
+
+judged22's `judged-4edd8c21-588-s0` (m3c-eldrazi-incursion, seed
+195609, round 4): Oblivion Sower's cast trigger offered an Island, a
+Sunken Hollow and a Swamp from an opponent's exile, to put onto the
+battlefield under the bot's control, and the bot chose nothing. The
+prompt declared no destination and the exile-put rule read only the
+bot's own cards, so the pick had choose_cards' flat price and the
+enumerator's first offer won. **The change** is in
+[bot.md](bot.md): the prompt declares the battlefield, and
+`Config.PriceForeignExilePuts` lets `exile_put.go` price another
+player's card when the question ends "onto the battlefield under your
+control". `TestOblivionSowerTakesTheExiledLands` fails with the switch
+off; the Sower's engine test checks the declaration.
+
+Measured on develop `6d270a474` (roll-up 31) plus judged22-1's two new
+commits, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, turn budget 60:
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-foreignexileflat` | precon M3C (both Oblivion Sower decks) | 240000–240015 | 32 | 17 / 15, 53.1% (36.4–69.1), Elo +22 | 1 / 0, 15 split |
+| `boteval strength --seeds 4` against the pin, with it | curated | 242000–242003 | 24 | 16 / 8, 66.7% (46.7–82.0), Elo +120 | 5 / 1, 6 split |
+| the same, without it | curated | 242000–242003 | 24 | 16 / 8, the same 24 games | 5 / 1, 6 split |
+| strength suite | | | 1,514 positions | 1293 with it, 1292 without; the pin 538; no new miss | |
+
+The head to head is noise: the Sower is one card in two decks. The
+change is kept because it removes a clearly wrong decision (three free
+lands declined) with no regression in games or the suite.
+
+## A counterspell guards the bot's life against enter damage (#6770, S75)
+
+judged22's `judged-6bb72890-1725-s0` (blc-peace-offering, seed 196703,
+round 10): at 1 life against Impact Tremors and Purphoros, with Arcane
+Denial in hand and Plains, Glacial Fortress and Island untapped, the bot
+equipped Sword of the Squeak for {2} (+0.90; the Sword gave +0/+0) and
+could no longer cast Denial. Any creature the opponent cast would have
+killed it. The counter's hold was its ordinary share, one opponent's 0.3
+chance at a quarter of `CounterValue`. **The change** is in
+[bot.md](bot.md#mana-held-up-for-an-instant-6596-s75):
+`Config.CounterGuardsLife` (`life_guard.go`) holds a counterspell at
+`KillGuardValue` while an opponent with cards has creature-enter damage
+of at least the bot's life. The position now passes ("hold up: 2 mana for
+Arcane Denial (+5.60) over activate (+0.90)").
+`TestCounterspellGuardsLifeAgainstEnterDamage` fails with the switch off;
+`TestCounterspellGuardsLifeOnlyWhenItKills` and
+`TestCounterspellGuardsLifeNotAgainstAnEmptyHand` pin its limits.
+
+Measured on the same base as the Oblivion Sower section above, with it:
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-nolifeguard` | mono-red-aggro (Purphoros, Impact Tremors) against counterspell decks: azorius-counters, dimir-ninjas, esper-control; group-hug, blc-peace-offering, otc-quick-draw | 241000–241011 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0 | 0 / 0, 24 split |
+| head to head against `heuristic-nolifeguard` | curated | 241100–241107 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0 | 0 / 0, 24 split |
+| `boteval strength --seeds 4` against the pin, with it | curated | 242000–242003 | 24 | 16 / 8, 66.7% (46.7–82.0), Elo +120 | the same 24 winners as without it; one game ended on turn 9, not 8 |
+| strength suite | | | 1,514 positions | 1294 with it, 1293 without; no new miss | |
+
+The head to heads are exact mirrors: the bot at its last few points of
+life against an opponent's enter payoffs, with a counter in hand, is
+rare. The change is kept because it removes a clearly wrong decision
+with no regression in games or the suite.
+
+## A mass goad priced by the attacks it turns away (#7154, S75)
+
+Disrupt Decorum ("Goad all creatures you don't control") declared no
+purpose, so its cast kept the flat proxy. In #3615's `precons5` sweep it
+was cast in 0 of 62 windows on the mkc table. Disrupt Decorum, Fast
+Forward and Taunt from the Rampart now declare `goads_opponents`, and
+`Config.PriceMassGoad` (`mass_goad.go`, [bot.md](bot.md)) prices the
+cast by the attacks it turns away. `heuristic-nomassgoad` turns it off.
+All runs: develop `6d270a474` (roll-up 31), decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, lockstep, rotation, `--block-grace 0`, turn budget 60.
+
+| run | tables | seeds | games | result |
+|---|---|---|---:|---|
+| all-heuristic, switch off | mkc (four precons) | 50200–50215 | 16 | Disrupt Decorum offered in 39 windows (4 games), cast in 0 (`never`); Taunt from the Rampart 3 of 15 windows |
+| all-heuristic, switch on | mkc | 50200–50215 | 16 | Disrupt Decorum 4 of 10 windows, cast in all 4 games it was offered; Taunt 5 of 7 windows; mkc-blame-game won 8 of 16 both ways |
+| head to head against `heuristic-nomassgoad` | mkc | 320000–320031 | 64 | 31 / 64, 48.4% (36.6–60.4), Elo −11; deals won both seatings 1 / 2, 29 split |
+| `boteval strength --seeds 4` against the pin, with it | precon (six tables) | 320100–320103 | 48 | 26 / 48, 54.2% (40.3–67.4), Elo +29; pairs 4 / 2, 18 split |
+| the same, `--current heuristic-nomassgoad` | precon | 320100–320103 | 48 | 26 / 48, the same; 47 of 48 games the same winner on the same turn (mkc 320103 unswapped: the same winner on turn 17, not 13) |
+| strength suite | | | 1,449 positions | 1248 on develop and with it (judged 883 / 1084); the pin 528; no new miss |
+
+The games can't tell it apart: the deck that holds Disrupt Decorum casts
+it about once a game at most. The change is kept because it removes a
+clearly wrong decision (the deck's goad sweep was never cast) with no
+regression in games or the suite. `mass_goad_test.go` pins the cast over
+a vanilla creature (it fails with the switch off) and the cases where
+the goad adds nothing: an empty board, a wall, a creature the bot has
+goaded already, and a lone opponent whose goaded attackers could kill
+the bot. `TestMassGoadsDeclareIt` pins the three declarations.

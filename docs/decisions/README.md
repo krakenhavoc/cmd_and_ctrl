@@ -244,6 +244,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0238 | [Spells that become other cards](0238-spells-that-become-other-cards.md) | Proposed |
 | 0239 | [Windows that pause for a choice](0239-windows-that-pause-for-a-choice.md) | Proposed |
 | 0241 | [How often a trigger fires](0241-how-often-a-trigger-fires.md) | Accepted |
+| 0242 | [What a lord's anthem reaches](0242-what-a-lords-anthem-reaches.md) | Accepted |
 
 ## Picking a number
 

@@ -37,6 +37,7 @@ func init() {
 		Static: []game.StaticAbility{
 			{
 				Label:    "While you control your commander, creatures you control get +2/+2.",
+				Anthem:   effects.AnthemOf(2, 2), // #7214, ADR 0242
 				Layer:    game.Layer7PT,
 				SubLayer: game.SubLayer7C_Modify,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {

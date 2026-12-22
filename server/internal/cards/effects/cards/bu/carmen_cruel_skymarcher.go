@@ -33,21 +33,30 @@ import (
 //     its owner's control, which is the controller's ("your
 //     graveyard"), through the ordinary reanimation path.
 //
+// The sacrifice trigger declares Fires opponent_sacrifice with LifeGain
+// 1 (#6724): it fires on every player's sacrifice, so for each permanent
+// an opponent of Carmen's controller sacrifices it gains that 1, and a
+// bot draining Carmen's controller out with sacrifices counts the life
+// each one gives back. The controller's own sacrifices are left out of
+// the declaration, which makes it a lower bound.
+//
 // An Aura returned this way chooses what it enchants as it enters
 // (CR 303.4f, #3158); with nothing to enchant it stays in the graveyard
 // (CR 303.4g).
 const b26CarmenOracle = "84c24e62-26bd-4ca4-b6b9-d31e2065f13b"
 
 func init() {
+	gain := effects.On(game.EventSacrifice, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
+		return ev.Kind == game.EventSacrifice && ev.CardID != uuid.Nil
+	}, "Carmen, Cruel Skymarcher — +1/+1 counter and 1 life", effects.B26PutCounterOnSelfAndGainLife)
+	gain.Purpose = game.Purpose{Fires: game.FiresOpponentSacrifice, LifeGain: 1}
 	effects.Register(effects.Spec{
 		OracleID:        b26CarmenOracle,
 		Name:            "Carmen, Cruel Skymarcher",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventSacrifice, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Kind == game.EventSacrifice && ev.CardID != uuid.Nil
-			}, "Carmen, Cruel Skymarcher — +1/+1 counter and 1 life", effects.B26PutCounterOnSelfAndGainLife),
+			gain,
 			{
 				Watches: []game.EventKind{game.EventAttack},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

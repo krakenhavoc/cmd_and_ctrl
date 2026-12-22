@@ -44,6 +44,7 @@ func init() {
 			},
 			{
 				Label:    "Other artifact creatures you control get +1/+1.",
+				Anthem:   effects.AnthemOf(1, 1), // #7214, ADR 0242
 				Layer:    game.Layer7PT,
 				SubLayer: game.SubLayer7C_Modify,
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {

@@ -168,6 +168,12 @@ type lethalBoard struct {
 	drains      bool
 	drainBodies []drainBody
 	outlet      bool
+	// sacGains is the life each opponent gains for each permanent the
+	// bot sacrifices, and spareOutlets lets a creature outlet die to
+	// another outlet in the count (Config.DrainCountsSacrificeGain,
+	// sacrifice_gain.go).
+	sacGains     map[string]int
+	spareOutlets bool
 	// pings is the damage the bot's ping rows deal one seat this turn,
 	// and pingers the creatures whose counters pay for it, which then
 	// do not attack (pinger.go).
@@ -266,6 +272,11 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 			for i := range b.drainBodies {
 				b.drainBodies[i].seesOwnDeath()
 			}
+		}
+		if p.cfg.DrainCountsSacrificeGain {
+			b.drainBodies = spareOutlets(b.drainBodies)
+			b.sacGains = st.sacrificeGains()
+			b.spareOutlets = true
 		}
 		b.drains = st.drainsInReach(b.drainBodies, b.outlet)
 	}
@@ -1019,8 +1030,8 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	// The drain sacrifices the creatures instead of swinging them, so
 	// it is the other way the line can go (death_drain.go): it is a
 	// kill when it ends more seats than the attack alone does.
-	if each, target, ok := lineDrain(b, line); ok {
-		dp := drainKills(b.opps, hitOf, each, target)
+	if each, target, bodies, ok := lineDrain(b, line); ok {
+		dp := drainKills(b.opps, drainHit(hitOf, b.sacGains, bodies), each, target)
 		alone := 0
 		for _, o := range b.opps {
 			if b.precomb && b.baseHits[o.ID] >= o.Life {
@@ -1166,12 +1177,12 @@ func grantedProtection(a, b *protocol.CardView) bool {
 // whether a free sacrifice outlet is on the battlefield or among the
 // line's casts to do it. Nothing when no drain line is in reach
 // (death_drain.go).
-func lineDrain(b lethalBoard, line []*killPiece) (each, target int, ok bool) {
+func lineDrain(b lethalBoard, line []*killPiece) (each, target int, bodies []drainBody, ok bool) {
 	if !b.drains {
-		return 0, 0, false
+		return 0, 0, nil, false
 	}
 	outlet := b.outlet
-	bodies := b.drainBodies
+	bodies = b.drainBodies
 	grown := false
 	for _, k := range line {
 		if k.drain == nil && k.tokens == 0 {
@@ -1190,10 +1201,15 @@ func lineDrain(b lethalBoard, line []*killPiece) (each, target int, ok bool) {
 		}
 	}
 	if !outlet {
-		return 0, 0, false
+		return 0, 0, nil, false
+	}
+	if grown && b.spareOutlets {
+		// #6724: an outlet the line casts dies to another
+		// (sacrifice_gain.go).
+		bodies = spareOutlets(bodies)
 	}
 	each, target = drainOut(bodies)
-	return each, target, each+target > 0
+	return each, target, bodies, each+target > 0
 }
 
 // colouredHit is a damage amount to each opponent and the colours of

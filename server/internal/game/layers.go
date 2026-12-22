@@ -198,6 +198,16 @@ type StaticAbility struct {
 	DevotionGateColors    string
 	DevotionGateThreshold int
 
+	// Anthem is printed metadata for a layer-7c static that gives each
+	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's
+	// "other artifact creatures you control get +1/+1" (#7214, ADR
+	// 0242). Set by the shared anthem constructors (effects.B16Anthem,
+	// TribalAnthem, LifeGatedPump, ChosenColorAnthem) and read by the
+	// view only (AnthemsForEffect), which lists the creatures the
+	// static reaches now so a seat can price what removing its source
+	// undoes. AppliesTo and Apply are what run.
+	Anthem *AnthemPump
+
 	// KeepsManaAbilities narrows RemovesAbilities to "loses all
 	// abilities except mana abilities" (Blood Sun, #6246; CR 605.1a):
 	// the object's own mana abilities and a layer-6 grant of mana

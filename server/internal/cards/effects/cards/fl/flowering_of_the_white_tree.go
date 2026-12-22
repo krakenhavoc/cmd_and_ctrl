@@ -28,6 +28,7 @@ func init() {
 				Layer:    game.Layer7PT,
 				SubLayer: game.SubLayer7C_Modify,
 				Label:    "Legendary creatures you control get +2/+1.",
+				Anthem:   effects.AnthemOf(2, 1), // #7214, ADR 0242
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 					return target.IsCreature() && target.Controller == source.Controller && target.IsLegendary()
 				},
@@ -40,6 +41,7 @@ func init() {
 				Layer:    game.Layer7PT,
 				SubLayer: game.SubLayer7C_Modify,
 				Label:    "Nonlegendary creatures you control get +1/+1.",
+				Anthem:   effects.AnthemOf(1, 1), // #7214, ADR 0242
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 					return target.IsCreature() && target.Controller == source.Controller && !target.IsLegendary()
 				},

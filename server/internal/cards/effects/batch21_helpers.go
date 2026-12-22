@@ -352,9 +352,12 @@ var batch21HelpersMilled2 = CardTail("batch21-helpers/after-mill-2", func(ctx *C
 		Cards:      lands,
 		Min:        0,
 		Max:        len(lands),
-		ThenKey:    oblivionSowerLands,
-		LiveZone:   game.ZoneExile,
-		Asked:      game.NewAskedItem(item),
+		// #6764: the picks enter under the chooser's control, which the
+		// bot prices as what it gains (exile_put.go).
+		Destination: game.ChooseOntoBattlefield,
+		ThenKey:     oblivionSowerLands,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 })

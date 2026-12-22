@@ -100,7 +100,8 @@ import (
 //     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
 //     (#6638), OpponentsCantBlock anywhere but the card (#6610),
-//     ForcesOpponentsAttack anywhere but an activated row (#7041), and
+//     ForcesOpponentsAttack anywhere but an activated row (#7041),
+//     GoadsOpponents anywhere but the card (#7154), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
 //     (#6657, #6717), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
@@ -398,6 +399,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.OpponentsCantBlock && slot != PurposeOnCard {
 		fail("sets OpponentsCantBlock off the card — it is a spell's effect on the opponents' blockers (#6610)")
+	}
+	if p.GoadsOpponents && slot != PurposeOnCard {
+		fail("sets GoadsOpponents off the card — it is a spell's goad of the opponents' creatures (#7154)")
 	}
 	if p.ForcesOpponentsAttack && slot != PurposeOnActivated {
 		fail("sets ForcesOpponentsAttack off an activated row — it is Bident of Thassa's row's requirement on the opponents' creatures (#7041)")

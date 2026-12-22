@@ -31,6 +31,7 @@ func LifeGatedPump(applies func(target *game.Card, g *game.Game, source *game.Ca
 		SubLayer:           game.SubLayer7C_Modify,
 		DependsOnLifeTotal: true,
 		AppliesTo:          applies,
+		Anthem:             AnthemOf(power, toughness),
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 			c.Power += power
 			c.Toughness += toughness

@@ -446,6 +446,10 @@ type PurposeView struct {
 	// controller's opponents control attack this turn if able (#7041):
 	// Bident of Thassa.
 	ForcesOpponentsAttack bool `json:"forces_opponents_attack,omitempty"`
+	// GoadsOpponents: on a spell, every creature its controller's
+	// opponents control is goaded as it resolves (#7154): Disrupt
+	// Decorum.
+	GoadsOpponents bool `json:"goads_opponents,omitempty"`
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
@@ -591,6 +595,9 @@ func (p *PurposeView) Priced() bool {
 	// A forced attack is priced by its own reader (#7041,
 	// forced_attack.go), which keeps the row's flat price otherwise.
 	q.ForcesOpponentsAttack = false
+	// And a mass goad, by the attacks it turns away (#7154,
+	// mass_goad.go): the card's cast keeps its proxy otherwise.
+	q.GoadsOpponents = false
 	// And who owns what a steal takes (#7022, owner_leaves.go).
 	q.Steals = false
 	// And that an Aura's row exiles its host, or that its lands come from
@@ -1018,6 +1025,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DevotionDrain:               p.DevotionDrain,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
+		GoadsOpponents:              p.GoadsOpponents,
 		CounterRefundsMana:          p.CounterRefundsMana,
 		CounterUnlessPays:           p.CounterUnlessPays,
 		LifeGain:                    p.LifeGain,

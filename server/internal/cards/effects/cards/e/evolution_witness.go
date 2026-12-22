@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}: Adapt 2",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 2},
 			Cost:    effects.ManaCost("{1}{G}"),
 			Effect:  effects.AdaptTwo,
 		}},

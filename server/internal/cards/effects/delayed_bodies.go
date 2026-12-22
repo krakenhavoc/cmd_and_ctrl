@@ -58,7 +58,7 @@ var (
 	// "The goad ends" — a no-op sweep since #1598 (the engine ends each
 	// goad itself), kept registered and scheduled for restore points
 	// read by an older binary. See b33ClearListedGoads.
-	clearListedGoadsBody = game.SimpleDelayedBody("goad/clear-listed", b33ClearListedGoads)
+	clearListedGoadsBody = game.SimpleDelayedBody(game.GoadEndsBody, b33ClearListedGoads)
 
 	// Return the listed cards from a graveyard to their owners' hands
 	// (Liesa, The Locust God).

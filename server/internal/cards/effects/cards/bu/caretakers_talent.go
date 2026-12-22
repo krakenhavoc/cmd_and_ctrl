@@ -56,6 +56,7 @@ func init() {
 		},
 		Static: []game.StaticAbility{{
 			Label:      "Creature tokens you control get +2/+2.",
+			Anthem:     effects.AnthemOf(2, 2), // #7214, ADR 0242
 			Layer:      game.Layer7PT,
 			SubLayer:   game.SubLayer7C_Modify,
 			AppliesTo:  effects.B05CreatureTokenYouControl,

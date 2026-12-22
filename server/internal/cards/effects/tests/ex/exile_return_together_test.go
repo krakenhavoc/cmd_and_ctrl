@@ -158,6 +158,11 @@ func TestOblivionSowerPutsTheLandsOntoTheBattlefieldTogether(t *testing.T) {
 			t.Fatalf("Oblivion Sower: %v", err)
 		}
 	})
+	// #6764: the prompt says where the picks go, so the bot prices them
+	// as lands it gains, not as a flat choice.
+	if len(g.PendingChoices) == 0 || g.PendingChoices[0].ChooseDestination != game.ChooseOntoBattlefield {
+		t.Errorf("the prompt does not declare the battlefield: %+v", g.PendingChoices)
+	}
 	effectstest.EtChooseCards(t, g, me.ID, 3, lib[0], lib[1], third)
 	effectstest.GtSettle(t, g)
 	for _, name := range []string{"Arbor One", "Arbor Two", "Arbor Three"} {

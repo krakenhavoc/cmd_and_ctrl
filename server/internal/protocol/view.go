@@ -4096,6 +4096,11 @@ type CardView struct {
 	// (Spreading Seas, Blood Moon) is not listed. Public; battlefield
 	// only; omitted when empty.
 	LandTypeEffects []LandTypeEffectView `json:"land_type_effects,omitempty"`
+	// Anthems are this permanent's declared "+N/+N" statics with the
+	// creatures each reaches now (#7214, ADR 0242, anthem_view.go):
+	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public;
+	// battlefield only; omitted when empty.
+	Anthems []AnthemView `json:"anthems,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -7420,6 +7425,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
+		stampAnthems(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -15162,6 +15168,10 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// names it as surely as its ability rows ("draws two, loses two" is
 	// Night's Whisper).
 	out.Purpose = nil
+	// #7214, ADR 0242: a declared anthem is read off the catalog entry
+	// as the rows are, and "+1/+1 to other artifact creatures" names a
+	// Chief of the Foundry.
+	out.Anthems = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the

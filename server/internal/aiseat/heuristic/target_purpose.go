@@ -511,7 +511,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// #2679: a commander comes back from the command zone, unless
 			// its next hit kills the bot (removal_threat.go, #6660).
 			// #6658, #6719: the board an engine grows (engine_growth.go).
-			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)), true
+			// #7214 (lord_anthem.go): what a lord's anthem gives.
+			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)), true
 		}
 		if mine {
 			return 0, true

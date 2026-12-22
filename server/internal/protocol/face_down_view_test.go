@@ -279,6 +279,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		AssignsNoCombatDamage: true,
 		RiotHaste:             true,
 		LandTypeEffects:       []LandTypeEffectView{{Types: []string{"Island"}, Until: "until end of turn", Source: "Tidal Warrior"}},
+		Anthems:               []AnthemView{{Power: 1, Toughness: 1, Creatures: []string{"00000000-0000-4000-8000-0000000000e2"}}},
 		FaceDown:              true,
 		// An EXILE kind on purpose: a CR 708.2 permanent kind would
 		// put the public 2/2 body back after the redaction (decision

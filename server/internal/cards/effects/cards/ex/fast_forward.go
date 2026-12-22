@@ -27,6 +27,8 @@ func init() {
 		OracleID:     "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f",
 		Name:         "Fast Forward",
 		Completeness: effects.CompletenessFull,
+		// #7154: the bot prices the attacks the goad turns away.
+		Purpose: game.Purpose{GoadsOpponents: true},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(func(q game.CostQuery) int {
 				if q.Game == nil {
