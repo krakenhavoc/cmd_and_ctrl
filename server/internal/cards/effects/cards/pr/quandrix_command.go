@@ -34,9 +34,9 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerRemove | game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
-			effects.ModeDoing("Return target creature or planeswalker to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature or planeswalker to its owner's hand.",
 				effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeDoing("Counter target artifact or enchantment spell.",
 				effects.TargetSpell("target artifact or enchantment spell", effects.Or(effects.Artifact(), effects.Enchantment())),
 				effects.CounterTheModesTarget),

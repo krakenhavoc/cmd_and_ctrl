@@ -28,9 +28,9 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeDoing("Return target permanent to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target permanent to its owner's hand.",
 				effects.TargetPermanent("target permanent"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 			effects.ModeDoing("Destroy target nonblack creature. It can't be regenerated.",
 				effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {

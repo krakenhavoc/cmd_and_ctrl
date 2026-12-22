@@ -49,7 +49,7 @@ func init() {
 			// caster's own is priced as the loss it is.
 			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
-				effects.BounceTheModesTarget), game.Purpose{Answers: game.AnswerRemove}),
+				effects.BounceTheModesTarget), game.Purpose{Answers: game.AnswerRemove, RemovesByBounce: true}), // #7088
 			effects.ModeWithPurpose(effects.ModeDoing("Draw a card.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)

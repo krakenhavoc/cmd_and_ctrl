@@ -114,12 +114,13 @@ func TestAFreeKillBeatsACardTrade(t *testing.T) {
 	}
 }
 
-// w183: Yawgmoth 2/4 does not block a 3/3 when the attacking player has
-// mana open and cards in hand; with the player tapped out it does.
+// w183: Yawgmoth 2/4 does not block a 3/3 prowess Mentor when the
+// attacking player has mana open and cards in hand; with the player
+// tapped out it does. (Without prowess the block is free, #7235.)
 func TestABlockOnePumpFromDyingRisksATrick(t *testing.T) {
 	b := blockTable{
 		life:      28,
-		attackers: []protocol.CardView{creature(cardID(900), 1, "Stormcatch Mentor", 3, 3)},
+		attackers: []protocol.CardView{creature(cardID(900), 1, "Stormcatch Mentor", 3, 3, keywords("prowess"))},
 		blockers:  []protocol.CardView{withRow(creature(cardID(1), 0, "Yawgmoth, Thran Physician", 2, 4), "Proliferate", false)},
 		others:    []protocol.CardView{land(cardID(800), 1), land(cardID(801), 1)},
 		opp:       []seatOpt{withHandCount(3)},

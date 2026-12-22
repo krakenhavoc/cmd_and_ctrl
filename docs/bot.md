@@ -2855,6 +2855,38 @@ every source it controls untapped and the commander at its tax included
 fit decides. `BaselineConfig()` turns it off; `heuristic-searchlandflat`
 seats today's heuristic without it.
 
+### A land search reads the commander out and the lands in hand (#7184, S75)
+
+Two judged22 searches in a Lord Windgrace deck took the wrong basic.
+Rampant Growth took a Swamp (`judged-4f508dcf-739-s2`): Windgrace was on
+the battlefield, so its {B}{R}{G} no longer asked for anything, and
+Assassin's Trophy's {B} made a third black source beat the Mountain the
+deck's one red source (Cinder Glade) left it short of. Earthbender
+Ascension took a Forest (`judged-54c718ea-736-s0`) with Forest, Forest,
+Swamp and Dragonskull Summit already in hand. With
+`Config.SearchColorsAhead` (on, `search_colors.go`) a land search counts
+the pips of the bot's commander on the battlefield as it does from the
+command zone, and counts each other land in hand as one more source of
+the colours it makes. Only the search reads it: the land drop and a put
+from hand keep `landColorFit`. `BaselineConfig()` turns it off;
+`heuristic-searchcolorsnow` seats today's heuristic without it.
+
+With `Config.SearchNextTurnAnyEntry` (on, `search_entry.go`) the
+next-turn unlock bonus also goes to a searched land that enters tapped
+(by its own text, or a shockland let in tapped), but only while one more
+untapped mana buys nothing this turn, when entering tapped costs nothing.
+A land audit game showed why: Three Visits took a basic Forest over
+Overgrown Tomb, which also casts Tyvar next turn and adds black
+(`heuristic` ×4, jund-landfall, simic-ramp, wubrg-dragons,
+atraxa-superfriends, seed 187000, seat 3, turn 2). While the mana does
+buy something, the land that enters untapped keeps its edge, so
+`judged-7d148c25-702-s1` still takes Underground Sea for Infernal Grasp.
+`heuristic-searchnextuntapped` seats today's heuristic without it.
+
+A searched fetch land's later landfall is #7224: the search's options
+do not show a fetch's row, so the search can't tell a fetch from a
+colourless land.
+
 ### Putting a card onto the battlefield, and giving up a permanent (#2680)
 
 A `choose_cards` prompt over the bot's own hand is scored as a discard:
@@ -3841,7 +3873,15 @@ does the same for a cast that declares `RemovesByBounce` (Into the
 Roil, Repulse: 36 single-target bounce instants and sorceries declare
 it), kept apart from `RemovesByExile` so the bot does not sacrifice its
 own target in response to a bounce that only returns it to hand;
-`heuristic-nobounceindestructible` turns it off. Eldrazi Confluence's +3/-3 mode
+`heuristic-nobounceindestructible` turns it off. 22 bounce spells with
+their own resolution (Snap, Vapor Snag, Geistwave, …) declare it too.
+`Config.BounceModesIgnoreIndestructible` reads it on a chosen mode: the
+bounce bullet of 13 modal spells (Cryptic Command, Mystic Confluence,
+Crosis's Charm, …) declares it on the mode, so that pick keeps its
+price at an indestructible permanent while the card's destroy bullets
+still take the discount. A mode that declares only how it removes still
+reads as bare for `Config.BareModesRemove`; `heuristic-nobouncemodes`
+turns it off. Eldrazi Confluence's +3/-3 mode
 declares a harm until end of turn (a harm may add power when it also
 takes toughness), and with `Config.StackShrinkPicks`
 (`stacked_shrinks.go`) the toughness several picks of one move take from
@@ -3928,7 +3968,12 @@ costs. Acidic Slime and Loran of the Third Path had aimed their destroy at
 Purphoros, God of the Forge, over a Sol Ring. A cast keeps
 `PriceWastedTargets`' quarter, since its view does not say what the spell
 does. `heuristic-nodestroyindestructible` turns it off; `BaselineConfig`
-leaves it off.
+leaves it off. With `Config.DestroyAnotherOnly` (#3615 judged23), a label
+that reads `destroy another target …` counts as a destroy too: Noxious
+Gearhulk's enters trigger had gone to Heliod, Sun-Crowned, which it cannot
+destroy, and its life is gained only "if a creature is destroyed this
+way". `heuristic-destroyanotherflat` turns that reading off;
+`BaselineConfig` leaves it off.
 
 Omo, Queen of Vesuva's two everything-counter clauses and the shared
 partner-with tutor's "target player" (Ukkima, Cazur and every other
@@ -3950,6 +3995,15 @@ row), a stun keeps its pick tapped for good, so an opposing creature is
 priced at its removal price with no commander discount: a locked
 commander stays on the battlefield instead of going home.
 `heuristic-restun` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.FaceDownWard` (`ward_targets.go`, #7099), the unpaid-ward
+test of `Config.PriceUnpaidWard` (#6896) reads the ward {2} a face-down
+disguised or cloaked permanent has (CR 702.168a, CR 701.58a). The view
+shows a face-down permanent with no abilities, so Fear of Sleep
+Paralysis's stun went at a cloaked 2/2 with every land tapped, and ward
+countered it. A manifested permanent has no ward.
+`heuristic-blindfacedownward` turns it off; `BaselineConfig` leaves it
+off.
 
 With `Config.PriceCopyRetargets` (`copy_retarget.go`, #7099), the bot's
 pick of a new target for a copy of a spell ("Choose new … for the copy
@@ -8393,6 +8447,26 @@ declaration as a whole could lose more than it needed to.
 `BaselineConfig()` turns it off; `heuristic-blockspendsany` seats
 today's heuristic without it.
 
+### A block that costs nothing is taken (#7235)
+
+judged23 found the bot answering "No blocks" with an untapped creature
+home that would live through the block, kill nothing of its own and save
+life: Courser of Kruphix (2/4) in front of Orzhov Advokist (3/6),
+Harmonic Prodigy (1/3) in front of Y'shtola's 2 commander damage. The pin
+blocks in both. What turned them down was `trickRisk` (#6797): a blocker
+that lives by one point of toughness, against a player with mana open
+and a card in hand, risks `BlockTrickShare` of itself to a pump. That
+charge came from a Yawgmoth blocking a prowess Mentor with blue mana
+open, where the board says a pump is coming.
+
+With `BlockFreeSurvivors` on, a lone new blocker that lives through the
+block, on an attacker nothing else of the bot's blocks, in a block that
+loses nothing and saves life or commander damage, is not charged the
+trick risk unless the attacker has prowess (`block_free.go`). A blocker
+needed elsewhere is still charged that (`neededElsewhere`).
+`BaselineConfig()` turns it off; `heuristic-blocktrickanyway` seats
+today's heuristic without it.
+
 ### Combat priced by what combat does (#2675, #2690, #2676)
 
 Three fixes from the 2026-10-08 review games, each a knob that
@@ -9120,6 +9194,53 @@ The keep-home price is unchanged (#6652). `BaselineConfig()` turns it
 off; `heuristic-nobounceoff` seats today's heuristic with it off. The
 measurement is in
 [bot-testing.md](bot-testing.md#attacks-that-bounce-off-a-blocker-6795-s75).
+
+### An attack for the monarch or the initiative (#7225, S75)
+
+Combat damage to the monarch makes the attacking player the monarch
+(CR 725.2), and combat damage to the player with the initiative takes the
+initiative (CR 726.3a). Before #7225 nothing in `aiseat` read
+`GameView.monarch` or `GameView.initiative`, so with two seats open to the
+same attacker the bot went at whichever its threat order named, and left
+the holder a card every end step (seed 310010 turn 4: Stella Lee at
+`heuristic2` while the monarch `heuristic0` had nothing untapped).
+
+With `Config.AttackForCrown` (on, `crown_attack.go`), an attack at the
+opponent holding the monarch or the initiative is worth
+`Config.CrownCards` (2) cards, at `Weights.Hand` each, for each crown it
+holds: the draw the holder loses at its next end step and the one the
+bot gains at its own. It counts when `attackValueOf` expects the attack to
+connect (its reason is "undefended", "outnumbers their blockers" or
+"lethal, unblockable") and the attacker has power. Only the first
+attacker at the holder this combat earns it, because one hit takes the
+crown. An all-in kill is priced as before. `BaselineConfig()` turns it
+off; `heuristic-crownblind` seats today's heuristic with it off. The
+measurement is in
+[bot-testing.md](bot-testing.md#attacks-for-the-monarch-and-the-initiative-7225-s75).
+
+### A block that keeps the monarch or the initiative (#7226, S75)
+
+The other half of #7225: any combat damage to the bot while it holds the
+monarch or the initiative hands the crown to the attacking player. The
+block scorer priced only the exchange and the life, so the bot kept the
+monarch in 4 of the 42 combats it was attacked in (seeds 310000–310015 on
+#7225's audit table), passing at 36 life against one 4/4 token with a
+token to chump it.
+
+With `Config.BlockForCrown` (on, `crown_block.go`), a block that turns an
+attacker at the bot from connecting to stopped (`blockConnects` falls to
+0) is credited `Config.CrownCards` cards for each crown the bot holds,
+when every other attacker that would still connect can get a blocker of
+its own from the single blocks on offer that stop it (a bipartite
+matching that leaves out the creatures this block uses). A trampler a
+chump cannot stop, or two attackers against one blocker (seed 310013
+turn 8), earn nothing: the crown goes anyway. Blocks are declared one at
+a time, so each block of a set that keeps the crown is credited in its
+own decision. A trade of a card for a token at a comfortable total is
+still priced below the crown by `cardTradeCost` and stays a pass.
+`BaselineConfig()` turns it off; `heuristic-crownunguarded` seats today's
+heuristic with it off. The measurement is in
+[bot-testing.md](bot-testing.md#blocks-that-keep-the-monarch-7226-s75).
 
 ### An attack at a planeswalker (#6633, S75)
 

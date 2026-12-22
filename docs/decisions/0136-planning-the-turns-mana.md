@@ -573,6 +573,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_sweep8_test.go`. Keeping dear entries out of the one-out tries, or taking the first shorter plan, fails `TestAutoTapPaysThePlainsNotATalismansLifeBesideAGoldspanTreasure`; `TestAutoTapStillPaysATalismansLifeWhenNoPlainSourcePays` is the guard, and `autotap_sacrifice_fuller_test.go` and `autotap_energy_test.go` keep #7032's cases.
 
+---
+
+### Amendment 2026-12-22: a Signet funded from the plan's own spare mana; a stranded Signet's costed plan weighed when it floats ([#7222](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7222), [#7223](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7223), [#7230](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7230))
+
+**Why.** tapaudit11 (four- and five-colour Commander decks, seed 45000 + 100 × table + game) found three shapes the costed checks do not reach. Breya {W}{U}{B}{R} (seed 45016 r4) funded Izzet Signet from Talisman of Hierarchy's {C} and floated Azorius Chancery's spare {U}; `betterCostedLocked` left the Talisman out, and the costed planner took Talisman of Creativity's {C}, which scores no better. Archwing Dragon {2}{R}{R} (seed 45011) started the Signet chain from an Island; left out, the planner started it from Hallowed Fountain, the other land held Distinguished Conjurer {1}{W} needs, so the chain Sulfurous Springs' {C} starts through Darkwater Catacombs was never reached. Faerie Trickery {1}{U}{U} (seed 45702 r6) tapped an Island, Watery Grave and Sol Ring, floating a {C} and stranding two Signets and the Catacombs; #6931's retry took the costed planner's first plan, which funded a Signet from Sol Ring's spare {C} and floated more, so it left no more mana, and the alternatives (#6953, #6995) ran only while a held card was unpayable.
+
+**What changes.** `betterCostedLocked`'s climb also leaves out each plain entry together with every plain candidate the plan leaves untapped (`unplannedPlain`), so the chain is funded from the plan's own spare mana or from a costed source. `unstrandCostedLocked` tries its one-out alternatives also when the plan strands a Signet and the costed plan makes more mana than the cost (`costedOvershoots`).
+
+**Never weaker or stronger.** Ordering only, under the bounds of the checks extended: the same cost from a subset of the same candidates, nothing dearer by `heldThrift` (no life, Treasure or tap more), a caller's locks and exclusions stay excluded, the affordability probe skips both, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap13_test.go`. Dropping the spare-candidates try fails `TestAutoTapStartsASignetChainFromAFilterLandForAHeldCard` and `TestAutoTapFundsASignetFromABounceLandsSpareMana`; dropping the overshoot condition fails `TestAutoTapFundsAFilterLandBeforeFloatingSolRing`. `TestAutoTapPaysNoLifeToStartAChainForAHeldCard` is the guard: City of Brass's {R} would spare the held card's Island, and no life is paid for it.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

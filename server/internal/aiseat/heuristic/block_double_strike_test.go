@@ -31,7 +31,7 @@ func TestABlockCountsTheDoubleStrikersSecondHit(t *testing.T) {
 	if got := b.decideKnightOnly(t, nil); got != "Block Knight of the White Orchid with Stella Lee, Wild Card" {
 		t.Fatalf("18 life, 15 coming: chose %q; want Stella on the Knight", got)
 	}
-	if got := b.decideKnightOnly(t, func(c *heuristic.Config) { c.BlockDoubleStrike = false }); got != "No blocks" {
+	if got := b.decideKnightOnly(t, func(c *heuristic.Config) { c.BlockDoubleStrike, c.BlockFreeSurvivors = false, false }); got != "No blocks" {
 		t.Fatalf("switch off (reads 9): chose %q; want No blocks, the old pick", got)
 	}
 }

@@ -27,9 +27,9 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets +1/+1 until end of turn.",
 				effects.TargetCreature("target creature"),
 				effects.BoostTheModesTarget(1, 1, "Applied Biomancy")), effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1))),
-			effects.ModeDoing("Return target creature to its owner's hand.",
+			effects.ModeWithPurpose(effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),
-				effects.BounceTheModesTarget),
+				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
 		),
 	})
 }

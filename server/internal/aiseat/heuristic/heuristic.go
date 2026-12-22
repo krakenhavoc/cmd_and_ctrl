@@ -1032,6 +1032,24 @@ type Config struct {
 	// baseline and the arena's `heuristic-searchlandflat`) prices both as
 	// before.
 	SearchLandFit bool
+	// SearchColorsAhead (#7184, search_colors.go) reads a land search's
+	// colour need further ahead than LandColorNeed's hand and command
+	// zone: a commander already on the battlefield still asks for its
+	// colours (they stand for the library's cards), and each land in the
+	// bot's hand counts as a source of the colours it makes. A Jund deck
+	// with Lord Windgrace out and one red source takes the Mountain, not
+	// a third black source or a Forest beside two more in hand. Off (the
+	// baseline and the arena's `heuristic-searchcolorsnow`) reads the
+	// hand, the command zone and the battlefield's sources only.
+	SearchColorsAhead bool
+	// SearchNextTurnAnyEntry (#7184, search_entry.go) gives SearchLandFit's
+	// next-turn unlock bonus to a searched land whatever way it enters: a
+	// tapped land, a shockland let in tapped, or a land a search puts
+	// tapped is untapped at the bot's next main phase too. Off (the
+	// baseline and the arena's `heuristic-searchnextuntapped`) gives it
+	// only to a land that enters untapped, so a basic beat a dual that
+	// unlocks the same card and makes one more colour.
+	SearchNextTurnAnyEntry bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -2085,6 +2103,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobounceindestructible`.
 	BounceIgnoresIndestructible bool
+	// BounceModesIgnoreIndestructible does the same for a pick of a
+	// chosen mode whose own purpose declares RemovesByBounce
+	// (wasted_targets.go, #7088): Cryptic Command's or Mystic
+	// Confluence's bounce at an indestructible Purphoros, where the
+	// card's other modes (Crosis's Charm's destroys) still take the
+	// discount. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nobouncemodes`.
+	BounceModesIgnoreIndestructible bool
 	// StackShrinkPicks sums the toughness that several picks of one move
 	// take from the same opposing creature until end of turn, and prices
 	// the creature once, as removed when the sum kills it
@@ -2284,6 +2310,13 @@ type Config struct {
 	// `heuristic-wardfloor`, the floor declines it and the bot dies. On
 	// in DefaultConfig; off in BaselineConfig.
 	WardPaysToSurvive bool
+	// FaceDownWard reads the ward {2} a face-down disguised or cloaked
+	// permanent has (CR 702.168a, CR 701.58a) in PriceUnpaidWard's
+	// test (ward_targets.go, #7099): its view shows no ward row, so a
+	// stun at a cloaked 2/2 with every land tapped read as payable. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blindfacedownward`.
+	FaceDownWard bool
 	// AttackUltimates attacks an opponent's planeswalker one or two
 	// turns from its ultimate, when the attack puts the ultimate back,
 	// before the race and attrition plans (attack_ultimate.go, #6897).
@@ -2421,6 +2454,14 @@ type Config struct {
 	// turn (activation_wait.go, #7217). Off (the baseline and the arena's
 	// `heuristic-activatenow`) they are taken when they clear the bar.
 	ActivationsWaitOffTurn bool
+	// DestroyAnotherOnly reads "destroy another target" as a destroy and
+	// nothing else (destroy_targets.go, #3615 judged23), so
+	// PriceDestroyIndestructible drops an indestructible pick of Noxious
+	// Gearhulk's enters trigger as it does Acidic Slime's: Gearhulk went
+	// to Heliod, Sun-Crowned. Off (the baseline and the arena's
+	// `heuristic-destroyanotherflat`) only "destroy target" and "destroy
+	// up to one target" are read that way.
+	DestroyAnotherOnly bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -3433,6 +3474,18 @@ type Config struct {
 	// 2026-12-21). Off (the baseline and the arena's
 	// `heuristic-nobounceoff`) AttackFreeBlocks prices it at nothing.
 	AttackBounceOff bool
+	// AttackForCrown prices an attack at the opponent holding the
+	// monarch or the initiative that is expected to connect (no
+	// blocker can take it, or the attackers outnumber the blockers) by
+	// the crown its combat damage takes, CrownCards cards for each, once
+	// per combat (crown_attack.go, #7225; CR 725.2, CR 726.3a). Off
+	// (the baseline and the arena's `heuristic-crownblind`) a seat's
+	// crown is not read.
+	AttackForCrown bool
+	// CrownCards is what a crown changing hands is worth, in cards
+	// (Weights.Hand each): the draw (or venture) the holder loses and
+	// the one the taker gains (#7225).
+	CrownCards float64
 	// PriceSaddleAttacks prices a saddle of the bot's own Mount in its
 	// precombat main phase or beginning of combat by one firing of the
 	// Mount's "saddled_attacks" rows, when the Mount's attack with that
@@ -3699,6 +3752,13 @@ type Config struct {
 	// (block_poison.go, #7142). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockignorespoison`.
 	BlockToxicPoison bool
+	// BlockForCrown credits a block that stops an attacker at the bot
+	// while it holds the monarch or the initiative with the crown it
+	// keeps, CrownCards cards for each, when every other attacker that
+	// would connect can still be stopped by a blocker of its own
+	// (crown_block.go, #7226; CR 725.2, CR 726.3a). Off (the baseline and
+	// the arena's `heuristic-crownunguarded`) a block is priced without it.
+	BlockForCrown bool
 	// BlockSpareKill adds a blocker to a gang that kills its attacker
 	// with under two toughness to spare when the attacker's controller
 	// has mana open and a card in hand (block_poison.go, #7142). On in
@@ -3711,6 +3771,11 @@ type Config struct {
 	// and live (block_spend.go, #7140). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockspendsany`.
 	BlockSpendsCheapest bool
+	// BlockFreeSurvivors spares a free block (a lone blocker that lives,
+	// nothing of the bot's lost, life or commander damage saved) the
+	// trick risk unless the attacker has prowess (block_free.go, #7235). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blocktrickanyway`.
+	BlockFreeSurvivors bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4218,6 +4283,8 @@ func DefaultConfig() Config {
 		ExileIgnoresIndestructible: true,
 		// #7088: so does a bounce.
 		BounceIgnoresIndestructible: true,
+		// #7088: and a modal spell's bounce mode.
+		BounceModesIgnoreIndestructible: true,
 		// #7086: shrinks on one creature add up.
 		StackShrinkPicks: true,
 		// #7086: a flicker removes only a token.
@@ -4269,6 +4336,8 @@ func DefaultConfig() Config {
 		// survive1: a ward's life paid when the removal it guards is
 		// what keeps the bot alive.
 		WardPaysToSurvive: true,
+		// #7099: a face-down disguised or cloaked permanent has ward {2}.
+		FaceDownWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
 		// for a tax.
 		AttackUltimates: true,
@@ -4306,6 +4375,11 @@ func DefaultConfig() Config {
 		PriceTokenCopyPicks:    true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
+		DestroyAnotherOnly:     true,
+		// #7184: and reads the commander's colours and the lands in hand.
+		SearchColorsAhead: true,
+		// #7184: and next turn's unlock counts for a tapped entry too.
+		SearchNextTurnAnyEntry: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4687,6 +4761,9 @@ func DefaultConfig() Config {
 		// #6795: a vigilant attack that bounces off a blocker, or one
 		// whose attack triggers pay, is not passed.
 		AttackBounceOff: true,
+		// #7225: an attack that connects on the monarch takes the crown.
+		AttackForCrown: true,
+		CrownCards:     2,
 		// #6851: a saddle is worth what the saddled attack pays.
 		PriceSaddleAttacks: true,
 		// #6609: a free block stops the attack, a dying attacker pays
@@ -4765,6 +4842,10 @@ func DefaultConfig() Config {
 		BlockSpareKill:   true,
 		// #7140: the cheaper creature spent.
 		BlockSpendsCheapest: true,
+		// #7226: a block that keeps the monarch.
+		BlockForCrown: true,
+		// #7235: a free block is taken.
+		BlockFreeSurvivors: true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -4953,6 +5034,7 @@ func BaselineConfig() Config {
 	c.AttackWide = false
 	c.AttackOpenFree = false
 	c.AttackBounceOff = false
+	c.AttackForCrown = false
 	c.PriceSaddleAttacks = false
 	c.AttackFreeBlocks = false
 	c.AttackDeathTriggers = false
@@ -4995,8 +5077,10 @@ func BaselineConfig() Config {
 	c.BlockHeldFog = false
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
+	c.BlockForCrown = false
 	c.BlockSpareKill = false
 	c.BlockSpendsCheapest = false
+	c.BlockFreeSurvivors = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
@@ -5174,6 +5258,7 @@ func BaselineConfig() Config {
 	c.PriceWastedTargets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
+	c.BounceModesIgnoreIndestructible = false
 	c.StackShrinkPicks = false
 	c.PriceFlickers = false
 	c.PriceForeignPermanentPicks = false
@@ -5199,6 +5284,7 @@ func BaselineConfig() Config {
 	c.CommanderCapYield = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
+	c.FaceDownWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
 	c.SacrificeDiesCredit = false
@@ -5220,6 +5306,9 @@ func BaselineConfig() Config {
 	c.PriceExilePuts = false
 	c.PriceTokenCopyPicks = false
 	c.ActivationsWaitOffTurn = false
+	c.DestroyAnotherOnly = false
+	c.SearchColorsAhead = false
+	c.SearchNextTurnAnyEntry = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
