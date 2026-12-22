@@ -11012,3 +11012,79 @@ All 48 games against the pin had the same winner on the same turn on
 both builds. The head to heads are noise: a lethal attack into a held
 Take the Bait is rare. The change is kept because it removes a clearly
 wrong decision with no regression in games or the suite.
+
+## Judged positions, judged25 (#3615, S75)
+
+judged21's method on develop `6d270a474` (roll-up 31). 240 all-heuristic
+four-seat games on 20 new lineups shaped like judged18–24's (ten of two
+curated or wide decks and two precons from different sets, five of three
+and one, five of one and three), drawn with Python's `random.Random(262000)`
+and checked against the 164 lineups listed on #3615. Table *t* (1–20)
+played 12 games at seeds 262000 + 100·*t* + *g*, *g* = 0–11
+(`--rotate --lockstep --block-grace 0`, turn budget 60, escalated decision
+logs, decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened to their front face). 0 stalls, 0 draws, median game
+12 rounds.
+
+The sample is judged20's, with the round read from the view's
+`turn.number` (a round, not a turn count; judged23's sampler read it the
+other way): windows with two or more distinct non-mana moves and no two
+moves sharing a label, weighted ×4 for a seat that lost, ×3 for rounds
+4–10 and ×1.5 for three or more non-mana moves, at most one window per game
+and kind, and a quota per table of 5 target, 3 activate, 2 cast, 2 block,
+2 attack, 1 pass/hold, 1 choice and, on odd tables, 1 land drop. That is
+330 windows, 290 from seats that lost. Ten blind passes judged the sheets,
+two tables each. The 17 clear windows the bot got wrong were re-derived by
+a second review with the bot's move shown: 14 kept, 2 arguable, 1 where the
+judge was wrong (Sifter of Skulls leaves the mana for Skullclamp's equip).
+`suite run` reproduced the in-game pick on all 307 windows it accepts (the
+other 23 accept every legal move).
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees | judged23 misses | judged22 misses | judged21 misses |
+|---|---:|---|---:|---|---:|---:|---:|
+| cast | 40 (26, 0) | 38 (95%, 83–99) | 2 (5%) | 29 (72%) | 2% | 8% | 15% |
+| activate | 60 (15, 9) | 59 (98%, 91–100) | 1 (2%) | 57 (95%) | 3% | 22% | 8% |
+| target | 100 (46, 8) | 95 (95%, 89–98) | 5 (5%) | 82 (82%) | 20% | 8% | 8% |
+| block | 40 (21, 2) | 37 (92%, 80–97) | 3 (8%) | 36 (90%) | 10% | 0% | 5% |
+| attack | 40 (24, 0) | 39 (98%, 87–100) | 1 (2%) | 33 (82%) | 10% | 5% | 10% |
+| pass / hold | 20 (9, 0) | 20 (100%, 84–100) | 0 (0%) | 17 (85%) | 5% | 5% | 5% |
+| choice | 20 (3, 7) | 18 (90%, 70–97) | 2 (10%) | 17 (85%) | 0% | 0% | 0% |
+| land | 10 (5, 0) | 10 (100%, 72–100) | 0 (0%) | 10 (100%) | 10% | 0% | 10% |
+| **all** | **330 (149, 26)** | **316 (96%, 93–97)** | **14 (4.2%, 3–7)** | **281 (85%)** | 10.0% (7–14) | 8.2% (6–12) | 8.2% (6–12) |
+
+4.2% is the lowest of the judged rounds, and its interval only touches
+judged21–23's. Part of that is the judging: ten passes of two tables each
+called 149 windows arguable (judged23's twenty called 88), so fewer
+reached the second review. 11 of the 14 misses are shared with the pin.
+Two new issues: #7252 (a held Fog the table stops casting, fixed below) and
+#7253 (a goad at a creature the bot already goaded). The other misses are
+windows on #6764 (4), #7147, #7141 and #7150, and five single windows on
+#3615.
+
+**In the suite.** 60 more `judged` positions, tagged by kind with a third
+tag for the reviewer's cause, `pin-miss` or `agree`: the 14 misses, with
+the bot's move as a reject (13 have a `known-misses.txt` line; the Fog
+window passes with the fix below), the 38 windows only the pin misses, and
+one agreement per kind. The whole suite is 1509 positions on develop
+`6d270a474`: today's heuristic passes 1294 and the pin 539.
+
+### A Fog the table stops casting (#7252)
+
+`Config.HeldFogReadsCantCast` (`block_fog.go`) leaves a held Fog that
+carries a `cant_cast` stamp out of `Config.BlockHeldFog`'s test. Off, as
+the arena's `heuristic-fogignorescantcast`, Riot Control under the
+attacker's Dragonlord Dromoka counted as a Fog: at 26 life facing 33 in the
+air the bot declared no block and died (`judged-06a555c0-1995-s1`). That
+window passes, and no other suite position changes.
+`TestAFogTheTableStopsCastingIsNoFog` fails with the switch off.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-fogignorescantcast`, wubrg-dragons (Dromoka) with the two Riot Control precons, alternate chairs, both seatings, rotated | 265000–265015, 265100–265115 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; every pair split |
+| `boteval strength --tables precon` against the pin, with the change | 267000–267003 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44; pairs 6 / 3 / 15 |
+| the same deals on develop | 267000–267003 | 48 | identical: every game the same winner on the same turn |
+
+The games cannot tell the fix from noise: the window needs Dromoka
+attacking a seat that holds a Fog. It is kept because it removes a clearly
+wrong decision, one that lost the game, with no regression in the suite or
+the games.
