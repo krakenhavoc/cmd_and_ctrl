@@ -47,6 +47,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-1),
 				Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 				Effect:  effects.DestroyFirstLegalTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:  "−7: Until end of turn, creatures you control get +1/+1 for each Forest you control and gain trample.",

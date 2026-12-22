@@ -42,6 +42,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("target creature with a -1/-1 counter on it", effects.CreatureWithCounter(game.CounterMinusOne)),
 				Effect:  effects.DestroyFirstLegalCardTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−10: Return all creature cards from your graveyard to the battlefield.",

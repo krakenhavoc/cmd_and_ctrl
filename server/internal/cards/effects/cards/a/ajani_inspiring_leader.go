@@ -38,6 +38,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.OldB155AjaniExile,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label: "−10: Creatures you control gain flying and double strike until end of turn.",

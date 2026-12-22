@@ -103,6 +103,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-6),
 				Targets: effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				Effect:  effects.ExileFirstTarget,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 		},
 	})

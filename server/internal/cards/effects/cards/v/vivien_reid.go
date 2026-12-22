@@ -62,7 +62,8 @@ func init() {
 				Cost:  effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target artifact, enchantment, or creature with flying",
 					effects.Or(effects.Artifact(), effects.Enchantment(), effects.And(effects.Creature(), effects.HasKeyword("flying")))),
-				Effect: effects.DestroyFirstLegalTarget,
+				Effect:  effects.DestroyFirstLegalTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:  "−8: You get an emblem with \"Creatures you control get +2/+2 and have vigilance, trample, and indestructible.\"",

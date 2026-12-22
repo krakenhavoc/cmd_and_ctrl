@@ -60,6 +60,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyEachLegalTarget(item, effects.NewContext(g, item))
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−6: You get an emblem with \"Whenever you gain life, target opponent loses that much life.\"",

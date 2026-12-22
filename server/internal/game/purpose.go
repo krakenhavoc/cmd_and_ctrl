@@ -182,6 +182,13 @@ type Purpose struct {
 	// −2 row turning a creature into a Treasure. Declared on the card, or
 	// on an activated row's purpose.
 	RemovesByExile bool
+	// DestroysTarget is set on a loyalty ability that destroys its single
+	// target permanent (#6715): Ob Nixilis Reignited's −3. A loyalty row
+	// declares no Answers (ADR 0142), so this is how a reader pricing the
+	// walker's cast knows what it could remove on landing. One that exiles
+	// declares RemovesByExile, one that deals damage its target's Damage.
+	// Declared on an activated row only.
+	DestroysTarget bool
 	// Steals is set on an instant or sorcery that gives its controller
 	// control of its target permanent for good (#7022): Entrancing Melody,
 	// Blatant Thievery. The permanent leaves the game with its owner
@@ -1876,6 +1883,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
+		DestroysTarget:              p.DestroysTarget || o.DestroysTarget,
 		Steals:                      p.Steals || o.Steals,
 		ExilesHost:                  p.ExilesHost || o.ExilesHost,
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),

@@ -5772,6 +5772,15 @@ export interface TargetSharesView {
   keys?: Record<string, string[]>;
 }
 
+// Mirrors protocol.LandingAbilityView (#6715). Bot data.
+export interface LandingAbilityView {
+  loyalty_cost: number;
+  destroys?: true;
+  exiles?: true;
+  damage?: number;
+  targets: string[];
+}
+
 /**
  * CastSurfaceView is the announce surface of ONE CASTABLE OBJECT:
  * everything the cast chain asks about before `cast_spell` goes out,
@@ -5904,6 +5913,9 @@ export interface CastSurfaceView {
   // real cap is the auto-tap preview's `loyalty_budget`. Absent for
   // every other card.
   loyalty_pay?: LoyaltyPayView;
+  // #6715: the removal a planeswalker card could use the turn it lands.
+  // Bot data; the client does not read it.
+  landing_abilities?: LandingAbilityView[];
   // #746 (ADR 0048 addendum): the printed clauses of this card's own
   // cost modifiers whose price depends on its targets — Fireball's
   // "This spell costs {1} more to cast for each target beyond the

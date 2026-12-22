@@ -5274,6 +5274,10 @@ type CastSurfaceView struct {
 	// each. Absent for every other card. Optional — spending no loyalty is
 	// always a legal cast; the picks ride cast_spell as `loyalty_payments`.
 	LoyaltyPay *LoyaltyPayView `json:"loyalty_pay,omitempty"`
+	// LandingAbilities is the removal a planeswalker card could use the
+	// turn it lands (#6715, landing_abilities_view.go). For the seat that
+	// may cast it alone, like legal_targets. Bot data.
+	LandingAbilities []LandingAbilityView `json:"landing_abilities,omitempty"`
 	// PhyrexianSymbols is how many symbols in the cost this card is
 	// being offered at carry CR 107.4's "or 2 life" option — {U/P}
 	// on Gitaxian Probe, {B/P}{B/P} on Dismember, {G/W/P} on a
@@ -8182,6 +8186,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.Assist = nil
 	// S82 GAP12: and a loyalty grant's walkers, "what may YOU spend".
 	s.LoyaltyPay = nil
+	// #6715: and what a walker could remove on landing, "whose board".
+	s.LandingAbilities = nil
 	// ADR 0202: the splice offers name other cards in the hand.
 	s.SpliceOffers = nil
 	// #1221: an activation row is the same kind of answer as
@@ -8994,6 +9000,7 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// permission this cast claims, as the engine's validator reads it.
 	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
 		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
+		out.LandingAbilities = landingAbilitiesOf(g, src, live)
 	}
 	// #746: the printed clauses of a per-target price, for the X
 	// picker's note.
@@ -15079,6 +15086,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Delve = nil
 	// S82 GAP12: and so does a loyalty-as-mana grant.
 	out.LoyaltyPay = nil
+	out.LandingAbilities = nil
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.

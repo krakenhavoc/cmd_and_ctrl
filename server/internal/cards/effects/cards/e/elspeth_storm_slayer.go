@@ -91,6 +91,7 @@ func init() {
 					}
 					return nil
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 		},
 	})

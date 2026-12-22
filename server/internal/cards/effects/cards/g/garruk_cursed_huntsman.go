@@ -50,7 +50,7 @@ func init() {
 				Label:   "−3: Destroy target creature. Draw a card.",
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("target creature"),
-				Purpose: game.Purpose{Draws: 1},
+				Purpose: game.Purpose{DestroysTarget: true, Draws: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					ts := ctx.LegalTargets()

@@ -564,6 +564,11 @@ type Config struct {
 	// (puts.go, #6764). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-declinedrawsfree`.
 	PriceDeclineDraws bool
+	// PriceLandingAbility adds to a planeswalker's cast the best removal it
+	// can use the turn it lands (landing_ability.go, #6715). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// walkerlandsflat`.
+	PriceLandingAbility bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4604,6 +4609,8 @@ func DefaultConfig() Config {
 		BlockDeadEitherWay: true,
 		// #6764: a declined put that draws is worth the card.
 		PriceDeclineDraws: true,
+		// #6715: a walker's cast counts the removal it lands with.
+		PriceLandingAbility: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5426,6 +5433,7 @@ func BaselineConfig() Config {
 	c.ScaleLifeToTable = false
 	c.BlockDeadEitherWay = false
 	c.PriceDeclineDraws = false
+	c.PriceLandingAbility = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

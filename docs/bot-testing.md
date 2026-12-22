@@ -11692,3 +11692,21 @@ group-hug and dsc-miracle-worker; and mono-blue-artifacts (Rogue's
 Passage), blc-family-matters, otc-most-wanted and group-hug. The games
 cannot tell the switch apart; it is kept for the wasted grants it removes.
 The three `grant_reach_test.go` positions fail with it off.
+## The life bars at a 20-life table (#7192, S75)
+
+`Config.ScaleLifeToTable` against `heuristic-absolutelife`, two seats,
+`--starting-life 20 --rotate --lockstep --block-grace 0`. Each contestant
+keeps its deck, so the mixed pairing is played both ways round.
+
+| decks (today's heuristic first) | seeds | games | today's heuristic won |
+|---|---|---:|---:|
+| Goblin Rush mirror | 201000–201299 | 300 | 145 |
+| Overgrowth mirror | 202000–202299 | 300 | 149 |
+| Goblin Rush, Overgrowth | 203000–203299 | 300 | 64 |
+| Overgrowth, Goblin Rush | 203000–203299 | 300 | 227 |
+| all | | 1200 | 585, 48.8% (45.9–51.6) |
+
+No stalls. It is level: the change is kept for the decision it corrects (a
+chump at 12 life facing 7, `table_life_test.go`), not for games won. At 40
+life nothing changes, so Commander tables and the strength suite are as
+before.

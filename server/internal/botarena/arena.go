@@ -2110,6 +2110,15 @@ const VariantDeclineDrawsFree = "declinedrawsfree"
 // DeclineDrawsFreeContestant is an arena name only.
 const DeclineDrawsFreeContestant = string(tiers.Heuristic) + "-" + VariantDeclineDrawsFree
 
+// VariantWalkerLandsFlat is today's heuristic with a planeswalker's cast
+// priced by its body and loyalty alone, as before #6715
+// (Config.PriceLandingAbility false), seated as `heuristic-
+// walkerlandsflat`.
+const VariantWalkerLandsFlat = "walkerlandsflat"
+
+// WalkerLandsFlatContestant is an arena name only.
+const WalkerLandsFlatContestant = string(tiers.Heuristic) + "-" + VariantWalkerLandsFlat
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -4031,6 +4040,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLostKeepsCards}, nil
 	case DeclineDrawsFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeclineDrawsFree}, nil
+	case WalkerLandsFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerLandsFlat}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4928,6 +4939,8 @@ func knownVariant(v string) bool {
 	case VariantLostKeepsCards:
 		return true
 	case VariantDeclineDrawsFree:
+		return true
+	case VariantWalkerLandsFlat:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6961,6 +6974,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDeclineDrawsFree:
 		h := heuristic.DefaultConfig()
 		h.PriceDeclineDraws = false
+		opt.Heuristic = &h
+	case VariantWalkerLandsFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceLandingAbility = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

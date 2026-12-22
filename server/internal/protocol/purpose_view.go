@@ -116,6 +116,9 @@ type PurposeView struct {
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
+	// DestroysTarget: a loyalty ability that destroys its single target
+	// (#6715, Ob Nixilis Reignited).
+	DestroysTarget bool `json:"destroys_target,omitempty"`
 	// Steals: its controller gains control of its target permanent for
 	// good (#7022).
 	Steals bool `json:"steals,omitempty"`
@@ -588,6 +591,9 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
+	// Nor does a loyalty ability's destroy, read by the walker's cast
+	// (#6715, landing_ability.go).
+	q.DestroysTarget = false
 	// A forced attack is priced by its own reader (#7041,
 	// forced_attack.go), which keeps the row's flat price otherwise.
 	q.ForcesOpponentsAttack = false
@@ -976,6 +982,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		RemovesByExile:              p.RemovesByExile,
+		DestroysTarget:              p.DestroysTarget,
 		Steals:                      p.Steals,
 		ExilesHost:                  p.ExilesHost,
 		FreeCastTop:                 p.FreeCastTop,
