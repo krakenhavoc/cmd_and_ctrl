@@ -684,6 +684,18 @@ const VariantLeftoverTreasures = "leftovertreasures"
 // LeftoverTreasuresContestant is an arena name only.
 const LeftoverTreasuresContestant = string(tiers.Heuristic) + "-" + VariantLeftoverTreasures
 
+// VariantSpareRockCapped reads a mana rock as spare once the bot's other sources cover its hand's dearest card capped at RampWantCap, as before #3615 judged26's Config.SpareRockFullWant (#7265), seated as `heuristic-sparerockcapped`.
+const VariantSpareRockCapped = "sparerockcapped"
+
+// SpareRockCappedContestant is an arena name only.
+const SpareRockCappedContestant = string(tiers.Heuristic) + "-" + VariantSpareRockCapped
+
+// VariantPaysFromTarget pays a move with the self-sacrificing mana creature it targets and charges nothing for a creature its payment cracks, as before #3615 judged26's Config.PaymentKeepsTarget (#7264), seated as `heuristic-paysfromtarget`.
+const VariantPaysFromTarget = "paysfromtarget"
+
+// PaysFromTargetContestant is an arena name only.
+const PaysFromTargetContestant = string(tiers.Heuristic) + "-" + VariantPaysFromTarget
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -1491,6 +1503,15 @@ const VariantNoBestPick = "nobestpick"
 // NoBestPickContestant is an arena name only.
 const NoBestPickContestant = string(tiers.Heuristic) + "-" + VariantNoBestPick
 
+// VariantBlindTheirCards is today's heuristic pricing a free cast of an
+// opponent's card (Silent-Blade Oni, Extract Brain) as an unknown card,
+// as before #7270 (Config.CastSeesOpponentCards false), seated as
+// `heuristic-blindtheircards`.
+const VariantBlindTheirCards = "blindtheircards"
+
+// BlindTheirCardsContestant is an arena name only.
+const BlindTheirCardsContestant = string(tiers.Heuristic) + "-" + VariantBlindTheirCards
+
 // VariantNoRemovalThreat is today's heuristic pricing a removal pick with
 // LeaderBoost at Weights.Threat's leader and every opposing commander at
 // #2679's cap, as before #6719's threat slice (Config.RemovalByThreat
@@ -1839,6 +1860,18 @@ const VariantSearchNoDrop = "searchnodrop"
 // SearchNoDropContestant is an arena name only.
 const SearchNoDropContestant = string(tiers.Heuristic) + "-" + VariantSearchNoDrop
 
+// VariantComputedManaBlind is today's heuristic reading a mana row whose output is computed (the Tron lands, Gaea's Cradle) as one mana of no colour, as before #7249 (Config.ReadComputedMana false), seated as `heuristic-computedmanablind`.
+const VariantComputedManaBlind = "computedmanablind"
+
+// ComputedManaBlindContestant is an arena name only.
+const ComputedManaBlindContestant = string(tiers.Heuristic) + "-" + VariantComputedManaBlind
+
+// VariantLandGiveUpFlat is today's heuristic pricing every one-mana land it gives up alike, whatever colours it makes, as before #7258 (Config.LandGiveUpColors false), seated as `heuristic-landgiveupflat`.
+const VariantLandGiveUpFlat = "landgiveupflat"
+
+// LandGiveUpFlatContestant is an arena name only.
+const LandGiveUpFlatContestant = string(tiers.Heuristic) + "-" + VariantLandGiveUpFlat
+
 // VariantNoWide is today's heuristic pricing attackers one at a time only, without a swing wider than the defender's blockers, as before #6640 (Config.AttackWide false), seated as `heuristic-nowide`.
 const VariantNoWide = "nowide"
 
@@ -1852,6 +1885,16 @@ const VariantNoHoldRemoval = "noholdremoval"
 
 // NoHoldRemovalContestant is an arena name only.
 const NoHoldRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoHoldRemoval
+
+// VariantHoldsOnceOffered is today's heuristic letting its hold rules set
+// aside a cast the window offers once (a resolution_cast prompt, an exile
+// play that closes on pass), as before #7269
+// (Config.OnceOfferedCastsSkipHolds false), seated as
+// `heuristic-holdsonceoffered`.
+const VariantHoldsOnceOffered = "holdsonceoffered"
+
+// HoldsOnceOfferedContestant is an arena name only.
+const HoldsOnceOfferedContestant = string(tiers.Heuristic) + "-" + VariantHoldsOnceOffered
 
 // VariantChipOpenings is today's heuristic releasing held instant
 // removal for any attack its pick opens worth PassThreshold, as before
@@ -2224,6 +2267,133 @@ const VariantBlockSweepBlind = "blocksweepblind"
 
 // BlockSweepBlindContestant is an arena name only.
 const BlockSweepBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockSweepBlind
+
+// VariantLostKeepsCards is today's heuristic with its creature cards kept
+// home when the next swing kills either way, as before #6791
+// (Config.BlockDeadEitherWay false), seated as `heuristic-lostkeepscards`.
+const VariantLostKeepsCards = "lostkeepscards"
+
+// LostKeepsCardsContestant is an arena name only.
+const LostKeepsCardsContestant = string(tiers.Heuristic) + "-" + VariantLostKeepsCards
+
+// VariantDeclineDrawsFree is today's heuristic with a declined land
+// offer's draw unread, as before #6764 (Config.PriceDeclineDraws false),
+// seated as `heuristic-declinedrawsfree`.
+const VariantDeclineDrawsFree = "declinedrawsfree"
+
+// DeclineDrawsFreeContestant is an arena name only.
+const DeclineDrawsFreeContestant = string(tiers.Heuristic) + "-" + VariantDeclineDrawsFree
+
+// VariantWalkerLandsFlat is today's heuristic with a planeswalker's cast
+// priced by its body and loyalty alone, as before #6715
+// (Config.PriceLandingAbility false), seated as `heuristic-
+// walkerlandsflat`.
+const VariantWalkerLandsFlat = "walkerlandsflat"
+
+// WalkerLandsFlatContestant is an arena name only.
+const WalkerLandsFlatContestant = string(tiers.Heuristic) + "-" + VariantWalkerLandsFlat
+
+// VariantClampTempKept is today's heuristic charging a clamped creature
+// for the keywords it has only until end of turn, as before #7243
+// (Config.ClampDropsTemporary false), seated as `heuristic-clamptempkept`.
+const VariantClampTempKept = "clamptempkept"
+
+// ClampTempKeptContestant is an arena name only.
+const ClampTempKeptContestant = string(tiers.Heuristic) + "-" + VariantClampTempKept
+
+// VariantClampWholeLoss is today's heuristic charging a clamped creature
+// its whole body and a card spent, as before #7146
+// (Config.ClampReplacementLoss false), seated as `heuristic-
+// clampwholeloss`.
+const VariantClampWholeLoss = "clampwholeloss"
+
+// ClampWholeLossContestant is an arena name only.
+const ClampWholeLossContestant = string(tiers.Heuristic) + "-" + VariantClampWholeLoss
+
+// VariantClampDeathsFree is today's heuristic giving no credit for a
+// clamp's draws when its host goes to a sacrifice, as before
+// #7146 (Config.CreditClampDeaths false), seated as `heuristic-
+// clampdeathsfree`.
+const VariantClampDeathsFree = "clampdeathsfree"
+
+// ClampDeathsFreeContestant is an arena name only.
+const ClampDeathsFreeContestant = string(tiers.Heuristic) + "-" + VariantClampDeathsFree
+
+// VariantImpulseNoMana is today's heuristic pricing an impulse as a whole
+// card while a land drop is open, with no mana to cast it, as before #7146
+// (Config.ImpulseNeedsMana false), seated as `heuristic-impulsenomana`.
+const VariantImpulseNoMana = "impulsenomana"
+
+// ImpulseNoManaContestant is an arena name only.
+const ImpulseNoManaContestant = string(tiers.Heuristic) + "-" + VariantImpulseNoMana
+
+// VariantLibraryPickFlat is today's heuristic pricing a library look's
+// pick into hand by its worth on the board, as before #7147
+// (Config.LibraryPicksByHand false), seated as `heuristic-
+// librarypickflat`.
+const VariantLibraryPickFlat = "librarypickflat"
+
+// LibraryPickFlatContestant is an arena name only.
+const LibraryPickFlatContestant = string(tiers.Heuristic) + "-" + VariantLibraryPickFlat
+
+// VariantEntombBest is today's heuristic taking the best board piece in a
+// search that puts it into the graveyard, as before #7147
+// (Config.PriceGraveyardSearch false), seated as `heuristic-entombbest`.
+const VariantEntombBest = "entombbest"
+
+// EntombBestContestant is an arena name only.
+const EntombBestContestant = string(tiers.Heuristic) + "-" + VariantEntombBest
+
+// VariantBounceLandFlat is today's heuristic giving a searched bounce land
+// no credit for the land it returns, as before #7147
+// (Config.SearchBounceLand false), seated as `heuristic-bouncelandflat`.
+const VariantBounceLandFlat = "bouncelandflat"
+
+// BounceLandFlatContestant is an arena name only.
+const BounceLandFlatContestant = string(tiers.Heuristic) + "-" + VariantBounceLandFlat
+
+// VariantManifestDiscards is today's heuristic pricing a creature card
+// manifested from hand as a discard, as before #7147
+// (Config.ManifestKeepsCreature false), seated as `heuristic-
+// manifestdiscards`.
+const VariantManifestDiscards = "manifestdiscards"
+
+// ManifestDiscardsContestant is an arena name only.
+const ManifestDiscardsContestant = string(tiers.Heuristic) + "-" + VariantManifestDiscards
+
+// VariantNoReturnedCards is today's heuristic with a graveyard return
+// priced by the card's body or mana value, as before #6699
+// (Config.PriceReturnedCards false), seated as
+// `heuristic-noreturnedcards`.
+const VariantNoReturnedCards = "noreturnedcards"
+
+// NoReturnedCardsContestant is an arena name only.
+const NoReturnedCardsContestant = string(tiers.Heuristic) + "-" + VariantNoReturnedCards
+
+// VariantClockFlat is today's heuristic with a commander's removal capped
+// at its tax until its next hit kills, as before #6719
+// (Config.PriceCommanderClock false), seated as `heuristic-clockflat`.
+const VariantClockFlat = "clockflat"
+
+// ClockFlatContestant is an arena name only.
+const ClockFlatContestant = string(tiers.Heuristic) + "-" + VariantClockFlat
+
+// VariantTokenEngineFlat is today's heuristic with an opposing token maker
+// about to kill the bot priced as its body, as before #6719
+// (Config.PriceLethalTokenEngine false), seated as
+// `heuristic-tokenengineflat`.
+const VariantTokenEngineFlat = "tokenengineflat"
+
+// TokenEngineFlatContestant is an arena name only.
+const TokenEngineFlatContestant = string(tiers.Heuristic) + "-" + VariantTokenEngineFlat
+
+// VariantGiftAtThreat is today's heuristic with a gift to a chosen
+// opponent aimed at the biggest threat, as before #7148
+// (Config.PriceOpponentGifts false), seated as `heuristic-giftatthreat`.
+const VariantGiftAtThreat = "giftatthreat"
+
+// GiftAtThreatContestant is an arena name only.
+const GiftAtThreatContestant = string(tiers.Heuristic) + "-" + VariantGiftAtThreat
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -3925,6 +4095,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSacPickFlat}, nil
 	case LeftoverTreasuresContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLeftoverTreasures}, nil
+	case SpareRockCappedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockCapped}, nil
+	case PaysFromTargetContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysFromTarget}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4091,6 +4265,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFirstStrikeTeam}, nil
 	case NoBestPickContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBestPick}, nil
+	case BlindTheirCardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindTheirCards}, nil
 	case NoRemovalThreatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalThreat}, nil
 	case FlatLeaderBoostContestant:
@@ -4113,6 +4289,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines6}, nil
 	case NoHoldRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldRemoval}, nil
+	case HoldsOnceOfferedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldsOnceOffered}, nil
 	case ChipOpeningsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChipOpenings}, nil
 	case LeftoverAnswersContestant:
@@ -4141,6 +4319,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchDestBlind}, nil
 	case SearchNoDropContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchNoDrop}, nil
+	case ComputedManaBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantComputedManaBlind}, nil
+	case LandGiveUpFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandGiveUpFlat}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case EmptyActivationsContestant:
@@ -4255,6 +4437,36 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampDeathBlind}, nil
 	case BlockSweepBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockSweepBlind}, nil
+	case LostKeepsCardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLostKeepsCards}, nil
+	case DeclineDrawsFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeclineDrawsFree}, nil
+	case WalkerLandsFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerLandsFlat}, nil
+	case ClampTempKeptContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTempKept}, nil
+	case ClampWholeLossContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampWholeLoss}, nil
+	case ClampDeathsFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampDeathsFree}, nil
+	case ImpulseNoManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantImpulseNoMana}, nil
+	case LibraryPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLibraryPickFlat}, nil
+	case EntombBestContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEntombBest}, nil
+	case BounceLandFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBounceLandFlat}, nil
+	case ManifestDiscardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantManifestDiscards}, nil
+	case NoReturnedCardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoReturnedCards}, nil
+	case ClockFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClockFlat}, nil
+	case TokenEngineFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTokenEngineFlat}, nil
+	case GiftAtThreatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantGiftAtThreat}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4829,7 +5041,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantActivateNow:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantActivateNow:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -4941,6 +5153,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDraws:
 		return true
+	case VariantHoldsOnceOffered:
+		return true
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantOpensOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks, VariantEarlyDeaths:
@@ -4960,6 +5174,10 @@ func knownVariant(v string) bool {
 	case VariantSearchDestBlind:
 		return true
 	case VariantSearchNoDrop:
+		return true
+	case VariantComputedManaBlind:
+		return true
+	case VariantLandGiveUpFlat:
 		return true
 	case VariantPaysUpkeep:
 		return true
@@ -5030,6 +5248,8 @@ func knownVariant(v string) bool {
 	case VariantNoLordAnthems:
 		return true
 	case VariantCastMVFlat, VariantNoTieBoost:
+		return true
+	case VariantBlindTheirCards:
 		return true
 	case VariantNoDiscardOrder:
 		return true
@@ -5188,6 +5408,36 @@ func knownVariant(v string) bool {
 	case VariantClampDeathBlind:
 		return true
 	case VariantBlockSweepBlind:
+		return true
+	case VariantLostKeepsCards:
+		return true
+	case VariantDeclineDrawsFree:
+		return true
+	case VariantWalkerLandsFlat:
+		return true
+	case VariantClampTempKept:
+		return true
+	case VariantClampWholeLoss:
+		return true
+	case VariantClampDeathsFree:
+		return true
+	case VariantImpulseNoMana:
+		return true
+	case VariantLibraryPickFlat:
+		return true
+	case VariantEntombBest:
+		return true
+	case VariantBounceLandFlat:
+		return true
+	case VariantManifestDiscards:
+		return true
+	case VariantNoReturnedCards:
+		return true
+	case VariantClockFlat:
+		return true
+	case VariantTokenEngineFlat:
+		return true
+	case VariantGiftAtThreat:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6374,6 +6624,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.KeepBestPick = false
 		opt.Heuristic = &h
+	case VariantBlindTheirCards:
+		h := heuristic.DefaultConfig()
+		h.CastSeesOpponentCards = false
+		opt.Heuristic = &h
 	case VariantNoRemovalThreat:
 		h := heuristic.DefaultConfig()
 		h.RemovalByThreat = false
@@ -6457,6 +6711,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.NextTurnHandLand = false
 		opt.Heuristic = &h
+	case VariantComputedManaBlind:
+		h := heuristic.DefaultConfig()
+		h.ReadComputedMana = false
+		opt.Heuristic = &h
+	case VariantLandGiveUpFlat:
+		h := heuristic.DefaultConfig()
+		h.LandGiveUpColors = false
+		opt.Heuristic = &h
 	case VariantNoWide:
 		h := heuristic.DefaultConfig()
 		h.AttackWide = false
@@ -6464,6 +6726,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoHoldRemoval:
 		h := heuristic.DefaultConfig()
 		h.HoldInstantRemoval = false
+		opt.Heuristic = &h
+	case VariantHoldsOnceOffered:
+		h := heuristic.DefaultConfig()
+		h.OnceOfferedCastsSkipHolds = false
 		opt.Heuristic = &h
 	case VariantChipOpenings:
 		h := heuristic.DefaultConfig()
@@ -7190,6 +7456,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.LeftoverKeepsTreasures = false
 		opt.Heuristic = &h
+	case VariantSpareRockCapped:
+		h := heuristic.DefaultConfig()
+		h.SpareRockFullWant = false
+		opt.Heuristic = &h
+	case VariantPaysFromTarget:
+		h := heuristic.DefaultConfig()
+		h.PaymentKeepsTarget = false
+		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
 		h.PriceGraveyardReturns = false
@@ -7315,6 +7589,66 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockSweepBlind:
 		h := heuristic.DefaultConfig()
 		h.BlockBeforeOwnSweep = false
+		opt.Heuristic = &h
+	case VariantLostKeepsCards:
+		h := heuristic.DefaultConfig()
+		h.BlockDeadEitherWay = false
+		opt.Heuristic = &h
+	case VariantDeclineDrawsFree:
+		h := heuristic.DefaultConfig()
+		h.PriceDeclineDraws = false
+		opt.Heuristic = &h
+	case VariantWalkerLandsFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceLandingAbility = false
+		opt.Heuristic = &h
+	case VariantClampTempKept:
+		h := heuristic.DefaultConfig()
+		h.ClampDropsTemporary = false
+		opt.Heuristic = &h
+	case VariantClampWholeLoss:
+		h := heuristic.DefaultConfig()
+		h.ClampReplacementLoss = false
+		opt.Heuristic = &h
+	case VariantClampDeathsFree:
+		h := heuristic.DefaultConfig()
+		h.CreditClampDeaths = false
+		opt.Heuristic = &h
+	case VariantImpulseNoMana:
+		h := heuristic.DefaultConfig()
+		h.ImpulseNeedsMana = false
+		opt.Heuristic = &h
+	case VariantLibraryPickFlat:
+		h := heuristic.DefaultConfig()
+		h.LibraryPicksByHand = false
+		opt.Heuristic = &h
+	case VariantEntombBest:
+		h := heuristic.DefaultConfig()
+		h.PriceGraveyardSearch = false
+		opt.Heuristic = &h
+	case VariantBounceLandFlat:
+		h := heuristic.DefaultConfig()
+		h.SearchBounceLand = false
+		opt.Heuristic = &h
+	case VariantManifestDiscards:
+		h := heuristic.DefaultConfig()
+		h.ManifestKeepsCreature = false
+		opt.Heuristic = &h
+	case VariantNoReturnedCards:
+		h := heuristic.DefaultConfig()
+		h.PriceReturnedCards = false
+		opt.Heuristic = &h
+	case VariantClockFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceCommanderClock = false
+		opt.Heuristic = &h
+	case VariantTokenEngineFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceLethalTokenEngine = false
+		opt.Heuristic = &h
+	case VariantGiftAtThreat:
+		h := heuristic.DefaultConfig()
+		h.PriceOpponentGifts = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

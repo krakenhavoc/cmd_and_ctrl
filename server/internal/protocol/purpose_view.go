@@ -113,9 +113,20 @@ type PurposeView struct {
 	// creatures its controller controls (#6723, Adeline, Resplendent
 	// Cathar), so the tokens it makes as it attacks add to its damage.
 	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
+	// SizeCounts ("land" or "artifact"): a creature whose power and
+	// toughness are each the number of such permanents its controller
+	// controls (#6699: Lumra, Master of Etherium). Off the battlefield its
+	// `power` and `toughness` are absent.
+	SizeCounts string `json:"size_counts,omitempty"`
+	// TargetsSpell: every target clause of the spell picks from the stack
+	// (#6699), a counterspell or a redirect.
+	TargetsSpell bool `json:"targets_spell,omitempty"`
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
+	// DestroysTarget: a loyalty ability that destroys its single target
+	// (#6715, Ob Nixilis Reignited).
+	DestroysTarget bool `json:"destroys_target,omitempty"`
 	// Steals: its controller gains control of its target permanent for
 	// good (#7022).
 	Steals bool `json:"steals,omitempty"`
@@ -591,9 +602,14 @@ func (p *PurposeView) Priced() bool {
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
 	q.PowerCountsCreatures = false
+	// Nor does what a size counts, or that a spell targets a spell (#6699).
+	q.SizeCounts, q.TargetsSpell = "", false
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
+	// Nor does a loyalty ability's destroy, read by the walker's cast
+	// (#6715, landing_ability.go).
+	q.DestroysTarget = false
 	// A forced attack is priced by its own reader (#7041,
 	// forced_attack.go), which keeps the row's flat price otherwise.
 	q.ForcesOpponentsAttack = false
@@ -700,6 +716,16 @@ type TargetPurposeView struct {
 	// ToHand: the clause puts the picked graveyard card, or a duplicate
 	// of it, into the row's controller's hand (#7071).
 	ToHand bool `json:"to_hand,omitempty"`
+	// ReturnsWithinExperience: the picked graveyard card goes to the
+	// battlefield if its mana value is at most the controller's
+	// experience counters, else to their hand (#6699, Meren).
+	ReturnsWithinExperience bool `json:"returns_within_experience,omitempty"`
+	// CastsFree: the row's controller may cast the picked graveyard card
+	// free as the ability resolves (#6699, Diluvian Primordial).
+	CastsFree bool `json:"casts_free,omitempty"`
+	// CastsThisTurn: the row's controller may cast the picked graveyard
+	// card this turn, paying for it (#6699, Dire Fleet Daredevil).
+	CastsThisTurn bool `json:"casts_this_turn,omitempty"`
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
@@ -991,7 +1017,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersRemovesCreature:       p.EntersRemovesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
+		SizeCounts:                  p.SizeCounts,
+		TargetsSpell:                p.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile,
+		DestroysTarget:              p.DestroysTarget,
 		Steals:                      p.Steals,
 		ExilesHost:                  p.ExilesHost,
 		FreeCastTop:                 p.FreeCastTop,
@@ -1158,10 +1187,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
-				PhasesOut: t.PhasesOut, // #6788
-				Flickers:  t.Flickers,  // #7086
-				Threatens: t.Threatens, // #7025
-				ToHand:    t.ToHand,    // #7071
+				PhasesOut:               t.PhasesOut,                                                                       // #6788
+				Flickers:                t.Flickers,                                                                        // #7086
+				Threatens:               t.Threatens,                                                                       // #7025
+				ToHand:                  t.ToHand,                                                                          // #7071
+				ReturnsWithinExperience: t.ReturnsWithinExperience, CastsFree: t.CastsFree, CastsThisTurn: t.CastsThisTurn, // #6699
 				Copies:    t.Copies,    // #6758
 				Animates:  t.Animates,  // #6665
 				Redirects: t.Redirects, // #6764

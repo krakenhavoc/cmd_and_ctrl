@@ -51,6 +51,7 @@ func slicerInput(t *testing.T, declared bool) aiseat.Input {
 func TestToHandPickTakesTheBetterOpposingCard(t *testing.T) {
 	off := heuristic.DefaultConfig()
 	off.PriceGraveyardToHand = false
+	off.PriceReturnedCards = false // #6699 prices the same pick
 	for _, tc := range []struct {
 		name     string
 		declared bool

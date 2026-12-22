@@ -11,8 +11,8 @@ import (
 // picks its target by its declared purpose, as from hand. 55701 A turn
 // 21: a flashback Deep Analysis ("Target player draws two cards") went at
 // baseline0, because a graveyard card carried no purpose on the wire.
-// With the purpose there (protocol's graveyardCastable) it targets the
-// bot.
+// With the purpose there (every face-up graveyard card's, #6699) it
+// targets the bot.
 func TestFlashbackDeepAnalysisTargetsTheBot(t *testing.T) {
 	build := func(declared bool) (string, string) {
 		da := spell(cardID(1), 0, "Deep Analysis", "{3}{U}")

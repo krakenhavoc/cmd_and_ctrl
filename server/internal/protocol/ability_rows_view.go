@@ -40,9 +40,9 @@ type AbilityRowView struct {
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
-// on the two zones a tile is drawn in, the battlefield and the hand,
-// and nowhere else: a graveyard card is never a tile, and the list
-// would only make every frame longer.
+// on the two zones a tile is drawn in, the battlefield and the hand, and
+// for the bots on the command zone, the stack and (#6699) the graveyard,
+// where no tile is drawn and the client ignores it.
 func viewOfAbilityRows(c game.Card) []AbilityRowView { return viewOfAbilityRowsPtr(&c) }
 
 // viewOfAbilityRowsPtr is viewOfAbilityRows without the card copy (#2113).

@@ -559,7 +559,7 @@ func (g *Game) autoTapTopUpMemoLocked(
 			// strands it. A costed plan that funds it and leaves more
 			// mana is kept when the payment would fund the cost with it.
 			if !probe {
-				if cplan, cok := g.unstrandCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+				if cplan, cok := g.unstrandCostedLocked(p, plan, short, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
 					return cplan, cost, true
 				}
 			}

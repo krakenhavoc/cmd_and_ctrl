@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "181e6b3e-c33e-49e7-acb8-67473289a856",
 		Name:         "Master of Etherium",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsArtifacts}, // #6699
 		Static: []game.StaticAbility{
 			{
 				Label:    "Power and toughness are each equal to the number of artifacts you control.",

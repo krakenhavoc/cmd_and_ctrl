@@ -261,6 +261,28 @@ func (b *kindBoard) toBlockers(t *testing.T, blocks map[uuid.UUID]uuid.UUID, def
 	}
 }
 
+// annihilatorAttacker is an untapped annihilator 2 creature of the active
+// player's.
+func annihilatorAttacker(b *kindBoard) uuid.UUID {
+	c := creature("Annihilator Attacker", "{8}", 7, 7)
+	c.Keywords = []string{"annihilator 2"}
+	return battlefieldCard(b.g, b.active, c)
+}
+
+// putAttackTriggerOnStack has the active player pass, which locks the
+// attack in and puts its one trigger on the stack (CR 508.1, 603.3).
+func putAttackTriggerOnStack(t *testing.T, g *game.Game) {
+	t.Helper()
+	if err := g.PassPriority(); err != nil {
+		t.Fatalf("PassPriority: %v", err)
+	}
+	g.WithWriteLock(func() {
+		if len(g.StackMeta) != 1 {
+			t.Fatalf("%d items on the stack, want one", len(g.StackMeta))
+		}
+	})
+}
+
 func TestAnswersNowByKind(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
 	bolt := game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt}
@@ -306,6 +328,22 @@ func TestAnswersNowByKind(t *testing.T) {
 		want  game.Answers
 	}{
 		// The stack (Q4 (a)).
+		// Annihilator is an edict of the defending player with no catalog
+		// row (CR 702.86a): it threatens only the player attacked.
+		{"an attack on you, with annihilator on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, annihilatorAttacker(b), b.seat.ID)
+			putAttackTriggerOnStack(t, b.g)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"an attack on another player, with annihilator on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, annihilatorAttacker(b), b.other.ID)
+			putAttackTriggerOnStack(t, b.g)
+			givePriority(b.g, b.seat)
+			return b
+		}, 0},
 		{"an opponent's Murder on your creature", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
 		}), saving | onSpell},
@@ -561,7 +599,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			b.attack(t, b.bear, b.other.ID)
 			b.toBlockers(t, nil, b.other)
 			return b
-		}, game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"declare blockers: an attack on another player", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, attacker(b), b.other.ID)

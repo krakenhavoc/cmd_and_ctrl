@@ -40,6 +40,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyTheTargetPermanent(item, effects.NewContext(g, item))
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:   "−7: Create three 1/1 black Assassin creature tokens with \"Whenever this token deals combat damage to a player, that player loses the game.\"",

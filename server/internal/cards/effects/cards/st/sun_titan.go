@@ -42,7 +42,8 @@ func init() {
 				"target permanent card with mana value 3 or less in your graveyard",
 				effects.YouOwn(), effects.Permanent(), effects.ManaValueLE(3),
 			),
-			Key: "Sun Titan — return a permanent card to the battlefield",
+			Purpose: game.Purpose{Targets: game.ForTargets(effects.Reanimates(0))}, // #6699
+			Key:     "Sun Titan — return a permanent card to the battlefield",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 					return nil

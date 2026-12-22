@@ -47,6 +47,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-1),
 				Targets: effects.TargetPermanent("target nonland permanent with mana value 1 or less", effects.Nonland(), effects.ManaValueLE(1)),
 				Effect:  effects.ExileFirstTarget,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label:   "−5: Kaya deals damage to target player equal to the number of cards that player owns in exile and you gain that much life.",

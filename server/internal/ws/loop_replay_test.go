@@ -723,7 +723,9 @@ func isDecline(m legal.Move) bool { return m.Kind == legal.KindChoice && !isPay(
 // like any other loop. The game package's tests cover a resolution
 // paused on a blocking prompt.
 func TestLoopRecordingAskedMidResolutionStartsAtTheNextPriorityAndReplays(t *testing.T) {
-	lt := newLoopTable(t, loopTableOpts{rings: true})
+	// Two mana float so the Rings' {2} is a real question: one the player
+	// can't pay is declined for them (#6804).
+	lt := newLoopTable(t, loopTableOpts{rings: true, float: 2})
 	me := lt.seats[0]
 	lt.move(t, me, func(m legal.Move) bool { return m.Kind == legal.KindMana && m.Source == lt.monolith })
 	lt.move(t, me, func(m legal.Move) bool { return m.Kind == legal.KindActivate && m.Source == lt.monolith })

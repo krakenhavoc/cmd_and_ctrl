@@ -92,6 +92,11 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		if st.inCombatWithMe(bc.InstanceID) {
 			return false
 		}
+		if st.tokenEngineLethal(p.cfg, bc) {
+			// token_engine_lethal.go (#6719): it kills the bot next turn,
+			// and a hold loses its mana to whatever develops more.
+			return false
+		}
 		if p.cfg.ReleaseMarkedKills && killsOnlyWithMarked(card, cp, t, bc) {
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false

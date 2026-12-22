@@ -1,0 +1,190 @@
+package heuristic
+
+import (
+	"math"
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// returned_card.go is Config.PriceReturnedCards (#6699): a graveyard card
+// one of the bot's spells or abilities returns, or lets it cast, is priced
+// by what the card does when it comes back.
+//
+// A graveyard card carried no purpose and no ability rows, so every such
+// pick was its body or its mana value. Metamorphosis Fanatic took back
+// Massacre Wurm over the Gray Merchant whose drain won the game
+// (judged-50d1e18c-2395-s0), and Diluvian Primordial cast Preordain over
+// Fact or Fiction (judged-26f227cd-1585-s2). Both fields now ride every
+// face-up graveyard card, and the clause declares where the pick goes:
+//
+//	reanimates                 the permanent it becomes, with its enters
+//	                           effect, its engine's yield and its drain
+//	to_hand                    a cast of it, discounted for each turn the
+//	                           bot's mana is short of it
+//	returns_within_experience  the first while its mana value is within
+//	                           the bot's experience counters, else the
+//	                           second (Meren)
+//	casts_free                 what the spell does, cast now
+//	casts_this_turn            the same, if the bot can pay for it now
+
+// handTurnDiscount is what each turn a card in hand waits for its mana
+// leaves of its price.
+const handTurnDiscount = 0.6
+
+// returnedCardValue is the price of graveyard card id picked for a clause
+// that declares e. False with the switch off, for a clause that says
+// nothing of where the card goes, or for a card the view does not show in
+// a graveyard.
+func (p *Policy) returnedCardValue(st *state, id string, e *protocol.TargetPurposeView) (float64, bool) {
+	if !p.cfg.PriceReturnedCards || e == nil {
+		return 0, false
+	}
+	c := st.graveyard[id]
+	if c == nil {
+		return 0, false
+	}
+	switch {
+	case e.Reanimates:
+		if p.cfg.ReanimateLeavesWithOwner && p.ownerDiesThisTurn(st, c) {
+			// #7022 (owner_leaves.go): it leaves the game with its owner.
+			return 0, true
+		}
+		return p.returnedPermanentValue(st, c), true
+	case e.ReturnsWithinExperience:
+		if st.seat != nil && manaValue(c.ManaCost, 0) <= st.seat.Counters["experience"] {
+			return p.returnedPermanentValue(st, c), true
+		}
+		return p.returnedToHandValue(st, c), true
+	case e.ToHand:
+		return p.returnedToHandValue(st, c), true
+	case e.CastsFree:
+		return p.castFromGraveyardValue(st, c), true
+	case e.CastsThisTurn:
+		if manaValue(c.ManaCost, 0) > st.openManaOf(st.me) {
+			return 0, true
+		}
+		return p.castFromGraveyardValue(st, c), true
+	}
+	return 0, false
+}
+
+// returnedBody is c as it enters with no mana spent: the size a `*` counts
+// (Purpose.SizeCounts), and the counters it enters with at X = 0. The view
+// is not touched.
+func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
+	if c.Purpose == nil || !isCreature(c) || (c.Purpose.SizeCounts == "" && c.Purpose.EntryCounters == nil) {
+		return c
+	}
+	body := *c
+	if kind := c.Purpose.SizeCounts; kind != "" {
+		n := 0
+		for _, b := range st.bf {
+			if b.Controller == st.me && isType(b, kind) {
+				n++
+			}
+		}
+		if isType(c, kind) {
+			n++ // it counts itself
+		}
+		body.Power, body.Toughness = n, n
+	}
+	if c.Purpose.EntryCounters != nil {
+		for _, ec := range *c.Purpose.EntryCounters {
+			switch {
+			case ec.AmountIsX:
+			case ec.Kind == "+1/+1":
+				body.Power += ec.Amount
+				body.Toughness += ec.Amount
+			case ec.Kind == "-1/-1":
+				body.Power -= ec.Amount
+				body.Toughness -= ec.Amount
+			}
+		}
+	}
+	return &body
+}
+
+// returnedPermanentValue is c put onto the battlefield under the bot's
+// control: the body it has there, undiscounted (as reanimationValue prices
+// it), and what a cast of it adds for its enters effect and its engine.
+func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64 {
+	if isLand(c) {
+		return st.cardValue(p.cfg, c)
+	}
+	body := p.planeswalkerBody(st.returnedBody(c))
+	ps := cardPurpose(c)
+	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c))
+	drain, _ := p.xDrainCastValue(st, c, 0)
+	v += drain
+	if isCreature(c) && body.Toughness <= 0 && c.Purpose != nil && (c.Purpose.EntryCounters != nil || c.Purpose.SizeCounts != "") {
+		// It dies as it enters (CR 704.5f): Mikaeus, the Lunarch at X = 0.
+		return v
+	}
+	v += st.w.permanentValue(body) + p.landingAbilityValue(st, c) + p.engineYieldValue(st, c) + p.landfallCastValue(st, c)
+	if isCreature(c) {
+		// #7071 (reanimate_blocker.go).
+		v += p.reanimatedBlockerValue(st, body)
+	}
+	return v
+}
+
+// returnedToHandValue is c in the bot's hand: what a cast of it is worth,
+// less for each turn the bot's mana is short of it after the next land.
+func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
+	if isLand(c) {
+		return st.cardValue(p.cfg, c)
+	}
+	v := p.resolvedValueFor(st, st.returnedBody(c), 0, cardPurpose(c), true, false)
+	if isCreature(c) || isPermanentSpell(c) {
+		drain, _ := p.xDrainCastValue(st, c, 0)
+		v += drain + p.engineYieldValue(st, c)
+	} else if !p.purposePriced(cardPurpose(c)) {
+		v = st.cardValue(p.cfg, c)
+	}
+	if short := manaValue(c.ManaCost, 0) - (st.manaSources() + 1); short > 0 {
+		v *= math.Pow(handTurnDiscount, float64(short))
+	}
+	return v
+}
+
+// castFromGraveyardValue is c cast as the ability resolves or this turn.
+// A spell that targets only spells has nothing to aim at (the bot's own
+// trigger is what lets it be cast), a wipe that costs the bot more than it
+// takes is not cast, and a removal is worth the best opposing creature.
+func (p *Policy) castFromGraveyardValue(st *state, c *protocol.CardView) float64 {
+	if isCreature(c) || isPermanentSpell(c) {
+		return p.returnedPermanentValue(st, c)
+	}
+	pu := c.Purpose
+	if pu != nil && pu.TargetsSpell {
+		return 0
+	}
+	ps := cardPurpose(c)
+	if !p.purposePriced(ps) && pu != nil && pu.Answers != nil && slices.Contains(*pu.Answers, "remove") {
+		dmg := 0
+		if pu.Targets != nil && len(*pu.Targets) > 0 {
+			dmg = (*pu.Targets)[0].Damage
+		}
+		return p.bestOpposingRemoval(st, dmg)
+	}
+	return max(p.resolvedValueFor(st, c, 0, ps, false, false), 0)
+}
+
+// bestOpposingRemoval is the price of removing the opponents' best
+// creature, 0 when they have none. A removal that deals damage (dmg > 0,
+// Lightning Bolt) takes only a creature that much damage kills.
+func (p *Policy) bestOpposingRemoval(st *state, dmg int) float64 {
+	best := 0.0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) {
+			continue
+		}
+		if dmg > 0 && (hasKeyword(c, "indestructible") || c.Toughness-c.DamageMarked > dmg) {
+			continue
+		}
+		best = max(best, st.targetsValue(p.cfg, []targetRef{{Kind: "card", ID: c.InstanceID}}))
+	}
+	return best
+}

@@ -54,6 +54,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyFirstLegalCardTarget(g, item)
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−10: Until end of turn, creatures you control gain deathtouch and \"Whenever this creature deals damage to an opponent, that player loses the game.\"",

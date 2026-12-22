@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // block_next_attack.go is Config.BlockNextAttack (#6791): spare tokens
 // chump when the life this combat leaves is inside the next attack.
@@ -18,7 +22,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // than the power now attacking the bot, a block whose new blockers are
 // all creature tokens (not a commander) prices the damage it saves as a
 // desperate block does (desperateSaved, on the life curve). A creature
-// card still chumps only under BlockChumpLife's rule.
+// card still chumps only under BlockChumpLife's rule, or when the next
+// swing kills whether it chumps or not (deadEitherWay).
 
 // nextAttackLethal reports whether the life left after this combat,
 // life less through, is no more than the combat power of incoming.
@@ -42,4 +47,43 @@ func allSpareTokens(cs []*protocol.CardView) bool {
 		}
 	}
 	return len(cs) > 0
+}
+
+// deadEitherWay is Config.BlockDeadEitherWay (#6791, owner decision
+// 2026-12-22): the attacking player's next swing kills the bot whether
+// the creatures in adding chump now or stay home to block it. The card
+// kept is then worth nothing, and the life it saves is the resource left
+// (judged-96678cbd-1268-s1: 25 life, Tireless Tracker for 15 now and 40
+// power on that board next turn).
+//
+// Only with one opponent left: with more, the next swing may go at another
+// seat (judged-23fddf44-1781-s2 keeps Syr Konrad out of such a block).
+//
+// The swing is every creature the attacking player controls, less the
+// biggest that the bot's creatures, one each, can stop.
+func (p *Policy) deadEitherWay(st *state, atk *protocol.CardView, adding []*protocol.CardView, life, through, saved int) bool {
+	if !p.cfg.BlockDeadEitherWay || st.view == nil || len(st.opps) != 1 {
+		return false
+	}
+	var swing []int
+	blockers := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		switch {
+		case !isCreature(c):
+		case c.Controller == st.me:
+			blockers++
+		case c.Controller == atk.Controller:
+			swing = append(swing, max(combatPower(c), 0))
+		}
+	}
+	slices.Sort(swing)
+	lands := func(blockers int) int {
+		n := 0
+		for _, pw := range swing[:max(len(swing)-blockers, 0)] {
+			n += pw
+		}
+		return n
+	}
+	return lands(blockers) >= life-through && lands(blockers-len(adding)) >= life-(through-saved)
 }

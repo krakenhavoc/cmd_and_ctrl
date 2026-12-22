@@ -35,8 +35,9 @@ func init() {
 			TargetsFrom: effects.AnotherTarget(func(other effects.CardPredicate) *game.TargetSpec {
 				return effects.TargetCardInGraveyard("another target artifact card in your graveyard", effects.Artifact(), effects.YouOwn(), other)
 			}),
-			Key:    "Myr Retriever — return an artifact card to hand",
-			Effect: effects.ReturnTargetedCardToHand,
+			Key:     "Myr Retriever — return an artifact card to hand",
+			Purpose: game.Purpose{Targets: game.ForTargets(effects.ToHandTarget(0))}, // #6699
+			Effect:  effects.ReturnTargetedCardToHand,
 		}},
 	})
 }

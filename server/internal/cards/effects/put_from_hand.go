@@ -108,6 +108,11 @@ type PutFromHandOntoBattlefield struct {
 	ThenTail game.TailRef
 	ThenN    int
 	ThenItem bool
+
+	// DeclineDraws is how many cards the ThenTail draws for Player when
+	// they put nothing, for the prompt to say so (#6764). The tail is
+	// what draws; this only declares it.
+	DeclineDraws int
 }
 
 // PutFromHandResult is what Then is told about the put: everything
@@ -195,6 +200,7 @@ func (p PutFromHandOntoBattlefield) Apply(ctx *Context) error {
 	}
 	prompt.LiveZone = game.ZoneHand
 	prompt.Tail = keyed
+	prompt.DeclineDraws = p.DeclineDraws
 	if tapped {
 		prompt.CarryNums = []int{1}
 	}

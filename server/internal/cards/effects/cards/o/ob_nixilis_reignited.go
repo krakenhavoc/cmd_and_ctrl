@@ -51,6 +51,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.DestroyFirstLegalCardTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:   "−8: Target opponent gets an emblem with \"Whenever a player draws a card, you lose 2 life.\"",

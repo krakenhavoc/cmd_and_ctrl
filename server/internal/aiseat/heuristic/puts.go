@@ -81,7 +81,28 @@ func (p *Policy) valuePutOntoBattlefield(st *state, ch *protocol.PendingChoiceVi
 			v += p.putGain(st, c, tapped)
 		}
 	}
+	if len(named) == 0 {
+		v += p.declineDrawsValue(st, ch)
+	}
 	return v, true
+}
+
+// declineDrawsValue is what naming nothing draws on a put that says so
+// (#6764, Config.PriceDeclineDraws): the cards at Weights.Hand, less the
+// life an opponent's per-draw punishers take, as may_draw.go charges a
+// "you may draw". A draw that would kill the bot, or that its library
+// can't cover, is worth less than any put.
+func (p *Policy) declineDrawsValue(st *state, ch *protocol.PendingChoiceView) float64 {
+	if !p.cfg.PriceDeclineDraws || ch.DeclineDraws <= 0 {
+		return 0
+	}
+	n := float64(ch.DeclineDraws)
+	punish, dies := st.drawPunishCost(p.cfg, n)
+	kept, decks := p.libraryDraws(st, n)
+	if dies || decks {
+		return -p.cfg.LethalBonus
+	}
+	return kept*st.w.Hand - punish
 }
 
 // putGain is what putting a card from hand onto the battlefield adds
@@ -134,7 +155,8 @@ func (p *Policy) ownPermanentsValue(st *state, ch *protocol.PendingChoiceView, n
 	}
 	var v float64
 	for _, id := range named {
-		v -= st.ownPermanentKeep(st.bf[id])
+		// #7258: a land by the colours it makes too (land_give_up.go).
+		v -= st.ownPermanentKeep(st.bf[id]) + p.landGiveUpColors(st, st.bf[id])
 	}
 	return v, true
 }

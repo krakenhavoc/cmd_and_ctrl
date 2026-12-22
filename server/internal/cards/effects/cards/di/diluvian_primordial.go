@@ -24,6 +24,7 @@ import (
 func init() {
 	enters := effects.WhenThisEnters("Diluvian Primordial — cast up to one instant or sorcery card from each opponent's graveyard", diluvianPrimordialEffect)
 	enters.TargetsFrom = diluvianPrimordialClauses
+	enters.Purpose = game.Purpose{Targets: game.ForTargets(effects.CastsFreeTarget(0))} // #6699
 	effects.Register(effects.Spec{
 		OracleID:        "f21ce158-2925-4658-ab7b-b73718d31965",
 		Name:            "Diluvian Primordial",

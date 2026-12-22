@@ -1780,10 +1780,12 @@ export interface LogEvent {
   results?: number[];
   faces?: string[];
   // A coin call on a `flip`; on an `auto_answer` (ADR 0127), the answer,
-  // "order" for a remembered trigger order (#3016, `label` the rows).
+  // "order" for a remembered trigger order (#3016, `label` the rows),
+  // "cant_pay" for a payment declined because the player couldn't pay it
+  // (#6804, `label` the cost).
   // On a `fizzle`, "condition": an optional trigger's intervening "if"
   // no longer held as it resolved (CR 603.4, #3907).
-  call?: "heads" | "tails" | "pay" | "dont_pay" | "yes" | "no" | "order" | "condition";
+  call?: "heads" | "tails" | "pay" | "dont_pay" | "cant_pay" | "yes" | "no" | "order" | "condition";
   wins?: number;
   // ADR 0121 §3: the seats an `opening_roll` entry names — the seats
   // that tied, or the seats the host rolled for. On `votes_revealed`
@@ -2690,6 +2692,9 @@ export interface PendingChoiceView {
   // "untap" (#3615: "untap up to N lands", the named permanents untap).
   // Absent on a plain discard or look.
   choose_destination?: string;
+  // #6764: kind "choose_cards": how many cards choosing nothing draws for the
+  // chooser ("if you don't, draw a card"). Absent when the card says none.
+  decline_draws?: number;
   // #2525: kind "proliferate" (and ADR 0170's "entry_choose_permanents",
   // suggestion only). The seats on offer beside
   // `options` (player IDs), and the engine's suggested answer
@@ -5315,6 +5320,11 @@ export interface PurposeView {
   // from their graveyard, beside a Sweep that sacrifices every creature
   // (Living Death).
   returns_graveyard_creatures?: boolean;
+  // #6699: a creature whose power and toughness each count these
+  // permanents its controller controls (Lumra, Master of Etherium).
+  size_counts?: "land" | "artifact";
+  // #6699: every target of the spell is on the stack (a counterspell).
+  targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;
@@ -5460,6 +5470,13 @@ export interface TargetPurposeView {
   damage_per_tapped?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
+  // #6699: the picked graveyard card returns to the battlefield if its mana
+  // value is within its controller's experience counters, else to hand.
+  returns_within_experience?: boolean;
+  // #6699: its controller may cast the picked graveyard card free now.
+  casts_free?: boolean;
+  // #6699: its controller may cast it this turn, paying for it.
+  casts_this_turn?: boolean;
   // #4559: the effect exiles the picked graveyard card.
   exiles?: boolean;
   // #4559: the card type an exiled pick must have to put a +1/+1 counter on the source.
@@ -5767,6 +5784,15 @@ export interface TargetSharesView {
   keys?: Record<string, string[]>;
 }
 
+// Mirrors protocol.LandingAbilityView (#6715). Bot data.
+export interface LandingAbilityView {
+  loyalty_cost: number;
+  destroys?: true;
+  exiles?: true;
+  damage?: number;
+  targets: string[];
+}
+
 /**
  * CastSurfaceView is the announce surface of ONE CASTABLE OBJECT:
  * everything the cast chain asks about before `cast_spell` goes out,
@@ -5899,6 +5925,9 @@ export interface CastSurfaceView {
   // real cap is the auto-tap preview's `loyalty_budget`. Absent for
   // every other card.
   loyalty_pay?: LoyaltyPayView;
+  // #6715: the removal a planeswalker card could use the turn it lands.
+  // Bot data; the client does not read it.
+  landing_abilities?: LandingAbilityView[];
   // #746 (ADR 0048 addendum): the printed clauses of this card's own
   // cost modifiers whose price depends on its targets — Fireball's
   // "This spell costs {1} more to cast for each target beyond the
@@ -6702,6 +6731,12 @@ export interface CardView extends CastSurfaceView {
   // CR 707.9a grant (no source). The one place a granted TRIGGER is
   // visible at all — it has no menu row. One entry per grantor.
   granted_abilities?: GrantedAbilityView[];
+  // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
+  // permanent until the end of the current turn. Never a keyword it prints.
+  temporary_keywords?: string[];
+  // #7147 (bot data) — a search_library option its owner may cast from the
+  // graveyard by its own text (flashback, escape).
+  casts_from_graveyard?: boolean;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.
@@ -6721,13 +6756,15 @@ export interface CardView extends CastSurfaceView {
   // abilities right now, triggered first, each with a short label the
   // SERVER wrote (the stack's label for a triggered or activated row).
   // The art tile counts them in one chip per kind (⚡ ◆ ↻) and lists
-  // the labels on hover or focus. Battlefield, hand, command zone and
-  // stack (#6696; the stack lane draws no chips); absent
+  // the labels on hover or focus. Battlefield, hand, command zone,
+  // stack (#6696) and face-up graveyard cards (#6699), for the bots:
+  // neither the stack lane nor a graveyard draws chips; absent
   // for an uncatalogued card, a keyword-only card and a face-down
   // permanent. The client never reads oracle text for these.
   ability_rows?: AbilityRowView[];
   // ADR 0126 §6: what the card does, as the catalog declares it. Hand,
-  // battlefield and stack; cleared with ability_rows for a viewer who
+  // battlefield, command zone, stack, and face-up exile and graveyard
+  // cards (#6699); cleared with ability_rows for a viewer who
   // cannot see the card. Bot data; the client does not read it.
   purpose?: PurposeView;
   // #662 — this permanent's CR 702.16 protections, already PARSED by

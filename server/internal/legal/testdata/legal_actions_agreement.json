@@ -344,7 +344,8 @@
                     "U",
                     "R"
                   ]
-                ]
+                ],
+                "produces_now": "{U|R}"
               }
             ],
             "ability_rows": [

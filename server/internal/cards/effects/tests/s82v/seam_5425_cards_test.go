@@ -414,6 +414,9 @@ func TestSeam5425HakbalDrawsWhenYouDecline(t *testing.T) {
 	seam5425HakbalAttacks(t, g, me, opp)
 	hand := me.Hand.Size()
 	effectstest.PassPriorityAroundTable(t, g)
+	if pick := effectstest.ChooseCardsChoiceFor(g, me.ID); pick == nil || pick.DeclineDraws != 1 {
+		t.Errorf("the offer is %+v, want it to say a decline draws 1 (#6764)", pick)
+	}
 	effectstest.AnswerChooseCards(t, g, me.ID)
 	if g.Battlefield.Contains(land) {
 		t.Error("a declined land entered")

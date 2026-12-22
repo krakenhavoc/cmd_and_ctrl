@@ -53,7 +53,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice another artifact: Put a +1/+1 counter on Threefold Thunderhulk",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost: effects.Plus(effects.ManaCost("{2}"), game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another artifact", effects.Artifact())),
 			}),

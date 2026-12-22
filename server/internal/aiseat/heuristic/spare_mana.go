@@ -50,7 +50,13 @@ func (p *Policy) spareManaSource(st *state, c *protocol.CardView, paid []string)
 		}
 		others += repeatableMana(o)
 	}
-	return others >= max(p.manaWant(st, nil), p.cfg.SpareManaKeep)
+	want := p.manaWant(st, nil)
+	// #3615 judged26: a card in hand that costs more than RampWantCap
+	// still wants the rock (spare_rock_want.go).
+	if p.cfg.SpareRockFullWant {
+		want = p.manaWantFull(st, nil)
+	}
+	return others >= max(want, p.cfg.SpareManaKeep)
 }
 
 // spareManaCost is what a mana rock given up to a cost costs: its whole

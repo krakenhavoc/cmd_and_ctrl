@@ -18,10 +18,7 @@ import (
 // Without the switch the drain count reads Teysa's own death as the kill
 // and sacrifices her, which leaves the seat on 1 with the doubler gone.
 func TestCarmensGainKeepsTeysa(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	var positions []Position
 	for _, p := range all {
 		if p.ID == "judged-521bde34-1496-s3" {

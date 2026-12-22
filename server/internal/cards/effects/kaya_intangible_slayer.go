@@ -53,6 +53,7 @@ func init() {
 				Cost:    LoyaltyCost(-3),
 				Targets: TargetPermanent("target creature or enchantment", Or(Creature(), Enchantment())),
 				Effect:  kayaIntangibleSlayerMinusThree,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 		},
 	})

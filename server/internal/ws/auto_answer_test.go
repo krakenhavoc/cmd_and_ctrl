@@ -214,11 +214,36 @@ func TestRoomAnswersAfterALobbyCommitToo(t *testing.T) {
 
 func TestRoomLeavesAPromptWithNoRule(t *testing.T) {
 	room, g := newAutoAnswerRoom(t)
+	g.Seats[0].ManaPool.AddMana(game.ManaToken{Color: "C"})
 	var declined int
 	if _, _, err := room.Apply(g.Seats[1].ID, queueTax(g, g.Seats[0].ID, "tax", &declined)); err != nil {
 		t.Fatal(err)
 	}
 	if declined != 0 || len(g.PendingChoices) != 1 || len(room.undoStack) != 1 {
 		t.Error("a prompt with no rule was answered")
+	}
+}
+
+// #6804: a pay-unless its chooser can't pay is declined in a commit of
+// its own, with no rule and no key; undoing it is free and asks by hand.
+func TestRoomDeclinesAPromptThatCantBePaid(t *testing.T) {
+	room, g := newAutoAnswerRoom(t)
+	payer, other := g.Seats[0], g.Seats[1]
+	var declined int
+	if _, _, err := room.Apply(other.ID, queueTax(g, payer.ID, "", &declined)); err != nil {
+		t.Fatal(err)
+	}
+	if declined != 1 || len(g.PendingChoices) != 0 || len(room.undoStack) != 2 {
+		t.Fatalf("declined %d, open %d, undo entries %d; want 1, 0 and 2", declined, len(g.PendingChoices), len(room.undoStack))
+	}
+	payer.UndosRemaining = 0
+	if _, _, err := room.Undo(payer.ID); err != nil {
+		t.Fatalf("the payer's undo of the decline: %v", err)
+	}
+	if _, _, err := room.Apply(other.ID, func() error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if len(g.PendingChoices) != 1 || g.PendingChoices[0].AskedByHand != game.AskedByHandUndone {
+		t.Error("the undone decline is not open and asked by hand")
 	}
 }

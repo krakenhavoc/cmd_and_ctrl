@@ -2693,6 +2693,8 @@ type pendingChoiceSnapshot struct {
 	// #2680: where a choose_cards prompt sends what it names. Carried
 	// with the options it describes.
 	ChooseDestination ChooseDestination `json:"chooseDestination,omitempty"`
+	// DeclineDraws is PendingChoice.DeclineDraws (#6764).
+	DeclineDraws int `json:"declineDraws,omitempty"`
 	// #568: the branches of an option pick. Carried for the reason
 	// ChooseCards is — the prompt is the options, and a restored game
 	// that forgot them would render a question with no answers.
@@ -4413,6 +4415,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ChoosePlayers:         copyUUIDs(c.ChoosePlayers),
 		ChooseSuggested:       copyUUIDs(c.ChooseSuggested),
 		ChooseDestination:     c.ChooseDestination,
+		DeclineDraws:          c.DeclineDraws,
 		ChooseMin:             c.ChooseMin,
 		CollectionSuggestions: copyStrings(c.CollectionSuggestions),
 		ChooseMax:             c.ChooseMax,
@@ -5730,6 +5733,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ChoosePlayers:         copyUUIDs(c.ChoosePlayers),
 		ChooseSuggested:       copyUUIDs(c.ChooseSuggested),
 		ChooseDestination:     c.ChooseDestination,
+		DeclineDraws:          c.DeclineDraws,
 		ChooseMin:             c.ChooseMin,
 		CollectionSuggestions: copyStrings(c.CollectionSuggestions),
 		ChooseMax:             c.ChooseMax,

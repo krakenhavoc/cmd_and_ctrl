@@ -1,0 +1,39 @@
+package heuristic
+
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
+// land_give_up.go — which land the bot gives up (Config.LandGiveUpColors).
+//
+// A land the bot must or may give up was priced by its mana alone:
+// Yuma, Proud Protector's "sacrifice a land to draw a card" priced every
+// basic, dual and Command Tower at the same surplus-land value, and
+// Annihilator's "sacrifice a permanent" every land at the same keep
+// value. The first land offered went. In a land audit game (otc
+// desert-bloom, seed 250104, seat 1, turn 11) Yuma gave up Rootbound
+// Crag, a red source, with four Forests out and {X}{R}{R} in hand.
+//
+// landGiveUpColors is what the colours a land makes are worth to the
+// bot: searchColorFit's reading (the hand's and the commander's pips
+// against the sources on the battlefield and in hand) with the land
+// counted among the sources, so the last source of a colour the bot
+// needs is worth the most to keep and a fifth Forest the least. It is
+// added to the land's keep value where the bot names a land to give up.
+
+// landGiveUpColors is the colour price of losing land c from the
+// battlefield. Zero with the switch off, for a nonland and with
+// LandColorNeed off.
+func (p *Policy) landGiveUpColors(st *state, c *protocol.CardView) float64 {
+	if !p.cfg.LandGiveUpColors || p.cfg.LandColorNeed == 0 || c == nil || !isLand(c) {
+		return 0
+	}
+	need, have := st.searchColorNeed(), st.searchColorSources(c)
+	var v float64
+	for k := range producedColors(c) {
+		if need[k] > 0 {
+			v += 1 / float64(max(have[k], 1))
+		} else {
+			v += landColorUnneeded
+		}
+	}
+	return p.cfg.LandColorNeed * v
+}
