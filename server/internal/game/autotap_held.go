@@ -472,6 +472,9 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
+	if overshoots(best, sources, short) {
+		best = g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+	}
 	return g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 }
 
@@ -519,6 +522,74 @@ func (g *Game) oneMoreTapLocked(j *heldJudge, controller uuid.UUID, short Parsed
 			}
 			return a.better(b)
 		})
+	return best
+}
+
+// trimOvershootLocked is keepHeldCardsLocked's last step (tapaudit14):
+// while `best` makes more mana than `short` asks for (overshoots), it
+// tries the plans that tap only `best`'s own permanents with one of
+// them left out, every unplanned candidate excluded for that solve, and
+// moves to the one the held-cards judge ranks highest while it beats the
+// plan it trims and spends nothing `first` did not.
+//
+// The climb above leaves a permanent out and lets the planner split the
+// cost afresh over every other candidate, so it may tap an unplanned
+// source in the left-out one's place. Gaea's Cradle with six creatures
+// out pays {3}{G} alone, but the plan tapped a Forest for the {G} beside
+// it, and with the Forests left out the planner paid the {G} with
+// Woodland Cemetery, which strands a held {B} card: the plan that taps
+// the Cradle alone was never reached, and three mana floated (Giant
+// Spider, seed 81400 r12). Here the Cemetery stays out of the solve.
+//
+// Ordering only, as the climb: the same cost from a subset of the same
+// candidates, a caller's locks and exclusions kept, the plan carried out
+// on a clone first by the caller. It tries at most heldSearchCap plans.
+//
+// Caller must hold g.mu.
+func (g *Game) trimOvershootLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan, first heldThrift) tapPlan {
+	bestScore, _ := j.judge(best, sources)
+	tries := 0
+	for improved := true; improved && tries < heldSearchCap && overshoots(best, sources, short); {
+		improved = false
+		var next tapPlan
+		var nextScore heldScore
+		for _, e := range best {
+			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			if tries >= heldSearchCap {
+				break
+			}
+			tries++
+			ex := make(map[uuid.UUID]bool, len(excluded)+len(sources))
+			for id, full := range excluded {
+				ex[id] = full
+			}
+			for _, s := range sources {
+				if _, named := ex[s.CardID]; !named && !best.hasCard(s.CardID) {
+					ex[s.CardID] = true
+				}
+			}
+			ex[e.CardID] = true
+			alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
+			if !ok {
+				continue
+			}
+			sc, th := j.judge(alt, sources)
+			if !th.noDearerThan(first) || !sc.better(bestScore) {
+				continue
+			}
+			if next == nil || sc.better(nextScore) {
+				next, nextScore = alt, sc
+			}
+		}
+		if next != nil {
+			best, bestScore = next, nextScore
+			improved = true
+		}
+	}
 	return best
 }
 
