@@ -3302,6 +3302,14 @@ mana with a seven-drop in hand. A rock that will not untap keeps its
 tapped value. `heuristic-tappedrocksac` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+**Player picks by who gains** (`Config.PricePlayerPickGains`,
+`player_picks.go`, #7148). Oblivion Sower's "target opponent" goes to the
+seat with the most land cards already in exile, which the bot takes too.
+A "target player mills N cards" pick goes to the bot itself when its own
+permanents or commander read its graveyard and its library keeps 30
+cards past the mill. `heuristic-playerpickharm` turns it off in the
+arena; `BaselineConfig` leaves it off.
+
 The Altars' mana abilities sacrifice a creature, so the bot does not
 activate them for floating mana. The auto-tapper uses them when a cast
 needs the mana, as it always did.

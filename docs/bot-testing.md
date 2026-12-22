@@ -10620,3 +10620,31 @@ the elf's whole board value (1.95) for two cards (2.40).
 Neither switch can be told from noise in games: Sphere's draw and a
 clamp's host are small edges. Both are kept because they remove a
 clearly wrong decision with no regression in games or the suite.
+
+### Player picks by who gains (#7148)
+
+`Config.PricePlayerPickGains` (`player_picks.go`,
+`heuristic-playerpickharm` without it). A "target player" or "target
+opponent" pick was priced as harm to the opponent the bot fears most,
+whoever gains from the choice.
+
+- Oblivion Sower takes every land card the target owns in exile. The pick
+  is now worth 1.00 plus a land (`ManaSource`) for each one already
+  there, with the usual price only as a tie-break.
+  `judged-a56e3e03-1049-s2` (two lands in exile at heuristic0) passes.
+- "Target player mills N cards" (Hedron Crab) goes to the bot itself
+  when a row on its own permanents or commander reads "from / in your
+  graveyard" (Lazav, Mirko, Unshakable Tail) and its library keeps 30
+  cards past the mill, priced `SelfMillWeight` × `Hand` a card. Milling
+  an opponent is then worth 0.05 a card. `judged-e2348c1f-1374-s3` and
+  judged18's `judged-cdd808dc-685-s2` pass.
+
+Left on #7148: Ms. Bumbleflower's gifted draw
+(`judged-e0205111-1501-s0`) needs Tataru Taru's off-turn Treasure and
+the attacker's threat read together.
+
+| measurement | games | result |
+|---|---:|---|
+| head to head against `heuristic-playerpickharm`: precon M3C and precon MKC (Oblivion Sower in two decks, Hedron Crab in one), seeds 154000–154011 | 48 | 23 / 48, 47.9% (34.5–61.7), Elo −14; pairs 0 / 1 / 23 split |
+| `boteval strength --tables precon` against the pin | 48 | see #7149's table above (both branches together) |
+| strength suite | 1,301 positions | 1,125 → 1,128 (judged 760 → 763), no new miss |

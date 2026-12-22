@@ -1837,6 +1837,15 @@ const VariantClampAnyHost = "clampanyhost"
 // ClampAnyHostContestant is an arena name only.
 const ClampAnyHostContestant = string(tiers.Heuristic) + "-" + VariantClampAnyHost
 
+// VariantPlayerPickHarm is today's heuristic pricing a player pick as
+// plain harm to the opponent, whoever gains from it, as before #7148
+// (Config.PricePlayerPickGains false), seated as
+// `heuristic-playerpickharm`.
+const VariantPlayerPickHarm = "playerpickharm"
+
+// PlayerPickHarmContestant is an arena name only.
+const PlayerPickHarmContestant = string(tiers.Heuristic) + "-" + VariantPlayerPickHarm
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -3549,6 +3558,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTappedRockSac}, nil
 	case ClampAnyHostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampAnyHost}, nil
+	case PlayerPickHarmContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerPickHarm}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoLifeSaveContestant:
@@ -4372,7 +4383,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6222,6 +6233,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantClampAnyHost:
 		h := heuristic.DefaultConfig()
 		h.ClampKillsFirst = false
+		opt.Heuristic = &h
+	case VariantPlayerPickHarm:
+		h := heuristic.DefaultConfig()
+		h.PricePlayerPickGains = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

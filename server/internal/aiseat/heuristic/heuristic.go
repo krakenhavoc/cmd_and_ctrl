@@ -417,6 +417,12 @@ type Config struct {
 	// 1/1 elf). Needs PriceClampDraws. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-clampanyhost`.
 	ClampKillsFirst bool
+	// PricePlayerPickGains prices a player pick by who gains from it:
+	// Oblivion Sower at the opponent with lands in exile, a mill at the
+	// bot itself when its graveyard pays (player_picks.go, #7148). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-playerpickharm`.
+	PricePlayerPickGains bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4143,6 +4149,8 @@ func DefaultConfig() Config {
 		SacrificedRockUntaps: true,
 		// #7146: a clamp goes on the creature it kills first.
 		ClampKillsFirst: true,
+		// #7148: a player pick goes where it gains the most.
+		PricePlayerPickGains: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -4906,6 +4914,7 @@ func BaselineConfig() Config {
 	c.PriceClampDraws = false
 	c.SacrificedRockUntaps = false
 	c.ClampKillsFirst = false
+	c.PricePlayerPickGains = false
 	c.CreditAttackerRemoval = false
 	c.EvasiveAttackSave = false
 	c.DrawSavesFromLethal = false
