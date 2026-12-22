@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Dread Summons — Sorcery {X}{B}{B} (EDHREC rank 3708):
@@ -28,6 +29,7 @@ func init() {
 		OracleID:     "642fa01d-025e-44dd-8360-5325e5a28282",
 		Name:         "Dread Summons",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		OnResolve:    effects.B35EachPlayerMillsXThenZombiesPerCreature,
 	})
 }

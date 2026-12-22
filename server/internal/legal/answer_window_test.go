@@ -273,6 +273,19 @@ func TestAnswersNowByKind(t *testing.T) {
 	cruise := game.Card{Name: "Treasure Cruise", TypeLine: "Sorcery", ManaCost: "{7}{U}", OracleID: oracleTreasureCruiseAW}
 	tutor := game.Card{Name: "Diabolic Tutor", TypeLine: "Sorcery", ManaCost: "{2}{B}{B}", OracleID: oracleDiabolicTutorAW}
 	strike := game.Card{Name: "Strike It Rich", TypeLine: "Sorcery", ManaCost: "{R}", OracleID: oracleStrikeItRichAW}
+	// #7167: draw, token and land sorceries that declare `value`.
+	valueSorceries7167 := []game.Card{
+		{Name: "Lock and Load", TypeLine: "Sorcery", ManaCost: "{2}{U}", OracleID: "9355db6e-d8eb-43be-9c1d-04f1806dc366"},
+		{Name: "Embrace the Unknown", TypeLine: "Sorcery", ManaCost: "{2}{R}", OracleID: "9f36dd20-350c-4046-b57f-e6b5cc9aa999"},
+		{Name: "Krenko's Command", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: "9cfe86ae-eebe-44aa-a956-4b3e9e621105"},
+		{Name: "Tempt with Bunnies", TypeLine: "Sorcery", ManaCost: "{2}{W}", OracleID: "6874be51-623d-4eaf-a67a-2fcbb9a8ceca"},
+		{Name: "Thunderherd Migration", TypeLine: "Sorcery", ManaCost: "{1}{G}", OracleID: "006bbd8b-2007-419d-8b84-9ff73f2f95b7"},
+		{Name: "Dread Summons", TypeLine: "Sorcery", ManaCost: "{X}{B}{B}", OracleID: "642fa01d-025e-44dd-8360-5325e5a28282"},
+		{Name: "Elemental Eruption", TypeLine: "Sorcery", ManaCost: "{4}{R}{R}", OracleID: "8629fdef-dbbe-4a97-a7e1-6b1646f4ca0b"},
+		{Name: "Lingering Souls", TypeLine: "Sorcery", ManaCost: "{2}{W}", OracleID: "0b8c3337-04dd-4798-8203-6d8b8cfb936b"},
+		{Name: "Aminatou's Augury", TypeLine: "Sorcery", ManaCost: "{6}{U}{U}", OracleID: "c9160997-0305-47f5-9a2f-77588d167da0"},
+		{Name: "Pyretic Charge", TypeLine: "Sorcery", ManaCost: "{4}{R}", OracleID: "01766d9b-b2af-4a27-9e65-08c82e7d7637"},
+	}
 	bears := game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2}
 	marauder := game.Card{Name: "Fleshbag Marauder", TypeLine: "Creature — Zombie Warrior", OracleID: oracleFleshbagMarauder, ManaCost: "{2}{B}", Power: 3, Toughness: 1}
 	pestilence := game.Card{Name: "Pestilence", TypeLine: "Enchantment", OracleID: oraclePestilenceTG, ManaCost: "{2}{B}{B}"}
@@ -544,6 +557,15 @@ func TestAnswersNowByKind(t *testing.T) {
 		{"an opponent's draw step", at(1, game.StepDraw), 0},
 		{"an opponent's end step", at(1, game.StepEnd), 0},
 		{"your own main phase", at(0, game.StepPrecombatMain), 0},
+	}
+	for _, c := range valueSorceries7167 {
+		cases = append(cases, struct {
+			name  string
+			build func(t *testing.T) *kindBoard
+			want  game.Answers
+		}{"an opponent's declared-value sorcery (" + c.Name + ")", onTheirMain(false, func(t *testing.T, b *kindBoard) {
+			pushSpellAW(b.g, b.active, c)
+		}), onSpell})
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
