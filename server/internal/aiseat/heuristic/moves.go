@@ -515,7 +515,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #6699: a row that only destroys does nothing to an
 		// indestructible permanent (destroy_targets.go).
 		if p.cfg.PriceDestroyIndestructible && !across && src != nil {
-			if row := rowAt(src, cp.AbilityIndex); row != nil && destroyOnlyLabel(row.Label) {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && destroyOnlyLabel(p.cfg, row.Label) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}

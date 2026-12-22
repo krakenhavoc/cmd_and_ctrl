@@ -393,7 +393,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// #6699: a destroy does nothing to an indestructible permanent
 		// (destroy_targets.go).
 		// Its own permanent is lost to it, priced as a Harmful pick is.
-		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(ch) {
+		if p.cfg.PriceDestroyIndestructible && st.pickDestroysOnly(p.cfg, ch) {
 			rest, own := st.splitOwn(st.dropIndestructible(targets))
 			if len(own) > 0 {
 				v, ok := p.triggerTargetValue(st, ch, rest)

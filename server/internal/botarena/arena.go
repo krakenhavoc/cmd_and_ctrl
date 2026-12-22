@@ -580,6 +580,14 @@ const VariantCopyPickFlat = "copypickflat"
 // CopyPickFlatContestant is an arena name only.
 const CopyPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyPickFlat
 
+// VariantDestroyAnotherFlat reads "destroy another target" as removal that
+// reaches an indestructible permanent, as before #3615 judged23's
+// Config.DestroyAnotherOnly, seated as `heuristic-destroyanotherflat`.
+const VariantDestroyAnotherFlat = "destroyanotherflat"
+
+// DestroyAnotherFlatContestant is an arena name only.
+const DestroyAnotherFlatContestant = string(tiers.Heuristic) + "-" + VariantDestroyAnotherFlat
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -3395,6 +3403,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
 	case CopyPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
+	case DestroyAnotherFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDestroyAnotherFlat}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4208,7 +4218,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantCopyPickFlat:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantCopyPickFlat, VariantDestroyAnotherFlat:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6338,6 +6348,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCopyPickFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceTokenCopyPicks = false
+		opt.Heuristic = &h
+	case VariantDestroyAnotherFlat:
+		h := heuristic.DefaultConfig()
+		h.DestroyAnotherOnly = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

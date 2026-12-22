@@ -2261,6 +2261,14 @@ type Config struct {
 	// `heuristic-copypickflat`) every candidate keeps the flat
 	// OwnPermanentTarget and the enumerator's first offer wins.
 	PriceTokenCopyPicks bool
+	// DestroyAnotherOnly reads "destroy another target" as a destroy and
+	// nothing else (destroy_targets.go, #3615 judged23), so
+	// PriceDestroyIndestructible drops an indestructible pick of Noxious
+	// Gearhulk's enters trigger as it does Acidic Slime's: Gearhulk went
+	// to Heliod, Sun-Crowned. Off (the baseline and the arena's
+	// `heuristic-destroyanotherflat`) only "destroy target" and "destroy
+	// up to one target" are read that way.
+	DestroyAnotherOnly bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4077,6 +4085,7 @@ func DefaultConfig() Config {
 		RefuseEmptyActivations: true,
 		PriceExilePuts:         true,
 		PriceTokenCopyPicks:    true,
+		DestroyAnotherOnly:     true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4952,6 +4961,7 @@ func BaselineConfig() Config {
 	c.RefuseEmptyActivations = false
 	c.PriceExilePuts = false
 	c.PriceTokenCopyPicks = false
+	c.DestroyAnotherOnly = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

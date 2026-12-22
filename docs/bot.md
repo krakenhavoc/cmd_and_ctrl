@@ -3813,7 +3813,12 @@ costs. Acidic Slime and Loran of the Third Path had aimed their destroy at
 Purphoros, God of the Forge, over a Sol Ring. A cast keeps
 `PriceWastedTargets`' quarter, since its view does not say what the spell
 does. `heuristic-nodestroyindestructible` turns it off; `BaselineConfig`
-leaves it off.
+leaves it off. With `Config.DestroyAnotherOnly` (#3615 judged23), a label
+that reads `destroy another target …` counts as a destroy too: Noxious
+Gearhulk's enters trigger had gone to Heliod, Sun-Crowned, which it cannot
+destroy, and its life is gained only "if a creature is destroyed this
+way". `heuristic-destroyanotherflat` turns that reading off;
+`BaselineConfig` leaves it off.
 
 Omo, Queen of Vesuva's two everything-counter clauses and the shared
 partner-with tutor's "target player" (Ukkima, Cazur and every other
