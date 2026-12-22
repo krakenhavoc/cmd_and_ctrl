@@ -453,11 +453,6 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.opposingCopyPickValue(st, ch, targets); ok {
 			return v, "pick target: the copies it keeps"
 		}
-		// #7315: what its own permanent becomes a copy of
-		// (become_copy_pick.go).
-		if v, ok := p.becomeCopyPickValue(st, ch, targets); ok {
-			return v, "pick target: the best body to become"
-		}
 		// #6895: a pick among its own creatures goes where the effect
 		// adds the most (own_pick_gain.go).
 		if v, ok := p.ownPickValue(st, ch, targets); ok {

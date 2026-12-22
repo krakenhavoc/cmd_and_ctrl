@@ -2553,13 +2553,6 @@ type Config struct {
 	// `heuristic-copyasremoval`) the pick is priced as if it removed the
 	// permanent, and a Venser copying a Venser never stops.
 	PriceOpposingCopyPicks bool
-	// PriceBecomeCopyPicks prices a trigger's pick among the bot's own
-	// permanents for something to become a copy of (Sunfrill Imitator)
-	// by the body the copy has (become_copy_pick.go, #7315). Off (the
-	// baseline and the arena's `heuristic-becomecopyflat`) every
-	// candidate keeps the flat OwnPermanentTarget and the enumerator's
-	// first offer wins.
-	PriceBecomeCopyPicks bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -4539,8 +4532,6 @@ func DefaultConfig() Config {
 		PriceExilePuts:         true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
-		// #7315: and what one of its own permanents becomes a copy of.
-		PriceBecomeCopyPicks: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
 		DestroyAnotherOnly:     true,
@@ -5521,7 +5512,6 @@ func BaselineConfig() Config {
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false
 	c.PriceOpposingCopyPicks = false
-	c.PriceBecomeCopyPicks = false
 	c.ActivationsWaitOffTurn = false
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
