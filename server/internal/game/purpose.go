@@ -1159,6 +1159,13 @@ type TargetPurpose struct {
 	// prices the pick by what it does for that player this turn, not as
 	// removal. Declared only on a clause that picks a permanent.
 	Threatens bool
+	// ToHand is set when the clause puts the picked graveyard card, or a
+	// duplicate of it, into the row's controller's hand (#7071): Bind to
+	// Secrecy's second mode. A reader
+	// prices the pick by what the card is worth in that player's hand,
+	// whoever owns the graveyard. Declared only on a clause that picks a
+	// card in a graveyard.
+	ToHand bool
 }
 
 // TargetEffect is TargetPurpose.UntilEndOfTurn and TargetPurpose.Lasting:
@@ -1219,7 +1226,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.ToHand
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

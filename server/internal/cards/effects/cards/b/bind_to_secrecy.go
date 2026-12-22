@@ -30,8 +30,12 @@ func init() {
 		Modes: effects.ResolvingEveryMode(effects.ChooseOne(
 			effects.Mode("Counter target noncreature spell.",
 				effects.TargetSpell("target noncreature spell", effects.Noncreature())),
-			effects.Mode("Conjure a duplicate of target creature card in an opponent's graveyard into your hand. It perpetually gains prismatic.",
+			// #7071: the duplicate goes to the caster's hand, so the pick
+			// is worth that card in hand, not an opponent's graveyard card's
+			// flat price.
+			effects.ModeWithPurpose(effects.Mode("Conjure a duplicate of target creature card in an opponent's graveyard into your hand. It perpetually gains prismatic.",
 				effects.TargetCardInGraveyard("target creature card in an opponent's graveyard", effects.Creature(), effects.Not(effects.YouOwn()))),
+				effects.ForTargets(effects.ToHandTarget(0))),
 		)),
 		// S10-10: every chosen mode, in printed order, each from its own
 		// target, then the spellbook clause once (Far Out can choose both).

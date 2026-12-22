@@ -1023,6 +1023,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Exiles && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
 			fail(fmt.Sprintf("exiles slot %d from a graveyard, whose clause %q cannot target a card in a graveyard (#4559)", e.Slot, clause.Label))
 		}
+		if e.ToHand && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
+			fail(fmt.Sprintf("puts slot %d into a hand from a graveyard, whose clause %q cannot target a card in a graveyard (#7071)", e.Slot, clause.Label))
+		}
 		if e.Exiles && e.Reanimates {
 			fail(fmt.Sprintf("both exiles and reanimates slot %d (#4559)", e.Slot))
 		}
@@ -1337,6 +1340,15 @@ func DamagePerTappedToTarget(slot, per int) game.TargetPurpose {
 // the pick by the permanent it becomes, whoever owns the graveyard.
 func Reanimates(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Reanimates: true}
+}
+
+// ToHandTarget is the target entry for an effect that puts the graveyard
+// card picked for clause `slot`, or a duplicate of it, into its
+// controller's hand (#7071): Bind to Secrecy's second mode. The bot prices
+// the pick by what the card is worth in its hand, whoever owns the
+// graveyard, not at the flat price of an opponent's graveyard card.
+func ToHandTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, ToHand: true}
 }
 
 // ThreatensTarget is the target entry for "gain control of [the pick of

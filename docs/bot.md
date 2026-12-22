@@ -748,6 +748,16 @@ would leave (`attackReach`, the reach the shield hold reads), so four life at
 `BaselineConfig()` turns it off; `heuristic-lifeproxystack` seats today's
 heuristic without it.
 
+**A graveyard card coming to the bot's hand is worth that card** (#7071,
+`PriceGraveyardToHand`, `graveyard_to_hand.go`). A graveyard card an opponent
+owns was priced at the flat `OwnPermanentTarget` whatever the clause did, so
+Bind to Secrecy's conjure chose among an opponent's creature cards at one
+price. The catalog declares the clause
+(`TargetPurpose.ToHand`, `to_hand` on the wire), and the pick is priced at
+`cardValue`, as a card of the bot's own is. Nantuko Slicer's kicked clause
+cannot declare it: its trigger builds its targets as it triggers
+(`TargetsFrom`), where no target purpose can be checked. `BaselineConfig()` turns it off.
+
 **A threaten is worth its attack** (#7025, #7118, `PriceThreatens`,
 `threaten.go`). "Gain control of target creature until end of turn. Untap it.
 It gains haste" was priced as removal of its pick, so Coercive Recruiter took

@@ -602,6 +602,9 @@ type TargetPurposeView struct {
 	// Threatens: the row's controller gains control of the picked
 	// permanent until end of turn, untaps it and gives it haste (#7025).
 	Threatens bool `json:"threatens,omitempty"`
+	// ToHand: the clause puts the picked graveyard card, or a duplicate
+	// of it, into the row's controller's hand (#7071).
+	ToHand bool `json:"to_hand,omitempty"`
 	// ExileGrows: the card type ("permanent" or "creature") an exiled
 	// pick must have for the effect to put a +1/+1 counter on its
 	// source (#4559). Absent when the exile grows nothing.
@@ -1022,6 +1025,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				PhasesOut: t.PhasesOut, // #6788
 				Flickers:  t.Flickers,  // #7086
 				Threatens: t.Threatens, // #7025
+				ToHand:    t.ToHand,    // #7071
 				Copies:    t.Copies,    // #6758
 				Animates:  t.Animates,  // #6665
 				Redirects: t.Redirects, // #6764
