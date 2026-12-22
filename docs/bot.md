@@ -2205,7 +2205,16 @@ is read as such damage (#7267). A count of the controller's own
 graveyard (Graveblade Marauder's "creature cards in your graveyard")
 resolves before a trigger that takes a card out of it (Archpriest of
 Shadows' "return target creature card from your graveyard"), unless that
-trigger mills first (#7268).
+trigger mills first (#7268). Damage dealt to each creature (Kozilek's
+Return's "5 damage to each creature") resolves before a trigger that
+puts its controller's creature onto the battlefield (Artisan of
+Kozilek's reanimation, a creature token, a manifest), so the new
+creature is not dealt it: the counterpart of a counter on your creature
+going first (#7159, owner decision). A maker of another player's
+creature ("target opponent creates"), a return from any graveyard under
+its owner's control, and a token copy (Benthic Anomaly's copy of the
+creatures the sweep may kill) keep their places, as does damage whose
+amount counts the board.
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
