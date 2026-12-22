@@ -2373,6 +2373,23 @@ the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
 flat (`judged-51f47ea7-3285-s1` stays a known miss).
 
+**An each-player draw under the bot's own draw punisher** (#6724,
+`Config.PriceOwnDrawPunishers`, on, `symmetric_draw.go`). Scrawling
+Crawler's "Whenever an opponent draws a card, that player loses 1 life"
+now declares `fires: opponent_draw` with `drawer_loses_life: 1`, as
+Sheoldred's and Nekusar's rows do, so an opponent's heuristic charges its
+own draws under the bot's Crawler (#6920). From the bot's side, an
+each-player draw of X now also adds what its own punishers take: X times
+their life at each live opponent, at `DamageToOpponent` a point, and
+`LethalBonus` for each seat it kills, as `xDrainCastValue` prices
+Exsanguinate. Folio of Fancies for X=1 with the Crawler out kills a seat
+on 1; priced as a gift of a card to each opponent it was −0.60, and the
+bot passed (`judged-ca6e3e44-1248-s0`, whose frozen view now carries the
+Crawler's declaration, as #6655's and #6696's refreshes did; it leaves
+`known-misses.txt`).
+`BaselineConfig()` turns it off; `heuristic-blindpunishers` seats today's
+heuristic without it.
+
 ### Hydroid Krasis's half-X draw (#7138, S75)
 
 Hydroid Krasis's cast trigger ("you gain half X life and draw half X
@@ -3544,6 +3561,19 @@ bet is that the stack resolves: nothing on the wire says a counter is
 coming. `heuristic-nostackdoom` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+The same read turns a salvage around (#7206, `Config.SalvageDoomedOwn`,
+`net_removal.go`). Removal with a declared return (Pongify's 3/3, Beast
+Within's, Generous Gift's) at the bot's own permanent is priced as the
+return less the permanent lost, so it is held. When an opponent's item
+on the stack already removes that permanent (`doomedOnStack`), it is
+lost either way: the cast is priced at the return alone, creature tokens
+counted for a commander too, and it resolves first and leaves the
+opponent's spell without its target. In the instant10 audit (seed
+170010, table A) simic-ramp at 5 life passed with Pongify, priced at
+−5.05, while esper-control's Mortify destroyed its commander Tatyova.
+`heuristic-nosalvage` turns it off in the arena; `BaselineConfig` leaves
+it off.
+
 ### A counter for a spell that touches the bot (#3615, S75)
 
 A counter's target, an opponent's spell on the stack, is priced at the
@@ -3627,6 +3657,24 @@ beside Dictate of Erebos and Teysa with twenty tokens to feed them was a
 1.2 enchantment, under a pitched Force of Negation's two-card reserve, and
 the bot passed (`judged-048b60bb-2057-s2`). `heuristic-noedictengines`
 turns it off in the arena; `BaselineConfig` leaves it off.
+
+Two kinds of spell that are not permanents put power on the table, and
+the mana-value share priced them as a draw (#7203, `counter_puts.go`).
+With `Config.CounterTeamPumps`, a team pump (Overrun, Craterhoof
+Behemoth's enters pump) cast by the active player before its attack is
+priced by what it adds to that player's swing at the bot: every creature
+of the caster's that can attack this turn, pumped and not, against the
+bot's untapped creatures (`unblockedPower`). The added damage is priced
+on the life curve and shared among the caster's opponents, unless the
+pumped swing kills the bot and the unpumped one does not: then it is the
+whole loss and `CrackBackDeath`. With `Config.CounterReanimations`, a
+spell with a declared reanimation (Dread Return, Reanimate) is priced at
+no less than the body it returns, times the leader boost. In the
+instant10 audit esper-control passed Counterspell on an Overrun at 23
+life and took 27 (seed 170012, table A), and held Mana Drain off a Dread
+Return on Sheoldred, the Apocalypse, whose caster won (170013).
+`heuristic-pumpcountersflat` turns both off in the arena;
+`BaselineConfig` leaves them off.
 
 ### A counter priced by what it saves (#6717, S75)
 
@@ -3979,6 +4027,33 @@ the Saga goes after its last (CR 704.5s). Loran of the Third Path's
 destroy had taken The Mending of Dominaria at lore 1 of 3 over an
 opponent's Guardian Project. A Saga creature and a Saga that transforms
 keep their whole price. `heuristic-wholesagas` turns it off;
+`BaselineConfig` leaves it off.
+
+With `Config.PriceOpposingPayoffs` (`opposing_payoffs.go`, #7211), the
+opposing yield also reads a triggered row that says what it pays but not
+how often: a `creature_enter_payoff` (Purphoros, God of the Forge,
+Impact Tremors, Witty Roastmaster) at `engineCreatureCastsPerTurn` firings
+a turn, as a `creature_enters` row, and a `cast_payoff` (Guttersnipe,
+Firebrand Archer, Y'shtola) at `engineCastsPerTurn` (1). One firing is
+`landfallRowValue` of what it pays its controller, `DamageToOpponent` for
+each point at each of that seat's opponents, weighed by
+`opposingYieldShare` with the rest. Purphoros below its devotion had been
+a 4-mana enchantment at 3.50, under a 2/3 pinger. `heuristic-nopayoffengines`
+turns it off; `BaselineConfig` leaves it off.
+
+With `Config.CommanderCapYield` (`commander_engine.go`, #7212), #2679's
+cap on removal at an opposing commander, its tax and one turn of the
+commander, counts that turn as its combat power plus one turn of what its
+declared engine rows yield (`opposingYield` before `opposingYieldShare`,
+over one of `engineTurns`). The cap still applies. Purphoros below its
+devotion deals no combat damage, and a turn without it is a turn without
+its 2 damage to each opponent per creature. In `judged-f50eed11-668-s1`
+Bronzebeak Foragers had exiled a Brimstone Vandal over Purphoros; with
+both switches it takes the God. A commander that declares no engine is
+capped as before. A rule that lifted the cap whenever the owner's mana fell
+short of the recast was tried and dropped: early in the game every owner
+is short, and it spent Swords to Plowshares on a turn-3 Veyran
+(`judged-152bdc18-352-s2`). `heuristic-commandercap` turns it off;
 `BaselineConfig` leaves it off.
 
 With `Config.PriceBeneficialRows` (#6715), the same price covers the
@@ -9245,6 +9320,19 @@ worth, not its 1/1 body). `BaselineConfig()` turns it off;
 `heuristic-noblockersathome` seats today's heuristic with it off. The
 measurement is in
 [bot-testing.md](bot-testing.md#attackers-kept-home-6608-s75).
+
+An attacker with a mana ability is also charged the mana it would have
+made (#7191, `Config.AttackKeepsCastMana`, `attack_cast_mana.go`): a
+creature that attacks without vigilance is tapped, so its mana ability
+can't be activated after combat. The charge is what the bot's hand casts this turn with
+the mana it can make now, plus a land drop still to come, less what it
+casts with the attackers' mana gone (`castableHandValue`, as
+`tax_before_main.go` prices a tax). Judged21's Llanowar Elves swung for
+1 with a Chromatic Lantern in hand and three mana untapped, and the
+Lantern waited a turn. A hand that needs none of that mana costs the
+attack nothing. The single attack, the wide swing (`wideValue`) and the
+attack at a planeswalker carry it; the race and the all-in kill do not.
+`heuristic-dorksattack` seats today's heuristic with it off.
 
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while

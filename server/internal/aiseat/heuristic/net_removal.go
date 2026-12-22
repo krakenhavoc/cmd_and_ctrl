@@ -44,6 +44,14 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // not replace a land, mana rock, planeswalker or commander's role.
 // For those resources we conservatively give no credit for the token body.
 // With NetRemoval off the old target prices are retained.
+//
+// A permanent of the bot's that an opponent's item on the stack already
+// removes (doomedOnStack) is lost either way (#7206,
+// Config.SalvageDoomedOwn): removal with a declared return at it is worth
+// the return alone, creature tokens included, and resolving first leaves
+// the opponent's spell without its target. Seed 170010, table A: Pongify
+// at simic-ramp's own Tatyova under esper-control's Mortify was priced
+// at the commander's loss, −5.05, and the bot passed at 5 life.
 
 // commanderRemovalValue is what removing permanent c takes from its
 // controller, when c is an opposing commander that comes back: the tax
@@ -55,6 +63,8 @@ func (st *state) commanderRemovalValue(cfg Config, c *protocol.CardView, full fl
 		return full
 	}
 	back := 2*st.w.CommanderTax + cfg.DamageToOpponent*float64(max(c.Power, 0))
+	// #7212 (commander_engine.go): and one turn of what its engine yields.
+	back += st.commanderEngineTurn(cfg, c)
 	return min(full, back)
 }
 
@@ -107,6 +117,40 @@ func (st *state) returnValue(c *protocol.CardView, r *protocol.TargetReturnView)
 	return v
 }
 
+// salvagesDoomed reports whether permanent c of the bot's is one an
+// opponent's item on the stack already removes (doomedOnStack) and no
+// item on the stack answers that removal (#7206, Config.SalvageDoomedOwn):
+// a counter already aimed at the Swords (judged-c423cb4b-1455-s0) means
+// the permanent is not lost, and the salvage would be.
+func (p *Policy) salvagesDoomed(st *state, c *protocol.CardView) bool {
+	if !p.cfg.SalvageDoomedOwn || c == nil || !st.doomedOnStack(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack) {
+		return false
+	}
+	items := st.view.StackItems
+	for i := range items {
+		it := &items[i]
+		if it.Controller == c.Controller || !targetsID(it, c.InstanceID) {
+			continue
+		}
+		for j := range items {
+			if a := &items[j]; a.Controller != it.Controller && targetsID(a, it.SourceCardID) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// targetsID reports whether stack item it targets the object id.
+func targetsID(it *protocol.StackItemView, id string) bool {
+	for _, ref := range it.Targets {
+		if ref.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
 // ownRemovalReturnValue replaces the generic own-target bonus with the
 // return minus the permanent lost. Reporting a priced target also removes
 // the spell's mana-value proxy, so spending a card must buy a real gain.
@@ -117,6 +161,10 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 	c := st.bf[t.ID]
 	if c == nil || c.Controller != st.me || st.passesAway(c) {
 		return 0, false
+	}
+	if p.salvagesDoomed(st, c) {
+		// #7206: the stack takes it anyway.
+		return st.returnValue(c, e.Returns), true
 	}
 	loss := st.permanentValue(c)
 	if c.IsCommander && c.Owner == st.me {

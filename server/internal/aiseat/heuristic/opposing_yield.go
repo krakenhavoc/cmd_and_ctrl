@@ -53,7 +53,13 @@ func (st *state) opposingYield(cfg Config, c *protocol.CardView) float64 {
 	for i := range c.AbilityRows {
 		r := &c.AbilityRows[i]
 		pp := r.Purpose
-		if r.Kind != "triggered" || pp == nil || pp.Fires == "" {
+		if r.Kind != "triggered" || pp == nil {
+			continue
+		}
+		if pp.Fires == "" {
+			// #7211 (opposing_payoffs.go): Purphoros's and Guttersnipe's
+			// payoffs, which say what they pay but not how often.
+			v += st.opposingPayoffYield(cfg, pp)
 			continue
 		}
 		once := st.firingValue(cfg, pp)

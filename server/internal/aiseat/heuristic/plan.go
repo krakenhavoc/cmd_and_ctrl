@@ -722,6 +722,9 @@ type manaModel struct {
 	// noCreatures leaves the bot's creatures out of the sources: the
 	// kill search's mana when the line also attacks (#6610).
 	noCreatures bool
+	// skip leaves these permanents out of the sources: the mana
+	// creatures an attack taps (attack_cast_mana.go, #7191).
+	skip map[string]bool
 }
 
 // manaModel is the mana model p plans with in st.
@@ -874,7 +877,7 @@ func (st *state) manaAvailable(mm manaModel) []manaUnit {
 	var filters []manaSource
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.Tapped || (isCreature(c) && (c.ActivationSick() || mm.noCreatures)) {
+		if c.Controller != st.me || c.Tapped || (isCreature(c) && (c.ActivationSick() || mm.noCreatures)) || mm.skip[c.InstanceID] {
 			continue
 		}
 		src, ok := manaSourceOf(c, mm)

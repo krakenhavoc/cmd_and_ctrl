@@ -318,6 +318,28 @@ type Config struct {
 	// #6696). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noedictengines`.
 	PriceEdictEngines bool
+	// CounterTeamPumps prices a counter at an opponent's team-pump spell
+	// (Overrun, Craterhoof Behemoth), cast by the active player before
+	// its attack, by what the pump adds to that player's swing at the
+	// bot: the added damage on the life curve, shared among the caster's
+	// opponents, or the whole loss and CrackBackDeath when the pumped
+	// swing kills the bot (counter_puts.go, #7203). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-pumpcountersflat`.
+	CounterTeamPumps bool
+	// CounterReanimations prices a counter at an opponent's spell with a
+	// declared reanimation (Dread Return, Reanimate) at no less than the
+	// body it returns, times the leader boost (counter_puts.go, #7203).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-pumpcountersflat`.
+	CounterReanimations bool
+	// SalvageDoomedOwn prices removal with a declared return (Pongify,
+	// Beast Within) at the bot's own permanent that an opponent's item
+	// on the stack already removes at the return alone: the permanent is
+	// lost either way, and resolving first leaves the bot the token and
+	// the opponent's spell without its target (net_removal.go, #7206).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosalvage`.
+	SalvageDoomedOwn bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -1921,6 +1943,14 @@ type Config struct {
 	// (enter_removal.go, #7040). Off (the baseline and the arena's
 	// `heuristic-noenterremoval`) it is left out, as before.
 	PriceEnterRemoval bool
+	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
+	// Fancies) the life the bot's own per-draw punishers take from each
+	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
+	// with DrawerLosesLife), at DamageToOpponent and LethalBonus for each
+	// seat it kills (symmetric_draw.go, #6724). Off (the baseline and the
+	// arena's `heuristic-blindpunishers`) Folio for X=1 into a seat on 1
+	// under the bot's Crawler priced as a gift and was passed.
+	PriceOwnDrawPunishers bool
 	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
 	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
 	// kills the bot no later than it kills every live opponent. Off (the
@@ -2251,6 +2281,23 @@ type Config struct {
 	// arena's `heuristic-wholesagas`, it is priced as a whole permanent,
 	// as before. On in DefaultConfig; off in BaselineConfig.
 	PriceSagaChapters bool
+	// PriceOpposingPayoffs adds to PriceOpposingYield an opposing
+	// permanent's creature-enter and cast payoff rows, which say what
+	// they pay but not how often (opposing_payoffs.go, #7211): Purphoros,
+	// God of the Forge's 2 damage to each opponent per creature, and
+	// Guttersnipe's per instant or sorcery. Off, the arena's
+	// `heuristic-nopayoffengines`, they are priced as the body, as before.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceOpposingPayoffs bool
+	// CommanderCapYield adds one turn of an opposing commander's declared
+	// engine yield (PriceOpposingYield's rows, PriceOpposingPayoffs's
+	// included) to #2679's cap on removal at it (net_removal.go,
+	// commander_engine.go, #7212): the cap is its tax and one turn of
+	// what it does, and for Purphoros, God of the Forge that turn is its
+	// damage, not its noncreature body. Off, the arena's
+	// `heuristic-commandercap`, the turn is its combat power alone, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	CommanderCapYield bool
 	// PriceUnpaidWard prices a trigger's pick of an opponent's permanent
 	// whose ward the bot cannot pay now (mana, life or a card) as no pick
 	// (ward_targets.go, #6896): ward counters the ability (CR 702.21a).
@@ -2327,6 +2374,20 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// CounterOfferBarsAttacks charges an opponent's counter offer whose
+	// rider bars the accepting player's attacks at that opponent (Orzhov
+	// Advokist, Noble Heritage) the attacks it gives up: one hit of each
+	// creature that could attack that seat, divided among the live
+	// opponents (counter_offer_bar.go, #7208). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-counteroffersfree`.
+	CounterOfferBarsAttacks bool
+	// GrantsNeedAnAttack prices a pump or evasion grant until end of turn
+	// only at the seats its creature can still attack once the grant is
+	// paid for: not a creature the grant's own {T} taps, not a seat the
+	// creature is barred from, not a seat whose attack tax the mana left
+	// cannot pay (grant_reach.go, #7209). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-grantsanywhere`.
+	GrantsNeedAnAttack bool
 	// PriceFreeFaceUp prices a free "you may turn a permanent you control
 	// face up" prompt (Zimone, Bustle, Ugin's Mastery) as the turn-face-up
 	// special action without its mana (free_face_up.go, #6764): every
@@ -3343,6 +3404,15 @@ type Config struct {
 	// kills is lost at its board value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockersathome`.
 	AttackKeepsBlockers bool
+	// AttackKeepsCastMana charges an attack with an untapped mana
+	// creature without vigilance the casts its mana pays for this turn
+	// (attack_cast_mana.go, #7191): what the bot's hand casts with the
+	// mana it can make now (and a land drop still to come) less what it
+	// casts with the attackers' mana gone. Llanowar Elves swung for 1
+	// and the Chromatic Lantern in hand lost its third mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-dorksattack`.
+	AttackKeepsCastMana bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -4106,6 +4176,8 @@ func DefaultConfig() Config {
 		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
+		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
+		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
 		PriceSymmetricDamage: true,
 		// #6658, #6719: an engine is priced with the board it grows.
@@ -4189,6 +4261,10 @@ func DefaultConfig() Config {
 		CombatDoomFreesAttackers: true,
 		// #6719: a Saga is worth the chapters it has left.
 		PriceSagaChapters: true,
+		// #7211: an opposing damage payoff, Purphoros, is an engine.
+		PriceOpposingPayoffs: true,
+		// #7212: an engine commander's cap counts a turn of its engine.
+		CommanderCapYield: true,
 		// #6896: no trigger at a ward it cannot pay.
 		PriceUnpaidWard: true,
 		// survive1: a ward's life paid when the removal it guards is
@@ -4211,7 +4287,9 @@ func DefaultConfig() Config {
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
-		PriceFreeChoiceValue: true,
+		PriceFreeChoiceValue:    true,
+		CounterOfferBarsAttacks: true,
+		GrantsNeedAnAttack:      true,
 		// #6764: a free turn face up is taken.
 		PriceFreeFaceUp: true,
 		// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
@@ -4382,6 +4460,12 @@ func DefaultConfig() Config {
 		KillGuardValue:    8.0,
 		// #6696: a counter at Grave Pact by the creatures it takes.
 		PriceEdictEngines: true,
+		// #7203: a counter at Overrun by the swing it makes, at Dread
+		// Return by the body it returns.
+		CounterTeamPumps:    true,
+		CounterReanimations: true,
+		// #7206: Pongify at its own creature the stack already takes.
+		SalvageDoomedOwn: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -4609,6 +4693,8 @@ func DefaultConfig() Config {
 		OwedJoinsKill:   true,
 		// #6608: an attacker is worth what it blocks next turn.
 		AttackKeepsBlockers: true,
+		// #7191: a mana creature's attack costs the casts its mana pays for.
+		AttackKeepsCastMana: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers: true,
 		// #6640: a swing wider than the defender's blockers.
@@ -4877,6 +4963,7 @@ func BaselineConfig() Config {
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
 	c.AttackKeepsBlockers = false
+	c.AttackKeepsCastMana = false
 	c.AttackPlaneswalkers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false
@@ -5077,6 +5164,7 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
+	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.PriceOpposingYield = false
@@ -5121,6 +5209,8 @@ func BaselineConfig() Config {
 	c.PriceCombatDoom = false
 	c.CombatDoomFreesAttackers = false
 	c.PriceSagaChapters = false
+	c.PriceOpposingPayoffs = false
+	c.CommanderCapYield = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
 	c.AttackUltimates = false
@@ -5133,6 +5223,8 @@ func BaselineConfig() Config {
 	c.PriceVictimDies = false
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
+	c.CounterOfferBarsAttacks = false
+	c.GrantsNeedAnAttack = false
 	c.PriceFreeFaceUp = false
 	c.PriceRedirectChoices = false
 	c.PricePlayFreePicks = false
@@ -5217,6 +5309,9 @@ func BaselineConfig() Config {
 	c.HoldAttackBounce = false
 	c.CounterGuardsKill = false
 	c.PriceEdictEngines = false
+	c.CounterTeamPumps = false
+	c.CounterReanimations = false
+	c.SalvageDoomedOwn = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
@@ -5437,6 +5532,9 @@ type state struct {
 	// each seat may be attacked by, from the moves (kill_tax.go, #7121).
 	// Nil outside such a window.
 	attackOffers map[string]map[string]bool
+	// grantPay is the cost of the activation whose picks are being
+	// priced (grant_reach.go). Nil outside that pricing.
+	grantPay *grantPay
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only

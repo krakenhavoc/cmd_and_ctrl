@@ -40,7 +40,50 @@ func (p *Policy) symmetricDrawValue(st *state, ps purposeSet, x int, self *proto
 		}
 		gifts[id] = &giftAmounts{draws: x}
 	}
-	return own + p.giftsValue(st, gifts, self)
+	return own + p.giftsValue(st, gifts, self) + p.ownPunisherDrain(st, x)
+}
+
+// ownPunisherDrain is Config.PriceOwnDrawPunishers (#6724): what an
+// each-player draw of x takes from the opponents through the bot's own
+// per-draw punishers, each opponent's lost life at DamageToOpponent and
+// LethalBonus for each seat it kills, as xDrainCastValue prices
+// Exsanguinate. A punisher is a row of the bot's that declares Fires
+// "opponent_draw" with DrawerLosesLife (Scrawling Crawler's 1, Nekusar's
+// 1, Sheoldred's 2), draw_punisher.go's declaration read from the other
+// side. Folio of Fancies for X=1 with Scrawling Crawler out makes the seat
+// on 1 draw and lose its last life; priced as a gift of a card to each
+// opponent, it was −0.60 and the bot passed (judged-ca6e3e44-1248-s0).
+func (p *Policy) ownPunisherDrain(st *state, x int) float64 {
+	if !p.cfg.PriceOwnDrawPunishers || x <= 0 || st.view == nil {
+		return 0
+	}
+	per := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me {
+			continue
+		}
+		for _, r := range c.AbilityRows {
+			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "opponent_draw" && r.Purpose.DrawerLosesLife > 0 {
+				per += r.Purpose.DrawerLosesLife
+			}
+		}
+	}
+	if per <= 0 {
+		return 0
+	}
+	loss := per * x
+	v := 0.0
+	for id, e := range st.evals {
+		if id == st.me || e == nil || e.Eliminated || e.CantLoseLife || e.Life <= 0 {
+			continue
+		}
+		v += p.cfg.DamageToOpponent * float64(min(loss, e.Life))
+		if loss >= e.Life {
+			v += p.cfg.LethalBonus
+		}
+	}
+	return v
 }
 
 // usableDrawRoom is drawRoom, with a hand of no maximum size capped at

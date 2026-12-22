@@ -519,6 +519,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				v -= k
 				reason += fmt.Sprintf(" (needed at home −%.2f)", k)
 			}
+			// #7191: the casts its mana pays for (attack_cast_mana.go).
+			if k := p.castManaCost(st, []*protocol.CardView{atk}); k > 0 {
+				v -= k
+				reason += fmt.Sprintf(" (its mana −%.2f)", k)
+			}
 		}
 		if best < 0 || v > bestVal {
 			best, bestVal, bestReason = i, v, reason

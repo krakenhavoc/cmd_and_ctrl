@@ -572,11 +572,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
+		if !across && src != nil {
+			st.grantPay = grantPayOf(src, activatedRow(src, cp.AbilityIndex), cp.XValue)
+		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			return rowHarmful(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
+		st.grantPay = nil
 		targetV += benefitV + tapV + pmV
 		if pmPriced {
 			targetsPriced = true
