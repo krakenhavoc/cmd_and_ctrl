@@ -4050,7 +4050,9 @@ which is none, and the bot passed it in every window.
 With `Config.PriceDrawPunishers` (`draw_punisher.go`, #6920), each card a
 move draws for the bot costs the life its opponents' declared per-draw
 punishers make it lose: every `opponent_draw` row with `drawer_loses_life`
-on an opponent's permanent (Sheoldred, the Apocalypse's 2, #6626), at the
+on an opponent's permanent (Sheoldred, the Apocalypse's 2, #6626), and the
+damage of one that hits any target (Orcish Bowmasters' 1, which its
+controller may aim at the seat that drew), at the
 bot's life price (`LifeCostValue`). It is charged on a draw spell or row
 (`drawsValue`: Pull from Tomorrow's X, Divination, Read the Bones) and on a
 payoff row's draw (`landfallRowValue`: Tatyova's landfall card), and a

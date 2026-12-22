@@ -31,7 +31,14 @@ import (
 //
 // Only the first completed draw of an opponent's own draw step is
 // exempt; replaced draws leave that exemption available.
+//
+// The row declares `Fires: FiresOpponentDraw` beside its 1 damage
+// (#6920, owner decision 2026-12-22): a bot about to draw charges the
+// ping to its own life, the worst of the targets its controller can
+// pick.
 func init() {
+	shot := effects.ForTargets(effects.DamageToTarget(0, 1))
+	shot.Fires = game.FiresOpponentDraw
 	effects.Register(effects.Spec{
 		OracleID:        "ea5103f5-27e0-4eb1-902c-7f34652d6bf3",
 		Name:            "Orcish Bowmasters",
@@ -44,7 +51,7 @@ func init() {
 					orcishBowmastersFires,
 					"Orcish Bowmasters — 1 damage to any target, then amass Orcs 1",
 					orcishBowmastersShoot),
-				effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 1))),
+				effects.TargetAny()), shot),
 		},
 	})
 }

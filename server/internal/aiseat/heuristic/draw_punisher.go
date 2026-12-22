@@ -42,8 +42,16 @@ func (st *state) drawPunishWithout(cfg Config, skip string) int {
 			continue
 		}
 		for _, r := range c.AbilityRows {
-			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "opponent_draw" && r.Purpose.DrawerLosesLife > 0 {
-				n += r.Purpose.DrawerLosesLife
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "opponent_draw" {
+				continue
+			}
+			n += max(r.Purpose.DrawerLosesLife, 0)
+			// Orcish Bowmasters: 1 damage to any target for each draw. Its
+			// controller may aim it at the seat that drew.
+			if r.Purpose.Targets != nil {
+				for _, t := range *r.Purpose.Targets {
+					n += max(t.Damage, 0)
+				}
 			}
 		}
 	}
