@@ -8,10 +8,13 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 )
 
-// TestBlocks7140Positions pins #7140 on its two hand-built positions:
-// Veyran, not Kessig, chumps Adeline so the 1/3s hold the Humans, and
-// the Wurm and a Soldier token, not Trostani, take The Lord of Pain
-// (Config.BlockSpendsCheapest). Each is missed with the switch off.
+// TestBlocks7140Positions pins #7140's positions, each missed with its
+// switch off. Veyran, not Kessig, chumps Adeline so the 1/3s hold the
+// Humans, and the Wurm and a Soldier token, not Trostani, take The Lord
+// of Pain (Config.BlockSpendsCheapest); a clamped blocker's death draws,
+// into Fate Unraveler or not (BlockReadsClampDeaths); Wurmcoil Engine
+// dies into two Wurms (BlockPricesDeathTokens); and Supreme Verdict takes
+// the Rabbits next turn (BlockBeforeOwnSweep).
 func TestBlocks7140Positions(t *testing.T) {
 	all, err := Load(strengthDir)
 	if err != nil {
@@ -20,6 +23,11 @@ func TestBlocks7140Positions(t *testing.T) {
 	off := map[string]func(*heuristic.Config){
 		"blocks2-spend-adeline-s0":     func(c *heuristic.Config) { c.BlockSpendsCheapest = false },
 		"blocks2-spend-menace-pair-s0": func(c *heuristic.Config) { c.BlockSpendsCheapest = false },
+		"blocks1-spend-stormtamer-s0":  func(c *heuristic.Config) { c.BlockReadsClampDeaths = false },
+		"judged-7e2e82a8-2457-s0":      func(c *heuristic.Config) { c.BlockReadsClampDeaths = false },
+		"judged-d4e01848-1784-s1":      func(c *heuristic.Config) { c.BlockReadsClampDeaths = false },
+		"judged-94c1385b-2824-s1":      func(c *heuristic.Config) { c.BlockPricesDeathTokens = false },
+		"judged-42ac4ba2-2171-s3":      func(c *heuristic.Config) { c.BlockBeforeOwnSweep = false },
 	}
 	var positions []Position
 	for _, p := range all {
@@ -28,7 +36,7 @@ func TestBlocks7140Positions(t *testing.T) {
 		}
 	}
 	if len(positions) != len(off) {
-		t.Fatalf("found %d of the %d #7142 positions in %s", len(positions), len(off), strengthDir)
+		t.Fatalf("found %d of the %d #7140 positions in %s", len(positions), len(off), strengthDir)
 	}
 	cur, err := tiers.New(tiers.Heuristic, tiers.Options{})
 	if err != nil {

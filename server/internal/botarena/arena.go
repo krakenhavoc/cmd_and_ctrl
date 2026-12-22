@@ -2024,6 +2024,33 @@ const VariantWalkerShareOnly = "walkershareonly"
 // WalkerShareOnlyContestant is an arena name only.
 const WalkerShareOnlyContestant = string(tiers.Heuristic) + "-" + VariantWalkerShareOnly
 
+// VariantDeathTokensFree is today's heuristic with a block that kills an
+// attacker paid in full, whatever tokens its death makes, as before #7140
+// (Config.BlockPricesDeathTokens false), seated as
+// `heuristic-deathtokensfree`.
+const VariantDeathTokensFree = "deathtokensfree"
+
+// DeathTokensFreeContestant is an arena name only.
+const DeathTokensFreeContestant = string(tiers.Heuristic) + "-" + VariantDeathTokensFree
+
+// VariantClampDeathBlind is today's heuristic with a block that ignores
+// the cards a clamped blocker's death draws, as before #7140
+// (Config.BlockReadsClampDeaths false), seated as
+// `heuristic-clampdeathblind`.
+const VariantClampDeathBlind = "clampdeathblind"
+
+// ClampDeathBlindContestant is an arena name only.
+const ClampDeathBlindContestant = string(tiers.Heuristic) + "-" + VariantClampDeathBlind
+
+// VariantBlockSweepBlind is today's heuristic with a block that ignores
+// the sweeper it will cast next turn, as before #7140
+// (Config.BlockBeforeOwnSweep false), seated as
+// `heuristic-blocksweepblind`.
+const VariantBlockSweepBlind = "blocksweepblind"
+
+// BlockSweepBlindContestant is an arena name only.
+const BlockSweepBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockSweepBlind
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -3848,6 +3875,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUnusedRows}, nil
 	case WalkerShareOnlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerShareOnly}, nil
+	case DeathTokensFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeathTokensFree}, nil
+	case ClampDeathBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampDeathBlind}, nil
+	case BlockSweepBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockSweepBlind}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4707,6 +4740,12 @@ func knownVariant(v string) bool {
 	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm:
 		return true
 	case VariantWalkerShareOnly:
+		return true
+	case VariantDeathTokensFree:
+		return true
+	case VariantClampDeathBlind:
+		return true
+	case VariantBlockSweepBlind:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6670,6 +6709,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantWalkerShareOnly:
 		h := heuristic.DefaultConfig()
 		h.BlockKeepsWalkerAlive = false
+		opt.Heuristic = &h
+	case VariantDeathTokensFree:
+		h := heuristic.DefaultConfig()
+		h.BlockPricesDeathTokens = false
+		opt.Heuristic = &h
+	case VariantClampDeathBlind:
+		h := heuristic.DefaultConfig()
+		h.BlockReadsClampDeaths = false
+		opt.Heuristic = &h
+	case VariantBlockSweepBlind:
+		h := heuristic.DefaultConfig()
+		h.BlockBeforeOwnSweep = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

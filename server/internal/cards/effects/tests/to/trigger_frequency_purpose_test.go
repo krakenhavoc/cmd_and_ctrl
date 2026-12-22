@@ -50,6 +50,9 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
+		// #7140: the damage a clamped blocker's draws take.
+		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
+		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		// #6659: a Human for each opponent, each time its controller attacks.
 		{"38515f89-348b-4cf3-b7bd-1f6fe4ce2fba", "Adeline, Resplendent Cathar", []game.Purpose{
 			{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true},

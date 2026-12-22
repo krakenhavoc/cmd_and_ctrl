@@ -509,6 +509,22 @@ type Config struct {
 	// #7139). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-walkershareonly`.
 	BlockKeepsWalkerAlive bool
+	// BlockPricesDeathTokens takes the creature tokens an attacker's own dies
+	// trigger makes off what a block gains by killing it (Wurmcoil Engine's
+	// two 3/3 Wurms) (block_kill_tokens.go, #7140). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-deathtokensfree`.
+	BlockPricesDeathTokens bool
+	// BlockReadsClampDeaths counts the cards a clamped blocker's death draws
+	// (Skullclamp), and the life opposing draw punishers take for them out of
+	// what the combat leaves (block_clamp_deaths.go, #7140). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-clampdeathblind`.
+	BlockReadsClampDeaths bool
+	// BlockBeforeOwnSweep discounts, in a block, the creatures a sweeper in
+	// the bot's hand takes on its next turn, both the blocker it spends and
+	// the attacker it kills (block_own_sweep.go, #7140). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-blocksweepblind`.
+	BlockBeforeOwnSweep bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4425,6 +4441,12 @@ func DefaultConfig() Config {
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
+		// #7140: an attacker that dies into tokens is worth less to kill.
+		BlockPricesDeathTokens: true,
+		// #7140: a clamped blocker's death draws, into the opponents' punishers.
+		BlockReadsClampDeaths: true,
+		// #7140: bodies my sweeper takes next turn are nearly spent already.
+		BlockBeforeOwnSweep: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5224,6 +5246,9 @@ func BaselineConfig() Config {
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
 	c.BlockKeepsWalkerAlive = false
+	c.BlockPricesDeathTokens = false
+	c.BlockReadsClampDeaths = false
+	c.BlockBeforeOwnSweep = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
@@ -5430,8 +5455,11 @@ type state struct {
 	// does inside Evaluate (#727).
 	attach attachIndex
 
-	seat         *protocol.PlayerView
-	myEval       *SeatEval
+	seat   *protocol.PlayerView
+	myEval *SeatEval
+	// blockSweep is the sweeps of the sweeper the bot casts on its next
+	// turn, set while it declares blocks (block_own_sweep.go).
+	blockSweep   []protocol.SweepView
 	myMana       int
 	turn         int
 	step         string

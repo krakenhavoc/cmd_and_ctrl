@@ -37,8 +37,9 @@ import (
 // pairBlockValue is the best score of blocking atk with first and one
 // partner that together kill it, and that partner; nil when no pair
 // kills. saved prices the damage a block saves, and alt what a partner's
-// best block of another attacker is worth.
-func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *protocol.CardView, saved func(int) float64, alt func(*protocol.CardView) float64) (float64, *protocol.CardView) {
+// best block of another attacker is worth, and clamp what the clamps on
+// the pair's dead pay (block_clamp_deaths.go).
+func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *protocol.CardView, saved func(int) float64, alt func(*protocol.CardView) float64, clamp func([]*protocol.CardView) float64) (float64, *protocol.CardView) {
 	if gangKills(atk, []*protocol.CardView{first}) {
 		return 0, nil
 	}
@@ -61,7 +62,7 @@ func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *proto
 		if gangKills(atk, []*protocol.CardView{q}) || !gangKills(atk, pair) {
 			continue
 		}
-		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk) - p.blockLossValue(st, atk, pair) - alt(q)
+		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk) - p.blockLossValue(st, atk, pair) - alt(q) + clamp(pair)
 		if p.cfg.BlockDeathGrowth {
 			v -= p.deathGrowthCost(st, blockDeaths(st, atk, nil, pair, nil))
 		}

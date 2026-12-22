@@ -1190,6 +1190,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			set = b
 		}
 	}
+	// #7140 (Config.BlockBeforeOwnSweep): bodies my sweeper takes next.
+	if !desperate && !nextLethal {
+		st.blockSweep = p.ownNextSweep(st)
+	}
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
 	var cands []blockCand
@@ -1326,6 +1330,27 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if p.cfg.BlockDeathGrowth && !desperate && !nextLethal {
 				v -= p.deathGrowthCost(st, blockDeaths(st, atk, have, gang, kept))
 			}
+			// #7140 (Config.BlockReadsClampDeaths): the clamp on a creature
+			// this block loses, and what its draws cost.
+			clamp := func(have, gang, kept []*protocol.CardView) float64 {
+				if fogCovers {
+					return 0
+				}
+				before := p.blockLosses(st, atk, have)
+				var dying []*protocol.CardView
+				for _, c := range p.blockLosses(st, atk, gang) {
+					if !containsCard(before, c) && !containsCard(kept, c) {
+						dying = append(dying, c)
+					}
+				}
+				var killed *protocol.CardView
+				if gangKills(atk, gang) {
+					killed = atk
+				}
+				left := life - through + max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang), 0)
+				return p.clampDeathValue(st, dying, killed, left)
+			}
+			v += clamp(have, gang, kept)
 			// #7140 (Config.BlockSpendsCheapest): a chump by a creature
 			// that would stop other damage and live.
 			if bandSaved == 0 {
@@ -1364,7 +1389,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 						}
 					}
 					return alt
-				})
+				}, func(pair []*protocol.CardView) float64 { return clamp(nil, pair, nil) })
 				if partner != nil && pv > v {
 					v = pv
 					reason = "double block to kill, with " + partner.Name
