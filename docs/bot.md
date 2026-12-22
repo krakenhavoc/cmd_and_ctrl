@@ -807,6 +807,21 @@ of its own purpose and each alternative cost's declared purpose, the
 overload's one-sided bounce sweep for the Rift. `BaselineConfig()` turns it
 off; `heuristic-fuelprintedonly` seats today's heuristic without it.
 
+**A this-turn impulse pick takes what the bot can play** (#7294,
+`ImpulsePickPlayable`, `impulse_pick.go`). Florian, Voldaren Scion's "exile
+one of those cards (you may play it this turn)" picks from cards still in the
+library, so it took `valueTakenFromLibrary`'s tutor price and exiled the
+dearest card in the look: Demon of Fate's Design with two mana up and Sol Ring
+in the look, The Lord of Pain with every source tapped and a land drop left
+(#3615's judged29). A pick whose card may be played this turn only now prices
+a card the bot cannot play before the turn ends at a twentieth of that price:
+a land outside its own main phase or with no land drop left, a sorcery-speed
+card outside its own main phase, or a spell whose mana value (X as 0) is more
+than its untapped mana and pool. Colours and cost reductions are not read.
+A grant until the end of the next turn (Tectonic Giant) and Expressive
+Iteration's bottom pick keep the tutor price. `BaselineConfig()` turns it
+off; `heuristic-impulseflat` seats today's heuristic without it.
+
 **A threaten is worth its attack** (#7025, #7118, `PriceThreatens`,
 `threaten.go`). "Gain control of target creature until end of turn. Untap it.
 It gains haste" was priced as removal of its pick, so Coercive Recruiter took

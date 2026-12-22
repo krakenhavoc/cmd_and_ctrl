@@ -11692,3 +11692,101 @@ group-hug and dsc-miracle-worker; and mono-blue-artifacts (Rogue's
 Passage), blc-family-matters, otc-most-wanted and group-hug. The games
 cannot tell the switch apart; it is kept for the wasted grants it removes.
 The three `grant_reach_test.go` positions fail with it off.
+
+## Judged positions, judged29 (#3615, S75)
+
+judged28's method on develop `47c6ad6ab` (roll-up 35) alone. 240
+all-heuristic four-seat games on 20 new lineups shaped like judged28's (ten
+of two curated or wide decks and two precons from different sets, five of
+three and one, five of one and three), drawn with Python's
+`random.Random(420000)` and checked against the 356 lineups listed on #3615
+and #6980. Table *t* (1–20) played 12 games at seeds 420000 + 100·*t* + *g*,
+*g* = 0–11 (`--rotate --lockstep --block-grace 0`, turn budget 60,
+escalated decision logs, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened to their front face and its
+art-series rows dropped). No earlier round used these seeds. 0 stalls, 0
+draws, median game 12 rounds.
+
+The sample is judged28's: windows with two or more distinct non-mana moves
+and no two moves sharing a label, ×4 for a seat that lost, ×3 for rounds
+4–10, ×1.5 for three or more non-mana moves, at most one window per game
+and kind, and a quota per table of 5 target, 3 activate, 2 cast, 2 block, 2
+attack, 1 pass/hold, 1 choice and, on odd tables, 1 land drop (each table
+sampled with `random.Random(420022 + t)`). London mulligan bottoms, trigger
+orders and commander returns are left out. That is 330 windows, 292 from
+seats that lost. Ten blind passes judged the sheets (judged26's sheet), two
+tables each. Two second reviews re-derived the 24 clear windows the bot got
+wrong, with its move shown and the log of the rest of the turn: 18 kept, 3
+arguable, 3 where the judge was wrong (a Cultivate whose second land went to
+hand and was played next turn, a commander's tax missed, and a Treasure the
+bot still got). For a kept miss the accepted moves are the judge's and the
+reviewer's together. `suite run` reproduced the in-game pick on 304 of the
+305 windows it accepts (the other 25 accept every move); the one it does not
+is a pass/hold window that is not a miss.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees | judged28 misses | judged27 misses | judged26 misses | judged25 misses |
+|---|---:|---|---:|---|---:|---:|---:|---:|
+| cast | 40 (24, 0) | 39 (98%, 87–100) | 1 (2%) | 27 (68%) | 10% | 2% | 15% | 5% |
+| activate | 60 (23, 1) | 59 (98%, 91–100) | 1 (2%) | 51 (85%) | 5% | 15% | 10% | 2% |
+| target | 100 (32, 5) | 90 (90%, 83–94) | 10 (10%) | 68 (68%) | 6% | 16% | 5% | 5% |
+| block | 40 (15, 5) | 37 (92%, 80–97) | 3 (8%) | 38 (95%) | 5% | 12% | 5% | 8% |
+| attack | 40 (24, 1) | 39 (98%, 87–100) | 1 (2%) | 35 (88%) | 10% | 5% | 2% | 2% |
+| pass / hold | 20 (4, 1) | 19 (95%, 76–99) | 1 (5%) | 17 (85%) | 0% | 0% | 10% | 0% |
+| choice | 20 (2, 6) | 20 (100%, 84–100) | 0 (0%) | 19 (95%) | 10% | 0% | 0% | 10% |
+| land | 10 (5, 0) | 9 (90%, 60–98) | 1 (10%) | 7 (70%) | 0% | 10% | 0% | 0% |
+| **all** | **330 (129, 19)** | **312 (95%, 92–97)** | **18 (5.5%, 3–8)** | **262 (79%)** | 6.4% (4–10) | 10.3% (7–14) | 6.7% (4–10) | 4.2% (3–7) |
+
+The arguable count holds the 126 windows the blind passes called arguable
+and the 3 clear ones the review set aside. The overall rate, 5.5% (3–8), is
+inside judged28's 6.4% (4–10), judged26's 6.7% (4–10) and judged25's 4.2%
+(3–7), and below judged27's 10.3% (7–14); every interval since judged20
+overlaps it. Target picks (10%) carry ten of the 18 misses. Cast, activate
+and attack fell to one miss each. The pin agrees on 79% of windows, so
+today's lead is 50 windows; 14 of the 18 misses are shared with the pin.
+Three miss classes are new: #7294 (Florian's this-turn impulse pick, two
+windows, fixed below), #7295 (a power/toughness switch on the bot's own
+creatures, fixed below) and #7296 (a Walking Ballista ping that would kill a
+1-loyalty commander planeswalker). The other misses are windows on #6724
+(2), #7141 (2), #7241, #7242 and #6765, and seven single windows on #3615:
+a vigilant Nelly Borca kept home, Clavileño's death grant on Timothar over
+the Viscera Seer that dies at will, Kynaios's land drop over its card, a
+surplus blocker, Winter putting a land over a planeswalker, a Currency
+Converter activation answered with nothing, and a Benthic Anomaly copy of a
+legend it already controls.
+
+**In the suite.** 41 more `judged` positions, tagged by kind with a third
+tag for the reviewer's cause, `pin-miss` or `agree`: the 18 misses, with the
+bot's move as a reject (each has a `known-misses.txt` line until a fix below
+removes it), the 15 clear windows only the pin misses, and one agreement
+per kind. The whole suite is 1559 positions: on develop `543f0a039` (after
+#7271), today's heuristic passes 1344 and the pin 558.
+
+### A this-turn impulse pick takes what the bot can play (#7294)
+
+`Config.ImpulsePickPlayable` (`impulse_pick.go`) prices a library pick whose
+named card may be played this turn only (Florian, Voldaren Scion's "exile
+one of those cards (you may play it this turn)") by whether the bot can play
+it before the turn ends. A card it cannot play (a land outside its own main
+phase or with no land drop left, a sorcery-speed card outside its own main
+phase, a spell whose mana value is more than its untapped mana and pool)
+keeps a twentieth of the tutor price, as a tiebreak. Off, as the arena's
+`heuristic-impulseflat`, the pick took `valueTakenFromLibrary`'s tutor
+price: Florian exiled Demon of Fate's Design with two mana up and Sol Ring in
+the look (`judged-5ae88e3b-1762-s2`), and The Lord of Pain with every source
+tapped and a land drop left (`judged-d088ae78-1632-s0`). With it both windows
+pass and leave `known-misses.txt`, and no other position changes: 1346 of
+1559. `TestFlorianExilesSolRingWithTwoManaUp` and
+`TestFlorianExilesALandWithEverythingTapped` pin the windows with the switch
+on and off, and `TestImpulseWordingIsThisTurnOnly` keeps a next-turn grant
+and Expressive Iteration's bottom pick on the tutor price.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-impulseflat`, two tables with dsc-endless-punishment (Florian): with lcc-blood-rites, otc-most-wanted and jund-landfall; with mono-red-aggro, mkc-deadly-disguise and simic-ramp; both seatings, rotated, on develop `47c6ad6ab` | 423000–423011, 423100–423111 | 48 | 25 / 23, 52.1% (38.3–65.5), Elo +14; pairs 1 / 0 / 23 split |
+| `boteval strength --tables precon` against the pin, with the change | 425600–425603 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 10 / 4 / 10 split |
+| the same deals without it (`--current heuristic-impulseflat`) | 425600–425603 | 48 | identical: every game the same winner on the same turn |
+
+The games cannot tell the fix from noise: Florian's trigger fires only in a
+postcombat main after damage, on one precon. The change is kept because it
+removes a clearly wrong decision with no regression in the suite or the
+games.
