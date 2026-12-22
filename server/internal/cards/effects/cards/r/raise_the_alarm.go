@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5b2364d7-a811-4595-a1b4-224c70555ffa",
 		Name:         "Raise the Alarm",
-		Purpose:      game.Purpose{Tokens: 2, Answers: game.AnswerMakesBlocker}, // #4734: creature tokens at instant speed
+		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1, Answers: game.AnswerMakesBlocker}, // #4734: creature tokens at instant speed
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{

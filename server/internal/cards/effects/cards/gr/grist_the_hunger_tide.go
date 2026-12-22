@@ -65,7 +65,7 @@ func init() {
 			{
 				Label:   "+1: Create a 1/1 black and green Insect creature token, then mill a card. If an Insect card was milled this way, put a loyalty counter on Grist and repeat this process.",
 				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Tokens: 1},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return gristProcess(effects.NewContext(g, item))
 				},

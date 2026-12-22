@@ -47,7 +47,7 @@ func init() {
 			{
 				Label:   "+1: Create a 2/2 black Zombie creature token. Mill two cards.",
 				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Tokens: 1},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect: effects.Do(
 					// The mill waits for a prompt the token's creation asks (CR 608.2c, #4155).
 					effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1},

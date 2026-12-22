@@ -31,7 +31,7 @@ func init() {
 			Label:        "{T}, Pay six {E}: Create a 6/12 colorless Construct artifact creature token with trample. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.TapCost(), effects.PayEnergy(6)),
 			SorcerySpeed: true,
-			Purpose:      game.Purpose{Tokens: 1},
+			Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 6, CreatureTokenToughness: 12, CreatureTokenKeywords: "trample"},
 			Effect:       effects.Do(effects.CreateToken{N: 1, Template: effects.TokenCard("6/12 colorless Construct artifact with trample")}),
 		}},
 	})

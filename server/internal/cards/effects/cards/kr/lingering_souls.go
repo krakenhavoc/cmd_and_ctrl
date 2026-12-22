@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "0b8c3337-04dd-4798-8203-6d8b8cfb936b",
 		Name:             "Lingering Souls",
-		Purpose:          game.Purpose{Tokens: 2},
+		Purpose:          game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{B}")},
