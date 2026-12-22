@@ -2378,6 +2378,15 @@ const VariantNoEnterRemoval = "noenterremoval"
 // NoEnterRemovalContestant is an arena name only.
 const NoEnterRemovalContestant = string(tiers.Heuristic) + "-" + VariantNoEnterRemoval
 
+// VariantBlindPunishers prices an each-player draw (Folio of Fancies)
+// without the life the bot's own per-draw punishers (Scrawling Crawler)
+// take from the opponents, as before #6724's
+// Config.PriceOwnDrawPunishers, seated as `heuristic-blindpunishers`.
+const VariantBlindPunishers = "blindpunishers"
+
+// BlindPunishersContestant is an arena name only.
+const BlindPunishersContestant = string(tiers.Heuristic) + "-" + VariantBlindPunishers
+
 // VariantFreeDamage is today's heuristic casting a symmetric upkeep
 // damage engine as before #6793 (Config.PriceSymmetricDamage false),
 // seated as `heuristic-freedamage`.
@@ -3888,6 +3897,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeBeforeHold}, nil
 	case NoEnterRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnterRemoval}, nil
+	case BlindPunishersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindPunishers}, nil
 	case NoActivatedPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoActivatedPumps}, nil
 	case FlatClassLevelsContestant:
@@ -4545,6 +4556,8 @@ func knownVariant(v string) bool {
 	case VariantNoFreeBeforeHold:
 		return true
 	case VariantNoEnterRemoval:
+		return true
+	case VariantBlindPunishers:
 		return true
 	case VariantNoActivatedPumps:
 		return true
@@ -6142,6 +6155,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEnterRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceEnterRemoval = false
+		opt.Heuristic = &h
+	case VariantBlindPunishers:
+		h := heuristic.DefaultConfig()
+		h.PriceOwnDrawPunishers = false
 		opt.Heuristic = &h
 	case VariantNoActivatedPumps:
 		h := heuristic.DefaultConfig()

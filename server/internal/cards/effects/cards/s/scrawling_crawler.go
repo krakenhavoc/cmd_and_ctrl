@@ -44,6 +44,10 @@ func init() {
 					return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 				},
 				Key: "Scrawling Crawler — that player loses 1 life",
+				// #6724: each card an opponent draws costs them 1 life
+				// (draw_punisher.go reads it for the drawer; Folio of
+				// Fancies' each-player draw reads it as a drain).
+				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Scrawling Crawler — that player loses 1 life")
 					item.Params.Player = ev.Actor

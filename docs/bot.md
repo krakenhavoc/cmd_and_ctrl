@@ -2318,6 +2318,23 @@ the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
 flat (`judged-51f47ea7-3285-s1` stays a known miss).
 
+**An each-player draw under the bot's own draw punisher** (#6724,
+`Config.PriceOwnDrawPunishers`, on, `symmetric_draw.go`). Scrawling
+Crawler's "Whenever an opponent draws a card, that player loses 1 life"
+now declares `fires: opponent_draw` with `drawer_loses_life: 1`, as
+Sheoldred's and Nekusar's rows do, so an opponent's heuristic charges its
+own draws under the bot's Crawler (#6920). From the bot's side, an
+each-player draw of X now also adds what its own punishers take: X times
+their life at each live opponent, at `DamageToOpponent` a point, and
+`LethalBonus` for each seat it kills, as `xDrainCastValue` prices
+Exsanguinate. Folio of Fancies for X=1 with the Crawler out kills a seat
+on 1; priced as a gift of a card to each opponent it was −0.60, and the
+bot passed (`judged-ca6e3e44-1248-s0`, whose frozen view now carries the
+Crawler's declaration, as #6655's and #6696's refreshes did; it leaves
+`known-misses.txt`).
+`BaselineConfig()` turns it off; `heuristic-blindpunishers` seats today's
+heuristic without it.
+
 ### Hydroid Krasis's half-X draw (#7138, S75)
 
 Hydroid Krasis's cast trigger ("you gain half X life and draw half X

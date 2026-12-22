@@ -1866,6 +1866,14 @@ type Config struct {
 	// (enter_removal.go, #7040). Off (the baseline and the arena's
 	// `heuristic-noenterremoval`) it is left out, as before.
 	PriceEnterRemoval bool
+	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
+	// Fancies) the life the bot's own per-draw punishers take from each
+	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
+	// with DrawerLosesLife), at DamageToOpponent and LethalBonus for each
+	// seat it kills (symmetric_draw.go, #6724). Off (the baseline and the
+	// arena's `heuristic-blindpunishers`) Folio for X=1 into a seat on 1
+	// under the bot's Crawler priced as a gift and was passed.
+	PriceOwnDrawPunishers bool
 	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
 	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
 	// kills the bot no later than it kills every live opponent. Off (the
@@ -4057,6 +4065,8 @@ func DefaultConfig() Config {
 		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
+		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
+		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
 		PriceSymmetricDamage: true,
 		// #6658, #6719: an engine is priced with the board it grows.
@@ -5008,6 +5018,7 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
+	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.PriceOpposingYield = false
