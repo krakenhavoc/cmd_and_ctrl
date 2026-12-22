@@ -497,6 +497,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 				reason += why
 			}
 		}
+		// #7225 (Config.AttackForCrown): the monarch or the initiative
+		// this attacker takes from its holder (crown_combat.go).
+		if !push[ap.Target] {
+			if cv, why := p.crownAttackValue(st, atk, ap.Target); cv > 0 {
+				v += cv
+				reason += why
+			}
+		}
 		// #6795: an attack that bounces off a blocker, priced by its
 		// attack triggers and, vigilant, by its lack of downside
 		// (attack_bounce_off.go).
@@ -1289,6 +1297,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason += " against poison"
 				}
 			}
+			// #7226 (Config.BlockForCrown): the monarch or the initiative
+			// a block keeps (crown_combat.go).
+			crown := p.crownBlockValue(st, incoming, atk, have, gang)
+			if crown > 0 {
+				v += crown
+				reason += ", keeps the crown"
+			}
 			// #7142 (Config.BlockSpareKill): a kill with no damage to
 			// spare made safe against a pump or a draw.
 			if sk := p.spareKillValue(st, atk, have, gang); sk > 0 {
@@ -1336,7 +1351,11 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			}
 			// #6797 (Config.BlockTradeCosts): a card traded at a
 			// comfortable total, and a blocker a pump would kill.
-			v -= p.cardTradeCost(st, atk, gang, have, desperate, kept...)
+			// A block that keeps the crown spends its card for a card, not
+			// for life the bot does not need (#7226).
+			if crown == 0 {
+				v -= p.cardTradeCost(st, atk, gang, have, desperate, kept...)
+			}
 			v -= p.trickRisk(st, atk, gang, adding, desperate)
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.

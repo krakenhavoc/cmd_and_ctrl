@@ -2586,6 +2586,23 @@ const VariantBlockSpendsAny = "blockspendsany"
 // BlockSpendsAnyContestant is an arena name only.
 const BlockSpendsAnyContestant = string(tiers.Heuristic) + "-" + VariantBlockSpendsAny
 
+// VariantNoCrownAttack is today's heuristic pricing an attack at the
+// monarch or the initiative's holder by its damage only
+// (Config.AttackForCrown false), seated as `heuristic-nocrownattack`
+// (#7225).
+const VariantNoCrownAttack = "nocrownattack"
+
+// NoCrownAttackContestant is an arena name only.
+const NoCrownAttackContestant = string(tiers.Heuristic) + "-" + VariantNoCrownAttack
+
+// VariantNoCrownBlock is today's heuristic blocking as if it held no
+// monarch or initiative (Config.BlockForCrown false), seated as
+// `heuristic-nocrownblock` (#7226).
+const VariantNoCrownBlock = "nocrownblock"
+
+// NoCrownBlockContestant is an arena name only.
+const NoCrownBlockContestant = string(tiers.Heuristic) + "-" + VariantNoCrownBlock
+
 // VariantNoCombatGrants is today's heuristic pricing a protection grant
 // only against the stack, as before #6637 (Config.GrantCombatSaves
 // false), seated as `heuristic-nocombatgrants`.
@@ -3108,6 +3125,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-blockonehit` (#3615 blocks1) is one too.
 // `heuristic-blockignorespoison` and `heuristic-blockexactkills` (#7142) are too.
 // `heuristic-blockspendsany` (#7140) is one too.
+// `heuristic-nocrownattack` (#7225) and `heuristic-nocrownblock` (#7226) are too.
 // `heuristic-nocombatgrants` (#6637) is one too.
 // `heuristic-noblockpick` (#6899) is one too.
 // `heuristic-notapkeep` (#6791) is one too.
@@ -3751,6 +3769,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockExactKills}, nil
 	case BlockSpendsAnyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockSpendsAny}, nil
+	case NoCrownAttackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrownAttack}, nil
+	case NoCrownBlockContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrownBlock}, nil
 	case NoCombatGrantsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatGrants}, nil
 	case NoBlockPickContestant:
@@ -4351,6 +4373,8 @@ func knownVariant(v string) bool {
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep, VariantNoHalvingHits, VariantChumpUnderFog, VariantBlockOneHit:
 		return true
 	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny:
+		return true
+	case VariantNoCrownAttack, VariantNoCrownBlock:
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines:
 		return true
@@ -6031,6 +6055,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockSpendsAny:
 		h := heuristic.DefaultConfig()
 		h.BlockSpendsCheapest = false
+		opt.Heuristic = &h
+	case VariantNoCrownAttack:
+		h := heuristic.DefaultConfig()
+		h.AttackForCrown = false
+		opt.Heuristic = &h
+	case VariantNoCrownBlock:
+		h := heuristic.DefaultConfig()
+		h.BlockForCrown = false
 		opt.Heuristic = &h
 	case VariantNoNextAttack:
 		h := heuristic.DefaultConfig()

@@ -8004,6 +8004,35 @@ declaration as a whole could lose more than it needed to.
 `BaselineConfig()` turns it off; `heuristic-blockspendsany` seats
 today's heuristic without it.
 
+### The monarch and the initiative in combat (#7225, #7226)
+
+Combat damage to the monarch makes the attacking player the monarch
+(CR 725.2), and combat damage to the player with the initiative takes
+it (CR 726.2). The heuristic read neither `GameView.monarch` nor
+`GameView.initiative`, so it sent an attacker that would connect on the
+crown holder at another open seat for the same damage, and as the
+holder it passed a block that would have kept the crown against a lone
+attacker. A crown is priced at `CrownCards` (2) cards in hand: the card
+it brings each turn, and the card the other side no longer gets
+(`crown_combat.go`).
+
+- **Attacking for it** (`AttackForCrown`). The attacker whose
+  declaration first makes the swing at the holder connect (no blocker
+  of the holder's can stop it, or the bot's attackers there outnumber
+  its blockers) is credited the holder's crowns. An attack a blocker can
+  stop, or a second attacker at a holder the swing already reaches,
+  earns nothing.
+- **Blocking to keep it** (`BlockForCrown`). A block that stops its
+  attacker's damage to the bot outright is credited the bot's crowns
+  when its other free creatures can stop every other attacker at it, a
+  trampler in full. When some attacker gets through anyway (more
+  attackers than blockers, trample over a chump) nothing is credited.
+  A block that keeps the crown is not charged `BlockCardTradeCost`:
+  that cost is for a card spent on life the bot does not need.
+
+`BaselineConfig()` turns both off; `heuristic-nocrownattack` and
+`heuristic-nocrownblock` seat today's heuristic without each.
+
 ### Combat priced by what combat does (#2675, #2690, #2676)
 
 Three fixes from the 2026-10-08 review games, each a knob that

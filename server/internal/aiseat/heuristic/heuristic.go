@@ -3421,6 +3421,23 @@ type Config struct {
 	// and live (block_spend.go, #7140). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockspendsany`.
 	BlockSpendsCheapest bool
+	// AttackForCrown credits an attack at the opponent holding the
+	// monarch or the initiative a card per crown when it makes the swing
+	// at the holder connect (crown_combat.go, #7225). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nocrownattack`.
+	AttackForCrown bool
+	// BlockForCrown credits a block that keeps the bot's monarch or
+	// initiative a card per crown, when its other creatures can stop
+	// every other attacker at it (crown_combat.go, #7226). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nocrownblock`.
+	BlockForCrown bool
+	// CrownCards is what one crown (the monarch or the initiative) is
+	// worth to the seat that keeps or takes it in combat, in cards in
+	// hand (Weights.Hand): the next card it brings, and the one the
+	// other side no longer gets (crown_combat.go, #7225, #7226).
+	CrownCards float64
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4402,6 +4419,10 @@ func DefaultConfig() Config {
 		BlockSpareKill:   true,
 		// #7140: the cheaper creature spent.
 		BlockSpendsCheapest: true,
+		// #7225, #7226: the monarch and the initiative in combat.
+		AttackForCrown: true,
+		BlockForCrown:  true,
+		CrownCards:     2,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -4629,6 +4650,8 @@ func BaselineConfig() Config {
 	c.BlockToxicPoison = false
 	c.BlockSpareKill = false
 	c.BlockSpendsCheapest = false
+	c.AttackForCrown = false
+	c.BlockForCrown = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
