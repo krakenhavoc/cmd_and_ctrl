@@ -70,6 +70,11 @@ func TestCurrencyConverterThirdAbilityMakesATreasureForALand(t *testing.T) {
 	if c == nil {
 		t.Fatalf("no choose-cards prompt from Currency Converter")
 	}
+	// #6764: the prompt says the pick makes a token, so the bot prices
+	// it as the Treasure or the Rogue rather than as a flat choice.
+	if c.ChooseDestination != game.ChooseGraveyardForToken {
+		t.Errorf("the prompt declares %q, want %q", c.ChooseDestination, game.ChooseGraveyardForToken)
+	}
 	if err := g.ResolveChooseCards(c.ID, me.ID, []uuid.UUID{pitched}); err != nil {
 		t.Fatalf("ResolveChooseCards: %v", err)
 	}

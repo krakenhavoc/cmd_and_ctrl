@@ -36,8 +36,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.AnotherCreatureDied, "Elenda, the Dusk Rose — put a +1/+1 counter on it",
+			// #7141: a death payoff that grows Elenda herself, on any
+			// player's creature but her own death, so a block prices the
+			// counter its deaths feed her.
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.AnotherCreatureDied, "Elenda, the Dusk Rose — put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, DeathPayoffOthersOnly: true, SourceCounters: 1}),
 			{
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

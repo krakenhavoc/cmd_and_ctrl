@@ -113,7 +113,9 @@ import (
 // A loss of half an opponent's life goes before a fixed loss that may
 // reach that opponent (#7232: Shredder, Shadow Master before Yuriko and
 // Massacre Wurm), and a sacrifice of tokens only feeds no graveyard
-// (#7233: Satya, Aetherflux Genius and Winter).
+// (#7233: Satya, Aetherflux Genius and Winter). A creature card returned
+// to the battlefield makes a creature (#7250: Valkyrie's Call before Sally
+// Pride's counters), and its "with a +1/+1 counter on it" reads none.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -366,7 +368,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// Graft's reminder, "(This land enters with a +1/+1 counter on
 	// it. …)", reads no counter as the trigger resolves (#7157).
 	if has("proliferate") || has("double the number of +1/+1 counters") || has("double its +1/+1 counters") ||
-		has("double the +1/+1 counters") || strings.Contains(withoutReminder(text), "with a +1/+1 counter") {
+		has("double the +1/+1 counters") || readsWithCounter(withoutReminder(text)) {
 		t.ReadsCounters = true
 	}
 	t.Proliferates = has("proliferate")
@@ -584,6 +586,14 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			strings.Contains(up, "turn up to ") || strings.Contains(up, "turn any number")) {
 		t.TurnsFaceUp = true
 	}
+	// #7250: a creature card returned to the battlefield (Valkyrie's
+	// Call's "return that card to the battlefield", a reanimation of
+	// "target creature card") is a new body, counted or pumped as a
+	// token is: Sally Pride's "+1/+1 counter on each creature you
+	// control" misses it when it resolves first.
+	if returnsCreatureCard(text, item.AbilityText) {
+		t.MakesCreatures = true
+	}
 	t.PutsPermanentCard = permanentCardPut.MatchString(text) || has("token that's a copy of") ||
 		has("tokens that are copies of")
 	t.ReadsDevotion = has("your devotion to")
@@ -745,6 +755,57 @@ var dyingCardExile = regexp.MustCompile(`\bdies, exile it(?: and\b|\.|$)`)
 // is not one; "return it" or "that card" (a blink) puts back what just
 // left, so it is not one either.
 var permanentCardPut = regexp.MustCompile(`\b(?:creature|permanent|artifact|enchantment|planeswalker|battle) cards?\b[^.;]*\b(?:on)?to the battlefield`)
+
+// returnToBattlefield is a "return …" clause that ends on the
+// battlefield, as far as its sentence goes.
+var returnToBattlefield = regexp.MustCompile(`\breturn [^.;]*?\bto the battlefield`)
+
+// returnsCreatureCard reports whether the effect text returns a creature
+// card to the battlefield (#7250): "return target creature card from
+// your graveyard to the battlefield", or "return that card" / "return it"
+// when the trigger's condition is a creature dying (Valkyrie's Call).
+// A permanent card, a land or "them" may not be a creature, and a return
+// to a hand is no return to the battlefield.
+func returnsCreatureCard(text, abilityText string) bool {
+	m := returnToBattlefield.FindString(text)
+	if m == "" {
+		return false
+	}
+	if strings.Contains(m, "creature card") {
+		return true
+	}
+	if !strings.Contains(m, "return that card ") && !strings.Contains(m, "return it ") {
+		return false
+	}
+	cond := strings.ToLower(abilityText)
+	if i := strings.Index(cond, " dies, "); i >= 0 {
+		cond = cond[:i]
+	} else {
+		return false
+	}
+	return strings.Contains(cond, "creature")
+}
+
+// readsWithCounter reports whether "with a +1/+1 counter" in text reads
+// counters ("each creature you control with a +1/+1 counter on it",
+// #6863) rather than putting one on a card it returns to the battlefield
+// ("return that card to the battlefield … with a +1/+1 counter on it",
+// and the stack label's "return it with a +1/+1 counter", #7250).
+func readsWithCounter(text string) bool {
+	const key = "with a +1/+1 counter"
+	for from := 0; ; {
+		i := strings.Index(text[from:], key)
+		if i < 0 {
+			return false
+		}
+		i += from
+		start := strings.LastIndex(text[:i], ".") + 1
+		if seg := text[start:i]; !strings.Contains(seg, "to the battlefield") && !strings.Contains(seg, "return ") {
+			return true
+		}
+		from = i + len(key)
+	}
+}
 
 // boostMissesPowerRead is whether a's counters or pump land only on its
 // own source and b reads only its own source's power, and the two

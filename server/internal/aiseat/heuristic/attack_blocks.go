@@ -105,6 +105,11 @@ func (p *Policy) deathRowValue(st *state, pp *protocol.PurposeView) float64 {
 	if pp.LifeGain > 0 && st.myEval != nil {
 		v += float64(pp.LifeGain) * st.w.MarginalLife(st.myEval.Life)
 	}
+	// #7141 (Config.BlockSourceGrowth): the counters it puts on its own
+	// source (Elenda).
+	if p.cfg.BlockSourceGrowth && pp.SourceCounters > 0 {
+		v += float64(pp.SourceCounters) * (st.w.Power + st.w.Toughness)
+	}
 	return v
 }
 

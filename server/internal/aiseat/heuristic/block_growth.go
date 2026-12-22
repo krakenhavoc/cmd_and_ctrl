@@ -28,6 +28,14 @@ import (
 // seat gains is charged through giftsValue: the opposition weights'
 // share of it, as a gift to that seat is.
 //
+// #7141 (Config.BlockSourceGrowth): a death_payoff row may grow its own
+// source rather than a team (SourceCounters: Elenda, the Dusk Rose's
+// counter for each other creature that dies). Each death it sees puts
+// those counters on the source, when the source survives the combat.
+// In blocks1's t13w07 (seed 142305, round 12) the bot's Evolution Sage
+// blocked a Soldier token whose death put two counters on Elenda under
+// Teysa, rather than kill the 1/1 Elenda and live.
+//
 // A chump the bot needs to live is not charged: when what gets through
 // leaves it at BlockChumpLife or less, or the next attack is lethal, a
 // counter on the attacking team matters less than surviving
@@ -52,7 +60,13 @@ func (p *Policy) deathGrowthCost(st *state, dying []*protocol.CardView) float64 
 		for i := range c.AbilityRows {
 			r := &c.AbilityRows[i]
 			pp := r.Purpose
-			if r.Kind != "triggered" || pp == nil || !pp.DeathPayoff || pp.TeamCounters <= 0 {
+			if r.Kind != "triggered" || pp == nil || !pp.DeathPayoff {
+				continue
+			}
+			// #7141 (Config.BlockSourceGrowth): a row that grows its own
+			// source (Elenda) instead of a team.
+			self := p.cfg.BlockSourceGrowth && pp.SourceCounters > 0 && isCreature(c) && !gone[c.InstanceID] && !c.CantHaveCounters
+			if pp.TeamCounters <= 0 && !self {
 				continue
 			}
 			fires := 0
@@ -65,13 +79,19 @@ func (p *Policy) deathGrowthCost(st *state, dying []*protocol.CardView) float64 
 				continue
 			}
 			grown := 0
-			for _, b := range st.bf {
-				if b.Controller == c.Controller && !gone[b.InstanceID] && isCreature(b) && !b.CantHaveCounters &&
-					(pp.TeamSubtype == "" || hasSubtypeWord(b, strings.ToLower(pp.TeamSubtype))) {
-					grown++
+			if pp.TeamCounters > 0 {
+				for _, b := range st.bf {
+					if b.Controller == c.Controller && !gone[b.InstanceID] && isCreature(b) && !b.CantHaveCounters &&
+						(pp.TeamSubtype == "" || hasSubtypeWord(b, strings.ToLower(pp.TeamSubtype))) {
+						grown++
+					}
 				}
 			}
-			if grown == 0 {
+			n := grown * pp.TeamCounters
+			if self {
+				n += pp.SourceCounters
+			}
+			if n == 0 {
 				continue
 			}
 			g := gifts[c.Controller]
@@ -79,7 +99,7 @@ func (p *Policy) deathGrowthCost(st *state, dying []*protocol.CardView) float64 
 				g = &giftAmounts{}
 				gifts[c.Controller] = g
 			}
-			n := fires * (1 + st.seatDeathExtraTriggers(c.Controller)) * pp.TeamCounters * grown
+			n *= fires * (1 + st.seatDeathExtraTriggers(c.Controller))
 			g.strength += float64(n) * (st.w.Power + st.w.Toughness)
 		}
 	}

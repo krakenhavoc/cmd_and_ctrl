@@ -767,7 +767,10 @@ type Purpose struct {
 	// its own source, to stay (#5083): Hangarback Walker's "{1}, {T}: Put
 	// a +1/+1 counter on this creature." 1. A counter put on a target is
 	// not here, and neither is a pump that ends with the turn (Pump).
-	// Refused off an activated row of its controller's own: an
+	// On a DeathPayoff trigger it is the counters one death puts on the
+	// row's own source (#7141): Elenda, the Dusk Rose's "Whenever another
+	// creature dies, put a +1/+1 counter on Elenda." 1. Refused off an
+	// activated row of its controller's own or a DeathPayoff trigger: an
 	// any-player row grows whoever controls the source, not the
 	// activator.
 	SourceCounters int
@@ -2036,6 +2039,12 @@ type DamageBonus struct {
 	// for the bonus to apply: Torbran's "R". Empty is any source its
 	// controller controls.
 	Colors string
+	// HalvesTaken: the permanent also prevents half of each damage event
+	// to its controller or a permanent its controller controls, rounded
+	// up, so floor(d/2) is dealt (#7141): Gisela, Blade of Goldnight. A
+	// reader halves what an opponent's attackers deal the controller and
+	// its blockers.
+	HalvesTaken bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

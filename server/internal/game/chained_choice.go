@@ -775,4 +775,11 @@ const (
 	// The bot prices the pick as the free play it is, so a "you may"
 	// with something worth playing is not declined.
 	ChoosePlayFreeFromExile ChooseDestination = "play_free_exile"
+	// ChooseGraveyardForToken: the named card, one exiled with the
+	// asking permanent, goes to its owner's graveyard, and the chooser
+	// makes a token for it: a Treasure for a land card, a 2/2 creature
+	// token for any other card (Currency Converter's third ability,
+	// #6764). The bot prices the pick as the token it makes, so a pick
+	// that has already cost the activation is not declined.
+	ChooseGraveyardForToken ChooseDestination = "graveyard_for_token"
 )
