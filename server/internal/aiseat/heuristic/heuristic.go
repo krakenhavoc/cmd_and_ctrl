@@ -785,6 +785,13 @@ type Config struct {
 	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
 	// #7022). On in DefaultConfig.
 	ReanimateLeavesWithOwner bool
+	// PriceGraveyardToHand prices a graveyard pick whose clause puts the
+	// card, or a duplicate of it, into the bot's hand
+	// (TargetPurpose.ToHand, #7071, graveyard_to_hand.go) at what the
+	// card is worth in hand, whoever owns the graveyard. Off, an
+	// opponent's card keeps the flat OwnPermanentTarget. On in
+	// DefaultConfig.
+	PriceGraveyardToHand bool
 	// PriceGraveyardExile prices a graveyard target a row or spell
 	// declares it exiles (TargetPurpose.Exiles, #4559, mana_sink.go) by
 	// what the exile takes away, plus the +1/+1 counter ExileGrows puts on
@@ -4126,6 +4133,8 @@ func DefaultConfig() Config {
 
 		// #7022: not a card that leaves with the owner the bot kills.
 		ReanimateLeavesWithOwner: true,
+		// #7071: an opponent's graveyard card coming to the bot's hand.
+		PriceGraveyardToHand: true,
 	}
 }
 
@@ -4209,6 +4218,7 @@ func BaselineConfig() Config {
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false
+	c.PriceGraveyardToHand = false
 	c.DamageByLethality = false
 	c.DamageChip = 0
 	// #2679: removal net of what its target's controller gets back.

@@ -290,6 +290,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #7071: a card coming to the bot's hand
+			// (graveyard_to_hand.go).
+			if v, ok := p.graveyardToHandValue(st, t.ID, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #6758, #6667: a spell or an ability the row copies
 			// (copy_value.go).
 			if v, ok := p.copyPickValue(st, t, e); ok {
