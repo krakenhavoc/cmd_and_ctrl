@@ -530,7 +530,9 @@ type stackThreat struct {
 	seq       uint64
 	kinds     game.Answers
 	powerPump bool
-	targets   []uuid.UUID
+	// sweepReach: answerWindow.sweepReach, for this item.
+	sweepReach bool
+	targets    []uuid.UUID
 }
 
 // readStack reads what the opponents' items on the stack let each kind
@@ -559,47 +561,6 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		if e.spell() {
 			w.matched |= game.AnswerRestrict | game.AnswerGraveyard
 		}
-		var targets []game.TargetRef
-		if e.item != nil {
-			targets = e.item.Targets
-		}
-		targeted := false
-		for _, r := range targets {
-			switch r.Kind {
-			case game.TargetPlayer:
-				targeted = true
-				if r.ID == seat {
-					w.matched |= targetOnYou
-				}
-			case game.TargetCard:
-				targeted = true
-				if w.targetedByOpp == nil {
-					w.targetedByOpp = map[uuid.UUID]bool{}
-				}
-				w.targetedByOpp[r.ID] = true
-				if c := battlefieldCardByID(g, r.ID); c != nil {
-					if c.Controller == seat {
-						w.matched |= savingAnswers
-						if c.IsCreature() {
-							w.powerPump = true
-						}
-					}
-				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
-					w.matched |= game.AnswerProtect
-				} else if inAGraveyard(g, r.ID) {
-					w.matched |= game.AnswerGraveyard
-				}
-			case game.TargetSelf:
-				targeted = true
-			}
-		}
-		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
-			w.matched |= savingAnswers
-			w.sweepReach = true
-		}
-		if e.item != nil && abilityReaches(g, seat, e.item) {
-			w.matched |= savingAnswers
-			w.sweepReach = true
 		t := w.readThreat(g, seat, e)
 		if t.kinds != 0 {
 			threats = append(threats, t)
@@ -613,6 +574,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		}
 		w.matched |= t.kinds
 		w.powerPump = w.powerPump || t.powerPump
+		w.sweepReach = w.sweepReach || t.sweepReach
 		for _, id := range t.targets {
 			if w.targetedByOpp == nil {
 				w.targetedByOpp = map[uuid.UUID]bool{}
@@ -661,9 +623,11 @@ func (w *answerWindow) readThreat(g *game.Game, seat uuid.UUID, e stackEntry) st
 	}
 	if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 		t.kinds |= savingAnswers
+		t.sweepReach = true
 	}
 	if e.item != nil && abilityReaches(g, seat, e.item) {
 		t.kinds |= savingAnswers
+		t.sweepReach = true
 	}
 	return t
 }

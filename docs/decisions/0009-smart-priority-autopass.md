@@ -2336,6 +2336,7 @@ again.
 `TestAnswersNowBenthicBiomancerAdaptAtHome` (internal/legal) fail without
 the change. Server-side only; the heuristic prices adapt rows by their
 label first (`adaptValue`), so the declarations move no bot decision.
+
 ### Amendment of 2026-12-22 (#7229): an opponent's harmless item doesn't bring the saving rows back before blocks
 
 **Problem.** The #7111 and #7166 amendments kept one case in declare
