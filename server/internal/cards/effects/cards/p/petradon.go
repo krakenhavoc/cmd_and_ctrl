@@ -38,7 +38,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature gets +1/+0 until end of turn.",
 			Cost:    effects.ManaCost("{R}"),
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Petradon — +1/+0 until end of turn"),
 		}},
 	})

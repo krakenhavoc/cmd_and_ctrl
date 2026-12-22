@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gets +1/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:    effects.ManaCost("{2}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return (effects.BoostUntilEOT{Target: item.SourceCardID, Power: 1, Label: "Dragon Engine — +1/+0"}).Apply(effects.NewContext(g, item))

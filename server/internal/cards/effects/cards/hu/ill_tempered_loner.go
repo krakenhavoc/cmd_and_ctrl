@@ -36,7 +36,7 @@ func init() {
 	pump := func(name string) effects.ActivatedAbility {
 		return effects.ActivatedAbility{
 			Label:   "{1}{R}: This creature gets +2/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 			Cost:    effects.ManaCost("{1}{R}"),
 			Effect:  effects.ThisCreatureUntilEOT(name+" — +2/+0", 2, 0),
 		}

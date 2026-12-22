@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Discard a card at random: This creature gets +2/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.DiscardAtRandom(1, "a card at random")),
 			Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Canyon Drake — +2/+0"),
 		}},

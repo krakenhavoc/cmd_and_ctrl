@@ -22,7 +22,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordWither},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R/W}: This creature gets +1/+0 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:    effects.ManaCost("{R/W}"),
 			Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Duergar Cave-Guard — +1/+0 until end of turn"),
 		}},
