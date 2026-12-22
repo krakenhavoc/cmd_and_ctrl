@@ -2086,6 +2086,14 @@ const VariantBlockSweepBlind = "blocksweepblind"
 // BlockSweepBlindContestant is an arena name only.
 const BlockSweepBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockSweepBlind
 
+// VariantAbsoluteLife is today's heuristic with the life bars tuned for 40
+// life at every table, as before #7192 (Config.ScaleLifeToTable false),
+// seated as `heuristic-absolutelife`.
+const VariantAbsoluteLife = "absolutelife"
+
+// AbsoluteLifeContestant is an arena name only.
+const AbsoluteLifeContestant = string(tiers.Heuristic) + "-" + VariantAbsoluteLife
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -4001,6 +4009,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampDeathBlind}, nil
 	case BlockSweepBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockSweepBlind}, nil
+	case AbsoluteLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAbsoluteLife}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4892,6 +4902,8 @@ func knownVariant(v string) bool {
 	case VariantClampDeathBlind:
 		return true
 	case VariantBlockSweepBlind:
+		return true
+	case VariantAbsoluteLife:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6913,6 +6925,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockSweepBlind:
 		h := heuristic.DefaultConfig()
 		h.BlockBeforeOwnSweep = false
+		opt.Heuristic = &h
+	case VariantAbsoluteLife:
+		h := heuristic.DefaultConfig()
+		h.ScaleLifeToTable = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

@@ -547,6 +547,12 @@ type Config struct {
 	// the attacker it kills (block_own_sweep.go, #7140). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-blocksweepblind`.
 	BlockBeforeOwnSweep bool
+	// ScaleLifeToTable scales the bars and the curve life is priced by
+	// (BlockChumpLife, ReserveLife, Weights.DangerLife, Weights.LifeDanger) by
+	// the table's starting life, so a 20-life table is not played as if every
+	// seat were half dead (table_life.go, #7192). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-absolutelife`.
+	ScaleLifeToTable bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4581,6 +4587,8 @@ func DefaultConfig() Config {
 		BlockReadsClampDeaths: true,
 		// #7140: bodies my sweeper takes next turn are nearly spent already.
 		BlockBeforeOwnSweep: true,
+		// #7192: the life bars are scaled to the table's starting life.
+		ScaleLifeToTable: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5400,6 +5408,7 @@ func BaselineConfig() Config {
 	c.BlockPricesDeathTokens = false
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
+	c.ScaleLifeToTable = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false
@@ -5727,7 +5736,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
-		w:            p.cfg.Weights,
+		w:            p.cfg.Weights.atTableLife(p.cfg.tableLife(v)),
 		me:           in.Seat.String(),
 		view:         v,
 		bf:           make(map[string]*protocol.CardView, len(v.Battlefield.Cards)),

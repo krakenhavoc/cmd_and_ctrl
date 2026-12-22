@@ -326,7 +326,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// that is the single most common way a naive multiplayer AI
 	// loses a game it was winning.
 	keepHome := 0
-	if st.myEval != nil && st.myEval.Life < p.cfg.ReserveLife && p.opposingCreatures(st) > 0 {
+	if st.myEval != nil && st.myEval.Life < atTableLife(p.cfg.ReserveLife, p.cfg.tableLife(st.view)) && p.opposingCreatures(st) > 0 {
 		keepHome = p.cfg.AttackReserve
 	}
 
@@ -1180,7 +1180,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
-	desperate := life-through <= p.cfg.BlockChumpLife && !fogCovers
+	desperate := life-through <= atTableLife(p.cfg.BlockChumpLife, p.cfg.tableLife(st.view)) && !fogCovers
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
 	nextLethal := !desperate && !fogCovers && p.nextAttackLethal(life, through, incoming)
