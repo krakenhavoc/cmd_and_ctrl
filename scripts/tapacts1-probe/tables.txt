@@ -1,0 +1,8 @@
+0 boros-voltron,azorius-counters,dimir-ninjas,gruul-counters
+1 esper-control,mono-white-weenie,blc-animated-army,otc-quick-draw
+2 selesnya-tokens,otc-grand-larceny,mkc-deep-clue-sea,m3c-tricky-terrain
+3 otc-most-wanted,otc-desert-bloom,wubrg-dragons,m3c-creative-energy
+4 boros-voltron,izzet-spellslinger,lcc-explorers-of-the-deep,blc-peace-offering
+5 gruul-counters,m3c-graveyard-overdrive,mono-blue-artifacts,mkc-blame-game
+6 blc-animated-army,dimir-ninjas,dsc-endless-punishment,mkc-revenant-recon
+7 azorius-counters,otc-quick-draw,blc-family-matters,lcc-blood-rites
