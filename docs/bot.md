@@ -2213,6 +2213,10 @@ in your graveyard") goes before it even though it takes a card itself
 (#7288). "Draw a card for each graveyard with seven or more cards in it"
 counts graveyards, so a mill goes first (#7289), and a discard of the
 controller's own card (a loot) feeds their graveyard (#7290).
+A count of creatures "with power 2 or less" (Arabella, Abandoned Doll)
+resolves before a +1/+1 counter, a pump of +1 or more power or a
+doubling of power, which can only take a creature out of it; Haazda
+Vigilante's target with that ceiling goes first the same way (#7291).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player

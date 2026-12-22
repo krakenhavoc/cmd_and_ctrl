@@ -340,6 +340,13 @@ type TriggerTraits struct {
 	// your graveyard", checked again as it resolves (CR 603.4)
 	// (#7288).
 	ChecksOwnGraveyardSize bool
+	// CountsPowerAtMost is a read of creatures "with power 2 or less"
+	// (Arabella, Abandoned Doll's count, Haazda Vigilante's target), and
+	// RaisesPower a +1/+1 counter, a pump of +1 or more power, or a
+	// doubling of power: one first can only take a creature out of that
+	// set (#7291).
+	CountsPowerAtMost bool
+	RaisesPower       bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -648,6 +655,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.PumpsOwnToughness = t.Pumps && pumpsOwnToughness(withoutReminder(text), t)
 	t.TakesFromOwnGraveyard = t.TakesFromOwnGraveyard || ownGraveyardTake.MatchString(withoutReminder(text))
 	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
+	t.CountsPowerAtMost = powerAtMost.MatchString(text)
+	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
 	return t
 }
 
@@ -694,6 +703,15 @@ var ownGraveyardTake = regexp.MustCompile(`\b(?:return|put|exile|shuffle)\b[^.;]
 // graveyard", "seven or more cards in your graveyard", "twenty or more
 // creature cards are in your graveyard" (#7288).
 var graveyardThreshold = regexp.MustCompile(`\bor more (?:[a-z]+ )?cards (?:are )?in your graveyard\b`)
+
+// powerAtMost matches a read of creatures by a power ceiling, "creatures
+// you control with power 2 or less"; powerRaise a pump of +1 or more
+// power, "gets +2/+0", "get +1/+1", or a doubling, "double its power"
+// (#7291). A "+0/+3" or a "-1/-0" raises none.
+var (
+	powerAtMost = regexp.MustCompile(`\bwith power (?:\d+|x) or less\b`)
+	powerRaise  = regexp.MustCompile(`\bgets? \+(?:[1-9]\d*|x)/|\bdouble (?:its|the|this creature's|that creature's) power\b`)
+)
 
 var unlessGraveyardTake = regexp.MustCompile(`\bsacrifice [^.;]*?\bunless you (?:exile|put|return|shuffle)\b[^.;]*?\b(?:from|of) your graveyard\b`)
 
@@ -1298,6 +1316,17 @@ var triggerOrderRules = []triggerOrderRule{
 			return b2f(a.Pumps && !a.ReadsPower && !a.ReadsPowerAtLeast)
 		}
 		return b2f(a.Pumps && !a.ReadsPower && b.ReadsPower)
+	}},
+	{"a count of creatures with power N or less before what raises power", func(a, b TriggerTraits, _ int) float64 {
+		// #7291: Arabella, Abandoned Doll's "X is the number of creatures
+		// you control with power 2 or less" before Gleam of Battle's
+		// counters (seed 330801, turn 9) and Overclocked Electromancer's
+		// doubling (seed 330809, turn 8). A power raise first can only
+		// take a creature out of the count. Haazda Vigilante's "target
+		// creature you control with power 2 or less" is checked again as
+		// it resolves (CR 608.2b), so it goes before another raise, and
+		// two such triggers cancel.
+		return b2f(a.CountsPowerAtMost && b.RaisesPower)
 	}},
 	{"untap before a land returns to hand", func(a, b TriggerTraits, _ int) float64 {
 		// #6962: Amulet of Vigor's untap before Simic Growth Chamber's
