@@ -1780,7 +1780,7 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// stack_doom.go: the stack already removes it.
 			return 0
 		}
-		if cfg.PriceCombatDoom && st.combatDoomed(c) {
+		if cfg.PriceCombatDoom && st.combatDoomedAtNothing(c, cfg.CombatDoomFreesAttackers) {
 			// #7099 (combat_doom.go): this combat already kills it.
 			return 0
 		}

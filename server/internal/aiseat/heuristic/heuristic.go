@@ -1588,6 +1588,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attackerpick`.
 	BestPickInCombat bool
+	// BestPickBlockers extends BestPickInCombat to a pick released
+	// because it blocks one of the bot's attackers: the blocker is priced
+	// with what removing it saves this combat (the attacker it would
+	// help kill, a trampler's damage it soaks), and the card goes at its
+	// best held pick when that is worth more (held_pick.go, #6767). Off,
+	// a blocker is always answered. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blockerpick`.
+	BestPickBlockers bool
 	// RemovalByThreat prices a removal pick by the threat its controller
 	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
 	// goes to the table threat model's leader, and an opposing commander
@@ -2159,6 +2167,13 @@ type Config struct {
 	// the pick is priced as removal of the creature, as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceCombatDoom bool
+	// CombatDoomFreesAttackers keeps PriceCombatDoom off a blocker of
+	// the bot's attacker whose removal saves that attacker (a deathtouch
+	// blocker it would trade with) or puts a trampler's lethal damage
+	// through to its defender (combat_doom.go's combatDoomedAtNothing,
+	// #6767): that pick is priced as before #7099. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-doomblockers`.
+	CombatDoomFreesAttackers bool
 	// PriceSagaChapters prices removal at an opposing noncreature Saga by
 	// the share of its chapters still to come (saga_chapters.go, #6719):
 	// The Mending of Dominaria at lore 1 of 3 at two thirds. Off, the
@@ -3940,6 +3955,8 @@ func DefaultConfig() Config {
 		KeepBestPick: true,
 		// #6767: an attacker's release is weighed against the best pick.
 		BestPickInCombat: true,
+		// #6767: so is a blocker's.
+		BestPickBlockers: true,
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
@@ -4076,6 +4093,8 @@ func DefaultConfig() Config {
 		PriceCopyRetargets: true,
 		// #7099: and no pick at what this combat already kills.
 		PriceCombatDoom: true,
+		// #6767: except at a blocker whose removal frees the attacker.
+		CombatDoomFreesAttackers: true,
 		// #6719: a Saga is worth the chapters it has left.
 		PriceSagaChapters: true,
 		// #6896: no trigger at a ward it cannot pay.
@@ -4903,6 +4922,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
+	c.BestPickBlockers = false
 	c.RemovalByThreat = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
@@ -4978,6 +4998,7 @@ func BaselineConfig() Config {
 	c.StunSkipsStunned = false
 	c.PriceCopyRetargets = false
 	c.PriceCombatDoom = false
+	c.CombatDoomFreesAttackers = false
 	c.PriceSagaChapters = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false

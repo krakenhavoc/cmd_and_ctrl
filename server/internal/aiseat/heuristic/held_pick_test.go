@@ -151,7 +151,95 @@ func TestBaselineDoesNotKeepBestPick(t *testing.T) {
 	if !heuristic.DefaultConfig().KeepBestPick {
 		t.Error("DefaultConfig does not keep the best pick (#6767)")
 	}
+	if heuristic.BaselineConfig().BestPickBlockers || !heuristic.DefaultConfig().BestPickBlockers {
+		t.Error("BestPickBlockers is on in DefaultConfig and off in BaselineConfig (#6767)")
+	}
 	if heuristic.BaselineConfig().BestPickInCombat || !heuristic.DefaultConfig().BestPickInCombat {
 		t.Error("BestPickInCombat is on in DefaultConfig and off in BaselineConfig (#6767)")
+	}
+}
+
+// blockerTable: the bot's own declare blockers step. Its 4/4 Drake
+// attacks seat 1 and is blocked by `blk`; seat 1's 6/6 flying Dragon
+// stays home, held for an opponent's turn. The bot holds Mortify.
+func blockerTable(t *testing.T, blk protocol.CardView, drakeOpts ...func(*protocol.CardView)) aiseat.Input {
+	t.Helper()
+	drake := creature(cardID(4), 0, "Drake", 4, 4, func(c *protocol.CardView) {
+		c.AttackingTarget = seatID(1).String()
+		c.AttackingTargetKind = "player"
+		c.Tapped = true
+		for _, o := range drakeOpts {
+			o(c)
+		}
+	})
+	blk.BlockingTarget = drake.InstanceID
+	mine := cardID(20)
+	dragon := creature(cardID(1), 1, "Dragon", 6, 6, func(c *protocol.CardView) {
+		c.ManaCost = "{4}{R}{R}"
+		c.Abilities = []string{"flying"}
+	})
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withHand(myMortify(mine))), newSeat(1), newSeat(2)},
+		withBattlefield(append([]protocol.CardView{dragon, drake, blk}, manaLands(3, 0, 100)...)...),
+		withTurn(9, 0, "declare_blockers"),
+	)
+	v.Turn.PriorityHolder = 0
+	return input(0, v, passMove(0),
+		castMove(t, 0, mine, "Mortify the Dragon", cardTarget(dragon.InstanceID)),
+		castMove(t, 0, mine, "Mortify the "+blk.Name, cardTarget(blk.InstanceID)))
+}
+
+func noBlockerPick() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.BestPickBlockers = false
+	return heuristic.NewWithConfig(c)
+}
+
+// judged16 (#3615, T3 seed 81307, 99f7bbe5-587): Mortify at a 0/2
+// Ornithopter blocking the bot's attacker (+2.52), Lyra Dawnbringer held
+// (+12.58). Removing a blocker that kills nothing saves nothing: the
+// attacker stays blocked (CR 509.1h). The card goes at its best pick.
+// The Drake's damage kills a 0/2 anyway, so PriceCombatDoom (#7099)
+// already prices that pick at nothing; a 0/5 Wall it cannot kill is the
+// blocker only BestPickBlockers moves off.
+func TestRemovalAtAHarmlessBlockerGoesAtTheBestPick(t *testing.T) {
+	in := blockerTable(t, creature(cardID(3), 1, "Wall", 0, 5))
+	if got := chose(t, in, decide(t, noBlockerPick(), in)); got != "Mortify the Wall" {
+		t.Fatalf("without BestPickBlockers the heuristic chose %q, want the Wall: the test shows nothing", got)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Mortify the Dragon" || !strings.Contains(d.Reason, "best pick") {
+		t.Errorf("chose %q (%q), want the Dragon at the card's best pick", got, d.Reason)
+	}
+	// judged16's own Ornithopter, which the Drake kills: never answered.
+	in = blockerTable(t, creature(cardID(3), 1, "Ornithopter", 0, 2))
+	for _, p := range []*heuristic.Policy{heuristic.New(), noBlockerPick()} {
+		if got := chose(t, in, decide(t, p, in)); got == "Mortify the Ornithopter" {
+			t.Errorf("a 0/2 the Drake kills: chose %q", got)
+		}
+	}
+}
+
+// A blocker that kills the bot's attacker is worth that attacker too:
+// removing it saves the Drake, so it is still answered.
+func TestRemovalAtABlockerThatKillsTheAttackerIsKept(t *testing.T) {
+	in := blockerTable(t, creature(cardID(3), 1, "Basilisk", 1, 2, func(c *protocol.CardView) {
+		c.Abilities = []string{"deathtouch"}
+	}))
+	on, off := chose(t, in, decide(t, heuristic.New(), in)), chose(t, in, decide(t, noBlockerPick(), in))
+	if on != off || on != "Mortify the Basilisk" {
+		t.Errorf("a deathtouch blocker on the Drake: chose %q with BestPickBlockers, %q without; want the Basilisk", on, off)
+	}
+}
+
+// A trampler's blocker that soaks a lethal hit is answered: removing it
+// puts the whole Drake through to a seat on 3.
+func TestRemovalAtATramplersLethalBlockerIsKept(t *testing.T) {
+	in := blockerTable(t, creature(cardID(3), 1, "Ornithopter", 0, 2), func(c *protocol.CardView) {
+		c.Abilities = []string{"trample"}
+	})
+	in.View.Seats[1].Life = 3
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Mortify the Ornithopter" {
+		t.Errorf("a trampling Drake blocked by a 0/2 with its defender on 3: chose %q, want the Ornithopter", got)
 	}
 }

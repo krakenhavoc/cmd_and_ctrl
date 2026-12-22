@@ -3898,7 +3898,13 @@ double striker or a creature without first strike deals any more (CR
 first is left out. Boros Reckoner's trigger had put its damage on a
 Kellogg that Ainok Survivalist's regular damage was about to kill, over
 the Olivia attacking it unblocked. `heuristic-nocombatdoom` turns it off;
-`BaselineConfig` leaves it off.
+`BaselineConfig` leaves it off. With `Config.CombatDoomFreesAttackers`
+(`combatDoomedAtNothing`, #6767), a doomed blocker of the bot's attacker
+whose removal still changes the combat is priced as before: one whose
+blockers kill the attacker with it and not without it (a deathtouch
+blocker), or one whose removal puts a trampler's lethal damage through
+(CR 702.19e). Without it the bot let its 4/4 trade with a 1/2 deathtouch
+blocker it held Mortify for. `heuristic-doomblockers` turns it off.
 
 With `Config.PriceSagaChapters` (`saga_chapters.go`, #6719), removal at
 an opposing noncreature Saga is priced at the share of its chapters still
@@ -5051,6 +5057,23 @@ blocker and an attacker at one of the bot's permanents are answered as
 before. `heuristic-attackerpick` turns it off. Position:
 `held-pick-7902cea1-883-s0`. The measurement is in
 [bot-testing.md](bot-testing.md#lost-games-on-the-standard-tables-3615-round-11-s75).
+
+A blocker was still answered whatever it cost: judged16's `99f7bbe5-587`
+(table T3, seed 81307) cast Mortify at a 0/2 Ornithopter blocking the bot's
+Dragon (+2.52) in its own declare blockers step, with Lyra Dawnbringer held
+(+12.58). Removing a blocker leaves the attacker blocked (CR 509.1h), so it
+saves only what the blocker would do. With `Config.BestPickBlockers` (on,
+`held_pick.go`'s `blockerSaved`), a pick blocking one of the bot's
+attackers is priced with what removing it saves: each attacker its
+blockers kill with it and not without it, at that attacker's body, and the
+damage a trampler it blocks would put through in its place (all of it when
+it blocks alone, CR 702.19e). The same margin and ratio as an attacker's
+then decide. A trampler's blocker whose removal lets lethal damage through
+is answered as before. A 0/2 blocker the attacker kills is already priced
+at nothing by `PriceCombatDoom` above, so this decides a blocker that
+survives the combat (a 0/5 Wall). `heuristic-blockerpick` turns it off. The
+measurement is in
+[bot-testing.md](bot-testing.md#a-blockers-release-weighed-against-the-cards-best-pick-6767-s75).
 
 ### Removal priced by the threat to the bot (#6719, #6660, S75)
 
