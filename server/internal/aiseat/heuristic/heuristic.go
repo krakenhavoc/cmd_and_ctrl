@@ -2253,6 +2253,14 @@ type Config struct {
 	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
 	// price and the enumerator's order chooses.
 	PriceExilePuts bool
+	// PriceTokenCopyPicks prices a trigger's pick among the bot's own
+	// permanents for a token copy (Satya, Aetherflux Genius; Hazel of the
+	// Rootbloom) by the copies it makes: the permanent's body without its
+	// counters, twice for "or two if it's a <subtype>" (copy_pick.go,
+	// #3615 judged22). Off (the baseline and the arena's
+	// `heuristic-copypickflat`) every candidate keeps the flat
+	// OwnPermanentTarget and the enumerator's first offer wins.
+	PriceTokenCopyPicks bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4068,6 +4076,7 @@ func DefaultConfig() Config {
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
 		PriceExilePuts:         true,
+		PriceTokenCopyPicks:    true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4942,6 +4951,7 @@ func BaselineConfig() Config {
 	c.SearchLandFit = false
 	c.RefuseEmptyActivations = false
 	c.PriceExilePuts = false
+	c.PriceTokenCopyPicks = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

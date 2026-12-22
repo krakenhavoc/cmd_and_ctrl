@@ -571,6 +571,15 @@ const VariantExilePutFlat = "exileputflat"
 // ExilePutFlatContestant is an arena name only.
 const ExilePutFlatContestant = string(tiers.Heuristic) + "-" + VariantExilePutFlat
 
+// VariantCopyPickFlat prices a trigger's pick among the bot's own
+// permanents for a token copy (Satya, Hazel of the Rootbloom) at the flat
+// own-permanent price, as before #3615 judged22's
+// Config.PriceTokenCopyPicks, seated as `heuristic-copypickflat`.
+const VariantCopyPickFlat = "copypickflat"
+
+// CopyPickFlatContestant is an arena name only.
+const CopyPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyPickFlat
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -3384,6 +3393,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHideawaySearch}, nil
 	case ExilePutFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
+	case CopyPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4197,7 +4208,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantCopyPickFlat:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6323,6 +6334,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantExilePutFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceExilePuts = false
+		opt.Heuristic = &h
+	case VariantCopyPickFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceTokenCopyPicks = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
