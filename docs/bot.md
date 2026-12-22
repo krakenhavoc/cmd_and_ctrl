@@ -4194,6 +4194,23 @@ its whole graveyard, and the put took choose_cards' flat price, so it put
 Walking Ballista as a 0/0 over Demolisher Spawn in #3615's judged21.
 `heuristic-exileputflat` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.PriceTokenCopyPicks` (`copy_pick.go`, #7216), a trigger's
+pick among the bot's own permanents for a token copy (Satya, Aetherflux
+Genius's attacking copy, Hazel of the Rootbloom's "a copy of target token
+you control, or two if it's a Squirrel", Echoing Assault) is priced by the
+copies it makes. Each candidate counts at its board value as an untapped,
+unsick body without its counters, twice when the wording says "or two if
+it's a" one of its subtypes. That gain is a tiebreak under
+`OwnPermanentTarget`. A copy of a legendary permanent adds nothing, since
+the legend rule keeps one of the two. The rule reads the prompt's wording
+("token copy", or "token" with "copy of"), as `own_pick_gain.go` does,
+because a token copy of a permanent declares nothing on the wire.
+`copy_value.go` is the sibling for a copy of a spell or ability on the
+stack. Before it every candidate kept the flat price and the first offer
+won: Satya copied Ledger Shredder over Wurmcoil Engine at 4 life in
+#3615's judged22, and Hazel copied a Treasure over a Squirrel in judged21.
+`heuristic-copypickflat` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is

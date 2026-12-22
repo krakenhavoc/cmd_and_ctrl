@@ -443,6 +443,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
 			return v, "pick target: what the trigger does to it"
 		}
+		// #3615 judged22: a token copy of one of its own permanents copies
+		// the one whose copies are worth the most (copy_pick.go).
+		if v, ok := p.tokenCopyPickValue(st, ch, targets); ok {
+			return v, "pick target: the copy worth the most"
+		}
 		// #6895: a pick among its own creatures goes where the effect
 		// adds the most (own_pick_gain.go).
 		if v, ok := p.ownPickValue(st, ch, targets); ok {
