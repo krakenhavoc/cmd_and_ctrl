@@ -2615,6 +2615,15 @@ const VariantCounterOffersFree = "counteroffersfree"
 // CounterOffersFreeContestant is an arena name only.
 const CounterOffersFreeContestant = string(tiers.Heuristic) + "-" + VariantCounterOffersFree
 
+// VariantGrantsAnywhere is today's heuristic pricing a pump or evasion grant
+// by its attack at every seat, whether or not its creature can attack there
+// once the grant is paid (Config.GrantsNeedAnAttack false), seated as
+// `heuristic-grantsanywhere`.
+const VariantGrantsAnywhere = "grantsanywhere"
+
+// GrantsAnywhereContestant is an arena name only.
+const GrantsAnywhereContestant = string(tiers.Heuristic) + "-" + VariantGrantsAnywhere
+
 // VariantFlatCounters is today's heuristic pricing a counter without
 // what it saves, as before #6717 (Config.PriceCounterSaves false),
 // seated as `heuristic-flatcounters`.
@@ -3352,6 +3361,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-krasisbody` (#7138) is one too.
 // `heuristic-landuntapsasremoval` (#7134) is one too.
 // `heuristic-counteroffersfree` (#7208) is one too.
+// `heuristic-grantsanywhere` (#7209) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
 // `heuristic-nopairblocks` and `heuristic-noblockpunish` (#6701) are too.
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
@@ -4028,6 +4038,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderCap}, nil
 	case CounterOffersFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterOffersFree}, nil
+	case GrantsAnywhereContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantGrantsAnywhere}, nil
 	case FlatCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatCounters}, nil
 	case NoPairBlocksContestant:
@@ -4672,7 +4684,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPayoffEngines, VariantCommanderCap:
 		return true
-	case VariantCounterOffersFree:
+	case VariantCounterOffersFree, VariantGrantsAnywhere:
 		return true
 	case VariantFlatCounters:
 		return true
@@ -6379,6 +6391,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCounterOffersFree:
 		h := heuristic.DefaultConfig()
 		h.CounterOfferBarsAttacks = false
+		opt.Heuristic = &h
+	case VariantGrantsAnywhere:
+		h := heuristic.DefaultConfig()
+		h.GrantsNeedAnAttack = false
 		opt.Heuristic = &h
 	case VariantFlatCounters:
 		h := heuristic.DefaultConfig()

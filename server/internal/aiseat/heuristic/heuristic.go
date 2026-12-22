@@ -2332,6 +2332,13 @@ type Config struct {
 	// opponents (counter_offer_bar.go, #7208). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-counteroffersfree`.
 	CounterOfferBarsAttacks bool
+	// GrantsNeedAnAttack prices a pump or evasion grant until end of turn
+	// only at the seats its creature can still attack once the grant is
+	// paid for: not a creature the grant's own {T} taps, not a seat the
+	// creature is barred from, not a seat whose attack tax the mana left
+	// cannot pay (grant_reach.go, #7209). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-grantsanywhere`.
+	GrantsNeedAnAttack bool
 	// PriceFreeFaceUp prices a free "you may turn a permanent you control
 	// face up" prompt (Zimone, Bustle, Ugin's Mastery) as the turn-face-up
 	// special action without its mana (free_face_up.go, #6764): every
@@ -4233,6 +4240,7 @@ func DefaultConfig() Config {
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue:    true,
 		CounterOfferBarsAttacks: true,
+		GrantsNeedAnAttack:      true,
 		// #6764: a free turn face up is taken.
 		PriceFreeFaceUp: true,
 		// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
@@ -5147,6 +5155,7 @@ func BaselineConfig() Config {
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.CounterOfferBarsAttacks = false
+	c.GrantsNeedAnAttack = false
 	c.PriceFreeFaceUp = false
 	c.PriceRedirectChoices = false
 	c.PricePlayFreePicks = false
@@ -5445,6 +5454,9 @@ type state struct {
 	// each seat may be attacked by, from the moves (kill_tax.go, #7121).
 	// Nil outside such a window.
 	attackOffers map[string]map[string]bool
+	// grantPay is the cost of the activation whose picks are being
+	// priced (grant_reach.go). Nil outside that pricing.
+	grantPay *grantPay
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only

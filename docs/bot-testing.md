@@ -11535,3 +11535,33 @@ switch apart (only the group-hug deck makes the offer, and a decline
 changes a game only when the seat could have won that turn); it is kept for the clearly wrong
 answers it removes. `TestTheBotDeclinesAdvokistsCountersHeadsUpWithABoardToAttackWith`
 and `TestTheBotDeclinesNobleHeritagesCountersHeadsUp` fail with it off.
+
+**`Config.GrantsNeedAnAttack`** (`grant_reach.go`, #7209;
+`heuristic-grantsanywhere` turns it off, on `feat/bot-r11-endgame1-2`).
+`pumpAttackGain` prices a pump or evasion grant until end of turn by the
+attack it adds, and now counts no attack in three cases:
+- a creature the grant's own {T} taps (Merfolk Sovereign aimed at itself,
+  seeds 210706 and 211000);
+- a seat in the creature's `AttackTargetRestrictions` (Rogue's Passage on
+  a creature Orzhov Advokist bars from the last opponent, 210606 round
+  21);
+- a seat whose attack tax (`seatAttackTax`) is more than the untapped mana
+  left after the grant's cost (Sunhome's {2}{R}{W} double strike behind
+  Sphere of Safety, 211001 rounds 15–20).
+
+A creature already attacking keeps its price. The activation path sets
+`state.grantPay` around its target pricing so the grant's own cost is
+known.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-grantsanywhere` | 230000–230015 | 128 | 65 / 63, 50.8% (42.2–59.3), Elo +5; mean win turn 14.3 against 14.4 | 1 / 0, 63 split |
+| against the pin, and the suite | | | as for #7208 above (both branches were measured together) | |
+
+The head to head's tables were otc-most-wanted (Sunhome) and
+lcc-explorers-of-the-deep (Merfolk Sovereign) with group-hug and
+mono-blue-artifacts; with blc-peace-offering and dimir-ninjas; with
+group-hug and dsc-miracle-worker; and mono-blue-artifacts (Rogue's
+Passage), blc-family-matters, otc-most-wanted and group-hug. The games
+cannot tell the switch apart; it is kept for the wasted grants it removes.
+The three `grant_reach_test.go` positions fail with it off.
