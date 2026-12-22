@@ -41,6 +41,12 @@ import (
 // heldTeamPump is teamPumpValue's price under Config.HoldTeamPumps, or
 // false when the pump is priced as before.
 func (p *Policy) heldTeamPump(st *state, pump *protocol.PumpView, lethal bool) (float64, bool) {
+	return p.heldTeamPumpReach(st, pump, lethal, nil)
+}
+
+// heldTeamPumpReach is heldTeamPump for a pump that reaches only the
+// creatures `reach` accepts (every one when nil, #7155).
+func (p *Policy) heldTeamPumpReach(st *state, pump *protocol.PumpView, lethal bool, reach func(*protocol.CardView) bool) (float64, bool) {
 	if !p.cfg.HoldTeamPumps || !st.myTurn || grantsAnAttack(pump) {
 		return 0, false
 	}
@@ -57,10 +63,10 @@ func (p *Policy) heldTeamPump(st *state, pump *protocol.PumpView, lethal bool) (
 		// #6919: with nothing left to block, the attack is what it
 		// will be, and lifelink's life and drain are priced on it.
 		if p.cfg.LifelinkTeamDrain && grantsLifelink(pump) {
-			return p.pumpAfterBlocks(st, pump), true
+			return p.pumpAfterBlocks(st, pump, reach), true
 		}
 	case "declare_blockers":
-		return p.pumpAfterBlocks(st, pump), true
+		return p.pumpAfterBlocks(st, pump, reach), true
 	}
 	return 0, false
 }
@@ -108,7 +114,10 @@ func (st *state) attackersBlockable() bool {
 // through now reaches a defender's life and did not before. The flat
 // CombatGrant rides on a pump that changes something, as in
 // teamPumpValue.
-func (p *Policy) pumpAfterBlocks(st *state, pump *protocol.PumpView) float64 {
+//
+// #7155: a pump that reaches only the attackers `reach` accepts (every
+// one when nil) leaves the others dealing what they dealt.
+func (p *Policy) pumpAfterBlocks(st *state, pump *protocol.PumpView, reach func(*protocol.CardView) bool) float64 {
 	v := 0.0
 	before, after := map[string]int{}, map[string]int{}
 	for i := range st.view.Battlefield.Cards {
@@ -116,7 +125,10 @@ func (p *Policy) pumpAfterBlocks(st *state, pump *protocol.PumpView) float64 {
 		if a.Controller != st.me || a.AttackingTarget == "" || !isCreature(a) {
 			continue
 		}
-		up := pumped(a, []*protocol.PurposeView{{Pump: pump}})
+		up := a
+		if reach == nil || reach(a) {
+			up = pumped(a, []*protocol.PurposeView{{Pump: pump}})
+		}
 		blockers := blockersOn(st, a.InstanceID)
 		was, now := connects(a, blockers), connects(up, blockers)
 		before[a.AttackingTarget] += was

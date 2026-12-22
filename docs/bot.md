@@ -1746,6 +1746,19 @@ Exsanguinate declares `lose_life_each_opponent_x`: its cast is worth X
 at `DamageToOpponent` for each opponent and `LethalBonus` for each
 opponent X kills. The arena's `heuristic-nofinishers` is today's
 heuristic with the switch off.
+A spell's announced mode that pumps the team is priced as the row is
+(#7155, `PriceModeTeamPumps`, `mode_team_pump.go`): Return of the
+Wildspeaker's second mode declares `team_pump` +3/+3 with
+`team_pump_except_subtype` `Human`, and a cast of that mode alone is
+worth, in place of the mana-value proxy, the attack it adds to each
+non-Human that can still swing, each block it changes, the kill,
+`CombatGrant` in combat and `HoldTeamPumps`' wait for the blocks. With
+nothing it reaches able to attack or block this turn it is worth nothing
+and the card stays in hand: it had been cast with no creature, and in an
+opponent's main phase over one tapped Wurmcoil Engine. A cast that names
+another priced mode beside it keeps its old price. The kill search leaves
+out a pump limited by subtype rather than give it to every attacker.
+`heuristic-modepumpflat` is today's heuristic with the switch off.
 `TestTeamPumpRowsDeclareTheirPump` holds 21 catalog rows to their words;
 Sauron, the Lidless Eye's drain besides, loyalty abilities and
 `survive`/`protect` rows declare none. The arena's `heuristic-noteampumps`

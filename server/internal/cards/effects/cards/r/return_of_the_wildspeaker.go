@@ -40,9 +40,9 @@ func init() {
 			// #4734: a draw answers nothing.
 			effects.ModeWithPurpose(effects.Mode("Draw cards equal to the greatest power among non-Human creatures you control."),
 				game.Purpose{Answers: game.AnswerValue, DrawsCounted: game.DrawCountGreatestPowerNonHuman}), // #6593
-			// #4734: +3/+3 is a pump.
+			// #4734: +3/+3 is a pump. #7155: to the team, Humans left out.
 			effects.ModeWithPurpose(effects.Mode("Non-Human creatures you control get +3/+3 until end of turn."),
-				game.Purpose{Answers: game.AnswerPump}),
+				game.Purpose{Answers: game.AnswerPump, TeamPump: &game.Pump{Power: 3, Toughness: 3}, TeamPumpExceptSubtype: "Human"}),
 		),
 		OnResolve: effects.ResolveSteps(
 			// The second bullet waits for a prompt the first one's draw asks (CR 608.2c, #4155).

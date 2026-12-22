@@ -420,7 +420,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		if pv.OpponentsCantBlock && p.cfg.CantBlockSpells {
 			k.noBlocks = true
 		}
-		if tp := pv.TeamPump; tp != nil {
+		// #7155: a pump that reaches only some creatures by subtype is
+		// left out, not given to every attacker (mode_team_pump.go).
+		if tp := pv.TeamPump; tp != nil && !limitedTeamPump(pv) {
 			k.pump = mergePump(k.pump, tp)
 			k.perCreature = k.perCreature || pv.TeamPumpPerCreature
 		}

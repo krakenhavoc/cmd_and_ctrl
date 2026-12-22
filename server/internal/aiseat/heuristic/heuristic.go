@@ -1259,6 +1259,15 @@ type Config struct {
 	// Craterhoof a 5/5 body. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nofinishers`.
 	PriceFinishers bool
+	// PriceModeTeamPumps prices a cast whose announced modes declare a
+	// team pump and nothing else priced (Return of the Wildspeaker's
+	// +3/+3 to non-Humans, Purpose.TeamPump on the mode, #7155,
+	// mode_team_pump.go) as an activated team pump is priced
+	// (team_pump.go), in place of the mana-value proxy: nothing with no
+	// creature it reaches that can attack or block this turn. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-modepumpflat`.
+	PriceModeTeamPumps bool
 	// DevotionDrains counts a permanent's enters drain by devotion
 	// (Purpose.DevotionDrain, Gray Merchant of Asphodel)
 	// at the bot's devotion with the card on the battlefield, in the
@@ -3708,6 +3717,8 @@ func DefaultConfig() Config {
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
+		// #7155: Return of the Wildspeaker's pump mode as a team pump.
+		PriceModeTeamPumps: true,
 		// #6724: Gray Merchant's drain is a kill on board.
 		DevotionDrains: true,
 		// #6610: a kill this turn across several cards and combat.
@@ -4665,6 +4676,8 @@ func BaselineConfig() Config {
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
+	// #7155: a mode's team pump was the mana-value proxy.
+	c.PriceModeTeamPumps = false
 	c.DevotionDrains = false
 	c.SearchLethal = false
 	c.KillPaysAttackTax = false

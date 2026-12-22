@@ -407,6 +407,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamPumpMinPower < 0 {
 		fail("has a negative amount")
 	}
+	if p.TeamPumpExceptSubtype != "" && p.TeamPump == nil {
+		fail("sets TeamPumpExceptSubtype without a TeamPump — it says which creatures the TeamPump leaves out (#7155)")
+	}
+	if p.TeamPumpExceptSubtype != "" && p.TeamPumpSubtype != "" {
+		fail("sets TeamPumpExceptSubtype beside a TeamPumpSubtype — a pump reaches one subtype or every creature but one (#7155)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
