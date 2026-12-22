@@ -144906,6 +144906,8 @@ turnTally.lastSpellCast	object
 turnTally.lastSpellCast.colors	array
 turnTally.lastSpellCast.colors[]	string
 turnTally.librarySearchesBarred	bool
+turnTally.loopActLow	number:int
+turnTally.loopActLowSet	bool
 turnTally.loopActivated	string
 turnTally.loopAllowance	map:string
 turnTally.loopAllowance{}	number:int

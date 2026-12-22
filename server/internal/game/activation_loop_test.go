@@ -185,3 +185,71 @@ func TestActivationLoopNoticeDoesNotHoldPasses(t *testing.T) {
 		t.Error("PassFeedsLoop() = false for a trigger loop's notice")
 	}
 }
+
+// #7354: a batch of one activated ability, stacked up before a
+// decision, drains after it. Each resolution leaves less on the stack
+// than the one before, so it is a batch running out and not a loop
+// (ADR 0055's option A), whatever kind of ability it is. Before the
+// fix only triggered resolutions were measured: the run reached the
+// threshold, the notice went up as a trigger loop (the decision had
+// cleared TurnTally.LoopActivated), and a bot-only table held its
+// passes for ever (seed 836904 B, Aethersphere Harvester's lifelink).
+func TestADrainingBatchOfActivationsAfterADecisionIsNotALoop(t *testing.T) {
+	const threshold, stacked = 3, 8
+	g := newActiveGame(t)
+	g.LoopThreshold = threshold
+	advanceTo(t, g, StepPrecombatMain)
+	src := pushFreeActivationSource(g, g.Seats[0])
+
+	for i := 0; i < stacked; i++ {
+		if err := g.ActivateCatalogAbility(g.Seats[0].ID, src, 0, ActivateAbilityParams{}); err != nil {
+			t.Fatalf("activation %d: %v", i+1, err)
+		}
+	}
+	// A decision after the activations (the issue's attack
+	// declaration): it clears LoopActivated, as any decision does.
+	g.WithWriteLock(func() {
+		g.EmitEvent(Event{Kind: EventCast, Actor: g.Seats[0].ID, Source: uuid.New()})
+	})
+	if g.TurnTally.LoopActivated != "" {
+		t.Fatalf("setup: LoopActivated = %q after a decision, want it cleared", g.TurnTally.LoopActivated)
+	}
+	passBatchUntilEmpty(t, g)
+
+	if got := g.TurnTally.Resolved[g.objectTallyKeyLocked(src, freeLoopLabel)]; got != stacked {
+		t.Errorf("the ability resolved %d times, want %d", got, stacked)
+	}
+	if n := countLoopEvents(g); n != 0 {
+		t.Errorf("EventLoopSuspected count = %d, want 0", n)
+	}
+}
+
+// The other side of #7354: an activated ability that is activated again
+// each time it resolves leaves the same work behind every time, so it
+// never makes a new low and still trips, even with other items waiting
+// under it.
+func TestAnActivationLoopAboveOtherItemsStillTrips(t *testing.T) {
+	const threshold = 4
+	g := newActiveGame(t)
+	g.LoopThreshold = threshold
+	advanceTo(t, g, StepPrecombatMain)
+	src := pushFreeActivationSource(g, g.Seats[0])
+	// Two items of the other ability wait under the loop.
+	for i := 0; i < 2; i++ {
+		if err := g.ActivateCatalogAbility(g.Seats[0].ID, src, 1, ActivateAbilityParams{}); err != nil {
+			t.Fatalf("setup activation: %v", err)
+		}
+	}
+	for i := 0; i < threshold && g.LoopNotice == nil; i++ {
+		if err := g.ActivateCatalogAbility(g.Seats[0].ID, src, 0, ActivateAbilityParams{}); err != nil {
+			t.Fatalf("activation %d: %v", i+1, err)
+		}
+		passAroundOnce(t, g)
+	}
+	if g.LoopNotice == nil {
+		t.Fatalf("no notice after %d activations of %q over two waiting items", threshold, freeLoopLabel)
+	}
+	if !g.LoopNotice.Activated {
+		t.Errorf("notice = %+v, want it marked as an activation loop", g.LoopNotice)
+	}
+}

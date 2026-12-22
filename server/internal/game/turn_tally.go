@@ -700,6 +700,15 @@ type TurnTally struct {
 	// notePlayerDecisionLocked with everything else.
 	LoopLow    int  `json:"loopLow,omitempty"`
 	LoopLowSet bool `json:"loopLowSet,omitempty"`
+	// LoopActLow and LoopActLowSet are LoopLow for ACTIVATED
+	// resolutions (#7354): a batch of one activated ability stacked
+	// before a decision and draining after it makes new lows here and
+	// restarts the runs. Kept apart from LoopLow so an activation that
+	// empties the stack cannot hide the trigger batch it causes.
+	// Cleared by notePlayerDecisionLocked. Additive: an older snapshot
+	// reads back as no low yet.
+	LoopActLow    int  `json:"loopActLow,omitempty"`
+	LoopActLowSet bool `json:"loopActLowSet,omitempty"`
 	// LoopActivated is the key of the activated ability the last
 	// decision activated (#810's notePlayerActivationLocked), whose run
 	// a draining batch does NOT restart: an activation loop is fed one
@@ -2653,6 +2662,7 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	out.LoopRun = copyStringIntMap(t.LoopRun)
 	out.LoopAllowance = copyStringIntMap(t.LoopAllowance)
 	out.LoopLow, out.LoopLowSet, out.LoopActivated = t.LoopLow, t.LoopLowSet, t.LoopActivated
+	out.LoopActLow, out.LoopActLowSet = t.LoopActLow, t.LoopActLowSet
 	out.LoopProgressed = t.LoopProgressed
 	out.LoopRepeat = maps.Clone(t.LoopRepeat)
 	out.ModesChosen = copyModesChosen(t.ModesChosen)

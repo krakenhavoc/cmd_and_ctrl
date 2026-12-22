@@ -322,6 +322,7 @@ func (g *Game) notePlayerDecisionLocked() {
 	// #2450: the low is "since the last decision", and so is the
 	// activation whose run a draining batch leaves alone.
 	g.TurnTally.LoopLow, g.TurnTally.LoopLowSet = 0, false
+	g.TurnTally.LoopActLow, g.TurnTally.LoopActLowSet = 0, false
 	g.TurnTally.LoopActivated = ""
 	g.TurnTally.LoopProgressed = false
 	g.TurnTally.LoopRepeat = nil
@@ -408,11 +409,20 @@ func (g *Game) notePlayerActivationLocked(key string) {
 // lows are whole numbers that only fall between decisions, so the
 // restarts are finite too: an endless trigger sequence still trips.
 //
-// Only triggered resolutions are measured. A spell that resolves
-// leaves an empty stack behind it (the wrath itself), which would set
-// a low no batch it causes could ever beat. An activated ability is
-// #810's shape, fed one activation at a time, and its run is kept
-// across a draining batch (TurnTally.LoopActivated).
+// Triggered resolutions are measured against LoopLow. A spell is not
+// measured: it leaves an empty stack behind it (the wrath itself),
+// which would set a low no batch it causes could ever beat. An
+// activated ability is #810's shape, fed one activation at a time, and
+// its run is kept across a draining batch (TurnTally.LoopActivated).
+//
+// Activated resolutions are measured too, against a low of their own
+// (LoopActLow, #7354): twenty-six activations stacked before an attack
+// declaration drain after it with no decision between them, and that
+// is a batch running out, not a loop. A separate low because an
+// activation can leave an empty stack behind it as a spell does. A
+// loop of activations leaves the same work behind each time round, so
+// it never makes a new low and still trips; its own run is kept across
+// any progress by LoopActivated as before.
 
 // loopWorkLocked counts the stack items still to resolve and the
 // triggers waiting to join them. Caller must hold g.mu.
@@ -435,11 +445,28 @@ func (g *Game) noteLoopWorkLocked(ev Event) {
 		return
 	}
 	item := g.resolving.item
-	if item.Kind != StackItemTriggered || item.ID != ev.ResolvedStackItemID {
+	if item.ID != ev.ResolvedStackItemID {
+		return
+	}
+	t := &g.TurnTally
+	if item.Kind == StackItemActivated {
+		// #7354: a batch of activated items stacked before a decision
+		// drains after it. Measured against a low of its own, so an
+		// activation that leaves an empty stack behind it never sets a
+		// low that the batch of triggers it causes could not beat.
+		work := g.loopWorkLocked()
+		if t.LoopActLowSet && work < t.LoopActLow {
+			t.LoopActLow = work
+			g.noteLoopProgressLocked()
+		} else if !t.LoopActLowSet {
+			t.LoopActLow, t.LoopActLowSet = work, true
+		}
+		return
+	}
+	if item.Kind != StackItemTriggered {
 		return
 	}
 	work := g.loopWorkLocked()
-	t := &g.TurnTally
 	if t.LoopProgressed {
 		// Option B: a life total or a poison count moved toward a
 		// loss since the last triggered resolution.
