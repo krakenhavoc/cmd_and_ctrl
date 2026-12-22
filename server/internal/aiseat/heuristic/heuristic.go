@@ -553,6 +553,11 @@ type Config struct {
 	// seat were half dead (table_life.go, #7192). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-absolutelife`.
 	ScaleLifeToTable bool
+	// BlockDeadEitherWay lets a creature card chump, not only a token, when
+	// the attacking player's next swing kills the bot whether it chumps now or
+	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-lostkeepscards`.
+	BlockDeadEitherWay bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4589,6 +4594,8 @@ func DefaultConfig() Config {
 		BlockBeforeOwnSweep: true,
 		// #7192: the life bars are scaled to the table's starting life.
 		ScaleLifeToTable: true,
+		// #6791: a creature card chumps when the next swing kills either way.
+		BlockDeadEitherWay: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5409,6 +5416,7 @@ func BaselineConfig() Config {
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
 	c.ScaleLifeToTable = false
+	c.BlockDeadEitherWay = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

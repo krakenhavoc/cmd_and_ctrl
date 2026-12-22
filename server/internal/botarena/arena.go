@@ -2094,6 +2094,14 @@ const VariantAbsoluteLife = "absolutelife"
 // AbsoluteLifeContestant is an arena name only.
 const AbsoluteLifeContestant = string(tiers.Heuristic) + "-" + VariantAbsoluteLife
 
+// VariantLostKeepsCards is today's heuristic with its creature cards kept
+// home when the next swing kills either way, as before #6791
+// (Config.BlockDeadEitherWay false), seated as `heuristic-lostkeepscards`.
+const VariantLostKeepsCards = "lostkeepscards"
+
+// LostKeepsCardsContestant is an arena name only.
+const LostKeepsCardsContestant = string(tiers.Heuristic) + "-" + VariantLostKeepsCards
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -4011,6 +4019,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockSweepBlind}, nil
 	case AbsoluteLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAbsoluteLife}, nil
+	case LostKeepsCardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLostKeepsCards}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4904,6 +4914,8 @@ func knownVariant(v string) bool {
 	case VariantBlockSweepBlind:
 		return true
 	case VariantAbsoluteLife:
+		return true
+	case VariantLostKeepsCards:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6929,6 +6941,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantAbsoluteLife:
 		h := heuristic.DefaultConfig()
 		h.ScaleLifeToTable = false
+		opt.Heuristic = &h
+	case VariantLostKeepsCards:
+		h := heuristic.DefaultConfig()
+		h.BlockDeadEitherWay = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()
