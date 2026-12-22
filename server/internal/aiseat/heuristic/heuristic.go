@@ -581,6 +581,21 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// clamptempkept`.
 	ClampDropsTemporary bool
+	// ClampReplacementLoss charges the creature a clamp kills at most what it
+	// costs to have the same body again, a card and its mana, plus its ability
+	// rows (clamp_loss.go, #7146). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-clampwholeloss`.
+	ClampReplacementLoss bool
+	// CreditClampDeaths credits a creature that wears a clamp with the cards
+	// it draws when the bot sacrifices it, and moves the clamp after combat
+	// onto the creature the bot's own sacrifice trigger takes
+	// next (clamp_loss.go, #7146). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-clampdeathsfree`.
+	CreditClampDeaths bool
+	// ImpulseNeedsMana prices an impulse the bot has no mana to cast as the
+	// chance that it is a land (impulse.go, #7146). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-impulsenomana`.
+	ImpulseNeedsMana bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4628,6 +4643,12 @@ func DefaultConfig() Config {
 		// #7243: a clamped creature is not charged for keywords that end this
 		// turn.
 		ClampDropsTemporary: true,
+		// #7146: an X/1 costs at most a card and its mana to clamp.
+		ClampReplacementLoss: true,
+		// #7146: a clamped creature given to a sacrifice draws.
+		CreditClampDeaths: true,
+		// #7146: an impulse with no mana left plays only a land.
+		ImpulseNeedsMana: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5453,6 +5474,9 @@ func BaselineConfig() Config {
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
 	c.ClampDropsTemporary = false
+	c.ClampReplacementLoss = false
+	c.CreditClampDeaths = false
+	c.ImpulseNeedsMana = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

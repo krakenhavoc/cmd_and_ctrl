@@ -1,19 +1,41 @@
 package heuristic
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// clamp_loss.go is what the creature a clamp kills costs the bot (#7243).
+// clamp_loss.go is what the creature a clamp kills costs the bot, and what
+// a clamp pays when its host dies some other way (#7243, #7146).
 //
-// Config.ClampDropsTemporary: a keyword the creature has only until end of
-// turn is not lost with it. Localized Destruction left a 1/1 Human token
-// indestructible, and the 2.20 that added priced Skullclamp's equip onto it
-// at −1.25 (data26, 3-seat 56603 A). The view names those keywords
-// (CardView.temporary_keywords). Off, as the arena's
-// `heuristic-clamptempkept`, they are charged.
+// clampDrawValue charged sacrificeLoss: the creature's whole body, its
+// ability rows and sacrificeCardCost. Three parts of that are not lost.
+//
+//   - Config.ClampDropsTemporary (#7243): a keyword the creature has only
+//     until end of turn. Localized Destruction left a 1/1 Human token
+//     indestructible, and the 2.20 that added priced Skullclamp's equip
+//     onto it at −1.25 (data26, 3-seat 56603 A). The view names those
+//     keywords (CardView.temporary_keywords).
+//   - Config.ClampReplacementLoss (#7146): a body worth more than it costs
+//     to have again. An X/1 is worth at most one card (Weights.Hand) and
+//     the mana for it (PermanentPerMana each), which is what the bot would
+//     pay to put the same body back. Pteramander's flying made a 1/1 for
+//     {U} worth more than the two cards (judged-f5f72642-1052-s0), and so
+//     did a Birds of Paradise's (53111 A). sacrificeCardCost is not added:
+//     the card was spent when the creature was cast, and the cap already
+//     counts it. The creature's ability rows are charged on top, but not
+//     "Enters with ..." (Walking Ballista), which is spent. A mana creature
+//     is charged ManaSource while the bot has clampManaSources or fewer and
+//     holds a card they can't cast. A token has no card to buy again: its
+//     body is charged.
+//   - Config.CreditClampDeaths (#7146): a creature already wearing the
+//     clamp draws the cards however it dies, so giving it up to a sacrifice
+//     costs that much less, and after combat the clamp goes on the creature
+//     the bot's own "you may sacrifice a permanent" trigger takes next
+//     (judged-fe3289e2-1638-s2). A block's own credit for it is
+//     Config.BlockReadsClampDeaths (#7140).
 
 // withoutTemporaryKeywords is c as it will be next turn: without the
 // keywords an effect gave it until end of turn.
@@ -48,5 +70,125 @@ func (p *Policy) clampLoss(st *state, c *protocol.CardView) float64 {
 	if p.cfg.ClampDropsTemporary {
 		c = withoutTemporaryKeywords(c)
 	}
+	if p.cfg.ClampReplacementLoss {
+		return p.replacementLoss(st, c)
+	}
 	return st.sacrificeLoss(p.cfg, c)
+}
+
+// replacementLoss is Config.ClampReplacementLoss's price of an X/1.
+func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
+	whole := *c
+	whole.Tapped, whole.SummoningSick = false, false
+	body := st.w.CombatValue(&whole)
+	if !c.IsToken {
+		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(manaValue(c.ManaCost, 0)))
+	}
+	whole.AbilityRows = nil
+	for _, r := range c.AbilityRows {
+		if !strings.HasPrefix(strings.ToLower(r.Label), "enters with ") {
+			whole.AbilityRows = append(whole.AbilityRows, r)
+		}
+	}
+	v := body + st.w.rowUtility(&whole)
+	if credit := st.ownDiesCredit(p.cfg, c); credit > 0 {
+		// Its own death trigger is cashed, not lost (sacrifice_dies.go).
+		v = max(body-credit, 0)
+	}
+	if len(c.ManaAbilities) > 0 && st.manaSources() <= clampManaSources && st.handNeedsMana() {
+		v += st.w.ManaSource
+	}
+	return v
+}
+
+// clampManaSources is how many mana sources still make a mana creature
+// more than its body: with more than this, the elf has done its work.
+const clampManaSources = 4
+
+// clampsOn is how many cards the bot's clamps attached to c draw when c
+// dies.
+func (st *state) clampsOn(c *protocol.CardView) int {
+	if c == nil {
+		return 0
+	}
+	n := 0
+	for _, e := range st.bf {
+		if e.Controller != st.me || !isEquipment(e) || e.AttachedTo == nil || e.AttachedTo.Kind == "player" || e.AttachedTo.ID != c.InstanceID {
+			continue
+		}
+		if _, draws, ok := clampRows(e); ok {
+			n += draws
+		}
+	}
+	return n
+}
+
+// clampFodderValue is the price of moving a clamp, after combat, onto the
+// creature the bot's own sacrifice trigger will take: two cards that
+// depend on a later choice. It is over PassThreshold and under every cast,
+// so it spends only mana nothing else wants.
+const clampFodderValue = 0.35
+
+var sacrificeTriggerRe = regexp.MustCompile(`(?i)you may sacrifice (?:a|another) (?:creature|permanent)( sharing a card type with it)?\b`)
+
+// clampOntoFodder reports whether this activation puts a clamp on the
+// creature a sacrifice trigger of the bot's will take: in its own
+// postcombat main phase, the cheapest creature it controls.
+func (p *Policy) clampOntoFodder(st *state, src *protocol.CardView, cp activateParams) bool {
+	if !p.cfg.CreditClampDeaths || src == nil || src.Controller != st.me || !st.myTurn || st.view.Turn.Step != "postcombat_main" {
+		return false
+	}
+	row := rowAt(src, cp.AbilityIndex)
+	if row == nil || !row.Equip {
+		return false
+	}
+	if _, _, ok := clampRows(src); !ok || len(cp.Targets) == 0 || cp.Targets[0].Kind == "player" {
+		return false
+	}
+	target := st.bf[cp.Targets[0].ID]
+	if target == nil || target.Controller != st.me || !isCreature(target) || target.IsCommander {
+		return false
+	}
+	if host := st.attach.hostOf(src); host != nil && host.InstanceID == target.InstanceID {
+		return false
+	}
+	if !st.sacrificeTriggerWaits() {
+		return false
+	}
+	loss := st.sacrificeLoss(p.cfg, target)
+	for _, c := range st.bf {
+		if c.Controller == st.me && isCreature(c) && c.InstanceID != target.InstanceID && st.sacrificeLoss(p.cfg, c) <= loss {
+			return false
+		}
+	}
+	return true
+}
+
+// sacrificeTriggerWaits reports whether a permanent of the bot's has a
+// triggered row that may sacrifice a creature. A row that wants a shared
+// card type (Spirit-Sister's Call) needs a creature card in the graveyard.
+func (st *state) sacrificeTriggerWaits() bool {
+	for _, c := range st.bf {
+		if c.Controller != st.me || c.Unimplemented {
+			continue
+		}
+		for _, r := range c.AbilityRows {
+			if r.Kind != "triggered" {
+				continue
+			}
+			m := sacrificeTriggerRe.FindStringSubmatch(r.Label)
+			if m == nil {
+				continue
+			}
+			if m[1] == "" {
+				return true
+			}
+			for i := range st.seat.Graveyard.Cards {
+				if isType(&st.seat.Graveyard.Cards[i], "creature") {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }

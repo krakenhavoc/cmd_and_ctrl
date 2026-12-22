@@ -712,6 +712,29 @@ The engine names those keywords in `CardView.temporary_keywords`
 `heuristic-clampequipped` and `heuristic-clamptempkept` seat today's
 heuristic without one.
 
+**Skullclamp's draws are taken** (#7146, `clamp_loss.go`). Three rules on
+top of `PriceClampDraws` and `ClampKillsFirst`:
+
+- `ClampReplacementLoss`: a creature the clamp kills costs at most what the
+  same body costs to have again, a card (`Weights.Hand`) and
+  `PermanentPerMana` for each mana, plus its ability rows. The old price was
+  the whole body and a card on top, so a 1/1 flier for {U} was worth more
+  than two cards. An "Enters with ..." row is spent and not charged. A mana
+  creature costs `ManaSource` more while the bot makes four mana or less and
+  holds a card it can't cast. A token's body is charged as before.
+- `CreditClampDeaths`: a creature that already wears a clamp draws as the bot
+  sacrifices it, so giving it up costs that much less. (A block's credit is
+  `BlockReadsClampDeaths`, #7140.) After combat the clamp also moves (+0.35,
+  over a pass and under any cast) onto the cheapest creature when a trigger
+  of the bot's own "may sacrifice a permanent" (Spirit-Sister's Call).
+- `ImpulseNeedsMana` (`impulse.go`): an impulse that leaves the bot no mana
+  is worth a land's chance (0.4) of a card, not a card, so Professional
+  Face-Breaker no longer eats the last Treasure that would pay for an equip.
+
+`BaselineConfig()` turns all three off; `heuristic-clampwholeloss`,
+`heuristic-clampdeathsfree` and `heuristic-impulsenomana` seat today's
+heuristic without one.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

@@ -47,7 +47,7 @@ func TestClampTakesTheCardsFromACreatureWearingEquipment(t *testing.T) {
 		want   string
 	}{
 		{"on", heuristic.New(), kill.Label},
-		{"off", withConfig(func(c *heuristic.Config) { c.ClampKeepsEquipment = false }), passMove(0).Label},
+		{"off", withConfig(func(c *heuristic.Config) { c.ClampKeepsEquipment, c.ClampReplacementLoss = false, false }), passMove(0).Label},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := input(0, greavesElf(), passMove(0), kill)
@@ -75,12 +75,14 @@ func TestClampPricesBootedBirdsAsTheBareBirds(t *testing.T) {
 	bare := board(birds(withAbilities("flying")),
 		equipment(cardID(4), 0, "Swiftfoot Boots", grantRow("Attached creature has hexproof and haste.")))
 	kill := clampMove(t, cardID(3), cardID(2), "Birds of Paradise")
-	on := valueOf(t, heuristic.New(), booted, 1, passMove(0), kill)
-	want := valueOf(t, heuristic.New(), bare, 1, passMove(0), kill)
+	// ClampReplacementLoss (#7146) caps both boards alike.
+	whole := withConfig(func(c *heuristic.Config) { c.ClampReplacementLoss = false })
+	on := valueOf(t, whole, booted, 1, passMove(0), kill)
+	want := valueOf(t, whole, bare, 1, passMove(0), kill)
 	if math.Abs(on-want) > 1e-9 {
 		t.Errorf("the clamp onto the booted Birds is priced %.2f, the bare Birds %.2f: the Boots' grant was charged", on, want)
 	}
-	off := valueOf(t, withConfig(func(c *heuristic.Config) { c.ClampKeepsEquipment = false }), booted, 1, passMove(0), kill)
+	off := valueOf(t, withConfig(func(c *heuristic.Config) { c.ClampKeepsEquipment, c.ClampReplacementLoss = false, false }), booted, 1, passMove(0), kill)
 	if off > want-2.0 {
 		t.Errorf("with the switch off the booted Birds is priced %.2f, want the old charge of the Boots' 2.10 under %.2f", off, want)
 	}

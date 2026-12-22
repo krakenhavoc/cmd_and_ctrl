@@ -64,6 +64,10 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 	if c.IsCommander && c.Owner == st.me {
 		v += cfg.CommanderBonus + st.w.CommanderTax*float64(1+st.commanderCasts(c.InstanceID))
 	}
+	// #7146 (clamp_loss.go): a clamp it wears draws as it dies.
+	if cfg.CreditClampDeaths && isCreature(c) && c.Controller == st.me {
+		v = max(v-float64(st.clampsOn(c))*st.w.Hand, 0)
+	}
 	return v
 }
 

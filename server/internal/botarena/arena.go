@@ -2135,6 +2135,32 @@ const VariantClampTempKept = "clamptempkept"
 // ClampTempKeptContestant is an arena name only.
 const ClampTempKeptContestant = string(tiers.Heuristic) + "-" + VariantClampTempKept
 
+// VariantClampWholeLoss is today's heuristic charging a clamped creature
+// its whole body and a card spent, as before #7146
+// (Config.ClampReplacementLoss false), seated as `heuristic-
+// clampwholeloss`.
+const VariantClampWholeLoss = "clampwholeloss"
+
+// ClampWholeLossContestant is an arena name only.
+const ClampWholeLossContestant = string(tiers.Heuristic) + "-" + VariantClampWholeLoss
+
+// VariantClampDeathsFree is today's heuristic giving no credit for a
+// clamp's draws when its host goes to a sacrifice, as before
+// #7146 (Config.CreditClampDeaths false), seated as `heuristic-
+// clampdeathsfree`.
+const VariantClampDeathsFree = "clampdeathsfree"
+
+// ClampDeathsFreeContestant is an arena name only.
+const ClampDeathsFreeContestant = string(tiers.Heuristic) + "-" + VariantClampDeathsFree
+
+// VariantImpulseNoMana is today's heuristic pricing an impulse as a whole
+// card while a land drop is open, with no mana to cast it, as before #7146
+// (Config.ImpulseNeedsMana false), seated as `heuristic-impulsenomana`.
+const VariantImpulseNoMana = "impulsenomana"
+
+// ImpulseNoManaContestant is an arena name only.
+const ImpulseNoManaContestant = string(tiers.Heuristic) + "-" + VariantImpulseNoMana
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -4062,6 +4088,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerLandsFlat}, nil
 	case ClampTempKeptContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTempKept}, nil
+	case ClampWholeLossContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampWholeLoss}, nil
+	case ClampDeathsFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampDeathsFree}, nil
+	case ImpulseNoManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantImpulseNoMana}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4964,6 +4996,12 @@ func knownVariant(v string) bool {
 	case VariantClampEquipped:
 		return true
 	case VariantClampTempKept:
+		return true
+	case VariantClampWholeLoss:
+		return true
+	case VariantClampDeathsFree:
+		return true
+	case VariantImpulseNoMana:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -7008,6 +7046,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantClampTempKept:
 		h := heuristic.DefaultConfig()
 		h.ClampDropsTemporary = false
+		opt.Heuristic = &h
+	case VariantClampWholeLoss:
+		h := heuristic.DefaultConfig()
+		h.ClampReplacementLoss = false
+		opt.Heuristic = &h
+	case VariantClampDeathsFree:
+		h := heuristic.DefaultConfig()
+		h.CreditClampDeaths = false
+		opt.Heuristic = &h
+	case VariantImpulseNoMana:
+		h := heuristic.DefaultConfig()
+		h.ImpulseNeedsMana = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()
