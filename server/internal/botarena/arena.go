@@ -747,6 +747,12 @@ const VariantReserveByAttackers = "reservebyattackers"
 // ReserveByAttackersContestant is an arena name only.
 const ReserveByAttackersContestant = string(tiers.Heuristic) + "-" + VariantReserveByAttackers
 
+// VariantReStackGrants activates a combat grant with no picks again while the bot's own activation of it is still on the stack, as before data36's Config.GrantsOnStack (#7353), seated as `heuristic-restackgrants`.
+const VariantReStackGrants = "restackgrants"
+
+// ReStackGrantsContestant is an arena name only.
+const ReStackGrantsContestant = string(tiers.Heuristic) + "-" + VariantReStackGrants
+
 // VariantPaysFromTarget pays a move with the self-sacrificing mana creature it targets and charges nothing for a creature its payment cracks, as before #3615 judged26's Config.PaymentKeepsTarget (#7264), seated as `heuristic-paysfromtarget`.
 const VariantPaysFromTarget = "paysfromtarget"
 
@@ -4437,6 +4443,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockCapped}, nil
 	case ReserveByAttackersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReserveByAttackers}, nil
+	case ReStackGrantsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReStackGrants}, nil
 	case PaysFromTargetContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysFromTarget}, nil
 	case OwnRemovalFlatContestant:
@@ -5447,7 +5455,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -7965,6 +7973,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantReserveByAttackers:
 		h := heuristic.DefaultConfig()
 		h.ReserveCountsBlockers = false
+		opt.Heuristic = &h
+	case VariantReStackGrants:
+		h := heuristic.DefaultConfig()
+		h.GrantsOnStack = false
 		opt.Heuristic = &h
 	case VariantPaysFromTarget:
 		h := heuristic.DefaultConfig()

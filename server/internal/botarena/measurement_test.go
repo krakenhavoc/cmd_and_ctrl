@@ -387,6 +387,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-leftovertreasures":       {Tier: tiers.Heuristic, Variant: botarena.VariantLeftoverTreasures},
 		"heuristic-sparerockcapped":         {Tier: tiers.Heuristic, Variant: botarena.VariantSpareRockCapped},
 		"heuristic-reservebyattackers":      {Tier: tiers.Heuristic, Variant: botarena.VariantReserveByAttackers},
+		"heuristic-restackgrants":           {Tier: tiers.Heuristic, Variant: botarena.VariantReStackGrants},
 		"heuristic-paysfromtarget":          {Tier: tiers.Heuristic, Variant: botarena.VariantPaysFromTarget},
 		"heuristic-ownremovalflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantOwnRemovalFlat},
 		"heuristic-castignoresward":         {Tier: tiers.Heuristic, Variant: botarena.VariantCastIgnoresWard},

@@ -3173,6 +3173,15 @@ type Config struct {
 	// first activation is on the stack (#6998). On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-restack`.
 	AbilitiesOnStack bool
+	// GrantsOnStack prices a second activation of a row with no picks that
+	// declares only a combat grant (Aethersphere Harvester's "Pay {E}: This
+	// Vehicle gains lifelink until end of turn") below a pass while the
+	// bot's own activation of it is still on the stack (own_stack.go,
+	// #7353, data36): the keyword does not stack. Off, the row went 26 times in
+	// one declare-attackers step and the CR 732 breaker stopped the table.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-restackgrants`.
+	GrantsOnStack bool
 	// SpreadTriggerPicks keeps a trigger of the bot's own off a pick one
 	// of its other items, on the stack or announced in the same batch,
 	// already takes (#7025, spread_triggers.go): a second bounce or steal
@@ -5114,6 +5123,7 @@ func DefaultConfig() Config {
 		// #6750: an activation is not stacked on one that already takes
 		// its pick.
 		AbilitiesOnStack: true,
+		GrantsOnStack:    true,
 		// #7025: a trigger does not repeat a pick its batch-mate takes.
 		SpreadTriggerPicks: true,
 		// #3615: undeclared removal on the stack counts.
@@ -6163,6 +6173,7 @@ func BaselineConfig() Config {
 	c.OneShotCountersNotSinks = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
+	c.GrantsOnStack = false
 	c.SpreadTriggerPicks = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false

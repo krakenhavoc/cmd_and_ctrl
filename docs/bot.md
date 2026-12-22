@@ -1053,6 +1053,16 @@ Thassa four times, Phyrexian Reclamation returned one card five times.
 `BaselineConfig()` turns it off; `heuristic-restack` seats today's
 heuristic without it.
 
+A row with no picks that declares only a combat grant for its own source
+is the same case (#7353, `GrantsOnStack`): a keyword does not stack, so
+while the bot's own activation of that row of that source is on the
+stack, the next one is priced below a pass. In data36 (seed 836904 B,
+turn 9) Aethersphere Harvester's "Pay {E}: This Vehicle gains lifelink
+until end of turn" went 26 times in a declare-attackers step, where no
+pass is on offer and the flat `ActivateBase` beat the owed attacks. A row
+that also declares a pump is left alone. `BaselineConfig()` turns it off;
+`heuristic-restackgrants` seats today's heuristic without it.
+
 **A trigger does not repeat a batch-mate's pick** (#7025,
 `SpreadTriggerPicks`, `spread_triggers.go`). Triggers that go on the stack
 together each had their target priced alone, so all three of Hullbreaker
