@@ -56,7 +56,7 @@ func (p *Policy) flashShield(card *protocol.CardView) bool {
 // flashShieldSaves reports whether cast m is a flash shield and the
 // combat damage coming at the bot kills it.
 func (p *Policy) flashShieldSaves(st *state, m legal.Move) bool {
-	if !p.cfg.HoldCommanderShields || m.Kind != legal.KindCast || !st.blocksKnown() {
+	if !p.cfg.HoldCommanderShields || m.Kind != legal.KindCast || !st.blocksKnown(false) {
 		return false
 	}
 	cp := decode[castParams](m.Params)
