@@ -345,6 +345,57 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	for _, id := range bigs {
 		try(keeps, map[uuid.UUID]bool{id: true})
 	}
+	// tapacts1: a mana trigger doubles a whole kind of source (Nissa, Who
+	// Shakes the World: every Forest makes {G}{G}). Leaving one doubled
+	// Forest out has the planner take another, or Canopy Vista, a Forest
+	// too, so Chitterspitter's {G} floated a {G} where Hinterland Harbor
+	// pays exactly (seed 135404). So, once per size, every candidate that
+	// makes at least as much as a big source the plan taps is left out,
+	// with the Keep sources and without them (the doubled Forest the plan
+	// taps may itself be a creature Nissa animated). And Arch of Orazca's {5} took three doubled
+	// Forests, floating one and leaving held Ruinous Intrusion {3}{G}
+	// unpayable, where one Forest and Incubation Druid's three pay
+	// exactly and leave two Forests (seed 135413): with two or more big
+	// sources planned, all of them but one are left out.
+	sizes := map[int]bool{}
+	for _, id := range bigs {
+		n := most[id]
+		if sizes[n] {
+			continue
+		}
+		sizes[n] = true
+		peers := map[uuid.UUID]bool{}
+		for _, s := range sources {
+			if dearSource(s) || most[s.CardID] < n {
+				continue
+			}
+			if full, named := excluded[s.CardID]; named && !full {
+				continue
+			}
+			peers[s.CardID] = true
+		}
+		if len(peers) > 1 {
+			try(keeps, peers)
+			try(peers)
+		}
+	}
+	if len(bigs) > 1 {
+		kept := map[string]bool{}
+		for _, id := range bigs {
+			name := g.sourceNameLocked(id)
+			if kept[name] {
+				continue
+			}
+			kept[name] = true
+			rest := map[uuid.UUID]bool{}
+			for _, other := range bigs {
+				if other != id {
+					rest[other] = true
+				}
+			}
+			try(rest)
+		}
+	}
 	if samePlan(best, plan) {
 		return nil, false
 	}
