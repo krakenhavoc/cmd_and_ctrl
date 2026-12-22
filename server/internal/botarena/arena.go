@@ -1838,6 +1838,15 @@ const VariantNoWalkerAttacks = "nowalkerattacks"
 // NoWalkerAttacksContestant is an arena name only.
 const NoWalkerAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoWalkerAttacks
 
+// VariantHitBlind is today's heuristic pricing an attack at a player by
+// its damage alone, without the attacker's own combat-damage-to-a-player
+// triggers, as before #7351 (Config.AttackPricesHitTriggers false),
+// seated as `heuristic-hitblind`.
+const VariantHitBlind = "hitblind"
+
+// HitBlindContestant is an arena name only.
+const HitBlindContestant = string(tiers.Heuristic) + "-" + VariantHitBlind
+
 // VariantHoldLand is today's heuristic letting a hold in the turn's last
 // main phase pass with the land drop unplayed, as before #6787
 // (Config.LandBeforeHold false), seated as `heuristic-holdland`.
@@ -4679,6 +4688,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWalkerAttacks}, nil
+	case HitBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHitBlind}, nil
 	case NoFreeCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeCounters}, nil
 	case RowBlockerContestant:
@@ -5582,6 +5593,8 @@ func knownVariant(v string) bool {
 	case VariantKeepWipes:
 		return true
 	case VariantNoWalkerAttacks:
+		return true
+	case VariantHitBlind:
 		return true
 	case VariantNoFreeCounters:
 		return true
@@ -7188,6 +7201,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoWalkerAttacks:
 		h := heuristic.DefaultConfig()
 		h.AttackPlaneswalkers = false
+		opt.Heuristic = &h
+	case VariantHitBlind:
+		h := heuristic.DefaultConfig()
+		h.AttackPricesHitTriggers = false
 		opt.Heuristic = &h
 	case VariantNoFreeCounters:
 		h := heuristic.DefaultConfig()

@@ -3954,6 +3954,17 @@ type Config struct {
 	// attack at a planeswalker. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nowalkerattacks`.
 	AttackPlaneswalkers bool
+	// AttackPricesHitTriggers adds, to an attack at a player that
+	// connects (no blocker can profit from it), what the attacker's own
+	// "deals combat damage to a player" triggers are worth: a row that
+	// declares fires combat_damage_to_player at one firing's value, and
+	// a Ninja's other triggered rows (ninjutsu.go's hitTriggers) at a
+	// card each (attack_hit_triggers.go, #7351). Off (the zero value)
+	// prices the attack by its damage alone, so an attack at a
+	// planeswalker beat Yuriko's reveal and drain on an open seat. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-hitblind`.
+	AttackPricesHitTriggers bool
 	// AttackWide sends a swing of several attackers at a seat with fewer
 	// blockers when no one attacker is worth sending alone, priced by
 	// what connects after the defender's best blocks, less the blocks'
@@ -5485,7 +5496,8 @@ func DefaultConfig() Config {
 		// #7191: a mana creature's attack costs the casts its mana pays for.
 		AttackKeepsCastMana: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
-		AttackPlaneswalkers: true,
+		AttackPlaneswalkers:     true,
+		AttackPricesHitTriggers: true,
 		// #6640: a swing wider than the defender's blockers.
 		AttackWide: true,
 		// #6795: free damage at a seat that cannot block is not passed.
@@ -5790,6 +5802,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackPlaneswalkers = false
+	c.AttackPricesHitTriggers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false
 	c.AttackBounceOff = false

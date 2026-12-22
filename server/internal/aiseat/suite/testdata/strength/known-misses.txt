@@ -359,7 +359,6 @@ judged-7833f2c6-658-s2 judged (target): Already played a land; keep Mountain (un
 judged-96b6bf79-2199-s0 judged (activate): Unused end-step mana: sac the 0/1 Goat for drain and a counter, then make 2/2 Spawns; either starts the line. [#7150]
 judged-8cd73ef5-1598-s3 judged (target): Gray Merchant drains 6 by devotion plus 1 from Konrad, taking heuristic1 from 9 to 2. Far stronger than the alternatives. [#6699]
 judged-55282656-804-s0 judged (target): All three cards are lands, but Command Tower and Cinder Glade make either color untapped and so beat a basic Mountain. [#7260]
-judged-02a5dffd-1664-s1 judged (attack): Undervalued its commander's on-hit trigger compared with chip damage on a planeswalker. [#7351]; chose "Attack Nissa, Who Shakes the World with Yuriko, the Tiger's Shadow"
 judged-15d9f600-1225-s3 judged (block): Valued protecting a low-loyalty planeswalker over its own life total while at low life against an evasive drain engine. [#3615]; chose "Block Solemn Simulacrum with Thopter"
 judged-19f971d8-764-s0 judged (attack): Missed a free attack on a low-loyalty planeswalker where every block outcome was also good for it. [#7332]; chose "Pass priority"
 judged-298702df-1662-s0 judged (activate): Missed a lethal line from sacrifice-outlet sequencing with a death-trigger payoff. [#6724]; chose "Pass priority"

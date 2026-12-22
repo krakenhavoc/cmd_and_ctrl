@@ -10252,6 +10252,28 @@ attacked and its walker is not. `BaselineConfig()` turns it off;
 measurement is in
 [bot-testing.md](bot-testing.md#attacks-at-a-planeswalker-6633-s75).
 
+#### A hit trigger needs a player (#7351, judged34)
+
+Combat damage to a planeswalker is not damage to a player (CR 120.3c),
+so a creature's "deals combat damage to a player" trigger fires only on
+a hit at a seat. The attack price counted the hit's damage alone, so
+Yuriko, the Tiger's Shadow, with no blocker on either side, took 1 of
+Nissa, Who Shakes the World's 8 loyalty rather than hitting the seat on
+9 and firing its reveal and drain (`judged-02a5dffd-1664-s1`).
+
+With `Config.AttackPricesHitTriggers` (on, `attack_hit_triggers.go`) an
+attack at a player that connects (no blocker can stop it, or none
+profits from the block) adds the attacker's hit triggers: a triggered
+row that declares `fires: combat_damage_to_player` at one firing's
+value (the engine-yield units, once per opponent with `per_opponent`),
+and any other triggered row of a Ninja at a card, as ninjutsu's
+`hitTriggers` reads it. An attack at a planeswalker is charged the most
+those triggers would pay at an opponent it could attack instead, in
+`walkerAttack`, so the near-ultimate attack (`urgentWalkerAttack`) pays
+it too. `BaselineConfig()` turns it off; `heuristic-hitblind` seats
+today's heuristic without it. The measurement is in
+[bot-testing.md](bot-testing.md#a-hit-trigger-needs-a-player-7351).
+
 ### A commander trade on the horizon (#2474)
 
 The full seed-1409 Wurm mirror used to stop on its last board: the
