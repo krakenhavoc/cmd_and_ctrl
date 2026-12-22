@@ -394,6 +394,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// idlefree`.
 	PriceFreeActivations bool
+	// PriceClampDraws prices an equip that kills its new host by the cards
+	// the Equipment's death trigger draws, less the creature
+	// (clamp_draws.go, #3615 judged19: Skullclamp). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noclampdraws`.
+	PriceClampDraws bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4038,6 +4043,8 @@ func DefaultConfig() Config {
 		PriceReplacedValue: true,
 		// #7120: an activation that costs nothing is taken.
 		PriceFreeActivations: true,
+		// #3615 judged19: Skullclamp's equip is priced by its draws.
+		PriceClampDraws: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -4785,6 +4792,7 @@ func BaselineConfig() Config {
 	c.PriceThreatens = false
 	c.PriceReplacedValue = false
 	c.PriceFreeActivations = false
+	c.PriceClampDraws = false
 	c.CreditAttackerRemoval = false
 	c.EvasiveAttackSave = false
 	c.DrawSavesFromLethal = false

@@ -1758,6 +1758,15 @@ const VariantIdleFree = "idlefree"
 // IdleFreeContestant is an arena name only.
 const IdleFreeContestant = string(tiers.Heuristic) + "-" + VariantIdleFree
 
+// VariantNoClampDraws is today's heuristic pricing Skullclamp's equip
+// onto a creature it kills at its previous price, as before #3615's
+// judged19 (Config.PriceClampDraws false), seated as
+// `heuristic-noclampdraws`.
+const VariantNoClampDraws = "noclampdraws"
+
+// NoClampDrawsContestant is an arena name only.
+const NoClampDrawsContestant = string(tiers.Heuristic) + "-" + VariantNoClampDraws
+
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
 // #7089 (Config.CreditAttackerRemoval false), seated as
@@ -3418,6 +3427,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindSwap}, nil
 	case IdleFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleFree}, nil
+	case NoClampDrawsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoClampDraws}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoLifeSaveContestant:
@@ -4233,7 +4244,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree:
+	case VariantIdleFree, VariantNoClampDraws:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6033,6 +6044,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantIdleFree:
 		h := heuristic.DefaultConfig()
 		h.PriceFreeActivations = false
+		opt.Heuristic = &h
+	case VariantNoClampDraws:
+		h := heuristic.DefaultConfig()
+		h.PriceClampDraws = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

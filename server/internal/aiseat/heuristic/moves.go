@@ -432,6 +432,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #2449: moving an Equipment between the bot's own creatures
 		// buys only what the new host gains (equip_move.go). Priced
 		// flat, a free equip beat passing from either side for ever.
+		// judged19 (clamp_draws.go): an equip that kills its new host
+		// for the Equipment's death draws, Skullclamp's.
+		if !across && src != nil {
+			if cv, ok := p.clampDrawValue(st, src, cp); ok {
+				return cv, "equip kills its host for the draws"
+			}
+		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
