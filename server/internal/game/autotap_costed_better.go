@@ -496,3 +496,49 @@ func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 	}
 	return best, true
 }
+
+// lessDearFallbackLocked is #6779's and #7030's retries for the costed
+// fallback's plan (tap11, #7143). They ran only after an ordinary plan,
+// so when no ordinary plan paid and the costed planner's shortest chain
+// leaned on a Treasure, a longer chain that paid without it was never
+// asked for: Teval, Arbiter of Virtue cracked a Treasure beside an
+// untapped Dimir Signet that the Boros Signet's spare mana funded. And
+// betterCostedLocked cannot take that chain, because a Signet tapped
+// is a Keep source where the Treasure is not (heldScore.keep).
+//
+// When `plan` spends a dear candidate, it asks the costed planner with
+// every dear candidate left out (cheapSource, #6779) and, when that
+// finds nothing and the plan spends two, lessDearCostedLocked's one
+// left out at a time. A plan with no dear candidate is taken only when
+// it spends nothing else dear the first did not (heldThrift, taps aside:
+// a Signet and its funding are two taps where a Treasure is one, the
+// trade #6779 already makes) and leaves as many held cards payable.
+//
+// ORDERING ONLY, under #6779's bounds: the same cost from the same
+// candidates, the caller's locks and exclusions stay excluded, the
+// affordability probe skips it, and the payer carries the plan out on a
+// clone first (planFundsLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) lessDearFallbackLocked(p *Player, plan tapPlan, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
+		return nil, false
+	}
+	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
+	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
+	all := append(append([]tapSource(nil), ordinary...), costed...)
+	if dearCount(plan, all) == 0 {
+		return nil, false
+	}
+	j := &heldJudge{g: g, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
+	firstScore, first := j.judge(plan, all)
+	if cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, cheapSource); ok {
+		sc, th := j.judge(cplan, all)
+		if th.dear < first.dear && th.pain <= first.pain && th.energy <= first.energy &&
+			th.frozen <= first.frozen && th.wanted >= first.wanted && th.reads >= first.reads &&
+			th.rider <= first.rider && sc.payable >= firstScore.payable {
+			return cplan, true
+		}
+	}
+	return g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish)
+}

@@ -489,6 +489,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs.** Restoring the dear gate fails `TestAutoTapFundsASignetFromAMountainBesideAPainland` (`autotap_tap10_pain_signet_test.go`); restoring the per-permanent skip fails `TestAutoTapLeavesAFilterLandsColorlessForAHeldCard` (`autotap_tap10_filter_held_test.go`). `TestAutoTapBesideAPainlandPaysNoMoreLifeToSpareSolRing` and `TestAutoTapFilterLandWithNoColorlessHeldCardCracksNoTreasure` are the guards.
 
+---
+
+### Amendment 2026-12-22: a Signet chain before a Treasure in the costed fallback ([#7143](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7143))
+
+**Why.** tapacts1's audit (152 games, seeds 135000 + 100 × table + game) found two Ur-Dragon boards with every land tapped. There no ordinary plan pays, and the costed fallback (#2455) takes its shortest Signet chain. Teval, Arbiter of Virtue {1}{B}{G}{U} (seed 135309) was paid with Arcane, Boros and Simic Signets and a Treasure, where Boros Signet's spare mana also funds the untapped Dimir Signet and the four Signets pay exactly. Beledros Witherbloom {4}{B}{G} (seed 135308) cracked two Treasures where Simic Signet pays in one's place. #6779's retry (every dear candidate left out) and #7030's (one at a time) ran only after an ordinary plan. `betterCostedLocked` cannot take the longer chain either, because a Signet tapped counts as a `Keep` source and a Treasure does not.
+
+**What changes.** `lessDearFallbackLocked` runs both retries on the fallback's plan when it spends a dear candidate. It first asks the costed planner with every dear candidate left out (`cheapSource`), then, when that finds nothing and the plan spends two, uses `lessDearCostedLocked`'s one-at-a-time tries. A plan with no dear candidate is taken only when it spends nothing else dear the first did not (`heldThrift`, taps aside, the trade #6779 already makes) and leaves as many held cards payable. Then `betterCostedLocked` runs on the result as before.
+
+**Never weaker or stronger.** Ordering only, under #6779's bounds: the same cost from the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). A payment that needs a Treasure still cracks one. Life still comes before a sacrifice: on a Treasure Cruise board the re-run found (table 1, round 22), the Treasure is now kept and City of Brass's point of life is still paid. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap11_chain_test.go`. Dropping the retry fails `TestAutoTapChainsASignetBeforeCrackingATreasure` and `TestAutoTapChainsASignetBeforeCrackingASecondTreasure`. `TestAutoTapStillCracksATreasureNoSignetChainSpares` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
