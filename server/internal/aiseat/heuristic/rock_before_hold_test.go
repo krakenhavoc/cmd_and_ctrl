@@ -127,12 +127,19 @@ func TestThoughtVesselIsCastBesideAHeldFlashCreature(t *testing.T) {
 	}
 }
 
-// With room in hand the cleanup discards nothing: the late Vessel is no
-// card spent either way, and the hold stands as before.
-func TestThoughtVesselWaitsWithRoomInHand(t *testing.T) {
+// With room in hand the cleanup discards nothing. Under
+// Config.RockBeforeAnyHold the Vessel is still cast, since its own mana
+// keeps the Archivist payable (judged17's `judged-306ddbea-988-s0`);
+// with the switch off only the cleanup's discard releases it.
+func TestThoughtVesselWithRoomInHand(t *testing.T) {
 	in := vesselTable(t, 6)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Cast Thought Vessel" {
-		t.Errorf("the heuristic cast the Vessel with room in hand; only the cleanup's discard releases it")
+	if d := decide(t, heuristic.New(), in); chose(t, in, d) != "Cast Thought Vessel" {
+		t.Errorf("the heuristic chose %q (%s) with room in hand, want the Vessel: its mana keeps the Archivist payable", chose(t, in, d), d.Reason)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.RockBeforeAnyHold = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got == "Cast Thought Vessel" {
+		t.Errorf("with RockBeforeAnyHold off the heuristic cast the Vessel with room in hand; only the cleanup's discard releases it")
 	}
 }
 

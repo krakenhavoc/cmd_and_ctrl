@@ -4669,6 +4669,16 @@ and Thought Vessel beside Archivist of Oghma, and the cleanup discarded
 each. `heuristic-holdspendscolours` turns it off; `BaselineConfig`
 leaves it off.
 
+`Config.RockBeforeAnyHold` drops the cleanup condition for a pass a
+hold rewrite made (`hold up: …`, `plan: held …`, `hold for an
+opponent's turn: …`), in either main phase: a late rock whose own mana
+keeps the held card payable costs the hold nothing and makes mana from
+the next turn on. judged17's `judged-306ddbea-988-s0` passed with
+Ulamog's Nullifier held and Talisman of Indulgence in a hand under its
+maximum size; the Talisman costs two and adds one back, and the six
+sources left still pay the Nullifier. `heuristic-rockwaitsforhold`
+turns it off; `BaselineConfig` leaves it off.
+
 ### Held removal and the attack it opens (#6719, S75)
 
 Held instant removal (#6596) was released in the bot's own main phase
