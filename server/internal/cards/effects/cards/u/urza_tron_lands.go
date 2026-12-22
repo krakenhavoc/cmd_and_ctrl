@@ -46,7 +46,10 @@ func init() {
 					}
 					return "{C}"
 				},
-				Label: "Add {C}, or " + l.full + " with an Urza's " + l.needA + " and an Urza's " + l.needB,
+				// #7249: the pieces are read off the controller's
+				// board, so a search can be told what a piece adds.
+				ProducedReadsBoard: true,
+				Label:              "Add {C}, or " + l.full + " with an Urza's " + l.needA + " and an Urza's " + l.needB,
 			}},
 		})
 	}

@@ -104,7 +104,9 @@ import (
 //     for protect, survive and sac_outlet, and for protect also an
 //     unblocked creature attacking you or yours; a creature you control
 //     blocking or attacking, blocked or not, for pump and combat_grant;
-//     that, or an unblocked creature attacking you or yours, for prevent;
+//     a creature you control blocking or blocked, or an unblocked
+//     creature attacking you or yours, for prevent (#7261: your
+//     unblocked attacker is dealt no combat damage, CR 510.1b);
 //     never animate or makes_blocker, since blockers are declared
 //     (CR 509.1).
 //
@@ -713,17 +715,23 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 				unblockedAtYou = true
 			}
 		}
+		// #7261: an unblocked attacker is dealt no combat damage (CR
+		// 510.1b), so prevent waits for a creature of the seat's that is
+		// blocking or blocked, as protect, survive and sac_outlet do. A
+		// pump or a combat grant on it still adds damage.
 		if blocking || blocked {
-			w.matched |= game.AnswerProtect | game.AnswerSurvive | game.AnswerSacOutlet
+			w.matched |= game.AnswerProtect | game.AnswerSurvive | game.AnswerSacOutlet | game.AnswerPrevent
 		}
 		if blocking || attacking {
-			w.matched |= game.AnswerPump | game.AnswerCombatGrant | game.AnswerPrevent
+			w.matched |= game.AnswerPump | game.AnswerCombatGrant
 			w.powerPump = true
 		}
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
 		}
-		w.combatPrevent = blocking || attacking || unblockedAtYou
+		// fog1-1 (#7251) and pass13-1 (#7261): a combat fog follows the
+		// prevent match above, so it waits on your own unblocked attack too.
+		w.combatPrevent = blocking || blocked || unblockedAtYou
 		w.seatFight = seatFight(g, seat)
 	}
 }

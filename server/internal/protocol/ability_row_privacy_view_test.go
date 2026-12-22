@@ -197,7 +197,10 @@ var manaRowScopes = map[string]rowScope{
 	"ColorOptions": rowPublic, "DifferentColors": rowPublic,
 	// #4770: the triggers' judge reads the battlefield and the delayed
 	// records public spells set up.
-	"TriggerAdds":  rowPublic,
+	"TriggerAdds": rowPublic,
+	// #7249: a computed output reads the battlefield; a search option
+	// carrying it goes to the searcher alone with the option.
+	"ProducesNow":  rowPublic,
 	"DiscardCostN": rowPublic, "DiscardCostLabel": rowPublic,
 	"ExileCostN": rowPublic, "ExileCostLabel": rowPublic, "ExileCostZone": rowPublic,
 	"ExileCostAnyNumber": rowPublic, "ExileCostManaValueMin": rowPublic,

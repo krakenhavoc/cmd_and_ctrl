@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a creature: put a +1/+1 counter on this creature",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet, SourceCounters: 1},
 			Cost:    effects.SacrificeACreature(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

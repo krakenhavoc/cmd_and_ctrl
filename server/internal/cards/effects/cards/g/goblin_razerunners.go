@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}, Sacrifice a land: Put a +1/+1 counter on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 1},
 			Cost:    effects.Plus(effects.ManaCost("{1}{R}"), effects.B08SacrificeALand()),
 			Effect:  effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 		}},

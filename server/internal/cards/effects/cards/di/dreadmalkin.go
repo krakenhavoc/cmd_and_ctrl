@@ -23,7 +23,7 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Sacrifice another creature or planeswalker: Put two +1/+1 counters on this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerPump, SourceCounters: 2},
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.SacrificeAnotherN(1, "another creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker()))),
 			Effect:  effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}),
 		}},

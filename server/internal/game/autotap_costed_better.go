@@ -66,7 +66,7 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 	}
 	best := plan
 	bestScore, firstThrift := score(plan)
-	if bestScore.payable == len(j.held) && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) {
+	if bestScore.payable == len(j.held) && bestScore.keep == 0 && !costedOvershoots(plan, all, cost, xValue) && !unplannedCostedBeside(plan, costed, excluded) {
 		return nil, false
 	}
 
@@ -876,4 +876,33 @@ func (g *Game) lessDearFallbackLocked(p *Player, plan tapPlan, cost ParsedCost, 
 		}
 	}
 	return g.lessDearCostedLocked(p, plan, cost, xValue, excluded, wish)
+}
+
+// unplannedCostedBeside reports whether `plan` funds a costed source
+// (a Signet, a filter land) while another net-positive costed source is
+// left untapped (#7248). That source, funded inside the plan, may pay in
+// a plain source's place and leave the plain source's mana to make:
+// Snow Hound {2}{W} funded Skycloud Expanse from Adarkar Wastes beside an
+// untapped Azorius Signet, which Talisman of Progress's {C} funds and
+// whose {U} funds the Expanse (seed 49406 r19).
+func unplannedCostedBeside(plan tapPlan, costed []tapSource, excluded map[uuid.UUID]bool) bool {
+	funds := false
+	for _, e := range plan {
+		funds = funds || e.Costed
+	}
+	if !funds {
+		return false
+	}
+	for _, s := range costed {
+		if s.Doomed || plan.hasCard(s.CardID) {
+			continue
+		}
+		if _, named := excluded[s.CardID]; named {
+			continue
+		}
+		if len(s.Slots) > s.Cost.Generic+len(s.Cost.Required) {
+			return true
+		}
+	}
+	return false
 }

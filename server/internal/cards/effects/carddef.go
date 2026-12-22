@@ -163,6 +163,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			NarrowToCommanderIdentity: a.NarrowToCommanderIdentity,
 			Condition:                 manaAbilityCondition(a),
 			ProducedFunc:              FoldProduced(a),
+			ProducedReadsBoard:        a.ProducedReadsBoard,
 			ProducedForPaid:           a.ProducedForPaid,
 			DerivesFromOtherSources:   a.DerivesFromOtherSources,
 			DerivedMatch:              a.DerivedMatch,

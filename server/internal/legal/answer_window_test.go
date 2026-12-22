@@ -599,7 +599,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			b.attack(t, b.bear, b.other.ID)
 			b.toBlockers(t, nil, b.other)
 			return b
-		}, game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"declare blockers: an attack on another player", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, attacker(b), b.other.ID)

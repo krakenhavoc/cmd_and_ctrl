@@ -213,6 +213,14 @@ type Config struct {
 	// something on the stack. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noholdremoval`.
 	HoldInstantRemoval bool
+	// OnceOfferedCastsSkipHolds keeps every hold rule (held removal,
+	// draws, flash, Ninjas, the main-phase and own-stack waits) off a cast
+	// the window offers once: a resolution_cast prompt's cast (suspend,
+	// discover, Finale of Promise) or an exile play that closes on pass
+	// (once_offered.go, #7269: Suspended Sentence declined off suspend).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdsonceoffered`.
+	OnceOfferedCastsSkipHolds bool
 	// HoldOpensAttackMin is what the attack a held removal's pick opens
 	// must gain for the bot to cast it in its own main phase anyway
 	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
@@ -1072,6 +1080,13 @@ type Config struct {
 	// opponent's card keeps the flat OwnPermanentTarget. On in
 	// DefaultConfig.
 	PriceGraveyardToHand bool
+	// CastSeesOpponentCards finds the card a cast names in an opponent's
+	// hand or library when the view shows it, so a free cast of an
+	// opponent's card (Silent-Blade Oni, Extract Brain) is priced as that
+	// card under the bot's control, not as an unknown card at −1.20
+	// (opponent_cards.go, #7270). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blindtheircards`.
+	CastSeesOpponentCards bool
 	// PriceGraveyardExile prices a graveyard target a row or spell
 	// declares it exiles (TargetPurpose.Exiles, #4559, mana_sink.go) by
 	// what the exile takes away, plus the +1/+1 counter ExileGrows puts on
@@ -1215,6 +1230,23 @@ type Config struct {
 	// `heuristic-searchnodrop`) reads the battlefield and the searched
 	// land alone.
 	NextTurnHandLand bool
+	// ReadComputedMana (#7249, computed_mana.go) reads a mana row's
+	// `produces_now` as its `produced` when the row's output is computed
+	// (the Tron lands, Gaea's Cradle, Cabal Coffers), on the battlefield
+	// and on a search's options. A search then prices Urza's Tower beside
+	// a Mine and a Power-Plant as the three mana it adds, and
+	// manaSources counts an assembled Tron as seven. Off (the baseline
+	// and the arena's `heuristic-computedmanablind`) such a row reads as
+	// one mana of no colour.
+	ReadComputedMana bool
+	// LandGiveUpColors (#7258, land_give_up.go) prices a land the bot
+	// gives up (a sacrifice for a payoff such as Yuma's draw, an
+	// Annihilator or karoo pick among its own permanents) by the colours
+	// it makes as well: the last source of a colour the hand or
+	// commander needs is kept, a redundant basic goes. Off (the baseline
+	// and the arena's `heuristic-landgiveupflat`) every land of one mana
+	// is priced alike and the first offered goes.
+	LandGiveUpColors bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -2696,6 +2728,23 @@ type Config struct {
 	// before the bot's turn. Off (the baseline and the arena's
 	// `heuristic-leftovertreasures`) such a move is leftover too.
 	LeftoverKeepsTreasures bool
+	// PaymentKeepsTarget prices below the pass a cast or activation whose
+	// every target is the bot's own self-sacrificing mana source (an
+	// Eldrazi Spawn, a Treasure) when its mana can only be paid by
+	// sacrificing those targets, so it would be countered for want of a
+	// target (payment_target.go, #3615 judged26): Skullclamp was equipped
+	// to the only Eldrazi Spawn, which paid the {1} and took the equip
+	// with it. Off (the baseline and the arena's
+	// `heuristic-paysfromtarget`) such a move is priced as usual.
+	PaymentKeepsTarget bool
+	// SpareRockFullWant reads a mana rock as spare (spare_mana.go) only
+	// when the bot's other sources cover the dearest card in its hand or
+	// command zone, not that card's cost capped at RampWantCap
+	// (spare_rock_want.go, #3615 judged26): Commander's Sphere was
+	// cashed in for a card with seven lands and Zacama, Primal Calamity
+	// (9) in hand. Off (the baseline and the arena's
+	// `heuristic-sparerockcapped`) the want is capped at RampWantCap.
+	SpareRockFullWant bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4652,6 +4701,10 @@ func DefaultConfig() Config {
 		SearchColorsAhead: true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
 		SearchNextTurnAnyEntry: true,
+		// #7249: a computed mana row reads as what it adds now.
+		ReadComputedMana: true,
+		// #7258: a land given up by the colours it makes.
+		LandGiveUpColors: true,
 		// #6764: Oblivion Sower's lands from an opponent's exile.
 		PriceForeignExilePuts: true,
 		// #6764: Currency Converter's pick by the token it makes.
@@ -4662,7 +4715,9 @@ func DefaultConfig() Config {
 		// #7184: and reads where the search puts the land.
 		SearchReadsDest: true,
 		// #7184: and counts next turn's land drop from the hand.
-		NextTurnHandLand: true,
+		NextTurnHandLand:   true,
+		PaymentKeepsTarget: true,
+		SpareRockFullWant:  true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4787,6 +4842,8 @@ func DefaultConfig() Config {
 		DeathsAnyCreature: true,
 		// #6596: instant removal waits for an opponent's turn.
 		HoldInstantRemoval: true,
+		// #7269: a cast offered once is never held.
+		OnceOfferedCastsSkipHolds: true,
 		// #6719: a chip attack does not spend held removal.
 		HoldOpensAttackMin: 1.50,
 		// #6696: leftover mana does not spend a removal card.
@@ -5233,6 +5290,8 @@ func DefaultConfig() Config {
 		PriceGraveyardToHand: true,
 		// #7204: a held card's fuel price reads its alternative costs.
 		FuelReadsAltCosts: true,
+		// #7270: a free cast of an opponent's card is priced as the card.
+		CastSeesOpponentCards: true,
 	}
 }
 
@@ -5317,6 +5376,7 @@ func BaselineConfig() Config {
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false
 	c.PriceGraveyardToHand = false
+	c.CastSeesOpponentCards = false
 	c.DamageByLethality = false
 	c.DamageChip = 0
 	// #2679: removal net of what its target's controller gets back.
@@ -5670,10 +5730,14 @@ func BaselineConfig() Config {
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
 	c.SearchNextTurnAnyEntry = false
+	c.ReadComputedMana = false
+	c.LandGiveUpColors = false
 	c.SacrificePickPayoffs = false
 	c.LeftoverKeepsTreasures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
+	c.PaymentKeepsTarget = false
+	c.SpareRockFullWant = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
@@ -5737,6 +5801,7 @@ func BaselineConfig() Config {
 	c.PriceTeamCounters = false
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false
+	c.OnceOfferedCastsSkipHolds = false
 	c.HoldOpensAttackMin = 0
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
@@ -5964,6 +6029,8 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
+	castsTheirCards bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -6130,6 +6197,10 @@ type state struct {
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
+	if p.cfg.ReadComputedMana {
+		// #7249: a computed mana row reads as what it adds now.
+		in.View = withComputedMana(in.View)
+	}
 	v := &in.View
 	st := &state{
 		landChoices:  in.Moves,
@@ -6174,6 +6245,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		firstStrikeHitCounters: p.cfg.FirstStrikeHitCounters,
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
+		// #7270 (opponent_cards.go).
+		castsTheirCards: p.cfg.CastSeesOpponentCards,
 	}
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)
@@ -6542,7 +6615,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		vals[i] = v
 		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
-		if p.holdsRemoval(st, moves[i]) {
+		// #7269 (once_offered.go): a cast offered once has no later
+		// window, so no hold below sets it aside.
+		once := p.castOfferedOnce(st, moves[i])
+		if !once && p.holdsRemoval(st, moves[i]) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
 			// window's best move either, so no plan is weighed against it.
@@ -6551,7 +6627,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.holdsDraw(st, moves[i]) {
+		if !once && p.holdsDraw(st, moves[i]) {
 			// #6593 (eot_draws.go): a draw instant waits for the end
 			// step before the bot's turn, its mana kept open.
 			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
@@ -6559,7 +6635,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.holdsNinja(st, moves[i]) {
+		if !once && p.holdsNinja(st, moves[i]) {
 			// #6879 (ninja_hold.go): a Ninja waits in hand for this
 			// turn's ninjutsu.
 			if v > threshold && (heldNinja < 0 || v > heldNinjaVal) {
@@ -6567,7 +6643,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.holdsFlash(st, moves[i]) {
+		if !once && p.holdsFlash(st, moves[i]) {
 			// #6680 (flash_hold.go): a flash creature waits for the end
 			// step before the bot's turn, or a blocker's window.
 			if v > threshold && (heldFlash < 0 || v > heldFlashVal) {
@@ -6596,7 +6672,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.castWaitsForOwnStack(st, moves[i]) {
+		if !once && p.castWaitsForOwnStack(st, moves[i]) {
 			// #6696 (cast_own_stack.go): only the bot's own items are on
 			// the stack; priority comes back once they resolve.
 			if heldSink < 0 || v > heldSinkVal {
@@ -6615,7 +6691,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.waitsForMain(st, moves[i]) {
+		if !once && p.waitsForMain(st, moves[i]) {
 			if v > threshold && (waited < 0 || v > waitedVal) {
 				waited, waitedVal, waitedReason = i, v, reason
 			}

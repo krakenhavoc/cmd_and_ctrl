@@ -2376,6 +2376,36 @@ combat damage is dealt.
 without the change; `TestCombatFogStillMatchesCombat` pins the combat
 windows. Server-side only.
 
+### Amendment of 2026-12-22 (#7261): prevent waits for a block on your own attack
+
+**Problem.** In the declare blockers and first-strike damage steps,
+`prevent` matched whenever a creature of the viewer's was attacking,
+blocked or not. An unblocked attacker assigns its combat damage to the
+player, planeswalker or battle it attacks and is dealt none (CR
+510.1b), so once nobody blocks and nothing attacks the viewer, a
+prevention row has nothing of theirs to save. In passaudit8's 168
+four-player games, Fog, Teferi's Protection, Spore Frog and
+Arachnogenesis held 75 idle stops in the viewer's own declare blockers
+or first-strike damage step with only unblocked attackers of theirs in
+the fight.
+
+**The rule.** In those two steps, `prevent` matches a creature the
+viewer controls only while it is blocking or blocked, as protect,
+survive and sac_outlet already do. An unblocked creature attacking the
+viewer or what they control still matches it. Unchanged: `pump` and
+`combat_grant` on the viewer's unblocked attacker (more damage is a
+play), owner answer 4 (a "Sacrifice this creature" row while its
+creature attacks, Spore Frog among them), an opponent's item on the
+stack, and the declare attackers step.
+
+**Given up.** Prevention that also covers damage from something other
+than combat to an unblocked attacker; such damage comes from an item
+on the stack, which still matches on its own.
+
+**Tests.** `TestAnswersNowPreventSkipsYourUnblockedAttacker`
+(internal/legal) fails without the change, and `TestAnswersNowByKind`'s
+"your attacker, unblocked" case drops `prevent`. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

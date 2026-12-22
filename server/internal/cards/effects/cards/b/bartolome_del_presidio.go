@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice another creature or artifact: Put a +1/+1 counter on Bartolomé del Presidio.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet, SourceCounters: 1},
 			Cost: game.AbilityCost{
 				SacrificeOther: effects.Another(effects.SacrificeSpec("another creature or artifact",
 					effects.Or(effects.Creature(), effects.Artifact()))),

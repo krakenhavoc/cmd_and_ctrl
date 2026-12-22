@@ -620,6 +620,40 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap14_test.go`. Dropping the second try fails `TestAutoTapChainsAFilterLandIntoASignetBesideTreasures` and `TestAutoTapChainsTwoFilterLandsBesideTreasures`. `TestAutoTapStillPaysConfluenceLifeWhenOnlyItStartsTheChain` (no Treasure: Mana Confluence alone starts the chain) and `TestAutoTapStillSpendsTwoDearSourcesWithNoSignetBesideTheCatacombs` are the guards.
 
+---
+
+### Amendment 2026-12-22: a plan whose every entry is dear ([#7246](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7246))
+
+**Why.** Beside Goldspan Dragon the auto-tapper paid City of Brass's point of life where a land that costs nothing, or a Treasure's second mana, pays the same. Obelisk Spider {1}{B}{G} (seed 45103 r7) was paid with City of Brass, Sulfurous Springs' {B} and a Treasure's one mana, two life, where the Treasure's two and one of the lands pay for one. Every entry of that plan is dear, and `fewerBesideDearLocked` returned early on such a plan, so the change above (#7145), which lets it leave a painful entry out, never ran. Deathbloom Ritualist {3}{B}{G} (seed 49904 r8, and Rendmaw 49908 r6) paid City of Brass beside two Treasures and an untapped Overgrown Tomb; #7145's change already pays those with the Tomb.
+
+**What changes.** `fewerBesideDearLocked` returns early only when no entry is dear or every entry is sacrificed. A plan of dear entries alone (a painland's colour, City of Brass, a Treasure) is weighed like any other: one entry the plan does not sacrifice is left out at a time, and of the shorter plans that pay, the one spending the least life, then energy, is taken.
+
+**Never weaker or stronger.** Ordering only, under #7032's and #7145's bounds: the alternatives come from the plan's own booked candidates and the sacrificed permanent's clean ones, so nothing is spent that the plan did not spend and no source is added; a caller's locks and exclusions stay excluded, and the plan is carried out on a clone first (`planFundsLocked`). When City of Brass is the only source of a colour, it still pays. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap15_test.go`. Restoring the early return fails `TestAutoTapPaysOneLifeNotTwoBesideAGoldspanTreasure`; `TestAutoTapPaysOvergrownTombNotCityOfBrassBesideGoldspanTreasures` fails without #7145's change; `TestAutoTapStillPaysCityOfBrassWhenOnlyItMakesTheColor` is the guard.
+
+---
+
+### Amendment 2026-12-22: a second costed source in a plain one's place ([#7248](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7248))
+
+**Why.** tap14's four-seat cube audit (seed 49000 + 100 × table + game) found costed plans that fund a filter land or a Signet from a plain source while a second costed source stays untapped, where that source, funded inside the plan, pays in the plain source's place and leaves its mana to make. Snow Hound {2}{W} (seed 49406 r19) funded Skycloud Expanse from Adarkar Wastes' {C} beside an untapped Azorius Signet: Talisman of Progress's {C} funds the Signet and the Signet's {U} funds the Expanse, and the Wastes stays untapped. `betterCostedLocked`'s climb ran only while a held card was unpayable, a Keep source was tapped or the plan overshot, so that plan was never weighed.
+
+**What changes.** The climb also runs when the plan funds a costed source and another net-positive costed source (one that makes more than it owes) is untapped, not excluded and not doomed (`unplannedCostedBeside`). The climb, its scoring (held cards payable, Keep sources tapped, then mana left, counting a Signet left by its net gain) and its thrift rule (nothing dearer, no more taps) are unchanged, so a plan is taken only when it leaves more mana to make and spends nothing more.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched. The cost is more climbs on boards with two or more costed sources; each stays within `heldSearchCap` solves.
+
+**Back-outs** are in `autotap_tap15_costed_test.go`. Restoring the early return fails `TestAutoTapChainsASignetIntoAFilterLandToKeepAPainland`; `TestAutoTapKeepsTheShorterChainWhenTheSignetNeedsMoreTaps` (funding the Signet would tap one more permanent) is the guard.
+
+### Amendment 2026-12-22: #6931's costed retry for an ordinary plan that floats, and against what the pool leaves to pay ([#7272](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7272), [#7273](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7273))
+
+**Why.** tapaudit12 audited four-seat tables of cube decks beside precons and cube decks alone (seed 63000 + 100 × table + game) and found two payments that float mana where a costed source pays exactly. Silent Submersible {U}{U} (seed 64501 r6) was paid with Simic Growth Chamber's {G}{U} and Watery Grave's {U}, which floated the {G}. Watery Grave's {U} funds Sunken Ruins, and Sunken Ruins pays {U}{U} exactly. The plan stranded nothing and no held card was at stake, so `unstrandCostedLocked` returned at once, and the overshoot checks (`keepHeldCardsLocked`, `fullerPlanLocked`) weigh only plain plans. Fame {1}{R} (seed 64407 r7) was cast with an {R} floating and paid with the pool and a Swamp beside an untapped Rakdos Signet. The retry's first costed plan funded the Signet from the Swamp and floated one mana. `costedOvershoots` measured that plan against the whole cost, not against what the pool leaves to pay, so it read the plan as exact, and the plan in which the pool's {R} funds the Signet was never tried.
+
+**What changes.** `unstrandCostedLocked` takes the pool's shortfall (`short`) beside the cost. It also runs when the ordinary plan makes more mana than the shortfall asks for (`overshoots`), and it then tries its one-out alternatives as it does for a stranded Signet. The costed plan's overshoot is measured against the shortfall (`costedOvershoots(cplan, all, short, 0)`). When nothing floats in the pool, the shortfall is the cost with X folded in, so nothing else changes. The acceptance rule is unchanged: more mana left, as many held cards payable, no more `Keep` sources, and nothing dearer by `heldThrift`.
+
+**Never weaker or stronger.** The change is ordering only, under the bounds of #6931's retry. The plan pays the same cost from the same candidates, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit12_test.go`. Dropping the overshoot trigger, or the overshoot condition on the alternatives, fails `TestAutoTapFundsAFilterLandRatherThanFloatABounceLandsSpare`. Measuring against the whole cost again fails `TestAutoTapFundsASignetFromTheFloatingPoolRatherThanTapALand`. The guards are `TestAutoTapKeepsAPlainPlanThatFloatsNothingBesideAFilterLand`, `TestAutoTapFloatsABounceLandsSpareWhenNothingElseFundsTheFilter` and `TestAutoTapTapsTheSwampIntoTheSignetWhenThePoolIsNotEnough`.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

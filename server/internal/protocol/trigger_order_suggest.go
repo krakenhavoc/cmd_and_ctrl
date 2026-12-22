@@ -321,6 +321,20 @@ type TriggerTraits struct {
 	// 160337 batch).
 	CountsAttacking bool
 	MakesAttackers  bool
+	// PumpsOwnToughness is a pump until end of turn that raises
+	// toughness and lands only on creatures its controller controls:
+	// "other attacking creatures you control with flying get +2/+2"
+	// (Steel-Plume Marshal), "target creature you control gets +1/+1",
+	// "this creature gets +2/+2". A +X/+0 or a pump of "target creature"
+	// is not one. Like a +1/+1 counter on your creature (#7103), it goes
+	// before damage to each creature (#7267).
+	PumpsOwnToughness bool
+	// TakesFromOwnGraveyard is a trigger that takes a card out of its
+	// controller's graveyard: "return target creature card from your
+	// graveyard to the battlefield" (Archpriest of Shadows), "… to your
+	// hand", "exile … from your graveyard". A count of that graveyard
+	// resolving after it counts one card fewer (#7268).
+	TakesFromOwnGraveyard bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -607,8 +621,44 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
+	t.PumpsOwnToughness = t.Pumps && pumpsOwnToughness(withoutReminder(text), t)
+	t.TakesFromOwnGraveyard = ownGraveyardTake.MatchString(withoutReminder(text))
 	return t
 }
+
+// toughnessPump matches a pump that raises toughness, "gets +2/+2",
+// "get +1/+1", "gets +x/+x"; a "+x/+0" raises none. ownPumpSite matches
+// one whose subject is creatures its controller controls: "other
+// attacking creatures you control with flying get +2/+2", "target
+// creature you control gets +1/+1" (#7267).
+var (
+	toughnessPump = regexp.MustCompile(`\bgets? \+(?:\d+|x)/\+(?:[1-9]\d*|x)\b`)
+	ownPumpSite   = regexp.MustCompile(`\bcreatures? you control\b[^.;]*?\bgets? \+(?:\d+|x)/\+(?:[1-9]\d*|x)\b`)
+)
+
+// pumpsOwnToughness reports whether a pump raises toughness and every
+// pump in the text lands on a creature its controller controls (#7267):
+// its source (BoostsSelf), or "creatures you control". It answers false
+// whenever it cannot tell: a pump of "target creature" is chosen as the
+// trigger goes on the stack (CR 603.3d) and may be another player's.
+func pumpsOwnToughness(text string, t TriggerTraits) bool {
+	if !toughnessPump.MatchString(text) || strings.Contains(text, "you don't control") {
+		return false
+	}
+	if t.BoostsSelf {
+		return true
+	}
+	pumps := strings.Count(text, "gets +") + strings.Count(text, "get +")
+	return len(ownPumpSite.FindAllString(text, -1)) >= pumps
+}
+
+// ownGraveyardTake matches a card taken out of its controller's
+// graveyard: "return target creature card from your graveyard to the
+// battlefield", "exile any number of cards from your graveyard", "put
+// target creature card from your graveyard on top of your library"
+// (#7268). "From an opponent's graveyard" and Mimic Vat's "exile that
+// card" are not.
+var ownGraveyardTake = regexp.MustCompile(`\b(?:return|put|exile|shuffle)\b[^.;]*?\bfrom your graveyard\b`)
 
 // lifeShare matches a loss of a share of a life total that includes the
 // trigger's controller (#7197): "each player loses a third of their
@@ -661,7 +711,7 @@ var (
 // eachCreatureDamage matches damage dealt to each creature, "1 damage to
 // each other creature", "2 damage to each creature and each player", with
 // the rest of its clause (#7103).
-var eachCreatureDamage = regexp.MustCompile(`damage to each (other )?(?:non[a-z]+ )?creature\b([^.;]*)`)
+var eachCreatureDamage = regexp.MustCompile(`damage to each (other )?(?:(?:non[a-z]+|attacking|blocking|tapped|untapped) )?creature\b([^.;]*)`)
 
 // damageSparesOwn matches a sweep's set that leaves its controller's
 // creatures out, read up to its first "and": "each creature your
@@ -1311,6 +1361,35 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
+	}},
+	{"pumps of your creatures before damage to each creature", func(a, b TriggerTraits, _ int) float64 {
+		// #7267: Steel-Plume Marshal's "other attacking creatures you
+		// control with flying get +2/+2" before the same player's
+		// Lightmine Field's damage to each attacking creature (seed
+		// 312200, turn 10). As with #7103's counters (the owner's
+		// decision of 2026-12-21), the toughness is raised before the
+		// damage is checked against it (CR 704.5g), and the pump lasts
+		// until end of turn either way. A pump on its source misses a
+		// sweep that spares that source.
+		if !a.PumpsOwnToughness || a.DamagesEachCreature || !b.DamagesEachCreature {
+			return 0
+		}
+		return b2f(!(b.SparesSource && a.BoostsSelf && a.Source != "" && a.Source == b.Source))
+	}},
+	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
+		// #7268: Graveblade Marauder's "loses life equal to the number
+		// of creature cards in your graveyard" before Archpriest of
+		// Shadows' "return target creature card from your graveyard to
+		// the battlefield" (seed 312007, turn 11). The return's target
+		// is chosen as it goes on the stack (CR 603.3d), so the count
+		// first changes nothing it returns; a take first only shrinks
+		// the count. A count that takes cards itself (Winter, Cynical
+		// Opportunist) keeps its place, and a take that mills its
+		// controller first (Teval, the Balanced Scale's "mill three
+		// cards. Then you may return a land card") is a feeder, put
+		// before the count by the feeder rule.
+		ownFeeder := b.FeedsGraveyard && !b.FeedsOthersGraveyard
+		return b2f(a.CountsOwnGraveyard && !a.TakesFromOwnGraveyard && b.TakesFromOwnGraveyard && !ownFeeder)
 	}},
 }
 

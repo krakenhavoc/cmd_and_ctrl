@@ -100,9 +100,12 @@ func aminatousAuguryPayoff(g *game.Game, item *game.StackItem, you uuid.UUID, ex
 		Cards:      lands,
 		Min:        0,
 		Max:        1,
-		ThenKey:    aminatousAuguryLand,
-		LiveZone:   game.ZoneExile,
-		Asked:      game.NewAskedItem(item),
+		// #7259: the pick says where it goes, so a reader of the
+		// prompt (the heuristic's exile-put rule) prices the land put.
+		Destination: game.ChooseOntoBattlefield,
+		ThenKey:     aminatousAuguryLand,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }
