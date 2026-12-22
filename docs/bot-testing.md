@@ -11012,3 +11012,29 @@ All 48 games against the pin had the same winner on the same turn on
 both builds. The head to heads are noise: a lethal attack into a held
 Take the Bait is rare. The change is kept because it removes a clearly
 wrong decision with no regression in games or the suite.
+
+## A sacrifice pick counts the death payoffs it fires (#7241, S75)
+
+`Config.SacrificePickPayoffs` (`sacrifice_pick.go`; off =
+`heuristic-nosacpickpayoffs`). #3615's judged24 window
+`judged-03cd5e05-1125-s3` (seed 242000, table 20, round 6): the bot's own
+Fleshbag Marauder took Vindictive Vampire and kept the spent Fleshbag,
+whose death fires the Vampire and Syr Konrad. The window is not captured
+as a suite position yet; `TestAnEdictGivesUpTheSpentCreatureNotThePayoff`
+rebuilds its board and fails with the switch off.
+
+Measured on develop `6d270a474` (roll-up 31) with #7242's commit on top,
+decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, turn budget 60, each deal in both
+seatings.
+
+| run | tables | seeds | games | result | deals won both seatings |
+|---|---|---|---:|---|---|
+| head to head against `heuristic-nosacpickpayoffs` | mono-black-aristocrats, orzhov-aristocrats, izzet-spellslinger, gruul-counters; orzhov-aristocrats, mono-black-aristocrats, esper-control, mono-red-aggro | 72410–72425 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0 | 0 / 0, 32 split |
+| `boteval strength --seeds 8` against the pin, with it | curated | 72430–72437 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89 | 9 / 3, 12 split |
+| the same, develop `6d270a474` | curated | 72430–72437 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89 | 9 / 3, 12 split |
+| strength suite | | | 1,449 positions | 1248 both on develop and with it; the pin 528; no new miss | |
+
+The games are noise: an edict that offers a payoff beside a spent
+creature is rare. The change is kept because it removes a clearly wrong
+decision with no regression in games or the suite.

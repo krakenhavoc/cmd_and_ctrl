@@ -1126,6 +1126,15 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// SacrificePickPayoffs credits a sacrifice pick of the bot's own
+	// creature (an edict's choose_cards, a sacrifice_choice) with
+	// DeathPayoff for each `death_payoff` row that stays on its
+	// battlefield and so fires on the death (#7241,
+	// sacrifice_pick.go), as sacrificeCost does for a sacrifice paid as
+	// a cost. Off (the zero value) prices each pick at sacrificeLoss
+	// alone, so a payoff with a small body goes before a spent creature
+	// with a bigger one: Vindictive Vampire over Fleshbag Marauder.
+	SacrificePickPayoffs bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -3785,9 +3794,11 @@ func DefaultConfig() Config {
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
 		SacrificeSurplusLands: true,
-		PriceSelfEvasion:      true,
-		PriceAnimateAttacks:   true,
-		PricePlusMinusX:       true,
+		// #7241: a sacrifice pick counts the payoffs it fires.
+		SacrificePickPayoffs: true,
+		PriceSelfEvasion:     true,
+		PriceAnimateAttacks:  true,
+		PricePlusMinusX:      true,
 		// #6809: a copy of Hakbal's explore is worth its counters.
 		PriceCopiedTeamCounters: true,
 		// #6724: a mana engine is dear fodder for a payoff.
@@ -4785,6 +4796,7 @@ func BaselineConfig() Config {
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
+	c.SacrificePickPayoffs = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.PricePlusMinusX = false

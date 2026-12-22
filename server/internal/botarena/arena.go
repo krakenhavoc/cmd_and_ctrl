@@ -638,6 +638,15 @@ const VariantNoSacrificePayoffs = "nosacrificepayoffs"
 // NoSacrificePayoffsContestant is an arena name only.
 const NoSacrificePayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePayoffs
 
+// VariantNoSacrificePickPayoffs prices a sacrifice pick (an edict's,
+// a sacrifice_choice) at sacrificeLoss alone, without the death payoffs
+// the sacrifice fires, as before #7241 (Config.SacrificePickPayoffs
+// false), seated as `heuristic-nosacpickpayoffs`.
+const VariantNoSacrificePickPayoffs = "nosacpickpayoffs"
+
+// NoSacrificePickPayoffsContestant is an arena name only.
+const NoSacrificePickPayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePickPayoffs
+
 // VariantNoPressLeader chooses an attack's seat without pressing a
 // runaway leader, as before #6985 (Config.PressRunawayLeader false),
 // seated as `heuristic-nopressleader`.
@@ -3396,6 +3405,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePayoffs}, nil
 	case NoPressLeaderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPressLeader}, nil
+	case NoSacrificePickPayoffsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePickPayoffs}, nil
 	case NoSpreadTriggersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSpreadTriggers}, nil
 	case NoLifelinkDrainContestant:
@@ -4230,6 +4241,8 @@ func knownVariant(v string) bool {
 	case VariantNoTaxRelief:
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
+		return true
+	case VariantNoSacrificePickPayoffs:
 		return true
 	case VariantNoSpreadTriggers:
 		return true
@@ -5343,6 +5356,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSacrificePayoffs:
 		h := heuristic.DefaultConfig()
 		h.PriceSacrificePayoffs = false
+		opt.Heuristic = &h
+	case VariantNoSacrificePickPayoffs:
+		h := heuristic.DefaultConfig()
+		h.SacrificePickPayoffs = false
 		opt.Heuristic = &h
 	case VariantNoPressLeader:
 		h := heuristic.DefaultConfig()

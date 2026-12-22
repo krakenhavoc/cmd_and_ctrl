@@ -451,15 +451,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		return st.targetsValue(p.cfg, targets), "pick target"
 
 	case choiceSacrifice:
-		var v float64
-		for _, id := range cp.CardIDs {
-			if c := lookup(id); c != nil {
-				// #3615: what giving it up for good costs
-				// (sacrifice_loss.go).
-				v -= st.sacrificeLoss(p.cfg, c)
-			}
-		}
-		return v, "sacrifice the least"
+		// #3615: what giving it up for good costs (sacrifice_loss.go),
+		// less the payoffs its death fires (#7241, sacrifice_pick.go).
+		return p.sacrificePickValue(st, cp.CardIDs, lookup), "sacrifice the least"
 
 	case choiceSearchLibrary:
 		// #4134: the two answers that are not a pick, on the question an
@@ -644,13 +638,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// is a sacrifice, priced as the sacrifice_choice kind above
 		// prices one: give up the least.
 		if ch != nil && ch.ChooseDestination == chooseSacrifice {
-			var v float64
-			for _, id := range cp.CardIDs {
-				if c := lookup(id); c != nil {
-					v -= st.sacrificeLoss(p.cfg, c)
-				}
-			}
-			return v, "sacrifice the least"
+			return p.sacrificePickValue(st, cp.CardIDs, lookup), "sacrifice the least"
 		}
 		// #4683: a blight's pick puts -1/-1 counters on the named
 		// creature. Give them to the creature they cost least.
