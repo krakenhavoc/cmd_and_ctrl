@@ -2224,6 +2224,14 @@ const VariantManifestDiscards = "manifestdiscards"
 
 // ManifestDiscardsContestant is an arena name only.
 const ManifestDiscardsContestant = string(tiers.Heuristic) + "-" + VariantManifestDiscards
+// VariantNoReturnedCards is today's heuristic with a graveyard return
+// priced by the card's body or mana value, as before #6699
+// (Config.PriceReturnedCards false), seated as
+// `heuristic-noreturnedcards`.
+const VariantNoReturnedCards = "noreturnedcards"
+
+// NoReturnedCardsContestant is an arena name only.
+const NoReturnedCardsContestant = string(tiers.Heuristic) + "-" + VariantNoReturnedCards
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -4206,6 +4214,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBounceLandFlat}, nil
 	case ManifestDiscardsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantManifestDiscards}, nil
+	case NoReturnedCardsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoReturnedCards}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -5137,6 +5147,7 @@ func knownVariant(v string) bool {
 	case VariantBounceLandFlat:
 		return true
 	case VariantManifestDiscards:
+	case VariantNoReturnedCards:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -7242,6 +7253,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantManifestDiscards:
 		h := heuristic.DefaultConfig()
 		h.ManifestKeepsCreature = false
+	case VariantNoReturnedCards:
+		h := heuristic.DefaultConfig()
+		h.PriceReturnedCards = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

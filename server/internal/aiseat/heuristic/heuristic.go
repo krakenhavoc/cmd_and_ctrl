@@ -613,6 +613,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// manifestdiscards`.
 	ManifestKeepsCreature bool
+	// PriceReturnedCards prices a graveyard card that one of the bot's spells
+	// or abilities returns, or lets it cast, by what the card does when it
+	// comes back: its body, enters effect and engine on the battlefield, its
+	// cast less the turns its mana is short in hand, and the spell's own
+	// effect for a free cast. Off, a return is the body or the mana value
+	// (returned_card.go, #6699). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noreturnedcards`.
+	PriceReturnedCards bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -2588,8 +2596,8 @@ type Config struct {
 	// RememberEnterPayoffs reads a returning graveyard creature's
 	// declared creature_enters damage (Witty Roastmaster, #6923) from
 	// the rows the policy saw on a card of the same name earlier in the
-	// game, on the battlefield, in a hand or on the stack: a graveyard
-	// card carries no ability rows on the wire. Read only with
+	// game, on the battlefield, in a hand or on the stack. Since
+	// #6699 a face-up graveyard card carries its own rows, read first. Read only with
 	// PriceMassReturns. Off (the zero value) counts only the payoffs
 	// that survive on the battlefield (Purphoros).
 	RememberEnterPayoffs bool
@@ -4749,6 +4757,8 @@ func DefaultConfig() Config {
 		SearchBounceLand: true,
 		// #7147: a manifested creature card can be turned face up.
 		ManifestKeepsCreature: true,
+		// #6699: a graveyard return is priced by what the card does.
+		PriceReturnedCards: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5596,6 +5606,7 @@ func BaselineConfig() Config {
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
+	c.PriceReturnedCards = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

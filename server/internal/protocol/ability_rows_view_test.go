@@ -214,7 +214,7 @@ func TestAbilityRowsFollowRemovalAndGrants(t *testing.T) {
 // a hand card reaches its owner and nobody else until it is revealed, a
 // face-down permanent lists nothing to anyone (CR 708.2 for its
 // controller, the non-knower redaction for everyone else), and a
-// graveyard card — never a tile — carries none at all.
+// graveyard card shows its rows to every seat (#6699).
 func TestAbilityRowsAreHiddenWithTheCard(t *testing.T) {
 	stubAbilityRowFixtures(t)
 	g := buildActiveGame(t)
@@ -260,8 +260,8 @@ func TestAbilityRowsAreHiddenWithTheCard(t *testing.T) {
 		if c := findCardView(t, s.Hand, revealed.InstanceID); c == nil || len(c.AbilityRows) != 3 {
 			t.Errorf("a revealed hand card lists %+v to the opponent, want its rows (they know it)", c)
 		}
-		if c := findCardView(t, s.Graveyard, inGrave.InstanceID); c == nil || c.AbilityRows != nil {
-			t.Errorf("a graveyard card carries ability_rows %+v; a graveyard card is never a tile", c)
+		if c := findCardView(t, s.Graveyard, inGrave.InstanceID); c == nil || len(c.AbilityRows) != 3 {
+			t.Errorf("a graveyard card lists %+v to the opponent, want its three rows (#6699)", c)
 		}
 	}
 

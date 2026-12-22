@@ -5320,6 +5320,11 @@ export interface PurposeView {
   // from their graveyard, beside a Sweep that sacrifices every creature
   // (Living Death).
   returns_graveyard_creatures?: boolean;
+  // #6699: a creature whose power and toughness each count these
+  // permanents its controller controls (Lumra, Master of Etherium).
+  size_counts?: "land" | "artifact";
+  // #6699: every target of the spell is on the stack (a counterspell).
+  targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;
@@ -5465,6 +5470,13 @@ export interface TargetPurposeView {
   damage_per_tapped?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
+  // #6699: the picked graveyard card returns to the battlefield if its mana
+  // value is within its controller's experience counters, else to hand.
+  returns_within_experience?: boolean;
+  // #6699: its controller may cast the picked graveyard card free now.
+  casts_free?: boolean;
+  // #6699: its controller may cast it this turn, paying for it.
+  casts_this_turn?: boolean;
   // #4559: the effect exiles the picked graveyard card.
   exiles?: boolean;
   // #4559: the card type an exiled pick must have to put a +1/+1 counter on the source.
@@ -6744,13 +6756,15 @@ export interface CardView extends CastSurfaceView {
   // abilities right now, triggered first, each with a short label the
   // SERVER wrote (the stack's label for a triggered or activated row).
   // The art tile counts them in one chip per kind (⚡ ◆ ↻) and lists
-  // the labels on hover or focus. Battlefield, hand, command zone and
-  // stack (#6696; the stack lane draws no chips); absent
+  // the labels on hover or focus. Battlefield, hand, command zone,
+  // stack (#6696) and face-up graveyard cards (#6699), for the bots:
+  // neither the stack lane nor a graveyard draws chips; absent
   // for an uncatalogued card, a keyword-only card and a face-down
   // permanent. The client never reads oracle text for these.
   ability_rows?: AbilityRowView[];
   // ADR 0126 §6: what the card does, as the catalog declares it. Hand,
-  // battlefield and stack; cleared with ability_rows for a viewer who
+  // battlefield, command zone, stack, and face-up exile and graveyard
+  // cards (#6699); cleared with ability_rows for a viewer who
   // cannot see the card. Bot data; the client does not read it.
   purpose?: PurposeView;
   // #662 — this permanent's CR 702.16 protections, already PARSED by

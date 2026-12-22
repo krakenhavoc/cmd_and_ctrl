@@ -4873,7 +4873,8 @@ type CardView struct {
 	// has none (CR 708.2). Keyword abilities (the keyword chips) and
 	// mana abilities (ADR 0105's drop pip) are left out.
 	//
-	// Battlefield and hand only, the zones a tile is drawn in. Public on
+	// On the battlefield, the hand, the command zone, the stack and,
+	// since #6699, a face-up graveyard card. Public on
 	// a card the viewer can see, like the ability rows, and cleared
 	// with them for a viewer who cannot. Absent for an uncatalogued
 	// card, which keeps its `unimplemented` mark instead.
@@ -4887,7 +4888,8 @@ type CardView struct {
 	// spell declares it per bullet (`modes.options[].purpose`) and an
 	// overload on its offer (`alternative_costs[].purpose`) instead.
 	//
-	// On the hand, the battlefield and the stack. Public on a card the
+	// On the hand, the battlefield, the command zone, the stack, exile
+	// and, since #6699, every face-up graveyard card. Public on a card the
 	// viewer can see, and cleared with `ability_rows` for a viewer who
 	// cannot, so an opponent's hand card and a face-down object never
 	// carry one. The one thing a face-down permanent's controller is
@@ -7884,9 +7886,6 @@ func stampLegalTargets(g *game.Game, seats []PlayerView, anyGrant bool) {
 					s.applyPublicTo(c, zone.kind)
 					c.stampsFor(caster, s)
 					stampCastableFaces(g, caster, c, zone.kind, grant, true)
-					if zone.kind == game.ZoneGraveyard && live != nil {
-						stampGrantedGraveyardPurpose(c, live)
-					}
 					continue
 				}
 				// Hand and the command zone, by the same rule
@@ -13900,10 +13899,14 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// a permanent spell reads what its triggered rows will do on the
 		// battlefield (Grave Pact's edict for each death). The stack
 		// lane draws no art-tile chips, so the client shows nothing new.
+		// #6699: and the graveyard, for every seat: a seat choosing what to
+		// return, reanimate or cast from one reads what the card does when
+		// it comes back. A face-down card there shows neither.
 		command := z.Kind == game.ZoneCommand
+		graveyard := z.Kind == game.ZoneGraveyard && !c.FaceDown
 		if onBattlefield {
 			cards[i].AbilityRows = viewOfBattlefieldAbilityRowsPtr(c)
-		} else if z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack {
+		} else if z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || graveyard {
 			cards[i].AbilityRows = viewOfAbilityRowsPtr(c)
 		}
 		// ADR 0126 §6: what the card does, where a seat decides to
@@ -13912,12 +13915,10 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// adventure, an impulse draw), prices it as a permanent (the
 		// battlefield) or sees it coming (the stack). A face-down exile
 		// loses it to the redaction with the rest of its text.
-		// #7024: and a graveyard card with a cast of its own from there
-		// (flashback, escape, jump-start, retrace): without it a seat
-		// priced a flashback Deep Analysis's target as if the spell
-		// declared nothing, and gave an opponent the two cards.
-		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || z.Kind == game.ZoneExile ||
-			(z.Kind == game.ZoneGraveyard && graveyardCastable(c)) {
+		// #6699 (#7024): and every graveyard card, whether it casts from
+		// there (a flashback Deep Analysis), is cast by a grant (Snapcaster
+		// Mage) or is what a Sun Titan returns.
+		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || z.Kind == game.ZoneExile || graveyard {
 			cards[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(c))
 		}
 		// #6657: and, on the stack, what each alternative cost's cast
@@ -13938,40 +13939,6 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		Count: len(z.Cards),
 		Cards: cards,
 	}
-}
-
-// graveyardCastable reports whether c, a graveyard card, prints a cast
-// from the graveyard: an alternative cost bound to that zone (flashback,
-// escape, jump-start, retrace; game.AlternativeCostsOfferedFromZone's
-// rule, read without building the list). A cast another permanent
-// grants (Snapcaster Mage, Underworld Breach) is not printed on the card
-// and does not count (#7024).
-func graveyardCastable(c *game.Card) bool {
-	if c.FaceDown {
-		return false
-	}
-	for _, ac := range game.AlternativeCostsFor(game.CatalogKeyOf(c)) {
-		if ac.FromZone == game.ZoneGraveyard {
-			return true
-		}
-	}
-	return false
-}
-
-// stampGrantedGraveyardPurpose gives c, a graveyard card that some seat
-// may cast from there, its declared purpose when viewOfZone gave it none
-// (#7024). viewOfZone stamps it only on a card that prints its own
-// graveyard cast (graveyardCastable); a cast another permanent grants
-// (Snapcaster Mage's flashback, Mission Briefing, Underworld Breach's
-// escape, Lurrus) is known only here, where the grant opens the card.
-// Without it a seat priced the granted cast's targets as if the spell
-// declared nothing. The purpose is printed text about a card in a
-// public zone, so it is public, as viewOfZone's is.
-func stampGrantedGraveyardPurpose(c *CardView, live *game.Card) {
-	if c.Purpose != nil || live.FaceDown {
-		return
-	}
-	c.Purpose = viewOfPurpose(game.CardPurposeOfPtr(live))
 }
 
 // SpectatorViewerID is the viewerID of a spectator: a connection with
@@ -15825,9 +15792,6 @@ func stampGrantedPermissions(g *game.Game, seats []PlayerView, zone *ZoneView, l
 			continue
 		}
 		v.ExilePlay = exilePlayViewOf(g, card, perm)
-		if kind == game.ZoneGraveyard {
-			stampGrantedGraveyardPurpose(v, &live.Cards[i])
-		}
 		// Each holder's own answer, including their own grant: the
 		// public `exile_play` above names whichever live permission
 		// came first, and a client whose seat holds the second one

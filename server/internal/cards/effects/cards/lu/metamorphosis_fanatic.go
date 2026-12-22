@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords:  []string{"lifelink"},
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{1}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Metamorphosis Fanatic — return up to one target creature card from your graveyard to the battlefield with a lifelink counter on it",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Metamorphosis Fanatic — return up to one target creature card from your graveyard to the battlefield with a lifelink counter on it",
 				func(g *game.Game, item *game.StackItem) error {
 					ids := effects.LegalTargetCardIDs(effects.NewContext(g, item))
 					if len(ids) == 0 {
@@ -40,7 +40,7 @@ func init() {
 					return g.ReturnFromGraveyardWithCountersKeyedForEffect(ids[0], item.Controller, false,
 						map[string]int{game.CounterLifelink: 1}, game.KeyedTail{})
 				}),
-				effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1)),
+				effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1)), game.Purpose{Targets: game.ForTargets(effects.Reanimates(0))}),
 		},
 	})
 }
