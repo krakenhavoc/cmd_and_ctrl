@@ -465,7 +465,8 @@ func dearCount(plan tapPlan, sources []tapSource) int {
 // did.
 //
 // It asks the costed planner once per dear permanent the plan spends, with
-// that permanent left out and every other candidate allowed, and weighs the
+// that permanent left out and every other candidate allowed (and, from the
+// second round on, the ones earlier rounds left out; #7160), and weighs the
 // plans that spend strictly fewer dear candidates and no more of
 // anything else dear (life, energy, frozen sources, riders; heldThrift),
 // leaving at least as many held cards payable; of those it takes the one
@@ -509,43 +510,59 @@ func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 		}
 		return n
 	}
-	var best tapPlan
-	var bestThrift heldThrift
-	bestLast := 0
-	tried := map[uuid.UUID]bool{}
-	for _, e := range plan {
-		s, ok := sourceFor(all, e)
-		if !ok || !dearSource(s) || tried[e.CardID] {
-			continue
+	// tapaudit9 (#7160): each round leaves out one more of the current plan's
+	// dear permanents, keeping those an earlier round left out, so a plan
+	// that needs two of the first plan's dear sources out (a Treasure
+	// funding a second Signet in Mana Confluence's place, the other
+	// Treasure kept) is reached. Each round must spend strictly fewer dear
+	// candidates, so there are at most first.dear rounds.
+	var taken tapPlan
+	cur, curScore, curThrift, curEx := plan, firstScore, first, excluded
+	for curThrift.dear >= 2 {
+		var best tapPlan
+		var bestThrift heldThrift
+		var bestScore heldScore
+		var bestEx map[uuid.UUID]bool
+		bestLast := 0
+		tried := map[uuid.UUID]bool{}
+		for _, e := range cur {
+			s, ok := sourceFor(all, e)
+			if !ok || !dearSource(s) || tried[e.CardID] {
+				continue
+			}
+			tried[e.CardID] = true
+			if full, named := excluded[e.CardID]; named && !full {
+				continue // the cast sacrifices it (ADR 0135 §4)
+			}
+			ex := make(map[uuid.UUID]bool, len(curEx)+1)
+			for id, full := range curEx {
+				ex[id] = full
+			}
+			ex[e.CardID] = true
+			alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
+			if !ok {
+				continue
+			}
+			sc, th := j.judge(alt, all)
+			if !(th.dear < curThrift.dear && th.pain <= curThrift.pain && th.energy <= curThrift.energy &&
+				th.frozen <= curThrift.frozen && th.wanted >= curThrift.wanted && th.reads >= curThrift.reads &&
+				th.rider <= curThrift.rider && sc.payable >= curScore.payable) {
+				continue
+			}
+			last := lastResorts(alt)
+			if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
+				best, bestThrift, bestScore, bestLast, bestEx = alt, th, sc, last, ex
+			}
 		}
-		tried[e.CardID] = true
-		if full, named := excluded[e.CardID]; named && !full {
-			continue // the cast sacrifices it (ADR 0135 §4)
+		if best == nil || bestLast > lastResorts(cur) {
+			break
 		}
-		ex := make(map[uuid.UUID]bool, len(excluded)+1)
-		for id, full := range excluded {
-			ex[id] = full
-		}
-		ex[e.CardID] = true
-		alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, nil)
-		if !ok {
-			continue
-		}
-		sc, th := j.judge(alt, all)
-		if !(th.dear < first.dear && th.pain <= first.pain && th.energy <= first.energy &&
-			th.frozen <= first.frozen && th.wanted >= first.wanted && th.reads >= first.reads &&
-			th.rider <= first.rider && sc.payable >= firstScore.payable) {
-			continue
-		}
-		last := lastResorts(alt)
-		if best == nil || last < bestLast || (last == bestLast && (th.dear < bestThrift.dear || (th.dear == bestThrift.dear && th.pain < bestThrift.pain))) {
-			best, bestThrift, bestLast = alt, th, last
-		}
+		taken, cur, curScore, curThrift, curEx = best, best, bestScore, bestThrift, bestEx
 	}
-	if best == nil || bestLast > lastResorts(plan) {
+	if taken == nil {
 		return nil, false
 	}
-	return best, true
+	return taken, true
 }
 
 // lessDearFallbackLocked is #6779's and #7030's retries for the costed
