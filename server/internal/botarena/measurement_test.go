@@ -339,6 +339,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-foreignexileflat":        {Tier: tiers.Heuristic, Variant: botarena.VariantForeignExileFlat},
 		"heuristic-convertflat":             {Tier: tiers.Heuristic, Variant: botarena.VariantConvertFlat},
 		"heuristic-copypickflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantCopyPickFlat},
+		"heuristic-commanderkillcap":        {Tier: tiers.Heuristic, Variant: botarena.VariantCommanderKillCap},
 		"heuristic-copyasremoval":           {Tier: tiers.Heuristic, Variant: botarena.VariantCopyAsRemoval},
 		"heuristic-activatenow":             {Tier: tiers.Heuristic, Variant: botarena.VariantActivateNow},
 		"heuristic-destroyanotherflat":      {Tier: tiers.Heuristic, Variant: botarena.VariantDestroyAnotherFlat},

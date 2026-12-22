@@ -652,6 +652,15 @@ const VariantCopyPickFlat = "copypickflat"
 // CopyPickFlatContestant is an arena name only.
 const CopyPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyPickFlat
 
+// VariantCommanderKillCap prices an opposing commander that the bot's
+// combat damage division kills at a removal target's cap, as before
+// #7316's Config.CommanderKillByRecast, seated as
+// `heuristic-commanderkillcap`.
+const VariantCommanderKillCap = "commanderkillcap"
+
+// CommanderKillCapContestant is an arena name only.
+const CommanderKillCapContestant = string(tiers.Heuristic) + "-" + VariantCommanderKillCap
+
 // VariantCopyAsRemoval prices a pick a token copies among other players'
 // permanents (Venser, Fervent Forger) as if it removed the permanent, as
 // before #7256's Config.PriceOpposingCopyPicks, seated as
@@ -3885,6 +3894,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantConvertFlat}, nil
 	case CopyPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
+	case CommanderKillCapContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderKillCap}, nil
 	case CopyAsRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyAsRemoval}, nil
 	case ActivateNowContestant:
@@ -4789,7 +4800,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantCopyAsRemoval, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantActivateNow:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantCopyAsRemoval, VariantCommanderKillCap, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantActivateNow:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -7091,6 +7102,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.FreeArtifactTeamCounters = false
 		h.EquipHasteToFresh = false
+		opt.Heuristic = &h
+	case VariantCommanderKillCap:
+		h := heuristic.DefaultConfig()
+		h.CommanderKillByRecast = false
 		opt.Heuristic = &h
 	case VariantCopyAsRemoval:
 		h := heuristic.DefaultConfig()

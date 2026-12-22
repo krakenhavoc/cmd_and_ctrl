@@ -2425,6 +2425,13 @@ type Config struct {
 	SacrificeDiesCredit bool
 	DamageByKills       bool
 	FoodByLife          bool
+	// CommanderKillByRecast prices an opposing commander that a division
+	// of the bot's combat damage kills by what the death costs its owner:
+	// the mana of its next cast, its counters and a turn of it
+	// (commander_kill.go, #7316). Off (the baseline and the arena's
+	// `heuristic-commanderkillcap`) it keeps the cap a removal spell's
+	// target has, its tax and a turn, and two small blockers outrank it.
+	CommanderKillByRecast bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -4503,7 +4510,9 @@ func DefaultConfig() Config {
 		// #6901: Solemn's draw, the lord's kill, Food at low life.
 		SacrificeDiesCredit: true,
 		DamageByKills:       true,
-		FoodByLife:          true,
+		// #7316: a commander killed by the damage division.
+		CommanderKillByRecast: true,
+		FoodByLife:            true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -5493,6 +5502,7 @@ func BaselineConfig() Config {
 	c.UntaxedFocus = false
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
+	c.CommanderKillByRecast = false
 	c.FoodByLife = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
