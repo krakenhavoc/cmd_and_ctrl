@@ -3257,6 +3257,13 @@ type Config struct {
 	// (crackThrough, #6608). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-crackbacktrample`.
 	CrackBackTrample bool
+	// CrackBackReadsGoad reads goad into that crack-back (goad_crack.go,
+	// #7170): a creature of the bot's that owes an attack this combat
+	// (MustAttack) is not a blocker at home, and an opponent's creature
+	// the bot goaded, whose controller has another player to attack, does
+	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-blindgoad`.
+	CrackBackReadsGoad bool
 	// BlockTradesByCard prices a block by what its cards are worth
 	// (block_value.go, #6611): the attacker it kills at the larger of
 	// its body and its board value, a nontoken blocker lost the same
@@ -4383,6 +4390,8 @@ func DefaultConfig() Config {
 		// trample a chump blocker soaks up.
 		CrackBackAttackPumps: true,
 		CrackBackTrample:     true,
+		// #7170 (goad_crack.go).
+		CrackBackReadsGoad: true,
 		// #6609: damage that sets up next turn's kill.
 		AttackTowardKill: true,
 		NextKillBonus:    3.0,
@@ -4638,6 +4647,7 @@ func BaselineConfig() Config {
 	c.PressRunawayLeader = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
+	c.CrackBackReadsGoad = false
 	c.AttackTowardKill = false
 	c.RaceBestSeat = false
 	c.BlockTradesByCard = false
@@ -5260,6 +5270,8 @@ type state struct {
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
 	crackCmdr bool
+	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
+	readGoad bool
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
@@ -5310,6 +5322,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
+		readGoad:             p.cfg.CrackBackReadsGoad,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).

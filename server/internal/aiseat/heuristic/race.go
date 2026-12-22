@@ -522,7 +522,7 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 			if hasKeyword(c, "vigilance") && !c.Tapped {
 				home = append(home, c)
 			}
-		} else if !c.Tapped {
+		} else if !c.Tapped && !st.leavesHome(c) {
 			home = append(home, c)
 		}
 		if !hasKeyword(c, "defender") {
@@ -540,7 +540,7 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 		var theirs []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
-			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") {
+			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || st.goadedAway(c) {
 				continue
 			}
 			if o.ID == def.ID && (ans.dead[c.InstanceID] || ans.recast[c.InstanceID]) {

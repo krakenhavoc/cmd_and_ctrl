@@ -8966,6 +8966,22 @@ Goreclaw's attack trigger makes it an 8/8 trampler.
 
 `BaselineConfig()` turns both off.
 
+**The crack-back reads goad (#7170).** With `Config.CrackBackReadsGoad`
+(on, `goad_crack.go`) the same crack-back reads the two halves of goad
+the view carries. A creature of the bot's marked `must_attack` (goaded,
+or "attacks each combat if able", while the declaration owes it) and
+without vigilance is not a blocker at home: it will be tapped on the
+opponents' turns whatever the bot does with the rest. An opponent's
+creature whose `goaders` include the bot is left out of the swing at the
+bot while its controller has another live player outside its goaders to
+attack (CR 701.15b), since the goad lasts until the bot's next turn, the
+whole crack-back window. A goad by another seat changes nothing, and
+with no other player to attack the creature swings at the bot as
+before. It applies wherever the crack-back is read: the keep-home price,
+the wide swing, the dead-anyway swing, the lookahead and the race's
+`raceAfter`. `heuristic-blindgoad` turns it off; `BaselineConfig()`
+turns it off.
+
 **The focus bonus by the attacker's damage.** `FocusBonus` (1.00) is
 the pressure the rotation puts on one seat. Flat, a 1/1 Goblin's poke at
 the focus seat earned three times its own damage. With

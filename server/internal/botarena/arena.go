@@ -2887,6 +2887,15 @@ const VariantNoCrackBackTrample = "nocrackbacktrample"
 // NoCrackBackTrampleContestant is an arena name only.
 const NoCrackBackTrampleContestant = string(tiers.Heuristic) + "-" + VariantNoCrackBackTrample
 
+// VariantBlindGoad is today's heuristic reading the crack-back blind to
+// goad, as before #7170 (Config.CrackBackReadsGoad false): a creature it
+// must attack with counts as a blocker at home, and an opponent's
+// creature it goaded as attacking it. Seated as `heuristic-blindgoad`.
+const VariantBlindGoad = "blindgoad"
+
+// BlindGoadContestant is an arena name only.
+const BlindGoadContestant = string(tiers.Heuristic) + "-" + VariantBlindGoad
+
 // VariantNoNextKill is today's heuristic pricing an attack's damage
 // without what it does toward next turn's kill, as before #6609's second
 // slice (Config.AttackTowardKill false), seated as `heuristic-nonextkill`.
@@ -3864,6 +3873,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPumps}, nil
 	case NoCrackBackTrampleContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrackBackTrample}, nil
+	case BlindGoadContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindGoad}, nil
 	case NoNextKillContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNextKill}, nil
 	case RaceFocusFirstContestant:
@@ -4455,7 +4466,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield:
 		return true
-	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst:
+	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
 	case VariantFlatFocus, VariantNoFreeBlocks, VariantNoDeathAttacks, VariantNoTokenTrades, VariantAttritionFocus, VariantNoRound6Attacks:
 		return true
@@ -6367,6 +6378,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoCrackBackTrample:
 		h := heuristic.DefaultConfig()
 		h.CrackBackTrample = false
+		opt.Heuristic = &h
+	case VariantBlindGoad:
+		h := heuristic.DefaultConfig()
+		h.CrackBackReadsGoad = false
 		opt.Heuristic = &h
 	case VariantNoNextKill:
 		h := heuristic.DefaultConfig()
