@@ -660,6 +660,15 @@ const VariantNoTapPicks = "notappicks"
 // NoTapPicksContestant is an arena name only.
 const NoTapPicksContestant = string(tiers.Heuristic) + "-" + VariantNoTapPicks
 
+// VariantLandAuraShare prices a buff Aura on the bot's own land at
+// ShareAuraBenefit's quarter of the host, as before #7137
+// (Config.WholeLandAuraBenefit false), seated as
+// `heuristic-landaurashare`.
+const VariantLandAuraShare = "landaurashare"
+
+// LandAuraShareContestant is an arena name only.
+const LandAuraShareContestant = string(tiers.Heuristic) + "-" + VariantLandAuraShare
+
 // VariantHoldThroughCleanup holds an instant through the bot's own end
 // step even when the cleanup then discards it, as before #6969
 // (Config.ReleaseBeforeCleanup false), seated as
@@ -3010,6 +3019,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoShrinkPicks}, nil
 	case NoTapPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTapPicks}, nil
+	case LandAuraShareContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandAuraShare}, nil
 	case HoldThroughCleanupContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldThroughCleanup}, nil
 	case NoKillMarginContestant:
@@ -3751,7 +3762,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoRummageDraws, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoRummageDraws, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin, VariantLandAuraShare:
 		return true
 	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoIdleEquipment:
 		return true
@@ -4857,6 +4868,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTapPicks:
 		h := heuristic.DefaultConfig()
 		h.PriceTapPicks = false
+		opt.Heuristic = &h
+	case VariantLandAuraShare:
+		h := heuristic.DefaultConfig()
+		h.WholeLandAuraBenefit = false
 		opt.Heuristic = &h
 	case VariantHoldThroughCleanup:
 		h := heuristic.DefaultConfig()

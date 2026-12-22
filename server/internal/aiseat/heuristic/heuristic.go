@@ -688,6 +688,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-fullaurahost`.
 	ShareAuraBenefit bool
+	// WholeLandAuraBenefit prices a buff Aura on the bot's own
+	// noncreature permanent (Wild Growth or Utopia Sprawl on a Forest,
+	// Wolfwillow Haven, Weirding Wood) at the host's whole worth, as
+	// before ShareAuraBenefit. The share is for a creature host, whose
+	// Aura's own card value carries what it adds; nothing else prices a
+	// land Aura's mana, so at a quarter of a Forest (+0.20) it fell under
+	// the cast floor and was never cast (#7137, 52114 A turn 2).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-landaurashare`.
+	WholeLandAuraBenefit bool
 	// HoldFlashSacrifice holds an instant-speed cast of a card that
 	// prints the "flash, but sacrificed at cleanup" rider (Necromancy,
 	// Lightning Reflexes; #3712, flash_sacrifice.go) for the bot's own
@@ -3730,6 +3740,8 @@ func DefaultConfig() Config {
 		PriceShrinkPicks: true,
 		// #6968: a tap is worth what it stops.
 		PriceTapPicks: true,
+		// #7137: a land Aura's mana is priced at its whole host.
+		WholeLandAuraBenefit: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
 		// #6970: an answerable kill keeps its spare attackers.
@@ -4516,6 +4528,7 @@ func BaselineConfig() Config {
 	c.PriceEnteredCounters = false
 	c.PriceShrinkPicks = false
 	c.PriceTapPicks = false
+	c.WholeLandAuraBenefit = false
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
