@@ -3948,6 +3948,18 @@ round-10 judged study found priced as removal:
 - **"exile target player's graveyard"** (Bojuka Bog) is worth what is in
   the graveyard, a creature card more, not the seat's threat.
 
+With `Config.PriceFightPrompts` (`fight_prompt.go`, #6763), the bot's own
+"you may have it fight <creature>" trigger prompt (Grothama,
+All-Devouring's grant on every other creature) is answered by the same
+fight price, the prompt's named creature read from its text: a fight that
+only loses the bot's creature is declined. Valgavoth, attacking unblockably
+in the air, no longer fights the 10/8 Grothama. With
+`Config.PriceExileTokenCounter` (`mana_sink.go`), a graveyard exile that
+declares `exile_counter_at` (Summoner's Sending, 4) adds the token's
++1/+1 counter to a pick of at least that mana value, so an opponent's
+Grothama or Kykar goes before their two-drop. `heuristic-freefights` turns
+both off; `BaselineConfig` leaves them off.
+
 An activated row that gives its target "+X/+X or -X/-X" with X a count
 of the bot's permanents (Liliana of the Dark Realms' −3, #6715) prices an
 opposing creature as removal only when -X/-X kills it, so three Swamps no

@@ -1126,6 +1126,11 @@ type TargetPurpose struct {
 	// "creature" (Scavenging Ooze). Declared only beside Exiles; empty
 	// when the exile grows nothing.
 	ExileGrows string
+	// ExileCounterAt is the mana value an exiled pick must reach for the
+	// effect to put a +1/+1 counter on the token it makes (#6763):
+	// Summoner's Sending's Spirit, 4. Declared only beside Exiles; zero
+	// when the pick's mana value changes nothing.
+	ExileCounterAt int
 	// UntilEndOfTurn says which way a change the clause makes to the
 	// target PERMANENT cuts for that permanent's controller, when the
 	// whole change ends with the turn (#4302). "Another target creature
@@ -1299,7 +1304,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 // IsZero reports whether the entry says nothing about its target.
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && t.Returns.IsZero() && !t.Reanimates &&
-		!t.Exiles && t.ExileGrows == "" && t.UntilEndOfTurn == "" && t.Pump == nil &&
+		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
 		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.ToHand
 }
 

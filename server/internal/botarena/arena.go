@@ -579,6 +579,15 @@ const VariantExilePutFlat = "exileputflat"
 // ExilePutFlatContestant is an arena name only.
 const ExilePutFlatContestant = string(tiers.Heuristic) + "-" + VariantExilePutFlat
 
+// VariantFreeFights takes a "you may have it fight" prompt as free value
+// and prices Summoner's Sending's exile without its token's counter, as
+// before #6763's Config.PriceFightPrompts and
+// Config.PriceExileTokenCounter, seated as `heuristic-freefights`.
+const VariantFreeFights = "freefights"
+
+// FreeFightsContestant is an arena name only.
+const FreeFightsContestant = string(tiers.Heuristic) + "-" + VariantFreeFights
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -3462,6 +3471,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHideawaySearch}, nil
 	case ExilePutFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePutFlat}, nil
+	case FreeFightsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeFights}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4292,7 +4303,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible:
 		return true
@@ -6439,6 +6450,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantExilePutFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceExilePuts = false
+		opt.Heuristic = &h
+	case VariantFreeFights:
+		h := heuristic.DefaultConfig()
+		h.PriceFightPrompts = false
+		h.PriceExileTokenCounter = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

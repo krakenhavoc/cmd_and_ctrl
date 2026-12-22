@@ -2658,6 +2658,19 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawspasthorizon`.
 	DrawsKeepHorizon bool
+	// PriceFightPrompts answers a "you may have it fight <creature>"
+	// trigger prompt of the bot's own creature by what the fight does
+	// (fightValue), declining a fight that only loses the creature
+	// (fight_prompt.go, #6763: Valgavoth into Grothama's 10/8). Off, the
+	// prompt is taken as free value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-freefights`.
+	PriceFightPrompts bool
+	// PriceExileTokenCounter adds the +1/+1 counter a graveyard exile
+	// puts on its token for a pick of at least TargetPurpose.ExileCounterAt
+	// mana value (mana_sink.go, #6763: Summoner's Sending's Spirit). Needs
+	// PriceGraveyardExile. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-freefights`.
+	PriceExileTokenCounter bool
 	// SearchKeepsLibrary prices a cast or activation that puts lands
 	// from the library onto the battlefield as a loss when the cards it
 	// searches out, plus the bot's own declared landfall draws and mills
@@ -4247,6 +4260,9 @@ func DefaultConfig() Config {
 		LandfallKeepsLibrary: true,
 		// #7124: a draw past the hand under the library horizon.
 		DrawsKeepHorizon: true,
+		// #6763: a fight prompt and Summoner's Sending's counter.
+		PriceFightPrompts:      true,
+		PriceExileTokenCounter: true,
 		// #6696: a search for lands that decks the bot.
 		SearchKeepsLibrary: true,
 		// #6700: a blocker sacrificed before damage pumps the attackers.
@@ -5081,6 +5097,8 @@ func BaselineConfig() Config {
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
+	c.PriceFightPrompts = false
+	c.PriceExileTokenCounter = false
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false

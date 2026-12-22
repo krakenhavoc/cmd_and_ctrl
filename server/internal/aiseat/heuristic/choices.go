@@ -953,6 +953,16 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may: keep the better imprint"
 		}
+		// #6763: "you may have it fight Grothama", by what the fight
+		// does (fight_prompt.go).
+		if kind == choiceTriggerPrompt {
+			if decline, ok := p.fightPromptAnswer(st, ch); ok && decline {
+				if cp.Apply != nil && *cp.Apply {
+					return 0.25, "may: the fight loses the creature"
+				}
+				return 1, "may: decline a fight it loses"
+			}
+		}
 		// ADR 0104 (owner decision 8): a "yes" that TRADES the source
 		// for a spell — Perplexing Chimera — is taken only when the
 		// spell is worth the creature: mana value 5 or more, or a
