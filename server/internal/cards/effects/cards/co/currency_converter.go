@@ -110,9 +110,12 @@ func currencyConverterPutAwayAnExiledCard(g *game.Game, item *game.StackItem) er
 		Cards:    ids,
 		Min:      0,
 		Max:      1,
-		ThenKey:  currencyConverterPutAway,
-		LiveZone: game.ZoneExile,
-		Asked:    game.NewAskedItem(item),
+		// #6764: the pick makes a Treasure or a 2/2 Rogue, which the bot
+		// prices as the token it is (convert_pick.go).
+		Destination: game.ChooseGraveyardForToken,
+		ThenKey:     currencyConverterPutAway,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

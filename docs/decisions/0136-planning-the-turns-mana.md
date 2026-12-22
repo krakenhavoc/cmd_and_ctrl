@@ -596,6 +596,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap13_test.go`. Dropping the spare-candidates try fails `TestAutoTapStartsASignetChainFromAFilterLandForAHeldCard` and `TestAutoTapFundsASignetFromABounceLandsSpareMana`; dropping the overshoot condition fails `TestAutoTapFundsAFilterLandBeforeFloatingSolRing`. `TestAutoTapPaysNoLifeToStartAChainForAHeldCard` is the guard: City of Brass's {R} would spare the held card's Island, and no life is paid for it.
 
+---
+
+### Amendment 2026-12-22: the costed plan's one-for-one swap step ([#7240](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7240))
+
+**Why.** tapaudit11 audited four- and five-colour Commander decks and 40-card cube decks heavy in filter, pain and bounce lands, Signets and Talismans (seed 45000 or 46000 + 100 × table + game). It found 142 worse payments in 15,955 audited casts on develop `38a03a4e0`. Replayed from their snapshots, tap13's wider climb (the amendment above) pays 20 of those boards the better way. Ten more need one planned permanent traded for one specific unplanned one. Nim Shambler {2}{B}{B} (seed 45904) was paid with Golgari Rot Farm and Golgari Signet funded by Sol Ring, floating Sol Ring's other {C}, where Yavimaya Coast's {C} funds the Signet exactly. Leaving Sol Ring out alone, or with every unplanned plain candidate, lets the planner take what its order meets first, and neither try reaches the Coast.
+
+**What changes.** When the costed plan still leaves a held card unpayable or taps a `Keep` source after the climb, `swapCostedLocked` tries the plans that tap one planned permanent fewer and one named unplanned candidate, with every other unplanned candidate left out for that solve. It asks the plain candidates (`cheapSource`) first and every candidate only when they find no plan. This is #6995's swap step (`swapHeldLocked`) for the costed plan: permanents of one name are one choice, it makes at most `heldSearchCap` tries, and it moves while the plan scores better and spends nothing dearer.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, a permanent the cast sacrifices is never left out, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit11_test.go`. Dropping the swap step fails `TestAutoTapSwapsSolRingForAPainlandsColorlessToFundASignet`. `TestAutoTapKeepsSolRingFundingWhenOnlyAPainlandsColorCouldSwapIn` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

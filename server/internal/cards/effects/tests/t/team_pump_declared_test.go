@@ -261,7 +261,7 @@ func TestAmplifiersDeclareTheirBonus(t *testing.T) {
 		{"City on Fire", "41eec4e8-92d3-4f98-9346-3a3e3cc602ce", game.DamageBonus{Times: 3}},
 		{"Twinflame Tyrant", "321b5cc6-8df6-4292-97a0-a6a3a22f3b55", game.DamageBonus{Times: 2}},
 		{"Angrath's Marauders", "2d4976d4-649c-4d42-ac5a-ada4b46a480c", game.DamageBonus{Times: 2}},
-		{"Gisela, Blade of Goldnight", "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5", game.DamageBonus{Times: 2}},
+		{"Gisela, Blade of Goldnight", "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5", game.DamageBonus{Times: 2, HalvesTaken: true}},
 	} {
 		s, ok := effects.Lookup(c.oracle)
 		if !ok {
@@ -342,5 +342,28 @@ func TestGoblinSurprisePumpModeDeclaresItsTeamPump(t *testing.T) {
 	}
 	if s.Modes.Options[1].Purpose.TeamPump != nil || s.Purpose.TeamPump != nil {
 		t.Error("the tokens mode or the card declares a team pump")
+	}
+}
+
+// #7141: Elenda's "whenever another creature dies" row declares the
+// counter it puts on her, so a block prices the growth its deaths feed.
+func TestElendaDeclaresHerGrowth(t *testing.T) {
+	s, ok := effects.Lookup("ce35f262-b93f-4409-8b33-26a7ed7abac8")
+	if !ok {
+		t.Fatal("Elenda, the Dusk Rose is not in the catalog")
+	}
+	found := false
+	for _, tr := range s.Triggered {
+		p := tr.Purpose
+		if p.SourceCounters == 0 {
+			continue
+		}
+		found = true
+		if p.SourceCounters != 1 || !p.DeathPayoff || !p.DeathPayoffAnyCreature || !p.DeathPayoffOthersOnly {
+			t.Errorf("Elenda's growth row declares %+v, want a death payoff on any other creature with SourceCounters 1", p)
+		}
+	}
+	if !found {
+		t.Error("Elenda declares no SourceCounters row")
 	}
 }
