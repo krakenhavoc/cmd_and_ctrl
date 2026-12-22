@@ -2385,7 +2385,14 @@ greater", so it goes before Training Regimen's counter on that creature
 (#7335). Pathbreaker Ibex's "+X/+X, where X is the greatest power among
 creatures you control" reads power, and a label that is only a pump of
 its source ("Slimy Piper — +1/+1 until end of turn") is a pump, so the
-pump goes first (#7336).
+pump goes first (#7336). A token maker goes before its controller's
+sacrifice of a permanent of their choice (Mycoloth's Saprolings before
+Chitterspitter's "you may sacrifice a token"), unless the maker counts
+deaths or its controller's graveyard, which the sacrifice can raise
+(#7337). A token named by its creature type alone ("create a Citizen",
+"create an Eldrazi Spawn") is a creature, so it comes before a count of
+creatures; Sanctuary Warden's "remove a counter from a creature" needs a
+counter there, so it keeps its place against a counter maker (#7338).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player

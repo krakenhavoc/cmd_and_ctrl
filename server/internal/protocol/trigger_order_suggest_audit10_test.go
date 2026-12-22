@@ -120,3 +120,112 @@ func TestSuggestTriggerOrderLabelPumpsBeforeTheGreatestPowerRead(t *testing.T) {
 		}
 	}
 }
+
+// #7337: Chitterspitter's "you may sacrifice a token" resolved before
+// Mycoloth's Saprolings (seed 470405, turns 7 to 10, table R4). A token
+// maker first only widens what the sacrifice can choose, and Mycoloth's
+// count of its own counters is not changed by it.
+func TestSuggestTriggerOrderTokensBeforeASacrificeOfYourChoice(t *testing.T) {
+	spitter := [3]string{"Chitterspitter — sacrifice a token, put an acorn counter on it", "", "spitter"}
+	mycoloth := [3]string{"Mycoloth — create a Saproling for each +1/+1 counter on it", "", "mycoloth"}
+	for _, tc := range []struct {
+		name  string
+		batch [][3]string
+		maker int
+	}{
+		{"as triggered", [][3]string{spitter, mycoloth}, 1},
+		{"the other way", [][3]string{mycoloth, spitter}, 0},
+	} {
+		got, _, traits := suggestForSources(15, tc.batch...)
+		if got[0] != tc.maker {
+			t.Errorf("%s: order %v, want Mycoloth first", tc.name, got)
+			continue
+		}
+		if why := whyOf(traits, got, 15); tc.maker == 1 && !strings.Contains(why, "tokens before a sacrifice of your choice") {
+			t.Errorf("%s: why %q does not name the rule", tc.name, why)
+		}
+	}
+
+	for _, s := range []string{
+		"Chitterspitter — sacrifice a token, put an acorn counter on it",
+		"Drinker of Sorrow — sacrifice a permanent",
+		"Namazu Trader — you may sacrifice another creature or artifact to surveil 2",
+		"Promise of Aclazotz — you may sacrifice a non-Demon creature; if you do, populate",
+	} {
+		if tr := TriggerTraitsOf(&StackItemView{Label: s}, nil); !tr.SacrificesChosen {
+			t.Errorf("%s: not read as a sacrifice of its controller's choice", s)
+		}
+	}
+	for _, s := range []string{
+		"Encore — sacrifice the tokens",
+		"Decayed — sacrifice it at end of combat",
+		"Fandaniel — each opponent sacrifices a nontoken creature or loses life",
+		"Annihilator 1 — defending player sacrifices a permanent",
+	} {
+		if tr := TriggerTraitsOf(&StackItemView{Label: s}, nil); tr.SacrificesChosen {
+			t.Errorf("%s: read as a sacrifice of its controller's choice", s)
+		}
+	}
+
+	// A maker that counts deaths or its controller's graveyard keeps its
+	// place: the sacrifice first can raise its count.
+	redeemer := [3]string{"Vile Redeemer — you may pay {C}; if you do, create an Eldrazi Scion for each nontoken creature that died under your control this turn", "", "redeemer"}
+	gourmand := [3]string{"Vampire Gourmand — you may sacrifice another creature to draw a card and be unblockable", "", "gourmand"}
+	if got, _, _ := suggestForSources(20, gourmand, redeemer); got[0] != 0 {
+		t.Errorf("order %v: a maker that counts deaths must not go before the sacrifice", got)
+	}
+	// Another player's token keeps its place.
+	ox := [3]string{"Ox Drover — target opponent creates a 2/4 white Ox creature token and you draw a card", "", "ox"}
+	if got, sorted, _ := suggestForSources(20, gourmand, ox); sorted {
+		t.Errorf("order %v: another player's token must not go before the sacrifice", got)
+	}
+}
+
+// #7338: a creature token named by its creature type alone ("create a
+// Citizen", "create an Eldrazi Spawn") was not read as a creature, so
+// Repurposed Enforcer's count of creatures resolved before Sanctuary
+// Warden's Citizen (seed 471701, turn 10, table C9).
+func TestSuggestTriggerOrderLabelOnlyCreatureTokens(t *testing.T) {
+	for _, s := range []string{
+		"Sanctuary Warden — you may remove a counter from a creature or planeswalker you control; if you do, draw a card and create a Citizen",
+		"Awakening Zone — create an Eldrazi Spawn",
+		"Ogre Slumlord — create a Rat",
+		"Hangarback Walker — create a Thopter for each +1/+1 counter it had",
+	} {
+		if tr := TriggerTraitsOf(&StackItemView{Label: s}, nil); !tr.MakesCreatures || !tr.MakesOwnCreature {
+			t.Errorf("%s: not read as its controller's creature maker", s)
+		}
+	}
+	for _, s := range []string{
+		"Pitiless Plunderer — create a Treasure",
+		"Landlore Navigator — create a Map token",
+		"Glass-Cast Heart — create a Blood token",
+		"Curse of Opulence — create a Gold token",
+		"Lander Rizzi — create X lander tokens",
+		"Ashnod — you may sacrifice another creature to create a tapped Powerstone token",
+		"Young Hero — create a Sorcerer Role token attached to target creature you control",
+	} {
+		if tr := TriggerTraitsOf(&StackItemView{Label: s}, nil); tr.MakesCreatures {
+			t.Errorf("%s: read as a creature maker", s)
+		}
+	}
+
+	enforcer := [3]string{"Repurposed Enforcer — empower Jace X, where X is the number of creatures you control", "", "enforcer"}
+	warden := [3]string{"Sanctuary Warden — you may remove a counter from a creature or planeswalker you control; if you do, draw a card and create a Citizen", "", "warden"}
+	leatherhead := [3]string{"Leatherhead — put two +1/+1 counters on each creature you control", "", "leatherhead"}
+	got, sorted, traits := suggestForSources(10, enforcer, warden)
+	if !sorted || got[0] != 1 {
+		t.Fatalf("order %v (sorted %v): the Citizen must come before the Enforcer's count", got, sorted)
+	}
+	if why := whyOf(traits, got, 10); !strings.Contains(why, "tokens before what counts them") {
+		t.Errorf("why %q does not name the rule", why)
+	}
+	// Seed 471701 turn 10. The Warden's "remove a counter" may need
+	// Leatherhead's counters first, and its Citizen gets two of them
+	// when it comes first: neither is always better, so that pair keeps
+	// its order, and the Citizen still goes before the Enforcer.
+	got, _, _ = suggestForSources(10, leatherhead, enforcer, warden)
+	if position(got, 2) > position(got, 1) || position(got, 0) > position(got, 2) {
+		t.Errorf("order %v: want Leatherhead, the Citizen, then the Enforcer", got)
+	}
+}
