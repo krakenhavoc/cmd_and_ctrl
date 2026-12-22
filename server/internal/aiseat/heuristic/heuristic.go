@@ -311,6 +311,13 @@ type Config struct {
 	// KillGuardValue is what a counterspell guarding that kill is worth
 	// when it is cast (CounterGuardsKill).
 	KillGuardValue float64
+	// CounterGuardsLife holds a counterspell at KillGuardValue while an
+	// opponent with cards in hand has creature-enter payoffs (Impact
+	// Tremors, Purphoros) that deal at least the bot's life, at the
+	// chance that opponent casts a creature (life_guard.go, #6770): Arcane
+	// Denial kept up over an equip at 1 life. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nolifeguard`.
+	CounterGuardsLife bool
 	// PriceEdictEngines prices a counter at an opponent's permanent
 	// spell whose triggered rows make the bot sacrifice a creature for
 	// each death on its caster's side (Grave Pact, Dictate of Erebos) by
@@ -1649,6 +1656,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokillorder`.
 	DevelopAfterKill bool
+	// HoldTaxedKillMana keeps, in the bot's precombat main phase, a cast
+	// or activation whose mana would leave too little to pay the attack
+	// tax of a swing that kills the taxed seat this turn
+	// (taxed_kill_hold.go, #7210). Needs KillPaysAttackTax. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-spendsbeforetax`.
+	HoldTaxedKillMana bool
 	// LandBeforeKill plays the turn's untapped land drop before a kill
 	// line's cast (develop_after_kill.go, #6724): the line made its
 	// first move before any land-drop rule ran. On in DefaultConfig; off
@@ -1829,6 +1843,13 @@ type Config struct {
 	// LeaderBoostMax caps GradeLeaderBoost's boost for a runaway leader.
 	// At LeaderBoost that half is off.
 	LeaderBoostMax float64
+	// PriceLordAnthems adds to removal at an opposing permanent what its
+	// declared anthems give the creatures they reach (lord_anthem.go,
+	// #7214, CardView.Anthems): Chief of the Foundry is worth its body
+	// and the +1/+1 of every Thopter beside it. Off, the arena's
+	// `heuristic-nolordanthems`, a lord is priced as its body, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceLordAnthems bool
 	// LethalHitByLife counts an opposing commander whose combat power
 	// reaches the bot's life total as one hit from lethal, as
 	// RemovalByThreat counts commander damage (removal_threat.go,
@@ -2353,6 +2374,14 @@ type Config struct {
 	// fodderDrainKill, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-swingbeforedrain`.
 	DrainBeforeSwing bool
+	// DrainCountsSacrificeGain makes the drain kill count what each
+	// opponent gains back for each sacrifice (an opponent_sacrifice row's
+	// LifeGain: Carmen, Cruel Skymarcher), and lets a creature outlet die
+	// to another outlet that stays (sacrifice_gain.go, #6724). Off, the
+	// arena's `heuristic-blindsacgain`, the count ignores the gain and
+	// never sacrifices an outlet, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	DrainCountsSacrificeGain bool
 	// PriceOwnPickGain prices a trigger's pick among the bot's own
 	// creatures by what the effect adds to each (own_pick_gain.go,
 	// #6895): nothing on a Saga creature past its last chapter, for a
@@ -2576,6 +2605,13 @@ type Config struct {
 	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
 	// price and the enumerator's order chooses.
 	PriceExilePuts bool
+	// PriceForeignExilePuts lets PriceExilePuts price a put from exile
+	// whose cards another player owns when the put is under the bot's
+	// control (Oblivion Sower's lands, exile_put.go, #6764 judged22).
+	// Off (the baseline and the arena's `heuristic-foreignexileflat`)
+	// such a pick keeps choose_cards' flat price and the bot takes
+	// nothing.
+	PriceForeignExilePuts bool
 	// PriceTokenCopyPicks prices a trigger's pick among the bot's own
 	// permanents for a token copy (Satya, Aetherflux Genius; Hazel of the
 	// Rootbloom) by the copies it makes: the permanent's body without its
@@ -2689,6 +2725,14 @@ type Config struct {
 	// `heuristic-noforcedattacks`, the row keeps the flat ActivateBase. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceForcedAttacks bool
+	// PriceMassGoad prices a spell that goads every opposing creature
+	// (Purpose.GoadsOpponents: Disrupt Decorum, Fast Forward, Taunt from
+	// the Rampart; #7154, mass_goad.go) by the attacks it turns away:
+	// each goaded creature's tap share, as a forced attack's, plus the
+	// same again while its controller has another player to attack.
+	// Off, the arena's `heuristic-nomassgoad`, the cast keeps the flat
+	// proxy. On in DefaultConfig; off in BaselineConfig.
+	PriceMassGoad bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -4275,6 +4319,8 @@ func DefaultConfig() Config {
 		KillWipeLast: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
+		// #7210: and so does a spend that leaves the attack tax unpaid.
+		HoldTaxedKillMana: true,
 		// #6724: and the land drop goes before a kill line's cast.
 		LandBeforeKill: true,
 		// #6724, #6791: dead to the crack-back anyway, swing.
@@ -4325,6 +4371,8 @@ func DefaultConfig() Config {
 		LeaderTieRatio:     1.0,
 		LeaderRunawayRatio: 2.0,
 		LeaderBoostMax:     2.0,
+		// #7214: a lord is worth what its anthem gives.
+		PriceLordAnthems: true,
 		// #6771: a commander whose hit takes the bot's last life.
 		LethalHitByLife: true,
 		// #6660: a commander that makes its seat's swing lethal.
@@ -4450,6 +4498,8 @@ func DefaultConfig() Config {
 		DrainOthersOnly: true,
 		// #6724: a fodder drain kill comes before the swing.
 		DrainBeforeSwing: true,
+		// #6724: Carmen's gain per sacrifice is in the drain count.
+		DrainCountsSacrificeGain: true,
 		// #6895: and to the creature it helps most.
 		PriceOwnPickGain: true,
 		// #7098: an undeclared +1/+1 counter pick goes to its own.
@@ -4511,7 +4561,6 @@ func DefaultConfig() Config {
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
 		PriceExilePuts:         true,
-		PriceTokenCopyPicks:    true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
 		DestroyAnotherOnly:     true,
@@ -4519,6 +4568,9 @@ func DefaultConfig() Config {
 		SearchColorsAhead: true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
 		SearchNextTurnAnyEntry: true,
+		// #6764: Oblivion Sower's lands from an opponent's exile.
+		PriceForeignExilePuts: true,
+		PriceTokenCopyPicks:   true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -4550,6 +4602,8 @@ func DefaultConfig() Config {
 		WholeLandAuraBenefit: true,
 		// #7041: Bident of Thassa's forced attack.
 		PriceForcedAttacks: true,
+		// #7154 (mass_goad.go).
+		PriceMassGoad: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
 		// #6970: an answerable kill keeps its spare attackers.
@@ -4672,6 +4726,8 @@ func DefaultConfig() Config {
 		// #6770: a counterspell guards a kill set up for next turn.
 		CounterGuardsKill: true,
 		KillGuardValue:    8.0,
+		// #6770: and against a creature whose enter payoffs kill it.
+		CounterGuardsLife: true,
 		// #6696: a counter at Grave Pact by the creatures it takes.
 		PriceEdictEngines: true,
 		// #7203: a counter at Overrun by the swing it makes, at Dread
@@ -5376,6 +5432,7 @@ func BaselineConfig() Config {
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
 	c.DevelopAfterKill = false
+	c.HoldTaxedKillMana = false
 	c.LandBeforeKill = false
 	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
@@ -5400,6 +5457,7 @@ func BaselineConfig() Config {
 	c.BestPickBlockers = false
 	c.RemovalByThreat = false
 	c.GradeLeaderBoost = false
+	c.PriceLordAnthems = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
 	c.ReleaseMarkedKills = false
@@ -5470,6 +5528,7 @@ func BaselineConfig() Config {
 	c.StopOptionalLoops = false
 	c.DrainOthersOnly = false
 	c.DrainBeforeSwing = false
+	c.DrainCountsSacrificeGain = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialLandsSkipCreatures = false
@@ -5502,6 +5561,7 @@ func BaselineConfig() Config {
 	c.SearchLandFit = false
 	c.RefuseEmptyActivations = false
 	c.PriceExilePuts = false
+	c.PriceForeignExilePuts = false
 	c.PriceTokenCopyPicks = false
 	c.ActivationsWaitOffTurn = false
 	c.DestroyAnotherOnly = false
@@ -5523,6 +5583,7 @@ func BaselineConfig() Config {
 	c.PriceTapPicks = false
 	c.WholeLandAuraBenefit = false
 	c.PriceForcedAttacks = false
+	c.PriceMassGoad = false
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
@@ -5582,6 +5643,7 @@ func BaselineConfig() Config {
 	c.EndStepDrawRoom = false
 	c.HoldAttackBounce = false
 	c.CounterGuardsKill = false
+	c.CounterGuardsLife = false
 	c.PriceEdictEngines = false
 	c.CounterTeamPumps = false
 	c.CounterReanimations = false
@@ -6255,6 +6317,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.developAfterKill(st, in.Moves, d); ok {
 		// #6724 (develop_after_kill.go): before a cast that adds nothing
 		// to it, too.
+		d, plan = d2, nil
+	} else if d2, ok := p.holdTaxedKillMana(st, in.Moves, d); ok {
+		// #7210 (taxed_kill_hold.go): and before a spend that leaves the
+		// killing swing's attack tax unpaid.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {

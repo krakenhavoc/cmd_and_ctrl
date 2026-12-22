@@ -297,6 +297,21 @@ func (g *Game) sweepExpiredGoadsLocked() {
 	}
 }
 
+// GoadEndsBody is the key of the legacy "goad — the goad ends" delayed
+// trigger's body (effects' clearListedGoadsBody): an on-disk identity,
+// never renamed or reused.
+const GoadEndsBody = "goad/clear-listed"
+
+// EndsOnlyExpiredGoads reports whether this item is a legacy "goad — the
+// goad ends" delayed trigger (#7228). It does nothing to the cards it
+// lists: in this binary every goad it names has already ended as its
+// goader's turn began (ExpireGoadsForEffect). Its payload rides as
+// Targets (DelayedTrigger.stackItem) but is no target (CR 115.1), so
+// smart auto-pass reads nothing in it.
+func (s *StackItem) EndsOnlyExpiredGoads() bool {
+	return s != nil && s.Kind == StackItemTriggered && s.Body == GoadEndsBody
+}
+
 // ExpireGoadsForEffect runs the turn-start goad sweep on behalf of the
 // legacy "goad — the goad ends" delayed trigger (effects'
 // clearListedGoadsBody). In this binary the sweep has already run as

@@ -92,10 +92,11 @@ func (p *Policy) valueExilePut(st *state, ch *protocol.PendingChoiceView, named 
 	default:
 		return 0, false
 	}
+	foreign := p.takesForeignExile(ch)
 	opts := make(map[string]*protocol.CardView, len(ch.Options))
 	for i := range ch.Options {
 		o := &ch.Options[i]
-		if st.exile[o.InstanceID] == nil || o.Owner != st.me {
+		if st.exile[o.InstanceID] == nil || (o.Owner != st.me && !foreign) {
 			return 0, false
 		}
 		opts[o.InstanceID] = o
@@ -113,6 +114,24 @@ func (p *Policy) valueExilePut(st *state, ch *protocol.PendingChoiceView, named 
 		v += st.cardValue(p.cfg, c)
 	}
 	return v, true
+}
+
+// TakeUnderYourControl ends the question of a put that takes another
+// player's exiled cards for the chooser: Oblivion Sower's "put any number
+// of these land cards onto the battlefield under your control".
+const TakeUnderYourControl = "onto the battlefield under your control"
+
+// takesForeignExile reports whether a battlefield put from exile takes
+// the cards it names for the bot whoever owns them
+// (Config.PriceForeignExilePuts, #6764 judged22). Oblivion Sower offers
+// the lands an opponent owns in exile; each one named is a land the bot
+// gets for nothing, so it is priced as the bot's own exiled card is.
+// Without the switch, or for a put that does not say "under your
+// control", another player's card keeps the rule out, as before: the
+// pick then has choose_cards' flat price and the enumerator's first
+// offer, choosing nothing, wins (judged-4edd8c21-588-s0).
+func (p *Policy) takesForeignExile(ch *protocol.PendingChoiceView) bool {
+	return p.cfg.PriceForeignExilePuts && strings.HasSuffix(ch.Reason, TakeUnderYourControl)
 }
 
 // entersDeadWithoutX reports whether a creature card put onto the

@@ -1306,6 +1306,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		} else {
 			v += mv
 		}
+		// #7154 (mass_goad.go): a mass goad, by the attacks it turns away.
+		if gv, why, ok := p.massGoadValue(st, card); ok {
+			v += gv
+			finisherWhy += why
+		}
 		if r := p.rampPremium(st, card); r > 0 {
 			v += r
 			reason = "cast mana source"
@@ -1858,6 +1863,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.opponentAmpThreat(cfg, c)
 		// #6719 (commander_clock.go): what shields a clocked commander.
 		base += st.clockShield(cfg, c)
+		// #7214 (lord_anthem.go): what a lord's anthem gives.
+		base += st.anthemLoss(cfg, c)
 		if cfg.PriceSagaChapters {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)

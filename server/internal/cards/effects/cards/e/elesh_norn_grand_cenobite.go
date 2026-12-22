@@ -33,6 +33,7 @@ func init() {
 			{
 				Layer:    game.Layer7PT,
 				Label:    "Other creatures you control get +2/+2.",
+				Anthem:   effects.AnthemOf(2, 2), // #7214, ADR 0242
 				SubLayer: game.SubLayer7C_Modify,
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 					return target.IsCreature() && target.Controller == source.Controller &&

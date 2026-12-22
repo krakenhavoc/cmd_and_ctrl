@@ -76,6 +76,7 @@ func B16Anthem(applies func(target *game.Card, g *game.Game, source *game.Card) 
 		Layer:     game.Layer7PT,
 		SubLayer:  game.SubLayer7C_Modify,
 		AppliesTo: applies,
+		Anthem:    AnthemOf(power, toughness),
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 			c.Power += power
 			c.Toughness += toughness

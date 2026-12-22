@@ -187,19 +187,7 @@ func (st *state) bodyOf(c *protocol.CardView) drainBody {
 // count for their own death, but an "another creature" row does not
 // (#6918: Syr Konrad).
 func drainOut(bodies []drainBody) (each, target int) {
-	order := make([]int, 0, len(bodies))
-	for i := range bodies {
-		if bodies[i].creature && !bodies[i].outlet {
-			order = append(order, i)
-		}
-	}
-	sort.SliceStable(order, func(a, b int) bool {
-		x, y := &bodies[order[a]], &bodies[order[b]]
-		if x.deathRank() != y.deathRank() {
-			return x.deathRank() < y.deathRank()
-		}
-		return x.value < y.value
-	})
+	order := deathOrder(bodies)
 	// #6610: an outlet that pings deals its target its ping for each
 	// creature sacrificed to it.
 	ping := 0
@@ -232,6 +220,26 @@ func drainOut(bodies []drainBody) (each, target int) {
 		dead[d] = true
 	}
 	return each, target
+}
+
+// deathOrder is the indexes of the bodies that die in the drain count,
+// in death order: every creature but the outlets, by deathRank, then
+// the cheapest first.
+func deathOrder(bodies []drainBody) []int {
+	order := make([]int, 0, len(bodies))
+	for i := range bodies {
+		if bodies[i].creature && !bodies[i].outlet {
+			order = append(order, i)
+		}
+	}
+	sort.SliceStable(order, func(a, b int) bool {
+		x, y := &bodies[order[a]], &bodies[order[b]]
+		if x.deathRank() != y.deathRank() {
+			return x.deathRank() < y.deathRank()
+		}
+		return x.value < y.value
+	})
+	return order
 }
 
 // drainBoard is the bot's battlefield as drainBodies, and whether it
@@ -314,7 +322,9 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 	if each+target <= 0 {
 		return aiseat.Decision{}, false
 	}
-	dp := drainKills(b.opps, func(*SeatEval) int { return 0 }, each, target)
+	// #6724: less what each seat gains back per sacrifice
+	// (sacrifice_gain.go).
+	dp := drainKills(b.opps, drainHit(noHit, b.sacGains, b.drainBodies), each, target)
 	alone := 0
 	for _, o := range b.opps {
 		if b.precomb && b.baseHits[o.ID] >= o.Life {
@@ -414,7 +424,7 @@ func (p *Policy) fodderDrainKill(st *state, moves []legal.Move, b lethalBoard, a
 	if each+target <= 0 {
 		return lethalPlan{}, false
 	}
-	dp := drainKills(b.opps, func(*SeatEval) int { return 0 }, each, target)
+	dp := drainKills(b.opps, drainHit(noHit, b.sacGains, fodder), each, target)
 	if dp.kills == 0 || dp.kills < alone {
 		return lethalPlan{}, false
 	}
@@ -456,6 +466,9 @@ func drainsWithout(bodies []drainBody, id string) bool {
 	}
 	return false
 }
+
+// noHit is drainKills' hit when nothing else reaches the seats.
+func noHit(*SeatEval) int { return 0 }
 
 // drainKills is the seats a drain kills: each opponent loses hit(o) and
 // each, and the target drains finish the seats closest to dead first.

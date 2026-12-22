@@ -606,6 +606,14 @@ type Purpose struct {
 	// on its controller's own turn. The engine's requirement does it;
 	// this only says so.
 	ForcesOpponentsAttack bool
+	// GoadsOpponents is set on a spell that goads every creature its
+	// controller's opponents control as it resolves (#7154, CR 701.15):
+	// Disrupt Decorum's "goad all creatures you don't control". Until
+	// its controller's next turn each of them attacks each combat if
+	// able, and a player other than the caster if able. The engine's goad
+	// does it; this only says so, so a reader can price the attacks it
+	// turns away. Refused off the card.
+	GoadsOpponents bool
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount
@@ -1029,7 +1037,9 @@ const (
 	// opponent sacrifices a noncreature token, that player gets two
 	// poison counters"). The row's SacrificerPoison is what one firing
 	// gives the opponent who sacrificed; the bot charges an opponent's
-	// into each sacrifice its own moves make.
+	// into each sacrifice its own moves make. Its LifeGain is what one
+	// firing gains its controller (#6724; Carmen, Cruel Skymarcher, which
+	// fires on any player's sacrifice); a drain kill counts it back.
 	FiresOpponentSacrifice TriggerFrequency = "opponent_sacrifice"
 	// FiresOpponentCast: once for each spell an opponent of its
 	// controller casts (#6719; Rhystic Study's "whenever an opponent

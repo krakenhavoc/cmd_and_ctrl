@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Disrupt Decorum — Sorcery, {2}{R}{R}:
@@ -23,6 +24,8 @@ func init() {
 		OracleID:     "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6",
 		Name:         "Disrupt Decorum",
 		Completeness: effects.CompletenessFull,
-		OnResolve:    effects.GoadAllCreaturesYourOpponentsControl,
+		// #7154: the bot prices the attacks the goad turns away.
+		Purpose:   game.Purpose{GoadsOpponents: true},
+		OnResolve: effects.GoadAllCreaturesYourOpponentsControl,
 	})
 }

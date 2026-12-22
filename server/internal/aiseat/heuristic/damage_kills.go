@@ -94,7 +94,11 @@ func (st *state) damageKillsValue(cfg Config, ch *protocol.PendingChoiceView, pa
 			need = max(b.Toughness-b.DamageMarked, 1)
 		}
 		if a.Amount >= need || da.HasDeathtouch {
-			v += st.cardTargetValue(cfg, b.InstanceID) + st.lordBonus(b)
+			v += st.cardTargetValue(cfg, b.InstanceID)
+			if !cfg.PriceLordAnthems || len(b.Anthems) == 0 {
+				// #7214: a declared anthem is in cardTargetValue already.
+				v += st.lordBonus(b)
+			}
 		}
 	}
 	v += float64(ap.TrampleToPlayer) * cfg.DamageToOpponent

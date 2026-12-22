@@ -32,7 +32,7 @@ func init() {
 		ExertOnAttack: ExertAsItAttacks(),
 		Activated: []ActivatedAbility{{
 			Label:   "{2}{G}: Adapt 2",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 2},
 			Cost:    ManaCost("{2}{G}"),
 			Effect:  AdaptTwo,
 		}},

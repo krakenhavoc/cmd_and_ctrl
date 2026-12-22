@@ -51,6 +51,9 @@ func TestTeamPumpGuard(t *testing.T) {
 		// #6610: a spell that leaves the opponents no blockers (Taunt).
 		{"no blockers on the card", effects.Spec{Purpose: game.Purpose{OpponentsCantBlock: true}}, ""},
 		{"no blockers on a row", effects.Spec{Activated: row(game.Purpose{OpponentsCantBlock: true})}, "off the card"},
+		// #7154: a spell that goads every opposing creature (Disrupt Decorum).
+		{"a mass goad on the card", effects.Spec{Purpose: game.Purpose{GoadsOpponents: true}}, ""},
+		{"a mass goad on a row", effects.Spec{Activated: row(game.Purpose{GoadsOpponents: true})}, "off the card"},
 		{"on a triggered row", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		// #6608: an attack trigger's pump (Goreclaw).
 		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
@@ -280,6 +283,25 @@ func TestTauntDeclaresNoBlockers(t *testing.T) {
 	}
 	if !s.Purpose.OpponentsCantBlock {
 		t.Errorf("Taunt from the Rampart declares %+v, want OpponentsCantBlock", s.Purpose)
+	}
+}
+
+// #7154: every spell that goads all the creatures its caster's opponents
+// control declares it, so the bot prices the attacks it turns away.
+func TestMassGoadsDeclareIt(t *testing.T) {
+	for _, c := range []struct{ name, oracle string }{
+		{"Disrupt Decorum", "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6"},
+		{"Fast Forward", "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f"},
+		{"Taunt from the Rampart", "9138a768-d01d-4603-9bae-d3bff6cd2f61"},
+	} {
+		s, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s is not in the catalog", c.name)
+			continue
+		}
+		if !s.Purpose.GoadsOpponents {
+			t.Errorf("%s declares %+v, want GoadsOpponents", c.name, s.Purpose)
+		}
 	}
 }
 

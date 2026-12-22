@@ -545,6 +545,11 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				// #6770: it guards next turn's kill (kill_guard.go).
 				v, chance = max(v, gv), max(chance, gc)
 			}
+			if gv, gc, ok := p.lifeGuard(st); ok {
+				// #6770: it guards the bot's life against a creature
+				// whose enter payoffs kill it (life_guard.go).
+				v, chance = max(v, gv), max(chance, gc)
+			}
 			if chance <= 0 || v <= 0 {
 				continue
 			}

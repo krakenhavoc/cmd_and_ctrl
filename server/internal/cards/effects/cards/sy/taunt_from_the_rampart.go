@@ -24,7 +24,8 @@ func init() {
 		Name:         "Taunt from the Rampart",
 		Completeness: effects.CompletenessFull,
 		// #6610: no blocker is left, so the bot counts the attack it opens.
-		Purpose: game.Purpose{OpponentsCantBlock: true},
+		// #7154: and the attacks the goad turns away.
+		Purpose: game.Purpose{OpponentsCantBlock: true, GoadsOpponents: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			theirs := effects.And(effects.Creature(), effects.OpponentControls())
 			if err := effects.GoadAllMatching(ctx, func(_ *game.Game, c game.Card) bool {

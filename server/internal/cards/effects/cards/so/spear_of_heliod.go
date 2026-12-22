@@ -22,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
 			Label:    "Creatures you control get +1/+1.",
+			Anthem:   effects.AnthemOf(1, 1), // #7214, ADR 0242
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {

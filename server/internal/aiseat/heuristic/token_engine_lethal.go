@@ -27,25 +27,6 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // engine's removal is worth at least.
 const tokenEngineFloor = 1.5
 
-// enterDamageOf is the declared damage each creature entering under seat's
-// control deals to each of its opponents.
-func (st *state) enterDamageOf(seat string) int {
-	n := 0
-	for i := range st.view.Battlefield.Cards {
-		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != seat {
-			continue
-		}
-		for j := range c.AbilityRows {
-			r := &c.AbilityRows[j]
-			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureEnterPayoff != nil {
-				n += r.Purpose.CreatureEnterPayoff.DamageEachOpponent
-			}
-		}
-	}
-	return n
-}
-
 // freeTokensOf is the most creature tokens one free {T} activation of c
 // makes with the board as it is.
 func (st *state) freeTokensOf(c *protocol.CardView) int {
