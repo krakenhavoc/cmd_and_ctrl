@@ -3298,6 +3298,18 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noblocksaves`.
 	BlockKillSaves bool
+	// BlockHeldFog prices a block at no life saved when the damage the
+	// declaration lets through is lethal and the bot holds a shield that
+	// declares `prevent` (Riot Control, Holy Day) it can cast now, which
+	// shieldSave then casts; a block that would end the lethal is not
+	// taken (block_fog.go, #3615 blocks1). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-chumpunderfog`.
+	BlockHeldFog bool
+	// BlockDoubleStrike counts a double striker's two hits in the damage
+	// a block reads as coming at the bot and as saved (block_double_strike.go,
+	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-blockonehit`.
+	BlockDoubleStrike bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4245,6 +4257,10 @@ func DefaultConfig() Config {
 		BlockPairLeadsBest: true,
 		// #6701: a kill its controller can undo for free.
 		BlockKillSaves: true,
+		// blocks1: no chump under a held Fog.
+		BlockHeldFog: true,
+		// blocks1: a double striker's second hit in a block.
+		BlockDoubleStrike: true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -4467,6 +4483,8 @@ func BaselineConfig() Config {
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false
 	c.BlockKillSaves = false
+	c.BlockHeldFog = false
+	c.BlockDoubleStrike = false
 	c.TapKeepsBlockers = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
