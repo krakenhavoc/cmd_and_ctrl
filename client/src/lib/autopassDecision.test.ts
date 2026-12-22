@@ -127,6 +127,36 @@ describe("autopassDecision — #526: a manual stop beats autopass", () => {
   });
 });
 
+// #7111 (ADR 0009's amendment of 2026-12-21): with nothing on the
+// stack in the declare attackers step, a sacrifice outlet or another
+// saving row comes with answers_now false, so smart auto-pass passes
+// there. The owner's condition: a player who wants to act before blocks
+// can still stop there by hand, with a pin on the phase track or a
+// ticked step in the stops grid.
+describe("autopassDecision — #7111: stopping before blocks by hand", () => {
+  const beforeBlocks = gates({
+    step: "declare_attackers",
+    combatWindow: true,
+    hasResponse: false,
+    matchedResponse: false,
+    hasPlay: false,
+  });
+
+  it("passes an attack when the only saving row does not answer now", () => {
+    expect(autopassDecision(beforeBlocks)).toBe("pass");
+  });
+
+  it("holds when the player pinned the declare attackers step", () => {
+    expect(autopassDecision({ ...beforeBlocks, manualStop: true })).toBe("hold");
+  });
+
+  it("holds when the step is ticked and only-when-I-can-act is off", () => {
+    expect(
+      autopassDecision({ ...beforeBlocks, stepStop: true, stepStopsOnlyWhenCanAct: false }),
+    ).toBe("hold");
+  });
+});
+
 // #599 (PR #606) — smart auto-pass must not close the
 // declare-attackers window straight after a bulk declaration, because
 // #318's Undo button lives inside it and nothing else in the client

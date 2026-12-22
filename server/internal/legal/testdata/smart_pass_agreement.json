@@ -8889,7 +8889,7 @@
           "cost": {
             "mana": "{0}"
           },
-          "answers_now": true
+          "answers_now": false
         },
         {
           "type": "activate_ability",
@@ -9032,8 +9032,8 @@
         "source": "000000d3-0000-4000-8000-000000000000",
         "name": "Flawless Maneuver",
         "kind": "cast",
-        "answers_now": true,
-        "why": "a creature attacks the seat (a combat that involves you)"
+        "answers_now": false,
+        "why": "a creature attacks the seat, but the stack is empty and blockers are not declared: survive waits for declare blockers (#7111)"
       },
       {
         "source": "000000d5-0000-4000-8000-000000000000",
@@ -9050,8 +9050,8 @@
         "why": "declares nothing it answers, or only value: classed as before"
       }
     ],
-    "verdict": "stop",
-    "why": "Flawless Maneuver matches"
+    "verdict": "pass",
+    "why": "nothing the seat holds matches, and the mana is no response"
   },
   {
     "name": "3376a15c_empty_declare_blockers_attack_on_seat",

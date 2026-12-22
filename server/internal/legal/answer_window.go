@@ -93,7 +93,11 @@ import (
 //   - declare attackers, after the declaration (CR 508.2): you or yours
 //     is attacked, or you attacked, for the saving kinds and
 //     combat_grant; only you or yours attacked for animate and
-//     makes_blocker;
+//     makes_blocker. With nothing on the stack, of the saving kinds
+//     only pump matches here (#7111, the owner's decision of
+//     2026-12-21): sac_outlet, survive, protect and prevent wait for
+//     declare blockers (beforeBlocksIdle). An opponent's item on the
+//     stack still matches them as it does in any step;
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
@@ -116,6 +120,12 @@ import (
 // (CR 509.1h), so it changes nothing after blocks or on a creature that
 // isn't attacking.
 //
+// A cast or activation with no verdict of its own (undeclared, or
+// declaring remove) that targets a creature in a fight that involves you
+// matches in the declare blockers and first-strike damage steps
+// (combatTargetVerdict, #7132): Labyrinth of Skophos removing an attacker
+// from combat before regular damage.
+//
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
 // anyone gets priority (CR 117.5, 704.5g).
@@ -135,6 +145,13 @@ import (
 // yours (ADR 0009 amendment #4734, Q1): the same five #3555 gated on a
 // threat (threatGated).
 const savingAnswers = threatGated
+
+// beforeBlocksIdle are the saving kinds that match nothing in the
+// declare attackers step while the stack is empty (#7111, ADR 0009's
+// amendment of 2026-12-21): what they save is a blocked or blocking
+// creature, and blockers are not declared yet. Pump stays: power and
+// toughness before blocks change the blocks.
+const beforeBlocksIdle = game.AnswerSacOutlet | game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent
 
 // targetOnYou is what an item that targets you threatens (Q4 (a)):
 // protection or hexproof stops the targeting, damage can be prevented,
@@ -213,6 +230,14 @@ type answerWindow struct {
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
 	// amendment of 2026-12-18, #6941).
 	ownUnblocked bool
+	// seatFight is set in the declare blockers and first-strike damage
+	// steps (#7132): every attacking or blocking creature in a fight
+	// that involves the seat, which is a creature of the seat's attacking
+	// or blocking, a creature attacking the seat or what it controls, and
+	// every creature blocking or blocked by one of those. A targeted move
+	// with no verdict of its own matches when it targets one
+	// (combatTargetVerdict). Nil in every other window.
+	seatFight map[uuid.UUID]bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -593,6 +618,16 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 		if attacked || attacking {
 			w.matched |= savingAnswers | game.AnswerCombatGrant
+			// #7111 (the owner's decision of 2026-12-21): with nothing on
+			// the stack, nothing of the seat's is in danger from the
+			// combat before blockers are declared, so the kinds that only
+			// save or trade away a creature (sac_outlet, survive,
+			// protect, prevent) wait for declare blockers, which matches
+			// them once a creature is blocked or blocking (CR 509.2). A
+			// pump and a combat grant still change the blocks.
+			if len(stackEntries(g)) == 0 {
+				w.matched &^= beforeBlocksIdle
+			}
 		}
 		if attacking {
 			w.powerPump = true
@@ -633,7 +668,68 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
 		}
+		w.seatFight = seatFight(g, seat)
 	}
+}
+
+// seatFight is answerWindow.seatFight for `seat`: the creatures in a
+// fight that involves it, once blockers are declared (CR 509.1h). Nil
+// when there are none.
+func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
+	var fight map[uuid.UUID]bool
+	add := func(id uuid.UUID) {
+		if fight == nil {
+			fight = map[uuid.UUID]bool{}
+		}
+		fight[id] = true
+	}
+	// The seat's attackers, and every creature attacking the seat, a
+	// planeswalker it controls or a battle it protects (CR 506.3).
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.AttackingTarget == uuid.Nil {
+			continue
+		}
+		if c.Controller == seat || g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat {
+			add(c.InstanceID)
+		}
+	}
+	// The seat's blockers and what they block, and every creature
+	// blocking one of the attackers above.
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		for _, attacker := range c.BlockedAttackers() {
+			if c.Controller == seat {
+				add(c.InstanceID)
+				add(attacker)
+			} else if fight[attacker] {
+				add(c.InstanceID)
+			}
+		}
+	}
+	return fight
+}
+
+// combatTargetVerdict is #7132: in the declare blockers and first-strike
+// damage steps, a move that carries no verdict of its own (an undeclared
+// row, or one that declares remove) matches when it targets a creature in
+// a fight that involves the seat (seatFight). Labyrinth of Skophos
+// removing an attacker from combat, a Righteous Blow or a Kjeldoran
+// Javelineer on a blocker: the first-strike damage step is the last
+// window before regular combat damage (CR 510.4), and nothing else there
+// holds a move that carries no match. A move with a verdict keeps it: a
+// row that declares its kinds is judged by them (Q2).
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, v *bool) *bool {
+	if v != nil || len(w.seatFight) == 0 {
+		return v
+	}
+	for _, r := range targets {
+		if r.Kind == game.TargetCard && w.seatFight[r.ID] {
+			yes := true
+			return &yes
+		}
+	}
+	return v
 }
 
 // verdict is Move.AnswersNow for a move whose announcement declares

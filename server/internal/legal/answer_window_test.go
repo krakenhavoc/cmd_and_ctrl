@@ -411,7 +411,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			b.attack(t, attacker(b), b.seat.ID)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
 		{"an attack on your planeswalker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			walker := battlefieldCard(b.g, b.seat, game.Card{
@@ -421,7 +421,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			b.attack(t, attacker(b), walker)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
 		{"an attack on a battle you protect", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			battle := battlefieldCard(b.g, b.other, game.Card{
@@ -431,7 +431,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			b.attack(t, attacker(b), battle)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
 		{"an attack on another player", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, attacker(b), b.other.ID)
@@ -442,7 +442,28 @@ func TestAnswersNowByKind(t *testing.T) {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
 			return b
-		}, saving | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
+		// #7111 (the owner's decision of 2026-12-21): with nothing on the
+		// stack, sac_outlet, survive, protect and prevent wait for declare
+		// blockers (the four cases above). With an item on the stack in
+		// declare attackers, an opponent's attack trigger that declares
+		// nothing included, the combat matches them as before.
+		{"an attack on you, with the attacker's trigger on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			a := attacker(b)
+			b.attack(t, a, b.seat.ID)
+			src := battlefieldCard(b.g, b.active, creature("Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, "Attack Trigger Source — whenever a creature attacks", nil)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"your attack, with an opponent's Murder on your attacker", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			pushSpellAW(b.g, b.other, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant | onSpell},
 		{"declare blockers: your blocker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			a := attacker(b)

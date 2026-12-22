@@ -2134,6 +2134,80 @@ grant are unchanged.
 and `TestAnswersNowGhostlyPilfererAfterBlocks` (internal/legal) fail
 without the change. Server-side only.
 
+### Amendment of 2026-12-21 (#7111): saving rows wait for blocks when the stack is empty
+
+**Problem.** The amendment of 2026-10-31 matches the saving kinds in the
+declare attackers step whenever the viewer or theirs is attacked, or the
+viewer attacked (CR 508.2). Before blockers are declared nothing of the
+viewer's is in danger from the combat yet: what a sacrifice outlet, an
+indestructible grant, a regeneration shield or a protection grant saves
+is a blocked or blocking creature, and the declare blockers step already
+matches those (CR 509.2). In the passaudit5 games (216 games, develop
+`fcce33b6a`) the saving rows held 251 matched stops before blocks where
+the heuristic did nothing (Viscera Seer 90, Umbral Collar Zealot 31, Woe
+Strider 31…), the largest cause left.
+
+**Decision (owner, 2026-12-21).** With nothing on the stack in the
+declare attackers step, `sac_outlet`, `survive`, `protect` and `prevent`
+match nothing (`beforeBlocksIdle` in `readCombat`). The declare blockers
+and first-strike damage steps match them as before. Unchanged: `pump`,
+`combat_grant`, `animate` and `makes_blocker` (power, evasion and an
+extra blocker before blocks change the blocks); an item on the stack in
+declare attackers, an opponent's attack trigger included, which matches
+the saving kinds through the combat and through its own threat as
+before; and owner answer 4 (ADR 0142), a "Sacrifice this creature: …"
+row on its own attacking creature.
+
+**The owner's condition: stopping there by hand.** A player who wants to
+act before blocks still can, and nothing new was needed in the client:
+a click on the declare attackers icon of the phase track pins a one-time
+stop that beats every pass rule (§5, rule 3 of `autopassDecision`), on
+any player's turn; and the stops grid can tick declare attackers in
+either column, which holds whenever "only when I can do something" is
+off. On the viewer's own turn the attack review window (#599) holds the
+ticked step regardless. `autopassDecision.test.ts` pins both.
+
+**Given up.** A sacrifice made before blocks for its own sake (Viscera
+Seer's scry), which the next window still offers.
+
+**Tests.** `TestAnswersNowByKind`'s four empty-stack attack cases and
+the 3376a15c frame `3376a15c_empty_declare_attackers_attack_on_seat`
+(internal/legal) fail without the change; two new cases with an item on
+the stack pin what stays. `smart_pass_agreement.json` was regenerated for
+that frame, which now passes.
+
+### Amendment of 2026-12-22 (#7132): a targeted move with no verdict matches on a creature in your fight once blockers are declared
+
+**Problem.** Rule 7 holds a move with no verdict only in the declare
+attackers and declare blockers steps (`keyWindow`, `smartPassApplies`). In
+the first-strike damage step only a matched move holds. Labyrinth of
+Skophos ("{4}, {T}: Remove target attacking or blocking creature from
+combat") declares no answers, so its move carried no `answers_now`, and
+smart auto-pass passed an opponent's first-strike damage step away while
+the heuristic removed the attacker there (pass6, seed 131207, turn 9).
+Whisk Away and the other "target attacking or blocking creature" cards
+that declare `remove` carry no verdict either.
+
+**Decision.** In the declare blockers and first-strike damage steps, a
+cast or activation that carries no verdict of its own (an undeclared row,
+or one that declares `remove`) carries `answers_now: true` when it
+targets a creature in a fight that involves the seat
+(`combatTargetVerdict`, `seatFight`): a creature of the seat's attacking
+or blocking, a creature attacking the seat or what it controls
+(CR 506.3), and every creature blocking or blocked by one of those
+(CR 509.1h). The first-strike damage step is the last window before
+regular combat damage (CR 510.4). Unchanged: a move with a verdict keeps
+it (a row that declares its kinds is judged by them, Q2); a target in
+another player's fight; the declare attackers step, where the old flags
+already hold a targeted move; the regular combat damage step and end of
+combat. Server-side only: the browser and the MCP seat read the verdict.
+
+**Tests.** `TestAnswersNowCombatTargetFirstStrikeStep` and
+`TestAnswersNowCombatTargetDeclareBlockersStep` (internal/legal) fail
+without the change; `TestAnswersNowCombatTargetNotBeforeBlocks` and the
+"another player's fight" case pin what stays. The smart-pass agreement
+fixture holds no such frame and is unchanged.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

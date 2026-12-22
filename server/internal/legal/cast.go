@@ -2288,9 +2288,12 @@ func (e *enumerator) castMoveEmitter(
 			// of the stack answers it.
 			// #7048: and a cast from an over-size hand at the seat's own
 			// empty end step answers the cleanup discard.
+			// #7132: and a cast with no verdict that targets a creature
+			// in the seat's fight, once blockers are declared.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().handSizeVerdict(card.InstanceID,
-					e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid))),
+					e.answerWindow().combatTargetVerdict(targets,
+						e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{
