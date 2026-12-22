@@ -60,3 +60,70 @@ func TestAutoTapLeavesAncientZigguratForAnInstant(t *testing.T) {
 		t.Error("Ancient Ziggurat was tapped for an instant")
 	}
 }
+
+// ramosShape is a Ramos artifact (Skull of Ramos for {B}, Heart of Ramos
+// for {R}): "{T}: Add <c>" and "Sacrifice this: Add <c>", the second
+// with no {T}.
+func ramosShape(color string) []ManaAbilityShape {
+	return []ManaAbilityShape{
+		{TapCost: true, Produced: color, Label: "Add " + color},
+		{SacrificeCost: true, Produced: color, Label: "Sacrifice: Add " + color},
+	}
+}
+
+// #7326, seed 86104 r7 (Xira Arien's seat): Reiterate {1}{R}{R} was paid
+// with a Forest and both Mountains beside an untapped Skull of Ramos.
+// Skull of Ramos's {T} pays the {1}: the Forest stays untapped, and the
+// Skull's sacrifice row is still there for a later payment.
+func TestAutoTapTapsARamosArtifactBeforeALandItCouldSpare(t *testing.T) {
+	g, me := restrictedBoard(t)
+	forest := pushBattlefieldForTest(g, me.ID, "Forest", "Basic Land — Forest", "")
+	m1 := pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", "")
+	m2 := pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", "")
+	skull := pushIntrinsicPermanent(g, me, "Skull of Ramos", "Artifact", ramosShape("{B}"), nil)
+	pushHandSpell(me, "Xira's Held Card", "Creature — Insect", "{1}{B}{G}")
+	autoCast(t, g, me, "Reiterate", "Instant", "{1}{R}{R}", "")
+	keepCostedTapped(t, g,
+		map[string]uuid.UUID{"Mountain": m1, "Mountain 2": m2, "Skull of Ramos": skull},
+		map[string]uuid.UUID{"Forest": forest})
+	if !onBattlefieldForTest(g, skull) {
+		t.Error("Skull of Ramos was sacrificed; its {T} pays")
+	}
+}
+
+// #7326, seed 86603 r10 (Nicol Bolas's seat): Change of Plans with X=1,
+// {2}{U}, paid with an Island, a Mountain and a Swamp beside an untapped
+// Heart of Ramos. The Heart's {T} pays one, and a land stays untapped.
+func TestAutoTapTapsHeartOfRamosForAGenericBesideThreeLands(t *testing.T) {
+	g, me := restrictedBoard(t)
+	island := pushBattlefieldForTest(g, me.ID, "Island", "Basic Land — Island", "")
+	mountain := pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", "")
+	swamp := pushBattlefieldForTest(g, me.ID, "Swamp", "Basic Land — Swamp", "")
+	heart := pushIntrinsicPermanent(g, me, "Heart of Ramos", "Artifact", ramosShape("{R}"), nil)
+	autoCast(t, g, me, "Change of Plans", "Instant", "{2}{U}", "")
+	if !tappedOnBattlefield(t, g, heart) {
+		t.Error("Heart of Ramos stayed untapped; its {T} pays the generic before a land")
+	}
+	if !tappedOnBattlefield(t, g, island) {
+		t.Error("the Island was not tapped for {U}")
+	}
+	if tappedOnBattlefield(t, g, mountain) && tappedOnBattlefield(t, g, swamp) {
+		t.Error("both the Mountain and the Swamp were tapped; one should stay untapped")
+	}
+	if !onBattlefieldForTest(g, heart) {
+		t.Error("Heart of Ramos was sacrificed; its {T} pays")
+	}
+}
+
+// The guard: no payment sacrifices a Ramos artifact where its tap pays.
+// {1}{R}{R} from two Mountains and Skull of Ramos alone taps the Skull.
+func TestAutoTapNeverSacrificesARamosArtifactWhereItsTapPays(t *testing.T) {
+	g, me := restrictedBoard(t)
+	pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", "")
+	pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", "")
+	skull := pushIntrinsicPermanent(g, me, "Skull of Ramos", "Artifact", ramosShape("{B}"), nil)
+	autoCast(t, g, me, "Reiterate", "Instant", "{1}{R}{R}", "")
+	if !onBattlefieldForTest(g, skull) || !tappedOnBattlefield(t, g, skull) {
+		t.Error("Skull of Ramos should pay with its {T} and stay on the battlefield")
+	}
+}

@@ -63,10 +63,13 @@ func manaLeftSplit(plan tapPlan, ordinary, costed []tapSource) (int, int) {
 	for _, e := range plan {
 		in[e.CardID] = true
 	}
+	// tap17 (#7326): a permanent the plan only taps keeps its tapless
+	// rows (a Ramos artifact's sacrifice).
+	tapOnly := tapOnlyPlanned(plan, ordinary)
 	most := map[uuid.UUID]int{}
 	mostAny := map[uuid.UUID]int{}
 	for _, s := range ordinary {
-		if in[s.CardID] || s.Doomed {
+		if s.Doomed || (in[s.CardID] && !(tapOnly[s.CardID] && !s.Taps)) {
 			continue
 		}
 		n := len(s.Slots)

@@ -680,6 +680,20 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+---
+
+### Amendment 2026-12-22: a Ramos artifact's tap before a land it could spare ([#7326](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7326))
+
+**Why.** tapaudit15 found 3 of its 4 worse payments in 6,516 audited casts on the Ramos artifacts (Heart, Skull, Eye and Horn of Ramos: "{T}: Add one" and "Sacrifice this: Add one", the second with no {T}). The planner books one candidate per permanent (ADR 0093 Decision 6), so one payment reaches one of the two rows. Reiterate {1}{R}{R} (seed 86104 r7) was paid with a Forest and two Mountains beside an untapped Skull of Ramos, where the Skull's {T} pays the {1} and leaves the Forest and the Skull's sacrifice row: two mana the auto-tapper can reach, not one. Change of Plans with X=1 and Invert // Invent (seed 86603) did the same beside Heart of Ramos.
+
+**Decision.** #7326 offered (1) booking a permanent's {T} row and its tapless sacrifice row in one plan, or (2) an ordering key. This amendment is (2): it needs no executor change and is the narrower of the two. (1) stays open for the owner if a Ramos artifact should ever count as two mana in one auto-tapped payment.
+
+**What changes.** A {T} candidate whose permanent also has a candidate that needs no {T} is marked (`tapSource.KeepsTapless`, `autotap_tapless.go`). Between sources equal on every other key, both recruit orders take it first: the coloured order as its last key, the generic order after the colour-count tier. `manaLeftAfter` counts the tapless row of a permanent a plan only taps, so the held cards' climb does not undo the choice. The sacrifice row is still a last resort: no payment sacrifices a Ramos artifact where its tap pays.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual activation of either row is untouched.
+
+**Back-outs** are in `autotap_tap17_test.go`. Dropping both order keys fails `TestAutoTapTapsHeartOfRamosForAGenericBesideThreeLands`; dropping them and the `manaLeftAfter` count fails `TestAutoTapTapsARamosArtifactBeforeALandItCouldSpare`. `TestAutoTapNeverSacrificesARamosArtifactWhereItsTapPays` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
