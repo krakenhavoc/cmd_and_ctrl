@@ -2127,6 +2127,13 @@ const VariantWalkerLandsFlat = "walkerlandsflat"
 
 // WalkerLandsFlatContestant is an arena name only.
 const WalkerLandsFlatContestant = string(tiers.Heuristic) + "-" + VariantWalkerLandsFlat
+// VariantClampTempKept is today's heuristic charging a clamped creature
+// for the keywords it has only until end of turn, as before #7243
+// (Config.ClampDropsTemporary false), seated as `heuristic-clamptempkept`.
+const VariantClampTempKept = "clamptempkept"
+
+// ClampTempKeptContestant is an arena name only.
+const ClampTempKeptContestant = string(tiers.Heuristic) + "-" + VariantClampTempKept
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -4053,6 +4060,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeclineDrawsFree}, nil
 	case WalkerLandsFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerLandsFlat}, nil
+	case ClampTempKeptContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTempKept}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -4953,6 +4962,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantWalkerLandsFlat:
 	case VariantClampEquipped:
+		return true
+	case VariantClampTempKept:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6994,6 +7005,9 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantWalkerLandsFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceLandingAbility = false
+	case VariantClampTempKept:
+		h := heuristic.DefaultConfig()
+		h.ClampDropsTemporary = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

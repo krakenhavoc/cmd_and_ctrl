@@ -700,6 +700,18 @@ come from the bot's own mana model. A counterspell at a wipe still goes.
 `judged-2375e93c-1835-s0` is the window. `BaselineConfig()` turns it off;
 `heuristic-instantshrinksx` seats today's heuristic without it.
 
+**A clamped creature is not charged for what it doesn't lose** (#7243
+`ClampKeepsEquipment`, `clamp_equipment.go`, and `ClampDropsTemporary`,
+`clamp_loss.go`). Skullclamp's equip onto a creature it kills is two cards
+less what the creature is worth. That worth now leaves out what its own
+Equipment grants it (the Boots stay on the battlefield) and any keyword it
+has only until end of turn: Localized Destruction left a 1/1 Human token
+indestructible, which added 2.20 and priced the clamp at −1.25 (56603 A).
+The engine names those keywords in `CardView.temporary_keywords`
+(`game.TemporaryKeywordsForEffect`). `BaselineConfig()` turns both off;
+`heuristic-clampequipped` and `heuristic-clamptempkept` seat today's
+heuristic without one.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

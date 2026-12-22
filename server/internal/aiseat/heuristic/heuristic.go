@@ -576,6 +576,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// walkerlandsflat`.
 	PriceLandingAbility bool
+	// ClampDropsTemporary prices the creature a clamp kills without the
+	// keywords an effect gave it until end of turn (clamp_loss.go, #7243). On
+	// in DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// clamptempkept`.
+	ClampDropsTemporary bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -4620,6 +4625,9 @@ func DefaultConfig() Config {
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
 		PriceLandingAbility: true,
+		// #7243: a clamped creature is not charged for keywords that end this
+		// turn.
+		ClampDropsTemporary: true,
 		// #7089: removal at an attacker is credited with the kill it stops.
 		CreditAttackerRemoval: true,
 		EvasiveAttackSave:     true,
@@ -5444,6 +5452,7 @@ func BaselineConfig() Config {
 	c.BlockDeadEitherWay = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
+	c.ClampDropsTemporary = false
 	c.CreditAttackerRemoval = false
 	c.FogBeforeRemoval = false
 	c.EvasiveAttackSave = false

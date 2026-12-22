@@ -6719,6 +6719,9 @@ export interface CardView extends CastSurfaceView {
   // CR 707.9a grant (no source). The one place a granted TRIGGER is
   // visible at all — it has no menu row. One entry per grantor.
   granted_abilities?: GrantedAbilityView[];
+  // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
+  // permanent until the end of the current turn. Never a keyword it prints.
+  temporary_keywords?: string[];
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.

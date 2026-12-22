@@ -4903,6 +4903,14 @@ type CardView struct {
 	// Added in S16 sub-PR 1.
 	Abilities []string `json:"abilities,omitempty"`
 
+	// TemporaryKeywords are the entries of Abilities a resolved effect
+	// gave this permanent until the end of the current turn (#7243):
+	// Localized Destruction's indestructible. A keyword the permanent
+	// prints is never here. Battlefield only, public like Abilities and
+	// cleared with it. Bot data: a creature is priced for what it will
+	// still be next turn.
+	TemporaryKeywords []string `json:"temporary_keywords,omitempty"`
+
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
 	// every printed card and for a vanilla token.
@@ -15170,6 +15178,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// the card underneath, and "rarely" is not the bar this function
 	// holds a field to.
 	out.GrantedAbilities = nil
+	out.TemporaryKeywords = nil
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""

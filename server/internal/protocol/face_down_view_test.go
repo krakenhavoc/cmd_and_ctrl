@@ -381,6 +381,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		ManaAbilities:  []ManaAbilityView{{Index: 0, Label: "Add {U}"}},
 		// ADR 0093: the granted-ability text list. Redacted with the
 		// ability rows it describes.
+		// #7243: a keyword that ends this turn.
+		TemporaryKeywords:  []string{"trample"},
 		GrantedAbilities:   []GrantedAbilityView{{Text: "{T}: Add one mana of any color.", SourceID: "grantor", SourceName: "Cryptolith Rite"}},
 		UnautomatedLenders: []GrantedByView{{ID: "lender", Name: "Uncatalogued Elf"}},
 		TextBoxFrom:        "Grizzly Bears",
