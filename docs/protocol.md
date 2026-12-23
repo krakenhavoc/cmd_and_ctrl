@@ -4607,6 +4607,15 @@ sent the purpose of a card that casts from there): a graveyard is public,
 and a seat choosing what Sun Titan returns or what Diluvian Primordial
 casts reads what each card does. Additive.
 
+The options of a prompt that looks at library cards (`choose_cards` and
+its sibling picks: Dragonlord Ojutai's "put one of them into your hand", a
+hideaway) carry `purpose` and `ability_rows`, as a hand card does
+([#7411](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7411)); a
+library search's options have carried `purpose` since #6634. The library
+zone itself carries neither. The options are redacted as before: a viewer
+who does not know a card is not sent it. A pick over any other zone is
+unchanged, because that zone's own card says it. Additive.
+
 ```json
 "purpose": {
   "draws": 2, "controller_loses_life": 2, "discards": 1, "lands": 2,

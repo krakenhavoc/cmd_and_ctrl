@@ -483,7 +483,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// it passes idleEquip only when the planner sends the new host.
 		hastePlanned := false
 		if !across {
-			if pays, ruled := p.hasteMoveByPlan(st, src, cp); ruled {
+			if pays, ruled := p.hasteMoveByPlan(st, src, cp, st.manaSpentBy(m)); ruled {
 				hastePlanned = pays
 			} else if hv, ok := p.equipHasteValue(st, src, cp); ok {
 				return hv, "equip haste onto a fresh attacker"
@@ -494,6 +494,20 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
+		}
+		// #7205: nor is a move that gives the new host only what it has
+		// already (attach_host.go).
+		if !across && !hastePlanned && p.attachAddsNothing(st, src, cp) {
+			return idleEquipMove, "equip onto a host that already has what it gives"
+		}
+		// #7205: a first equip is charged what the best host would gain
+		// over this one (attach_host.go).
+		var hostShort float64
+		if !across && src != nil {
+			if hs, ok := p.firstEquipShortfall(st, src, cp); ok && hs > 0 {
+				hostShort = hs
+				reason = "activate (a better host for it)"
+			}
 		}
 		// #2500: an untap of its own source that costs as much mana as
 		// the source makes nets nothing (untap_self.go).
@@ -978,7 +992,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 			}
 		}
-		v += targetV
+		v += targetV - hostShort
 		// ADR 0126 §7: priced by the chance the bot would have kept
 		// each permanent, less its death payoffs (sacrifice.go).
 		v -= p.sacrificeCost(st, cp.SacrificeIDs)
@@ -1326,6 +1340,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced {
 		// #3309: an Aura that declares a buff or a curse (aura_host.go).
 		targetV = st.auraTargetsValue(p.cfg, a, targets)
+		// #7205: a buff Aura is charged what the best of the bot's
+		// creatures would gain over its target (attach_host.go).
+		if hs, ok := p.buffAuraShortfall(st, card, targets); ok {
+			targetV -= hs
+		}
 	}
 	var v float64
 	reason := "cast"
