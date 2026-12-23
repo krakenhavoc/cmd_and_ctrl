@@ -326,9 +326,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// that is the single most common way a naive multiplayer AI
 	// loses a game it was winning.
 	keepHome := 0
-	if st.myEval != nil && st.myEval.Life < p.cfg.ReserveLife && p.opposingCreatures(st) > 0 {
+	if st.myEval != nil && st.myEval.Life < p.reserveLife(st) && p.opposingCreatures(st) > 0 {
 		keepHome = p.cfg.AttackReserve
 	}
+	// #3615 judged28: the bodies the reserve counts (attack_reserve.go).
+	bodies := p.reserveBodies(st, len(available))
 
 	// #7121: the swing at a seat is the creatures offered an attack at
 	// it (kill_tax.go).
@@ -353,7 +355,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	}
 	// #6970: a kill its defender can still answer keeps the spare
 	// attackers as margin (lethal_push.go).
-	if seat := p.answerableKill(st, secured, push); seat != "" && (keepHome == 0 || len(available) > keepHome) {
+	if seat := p.answerableKill(st, secured, push); seat != "" && (keepHome == 0 || bodies > keepHome) {
 		if d, ok := p.marginAttack(st, moves, seat); ok {
 			d.Reason = "attack: margin at a kill its defender can still answer"
 			return d, true
@@ -376,7 +378,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if p.cfg.AttackKeepsBlockers {
 			walkerHome = homeBlockers(st)
 		}
-		if d, ok := p.urgentWalkerAttack(st, moves, walkerHome, keepHome, len(available)); ok {
+		if d, ok := p.urgentWalkerAttack(st, moves, walkerHome, keepHome, bodies); ok {
 			return d, true
 		}
 		if plan := p.planRace(st, moves, focus); plan != nil {
@@ -429,7 +431,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		def := st.evals[ap.Target]
 		if atk != nil && def == nil {
 			// An opponent's planeswalker (attack_walker.go).
-			if v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, len(available)); ok && (best < 0 || v > bestVal) {
+			if v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, bodies); ok && (best < 0 || v > bestVal) {
 				best, bestVal, bestReason = i, v, reason
 			}
 			continue
@@ -450,7 +452,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			}
 			pressed = true
 		}
-		if keepHome > 0 && len(available) <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
+		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
@@ -1191,7 +1193,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
-	desperate := life-through <= p.cfg.BlockChumpLife && !fogCovers
+	desperate := life-through <= st.lifeBar(p.cfg.BlockChumpLife) && !fogCovers
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
 	nextLethal := !desperate && !fogCovers && p.nextAttackLethal(life, through, incoming)

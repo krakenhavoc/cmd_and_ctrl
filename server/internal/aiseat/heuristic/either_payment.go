@@ -43,7 +43,7 @@ func (p *Policy) eitherPaymentValue(
 	b := ch.PayEither[*option]
 	switch b.Action {
 	case "damage", "life":
-		if st.myLife()-b.Count < phyrexianLifeFloor {
+		if st.myLife()-b.Count < st.lifeBar(phyrexianLifeFloor) {
 			return phyrexianLifeDeclined, "either: the life would take it below the floor"
 		}
 		return 0.9, "either: pay with life"

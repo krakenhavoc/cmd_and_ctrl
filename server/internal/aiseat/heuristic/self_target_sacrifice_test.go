@@ -35,6 +35,9 @@ func TestSealOfCleansingIsNotSacrificedAtItself(t *testing.T) {
 
 	off := heuristic.DefaultConfig()
 	off.VoidSelfTargetSacrifice = false
+	// judged27's RemovalRowsHarmOwn prices the Seal's pick of itself as
+	// the loss of an own permanent too, so it goes off with this one.
+	off.RemovalRowsHarmOwn = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != self.Label {
 		t.Fatalf("switch off: chose %q, want the old self-targeted sacrifice (the test shows nothing)", got)
 	}

@@ -690,11 +690,55 @@ const VariantSpareRockCapped = "sparerockcapped"
 // SpareRockCappedContestant is an arena name only.
 const SpareRockCappedContestant = string(tiers.Heuristic) + "-" + VariantSpareRockCapped
 
+// VariantReserveByAttackers counts only the creatures offered an attack toward the attack reserve, as before #3615 judged28's Config.ReserveCountsBlockers, seated as `heuristic-reservebyattackers`.
+const VariantReserveByAttackers = "reservebyattackers"
+
+// ReserveByAttackersContestant is an arena name only.
+const ReserveByAttackersContestant = string(tiers.Heuristic) + "-" + VariantReserveByAttackers
+
 // VariantPaysFromTarget pays a move with the self-sacrificing mana creature it targets and charges nothing for a creature its payment cracks, as before #3615 judged26's Config.PaymentKeepsTarget (#7264), seated as `heuristic-paysfromtarget`.
 const VariantPaysFromTarget = "paysfromtarget"
 
 // PaysFromTargetContestant is an arena name only.
 const PaysFromTargetContestant = string(tiers.Heuristic) + "-" + VariantPaysFromTarget
+
+// VariantOwnRemovalFlat prices an undeclared destroy or exile row's pick
+// of the bot's own permanent at the flat own-permanent price, as before
+// #3615 judged27's Config.RemovalRowsHarmOwn, seated as
+// `heuristic-ownremovalflat`.
+const VariantOwnRemovalFlat = "ownremovalflat"
+
+// OwnRemovalFlatContestant is an arena name only.
+const OwnRemovalFlatContestant = string(tiers.Heuristic) + "-" + VariantOwnRemovalFlat
+
+// VariantCastIgnoresWard casts at an opponent's permanent whatever its
+// ward, as before #3615 judged27's Config.CastReadsWard, seated as
+// `heuristic-castignoresward`.
+const VariantCastIgnoresWard = "castignoresward"
+
+// CastIgnoresWardContestant is an arena name only.
+const CastIgnoresWardContestant = string(tiers.Heuristic) + "-" + VariantCastIgnoresWard
+
+// VariantOwnFightFlat prices an activated fight row between two of the bot's own creatures at the flat own-permanent price, as before #7274's Config.FightRowsHarmOwn, seated as
+// `heuristic-ownfightflat`.
+const VariantOwnFightFlat = "ownfightflat"
+
+// OwnFightFlatContestant is an arena name only.
+const OwnFightFlatContestant = string(tiers.Heuristic) + "-" + VariantOwnFightFlat
+
+// VariantOwnFlickerFlat prices a flicker of the bot's own permanent at the flat own-permanent price, as before #7274's Config.OwnFlickersPriced, seated as
+// `heuristic-ownflickerflat`.
+const VariantOwnFlickerFlat = "ownflickerflat"
+
+// OwnFlickerFlatContestant is an arena name only.
+const OwnFlickerFlatContestant = string(tiers.Heuristic) + "-" + VariantOwnFlickerFlat
+
+// VariantIdleKeywordGrant activates a self combat-keyword grant after the bot's own combat, as before #7274's Config.IdleKeywordGrants, seated as
+// `heuristic-idlekeywordgrant`.
+const VariantIdleKeywordGrant = "idlekeywordgrant"
+
+// IdleKeywordGrantContestant is an arena name only.
+const IdleKeywordGrantContestant = string(tiers.Heuristic) + "-" + VariantIdleKeywordGrant
 
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
@@ -1879,6 +1923,12 @@ const VariantLandGiveUpFlat = "landgiveupflat"
 
 // LandGiveUpFlatContestant is an arena name only.
 const LandGiveUpFlatContestant = string(tiers.Heuristic) + "-" + VariantLandGiveUpFlat
+
+// VariantSearchEntryRaw is today's heuristic reading a searched land's entry from its own land_entry only, so a battle land with no basics out is priced as if it entered untapped, as before #7266 (Config.SearchEntryByBoard false), seated as `heuristic-searchentryraw`.
+const VariantSearchEntryRaw = "searchentryraw"
+
+// SearchEntryRawContestant is an arena name only.
+const SearchEntryRawContestant = string(tiers.Heuristic) + "-" + VariantSearchEntryRaw
 
 // VariantNoWide is today's heuristic pricing attackers one at a time only, without a swing wider than the defender's blockers, as before #6640 (Config.AttackWide false), seated as `heuristic-nowide`.
 const VariantNoWide = "nowide"
@@ -3313,6 +3363,25 @@ const VariantNoSourceGrowth = "nosourcegrowth"
 // NoSourceGrowthContestant is an arena name only.
 const NoSourceGrowthContestant = string(tiers.Heuristic) + "-" + VariantNoSourceGrowth
 
+// VariantFixedLife is today's heuristic reading its life bars
+// (BlockChumpLife, DangerLife and the floors pegged to them) as absolute
+// totals tuned for 40 life, whatever the table started on
+// (Config.ScaleLifeToStart false), seated as `heuristic-fixedlife`
+// (#7192).
+const VariantFixedLife = "fixedlife"
+
+// FixedLifeContestant is an arena name only.
+const FixedLifeContestant = string(tiers.Heuristic) + "-" + VariantFixedLife
+
+// VariantFixedReserve is today's heuristic keeping a body home under
+// ReserveLife (25) whatever the table started on
+// (Config.ScaleReserveLife false), seated as `heuristic-fixedreserve`
+// (#7192).
+const VariantFixedReserve = "fixedreserve"
+
+// FixedReserveContestant is an arena name only.
+const FixedReserveContestant = string(tiers.Heuristic) + "-" + VariantFixedReserve
+
 // VariantNoCombatGrants is today's heuristic pricing a protection grant
 // only against the stack, as before #6637 (Config.GrantCombatSaves
 // false), seated as `heuristic-nocombatgrants`.
@@ -3896,6 +3965,8 @@ const PinnedContestant = pinned.Name
 // `heuristic-blockspendsany` (#7140) is one too.
 // `heuristic-blocktrickanyway` (#7235) is one too.
 // `heuristic-blockownamps`, `heuristic-blockfreegang` and `heuristic-nosourcegrowth` (#7141) are too.
+// `heuristic-fixedlife` (#7192) is one too.
+// `heuristic-fixedreserve` (#7192) is one too.
 // `heuristic-nocombatgrants` (#6637) is one too.
 // `heuristic-noblockpick` (#6899) is one too.
 // `heuristic-notapkeep` (#6791) is one too.
@@ -4121,8 +4192,20 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLeftoverTreasures}, nil
 	case SpareRockCappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockCapped}, nil
+	case ReserveByAttackersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReserveByAttackers}, nil
 	case PaysFromTargetContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysFromTarget}, nil
+	case OwnRemovalFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnRemovalFlat}, nil
+	case CastIgnoresWardContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastIgnoresWard}, nil
+	case OwnFightFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnFightFlat}, nil
+	case OwnFlickerFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnFlickerFlat}, nil
+	case IdleKeywordGrantContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleKeywordGrant}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4347,6 +4430,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantComputedManaBlind}, nil
 	case LandGiveUpFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandGiveUpFlat}, nil
+	case SearchEntryRawContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchEntryRaw}, nil
 	case PaysUpkeepContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case EmptyActivationsContestant:
@@ -4709,6 +4794,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockFreeGang}, nil
 	case NoSourceGrowthContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSourceGrowth}, nil
+	case FixedLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFixedLife}, nil
+	case FixedReserveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFixedReserve}, nil
 	case NoCombatGrantsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatGrants}, nil
 	case NoBlockPickContestant:
@@ -5071,7 +5160,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantActivateNow:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -5208,6 +5297,8 @@ func knownVariant(v string) bool {
 	case VariantComputedManaBlind:
 		return true
 	case VariantLandGiveUpFlat:
+		return true
+	case VariantSearchEntryRaw:
 		return true
 	case VariantPaysUpkeep:
 		return true
@@ -5373,7 +5464,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep, VariantNoHalvingHits, VariantChumpUnderFog, VariantBlockOneHit:
 		return true
-	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth:
+	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantFixedLife, VariantFixedReserve, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth:
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat, VariantNoSalvage:
 		return true
@@ -6755,6 +6846,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.LandGiveUpColors = false
 		opt.Heuristic = &h
+	case VariantSearchEntryRaw:
+		h := heuristic.DefaultConfig()
+		h.SearchEntryByBoard = false
+		opt.Heuristic = &h
 	case VariantNoWide:
 		h := heuristic.DefaultConfig()
 		h.AttackWide = false
@@ -7276,6 +7371,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BlockSourceGrowth = false
 		opt.Heuristic = &h
+	case VariantFixedLife:
+		h := heuristic.DefaultConfig()
+		h.ScaleLifeToStart = false
+		opt.Heuristic = &h
+	case VariantFixedReserve:
+		h := heuristic.DefaultConfig()
+		h.ScaleReserveLife = false
+		opt.Heuristic = &h
 	case VariantNoNextAttack:
 		h := heuristic.DefaultConfig()
 		h.BlockNextAttack = false
@@ -7500,9 +7603,33 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.SpareRockFullWant = false
 		opt.Heuristic = &h
+	case VariantReserveByAttackers:
+		h := heuristic.DefaultConfig()
+		h.ReserveCountsBlockers = false
+		opt.Heuristic = &h
 	case VariantPaysFromTarget:
 		h := heuristic.DefaultConfig()
 		h.PaymentKeepsTarget = false
+		opt.Heuristic = &h
+	case VariantOwnRemovalFlat:
+		h := heuristic.DefaultConfig()
+		h.RemovalRowsHarmOwn = false
+		opt.Heuristic = &h
+	case VariantCastIgnoresWard:
+		h := heuristic.DefaultConfig()
+		h.CastReadsWard = false
+		opt.Heuristic = &h
+	case VariantOwnFightFlat:
+		h := heuristic.DefaultConfig()
+		h.FightRowsHarmOwn = false
+		opt.Heuristic = &h
+	case VariantOwnFlickerFlat:
+		h := heuristic.DefaultConfig()
+		h.OwnFlickersPriced = false
+		opt.Heuristic = &h
+	case VariantIdleKeywordGrant:
+		h := heuristic.DefaultConfig()
+		h.IdleKeywordGrants = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

@@ -9898,6 +9898,112 @@ in both seatings split one each way. The change is kept because it
 removes a clearly wrong decision, and two more known misses, with no
 regression in the suite or the games.
 
+## Judged positions, judged28 (#3615, S75)
+
+judged26's method on `feat/bot-r11-judged26-2` (develop `4c0cc390d`,
+roll-up 33, plus the queued judged23-1, judged24-1, judged24-2,
+judged26-1 and judged26-2). 240 all-heuristic four-seat games on 20 new
+lineups shaped like judged26's (ten of two curated or wide decks and two
+precons from different sets, five of three and one, five of one and
+three), drawn with Python's `random.Random(370000)` and checked against
+the 235 lineups listed on #3615 and #6980. Table *t* (1–20) played 12
+games at seeds 370000 + 100·*t* + *g*, *g* = 0–11 (`--rotate --lockstep
+--block-grace 0`, turn budget 60, escalated decision logs, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened
+to their front face and its art-series rows dropped). No earlier judged
+round, nor judged27 (285000 + …) or trigaudit5 (280000 + … and
+290000 + …), used these seeds. 0 stalls, 0 draws.
+
+The sample is judged26's: windows with two or more distinct non-mana
+moves and no two moves sharing a label, ×4 for a seat that lost, ×3 for
+rounds 4–10, ×1.5 for three or more non-mana moves, at most one window
+per game and kind, and a quota per table of 5 target, 3 activate, 2
+cast, 2 block, 2 attack, 1 pass/hold, 1 choice and, on odd tables, 1
+land drop (each table sampled with `random.Random(370022 + t)`). That is
+330 windows, 290 from seats that lost. Ten blind passes judged the
+sheets, two tables each (judged26's sheet). Two second reviews
+re-derived the 31 clear windows the bot got wrong, with its move shown
+and the log of the rest of the turn: 21 kept, 6 arguable, 4 where the
+judge was wrong (two of them because the bot made the judge's play a
+moment later: Reveillark sacrificed and an Eldrazi Spawn sacrificed once
+the stack resolved). For a kept miss the accepted moves are the judge's
+and the reviewer's together. `suite run` reproduced the in-game pick on
+all 319 windows it accepts; the other 11 accept every non-mana move.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees | judged27 misses | judged26 misses | judged24 misses | judged23 misses |
+|---|---:|---|---:|---|---:|---:|---:|---:|
+| cast | 40 (28, 0) | 36 (90%, 77–96) | 4 (10%) | 25 (62%) | 2% | 15% | 10% | 2% |
+| activate | 60 (28, 1) | 57 (95%, 86–98) | 3 (5%) | 51 (85%) | 15% | 10% | 5% | 3% |
+| target | 100 (52, 5) | 94 (94%, 88–97) | 6 (6%) | 77 (77%) | 16% | 5% | 13% | 20% |
+| block | 40 (14, 1) | 38 (95%, 83–99) | 2 (5%) | 33 (82%) | 12% | 5% | 8% | 10% |
+| attack | 40 (24, 0) | 36 (90%, 77–96) | 4 (10%) | 31 (78%) | 5% | 2% | 2% | 10% |
+| pass / hold | 20 (5, 2) | 20 (100%, 84–100) | 0 (0%) | 18 (90%) | 0% | 10% | 5% | 5% |
+| choice | 20 (11, 2) | 18 (90%, 70–97) | 2 (10%) | 17 (85%) | 0% | 0% | 0% | 0% |
+| land | 10 (9, 0) | 10 (100%, 72–100) | 0 (0%) | 7 (70%) | 10% | 0% | 10% | 10% |
+| **all** | **330 (171, 11)** | **309 (94%, 90–96)** | **21 (6.4%, 4–10)** | **259 (78%)** | 10.3% (7–14) | 6.7% (4–10) | 7.9% (5–11) | 10.0% (7–14) |
+
+The arguable count holds the 165 windows the blind passes called
+arguable and the 6 clear ones the review set aside. The overall rate,
+6.4% (4–10), is judged26's within noise, and its interval overlaps every
+round's since judged20, judged27's 10.3% (7–14) included. Attack (10%)
+and cast (10%) are the highest kinds. The pin agrees on 78% of windows,
+so today's lead is 50 windows; 20 of the 21 misses are shared with the
+pin. One miss class is new, #7284 (two attack windows, one fixed below).
+The other misses are windows on #6719, #6765, #7146, #7147 (2) and
+#7150 (2), and twelve single windows on #3615: Conduit of Worlds' cast
+that locked out The Eldest Reborn, a commander chump at 18 life, Thought
+Monitor before Chief of the Foundry, a land drop played over Lord
+Windgrace's +2 discard at 9 life, an Island played before Growth Spiral,
+no Olivia block to trade with Syr Konrad, Agitator Ant's counters on
+Stella Lee over a 7/7 flying Shark, a surveil that kept every card with
+an empty creature graveyard, a Plains discarded over a fifth Island,
+Yuriko held back from a safe attack at 38 life, Kaust attacking instead
+of turning a face-down attacker up, and a suspect aimed at a player
+about to die.
+
+**In the suite.** 45 more `judged` positions, tagged by kind with a third
+tag for the reviewer's cause, `pin-miss` or `agree`: the 21 misses, with
+the bot's move as a reject (each has a `known-misses.txt` line until a
+fix below removes it), the 17 clear windows only the pin misses, and one
+agreement per kind (land has none: its one clear window is a pin miss).
+The whole suite is 1745 positions: on the base, today's heuristic passes
+1433 and the pin 580.
+
+### The attack reserve counts summoning-sick blockers (#7284)
+
+`Config.ReserveCountsBlockers` (`attack_reserve.go`) has the attack
+reserve, which keeps `AttackReserve` (1) bodies home below
+`ReserveLife` (25), count the bot's untapped creatures that can block
+(not goaded away, not suspected) rather than only the creatures offered
+an attack. Off, as the arena's `heuristic-reservebyattackers`, the bot
+at 13 life kept Olivia, Opulent Outlaw home beside the summoning-sick
+Kamber and Laurine, with no untapped flyer at the table
+(`judged-27c82f68-1139-s0`). With it that window passes, and so does
+judged18's `judged-2bb3d6df-1041-s2` (Thundermaw Hellkite kept home
+beside two face-down creatures). Both leave `known-misses.txt`, and no
+other position changes: 1435 of 1745.
+`TestTheAttackReserveCountsSummoningSickBlockers` pins the window with
+the switch on and off, and its guard: with Kamber and Laurine tapped,
+Olivia is the reserve again.
+
+#7284's second window (`judged-d2b2ab61-871-s1`, Shredder, Shadow Master
+alone at 17 life) stays a known miss. Dropping the flat reserve whenever
+`AttackKeepsBlockers` prices the crack-back passes it, but sends
+Kynaios and Tiro, the bot's only blocker at 8 life, at Lord Windgrace in
+judged18's `judged-61af93ae-1230-s3`, so that change was not kept; the
+issue asks the owner which way to go.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-reservebyattackers`, two creature tables (otc-most-wanted, dimir-ninjas, boros-voltron, mono-white-weenie; mardu-vampires, selesnya-tokens, mkc-deadly-disguise, gruul-counters), both seatings, rotated | 373000–373011 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0; pairs 1 / 1 / 22 split |
+| `boteval strength --tables curated` against the pin, with the change | 373600–373603 | 24 | 16 / 8, 66.7% (46.7–82.0), Elo +120; pairs 5 / 1 / 6 split |
+| the same deals without it (`--current heuristic-reservebyattackers`) | 373600–373603 | 24 | 15 / 9, 62.5% (42.7–78.8), Elo +89; pairs 5 / 2 / 5 split. 21 games are identical, two have the same winner sooner (turns 16 → 12, 15 → 12), and one flips to today's heuristic |
+
+The games cannot tell the fix from noise: the two deals one policy won
+in both seatings split one each way. The change is kept because it
+removes a clearly wrong decision, and one more known miss, with no
+regression in the suite or the games.
+
 ## A loyalty ability before a hold: two judged16 positions (#7060, S75)
 
 `Config.FreeBeforeHold` (`free_before_hold.go`, described in
@@ -12934,3 +13040,195 @@ lockstep, rotation, `BlockGrace` off, turn budget 60, Wilson 95% intervals:
 
 Strength suite: 1297 of 1514 on both, the pin 538, no new miss. The games
 can't tell the two apart; the change is kept for the decision it fixes.
+
+## Judged positions, judged27 (#3615, S75)
+
+judged25's method on develop `4c0cc390d` (roll-up 33). 240 all-heuristic
+four-seat games on 20 new lineups shaped like judged18–26's (ten of two
+curated or wide decks and two precons from different sets, five of three
+and one, five of one and three), drawn with Python's `random.Random(285000)`
+and checked against the 237 lineups listed on #3615. Table *t* (1–20)
+played 12 games at seeds 285000 + 100·*t* + *g*, *g* = 0–11
+(`--rotate --lockstep --block-grace 0`, turn budget 60, escalated decision
+logs, decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened to their front face). 0 stalls, 0 draws, median game
+12 rounds.
+
+The sample is judged25's: windows with two or more distinct non-mana moves
+and no two moves sharing a label, weighted ×4 for a seat that lost, ×3 for
+rounds 4–10 (the view's `turn.number`) and ×1.5 for three or more non-mana
+moves, at most one window per game and kind, and a quota per table of 5
+target, 3 activate, 2 cast, 2 block, 2 attack, 1 pass/hold, 1 choice and,
+on odd tables, 1 land drop (each table sampled with
+`random.Random(285022 + t)`). A target window is a `pick_target` prompt or
+a cast or activation whose chosen move is one of two or more picks of the
+same spell or row. That is 330 windows, 296 from seats that lost. Ten
+blind passes judged the sheets, two tables each (the sheet is the model
+prompt's board block with the fallback marker removed, the choice's source
+and the oracle text of every card in view). The 39 clear windows the bot
+got wrong were re-derived by a second review with the bot's move shown:
+34 kept, 4 arguable, 1 where the judge was wrong (a crew before combat that
+does not compete with a free Everflowing Chalice). `suite run` reproduced
+the in-game pick on 293 of the 295 windows it accepts. The other 35 accept
+every legal move. The two it did not reproduce are left out of the suite.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees |
+|---|---:|---|---:|---|
+| cast | 40 (22, 2) | 39 (98%, 87–100) | 1 (2%) | 34 (85%) |
+| activate | 60 (27, 6) | 51 (85%, 74–92) | 9 (15%) | 39 (65%) |
+| target | 100 (59, 7) | 84 (84%, 76–90) | 16 (16%) | 66 (66%) |
+| block | 40 (13, 1) | 35 (88%, 74–95) | 5 (12%) | 36 (90%) |
+| attack | 40 (20, 3) | 38 (95%, 83–99) | 2 (5%) | 31 (78%) |
+| pass / hold | 20 (13, 1) | 20 (100%, 84–100) | 0 (0%) | 15 (75%) |
+| choice | 20 (2, 5) | 20 (100%, 84–100) | 0 (0%) | 20 (100%) |
+| land | 10 (4, 1) | 9 (90%, 60–98) | 1 (10%) | 8 (80%) |
+| **all** | **330 (160, 26)** | **296 (90%, 86–93)** | **34 (10.3%, 7–14)** | **249 (75%)** |
+
+29 of the 34 misses are shared with the pin. Three new issues: #7274 (an
+undeclared destroy row at the bot's own permanent, fixed below for the
+Seal), #7275 (a cast into a ward the bot can't pay, fixed on
+`feat/bot-r11-judged27-2`) and #7276 (a mana rock cashed in for a card
+while the hand still needs it, 6 windows). The other misses are windows
+on #6719 (4), #7146 (3), #6724 (2), #7205 (2), #7235 (2), #6610, #6765,
+#7210 and #7217, and seven single windows on #3615.
+
+**In the suite.** 93 more `judged` positions, tagged by kind with a third
+tag for the cause, `pin-miss` or `agree`: the 34 misses with the bot's
+move as a reject (each with a `known-misses.txt` line; `feat/bot-r11-judged27-2`
+removes the Pongify one), the 51 windows only the pin misses, and one
+agreement per kind. The suite is 1607 positions.
+
+### An undeclared destroy row at the bot's own permanent (#7274)
+
+`Config.RemovalRowsHarmOwn` (`own_removal_row.go`, described in
+[bot.md](bot.md)). In `judged-224d5b5e-877-s1` (seed 286011, round 6,
+mkc-deadly-disguise) the bot sacrificed Seal of Cleansing to destroy its own
+Arcane Signet in its second main phase ("activate, mana sink last",
++0.90). Across the 240 games the Seal took the bot's own Signet, Hot
+Pursuit and Mastery of the Unseen. With the switch the Seal keeps the
+Signet. The window is still a known miss: the flat `ActivateBase` now
+spends the mana on Boros Reckoner's first strike in main 2, where the
+judge passes. `TestASealDoesNotDestroyTheBotsOwnSignet` fails with the
+switch off, and `TestASealStillDestroysAnOpponentsArtifact` is its guard.
+#7182's `TestSealOfCleansingIsNotSacrificedAtItself` turns this switch off
+in its switch-off arm, since this switch also prices the Seal's pick of
+itself as a loss.
+
+Decks from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened, lockstep, rotation, turn budget 60, Wilson 95%
+intervals, no stalls, 2026-12-22 UTC.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-ownremovalflat`, judged27's table 10 (mkc-deadly-disguise holds the Seal), both seatings | 289000–289015 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| `boteval strength --tables precon` against the pin, with this switch and `feat/bot-r11-judged27-2`'s | 289600–289603 | 48 | 29 / 19, 60.4% (46.3–73.0), Elo +73; pairs 7 / 2 / 15 |
+| the same deals on develop `4c0cc390d` | 289600–289603 | 48 | identical: every game the same winner on the same turn |
+| strength suite | | 1607 positions | 1356 on this branch (1357 with judged27-2), the pin 551; of the 1514 older positions none changes |
+
+The games cannot tell the fix from noise: the Seal is one card in one
+deck, and its own-permanent picks are rare. It is kept because it removes
+a clearly wrong decision with no regression in the suite or the games.
+
+### A cast into a ward the bot can't pay (#7275)
+
+`Config.CastReadsWard` (`ward_cast.go`, described in [bot.md](bot.md)).
+In `judged-6ecc1b17-1291-s0` (seed 286809, round 7, blc-family-matters) the
+bot had Island and Mind Stone untapped and cast Pongify ({U}) at Hulking
+Raptor, ward {2}, so the ward countered it. With the switch the cast is
+declined, the window passes, and its `known-misses.txt` line goes. No other
+suite position changes (1357 of 1607, the pin 551).
+`TestACastSkipsAWardItCannotPayAfterTheSpell` fails with the switch off;
+`TestACastPaysAWardItCanAfford` (three lands) is its guard.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-castignoresward`, judged27's table 18 (lcc-veloci-ramp-tor holds Hulking Raptor), both seatings | 289100–289115 | 32 | 17 / 32, 53.1% (36.4–69.1), Elo +22; pairs 2 / 1 / 13 split |
+| `boteval strength --tables precon` against the pin, both judged27 switches | 289600–289603 | 48 | 29 / 19, 60.4% (46.3–73.0), Elo +73; identical to develop game for game |
+
+The games cannot tell it from noise; it is kept for the clearly wrong cast
+it removes, with no regression.
+
+### Life bars as a share of the starting life (#7192, life1)
+
+`Config.ScaleLifeToStart` (`start_life.go`; off = `heuristic-fixedlife`):
+`BlockChumpLife` and `DangerLife` (with the life curve, `BlockCardTradeLife`
+and the floors pegged to `DangerLife`) are shares of the starting life, so
+a 20-life duel chumps at 4 and a 40-life table keeps 8. Tests:
+`start_life_test.go` (on 12 facing 7 at 20 life the Firebrand chump is not
+made, and is with the switch off; on 8 it still is; at 40 life the same
+chump both ways) and `start_life_internal_test.go` (the bars at 40, 30, 20
+and with no settings).
+
+Standard 1v1 through `botarena.Play` with `StartingLife: 20`, the curated
+Standard decks (`standard-goblin-rush`, `standard-overgrowth`) from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+four lineups (both mirrors and both cross seatings), lockstep, `BlockGrace`
+off, turn budget 40, each deal in both seatings, on develop `38266901b`
+plus the change, 2026-12-22 UTC. A "needless chump" is the issue's count:
+a `chump to survive` block whose blocker dies and attacker lives, with the
+bot on 5 or more life after taking every attacker at it unblocked.
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| self-play, both seats `heuristic-fixedlife` (before) | 200100–200119 | 160 | 278 true chumps, 30 needless; mean game 8.19 turns | |
+| self-play, both seats with the switch (after) | 200100–200119 | 160 | 238 true chumps, 2 needless; mean game 8.15 turns | |
+| head to head against `heuristic-fixedlife` | 210000–210039 | 320 | 168 / 320, 52.5% (47.0–57.9), Elo +17; needless chumps 0 (the change) against 50 | 11 / 3, 146 split |
+| `boteval strength --seeds 8` against the pin, curated 4-player Commander tables | 1000–1007 | 48 | 31 / 48, 64.6% (50.4–76.6), Elo +104, the same as `--current heuristic-fixedlife`: all 48 games the same winner on the same turn | 8 / 1, 15 split |
+| strength suite | | 1,514 positions | 1299 with the switch on and off, pin 538, no new miss | |
+
+The count reads printed power only, so it is an approximation of the
+issue's. The Commander tables start at 40, so the switch changes nothing there by
+construction, and the games agree.
+
+`Config.ScaleReserveLife` (#7192's reserve slice, off =
+`heuristic-fixedreserve`): `ReserveLife` (25) scales the same way, so a
+20-life duel keeps a body home under 13 instead of from its first turn.
+`start_life_reserve_test.go`: at 18 of 20 the last 4/4 attacks (home with
+the switch off); at 12 of 20, and at 18 of 40, it stays home. Same harness
+as above:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| self-play, both seats with both switches | 200100–200119 | 160 | 220 true chumps, 2 needless; mean game 7.95 turns (8.15 with the life bars alone) | |
+| head to head against `heuristic-fixedreserve` | 220000–220039 | 320 | 163 / 320, 50.9% (45.5–56.4), Elo +6 | 4 / 1, 155 split |
+| `boteval strength --seeds 8` against the pin | 1000–1007 | 48 | as above: the same 48 games | |
+
+The head to head is noise. The switch is kept because a duel seat at 18
+of 20 holding its only creature home against a 1/1 is the 40-life bar
+read at the wrong table, and nothing regresses.
+
+### The rest of #7274: an own fight, an own flicker, and first strike after combat (follow3)
+
+`Config.FightRowsHarmOwn` (`own_fight_row.go`), `Config.OwnFlickersPriced`
+(`flicker_picks.go`) and `Config.IdleKeywordGrants`
+(`idle_keyword_grant.go`), described in [bot.md](bot.md). Stacked on
+`feat/bot-r11-judged27-2`, which holds the positions. Each of #7274's three
+judged27 windows now passes and leaves `known-misses.txt`, and
+`TestJudged7274Positions` holds each to its own switch:
+
+- `judged-c55638c9-1273-s1`: Wayta no longer fights the bot's own Pantlaza
+  with no enrage payoff on the board (`heuristic-ownfightflat` fights);
+- `judged-91a9b25e-1500-s2`: Eldrazi Confluence is no longer cast with three
+  flickers at the bot's own tapped Endbringer (`heuristic-ownflickerflat`
+  casts it at +2.40);
+- `judged-224d5b5e-877-s1`: with the Seal held (`RemovalRowsHarmOwn`), Boros
+  Reckoner's first strike is no longer bought in main 2
+  (`heuristic-idlekeywordgrant` buys it).
+
+Unit tests: `TestWaytaDoesNotFightItsOwnCreaturesForNothing` and
+`TestFirstStrikeAfterCombatWaits` fail with their switch off;
+`TestWaytaStillFightsItsOwnCreaturesForAnEnragePayoff` and
+`TestFirstStrikeBeforeCombatIsNotHeldByTheRule` are the guards.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-ownfightflat`, two tables (lcc-veloci-ramp-tor, m3c-eldrazi-incursion, mkc-deadly-disguise, mkc-blame-game; lcc-veloci-ramp-tor, mkc-revenant-recon, mkc-deep-clue-sea, blc-squirreled-away) | 291000–291007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| the same against `heuristic-ownflickerflat` | 291000–291007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| the same against `heuristic-idlekeywordgrant` | 291000–291007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| `boteval strength --tables precon` against the pin | 291600–291603 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44; pairs 8 / 5 / 11 |
+| the same deals on `feat/bot-r11-judged27-2` | 291600–291603 | 48 | identical: every game the same winner on the same turn |
+| strength suite | | 1607 positions | 1362 on this branch against judged27-2's 1359 (the three windows), the pin 551, no new miss |
+
+The games cannot tell any of the three from noise: each is a rare window in
+one or two decks. They are kept because each removes a clearly wrong
+decision with no regression in the suite or the games.

@@ -50,7 +50,7 @@ func (st *state) payAmountValue(ch *protocol.PendingChoiceView, amount *int) (fl
 		switch {
 		case left <= 0:
 			return suicideValue, "pay amount: would pay its last life"
-		case left < phyrexianLifeFloor:
+		case left < st.lifeBar(phyrexianLifeFloor):
 			return phyrexianLifeDeclined, "pay amount: would take life below the floor"
 		}
 	}

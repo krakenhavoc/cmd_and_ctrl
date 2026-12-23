@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // flicker_picks.go is #7086's Config.PriceFlickers: a pick a clause exiles
 // and returns to the battlefield (TargetPurpose.Flickers, Eldrazi
@@ -27,11 +31,53 @@ func (p *Policy) flickerValue(st *state, t targetRef, e *protocol.TargetPurposeV
 		return 0, false
 	}
 	c := st.bf[t.ID]
-	if c == nil || c.Controller == st.me {
+	if c == nil {
 		return 0, false
+	}
+	if c.Controller == st.me {
+		return p.ownFlickerValue(st, c)
 	}
 	if c.IsToken {
 		return st.cardTargetValue(p.cfg, c.InstanceID), true
 	}
 	return 0, true
+}
+
+// ownFlickerValue prices a flicker of the bot's own permanent c
+// (Config.OwnFlickersPriced, #7274, #3615 judged27). Eldrazi Confluence
+// cast with all three flickers at the bot's own tapped Endbringer was
+// +2.40, three flat own-permanent prices, though Endbringer has no enters
+// trigger and came back as it left (judged-91a9b25e-1500-s2).
+//
+// A token does not come back (CR 111.7), so it costs what it is worth. A
+// nontoken permanent comes back at once as a new object (CR 400.7): with
+// no enters trigger to repeat, out of combat and with nothing on the stack
+// harming it, it gains nothing. False (the ordinary own-permanent price)
+// for anything else, where the flicker may be the point.
+func (p *Policy) ownFlickerValue(st *state, c *protocol.CardView) (float64, bool) {
+	if !p.cfg.OwnFlickersPriced {
+		return 0, false
+	}
+	if c.IsToken {
+		return -st.permanentValue(c), true
+	}
+	if c.AttackingTarget != "" || c.BlockingTarget != "" || entersRow(c) {
+		return 0, false
+	}
+	if _, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok {
+		return 0, false
+	}
+	return 0, true
+}
+
+// entersRow reports whether c has a triggered row that reads a permanent
+// entering, which a flicker of c could set off again.
+func entersRow(c *protocol.CardView) bool {
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		if r.Kind == "triggered" && strings.Contains(strings.ToLower(r.Label), "enters") {
+			return true
+		}
+	}
+	return false
 }
