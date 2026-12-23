@@ -2990,6 +2990,13 @@ type Config struct {
 	// and three four-drops in hand. Off (the baseline and the arena's
 	// `heuristic-sparerockdearest`) only the dearest card is counted.
 	SpareRockHandNeed bool
+	// HandRockMatchesMana counts a castable mana rock in hand against a
+	// rock a cost gives up (SpareRockHandNeed) only when it makes at
+	// least as much mana a turn, so it can take that rock's place
+	// (spare_rock_hand.go, #7412). Off (the baseline and the arena's
+	// `heuristic-handrockanycast`) any castable rock holds the draw:
+	// Dreamstone Hedron's three cards waited for a Commander's Sphere.
+	HandRockMatchesMana bool
 	// OneShotAnswersWait keeps a one-shot permanent whose
 	// sacrifice-itself row targets an opponent's permanent (Seal of
 	// Cleansing) at its board value in a leftover window, instead of
@@ -5238,6 +5245,7 @@ func DefaultConfig() Config {
 		OwnFlickersPriced:     true,
 		IdleKeywordGrants:     true,
 		SpareRockHandNeed:     true,
+		HandRockMatchesMana:   true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -6360,6 +6368,7 @@ func BaselineConfig() Config {
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false
+	c.HandRockMatchesMana = false
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false

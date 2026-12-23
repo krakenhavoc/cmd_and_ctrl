@@ -10113,6 +10113,40 @@ The games cannot tell the fix from noise. The change is kept because it
 removes a clearly wrong decision in four judged27 windows and two
 older ones, with no regression in the suite or the games.
 
+### A rock in hand must match the mana it holds back (#7412)
+
+`Config.HandRockMatchesMana` (`spare_rock_hand.go`) narrows #7276's
+castable-rock gate: a castable mana rock in hand keeps a rock on the
+battlefield from reading as spare only when it makes at least as much
+mana a turn, so that casting it first can take the old rock's place.
+strength9 (#3615) found the gate starting the one M3C flip toward the
+21:00Z code that a single changed decision explains. On seed 560004,
+second seating, turn 8, m3c-creative-energy had nine other sources. It
+held Dreamstone Hedron's "draw three cards" ({C}{C}{C}) for a castable
+Commander's Sphere ({C}) that it priced at −0.20 and never cast. It took
+Conversion Apparatus's energy instead and drew a turn late, a land drop
+short. Replayed with the switch, against the same 21:00Z code, it draws
+three there (+3.10). Today's side then wins the deal on turn 13; without
+the switch it lost on turn 14. The new position
+`spare-rock-3bc6b83a-1342-s3` (area mana) pins the window.
+`TestALesserRockInHandHoldsNoDraw` fails with the switch off. #7276's
+four judged27 windows (a Talisman or Thought Vessel against a one-mana
+rock) and `TestARockIsSpareOnceTheHandIsCovered` pass unchanged.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-handrockanycast`, precon M3C (the deals strength9 traced), both seatings, rotated | 560000–560023 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
+| the same on new M3C deals | 561000–561023 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
+| head to head against `heuristic-handrockanycast`, `--tables precon` | 562000–562007 | 96 | 48 / 48, 50.0% (40.2–59.8), Elo +0; pairs 0 / 0 / 48 split |
+| `boteval strength --tables precon` against the pin (`7f9090ce8b6f`), with the change | 563000–563003 | 48 | 38 / 10, 79.2% (65.7–88.3), Elo +232; pairs 14 / 0 / 10 split |
+| the same deals without it (`--current heuristic-handrockanycast`) | 563000–563003 | 48 | 38 / 10; all 48 games the same winner on the same turn |
+| strength suite | | | 1587 / 1847 (develop 1586 / 1846, plus the new position); pin 605; no new miss |
+
+All games ran one at a time per process with `GOMAXPROCS=1` (#7387).
+The games cannot tell the switch from noise: every deal was won by the
+same deck in both seatings. The change is kept because it removes a
+clearly wrong hold with no regression in the suite or the games.
+
 ## A loyalty ability before a hold: two judged16 positions (#7060, S75)
 
 `Config.FreeBeforeHold` (`free_before_hold.go`, described in
