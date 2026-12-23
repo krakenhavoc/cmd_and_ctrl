@@ -3249,6 +3249,13 @@ const VariantShockPaysBlind = "shockpaysblind"
 // ShockPaysBlindContestant is an arena name only.
 const ShockPaysBlindContestant = string(tiers.Heuristic) + "-" + VariantShockPaysBlind
 
+// VariantReplacementListed is today's heuristic taking the listed order on a replacement-order prompt over damage modifiers, as before #7460
+// (Config.OrderDamageReplacements false, #7460), seated as `heuristic-replacementlisted`.
+const VariantReplacementListed = "replacementlisted"
+
+// ReplacementListedContestant is an arena name only.
+const ReplacementListedContestant = string(tiers.Heuristic) + "-" + VariantReplacementListed
+
 // VariantKeepOneFlat prices a keep-one-of-each sweep (Liliana,
 // Dreadhorde General's −9) as any partial sweep, half of every
 // permanent, as before #3615 judged37's Config.PriceKeepOneOfEach,
@@ -5422,6 +5429,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTapXFlat}, nil
 	case ShockPaysBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockPaysBlind}, nil
+	case ReplacementListedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReplacementListed}, nil
 	case KeepOneFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneFlat}, nil
 	case EquipAsCreatureContestant:
@@ -6439,6 +6448,8 @@ func knownVariant(v string) bool {
 	case VariantPlayerBulletDamage:
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
+		return true
+	case VariantReplacementListed:
 		return true
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
@@ -9020,6 +9031,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantShockPaysBlind:
 		h := heuristic.DefaultConfig()
 		h.ShockPayNeedsTarget = false
+		opt.Heuristic = &h
+	case VariantReplacementListed:
+		h := heuristic.DefaultConfig()
+		h.OrderDamageReplacements = false
 		opt.Heuristic = &h
 	case VariantKeepOneFlat:
 		h := heuristic.DefaultConfig()

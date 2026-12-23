@@ -4824,6 +4824,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-shockpaysblind`.
 	ShockPayNeedsTarget bool
+	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
+	// whose options all modify damage (double, triple, prevent half,
+	// prevent N, prevent all) with the order that leaves the least damage
+	// (replacement_order.go, #7460): the affected player, the bot, is the
+	// one dealt it. Off (the baseline and the arena's
+	// `heuristic-replacementlisted`) the listed order is taken.
+	OrderDamageReplacements bool
 	// PriceKeepOneOfEach prices a sweep that leaves each affected player
 	// one permanent of each type (Liliana, Dreadhorde General's −9,
 	// game.Sweep.KeepsOneOfEachType) by what it takes: every permanent
@@ -6153,6 +6160,8 @@ func DefaultConfig() Config {
 		PriceTapXHits: true,
 		// judged36: a shockland's life buys only a spell that can be cast.
 		ShockPayNeedsTarget: true,
+		// #7460: damage replacements in the order that leaves the least.
+		OrderDamageReplacements: true,
 		// judged37: a keep-one-of-each sweep takes all but the kept set.
 		PriceKeepOneOfEach: true,
 		// judged37: an animated Equipment's equip does nothing.
@@ -6896,6 +6905,7 @@ func BaselineConfig() Config {
 	c.PlayerBulletHelpsPick = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
+	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
 	c.RaceSendsFreeExtras = false
