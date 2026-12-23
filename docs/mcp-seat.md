@@ -331,8 +331,10 @@ What to know about how they behave:
   - a protective answer (`protect`, `survive`, `pump`, `prevent`,
     `sac_outlet`) fits an opponent's stack item that threatens you or yours,
     or a combat that involves you: you or yours attacked, or a creature of
-    yours attacking or blocking in the step where it can still matter. It
-    does not fit a combat between other players or an empty end step;
+    yours attacking or blocking in the step where it can still matter.
+    Before blockers are declared, the combat fits only `pump`; the other
+    four wait for the blocks (#7111, #7229). It does not fit a combat
+    between other players or an empty end step;
   - `restrict` (Ranger-Captain of Eos's "your opponents can't cast
     noncreature spells this turn") fits an opponent's upkeep and an
     opponent's spell on the stack, not an opponent's ability;

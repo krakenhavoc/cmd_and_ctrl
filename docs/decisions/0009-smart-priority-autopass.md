@@ -2157,7 +2157,9 @@ extra blocker before blocks change the blocks); an item on the stack in
 declare attackers, an opponent's attack trigger included, which matches
 the saving kinds through the combat and through its own threat as
 before; and owner answer 4 (ADR 0142), a "Sacrifice this creature: …"
-row on its own attacking creature.
+row on its own attacking creature. (Since #7229, below, the combat matches
+none of the four before blocks, whatever is on the stack. An opponent's
+item there matches them only through its own threat.)
 
 **The owner's condition: stopping there by hand.** A player who wants to
 act before blocks still can, and nothing new was needed in the client:
@@ -2226,7 +2228,8 @@ which `readStack` sets before `readCombat` runs) instead of "an empty
 stack". The viewer's own items never threaten the viewer (the stack
 reading's rule since #4734), so an own trigger is no more a danger before
 blocks than an empty stack. An opponent's item on the stack still matches
-the four kinds in declare attackers, whatever it does, as #7111 kept.
+the four kinds in declare attackers, whatever it does, as #7111 kept
+(until #7229, below).
 Everything else #7111 left unchanged stays unchanged. A play an own
 trigger changes still matches through its own clause (#6523, #6999).
 
@@ -2296,7 +2299,8 @@ the first kind in 48 games, and passaudit13 11 of the second in 108.
 **Given up.** Hexproof or protection in response would counter a goad or a
 tap (CR 608.2b), and a creature about to be tapped can be sacrificed for
 value first. A pinned step still stops there. In declare attackers any
-opponent's item still restores the saving rows (#7229).
+opponent's item still restored the saving rows when this was written;
+#7229, below, ended that.
 
 **Tests.** `TestTargetOnYourPermanentReadsWhatTheItemDoes`,
 `TestTargetOnYourPermanentReadsEveryLineOfASpell`,
@@ -2420,8 +2424,9 @@ on the wire; `effects.Register` refuses it without `prevent`). Its
 `prevent` match (`readCombat`): declare blockers and first-strike damage
 with a creature of the viewer's fighting or an unblocked attacker at the
 viewer, and declare attackers while the viewer is in the combat and an
-opponent's item is on the stack (#7229's question left alone). An item
-on the stack never makes it match. A cast is combat-only when every
+opponent's item is on the stack (#7229's question left alone here; its
+amendment, below, answers it, and a fog now waits for declare blockers
+there too). An item on the stack never makes it match. A cast is combat-only when every
 purpose that speaks for its announcement and declares `prevent` declares
 the flag (`castPreventsCombatOnly`). The 36 catalog rows that declare it
 are pinned by `TestCombatOnlyFogsDeclarePreventsCombatDamageOnly`.
@@ -3248,3 +3253,59 @@ trigger something ("whenever you cast an instant").
 **Tests.** `TestAnswersNowARitualWhereItsManaIsLost` (internal/legal)
 fails without the change and pins Opt beside it. No client change: the
 browser already reads `answers_now: false` as no response.
+
+### Amendment of 2026-12-23 (#7229): saving rows also wait for blocks under an opponent's harmless item
+
+**Problem.** After #7111 and #7166, any opponent's item on the stack in
+the declare attackers step still made the combat match `sac_outlet`,
+`survive`, `protect` and `prevent`, whatever the item did. Attack triggers
+are everywhere in four-player Commander (Combat Calligrapher, Hakbal,
+Martial Impetus, Goldspan Dragon), so each one stopped every player in the
+fight for a sacrifice outlet or a prevent spell before anything could be
+blocked. In pass10's 144 four-player precon games that was the largest
+single window: 218 idle matched stops, 74 of them held only by saving rows.
+passaudit13 counted 122 more in 108 games, held by one Captain America,
+Unbowed under Authority of the Consuls triggers.
+
+**Decision (owner, 2026-12-22): "skip harmless".** In declare attackers the
+combat adds none of the four kinds (`beforeBlocksIdle`), whatever is on the
+stack. An opponent's item that doesn't threaten the viewer leaves them
+unmatched, as an empty stack (#7111) and the viewer's own items (#7166)
+already do. An item that does still matches them through the stack reading
+(`readStack`), as in any other step: one that targets the viewer's
+permanent and does it harm (#7357), or targets the viewer (#7334), an
+untargeted instant or sorcery that could reach them, a sweep or an edict.
+What `readStack` narrows now holds before blocks as well: a goad aimed at
+the viewer's creature, or an exile for a `survive` row (#7396), used to be
+matched there by the combat. Unchanged: everything #7111 left unchanged, the
+declare blockers and first-strike damage steps, and a counter's match.
+
+**A fog before blocks.** #7251 let a combat-only prevention (Fog, Spore
+Frog) match in declare attackers while any opponent's item was on the
+stack, and pinned it with an opponent's Murder on the viewer's creature.
+That match now ends too. The Murder threatens the viewer, but a match needs
+an answer to the threat, and by #7251 a fog answers no item on the stack.
+The combat was its only reason to stop, and #7111 already holds that the
+combat is no reason to stop for `prevent` before blocks. Keeping the match
+would stop the viewer under a Murder for a spell that can't answer it,
+while the same attack with an empty stack passes. Nothing is lost: declare
+blockers matches the fog before any combat damage is dealt (CR 509.2,
+510.1). A prevention that reaches other damage keeps its match under the
+Murder.
+
+**Given up.** A sacrifice or a fog before blocks in answer to a harmless
+attack trigger, which the declare blockers step offers again. A player who
+wants that window pins it on the phase track or ticks the step, as #7111
+records.
+
+**Tests.** `TestAnswersNowByKind`'s "an attack on you, with the attacker's
+trigger on the stack" and "your attack, with your own trigger over an
+opponent's", the declare attackers Murder case of
+`TestCombatFogStillMatchesCombat`, and the 3376a15c frame
+`3376a15c_smaug_trigger_at_bot1_attack_on_seat` (Smaug's trigger aimed at
+another player during an attack on the seat) pinned the old match; they
+now expect none, and fail without the change. Four new cases pin what
+stays: the attacker's trigger aimed at the viewer's creature, a Murder on
+it, an untargeted instant and an edict trigger. `smart_pass_agreement.json`
+was regenerated for the Smaug frame, which now passes. Server-side only:
+the browser and the MCP seat read `answers_now`.
