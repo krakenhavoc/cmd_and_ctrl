@@ -14553,3 +14553,25 @@ The games cannot tell the fix from noise: a clamp beside an X/1 token is a
 narrow window, and 30 of the 32 deals split. The change is kept because it
 removes a clearly wrong decision, a no-op equip repeated about 20 times,
 with no regression in the suite.
+
+### Myr Battlesphere taps its Myr (#7365)
+
+`Config.PriceTapXHits` (`tap_x_hit.go`) prices the "tap X untapped Myr you
+control" attack pick at two points of `DamageToOpponent` per named
+permanent (the X damage and the +X/+0) less `tapCreatureCost` (see
+[bot.md](bot.md)). Off, as the arena's `heuristic-tapxflat`, every answer
+was the flat `choose cards` 0.50 and the first, "choose nothing", won
+(`judged-6eddd497-3018-s0`). With it the window passes, leaves
+`known-misses.txt`, and no other position changes: 1512 of 1747 with
+judged35-1's switch. `TestMyrBattlesphereTapsItsMyrForTheDamage` pins the
+window with the switch on and off.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-tapxflat`, two tables with Myr Battlesphere: golgari-reanimator, mono-blue-artifacts, selesnya-tokens, simic-ramp; mono-blue-artifacts, golgari-reanimator, esper-control, gruul-counters; both seatings, rotated | 926000–926015, 926100–926115 | 64 | 34 / 30, 53.1% (41.1–64.8), Elo +22; pairs 2 / 0 / 30 split |
+| `boteval strength --tables precon` against the pin, with both judged35 switches | 927000–927003 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 7 / 1 / 16 split; identical to develop game for game |
+
+The games cannot tell the fix from noise: Battlesphere is in two decks and
+attacks in few games. The change is kept because it removes a clearly wrong
+answer, every Myr left untapped for nothing, with no regression in the
+suite or the games.
