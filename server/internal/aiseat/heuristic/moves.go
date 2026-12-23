@@ -1218,6 +1218,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
+	// #7186 (duel_burn.go): burn at a duel opponent's face it does not
+	// bring into reach keeps none of its picks' price.
+	if targetV > 0 && p.faceBurnOutOfReach(st, card, targets, castEntry) {
+		targetV = 0
+	}
 	// #3615: an indestructible permanent, or one picked twice, is not
 	// removed by the pick (wasted_targets.go).
 	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)

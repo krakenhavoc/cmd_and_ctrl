@@ -10764,6 +10764,44 @@ branch's, as on the earlier base). The windows are rare: no deal of
 either head to head was won twice by one side. The games cannot tell;
 the change is kept for the decisions it fixes.
 
+## Burn at a duel opponent's face (#7186, S75)
+
+`Config.DuelFaceBurnReach` (`duel_burn.go`, `heuristic-earlyfaceburn`
+without it). Tests that fail with it off:
+`TestDuelCastsItsOneDropOverFaceBurn` (gr-gr seed 200119's turn-one
+Burst Lightning over Fanatical Firebrand) and
+`TestDuelDoesNotBurnTheFaceOverAManaCreature` (gr-og 200105's Llanowar
+Elves); `TestDuelBurnsTheFaceInReach` and `TestFaceBurnReachIsForDuelsOnly`
+hold what it leaves alone.
+
+The arena has no Standard table, so the games are Standard 1v1 through
+`botarena.Play` with `Lists` and `StartingLife: 20` (the draft decks'
+path): the curated Standard decks `standard-goblin-rush` (gr, which holds
+Burst Lightning) and `standard-overgrowth` (og), from the `work/s82-cards`
+dump, lockstep, `BlockGrace` off, turn budget 40, each seed played in both
+seatings, develop `a27a19a08` plus the change, 2026-12-22 UTC, no stalls:
+
+| run | seeds | games | today's seat wins | deal pairs won both ways (today's / old) |
+|---|---|---:|---|---|
+| Goblin Rush mirror | 201000–201039 | 80 | 45 / 80, 56.2% (45.3–66.6) | 6 / 1, 33 split |
+| today's Goblin Rush against the old Overgrowth | 201000–201039 | 80 | 20 / 80, 25.0% (16.8–35.5) | |
+| today's Overgrowth against the old Goblin Rush | 201000–201039 | 80 | 61 / 80, 76.2% (65.9–84.2) | |
+| the three together | | 240 | 126 / 240, 52.5% (46.2–58.7), Elo +17 | |
+| Overgrowth mirror (no burn: the control) | 201000–201039 | 80 | 40 / 80, every deal split | 0 / 0 |
+| `boteval strength --seeds 8` against the pin, curated tables | 1000–1007 | 48 | 30 / 48, 62.5% (48.4–74.8), Elo +89 | 8 / 2, 14 split |
+| the same, develop `a27a19a08` | 1000–1007 | 48 | 30 / 48: all 48 games the same winner on the same turn | 8 / 2, 14 split |
+| strength suite | | 1,233 positions | 1085 on both, the pin 489, no new miss | |
+
+Goblin Rush won 20 of 80 against Overgrowth with the change and 19 of 80
+without it: the matchup is Overgrowth's either way. In the mirror the
+change's seat won both seatings of 6 deals to the old pricing's 1. The
+games are within noise; the change is kept for the 48 wrong casts it
+removes, with no regression against the pin or in the suite. Four-seat
+games reach it only once one opponent is left, and none of the 48 did.
+`opening_roll_pin_test.go`'s two-seat seed 31 is re-pinned by hand: its
+battle-deck Lightning Bolt at a seat on 40 life is no longer cast (move
+38), the first 37 moves identical.
+
 ## Held mana for special actions and commander damage, life as a cost, threatens, replaced and free value (#7115, #7116, #7117, #7025, #7118, #7112, #7119, #7120, S75)
 
 Six switches, each with a unit test that fails with it off:
@@ -11974,6 +12012,7 @@ holds Steel Overseer or a haste Equipment, so it is run-to-run variance, not
 the change. Strength suite: 1180 of 1371 against the base's 1178, the pin
 516 on both, no new miss. The games can't tell the two apart; the change is
 kept for the two decisions it fixes.
+
 ## Blocks that keep the planeswalker (#7139, S75)
 
 **Windows.** `judged-ff83211e-1056-s1` and `judged-e9b379f8-716-s2` are
@@ -13387,3 +13426,105 @@ were weighed by the planner and 16 more were refused because the planner
 would not send the new host. The games cannot tell the switch apart; it is
 kept for the moves it makes that the planner then attacks with, and the
 idle moves it still refuses.
+
+## A one-shot answer waits, and a Fog that makes blockers is a shield (#6719, #6770, S75)
+
+Two judged20 windows where the bot gave up the answer it needed:
+`judged-c5463711-258-s0` (Seal of Cleansing cracked at a Talisman on turn 2,
+the pin holds it) and `judged-caadad97-3019-s3` (Temple Bell cast with the
+Arachnogenesis mana at 2 life). `Config.OneShotAnswersWait`
+(`one_shot.go`, off = `heuristic-crackanswers`) and
+`Config.ShieldsMakeBlockers` (`shield_save.go`, off =
+`heuristic-noblockershields`) are in [bot.md](bot.md). Both positions pass
+and leave `known-misses.txt`.
+
+Measured again on develop `4c0cc390d` (roll-up 33) plus the change, after
+#7169's `Config.ShieldsWithExtras` merged: both switches now go through one
+`Policy.shieldSpell`. Decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened, lockstep, rotation, turn budget 60:
+
+| run | games | today's side | share (95% CI) | pairs for / against / split |
+|---|---:|---:|---|---|
+| head to head vs `heuristic-noblockershields`, the group-hug tables (wide table 2; group-hug with mono-red-aggro, boros-voltron, simic-ramp; with mono-green-stompy, selesnya-tokens, esper-control), seeds 180000–180007 | 48 | 24 | 50.0% (36.4–63.6) | 0 / 0 / 24 |
+| head to head vs `heuristic-crackanswers`, the MKC precon table (three Seal decks), seeds 180200–180207 | 16 | 8 | 50.0% (28.0–72.0) | 0 / 0 / 8 |
+| head to head vs `heuristic-crackanswers`, every precon table, seeds 180800–180803 | 48 | 24 | 50.0% (36.4–63.6) | 0 / 0 / 24 |
+| against the pin, curated, seeds 180600–180607 | 48 | 28 | 58.3% (44.3–71.2), Elo +58 | 6 / 2 / 16 |
+
+Every head-to-head pair split, so neither switch changed a game result on
+these deals. In a live game the four blocker Fogs also declare
+`shields_controller`, which #7169's switch already reads, so
+`ShieldsMakeBlockers` adds to it only for a view without that field (the
+judged20 board). Strength suite on `4c0cc390d`: 1299 of 1514 against
+develop's 1297, the pin 538 on both; rebased onto develop `543f0a039`
+(roll-up 35 and #7271): 1323 of 1518 against its 1321, the pin 545 on
+both, no new miss. `judged-73d04696-1412-s0` (#6714) is still a
+miss; its label wants Rampant Growth.
+
+## A token copy that enters as a 0/0 (#7286, S75)
+
+#3615's data28 round replayed its 648 deals on roll-up 32 and found 8 games
+that roll-up 33 turned from today's bot to the pin. In one of them, mixed
+55601 A turn 5, Satya, Aetherflux Genius's attack trigger copied Walking
+Ballista over Cayth, Famed Mechanist. `Config.PriceTokenCopyPicks`
+(#7216) prices a copy as the body without its counters. The Ballista's 1/1
+is one +1/+1 counter, so its copy is a 0/0 that dies at once (CR 704.5f),
+but it was still priced as a body (1.75). `Config.CopyPickSeesToughness`
+(`copy_pick.go`) prices it at the flat `OwnPermanentTarget`, as a copy of a
+legendary creature already is. `heuristic-copyzerobody` seats it off.
+`TestCopyOfAZeroBodyIsWorthNothing` fails with the switch off.
+
+Measured on develop `4c0cc390d` (roll-up 33), decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+lockstep, rotation, turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-copyzerobody`, the M3C precon table and M7 (m3c-creative-energy holds Satya and Walking Ballista) | 286000–286015 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; every deal split |
+| data28's 55601 A, branch against develop | 55601 | 1 | develop: the pin's esper-control at turn 16; branch: today's golgari-reanimator at turn 15, as on roll-up 32 |
+| `boteval strength --seeds 8`, against the pin, branch and develop | 1000–1007 | 48 | 31 / 17 on both, 64.6% (50.4–76.6), Elo +104, pairs 8 / 1 / 15; all 48 the same winner on the same turn |
+
+Strength suite: 1297 of 1514 on both, the pin 538, no new miss. The window
+is rare, so the games can't tell the two apart. The change is kept because
+it removes a clearly wrong price.
+
+**`Config.ImpulsePickPlayable`** (`impulse_pick.go`, #7294;
+`heuristic-impulsepickraw` turns it off, on `feat/bot-r11-picks5-1`) and
+**`Config.PriceSwitchPicks`** (`switch_pick.go`, #7295;
+`heuristic-switchpickflat`, same branch). Both found by judged29: Florian
+exiled Demon of Fate's Design with two lands up over Sol Ring
+(`judged-5ae88e3b-1762-s2`) and The Lord of Pain with every source tapped
+over a land (`judged-d088ae78-1632-s0`); Inversion Behemoth switched its
+own summoning-sick Ulalek and itself (`judged-ccb83300-643-s2`). Measured
+on develop `543f0a039` plus the change, lockstep, rotation, `--block-grace
+0`, turn budget 60, `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened; each deal in both seatings (two chairs with the
+switch, two without).
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-impulsepickraw`: otc-most-wanted, dsc-endless-punishment (Florian), jund-landfall, lcc-blood-rites | 730000–730015 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0 | 0 / 0, 16 split |
+| head to head against `heuristic-switchpickflat`: dsc-jump-scare, mono-red-aggro, esper-control, m3c-eldrazi-incursion (Inversion Behemoth) | 730100–730115 | 32 | 17 / 32, 53.1% (36.4–69.1), Elo +22 | 1 / 0, 15 split |
+| `boteval strength --seeds 8` against the pin, with #7296's switch too | 731000–731007 | 48 | 32 / 48, 66.7% (52.5–78.3), Elo +120 | 9 / 1, 14 split |
+| strength suite | | | 1321 / 1518 on develop and with the change (pin 545); no new miss | |
+
+Judged29's table 10 held azorius-counters, whose Dragonlord Ojutai the
+dump lacks, so esper-control took its chair. The games cannot tell
+either switch apart; both are kept for the clearly wrong picks they
+remove. `TestImpulsePickTakesTheCardItCanCast`,
+`TestImpulsePickTakesALandWithEverythingTapped` and
+`TestTheSwitchLeavesSickCreaturesAlone` fail with their switch off.
+
+**`Config.DamageKillsWalker`** (`target_purpose.go`, #7296;
+`heuristic-walkerkillnet` turns it off, on `feat/bot-r11-picks5-2`).
+Found by judged29: a summoning-sick Walking Ballista with one counter
+passed with Lord Windgrace on 1 loyalty (`judged-533c30aa-971-s0`). Same
+harness as #7294 above.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-walkerkillnet`: group-hug, jund-landfall (Lord Windgrace), otc-quick-draw, dsc-jump-scare (Walking Ballista) | 730200–730215 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0 | 0 / 0, 16 split |
+| against the pin, and the suite | | | as for #7294 above (the three switches were measured together) | |
+
+The games cannot tell the switch apart; it is kept for the clearly wrong
+pass it removes. `TestABallistaPingKillsAOneLoyaltyCommanderWalker` fails
+with it off.

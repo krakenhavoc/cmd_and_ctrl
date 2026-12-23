@@ -129,6 +129,13 @@ func (p *Policy) tokenCopyPickValue(st *state, ch *protocol.PendingChoiceView, t
 			continue
 		}
 		body := copyBody(c)
+		// data28 (#7286): a creature whose toughness is all counters,
+		// Walking Ballista, copies as a 0/0 and dies at once (CR
+		// 704.5f): the copy adds nothing.
+		if p.cfg.CopyPickSeesToughness && isCreature(&body) && body.Toughness <= 0 {
+			v += p.cfg.OwnPermanentTarget
+			continue
+		}
 		v += p.cfg.OwnPermanentTarget + copyPickTie(p.cfg, float64(copyPickCount(text, c))*st.w.permanentValue(&body))
 	}
 	return v, true

@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Sacrifice another creature or an enchantment: This creature gains first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerSacOutlet, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Cost: effects.Plus(effects.ManaCost("{2}"),
 				effects.SacrificeAnotherN(1, "another creature or an enchantment", effects.Or(effects.Creature(), effects.Enchantment()))),
 			Effect: func(g *game.Game, item *game.StackItem) error {

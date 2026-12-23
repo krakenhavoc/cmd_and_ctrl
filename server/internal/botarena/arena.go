@@ -652,23 +652,31 @@ const VariantCopyPickFlat = "copypickflat"
 // CopyPickFlatContestant is an arena name only.
 const CopyPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyPickFlat
 
-// VariantCommanderKillCap prices an opposing commander that the bot's
-// combat damage division kills at a removal target's cap, as before
-// #7316's Config.CommanderKillByRecast, seated as
-// `heuristic-commanderkillcap`.
-const VariantCommanderKillCap = "commanderkillcap"
+// VariantWalkerKillNet is today's heuristic with damage that kills an
+// opposing commander planeswalker priced at what the commander's return
+// leaves, as before #7296 (Config.DamageKillsWalker false), seated as
+// `heuristic-walkerkillnet`.
+const VariantWalkerKillNet = "walkerkillnet"
 
-// CommanderKillCapContestant is an arena name only.
-const CommanderKillCapContestant = string(tiers.Heuristic) + "-" + VariantCommanderKillCap
+// WalkerKillNetContestant is an arena name only.
+const WalkerKillNetContestant = string(tiers.Heuristic) + "-" + VariantWalkerKillNet
 
-// VariantCopyAsRemoval prices a pick a token copies among other players'
-// permanents (Venser, Fervent Forger) as if it removed the permanent, as
-// before #7256's Config.PriceOpposingCopyPicks, seated as
-// `heuristic-copyasremoval`.
-const VariantCopyAsRemoval = "copyasremoval"
+// VariantSwitchPickFlat is today's heuristic with a power and toughness
+// switch's targets at the flat prices, as before #7295
+// (Config.PriceSwitchPicks false), seated as `heuristic-switchpickflat`.
+const VariantSwitchPickFlat = "switchpickflat"
 
-// CopyAsRemovalContestant is an arena name only.
-const CopyAsRemovalContestant = string(tiers.Heuristic) + "-" + VariantCopyAsRemoval
+// SwitchPickFlatContestant is an arena name only.
+const SwitchPickFlatContestant = string(tiers.Heuristic) + "-" + VariantSwitchPickFlat
+
+// VariantImpulsePickRaw is today's heuristic with a "you may play it this
+// turn" pick priced at the tutor price, whether or not the bot can play
+// the card, as before #7294 (Config.ImpulsePickPlayable false), seated as
+// `heuristic-impulsepickraw`.
+const VariantImpulsePickRaw = "impulsepickraw"
+
+// ImpulsePickRawContestant is an arena name only.
+const ImpulsePickRawContestant = string(tiers.Heuristic) + "-" + VariantImpulsePickRaw
 
 // VariantActivateNow takes a free instant-speed activation that gives
 // nothing usable this turn in the bot's own main phase, as before #7217's
@@ -766,6 +774,30 @@ const VariantSpareRockDearest = "sparerockdearest"
 
 // SpareRockDearestContestant is an arena name only.
 const SpareRockDearestContestant = string(tiers.Heuristic) + "-" + VariantSpareRockDearest
+
+// VariantCrackAnswers cracks a one-shot answer (Seal of Cleansing) free
+// in a leftover window, as before #6719's Config.OneShotAnswersWait,
+// seated as `heuristic-crackanswers`.
+const VariantCrackAnswers = "crackanswers"
+
+// CrackAnswersContestant is an arena name only.
+const CrackAnswersContestant = string(tiers.Heuristic) + "-" + VariantCrackAnswers
+
+// VariantNoBlockerShields leaves a Fog that also makes blockers
+// (Arachnogenesis) out of the shields, as before #6770's
+// Config.ShieldsMakeBlockers, seated as `heuristic-noblockershields`.
+const VariantNoBlockerShields = "noblockershields"
+
+// NoBlockerShieldsContestant is an arena name only.
+const NoBlockerShieldsContestant = string(tiers.Heuristic) + "-" + VariantNoBlockerShields
+
+// VariantCopyZeroBody prices a token copy of a creature whose toughness
+// is all counters, Walking Ballista's 0/0, as a body, as before #7286's
+// Config.CopyPickSeesToughness, seated as `heuristic-copyzerobody`.
+const VariantCopyZeroBody = "copyzerobody"
+
+// CopyZeroBodyContestant is an arena name only.
+const CopyZeroBodyContestant = string(tiers.Heuristic) + "-" + VariantCopyZeroBody
 
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
@@ -2197,6 +2229,14 @@ const VariantMillsFree = "millsfree"
 
 // MillsFreeContestant is an arena name only.
 const MillsFreeContestant = string(tiers.Heuristic) + "-" + VariantMillsFree
+
+// VariantEarlyFaceBurn is today's heuristic pricing burn at a duel
+// opponent's face out of reach as before #7186 (Config.DuelFaceBurnReach
+// false), seated as `heuristic-earlyfaceburn`.
+const VariantEarlyFaceBurn = "earlyfaceburn"
+
+// EarlyFaceBurnContestant is an arena name only.
+const EarlyFaceBurnContestant = string(tiers.Heuristic) + "-" + VariantEarlyFaceBurn
 
 // VariantLifeProxyStack is today's heuristic adding the life-payment proxy
 // on top of a declared payoff, as before #7117 (Config.DeclaredRowsPayLife
@@ -4063,6 +4103,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTriggerMana}, nil
 	case XPumpsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXPumps}, nil
+	case CopyAsRemovalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyAsRemoval}, nil
+	case CommanderKillCapContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderKillCap}, nil
 	case MaxXLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantMaxXLife}, nil
 	case ReStackContestant:
@@ -4227,10 +4271,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantConvertFlat}, nil
 	case CopyPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPickFlat}, nil
-	case CommanderKillCapContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderKillCap}, nil
-	case CopyAsRemovalContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyAsRemoval}, nil
+	case WalkerKillNetContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerKillNet}, nil
+	case SwitchPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSwitchPickFlat}, nil
+	case ImpulsePickRawContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantImpulsePickRaw}, nil
 	case ActivateNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantActivateNow}, nil
 	case DestroyAnotherFlatContestant:
@@ -4257,6 +4303,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleKeywordGrant}, nil
 	case SpareRockDearestContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockDearest}, nil
+	case CrackAnswersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCrackAnswers}, nil
+	case NoBlockerShieldsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockerShields}, nil
+	case CopyZeroBodyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyZeroBody}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4563,6 +4615,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShieldLifeOnly}, nil
 	case MillsFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantMillsFree}, nil
+	case EarlyFaceBurnContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEarlyFaceBurn}, nil
 	case LifeProxyStackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLifeProxyStack}, nil
 	case ThreatenRemovalContestant:
@@ -5177,7 +5231,7 @@ func (c Config) Validate() error {
 // variants.
 func knownVariant(v string) bool {
 	switch v {
-	case VariantRampCurve:
+	case VariantRampCurve, VariantCopyAsRemoval, VariantCommanderKillCap:
 		return true
 	case VariantBaseline, VariantNoExert, VariantNoPlan, VariantNoTemporary, VariantNoGrants, VariantNoIdleAnswers, VariantNoReconfigure, VariantNoOutnumber, VariantNoLandOrder, VariantNoEntryCounters, VariantNoManaSink, VariantNoModePicks, VariantSpareTokens, VariantNoRiders:
 		return true
@@ -5215,13 +5269,13 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow:
-		return true
-	case VariantCopyAsRemoval, VariantCommanderKillCap:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantCopyZeroBody:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
 	case VariantForeignExileFlat:
+		return true
+	case VariantCrackAnswers, VariantNoBlockerShields:
 		return true
 	case VariantConvertFlat:
 		return true
@@ -5573,7 +5627,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeSpecials, VariantShieldLifeOnly, VariantLifeProxyStack:
 		return true
-	case VariantMillsFree:
+	case VariantMillsFree, VariantEarlyFaceBurn:
 		return true
 	case VariantThreatenRemoval:
 		return true
@@ -6160,6 +6214,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		return ps.Policy, inst, nil
 	case VariantBaseline:
 		h := heuristic.BaselineConfig()
+		opt.Heuristic = &h
+	case VariantCopyAsRemoval:
+		h := heuristic.DefaultConfig()
+		h.PriceOpposingCopyPicks = false
+		opt.Heuristic = &h
+	case VariantCommanderKillCap:
+		h := heuristic.DefaultConfig()
+		h.CommanderKillByRecast = false
 		opt.Heuristic = &h
 	case VariantRampCurve:
 		h := heuristic.DefaultConfig()
@@ -7638,14 +7700,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.FreeArtifactTeamCounters = false
 		h.EquipHasteToFresh = false
 		opt.Heuristic = &h
-	case VariantCommanderKillCap:
-		h := heuristic.DefaultConfig()
-		h.CommanderKillByRecast = false
-		opt.Heuristic = &h
-	case VariantCopyAsRemoval:
-		h := heuristic.DefaultConfig()
-		h.PriceOpposingCopyPicks = false
-		opt.Heuristic = &h
 	case VariantForeignExileFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceForeignExilePuts = false
@@ -7657,6 +7711,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCopyPickFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceTokenCopyPicks = false
+		opt.Heuristic = &h
+	case VariantWalkerKillNet:
+		h := heuristic.DefaultConfig()
+		h.DamageKillsWalker = false
+		opt.Heuristic = &h
+	case VariantSwitchPickFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceSwitchPicks = false
+		opt.Heuristic = &h
+	case VariantImpulsePickRaw:
+		h := heuristic.DefaultConfig()
+		h.ImpulsePickPlayable = false
 		opt.Heuristic = &h
 	case VariantActivateNow:
 		h := heuristic.DefaultConfig()
@@ -7709,6 +7775,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSpareRockDearest:
 		h := heuristic.DefaultConfig()
 		h.SpareRockHandNeed = false
+		opt.Heuristic = &h
+	case VariantCrackAnswers:
+		h := heuristic.DefaultConfig()
+		h.OneShotAnswersWait = false
+		opt.Heuristic = &h
+	case VariantNoBlockerShields:
+		h := heuristic.DefaultConfig()
+		h.ShieldsMakeBlockers = false
+		opt.Heuristic = &h
+	case VariantCopyZeroBody:
+		h := heuristic.DefaultConfig()
+		h.CopyPickSeesToughness = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
@@ -7763,6 +7841,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantMillsFree:
 		h := heuristic.DefaultConfig()
 		h.MillsKeepLibrary = false
+		opt.Heuristic = &h
+	case VariantEarlyFaceBurn:
+		h := heuristic.DefaultConfig()
+		h.DuelFaceBurnReach = false
 		opt.Heuristic = &h
 	case VariantLifeProxyStack:
 		h := heuristic.DefaultConfig()

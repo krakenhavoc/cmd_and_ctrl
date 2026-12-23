@@ -390,6 +390,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && (ch.PickTarget.Beneficial || st.undeclaredCounterPick(p.cfg, ch)) {
 			return st.beneficialPickValueText(p.cfg, targets, p.beneficialRepeats(st, ch.Source), st.ownPickText(ch), p.cfg.PriceOwnPickGain, landOnlyPick(p.cfg, ch)), "pick target: give it to our own"
 		}
+		// #7295: a power and toughness switch, by what it does to each
+		// creature (switch_pick.go).
+		if v, ok := p.switchPickValue(st, ch, targets); ok {
+			return v, "pick target: what the switch does"
+		}
 		// #6699: a destroy does nothing to an indestructible permanent
 		// (destroy_targets.go).
 		// Its own permanent is lost to it, priced as a Harmful pick is.
@@ -728,6 +733,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return v + d, "discard the worst for the draws"
 			}
 			return v, "name the worst, keep the rest"
+		}
+		// #7294: a card exiled to be played this turn only
+		// (impulse_pick.go).
+		if v, ok := p.valueImpulsePick(st, ch, cp.CardIDs); ok {
+			return v, "exile the best card it can play this turn"
 		}
 		// #7147: a hideaway hides the card it later plays for free
 		// (hideaway_pick.go).

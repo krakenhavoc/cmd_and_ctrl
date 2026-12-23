@@ -1230,7 +1230,8 @@ owner answer 3):
 
 **Owner answer 4 is a match.** A "Sacrifice this creature: …" move matches
 while its creature is a target of an opponent's item, or is attacking or
-blocking, whatever the row declares (ADR 0142 owner answer 4). So
+blocking, whatever the row declares (ADR 0142 owner answer 4; since #7300 an
+attacker only once it is blocked). So
 Ranger-Captain still stops you when it is the one being removed.
 
 ### The rules basis
@@ -2266,6 +2267,31 @@ already declared. Every other `combat_grant` row is unchanged.
 and `TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat`
 (internal/legal) fail without the change. Server-side only.
 
+### Amendment of 2026-12-22 (#7300): a creature that sacrifices itself waits for a block
+
+**Problem.** ADR 0142's owner answer 4 matched a "Sacrifice this
+creature: …" row whenever its creature was attacking, in every combat
+step. The saving kinds stopped doing that before blocks (#7111, #7166)
+and on the viewer's own unblocked attacker (#7261). In passaudit10's 125
+games the old rule held 74 idle stops: 65 for Selfless Spirit, 6 for Spore
+Frog and 3 for Ranger-Captain of Eos.
+
+**The rule (owner decision, 2026-12-22).** The row matches on the viewer's
+own attacker only once that attacker is blocked, in the declare blockers
+and first-strike damage steps. Each attacker is read on its own: another
+attacker's block does not count. Unchanged: a blocking creature, and a
+creature an opponent's item targets, in any step. What the row declares
+still matches as it did, so Selfless Spirit's `survive` stops the viewer
+when another of their creatures is blocked.
+
+**Given up.** The stop to use such a row for its other effect while its
+creature attacks unhindered (Ranger-Captain's "can't cast noncreature
+spells" before blocks). A pinned step still stops there.
+
+**Tests.** `TestAnswersNowSelfSacrificeWaitsForABlock` (internal/legal)
+fails without the change, and `TestAnswersNowSelfSacrifice`'s attacking
+case is turned round. Server-side only. The audit was not replayed.
+
 ### Amendment of 2026-12-22 (#7194): firebreathing matches only while its own creature fights
 
 **Problem.** The #7077 amendment matches a power-only pump wherever a
@@ -2442,6 +2468,76 @@ with the declaration alone.
 `TestAnswersNowEvasionOnlyGrantMatchesOnlyBeforeBlocksOnItsAttacker`'s
 first strike row is now false in three windows where its creature isn't
 in the fight. Server-side only.
+
+### Amendment of 2026-12-22 (#7280): a self pump with fight keywords matches only while its own creature fights
+
+**Problem.** #7194's rule narrows a pump of a row's own creature to that
+creature's fight only when it raises only power. Fault Riders' "Sacrifice
+a land: This creature gets +2/+0 and gains first strike until end of
+turn" adds a keyword too, so it kept #7077's wider windows and every
+threat's: any combat of the viewer's, an attack on them before blockers,
+and any sweep. In the passaudit9 games (160 games on four-player cube and
+mixed-precon tables) Fault Riders held 85 idle matched stops while it was
+neither attacking, blocking nor targeted. Slaughter-Priest of Mogis'
+"{2}, Sacrifice another creature or an enchantment: This creature gains
+first strike" has the same shape and declared no body.
+
+**The rule.** For an activated row whose pump is of its own source, on a
+creature (`selfFightPump`), that adds no toughness, evasion clause or
+counters, has no targeted pump beside it, and grants only keywords that
+change combat damage or the damage of a fight (`fightDamageKeywords`:
+first strike, double strike, trample, menace, deathtouch, lifelink), `pump`
+matches the way #7194's power-only self pump does: only where #7077
+matches it and that creature is itself attacking, blocking in a step
+where combat counts, or targeted by an opponent's item (`powerCounts`).
+None of those keywords keeps a creature at home alive or changes a
+combat it is not in (CR 702.7b, 702.4b, 702.19b, 702.111b, 702.2b,
+702.15b). A pump with flying, reach, haste, vigilance, protection,
+hexproof, indestructible or any other keyword keeps every window: flying
+and reach let a creature at home block an attacker it couldn't, and the
+protective ones save it from what isn't combat. Slaughter-Priest's row
+declares `Pump{Keywords: [first strike]}`; its `sac_outlet` matches are
+unchanged.
+
+**Measured.** On the audit's cube tables (16 games each, lockstep,
+rotation, develop `47c6ad6ab` against the same plus this change), every
+game identical move for move: K4 (seeds 290400–290415) Fault Riders' idle
+matched stops 104 → 23, all idle matched stops 575 → 494; K3 (seeds
+290300–290315) Slaughter-Priest's 49 → 32 (the rest are its `sac_outlet`
+under a threat). The bot lens's missed answers are unchanged (108 and 36).
+
+**Tests.** `TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight`
+(internal/legal) fails without the change and pins a flying pump that
+keeps its windows.
+
+### Amendment of 2026-12-22 (#7299): a removal aimed only at your own unblocked attacker matches nothing
+
+**Problem.** #7132's `seatFight` holds the viewer's own unblocked
+attackers, so a removal that declares `remove` (and so carries no verdict
+of its own) matched there when aimed at one: Swords to Plowshares,
+Path to Exile, Pongify, Beast Within or Go for the Throat on the viewer's
+own attacker stopped smart auto-pass in the viewer's own declare blockers
+and first-strike damage steps. An unblocked attacker is dealt no combat
+damage (CR 510.1a), so there is nothing to save it from, and removing it
+only takes its damage away; #7261 reads `prevent` the same way. In
+passaudit10's 125 cross-pool games (develop `543f0a039` plus the queued
+smart-pass branches) these were 151 of 1,063 needless matched stops (the
+seat did nothing, and its next stop offered the same moves).
+
+**Decision.** In those two steps, a move that declares `remove` and
+targets only the viewer's own unblocked attackers carries
+`answers_now: false` (`combatTargetVerdict`, `ownUnblockedAttackers`).
+Unchanged: the same move aimed at a blocked attacker of the viewer's, at
+a blocker, or at an attacker coming at the viewer; a move that declares
+nothing (Labyrinth of Skophos, Walking Ballista's ping), which keeps
+#7132's match because it could be a pump, and more damage is a play; a
+move with a verdict of its own; every other step.
+
+**Tests.** `TestAnswersNowRemovalOnYourOwnUnblockedAttacker`
+(internal/legal) fails without the change in both steps; its blocked and
+"an opponent's unblocked attacker at you" cases, and #7132's tests, pin
+what stays. Server-side only; the smart-pass agreement fixture holds no
+such frame and is unchanged.
 
 ## Context
 

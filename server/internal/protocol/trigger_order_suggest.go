@@ -672,7 +672,29 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	t.CountsPowerAtMost = powerAtMost.MatchString(text)
 	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
+	// #7298: Prowess, Exalted and Melee reach the view with their
+	// engine label only, no printed "gets +" to read. Each is a +1/+1
+	// until end of turn on a creature its controller controls, so it
+	// goes before damage to each creature as a pump of that creature
+	// does (#7267): marked damage stays until cleanup (CR 514.2).
+	if onSource, ok := keywordPumps[item.Label]; ok && strings.TrimSpace(item.AbilityText) == "" {
+		t.Pumps, t.PumpsOwnToughness, t.RaisesPower = true, true, true
+		t.BoostsSelf = t.BoostsSelf || onSource
+	}
 	return t
+}
+
+// keywordPumps are the keyword triggers whose stack label is all the
+// view carries (internal/game's prowessLabel, meleeLabel and
+// exaltedLabel), by whether the +1/+1 lands on the trigger's own source:
+// Prowess's "this creature gets +1/+1" (CR 702.108a) and Melee's "it
+// gets +1/+1 … for each opponent" (CR 702.121a) do; Exalted's lands on
+// the creature its controller attacks with alone (CR 702.83a), which may
+// be another (#7298).
+var keywordPumps = map[string]bool{
+	"Prowess — +1/+1 until end of turn":                          true,
+	"Melee — +1/+1 until end of turn for each opponent attacked": true,
+	"Exalted — +1/+1 until end of turn":                          false,
 }
 
 // othersCreature matches a creature made for, or put under the control
@@ -1146,14 +1168,33 @@ var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of 
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
 		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
-		// "A +1/+1 counter on each Vampire you control" (#6766).
-		strings.Contains(text, "+1/+1 counter on each")
+		// "A +1/+1 counter on each Vampire you control" (#6766), and the
+		// plural, "+1/+1 counters on each other creature you control"
+		// (Canopy Gargantuan, #7307). "On each of up to two target
+		// creatures" picks its creatures as it goes on the stack.
+		strings.Contains(text, "+1/+1 counter on each") || pluralCountersOnEach(text)
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// pluralCountersOnEach reports "+1/+1 counters on each …" that is not
+// "on each of" some targets (#7307).
+func pluralCountersOnEach(text string) bool {
+	const key = "+1/+1 counters on each "
+	for rest := text; ; {
+		i := strings.Index(rest, key)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(key):]
+		if !strings.HasPrefix(rest, "of ") {
+			return true
+		}
+	}
 }
 
 // pumpedKind reads a team pump by creature type, "drakes you control
@@ -1191,10 +1232,13 @@ func pumpedKind(text string) (kind string, ok bool) {
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
 // counts, "vampire" (#6766), or "" when it counts every creature.
 func countedSubtype(text string) string {
-	const key = "+1/+1 counter on each "
+	key := "+1/+1 counter on each "
 	i := strings.Index(text, key)
 	if i < 0 {
-		return ""
+		key = "+1/+1 counters on each "
+		if i = strings.Index(text, key); i < 0 {
+			return ""
+		}
 	}
 	word := text[i+len(key):]
 	if j := strings.IndexAny(word, " ,."); j >= 0 {

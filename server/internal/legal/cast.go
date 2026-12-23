@@ -2292,7 +2292,7 @@ func (e *enumerator) castMoveEmitter(
 			// in the seat's fight, once blockers are declared.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().handSizeVerdict(card.InstanceID,
-					e.answerWindow().combatTargetVerdict(targets,
+					e.answerWindow().combatTargetVerdict(targets, answers.Has(game.AnswerRemove),
 						e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)))),
 			IdleHint: idle,
 			Value:    xv,
