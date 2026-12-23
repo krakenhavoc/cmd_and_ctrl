@@ -402,6 +402,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-sparerockdearest":        {Tier: tiers.Heuristic, Variant: botarena.VariantSpareRockDearest},
 		"heuristic-crackanswers":            {Tier: tiers.Heuristic, Variant: botarena.VariantCrackAnswers},
 		"heuristic-noblockershields":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoBlockerShields},
+		"heuristic-attackbouncelethal":      {Tier: tiers.Heuristic, Variant: botarena.VariantAttackBounceLethal},
 		"heuristic-copyzerobody":            {Tier: tiers.Heuristic, Variant: botarena.VariantCopyZeroBody},
 		"heuristic-treasurekeptfromramp":    {Tier: tiers.Heuristic, Variant: botarena.VariantTreasureKeptFromRamp},
 		"heuristic-flatprecons3":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatPrecons3},

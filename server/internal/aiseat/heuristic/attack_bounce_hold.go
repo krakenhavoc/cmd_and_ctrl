@@ -52,6 +52,64 @@ func (p *Policy) attackBounceHoldValue(st *state) (float64, float64) {
 	return 0, 0
 }
 
+// attackBounceBoardChance is the chance an opponent attacks with its
+// creatures before the bot's next turn, at the bot or at another seat
+// (Config.AttackBounceSweepsBoard).
+const attackBounceBoardChance = 0.5
+
+// attackBounceBoardValue is Config.AttackBounceSweepsBoard (#6770,
+// judged-ff35719f-804-s2): what an attackers-only sweep in hand takes
+// when an opponent attacks with every creature that can attack on its
+// turn, the best opponent's, less the card, with the chance it does.
+//
+// HoldAttackBounce held Aetherize only against a board that can attack
+// for the bot's life. Aetherize returns every attacking creature,
+// whoever it attacks (it names no defender), and a returned token ceases
+// to exist (CR 111.7, CR 704.5d). So against twenty tokens it is a
+// one-sided wipe of the table's widest board even when that board
+// cannot kill the bot: in judged31's window the bot cast Fact or Fiction
+// at sorcery speed at 39 life, tapping the Aetherize mana with heuristic1
+// on twenty-odd creatures, most of them tokens. The board is priced as
+// sweepValue prices a bounce sweep, over the creature tokens of one
+// opponent that can be declared as attackers in its next turn: no
+// defender and some power. Summoning sickness and tapped tokens do not
+// stop it, since they untap and have been under its control since its
+// turn began (CR 302.6, CR 502.3). A nontoken creature is left out: it
+// comes back from the hand, so returning it is a turn's tempo, and
+// counting it at bounceShare held Aetherize against every large board.
+func (p *Policy) attackBounceBoardValue(st *state) (float64, float64) {
+	if !p.cfg.AttackBounceSweepsBoard {
+		return 0, 0
+	}
+	sweep := []protocol.SweepView{{How: "bounce", Matches: "creatures"}}
+	best := 0.0
+	for _, o := range st.opps {
+		if o == nil || o.Eliminated {
+			continue
+		}
+		spares := map[string]bool{}
+		any := false
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == o.ID && c.IsToken && isCreature(c) && c.Power > 0 && !hasKeyword(c, "defender") {
+				any = true
+				continue
+			}
+			spares[c.InstanceID] = true
+		}
+		if !any {
+			continue
+		}
+		if v := st.sweepValueFor(p.cfg, sweep, 0, spares); v > best {
+			best = v
+		}
+	}
+	if v := best - st.w.Hand; v > 0 {
+		return v, attackBounceBoardChance
+	}
+	return 0, 0
+}
+
 // lethalAttackReach reports whether an opponent's creatures reach the
 // bot's life in an attack, half of their non-evasive power blocked when
 // the bot has creatures (shieldHoldValue's reading).

@@ -309,6 +309,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noattackbouncehold`.
 	HoldAttackBounce bool
+	// AttackBounceSweepsBoard also holds that sweep for the creature
+	// tokens it ends when an opponent attacks with them, at any seat,
+	// with no lethal attack needed (attack_bounce_hold.go, #6770): Aetherize kept up over Fact
+	// or Fiction against twenty tokens. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-attackbouncelethal`.
+	AttackBounceSweepsBoard bool
 	// CounterGuardsKill holds a counterspell at KillGuardValue, at the
 	// chance an opponent facing its death casts an answer, while the
 	// bot's next swing already kills the one opponent left
@@ -5298,7 +5304,8 @@ func DefaultConfig() Config {
 		EndStepDrawEdge: 1.0,
 		EndStepDrawRoom: true,
 		// #6770: Aetherize is held against a lethal attack.
-		HoldAttackBounce: true,
+		HoldAttackBounce:        true,
+		AttackBounceSweepsBoard: true,
 		// #6770: a counterspell guards a kill set up for next turn.
 		CounterGuardsKill: true,
 		KillGuardValue:    8.0,
@@ -6321,6 +6328,7 @@ func BaselineConfig() Config {
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldAttackBounce = false
+	c.AttackBounceSweepsBoard = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
 	c.PriceEdictEngines = false
