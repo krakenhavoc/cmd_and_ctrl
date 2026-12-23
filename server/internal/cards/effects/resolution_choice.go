@@ -549,8 +549,13 @@ func (s SacrificeChoice) Apply(ctx *Context) error {
 		Min:        1,
 		Max:        1,
 		LiveZone:   game.ZoneBattlefield,
-		ThenKey:    SacrificeChoicePicked,
-		Tail:       s.ThenTail,
+		// #7551: the pick is a sacrifice, and the prompt says so, as an
+		// "each player sacrifices" edict's legs do (#3664): the client
+		// confirms it with "Sacrifice", and a bot prices it as the
+		// permanent it gives up rather than taking the first listed.
+		Destination: game.ChooseSacrifice,
+		ThenKey:     SacrificeChoicePicked,
+		Tail:        s.ThenTail,
 	})
 	return nil
 }
