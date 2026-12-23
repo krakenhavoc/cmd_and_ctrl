@@ -1536,6 +1536,13 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// SacrificeReturnsTarget prices a declared sacrifice payoff that
+	// returns the row's own graveyard target to the battlefield
+	// (SacrificePayoff.ReturnsTarget, data50, sacrifice_return.go) at
+	// what the returned permanent is worth: Spirit-Sister's Call. Off
+	// (the zero value) leaves that payoff at 0, so "choose nothing"
+	// wins, as before; the arena's `heuristic-sisterreturnfree`.
+	SacrificeReturnsTarget bool
 	// DiscardSeesGraveyard prices a discard the bot picks by what the
 	// card still does (#7242, discard_graveyard.go): a hand card with
 	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
@@ -5114,6 +5121,8 @@ func DefaultConfig() Config {
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
 		SacrificeSurplusLands: true,
+		// data50: Spirit-Sister's Call's sacrifice buys its target back.
+		SacrificeReturnsTarget: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
 		PriceSelfEvasion:     true,
@@ -6470,6 +6479,7 @@ func BaselineConfig() Config {
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
+	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false

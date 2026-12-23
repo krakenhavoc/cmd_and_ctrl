@@ -959,6 +959,15 @@ const VariantNoSacrificePayoffs = "nosacrificepayoffs"
 // NoSacrificePayoffsContestant is an arena name only.
 const NoSacrificePayoffsContestant = string(tiers.Heuristic) + "-" + VariantNoSacrificePayoffs
 
+// VariantSisterReturnFree leaves a sacrifice payoff that returns the
+// row's own graveyard target (Spirit-Sister's Call) at 0, so "choose
+// nothing" wins, as before data50's Config.SacrificeReturnsTarget,
+// seated as `heuristic-sisterreturnfree`.
+const VariantSisterReturnFree = "sisterreturnfree"
+
+// SisterReturnFreeContestant is an arena name only.
+const SisterReturnFreeContestant = string(tiers.Heuristic) + "-" + VariantSisterReturnFree
+
 // VariantDiscardMissesGraveyard prices a discard the bot picks by mana
 // value alone, blind to a flashback it can pay and to a spell whose own
 // life loss would kill it, as before #7242 (Config.DiscardSeesGraveyard
@@ -4908,6 +4917,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickedRemoval}, nil
 	case NoSacrificePayoffsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSacrificePayoffs}, nil
+	case SisterReturnFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSisterReturnFree}, nil
 	case NoPressLeaderContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPressLeader}, nil
 	case DiscardMissesGraveyardContestant:
@@ -6021,6 +6032,8 @@ func knownVariant(v string) bool {
 	case VariantNoTaxRelief:
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
+		return true
+	case VariantSisterReturnFree:
 		return true
 	case VariantDiscardMissesGraveyard:
 		return true
@@ -7333,6 +7346,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSacrificePayoffs:
 		h := heuristic.DefaultConfig()
 		h.PriceSacrificePayoffs = false
+		opt.Heuristic = &h
+	case VariantSisterReturnFree:
+		h := heuristic.DefaultConfig()
+		h.SacrificeReturnsTarget = false
 		opt.Heuristic = &h
 	case VariantDiscardMissesGraveyard:
 		h := heuristic.DefaultConfig()

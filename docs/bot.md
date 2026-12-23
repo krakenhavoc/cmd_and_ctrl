@@ -5510,6 +5510,13 @@ together.
   an eighth basic for a card and keeps a land it needs. A land with an
   ability row (a Desert) or one making more than one mana keeps its full
   price.
+  Spirit-Sister's Call's "you may sacrifice a permanent that shares a
+  card type with the chosen card. If you do, return the chosen card"
+  declares `returns_target` (#7470): with `SacrificeReturnsTarget` the
+  payoff is the trigger's graveyard target as a permanent on the bot's
+  side (a creature's value, as a declared reanimation's pick), read off
+  its stack item, so a token goes for Ondu Spiritdancer and a commander
+  stays for a 1/1. `heuristic-sisterreturnfree`.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents
