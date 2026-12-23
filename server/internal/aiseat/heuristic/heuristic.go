@@ -4447,6 +4447,13 @@ type Config struct {
 	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackBackCommanderDamage bool
+	// CrackBackAnswered counts an opponent whose swing kills the bot once
+	// an activated ability on its own board takes one blocker away as an
+	// opponent who could kill it: in the needed-at-home price, and in the
+	// race and the attrition exchanges when the swing is what opens it
+	// (crack_answered.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nocrackanswered`.
+	CrackBackAnswered bool
 	// BlockNextAttack prices the damage a block of spare creature tokens
 	// saves at the desperate rate when the life this combat leaves is no
 	// more than the power attacking the bot (block_next_attack.go,
@@ -6104,6 +6111,8 @@ func DefaultConfig() Config {
 		BlockDeathCredits:        true,
 		BlockCommanderDamage:     true,
 		CrackBackCommanderDamage: true,
+		// #6791: a lone blocker their board can answer.
+		CrackBackAnswered: true,
 		// #6791: spare tokens chump inside the next attack.
 		BlockNextAttack: true,
 		// #6791: Shredder's halving counts in a block.
@@ -6453,6 +6462,7 @@ func BaselineConfig() Config {
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
 	c.CrackBackCommanderDamage = false
+	c.CrackBackAnswered = false
 	c.BlockNextAttack = false
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
@@ -7271,6 +7281,8 @@ type state struct {
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
 	crackCmdr bool
+	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
+	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
 	// attackPings is Config.AttackPings for lethalCombatWith
@@ -7333,6 +7345,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
+		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,

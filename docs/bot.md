@@ -11206,6 +11206,22 @@ the wide swing, the dead-anyway swing, the lookahead and the race's
 `raceAfter`. `heuristic-blindgoad` turns it off; `BaselineConfig()`
 turns it off.
 
+**A lone blocker their board can answer (#6791).** With
+`Config.CrackBackAnswered` (on, `crack_answered.go`) an opponent whose
+swing the creatures at home stop is asked again with any one of them gone,
+when it has an activated ability on the battlefield that removes that
+creature, deals it enough damage or phases it out, and that it can pay for
+on its next turn: a planeswalker's loyalty by then, or mana up to the
+lands it controls. A walker that activates on any player's turn (Teferi,
+Master of Time) adds its best plus once for each turn until then. If the
+swing then kills the bot, by life or by commander damage (CR 903.10a), the
+opponent counts as one who could kill it. So at 16 commander damage from
+an 8/8 flying Atraxa, with Teferi beside her, the bot's second flying
+blocker stays home. The race and the attrition exchanges read the
+crack-back as lethal in the same case, but only when their own swing opens
+it. A removal spell in a hand is not guessed at.
+`heuristic-nocrackanswered` turns it off; `BaselineConfig()` turns it off.
+
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
 already goaded is worth nothing. Goad lasts until the goading player's

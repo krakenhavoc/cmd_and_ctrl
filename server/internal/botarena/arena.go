@@ -3934,6 +3934,15 @@ const VariantNoNextAttack = "nonextattack"
 // NoNextAttackContestant is an arena name only.
 const NoNextAttackContestant = string(tiers.Heuristic) + "-" + VariantNoNextAttack
 
+// VariantNoCrackAnswered is today's heuristic trusting a lone blocker
+// that an opponent's own board can remove or phase out before it swings
+// (Config.CrackBackAnswered false), seated as
+// `heuristic-nocrackanswered` (#6791).
+const VariantNoCrackAnswered = "nocrackanswered"
+
+// NoCrackAnsweredContestant is an arena name only.
+const NoCrackAnsweredContestant = string(tiers.Heuristic) + "-" + VariantNoCrackAnswered
+
 // VariantNoHalvingHits is today's heuristic blind, when it blocks, to the
 // half of its life a Shredder's hit takes (Config.BlockHalvingHits
 // false), seated as `heuristic-nohalvinghits` (#6791).
@@ -4662,6 +4671,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-noblockcosts` (#6797) and `heuristic-noblockcredits` (#6796) are too.
 // `heuristic-nonextattack` (#6791) is one too.
 // `heuristic-nohalvinghits` (#6791) is one too.
+// `heuristic-nocrackanswered` (#6791) is one too.
 // `heuristic-chumpunderfog` (#3615 blocks1) is one too.
 // `heuristic-blockonehit` (#3615 blocks1) is one too.
 // `heuristic-blockignorespoison` and `heuristic-blockexactkills` (#7142) are too.
@@ -5643,6 +5653,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockCredits}, nil
 	case NoNextAttackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNextAttack}, nil
+	case NoCrackAnsweredContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrackAnswered}, nil
 	case NoHalvingHitsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHalvingHits}, nil
 	case ChumpUnderFogContestant:
@@ -6548,7 +6560,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
-	case VariantReGoad:
+	case VariantReGoad, VariantNoCrackAnswered:
 		return true
 	case VariantFlatFocus, VariantNoFreeBlocks, VariantNoDeathAttacks, VariantNoTokenTrades, VariantAttritionFocus, VariantNoRound6Attacks:
 		return true
@@ -8395,6 +8407,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BlockDeathCredits = false
 		h.BlockCommanderDamage = false
+		opt.Heuristic = &h
+	case VariantNoCrackAnswered:
+		h := heuristic.DefaultConfig()
+		h.CrackBackAnswered = false
 		opt.Heuristic = &h
 	case VariantNoHalvingHits:
 		h := heuristic.DefaultConfig()
