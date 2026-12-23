@@ -3459,6 +3459,13 @@ type Config struct {
 	// had Mortivore regenerate in answer. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-benefitthreats`.
 	BenefitsNoThreat bool
+	// GoadEndsNoThreat stops an opponent's legacy "goad — the goad ends"
+	// delayed trigger from reading as removal aimed at the creatures it
+	// lists (goad_ends.go, #7535): it ends nothing, and its payload is no
+	// target (CR 115.1), yet Walking Ballista fired its last counter at a
+	// player as "counters dying anyway". On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:GoadEndsNoThreat`.
+	GoadEndsNoThreat bool
 	// PriceBites prices a cast whose target entry declares a biter
 	// (bites.go, #6700): the other pick takes damage equal to the
 	// biter's power from the biter, so a recipient with protection from
@@ -5600,6 +5607,8 @@ func DefaultConfig() Config {
 		ShieldsStand: true,
 		// #6757: a benefit aimed at the bot's creature is no threat.
 		BenefitsNoThreat: true,
+		// #7535: "the goad ends" is no threat.
+		GoadEndsNoThreat: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
@@ -6725,6 +6734,7 @@ func BaselineConfig() Config {
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
+	c.GoadEndsNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
@@ -7167,6 +7177,9 @@ type state struct {
 	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
 	// (answers.go, #6757).
 	benefitsNoThreat bool
+	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
+	// (goad_ends.go, #7535).
+	goadEndsNoThreat bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -7239,6 +7252,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
+		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).
