@@ -4802,6 +4802,13 @@ type Config struct {
 	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
+	// PlayerBulletHelpsPick prices a chosen mode's player pick that the
+	// bullet helps (declared Beneficial, or "target player gains N life")
+	// by the help (player_bullets.go, #7451): at the bot, the life it
+	// gains; at another player, the same as a cost. Off (the baseline and
+	// the arena's `heuristic-playerbulletdamage`) such a pick is priced as
+	// damage at that player.
+	PlayerBulletHelpsPick bool
 	// PriceTapXHits prices Myr Battlesphere's "tap X untapped Myr you
 	// control" attack pick by the damage and power each tapped Myr adds,
 	// less the blocker it costs (tap_x_hit.go, #7365). Off (the baseline and
@@ -6140,6 +6147,8 @@ func DefaultConfig() Config {
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
+		// #7451: a modal bullet's helping player pick is priced as help.
+		PlayerBulletHelpsPick: true,
 		// #7365: Myr Battlesphere taps its Myr for the damage.
 		PriceTapXHits: true,
 		// judged36: a shockland's life buys only a spell that can be cast.
@@ -6884,6 +6893,7 @@ func BaselineConfig() Config {
 	c.ChargeCreatureSelfSacrifice = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
+	c.PlayerBulletHelpsPick = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
 	c.PriceKeepOneOfEach = false

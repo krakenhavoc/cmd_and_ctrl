@@ -3227,6 +3227,13 @@ const VariantClampTokenBody = "clamptokenbody"
 // ClampTokenBodyContestant is an arena name only.
 const ClampTokenBodyContestant = string(tiers.Heuristic) + "-" + VariantClampTokenBody
 
+// VariantPlayerBulletDamage is today's heuristic pricing a modal bullet's helping player pick as damage at that player, as before #7451
+// (Config.PlayerBulletHelpsPick false, #7451), seated as `heuristic-playerbulletdamage`.
+const VariantPlayerBulletDamage = "playerbulletdamage"
+
+// PlayerBulletDamageContestant is an arena name only.
+const PlayerBulletDamageContestant = string(tiers.Heuristic) + "-" + VariantPlayerBulletDamage
+
 // VariantTapXFlat prices Myr Battlesphere's tap-X pick flat, as before
 // #7365's Config.PriceTapXHits, seated as `heuristic-tapxflat`.
 const VariantTapXFlat = "tapxflat"
@@ -5409,6 +5416,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case ClampTokenBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTokenBody}, nil
+	case PlayerBulletDamageContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerBulletDamage}, nil
 	case TapXFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTapXFlat}, nil
 	case ShockPaysBlindContestant:
@@ -6426,6 +6435,8 @@ func knownVariant(v string) bool {
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
+		return true
+	case VariantPlayerBulletDamage:
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
@@ -8997,6 +9008,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantClampTokenBody:
 		h := heuristic.DefaultConfig()
 		h.ClampCapsTokens = false
+		opt.Heuristic = &h
+	case VariantPlayerBulletDamage:
+		h := heuristic.DefaultConfig()
+		h.PlayerBulletHelpsPick = false
 		opt.Heuristic = &h
 	case VariantTapXFlat:
 		h := heuristic.DefaultConfig()

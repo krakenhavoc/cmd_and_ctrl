@@ -40,7 +40,8 @@ func init() {
 				effects.TargetCreature("target creature"),
 				inscriptionOfAbundanceCounters),
 			effects.ModeDoing("Target player gains X life, where X is the greatest power among creatures they control.",
-				effects.TargetPlayer("target player"),
+				// #7451: the life helps the player it picks.
+				effects.Beneficial(effects.TargetPlayer("target player")),
 				inscriptionOfAbundanceLife),
 			effects.ModeDoing("Target creature you control fights target creature you don't control.",
 				effects.Clauses(
