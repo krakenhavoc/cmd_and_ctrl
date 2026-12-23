@@ -22,8 +22,8 @@ func init() {
 		Name:         "World Queller",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("World Queller — you may choose a card type; each player sacrifices a permanent of that type",
-				effects.OldB497WorldQuellerUpkeep),
+			effects.TriggerEdict(effects.AtYourUpkeep("World Queller — you may choose a card type; each player sacrifices a permanent of that type",
+				effects.OldB497WorldQuellerUpkeep)),
 		},
 	})
 }

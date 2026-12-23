@@ -3522,7 +3522,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   the bot prices a run to that resolution by the casts its mana pays for.
 - **An edict on a triggered row** ("each opponent sacrifices a
   creature") is wrapped in `TriggerEdict(...)`, which declares
-  `AnswerRemove`; a sweep on a triggered row (a saga chapter that
+  `AnswerRemove`. When it takes from one player the triggering event names
+  ("at the beginning of each player's upkeep, that player sacrifices ...",
+  "deals combat damage to a player, that player sacrifices ..."), wrap it in
+  `TriggerEdictOf(game.EdictEventActor, ...)` or
+  `TriggerEdictOf(game.EdictEventTarget, ...)`, so nobody else stops for it
+  (#7595). A sweep on a triggered row (a saga chapter that
   destroys all creatures) declares its `Sweep` as above. Smart autopass
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).

@@ -26,10 +26,10 @@ func init() {
 		Name:         "Unleash the Flux",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouEncounterThis("Unleash the Flux — each player sacrifices a nonland permanent, then you flip a coin; if you lose, repeat",
+			effects.TriggerEdict(effects.WhenYouEncounterThis("Unleash the Flux — each player sacrifices a nonland permanent, then you flip a coin; if you lose, repeat",
 				func(g *game.Game, item *game.StackItem) error {
 					return unleashTheFluxRound(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

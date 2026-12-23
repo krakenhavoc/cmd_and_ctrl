@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Monstrosity(effects.ManaCost("{5}{R}{R}"), 3)},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenBecomesMonstrous("Ember Swallower — each player sacrifices three lands", emberSwallowerEdict),
+			effects.TriggerEdict(effects.WhenBecomesMonstrous("Ember Swallower — each player sacrifices three lands", emberSwallowerEdict)),
 		},
 	})
 }

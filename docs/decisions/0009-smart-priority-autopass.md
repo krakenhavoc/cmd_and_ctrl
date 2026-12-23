@@ -824,6 +824,32 @@ Mardu edict, Witch of the Moors' and Winter's enters trigger as stops, and
 Barrensteppe Siege's Abzan counters and the seat's own Witch of the Moors as
 not.
 
+### Amendment of 2026-12-23: an edict on one player threatens only that player (#7595)
+
+**Status:** Accepted · 2026-12-23 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
+
+Braids, Cabal Minion's "at the beginning of each player's upkeep, that player
+sacrifices an artifact, creature, or land" and the rows like it (Smokestack,
+Ruthless Winnower, Sheoldred, Whispering One) declared no edict, so a held save
+matched nothing in the seat's own upkeep. They now declare `remove`, as #3882's
+edicts do. `remove` alone would also stop every other player, so a triggered row
+may declare beside it which player its event names (`Purpose.EdictPlayer`, set
+by `effects.TriggerEdictOf`): the event's `Actor` (a step's player, a caster, a
+searcher) or its `Target` (the player dealt the damage). `abilityReaches` then
+reads the edict as reaching that player alone. A row that names nobody, and an
+item with no triggering event, reach everyone as before.
+
+An edict is still not read by class: Molder Slug stops a player with no
+artifact, and Smokestack one it owes no soot counter, a stop over a missed
+window (decision 3). A punisher ("loses 3 life unless that player sacrifices
+..."), an optional sacrifice and a villainous choice are not declared, since the
+player may keep everything. `EdictPlayer` is catalog data, not on the wire, and
+the bot prices none of it. `upkeep_edict_test.go` (internal/legal) pins the two
+upkeeps, and `TestEdictTriggerRowsDeclareTheEdict` (internal/decks) holds every
+untargeted row whose label reads as an edict to a declaration or a named
+exception (Pharika's Spawn, above; The Five Stages of Grief, whose undeclared
+targeted chapters the bot would then read as the removal).
+
 ### Amendment of 2026-11-02: an ability is read where the engine keeps it (#4779)
 
 **Status:** Accepted · 2026-11-02 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots

@@ -25,14 +25,14 @@ func init() {
 		Name:         "Goblin Assassin",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerEdict(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return true
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Goblin"))
 			}, "Goblin Assassin — each player flips a coin; each player whose coin comes up tails sacrifices a creature",
-				effects.OldD033EachPlayerFlips),
+				effects.OldD033EachPlayerFlips)),
 		},
 	})
 }
