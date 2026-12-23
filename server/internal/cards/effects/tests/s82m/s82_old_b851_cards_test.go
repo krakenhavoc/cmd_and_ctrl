@@ -448,3 +448,59 @@ func TestS82OldB851GameOfChaosMovesDoublingStakesAndAsksTheRightPlayer(t *testin
 		t.Errorf("coverage: two-flip chain %v, a win %v, a loss %v", reachedTwo, reachedWin, reachedLoss)
 	}
 }
+
+// #7369: two players who both always flip again never wrap a life total.
+// The stakes saturate at game.MaxCount rather than shifting past an int's
+// width (seed 90302 reached 2^61), so the two totals still sum to what they
+// started at and each moves by at most MaxCount a flip. Every "flip again?"
+// marks declining as how the chain ends, the hint a bot reads.
+func TestS82OldB851GameOfChaosStakesSaturateAndTheQuestionEndsTheLoop(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	sum := me.Life + opp.Life
+	effectstest.CastCatalogSpell(t, g, "Game of Chaos", "Sorcery", o851Chaos, effectstest.PlayerRefs(opp.ID))
+	effectstest.PassPriorityAroundTable(t, g)
+	const chain = 70
+	flips := 0
+	for ; flips < chain; flips++ {
+		call := effectstest.LatestChoiceOfKind(g, game.PendingChoiceCoinCall)
+		if call == nil {
+			t.Fatalf("flip %d: no coin to call", flips+1)
+		}
+		before := me.Life
+		if err := g.ResolveCoinCall(call.ID, me.ID, "heads"); err != nil {
+			t.Fatal(err)
+		}
+		moved := me.Life - before
+		if moved < 0 {
+			moved = -moved
+		}
+		want := game.MaxCount
+		if flips < 30 {
+			want = 1 << flips
+		}
+		if moved != want {
+			t.Fatalf("flip %d moved %d life, want %d", flips+1, moved, want)
+		}
+		if me.Life+opp.Life != sum {
+			t.Fatalf("flip %d: life %d/%d no longer sums to %d (wrapped)", flips+1, me.Life, opp.Life, sum)
+		}
+		var q *game.PendingChoice
+		for _, p := range []*game.Player{me, opp} {
+			if c := effectstest.LatestConfirmFor(g, p.ID); c != nil {
+				q = c
+				if !c.DeclineEndsLoop {
+					t.Fatalf("flip %d: \"flip again?\" does not mark declining as the loop's end", flips+1)
+				}
+				effectstest.AnswerMayChoice(t, g, p.ID, flips+1 < chain)
+			}
+		}
+		if q == nil {
+			t.Fatalf("flip %d: nobody was asked whether to flip again", flips+1)
+		}
+	}
+	if effectstest.LatestChoiceOfKind(g, game.PendingChoiceCoinCall) != nil {
+		t.Error("a coin is still waiting after the last \"stop\"")
+	}
+}

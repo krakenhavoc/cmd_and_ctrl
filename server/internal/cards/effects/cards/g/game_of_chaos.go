@@ -27,6 +27,12 @@ import (
 // resolves (CR 608.2b): a target that is gone makes the spell do nothing, and
 // once the chain has started it carries on with the player it began with.
 //
+// The stakes double without bound in print; here they saturate at
+// game.MaxCount (2^30) from the thirty-first flip on, so a long chain cannot
+// shift past an int's width and wrap a life total (#7369). Every "flip again?"
+// is marked DeclineEndsLoop: both answers stay legal, and the hint is what lets
+// two bots that would otherwise take every offer end the chain.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -49,11 +55,20 @@ func gameOfChaosFlip(g *game.Game, item *game.StackItem, flips int) {
 	g.FlipCoinForEffect(game.CoinFlipSpec{
 		Flipper:  item.Controller,
 		Source:   item.SourceCardID,
-		Question: "Game of Chaos — call the coin flip (" + strconv.Itoa(1<<flips) + " life at stake)",
+		Question: "Game of Chaos — call the coin flip (" + strconv.Itoa(gameOfChaosStakes(flips)) + " life at stake)",
 		Wins:     flips,
 		ThenKey:  gameOfChaosFlipped,
 		Asked:    game.NewAskedItem(item),
 	})
+}
+
+// gameOfChaosStakes is the life at stake on a flip after `flips` flips: 2 to
+// that power, saturating at game.MaxCount so the shift never wraps (#7369).
+func gameOfChaosStakes(flips int) int {
+	if flips >= 30 {
+		return game.MaxCount
+	}
+	return 1 << flips
 }
 
 // gameOfChaosOpponent is the spell's targeted opponent, read from its
@@ -74,7 +89,7 @@ var gameOfChaosFlipped game.CoinFlipThen
 
 func init() {
 	gameOfChaosFlipped = effects.CoinFlipThen("coin-flip/s82-old-b851-game-of-chaos-flip", func(ctx *effects.Context, r game.CoinFlipped) error {
-		stakes := 1 << r.Wins
+		stakes := gameOfChaosStakes(r.Wins)
 		me := ctx.Controller()
 		opp := gameOfChaosOpponent(ctx.Item)
 		src := ctx.Source()
@@ -96,11 +111,13 @@ func init() {
 		}
 		return effects.MayChoice{
 			Player:   decider,
-			Question: "Game of Chaos — flip again? (" + strconv.Itoa(stakes*2) + " life at stake)",
+			Question: "Game of Chaos — flip again? (" + strconv.Itoa(gameOfChaosStakes(r.Wins+1)) + " life at stake)",
 			YesLabel: "Flip again",
 			NoLabel:  "Stop flipping",
-			Then:     gameOfChaosAgain,
-			Word:     strconv.Itoa(r.Wins + 1),
+			// #7369: two seats that take every offer flip forever.
+			DeclineEndsLoop: true,
+			Then:            gameOfChaosAgain,
+			Word:            strconv.Itoa(r.Wins + 1),
 		}.Apply(ctx)
 	})
 }
