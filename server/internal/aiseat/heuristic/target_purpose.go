@@ -226,9 +226,8 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	v += p.attackerRemovalSave(st, targets, entryOf, source)
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
-	dv, refuse := p.killDrainCost(st, targets, func(t targetRef, c *protocol.CardView) bool {
-		return entryKills(entryOf(t), c, source)
-	})
+	killed := p.killedPicks(st, targets, entryOf, source)
+	dv, refuse := p.killDrainCost(st, killed)
 	if refuse {
 		return v + suicideValue, true
 	}
@@ -240,9 +239,7 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	}
 	dv += gv
 	// #6917 (victim_dies.go): and what the kills' own deaths make.
-	v -= p.victimDiesValue(st, targets, func(t targetRef, c *protocol.CardView) bool {
-		return entryKills(entryOf(t), c, source)
-	})
+	v -= p.victimDiesValue(st, killed)
 	return v - dv, priced
 }
 

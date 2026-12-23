@@ -13,7 +13,9 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestats"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
@@ -94,8 +96,12 @@ func (l *Lobby) statsWorker() {
 		l.statsQueue[0] = statsJob{}
 		l.statsQueue = l.statsQueue[1:]
 		l.statsMu.Unlock()
-		job.run()
-		l.statsWG.Done()
+		func() {
+			defer l.statsWG.Done()
+			// The game is over: a record that cannot be computed is
+			// lost, and its table is not charged for it (ADR 0244).
+			contain.Do(nil, metrics.PanicLobby, job.run, "game_id", job.id)
+		}()
 	}
 }
 

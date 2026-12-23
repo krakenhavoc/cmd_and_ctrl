@@ -9,6 +9,8 @@ import {
   REMOVED_NOTICE,
   removedNotice,
   SEAT_REMOVED_MESSAGE,
+  TABLE_ERROR_MESSAGE,
+  TABLE_ERROR_NOTICE,
 } from "./session";
 import {
   PROTOCOL_VERSION,
@@ -564,6 +566,8 @@ export class GameClient {
         // #2785: the host removed this seat. Say so, rather than leave a
         // "disconnected" banner offering a reconnect that would be refused.
         if (ev.reason === SEAT_REMOVED_MESSAGE) removedNotice.set(REMOVED_NOTICE);
+        // ADR 0244: the server closed this table after an error on it.
+        if (ev.reason === TABLE_ERROR_MESSAGE) removedNotice.set(TABLE_ERROR_NOTICE);
         this.append(
           "info",
           `socket closed by server (${ev.code}${ev.reason ? `: ${ev.reason}` : ""})`,
@@ -572,7 +576,9 @@ export class GameClient {
         // #5082: archiving a table closes its sockets with this same
         // 1000 as deleting one does. Ask which it was, so a closed table
         // says so instead of offering a Reconnect that would be refused.
-        if (ev.reason !== SEAT_REMOVED_MESSAGE) this.checkTableClosed();
+        if (ev.reason !== SEAT_REMOVED_MESSAGE && ev.reason !== TABLE_ERROR_MESSAGE) {
+          this.checkTableClosed();
+        }
         return;
       }
       this.append("info", `socket closed (${ev.code}${ev.reason ? `: ${ev.reason}` : ""})`);

@@ -386,17 +386,7 @@ func closedWordVocabulary(v string) bool {
 //
 // Caller must NOT hold g.mu.
 func (g *Game) SearchWordOptions(choiceID, player uuid.UUID, q string, limit int) ([]string, error) {
-	g.mu.RLock()
-	var open *PendingChoice
-	for _, c := range g.PendingChoices {
-		if c != nil && c.ID == choiceID && c.Kind == PendingChoiceWord && c.Chooser == player &&
-			(closedWordVocabulary(c.WordVocabulary) || c.WordVocabulary == WordVocabularyCardFacts) {
-			cp := *c
-			open = &cp
-			break
-		}
-	}
-	g.mu.RUnlock()
+	open := g.openWordPick(choiceID, player)
 	if open == nil {
 		return nil, ErrNotAWordPick
 	}
@@ -583,4 +573,19 @@ func TextHasWord(text, word string) bool {
 // Marvels, Tainted Monkey.
 func RulesTextHasWord(c *Card, word string) bool {
 	return TextHasWord(RulesTextOf(c), word)
+}
+
+// openWordPick is a copy of player's open word pick choiceID, when its
+// vocabulary is one a search may read, or nil.
+func (g *Game) openWordPick(choiceID, player uuid.UUID) *PendingChoice {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	for _, c := range g.PendingChoices {
+		if c != nil && c.ID == choiceID && c.Kind == PendingChoiceWord && c.Chooser == player &&
+			(closedWordVocabulary(c.WordVocabulary) || c.WordVocabulary == WordVocabularyCardFacts) {
+			cp := *c
+			return &cp
+		}
+	}
+	return nil
 }

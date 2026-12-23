@@ -94,6 +94,7 @@ cmd_and_ctrl/
 │   │   ├── accountdelete/ # self-serve account deletion (ADR 0149, migration 0015): one SQL transaction, the tombstone, and Inventory — every column with its deletion treatment, held to the live schema by a test
 │   │   ├── snapshotscrub/ # the scrubber behind cmd/snapshotscrub: generic-JSON rewrite, refuses snowflakes and emails (#522)
 │   │   ├── capacity/    # the server's caps and their defaults: weighted table load, WebSocket connections, creation rates; policy and arithmetic only, the lobby and hub enforce them (ADR 0148)
+│   │   ├── contain/     # recovering a panic, loudly: the switch only main.go turns on, the log line and the metric; the room, lobby and bot runner decide what becomes of the table (ADR 0244)
 │   │   ├── metrics/     # Prometheus metrics on our own registry, served on a loopback-only listener; route-pattern HTTP labels, closed label sets guarded by a test (ADR 0123)
 │   │   │   └── metricstest/ # test helper: a metric family's summed value for before/after deltas, and the names a set of collectors can report
 │   │   ├── docsguard/   # tests only: ADR numbering, the size of AGENTS.md, the CI shard list and other docs/ guards

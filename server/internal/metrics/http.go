@@ -113,6 +113,9 @@ func InstrumentHTTP(next http.Handler, untimed ...string) http.Handler {
 				httpSeconds.WithLabelValues(route).Observe(time.Since(start).Seconds())
 			}
 			if p != nil {
+				if p != http.ErrAbortHandler {
+					PanicRecovered(PanicHTTP)
+				}
 				panic(p)
 			}
 		}()

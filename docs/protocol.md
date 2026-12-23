@@ -2678,7 +2678,7 @@ the rewind case above real behaviour to describe.
 
 | Code | Sender | Meaning | Client behaviour |
 |---|---|---|---|
-| 1000 (normal closure) | `hub.EvictGame` ("game deleted"), a session revocation ("session revoked" — [ADR 0051](decisions/0051-user-database.md) decision 6), or `hub.EvictSeat` / `hub.EvictSpectator` ("removed from table" — the host, creator or admin removed this seat from an unstarted table, #2785, or an admin removed it from a started game, #3093, or the host, creator or an admin removed a spectator in any state, #3113; the client shows "You were removed from this table" and the redial would be refused) | The game is gone, or this credential no longer works. Nothing on the other end of a redial. | **Terminal.** `isTerminalClose` (`client/src/lib/ws.ts`) is true only for 1000. The client stops and renders an ended state; the backoff ladder never starts. |
+| 1000 (normal closure) | `hub.EvictGame` ("game deleted"), a session revocation ("session revoked" — [ADR 0051](decisions/0051-user-database.md) decision 6), `hub.EvictAfterPanic` ("table closed after a server error" — [ADR 0244](decisions/0244-a-panic-costs-one-table.md); the table is saved), or `hub.EvictSeat` / `hub.EvictSpectator` ("removed from table" — the host, creator or admin removed this seat from an unstarted table, #2785, or an admin removed it from a started game, #3093, or the host, creator or an admin removed a spectator in any state, #3113; the client shows "You were removed from this table" and the redial would be refused) | The game is gone, or this credential no longer works. Nothing on the other end of a redial. | **Terminal.** `isTerminalClose` (`client/src/lib/ws.ts`) is true only for 1000. The client stops and renders an ended state; the backoff ladder never starts. |
 | 1001 (going away) | `hub.Shutdown`, on every `systemctl restart` | The process is restarting. [ADR 0041](decisions/0041-game-persistence.md) persists and restores the room across it — the game is emphatically not gone. | **Reconnect.** Joins the same ladder as 1006. |
 | 1006 (abnormal closure) | the browser, for any closure with no close frame — a network blip, a crash, or (from the browser's point of view) a rejected upgrade | Unknown cause; may or may not resolve itself. | **Reconnect.** |
 | 1013 (try again later) | `Hub.ServeWS`, for a newcomer with no seat when the server is at its `CMDCTRL_MAX_WS_CONNECTIONS` cap ([ADR 0148](decisions/0148-capacity-limits-for-a-public-launch.md)), after one `error` frame with `code: "server_full"` | The server is full right now. A seated player and an admin are never refused, so a table mid-game is not affected. | **Reconnect** on the ordinary ladder; the connection banner says "The server is full right now" (`lib/serverFull.ts`) until a snapshot arrives. |
@@ -4611,6 +4611,15 @@ card, for every seat, with its `ability_rows`
 sent the purpose of a card that casts from there): a graveyard is public,
 and a seat choosing what Sun Titan returns or what Diluvian Primordial
 casts reads what each card does. Additive.
+
+The options of a prompt that looks at library cards (`choose_cards` and
+its sibling picks: Dragonlord Ojutai's "put one of them into your hand", a
+hideaway) carry `purpose` and `ability_rows`, as a hand card does
+([#7411](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7411)); a
+library search's options have carried `purpose` since #6634. The library
+zone itself carries neither. The options are redacted as before: a viewer
+who does not know a card is not sent it. A pick over any other zone is
+unchanged, because that zone's own card says it. Additive.
 
 ```json
 "purpose": {

@@ -3504,8 +3504,7 @@ func (g *Game) WithWriteLock(fn func()) {
 // package (which would be a circular import, since protocol views are
 // built from game types).
 func (g *Game) ReadSnapshot(fn func()) {
-	g.mu.RLock()
-	g.freshenUnderReadLock()
+	g.rlockFresh()
 	defer g.mu.RUnlock()
 	fn()
 }
@@ -3518,8 +3517,7 @@ func (g *Game) ReadSnapshot(fn func()) {
 // built at one is the projection of the other — except for a clause
 // that reads the wall clock itself, which ViewTimeDependentLocked names.
 func (g *Game) ReadSnapshotGen(fn func(gen uint64)) {
-	g.mu.RLock()
-	g.freshenUnderReadLock()
+	g.rlockFresh()
 	defer g.mu.RUnlock()
 	fn(g.mu.gen.Load())
 }
@@ -3550,17 +3548,37 @@ func (g *Game) ViewTimeDependentLocked() bool {
 	return len(g.WallTimers) > 0
 }
 
-// freshenUnderReadLock brings the layers, the library-top watch and the
-// calendar hour current for a caller holding the read lock, which it
-// holds again on return: ReadSnapshot's loop, below.
-func (g *Game) freshenUnderReadLock() {
-	for g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() || g.calendarHourMovedLocked() {
+// rlockFresh takes the read lock with the layers, the library-top watch
+// and the calendar hour current: ReadSnapshot's loop, above. The caller
+// unlocks. A panic in here (a layer pass runs card code) leaves no lock
+// held (#7507): one that did would hang every later reader of this
+// table, and the lobby with it, which is worse than the panic.
+func (g *Game) rlockFresh() {
+	g.mu.RLock()
+	held := true
+	defer func() {
+		if held {
+			g.mu.RUnlock()
+		}
+	}()
+	for g.staleUnderReadLock() {
+		held = false
 		g.mu.RUnlock()
-		g.mu.Lock()
-		g.RecomputeLayersIfStaleLocked()
-		g.mu.Unlock()
+		g.recomputeLayersIfStale()
 		g.mu.RLock()
+		held = true
 	}
+	held = false // the caller's to release now
+}
+
+func (g *Game) staleUnderReadLock() bool {
+	return g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() || g.calendarHourMovedLocked()
+}
+
+func (g *Game) recomputeLayersIfStale() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.RecomputeLayersIfStaleLocked()
 }
 
 // Snapshot returns a shallow copy of the top-level game state suitable
