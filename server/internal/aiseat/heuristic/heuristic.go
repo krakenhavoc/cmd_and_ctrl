@@ -5063,6 +5063,13 @@ type Config struct {
 	// every answer is unrecognised and "choose nothing" destroys the bot's
 	// whole board. On in DefaultConfig; off in BaselineConfig.
 	DestroyRestKeepsBest bool
+	// PriceLegendKeep prices the legend rule's "keep one" prompt
+	// (CR 704.5j) by what the permanents that go are worth at
+	// sacrificeLoss, so the card stays over its token and an untapped
+	// copy over a tapped one (legend_keep.go, #7594). Off, the arena's
+	// `heuristic-without:PriceLegendKeep`, the first listed is kept, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceLegendKeep bool
 	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
 	// open deficit) at fundingRockPrice inside a turn-plan set whose
 	// other members spend its mana this turn (plan_rock_funds.go,
@@ -6359,6 +6366,8 @@ func DefaultConfig() Config {
 		PriceClashKeep: true,
 		// data51: Duneblast keeps the bot's best creature.
 		DestroyRestKeepsBest: true,
+		// #7594: the legend rule keeps the one worth the most.
+		PriceLegendKeep: true,
 		// #7484: a late rock whose mana pays this turn's other cast.
 		PlanRockFundsSet: true,
 		// judged47: a race sends an attacker that forces a block it survives.
@@ -7107,6 +7116,7 @@ func BaselineConfig() Config {
 	c.SpecialYieldsToRamp = false
 	c.PriceClashKeep = false
 	c.DestroyRestKeepsBest = false
+	c.PriceLegendKeep = false
 	c.PlanRockFundsSet = false
 	c.RaceSendsForcingExtras = false
 	return c

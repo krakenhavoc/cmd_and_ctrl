@@ -247,6 +247,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+	case choiceLegendRule:
+		// data55: the legend rule's keep (legend_keep.go).
+		if p.cfg.PriceLegendKeep {
+			if v, ok := st.legendKeepValue(p.cfg, ch, cp.Target); ok {
+				return v, "legend rule: keep the one worth the most"
+			}
+		}
 	case choiceRetarget:
 		// #6764: Deflecting Swat's new target (redirect_choices.go).
 		if v, why, ok := st.retargetValue(p.cfg, ch, cp.Targets); ok {
