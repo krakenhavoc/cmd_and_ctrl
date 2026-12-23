@@ -3517,8 +3517,13 @@ the board alone (`ProducedReadsBoard`, the Tron lands today).
 
 A land the bot gives up is priced by the colours it makes as well as its
 mana, with `Config.LandGiveUpColors` (on, `land_give_up.go`, #7258). That
-covers a sacrifice for a payoff (Yuma, Proud Protector's draw) and a pick
-among its own permanents (Annihilator, a karoo's return). Each colour the
+covers a sacrifice for a payoff (Yuma, Proud Protector's draw), a pick
+among its own permanents (Annihilator, a karoo's return) and, since #7496,
+a sacrifice an effect asks for (`sacrifice_choice`, and an edict's
+`choose_cards` pick): Custody Battle's "sacrifice a land", Fade Away's
+"sacrifice a permanent". Before #7496 those priced every land alike, and in
+data52's seed 7560102 A the bot gave up Brushland, its one green source,
+over two Plains with Prosperous Innkeeper {G} in hand. Each colour the
 land makes is worth `LandColorNeed / sources` when the hand or a
 commander asks for it (the sources include the land itself and the lands
 in hand, as `searchColorFit` counts them), or `landColorUnneeded` when

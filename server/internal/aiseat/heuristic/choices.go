@@ -512,6 +512,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// #3615: what giving it up for good costs
 				// (sacrifice_loss.go).
 				v -= st.sacrificeLoss(p.cfg, c)
+				// #7496: and a land's colours, as a karoo's return
+				// prices them (land_give_up.go).
+				v -= p.landGiveUpColors(st, c)
 			}
 		}
 		// #7401: what an engine makes goes with it (sacrifice_engine.go).
@@ -736,7 +739,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			var v float64
 			for _, id := range cp.CardIDs {
 				if c := lookup(id); c != nil {
-					v -= st.sacrificeLoss(p.cfg, c)
+					v -= st.sacrificeLoss(p.cfg, c) + p.landGiveUpColors(st, c)
 				}
 			}
 			// #7498: and what it gives the creatures that stay

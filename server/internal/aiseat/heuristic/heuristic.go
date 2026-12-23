@@ -1351,7 +1351,8 @@ type Config struct {
 	ReadComputedMana bool
 	// LandGiveUpColors (#7258, land_give_up.go) prices a land the bot
 	// gives up (a sacrifice for a payoff such as Yuma's draw, an
-	// Annihilator or karoo pick among its own permanents) by the colours
+	// Annihilator or karoo pick among its own permanents, and since #7496
+	// an effect's sacrifice_choice such as Custody Battle's) by the colours
 	// it makes as well: the last source of a colour the hand or
 	// commander needs is kept, a redundant basic goes. Off (the baseline
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
