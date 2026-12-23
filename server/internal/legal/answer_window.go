@@ -189,9 +189,13 @@ type answerWindow struct {
 	// a move that targets the stack answers it.
 	oppItem bool
 	// combatStep is set in declare attackers, declare blockers and the
-	// first-strike damage step: where owner answer 4's attacking or
-	// blocking creature can still be saved.
+	// first-strike damage step: where owner answer 4's blocking creature
+	// can still be saved, and more power on a fighting creature counts.
 	combatStep bool
+	// ownBlocked holds the seat's blocked attackers in the declare
+	// blockers and first-strike damage steps: owner answer 4's attacking
+	// creature waits for the block (#7300).
+	ownBlocked map[uuid.UUID]bool
 	// targetedByOpp holds every card an opponent's item on the stack
 	// targets: owner answer 4's threatened creature.
 	targetedByOpp map[uuid.UUID]bool
@@ -707,6 +711,10 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 				attacking = true
 				if g.BlockedAttackerForEffect(c.InstanceID) {
 					blocked = true
+					if w.ownBlocked == nil {
+						w.ownBlocked = map[uuid.UUID]bool{}
+					}
+					w.ownBlocked[c.InstanceID] = true
 				} else if g.UnblockedAttackerForEffect(c.InstanceID) {
 					w.ownUnblocked = true
 				}
@@ -1007,7 +1015,11 @@ func (w *answerWindow) verdictMatching(matched, answers game.Answers, targetsSta
 
 // selfSacrificeMatches is owner answer 4 (ADR 0142): the creature a
 // "Sacrifice this creature: …" move gives up is a target of an
-// opponent's item, or is attacking or blocking where combat counts.
+// opponent's item, is blocking where combat counts, or is attacking and
+// blocked. An attacker nobody has blocked is dealt no combat damage (CR
+// 510.1b), so before blocks and once unblocked it has nothing to be saved
+// from (#7300, the owner's decision of 2026-12-22), as #7111 and #7261
+// read the saving kinds.
 func (w *answerWindow) selfSacrificeMatches(self *game.Card) bool {
 	if self == nil {
 		return false
@@ -1015,7 +1027,7 @@ func (w *answerWindow) selfSacrificeMatches(self *game.Card) bool {
 	if w.targetedByOpp[self.InstanceID] {
 		return true
 	}
-	return w.combatStep && (self.AttackingTarget != uuid.Nil || self.BlockingTarget != uuid.Nil)
+	return w.ownBlocked[self.InstanceID] || (w.combatStep && self.BlockingTarget != uuid.Nil)
 }
 
 // selfSacrificed is owner answer 4's creature for a move: its source,

@@ -893,9 +893,11 @@ func TestAnswersNowDeclaredTargetedRow(t *testing.T) {
 
 // TestAnswersNowSelfSacrifice is ADR 0142 owner answer 4 as a match:
 // Ranger-Captain of Eos, which declares restrict, matches at any step
-// while an opponent's item targets it, and while it attacks or blocks
-// where combat counts. An opponent's ability is used where Swords to
-// Plowshares, a spell, would match restrict anyway.
+// while an opponent's item targets it, while it blocks, and while it is
+// attacking and blocked (#7300,
+// answer_window_self_sacrifice_attacker_test.go). An opponent's ability
+// is used where Swords to Plowshares, a spell, would match restrict
+// anyway.
 func TestAnswersNowSelfSacrifice(t *testing.T) {
 	rc := game.Card{Name: "Ranger-Captain of Eos", TypeLine: "Creature — Human Soldier Ranger", OracleID: oracleRangerCaptainAW, ManaCost: "{1}{W}{W}", Power: 3, Toughness: 3}
 	swords := game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW}
@@ -927,11 +929,11 @@ func TestAnswersNowSelfSacrifice(t *testing.T) {
 			wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), "Ranger-Captain", captain, legal.KindActivate, verdict(false))
 		})
 	}
-	t.Run("attacking", func(t *testing.T) {
+	t.Run("attacking, before blocks", func(t *testing.T) {
 		b := newKindBoard(t, 0, false)
 		captain := battlefieldCard(b.g, b.seat, rc)
 		b.attack(t, captain, b.other.ID)
-		wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), "Ranger-Captain", captain, legal.KindActivate, verdict(true))
+		wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), "Ranger-Captain", captain, legal.KindActivate, verdict(false))
 	})
 	t.Run("blocking", func(t *testing.T) {
 		b := newKindBoard(t, 1, false)

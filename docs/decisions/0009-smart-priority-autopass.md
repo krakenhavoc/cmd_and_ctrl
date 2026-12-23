@@ -1230,7 +1230,8 @@ owner answer 3):
 
 **Owner answer 4 is a match.** A "Sacrifice this creature: …" move matches
 while its creature is a target of an opponent's item, or is attacking or
-blocking, whatever the row declares (ADR 0142 owner answer 4). So
+blocking, whatever the row declares (ADR 0142 owner answer 4; since #7300 an
+attacker only once it is blocked). So
 Ranger-Captain still stops you when it is the one being removed.
 
 ### The rules basis
@@ -2265,6 +2266,31 @@ already declared. Every other `combat_grant` row is unchanged.
 **Tests.** `TestAnswersNowForcedAttackMatchesAnOpponentsBeginningOfCombat`
 and `TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat`
 (internal/legal) fail without the change. Server-side only.
+
+### Amendment of 2026-12-22 (#7300): a creature that sacrifices itself waits for a block
+
+**Problem.** ADR 0142's owner answer 4 matched a "Sacrifice this
+creature: …" row whenever its creature was attacking, in every combat
+step. The saving kinds stopped doing that before blocks (#7111, #7166)
+and on the viewer's own unblocked attacker (#7261). In passaudit10's 125
+games the old rule held 74 idle stops: 65 for Selfless Spirit, 6 for Spore
+Frog and 3 for Ranger-Captain of Eos.
+
+**The rule (owner decision, 2026-12-22).** The row matches on the viewer's
+own attacker only once that attacker is blocked, in the declare blockers
+and first-strike damage steps. Each attacker is read on its own: another
+attacker's block does not count. Unchanged: a blocking creature, and a
+creature an opponent's item targets, in any step. What the row declares
+still matches as it did, so Selfless Spirit's `survive` stops the viewer
+when another of their creatures is blocked.
+
+**Given up.** The stop to use such a row for its other effect while its
+creature attacks unhindered (Ranger-Captain's "can't cast noncreature
+spells" before blocks). A pinned step still stops there.
+
+**Tests.** `TestAnswersNowSelfSacrificeWaitsForABlock` (internal/legal)
+fails without the change, and `TestAnswersNowSelfSacrifice`'s attacking
+case is turned round. Server-side only. The audit was not replayed.
 
 ### Amendment of 2026-12-22 (#7194): firebreathing matches only while its own creature fights
 
