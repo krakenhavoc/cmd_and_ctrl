@@ -16314,3 +16314,24 @@ that costs a card).
 
 No suite position changes. The games cannot tell it from noise. It is
 kept because it removes a clearly wrong keep.
+
+### A draw-step tax against the main phase it costs (#7501)
+
+`Config.TaxReadsMainPhase` (`tax_main_phase.go`): Smothering Tithe's {2}
+in the bot's draw step is weighed against the casts its main phase would
+make, priced as casts (`valueOf`, `bestSet`), with the land drop and
+Carpet of Flowers' mana added after the tax. `judged-b0b81a40-684-s1`
+(seed 7565904, round 4, copied from `feat/bot-r11-judged47-1`) passes: it
+declined for a Seize the Spoils the {2} did not cost, then cast nothing.
+A first version also weighed the commander, and paid in
+`judged-48b4d713-2202-s1` and `judged-a4c9ed68-1393-s2`, where the
+commander stood in for the hand's cast; it is left out, as before.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-taxflat` on two tables with four Smothering Tithe decks (esper-control, simic-ramp, mono-red-aggro, mono-black-aristocrats; orzhov-aristocrats, boros-voltron, mono-green-stompy, mono-white-weenie), both seatings, lockstep | 7571000–7571005 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| `boteval strength --tables precon --seeds 4` against the pin | 7572000–7572003 | 48 | as in #7480's section above |
+
+No other suite position changes. No built-in deck holds Carpet of
+Flowers, and the games cannot tell the change from noise. It is kept
+because it removes a clearly wrong decision.

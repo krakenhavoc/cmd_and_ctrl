@@ -3378,6 +3378,14 @@ type Config struct {
 	// tax it could pay was paid. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-notaxbeforemain`.
 	PriceTaxBeforeMain bool
+	// TaxReadsMainPhase weighs that tax against the main phase as it
+	// will be (tax_main_phase.go, #7501): Carpet of Flowers' mana counts,
+	// and a card is credited at what its cast is worth, in the best set
+	// the turn plan's search finds. Off, every card the mana cast counted
+	// at its card price, and a Tithe was declined for a Seize the Spoils
+	// the bot then did not cast. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-taxflat`.
+	TaxReadsMainPhase bool
 	// PriceGifts charges a cast that promises a gift (CR 702.174) what
 	// the gift gives its recipient, so the bot promises one only when
 	// the promise buys more, and gives it to the opponent it helps least
@@ -5531,6 +5539,8 @@ func DefaultConfig() Config {
 		ScryBySources: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
+		// #7501: against the casts the main phase makes, with its mana.
+		TaxReadsMainPhase: true,
 		// #3615: a promised gift costs what it gives, and goes to the
 		// opponent it helps least.
 		PriceGifts: true,
@@ -6654,6 +6664,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
 	c.PriceTaxBeforeMain = false
+	c.TaxReadsMainPhase = false
 	c.PriceGifts = false
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false

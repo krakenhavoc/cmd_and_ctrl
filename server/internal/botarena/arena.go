@@ -1193,6 +1193,15 @@ const VariantNoTaxBeforeMain = "notaxbeforemain"
 // NoTaxBeforeMainContestant is an arena name only.
 const NoTaxBeforeMainContestant = string(tiers.Heuristic) + "-" + VariantNoTaxBeforeMain
 
+// VariantTaxFlat is today's heuristic weighing an opponent's tax in its
+// own draw step against every card its mana casts, at the card's price,
+// without its main phase's trigger mana, as before #7501
+// (Config.TaxReadsMainPhase false), seated as `heuristic-taxflat`.
+const VariantTaxFlat = "taxflat"
+
+// TaxFlatContestant is an arena name only.
+const TaxFlatContestant = string(tiers.Heuristic) + "-" + VariantTaxFlat
+
 // VariantNoLifeLethal prices an opposing commander whose combat power
 // reaches the bot's life total at #2679's cap, as before #6771
 // (Config.LethalHitByLife false), seated as `heuristic-nolifelethal`.
@@ -4871,6 +4880,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardSources}, nil
 	case NoTaxBeforeMainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxBeforeMain}, nil
+	case TaxFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTaxFlat}, nil
 	case NoLifeLethalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeLethal}, nil
 	case NoSwingLethalContestant:
@@ -5948,6 +5959,8 @@ func knownVariant(v string) bool {
 	case VariantNoDrawPunishers, VariantNoSacrificePunishers:
 		return true
 	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax, VariantNoSwingLethal:
+		return true
+	case VariantTaxFlat:
 		return true
 	case VariantNoChoicePicks:
 		return true
@@ -7298,6 +7311,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoTaxBeforeMain:
 		h := heuristic.DefaultConfig()
 		h.PriceTaxBeforeMain = false
+		opt.Heuristic = &h
+	case VariantTaxFlat:
+		h := heuristic.DefaultConfig()
+		h.TaxReadsMainPhase = false
 		opt.Heuristic = &h
 	case VariantNoLifeLethal:
 		h := heuristic.DefaultConfig()
