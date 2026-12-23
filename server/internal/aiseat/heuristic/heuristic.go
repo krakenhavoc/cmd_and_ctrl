@@ -4766,6 +4766,13 @@ type Config struct {
 	// keeps the flat activation price, and Kiora's Follower untapped an
 	// untapped Chasm Skulker over cracking a Clue.
 	IdleUntapPicks bool
+	// PickCountsTargetsPermanents sends a "target opponent" pick whose X
+	// is "the number of <subtype>s target opponent controls" to the
+	// opponent with the most of them (counted_pick.go, #3615 judged41):
+	// Carpet of Flowers at the seat with the Islands. Off (the baseline
+	// and the arena's `heuristic-countpickflat`) the pick keeps the
+	// ordinary target price.
+	PickCountsTargetsPermanents bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5962,6 +5969,8 @@ func DefaultConfig() Config {
 		ZeroXDamageIsEmpty: true,
 		// judged39: an untap of an untapped permanent nets nothing.
 		IdleUntapPicks: true,
+		// judged41: Carpet of Flowers at the seat with the Islands.
+		PickCountsTargetsPermanents: true,
 	}
 }
 
@@ -6663,6 +6672,7 @@ func BaselineConfig() Config {
 	c.RaceSendsFreeExtras = false
 	c.ZeroXDamageIsEmpty = false
 	c.IdleUntapPicks = false
+	c.PickCountsTargetsPermanents = false
 	return c
 }
 

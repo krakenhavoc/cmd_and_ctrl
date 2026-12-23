@@ -3161,6 +3161,13 @@ const VariantUntapUntapped = "untapuntapped"
 // UntapUntappedContestant is an arena name only.
 const UntapUntappedContestant = string(tiers.Heuristic) + "-" + VariantUntapUntapped
 
+// VariantCountPickFlat is today's heuristic pricing a "target opponent" pick whose X counts what that opponent controls at the ordinary target price, as
+// before #3615 judged41 (Config.PickCountsTargetsPermanents false), seated as `heuristic-countpickflat`.
+const VariantCountPickFlat = "countpickflat"
+
+// CountPickFlatContestant is an arena name only.
+const CountPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCountPickFlat
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5214,6 +5221,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantZeroXDamage}, nil
 	case UntapUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUntapUntapped}, nil
+	case CountPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCountPickFlat}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6191,6 +6200,8 @@ func knownVariant(v string) bool {
 	case VariantNinjaHoldOpen, VariantUntapUntapped, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
 	case VariantCounterBulletFlat:
+		return true
+	case VariantCountPickFlat:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
@@ -8712,6 +8723,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantUntapUntapped:
 		h := heuristic.DefaultConfig()
 		h.IdleUntapPicks = false
+		opt.Heuristic = &h
+	case VariantCountPickFlat:
+		h := heuristic.DefaultConfig()
+		h.PickCountsTargetsPermanents = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

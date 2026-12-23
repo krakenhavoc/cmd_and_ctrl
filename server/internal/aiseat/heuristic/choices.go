@@ -432,6 +432,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			rest, picks := st.splitTapPicks(targets)
 			return st.targetsValue(p.cfg, rest) + p.tapPicksValue(st, picks), "pick target: what the tap stops"
 		}
+		// judged41: an X that counts what the target opponent controls
+		// (Carpet of Flowers' Islands, counted_pick.go).
+		if v, why, ok := p.countedPickValue(st, ch, targets); ok {
+			return v, why
+		}
 		// #7148: Oblivion Sower's lands in exile and a self-mill deck's
 		// own mill (player_picks.go).
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
