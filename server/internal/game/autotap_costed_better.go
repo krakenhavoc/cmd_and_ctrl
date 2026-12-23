@@ -506,6 +506,24 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		// better, but with the Tower (and the utility land) left out the
 		// Island's two mana and the Plains pay (Final-Word Phantom, seed
 		// 37211).
+		// tap20 (#7370): and with the dear sources the plan leaves untapped
+		// left out too. With Treasures beside a Forest enchanted with Gift
+		// of Paradise, leaving Canopy Vista out had the coloured pass book
+		// the Forest's {G} and the greedy recruit crack a Treasure for the
+		// mana still owed before #6778's sibling retry could try the
+		// Forest's two, and heldThrift drops a plan that spends a Treasure
+		// (David and Carol Marcus, seed 93101). The plan spent none of them,
+		// so a plan without them spends nothing it did not.
+		dearIdle := map[uuid.UUID]bool{}
+		for _, s := range sources {
+			if !dearSource(s) || plan.hasCard(s.CardID) {
+				continue
+			}
+			if _, named := excluded[s.CardID]; named {
+				continue
+			}
+			dearIdle[s.CardID] = true
+		}
 		tried := map[uuid.UUID]bool{}
 		for _, e := range plan {
 			if under[e.CardID] || tried[e.CardID] {
@@ -518,6 +536,12 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			try(map[uuid.UUID]bool{e.CardID: true})
 			if len(keeps) > 0 {
 				try(keeps, map[uuid.UUID]bool{e.CardID: true})
+			}
+			if len(dearIdle) > 0 {
+				try(dearIdle, map[uuid.UUID]bool{e.CardID: true})
+				if len(keeps) > 0 {
+					try(keeps, dearIdle, map[uuid.UUID]bool{e.CardID: true})
+				}
 			}
 		}
 	}
