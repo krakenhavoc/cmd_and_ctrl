@@ -4911,6 +4911,14 @@ type Config struct {
 	// `heuristic-chumpovertrade`) a combat that leaves BlockChumpLife or
 	// less prices the extra damage above the kill.
 	BlockCalmTrade bool
+	// SacrificeKeepsGrants charges a creature the bot gives up for the
+	// keywords and anthems it gives the bot's other creatures, from the
+	// creatures the view says each static reaches (sacrifice_grant.go,
+	// #7498). Off (the baseline and the arena's
+	// `heuristic-sacgrantblind`) a lost keyword is not counted, and an
+	// edict asked as a choose_cards prompt counts the creature's own body
+	// and rows alone.
+	SacrificeKeepsGrants bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6146,6 +6154,9 @@ func DefaultConfig() Config {
 		FoodFeedsLifePayoffs: true,
 		// #7502: a trade before a chump whose life is not needed.
 		BlockCalmTrade: true,
+		// #7498: a sacrifice keeps the creature that gives the others
+		// first strike.
+		SacrificeKeepsGrants: true,
 	}
 }
 
@@ -6867,6 +6878,7 @@ func BaselineConfig() Config {
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
+	c.SacrificeKeepsGrants = false
 	return c
 }
 

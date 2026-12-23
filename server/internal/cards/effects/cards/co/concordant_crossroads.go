@@ -26,8 +26,9 @@ func init() {
 		Name:         "Concordant Crossroads",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Label: "All creatures have haste.",
-			Layer: game.Layer6Ability,
+			Label:          "All creatures have haste.",
+			GrantsKeywords: []string{"haste"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 				return target.IsCreature()
 			},

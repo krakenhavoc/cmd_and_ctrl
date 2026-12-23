@@ -36,9 +36,10 @@ func init() {
 				},
 			},
 			{
-				Label:     "Commander creatures you control have lifelink.",
-				Layer:     game.Layer6Ability,
-				AppliesTo: Msc7CommanderCreatureYouControl,
+				Label:          "Commander creatures you control have lifelink.",
+				GrantsKeywords: []string{"lifelink"}, // #7498, ADR 0242
+				Layer:          game.Layer6Ability,
+				AppliesTo:      Msc7CommanderCreatureYouControl,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Abilities = append(c.Abilities, "lifelink")
 				},

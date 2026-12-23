@@ -34,9 +34,10 @@ func init() {
 				effects.Do(effects.CheckTokenCards("The Herald of Numot", effects.CreateTokenCards{Name: numot, N: 1, Zone: game.ZoneLibrary, Shuffle: true}))),
 		},
 		Static: []game.StaticAbility{{
-			Label:     "Numot, the Devastators you control have vigilance and haste.",
-			Layer:     game.Layer6Ability,
-			AppliesTo: numotYouControl,
+			Label:          "Numot, the Devastators you control have vigilance and haste.",
+			GrantsKeywords: []string{"vigilance", "haste"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
+			AppliesTo:      numotYouControl,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				c.Abilities = append(c.Abilities, "vigilance", "haste")
 			},

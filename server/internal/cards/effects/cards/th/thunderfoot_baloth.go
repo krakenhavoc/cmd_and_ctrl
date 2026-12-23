@@ -49,8 +49,9 @@ func init() {
 				},
 			},
 			{
-				Label: "While you control your commander, other creatures you control have trample.",
-				Layer: game.Layer6Ability,
+				Label:          "While you control your commander, other creatures you control have trample.",
+				GrantsKeywords: []string{"trample"}, // #7498, ADR 0242
+				Layer:          game.Layer6Ability,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 					return target.IsCreature() && target.Controller == source.Controller &&
 						target.InstanceID != source.InstanceID && lieutenant(target, g, source)

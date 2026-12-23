@@ -57,8 +57,9 @@ func init() {
 				},
 			},
 			{
-				Label: "As long as you control your commander, creatures you control have vigilance.",
-				Layer: game.Layer6Ability,
+				Label:          "As long as you control your commander, creatures you control have vigilance.",
+				GrantsKeywords: []string{"vigilance"}, // #7498, ADR 0242
+				Layer:          game.Layer6Ability,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 					return target.IsCreature() && target.Controller == source.Controller && lieutenant(g, source)
 				},

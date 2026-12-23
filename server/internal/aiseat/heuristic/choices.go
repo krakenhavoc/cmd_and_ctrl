@@ -718,6 +718,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 					v -= st.sacrificeLoss(p.cfg, c)
 				}
 			}
+			// #7498: and what it gives the creatures that stay
+			// (sacrifice_grant.go).
+			v -= p.edictGrantLoss(st, cp.CardIDs, lookup)
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"

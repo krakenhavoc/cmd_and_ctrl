@@ -88,7 +88,7 @@ func (p *Policy) engineLoss(st *state, c *protocol.CardView, gone map[string]boo
 	if !p.cfg.SacrificeKeepsEngines || c == nil || c.Controller != st.me {
 		return 0
 	}
-	v := st.ownAnthemLoss(c, gone)
+	v := st.ownAnthemLoss(c, gone) + p.keywordGrantLoss(st, c, gone)
 	v += p.landfallLoss(st, c)
 	v += p.engineYieldValue(st, c)
 	return max(v, 0)

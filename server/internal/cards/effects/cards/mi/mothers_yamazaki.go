@@ -53,9 +53,10 @@ func init() {
 				},
 			},
 			{
-				Label:     "As long as you control exactly two permanents named Mothers Yamazaki, Samurai you control have vigilance and haste.",
-				Layer:     game.Layer6Ability,
-				AppliesTo: samuraiWhileTwo,
+				Label:          "As long as you control exactly two permanents named Mothers Yamazaki, Samurai you control have vigilance and haste.",
+				GrantsKeywords: []string{"vigilance", "haste"}, // #7498, ADR 0242
+				Layer:          game.Layer6Ability,
+				AppliesTo:      samuraiWhileTwo,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Abilities = append(c.Abilities, "vigilance", "haste")
 				},

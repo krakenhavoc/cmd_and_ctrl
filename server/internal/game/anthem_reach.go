@@ -55,3 +55,56 @@ func (g *Game) AnthemsForEffect(i int) []AnthemReach {
 	}
 	return out
 }
+
+// KeywordReach is one declared keyword grant of a battlefield permanent
+// (StaticAbility.GrantsKeywords, #7498) and the creatures other than its
+// source that have the keyword from it now.
+type KeywordReach struct {
+	Keyword   string
+	Creatures []uuid.UUID
+}
+
+// KeywordGrantsForEffect is the declared keyword grants of
+// g.Battlefield.Cards[i] with the other creatures each reaches now, or
+// nil. A creature that has a keyword of its own is not listed for it: it
+// keeps the keyword when the source leaves. A grant that reaches no other
+// creature is left out. Caller holds g's read lock with the layers
+// current.
+func (g *Game) KeywordGrantsForEffect(i int) []KeywordReach {
+	if g == nil || g.Battlefield == nil || i < 0 || i >= len(g.Battlefield.Cards) {
+		return nil
+	}
+	src := &g.Battlefield.Cards[i]
+	if src.lostAllAbilities() {
+		return nil
+	}
+	var out []KeywordReach
+	for _, s := range staticAbilitiesOf(src) {
+		if s.AppliesTo == nil {
+			continue
+		}
+		for _, kw := range s.GrantsKeywords {
+			kw = src.TextKeyword(kw)
+			r := KeywordReach{Keyword: kw}
+			for j := range g.Battlefield.Cards {
+				t := &g.Battlefield.Cards[j]
+				if j == i || !t.IsCreature() || !HasKeyword(t, kw) || hasOwnKeyword(t, kw) || !s.AppliesTo(t, g, src) {
+					continue
+				}
+				r.Creatures = append(r.Creatures, t.InstanceID)
+			}
+			if len(r.Creatures) > 0 {
+				out = append(out, r)
+			}
+		}
+	}
+	return out
+}
+
+// hasOwnKeyword reports whether battlefield permanent t has kw from its
+// own text or a keyword counter, whatever other permanents grant it.
+func hasOwnKeyword(t *Card, kw string) bool {
+	own := *t
+	own.effective = nil
+	return HasKeyword(&own, kw)
+}

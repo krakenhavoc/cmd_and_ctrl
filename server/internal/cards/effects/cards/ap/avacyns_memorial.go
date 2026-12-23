@@ -25,8 +25,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"indestructible"},
 		Static: []game.StaticAbility{{
-			Label: "Other legendary permanents you control have indestructible.",
-			Layer: game.Layer6Ability,
+			Label:          "Other legendary permanents you control have indestructible.",
+			GrantsKeywords: []string{"indestructible"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID != source.InstanceID &&
 					target.Controller == source.Controller &&

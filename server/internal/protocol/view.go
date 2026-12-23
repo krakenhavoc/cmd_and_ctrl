@@ -4124,6 +4124,11 @@ type CardView struct {
 	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public;
 	// battlefield only; omitted when empty.
 	Anthems []AnthemView `json:"anthems,omitempty"`
+	// KeywordGrants are the keywords this permanent's declared statics
+	// give other creatures now (#7498, ADR 0242's amendment): Ainok
+	// Bond-Kin's first strike on each creature with a +1/+1 counter.
+	// Public; battlefield only; omitted when empty.
+	KeywordGrants []KeywordGrantView `json:"keyword_grants,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -7489,6 +7494,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampDeathMarks(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
+		stampKeywordGrants(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -15259,6 +15265,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// as the rows are, and "+1/+1 to other artifact creatures" names a
 	// Chief of the Foundry.
 	out.Anthems = nil
+	// #7498: and so is a declared keyword grant.
+	out.KeywordGrants = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the
