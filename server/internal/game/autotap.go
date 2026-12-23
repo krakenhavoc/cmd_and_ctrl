@@ -3147,6 +3147,9 @@ func recruitGeneric(
 					break
 				}
 			}
+			if !fitted {
+				pick = exactHeldRider(sources, candidateOrder, eligible, pick, deficit)
+			}
 		}
 		// #3853: a converge / sunburst spell would rather the next source
 		// added a colour the plan does not make yet. Only among sources
@@ -3369,6 +3372,30 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.HandDemand == b.HandDemand &&
 		a.Keep == b.Keep &&
 		a.Doomed == b.Doomed
+}
+
+// exactHeldRider is #7366 (the owner's decision of 2026-12-23): one more
+// mana left beats a spend rider kept for a later spell. Where `pick`
+// would float a mana and nothing in its group fits, the first source
+// that pays the deficit exactly and differs from `pick` only in being
+// held back for its rider (RiderRank > 0: Path of Ancestry's scry, on a
+// spell that shares no type with the commander) pays instead. A pick
+// whose own rider fires (RiderRank < 0) stays.
+func exactHeldRider(sources []tapSource, order []int, eligible func(int) bool, pick, deficit int) int {
+	if sources[pick].RiderRank != 0 {
+		return pick
+	}
+	for _, i := range order {
+		if i == pick || !eligible(i) || len(sources[i].Slots) != deficit || sources[i].RiderRank <= 0 {
+			continue
+		}
+		s := sources[i]
+		s.RiderRank = 0
+		if sameGenericGroup(sources[pick], s) {
+			return i
+		}
+	}
+	return pick
 }
 
 // handNeed is one card in the controller's hand or command zone, as the

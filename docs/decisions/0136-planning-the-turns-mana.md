@@ -738,6 +738,14 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap19_dear_test.go`. Dropping the extra try fails `TestAutoTapPaysAnEnchantedLandsTwoBesideUntappedTreasures`; `TestAutoTapStillCracksTreasuresTheLandsCannotCover` ({5}{G}) is the guard.
 
+### Amendment 2026-12-23: one more mana left beats a held-back rider ([#7366](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7366))
+
+**Why.** #3853 holds a source back when its spend rider would be wasted on the spell: Path of Ancestry's scry fires only for a creature that shares a type with the commander. #3604's overshoot fit never crossed that line, so Cliffhaven Kitesail {1} tapped Sol Ring and floated a {C} with Path of Ancestry untapped beside it.
+
+**What changes** (the owner's decision, 2026-12-23). When the generic recruit's pick would float a mana and no source of its own group fits, a source held back only for its rider pays instead, if it pays what is owed exactly (`exactHeldRider`). A pick that floats nothing, a pick whose own rider fires, and a rider source that differs in any other tier (pain, sacrifice, a colour the hand needs) are unchanged. Ordering only: what can be paid does not change.
+
+**Tests.** `TestAutoTapPaysWithAHeldRiderRatherThanFloat` fails without the change.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
