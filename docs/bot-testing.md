@@ -16752,3 +16752,33 @@ suite is 1982 of 2404 on both (pin 732), with no new miss. The card is
 rare, so the games cannot tell the fix from noise; it is kept because it
 removes a clearly wrong answer, a sweep that kills its caster's whole
 board, with no regression.
+
+### A late rock that pays for this turn's other cast goes first (#7484)
+
+`Config.PlanRockFundsSet` (`plan_rock_funds.go`) counts a late mana rock
+(priced below zero, no open deficit) at 0.10 in a turn-plan pair the bot
+can pay for only with the rock first (see [bot.md](bot.md)). Off, as the
+arena's `heuristic-rockfundsnothing`, judged46's `judged-1f906a25-1648-s3`
+(seed 7545100, otc-most-wanted, round 8) cast Vihaan, Goldwaker (+4.15)
+over Arcane Signet then Vihaan (+3.95) with two Swamps, a Mountain and
+Commander's Sphere open, and the Signet was stranded. The lift is held to a
+pair whose other cast adds no mana, is not a declared sweep and is not an
+instant the plan may hold: with longer sets, or a sweep, five judged and
+counted positions (Sai, Treasure Cruise, The Great Henge, Damn, Olivia's
+Wrath) lost their main cast to a rock, and the gated
+`harrow-sacrifices-the-tapped-land` cast Talisman of Curiosity before Harrow.
+`TestRockThatPaysForTheOtherCastGoesFirst` pins the Vihaan board with the
+switch on and off; `TestRockWhoseManaGoesUnspentStaysOut` and
+`TestRockFundsOnlyAPair` are the guards.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-rockfundsnothing`, judged46's T1 (mkc-blame-game, blc-squirreled-away, m3c-tricky-terrain, otc-most-wanted) and T6 (otc-quick-draw, dsc-death-toll, m3c-eldrazi-incursion, mkc-revenant-recon), both seatings, rotated, lockstep, `--block-grace 0` | 7548000–7548015, 7548100–7548115 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11; pairs 3 / 2 / 27 split |
+| `boteval strength --tables precon --seeds 4` against the pin, switch on and off | 7549000–7549003 | 48 | on 25 / 48, 52.1% (38.3–65.5), Elo +14; off 26 / 48, 54.2% (40.3–67.4), Elo +29; 4 games differ, 1 changed winner |
+| strength suite on develop `3fbdfe47d`, switch on and off | | 2502 | 2050 against 2049 (pin 750): `judged-29098c95-687-s2` (Arcane Signet before Sanguinary Priest) passes and leaves `known-misses.txt`; no new miss |
+
+On develop `ce1af8167` with judged46's 25 positions (`feat/bot-r11-judged46-1`)
+added, the suite is 2050 of 2501 and `judged-1f906a25-1648-s3` passes. The games cannot tell the fix
+from noise. It is kept because it removes a clearly wrong decision, a rock
+stranded by the cast it would have paid for, with no regression in the
+games or the suite.
