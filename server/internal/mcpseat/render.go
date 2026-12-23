@@ -433,7 +433,8 @@ func chatLine(p protocol.ChatPayload) string {
 // never cut: a cut list would be a partial list again (§6). Only the
 // card header and one short line per alternative are written, and a
 // card's alternatives that differ only in which of several identical
-// permanents they name share one line (fold.go, #4737), as do those of an
+// permanents they name share one line (fold.go, #4737), as do the attack
+// and block rows of interchangeable creatures (#7581), and those of an
 // activated ability with many targets (foldtargets.go, #7571).
 func renderMoves(v *protocol.GameView, w *window) string {
 	return renderMovesMatching(v, w, "", "")
@@ -497,21 +498,33 @@ func renderMovesMatching(v *protocol.GameView, w *window, onlySource, match stri
 	if match == "" {
 		fd = newFolder(v, w.me, nw)
 	}
-	for _, g := range groups {
-		b.WriteString(groupHeader(v, g.source, cuts[g.source], g.idx[0], len(moveTargets(w.moves[g.idx[0]])) > 0))
-		lines, under := g.idx, map[int][]int(nil)
+	lines, under := make([][]int, len(groups)), make([]map[int][]int, len(groups))
+	var joined map[int][]int
+	for n, g := range groups {
+		lines[n] = g.idx
 		if fd != nil {
-			lines, under = fd.fold(w.moves, g.idx)
+			lines[n], under[n] = fd.fold(w.moves, g.idx)
 		}
-		rows := w.targetRowLines(fd, g.idx, lines, under, onlySource == "" && match == "")
-		for _, i := range lines {
+	}
+	if fd != nil {
+		joined = fd.foldCreatures(w, lines, under)
+	}
+	for n, g := range groups {
+		rows := w.targetRowLines(fd, g.idx, lines[n], under[n], onlySource == "" && match == "")
+		if len(lines[n]) == 0 {
+			continue // every row is folded under an identical creature's
+		}
+		b.WriteString(groupHeader(v, g.source, cuts[g.source], g.idx[0], len(moveTargets(w.moves[g.idx[0]])) > 0))
+		for _, i := range lines[n] {
 			if row, ok := rows[i]; ok {
 				b.WriteString(row)
 				continue
 			}
 			line := moveLine(i, w.moves[i], v, w.me, nw)
-			if more := under[i]; len(more) > 0 {
+			if more := under[n][i]; len(more) > 0 {
 				line = strings.TrimSuffix(line, "\n") + foldNote(more) + "\n"
+			} else if more := joined[i]; len(more) > 0 {
+				line = strings.TrimSuffix(line, "\n") + creatureNote(more) + "\n"
 			}
 			b.WriteString(line)
 		}
