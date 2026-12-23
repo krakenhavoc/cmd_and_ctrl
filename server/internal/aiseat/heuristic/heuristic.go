@@ -4739,6 +4739,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-opptopflat`.
 	OpponentTopWorst bool
+	// PriceLookAtTop prices a look_at_top prompt ("look at the top N
+	// cards of your library, then put them back in any order": Ponder,
+	// Index, Sensei's Divining Top, Spy Network) by the card each answer
+	// leaves on top, a tenth of its drawValue (look_at_top.go, #3615
+	// data52): no branch read the kind, so "leave the order alone" always
+	// won. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-lookattopflat`.
+	PriceLookAtTop bool
 	// CounterPickReadsSummary reads #7098's undeclared +1/+1 counter pick
 	// from a trigger summary that names the counter without "put"
 	// (Heliod, Sun-Crowned's "— a +1/+1 counter on target creature or
@@ -6207,6 +6215,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
 		OpponentTopWorst: true,
+		// #3615 data52: a look_at_top order puts the best draw on top.
+		PriceLookAtTop: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
 		// #3615 judged31: a counter pick named by its trigger summary.
@@ -6983,6 +6993,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
+	c.PriceLookAtTop = false
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false

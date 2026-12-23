@@ -5501,6 +5501,14 @@ together.
   below `LandsWanted`, little after). Portent's "have that player
   shuffle?" that follows declares nothing and is still taken.
   `heuristic-opptopflat`.
+- **Look at the top, put back in any order** (`PriceLookAtTop`,
+  `look_at_top.go`, #7494). Ponder, Index, Sensei's Divining Top, Spy
+  Network and the other `LookAtTop` rows ask a `look_at_top` prompt,
+  which no branch priced: every answer tied and "leave the order alone"
+  won (29 of 29 in data52's games). Each answer is now priced by the
+  card it leaves on top, a tenth of its `drawValue`, as an ordered
+  `put_in_library` prices the bot's own top card.
+  `heuristic-lookattopflat`.
 - **Untap picks** (`PriceUntapPicks`, `untap_pick.go`). "Untap up to
   five lands" (Peregrine Drake, Frantic Search, Time Spiral, Finale of
   Revelation, Teferi, Hero of Dominaria) is a choose_cards prompt over

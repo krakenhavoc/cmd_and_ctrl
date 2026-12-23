@@ -678,6 +678,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		return v, "order the library"
 
+	case choiceLookAtTop:
+		// #3615 data52: the best next draw on top (look_at_top.go).
+		if v, ok := p.lookAtTopValue(st, cp.TopOrder, lookup); ok {
+			return v, "order the top: the best draw first"
+		}
+
 	case choiceChooseCards:
 		// The chained-choice card-set pick, and the one kind whose
 		// candidates say what naming them costs.
