@@ -47,6 +47,15 @@ func copyPickText(text string) bool {
 		(strings.Contains(text, "token") && strings.Contains(text, "copy of"))
 }
 
+// becomeCopyText reports whether a pick's wording makes its source
+// become a copy of what it picks: Sunfrill Imitator's "become a copy of
+// another target Dinosaur you control" (Config.PriceBecomeCopyPicks, #7315,
+// #3615 judged31). The source ends up as one more of the picked body, as
+// a token copy adds one, so the pick is priced the same way.
+func becomeCopyText(text string) bool {
+	return strings.Contains(text, "become a copy of") || strings.Contains(text, "becomes a copy of")
+}
+
 // copyPickCount is how many copies the wording makes of c: two when it
 // says "or two if it's a <subtype>" and c has that subtype, else one.
 func copyPickCount(text string, c *protocol.CardView) int {
@@ -112,7 +121,7 @@ func (p *Policy) tokenCopyPickValue(st *state, ch *protocol.PendingChoiceView, t
 		}
 	}
 	text := st.ownPickText(ch)
-	if !copyPickText(text) {
+	if !copyPickText(text) && !(p.cfg.PriceBecomeCopyPicks && becomeCopyText(text)) {
 		return 0, false
 	}
 	var v float64

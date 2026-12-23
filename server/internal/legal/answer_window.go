@@ -148,6 +148,13 @@ import (
 // player attacks, so on the row's controller's own turn it does nothing,
 // and once attackers are declared it is too late.
 //
+// An activated row that also declares ExtraCombat (Najeela, the
+// Blade-Blossom's "untap all attacking creatures ... additional combat
+// phase", #7311) matches `combat_grant` only on the seat's own turn. Only
+// the active player's creatures attack (CR 506.2), so in an opponent's
+// combat it untaps that opponent's attackers and gives that opponent the
+// extra combat.
+//
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
 // anyone gets priority (CR 117.5, 704.5g).
@@ -292,6 +299,9 @@ type answerWindow struct {
 	// (Purpose.PreventsCombatDamageOnly: Fog, Spore Frog,
 	// Arachnogenesis) does anything (CR 510.1).
 	combatPrevent bool
+	// active is set when the seat is the active player (#7311): a row
+	// declaring ExtraCombat matches `combat_grant` only then.
+	active bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -307,6 +317,7 @@ func (e *enumerator) answerWindow() *answerWindow {
 func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	w := answerWindow{}
 	active := isActiveSeat(g, seat)
+	w.active = active
 	w.readStack(g, seat)
 	w.readCombat(g, seat)
 	if g.Turn.Step == game.StepUpkeep && !active {
@@ -859,7 +870,10 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // #7164) matches `combat_grant` only at an opponent's beginning of
 // combat while that player has a creature that could attack
 // (forcedAttack): on its controller's own turn, and once attackers are
-// declared, the requirement does nothing. A grant of fight keywords to
+// declared, the requirement does nothing. A row declaring ExtraCombat
+// (Najeela, the Blade-Blossom, #7311) matches `combat_grant` only on the
+// seat's own turn: in an opponent's combat only that opponent's
+// creatures attack (CR 506.2), and the extra combat phase is theirs. A grant of fight keywords to
 // its own creature (selfFightGrant, #7278) matches `combat_grant` only
 // while that creature is attacking or blocking. A power-only pump of its own creature (selfCreaturePump,
 // #7194) matches only while that creature fights (powerCounts), and so
@@ -897,6 +911,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		if w.forcedAttack {
 			matched |= game.AnswerCombatGrant
 		}
+	}
+	if p.Answers.Has(game.AnswerCombatGrant) && p.ExtraCombat > 0 && !w.active {
+		matched &^= game.AnswerCombatGrant
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }

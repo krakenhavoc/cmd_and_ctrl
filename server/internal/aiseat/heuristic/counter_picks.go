@@ -24,6 +24,12 @@ import (
 // one target creature".
 var counterPickWording = regexp.MustCompile(`put (?:[^.|;]*? )?\+1/\+1 counters?(?: [^.|;]*?)? on (?:up to one )?(?:another )?target creature`)
 
+// counterSummaryWording is counterPickWording's form in a trigger summary,
+// which drops "put": Heliod, Sun-Crowned's "heliod, sun-crowned — a +1/+1
+// counter on target creature or enchantment" (Config.CounterPickReadsSummary,
+// #3615 judged31).
+var counterSummaryWording = regexp.MustCompile(`— (?:[^.|;]*? )?\+1/\+1 counters?(?: [^.|;]*?)? on (?:up to one )?(?:another )?target creature`)
+
 // otherPlayersPick is wording after "target creature" that limits the
 // pick to another player's creature.
 var otherPlayersPick = []string{" an opponent", " you don't", " that player", " target player", " target opponent", " defending"}
@@ -40,6 +46,9 @@ func (st *state) undeclaredCounterPick(cfg Config, ch *protocol.PendingChoiceVie
 	}
 	text := st.ownPickText(ch)
 	loc := counterPickWording.FindStringIndex(text)
+	if loc == nil && cfg.CounterPickReadsSummary {
+		loc = counterSummaryWording.FindStringIndex(text)
+	}
 	if loc == nil || ownPickMovesOrHurts(text) {
 		return false
 	}

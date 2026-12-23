@@ -38,7 +38,11 @@ import (
 // next untap beyond `charged`, the price already put on those taps. Zero
 // with the switch off, with no opponent, before the bot's untap, and
 // when none of them is a blocker at home now.
-func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged float64) float64 {
+//
+// skip is the opposing creatures the activation itself taps before they
+// can attack this cycle (#7319, tap_stops.go): they are out of the
+// crack-back with the bot's blockers home and with them gone alike.
+func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged float64, skip map[string]bool) float64 {
 	if !p.cfg.TapKeepsBlockers || len(st.opps) == 0 || st.beforeMyUntap || len(tapped) == 0 {
 		return 0
 	}
@@ -56,8 +60,8 @@ func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged fl
 	if len(without) == len(home) {
 		return 0
 	}
-	eqIn, killIn := p.crackBackThreat(st, home)
-	eqOut, killOut := p.crackBackThreat(st, without)
+	eqIn, killIn := p.crackBackThreatSkip(st, home, skip)
+	eqOut, killOut := p.crackBackThreatSkip(st, without, skip)
 	keep := p.crackCost(st, eqOut, killOut) - p.crackCost(st, eqIn, killIn)
 	return max(keep-charged, 0)
 }

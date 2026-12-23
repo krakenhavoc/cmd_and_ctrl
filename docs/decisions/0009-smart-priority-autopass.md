@@ -2824,3 +2824,28 @@ missed turn.
 - **Mana affordability.** Out of scope per §4.
 - **Per-player granularity on the smartAutoPass toggle.** Global
   for now; split if users ask.
+
+### Amendment of 2026-12-22 (#7311): an extra-combat grant matches only your own combat
+
+**Problem.** Najeela, the Blade-Blossom's "{W}{U}{B}{R}{G}: Untap all
+attacking creatures. They gain trample, lifelink, and haste until end of
+turn. After this phase, there is an additional combat phase. Activate
+only during combat." declared a bare `combat_grant`, which matches any
+combat that involves the viewer. Only the active player's creatures
+attack (CR 506.2), so in an opponent's combat the row untaps that
+opponent's attackers, gives them the keywords, and gives that opponent
+the extra combat. passaudit11 counted 154 idle stops on the row in 96
+games, 48 of them in an opponent's attack.
+
+**The rule.** The row now declares its extra combat (`extra_combat: 1`).
+An activated row that declares `combat_grant` and an extra combat
+matches `combat_grant` only on the viewer's own turn. In the viewer's own
+combat it matches as before.
+
+**Given up.** Nothing: in an opponent's combat the row only helps that
+opponent. Every other `combat_grant` row is unchanged (no other activated
+row declares an extra combat).
+
+**Tests.** `TestAnswersNowExtraCombatGrantMatchesOnlyTheSeatsOwnCombat`
+and `TestAnswersNowNajeelaInAnOpponentsCombat` (internal/legal) fail
+without the change. Server-side only.

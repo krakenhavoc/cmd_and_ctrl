@@ -54,6 +54,15 @@ import (
 // Equipment grants is priced at, gained or lost.
 const attachShieldShare = 0.15
 
+// commanderShieldShare is the share of the bot's commander's worth the
+// shield it loses is priced at when a haste Equipment moves off it
+// (Config.HasteMoveGuardsCommander, #7283). A commander removed costs {2}
+// more each time it is cast again (CR 903.8), and its deck is built
+// around it: in data28, Greaves left Yuriko for Thrummingbird and Kynaios
+// and Tiro for Orzhov Advokist, a one-power attack each, at the flat
+// share.
+const commanderShieldShare = 0.30
+
 var (
 	equipHasteRe  = regexp.MustCompile(`(?i)^(?:attached|equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has [^.]*\bhaste\b`)
 	equipShieldRe = regexp.MustCompile(`(?i)^(?:attached|equipped) creature (?:gets [+-]\d+/[+-]\d+ and )?has [^.]*\b(?:shroud|hexproof|indestructible|protection from)\b`)
@@ -150,7 +159,11 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 	}
 	v := float64(gain) * p.cfg.DamageToOpponent
 	if shield {
-		v += attachShieldShare * (st.permanentValue(target) - st.permanentValue(host))
+		hostShare := attachShieldShare
+		if p.cfg.HasteMoveGuardsCommander && host.IsCommander && host.Owner == st.me {
+			hostShare = commanderShieldShare
+		}
+		v += attachShieldShare*st.permanentValue(target) - hostShare*st.permanentValue(host)
 	}
 	return v > 0, true
 }

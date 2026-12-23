@@ -577,6 +577,23 @@ type Config struct {
 	// damageCardValue, #7296). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-walkerkillnet`.
 	DamageKillsWalker bool
+	// EquipStaysOnAttacker declines an optional trigger that would move
+	// the bot's own Equipment onto a creature that just entered (Sword of
+	// the Squeak, Inventor's Goggles, Hero's Blade) while it is on the
+	// bot's creature that can still attack this turn, before attackers,
+	// unless the Equipment grants haste (equip_reattach.go, #7301: Sword
+	// of the Squeak moved off a hasty 10/9 onto a summoning-sick Squirrel
+	// token). Off, the may keeps its default yes. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-equipfollowsentry`.
+	EquipStaysOnAttacker bool
+	// DoomedTapRows lets an activated row that taps a permanent the bot is
+	// losing anyway (a sweep on the stack, removal aimed at it) be used in
+	// response instead of waiting for the stack (doomed_tap.go, #7303:
+	// Leyline Dowser left unused under the bot's own Nevinyrral's Disk).
+	// Needs PriceAnswers. Off, ADR 0142's declared `value` row waits for
+	// the stack whatever it taps. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-doomedtapwaits`.
+	DoomedTapRows bool
 	// BlockPricesDeathTokens takes the creature tokens an attacker's own dies
 	// trigger makes off what a block gains by killing it (Wurmcoil Engine's
 	// two 3/3 Wurms) (block_kill_tokens.go, #7140). On in DefaultConfig; off
@@ -1785,6 +1802,14 @@ type Config struct {
 	// `heuristic-hastestays`, which then price the move by
 	// EquipHasteToFresh as before.
 	MoveHasteByPlan bool
+	// HasteMoveGuardsCommander prices the shield a haste Equipment's move
+	// takes off the bot's commander at commanderShieldShare of its worth,
+	// not attachShieldShare (haste_equip_move.go, #7283): a commander
+	// removed costs {2} more each time it is cast again (CR 903.8), and
+	// its deck is built around it. Read only with MoveHasteByPlan. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-hastecommanderflat`.
+	HasteMoveGuardsCommander bool
 	// DeadAnywayAttacks sends every attacker with power at the last
 	// opponent when the crack-back kills the bot whatever it keeps home
 	// and the swing could kill unblocked (dead_anyway.go, #6724, #6791).
@@ -2788,6 +2813,14 @@ type Config struct {
 	// turn (activation_wait.go, #7217). Off (the baseline and the arena's
 	// `heuristic-activatenow`) they are taken when they clear the bar.
 	ActivationsWaitOffTurn bool
+	// ModeBulletsReadText prices a modal trigger's bullet that declares
+	// no purpose and no target by its printed text when every sentence is
+	// a plain one: a Treasure, a draw, a creature token of a printed
+	// size, "you gain/lose N life" (mode_bullet_text.go, #7306): Black
+	// Market Connections' card and 3/2. Off (BaselineConfig and the
+	// arena's `heuristic-modebulletsblind`) such a bullet is worth
+	// nothing and the enumerator's first answer wins.
+	ModeBulletsReadText bool
 	// DestroyAnotherOnly reads "destroy another target" as a destroy and
 	// nothing else (destroy_targets.go, #3615 judged23), so
 	// PriceDestroyIndestructible drops an indestructible pick of Noxious
@@ -2984,6 +3017,15 @@ type Config struct {
 	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
 	// priced as removal. On in DefaultConfig; off in BaselineConfig.
 	PriceTapPicks bool
+	// TapStopsAttackers charges a tap-only row's own {T} (TapKeepsBlockers)
+	// with the opposing attacker its pick stops left out of the
+	// crack-back, and refuses a tap-only pick of the bot's own permanent
+	// (tap_stops.go, #7319): Giant Killer taps Goldspan Dragon at its
+	// controller's beginning of combat. Off (BaselineConfig and the
+	// arena's `heuristic-tapkeepsattacker`) the tapper is charged as the
+	// blocker for the attacker it taps, and an own pick keeps the flat
+	// price.
+	TapStopsAttackers bool
 	// PriceForcedAttacks prices a row that makes the opponents' creatures
 	// attack this turn if able (Purpose.ForcesOpponentsAttack, Bident of
 	// Thassa, #7041, forced_attack.go): below passing on the bot's own
@@ -4394,6 +4436,39 @@ type Config struct {
 	// (fuel.go, #7204). Off (the baseline and the arena's
 	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
 	FuelReadsAltCosts bool
+	// CounterPickReadsSummary reads #7098's undeclared +1/+1 counter pick
+	// from a trigger summary that names the counter without "put"
+	// (Heliod, Sun-Crowned's "— a +1/+1 counter on target creature or
+	// enchantment"), so the pick is priced by what the counter adds and
+	// a non-creature permanent gains nothing (counter_picks.go, #3615
+	// judged31). Off (the baseline and the arena's
+	// `heuristic-countersummaryblind`) only the "put" wording is read, and
+	// Heliod's counter went on Heliod while it was not a creature.
+	CounterPickReadsSummary bool
+	// PriceBecomeCopyPicks prices a pick among the bot's own permanents
+	// whose source becomes a copy of the pick (Sunfrill Imitator's "becomes
+	// a copy of another target Dinosaur you control") as
+	// PriceTokenCopyPicks prices a token copy: by the picked body without
+	// its counters, nothing for a legendary one (copy_pick.go, #7315, #3615
+	// judged31). Off (the baseline and the arena's
+	// `heuristic-becomecopyflat`) every candidate keeps the flat
+	// OwnPermanentTarget, and the Imitator copied Ripjaw Raptor over a 7/7.
+	PriceBecomeCopyPicks bool
+	// PriceManaValueAnimate prices the pick of the bot's own ability that
+	// makes a noncreature artifact a creature with power and toughness
+	// equal to its mana value (Karn, the Great Creator's +1) by what that
+	// does: an opponent's artifact of mana value 0 dies as a 0/0 and keeps
+	// the removal price; any other opponent's pick is a body handed to them,
+	// priced below no pick (mv_animate.go, judged32). Off (the baseline and
+	// the arena's `heuristic-mvanimateflat`) it is priced as removal.
+	PriceManaValueAnimate bool
+	// PutSeesZeroBody prices a creature card put from hand onto the
+	// battlefield whose body is all X counters (Walking Ballista) as the
+	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
+	// Kodama of the East Tree put a Ballista over a land). Off (the
+	// baseline and the arena's `heuristic-putzerobody`) it is priced as
+	// its cast at X=0.
+	PutSeesZeroBody bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -4632,6 +4707,8 @@ func DefaultConfig() Config {
 		LandBeforeKill: true,
 		// #7207: Greaves follows the creature the planner would send.
 		MoveHasteByPlan: true,
+		// #7283: and does not leave the commander bare for a small attack.
+		HasteMoveGuardsCommander: true,
 		// #6724, #6791: dead to the crack-back anyway, swing.
 		DeadAnywayAttacks: true,
 		// #6610: one blocker cannot stop a menace attacker.
@@ -4880,7 +4957,9 @@ func DefaultConfig() Config {
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
-		DestroyAnotherOnly:     true,
+		// #7306: an undeclared mode bullet read from its text.
+		ModeBulletsReadText: true,
+		DestroyAnotherOnly:  true,
 		// #7184: and reads the commander's colours and the lands in hand.
 		SearchColorsAhead: true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
@@ -4944,6 +5023,8 @@ func DefaultConfig() Config {
 		PriceShrinkPicks: true,
 		// #6968: a tap is worth what it stops.
 		PriceTapPicks: true,
+		// #7319: a tapper stops the attacker it taps.
+		TapStopsAttackers: true,
 		// #7137: a land Aura's mana is priced at its whole host.
 		WholeLandAuraBenefit: true,
 		// #7041: Bident of Thassa's forced attack.
@@ -5152,7 +5233,9 @@ func DefaultConfig() Config {
 		// #7295: a switch is priced by what it does to each creature.
 		PriceSwitchPicks: true,
 		// #7296: damage that kills an opposing walker is worth the walker.
-		DamageKillsWalker: true,
+		DamageKillsWalker:    true,
+		EquipStaysOnAttacker: true,
+		DoomedTapRows:        true,
 		// #7140: an attacker that dies into tokens is worth less to kill.
 		BlockPricesDeathTokens: true,
 		// #7140: a clamped blocker's death draws, into the opponents' punishers.
@@ -5507,6 +5590,14 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
+		// #3615 judged31: a counter pick named by its trigger summary.
+		CounterPickReadsSummary: true,
+		// #7315: a "becomes a copy of" pick by the body it copies.
+		PriceBecomeCopyPicks: true,
+		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
+		PriceManaValueAnimate: true,
+		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
+		PutSeesZeroBody: true,
 	}
 }
 
@@ -5813,6 +5904,7 @@ func BaselineConfig() Config {
 	c.HoldTaxedKillMana = false
 	c.LandBeforeKill = false
 	c.MoveHasteByPlan = false
+	c.HasteMoveGuardsCommander = false
 	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
@@ -5948,7 +6040,9 @@ func BaselineConfig() Config {
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false
 	c.PriceOpposingCopyPicks = false
+	c.TapStopsAttackers = false
 	c.ActivationsWaitOffTurn = false
+	c.ModeBulletsReadText = false
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
 	c.SearchNextTurnAnyEntry = false
@@ -6087,6 +6181,8 @@ func BaselineConfig() Config {
 	c.ImpulsePickPlayable = false
 	c.PriceSwitchPicks = false
 	c.DamageKillsWalker = false
+	c.EquipStaysOnAttacker = false
+	c.DoomedTapRows = false
 	c.BlockPricesDeathTokens = false
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
@@ -6164,6 +6260,10 @@ func BaselineConfig() Config {
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
+	c.CounterPickReadsSummary = false
+	c.PriceBecomeCopyPicks = false
+	c.PriceManaValueAnimate = false
+	c.PutSeesZeroBody = false
 	return c
 }
 
@@ -6966,6 +7066,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// spends nothing it would keep, §5's premise, in any window.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", dying anyway"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.doomedTapMove(st, moves[i]) {
+			// #7303 (doomed_tap.go): a tap of what the stack is about to
+			// destroy spends nothing the bot keeps.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", taps what it loses anyway"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.discardedAtCleanup(st, moves[i]) {
 			// #6969 (cleanup_release.go): the cleanup discards it
 			// otherwise, so the cast spends no card the bot keeps.

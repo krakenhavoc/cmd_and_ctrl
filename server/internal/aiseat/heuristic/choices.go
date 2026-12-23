@@ -1017,6 +1017,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return 1, "may: decline a fight it loses"
 			}
 		}
+		// #7301: an Equipment's "attach it to the creature that
+		// entered" while it is on an attacker (equip_reattach.go).
+		if kind == choiceTriggerPrompt && p.equipReattachDecline(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: keep the Equipment on the attacker"
+			}
+			return 1, "may: the Equipment stays on the attacker"
+		}
 		// ADR 0104 (owner decision 8): a "yes" that TRADES the source
 		// for a spell — Perplexing Chimera — is taken only when the
 		// spell is worth the creature: mana value 5 or more, or a

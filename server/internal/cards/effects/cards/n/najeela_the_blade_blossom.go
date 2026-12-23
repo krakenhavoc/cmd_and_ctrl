@@ -28,7 +28,10 @@ import (
 // Najeela's side's, and gives each of them the three keywords until end
 // of turn; the additional combat comes after the current combat phase
 // (no main phase with it). "Activate only during combat" is any combat
-// phase, any player's turn.
+// phase, any player's turn. The row declares its extra combat
+// (ExtraCombat), so smart auto-pass matches it only in its controller's
+// own combat: in an opponent's it untaps only that opponent's attackers
+// and gives that opponent the extra combat (CR 506.2, #7311).
 //
 // No simplification.
 func init() {
@@ -43,7 +46,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{W}{U}{B}{R}{G}: Untap all attacking creatures. They gain trample, lifelink, and haste until end of turn. After this phase, there is an additional combat phase. Activate only during combat.",
-			Purpose:   game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose:   game.Purpose{Answers: game.AnswerCombatGrant, ExtraCombat: 1},
 			Cost:      effects.ManaCost("{W}{U}{B}{R}{G}"),
 			Condition: duringACombatPhase(),
 			Effect:    najeelaUntapAndCombat,
