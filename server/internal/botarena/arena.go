@@ -2661,6 +2661,14 @@ const VariantTutorFlat = "tutorflat"
 // TutorFlatContestant is an arena name only.
 const TutorFlatContestant = string(tiers.Heuristic) + "-" + VariantTutorFlat
 
+// VariantLookPurposeFlat is today's heuristic pricing the cards of a library
+// look without what they declare they do, as before #7411
+// (Config.ReadLookPurposes false), seated as `heuristic-lookpurposeflat`.
+const VariantLookPurposeFlat = "lookpurposeflat"
+
+// LookPurposeFlatContestant is an arena name only.
+const LookPurposeFlatContestant = string(tiers.Heuristic) + "-" + VariantLookPurposeFlat
+
 // VariantEntombBest is today's heuristic taking the best board piece in a
 // search that puts it into the graveyard, as before #7147
 // (Config.PriceGraveyardSearch false), seated as `heuristic-entombbest`.
@@ -5247,6 +5255,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLibraryPickFlat}, nil
 	case TutorFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorFlat}, nil
+	case LookPurposeFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLookPurposeFlat}, nil
 	case EntombBestContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEntombBest}, nil
 	case BounceLandFlatContestant:
@@ -6356,6 +6366,8 @@ func knownVariant(v string) bool {
 	case VariantLibraryPickFlat:
 		return true
 	case VariantTutorFlat:
+		return true
+	case VariantLookPurposeFlat:
 		return true
 	case VariantEntombBest:
 		return true
@@ -8801,6 +8813,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTutorFlat:
 		h := heuristic.DefaultConfig()
 		h.TutorReadsBoard = false
+		opt.Heuristic = &h
+	case VariantLookPurposeFlat:
+		h := heuristic.DefaultConfig()
+		h.ReadLookPurposes = false
 		opt.Heuristic = &h
 	case VariantEntombBest:
 		h := heuristic.DefaultConfig()

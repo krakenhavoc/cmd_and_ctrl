@@ -684,6 +684,11 @@ type Config struct {
 	TutorIdleRemovalShare float64
 	TutorSpareRampShare   float64
 	TutorLethalShare      float64
+	// ReadLookPurposes reads what a card offered by a look at the library
+	// declares it does (its purpose and ability rows), as the bot reads a
+	// hand card's (look_purposes.go, #7411). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-lookpurposeflat`.
+	ReadLookPurposes bool
 	// PriceGraveyardSearch prices a search into the graveyard by what the card
 	// does there (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-entombbest`.
@@ -5758,6 +5763,8 @@ func DefaultConfig() Config {
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
 		TutorSpareRampShare:   tutorSpareRampShare,
 		TutorLethalShare:      tutorLethalShare,
+		// #7411: a looked-at card says what it does.
+		ReadLookPurposes: true,
 		// #7147: a search into the graveyard is priced by what the card does
 		// there.
 		PriceGraveyardSearch: true,
@@ -6785,6 +6792,7 @@ func BaselineConfig() Config {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
+	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
@@ -7274,6 +7282,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	for i := range v.PendingChoices {
 		c := &v.PendingChoices[i]
+		if !p.cfg.ReadLookPurposes {
+			c = withoutLookPurposes(c)
+		}
 		if st.choices == nil {
 			st.choices = make(map[string]*protocol.PendingChoiceView, len(v.PendingChoices))
 		}

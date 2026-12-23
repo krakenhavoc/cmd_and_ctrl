@@ -15439,7 +15439,9 @@ seq 834: Mana Drain over Ornithopter of Paradise) and
 Swords to Plowshares over Rapid Hybridization). Each fails with the switch
 off, and each has a guard: a Grave Titan to answer keeps Utter End, and a
 bot short of mana keeps the Ornithopter. The three windows' frozen views
-are judged38's to capture, so they are not suite positions here.
+are judged38's to capture, so they are not suite positions here. They are in
+the suite now; [the section below](#a-looked-at-card-says-what-it-does-7411-s75)
+has the result.
 
 Measured on develop `3ded33523` (roll-up 45) plus the change. Decks come
 from the `work/s82-cards` dump with its 35 `reversible_card` printings
@@ -15454,6 +15456,30 @@ The games cannot see the change: a tutor window is rare, and when it comes
 the pick seldom decides the game. It is kept because it removes three
 judged wrong picks with no regression. Suite: 1768 of 2105 on develop and
 on the branch (pin 663), with no new miss.
+
+### A looked-at card says what it does (#7411, S75)
+
+judged38's three #7411 windows, run on develop `3fbdfe47d`:
+`judged-2e1b3885-3335-s0` (Exsanguinate) and `judged-152dd73e-834-s2` (Mana
+Drain) pass, and fail with `TutorReadsBoard` off. `judged-07d9ad78-896-s1`
+(Dragonlord Ojutai) missed. The unit test's board gave the two options their
+`purpose`; the server sent it on a search's options and never on a look's,
+so the bot could not see that Rapid Hybridization gives back a 3/3. The
+same gap explains judged39's `judged-b99ff3f4-1464-s2`, where Evercoat Ursine
+hid Oversimplify behind the bot's own board.
+
+The server now sends `purpose` and `ability_rows` on a look's options, read
+behind `Config.ReadLookPurposes` (`look_purposes.go`; off is the arena's
+`heuristic-lookpurposeflat`). Both frozen views predate the fields, so both
+stay known misses. The Ojutai window was recaptured by replaying seed 1381010
+(chairs blc-family-matters, azorius-counters, otc-desert-bloom,
+mono-black-aristocrats, lockstep, `BlockGrace` off) with decision logs: the
+same seq, hands, board and moves, and the bot takes Swords to Plowshares. It
+is in the suite as `judged-aa358c33-896-s1`. Seed 7390510 no longer
+reaches the Ursine window, so `TestHideawayPicks7411WithItsOptionsStamped`
+stamps the frozen view with what the server sends now, and the bot hides
+Scrawling Crawler. Suite: 2050 of 2503, against develop's 2049 of 2502; no
+other position changes. No head-to-head games were played for this change.
 
 ## Judged positions, judged39 (#3615, S75)
 

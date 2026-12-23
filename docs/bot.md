@@ -803,6 +803,17 @@ half of `LethalBonus` per seat. So Diabolic Tutor takes Exsanguinate over
 Utter End against empty boards. `heuristic-tutorflat` seats today's
 heuristic without it.
 
+**A looked-at card says what it does** (#7411, `ReadLookPurposes`,
+`look_purposes.go`). A library search's options carried `purpose`; those of
+a look (Dragonlord Ojutai's pick into hand, a hideaway) carried neither
+`purpose` nor `ability_rows`, so the corrections above and the hideaway's
+sweep price never applied there: Rapid Hybridization and Swords to
+Plowshares both read as a blank one-mana instant. The server now stamps
+both fields on those options ([protocol.md](protocol.md)), and the bot reads
+them as it reads a hand card's. So Ojutai takes Swords to Plowshares, and
+Evercoat Ursine no longer hides a wipe that would exile the bot's own wide
+board. `heuristic-lookpurposeflat` seats today's heuristic without it.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's
