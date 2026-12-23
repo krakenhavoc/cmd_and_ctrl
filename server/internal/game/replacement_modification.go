@@ -1,0 +1,256 @@
+package game
+
+import "github.com/google/uuid"
+
+// replacement_modification.go — #7549, ADR 0013 §5a's third exception: a
+// CR 616.1 ordering prompt whose applicable effects, on different cards,
+// all make the same one change to the event.
+//
+// Kismet and Thalia, Heretic Cathar both say "enters tapped"; Rest in
+// Peace and Leyline of the Void both say "exile it instead"; Furnace of
+// Rath and Gisela both double the damage. Every order of such a window
+// gives the same event, so the prompt has one answer. The engine can't
+// see that by itself: two cards' Replace functions are two closures, and
+// #792's identity only covers two copies of one catalog slot. So a card
+// DECLARES its modification, as it declares ReplacementEffect.PureCancel,
+// and TestReplacementModificationsAreWhatReplaceDoes (cards/effects)
+// holds every declaration in the catalog to its Replace.
+//
+// Leaving it undeclared is always safe and costs a prompt. Declaring it
+// on an effect that does anything more is NOT safe: the difference would
+// be settled without the affected player being asked.
+
+// ReplacementModificationOp is the kind of change a ReplacementModification
+// makes. Catalog data; never written to disk or sent on the wire.
+type ReplacementModificationOp uint8
+
+const (
+	// modificationNone is the zero value: nothing declared.
+	modificationNone ReplacementModificationOp = iota
+	// modificationEntersTapped sets EntersTapped on an entry.
+	modificationEntersTapped
+	// modificationExileInstead sends the move to exile, and does nothing
+	// more to the card there: no counter, no "exiled with" link.
+	modificationExileInstead
+	// modificationAdd adds N to the event's amount.
+	modificationAdd
+	// modificationMultiply multiplies the event's amount by N.
+	modificationMultiply
+	// modificationHalve halves the event's amount, rounding down what is
+	// left.
+	modificationHalve
+	// modificationPrevent takes N off the damage, down to none.
+	modificationPrevent
+	// modificationRedirect deals the whole damage to another recipient,
+	// the one Replace finds, and changes nothing else.
+	modificationRedirect
+)
+
+// ReplacementModification is the ONE change a replacement effect makes to
+// its event, whatever the board and whatever its source. Two effects with
+// the same value are interchangeable on one event. The amount it reads and
+// writes is the event's own: the counters placed, the damage dealt, or
+// each kind of token created.
+type ReplacementModification struct {
+	op ReplacementModificationOp
+	n  int
+}
+
+// ModifyEntersTapped declares "enters tapped" (Kismet, Urabrask).
+func ModifyEntersTapped() ReplacementModification {
+	return ReplacementModification{op: modificationEntersTapped}
+}
+
+// ModifyExileInstead declares a plain "exile it instead" (Rest in Peace,
+// Stone of Erech), with no counter, no link and no rider.
+func ModifyExileInstead() ReplacementModification {
+	return ReplacementModification{op: modificationExileInstead}
+}
+
+// ModifyAdd declares "that many plus N" counters or "that much plus N"
+// damage (Hardened Scales, Torbran), for a printed N.
+func ModifyAdd(n int) ReplacementModification {
+	return ReplacementModification{op: modificationAdd, n: n}
+}
+
+// ModifyMultiply declares "N times that many" counters or tokens, or "N
+// times that much" damage (Doubling Season, Furnace of Rath), for a
+// printed N.
+func ModifyMultiply(n int) ReplacementModification {
+	return ReplacementModification{op: modificationMultiply, n: n}
+}
+
+// ModifyHalve declares "half that much, rounded down" (Ghosts of the
+// Innocent) and "prevent half that damage, rounded up" (Gisela, Blade of
+// Goldnight): what is left is the same.
+func ModifyHalve() ReplacementModification {
+	return ReplacementModification{op: modificationHalve}
+}
+
+// ModifyPrevent declares "prevent N of that damage" (Orbs of Warding), for
+// a printed N.
+func ModifyPrevent(n int) ReplacementModification {
+	return ReplacementModification{op: modificationPrevent, n: n}
+}
+
+// ModifyRedirect declares a static redirection of the whole damage
+// (effects.StaticRedirection). It says what Replace changes, the recipient,
+// and not which one: Apply can't make it, and two of them are never the
+// same modification in play (interchangeable).
+func ModifyRedirect() ReplacementModification {
+	return ReplacementModification{op: modificationRedirect}
+}
+
+// Redirects reports whether m is a redirection of the whole damage.
+func (m ReplacementModification) Redirects() bool { return m.op == modificationRedirect }
+
+// Declared reports whether m says anything.
+func (m ReplacementModification) Declared() bool { return m.op != modificationNone }
+
+// changesAmount reports whether m is arithmetic on the event's amount, as
+// opposed to a change that applying twice leaves as it was.
+func (m ReplacementModification) changesAmount() bool {
+	switch m.op {
+	case modificationAdd, modificationMultiply, modificationHalve, modificationPrevent:
+		return true
+	}
+	return false
+}
+
+// Apply makes the declared change to ev, and reports whether ev is an
+// event it can change. It is what a declaration means: the catalog test
+// compares a card's Replace against it, and the apply-loop uses it on a
+// copy of the event to ask whether an effect would still apply.
+func (m ReplacementModification) Apply(ev *ReplacementEvent) bool {
+	if ev == nil {
+		return false
+	}
+	switch m.op {
+	case modificationEntersTapped:
+		if ev.Kind != RepEventMove {
+			return false
+		}
+		ev.EntersTapped = true
+		return true
+	case modificationExileInstead:
+		if !isExitMove(ev.Kind) {
+			return false
+		}
+		ev.NewZone = ZoneExile
+		ev.NewZoneOwner = uuid.Nil
+		return true
+	}
+	if m.changesAmount() {
+		return m.applyAmount(ev)
+	}
+	return false
+}
+
+func (m ReplacementModification) applyAmount(ev *ReplacementEvent) bool {
+	if m.op == modificationPrevent && ev.Kind != RepEventDamage {
+		return false
+	}
+	switch ev.Kind {
+	case RepEventCounter:
+		ev.CounterDelta = m.amount(ev.CounterDelta)
+	case RepEventDamage:
+		ev.DamageAmount = m.amount(ev.DamageAmount)
+	case RepEventCreateTokens:
+		// "Those tokens plus one more" names a token of its own, so an
+		// adder is never a plain change to a creation.
+		if m.op != modificationMultiply {
+			return false
+		}
+		ev.MultiplyTokens(m.n)
+	default:
+		return false
+	}
+	return true
+}
+
+func (m ReplacementModification) amount(x int) int {
+	switch m.op {
+	case modificationAdd:
+		return x + m.n
+	case modificationMultiply:
+		return x * m.n
+	case modificationHalve:
+		return x / 2
+	case modificationPrevent:
+		return max(x-m.n, 0)
+	}
+	return x
+}
+
+// modificationProbe is a copy of ev whose amount can be changed without
+// touching ev. Everything else is shared, and is only read.
+func (ev *ReplacementEvent) modificationProbe() *ReplacementEvent {
+	probe := *ev
+	probe.TokenGroups = append([]TokenGroup(nil), ev.TokenGroups...)
+	if ev.damageTail != nil {
+		// A redirection writes the new recipient's kind through it.
+		tail := *ev.damageTail
+		probe.damageTail = &tail
+	}
+	return &probe
+}
+
+// interchangeable reports whether a gathered effect is nothing more than
+// the modification it declares, as the apply-loop would run it: it asks no
+// question, owes nothing afterwards and carries no rule of its own about
+// when it applies. An effect a card has on its own entry
+// (the self-replacement ID range) and one flagged SelfReplacement are
+// left out: they keep their place in the prompt.
+func (a activeReplacement) interchangeable() bool {
+	e := a.effect
+	if !e.Modification.Declared() || asksItsOwnQuestion(e) || e.EntryController != nil {
+		return false
+	}
+	if e.SelfReplacement || (a.id >= selfReplacementIDBase && a.id < scopedReplacementIDBase) {
+		return false
+	}
+	return !e.Prevention && !e.RedirectsDamage && !e.ActsOnItsSource && !e.Preemptive &&
+		!e.ThenInstead && e.Then.Key() == ""
+}
+
+// sameDeclaredModificationLocked reports whether every gathered effect
+// declares the SAME modification, so every order gives one event and the
+// CR 616.1 prompt has one answer (#7549).
+//
+// Equal arithmetic is not quite enough when it changes the amount: an
+// effect that reads the amount ("if a source would deal exactly 2 damage",
+// Mijo, the Bull) can stop applying once another has changed it, and then
+// the order decides whether it applies (CR 616.1f). So each effect is asked
+// again on the event as 1, 2, … of the others would leave it, and one that
+// would drop out sends the window to the prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
+	if len(applicable) < 2 {
+		return false
+	}
+	want := applicable[0].effect.Modification
+	for _, a := range applicable {
+		if a.effect.Modification != want || !a.interchangeable() {
+			return false
+		}
+	}
+	if !want.changesAmount() {
+		return true
+	}
+	probe := ev.modificationProbe()
+	for range len(applicable) - 1 {
+		if !want.Apply(probe) {
+			return false
+		}
+		if probe.CounterDelta == 0 && probe.DamageAmount == 0 && probe.Kind != RepEventCreateTokens {
+			return true // halved to nothing: what is left of the order changes nothing
+		}
+		for _, a := range applicable {
+			if a.effect.AppliesTo != nil && !a.effect.AppliesTo(probe, g, a.source) {
+				return false
+			}
+		}
+	}
+	return true
+}

@@ -189,6 +189,15 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 	consider := func(c tapPlan) {
 		now, nowThrift := j.judge(c, all)
 		left := manaLeftAfter(c, ordinary, costed)
+		// tap20 (#7446): for an overshoot, the alternative may tap more
+		// permanents, as fullerPlanLocked's overshoot tries may (#7031),
+		// when it leaves more mana to make: from the same sources for the
+		// same cost, that is floating less. Thran Dynamo paid Accursed
+		// Duneyard's {2} alone and floated a {C} where an Island funds
+		// Izzet Signet exactly (seed 113201 r10).
+		if over && nowThrift.taps > wasThrift.taps && left > wasLeft {
+			nowThrift.taps = wasThrift.taps
+		}
 		if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
 			return
 		}

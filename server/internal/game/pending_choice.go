@@ -1969,6 +1969,12 @@ type DamageAssignmentFrame struct {
 type replacementResumeFrame struct {
 	ev         *ReplacementEvent
 	applicable []activeReplacement
+
+	// suggested is the order a replacement_order prompt suggests, with
+	// its reason (#7556, replacement_order_suggest.go). Worked out again
+	// on a restore, never captured.
+	suggested    []ReplacementEffectID
+	suggestedWhy string
 }
 
 // QueueChoiceForEffect appends a PendingChoice to the game's queue.
@@ -2866,6 +2872,7 @@ func (g *Game) queueReplacementOrderPromptLocked(ev *ReplacementEvent, applicabl
 		ids = append(ids, a.id)
 	}
 	chooser := affectedPlayerForEvent(ev, applicable, g)
+	suggested, why := g.suggestReplacementOrderLocked(ev, applicable, chooser)
 	choice := PendingChoice{
 		Kind:                 PendingChoiceReplacementOrder,
 		Chooser:              chooser,
@@ -2873,8 +2880,10 @@ func (g *Game) queueReplacementOrderPromptLocked(ev *ReplacementEvent, applicabl
 		Reason:               "Order replacement effects",
 		ReplacementEffectIDs: ids,
 		replacementResume: &replacementResumeFrame{
-			ev:         ev,
-			applicable: applicable,
+			ev:           ev,
+			applicable:   applicable,
+			suggested:    suggested,
+			suggestedWhy: why,
 		},
 	}
 	g.QueueChoiceForEffect(choice)

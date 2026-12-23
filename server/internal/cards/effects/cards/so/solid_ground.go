@@ -37,8 +37,9 @@ func init() {
 				ev.CounterDelta++
 				return nil
 			},
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:      "Solid Ground: +1 +1/+1 counter",
+			Modification: game.ModifyAdd(1),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Solid Ground: +1 +1/+1 counter",
 		}},
 	})
 }

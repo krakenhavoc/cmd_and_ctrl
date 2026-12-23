@@ -38,9 +38,10 @@ func OldB248PreventOneFromOpponentsToYou() game.ReplacementEffect {
 			ev.DamageAmount--
 			return nil
 		},
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      "Protection of the Hekma — prevent 1 of that damage",
-		RowLabel:   "If a source an opponent controls would deal damage to you, prevent 1 of that damage.",
+		Modification: game.ModifyPrevent(1),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        "Protection of the Hekma — prevent 1 of that damage",
+		RowLabel:     "If a source an opponent controls would deal damage to you, prevent 1 of that damage.",
 	}
 }
 

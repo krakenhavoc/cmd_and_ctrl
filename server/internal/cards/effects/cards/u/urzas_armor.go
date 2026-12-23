@@ -29,10 +29,11 @@ func init() {
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 && ev.DamageTarget == src.Controller
 			},
-			Replace:    effects.S82OldB317PreventOneOfThatDamage,
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:      "Urza's Armor — prevent 1 of that damage",
-			RowLabel:   "If a source would deal damage to you, prevent 1 of that damage.",
+			Replace:      effects.S82OldB317PreventOneOfThatDamage,
+			Modification: game.ModifyPrevent(1),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Urza's Armor — prevent 1 of that damage",
+			RowLabel:     "If a source would deal damage to you, prevent 1 of that damage.",
 		}},
 	})
 }

@@ -704,7 +704,7 @@ func corpusBoards() []corpusBoard {
 		// keyword action's data and the card's own tail (keyed tail word and
 		// next).
 		{"it_doesnt_add_up_clone_cast_batch", corpusItDoesntAddUpClone},
-		{"amass_army_order_cast_batch", corpusAmassArmyOrder},
+		{"amass_army_order_cast_batch", corpusAmassArmyOrderAsFrozen},
 		// #4253 slice 5: the library-search prompt itself, written as data
 		// (pendingChoices[].searchPrompt, its marker on pickThen). Myriad
 		// Landscape's, whose set rule is registered (searchPrompt.rule);
@@ -905,19 +905,15 @@ func corpusItDoesntAddUpClone(t *testing.T) *game.Game {
 	return g
 }
 
-// corpusAmassArmyOrder is Widespread Brutality's amass with the Army's
-// creation held on the CR 616 order prompt, the amass's data and the
-// card's sweep on the creation's tail (#4253 slice 6).
-func corpusAmassArmyOrder(t *testing.T) *game.Game {
-	g := effectstest.NewCorpusGame(t)
-	me := g.Seats[g.Turn.ActiveSeat]
-	effectstest.TokenOrderBoard(g, me.ID)
-	effectstest.CastCatalogSpell(t, g, "Widespread Brutality", "Sorcery", effectstest.WidespreadBrutalityOracl, nil)
-	effectstest.PassPriorityAroundTable(t, g)
-	if !effectstest.OrderPromptOpen(g) {
-		t.Fatal("setup: the Army's creation did not ask for an order")
-	}
-	return g
+// corpusAmassArmyOrderAsFrozen is Widespread Brutality's amass with the
+// Army's creation held on the CR 616 order prompt, the amass's data and the
+// card's sweep on the creation's tail (#4253 slice 6). The prompt is
+// between Doubling Season and Parallel Lives, which apply without one since
+// #7549, so the scripted cast no longer pauses there; a table saved at the
+// prompt still has to restore, and this board keeps building what the
+// frozen fixture holds by restoring it.
+func corpusAmassArmyOrderAsFrozen(t *testing.T) *game.Game {
+	return corpusFrozenBoard(t, "amass_army_order_cast_batch")
 }
 
 // corpusFetchedShockland is Polluted Delta cracked for Watery Grave,

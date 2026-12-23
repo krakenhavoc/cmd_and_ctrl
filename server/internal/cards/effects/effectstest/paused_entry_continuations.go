@@ -25,13 +25,14 @@ import (
 // EventSearchLibrary and the caller's Then for a search, the CR 400.7
 // new object for an exile return.
 
-// pe2EntersTapped seats both enters-tapped hatebears under `opp`, so
-// any nonbasic land or creature entering under anybody else gets two
-// applicable replacements and therefore a CR 616 ordering prompt.
+// Pe2EntersTapped seats Kismet and a second enters-tapped effect under
+// `opp`, so any land, creature or artifact entering under anybody else gets
+// two applicable replacements. The second doesn't declare its modification,
+// so they open a CR 616 ordering prompt; the issue's own pair, Kismet and
+// Thalia, Heretic Cathar, has applied without one since #7549.
 func Pe2EntersTapped(g *game.Game, opp uuid.UUID) {
 	B12Push(g, opp, "Kismet", "Enchantment", KismetOracle, 0, 0)
-	B12Push(g, opp, "Thalia, Heretic Cathar", "Legendary Creature — Human Soldier",
-		B13ThaliaHereticCatharOracle, 3, 2)
+	B12Push(g, opp, "Undeclared Enters Tapped", "Enchantment", undeclaredEntersTappedOracle, 0, 0)
 }
 
 // peAnswerOrder answers an open CR 616 ordering prompt for `chooser` in

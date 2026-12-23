@@ -55,10 +55,11 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.DamageTarget)
 				return ok && c.IsPlaneswalker() && c.Controller == src.Controller
 			},
-			Replace:    effects.S82OldB317PreventOneOfThatDamage,
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:      "Djeru — prevent 1 of that damage",
-			RowLabel:   "Prevent 1 of the damage a source would deal to a planeswalker you control.",
+			Replace:      effects.S82OldB317PreventOneOfThatDamage,
+			Modification: game.ModifyPrevent(1),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Djeru — prevent 1 of that damage",
+			RowLabel:     "Prevent 1 of the damage a source would deal to a planeswalker you control.",
 		}},
 	})
 }
