@@ -3368,6 +3368,13 @@ const VariantClashTop = "clashtop"
 // ClashTopContestant is an arena name only.
 const ClashTopContestant = string(tiers.Heuristic) + "-" + VariantClashTop
 
+// VariantDestroyRestNone is today's heuristic keeping nothing from Duneblast's "choose up to one creature; destroy the rest", as before data51
+// (Config.DestroyRestKeepsBest false), seated as `heuristic-destroyrestnone`.
+const VariantDestroyRestNone = "destroyrestnone"
+
+// DestroyRestNoneContestant is an arena name only.
+const DestroyRestNoneContestant = string(tiers.Heuristic) + "-" + VariantDestroyRestNone
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5511,6 +5518,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpecialOverRamp}, nil
 	case ClashTopContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClashTop}, nil
+	case DestroyRestNoneContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDestroyRestNone}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6524,6 +6533,8 @@ func knownVariant(v string) bool {
 	case VariantSpecialOverRamp:
 		return true
 	case VariantClashTop:
+		return true
+	case VariantDestroyRestNone:
 		return true
 	case VariantCountPickFlat:
 		return true
@@ -9165,6 +9176,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantClashTop:
 		h := heuristic.DefaultConfig()
 		h.PriceClashKeep = false
+		opt.Heuristic = &h
+	case VariantDestroyRestNone:
+		h := heuristic.DefaultConfig()
+		h.DestroyRestKeepsBest = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

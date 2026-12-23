@@ -4993,6 +4993,13 @@ type Config struct {
 	// `heuristic-clashtop`, every answer is unrecognised and the card is
 	// always left on top. On in DefaultConfig; off in BaselineConfig.
 	PriceClashKeep bool
+	// DestroyRestKeepsBest prices the bot's own "choose up to one
+	// creature; destroy the rest" (Duneblast) by what each answer spares
+	// (destroy_rest.go, data51): its own creature at sacrificeLoss, an
+	// opponent's below nothing. Off, the arena's `heuristic-destroyrestnone`,
+	// every answer is unrecognised and "choose nothing" destroys the bot's
+	// whole board. On in DefaultConfig; off in BaselineConfig.
+	DestroyRestKeepsBest bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6252,6 +6259,8 @@ func DefaultConfig() Config {
 		SpecialYieldsToRamp: true,
 		// data51: a clash's "where do you put it?" is priced as a scry.
 		PriceClashKeep: true,
+		// data51: Duneblast keeps the bot's best creature.
+		DestroyRestKeepsBest: true,
 	}
 }
 
@@ -6984,6 +6993,7 @@ func BaselineConfig() Config {
 	c.LowLifePicks = false
 	c.SpecialYieldsToRamp = false
 	c.PriceClashKeep = false
+	c.DestroyRestKeepsBest = false
 	return c
 }
 

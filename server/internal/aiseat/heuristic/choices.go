@@ -1352,6 +1352,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.chosenCopyValue(st, ch, cp.CardIDs); ok {
 			return v, "copy the best"
 		}
+		// data51: Duneblast's "choose up to one creature; destroy the
+		// rest" keeps the bot's best (destroy_rest.go).
+		if v, ok := p.destroyRestKeepValue(st, ch, cp.CardIDs); ok {
+			return v, "keep our best; destroy the rest"
+		}
 		// #7401: "choose a creature to keep; sacrifice the rest" names
 		// what stays (sacrifice_engine.go).
 		if v, ok := p.keepPickValue(st, ch, cp.CardIDs); ok {
