@@ -5632,6 +5632,14 @@ together.
   so `drawValue` reads the bot's mana sources, tapped or not, and wants
   a land while the sources are short of `LandsWanted` or a card in hand
   cannot yet be cast. `heuristic-noscrysources`.
+- **A land on top by reach** (`LandOnTopByReach`, `land_on_top.go`,
+  #7331). Any card in hand the sources could not cast, a ten-mana Ancient
+  Stone Idol included, made every land on top worth half again a mana
+  source, so a surveil kept the Swamp over the draw past it. A land on
+  top is now wanted while the sources and the lands in hand are short of
+  `LandsWanted`, or while a card in hand is one or two mana short of them
+  (`landReach`); otherwise it is a late land.
+  `heuristic-without:LandOnTopByReach`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the
