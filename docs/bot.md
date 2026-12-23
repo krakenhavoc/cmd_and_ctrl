@@ -2422,7 +2422,12 @@ return before Gray Merchant of Asphodel's drain): devotion counts the
 mana symbols of the permanents there as the drain resolves, and a plain
 token has no mana cost, so it is not moved (#7096). Mimic Vat's optional
 imprint resolves before Patron of the Vein's exile of the same dying card,
-whose counters do not depend on the exile (#7100). A +1/+1 counter put on
+whose counters do not depend on the exile (#7100). Nightmare Shepherd's
+"you may exile it. If you do, create a token that's a copy" (Kinzu's
+"pay 2 life and exile it", Timothar's "pay {1}") is the same kind of take,
+so it resolves before Moldgraf Monstrosity's "exile it, then return two
+creature cards", whose return happens whether or not its exile found the
+card, and before Murderous Rider's move (#7390). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
