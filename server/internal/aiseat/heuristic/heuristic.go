@@ -3025,6 +3025,13 @@ type Config struct {
 	// `heuristic-copyasremoval`) the pick is priced as if it removed the
 	// permanent, and a Venser copying a Venser never stops.
 	PriceOpposingCopyPicks bool
+	// CastCopiesReadLegends prices a cast's pick that makes a token copy
+	// of a legend the bot already controls (Stolen Identity and its cipher
+	// copies) by what the legend rule leaves: a better body, and enters
+	// and dies effects, or nothing (copy_held_legend.go, #7575). Needs
+	// PriceTargetPurposes. Off (the baseline) the pick is priced as
+	// removal, and every other pick of the cast is the same either way.
+	CastCopiesReadLegends bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -5854,6 +5861,8 @@ func DefaultConfig() Config {
 		PriceExilePuts:      true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
+		// #7575: nor a cast's copy of a legend it already has.
+		CastCopiesReadLegends: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
 		// #7306: an undeclared mode bullet read from its text.
@@ -7152,6 +7161,7 @@ func BaselineConfig() Config {
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false
 	c.PriceOpposingCopyPicks = false
+	c.CastCopiesReadLegends = false
 	c.TapStopsAttackers = false
 	c.ActivationsWaitOffTurn = false
 	c.ModeBulletsReadText = false

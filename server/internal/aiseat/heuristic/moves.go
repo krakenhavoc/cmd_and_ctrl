@@ -1315,7 +1315,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
-		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
+		// #7575 (copy_held_legend.go): a declared token copy is read only
+		// where the legend rule takes it.
+		return p.copyEntry(st, t, entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs)))
 	}
 	// #7275: its pick's ward, unpaid after the cast, counters it
 	// (ward_cast.go).
@@ -1392,6 +1394,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #7461: a creature the bot's own entering damage kills as it
 		// enters keeps no body (doomed_cast_body.go).
 		ps.doomedBody = p.doomedCastBody(st, card, cp)
+		for _, t := range targets {
+			// #7575: a token the card declares (Echo Storm) is the copy
+			// the pick priced.
+			if ps.tokens > 0 && p.heldLegendCopy(st, t, castEntry(t)) {
+				ps.tokens--
+			}
+		}
 		if p.cfg.CountSweeps && len(ps.sweeps) > 0 {
 			// #6703: a counted sweep at its count on this board, and the
 			// target it spares.

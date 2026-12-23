@@ -335,6 +335,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #7575: a token copy of a legend the bot has
+			// (copy_held_legend.go).
+			if v, ok := p.heldLegendCopyValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #7086: a flicker, removal only of a token
 			// (flicker_picks.go).
 			if v, ok := p.flickerValue(st, t, e); ok {
