@@ -2610,7 +2610,11 @@ pump goes first (#7336). A token maker goes before its controller's
 sacrifice of a permanent of their choice (Mycoloth's Saprolings before
 Chitterspitter's "you may sacrifice a token"), unless the maker counts
 deaths or its controller's graveyard, which the sacrifice can raise
-(#7337). A token named by its creature type alone ("create a Citizen",
+(#7337). Exploit is such a sacrifice, read from its label since its only
+text is reminder text, and Genesis Chamber's "that creature's controller
+creates a Myr" is its controller's own token when the batch holds an
+enter trigger of a nontoken creature they control (Silumgar Scavenger's
+exploit), so the Myr goes first and the exploit can take it (#7394). A token named by its creature type alone ("create a Citizen",
 "create an Eldrazi Spawn") is a creature, so it comes before a count of
 creatures; Sanctuary Warden's "remove a counter from a creature" needs a
 counter there, so it keeps its place against a counter maker (#7338).
