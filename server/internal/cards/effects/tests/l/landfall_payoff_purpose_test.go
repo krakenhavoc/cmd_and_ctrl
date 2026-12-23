@@ -28,6 +28,9 @@ func TestLandfallPayoffDeclarations(t *testing.T) {
 		{"cb0eb84d-b41b-4147-aa7c-089b7fabd835", "Undergrowth Champion", game.LandfallPayoff{Counters: 1}},
 		{"be6cab52-b3ae-46a2-a581-2468a49bff25", "Architect of the Untamed", game.LandfallPayoff{Energy: 1}},
 		{"65385311-1158-4e94-892a-683997706ca8", "Sabotender", game.LandfallPayoff{DamageEachOpponent: 1}},
+		{"16629f59-bae8-4c19-bf50-443eb0ed6856", "Felidar Retreat", game.LandfallPayoff{Tokens: 1}},
+		{"cc0cda37-9fea-48c6-897a-45f6b84e1eae", "Retreat to Emeria", game.LandfallPayoff{Tokens: 1}},
+		{"154104b7-4125-4276-8bc7-9a6edfe48cb9", "Ob Nixilis, the Fallen", game.LandfallPayoff{Counters: 3}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)

@@ -35,6 +35,7 @@ func init() {
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Ob Nixilis, the Fallen — have target player lose 3 life? (He gets three +1/+1 counters.)"},
 			Targets:        effects.TargetPlayer("target player"),
+			Purpose:        game.Purpose{LandfallPayoff: &game.LandfallPayoff{Counters: 3}},
 			Key:            "Ob Nixilis, the Fallen — target player loses 3 life, three +1/+1 counters",
 			Effect: effects.Do(
 				// The counters wait for a prompt the life loss asks (CR 608.2c, #4155).
