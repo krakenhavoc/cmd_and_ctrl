@@ -84,5 +84,34 @@ func (st *state) idleEquip(cfg Config, src *protocol.CardView, cp activateParams
 	if target.Controller != st.me {
 		return false
 	}
+	if cfg.EquipKeepsFreshHaste && st.hostNeedsHaste(src, host, target) {
+		return true
+	}
 	return st.w.CreatureValue(target) <= st.w.CreatureValue(host)
+}
+
+// hostNeedsHaste is Config.EquipKeepsFreshHaste (#3615 judged33): before
+// the bot's attack, a haste Equipment (Swiftfoot Boots, Lightning
+// Greaves) on a creature that entered this turn is what lets that
+// creature attack. Moving it to a creature that did not enter this turn
+// gives that creature nothing it needs for the attack and takes the
+// attack away from the host, so the move is idle.
+//
+// Without it the two rules disagreed and the bot looped: in
+// judged-cfe6fd3e-2720-s3 (seed 860907, turn 45) Boots went from Archmage
+// Emeritus, cast that turn, to Liberator, Urza's Battlethopter (a bigger
+// creature, so the #2449 comparison let it through), then back to the
+// now summoning-sick Emeritus by equip_haste.go's #7150 rule, five
+// equips at {1} each, spending the mana Dovin's Veto needed.
+//
+// A target that also entered this turn is left to the value comparison,
+// as equip_haste.go leaves it.
+func (st *state) hostNeedsHaste(src, host, target *protocol.CardView) bool {
+	if !st.myTurn || (st.step != "precombat_main" && st.step != "begin_combat") || !grantsHaste(src) {
+		return false
+	}
+	if !st.enteredThisTurn(host.InstanceID) || st.enteredThisTurn(target.InstanceID) {
+		return false
+	}
+	return couldAttack(host)
 }

@@ -145,6 +145,7 @@ func TestKodamasReachTappedBasicCountsNextTurnsLandDrop(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.NextTurnHandLand = false
+	off.SearchFillsShortColor = false // #7343 also takes the Forest: green is short for Atraxa
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "take Plains" {
 		t.Errorf("NextTurnHandLand off chose %q, want the Plains' next-turn Atraxa (the judged24 miss)", got)
 	}

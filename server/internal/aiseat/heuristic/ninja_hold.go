@@ -33,6 +33,15 @@ import (
 //     has no untapped creature able to block (couldBlock: flying,
 //     "can't be blocked", shadow, landwalk, or an empty board).
 //
+// With Config.HoldNinjasPastBlockers (#7352) the attacker also gets
+// through when each of that opponent's untapped creatures able to block
+// it would die blocking it alone without killing it: no block profits
+// the defender. judged34 (seed 841209, turn 19): dimir-ninjas hard-cast
+// Ingenious Infiltrator for {2}{U}{B} beside Yuriko, Solemn Simulacrum
+// and Ink-Eyes, where its ninjutsu {U}{B} off an unblocked attacker would
+// have returned Solemn for its enter trigger again, fired the hit, and
+// left {1}{U} for Sakashima's Student or Negate.
+//
 // The second main phase is not held: the attack is over, and the next
 // one is a turn away.
 
@@ -71,13 +80,14 @@ func (p *Policy) holdsNinja(st *state, m legal.Move) bool {
 	if _, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil); !ok {
 		return false
 	}
-	return st.unblockedAttackerAhead()
+	return st.unblockedAttackerAhead(p.cfg.HoldNinjasPastBlockers)
 }
 
 // unblockedAttackerAhead reports whether the bot controls a creature that
 // can attack this turn and that some live opponent has no untapped
-// creature able to block.
-func (st *state) unblockedAttackerAhead() bool {
+// creature able to block, or, with pastBlockers, none that profits from
+// blocking it (noProfitableBlockFor).
+func (st *state) unblockedAttackerAhead(pastBlockers bool) bool {
 	if st.view == nil {
 		return false
 	}
@@ -89,13 +99,32 @@ func (st *state) unblockedAttackerAhead() bool {
 			continue
 		}
 		for _, o := range st.opps {
-			if o.Eliminated || !st.noBlockerFor(o.ID, a) {
+			if o.Eliminated {
 				continue
 			}
-			return true
+			if st.noBlockerFor(o.ID, a) || pastBlockers && st.noProfitableBlockFor(o.ID, a) {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// noProfitableBlockFor reports whether every untapped creature of seat
+// `defender` that could block atk would die blocking it alone and leave
+// it alive (#7352): the defender gains nothing by blocking.
+func (st *state) noProfitableBlockFor(defender string, atk *protocol.CardView) bool {
+	cards := st.view.Battlefield.Cards
+	for i := range cards {
+		b := &cards[i]
+		if b.Controller != defender || !isCreature(b) || b.Tapped || !couldBlock(st, defender, atk, b) {
+			continue
+		}
+		if blockerKills, attackerKills := st.soloExchange(atk, b, true); blockerKills || !attackerKills {
+			return false
+		}
+	}
+	return true
 }
 
 // noBlockerFor reports whether seat `defender` has no untapped creature

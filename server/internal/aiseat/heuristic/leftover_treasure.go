@@ -22,6 +22,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 // it, since the auto-tapper spends those last. It keeps the normal
 // threshold. Off (the baseline and the arena's
 // `heuristic-leftovertreasures`), such a move is leftover too.
+//
+// Config.LeftoverTreasureBuysMana (#7360, #3615 data34) is the exception: a
+// cast that is itself a repeatable mana source, or that puts lands onto
+// the battlefield, turns the Treasure's one mana into mana every turn,
+// so the Treasure it cracks does not keep anything to the next turn
+// that the cast does not replace. Such a cast is leftover again when it
+// makes at least the mana the Treasures pay. data34's precon run lost
+// three deals on roll-up 38 to this: Arcane Signet (otc 840022 A, turn
+// 7), Perception Bobblehead (otc 840042 A, turn 8) and Rampant Growth
+// (m3c 840033 B, turn 5) stayed in hand with a Treasure untapped.
 
 // leftoverCracksTreasure reports whether m's mana exceeds what the bot's
 // untapped repeatable sources make.
@@ -49,5 +59,31 @@ func (p *Policy) leftoverCracksTreasure(st *state, m legal.Move) bool {
 		}
 		repeatable += repeatableMana(c)
 	}
-	return need > repeatable
+	if need <= repeatable {
+		return false
+	}
+	if p.cfg.LeftoverTreasureBuysMana && castMakesMana(st, m) >= need-repeatable {
+		return false
+	}
+	return true
+}
+
+// castMakesMana is the mana a cast adds every turn after it resolves:
+// the card's own repeatable mana (a rock, a dork) or the lands its
+// purpose puts onto the battlefield (Rampant Growth), whichever is more.
+// Zero for any other move.
+func castMakesMana(st *state, m legal.Move) int {
+	if m.Kind != legal.KindCast {
+		return 0
+	}
+	cp := decode[castParams](m.Params)
+	c := st.castSource(cp.InstanceID)
+	if c == nil || isLand(c) {
+		return 0
+	}
+	n := repeatableMana(c)
+	if l := castPurpose(c, cp).lands; l > n {
+		n = l
+	}
+	return n
 }

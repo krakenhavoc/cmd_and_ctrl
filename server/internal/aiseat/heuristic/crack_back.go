@@ -48,6 +48,13 @@ import (
 // of opponents whose swing alone, against every blocker at home, would
 // kill the bot.
 func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float64, killers int) {
+	return p.crackBackThreatSkip(st, home, nil)
+}
+
+// crackBackThreatSkip is crackBackThreat with the opposing creatures in
+// skip left out of the attack: a tap that stops them this cycle (#7319,
+// tap_stops.go).
+func (p *Policy) crackBackThreatSkip(st *state, home []*protocol.CardView, skip map[string]bool) (eq float64, killers int) {
 	life, poison := StartingLife, 0
 	if st.myEval != nil {
 		life = st.myEval.Life
@@ -78,7 +85,7 @@ func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float
 		var theirs []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
-			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 || st.goadedAway(c) {
+			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || combatPower(c) <= 0 || st.goadedAway(c) || skip[c.InstanceID] {
 				continue
 			}
 			theirs = append(theirs, c)

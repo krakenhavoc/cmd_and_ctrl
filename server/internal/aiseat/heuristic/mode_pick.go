@@ -76,11 +76,23 @@ func (p *Policy) modePickValue(st *state, ch *protocol.PendingChoiceView, modes 
 		return -gain, "mode pick: the bullet that does the caster least"
 	}
 	var v float64
+	life := 0
 	for _, m := range modes {
-		if b := bullets[m]; b != nil {
-			v += p.modeBulletValue(st, b)
+		b := bullets[m]
+		if b == nil {
+			continue
 		}
+		// #7306 (mode_bullet_text.go): a bullet that declares nothing,
+		// read from its printed text; the answer's life is charged once,
+		// on its total.
+		if tv, l, ok := p.bulletTextValue(st, b); ok {
+			v += tv
+			life += l
+			continue
+		}
+		v += p.modeBulletValue(st, b)
 	}
+	v += p.bulletLifeValue(st, life)
 	if v <= 0 {
 		return v, "mode pick: no bullet here helps"
 	}

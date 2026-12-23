@@ -93,10 +93,16 @@ const restackedValue = -1.0
 // left alone: damage (stack_doom.go sums it), a pump, a change until end
 // of turn, and any pick of a player.
 func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
-	if !p.cfg.AbilitiesOnStack || m.Kind != legal.KindActivate || len(st.view.StackItems) == 0 {
+	if m.Kind != legal.KindActivate || len(st.view.StackItems) == 0 {
 		return false
 	}
 	ap := decode[activateParams](m.Params)
+	if p.cfg.GrantsOnStack && st.grantOnStack(ap) {
+		return true
+	}
+	if !p.cfg.AbilitiesOnStack {
+		return false
+	}
 	if st.ninjutsuOnStack(ap) {
 		return true
 	}
@@ -120,6 +126,40 @@ func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
 		it := &st.view.StackItems[i]
 		if it.Controller == st.me && it.Kind == "activated" && it.SourceCardID == ap.SourceCardID &&
 			it.Label == row.Label && sameTargets(it.Targets, ap.Targets) {
+			return true
+		}
+	}
+	return false
+}
+
+// grantOnStack reports whether ap activates a row with no picks that
+// declares only a combat grant (a keyword or permission for its own
+// source, until end of turn), while the bot's own activation of the same
+// row of the same source is still on the stack (Config.GrantsOnStack,
+// #7353). A keyword does not stack: the first item to resolve gives
+// lifelink, and every later one gives nothing, its cost spent. In data36
+// (seed 836904 B, turn 9) Aethersphere Harvester's "Pay {E}: This Vehicle
+// gains lifelink until end of turn" went 26 times in one declare-attackers
+// step, where no pass is on offer and the flat ActivateBase beat the owed
+// attacks. That spent 26 energy, and the 26 resolutions after the attacks
+// tripped the CR 732 loop breaker, which the table stalled on (#7354). A row that
+// also declares a pump is left alone, since a pump adds up.
+func (st *state) grantOnStack(ap activateParams) bool {
+	if len(ap.Targets) != 0 {
+		return false
+	}
+	src := st.bf[ap.SourceCardID]
+	if src == nil {
+		return false
+	}
+	row := activatedRow(src, ap.AbilityIndex)
+	if row == nil || row.Label == "" || !rowAnswers(row, "combat_grant") || rowAnswers(row, "pump") {
+		return false
+	}
+	for i := range st.view.StackItems {
+		it := &st.view.StackItems[i]
+		if it.Controller == st.me && it.Kind == "activated" && it.SourceCardID == ap.SourceCardID &&
+			it.Label == row.Label && len(it.Targets) == 0 {
 			return true
 		}
 	}

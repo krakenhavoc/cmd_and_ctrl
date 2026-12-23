@@ -200,7 +200,12 @@ func TestAScryBulletIsChosen(t *testing.T) {
 	if got := pickWith(t, heuristic.New(), in); got != "Scry 2." {
 		t.Errorf("the bot chose %q, want the scry bullet", got)
 	}
-	if got := pickWith(t, noRiders(), in); got != "none" {
+	// #7306: the undeclared life bullet is read from its text under
+	// ModeBulletsReadText, so that switch is off here too.
+	cfg := heuristic.DefaultConfig()
+	cfg.PriceRiders = false
+	cfg.ModeBulletsReadText = false
+	if got := pickWith(t, heuristic.NewWithConfig(cfg), in); got != "none" {
 		t.Errorf("with PriceRiders off the bot chose %q, want none", got)
 	}
 }

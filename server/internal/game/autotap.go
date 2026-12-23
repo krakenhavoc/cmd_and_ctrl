@@ -1076,7 +1076,13 @@ func sortTapSources(sources []tapSource) {
 		if ri, rj := restrictivenessScore(sources[i]), restrictivenessScore(sources[j]); ri != rj {
 			return ri < rj
 		}
-		return sources[i].TriggerSlots > sources[j].TriggerSlots
+		if sources[i].TriggerSlots != sources[j].TriggerSlots {
+			return sources[i].TriggerSlots > sources[j].TriggerSlots
+		}
+		// tap17 (#7326): between sources equal on every key above, the
+		// tap of a permanent that keeps a tapless row (Heart of Ramos's
+		// sacrifice) before a Mountain: it still makes that mana after.
+		return sources[i].KeepsTapless && !sources[j].KeepsTapless
 	})
 }
 
@@ -1199,6 +1205,14 @@ type tapSource struct {
 	// for anything, the rule the pool solver already spends by (ADR 0040
 	// §4, restricted mana first).
 	Restricted bool
+
+	// Taps marks a candidate whose ability costs {T}. KeepsTapless marks
+	// a {T} candidate whose permanent also has a candidate that needs no
+	// {T} (a Ramos artifact's "Sacrifice this: Add {B}"), which stays a
+	// source after the tap (tap17, #7326; see autotap_tapless.go). An
+	// ORDERING key only, the last before the slot count.
+	Taps         bool
+	KeepsTapless bool
 
 	// ReadsColor marks a source whose colours the spell being cast reads
 	// back (#3853): it can make a colour a Spec.WantsColors card names,
@@ -1421,12 +1435,14 @@ func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, w
 	if m := wish.memoFor(g); m != nil {
 		out := m.gather(g, controller, excluded, wish, costed)
 		stampDoomed(out, excluded)
+		stampKeepsTapless(out)
 		return out
 	}
 	out := gatherSourcesRaw(g, controller, excluded, wish, costed)
 	stampHandDemand(g, controller, wish.paidCard(), out)
 	wish.stampReads(out)
 	stampDoomed(out, excluded)
+	stampKeepsTapless(out)
 	return out
 }
 
@@ -1650,6 +1666,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
+				Taps:               picked.TapCost,
 				Ref:                cand.ref,
 				// ADR 0093 Decision 6 (owner decision): a creature's
 				// GRANTED mana is a last resort.
@@ -3565,6 +3582,7 @@ type genericRank struct {
 	demand     int  // #3604: distinct colours the hand still wants
 	keep       int8 // #6690: a utility source or a mana creature
 	doomed     bool // #6856: the cast sacrifices its permanent
+	tapless    bool // tap17 #7326: a {T} row whose permanent keeps a tapless row
 	tier       int  // 0 = colorless-only, else how many colours (#2278)
 	slotCnt    int
 }
@@ -3587,6 +3605,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		demand:     s.HandDemand,
 		keep:       s.Keep,
 		doomed:     s.Doomed,
+		tapless:    s.KeepsTapless,
 		tier:       tier,
 		slotCnt:    len(s.Slots),
 	}
@@ -3728,6 +3747,12 @@ func cmpGenericBelow(a, b genericRank) int {
 		return c
 	}
 	if c := cmp.Compare(a.tier, b.tier); c != 0 {
+		return c
+	}
+	// tap17 (#7326): Skull of Ramos's {T} before a Forest of the same
+	// tier: the Skull's sacrifice row is still a source after the tap,
+	// and the planner books one row of a permanent per payment.
+	if c := firstIf(a.tapless, b.tapless); c != 0 {
 		return c
 	}
 	return cmp.Compare(b.slotCnt, a.slotCnt)

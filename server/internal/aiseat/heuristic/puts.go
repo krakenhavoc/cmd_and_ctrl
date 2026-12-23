@@ -115,6 +115,13 @@ func (p *Policy) declineDrawsValue(st *state, ch *protocol.PendingChoiceView) fl
 // for no mana.
 func (p *Policy) putGain(st *state, c *protocol.CardView, tapped bool) float64 {
 	if !isLand(c) {
+		// judged32: a creature whose body is all X counters (Walking
+		// Ballista) enters with none when put, as a 0/0, and dies at once
+		// (CR 704.5f), as exile_put.go already reads for Winter's put:
+		// the card is gone for nothing.
+		if p.cfg.PutSeesZeroBody && entersDeadWithoutX(c) {
+			return -st.handKeepValue(p.cfg, c)
+		}
 		// Resolving, not spent: its enters effect and an extra land
 		// drop count as they would for a cast.
 		return p.resolvedValueFor(st, c, 0, cardPurpose(c), false, false)

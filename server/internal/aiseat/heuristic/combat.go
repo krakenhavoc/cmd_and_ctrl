@@ -457,6 +457,9 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 		declared, declaredPower := declaredAgainst(st, ap.Target, p.cfg.FocusNeedsValue)
 		v, reason := p.attackValue(st, atk, def, declared, declaredPower)
+		// #7351: the attacker's own hit triggers, where it connects
+		// (attack_hit_triggers.go).
+		hit := p.hitTriggerValue(st, atk, reason)
 		if pressed {
 			reason += " (runaway leader)"
 		}
@@ -493,6 +496,10 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			if c, why := p.crownStealValue(st, atk, def, reason); c > 0 {
 				v += c
 				reason += why
+			}
+			if hit > 0 {
+				v += hit
+				reason += fmt.Sprintf(" (hit triggers %+.2f)", hit)
 			}
 		}
 		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&

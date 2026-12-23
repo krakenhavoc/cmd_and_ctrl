@@ -39,23 +39,56 @@ import (
 // what it owes) when the ordinary mana left could pay the cheapest
 // costed source's cost. A permanent the cast sacrifices makes nothing
 // afterwards.
+//
+// tap17 (#7325): a candidate whose mana carries a spend restriction
+// (Ancient Ziggurat's creature-only mana, admitted for a creature spell)
+// is not mana left: it pays only for some spells, so a plan that leaves
+// it untapped and taps a Forest leaves less than one that taps it and
+// leaves the Forest. manaLeftRestricted counts it, as a tie-break only.
 func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
+	left, _ := manaLeftSplit(plan, ordinary, costed)
+	return left
+}
+
+// manaLeftRestricted is what the restricted candidates `plan` leaves
+// untapped could add beyond manaLeftAfter's count.
+func manaLeftRestricted(plan tapPlan, ordinary []tapSource) int {
+	_, extra := manaLeftSplit(plan, ordinary, nil)
+	return extra
+}
+
+// manaLeftSplit is manaLeftAfter's count, and the restricted extra.
+func manaLeftSplit(plan tapPlan, ordinary, costed []tapSource) (int, int) {
 	in := make(map[uuid.UUID]bool, len(plan))
 	for _, e := range plan {
 		in[e.CardID] = true
 	}
+	// tap17 (#7326): a permanent the plan only taps keeps its tapless
+	// rows (a Ramos artifact's sacrifice).
+	tapOnly := tapOnlyPlanned(plan, ordinary)
 	most := map[uuid.UUID]int{}
+	mostAny := map[uuid.UUID]int{}
 	for _, s := range ordinary {
-		if in[s.CardID] || s.Doomed {
+		if s.Doomed || (in[s.CardID] && !(tapOnly[s.CardID] && !s.Taps)) {
 			continue
 		}
-		if n := len(s.Slots); n > most[s.CardID] {
+		n := len(s.Slots)
+		if n > mostAny[s.CardID] {
+			mostAny[s.CardID] = n
+		}
+		if s.Restricted {
+			continue
+		}
+		if n > most[s.CardID] {
 			most[s.CardID] = n
 		}
 	}
-	left := 0
+	left, extra := 0, 0
 	for _, n := range most {
 		left += n
+	}
+	for id, n := range mostAny {
+		extra += n - most[id]
 	}
 	type gain struct{ owe, net int }
 	gains := map[uuid.UUID]gain{}
@@ -63,7 +96,7 @@ func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
 		if in[s.CardID] || s.Doomed {
 			continue
 		}
-		if _, ordinaryToo := most[s.CardID]; ordinaryToo {
+		if _, ordinaryToo := mostAny[s.CardID]; ordinaryToo {
 			continue
 		}
 		owe := s.Cost.Generic + len(s.Cost.Required)
@@ -73,7 +106,7 @@ func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
 		}
 	}
 	if len(gains) == 0 {
-		return left
+		return left, extra
 	}
 	list := make([]gain, 0, len(gains))
 	for _, g := range gains {
@@ -81,12 +114,12 @@ func manaLeftAfter(plan tapPlan, ordinary, costed []tapSource) int {
 	}
 	sort.Slice(list, func(a, b int) bool { return list[a].owe < list[b].owe })
 	if left < list[0].owe {
-		return left
+		return left, extra
 	}
 	for _, g := range list {
 		left += g.net
 	}
-	return left
+	return left, extra
 }
 
 // strandsCosted reports whether `plan` leaves a costed source it can no

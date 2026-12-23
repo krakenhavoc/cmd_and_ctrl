@@ -147,5 +147,11 @@ func (p *Policy) walkerAttack(st *state, m legal.Move, atk *protocol.CardView, h
 		v -= k
 		reason += fmt.Sprintf(" (its mana −%.2f)", k)
 	}
+	// #7351: the hit triggers an attack at a player would fire
+	// (attack_hit_triggers.go).
+	if k := p.hitForgone(st, atk); k > 0 {
+		v -= k
+		reason += fmt.Sprintf(" (its hit triggers −%.2f)", k)
+	}
 	return v, reason, true
 }
