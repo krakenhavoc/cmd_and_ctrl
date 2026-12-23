@@ -2382,7 +2382,13 @@ it reads deaths or the graveyard (#7404). A doubling of the +1/+1
 counters on each creature you control (Kalonian Hydra) gains nothing
 from a new token without counters, so Threefold Thunderhulk's Gnomes no
 longer go first and the doubling goes before the Thunderhulk's read of
-its power (#7414). A +1/+1 counter put on
+its power (#7414). "If you control a creature with power 4 or greater"
+after the effect (Scalestorm Summoner's Dinosaur, Fight Rigging's free
+cast) is checked as the trigger resolves, so a pump or a counter (Kolaghan,
+the Storm's Fury's +1/+0) goes before it and its token no longer goes
+first under "tokens before what counts them"; the same check right after
+the trigger condition (Ferocious) is an intervening "if" and keeps its
+place (#7415). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
