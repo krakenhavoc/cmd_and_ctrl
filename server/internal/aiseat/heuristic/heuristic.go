@@ -1553,6 +1553,14 @@ type Config struct {
 	// zero value) prices both by mana value, and a flashback that pays
 	// life is not credited at all.
 	DiscardSeesGraveyard bool
+	// DiscardSeesUncastable prices a card the bot weighs in hand by two
+	// more ways it can't be cast to any use (#7242,
+	// discard_uncastable.go): a {C} pip counts toward the mana it is short
+	// (CR 107.4c), so Eldrazi Confluence on Islands and Swamps is two
+	// short, and an instant or sorcery whose own draw is more cards than
+	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
+	// value) prices {C} as generic mana and never counts the library.
+	DiscardSeesUncastable bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -5086,8 +5094,10 @@ func DefaultConfig() Config {
 		SacrificeSurplusLands: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
-		PriceSelfEvasion:     true,
-		PriceAnimateAttacks:  true,
+		// #7242: and a {C} cost, and a draw that would deck the bot.
+		DiscardSeesUncastable: true,
+		PriceSelfEvasion:      true,
+		PriceAnimateAttacks:   true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -6429,6 +6439,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.DiscardSeesGraveyard = false
+	c.DiscardSeesUncastable = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false

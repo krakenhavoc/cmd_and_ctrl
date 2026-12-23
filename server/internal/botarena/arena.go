@@ -992,6 +992,15 @@ const VariantDiscardMissesGraveyard = "discardmissesgraveyard"
 // DiscardMissesGraveyardContestant is an arena name only.
 const DiscardMissesGraveyardContestant = string(tiers.Heuristic) + "-" + VariantDiscardMissesGraveyard
 
+// VariantDiscardMissesUncastable counts a {C} pip as generic mana and
+// keeps a draw spell that would deck its caster, as before #7242
+// (Config.DiscardSeesUncastable false), seated as
+// `heuristic-discardmissesuncastable`.
+const VariantDiscardMissesUncastable = "discardmissesuncastable"
+
+// DiscardMissesUncastableContestant is an arena name only.
+const DiscardMissesUncastableContestant = string(tiers.Heuristic) + "-" + VariantDiscardMissesUncastable
+
 // VariantNoPressLeader chooses an attack's seat without pressing a
 // runaway leader, as before #6985 (Config.PressRunawayLeader false),
 // seated as `heuristic-nopressleader`.
@@ -4884,6 +4893,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPressLeader}, nil
 	case DiscardMissesGraveyardContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDiscardMissesGraveyard}, nil
+	case DiscardMissesUncastableContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDiscardMissesUncastable}, nil
 	case NoSpreadTriggersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSpreadTriggers}, nil
 	case NoLifelinkDrainContestant:
@@ -5980,7 +5991,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoPickedRemoval, VariantNoSacrificePayoffs, VariantNoPressLeader:
 		return true
-	case VariantDiscardMissesGraveyard:
+	case VariantDiscardMissesGraveyard, VariantDiscardMissesUncastable:
 		return true
 	case VariantNoSpreadTriggers:
 		return true
@@ -7275,6 +7286,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSacrificePayoffs:
 		h := heuristic.DefaultConfig()
 		h.PriceSacrificePayoffs = false
+		opt.Heuristic = &h
+	case VariantDiscardMissesUncastable:
+		h := heuristic.DefaultConfig()
+		h.DiscardSeesUncastable = false
 		opt.Heuristic = &h
 	case VariantDiscardMissesGraveyard:
 		h := heuristic.DefaultConfig()
