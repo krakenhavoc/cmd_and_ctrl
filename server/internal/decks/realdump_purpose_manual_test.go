@@ -130,6 +130,8 @@ var reviewedNotAWipe = map[string]string{
 	"Beyeen Veil // Beyeen Coast":              "-2/-0 kills nothing",
 	"The Apprentice's Folly":                   "sacrifices only its controller's own Reflection tokens, not a board",
 	"Bewildering Blizzard":                     "-3/-0 kills nothing",
+	"Bone Flute":                               "-1/-0 kills nothing: a combat-only prevent (#7279)",
+	"Fyndhorn Pollen":                          "-1/-0 kills nothing: a combat-only prevent (#7279)",
 	"Hampering Snare":                          "-2/-0 kills nothing",
 	"Marsh Gas":                                "-1/-0 kills nothing",
 	"Mouth of the Storm":                       "-3/-0 until your next turn kills nothing",
