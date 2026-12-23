@@ -763,6 +763,13 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:SelfExilePickSkipsSource`.
 	SelfExilePickSkipsSource bool
+	// RegrowthSkipsCastable prices the return of one of the bot's graveyard
+	// cards to its hand at 1 − FuelRecast of the card when the bot can
+	// already cast it from the graveyard (escape, flashback, Muldrotha's or
+	// Karador's permission): Woe Strider is not taken back over Exhume
+	// (castable_regrowth.go, #7579). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:RegrowthSkipsCastable`.
+	RegrowthSkipsCastable bool
 	// PriceCommanderClock prices an opposing commander's removal, and what
 	// shields it, by the hits it needs to kill the bot by commander damage
 	// (commander_clock.go, #6719). On in DefaultConfig; off in BaselineConfig
@@ -6368,6 +6375,8 @@ func DefaultConfig() Config {
 		PriceReturnedCards: true,
 		// #7577: a self-exiling trigger is not aimed at its own source.
 		SelfExilePickSkipsSource: true,
+		// #7579: a card castable from the graveyard gains less from a regrowth.
+		RegrowthSkipsCastable: true,
 		// #6719: a commander two or three hits from killing the bot is priced
 		// nearer its full value.
 		PriceCommanderClock: true,
@@ -7507,6 +7516,7 @@ func BaselineConfig() Config {
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false
 	c.SelfExilePickSkipsSource = false
+	c.RegrowthSkipsCastable = false
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
 	c.PriceCopiedLand = false
