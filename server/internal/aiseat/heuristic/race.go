@@ -933,7 +933,7 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 	// deathtoucher in front of a 5/5 commander. Biggest first, each
 	// with the cheapest such blocker. Only a deathtoucher and only my
 	// commander: a defender's trade of an ordinary body is a choice the
-	// race's pinned lines (#2310, #6597, #7283) leave to it, while a
+	// race's pinned lines (#2310, #2400, #6597, #7207) leave to it, while a
 	// deathtoucher kills whatever it blocks and the commander's death
 	// costs its tax on top.
 	trades := func() {
