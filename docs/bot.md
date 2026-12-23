@@ -889,6 +889,25 @@ price. The catalog declares the clause
 cannot declare it: its trigger builds its targets as it triggers
 (`TargetsFrom`), where no target purpose can be checked. `BaselineConfig()` turns it off.
 
+**A Dire Fleet Daredevil waits for the mana for its spell** (#7322,
+`CastPickNeedsMana`, `cast_pick.go`). The Daredevil exiles an instant or
+sorcery card from an opponent's graveyard and lets the bot cast it this turn
+only; a card not cast stays in exile. On OTC 390018's turn 12 the bot cast
+Cazur first and the Daredevil with its last two lands, so the spell it
+exiled was stranded and the Daredevil was a 2/1. The rule reads the clause
+#6699 declares (`casts_this_turn`). The cast is declined while the best
+instant or sorcery in an opponent's graveyard that a turn of the bot's whole
+mana could pay for after the Daredevil (untapped and tapped sources) is not
+payable with what is left after it now; mana of any type pays, so the count
+of units left, untapped Treasures included, is the test. Best is the price #6699 gives the trigger's pick
+(`castFromGraveyardValue`), so a counterspell holds nothing back, and
+neither does a spell out of reach on any such turn: the Daredevil is then
+cast as the body it is. This prices only the cast; the pick is still
+`PriceReturnedCards`'. A spell is read at its printed cost, since the view
+does not price a graveyard card's own modifier, so Blasphemous Act counts as
+nine mana whatever the board. `BaselineConfig()` turns it off;
+`heuristic-strandpick` seats today's heuristic without it.
+
 **So is a rider row's, and a Harmful row's** (#7187, `RiderRowsPayLife`,
 `declared_life.go`). Once the Staff's draw was charged its life, its two
 other rows still earned the proxy and outbid it: "{T}, Pay 3 life:
