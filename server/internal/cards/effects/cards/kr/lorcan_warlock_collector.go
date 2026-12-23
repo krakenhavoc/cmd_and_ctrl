@@ -45,6 +45,7 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.Controller == src.Controller && c.HasSubtypeWord(src.TextSubtype("Warlock"))
 			},
+			Commutes: game.CommuteToExile,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

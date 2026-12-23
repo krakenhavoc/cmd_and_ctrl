@@ -36,6 +36,7 @@ func init() {
 				entering, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !entering.IsToken() && entering.IsCreature()
 			},
+			Commutes: game.CommuteToExile,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

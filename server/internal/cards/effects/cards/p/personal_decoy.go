@@ -42,6 +42,7 @@ func init() {
 					return ev.Kind == game.RepEventMove && src != nil && ev.CardID == src.InstanceID &&
 						ev.OldZone == game.ZoneBattlefield && ev.NewZone != game.ZoneExile
 				},
+				Commutes: game.CommuteToExile,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.NewZone = game.ZoneExile
 					ev.NewZoneOwner = uuid.Nil

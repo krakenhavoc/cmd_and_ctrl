@@ -50,7 +50,9 @@ func peSearchEvents(g *game.Game, from int) int {
 // --- the issue's repro ---------------------------------------------
 
 // TestFetchedGuildgateArrivesAfterTheOrderingPromptIsAnswered is #478
-// exactly as reported: Kismet + Thalia, Circuitous Route, a Guildgate.
+// as reported: Kismet + Thalia, Circuitous Route, a Guildgate. Since
+// #7549 those two alone apply without a prompt, so Pe2EntersTapped adds
+// Archelos's "enters untapped", whose order against them shows.
 func TestFetchedGuildgateArrivesAfterTheOrderingPromptIsAnswered(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
@@ -75,7 +77,7 @@ func TestFetchedGuildgateArrivesAfterTheOrderingPromptIsAnswered(t *testing.T) {
 	// The prompt is open and NOTHING has happened: this is the half
 	// that used to eat the card.
 	if effectstest.B06ReplacementOrderFor(g, me.ID) == nil {
-		t.Fatal("two applicable enters-tapped replacements queue the CR 616 ordering prompt")
+		t.Fatal("Archelos beside the two enters-tapped replacements queues the CR 616 ordering prompt")
 	}
 	if !me.Library.Contains(gate) {
 		t.Fatal("nothing moves while the question is open")

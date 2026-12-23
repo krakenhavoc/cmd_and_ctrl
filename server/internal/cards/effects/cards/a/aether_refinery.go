@@ -35,6 +35,7 @@ func init() {
 				return ev.Kind == game.RepEventCounter && ev.CounterPlayer == src.Controller &&
 					ev.CounterName == game.CounterEnergy && ev.CounterDelta > 0
 			},
+			Commutes: game.CommuteCounterMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta *= 2
 				return nil

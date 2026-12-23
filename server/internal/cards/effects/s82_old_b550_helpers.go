@@ -56,6 +56,7 @@ func S82OldB550EntersTappedUnlessParity(odd bool, label string) game.Replacement
 			mv, ok := g.ManaValueForEffect(entering)
 			return ok && !s82OldB550HasParity(mv, odd)
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

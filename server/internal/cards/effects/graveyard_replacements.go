@@ -201,8 +201,19 @@ func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
 			return src.Controller
 		},
 		SelfReplacement: r.SelfOnly,
+		Commutes:        r.commutes(),
 		Label:           r.Label,
 	}
+}
+
+// commutes declares the plain "exile it instead" (#7549): no counter on
+// the exiled card and no link to this source, so beside Leyline of the
+// Void or another plain one the order can't matter.
+func (r GraveyardBecomesExile) commutes() game.ReplacementCommute {
+	if r.LinkExiled || r.ExileCounter != "" || r.SelfOnly {
+		return game.CommuteNone
+	}
+	return game.CommuteToExile
 }
 
 // DisturbedExile is a disturb back face's "If [name] would be put into

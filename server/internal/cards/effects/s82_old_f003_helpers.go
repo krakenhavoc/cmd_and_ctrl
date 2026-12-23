@@ -156,6 +156,7 @@ func F003CountersFromEffectsDoubled(label string) game.ReplacementEffect {
 			_, ok := g.LookupCardForEffect(ev.CounterTarget)
 			return ok
 		},
+		Commutes: game.CommuteCounterMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.CounterDelta *= 2
 			return nil

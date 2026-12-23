@@ -48,6 +48,7 @@ func init() {
 				}
 				return target.IsArtifact() || target.IsCreature()
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil
@@ -61,6 +62,7 @@ func init() {
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventCounter && ev.CounterDelta > 0 && ev.CounterPlayer == src.Controller
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

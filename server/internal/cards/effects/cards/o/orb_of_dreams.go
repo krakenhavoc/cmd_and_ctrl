@@ -28,6 +28,7 @@ func init() {
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) bool {
 				return ev.Kind == game.RepEventMove && ev.NewZone == game.ZoneBattlefield
 			},
+			Commutes: game.CommuteEntersTapped,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.EntersTapped = true
 				return nil

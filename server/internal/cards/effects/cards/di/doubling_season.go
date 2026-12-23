@@ -96,6 +96,7 @@ func init() {
 					}
 					return target.Controller == src.Controller
 				},
+				Commutes: game.CommuteCounterMultiply,
 				Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 					ev.CounterDelta *= 2
 					return nil

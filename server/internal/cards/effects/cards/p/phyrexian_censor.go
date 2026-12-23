@@ -45,6 +45,7 @@ func init() {
 				entering, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && entering.IsCreature() && !entering.HasSubtype(src.TextSubtype("Phyrexian"))
 			},
+			Commutes: game.CommuteEntersTapped,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.EntersTapped = true
 				return nil

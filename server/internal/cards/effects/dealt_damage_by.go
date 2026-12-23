@@ -72,6 +72,7 @@ func exileIfDealtDamageByWouldDie(label string, dealer func(g *game.Game, src *g
 			d := dealer(g, src)
 			return d != uuid.Nil && DealtDamageByThisTurn(g, d, ev.CardID)
 		},
+		Commutes: game.CommuteToExile,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.NewZone = game.ZoneExile
 			ev.NewZoneOwner = uuid.Nil

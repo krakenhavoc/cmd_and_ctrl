@@ -5038,6 +5038,22 @@ armor) declares `ActsOnItsSource`, which does the same. Any other
 *this* creature instead") should declare it too. See
 [ADR 0013 §5a](decisions/0013-replacement-effects.md).
 
+**Two different cards that make the same modification will not prompt
+either, if they say so** ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)).
+Set `Commutes` on a replacement whose `Replace` does exactly one of
+these and nothing else: `game.CommuteEntersTapped` (`ev.EntersTapped =
+true`), `game.CommuteToExile` (the destination becomes exile, with no
+counter and no link), `game.CommuteCounterAdd` or
+`game.CommuteCounterMultiply` (a fixed number added to or multiplied
+into `ev.CounterDelta`). When every applicable effect declares the same
+one, the CR 616 prompt is skipped: Authority of the Consuls with Blind
+Obedience, Rest in Peace with Leyline of the Void. Leaving it unset is
+always safe. A `Replace` that also gains life, makes a token, marks the
+exiled card or reads the count it changes must not declare it;
+`TestDeclaredCommutingReplacementsDoOnlyThat` (`cards/effects/tests/r`)
+runs every declaration against a probe event and fails on anything
+else it changes.
+
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
 controller before `Replace` runs, and that is now true on the

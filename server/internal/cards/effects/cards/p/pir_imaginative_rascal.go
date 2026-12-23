@@ -53,6 +53,7 @@ func init() {
 					// the +1.
 					return effects.CounterPlacementOn(ev, g, src.Controller)
 				},
+				Commutes: game.CommuteCounterAdd,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.CounterDelta++
 					return nil

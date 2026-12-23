@@ -35,6 +35,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:   []game.EventKind{game.EventCounterPlaced},
 			AppliesTo: effects.PlusOneCountersOnACreatureYouControl,
+			Commutes:  game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

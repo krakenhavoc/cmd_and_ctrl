@@ -23,6 +23,7 @@ func OpponentsCreaturesAndNonbasicLandsEnterTapped(label string) game.Replacemen
 			}
 			return entering.IsCreature() || B10NonbasicLand()(g, uuid.Nil, entering)
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

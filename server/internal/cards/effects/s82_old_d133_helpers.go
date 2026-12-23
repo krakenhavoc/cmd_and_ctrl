@@ -26,6 +26,7 @@ func EntersTappedIfPlayedFromHand() game.ReplacementEffect {
 				src != nil && ev.CardID == src.InstanceID &&
 				g.EntryLandPlayedFromHandForEffect(ev)
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

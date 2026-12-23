@@ -44,6 +44,7 @@ func OpponentsArtifactsAndCreaturesEnterTapped(name string) game.ReplacementEffe
 			}
 			return entering.IsCreature() || entering.IsArtifact()
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

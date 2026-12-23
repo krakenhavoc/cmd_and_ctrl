@@ -38,6 +38,7 @@ func init() {
 				target, ok := g.LookupCardForEffect(ev.CounterTarget)
 				return ok && target.IsCreature() && target.Controller == src.Controller
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

@@ -5746,3 +5746,23 @@ say them, and every one is additive.
 **Snapshot impact.** None: no new field or kind. The counts were already written, and built-ins are registered by `NewGame`, not serialised. A table waiting on the shield choice is a restore point, as every CR 616 prompt with a shield is.
 
 **Cards.** Matopi Golem ships `full`. Skeleton Scavengers' controller is now asked when another source's shield is up beside its own, as CR 616.1 says. Tests: `game/regeneration_counter_shield_test.go`, and the Golem's two-shield tests in `effects/tests/s82m/s82_old_b785_cards_test.go`.
+
+## Amendment 2026-12-23 (S75, #7549): two different cards that make the same modification
+
+**The gap.** §5a skips the CR 616 ordering prompt when every applicable effect is a pure cancel (#710) or one declared effect on several objects (#792). Two *different* cards that make the same modification were still asked, though every order gives the same event. In the trig27 audit (56 four-seat games with replacement-heavy decks), 424 of 858 replacement-order prompts were of this kind: Kismet with Thalia, Heretic Cathar (both "enters tapped"), Rest in Peace with Leyline of the Void (both "exile it instead"), Ozolith with Winding Constrictor (both "one more counter"), Furnace of Rath with Gisela's doubling, Anointed Procession with Exalted Sunborn (both "twice that many tokens").
+
+**The rules.** CR 616.1 gives the affected player the choice and CR 616.1e lets them choose any applicable effect; CR 616.1f repeats the choice with what still applies. When each order ends in the same event, the choice has one answer, which is §5a's ground for skipping it.
+
+**Decision.** A third exception, declared in the `PureCancel` mould, as §5a's last paragraph said such a fix would be. `ReplacementEffect.Commutes` names the one modification `Replace` makes, from a closed list (`game/replacement_commute.go`):
+
+- `CommuteEntersTapped`: sets `EntersTapped`. Setting a set flag changes nothing.
+- `CommuteToExile`: the destination becomes exile, owner cleared, with no exile counter and no link. The first applied puts the card where every other would have.
+- `CommuteCounterAdd` and `CommuteCounterMultiply`: a fixed number added to, or a fixed factor multiplied into, `CounterDelta`. Sums commute with sums and products with products.
+
+`allCommute` applies the gathered order inline when every applicable effect declares the same family and none asks its own question, chooses the entry's controller or is a self-replacement effect (applied first anyway, CR 614.15 and 616.1a). Families never mix: Hardened Scales with Doubling Season is 4 or 3, and still asks.
+
+**The check.** The engine can't read a closure, so the declaration is held to the code by `TestDeclaredCommutingReplacementsDoOnlyThat` (`cards/effects/tests/r`): every declaration in the catalog is run against a probe event twice, from two starting numbers, and fails if it changes any other field of the event, changes the game's snapshot, or adds or multiplies by anything but one fixed amount. A card that gains life, makes a token or marks the card while it exiles (The Darkness Crystal, Kalitas, Dauthi Voidwalker) does not declare, and still asks.
+
+**Not covered yet.** Damage multipliers and adders (Furnace of Rath with Gisela's doubling, 125 prompts in the audit). Token doublers (Anointed Procession with Exalted Sunborn, 11): ten restore-point tests and the snapshot corpus's builder open their order prompt with Doubling Season and Parallel Lives (`effectstest.TokenOrderBoard`), so those boards need another pair first. A creature's own "enters with counters" beside "enters tapped" (Fertilid with Authority of the Consuls). Self "this enters tapped" helpers are left undeclared: shocklands and reveal lands extend them with a question after they are built.
+
+**Snapshot impact.** None. The field is on catalog declarations, which are not serialised; a prompt saved before this change is answered as before.

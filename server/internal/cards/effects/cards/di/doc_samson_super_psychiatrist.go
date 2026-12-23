@@ -46,6 +46,7 @@ func init() {
 				z := g.FindCardZoneForEffect(target.InstanceID)
 				return z != nil && z.Kind == game.ZoneBattlefield
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

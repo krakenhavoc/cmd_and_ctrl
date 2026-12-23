@@ -30,6 +30,7 @@ func init() {
 				return ev.Kind == game.RepEventCounter && ev.CounterName == "+1/+1" &&
 					ev.CounterDelta > 0 && src != nil && ev.CounterTarget == src.InstanceID
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

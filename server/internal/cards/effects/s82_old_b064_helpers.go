@@ -70,6 +70,7 @@ func S82OldB064OpponentsSnowLandsEnterTapped(label string) game.ReplacementEffec
 			}
 			return entering.IsLand() && entering.HasSupertype("snow")
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

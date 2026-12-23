@@ -61,6 +61,7 @@ func init() {
 				AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 					return CounterPlacementBy(ev, g, src.Controller, true)
 				},
+				Commutes: game.CommuteCounterMultiply,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.CounterDelta *= 2
 					return nil

@@ -36,6 +36,7 @@ func init() {
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				return effects.PlusOneCounterPlacementOnYourCreature(ev, g, src) && g.ResolvingModularTriggerForEffect()
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

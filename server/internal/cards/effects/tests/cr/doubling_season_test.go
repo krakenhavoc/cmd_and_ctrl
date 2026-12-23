@@ -318,13 +318,10 @@ func TestBranchingEvolutionStacksWithDoublingSeason(t *testing.T) {
 	if err := g.AddCounter(bear, "+1/+1", 1); err != nil {
 		t.Fatalf("AddCounter: %v", err)
 	}
-	if len(g.PendingChoices) != 1 {
-		t.Fatalf("prompt not queued")
-	}
-	prompt := g.PendingChoices[0]
-	// Pick whichever order — both doublers multiply, so (1*2)*2 = 4 regardless.
-	if err := g.ResolveReplacementOrder(prompt.ID, p0, prompt.ReplacementEffectIDs); err != nil {
-		t.Fatalf("ResolveReplacementOrder: %v", err)
+	// Both doublers multiply, so (1*2)*2 = 4 in either order, and the
+	// CR 616 prompt is not asked (#7549, ADR 0013).
+	if len(g.PendingChoices) != 0 {
+		t.Fatalf("pending choices = %d, want 0: two doublers have one order", len(g.PendingChoices))
 	}
 	if got := effectstest.CountersOn(g, bear, "+1/+1"); got != 4 {
 		t.Errorf("counters = %d, want 4 ((1*2)*2 from BE + DS)", got)

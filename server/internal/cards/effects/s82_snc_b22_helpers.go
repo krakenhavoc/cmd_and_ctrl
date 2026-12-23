@@ -21,6 +21,7 @@ func S82SNC22CreaturesEnterTapped(label string) game.ReplacementEffect {
 			entering, ok := g.LookupCardForEffect(ev.CardID)
 			return ok && entering.IsCreature()
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

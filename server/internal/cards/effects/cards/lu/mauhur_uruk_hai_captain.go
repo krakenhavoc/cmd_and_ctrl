@@ -41,6 +41,7 @@ func init() {
 				return ok && (target.HasSubtype(src.TextSubtype(game.ArmySubtype)) ||
 					target.HasSubtype(src.TextSubtype("Goblin")) || target.HasSubtype(src.TextSubtype("Orc")))
 			},
+			Commutes: game.CommuteCounterAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.CounterDelta++
 				return nil

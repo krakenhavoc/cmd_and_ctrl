@@ -48,6 +48,7 @@ func NeoB19ExileIfDamagedByYourSourcesWouldDie(label string) game.ReplacementEff
 			}
 			return g.DamageDealtToObjectThisTurnByControlledForEffect(ev.CardID, src.Controller) > 0
 		},
+		Commutes: game.CommuteToExile,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.NewZone = game.ZoneExile
 			ev.NewZoneOwner = uuid.Nil

@@ -1921,6 +1921,16 @@ type ReplacementEffect struct {
 	// observable. Added in #710.
 	PureCancel bool
 
+	// Commutes declares the one modification Replace makes, from a
+	// short list of modifications that give the same event in every
+	// order: enters tapped, a destination made exile, a fixed
+	// number added to or a fixed factor multiplied into a counter
+	// placement (replacement_commute.go). When every
+	// applicable effect declares the same one, the CR 616 ordering
+	// prompt is skipped as it is for PureCancel. Leaving it at
+	// CommuteNone is always safe. Added in #7549.
+	Commutes ReplacementCommute
+
 	// Prevention declares a PREVENTION effect (CR 615.1a: an effect
 	// that uses the word "prevent"): one that watches a damage event
 	// and prevents some or all of it. Protection's built-in (CR
@@ -2493,6 +2503,15 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// order N copies of one modification, so again there is
 			// only one answer.
 			if sameModification(applicable) {
+				g.applyFirstGatheredLocked(ev, applicable)
+				continue
+			}
+			// #7549: every applicable effect declares the same
+			// modification, from different cards — Authority of the
+			// Consuls and Blind Obedience, Rest in Peace and Leyline
+			// of the Void. Every order gives the same event
+			// (replacement_commute.go).
+			if allCommute(applicable) {
 				g.applyFirstGatheredLocked(ev, applicable)
 				continue
 			}

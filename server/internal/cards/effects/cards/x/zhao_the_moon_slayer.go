@@ -43,6 +43,7 @@ func init() {
 				entering, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.B10NonbasicLand()(g, uuid.Nil, entering)
 			},
+			Commutes: game.CommuteEntersTapped,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.EntersTapped = true
 				return nil

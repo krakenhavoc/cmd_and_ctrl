@@ -36,6 +36,7 @@ func SocB34EntersTappedIfXAtMost(n int) game.ReplacementEffect {
 				src != nil && ev.CardID == src.InstanceID &&
 				g.EntryCastCountsForEffect(ev).X <= n
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil

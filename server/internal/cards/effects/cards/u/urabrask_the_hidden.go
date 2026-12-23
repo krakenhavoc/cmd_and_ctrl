@@ -45,6 +45,7 @@ func init() {
 				}
 				return entering.IsCreature()
 			},
+			Commutes: game.CommuteEntersTapped,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.EntersTapped = true
 				return nil

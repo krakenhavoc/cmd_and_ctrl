@@ -81,6 +81,7 @@ func radiantRestraintsEnterTapped() game.ReplacementEffect {
 			entering, ok := g.LookupCardForEffect(ev.CardID)
 			return ok && entering.Controller == src.AttachedTo.ID && entering.IsCreature()
 		},
+		Commutes: game.CommuteEntersTapped,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.EntersTapped = true
 			return nil
