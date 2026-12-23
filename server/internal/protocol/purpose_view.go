@@ -821,6 +821,11 @@ type TargetPurposeView struct {
 	// Summoner's Sending 4). Absent when the pick's mana value changes
 	// nothing.
 	ExileCounterAt int `json:"exile_counter_at,omitempty"`
+	// ExileLends: the exiled pick's activated abilities are lent to
+	// permanents of the controller's (#7588, Hazel's Brewmaster). Absent
+	// when the exile lends nothing. A pointer so TargetPurposeView stays
+	// comparable.
+	ExileLends *ExileLendsView `json:"exile_lends,omitempty"`
 	// UntilEndOfTurn is "benefit" or "harm": which way a change that ends
 	// with the turn cuts for the picked permanent's controller (#4302).
 	// Absent when the entry declares none.
@@ -844,6 +849,18 @@ type TargetPurposeView struct {
 	// move's picks in the other slots, as their damage's source (#6700,
 	// Bite Down). Declared on the biter's slot.
 	Bites bool `json:"bites,omitempty"`
+}
+
+// ExileLendsView is game.ExileLends on the wire (#7588).
+type ExileLendsView struct {
+	// Cards is the card type a pick must have to lend ("creature" or
+	// "land"); absent when every pick lends.
+	Cards string `json:"cards,omitempty"`
+	// To is which of the controller's permanents gain the abilities:
+	// "source", "foods", "creatures" or "countered_creatures".
+	To string `json:"to"`
+	// New is how many more such permanents the same effect makes.
+	New int `json:"new,omitempty"`
 }
 
 // TargetReturnView is game.TargetReturn on the wire: what a removal
@@ -1320,6 +1337,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 				out[i].Pump.CantBlock = pm.CantBlock // #4977
+			}
+			if l := t.ExileLends; l != nil { // #7588
+				lends := ExileLendsView(*l)
+				out[i].ExileLends = &lends
 			}
 			// #4976: a pump of the announced X.
 			out[i].PumpPowerIsX, out[i].PumpToughnessIsX = t.PumpPowerIsX, t.PumpToughnessIsX

@@ -157,3 +157,21 @@ func TestATokenCopyTargetRidesTheViewUnpriced(t *testing.T) {
 		t.Error("damage beside a token copy no longer reads as a priced purpose")
 	}
 }
+
+// TestExileLendsRidesTheView pins #7588: what Hazel's Brewmaster's exile
+// lends reaches the wire beside `exiles`.
+func TestExileLendsRidesTheView(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Exiles: true,
+		ExileLends: &game.ExileLends{Cards: "creature", To: game.ExileLendsToFoods, New: 1}})})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"targets":[{"slot":0,"exiles":true,"exile_lends":{"cards":"creature","to":"foods","new":1}}]}`
+	if string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+	if (game.TargetPurpose{ExileLends: &game.ExileLends{}}).IsZero() {
+		t.Error("an entry with only ExileLends reads as zero")
+	}
+}

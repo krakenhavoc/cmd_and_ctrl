@@ -53,6 +53,17 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"a shrink on a card with no static", effects.Spec{Purpose: game.Purpose{OpponentsCreaturesShrink: 2}}, "has no Static"},
 		{"a shrink on a row", effects.Spec{Activated: row(game.Purpose{OpponentsCreaturesShrink: 2})}, "off the card"},
 		{"a negative shrink", effects.Spec{Purpose: game.Purpose{OpponentsCreaturesShrink: -2}}, "negative"},
+		// #7588: an exile that lends the picked card's abilities (Hazel's Brewmaster).
+		{"an exile that lends", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), Targets: effects.TargetCardInGraveyard("target card"),
+			Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{Cards: "creature", To: game.ExileLendsToFoods, New: 1}))}}, Static: []game.StaticAbility{{Layer: game.Layer6Ability, Borrows: &game.AbilityBorrow{}}}}, ""},
+		{"a lend with no borrow", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), Targets: effects.TargetCardInGraveyard("target card"),
+			Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{To: game.ExileLendsToSource}))}}}, "has no Static that borrows"},
+		{"a lend with no exile", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), Targets: effects.TargetCardInGraveyard("target card"),
+			Purpose: effects.ForTargets(game.TargetPurpose{ExileLends: &game.ExileLends{To: game.ExileLendsToSource}})}}, Static: []game.StaticAbility{{Layer: game.Layer6Ability, Borrows: &game.AbilityBorrow{}}}}, "without Exiles"},
+		{"a lend to nothing", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), Targets: effects.TargetCardInGraveyard("target card"),
+			Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{}))}}, Static: []game.StaticAbility{{Layer: game.Layer6Ability, Borrows: &game.AbilityBorrow{}}}}, "no reader knows"},
+		{"a lend from no known card", effects.Spec{Activated: []effects.ActivatedAbility{{Label: "a", Cost: effects.ManaCost("{1}"), Targets: effects.TargetCardInGraveyard("target card"),
+			Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{Cards: "elf", To: game.ExileLendsToSource}))}}, Static: []game.StaticAbility{{Layer: game.Layer6Ability, Borrows: &game.AbilityBorrow{}}}}, "lends from"},
 		{"no blockers on the card", effects.Spec{Purpose: game.Purpose{OpponentsCantBlock: true}}, ""},
 		{"no blockers on a row", effects.Spec{Activated: row(game.Purpose{OpponentsCantBlock: true})}, "off the card"},
 		// #7154: a spell that goads every opposing creature (Disrupt Decorum).

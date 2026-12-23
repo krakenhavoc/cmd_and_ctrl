@@ -1340,6 +1340,15 @@ type TargetPurpose struct {
 	// Summoner's Sending's Spirit, 4. Declared only beside Exiles; zero
 	// when the pick's mana value changes nothing.
 	ExileCounterAt int
+	// ExileLends is set when the exiled pick's activated abilities are lent
+	// to permanents of the controller's for as long as it stays exiled
+	// (ADR 0155, #7588): Hazel's Brewmaster's Foods, Myr Welder itself. It
+	// says which picks lend and which permanents gain, so a reader can see
+	// that an exiled Walking Ballista gives every Food its abilities. The
+	// engine's borrow does the lending; this only says so. Declared only
+	// beside Exiles, on a card with a borrowing Static. A pointer so
+	// TargetPurpose stays comparable.
+	ExileLends *ExileLends
 	// UntilEndOfTurn says which way a change the clause makes to the
 	// target PERMANENT cuts for that permanent's controller, when the
 	// whole change ends with the turn (#4302). "Another target creature
@@ -1516,6 +1525,33 @@ const (
 	ExileGrowsCreature = "creature"
 )
 
+// ExileLends is TargetPurpose.ExileLends (#7588): whose abilities an exile
+// from a graveyard lends, and to what.
+type ExileLends struct {
+	// Cards is the card type a pick must have to lend ("creature", "land"),
+	// or "" when every card the clause picks lends (Myr Welder).
+	Cards string
+	// To is which permanents gain the abilities, an ExileLendsTo value.
+	To string
+	// New is how many more such permanents the same effect makes: the Food
+	// Hazel's Brewmaster creates, the creature Agatha's Soul Cauldron puts
+	// its counter on.
+	New int
+}
+
+// The permanents ExileLends.To names, all of them the controller's.
+const (
+	// ExileLendsToSource: the exiling permanent itself. Myr Welder.
+	ExileLendsToSource = "source"
+	// ExileLendsToFoods: Hazel's Brewmaster.
+	ExileLendsToFoods = "foods"
+	// ExileLendsToCreatures: Steward of the Harvest.
+	ExileLendsToCreatures = "creatures"
+	// ExileLendsToCountered: creatures with a +1/+1 counter. Agatha's Soul
+	// Cauldron.
+	ExileLendsToCountered = "countered_creatures"
+)
+
 // TargetReturn is what a removal spell hands the controller of the
 // permanent it removes, as printed amounts (#2679). A removal that
 // gives back a creature token, life or a land is worth less than the
@@ -1555,7 +1591,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 // IsZero reports whether the entry says nothing about its target.
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
-		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
+		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
 		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 

@@ -5513,6 +5513,15 @@ export interface PurposeView {
   targets?: TargetPurposeView[];
 }
 
+// ExileLendsView: an exiled card's activated abilities are lent to
+// permanents of the controller's (#7588): a pick of type `cards` (any when
+// absent) lends to `to`, and the same effect makes `new` more of them.
+export interface ExileLendsView {
+  cards?: "creature" | "land";
+  to: "source" | "foods" | "creatures" | "countered_creatures";
+  new?: number;
+}
+
 // TargetPurposeView is what a spell or an ability does to the target
 // picked for clause `slot` (ADR 0126, amendment of 2026-10-08). The
 // player amounts are that player's. Bot data; every amount is absent
@@ -5545,6 +5554,8 @@ export interface TargetPurposeView {
   exiles?: boolean;
   // #4559: the card type an exiled pick must have to put a +1/+1 counter on the source.
   exile_grows?: "permanent" | "creature";
+  // #7588: what the exiled pick lends the controller's permanents.
+  exile_lends?: ExileLendsView;
   // #2679: what the target's controller is given when it is removed.
   returns?: TargetReturnView;
   // #4302: which way a change to the picked permanent that ends with the
