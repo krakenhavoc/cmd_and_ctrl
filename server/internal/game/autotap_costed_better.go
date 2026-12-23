@@ -516,6 +516,24 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		// better, but with the Tower (and the utility land) left out the
 		// Island's two mana and the Plains pay (Final-Word Phantom, seed
 		// 37211).
+		//
+		// tap19: and with every dear source the plan leaves untapped left
+		// out too. With the neighbour out, the greedy recruit cracks a
+		// Treasure for the mana still owed before it tries the enchanted
+		// land's fuller sibling (#6778's retry runs only when the recruit
+		// fails), so the plan scores dearer and is dropped. A Forest
+		// enchanted with Gift of Paradise was tapped for its {G} beside
+		// Canopy Vista and a Plains for {2}{G}, two Treasures untapped,
+		// where its two and the Plains pay (David and Carol Marcus, seed
+		// 93101 r6).
+		dears := map[uuid.UUID]bool{}
+		for _, s := range sources {
+			if dearSource(s) && !s.Wanted && !plan.hasCard(s.CardID) {
+				if _, named := excluded[s.CardID]; !named {
+					dears[s.CardID] = true
+				}
+			}
+		}
 		tried := map[uuid.UUID]bool{}
 		for _, e := range plan {
 			if under[e.CardID] || tried[e.CardID] {
@@ -528,6 +546,9 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 			try(map[uuid.UUID]bool{e.CardID: true})
 			if len(keeps) > 0 {
 				try(keeps, map[uuid.UUID]bool{e.CardID: true})
+			}
+			if len(dears) > 0 {
+				try(dears, map[uuid.UUID]bool{e.CardID: true})
 			}
 		}
 	}
