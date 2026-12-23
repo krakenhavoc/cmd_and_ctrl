@@ -53,8 +53,8 @@ func enchantersBaneResolve(g *game.Game, item *game.StackItem) error {
 		Player:   c.Controller,
 		Question: "Enchanter's Bane — take damage equal to " + c.PublicName() + "'s mana value, or sacrifice it",
 		Options: []game.ChoiceOption{
-			{Label: "Take damage equal to its mana value"},
-			{Label: enchantersBaneSacrificeLabel},
+			{Label: "Take damage equal to its mana value", LifeCost: c.ManaValue()},
+			{Label: enchantersBaneSacrificeLabel, Harm: effects.SacrificeHarm(g, []uuid.UUID{t.ID}, 1)},
 		},
 		ThenKey: enchantersBaneAnswer,
 		Carry:   []uuid.UUID{t.ID},

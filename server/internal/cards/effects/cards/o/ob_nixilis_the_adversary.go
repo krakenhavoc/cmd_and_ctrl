@@ -145,7 +145,7 @@ func obNixilisAdversaryStep(ctx *effects.Context, remaining []uuid.UUID) error {
 			Question: "Ob Nixilis, the Adversary — lose 2 life, or discard a card?",
 			Options: []game.ChoiceOption{
 				{Label: "Lose 2 life", LifeCost: 2},
-				{Label: "Discard a card"},
+				{Label: "Discard a card", Harm: effects.HarmCard},
 			},
 			ThenKey: obNixilisAdversaryAnswered,
 			Carry:   append([]uuid.UUID{victim}, rest...),

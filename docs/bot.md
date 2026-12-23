@@ -321,6 +321,16 @@ that many cards in hand, and never an option that costs its last life
 (`heuristic/villainous_choice.go`). A prompt whose options carry no harm
 keeps the enumerator's first answer.
 
+The same reader answers every "lose N life unless you sacrifice a creature /
+discard a card" and "exile this creature unless you pay 2 life" (#7593,
+Fandaniel, Braids, Torment of Hailfire, Morgul-Knife Wound). Those cards
+declare the same two prices: the life, or the damage, as `life_cost`, and
+`harm` from `effects.SacrificeHarm` for a sacrifice (the cheapest thing the
+player could give up: 1 for a spare token, 2 for anything else), 1 per card
+discarded, and 1 for a tapped creature or a permanent back in hand. A branch
+that costs this player nothing ("let them draw a card") carries none, so it
+wins. `harm` is coarse: a 7/7 and a 2/2 are both 2.
+
 **A venture's next room (`option_pick` again, ADR 0203, #4096, CR
 701.49b).** When two arrows lead on from the bot's room, the enumerator
 offers both and each option names its room (`pick_options[].room`). The
