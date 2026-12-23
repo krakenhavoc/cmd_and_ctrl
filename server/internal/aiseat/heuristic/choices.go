@@ -201,6 +201,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := costedOptionValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7442: "choose a nonbasic land type" for the bot's own lands
+		// (land_type_pick.go).
+		if v, why, ok := st.ownLandTypePickValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #6901: a Food or a Treasure (food_treasure.go).
 		if p.cfg.FoodByLife {
 			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex); ok {

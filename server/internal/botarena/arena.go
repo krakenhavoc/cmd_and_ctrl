@@ -3875,6 +3875,15 @@ const VariantFlatChoices = "flatchoices"
 // FlatChoicesContestant is an arena name only.
 const FlatChoicesContestant = string(tiers.Heuristic) + "-" + VariantFlatChoices
 
+// VariantLandTypeFirst is today's heuristic answering March from Velis
+// Vel's "choose a nonbasic land type" with the first type offered, as
+// before #7442's Config.LandTypePickCountsOwn, seated as
+// `heuristic-landtypefirst`.
+const VariantLandTypeFirst = "landtypefirst"
+
+// LandTypeFirstContestant is an arena name only.
+const LandTypeFirstContestant = string(tiers.Heuristic) + "-" + VariantLandTypeFirst
+
 // VariantFlatDefenders is today's heuristic with #6897's attack-target prices off (Config.AttackUltimates and Config.UntaxedFocus false), seated as `heuristic-flatdefenders`.
 const VariantFlatDefenders = "flatdefenders"
 
@@ -5392,6 +5401,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFullSurvive}, nil
 	case FlatChoicesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatChoices}, nil
+	case LandTypeFirstContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandTypeFirst}, nil
 	case NoBlockGrowthContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockGrowth}, nil
 	case FlatDefendersContestant:
@@ -6069,6 +6080,8 @@ func knownVariant(v string) bool {
 	case VariantFullSurvive:
 		return true
 	case VariantFlatChoices:
+		return true
+	case VariantLandTypeFirst:
 		return true
 	case VariantNoBlockGrowth:
 		return true
@@ -8139,6 +8152,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.SacrificeDiesCredit = false
 		h.DamageByKills = false
 		h.FoodByLife = false
+		opt.Heuristic = &h
+	case VariantLandTypeFirst:
+		h := heuristic.DefaultConfig()
+		h.LandTypePickCountsOwn = false
 		opt.Heuristic = &h
 	case VariantFlatDefenders:
 		h := heuristic.DefaultConfig()

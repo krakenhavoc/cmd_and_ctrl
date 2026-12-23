@@ -344,6 +344,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nocopies":                {Tier: tiers.Heuristic, Variant: botarena.VariantNoCopies},
 		"heuristic-fullsurvive":             {Tier: tiers.Heuristic, Variant: botarena.VariantFullSurvive},
 		"heuristic-flatchoices":             {Tier: tiers.Heuristic, Variant: botarena.VariantFlatChoices},
+		"heuristic-landtypefirst":           {Tier: tiers.Heuristic, Variant: botarena.VariantLandTypeFirst},
 		"heuristic-noblockgrowth":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoBlockGrowth},
 		"heuristic-flatdefenders":           {Tier: tiers.Heuristic, Variant: botarena.VariantFlatDefenders},
 		"heuristic-ignoreward":              {Tier: tiers.Heuristic, Variant: botarena.VariantIgnoreWard},

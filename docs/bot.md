@@ -326,6 +326,18 @@ required target is an enemy creature), Arena only with an enemy creature
 to goad, Trap! highest, then Catacombs, Archives, Stash and Lost Well
 (`heuristic/venture.go`).
 
+**A nonbasic land type for the bot's own lands (`option_pick` again,
+#7442).** March from Velis Vel's "Choose a nonbasic land type. Each land
+you control of that type becomes a copy of target creature you control"
+asks for the type as an option pick whose options are CR 205.3i's
+nonbasic land types. With `Config.LandTypePickCountsOwn`
+(`heuristic/land_type_pick.go`) the heuristic names the type the most of
+its own lands have, reading each land's subtypes after the dash ("Urza's"
+with Urza's Mine and Urza's Tower out, where Cave animates nothing).
+Only a prompt that says "nonbasic land type" is read this way: Illusionary
+Presence's "choose a land type" is about the defending player's lands.
+`heuristic-landtypefirst` turns it off; `BaselineConfig` leaves it off.
+
 **A choose-a-player prompt (`option_pick` again, #929).** "Choose a
 player" / "choose an opponent" — Gluntch, Skullwinder, Slithermuse —
 is an option pick whose branches are SEATS, one option per eligible
