@@ -227,6 +227,26 @@ func ChoosePlayerAsEnters(label string, among PlayerPool) func(*game.Card, *Cont
 	}
 }
 
+// ChoosePlayerAsEntersFor is ChoosePlayerAsEnters for a card that says
+// what the chosen player is in for (#7471): game.ControlForHarm when the
+// rest of the card hurts them (Sawhorn Nemesis doubles the damage dealt
+// to them, Stuffy Doll redirects its damage to them, True-Name Nemesis
+// is protected from them), game.ControlForBenefit when it helps them. A
+// policy reads it to pick the seat (control_purpose on the wire); the
+// pool and the stored answer are ChoosePlayerAsEnters' own.
+func ChoosePlayerAsEntersFor(label string, among PlayerPool, purpose game.ControlPurpose) func(*game.Card, *Context) error {
+	return func(card *game.Card, ctx *Context) error {
+		ctx.Game.QueueChoosePlayerAsEntersWithPurposeForEffect(
+			card.Controller,
+			card.InstanceID,
+			label+" — choose a player",
+			among.Seats(ctx, card.Controller),
+			purpose,
+		)
+		return nil
+	}
+}
+
 // ChoosePlayersAsEnters is "As this enters, choose two players" (CR
 // 614.12), Sower of Discord (#3389): two prompts in a row, the second
 // leaving out the first, stored on game.Card.ChosenPlayer and

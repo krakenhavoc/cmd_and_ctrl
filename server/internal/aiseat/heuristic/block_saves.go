@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // block_saves.go is Config.BlockKillSaves (#6701): a block's kill that
 // the attacking player can undo for free.
@@ -46,6 +50,98 @@ func (p *Policy) killSaveCap(st *state, atk *protocol.CardView) (float64, bool) 
 			if !found || v < best {
 				best, found = v, true
 			}
+		}
+	}
+	// Config.BlockSelfSaves: the attacker's own free save.
+	if v, ok := p.selfSaveCost(st, atk); ok && (!found || v < best) {
+		best, found = v, true
+	}
+	return best, found
+}
+
+// selfSaveCost is Config.BlockSelfSaves (#7477): what the attacker's
+// own cheapest free save costs its controller, and true when it has one.
+//
+// In seed 7550107 (round 10, seat 3, blc-animated-army) Yahenni,
+// Undying Partisan (6/6) attacked with "Sacrifice another creature:
+// Yahenni gains indestructible until end of turn" and nine creatures to
+// sacrifice. The bot double-blocked it with Brightcap Badger (3/4) and
+// Bello, its commander (3/3), credited the kill, and lost both: the
+// kill was never the bot's to take, since the attacking player can keep
+// Yahenni for a token at any time. killSaveCap read only rows on the
+// attacker's other permanents, which declare a Saves class; a row on
+// the attacker that covers only itself declares none.
+//
+// A row of atk's counts when it declares `survive` with no Saves class
+// (it keeps its own source), costs no mana and no tap, and its only
+// other cost is a sacrifice of another permanent its controller has:
+// the price is the cheapest of those (tradeKillBase, what its death is
+// worth to the bot). A row with no cost at all is worth nothing.
+func (p *Policy) selfSaveCost(st *state, atk *protocol.CardView) (float64, bool) {
+	if !p.cfg.BlockSelfSaves || atk.Unimplemented {
+		return 0, false
+	}
+	best, found := 0.0, false
+	for i := range atk.ActivatedAbilities {
+		r := &atk.ActivatedAbilities[i]
+		if r.Purpose == nil || r.Purpose.Saves != nil || !r.Purpose.Declares("survive") || r.TapCost {
+			continue
+		}
+		if r.ManaCost != "" || (r.ChargedManaCost != nil && *r.ChargedManaCost != "") {
+			continue
+		}
+		cp := *r
+		cp.SacrificeLabel = ""
+		if !rowCostsOnlyManaAndTaps(&cp) {
+			continue
+		}
+		v := 0.0
+		if r.SacrificeLabel != "" {
+			c, ok := p.cheapestFodder(st, atk, r)
+			if !ok {
+				continue
+			}
+			v = c
+		}
+		if !found || v < best {
+			best, found = v, true
+		}
+	}
+	return best, found
+}
+
+// cheapestFodder is the least tradeKillBase among the permanents atk's
+// controller can sacrifice to row r of atk: r's sacrifice options when
+// the view carries them, otherwise the controller's other creatures
+// when the cost names a creature.
+func (p *Policy) cheapestFodder(st *state, atk *protocol.CardView, r *protocol.ActivatedAbilityView) (float64, bool) {
+	var ids map[string]bool
+	if r.SacrificeOptions != nil {
+		if len(r.SacrificeOptions.Cards) < max(r.SacrificeOptions.Min, 1) {
+			return 0, false
+		}
+		ids = map[string]bool{}
+		for _, id := range r.SacrificeOptions.Cards {
+			ids[id] = true
+		}
+	} else if !strings.Contains(strings.ToLower(r.SacrificeLabel), "creature") {
+		return 0, false
+	}
+	best, found := 0.0, false
+	for _, c := range st.bf {
+		if c.InstanceID == atk.InstanceID || c.Controller != atk.Controller {
+			continue
+		}
+		if ids != nil {
+			if !ids[c.InstanceID] {
+				continue
+			}
+		} else if !isCreature(c) {
+			continue
+		}
+		v := p.tradeKillBase(st, c)
+		if !found || v < best {
+			best, found = v, true
 		}
 	}
 	return best, found
