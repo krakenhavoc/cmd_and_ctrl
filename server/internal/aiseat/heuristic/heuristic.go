@@ -663,6 +663,19 @@ type Config struct {
 	// a card in hand (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-librarypickflat`.
 	LibraryPicksByHand bool
+	// TutorReadsBoard prices a card named out of a library look or search
+	// by what the board needs: removal with nothing to hit and spare ramp
+	// are discounted, a removal's returned body is charged, and an X drain
+	// that kills a seat is credited (tutor_board.go, #7411). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-tutorflat`.
+	TutorReadsBoard bool
+	// TutorIdleRemovalShare, TutorSpareRampShare and TutorLethalShare are
+	// TutorReadsBoard's shares: of an idle removal's price, of a spare mana
+	// source's price, and of LethalBonus per seat a tutored drain kills.
+	TutorIdleRemovalShare float64
+	TutorSpareRampShare   float64
+	TutorLethalShare      float64
 	// PriceGraveyardSearch prices a search into the graveyard by what the card
 	// does there (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-entombbest`.
@@ -5536,6 +5549,11 @@ func DefaultConfig() Config {
 		ImpulseNeedsMana: true,
 		// #7147: a pick into hand is priced as a card in hand.
 		LibraryPicksByHand: true,
+		// #7411: a tutor's pick reads the board.
+		TutorReadsBoard:       true,
+		TutorIdleRemovalShare: tutorIdleRemovalShare,
+		TutorSpareRampShare:   tutorSpareRampShare,
+		TutorLethalShare:      tutorLethalShare,
 		// #7147: a search into the graveyard is priced by what the card does
 		// there.
 		PriceGraveyardSearch: true,
@@ -6524,6 +6542,7 @@ func BaselineConfig() Config {
 	c.CreditClampDeaths = false
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
+	c.TutorReadsBoard = false
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
