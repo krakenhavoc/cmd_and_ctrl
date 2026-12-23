@@ -62,6 +62,10 @@ func (st *state) isHideawayPick(ch *protocol.PendingChoiceView) bool {
 	return true
 }
 
+// hideawayLandShare keeps the colour fit of a hidden land a tie-break
+// between lands: at most 0.02, under any spell worth hiding.
+const hideawayLandShare = 0.1
+
 // valueHideawayPick scores one answer to a hideaway's pick by what the
 // named card is worth played for free later. The second return is false
 // when the rule has no opinion: the Config is off, or the prompt is not
@@ -82,6 +86,10 @@ func (p *Policy) valueHideawayPick(st *state, ch *protocol.PendingChoiceView, na
 		}
 		v += libraryTakeFloor
 		if isLand(c) {
+			if p.cfg.PriceLandWorth {
+				// #7612: the land it will play, by its colours.
+				v += hideawayLandShare * p.landDropColourFit(st, c)
+			}
 			continue
 		}
 		v += p.resolvedValueFor(st, c, 0, cardPurpose(c), false, false)

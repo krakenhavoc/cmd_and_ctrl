@@ -574,10 +574,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				continue
 			}
 			// #6634: and how a land enters (search_entry.go).
-			// #7249: and the mana a computed row adds (a Tron piece).
+			// #7249: and the mana a computed row adds (a Tron piece),
+			// #7612: with what it adds to the others (land_worth.go).
 			// #7411: and what the board needs (tutor_board.go).
 			// #7224: and the landfall it sets off after it enters (search_landfall.go).
-			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.searchComputedMana(st, c)
+			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.landExtraMana(st, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -826,7 +827,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "hide the best free play"
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
-			return v, "take the best from the library"
+			// #7612: a Tron piece by what it taps for (land_worth.go).
+			return v + p.takenLandsMana(st, ch, cp.CardIDs), "take the best from the library"
 		}
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).
