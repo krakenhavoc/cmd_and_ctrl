@@ -1,6 +1,7 @@
 package testsru
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -472,6 +473,12 @@ func TestGapB45AuroraShifterPaysTwoEnergyToCopyAnotherCreature(t *testing.T) {
 					t.Fatal(err)
 				}
 				effectstest.PassPriorityAroundTable(t, g)
+				// #7422: the reflexive pick says it is for the copy.
+				for _, pc := range g.PendingChoices {
+					if pc != nil && pc.Kind == game.PendingChoicePickTarget && !strings.Contains(pc.Reason, "become a copy of") {
+						t.Errorf("the pick's reason is %q, want it to name the copy", pc.Reason)
+					}
+				}
 				effectstest.AnswerPickTarget(t, g, ogre)
 				effectstest.PassPriorityAroundTable(t, g)
 				continue
