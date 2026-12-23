@@ -120,7 +120,9 @@ import (
 // an edict or an attack before blockers (CR 704.5f, 704.5g). When the
 // pump is of its own creature alone (firebreathing, selfCreaturePump,
 // #7194), that creature has to be the one attacking, blocking or
-// targeted (powerCounts). A self pump of its own creature that adds only
+// targeted (powerCounts). A Vehicle's rows of its own body count the same
+// way (ownBody, #7395): uncrewed, it is no creature (CR 301.7) and fights
+// in no combat. A self pump of its own creature that adds only
 // power and keywords that change nothing but combat damage (selfFightPump,
 // #7280: Fault Riders' "+2/+0 and first strike") matches the same way. A
 // row whose only pump is +1/+1 counters on its
@@ -1014,11 +1016,22 @@ func activeCanAttack(g *game.Game) bool {
 
 // selfCreaturePump reports whether a row's declared pump is of its own
 // creature alone (#7194): a self pump, with no team pump, on a source
-// that is a creature. Firebreathing ("{R}: This creature gets +1/+0")
-// is one. A self pump on a source that isn't a creature (an artifact
-// row, an Equipment) is left alone: what it pumps isn't the source.
+// that is a creature or a Vehicle (ownBody). Firebreathing ("{R}: This
+// creature gets +1/+0") is one, and so is Vibranium Mining Mech's "{2}:
+// This Vehicle gets +1/+0" (#7395). A self pump on any other source that
+// isn't a creature (an artifact row, an Equipment) is left alone: what
+// it pumps isn't the source.
 func selfCreaturePump(p game.Purpose, source *game.Card) bool {
-	return p.Pump != nil && p.TeamPump == nil && source != nil && source.IsCreature()
+	return p.Pump != nil && p.TeamPump == nil && ownBody(source)
+}
+
+// ownBody reports whether a row's source is the body its self pump
+// fights with: a creature, or a Vehicle (#7395), which is no creature
+// until it is crewed (CR 301.7) and can attack or block only then. Its
+// own rows ("This Vehicle gains lifelink") change only a fight it is in,
+// as a creature's do.
+func ownBody(source *game.Card) bool {
+	return source != nil && (source.IsCreature() || source.HasSubtype("Vehicle"))
 }
 
 // declarationOnlyGrant reports whether a row's declared grant is one or
@@ -1068,7 +1081,8 @@ var declarationKeywords = map[string]bool{
 // its own creature (#7227): adapt ("{1}{U}: Adapt 1"), monstrosity, or
 // "put a +1/+1 counter on this creature", declared as SourceCounters with
 // no pump until end of turn, no team pump or team counters, and no
-// targeted pump, on a source that is a creature. Counters on a creature
+// targeted pump, on a source that is a creature or a Vehicle (ownBody,
+// #7395: Dreadmobile). Counters on a creature
 // at home change no combat: unlike a team pump, the row helps only the
 // creature that carries them, and only while it attacks, blocks, is
 // targeted, or could be swept.
@@ -1076,7 +1090,7 @@ func selfCountersPump(p game.Purpose, source *game.Card) bool {
 	if p.SourceCounters <= 0 || p.Pump != nil || p.TeamPump != nil || p.TeamCounters != 0 {
 		return false
 	}
-	if source == nil || !source.IsCreature() {
+	if !ownBody(source) {
 		return false
 	}
 	for _, t := range p.Targets.List() {
