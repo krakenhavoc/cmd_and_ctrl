@@ -456,7 +456,7 @@ func (r *Runner) recordRejection(mv legal.Move, err error) {
 func (r *Runner) loop(ctx context.Context, wake <-chan struct{}, unsubscribe func()) {
 	defer close(r.done)
 	defer unsubscribe()
-	if !r.step(ctx) {
+	if !r.stepContained(ctx) {
 		return
 	}
 	for {
@@ -472,7 +472,7 @@ func (r *Runner) loop(ctx context.Context, wake <-chan struct{}, unsubscribe fun
 			return
 		case <-wake:
 			r.setIdle(false)
-			if !r.step(ctx) {
+			if !r.stepContained(ctx) {
 				return
 			}
 		}
@@ -485,7 +485,7 @@ func (r *Runner) loop(ctx context.Context, wake <-chan struct{}, unsubscribe fun
 func (r *Runner) step(ctx context.Context) bool {
 	rejects := 0
 	for n := 0; n < r.cfg.MaxActionsPerWake; n++ {
-		if ctx.Err() != nil {
+		if ctx.Err() != nil || r.room.ClosedByPanic() {
 			return false
 		}
 		if r.room.Game.CurrentState() != game.StateActive {
@@ -528,7 +528,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		// TargetOrder / CostFuelOrder contract), so an empty list here
 		// is an empty list there. A policy with no hooks keeps this
 		// list and pays for no second enumeration.
-		moves := legal.EnumerateFor(r.room.Game, r.seat)
+		moves := r.enumerate(func() []legal.Move { return legal.EnumerateFor(r.room.Game, r.seat) })
 		if len(moves) == 0 {
 			r.clearOwed()
 			return true
@@ -581,7 +581,7 @@ func (r *Runner) step(ctx context.Context) bool {
 			// over is the ordered one — enumerated after the view it
 			// was ordered from, exactly as before.
 			moves, _ = splitControlledTurnMoves(r.room.Game, r.seat,
-				legal.EnumerateForWithOptions(r.room.Game, r.seat, opts))
+				r.enumerate(func() []legal.Move { return legal.EnumerateForWithOptions(r.room.Game, r.seat, opts) }))
 			if len(moves) == 0 {
 				r.clearOwed()
 				return true
@@ -893,10 +893,16 @@ func (r *Runner) decide(ctx context.Context, in Input, maxThink time.Duration) o
 		d = Decision{Index: firstTurn, Reason: "hand the first turn to the player"}
 		tr = Trace{Layer: metrics.BotLayerA, Rule: RuleFirstTurnTo, HeuristicIndex: Decline}
 	} else if t, ok := Capability[Tracer](r.policy); ok && r.cfg.Observer != nil {
-		d, tr, err = t.DecideTraced(dctx, in)
+		err = r.askPolicy(func() (err error) {
+			d, tr, err = t.DecideTraced(dctx, in)
+			return err
+		})
 		traced = true
 	} else {
-		d, err = r.policy.Decide(dctx, in)
+		err = r.askPolicy(func() (err error) {
+			d, err = r.policy.Decide(dctx, in)
+			return err
+		})
 		tr = Trace{HeuristicIndex: Decline}
 		if _, isRandom := r.policy.(*RandomPolicy); isRandom {
 			tr.Layer = TraceLayerRandom

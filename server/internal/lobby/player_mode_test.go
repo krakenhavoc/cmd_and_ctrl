@@ -1136,6 +1136,10 @@ func sameAnswerProbes() []sameAnswerProbe {
 		}},
 		// The hot restore of deferred tables (ADR 0148, #3103).
 		{"POST /admin/capacity/restore-deferred", []string{"route:POST /admin/capacity/restore-deferred"}, true, httpProbe("POST", "/admin/capacity/restore-deferred", nil)},
+		// Letting a quarantined table back (ADR 0244).
+		{"POST /admin/games/{id}/release-quarantine", []string{"route:POST /admin/games/{id}/release-quarantine"}, true, func(t *testing.T, fx *probeFixture) answer {
+			return fx.call(t, "POST", "/admin/games/"+uuid.New().String()+"/release-quarantine", nil)
+		}},
 		// Player reports (#2984).
 		{"GET /admin/reports", []string{"route:GET /admin/reports"}, true, httpProbe("GET", "/admin/reports", nil)},
 		{"DELETE /admin/reports/{id}", []string{"route:DELETE /admin/reports/{id}"}, true, func(t *testing.T, fx *probeFixture) answer {

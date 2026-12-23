@@ -161,6 +161,9 @@ type bootMeasurement struct {
 // tables the load cap deferred) is not the boot's and measures nothing.
 func (m *RoomManager) ArmBootMeasurement() {
 	bm := &bootMeasurement{prev: m.consumeShutdownRecord()}
+	// ADR 0244: which tables the previous process was busy with, if it
+	// died. Read here because the shutdown record says whether it did.
+	m.readCrashes(bm.prev != nil, time.Now())
 	m.mu.Lock()
 	m.boot = bm
 	m.mu.Unlock()

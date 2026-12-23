@@ -680,12 +680,16 @@ func NewLobby(mgr *ws.RoomManager) *Lobby {
 // game.Game, and the Lobby owns the metadata + invite layer over it,
 // persisted through store.
 func NewLobbyWithStore(mgr *ws.RoomManager, store Store) *Lobby {
-	return &Lobby{
+	l := &Lobby{
 		games:    make(map[uuid.UUID]*gameEntry),
 		mgr:      mgr,
 		reclaims: make(map[[sha256.Size]byte]reclaimEntry),
 		store:    store,
 	}
+	if mgr != nil {
+		mgr.SetPanicCloseHandler(l.dropAfterPanic)
+	}
+	return l
 }
 
 // resolveInvite looks a submitted invite up by its hash. It returns

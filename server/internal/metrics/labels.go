@@ -100,6 +100,9 @@ var familyLabelSets = map[string]map[string]labelSet{
 	"cmdctrl_capacity_refusals_total": {
 		"reason": oneOf(refusalReasons...),
 	},
+	"cmdctrl_panics_recovered_total": {
+		"where": oneOf(panicWheres...),
+	},
 	"cmdctrl_capacity_idle_after_seconds": {
 		"kind": oneOf(idleKindLabels...),
 	},
