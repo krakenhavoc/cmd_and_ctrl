@@ -101,7 +101,7 @@ func frameOf(t *testing.T, g *game.Game, viewer *game.Player, name, note string,
 	seen := map[sk]bool{}
 	for _, m := range view.LegalMoves {
 		switch m.Kind {
-		case legal.KindCast, legal.KindActivate, legal.KindMana:
+		case legal.KindCast, legal.KindActivate, legal.KindMana, legal.KindSpecialAction:
 		default:
 			continue
 		}
@@ -593,6 +593,34 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			"the seat's own creature's life-gain trigger alone on the stack; the seat holds Lightning Bolt and a Mountain",
 			declared{bolt: {nil, "the trigger does nothing to its source, so a bolt aimed at it is the same play after it resolves: classed as before (#7052)"}},
 			false, "an own-stack window passes: the top is the seat's trigger, and nothing is matched (#323, #7052)"))
+	}
+	// #7547: #7048's window with a foretell card in the over-size hand.
+	// Foretelling exiles it to be cast later, so the cleanup discard cannot
+	// take it: the special action matches. At seven cards it carries no
+	// verdict and is #2861's "special", off by default.
+	for _, over := range []bool{true, false} {
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Island", "Island", 2)
+		advanceTo(t, s.g, game.StepEnd)
+		foretell := handCard(s.seat, handSizeSpecialCard("Hand Size Foretell", "Instant", oracleHandSizeForetell))
+		n := 7
+		if over {
+			n = 8
+		}
+		padHand(s.seat, n)
+		givePriority(s.g, s.seat)
+		if over {
+			out = append(out, frameOf(t, s.g, s.seat, "own_end_step_over_hand_size_foretell",
+				"the seat's own end step, stack empty; the seat holds a card with foretell it can't pay to cast and seven Islands (eight cards, maximum seven) and two Islands on the battlefield",
+				declared{foretell: {verdict(true), "foretelling a card from a hand over the maximum hand size at the seat's own empty end step answers the cleanup discard (#7547)"}},
+				true, "a matched answer with the stack empty holds in any window (rule 7)"))
+			continue
+		}
+		out = append(out, frameOf(t, s.g, s.seat, "own_end_step_at_hand_size_foretell",
+			"the seat's own end step, stack empty; the seat holds a card with foretell it can't pay to cast and six Islands (seven cards, maximum seven) and two Islands on the battlefield",
+			declared{foretell: {nil, "the hand is at its maximum, so foretelling answers nothing now: classed as before (#2861)"}},
+			false, "the seat's own end step is not a stop at the default settings, and nothing is matched"))
 	}
 	return out
 }

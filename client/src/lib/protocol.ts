@@ -1185,7 +1185,10 @@ export interface LegalMoveView {
   // top of the stack (Strionic Resonator copying it), whatever it
   // declares; the own-stack auto-pass holds for it. #6999: and on a move
   // that trigger would change or lose (aimed at its source, a copy of the
-  // viewer's spell below it, an activation it copies).
+  // viewer's spell below it, an activation it copies). #7547: and on a
+  // foretell or suspend of a card in the viewer's hand, at their own end
+  // step with an empty stack while that hand is over its maximum size; no
+  // other special action carries it.
   answers_now?: boolean;
   // #1918: a player-facing sentence on a LEGAL cast that would do
   // nothing on the board as it stands ("Overloaded, this does nothing

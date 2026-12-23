@@ -250,7 +250,9 @@ type Move struct {
 	// on the wire, on a move that keeps today's class: one that declares
 	// nothing, exactly `value`, or `remove`. Computed for the seat being
 	// enumerated (answer_window.go), so smart autopass in the browser and
-	// in the MCP seat read one answer. A reader that knows it reads it
+	// in the MCP seat read one answer. A special action carries it only as
+	// true, on a foretell or suspend from a hand over its maximum size at
+	// the seat's own empty end step (#7547). A reader that knows it reads it
 	// first and ignores Interacts, CombatInteracts and CombatDefenderOnly
 	// on that move; those keep their meaning for every other reader.
 	AnswersNow *bool `json:"answers_now,omitempty"`
