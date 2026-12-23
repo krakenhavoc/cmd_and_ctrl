@@ -361,6 +361,17 @@ type TriggerTraits struct {
 	// set (#7291).
 	CountsPowerAtMost bool
 	RaisesPower       bool
+	// SacrificesChosen is a trigger whose controller sacrifices a
+	// permanent they choose as it resolves: Chitterspitter's "you may
+	// sacrifice a token", Drinker of Sorrow's "sacrifice a permanent",
+	// Namazu Trader's "you may sacrifice another creature or artifact".
+	// "Sacrifice it", "sacrifice the tokens" and another player's
+	// sacrifice ("each opponent sacrifices") are not one. TokensForOthers
+	// is a token maker whose tokens another player creates ("target
+	// opponent creates"). Its controller's tokens made first widen what
+	// the sacrifice can choose (#7337).
+	SacrificesChosen bool
+	TokensForOthers  bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -396,6 +407,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 			t.MakesCreatures = true
 		}
 	}
+	// #7338: a creature token named by its creature type alone, "create
+	// a Citizen", "create an Eldrazi Spawn", "create a Thopter for each
+	// …": the label carries no size and no "creature token". A Role is
+	// an Aura ("create a Sorcerer Role token"), not a creature.
+	if t.MakesTokens && !t.MakesCreatures && !has("role") && createsCreatureType(text) {
+		t.MakesCreatures = true
+	}
 	if has("+1/+1 counter") && !has("remove") &&
 		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
@@ -430,7 +448,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.Creates = text[i:]
 	}
 	if has("equal to its power") || has("equal to that creature's power") || has("equal to the greatest power") ||
-		has("equal to its toughness") {
+		has("equal to its toughness") ||
+		// #7336: Pathbreaker Ibex's "+X/+X …, where X is the greatest
+		// power among creatures you control", read as it resolves.
+		has("is the greatest power among") {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -529,7 +550,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		strings.Contains(plain, "destroy") {
 		t.CausesDeaths = true
 	}
-	if has("died this turn") {
+	// Vile Redeemer's "for each nontoken creature that died under your
+	// control this turn" counts deaths too (#7337).
+	if has("died this turn") || diedThisTurn.MatchString(text) {
 		t.CountsDeaths = true
 	}
 	if has("copy all") && has("triggered abilities you control") {
@@ -611,7 +634,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if strings.HasPrefix(text, "evolve") {
 		t.BoostsSelf = true
 	}
-	if has("you control with power") && (has("gets +") || has("get +")) {
+	// #7335: "target creature you control with power 2 or less gets
+	// +1/+0" (Slimy Dualleech) is a ceiling, read by CountsPowerAtMost;
+	// only "with power N or greater" (Goreclaw) is a floor.
+	if has("you control with power") && (has("gets +") || has("get +")) && !powerAtMost.MatchString(text) {
 		t.ReadsPowerAtLeast = true
 	}
 	if has("land card") && (has("onto the battlefield") || has("to the battlefield")) {
@@ -680,6 +706,23 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if onSource, ok := keywordPumps[item.Label]; ok && strings.TrimSpace(item.AbilityText) == "" {
 		t.Pumps, t.PumpsOwnToughness, t.RaisesPower = true, true, true
 		t.BoostsSelf = t.BoostsSelf || onSource
+	} else if m := labelPump.FindStringSubmatch(strings.ToLower(item.Label)); m != nil && strings.TrimSpace(item.AbilityText) == "" {
+		// #7336: a self pump whose engine label names no subject,
+		// "Slimy Piper — +1/+1 until end of turn (…)", "Eagle of the
+		// Great Shelf — +1/+1 until end of turn for each other creature
+		// you control", "Nighthowl Pursuer — ferocious: +2/+2 until end
+		// of turn": the +N/+M lands on the trigger's source.
+		t.Pumps, t.BoostsSelf = true, true
+		t.RaisesPower = t.RaisesPower || m[1] != "0"
+		t.PumpsOwnToughness = m[2] != "0"
+	}
+	t.SacrificesChosen = sacrificesChosen(withoutReminder(text))
+	t.TokensForOthers = t.MakesTokens && othersCreature.MatchString(text)
+	// #7338: Sanctuary Warden's "you may remove a counter from a creature
+	// or planeswalker you control; if you do, …" needs a counter already
+	// there, so a counter maker first can enable it.
+	if has("remove a counter from a creature") {
+		t.ReadsCounters = true
 	}
 	return t
 }
@@ -696,6 +739,57 @@ var keywordPumps = map[string]bool{
 	"Melee — +1/+1 until end of turn for each opponent attacked": true,
 	"Exalted — +1/+1 until end of turn":                          false,
 }
+
+// sacrificeChosen matches a sacrifice of a permanent its controller
+// chooses as the trigger resolves, "you may sacrifice a token",
+// "sacrifice another creature", "sacrifice a permanent" (#7337). Another
+// player's sacrifice reads "sacrifices", and "sacrifice it" or
+// "sacrifice the tokens" names what goes.
+// A clause whose subject is another player ("each opponent may
+// sacrifice a nontoken creature") is theirs.
+var sacrificeChosen = regexp.MustCompile(`([^.;:—]*?)\bsacrifice (?:a|an|another|any number of|one|two|three|x) `)
+
+func sacrificesChosen(text string) bool {
+	for _, m := range sacrificeChosen.FindAllStringSubmatch(text, -1) {
+		if !othersSacrifice.MatchString(m[1]) {
+			return true
+		}
+	}
+	return false
+}
+
+var diedThisTurn = regexp.MustCompile(`\bdied\b[^.;]*?\bthis turn\b`)
+
+var othersSacrifice = regexp.MustCompile(`\b(?:opponents?|players?|they|controller)\b`)
+
+// createsCreatureType reports whether the first words after "create"
+// name a creature type ("create a citizen", "create an eldrazi spawn",
+// "create two rats"), so the token is a creature (#7338).
+func createsCreatureType(text string) bool {
+	i := strings.Index(text, "create ")
+	if i < 0 {
+		return false
+	}
+	rest := text[i+len("create "):]
+	if j := strings.IndexAny(rest, ",;.("); j >= 0 {
+		rest = rest[:j]
+	}
+	words := strings.Fields(rest)
+	for k, w := range words {
+		if k > 4 || w == "that" || w == "that's" || w == "for" || w == "and" || w == "with" {
+			break
+		}
+		if game.IsCreatureType(w) || strings.HasSuffix(w, "s") && game.IsCreatureType(strings.TrimSuffix(w, "s")) {
+			return true
+		}
+	}
+	return false
+}
+
+// labelPump matches a label whose effect is a pump with no subject,
+// "<source> — +1/+1 until end of turn …", "<source> — ferocious: +2/+2
+// until end of turn" (#7336): its power and toughness raises.
+var labelPump = regexp.MustCompile(`^[^—]+ — (?:[a-z ]+: )?\+(\d+|x)/\+(\d+|x) until end of turn\b`)
 
 // othersCreature matches a creature made for, or put under the control
 // of, another player: "target opponent creates", "each player creates",
@@ -1556,6 +1650,16 @@ var triggerOrderRules = []triggerOrderRule{
 		ownFeeder := b.FeedsGraveyard && !b.FeedsOthersGraveyard
 		counts := a.CountsOwnGraveyard && (!a.TakesFromOwnGraveyard || a.ChecksOwnGraveyardSize)
 		return b2f(counts && b.TakesFromOwnGraveyard && !ownFeeder)
+	}},
+	{"tokens before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
+		// #7337: Mycoloth's Saprolings before Chitterspitter's "you may
+		// sacrifice a token" (seed 470405, turns 7 to 10). The tokens
+		// first only widen what the sacrifice can choose. A maker that
+		// counts deaths (Vile Redeemer) or its controller's graveyard,
+		// which the sacrifice can raise, keeps its place, as does a
+		// maker of another player's tokens.
+		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(maker && b.SacrificesChosen)
 	}},
 }
 

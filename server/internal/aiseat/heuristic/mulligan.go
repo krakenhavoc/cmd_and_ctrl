@@ -22,7 +22,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // A card with no mana cost cannot be cast for one and does not count;
 // an X spell counts at X = 0, as manaShort reads it.
 func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
-	return castableBy(hand, lands+p.cfg.KeepCastReach, p.cfg.KeepCountsManaLands)
+	return castableByLands(hand, lands+p.cfg.KeepCastReach, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands)
 }
 
 // castableAtAll reports whether the hand's lands can pay the coloured
@@ -33,7 +33,7 @@ func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
 // casts nothing until it draws a black source, and the lands it draws
 // are no more likely to be black than the deck's share.
 func (p *Policy) castableAtAll(hand []protocol.CardView) bool {
-	return castableBy(hand, -1, p.cfg.KeepCountsManaLands)
+	return castableByLands(hand, -1, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands)
 }
 
 // castableBy is castableSoon's test with the mana-value cap explicit:
@@ -42,11 +42,17 @@ func (p *Policy) castableAtAll(hand []protocol.CardView) bool {
 // manaOnly, a land that makes no mana by itself (makesManaAlone, #6702)
 // pays nothing.
 func castableBy(hand []protocol.CardView, maxMV int, manaOnly bool) bool {
+	return castableByLands(hand, maxMV, manaOnly, false)
+}
+
+// castableByLands is castableBy with filters: under manaOnly, a filter
+// land the hand can pay counts too (filter_lands.go, data35).
+func castableByLands(hand []protocol.CardView, maxMV int, manaOnly, filters bool) bool {
 	have := map[string]int{}
 	wild := 0
 	for i := range hand {
 		c := &hand[i]
-		if !isLand(c) || (manaOnly && !makesManaAlone(c)) {
+		if !isLand(c) || (manaOnly && !handLandMakesMana(hand, c, filters)) {
 			continue
 		}
 		colors := producedColors(c)
@@ -153,7 +159,7 @@ func (p *Policy) handLands(hand []protocol.CardView) (all, mana int) {
 			continue
 		}
 		all++
-		if !p.cfg.KeepCountsManaLands || makesManaAlone(c) {
+		if !p.cfg.KeepCountsManaLands || handLandMakesMana(hand, c, p.cfg.KeepCountsFilterLands) {
 			mana++
 		}
 	}

@@ -1240,6 +1240,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// removed by the pick (wasted_targets.go).
 	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)
 	targetV -= waste
+	// data35: an edict bullet at a player with nothing to sacrifice
+	// (edict_bullets.go).
+	targetV -= p.emptyEdictWaste(st, card, cp, targets, castEntry)
 	// #6568: one-for-one removal at a token (token_removal.go).
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)
 	// #4977: an "up to" can't-block cast that names no creature is

@@ -445,6 +445,14 @@ const VariantNoWastedTargets = "nowastedtargets"
 // NoWastedTargetsContestant is an arena name only.
 const NoWastedTargetsContestant = string(tiers.Heuristic) + "-" + VariantNoWastedTargets
 
+// VariantEmptyEdicts prices a modal cast's edict bullet at a player with
+// nothing to sacrifice as the player pick it was before data35
+// (Config.EmptyEdictBullets false), seated as `heuristic-emptyedicts`.
+const VariantEmptyEdicts = "emptyedicts"
+
+// EmptyEdictsContestant is an arena name only.
+const EmptyEdictsContestant = string(tiers.Heuristic) + "-" + VariantEmptyEdicts
+
 // VariantNoOwnRemoval prices a removal spell's pick of the seat's own
 // permanent at the flat OwnPermanentTarget, as before #6566
 // (Config.PriceOwnRemoval false), seated as `heuristic-noownremoval`.
@@ -3414,6 +3422,16 @@ const VariantNoSalvage = "nosalvage"
 // NoSalvageContestant is an arena name only.
 const NoSalvageContestant = string(tiers.Heuristic) + "-" + VariantNoSalvage
 
+// VariantSalvageOverAnswer is today's heuristic salvaging its own
+// commander an opponent's removal on the stack takes (Pongify at it) even
+// while it holds a counter castable at that removal, as before #7324
+// (Config.SalvageYieldsToOwnAnswer false), seated as
+// `heuristic-salvageoveranswer`.
+const VariantSalvageOverAnswer = "salvageoveranswer"
+
+// SalvageOverAnswerContestant is an arena name only.
+const SalvageOverAnswerContestant = string(tiers.Heuristic) + "-" + VariantSalvageOverAnswer
+
 // VariantRocksNoLand is today's heuristic keeping a land in hand at the
 // discard floor beside a mana rock its sources cast, as before #6768's
 // Frantic Search slice (Config.RockCoversLand false), seated as
@@ -3954,6 +3972,15 @@ const VariantNoHasteTap = "nohastetap"
 // NoHasteTapContestant is an arena name only.
 const NoHasteTapContestant = string(tiers.Heuristic) + "-" + VariantNoHasteTap
 
+// VariantFilterLandsNone counts a filter land in an opening hand as no
+// land even beside a land that pays it, as #6702 did before data35
+// (Config.KeepCountsFilterLands false), seated as
+// `heuristic-filterlandsnone`.
+const VariantFilterLandsNone = "filterlandsnone"
+
+// FilterLandsNoneContestant is an arena name only.
+const FilterLandsNoneContestant = string(tiers.Heuristic) + "-" + VariantFilterLandsNone
+
 // VariantPinned seats the heuristic FROZEN at pinned.Commit
 // (internal/aiseat/pinned, scripts/pin-heuristic.sh): not a Config of
 // today's code but a copy of the code itself, so a change to the
@@ -4269,6 +4296,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCopySweeps}, nil
 	case NoWastedTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoWastedTargets}, nil
+	case EmptyEdictsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyEdicts}, nil
 	case NoStackRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoStackRemoval}, nil
 	case NoOwnRemovalContestant:
@@ -5023,6 +5052,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpCountersFlat}, nil
 	case NoSalvageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSalvage}, nil
+	case SalvageOverAnswerContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSalvageOverAnswer}, nil
 	case RocksNoLandContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRocksNoLand}, nil
 	case NoTapKeepContestant:
@@ -5115,6 +5146,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoResolutionMana}, nil
 	case NoHasteTapContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHasteTap}, nil
+	case FilterLandsNoneContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFilterLandsNone}, nil
 	}
 	t, err := tiers.Parse(s)
 	if err != nil {
@@ -5347,6 +5380,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoHasteTap:
 		return true
+	case VariantFilterLandsNone:
+		return true
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
 	case VariantNoMassReturns:
@@ -5390,6 +5425,8 @@ func knownVariant(v string) bool {
 	case VariantNoCopySweeps:
 		return true
 	case VariantNoWastedTargets, VariantNoStackRemoval, VariantTutorWeight1, VariantNoThreatDamage:
+		return true
+	case VariantEmptyEdicts:
 		return true
 	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoRummageDraws, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin, VariantLandAuraShare:
 		return true
@@ -5673,7 +5710,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantFixedLife, VariantFixedReserve, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth:
 		return true
-	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat, VariantNoSalvage:
+	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat, VariantNoSalvage, VariantSalvageOverAnswer:
 		return true
 	case VariantBlockTrickAnyway:
 		return true
@@ -6415,6 +6452,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceHasteTapRows = false
 		opt.Heuristic = &h
+	case VariantFilterLandsNone:
+		h := heuristic.DefaultConfig()
+		h.KeepCountsFilterLands = false
+		opt.Heuristic = &h
 	case VariantNoStackDoom:
 		h := heuristic.DefaultConfig()
 		h.PriceStackDoom = false
@@ -6506,6 +6547,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoWastedTargets:
 		h := heuristic.DefaultConfig()
 		h.PriceWastedTargets = false
+		opt.Heuristic = &h
+	case VariantEmptyEdicts:
+		h := heuristic.DefaultConfig()
+		h.EmptyEdictBullets = false
 		opt.Heuristic = &h
 	case VariantNoStackRemoval:
 		h := heuristic.DefaultConfig()
@@ -7655,6 +7700,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSalvage:
 		h := heuristic.DefaultConfig()
 		h.SalvageDoomedOwn = false
+		opt.Heuristic = &h
+	case VariantSalvageOverAnswer:
+		h := heuristic.DefaultConfig()
+		h.SalvageYieldsToOwnAnswer = false
 		opt.Heuristic = &h
 	case VariantRocksNoLand:
 		h := heuristic.DefaultConfig()

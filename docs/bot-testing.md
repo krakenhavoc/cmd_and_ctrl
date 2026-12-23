@@ -13963,3 +13963,90 @@ card when it is the only offer.
 The games cannot tell the fix from noise: a free put from hand is rare,
 and nearly every deal split. The change is kept because it removes a
 clearly wrong decision with no regression in the suite or the games.
+
+## A counter before a salvage of the commander (#7324, S75)
+
+**`Config.SalvageYieldsToOwnAnswer`** (`salvage_answer.go`;
+`heuristic-salvageoveranswer` turns it off). #3615's data31 round found it.
+Wide 53101 B, turn 4: dimir-ninjas cast Pongify at its own commander
+Yuriko (+3.15) under an Assassin's Trophy while it held Arcane Denial and
+Counterspell (+2.51 each). It was one of roll-up 34's eight pin-ward flips
+on the standard deals. With the switch on, the salvage of the bot's own
+commander is not priced while a cast on offer targets the removal's spell
+alone, so the bot counters the Trophy, and 53101 B goes back to a win for
+today's bot.
+
+A first cut yielded for every permanent. In the head to head's 311012 it
+took Swan Song (+2.84, a 2/2 Bird for the caster) over Rapid
+Hybridization at its own Prosperous Thief (+3.15) and lost that deal in
+both seatings, so the switch covers the commander only.
+
+Decks come from the `work/s82-cards` dump with its 35 `reversible_card`
+printings flattened. Lockstep, rotation, `BlockGrace` off. Measured on
+develop `47c6ad6ab` (roll-up 35) plus the change.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-salvageoveranswer`, `--tables all` | 310000–310015 | 160 | 79 / 81, 49.4% (41.7–57.0), Elo −4 | 0 / 1, 79 split |
+| the same, three tables with dimir-ninjas, esper-control, azorius-counters and simic-ramp | 311000–311015 | 96 | 48 / 48, 50.0% (40.2–59.8), Elo +0 | every pair split |
+| `boteval strength --seeds 8` against the pin, branch and develop | 1000–1007 | 48 | 28 / 20 on both, 58.3% (44.3–71.2), Elo +58; all 48 games the same winner and turn | 7 / 3, 14 split |
+| strength suite | | 1514 | 1302 on both (pin 538), the same 212 misses | |
+
+The one deal lost both ways, 310010 (jund-landfall, atraxa-superfriends,
+group-hug, dimir-ninjas), first differs at turn 4's end step, where one side casts
+Brainstorm to avoid a cleanup discard and the other passes. It is not a salvage
+decision. The switch had changed the price of Rapid Hybridization at
+group-hug's commander under Swords to Plowshares on turn 3 (Swan Song was
+chosen either way), and the held-card memo that the end step reads carried the
+difference. The games cannot tell the switch apart. It is kept for the decision
+it fixes. `TestSalvageYieldsToTheBotsOwnCounter` fails with it off, and
+`TestSalvageStandsWithoutACounter` and
+`TestSalvageOfANonCommanderStillWeighsTheCounter` are the controls.
+
+## A filter land beside a land that pays it (#7344, S75)
+
+`Config.KeepCountsFilterLands` (`filter_lands.go`; off is the arena's
+`heuristic-filterlandsnone`). data35 found it: on cube deal 835104 both
+seatings dealt `ta11c-15-wbg` Plains, Forest, Sungrass Prairie and four
+spells, and today's bot took the free mulligan as "2 lands in 7" where
+the pin kept three lands with Love Song of Night and Day castable on
+turn three. Runs: develop `e42b4ef5c` (roll-up 39) plus the change,
+tapaudit11's 40-card `ta11c-*` cube decks (`work/tapaudit11-probe`,
+built into the measuring binary only), decks from the `work/s82-cards`
+dump with its 35 `reversible_card` printings flattened, lockstep,
+rotation, `BlockGrace` off, turn budget 60.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-filterlandsnone`, the five `ta11c-*` cube tables (every deck holds one filter land) | 837000 + 100·table + 0…15 | 160 | 80 / 80, 50.0% (42.3–57.7), Elo +0; deal pairs 1 / 1 / 78 split |
+| `heuristic` vs `heuristic-pinned`, cube table `ta11c-14`…`17`, develop then the branch | 835100–835107 | 16 | 4 / 16 → 5 / 16; the one flip is 835104 with today's bot holding `ta11c-15-wbg` (pin T17 → today's bot T14) |
+| `boteval strength --seeds 8`, develop and the branch | 1000–1007 | 48 | 29 / 48 on both, 60.4% (46.3–73.0), Elo +73, pairs 6 / 1 / 17; all 48 games the same winner on the same turn |
+
+The window is rare (a seven at the two-land floor holding the deck's one
+filter land), so the games can't tell the switch from noise. It is kept
+for the hand it stops shipping. Strength suite: 1403 of 1643 on both,
+pin 570, no new miss.
+
+## An edict bullet at a player with nothing to sacrifice (#7346, S75)
+
+`Config.EmptyEdictBullets` (`edict_bullets.go`; off is the arena's
+`heuristic-emptyedicts`). data35 found it: on cube deal 835104 A, turn 7,
+`ta11c-14-wug` cast Dromoka's Command as a sacrifice at a player with no
+enchantment plus a fight (+9.75), over a +1/+1 counter on its own
+Undercover Crocodelf with the same fight (+8.35). With the switch the
+empty sacrifice prices +7.95 and the counter line is cast. Runs: develop
+`e42b4ef5c` (roll-up 39) plus the change, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened
+(the `ta11c-*` cube decks from `work/tapaudit11-probe`, built into the
+measuring binary only), lockstep, rotation, `BlockGrace` off, turn
+budget 60.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-emptyedicts`: cube `ta11c-14`…`17` (Dromoka's Command), the four BLC precons (Rootcast Apprenticeship), the four M3C precons (Riveteers Charm) | 838000 + 100·table + 0…15 | 96 | 48 / 48, 50.0% (40.2–59.8), Elo +0; deal pairs 1 / 1 / 46 split |
+| `heuristic` vs `heuristic-pinned`, cube `ta11c-14`…`17`, develop then the branch | 835100–835107 | 16 | 4 / 16 → 5 / 16; the one flip is 835104 A (pin T15 → today's bot T13) |
+| `boteval strength --seeds 8`, develop and the branch | 1000–1007 | 48 | 29 / 48 on both, 60.4% (46.3–73.0), Elo +73, pairs 6 / 1 / 17; all 48 games the same winner on the same turn |
+
+The bullet is rare, so the games can't tell the switch from noise. It is
+kept for the decision it fixes. Strength suite: 1403 of 1643 on both,
+pin 570, no new miss.

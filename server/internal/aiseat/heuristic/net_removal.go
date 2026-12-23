@@ -137,6 +137,11 @@ func (p *Policy) salvagesDoomed(st *state, c *protocol.CardView) bool {
 				return false
 			}
 		}
+		if p.cfg.SalvageYieldsToOwnAnswer && c.IsCommander && c.Owner == st.me && st.canCounterItem(it) {
+			// data31 (salvage_answer.go): the bot's own counter keeps
+			// its commander.
+			return false
+		}
 	}
 	return true
 }

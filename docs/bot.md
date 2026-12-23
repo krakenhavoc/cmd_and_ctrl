@@ -2462,7 +2462,20 @@ before Tibor and Lumia's "1 damage to each creature without flying"
 Gargantuan's upkeep) counts the board as the singular "+1/+1 counter on
 each creature you control" does, so Wolfcaller's Howl's Wolves come
 first and get their counters (#7307); "on each of up to two target
-creatures" does not.
+creatures" does not. "Target creature you control with power 2 or less
+gets +1/+0" (Slimy Dualleech) is a ceiling, not Goreclaw's "power 4 or
+greater", so it goes before Training Regimen's counter on that creature
+(#7335). Pathbreaker Ibex's "+X/+X, where X is the greatest power among
+creatures you control" reads power, and a label that is only a pump of
+its source ("Slimy Piper — +1/+1 until end of turn") is a pump, so the
+pump goes first (#7336). A token maker goes before its controller's
+sacrifice of a permanent of their choice (Mycoloth's Saprolings before
+Chitterspitter's "you may sacrifice a token"), unless the maker counts
+deaths or its controller's graveyard, which the sacrifice can raise
+(#7337). A token named by its creature type alone ("create a Citizen",
+"create an Eldrazi Spawn") is a creature, so it comes before a count of
+creatures; Sanctuary Warden's "remove a counter from a creature" needs a
+counter there, so it keeps its place against a counter maker (#7338).
 A count of creatures "with power 2 or less" (Arabella, Abandoned Doll)
 resolves before a +1/+1 counter, a pump of +1 or more power or a
 doubling of power, which can only take a creature out of it; Haazda
@@ -2985,6 +2998,13 @@ filter land make nothing until another source pays them, so Myriad
 Landscape, Cabal Coffers and two rocks is a one-land hand. A land that
 enters tapped still counts: its mana is there on the turn the hand
 wants it. The ceiling (`KeepMaxLands`) still counts every land.
+`KeepCountsFilterLands` (#7344, on; `filter_lands.go`) counts a filter
+land after all once the hand holds a land that makes mana alone to pay
+it: "{1}, {T}: Add {G}{W}" turns one mana into two, so Plains, Forest
+and Sungrass Prairie are three lands' mana, not two. A land counts so
+when a {T} mana ability puts out more mana than its cost takes in, so
+Cabal Coffers still does not. Off is the arena's
+`heuristic-filterlandsnone`.
 `MulliganNoLandTo` (5) mulligans a hand with no such land while the
 next hand holds at least five cards, past `MaxMulligans` and the stop
 at six: seven spells and no land cast nothing. The arena's
@@ -3930,6 +3950,22 @@ opponent's spell without its target. In the instant10 audit (seed
 `heuristic-nosalvage` turns it off in the arena; `BaselineConfig` leaves
 it off.
 
+A salvage of the bot's own commander waits while the bot can keep it
+(`Config.SalvageYieldsToOwnAnswer`, `salvage_answer.go`, #7324): when a
+cast on offer in the window targets the removal's spell and nothing
+else, as `keepsCounter` reads a counter, `salvagesDoomed` says no, so
+Pongify at the commander goes back to the loss it is and the counter is
+priced as a counter. In #3615 data31's wide 53101 B (turn 4)
+dimir-ninjas held Arcane Denial and Counterspell (+2.51 each) under an
+Assassin's Trophy at its Yuriko and cast Pongify at its own Yuriko
+(+3.15). It is the commander only: a salvaged commander costs a tax
+step, and its loss price is capped at the tax and its power. For an
+ordinary creature the two prices still compete; a first cut that
+yielded for every permanent took Swan Song over Rapid Hybridization at
+its own Prosperous Thief and lost that deal in both seatings.
+`heuristic-salvageoveranswer` turns it off in the arena;
+`BaselineConfig` leaves it off.
+
 ### A counter for a spell that touches the bot (#3615, S75)
 
 A counter's target, an opponent's spell on the stack, is priced at the
@@ -4225,6 +4261,16 @@ gets no proxy, so the repeat would otherwise outbid it. A declared
 damage pick is priced by whether it kills (`damageKills` already reads
 indestructible). `heuristic-nowastedtargets` turns it off in the arena;
 `BaselineConfig` leaves it off.
+
+`Config.EmptyEdictBullets` (data35, `edict_bullets.go`) adds a third:
+a modal cast's edict bullet ("Target player sacrifices an enchantment of
+their choice.", read off the bullet's label) at a player who controls no
+permanent of that kind is worth nothing. Dromoka's Command's sacrifice
+at a player with no enchantment had beaten its +1/+1 counter on the
+bot's own fighter. The kind is a card type, "permanent" or "nonland
+permanent", with "nontoken", "attacking" and "or" read too; a bullet the
+reader does not understand keeps its price. `heuristic-emptyedicts`
+turns it off.
 
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or

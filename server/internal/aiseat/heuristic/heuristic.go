@@ -355,6 +355,13 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosalvage`.
 	SalvageDoomedOwn bool
+	// SalvageYieldsToOwnAnswer keeps SalvageDoomedOwn's price off the
+	// bot's own commander while the bot itself can cast a counter at the
+	// removal that dooms it: the counter keeps the commander, the salvage
+	// turns it into a token and a tax step (salvage_answer.go, #7324). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-salvageoveranswer`.
+	SalvageYieldsToOwnAnswer bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -2417,6 +2424,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nowastedtargets`.
 	PriceWastedTargets bool
+	// EmptyEdictBullets prices a modal cast's edict bullet ("Target
+	// player sacrifices an enchantment of their choice.", read off the
+	// bullet's label) at nothing when the player it targets controls no
+	// permanent it could sacrifice (edict_bullets.go, data35: Dromoka's
+	// Command's sacrifice at a player with no enchantment beat its
+	// +1/+1 counter). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-emptyedicts`.
+	EmptyEdictBullets bool
 	// ExileIgnoresIndestructible keeps PriceWastedTargets' whole removal
 	// price on a pick of an indestructible opposing permanent by a cast
 	// whose purpose declares RemovesByExile (wasted_targets.go, #7088):
@@ -4312,6 +4327,14 @@ type Config struct {
 	// mulligan.go's makesManaAlone): Cabal Coffers and a filter land do
 	// not. Off counts every land, as before.
 	KeepCountsManaLands bool
+	// KeepCountsFilterLands counts, under KeepCountsManaLands, a filter
+	// land ("{1}, {T}: Add {G}{W}", mana in, more mana out) as a land
+	// that makes mana once the hand holds a land that makes mana alone
+	// to pay it (filter_lands.go, #7344): Plains, Forest and
+	// Sungrass Prairie are three lands' mana, not two. Off counts only
+	// the lands that make mana alone, as #6702 did; the arena's
+	// `heuristic-filterlandsnone`.
+	KeepCountsFilterLands bool
 	// MulliganNoLandTo mulligans a hand with no land that makes mana
 	// while the hand the mulligan leads to holds at least this many
 	// cards, past MaxMulligans and the stop at six (#6702): a seven
@@ -4840,6 +4863,8 @@ func DefaultConfig() Config {
 		NinjutsuPassBar: true,
 		// #3615: no removal at what it cannot remove.
 		PriceWastedTargets: true,
+		// data35: no edict at a player with nothing to sacrifice.
+		EmptyEdictBullets: true,
 		// #7088: exile answers an indestructible permanent.
 		ExileIgnoresIndestructible: true,
 		// #7088: so does a bounce.
@@ -5145,6 +5170,8 @@ func DefaultConfig() Config {
 		CounterReanimations: true,
 		// #7206: Pongify at its own creature the stack already takes.
 		SalvageDoomedOwn: true,
+		// data31: not while its own counter keeps the permanent.
+		SalvageYieldsToOwnAnswer: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -5540,7 +5567,9 @@ func DefaultConfig() Config {
 		// #6702: a land that makes no mana alone is no land drop, and a
 		// hand with none is mulliganed down to five.
 		KeepCountsManaLands: true,
-		MulliganNoLandTo:    5,
+		// #7344: a filter land beside a land that pays it is a land.
+		KeepCountsFilterLands: true,
+		MulliganNoLandTo:      5,
 		// #6702: a one-land six is mulliganed to five.
 		MulliganOneLandTo: 5,
 
@@ -5966,6 +5995,7 @@ func BaselineConfig() Config {
 	c.HoldNinjas = false
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
+	c.EmptyEdictBullets = false
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
 	c.BounceModesIgnoreIndestructible = false
@@ -6125,6 +6155,7 @@ func BaselineConfig() Config {
 	c.CounterTeamPumps = false
 	c.CounterReanimations = false
 	c.SalvageDoomedOwn = false
+	c.SalvageYieldsToOwnAnswer = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
@@ -6235,6 +6266,7 @@ func BaselineConfig() Config {
 	c.KeepNeedsColour = false
 	// #6702: every land counted, and a no-land hand kept at six.
 	c.KeepCountsManaLands = false
+	c.KeepCountsFilterLands = false
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
