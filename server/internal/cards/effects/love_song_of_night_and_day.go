@@ -15,7 +15,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // I draws for the Saga's controller first and then the opponent, the
 // printed order; an opponent no longer a legal target draws nothing.
 // Chapter III may target none, one or two creatures, and counts only
-// those still legal as it resolves (CR 608.2b).
+// those still legal as it resolves (CR 608.2b). Its clause is Beneficial
+// (#6572): the counters only help what they pick, so a bot puts them on
+// its own creatures (#7431, #3615 judged41).
 //
 // No simplification.
 func init() {
@@ -31,7 +33,7 @@ func init() {
 			ChapterTrigger(2, SagaChapterLabel("Love Song of Night and Day", 2, "create a 1/1 white Bird with flying"),
 				loveSongBird),
 			ChapterTriggerTargeting(3, SagaChapterLabel("Love Song of Night and Day", 3, "a +1/+1 counter on each of up to two creatures"),
-				TargetCreature("up to two target creatures").WithCount(0, 2),
+				Beneficial(TargetCreature("up to two target creatures").WithCount(0, 2)),
 				PlusOneCounterOnChosenTargets),
 		},
 	})
