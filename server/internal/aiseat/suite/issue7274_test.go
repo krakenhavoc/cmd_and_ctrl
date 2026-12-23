@@ -16,10 +16,7 @@ import (
 // Signet (Config.IdleKeywordGrants). Each passes, and each is missed with
 // its switch off.
 func TestJudged7274Positions(t *testing.T) {
-	all, err := Load(strengthDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	all := loadStrength(t)
 	off := map[string]func(*heuristic.Config){
 		"judged-c55638c9-1273-s1": func(c *heuristic.Config) { c.FightRowsHarmOwn = false },
 		"judged-91a9b25e-1500-s2": func(c *heuristic.Config) { c.OwnFlickersPriced = false },
