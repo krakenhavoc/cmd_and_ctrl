@@ -10980,6 +10980,12 @@ cycle from replacing the repeated attach. The engine still offers both
 halves. `heuristic-noreconfigure` disables this pricing in the arena;
 `BaselineConfig` disables it too.
 
+An Equipment that is itself a creature (an animated Skullclamp) and has
+no reconfigure falls off whatever it equips (CR 301.5c, CR 704.5n), so
+with `Config.IdleEquipWhileCreature` (`equip_creature.go`, #7400) its
+equip is priced below passing. `BaselineConfig()` turns it off;
+`heuristic-equipascreature` seats today's heuristic without it.
+
 **A haste Equipment follows the creature the planner would send**
 ([#7207](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7207),
 `Config.MoveHasteByPlan`, `haste_equip_move.go`). In the first main
