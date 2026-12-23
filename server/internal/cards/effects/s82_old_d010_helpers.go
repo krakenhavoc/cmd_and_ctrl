@@ -176,7 +176,7 @@ func OldD010BlazingSalvo(g *game.Game, item *game.StackItem) error {
 		Chooser:  creature.Controller,
 		Cost:     words,
 		Action:   action,
-		Question: "Blazing Salvo — have it deal 5 damage to you, or it deals 3 damage to " + creature.Name + "?",
+		Question: "Blazing Salvo — have it deal 5 damage to you, or it deals 3 damage to " + creature.PublicName() + "?",
 		Else:     oldD010SalvoDeals3,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

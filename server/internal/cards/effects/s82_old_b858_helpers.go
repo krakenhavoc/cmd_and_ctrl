@@ -77,7 +77,7 @@ func OldB858WarBarge(g *game.Game, item *game.StackItem) error {
 	g.ScheduleDelayedTriggerForEffect(game.DelayedTrigger{
 		Controller:   ctx.Controller(),
 		SourceCardID: ctx.Source(),
-		Label:        "War Barge — destroy " + c.Name,
+		Label:        "War Barge — destroy " + c.PublicName(),
 		On:           []game.EventKind{game.EventLTB},
 		Condition:    theListedObjectLeftCondition,
 		Cards:        []uuid.UUID{item.SourceCardID},

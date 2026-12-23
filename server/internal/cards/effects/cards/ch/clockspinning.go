@@ -58,11 +58,11 @@ func clockspinningAsk(ctx *effects.Context, id uuid.UUID) error {
 	var options []game.ChoiceOption
 	for _, kind := range kinds {
 		options = append(options,
-			game.ChoiceOption{Label: "Remove a " + kind + " counter from " + c.Name},
-			game.ChoiceOption{Label: "Put another " + kind + " counter on " + c.Name})
+			game.ChoiceOption{Label: "Remove a " + kind + " counter from " + c.PublicName()},
+			game.ChoiceOption{Label: "Put another " + kind + " counter on " + c.PublicName()})
 	}
 	return effects.PickOption{
-		Question: "Clockspinning — choose a counter on " + c.Name + ", then remove it or put another of that kind on it",
+		Question: "Clockspinning — choose a counter on " + c.PublicName() + ", then remove it or put another of that kind on it",
 		Options:  options,
 		ThenKey:  clockspinningAnswered,
 		Carry:    []uuid.UUID{id},

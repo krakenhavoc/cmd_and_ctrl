@@ -42,7 +42,7 @@ func init() {
 					if err := (effects.UpkeepPayUnless{
 						Chooser:  c.Controller,
 						Cost:     "{2}{R}",
-						Question: "Heroism — pay {2}{R}, or " + c.Name + "'s combat damage this turn is prevented",
+						Question: "Heroism — pay {2}{R}, or " + c.PublicName() + "'s combat damage this turn is prevented",
 						Else:     heroismPrevent,
 						Carry:    []uuid.UUID{attacker},
 					}).Apply(ctx); err != nil {

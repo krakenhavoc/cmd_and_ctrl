@@ -190,7 +190,7 @@ func VoteForPermanents(g *game.Game, ids []uuid.UUID) []game.ChoiceOption {
 		if !ok {
 			continue
 		}
-		out = append(out, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{id}})
+		out = append(out, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{id}})
 	}
 	return out
 }

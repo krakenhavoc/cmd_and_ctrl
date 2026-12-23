@@ -42,7 +42,7 @@ func init() {
 				}
 				return effects.ScheduleDelayedTrigger{
 					At:     game.StepEndCombat,
-					Label:  "Silent Assassin — destroy " + c.Name,
+					Label:  "Silent Assassin — destroy " + c.PublicName(),
 					Cards:  []uuid.UUID{id},
 					Body:   effects.DestroyTheObjectBody,
 					Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

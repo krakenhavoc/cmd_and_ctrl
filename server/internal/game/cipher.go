@@ -146,7 +146,7 @@ func (g *Game) askCipherLocked(top Card, item *StackItem) bool {
 				continue
 			}
 			creatures = append(creatures, c.InstanceID)
-			options = append(options, ChoiceOption{Label: "Encode it on " + c.Name, Cards: []uuid.UUID{c.InstanceID}})
+			options = append(options, ChoiceOption{Label: "Encode it on " + c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 		}
 	}
 	if len(creatures) == 0 {

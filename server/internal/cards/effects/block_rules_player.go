@@ -129,6 +129,6 @@ func (r CantBlockThisCreatureThisTurn) Apply(ctx *Context) error {
 		Target:   r.Attacker,
 		Mods:     []game.Mod{game.CantBeBlockedByObjectMod(game.ObjectRef{ID: blocker.InstanceID, Epoch: blocker.ObjectEpoch}, blocker.Name)},
 		Duration: DurationUntilEndOfTurn(ctx),
-		Label:    eotLabel(r.Label, blocker.Name+" can't block it this turn"),
+		Label:    eotLabel(r.Label, blocker.PublicName()+" can't block it this turn"),
 	}.Apply(ctx)
 }

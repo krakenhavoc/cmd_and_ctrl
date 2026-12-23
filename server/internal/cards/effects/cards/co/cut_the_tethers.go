@@ -37,7 +37,7 @@ func init() {
 				if err := (effects.PayUnless{
 					Chooser:  c.Owner,
 					Cost:     "{3}",
-					Question: "Cut the Tethers — pay {3} to keep " + c.Name + " on the battlefield? (Otherwise it returns to your hand)",
+					Question: "Cut the Tethers — pay {3} to keep " + c.PublicName() + " on the battlefield? (Otherwise it returns to your hand)",
 					Else:     cutTheTethersReturn,
 					Carry:    []uuid.UUID{c.InstanceID},
 				}).Apply(ctx); err != nil {

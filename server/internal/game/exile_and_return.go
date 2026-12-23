@@ -43,7 +43,7 @@ var exiledAndReturnTail = RegisterTail("engine/exiled-and-return", func(g *Game,
 	g.ScheduleDelayedTriggerForEffect(DelayedTrigger{
 		Controller:   o.Tail.Player,
 		SourceCardID: c.InstanceID,
-		Label:        "Return " + c.Name + " to its owner's hand",
+		Label:        "Return " + c.PublicName() + " to its owner's hand",
 		At:           StepEnd,
 		Body:         exileReturnBody,
 		Params:       EffectParams{Object: ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}},

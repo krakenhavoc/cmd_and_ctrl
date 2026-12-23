@@ -52,7 +52,7 @@ func starAthletePunish(g *game.Game, item *game.StackItem) error {
 		}
 		return effects.MayChoice{
 			Player:   c.Controller,
-			Question: "Star Athlete — sacrifice " + c.Name + "? If you don't, Star Athlete deals 5 damage to you.",
+			Question: "Star Athlete — sacrifice " + c.PublicName() + "? If you don't, Star Athlete deals 5 damage to you.",
 			YesLabel: "Sacrifice it",
 			NoLabel:  "Take 5 damage",
 			Then:     starAthleteAnswer,

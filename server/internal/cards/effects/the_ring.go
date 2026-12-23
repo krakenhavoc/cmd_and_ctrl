@@ -192,7 +192,7 @@ func TheRingScheduleBlockerSacrifice(g *game.Game, item *game.StackItem) error {
 	}
 	label := "The Ring — sacrifice the creature that blocked your Ring-bearer"
 	if c, ok := g.LookupCardForEffect(blocker.ID); ok {
-		label = "The Ring — sacrifice " + c.Name + ", which blocked your Ring-bearer"
+		label = "The Ring — sacrifice " + c.PublicName() + ", which blocked your Ring-bearer"
 	}
 	return ScheduleDelayedTrigger{
 		At:     game.StepEndCombat,

@@ -85,7 +85,7 @@ func stumpsquallHydraNext(ctx *effects.Context, remaining int, queue []uuid.UUID
 		}
 		name := "a commander"
 		if c, ok := g.LookupCardForEffect(id); ok {
-			name = c.Name
+			name = c.PublicName()
 		}
 		return effects.ChooseNumber{
 			Min:      0,

@@ -47,7 +47,7 @@ func init() {
 				}
 				if err := (effects.ScheduleDelayedTrigger{
 					At:     game.StepCleanup,
-					Label:  "Bounty of the Hunt — remove the counters from " + c.Name,
+					Label:  "Bounty of the Hunt — remove the counters from " + c.PublicName(),
 					Cards:  []uuid.UUID{t.ID},
 					Body:   effects.OldB817RemoveCountersAtCleanupBody,
 					Params: game.EffectParams{Object: game.ObjectRef{ID: t.ID, Epoch: c.ObjectEpoch}, Amount: n},

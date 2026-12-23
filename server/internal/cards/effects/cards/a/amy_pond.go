@@ -50,7 +50,7 @@ func amyPondChoose(g *game.Game, item *game.StackItem) error {
 	for _, c := range g.Exile.Cards {
 		if c.Owner == item.Controller && game.CardIsSuspended(c) {
 			ids = append(ids, c.InstanceID)
-			options = append(options, game.ChoiceOption{Label: c.Name})
+			options = append(options, game.ChoiceOption{Label: c.PublicName()})
 		}
 	}
 	switch len(ids) {

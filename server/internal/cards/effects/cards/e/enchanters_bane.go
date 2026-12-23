@@ -51,7 +51,7 @@ func enchantersBaneResolve(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.PickOption{
 		Player:   c.Controller,
-		Question: "Enchanter's Bane — take damage equal to " + c.Name + "'s mana value, or sacrifice it",
+		Question: "Enchanter's Bane — take damage equal to " + c.PublicName() + "'s mana value, or sacrifice it",
 		Options: []game.ChoiceOption{
 			{Label: "Take damage equal to its mana value"},
 			{Label: enchantersBaneSacrificeLabel},

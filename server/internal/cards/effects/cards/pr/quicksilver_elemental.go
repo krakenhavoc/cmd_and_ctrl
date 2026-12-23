@@ -62,7 +62,7 @@ func quicksilverElementalBorrow(g *game.Game, item *game.StackItem) error {
 		return effects.BorrowAbilitiesFor{
 			Target: item.SourceCardID,
 			Lender: lender,
-			Label:  "Quicksilver Elemental — gains all activated abilities of " + lender.Name + " until end of turn",
+			Label:  "Quicksilver Elemental — gains all activated abilities of " + lender.PublicName() + " until end of turn",
 		}.Apply(ctx)
 	}
 	return nil

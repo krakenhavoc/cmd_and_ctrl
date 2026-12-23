@@ -42,7 +42,7 @@ func init() {
 			return effects.PayUnless{
 				Chooser:  c.Controller,
 				Cost:     cost,
-				Question: "Excise — pay " + cost + ", or " + c.Name + " is exiled?",
+				Question: "Excise — pay " + cost + ", or " + c.PublicName() + " is exiled?",
 				Else:     exciseExile,
 			}.Apply(ctx)
 		},

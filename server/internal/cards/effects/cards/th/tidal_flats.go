@@ -63,7 +63,7 @@ func tidalFlatsAsk(ctx *effects.Context, attackers []uuid.UUID) error {
 			return effects.PayUnless{
 				Chooser:  c.Controller,
 				Cost:     "{1}",
-				Question: "Tidal Flats — pay {1}, or the creatures blocking " + c.Name + " gain first strike?",
+				Question: "Tidal Flats — pay {1}, or the creatures blocking " + c.PublicName() + " gain first strike?",
 				Else:     tidalFlatsAnswer,
 				Carry:    append([]uuid.UUID(nil), attackers...),
 			}.Apply(ctx)

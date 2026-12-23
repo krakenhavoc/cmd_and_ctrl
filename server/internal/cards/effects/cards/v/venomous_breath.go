@@ -41,7 +41,7 @@ func init() {
 			}
 			return effects.ScheduleDelayedTrigger{
 				At:           game.StepEndCombat,
-				Label:        "Venomous Breath — destroy all creatures that blocked or were blocked by " + c.Name,
+				Label:        "Venomous Breath — destroy all creatures that blocked or were blocked by " + c.PublicName(),
 				EachThisTurn: true,
 				Cards:        []uuid.UUID{id},
 				Body:         venomousBreathBody,

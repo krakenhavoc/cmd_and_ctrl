@@ -212,7 +212,7 @@ func (g *Game) targetRefNameLocked(t TargetRef) string {
 		return "a player"
 	}
 	if c, ok := g.LookupCardForEffect(t.ID); ok && c.Name != "" {
-		return c.Name
+		return c.PublicName()
 	}
 	return "a card"
 }

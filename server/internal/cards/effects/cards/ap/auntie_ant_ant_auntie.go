@@ -64,7 +64,7 @@ func auntieAntBlightAsk(ctx *effects.Context, left int, picked []uuid.UUID) erro
 	if left > 0 {
 		for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 			if c.Controller == ctx.Controller() && c.IsCreature() {
-				opts = append(opts, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{c.InstanceID}})
+				opts = append(opts, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 			}
 		}
 	}
@@ -143,7 +143,7 @@ func auntieAntRemoveAsk(ctx *effects.Context, ids []uuid.UUID, removed int) erro
 			opts = append(opts, game.ChoiceOption{Label: "Remove a " + k + " counter", Cards: []uuid.UUID{id}})
 		}
 		return effects.PickOption{
-			Question: "Auntie Ant — remove a counter from " + c.Name + "?",
+			Question: "Auntie Ant — remove a counter from " + c.PublicName() + "?",
 			Options:  opts,
 			ThenKey:  auntieAntRemovePicked,
 			Carry:    slices.Clone(ids[i+1:]),

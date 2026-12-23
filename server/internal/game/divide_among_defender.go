@@ -107,7 +107,7 @@ func (g *Game) queueAmongDefenderPromptLocked(atk *Card, frame *DamageAssignment
 		Chooser:          atk.Controller,
 		Count:            len(frame.BlockerIDs),
 		Source:           atk.InstanceID,
-		Reason:           atk.Name + ": you may divide its combat damage as you choose among the defending player and any of their creatures",
+		Reason:           atk.PublicName() + ": you may divide its combat damage as you choose among the defending player and any of their creatures",
 		DamageAssignment: frame,
 	})
 }

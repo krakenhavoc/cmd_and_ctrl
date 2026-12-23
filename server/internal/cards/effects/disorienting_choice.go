@@ -47,7 +47,7 @@ func disorientingChoiceAsk(ctx *Context, pending, all []uuid.UUID) error {
 		if ok {
 			return MayChoice{
 				Player:   c.Controller,
-				Question: "Disorienting Choice — exile " + c.Name + "? (If you don't, the caster searches for a land.)",
+				Question: "Disorienting Choice — exile " + c.PublicName() + "? (If you don't, the caster searches for a land.)",
 				Then:     disorientingChoiceAnswer,
 				Carry:    PackIDLists(pending[:1], pending[1:], all),
 			}.Apply(ctx)

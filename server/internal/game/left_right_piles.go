@@ -184,7 +184,7 @@ func (g *Game) askNextLabelLocked(source, controller uuid.UUID, left, right, att
 		if g.QueueOptionPickForEffect(OptionPickPrompt{
 			Chooser:  controller,
 			Source:   source,
-			Question: "Choose \"left\" or \"right\" for " + atk.Name + ": it can't be blocked this combat except by creatures with flying and creatures in a pile with that label.",
+			Question: "Choose \"left\" or \"right\" for " + atk.PublicName() + ": it can't be blocked this combat except by creatures with flying and creatures in a pile with that label.",
 			Options: []ChoiceOption{
 				{Label: "Left", Cards: []uuid.UUID{atk.InstanceID}},
 				{Label: "Right", Cards: []uuid.UUID{atk.InstanceID}},

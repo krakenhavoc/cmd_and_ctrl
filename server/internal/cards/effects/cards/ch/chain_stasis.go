@@ -40,7 +40,7 @@ func init() {
 				return nil
 			}
 			return effects.PickOption{
-				Question: "Chain Stasis — you may tap or untap " + c.Name,
+				Question: "Chain Stasis — you may tap or untap " + c.PublicName(),
 				Options: []game.ChoiceOption{
 					{Label: "Tap it", Cards: []uuid.UUID{t.ID}},
 					{Label: "Untap it", Cards: []uuid.UUID{t.ID}},

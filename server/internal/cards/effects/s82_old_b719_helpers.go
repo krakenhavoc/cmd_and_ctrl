@@ -56,7 +56,7 @@ func OldB719SacrificeTheEnchantedCreatureUnlessPay(name, cost string) Effect {
 		return UpkeepPayUnless{
 			Chooser:  item.Trigger.Event.Actor,
 			Cost:     cost,
-			Question: name + " — pay " + cost + ", or sacrifice " + host.Name + "?",
+			Question: name + " — pay " + cost + ", or sacrifice " + host.PublicName() + "?",
 			Else:     oldB719SacrificeTheCarried,
 			Carry:    []uuid.UUID{host.InstanceID},
 		}.Apply(ctx)

@@ -102,7 +102,7 @@ func (g *Game) queueOneCreatureAssignmentPromptLocked(atk *Card, creatures []uui
 		Chooser:          atk.Controller,
 		Count:            len(creatures),
 		Source:           atk.InstanceID,
-		Reason:           atk.Name + " is unblocked: you may have it assign its combat damage to a creature defending player controls",
+		Reason:           atk.PublicName() + " is unblocked: you may have it assign its combat damage to a creature defending player controls",
 		DamageAssignment: frame,
 	})
 }

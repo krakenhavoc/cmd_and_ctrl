@@ -74,7 +74,7 @@ func lizrogAskNext(ctx *effects.Context, name string, source uuid.UUID, queue []
 			options = append(options, game.ChoiceOption{Label: "Remove " + strconv.Itoa(i)})
 		}
 		return effects.PickOption{
-			Question: name + " — remove how many +1/+1 counters from " + c.Name + "?",
+			Question: name + " — remove how many +1/+1 counters from " + c.PublicName() + "?",
 			Options:  options,
 			ThenKey:  lizrogHowMany,
 			Carry:    append([]uuid.UUID{source}, queue...),

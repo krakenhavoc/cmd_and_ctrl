@@ -36,7 +36,7 @@ func OldB623DwarvenScorcher(g *game.Game, item *game.StackItem) error {
 		Chooser:  creature.Controller,
 		Cost:     words,
 		Action:   action,
-		Question: "Dwarven Scorcher — have it deal 2 damage to you, or it deals 1 damage to " + creature.Name + "?",
+		Question: "Dwarven Scorcher — have it deal 2 damage to you, or it deals 1 damage to " + creature.PublicName() + "?",
 		Else:     oldB623ScorcherDeals1,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

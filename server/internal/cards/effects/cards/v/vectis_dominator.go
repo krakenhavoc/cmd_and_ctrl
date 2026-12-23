@@ -62,7 +62,7 @@ func S82OldB502TapUnlessPaysLife(name string, life int) effects.Effect {
 			}
 			return effects.PickOption{
 				Player:   c.Controller,
-				Question: name + " — pay " + lifeWord(life) + ", or " + c.Name + " becomes tapped?",
+				Question: name + " — pay " + lifeWord(life) + ", or " + c.PublicName() + " becomes tapped?",
 				Options:  options,
 				ThenKey:  s82OldB502TapUnlessLifeAnswer,
 				Carry:    []uuid.UUID{t.ID},

@@ -42,7 +42,7 @@ func rhysticDelugeAsk(g *game.Game, item *game.StackItem) error {
 		return effects.PayUnless{
 			Chooser:  c.Controller,
 			Cost:     "{1}",
-			Question: "Rhystic Deluge — pay {1}, or " + c.Name + " becomes tapped?",
+			Question: "Rhystic Deluge — pay {1}, or " + c.PublicName() + " becomes tapped?",
 			Else:     rhysticDelugeTap,
 		}.Apply(ctx)
 	}

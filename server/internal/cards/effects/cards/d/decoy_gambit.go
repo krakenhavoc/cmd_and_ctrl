@@ -37,10 +37,10 @@ func init() {
 				}
 				if err := (effects.MayChoice{
 					Player:   c.Controller,
-					Question: "Decoy Gambit — have its caster draw a card? If you don't, " + c.Name + " is returned to its owner's hand.",
+					Question: "Decoy Gambit — have its caster draw a card? If you don't, " + c.PublicName() + " is returned to its owner's hand.",
 					Draws:    1, Drawer: ctx.Controller(),
 					YesLabel: "They draw a card",
-					NoLabel:  "Return " + c.Name + " to its owner's hand",
+					NoLabel:  "Return " + c.PublicName() + " to its owner's hand",
 					Then:     decoyGambitAnswer,
 					Carry:    []uuid.UUID{t.ID},
 				}).Apply(ctx); err != nil {

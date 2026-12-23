@@ -157,7 +157,7 @@ func (g *Game) PayToPreventOffersLocked(player uuid.UUID) []PayToPreventOffer {
 		if p := g.playerByIDLocked(target); p != nil {
 			name = p.Name
 		} else if c, ok := g.battlefieldCardLocked(target); ok {
-			name = c.Name
+			name = c.PublicName()
 		}
 		out = append(out, PayToPreventOffer{
 			Target:     target,

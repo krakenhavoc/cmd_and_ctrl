@@ -111,7 +111,7 @@ func tibaltWickedTormentorAsk(g *game.Game, item *game.StackItem) error {
 			Chooser:  c.Controller,
 			Source:   ctx.Source(),
 			Cost:     "Have Tibalt, Wicked Tormentor deal 4 damage to you",
-			Question: "Tibalt, Wicked Tormentor — take 4 damage, or " + c.Name + " is dealt 4 damage?",
+			Question: "Tibalt, Wicked Tormentor — take 4 damage, or " + c.PublicName() + " is dealt 4 damage?",
 			Action:   &game.PayAction{Kind: game.PayActionDamage, Count: 4},
 			Then:     tibaltWickedTormentorAnswer,
 			Carry:    []uuid.UUID{ctx.Controller()},

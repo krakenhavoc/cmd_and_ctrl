@@ -140,7 +140,7 @@ func S82OldB366ChooseCreatureThenCopy(item *game.StackItem, ctx *Context) error 
 			continue
 		}
 		ids = append(ids, c.InstanceID)
-		options = append(options, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{c.InstanceID}})
+		options = append(options, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 	}
 	if len(ids) == 0 {
 		return nil

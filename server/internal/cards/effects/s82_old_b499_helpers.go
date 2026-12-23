@@ -90,7 +90,7 @@ func OldB499FlyThenDestroyAtEndStep(label string) Effect {
 		}
 		return ScheduleDelayedTrigger{
 			At:     game.StepEnd,
-			Label:  label + " — destroy " + c.Name,
+			Label:  label + " — destroy " + c.PublicName(),
 			Cards:  []uuid.UUID{id},
 			Body:   oldB499DestroyTheObjectBody,
 			Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

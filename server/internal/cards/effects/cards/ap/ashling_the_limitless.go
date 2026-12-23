@@ -138,7 +138,7 @@ var ashlingPayOrSacrificeBody = game.SimpleDelayedBody("ashling-the-limitless/pa
 		if err := (effects.UpkeepPayUnless{
 			Chooser:  item.Controller,
 			Cost:     "{W}{U}{B}{R}{G}",
-			Question: "Ashling, the Limitless — pay {W}{U}{B}{R}{G}, or sacrifice " + c.Name + "?",
+			Question: "Ashling, the Limitless — pay {W}{U}{B}{R}{G}, or sacrifice " + c.PublicName() + "?",
 			Else:     ashlingSacrificeTheToken,
 			Carry:    []uuid.UUID{t.ID},
 		}).Apply(ctx); err != nil {

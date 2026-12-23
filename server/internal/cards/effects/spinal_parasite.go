@@ -73,7 +73,7 @@ func removeACounterOfYourChoice(ctx *Context, target uuid.UUID) error {
 		options[i] = game.ChoiceOption{Label: RemoveACounterPrefix + kind + RemoveACounterSuffix}
 	}
 	return PickOption{
-		Question: "Remove which counter from " + c.Name + "?",
+		Question: "Remove which counter from " + c.PublicName() + "?",
 		Options:  options,
 		ThenKey:  removeACounterAnswer,
 		Carry:    []uuid.UUID{target},

@@ -61,7 +61,7 @@ var (
 					Chooser:  c.Controller,
 					Source:   ctx.Source(),
 					Cost:     pay.Words,
-					Question: "Giant Albatross — pay 2 life or " + c.Name + " is destroyed?",
+					Question: "Giant Albatross — pay 2 life or " + c.PublicName() + " is destroyed?",
 					Action:   pay.Action,
 					Then:     giantAlbatrossDeclined,
 					Carry:    []uuid.UUID{ctx.Controller()},

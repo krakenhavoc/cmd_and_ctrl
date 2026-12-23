@@ -100,11 +100,11 @@ func wintersChillAsk(ctx *effects.Context, creatures []uuid.UUID) error {
 		}
 		return effects.PickOption{
 			Player:   c.Controller,
-			Question: "Winter's Chill — pay {1} or {2} for " + c.Name + "?",
+			Question: "Winter's Chill — pay {1} or {2} for " + c.PublicName() + "?",
 			Options: []game.ChoiceOption{
-				{Label: "Pay nothing: destroy " + c.Name + " at end of combat"},
-				{Label: "Pay {1}: prevent all combat damage dealt to and by " + c.Name + " this combat", ManaCost: "{1}"},
-				{Label: "Pay {2}: " + c.Name + " is unaffected", ManaCost: "{2}"},
+				{Label: "Pay nothing: destroy " + c.PublicName() + " at end of combat"},
+				{Label: "Pay {1}: prevent all combat damage dealt to and by " + c.PublicName() + " this combat", ManaCost: "{1}"},
+				{Label: "Pay {2}: " + c.PublicName() + " is unaffected", ManaCost: "{2}"},
 			},
 			ThenKey: wintersChillAnswer,
 			Carry:   append([]uuid.UUID(nil), creatures[i:]...),
@@ -144,12 +144,12 @@ func wintersChillSettle(ctx *effects.Context, id uuid.UUID, paid string) error {
 	case "{1}":
 		return effects.PreventDamageFromSource{
 			Protect: effects.ShieldObject(id), AndDealtBy: true, CombatOnly: true, Lasts: effects.ShieldThisCombat,
-			Label: "Winter's Chill — prevent all combat damage dealt to and by " + c.Name + " this combat",
+			Label: "Winter's Chill — prevent all combat damage dealt to and by " + c.PublicName() + " this combat",
 		}.Apply(ctx)
 	}
 	return effects.ScheduleDelayedTrigger{
 		At:     game.StepEndCombat,
-		Label:  "Winter's Chill — destroy " + c.Name,
+		Label:  "Winter's Chill — destroy " + c.PublicName(),
 		Cards:  []uuid.UUID{id},
 		Body:   effects.DestroyTheObjectBody,
 		Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

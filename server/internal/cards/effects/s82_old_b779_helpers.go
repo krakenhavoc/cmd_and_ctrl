@@ -244,7 +244,7 @@ func s82OldB779TariffPay(ctx *Context, player, creature uuid.UUID) error {
 	return PayUnless{
 		Chooser:  player,
 		Cost:     cost,
-		Question: "Tariff — pay " + cost + " or sacrifice " + c.Name + "?",
+		Question: "Tariff — pay " + cost + " or sacrifice " + c.PublicName() + "?",
 		Else:     s82OldB779TariffDeclined,
 		Carry:    []uuid.UUID{creature},
 	}.Apply(ctx)

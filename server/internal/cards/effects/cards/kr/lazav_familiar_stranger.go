@@ -132,7 +132,7 @@ func lazavFamiliarStrangerOfferCopy(ctx *effects.Context, card uuid.UUID) error 
 		return nil
 	}
 	return effects.MayChoice{
-		Question: "Lazav, Familiar Stranger — have Lazav become a copy of " + c.Name + " until end of turn?",
+		Question: "Lazav, Familiar Stranger — have Lazav become a copy of " + c.PublicName() + " until end of turn?",
 		YesLabel: "Become a copy",
 		NoLabel:  "Decline",
 		Then:     LazavFamiliarStrangerCopy,

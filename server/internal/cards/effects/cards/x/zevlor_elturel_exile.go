@@ -154,7 +154,7 @@ func zevlorAsk(ctx *effects.Context, spell uuid.UUID, opponents []uuid.UUID) err
 		options := []game.ChoiceOption{{Label: p.Name, Player: opp}}
 		for _, c := range ctx.Game.Battlefield.Cards {
 			if c.Controller == opp {
-				options = append(options, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{c.InstanceID}})
+				options = append(options, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 			}
 		}
 		return effects.PickOption{

@@ -40,7 +40,7 @@ func OldD036BasePowerBecomesTargetsPower(g *game.Game, item *game.StackItem) err
 		Target:   item.SourceCardID,
 		Mods:     []game.Mod{game.SetBasePowerMod(target.CurrentPower())},
 		Duration: game.IndefiniteDuration(),
-		Label:    "Riptide Mangler — base power becomes equal to " + target.Name + "'s power",
+		Label:    "Riptide Mangler — base power becomes equal to " + target.PublicName() + "'s power",
 	}.Apply(ctx)
 }
 

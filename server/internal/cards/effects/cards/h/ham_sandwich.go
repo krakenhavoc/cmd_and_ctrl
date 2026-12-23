@@ -167,7 +167,7 @@ var (
 			g.QueueOptionPickForEffect(game.OptionPickPrompt{
 				Chooser:  r.Chooser,
 				Source:   r.Source,
-				Question: "Ham Sandwich — which kind of counter do you remove from " + c.Name + "?",
+				Question: "Ham Sandwich — which kind of counter do you remove from " + c.PublicName() + "?",
 				Options:  options,
 				ThenKey:  hamSandwichKind,
 				Carry:    []uuid.UUID{id},

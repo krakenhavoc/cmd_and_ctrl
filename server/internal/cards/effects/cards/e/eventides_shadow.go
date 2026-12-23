@@ -88,7 +88,7 @@ func eventidesShadowAskNext(ctx *effects.Context, itemID uuid.UUID) error {
 			opts = append(opts, game.ChoiceOption{Label: fmt.Sprintf("Remove %d", i)})
 		}
 		return effects.PickOption{
-			Question: fmt.Sprintf("Eventide's Shadow — remove how many %s counters from %s?", kind, c.Name),
+			Question: fmt.Sprintf("Eventide's Shadow — remove how many %s counters from %s?", kind, c.PublicName()),
 			Options:  opts,
 			ThenKey:  eventidesShadowRemoved,
 			Carry:    []uuid.UUID{itemID},

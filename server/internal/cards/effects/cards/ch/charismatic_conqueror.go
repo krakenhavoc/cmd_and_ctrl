@@ -98,7 +98,7 @@ func charismaticConquerorAsk(g *game.Game, item *game.StackItem, entered uuid.UU
 		// question that was never put.
 		return nil
 	}
-	name := c.Name
+	name := c.PublicName()
 	if name == "" {
 		name = "that permanent"
 	}

@@ -53,7 +53,7 @@ func crystalShardAsk(g *game.Game, item *game.StackItem) error {
 		return PayUnless{
 			Chooser:  c.Controller,
 			Cost:     "{1}",
-			Question: "Crystal Shard — pay {1}, or " + c.Name + " returns to its owner's hand?",
+			Question: "Crystal Shard — pay {1}, or " + c.PublicName() + " returns to its owner's hand?",
 			Else:     CrystalShardBounce,
 		}.Apply(ctx)
 	}

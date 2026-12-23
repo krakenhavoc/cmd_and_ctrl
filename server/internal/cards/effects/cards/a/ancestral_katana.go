@@ -44,7 +44,7 @@ func ancestralKatanaOffer(g *game.Game, item *game.StackItem) error {
 	return effects.MayPay{
 		Chooser:  item.Controller,
 		Cost:     "{1}",
-		Question: "Ancestral Katana — pay {1}? If you do, attach it to " + attacker.Name + ".",
+		Question: "Ancestral Katana — pay {1}? If you do, attach it to " + attacker.PublicName() + ".",
 		Then:     ancestralKatanaPaid,
 		Carry:    []uuid.UUID{attacker.InstanceID},
 	}.Apply(effects.NewContext(g, item))

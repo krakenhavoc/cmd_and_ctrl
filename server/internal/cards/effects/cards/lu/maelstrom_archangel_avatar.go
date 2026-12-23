@@ -58,7 +58,7 @@ func maelstromAvatarCopy(g *game.Game, item *game.StackItem) error {
 			if names != "" {
 				names += ", "
 			}
-			names += t.Name
+			names += t.PublicName()
 		}
 	}
 	if len(picked) == 0 {
@@ -117,8 +117,8 @@ func maelstromAvatarUse(ctx *effects.Context, oracle uuid.UUID) error {
 		return nil
 	}
 	return effects.PickOption{
-		Question: "Maelstrom Archangel Avatar — create a token that's a copy of " + t.Name + "?",
-		Options:  []game.ChoiceOption{{Label: "Don't create a token"}, {Label: "Create a token that's a copy of " + t.Name}},
+		Question: "Maelstrom Archangel Avatar — create a token that's a copy of " + t.PublicName() + "?",
+		Options:  []game.ChoiceOption{{Label: "Don't create a token"}, {Label: "Create a token that's a copy of " + t.PublicName()}},
 		ThenKey:  maelstromAvatarToken,
 		Carry:    []uuid.UUID{oracle},
 		WithItem: true,

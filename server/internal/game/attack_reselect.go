@@ -177,7 +177,7 @@ type ReselectAttackPrompt struct {
 func (g *Game) ReselectAttackQuestion(attacker uuid.UUID) string {
 	name := "that creature"
 	if c, ok := g.LookupCardForEffect(attacker); ok && c.Name != "" {
-		name = c.Name
+		name = c.PublicName()
 	}
 	return "Reselect which player or permanent " + name + " is attacking?"
 }
@@ -324,7 +324,7 @@ func (g *Game) attackTargetLabelLocked(id uuid.UUID) string {
 	}
 	if c := findBattlefieldCard(g, id); c != nil {
 		if defender := g.defendingPlayerForAttackLocked(id); defender != uuid.Nil {
-			return c.Name + " (" + g.seatLabelLocked(defender) + ")"
+			return c.PublicName() + " (" + g.seatLabelLocked(defender) + ")"
 		}
 		return c.Name
 	}

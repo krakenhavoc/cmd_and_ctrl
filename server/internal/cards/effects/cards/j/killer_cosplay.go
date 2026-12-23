@@ -88,6 +88,6 @@ var killerCosplayNamed = effects.CardTail("card-name/killer-cosplay-copy", func(
 		Targets:  []uuid.UUID{creature},
 		Values:   &v,
 		Duration: effects.CopyWhileSourceAttached,
-		Label:    "Killer Cosplay — a copy of " + t.Name + " until this Equipment becomes unattached from it",
+		Label:    "Killer Cosplay — a copy of " + t.PublicName() + " until this Equipment becomes unattached from it",
 	}.Apply(ctx)
 })

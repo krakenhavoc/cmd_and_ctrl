@@ -50,7 +50,7 @@ func OldD068TearsOfRage(_ *game.StackItem, ctx *Context) error {
 		if err := (ScheduleDelayedTrigger{
 			At:         game.StepEnd,
 			Controller: ctx.Controller(),
-			Label:      "Tears of Rage — sacrifice " + c.Name,
+			Label:      "Tears of Rage — sacrifice " + c.PublicName(),
 			Body:       Cmdr2S12SoulstokeSacrifice,
 			Params:     game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},
 		}).Apply(ctx); err != nil {

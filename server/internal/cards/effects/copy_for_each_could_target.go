@@ -121,7 +121,7 @@ func copyForEachNextOrLast(g *game.Game, controller, source uuid.UUID, name stri
 		}
 		label := "a permanent"
 		if c, ok := g.LookupCardForEffect(id); ok {
-			label = c.Name
+			label = c.PublicName()
 		}
 		opts = append(opts, game.ChoiceOption{Label: label, Cards: []uuid.UUID{id}})
 	}

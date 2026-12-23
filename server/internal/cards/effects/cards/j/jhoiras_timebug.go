@@ -52,11 +52,11 @@ func init() {
 						return nil
 					}
 					return effects.PickOption{
-						Question: "Jhoira's Timebug — remove a time counter from " + c.Name + " or put another time counter on it?",
+						Question: "Jhoira's Timebug — remove a time counter from " + c.PublicName() + " or put another time counter on it?",
 						Options: []game.ChoiceOption{
 							{Label: "Do nothing"},
-							{Label: "Remove a time counter from " + c.Name},
-							{Label: "Put another time counter on " + c.Name},
+							{Label: "Remove a time counter from " + c.PublicName()},
+							{Label: "Put another time counter on " + c.PublicName()},
 						},
 						ThenKey:  timebugAnswered,
 						Carry:    []uuid.UUID{t.ID},

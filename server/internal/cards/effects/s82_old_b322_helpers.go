@@ -33,7 +33,7 @@ func OldB322AlhammarretAsEnters(card *game.Card, ctx *Context) error {
 				continue
 			}
 			seen[key] = true
-			options = append(options, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{c.InstanceID}})
+			options = append(options, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 		}
 	}
 	if len(options) == 0 {

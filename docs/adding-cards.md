@@ -13561,6 +13561,11 @@ land's question is a restore point.
 Three shapes, all addressed by `Player` / `Chooser`, so "you may" and
 "an opponent may" are the same call with a different seat.
 
+**Naming a permanent in a prompt.** A `Question`, an option's `Label` and a
+stack item's `Label` go to every seat as written. Name a permanent with
+`c.PublicName()`, never `c.Name`, so a face-down one reads "a face-down
+creature" (CR 708.5, #7407).
+
 **`MayChoice{Player, Question, YesLabel, NoLabel, LifeCost, Then,
 Carry}`** ([may_choice.go](../server/internal/cards/effects/may_choice.go))
 is the free yes/no a RESOLVING effect asks — "you may [do X]. If you

@@ -78,7 +78,7 @@ func kayaGhostAssassinZero(g *game.Game, item *game.StackItem) error {
 	}
 	name := "the target creature"
 	if c, ok := g.LookupCardForEffect(target); ok {
-		name = c.Name
+		name = c.PublicName()
 	}
 	return effects.PickOption{
 		Question: "Kaya, Ghost Assassin — exile Kaya or " + name + "?",

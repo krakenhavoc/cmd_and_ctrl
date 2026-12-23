@@ -127,7 +127,7 @@ func rprB23BogbonderNext(ctx *Context, to uuid.UUID, rest []uuid.UUID) error {
 			continue
 		}
 		extra := append([]uuid.UUID{to}, rest[i+1:]...)
-		return rprB23BogbonderMoves.Choose(ctx, id, extra, 0, "Slippery Bogbonder — move any number of counters from "+c.Name+" onto that creature")
+		return rprB23BogbonderMoves.Choose(ctx, id, extra, 0, "Slippery Bogbonder — move any number of counters from "+c.PublicName()+" onto that creature")
 	}
 	return nil
 }

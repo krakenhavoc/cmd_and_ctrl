@@ -37,7 +37,7 @@ func init() {
 						return nil
 					}
 					return effects.MayChoice{
-						Question: "The Hippodrome — destroy " + c.Name + "?",
+						Question: "The Hippodrome — destroy " + c.PublicName() + "?",
 						Then:     theHippodromeDestroy,
 						Carry:    []uuid.UUID{t},
 					}.Apply(ctx)

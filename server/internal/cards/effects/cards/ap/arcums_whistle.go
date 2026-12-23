@@ -62,7 +62,7 @@ func arcumsWhistleAsks(g *game.Game, item *game.StackItem) error {
 	return effects.PayUnless{
 		Chooser:  payer,
 		Cost:     fmt.Sprintf("{%d}", mv),
-		Question: fmt.Sprintf("Arcum's Whistle - pay {%d} so %s doesn't have to attack?", mv, c.Name),
+		Question: fmt.Sprintf("Arcum's Whistle - pay {%d} so %s doesn't have to attack?", mv, c.PublicName()),
 		Else:     arcumsWhistleDecline,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

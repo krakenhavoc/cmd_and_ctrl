@@ -83,7 +83,7 @@ func vialSmasherDamage(g *game.Game, item *game.StackItem) error {
 	options := []game.ChoiceOption{{Label: name, Player: opp}}
 	for _, id := range walkers {
 		if c, ok := g.LookupCardForEffect(id); ok {
-			options = append(options, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{id}})
+			options = append(options, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{id}})
 		}
 	}
 	return effects.PickOption{

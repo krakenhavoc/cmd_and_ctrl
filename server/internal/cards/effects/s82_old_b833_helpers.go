@@ -111,7 +111,7 @@ var oldB833SnowwalkChosen = CardTail("then/old-b833-snowwalk-type-chosen", func(
 	}
 	return ScheduleDelayedTrigger{
 		At:     game.StepEnd,
-		Label:  name + " — return " + c.Name + " to its owner's hand",
+		Label:  name + " — return " + c.PublicName() + " to its owner's hand",
 		Cards:  []uuid.UUID{id},
 		Body:   oldB833ReturnTheObjectToHandBody,
 		Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

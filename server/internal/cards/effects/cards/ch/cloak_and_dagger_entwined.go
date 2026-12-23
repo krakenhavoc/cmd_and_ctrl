@@ -104,7 +104,7 @@ func cloakAndDaggerEnters(g *game.Game, item *game.StackItem) error {
 	if t, ok := ctx.ClauseTarget(1); ok && t.Kind == game.TargetCard {
 		name := "the chosen creature"
 		if c, found := g.LookupCardForEffect(t.ID); found {
-			name = c.Name
+			name = c.PublicName()
 		}
 		options = append(options, game.ChoiceOption{Label: "Exile " + name, Cards: []uuid.UUID{t.ID}})
 	}

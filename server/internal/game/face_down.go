@@ -1469,6 +1469,21 @@ func (c *Card) ClearFaceDown() {
 // underneath says.
 func (c Card) FaceDownIsPermanent() bool { return c.faceDownPermanent() }
 
+// PublicName is what a sentence the whole table reads may call this card: a
+// prompt's question or option, a stack item's or an effect's label. It is
+// the card's name, except that a face-down permanent has none to give away
+// (CR 708.2a, CR 708.5, #7407). That text goes to every seat unredacted, so
+// it is the same for the controller, who may look.
+func (c *Card) PublicName() string {
+	if !c.faceDownPermanent() {
+		return c.Name
+	}
+	if c.IsCreature() {
+		return "a face-down creature"
+	}
+	return "a face-down permanent"
+}
+
 // faceDownPermanent is FaceDownIsPermanent on a pointer receiver. A
 // value-receiver method called through a *Card copies the whole card —
 // over a kilobyte — to make its receiver, inlined or not, and the

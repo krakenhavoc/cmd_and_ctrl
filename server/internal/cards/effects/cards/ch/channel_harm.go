@@ -63,7 +63,7 @@ func channelHarmMayDeal(g *game.Game, item *game.StackItem, p game.EffectParams)
 	target := item.Targets[0].ID
 	name := "the creature"
 	if c, ok := g.LookupCardForEffect(target); ok && c.Name != "" {
-		name = c.Name
+		name = c.PublicName()
 	}
 	// Keyed (#4298): the target rides the prompt as its carried ID and the
 	// damage as its word.

@@ -70,7 +70,7 @@ func footChopperMaySacrifice(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return effects.MayChoice{
-		Question: "Foot Chopper — sacrifice " + c.Name + " to draw cards equal to its power?",
+		Question: "Foot Chopper — sacrifice " + c.PublicName() + " to draw cards equal to its power?",
 		YesLabel: "Sacrifice",
 		NoLabel:  "Decline",
 		Then:     footChopperAnswer,

@@ -120,7 +120,7 @@ var tahngarthAnswer = effects.MayYes("confirm/tahngarth-first-mate-give", func(c
 		if p := ctx.Game.PlayerByIDForEffect(id); p != nil {
 			opt = game.ChoiceOption{Label: "Attack " + p.Name, Player: id}
 		} else if c, ok := ctx.Game.LookupCardForEffect(id); ok {
-			opt = game.ChoiceOption{Label: "Attack " + c.Name, Cards: []uuid.UUID{id}}
+			opt = game.ChoiceOption{Label: "Attack " + c.PublicName(), Cards: []uuid.UUID{id}}
 		} else {
 			continue
 		}

@@ -68,7 +68,7 @@ func grellPhilosopherBorrow(g *game.Game, item *game.StackItem) error {
 			Match:     And(Subtype("Horror"), YouControl()),
 			Lender:    lender,
 			SpendFrom: "U",
-			Label:     "Grell Philosopher — each Horror you control gains all activated abilities of " + lender.Name + " until end of turn",
+			Label:     "Grell Philosopher — each Horror you control gains all activated abilities of " + lender.PublicName() + " until end of turn",
 		}.Apply(ctx)
 	}
 	return nil

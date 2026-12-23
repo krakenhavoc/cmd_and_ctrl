@@ -43,7 +43,7 @@ func deceiverOfFormReveal(g *game.Game, item *game.StackItem) error {
 	}
 	if c, ok := g.LookupCardForEffect(top[0]); ok && c.IsCreature() {
 		return effects.MayChoice{
-			Question: "Deceiver of Form — have creatures you control other than Deceiver of Form become copies of " + c.Name + " until end of turn?",
+			Question: "Deceiver of Form — have creatures you control other than Deceiver of Form become copies of " + c.PublicName() + " until end of turn?",
 			Then:     deceiverOfFormCopies,
 			Carry:    top[:1],
 		}.Apply(ctx)

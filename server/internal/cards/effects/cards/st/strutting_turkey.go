@@ -70,7 +70,7 @@ var struttingTurkeyExiled = effects.CardTail("then/strutting-turkey-exiled", fun
 		return nil
 	}
 	return effects.ChoosePermanents{
-		Question: "Strutting Turkey — choose a host you control to combine " + c.Name + " with",
+		Question: "Strutting Turkey — choose a host you control to combine " + c.PublicName() + " with",
 		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
 			return struttingTurkeyHosts(g, of), 1, 1
 		},

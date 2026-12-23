@@ -783,7 +783,7 @@ func (e *enumerator) choiceMoves() bool {
 				}
 				p := base()
 				p.CardIDs = []string{id.String()}
-				e.addChoice(c, reason+": copy "+cardName(g, id), p)
+				e.addChoice(c, reason+": copy "+visibleCardName(g, id, e.seat), p)
 			}
 
 		case game.PendingChoiceSearchLibrary:

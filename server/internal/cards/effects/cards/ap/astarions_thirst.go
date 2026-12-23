@@ -58,7 +58,7 @@ var astarionsThirstExiled = effects.CardTail("astarions-thirst/exiled", func(ctx
 	for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 		if c.Controller == ctx.Controller() && c.IsCommander && c.IsCreature() {
 			ids = append(ids, c.InstanceID)
-			options = append(options, game.ChoiceOption{Label: c.Name})
+			options = append(options, game.ChoiceOption{Label: c.PublicName()})
 		}
 	}
 	switch len(ids) {

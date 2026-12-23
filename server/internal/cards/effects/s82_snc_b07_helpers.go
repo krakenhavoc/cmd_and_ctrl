@@ -91,7 +91,7 @@ func SncB07CreaturePairs(g *game.Game, player uuid.UUID) (options []game.ChoiceO
 		}
 		sort.Strings(own)
 		for _, kind := range own {
-			options = append(options, game.ChoiceOption{Label: "A " + kind + " counter on " + c.Name})
+			options = append(options, game.ChoiceOption{Label: "A " + kind + " counter on " + c.PublicName()})
 			creatures = append(creatures, c.InstanceID)
 			kinds = append(kinds, kind)
 		}

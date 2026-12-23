@@ -93,7 +93,7 @@ func MustAttackOrBeDestroyed(ctx *Context, creature uuid.UUID, label string) err
 	if NonWall()(ctx.Game, ctx.Controller(), c) {
 		return ScheduleDelayedTrigger{
 			At:     game.StepEnd,
-			Label:  label + " - destroy " + c.Name + " if it didn't attack",
+			Label:  label + " - destroy " + c.PublicName() + " if it didn't attack",
 			Cards:  []uuid.UUID{creature},
 			Body:   destroyUnlessItAttackedBody,
 			Params: game.EffectParams{Object: game.ObjectRef{ID: creature, Epoch: c.ObjectEpoch}},

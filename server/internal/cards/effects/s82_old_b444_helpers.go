@@ -115,7 +115,7 @@ func OldB444DamageEnchantedPlayerOrAPlaneswalker(g *game.Game, item *game.StackI
 	options := []game.ChoiceOption{{Label: p.Name, Player: victim}}
 	for _, id := range walkers {
 		if c, ok := g.LookupCardForEffect(id); ok {
-			options = append(options, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{id}})
+			options = append(options, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{id}})
 		}
 	}
 	return PickOption{

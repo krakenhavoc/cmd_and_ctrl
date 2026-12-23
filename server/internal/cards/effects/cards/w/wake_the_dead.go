@@ -55,7 +55,7 @@ var wakeTheDeadSacrificeTail = effects.TogetherTail("gap-b111/wake-the-dead-sacr
 			if err := (effects.ScheduleDelayedTrigger{
 				At:         game.StepEnd,
 				Controller: ctx.Item.Controller,
-				Label:      "Wake the Dead — sacrifice " + c.Name,
+				Label:      "Wake the Dead — sacrifice " + c.PublicName(),
 				Body:       effects.Cmdr2S12SoulstokeSacrifice,
 				Params:     game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},
 			}).Apply(ctx); err != nil {

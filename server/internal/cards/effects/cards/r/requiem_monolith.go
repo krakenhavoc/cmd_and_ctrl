@@ -100,7 +100,7 @@ func requiemMonolithActivate(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.MayChoice{
 		Player:   creature.Controller,
-		Question: "Requiem Monolith — have it deal 1 damage to " + creature.Name + "?",
+		Question: "Requiem Monolith — have it deal 1 damage to " + creature.PublicName() + "?",
 		Then:     requiemMonolithAnswer,
 		Carry:    []uuid.UUID{target},
 	}.Apply(ctx)

@@ -101,9 +101,9 @@ func cavesOfAndrozaniCounters(g *game.Game, item *game.StackItem) error {
 func gapB94AddAnotherCounterOptions(c game.Card) []game.ChoiceOption {
 	var out []game.ChoiceOption
 	for _, kind := range effects.GapB94CounterKinds(c) {
-		out = append(out, game.ChoiceOption{Label: "Put another " + kind + " counter on " + c.Name})
+		out = append(out, game.ChoiceOption{Label: "Put another " + kind + " counter on " + c.PublicName()})
 	}
-	return append(out, game.ChoiceOption{Label: "Don't put another counter on " + c.Name})
+	return append(out, game.ChoiceOption{Label: "Don't put another counter on " + c.PublicName()})
 }
 
 // gapB94AskAdditionalCounter asks the controller about the first permanent
@@ -118,7 +118,7 @@ func gapB94AskAdditionalCounter(ctx *effects.Context, ids []uuid.UUID) error {
 		}
 		return effects.PickOption{
 			Player:   ctx.Controller(),
-			Question: "The Caves of Androzani — choose a counter on " + c.Name + " and you may put another of that kind on it",
+			Question: "The Caves of Androzani — choose a counter on " + c.PublicName() + " and you may put another of that kind on it",
 			Options:  gapB94AddAnotherCounterOptions(c),
 			ThenKey:  gapB94AdditionalCounterAnswered,
 			Carry:    slices.Clone(ids),

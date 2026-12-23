@@ -285,6 +285,6 @@ func (g *Game) settleEntryTextExchangeLocked(ev *ReplacementEvent, entered uuid.
 	if !ok {
 		return
 	}
-	label := fmt.Sprintf("%s — exchanged text boxes", c.Name)
+	label := fmt.Sprintf("%s — exchanged text boxes", c.PublicName())
 	g.ExchangeTextBoxesForEffect(entered, entered, other, IndefiniteDuration(), label)
 }

@@ -37,7 +37,7 @@ func OldB681PumpThenDestroyAtEndStep(ctx *Context, name string) error {
 	}
 	return ScheduleDelayedTrigger{
 		At:     game.StepEnd,
-		Label:  name + " — destroy " + c.Name,
+		Label:  name + " — destroy " + c.PublicName(),
 		Cards:  []uuid.UUID{id},
 		Body:   oldB681DestroyTheObjectBody,
 		Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

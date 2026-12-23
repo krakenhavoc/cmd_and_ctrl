@@ -75,9 +75,9 @@ var craigBooneDamageBody = game.ReflexiveBody("craig-boone/damage", func(g *game
 	}
 	return effects.PickOption{
 		Player:   target.Controller,
-		Question: "Craig Boone — have it deal " + strconv.Itoa(n) + " damage to you instead of to " + target.Name + "?",
+		Question: "Craig Boone — have it deal " + strconv.Itoa(n) + " damage to you instead of to " + target.PublicName() + "?",
 		Options: []game.ChoiceOption{
-			{Label: "No — it deals the damage to " + target.Name},
+			{Label: "No — it deals the damage to " + target.PublicName()},
 			{Label: "Yes — it deals " + strconv.Itoa(n) + " damage to you"},
 		},
 		ThenKey:  craigBooneChoice,

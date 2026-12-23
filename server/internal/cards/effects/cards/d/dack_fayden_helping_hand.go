@@ -158,7 +158,7 @@ func dackFaydenAsk(ctx *effects.Context, perms, used []uuid.UUID) error {
 		}
 		return effects.PickOption{
 			Player:   ctx.Controller(),
-			Question: "Dack Fayden, Helping Hand — choose a different opponent to gain control of " + c.Name,
+			Question: "Dack Fayden, Helping Hand — choose a different opponent to gain control of " + c.PublicName(),
 			Options:  options,
 			ThenKey:  dackFaydenAnswer,
 			Carry:    dackFaydenCarry(perms[i:], used),

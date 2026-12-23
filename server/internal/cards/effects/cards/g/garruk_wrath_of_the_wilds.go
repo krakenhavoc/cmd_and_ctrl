@@ -62,7 +62,7 @@ func garrukChooseCreatureCard(ctx *effects.Context) error {
 	}
 	for _, c := range p.Hand.Cards {
 		if c.HasCardType("creature") {
-			opts = append(opts, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{c.InstanceID}})
+			opts = append(opts, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 		}
 	}
 	switch len(opts) {

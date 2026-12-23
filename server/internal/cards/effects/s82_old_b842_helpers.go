@@ -164,7 +164,7 @@ func S82OldB842EssenceVortex(g *game.Game, item *game.StackItem) error {
 		return B23PayLifeUnless{
 			Chooser:  c.Controller,
 			Life:     max(c.CurrentToughness(), 0),
-			Question: "Essence Vortex — pay life equal to " + c.Name + "'s toughness? (Otherwise it is destroyed)",
+			Question: "Essence Vortex — pay life equal to " + c.PublicName() + "'s toughness? (Otherwise it is destroyed)",
 			Else:     s82OldB842EssenceVortexDestroy,
 			Carry:    []uuid.UUID{t.ID},
 		}.Apply(ctx)

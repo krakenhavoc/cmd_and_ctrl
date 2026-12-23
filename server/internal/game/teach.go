@@ -75,7 +75,7 @@ func (g *Game) askTeachLocked(top Card, item *StackItem) bool {
 				continue
 			}
 			creatures = append(creatures, c.InstanceID)
-			options = append(options, ChoiceOption{Label: "Teach it to " + c.Name, Cards: []uuid.UUID{c.InstanceID}})
+			options = append(options, ChoiceOption{Label: "Teach it to " + c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 		}
 	}
 	switch len(creatures) {

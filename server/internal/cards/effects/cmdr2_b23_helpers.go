@@ -139,7 +139,7 @@ func cmdr2B23MarauderAsk(ctx *Context, marauder uuid.UUID, sources []uuid.UUID) 
 		}
 		extra := append([]uuid.UUID{marauder}, sources[i+1:]...)
 		return cmdr2B23MarauderMoves.Ask(ctx, counterAsk{
-			perm: id, extra: extra, question: "Aetherborn Marauder — move +1/+1 counters from " + c.Name,
+			perm: id, extra: extra, question: "Aetherborn Marauder — move +1/+1 counters from " + c.PublicName(),
 			kinds: []string{game.CounterPlusOne}, have: []int{c.Counters[game.CounterPlusOne]}, picked: []int{0},
 		})
 	}

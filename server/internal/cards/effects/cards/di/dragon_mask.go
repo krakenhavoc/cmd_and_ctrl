@@ -43,7 +43,7 @@ func init() {
 				}
 				return effects.ScheduleDelayedTrigger{
 					At:     game.StepEnd,
-					Label:  "Dragon Mask — return " + c.Name + " to its owner's hand",
+					Label:  "Dragon Mask — return " + c.PublicName() + " to its owner's hand",
 					Cards:  []uuid.UUID{id},
 					Body:   effects.ZaraReturnToHandBody,
 					Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

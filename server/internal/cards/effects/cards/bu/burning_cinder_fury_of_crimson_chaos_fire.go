@@ -61,7 +61,7 @@ func init() {
 					return effects.ChoosePlayer{
 						Chooser:  tapper,
 						Among:    effects.OpponentsOf(tapper),
-						Question: "Burning Cinder Fury of Crimson Chaos Fire — choose an opponent to gain control of " + c.Name + " at the beginning of the next end step",
+						Question: "Burning Cinder Fury of Crimson Chaos Fire — choose an opponent to gain control of " + c.PublicName() + " at the beginning of the next end step",
 						ThenKey:  burningCinderFuryChosen,
 						Carry:    []uuid.UUID{ev.CardID},
 					}.Apply(effects.NewContext(g, item))

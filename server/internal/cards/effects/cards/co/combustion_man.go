@@ -53,7 +53,7 @@ func combustionManAsk(g *game.Game, item *game.StackItem) error {
 			Chooser:  c.Controller,
 			Source:   ctx.Source(),
 			Cost:     "Have Combustion Man deal " + strconv.Itoa(n) + " damage to you",
-			Question: "Combustion Man — take " + strconv.Itoa(n) + " damage, or " + c.Name + " is destroyed?",
+			Question: "Combustion Man — take " + strconv.Itoa(n) + " damage, or " + c.PublicName() + " is destroyed?",
 			Action:   &game.PayAction{Kind: game.PayActionDamage, Count: n},
 			Then:     combustionManDestroy,
 			Carry:    []uuid.UUID{ctx.Controller()},

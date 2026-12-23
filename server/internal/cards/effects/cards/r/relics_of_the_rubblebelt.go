@@ -55,7 +55,7 @@ var relicsOfTheRubblebeltPut = effects.CardTail("spellbook/relics-of-the-rubbleb
 		if !ok {
 			continue
 		}
-		opts = append(opts, game.ChoiceOption{Label: c.Name, Cards: []uuid.UUID{id}})
+		opts = append(opts, game.ChoiceOption{Label: c.PublicName(), Cards: []uuid.UUID{id}})
 	}
 	switch len(opts) {
 	case 0:

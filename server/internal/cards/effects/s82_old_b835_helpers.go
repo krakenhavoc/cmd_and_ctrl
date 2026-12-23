@@ -30,7 +30,7 @@ func oldB835SacrificeAtNextEndStep(ctx *Context, id uuid.UUID, label string) err
 	}
 	return ScheduleDelayedTrigger{
 		At:     game.StepEnd,
-		Label:  label + " — sacrifice " + c.Name,
+		Label:  label + " — sacrifice " + c.PublicName(),
 		Cards:  []uuid.UUID{id},
 		Body:   oldB835SacrificeTheObjectBody,
 		Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

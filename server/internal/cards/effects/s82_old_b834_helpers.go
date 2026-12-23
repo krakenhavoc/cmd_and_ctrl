@@ -103,7 +103,7 @@ func OldB834TargetFliesThenSacrifice(label string) Effect {
 		}
 		return ScheduleDelayedTrigger{
 			At:     game.StepEnd,
-			Label:  label + " — sacrifice " + c.Name,
+			Label:  label + " — sacrifice " + c.PublicName(),
 			Cards:  []uuid.UUID{id},
 			Body:   oldB834SacrificeTheObjectBody,
 			Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},

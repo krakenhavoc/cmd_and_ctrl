@@ -43,7 +43,7 @@ func erraticPortalAsk(g *game.Game, item *game.StackItem) error {
 		return effects.PayUnless{
 			Chooser:  c.Controller,
 			Cost:     "{1}",
-			Question: "Erratic Portal — pay {1}, or " + c.Name + " returns to its owner's hand?",
+			Question: "Erratic Portal — pay {1}, or " + c.PublicName() + " returns to its owner's hand?",
 			Else:     effects.CrystalShardBounce,
 		}.Apply(ctx)
 	}

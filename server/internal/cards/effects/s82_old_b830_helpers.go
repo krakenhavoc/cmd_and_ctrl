@@ -49,7 +49,7 @@ func MindWhipB830(g *game.Game, item *game.StackItem) error {
 	return UpkeepPayUnless{
 		Chooser:  item.Trigger.Event.Actor,
 		Cost:     "{3}",
-		Question: "Mind Whip — pay {3}, or take 2 damage and have " + host.Name + " tapped?",
+		Question: "Mind Whip — pay {3}, or take 2 damage and have " + host.PublicName() + " tapped?",
 		Else:     mindWhipElseB830,
 		Carry:    []uuid.UUID{item.Trigger.Event.Actor, host.InstanceID},
 	}.Apply(ctx)

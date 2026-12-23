@@ -127,7 +127,7 @@ func zaraChooseAttackTarget(g *game.Game, item *game.StackItem, defender, card u
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == defender && c.IsPlaneswalker() {
 			targets = append(targets, c.InstanceID)
-			options = append(options, game.ChoiceOption{Label: "Attack " + c.Name, Cards: []uuid.UUID{c.InstanceID}})
+			options = append(options, game.ChoiceOption{Label: "Attack " + c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 		}
 	}
 	if len(targets) == 1 {

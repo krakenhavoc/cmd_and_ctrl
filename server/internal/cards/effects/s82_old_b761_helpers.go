@@ -165,7 +165,7 @@ var oracleEnVecTurnBegins = game.DelayedBody("oracle-en-vec/the-turn-begins", fu
 		}
 		if err := (ScheduleDelayedTrigger{
 			At:     game.StepEnd,
-			Label:  "Oracle en-Vec - destroy " + c.Name + " if it didn't attack",
+			Label:  "Oracle en-Vec - destroy " + c.PublicName() + " if it didn't attack",
 			Cards:  []uuid.UUID{o.ID},
 			Body:   destroyUnlessItAttackedBody,
 			Params: game.EffectParams{Object: o},

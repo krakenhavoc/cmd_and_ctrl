@@ -94,7 +94,7 @@ func forgottenAncientMoveOnto(ctx *Context, self uuid.UUID, onto []uuid.UUID) er
 		}
 		name := "that creature"
 		if c, ok := ctx.Game.LookupCardForEffect(to); ok && c.Name != "" {
-			name = c.Name
+			name = c.PublicName()
 		}
 		return ChooseNumber{
 			Min:      0,

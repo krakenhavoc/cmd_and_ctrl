@@ -205,7 +205,7 @@ func largepoxRemoveNext(ctx *effects.Context, pairs []uuid.UUID) error {
 			}
 			return effects.PickOption{
 				Player:   player,
-				Question: "Largepox — which counter do you remove from " + c.Name + "?",
+				Question: "Largepox — which counter do you remove from " + c.PublicName() + "?",
 				Options:  opts,
 				ThenKey:  largepoxKindChosen,
 				Carry:    append([]uuid.UUID{player, perm}, rest...),

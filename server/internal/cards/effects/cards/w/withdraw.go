@@ -47,7 +47,7 @@ func init() {
 				return effects.PayUnless{
 					Chooser:  c.Controller,
 					Cost:     "{1}",
-					Question: "Withdraw — pay {1}, or " + c.Name + " returns to its owner's hand?",
+					Question: "Withdraw — pay {1}, or " + c.PublicName() + " returns to its owner's hand?",
 					Else:     withdrawBounce,
 				}.Apply(ctx)
 			}),

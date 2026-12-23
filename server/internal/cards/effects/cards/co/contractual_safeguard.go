@@ -45,7 +45,7 @@ func contractualSafeguardShield(ctx *effects.Context) error {
 	var options []game.ChoiceOption
 	var creatures []uuid.UUID
 	for _, c := range effects.SncB07PermanentsYouControl(ctx.Game, ctx.Controller(), true) {
-		options = append(options, game.ChoiceOption{Label: c.Name})
+		options = append(options, game.ChoiceOption{Label: c.PublicName()})
 		creatures = append(creatures, c.InstanceID)
 	}
 	switch len(creatures) {

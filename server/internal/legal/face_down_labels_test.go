@@ -1,13 +1,16 @@
 package legal_test
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/actions"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // face_down_labels_test.go — #7407, CR 708.5. A face-down permanent's
@@ -161,4 +164,134 @@ func TestADamageSplitDoesNotNameAFaceDownBlocker(t *testing.T) {
 	if got := labelsNaming(moves, "to a face-down creature"); len(got) == 0 {
 		t.Fatalf("no split names the face-down blocker as one: %v", labels(moves))
 	}
+}
+
+// noSeatReads fails when any seat but `looker` is sent name, in its whole
+// view (prompts, stack, log) or in a move label.
+func noSeatReads(t *testing.T, g *game.Game, looker uuid.UUID, name, when string) {
+	t.Helper()
+	for _, p := range g.Seats {
+		if p.ID == looker {
+			continue
+		}
+		raw, err := json.Marshal(protocol.ViewOfGameFor(g, p.ID.String()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s := string(raw); strings.Contains(s, name) {
+			i := strings.Index(s, name)
+			t.Errorf("%s: %s's view names the face-down card: …%s…", when, p.Name, s[max(0, i-120):min(len(s), i+80)])
+		}
+		if leaked := labelsNaming(legal.EnumerateFor(g, p.ID), name); len(leaked) > 0 {
+			t.Errorf("%s: %s's labels name the face-down card: %v", when, p.Name, leaked)
+		}
+	}
+}
+
+// promptSaying is the pending prompt whose text contains want.
+func promptSaying(t *testing.T, g *game.Game, want string) {
+	t.Helper()
+	var got []string
+	for i := 0; i < 2*len(g.Seats) && len(g.PendingChoices) == 0; i++ {
+		if err := g.PassPriority(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range g.PendingChoices {
+		if strings.Contains(c.Reason, want) {
+			return
+		}
+		got = append(got, string(c.Kind)+": "+c.Reason)
+	}
+	t.Fatalf("no prompt says %q, got %v", want, got)
+}
+
+// TestACopyPromptDoesNotNameAFaceDownCreature: Clone may copy an opponent's
+// face-down creature, and its picker shows that one as a back.
+func TestACopyPromptDoesNotNameAFaceDownCreature(t *testing.T) {
+	g := newTable(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	clearHand(me)
+	clearHand(opp)
+	mine := faceDownCard(g, me, "Dark Ritual", "Instant")
+	theirs := faceDownCard(g, opp, "Nature's Lore", "Sorcery")
+	g.QueueChoiceForEffect(game.PendingChoice{Kind: game.PendingChoiceCopyTarget, Chooser: me.ID, Reason: "Clone", CopyOptions: []uuid.UUID{mine, theirs}})
+	noSeatReads(t, g, opp.ID, "Nature's Lore", "copy prompt")
+	moves := legal.EnumerateFor(g, me.ID)
+	if got := labelsNaming(moves, "copy a face-down creature"); len(got) != 1 {
+		t.Errorf("want one copy of a face-down creature, got %v", labels(moves))
+	}
+	if got := labelsNaming(moves, "copy Dark Ritual"); len(got) != 1 {
+		t.Errorf("the chooser's own face-down creature lost its name: %v", labels(moves))
+	}
+}
+
+// A prompt's text is sent to every seat, so it never names a face-down
+// permanent, whoever is asked. Three real cards: one that names its target,
+// one that names an attacker, and one that asks about a creature entering.
+func TestAPromptDoesNotNameAFaceDownPermanent(t *testing.T) {
+	const name = "Nature's Lore"
+	table := func(t *testing.T) (*game.Game, *game.Player, *game.Player) {
+		g := newTable(t)
+		me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+		for _, p := range g.Seats {
+			clearHand(p)
+		}
+		return g, me, opp
+	}
+	t.Run("Withdraw", func(t *testing.T) {
+		g, me, opp := table(t)
+		other := freshCreature(g, opp, "Bear")
+		hidden := faceDownCard(g, opp, name, "Sorcery")
+		spell := handCard(me, game.Card{Name: "Withdraw", TypeLine: "Instant", ManaCost: "{U}{U}", OracleID: "626882c5-15a8-43ea-ab08-33a7e949c88c"})
+		advanceTo(t, g, game.StepPrecombatMain)
+		if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Targets: []game.TargetRef{
+			{Kind: game.TargetCard, ID: other}, {Kind: game.TargetCard, ID: hidden},
+		}}); err != nil {
+			t.Fatal(err)
+		}
+		noSeatReads(t, g, opp.ID, name, "on the stack")
+		promptSaying(t, g, "pay {1}, or a face-down creature returns")
+		noSeatReads(t, g, opp.ID, name, "prompt")
+	})
+	t.Run("Raging River", func(t *testing.T) {
+		g, me, opp := table(t)
+		battlefieldCard(g, me, game.Card{Name: "Raging River", TypeLine: "Enchantment", OracleID: "a2310312-6e1e-4e34-a351-9aef499a810f"})
+		hidden := faceDownCard(g, me, name, "Sorcery")
+		freshCreature(g, opp, "Bear")
+		advanceTo(t, g, game.StepDeclareAttackers)
+		if err := g.DeclareAttacker(hidden, opp.ID); err != nil {
+			t.Fatal(err)
+		}
+		for i := 0; i < 12; i++ {
+			noSeatReads(t, g, me.ID, name, "piles")
+			if len(g.PendingChoices) > 0 {
+				c := g.PendingChoices[0]
+				if strings.Contains(c.Reason, `"right" for a face-down creature`) {
+					return
+				}
+				m := legal.EnumerateFor(g, c.Chooser)[0]
+				if err := actions.Dispatch(g, actions.Action{Type: actions.Type(m.Type), Player: m.Player, Caller: c.Chooser, Params: m.Params}); err != nil {
+					t.Fatal(err)
+				}
+				continue
+			}
+			if err := g.PassPriority(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		t.Fatal("Raging River never asked about the attacker")
+	})
+	t.Run("Charismatic Conqueror", func(t *testing.T) {
+		g, me, opp := table(t)
+		battlefieldCard(g, opp, game.Card{Name: "Charismatic Conqueror", TypeLine: "Creature — Vampire Soldier", Power: 2, Toughness: 2, OracleID: "3dcc35f3-74dc-46a8-8aa9-3411189f0547"})
+		advanceTo(t, g, game.StepPrecombatMain)
+		me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: name, TypeLine: "Sorcery", Owner: me.ID, Controller: me.ID})
+		if _, err := g.ManifestForEffect(me.ID); err != nil {
+			t.Fatal(err)
+		}
+		promptSaying(t, g, "tap a face-down creature?")
+		noSeatReads(t, g, me.ID, name, "prompt")
+	})
 }

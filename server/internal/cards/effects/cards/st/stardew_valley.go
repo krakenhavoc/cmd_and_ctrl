@@ -55,7 +55,7 @@ func init() {
 				}
 				return effects.ChoosePlayer{
 					Among:    effects.Opponents,
-					Question: "Stardew Valley — choose another player to offer " + c.Name + " to",
+					Question: "Stardew Valley — choose another player to offer " + c.PublicName() + " to",
 					ThenKey:  stardewValleyChosen,
 					Carry:    []uuid.UUID{id},
 				}.Apply(ctx)
@@ -76,7 +76,7 @@ var stardewValleyChosen = effects.ChoosePlayerThen("option-pick/stardew-valley-p
 	}
 	return effects.MayChoice{
 		Player:   chosen,
-		Question: "Stardew Valley — gain control of " + c.Name + "?",
+		Question: "Stardew Valley — gain control of " + c.PublicName() + "?",
 		YesLabel: "Gain control",
 		NoLabel:  "Don't",
 		Then:     stardewValleyTake,

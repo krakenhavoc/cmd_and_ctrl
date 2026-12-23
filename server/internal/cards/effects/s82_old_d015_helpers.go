@@ -91,7 +91,7 @@ func OldD015LavaBlister(item *game.StackItem, ctx *Context) error {
 	}
 	return MayChoice{
 		Player:   c.Controller,
-		Question: "Lava Blister — have it deal 6 damage to you? If you don't, " + c.Name + " is destroyed",
+		Question: "Lava Blister — have it deal 6 damage to you? If you don't, " + c.PublicName() + " is destroyed",
 		YesLabel: "Take 6 damage",
 		NoLabel:  "Destroy the land",
 		Then:     oldD015LavaBlisterAnswer,
