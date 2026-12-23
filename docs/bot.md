@@ -1118,6 +1118,9 @@ step.
   one (a Map) in the first main phase, so the creature it grows attacks with
   it. Mana floating in the pool pays before a Treasure would, and the first
   main phase's idle rock no longer keeps mana for an instant it cannot reach.
+  A mana dork is not cast that way when the opponents' permanents would kill it
+  as it enters: they declare the toughness their statics take
+  (`Purpose.OpponentsCreaturesShrink`, Elesh Norn, Grand Cenobite 2).
 - `CopyIdleTriggers`: Strionic Resonator copies the bot's own trigger that
   declares no purpose when its text creates a creature token, or destroys an
   opponent's creature and another one is left. A text that also makes the bot

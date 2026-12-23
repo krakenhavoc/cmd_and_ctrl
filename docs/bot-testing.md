@@ -16534,6 +16534,12 @@ seatings, and only one (7150210) ended on a different turn, so the switches
 rarely changed a game. They are kept for the positions, not for a measured
 gain in strength.
 
+The dork's guard reads `Purpose.OpponentsCreaturesShrink`, declared on Elesh
+Norn, Grand Cenobite, M.O.D.O.K. and Ethereal Absolution and held to the printed
+cards by `TestOpponentsCreaturesShrinkMatchesThePrintedCard`
+(`internal/cards/coverage`). The frozen views that show Elesh Norn gained the
+field, additively.
+
 ### A land worth more discarded, and which land to play (#6765)
 
 `Config.DiscardLandBeforeDrop` (`discard_land_first.go`; off =
