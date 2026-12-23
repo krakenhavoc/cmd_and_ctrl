@@ -4536,6 +4536,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosourcegrowth`.
 	BlockSourceGrowth bool
+	// BlockSelfSaves extends BlockKillSaves to the attacker's own free
+	// save (#7477): a `survive` row on the attacker with no mana, no tap
+	// and at most a sacrifice of another permanent its controller has
+	// (Yahenni's "Sacrifice another creature: indestructible") caps the
+	// kill at the cheapest sacrifice (block_saves.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blockignoresselfsave`.
+	BlockSelfSaves bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -6081,6 +6089,7 @@ func DefaultConfig() Config {
 		BlockFreeGangKills: true,
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
+		BlockSelfSaves:    true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -6403,6 +6412,7 @@ func BaselineConfig() Config {
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
+	c.BlockSelfSaves = false
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false

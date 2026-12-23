@@ -3977,6 +3977,16 @@ const VariantNoSourceGrowth = "nosourcegrowth"
 // NoSourceGrowthContestant is an arena name only.
 const NoSourceGrowthContestant = string(tiers.Heuristic) + "-" + VariantNoSourceGrowth
 
+// VariantBlockIgnoresSelfSave is today's heuristic crediting a block the
+// whole kill of an attacker that can save itself for free (Yahenni's
+// "Sacrifice another creature: indestructible"), as before #7477
+// (Config.BlockSelfSaves false), seated as
+// `heuristic-blockignoresselfsave`.
+const VariantBlockIgnoresSelfSave = "blockignoresselfsave"
+
+// BlockIgnoresSelfSaveContestant is an arena name only.
+const BlockIgnoresSelfSaveContestant = string(tiers.Heuristic) + "-" + VariantBlockIgnoresSelfSave
+
 // VariantFixedLife is today's heuristic reading its life bars
 // (BlockChumpLife, DangerLife and the floors pegged to them) as absolute
 // totals tuned for 40 life, whatever the table started on
@@ -4606,6 +4616,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-blockspendsany` (#7140) is one too.
 // `heuristic-blocktrickanyway` (#7235) is one too.
 // `heuristic-blockownamps`, `heuristic-blockfreegang` and `heuristic-nosourcegrowth` (#7141) are too.
+// `heuristic-blockignoresselfsave` (#7477) is one too.
 // `heuristic-fixedlife` (#7192) is one too.
 // `heuristic-fixedreserve` (#7192) is one too.
 // `heuristic-nocombatgrants` (#6637) is one too.
@@ -5587,6 +5598,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockFreeGang}, nil
 	case NoSourceGrowthContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSourceGrowth}, nil
+	case BlockIgnoresSelfSaveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockIgnoresSelfSave}, nil
 	case FixedLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFixedLife}, nil
 	case FixedReserveContestant:
@@ -6301,7 +6314,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFogIgnoresCantCast:
 		return true
-	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantFixedLife, VariantFixedReserve, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth:
+	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantFixedLife, VariantFixedReserve, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth, VariantBlockIgnoresSelfSave:
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat, VariantNoSalvage, VariantSalvageOverAnswer:
 		return true
@@ -8329,6 +8342,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSourceGrowth:
 		h := heuristic.DefaultConfig()
 		h.BlockSourceGrowth = false
+		opt.Heuristic = &h
+	case VariantBlockIgnoresSelfSave:
+		h := heuristic.DefaultConfig()
+		h.BlockSelfSaves = false
 		opt.Heuristic = &h
 	case VariantFixedLife:
 		h := heuristic.DefaultConfig()

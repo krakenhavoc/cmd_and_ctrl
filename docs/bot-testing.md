@@ -16471,3 +16471,41 @@ deals the switch won in both / lost in both / split.
 Strength suite: 1956 of 2371 on develop and on the branch, the pin 725,
 no position changed. The prompt is rare; the change is kept because it
 removes a clearly wrong decision with no regression.
+
+### A block's kill of an attacker that saves itself (#7477)
+
+`Config.BlockSelfSaves` (`block_saves.go`; off = `heuristic-blockignoresselfsave`)
+extends `BlockKillSaves` (#6701) to the attacker's own free save. In the
+bot27 audit (seed 7550107, round 10, seat 3, blc-animated-army) Yahenni,
+Undying Partisan (6/6) attacked with "Sacrifice another creature: Yahenni
+gains indestructible until end of turn" and nine creatures to sacrifice.
+The bot put Brightcap Badger and Bello, its commander, on Yahenni for a
+"gang block to kill" (+8.66) and lost both. `killSaveCap` read only rows on
+the attacker's other permanents that declare a `saves` class (Selfless
+Spirit); a `survive` row that covers only its own source declares none.
+With the switch on, a `survive` row on the attacker with no `saves` class,
+no mana, no tap and at most a sacrifice of another permanent its controller
+has caps the kill at the cheapest such sacrifice (`tradeKillBase`, the
+sacrifice options when the view carries them, else the controller's other
+creatures); a row with no cost caps it at nothing. In that window Bello's
+step falls from +8.66 to +1.20. The rest is Yahenni's "whenever a creature
+an opponent controls dies, put a +1/+1 counter" row, which declares
+nothing: the Saproling chumping Edgar Markov died in the first-strike step
+and made Yahenni 7/7 before regular damage. That part is left on #7477.
+`TestNoGangBlockOnAnAttackerThatSavesItself` (two 3/4s on Yahenni at 30
+life) fails with the switch off; `TestGangBlockWhenTheSelfSaveHasNoFodder`
+and `TestSelfSaveWithManaIsNotFree` are its guards.
+
+Develop `e08b568af` (roll-up 51) plus the change, decks from the
+`work/s82-cards` dump with its `reversible_card` printings flattened,
+lockstep, rotation, turn budget 60:
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-blockignoresselfsave`, both seatings, on the two tables with mardu-vampires (the only arena deck with Yahenni): mardu-vampires, selesnya-tokens, blc-animated-army, mono-white-weenie; and mardu-vampires, gruul-counters, boros-voltron, mono-green-stompy | 7551000–7551015, 7551100–7551115 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split. The rule fired only on single blocks of Yahenni (3), which it did not change |
+| `boteval strength --seeds 8` against the pin, curated, then `--current heuristic-blockignoresselfsave` on the same deals | 7552000–7552007 | 48 | 29 / 48, 60.4% (46.3–73.0), Elo +73; pairs 9 / 4 / 11. The same with the switch off: all 48 games the same winner on the same turn |
+
+The suite is 1982 of 2404 both ways (judged 1608 of 2030, pin 732), no new miss.
+
+The games cannot tell the change from noise; it is kept because it removes
+a clearly wrong kill credit with no regression.

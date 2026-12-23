@@ -176,6 +176,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-blockownamps":            {Tier: tiers.Heuristic, Variant: botarena.VariantBlockOwnAmps},
 		"heuristic-blockfreegang":           {Tier: tiers.Heuristic, Variant: botarena.VariantBlockFreeGang},
 		"heuristic-nosourcegrowth":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoSourceGrowth},
+		"heuristic-blockignoresselfsave":    {Tier: tiers.Heuristic, Variant: botarena.VariantBlockIgnoresSelfSave},
 		"heuristic-fixedlife":               {Tier: tiers.Heuristic, Variant: botarena.VariantFixedLife},
 		"heuristic-fixedreserve":            {Tier: tiers.Heuristic, Variant: botarena.VariantFixedReserve},
 		"heuristic-fullaurahost":            {Tier: tiers.Heuristic, Variant: botarena.VariantFullAuraHost},

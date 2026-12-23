@@ -147,6 +147,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	for _, v := range []string{
 		"heuristic-copyasremoval (today's heuristic pricing a pick a token copies among other players' permanents as removal)",
 		"heuristic-commanderkillcap (today's heuristic pricing a commander its combat damage kills at a removal target's cap)",
+		"heuristic-blockignoresselfsave (today's heuristic crediting a block the whole kill of an attacker that can save itself for free, Yahenni's sacrifice-a-creature indestructible, as before #7477)",
 	} {
 		fs.Lookup("seats").Usage += ", " + v
 	}
