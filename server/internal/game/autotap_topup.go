@@ -526,6 +526,12 @@ func (g *Game) autoTapTopUpMemoLocked(
 						if alt, aok := g.plainKeepingLocked(controller, short, excluded, wish); aok && plannedPermanents(alt) <= plannedPermanents(cplan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 							return alt, short, true
 						}
+						// tap20 (#7435): weighed as #6779's costed plan
+						// below is. It funded Rakdos Signet from Sol Ring
+						// and floated a {C} where Exotic Orchard funds it.
+						if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
+							cplan = better
+						}
 					}
 					return cplan, cost, true
 				}

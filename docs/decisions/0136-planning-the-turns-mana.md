@@ -738,6 +738,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap19_dear_test.go`. Dropping the extra try fails `TestAutoTapPaysAnEnchantedLandsTwoBesideUntappedTreasures`; `TestAutoTapStillCracksTreasuresTheLandsCannotCover` ({5}{G}) is the guard.
 
+### Amendment 2026-12-23: #6834's Keep retry weighed for the held cards and the mana left ([#7435](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7435))
+
+**Why.** tapaudit19 found Bladewing the Risen's {B}{R} (seed 111601 r11) paid with Sol Ring funding Rakdos Signet, a {C} floating, beside an untapped Exotic Orchard that funds it and leaves Sol Ring. Galvanic Key's {3} (112602 r12) tapped Island → Overflowing Basin and the Plains, where funding Skycloud Expanse from the Basin leaves the Plains and Horizon of Progress for a held Warping Wail {1}{C}. In both the first plan tapped a Keep source (#6690), and #6834's retry with every Keep and dear candidate left out returned the costed planner's first find. #6779's costed plan just below it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), as do [#7030's](#amendment-2026-12-22-7030s-plan-weighed-for-the-held-cards-and-the-overshoot-7293) and the costed fallback's; this one never did.
+
+**What changes.** When tapaudit10's plain plan does not replace it, the Keep retry's costed plan gets `betterCostedLocked` before it is returned. The judge counts Keep sources tapped (`heldScore.keep`) before mana left, so it does not trade back into the Keep the retry left out.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap20_keep_test.go`. Dropping the check fails `TestAutoTapFundsASignetFromExoticOrchardBesideSolRingAndAManland` and `TestAutoTapLeavesABasicAndAHorizonLandForAHeldColorlessSpell`; `TestAutoTapSolRingAndOrchardBesideASignetNoKeep` (no Keep, so the already weighed fallback pays) and `TestAutoTapKeepRetryStillTakesThePlainLands` (tapaudit10's plain plan still wins) are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
