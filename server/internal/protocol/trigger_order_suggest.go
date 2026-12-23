@@ -383,6 +383,14 @@ type TriggerTraits struct {
 	// the sacrifice can choose (#7337).
 	SacrificesChosen bool
 	TokensForOthers  bool
+	// ReturnsExiled is a return of exiled cards to the battlefield that
+	// its controller makes: Ghostway's delayed "return the exiled
+	// creatures", Gisa, Glorious Resurrector's "put all creature cards
+	// exiled with Gisa onto the battlefield under your control" (#7403).
+	// A return to a hand or a graveyard (Bottled Cloister, Mimic Vat) and
+	// another player's return (Dimensional Breach's "that player returns")
+	// are not one.
+	ReturnsExiled bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -760,6 +768,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	t.SacrificesChosen = sacrificesChosen(withoutReminder(text))
 	t.TokensForOthers = t.MakesTokens && othersCreature.MatchString(text)
+	t.ReturnsExiled = returnsExiled(withoutReminder(text))
 	// #7338: Sanctuary Warden's "you may remove a counter from a creature
 	// or planeswalker you control; if you do, …" needs a counter already
 	// there, so a counter maker first can enable it.
@@ -862,6 +871,30 @@ var othersCreature = regexp.MustCompile(`\b(?:opponents?|players?|controllers?)\
 // control" of a card from any graveyard, and a token copy, whose
 // original (Benthic Anomaly's opponents' creatures) a sweep resolving
 // first may kill.
+// exiledReturn matches a return or put of exiled cards onto the
+// battlefield, as far as its sentence goes ("put all creature cards exiled
+// with Gisa onto the battlefield under your control"), and bareExiledReturn
+// a label that names no zone (Ghostway's "return the exiled creatures"): a
+// delayed return of what was exiled is to the battlefield. Neither is "put
+// a +1/+1 counter on it for each card exiled this way".
+// exiledReturnElsewhere is one another player makes, or one under an
+// owner's control, which may be another player's (#7403).
+var (
+	exiledReturn          = regexp.MustCompile(`\b(?:return|put)\b[^.;]*?\bexiled\b[^.;]*?\b(?:on)?to the battlefield\b[^.;]*`)
+	bareExiledReturn      = regexp.MustCompile(`\breturn the exiled (?:creatures?|cards?|permanents?)\s*(?:$|[.;])`)
+	exiledReturnElsewhere = regexp.MustCompile(`\bowners?'?s?\b|\b(?:players?|opponents?)\s+(?:returns?|puts?)\b`)
+)
+
+// returnsExiled reports whether a trigger returns exiled cards to the
+// battlefield under its controller's control (#7403).
+func returnsExiled(text string) bool {
+	m := exiledReturn.FindString(text)
+	if m == "" {
+		m = bareExiledReturn.FindString(text)
+	}
+	return m != "" && !exiledReturnElsewhere.MatchString(m)
+}
+
 func ownCreatureMaker(text string) bool {
 	if strings.Contains(text, "copy of") || strings.Contains(text, "copies of") || othersCreature.MatchString(text) {
 		return false
@@ -1767,6 +1800,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// maker of another player's tokens.
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
+	}},
+	{"your exiled cards back before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
+		// #7403: Ghostway's "return the exiled creatures" before Birthing
+		// Ritual's "you may sacrifice a creature" (seed 770307, turn 11),
+		// and Gisa's put of the creature cards she exiled before Demonic
+		// Taskmaster's "sacrifice a creature other than this creature"
+		// (seed 770006, turn 11). The sacrifice is chosen as it resolves,
+		// so the returned cards first only widen the choice; the Ritual's
+		// "if you control a creature" was true when it triggered (CR
+		// 603.4). A return that counts deaths or the graveyard the
+		// sacrifice feeds keeps its place.
+		back := a.ReturnsExiled && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(back && b.SacrificesChosen)
 	}},
 }
 
