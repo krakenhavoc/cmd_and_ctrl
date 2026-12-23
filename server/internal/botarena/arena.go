@@ -740,6 +740,15 @@ const VariantIdleKeywordGrant = "idlekeywordgrant"
 // IdleKeywordGrantContestant is an arena name only.
 const IdleKeywordGrantContestant = string(tiers.Heuristic) + "-" + VariantIdleKeywordGrant
 
+// VariantSpareRockDearest reads a mana rock as spare once the bot's other
+// sources cover its hand's single dearest card, even with a mana rock in
+// hand to cast, as before #7276's Config.SpareRockHandNeed, seated as
+// `heuristic-sparerockdearest`.
+const VariantSpareRockDearest = "sparerockdearest"
+
+// SpareRockDearestContestant is an arena name only.
+const SpareRockDearestContestant = string(tiers.Heuristic) + "-" + VariantSpareRockDearest
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -2916,6 +2925,14 @@ const VariantNoOpposingYield = "noopposingyield"
 // NoOpposingYieldContestant is an arena name only.
 const NoOpposingYieldContestant = string(tiers.Heuristic) + "-" + VariantNoOpposingYield
 
+// VariantBlockKillBody prices the attacker a block kills at its board
+// value alone, without what its engine rows would yield, as before
+// #7141's Config.BlockKillsYield, seated as `heuristic-blockkillbody`.
+const VariantBlockKillBody = "blockkillbody"
+
+// BlockKillBodyContestant is an arena name only.
+const BlockKillBodyContestant = string(tiers.Heuristic) + "-" + VariantBlockKillBody
+
 // VariantNoDrawEngines is today's heuristic without the draw engines'
 // opponent_cast and opponent draws_at_power yield (Rhystic Study,
 // Elemental Bond), as before #6719's Config.PriceDrawEngines, seated as
@@ -3037,6 +3054,15 @@ const VariantDrawsPastNextTurn = "drawspastnextturn"
 
 // DrawsPastNextTurnContestant is an arena name only.
 const DrawsPastNextTurnContestant = string(tiers.Heuristic) + "-" + VariantDrawsPastNextTurn
+
+// VariantHasteStays is today's heuristic pricing a move of a haste
+// Equipment onto a summoning-sick creature by that creature's lone attack
+// (#7150's EquipHasteToFresh) instead of by the attack planner, as before
+// #7207 (Config.MoveHasteByPlan false), seated as `heuristic-hastestays`.
+const VariantHasteStays = "hastestays"
+
+// HasteStaysContestant is an arena name only.
+const HasteStaysContestant = string(tiers.Heuristic) + "-" + VariantHasteStays
 
 // VariantNoCombatDoom is today's heuristic pricing a pick at an opposing
 // creature that this combat's damage already kills as removal, as before
@@ -3945,6 +3971,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-drawspastnextturn` (#7174) is one too.
 // `heuristic-spendsbeforetax` (#7210) is one too.
 // `heuristic-sweepsfreesaves` (#7123) is one too.
+// `heuristic-hastestays` (#7207) is one too.
 // `heuristic-nocombatdoom` (#7099) is one too.
 // `heuristic-wholesagas` (#6719) is one too.
 // `heuristic-nopayoffengines` (#7211) and `heuristic-commandercap` (#7212) are too.
@@ -4206,6 +4233,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnFlickerFlat}, nil
 	case IdleKeywordGrantContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleKeywordGrant}, nil
+	case SpareRockDearestContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockDearest}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -4702,6 +4731,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoGrowth}, nil
 	case NoOpposingYieldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOpposingYield}, nil
+	case BlockKillBodyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockKillBody}, nil
 	case NoDrawEnginesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrawEngines}, nil
 	case KeepDescentContestant:
@@ -4742,6 +4773,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepsFreeSaves}, nil
 	case DrawsPastNextTurnContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawsPastNextTurn}, nil
+	case HasteStaysContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHasteStays}, nil
 	case NoCombatDoomContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCombatDoom}, nil
 	case WholeSagasContestant:
@@ -5160,7 +5193,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -5426,7 +5459,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantFreeDamage:
 		return true
-	case VariantNoGrowth, VariantNoOpposingYield, VariantNoDrawEngines:
+	case VariantNoGrowth, VariantNoOpposingYield, VariantNoDrawEngines, VariantBlockKillBody:
 		return true
 	case VariantKeepDescent:
 		return true
@@ -5451,6 +5484,8 @@ func knownVariant(v string) bool {
 	case VariantLandPickCreatures:
 		return true
 	case VariantRestun:
+		return true
+	case VariantHasteStays:
 		return true
 	case VariantNoCopyRetargets:
 		return true
@@ -7190,6 +7225,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceOpposingYield = false
 		opt.Heuristic = &h
+	case VariantBlockKillBody:
+		h := heuristic.DefaultConfig()
+		h.BlockKillsYield = false
+		opt.Heuristic = &h
 	case VariantNoDrawEngines:
 		h := heuristic.DefaultConfig()
 		h.PriceDrawEngines = false
@@ -7269,6 +7308,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDrawsPastNextTurn:
 		h := heuristic.DefaultConfig()
 		h.DrawsKeepNextTurn = false
+		opt.Heuristic = &h
+	case VariantHasteStays:
+		h := heuristic.DefaultConfig()
+		h.MoveHasteByPlan = false
 		opt.Heuristic = &h
 	case VariantNoCombatDoom:
 		h := heuristic.DefaultConfig()
@@ -7630,6 +7673,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantIdleKeywordGrant:
 		h := heuristic.DefaultConfig()
 		h.IdleKeywordGrants = false
+		opt.Heuristic = &h
+	case VariantSpareRockDearest:
+		h := heuristic.DefaultConfig()
+		h.SpareRockHandNeed = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

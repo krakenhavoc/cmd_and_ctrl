@@ -27,8 +27,10 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		BlockRules:      effects.NemBlocksOnlyFlyers(effects.OnSelf()),
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{R}{R}: This creature gets +2/+0 until end of turn and deals 1 damage to you.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Label: "{R}{R}: This creature gets +2/+0 until end of turn and deals 1 damage to you.",
+			// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+			// raises only this creature's power (#7194).
+			Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 			Cost:    effects.ManaCost("{R}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -1,6 +1,8 @@
 package legal
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -821,7 +823,9 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // #7164) matches `combat_grant` only at an opponent's beginning of
 // combat while that player has a creature that could attack
 // (forcedAttack): on its controller's own turn, and once attackers are
-// declared, the requirement does nothing. A power-only pump of its own creature (selfCreaturePump,
+// declared, the requirement does nothing. A grant of fight keywords to
+// its own creature (selfFightGrant, #7278) matches `combat_grant` only
+// while that creature is attacking or blocking. A power-only pump of its own creature (selfCreaturePump,
 // #7194) matches only while that creature fights (powerCounts). A row
 // whose only pump is +1/+1 counters on its own creature (selfCountersPump:
 // adapt, monstrosity) matches only while that creature fights, or while
@@ -846,6 +850,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		if w.beforeBlocks && source != nil && source.AttackingTarget != uuid.Nil {
 			matched |= game.AnswerCombatGrant
 		}
+	}
+	if p.Answers.Has(game.AnswerCombatGrant) && selfFightGrant(p, source) && !inFight(source) {
+		matched &^= game.AnswerCombatGrant
 	}
 	if p.Answers.Has(game.AnswerCombatGrant) && p.ForcesOpponentsAttack {
 		matched &^= game.AnswerCombatGrant
@@ -936,6 +943,51 @@ func (w *answerWindow) powerCounts(c *game.Card) bool {
 		return true
 	}
 	return w.combatStep && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil)
+}
+
+// selfFightGrant reports whether a row's declared grant is one or more
+// keywords for its own creature that change only a fight that creature
+// is in (#7278): "{G}: This creature gains banding", trample, fear,
+// first strike. A self grant (no team pump, no targeted pump) on a
+// creature, with no power, toughness, counters or blocking clause, whose
+// keywords are all outside fightGrantKeepers. Such a grant decides
+// nothing for a creature that is neither attacking nor blocking: a
+// potential blocker can take it once blockers are declared, and an
+// evasion keyword is checked only against its own attack (CR 509.1b).
+func selfFightGrant(p game.Purpose, source *game.Card) bool {
+	if !selfCreaturePump(p, source) || len(p.Pump.Keywords) == 0 {
+		return false
+	}
+	if p.Pump.Power != 0 || p.Pump.Toughness != 0 || p.Pump.CantBeBlocked || p.Pump.CantBlock {
+		return false
+	}
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	for _, k := range p.Pump.Keywords {
+		if fightGrantKeepers[k] || strings.HasPrefix(k, "protection") || strings.HasPrefix(k, "ward") {
+			return false
+		}
+	}
+	return true
+}
+
+// fightGrantKeepers are the keywords selfFightGrant leaves alone: flying
+// and reach let a creature at home block an attacker it couldn't (CR
+// 509.1b), and the protective ones save it from what isn't combat.
+var fightGrantKeepers = map[string]bool{
+	"flying": true, "reach": true, "protection": true, "hexproof": true,
+	"shroud": true, "indestructible": true, "ward": true,
+}
+
+// inFight reports whether the creature is attacking or blocking.
+func inFight(c *game.Card) bool {
+	return c != nil && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil)
 }
 
 // evasionOnlyGrant reports whether a row's declared grant is "this

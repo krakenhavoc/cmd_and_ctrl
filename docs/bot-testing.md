@@ -10004,6 +10004,42 @@ in both seatings split one each way. The change is kept because it
 removes a clearly wrong decision, and one more known miss, with no
 regression in the suite or the games.
 
+### A rock the hand still wants is kept (#7276)
+
+`Config.SpareRockHandNeed` (`spare_rock_hand.go`) asks more of the
+spare test in `spareManaSource` (#5085): the bot's other sources must
+cover the two dearest cards in hand or the command zone together, and no
+mana permanent in hand may be castable in this window. Off, as the
+arena's `heuristic-sparerockdearest`, only the dearest card was counted,
+and #3615 judged27 found six windows in rounds 4–7 where Mind Stone or
+Commander's Sphere was cashed in for a card while the hand still wanted
+its mana. With it, three of them pass and leave `known-misses.txt`,
+with two earlier windows:
+`judged-770c1b56-723-s0` (five lands, three four-drops in hand),
+`judged-27e4ee25-938-s2` (Izoni at 6 beside a four-drop),
+`judged-d381aa57-1064-s1` (a castable Talisman and Glittering Stockpile)
+and, from #7149, `judged-ea9da9bb-1019-s2` (two four-drops next turn)
+and `judged-2adbef1a-1361-s2`. `judged-48e4bed4-1210-s3` keeps Mind
+Stone but passes instead of casting Thought Vessel, so it stays a miss
+for that reason. Two stay misses as they were:
+`judged-0625629c-1357-s3`, where seven other sources cover the two
+dearest cards (4 + 3) exactly, and `judged-746f15a1-2729-s2`, where the
+cost is the instants' mana held this turn, not the hand's want. Suite
+1471 → 1476 of 1793, no new miss. `TestARockTheHandStillWantsIsKept`
+pins four judged27 windows (no draw with the switch on, the draw off), and
+`TestARockIsSpareOnceTheHandIsCovered` the guard: cut the hand to what
+the other sources cover and the rock is spare again.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-sparerockdearest`, `--tables precon` (a Commander's Sphere in every deck), both seatings, rotated | 376000–376007 | 96 | 49 / 47, 51.0% (41.2–60.8), Elo +7; pairs 3 / 2 / 43 split |
+| `boteval strength --tables curated` against the pin, with the change | 376600–376607 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0; pairs 3 / 3 / 18 split |
+| the same deals without it (`--current heuristic-sparerockdearest`) | 376600–376607 | 48 | 22 / 26, 45.8% (32.6–59.7), Elo −29; 46 of 48 games the same winner, two (table 0, seeds 376601 and 376602, first seating) flip to today's heuristic with the change |
+
+The games cannot tell the fix from noise. The change is kept because it
+removes a clearly wrong decision in four judged27 windows and two
+older ones, with no regression in the suite or the games.
+
 ## A loyalty ability before a hold: two judged16 positions (#7060, S75)
 
 `Config.FreeBeforeHold` (`free_before_hold.go`, described in
@@ -13232,3 +13268,122 @@ Unit tests: `TestWaytaDoesNotFightItsOwnCreaturesForNothing` and
 The games cannot tell any of the three from noise: each is a rare window in
 one or two decks. They are kept because each removes a clearly wrong
 decision with no regression in the suite or the games.
+
+### A block that kills an engine attacker (#7141, follow3)
+
+`Config.BlockKillsYield` (`block_value.go`, described in [bot.md](bot.md)),
+with Esper Sentinel's tax draw declared `{fires: opponent_cast, draws: 1}`.
+In `judged-6c71faf3-969-s2` (judged24, seed 241003, round 6,
+m3c-graveyard-overdrive) the bot let Esper Sentinel through rather than
+trade Eternal Witness (its enter trigger spent) with it. The kill was the
+Sentinel's board value, 1.74, against the Witness's 3.05. With the yield
+it is 3.54, the trade is declared (+0.61), and the position leaves
+`known-misses.txt`. `TestBlocks7141EnginePosition` holds it to the switch,
+and `TestABlockTradesWithATaxEngine` (a 2/1 against a 1/1 with the row)
+fails with the switch off. The 50 frozen views that hold Esper Sentinel
+gain `fires` on its row additively (checked by stripping it and comparing
+the decompressed bytes).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-blockkillbody`, the wide decks holding Esper Sentinel (atraxa-superfriends, azorius-counters, group-hug, mardu-vampires; selesnya-tokens, azorius-counters, mardu-vampires, group-hug), both seatings | 292000–292007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| `boteval strength` against the pin, curated | 292600–292607 | 48 | 31 / 17, 64.6% (50.4–76.6), Elo +104; pairs 9 / 2 / 13 |
+| the same deals on `feat/bot-r11-judged24-1` | 292600–292607 | 48 | identical: every game the same winner on the same turn |
+| strength suite | | 1638 positions | 1360 against judged24-1's 1359 (the Sentinel window), the pin 563, no new miss |
+
+The games cannot tell it from noise. It is kept because it removes a
+clearly wrong decision with no regression in games or the suite.
+
+Limited and the pin in 1v1 (#7192, life2). `start_life_1v1_test.go`
+(`TestStartLifeOneVOneHeadToHead`, gated by `AISEAT_GAME_TESTS`) plays
+`H2H_ON` against `H2H_OFF` at 20 life. Limited deals are pairs of
+neighbouring seats of a c2d fixture draft, drafted and built by the draft
+bot. `H2H_DECKS=standard` deals the two curated Standard decks instead.
+Each deal is played four times: each contestant on each deck, in each
+seating. Lockstep, turn budget 40, on `feat/bot-r11-life1-2`, 2026-12-22 UTC:
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| Limited, `heuristic` vs `heuristic-fixedlife` | drafts 230000–230039 | 640 | 325 / 640, 50.8% (46.9–54.6), Elo +5 | 0 / 1, 159 split |
+| Limited, `heuristic` vs `heuristic-fixedreserve` | drafts 230000–230039 | 640 | 324 / 640, 50.6% (46.8–54.5), Elo +4 | 0 / 0, 160 split |
+| Limited, `heuristic` vs the pin | drafts 230000–230039 | 640 | 373 / 640, 58.3% (54.4–62.0), Elo +58 | 10 / 0, 150 split |
+| Limited, `heuristic-fixedlife` vs the pin | drafts 230000–230039 | 640 | 364 / 640, 56.9% (53.0–60.7), Elo +48 | 8 / 1, 151 split |
+| Standard, `heuristic` vs the pin | 240000–240019 | 240 | 136 / 240, 56.7% (50.3–62.8), Elo +47 | 7 / 0, 53 split |
+| Standard, `heuristic-fixedlife` vs the pin | 240000–240019 | 240 | 128 / 238 (2 undecided), 53.8% (47.4–60.0), Elo +26 | 7 / 4, 49 split |
+| `boteval strength --seeds 8`, Commander, `heuristic` and `heuristic-fixedlife` vs the pin | 1000–1007 | 48 each | 31 / 48, Elo +104 both ways, all 48 games the same winner on the same turn; suite 1299 / 1514, no new miss | |
+
+Drafted decks decide most Limited deals: in most of them each deck won with
+either policy. The switches change many games: 56 of the 160 deals have
+another result against the pin with `ScaleLifeToStart` off. The win rate
+does not move outside noise, in Limited or in Standard. Against the pin,
+the 1v1 lead is higher with the switches on in both formats.
+
+## A haste Equipment follows the attack the planner makes (#7207, S75)
+
+**`Config.MoveHasteByPlan`** (`haste_equip_move.go`, `attack_dry_run.go`;
+`heuristic-hastestays` turns it off). In the aggro2 round's 72 games, 16
+turns had Lightning Greaves or Swiftfoot Boots on a creature that could
+attack without it beside a summoning-sick creature of power 3 or more,
+and the bot left the Equipment where it was. A first cut priced the move
+by the sick creature's `pumpAttackGain`, and only 2 of 6 creatures it
+moved onto then attacked. Now, in the bot's precombat main phase, the
+move is priced by the bot's own attack planner: `plannedAttack` copies the
+view to the declare-attackers step, offers each creature that can attack a
+plain attack at each live opponent it may attack and can pay the tax for,
+and lets `decideAttack` (on a scratch Policy, with a copy of the focus
+memory) declare one attacker at a time. It runs on the board as it is and
+on the board after the move (the new host hasty, the old host sick again
+if it entered this turn). The move is made when the new host is sent and
+the swing sent gains damage, at `DamageToOpponent`, plus a shield moved
+between the hosts at 0.15 of each one's worth. An Equipment moves this way
+once a turn. The static row is read as the wire labels it ("Attached
+creature has haste and shroud.").
+
+**One price with #7150's.** Roll-up 33 brought `EquipHasteToFresh`
+(`equip_haste.go`), which priced the same move by the new host's lone
+attack (`attackGivenUp`) and returned before this rule ran, so with both
+on the planner was never asked and a moved Greaves could move again the
+same turn. Now, with `MoveHasteByPlan` and `EquipHasteToFresh` both on, a
+move off one of the bot's creatures is the planner's alone, and
+`equipHasteValue` keeps pricing a first equip. With `MoveHasteByPlan` off
+(`heuristic-hastestays`) the move is priced as develop prices it; with
+`EquipHasteToFresh` off, nothing moves a haste Equipment by its attack, so
+#7150's `TestGreavesMovesToTheFreshAttacker` holds unchanged. The two
+prices disagree both ways: a creature the planner keeps home to block, or
+a commander that would lose its shroud for a 2/2's 2 damage, makes the
+lone price move and the planner stay; a deathtouch blocker that can stop
+only one of two attackers makes the lone price stay and the planner move.
+
+Tests (`haste_equip_move_test.go`), each against develop's price with
+the switch off: `TestGreavesMovesToTheSickFlierThePlannerWouldSend`
+(210302 turn 7, Greaves from Edgar Markov to Malakir Bloodwitch at 30
+life; at 5, facing a crack-back, the planner keeps the Bloodwitch home
+and the switch off still moves), `TestBootsMoveFromGoreclawToBayouGroff`
+(210300 turn 4, here against a Typhoid Rats: off stays, on moves),
+`TestGreavesStayOnTheCommanderForASmallAttacker` (off moves, on stays),
+`TestGreavesMovesByPlanOnceATurn` (on moves once; off takes the same
+offer in both windows); and the guards
+`TestGreavesStaysWhenThePlannerWouldNotSendTheNewHost` and
+`TestHasteMoveByPlanNeedsEquipHasteToFresh`.
+
+Measured on develop `4c0cc390d` (roll-up 33) plus the change, decks from
+the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, lockstep, rotation, turn budget 60, Wilson 95% intervals
+(`boteval strength`, every deal played in both seatings; the first
+measurement, on develop `38a03a4e0` before #7150, is in its first READY
+on #6980):
+
+| run | seeds | games | result | deal pairs won both ways |
+|---|---|---:|---|---|
+| head to head against `heuristic-hastestays`, aggro2's six tables plus two of Greaves and Boots decks | 300000–300007 | 128 | 63 / 127 decided, 49.6% (41.1–58.2), Elo −3; 1 stalled | 2 / 2, 59 split, 1 with a draw |
+| `boteval strength --seeds 8` against the pin, curated tables | 320000–320007 | 48 | 26 / 48, 54.2% (40.3–67.4), Elo +29 | 7 / 5, 12 split |
+| strength suite | | 1,514 positions | 1297 (judged 932 / 1149), every miss a known one, as on develop; the pin 538 | |
+
+The two added tables were mardu-vampires, golgari-reanimator,
+selesnya-tokens and dimir-ninjas; and jund-landfall, azorius-counters,
+mardu-vampires and selesnya-tokens. Before #7150, in 16 all-heuristic games on them
+(seeds 291000–291107), 34 moves of a haste Equipment onto a sick creature
+were weighed by the planner and 16 more were refused because the planner
+would not send the new host. The games cannot tell the switch apart; it is
+kept for the moves it makes that the planner then attacks with, and the
+idle moves it still refuses.

@@ -35,8 +35,10 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			effects.Station(),
 			{
-				Label:   "{1}{R}: This Spacecraft gets +2/+0 until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Label: "{1}{R}: This Spacecraft gets +2/+0 until end of turn.",
+				// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+				// raises only this creature's power (#7194).
+				Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 				Cost:    effects.ManaCost("{1}{R}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

@@ -49,7 +49,11 @@ func TestASpareRockCountsTheDearestCard(t *testing.T) {
 			in.View.Seats[i].CommanderCasts = nil
 		}
 	}
-	if got := chose(DefaultConfig()); got != sphere {
+	// #7276's two-card want (SpareRockHandNeed) is its own switch and
+	// its own test (spare_rock_hand_internal_test.go); off here.
+	guard := DefaultConfig()
+	guard.SpareRockHandNeed = false
+	if got := chose(guard); got != sphere {
 		t.Errorf("no Zacama: chose %q, want the spare Sphere's draw", got)
 	}
 }

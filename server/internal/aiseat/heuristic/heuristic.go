@@ -1750,6 +1750,17 @@ type Config struct {
 	// first move before any land-drop rule ran. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-nokillorder`.
 	LandBeforeKill bool
+	// MoveHasteByPlan lets an equip move a haste Equipment (Lightning
+	// Greaves, Swiftfoot Boots) from one of the bot's creatures onto a
+	// summoning-sick one before combat when the bot's own attack planner,
+	// run on the board after the move, sends the new host and more damage
+	// (haste_equip_move.go, #7207). It replaces EquipHasteToFresh's price
+	// of such a move (a first equip keeps it) and needs that switch on:
+	// with EquipHasteToFresh off no haste move is priced by its attack.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-hastestays`, which then price the move by
+	// EquipHasteToFresh as before.
+	MoveHasteByPlan bool
 	// DeadAnywayAttacks sends every attacker with power at the last
 	// opponent when the crack-back kills the bot whatever it keeps home
 	// and the swing could kill unblocked (dead_anyway.go, #6724, #6791).
@@ -2213,6 +2224,13 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-noopposingyield`) it is
 	// priced as its body, as before.
 	PriceOpposingYield bool
+	// BlockKillsYield adds to the attacker a block kills what its
+	// declared firing rows would yield its controller (opposing_yield.go,
+	// read as a removal target reads it), so a trade with an engine is
+	// worth more than its body (#7141: Eternal Witness trading with Esper
+	// Sentinel, judged24). Off (the baseline and
+	// `heuristic-blockkillbody`) the kill is the attacker's board value.
+	BlockKillsYield bool
 	// PriceDrawEngines counts what a card-draw engine yields that the
 	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
 	// row (Rhystic Study) for the bot's own cast and as an opponent's
@@ -2819,6 +2837,14 @@ type Config struct {
 	// #7274). Off (the baseline and `heuristic-idlekeywordgrant`) it
 	// keeps the flat ActivateBase there.
 	IdleKeywordGrants bool
+	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
+	// when the bot's other sources cover the two dearest cards in its
+	// hand or command zone together, and never while a mana permanent in
+	// hand is castable in this window (spare_rock_hand.go, #7276, #3615
+	// judged27): Mind Stone was cashed in for a card beside five lands
+	// and three four-drops in hand. Off (the baseline and the arena's
+	// `heuristic-sparerockdearest`) only the dearest card is counted.
+	SpareRockHandNeed bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4543,6 +4569,8 @@ func DefaultConfig() Config {
 		HoldTaxedKillMana: true,
 		// #6724: and the land drop goes before a kill line's cast.
 		LandBeforeKill: true,
+		// #7207: Greaves follows the creature the planner would send.
+		MoveHasteByPlan: true,
 		// #6724, #6791: dead to the crack-back anyway, swing.
 		DeadAnywayAttacks: true,
 		// #6610: one blocker cannot stop a menace attacker.
@@ -4658,6 +4686,7 @@ func DefaultConfig() Config {
 		PriceEngineGrowth: true,
 		// #6719: and an opposing engine's yield.
 		PriceOpposingYield: true,
+		BlockKillsYield:    true,
 		// #6719: and a draw engine's opponent_cast and draws_at_power rows.
 		PriceDrawEngines: true,
 		// #6793: a Descent that kills the bot first is worth answering.
@@ -4816,6 +4845,7 @@ func DefaultConfig() Config {
 		FightRowsHarmOwn:      true,
 		OwnFlickersPriced:     true,
 		IdleKeywordGrants:     true,
+		SpareRockHandNeed:     true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -5703,6 +5733,7 @@ func BaselineConfig() Config {
 	c.DevelopAfterKill = false
 	c.HoldTaxedKillMana = false
 	c.LandBeforeKill = false
+	c.MoveHasteByPlan = false
 	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
@@ -5765,6 +5796,7 @@ func BaselineConfig() Config {
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.PriceOpposingYield = false
+	c.BlockKillsYield = false
 	c.PriceDrawEngines = false
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false
@@ -5854,6 +5886,7 @@ func BaselineConfig() Config {
 	c.FightRowsHarmOwn = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
+	c.SpareRockHandNeed = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
@@ -6082,6 +6115,9 @@ type Policy struct {
 	// policy chose this turn, per row and target (#4302,
 	// temporary_effect.go).
 	grantsThisTurn *turnFreeActivations
+	// hasteMoves is the haste Equipment equipped in the bot's own
+	// precombat main phase this turn (#7207, haste_equip_move.go).
+	hasteMoves *turnHasteMoves
 	// benefitsThisTurn is how often each trigger source gave its
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
@@ -6227,6 +6263,10 @@ type state struct {
 	// or beforeMyUntap, with an empty stack. Computed whatever the
 	// Config says; Config.LeftoverWindows decides whether it is read.
 	leftover bool
+	// hasteBase is the attack plannedAttack makes from the board as it
+	// stands, computed once a decision (#7207, haste_equip_move.go).
+	hasteBase     map[string]string
+	hasteBaseDone bool
 	// beforeMyMain is the bot's own upkeep or draw step with an empty
 	// stack and a main phase still to come this turn: a window before
 	// its main phase, where the mana it
@@ -6664,6 +6704,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	p.noteHolds(st, in.Moves, plan)
 	p.noteFreeActivation(st, in.Moves, d)
 	p.noteTemporaryGrant(st, in.Moves, d)
+	p.noteHasteMove(st, in.Moves, d)
 	return d, plan, nil
 }
 

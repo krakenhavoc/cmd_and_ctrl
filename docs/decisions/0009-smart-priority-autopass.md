@@ -2406,6 +2406,43 @@ on the stack, which still matches on its own.
 (internal/legal) fails without the change, and `TestAnswersNowByKind`'s
 "your attacker, unblocked" case drops `prevent`. Server-side only.
 
+### Amendment of 2026-12-22 (#7278): a fight keyword granted to its own creature matches only while that creature fights
+
+**Problem.** `effects.S82OldB510ThisGainsRow` ("{G}: This creature gains
+banding until end of turn", and islandwalk, deathtouch, trample, fear,
+vigilance and haste on eight more cards) declared `survive`. None of those
+keywords keeps a creature on the battlefield, so the row matched every
+opponent's removal, sweep and edict. Its siblings declare `combat_grant`
+with the keyword as their `Pump` body, but `combat_grant` matched every
+combat that involves the viewer, so a creature at home stopped the viewer
+for its keyword in every attack. In the passaudit9 games (160 four-player
+cube and mixed-precon games, develop `4c0cc390d`), Beast Walkers and Shore
+Snapper held 141 matched stops where the heuristic did nothing, 119 of
+them with the creature neither attacking, blocking nor targeted.
+
+**The rule.** The helper declares `combat_grant` with `Pump{Keywords:
+[keyword]}`. For an activated row whose only grant is keywords for its own
+creature (`selfFightGrant`: a self `Pump` on a creature, with no power,
+toughness, counters, team pump, targeted pump, "can't be blocked" or
+"can't block"), `combat_grant` matches only while that creature is
+attacking or blocking (`inFight`). A potential blocker can take the grant
+once blockers are declared, and an evasion keyword counts only for its own
+attack (CR 509.1b). Unchanged: a grant that includes flying, reach,
+protection, hexproof, shroud, indestructible or ward (flying and reach let
+a creature at home block; the rest save it from what isn't combat), a
+team or targeted grant, a grant with power or toughness (#7077, #7194),
+"this creature can't be blocked" (#7109), and the row's other kinds.
+
+**Given up.** First strike or trample bought before blockers for a
+creature at home, which the viewer can still buy once it blocks.
+
+**Tests.** `TestAnswersNowKeywordGrantRowsDontSurvive` (internal/legal)
+fails 6 of 12 cases on develop, and the 3 "your attack without it" cases
+with the declaration alone.
+`TestAnswersNowEvasionOnlyGrantMatchesOnlyBeforeBlocksOnItsAttacker`'s
+first strike row is now false in three windows where its creature isn't
+in the fight. Server-side only.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
