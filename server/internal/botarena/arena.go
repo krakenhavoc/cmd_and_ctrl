@@ -1409,6 +1409,23 @@ const VariantRaceHoldsReserve = "raceholdsreserve"
 // RaceHoldsReserveContestant is an arena name only.
 const RaceHoldsReserveContestant = string(tiers.Heuristic) + "-" + VariantRaceHoldsReserve
 
+// VariantRaceNoTrades is today's heuristic racing against a defender that
+// never trades a cheaper blocker for an attacker (#7544,
+// Config.RaceDefenderTrades false), seated as `heuristic-racenotrades`.
+const VariantRaceNoTrades = "racenotrades"
+
+// RaceNoTradesContestant is an arena name only.
+const RaceNoTradesContestant = string(tiers.Heuristic) + "-" + VariantRaceNoTrades
+
+// VariantAttritionFreeCommander is today's heuristic counting its
+// commander's death in an attrition exchange as free when it can be cast
+// again (#7544, Config.AttritionPricesCommander false), seated as
+// `heuristic-attritionfreecommander`.
+const VariantAttritionFreeCommander = "attritionfreecommander"
+
+// AttritionFreeCommanderContestant is an arena name only.
+const AttritionFreeCommanderContestant = string(tiers.Heuristic) + "-" + VariantAttritionFreeCommander
+
 // VariantPumpsEarly is today's heuristic pricing a team pump before
 // blocks as #4320 did (Config.HoldTeamPumps false) (#6598), seated as
 // `heuristic-pumpsearly`.
@@ -5164,6 +5181,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceSpendsFree}, nil
 	case RaceHoldsReserveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceHoldsReserve}, nil
+	case RaceNoTradesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceNoTrades}, nil
+	case AttritionFreeCommanderContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttritionFreeCommander}, nil
 	case PumpsEarlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpsEarly}, nil
 	case BlockBodiesContestant:
@@ -6300,6 +6321,10 @@ func knownVariant(v string) bool {
 	case VariantRaceSpendsFree:
 		return true
 	case VariantRaceHoldsReserve:
+		return true
+	case VariantRaceNoTrades:
+		return true
+	case VariantAttritionFreeCommander:
 		return true
 	case VariantPumpsEarly:
 		return true
@@ -7739,6 +7764,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRaceHoldsReserve:
 		h := heuristic.DefaultConfig()
 		h.RaceSpendsSpareReserve = false
+		opt.Heuristic = &h
+	case VariantRaceNoTrades:
+		h := heuristic.DefaultConfig()
+		h.RaceDefenderTrades = false
+		opt.Heuristic = &h
+	case VariantAttritionFreeCommander:
+		h := heuristic.DefaultConfig()
+		h.AttritionPricesCommander = false
 		opt.Heuristic = &h
 	case VariantPumpsEarly:
 		h := heuristic.DefaultConfig()

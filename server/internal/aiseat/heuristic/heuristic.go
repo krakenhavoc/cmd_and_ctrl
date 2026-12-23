@@ -4182,6 +4182,22 @@ type Config struct {
 	// blocker stops a menace attacker. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-raceholdsreserve`.
 	RaceSpendsSpareReserve bool
+	// RaceDefenderTrades has the race's and the attrition search's model
+	// of the defender (blockToSurvive) trade a cheaper spare blocker for
+	// a commander of the bot's it kills alone, as decideBlock does
+	// (race_trade.go, #7544: Tower Winder, 1/1 deathtouch, for Olivia).
+	// Another attacker's trade is still not counted. Off, it only
+	// blocks to live, chumps to survive and joins a block to kill. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-racenotrades`.
+	RaceDefenderTrades bool
+	// AttritionPricesCommander refuses an attrition exchange that loses
+	// the bot's commander to blockers worth less than it with its tax
+	// (race_trade.go, #7544); commander for commander (#2474) stands.
+	// Off, a commander that is cast again costs an exchange nothing. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-attritionfreecommander`.
+	AttritionPricesCommander bool
 	// HoldTeamPumps keeps a team pump that grants no haste or evasion
 	// for after blockers are declared (pump_timing.go, #6598): before
 	// attackers it is worth only the kill it makes, in the declare
@@ -6138,6 +6154,10 @@ func DefaultConfig() Config {
 		// #7413: a spare reserve goes when a race's kill rests on one
 		// attacker.
 		RaceSpendsSpareReserve: true,
+		// #7544: the race's defender trades with the bot's commander, and an
+		// exchange counts its death.
+		RaceDefenderTrades:       true,
+		AttritionPricesCommander: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
@@ -6534,6 +6554,8 @@ func BaselineConfig() Config {
 	c.RaceRefusesFreeKills = false
 	c.RaceSparesFreeKills = false
 	c.RaceSpendsSpareReserve = false
+	c.RaceDefenderTrades = false
+	c.AttritionPricesCommander = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
@@ -7355,6 +7377,9 @@ type state struct {
 	// the start of a later turn of mine (afterExchange, afterWait):
 	// every permanent of mine has untapped, whatever its Tapped says.
 	laterTurn bool
+	// noTrades has the race's defender make no trade and look for no gang
+	// (#7544), for plainAnswer.
+	noTrades bool
 	// restrictClasses numbers the restricted mana rows the turn plan
 	// counts in this decision (manaClasses), made on first use.
 	restrictClasses *manaClasses
