@@ -65,25 +65,29 @@ func (p *Policy) deadEitherWay(st *state, atk *protocol.CardView, adding []*prot
 	if !p.cfg.BlockDeadEitherWay || st.view == nil || len(st.opps) != 1 {
 		return false
 	}
+	return st.swingAfter(atk.Controller, nil) >= life-through && st.swingAfter(atk.Controller, adding) >= life-(through-saved)
+}
+
+// swingAfter is the damage seat's next swing lands on the bot once the
+// creatures in gone have died: every creature the seat controls, less the
+// biggest that the bot's creatures, one each, can stop.
+func (st *state) swingAfter(seat string, gone []*protocol.CardView) int {
 	var swing []int
 	blockers := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		switch {
-		case !isCreature(c):
+		case !isCreature(c) || containsCard(gone, c):
 		case c.Controller == st.me:
 			blockers++
-		case c.Controller == atk.Controller:
+		case c.Controller == seat:
 			swing = append(swing, max(combatPower(c), 0))
 		}
 	}
 	slices.Sort(swing)
-	lands := func(blockers int) int {
-		n := 0
-		for _, pw := range swing[:max(len(swing)-blockers, 0)] {
-			n += pw
-		}
-		return n
+	n := 0
+	for _, pw := range swing[:max(len(swing)-blockers, 0)] {
+		n += pw
 	}
-	return lands(blockers) >= life-through && lands(blockers-len(adding)) >= life-(through-saved)
+	return n
 }

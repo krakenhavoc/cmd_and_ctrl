@@ -4904,6 +4904,13 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-foodlifeblind`) a Food
 	// feeds nothing and eating it is the flat ActivateBase.
 	FoodFeedsLifePayoffs bool
+	// BlockCalmTrade drops a chump when this combat does not kill the bot
+	// and the same creature can kill another attacker, unless the life
+	// the chump saves is needed against an opponent's next swing
+	// (block_calm_trade.go, #7502). Off (the baseline and the arena's
+	// `heuristic-chumpovertrade`) a combat that leaves BlockChumpLife or
+	// less prices the extra damage above the kill.
+	BlockCalmTrade bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6137,6 +6144,8 @@ func DefaultConfig() Config {
 		CounterReadsYield: true,
 		// #7080: a Food is a life-gain event for what pays one off.
 		FoodFeedsLifePayoffs: true,
+		// #7502: a trade before a chump whose life is not needed.
+		BlockCalmTrade: true,
 	}
 }
 
@@ -6857,6 +6866,7 @@ func BaselineConfig() Config {
 	c.PriceFightBullets = false
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
+	c.BlockCalmTrade = false
 	return c
 }
 

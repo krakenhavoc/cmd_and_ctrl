@@ -3080,6 +3080,15 @@ const VariantFoodLifeBlind = "foodlifeblind"
 // FoodLifeBlindContestant is an arena name only.
 const FoodLifeBlindContestant = string(tiers.Heuristic) + "-" + VariantFoodLifeBlind
 
+// VariantChumpOverTrade is today's heuristic chumping the biggest
+// attacker at a low total when the same creature could trade with
+// another, though nothing kills it, as before #7502's
+// Config.BlockCalmTrade, seated as `heuristic-chumpovertrade`.
+const VariantChumpOverTrade = "chumpovertrade"
+
+// ChumpOverTradeContestant is an arena name only.
+const ChumpOverTradeContestant = string(tiers.Heuristic) + "-" + VariantChumpOverTrade
+
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
 // seated as `heuristic-overkilluncapped`.
@@ -5338,6 +5347,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBodyOnly}, nil
 	case FoodLifeBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeBlind}, nil
+	case ChumpOverTradeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChumpOverTrade}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -6371,6 +6382,8 @@ func knownVariant(v string) bool {
 	case VariantNoSweepDrains:
 		return true
 	case VariantNoSweepCounts:
+		return true
+	case VariantChumpOverTrade:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
@@ -8874,6 +8887,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFoodLifeBlind:
 		h := heuristic.DefaultConfig()
 		h.FoodFeedsLifePayoffs = false
+		opt.Heuristic = &h
+	case VariantChumpOverTrade:
+		h := heuristic.DefaultConfig()
+		h.BlockCalmTrade = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()
