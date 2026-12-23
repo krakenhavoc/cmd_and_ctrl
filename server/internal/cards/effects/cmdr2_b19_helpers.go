@@ -158,17 +158,6 @@ func Cmdr2B19AurasOnTheBattlefield(g *game.Game) int {
 	return n
 }
 
-// cmdr2B19LesserPowerThanAttacker is "creatures with power less than this
-// creature's power": a blocker whose power is below the attacker's, both
-// read as the comparison rules do (CR 208.1), live as the block is
-// declared. The attacker is the creature itself, so a pump (Aura Gnarlid's
-// own) raises the bar.
-func Cmdr2B19LesserPowerThanAttacker() BlockerAgainstAttacker {
-	return func(_ *game.Game, attacker, blocker *game.Card) bool {
-		return blocker.PowerForComparison() < attacker.PowerForComparison()
-	}
-}
-
 // cmdr2B19YourAuraBecameAttachedToYourCreature is "Whenever an Aura you
 // control becomes attached to a creature you control": both read as the
 // Aura attaches.

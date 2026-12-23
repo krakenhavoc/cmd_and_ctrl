@@ -4129,6 +4129,13 @@ type CardView struct {
 	// Bond-Kin's first strike on each creature with a +1/+1 counter.
 	// Public; battlefield only; omitted when empty.
 	KeywordGrants []KeywordGrantView `json:"keyword_grants,omitempty"`
+	// CantBeBlockedBy are the "can't be blocked by creatures with power 2
+	// or less" rules that bind this creature now, printed, granted or from
+	// another permanent (#7550, ADR 0045's amendment of 2026-12-23,
+	// blocker_bars_view.go). Only comparisons of power are listed: a rule
+	// about anything else (a colour, Walls) is not here. Public;
+	// battlefield only; omitted when empty.
+	CantBeBlockedBy []BlockerBarView `json:"cant_be_blocked_by,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -7495,6 +7502,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
 		stampKeywordGrants(g, &view.Battlefield)
+		stampBlockerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -15303,6 +15311,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Anthems = nil
 	// #7498: and so is a declared keyword grant.
 	out.KeywordGrants = nil
+	// #7550: and a "can't be blocked by" rule, which can be the card's own.
+	out.CantBeBlockedBy = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the

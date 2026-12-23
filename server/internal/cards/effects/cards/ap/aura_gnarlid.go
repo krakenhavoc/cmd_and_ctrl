@@ -16,7 +16,7 @@ import (
 // any player's, and an Aura attached to the Gnarlid itself included
 // (cmdr2B19AurasOnTheBattlefield). The block restriction compares the
 // blocker's power with the Gnarlid's as it is when the block is declared,
-// so the pump counts (cmdr2B19LesserPowerThanAttacker); a creature with
+// so the pump counts (CantBeBlockedByLesserPower); a creature with
 // power equal to or greater than the Gnarlid's may still block it.
 //
 // No simplification.
@@ -37,8 +37,7 @@ func init() {
 			},
 		}},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedByComparing(effects.OnSelf(), effects.Cmdr2B19LesserPowerThanAttacker(),
-				"creatures with power less than Aura Gnarlid's"),
+			effects.CantBeBlockedByLesserPower(effects.OnSelf(), "creatures with power less than Aura Gnarlid's"),
 		},
 	})
 }

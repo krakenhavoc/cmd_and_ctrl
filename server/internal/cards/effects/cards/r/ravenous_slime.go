@@ -29,7 +29,7 @@ func init() {
 		OracleID:     "4696decb-7bff-4c6b-8a7b-9ec324faefde",
 		Name:         "Ravenous Slime",
 		Completeness: effects.CompletenessFull,
-		BlockRules:   []game.BlockRule{effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less")},
+		BlockRules:   []game.BlockRule{effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2)},
 		Replacements: []game.ReplacementEffect{{
 			Watches:   []game.EventKind{game.EventZoneMove},
 			AppliesTo: effects.RfOpponentCreatureWouldDie,

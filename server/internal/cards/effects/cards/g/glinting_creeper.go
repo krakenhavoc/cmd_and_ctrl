@@ -31,7 +31,7 @@ func init() {
 			Count: func(cast game.CastCounts) int { return 2 * cast.ColorsSpent },
 		}},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 	})
 }

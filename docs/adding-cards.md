@@ -3003,8 +3003,7 @@ The block check reads it off the recipient's composite key, so the rule's
 source is the recipient: scope it `effects.OnSelf()`, and it ends with the
 grant or when the recipient loses its abilities. Hish of the Snake Cult's
 "Snakes you control have daunt" is
-`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
-in a bundle given by `TribalAbilityGrant`.
+`CantBeBlockedByPowerAtMost(OnSelf(), 2)` in a bundle given by `TribalAbilityGrant`.
 
 ### S9-20 continuous-effect one-offs (S82 #6479)
 
@@ -8739,7 +8738,8 @@ plus a **rule**.
 ```go
 BlockRules: []game.BlockRule{
     CantBeBlockedExceptBy(OnAttached(), OfCreatureType("Wall"), "Walls"),     // Prowler's Helm
-    CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less"),   // Legolas Greenleaf
+    CantBeBlockedByPowerAtMost(OnSelf(), 2),                                  // Legolas Greenleaf
+    CantBeBlockedBy(OnSelf(), Artifact(), "artifact creatures"),              // any other barred set
     CantBlockAttackers(PowerLessThanSource(), ControlledBySourceController(),
         "creatures with power less than Champion of Lambholt's can't block creatures its controller controls"),
     CantBeBlockedWhile(OnAttached(), PowerLE(3)),                             // Thieves' Tools
@@ -8751,6 +8751,13 @@ BlockRules: []game.BlockRule{
 - **The scope is never optional.** A rule is read off every permanent
   for every pair the engine checks, so a hand-written `Pair` that
   forgets "is this attacker mine?" binds the whole table.
+- **A comparison of power has its own constructor**, which also puts the
+  rule on the wire for the bots (`cant_be_blocked_by`, #7550):
+  `CantBeBlockedByPowerAtMost`, `CantBeBlockedByPowerAtLeast`,
+  `CantBeBlockedByGreaterPower` and `CantBeBlockedByLesserPower`.
+  `TestPowerBlockRulesDeclareTheirBar` fails on "power N or less" built
+  from `CantBeBlockedBy`. A rule with a further condition (Arctic Foxes)
+  stays on `CantBeBlockedBy` with a label that says so.
 - **The label is the printed parameter.** The player reads it in the
   refusal sentence ("can't be blocked except by Walls, and Llanowar
   Elves is not one").
