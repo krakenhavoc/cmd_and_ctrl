@@ -335,3 +335,33 @@ func (g *Game) excludeNonQualifyingSourcesLocked(controller uuid.UUID, excluded 
 	}
 	return out
 }
+
+// excludeSpellBeingCastLocked returns `excluded` plus the card a cast's
+// spend context pays for, when that card is itself a mana source in one
+// of the controller's mana zones (a Spirit Guide in hand). CR 601.2a has
+// moved the spell to the stack before CR 601.2g activates mana abilities
+// and CR 601.2h pays, so "Exile this card from your hand: Add {R}" is no
+// longer an ability the caster has for that payment (tapaudit17: Cast
+// Simian Spirit Guide was offered beside two Mountains, the auto-tap
+// exiled the Guide for its own {R}, and the cast was refused with the
+// card gone). Every payer and the legal-move probe plan through
+// autoTapTopUpMemoLocked, so the move list, the preview and the payment
+// agree. `excluded` is copied, never written.
+//
+// Caller must hold g.mu.
+func (g *Game) excludeSpellBeingCastLocked(controller uuid.UUID, excluded map[uuid.UUID]bool, ctx ManaSpendContext) map[uuid.UUID]bool {
+	id := ctx.spellCard
+	if ctx.Purpose != SpendPurposeCast || id == uuid.Nil || excluded[id] {
+		return excluded
+	}
+	p := g.playerByIDLocked(controller)
+	if p == nil {
+		return excluded
+	}
+	for _, kind := range supportedManaAbilityZones {
+		if pile := playerManaZone(p, kind); pile != nil && pile.Contains(id) {
+			return WithAutoTapExclusions(excluded, []uuid.UUID{id})
+		}
+	}
+	return excluded
+}

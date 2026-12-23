@@ -458,6 +458,8 @@ func (g *Game) autoTapTopUpMemoLocked(
 	// spell" — the sources that could not pay are out of every plan
 	// below, the pool top-up and the costed pass alike.
 	excluded = g.excludeNonQualifyingSourcesLocked(controller, excluded, ctx.SourceOnly)
+	// tapaudit17: and the spell itself, when it is a source in hand.
+	excluded = g.excludeSpellBeingCastLocked(controller, excluded, ctx)
 	// S11-08: and the cost's own (a cast permission's "only mana produced
 	// by abilities that caused you to lose life"). Trigger mana is never
 	// such mana (a triggered mana ability is not the ability that cost the
