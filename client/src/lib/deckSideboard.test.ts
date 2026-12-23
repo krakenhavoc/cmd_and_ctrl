@@ -124,7 +124,7 @@ describe("the saved deck's sideboard", () => {
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
   });
 
-  it("opens from the deck card's Sideboard button, and closes again", async () => {
+  it("opens from the deck card's ⋯ menu, and closes again", async () => {
     stubPrintings([row("Burning Wish", 1, "Sideboard")]);
     const { container } = render(
       DeckCard as never,
@@ -144,6 +144,7 @@ describe("the saved deck's sideboard", () => {
       } as never,
     );
     expect(container.querySelector('[data-testid="deck-sideboard"]')).toBeNull();
+    click(container.querySelector<HTMLButtonElement>(`button[aria-label="more for Wish Tribal"]`)!);
     const open = container.querySelector<HTMLButtonElement>(
       `button[aria-label="sideboard of Wish Tribal"]`,
     )!;

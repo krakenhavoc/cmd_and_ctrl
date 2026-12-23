@@ -4,8 +4,10 @@
   // Led by the commander's art crop (partners side by side), framed by
   // an aura in the commander's colour identity, then the name, the
   // commander and card count, a coverage ring and the notes line. The
-  // actions are Coverage report, Request missing when the deck has cards
-  // to request, and a ⋯ menu with Rename and Delete; Delete still asks.
+  // actions on the card are Update deck, Coverage report, and Request
+  // missing when the deck has cards to request; the ⋯ menu holds the
+  // rest (stats, printings, sideboard, Rename, Delete), so a full grid
+  // reads as art and names, not as rows of buttons. Delete still asks.
   //
   // The page owns the requests and the report (it holds one open report
   // at a time); the card owns its menu, its rename field and its
@@ -71,16 +73,14 @@
 
   let menuOpen = $state(false);
   let printingsOpen = $state(false);
-  let printingButton = $state<HTMLButtonElement | null>(null);
   let updateOpen = $state(false);
   let updateButton = $state<HTMLButtonElement | null>(null);
   // ADR 0191 (amended 2026-10-19, #3833, #4054): the deck's sideboard, read only.
   let sideboardOpen = $state(false);
-  let sideboardButton = $state<HTMLButtonElement | null>(null);
 
   function closeSideboard(): void {
     sideboardOpen = false;
-    void tick().then(() => sideboardButton?.focus());
+    void tick().then(() => menuButton?.focus());
   }
 
   function closeUpdate(): void {
@@ -90,7 +90,7 @@
 
   function closePrintings(): void {
     printingsOpen = false;
-    void tick().then(() => printingButton?.focus());
+    void tick().then(() => menuButton?.focus());
   }
   let renaming = $state(false);
   let renameValue = $state("");
@@ -102,6 +102,20 @@
   function closeMenu(refocus = false): void {
     menuOpen = false;
     if (refocus) menuButton?.focus();
+  }
+
+  function openPrintings(): void {
+    closeMenu();
+    updateOpen = false;
+    sideboardOpen = false;
+    printingsOpen = true;
+  }
+
+  function openSideboard(): void {
+    closeMenu();
+    printingsOpen = false;
+    updateOpen = false;
+    sideboardOpen = true;
   }
 
   function startRename(): void {
@@ -135,11 +149,26 @@
     if (e.key === "Escape") {
       e.stopPropagation();
       closeMenu(true);
+      return;
+    }
+    if (e.key === "Tab") {
+      closeMenu(true);
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step === undefined && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const items = [...(menuEl?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+    if (e.key === "Home") items[0]?.focus();
+    else if (e.key === "End") items.at(-1)?.focus();
+    else {
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      items[(at + (step ?? 0) + items.length) % items.length]?.focus();
     }
   }
 
   $effect(() => {
-    if (menuOpen) menuEl?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (menuOpen) menuEl?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
   });
 </script>
 
@@ -220,18 +249,6 @@
             type="button"
             class="btn sm"
             onclick={() => {
-              updateOpen = false;
-              sideboardOpen = false;
-              printingsOpen = true;
-            }}
-            bind:this={printingButton}
-            aria-expanded={printingsOpen}
-            disabled={busy || printingsOpen}>{L.choosePrintings}</button
-          >
-          <button
-            type="button"
-            class="btn sm"
-            onclick={() => {
               printingsOpen = false;
               sideboardOpen = false;
               updateOpen = true;
@@ -240,20 +257,6 @@
             aria-expanded={updateOpen}
             disabled={busy || updateOpen}>{L.updateDeck}</button
           >
-          <button
-            type="button"
-            class="btn sm"
-            onclick={() => {
-              printingsOpen = false;
-              updateOpen = false;
-              sideboardOpen = true;
-            }}
-            bind:this={sideboardButton}
-            aria-expanded={sideboardOpen}
-            aria-label={`sideboard of ${deck.name}`}
-            disabled={busy || sideboardOpen}>Sideboard</button
-          >
-          <a class="btn sm" href={`#/stats/deck/${encodeURIComponent(deck.id)}`}>{L.deckStats}</a>
           {#if deck.coverage}
             <button type="button" class="btn sm" onclick={onReport} aria-expanded={reportOpen}>
               {reportOpen ? "Hide report" : "Coverage report"}
@@ -293,10 +296,29 @@
                 bind:this={menuEl}
                 onkeydown={onMenuKey}
               >
-                <button type="button" role="menuitem" onclick={startRename}>Rename</button>
+                <a
+                  role="menuitem"
+                  tabindex="-1"
+                  href={`#/stats/deck/${encodeURIComponent(deck.id)}`}>{L.deckStats}</a
+                >
+                <button type="button" role="menuitem" tabindex="-1" onclick={openPrintings}
+                  >{L.choosePrintings}</button
+                >
                 <button
                   type="button"
                   role="menuitem"
+                  tabindex="-1"
+                  aria-label={`sideboard of ${deck.name}`}
+                  onclick={openSideboard}>Sideboard</button
+                >
+                <div class="menu-sep" role="separator"></div>
+                <button type="button" role="menuitem" tabindex="-1" onclick={startRename}
+                  >Rename</button
+                >
+                <button
+                  type="button"
+                  role="menuitem"
+                  tabindex="-1"
                   class="danger"
                   aria-label={`delete ${deck.name}`}
                   onclick={() => {
@@ -389,7 +411,7 @@
     position: relative;
     display: flex;
     gap: 2px;
-    height: 140px;
+    height: 172px;
     overflow: hidden;
     border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
     background: var(--surface-sunken);
@@ -444,8 +466,8 @@
   .name {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 17px;
-    font-weight: 800;
+    font-size: 18px;
+    font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--fg);
     overflow: hidden;
@@ -463,7 +485,7 @@
   .notes {
     margin: 0;
     font-size: 12px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     overflow-wrap: anywhere;
   }
   .notes a {
@@ -511,7 +533,7 @@
     position: absolute;
     right: 0;
     top: calc(100% + 6px);
-    min-width: 150px;
+    min-width: 170px;
     display: flex;
     flex-direction: column;
     padding: 4px;
@@ -520,7 +542,8 @@
     background: var(--surface-raised);
     box-shadow: var(--shadow);
   }
-  .menu button {
+  .menu button,
+  .menu a {
     all: unset;
     box-sizing: border-box;
     padding: 8px 10px;
@@ -530,8 +553,20 @@
     cursor: pointer;
   }
   .menu button:hover,
-  .menu button:focus-visible {
+  .menu button:focus-visible,
+  .menu a:hover,
+  .menu a:focus-visible {
     background: var(--surface-hover);
+  }
+  .menu button:focus-visible,
+  .menu a:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: -2px;
+  }
+  .menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--border);
   }
   .menu button.danger {
     color: var(--danger);

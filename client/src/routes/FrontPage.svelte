@@ -3,22 +3,22 @@
   // #/login (ADR 0156 §4, mockup A). A session never sees it: the router
   // sends every session here on to the Lobby (ADR 0112 §1).
   //
-  // DESIGN TRIAL (design/plugin-trial, not for merge as is): the taste
-  // skill's art direction and Vercel's interface guidelines applied to
-  // this page. The idea: the four seats of a pod become the hero picture.
-  // It is drawn in HTML from the table's own vocabulary (seat colours,
-  // life totals, the turn ring) and shows no card art, which ADR 0092
-  // keeps away from signed-out visitors.
+  // The hero picture is the brand's mark at table size: four seats around
+  // a diamond, each with the corner nearest the middle cut away. It is
+  // drawn in HTML from the table's own vocabulary (seat colours, life
+  // totals, tapped cards, the turn ring) and shows no card art, which
+  // ADR 0092 keeps away from signed-out visitors.
   //
   //   - The hero: the pitch, Sign in with Discord and Join our Discord
-  //     side by side, Try a practice game under them; beside them, the
-  //     table.
+  //     side by side, then the two ways to play with no account; beside
+  //     them, the table. With no Discord sign-in and no invite the
+  //     practice game is the primary, so there is always one.
   //   - The steps to an account, as a band under the hero. With the gate
   //     on (GET /community's `gate`) those are join the CMD & CTRL Discord,
   //     request access, sign in; with it off, only the last, and a line
   //     inviting people to the server.
-  //   - Below: Have an invite? as a band of its own, then Check a deck,
-  //     Roadmap and New here? as plain links.
+  //   - Below: Have an invite?, then Check a deck, Roadmap and New here?
+  //     as plain links.
   //
   // Every Discord placement hides when the server names no invite. The
   // sign-in button shows only once /auth/discord/config says Discord
@@ -39,13 +39,14 @@
 
   // The table in the hero. The bot's attacker hits you for 3, then the
   // turn goes round to you, so the picture plays a moment of a real game
-  // and lands on your turn. Under four seconds, played once, never on a
+  // and lands on your turn. Under five seconds, played once, never on a
   // loop, and not at all under reduced motion (it starts on your turn).
+  // In turn order, clockwise from you at the bottom left.
   const seats = [
-    { name: "You", life: 40, bot: false },
-    { name: "Mara", life: 33, bot: false },
-    { name: "Bot", life: 28, bot: true },
-    { name: "Dev", life: 40, bot: false },
+    { name: "You", life: 40, hand: 7, library: 88, cards: 5, tapped: [3, 4] },
+    { name: "Mara", life: 33, hand: 6, library: 85, cards: 6, tapped: [0, 1, 2] },
+    { name: "Bot", life: 28, hand: 5, library: 82, cards: 5, tapped: [4] },
+    { name: "Dev", life: 40, hand: 4, library: 79, cards: 4, tapped: [] },
   ];
   let lives = $state(seats.map((s) => s.life));
   let turn = $state(0);
@@ -91,6 +92,7 @@
 
   const invite = $derived($community.invite_url);
   const gate = $derived($community.gate);
+  const hasAccountWay = $derived(discordEnabled || invite !== null);
 </script>
 
 <SiteHeader />
@@ -102,16 +104,14 @@
 
   <section class="hero" aria-labelledby="front-title">
     <div class="pitch">
-      <h1 id="front-title" class="title rise" style="--d: 0ms">
-        Your Commander pod’s table, <span class="hot">over the wire.</span>
-      </h1>
-      <p class="lede rise" style="--d: 80ms">
+      <h1 id="front-title" class="title">Your Commander pod’s table, over the wire.</h1>
+      <p class="lede">
         Four seats, a rules engine that resolves thousands of cards for you, and bots to fill an
         empty chair. Free and unofficial.
       </p>
 
-      {#if discordEnabled || invite}
-        <div class="ctas rise" style="--d: 160ms">
+      {#if hasAccountWay}
+        <div class="ctas">
           {#if discordEnabled}
             <a class="btn discord lg" href={discordLoginHref()}>
               <Icon name="discord" size={18} />
@@ -126,25 +126,24 @@
         </div>
       {/if}
 
-      <p class="practice rise" style="--d: 220ms">
-        <a class="btn ghost" href="#/practice"
-          ><Icon name="robot" size={15} /> {L.tryPracticeGame}</a
-        >
-        <span
-          >No account needed: 5&nbsp;minutes against a bot that shows you where everything is.</span
-        >
-      </p>
+      <!-- The two ways in with no account: the practice game, and a booster
+           draft against bots (ADR 0222 §5, #5438), public like it. -->
+      <div class="guest">
+        <div class="guest-row">
+          <a class="btn {hasAccountWay ? 'ghost' : 'primary lg'}" href="#/practice"
+            ><Icon name="robot" size={15} /> {L.tryPracticeGame}</a
+          >
+          <a class="btn ghost" class:lg={!hasAccountWay} href="#/draft"
+            ><Icon name="library" size={15} /> {L.draftAgainstBots}</a
+          >
+        </div>
+        <p>
+          No account needed for either. The practice game takes 5&nbsp;minutes and shows you where
+          everything is.
+        </p>
+      </div>
 
-      <!-- A booster draft against bots (ADR 0222 §5, #5438): public like
-           the practice game, so it sits on the same line under it. -->
-      <p class="practice draft rise" style="--d: 250ms">
-        <a class="btn ghost" href="#/draft"
-          ><Icon name="library" size={15} /> {L.draftAgainstBots}</a
-        >
-        <span>No account needed: open packs of one set and pick your cards.</span>
-      </p>
-
-      <p class="fine rise" style="--d: 280ms">
+      <p class="fine">
         {#if discordEnabled}
           Your Discord name and avatar become your seat, and your tables, games and decks follow you
           to any device.
@@ -153,83 +152,82 @@
       </p>
     </div>
 
-    <div class="table rise" style="--d: 120ms" data-ui>
-      <div class="table-bar">
-        <span class="table-name">Table 1</span>
-        <span class="table-meta">Commander · 4 seats · 40 life</span>
-      </div>
-      <div
-        class="board"
-        role="img"
-        aria-label="A four-seat table in progress: you, two friends and a bot in the empty chair"
-      >
-        {#each seats as seat, i (seat.name)}
-          <div
-            class="seat"
-            class:you={i === 0}
-            class:turn={turn === i}
-            class:hit={hit === i}
-            style="--seat: {seatColor(i)}"
-          >
-            <span class="who">
-              {seat.name}{#if seat.bot}<span class="chip">bot</span>{/if}
-            </span>
+    <div
+      class="table"
+      data-ui
+      role="img"
+      aria-label="A four-seat table in progress: you, two friends and a bot in the empty chair"
+    >
+      {#each seats as seat, i (seat.name)}
+        <div
+          class="seat s{i}"
+          class:turn={turn === i}
+          class:hit={hit === i}
+          style="--seat: {seatColor(i)}"
+        >
+          <div class="mat">
+            <span class="who">{seat.name}</span>
             <span class="life">{lives[i]}</span>
-            <span class="row">
-              <span class="zone">Hand {7 - i}</span>
-              <span class="zone">Library {88 - 3 * i}</span>
+            <span class="zones">Hand {seat.hand} · Library {seat.library}</span>
+            <span class="cards-out">
+              {#each { length: seat.cards } as _, c (c)}
+                <i class:tapped={seat.tapped.includes(c)}></i>
+              {/each}
             </span>
           </div>
-        {/each}
-        <div class="centre">
-          <span class="step">{step}</span>
-          <span class="whose"
-            >{seats[turn].name === "You" ? "Your" : `${seats[turn].name}’s`} turn</span
-          >
         </div>
+      {/each}
+      <div class="commander"></div>
+      <div class="centre">
+        <span class="step">{step}</span>
+        <span class="whose"
+          >{seats[turn].name === "You" ? "Your" : `${seats[turn].name}’s`} turn</span
+        >
       </div>
     </div>
   </section>
 
-  <aside class="steps-panel" aria-label="how to get an account">
-    {#if gate}
-      <ol class="steps">
-        <li class="step-item">
-          <h2>Join the CMD & CTRL Discord</h2>
-          <p>That’s where pods form, bugs get reported and new cards are announced.</p>
-        </li>
-        <li class="step-item">
-          <h2>Request account access</h2>
-          <p>
-            Answer yes to “request account access” in the server’s onboarding, then say hi in
-            <span class="nowrap">#account-requests</span>. A mod gives you the Elder Dragon
-            Highlander role.
-          </p>
-        </li>
-        <li class="step-item last">
-          <h2>Sign in and sit down</h2>
-          <p>Create a table, invite your pod, or start a practice game against a bot.</p>
-        </li>
-      </ol>
-    {:else}
-      <div class="solo">
-        <div>
-          <h2>Sign in and sit down</h2>
-          <p>Create a table, invite your pod, or start a practice game against a bot.</p>
+  {#if gate || hasAccountWay}
+    <aside class="steps-panel" aria-label="how to get an account">
+      {#if gate}
+        <ol class="steps">
+          <li class="step-item">
+            <h2>Join the CMD & CTRL Discord</h2>
+            <p>That’s where pods form, bugs get reported and new cards are announced.</p>
+          </li>
+          <li class="step-item">
+            <h2>Request account access</h2>
+            <p>
+              Answer yes to “request account access” in the server’s onboarding, then say hi in
+              <span class="nowrap">#account-requests</span>. A mod gives you the Elder Dragon
+              Highlander role.
+            </p>
+          </li>
+          <li class="step-item last">
+            <h2>Sign in and sit down</h2>
+            <p>Create a table, invite your pod, or start a practice game against a bot.</p>
+          </li>
+        </ol>
+      {:else}
+        <div class="solo">
+          <div>
+            <h2>Sign in and sit down</h2>
+            <p>Create a table, invite your pod, or start a practice game against a bot.</p>
+          </div>
+          {#if invite}
+            <p class="invite-line">
+              <Icon name="discord" size={18} />
+              <span
+                >Looking for a pod? <a href={invite} target="_blank" rel="noopener noreferrer"
+                  >Come and say hello on the CMD & CTRL Discord.</a
+                ></span
+              >
+            </p>
+          {/if}
         </div>
-        {#if invite}
-          <p class="invite-line">
-            <Icon name="discord" size={18} />
-            <span
-              >Looking for a pod? <a href={invite} target="_blank" rel="noopener noreferrer"
-                >Come and say hello on the CMD & CTRL Discord.</a
-              ></span
-            >
-          </p>
-        {/if}
-      </div>
-    {/if}
-  </aside>
+      {/if}
+    </aside>
+  {/if}
 
   <section class="cards" aria-label="more ways in">
     <div class="invite-band">
@@ -266,9 +264,9 @@
   .front {
     flex: 1 0 auto;
     width: 100%;
-    max-width: calc(1240px + 2 * var(--page-gutter));
+    max-width: calc(1200px + 2 * var(--page-gutter));
     margin: 0 auto;
-    padding: 72px var(--page-gutter) 96px;
+    padding: 56px var(--page-gutter) 80px;
     box-sizing: border-box;
     min-width: 0;
   }
@@ -286,185 +284,156 @@
 
   /* The hero: the pitch on the left, the table as its picture. */
   .hero {
-    /* Its own stacking context, so the lamp behind the table stays above
-       the page's background. */
-    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 48px 72px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px 64px;
     align-items: center;
   }
   .title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(44px, 5.6vw, 84px);
-    font-weight: 800;
-    line-height: 0.98;
-    letter-spacing: -0.04em;
-    text-transform: none;
+    font-size: clamp(38px, 4.9vw, 68px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
     text-wrap: balance;
     color: var(--fg);
-    max-width: 17ch;
-  }
-  /* The brand's one accented phrase, in the brighter orange (10:1 on the
-     page) so it carries at a glance. */
-  .hot {
-    color: var(--accent-strong);
   }
   .lede {
-    margin: 28px 0 0;
+    margin: 22px 0 0;
     max-width: 46ch;
-    font-size: 18px;
+    font-size: 1.125rem;
     line-height: 1.55;
-    color: var(--fg);
-  }
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 36px;
-  }
-  .btn.lg {
-    height: 52px;
-    padding: 0 26px;
-    font-size: 16px;
-  }
-  .practice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 16px;
-    margin: 20px 0 0;
-    font-size: 16px;
-    line-height: 1.5;
     color: var(--fg-muted);
   }
-  .practice.draft {
-    margin-top: 12px;
+  .ctas,
+  .guest-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
-  .practice span {
-    flex: 1 1 24ch;
-    max-width: 40ch;
+  .ctas {
+    margin-top: 32px;
   }
+  .btn.lg {
+    height: 48px;
+    padding: 0 22px;
+    font-size: 15px;
+  }
+  .guest {
+    margin-top: 32px;
+  }
+  .ctas + .guest {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .guest p,
   .fine {
-    margin: 20px 0 0;
-    max-width: 56ch;
-    font-size: 16px;
-    line-height: 1.5;
+    margin: 12px 0 0;
+    max-width: 52ch;
+    font-size: 0.875rem;
+    line-height: 1.55;
     color: var(--fg-muted);
   }
   .fine a {
     color: var(--fg);
   }
 
-  /* The table, laid out as the real board is: the three opponents across
-     the top, the step strip, and your seat along the bottom. One raised
-     surface with a visible edge holds all four, so it reads as one table
-     rather than four tiles (Ian's review on #3839). */
+  /* The table: the mark's four Cs and its diamond, as four seats around
+     the middle. Sizes are in cqw, so the picture scales as one piece. */
   .table {
+    --cut: 23cqw;
+    --gap: 1.8cqw;
+    container-type: inline-size;
     position: relative;
-    padding: 14px;
-    border-radius: var(--radius-xl);
-    background: var(--surface-raised);
-    box-shadow:
-      inset 0 0 0 2px color-mix(in srgb, var(--fg) 16%, transparent),
-      0 30px 80px -30px color-mix(in srgb, var(--accent) 35%, transparent);
-  }
-  /* A lamp over the table: one warm pool of light behind it, so the
-     picture sits in a room at night rather than on a page. */
-  .table::before {
-    content: "";
-    position: absolute;
-    /* Sideways no further than the page gutter, so the lamp never makes
-       the page scroll sideways (#3877). */
-    inset: -18% max(-14%, calc(var(--page-gutter) * -1)) -10%;
-    z-index: -1;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--accent) 16%, transparent),
-      transparent
-    );
-    pointer-events: none;
-  }
-  .table-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 2px 4px 12px;
-    font-size: 14px;
-  }
-  .table-name {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    color: var(--fg);
-  }
-  .table-meta {
-    color: var(--fg-muted);
-  }
-  .board {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    grid-template: 1fr 1fr / 1fr 1fr;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1;
+    margin: 0 auto;
   }
+  /* A seat is two layers with the same cut: the edge, then the mat inside
+     it, because a clipped corner has no border of its own. */
   .seat {
-    order: 1;
+    --edge: color-mix(in srgb, var(--seat) 55%, var(--bg));
+    --w: 1.5px;
+    margin: calc(var(--gap) / 2);
+    border-radius: 5cqw;
+    background: var(--edge);
+    padding: var(--w);
+    transition: background 300ms var(--ease);
+  }
+  .mat {
+    height: 100%;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 10px;
-    min-width: 0;
-    padding: 14px 16px;
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--seat) 18%, var(--bg-1));
-    box-shadow: inset 0 4px 0 var(--seat);
-    transition:
-      background 300ms var(--ease),
-      box-shadow 300ms var(--ease);
+    align-items: flex-start;
+    padding: 4.4cqw;
+    border-radius: calc(5cqw - var(--w));
+    background: color-mix(in srgb, var(--seat) 15%, var(--bg));
+    transition: background 300ms var(--ease);
   }
-  .seat .life {
-    font-size: clamp(34px, 3vw, 44px);
+  .seat,
+  .mat {
+    clip-path: var(--shape);
   }
-  .seat.you {
-    order: 3;
-    grid-column: 1 / -1;
-    padding: 20px 24px;
-    box-shadow: inset 0 -4px 0 var(--seat);
+  .s0 {
+    grid-area: 2 / 1;
+    --shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
   }
-  .seat.you .life {
-    font-size: clamp(56px, 6vw, 88px);
+  .s1 {
+    grid-area: 1 / 1;
+    --shape: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%
+    );
+  }
+  .s2 {
+    grid-area: 1 / 2;
+    --shape: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  }
+  .s3 {
+    grid-area: 2 / 2;
+    --shape: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+  }
+  /* Each player reads from their own outer corner. */
+  .s2 .mat,
+  .s3 .mat {
+    align-items: flex-end;
+  }
+  .s0 .mat,
+  .s3 .mat {
+    justify-content: flex-end;
+  }
+  .s0 .cards-out,
+  .s3 .cards-out {
+    order: -1;
+    margin: 0 0 3cqw;
   }
   .seat.turn {
-    background: color-mix(in srgb, var(--seat) 28%, var(--bg-1));
-    box-shadow:
-      inset 0 4px 0 var(--seat),
-      inset 0 0 0 2px var(--priority);
+    --edge: var(--priority);
+    --w: 2.5px;
   }
-  .seat.you.turn {
-    box-shadow:
-      inset 0 -4px 0 var(--seat),
-      inset 0 0 0 2px var(--priority);
+  .seat.turn .mat {
+    background: color-mix(in srgb, var(--seat) 30%, var(--bg));
   }
   .who {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: max(13px, 2.9cqw);
+    font-weight: 600;
     color: var(--fg);
   }
-  .chip {
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--seat) 30%, transparent);
-    font-size: 13px;
-    font-weight: 600;
-  }
   .life {
+    margin: 1cqw 0 1.4cqw;
     font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 1;
+    font-size: 12cqw;
+    font-weight: 700;
+    line-height: 0.95;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
     color: var(--fg);
@@ -473,75 +442,109 @@
     color: var(--attack);
     animation: knock 420ms var(--ease);
   }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    font-size: 14px;
+  .zones {
+    font-size: max(11.5px, 2.3cqw);
     color: color-mix(in srgb, var(--fg) 78%, transparent);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
-  /* The step strip sits between the opponents and you, as the table's own
-     step bar does. */
-  .centre {
-    order: 2;
-    grid-column: 1 / -1;
+  /* The permanents: blank cards, and a tapped one lies on its side. */
+  .cards-out {
     display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-radius: var(--radius);
-    background: var(--bg);
+    align-items: center;
+    gap: 1cqw;
+    height: 5.6cqw;
+    margin-top: 3cqw;
+  }
+  .cards-out i {
+    width: 3.7cqw;
+    height: 5.2cqw;
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--seat) 75%, transparent);
+    border-radius: 0.7cqw;
+    background: color-mix(in srgb, var(--seat) 26%, var(--bg));
+  }
+  .cards-out .tapped {
+    margin: 0 0.75cqw;
+    transform: rotate(90deg);
+  }
+  .commander {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30cqw;
+    height: 30cqw;
+    border-radius: 2.4cqw;
+    background: var(--fg);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30cqw;
+    transform: translate(-50%, -50%);
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    text-align: center;
+    color: var(--bg);
   }
   .step {
     font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--priority-strong);
+    font-size: max(13px, 3.4cqw);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .whose {
-    font-size: 14px;
-    color: var(--fg-muted);
+    font-size: max(11.5px, 2.4cqw);
+    font-weight: 600;
+    opacity: 0.8;
   }
 
-  /* How to get an account: a band two tone steps up from the page
-     (1.3:1), so it reads as its own section; one step (1.06:1) blended in. */
-  .steps-panel {
-    margin-top: 88px;
-    padding: 36px 40px;
-    border-radius: var(--radius-xl);
-    background: var(--surface-raised);
+  /* How to get an account, then the other ways in: ruled rows on the
+     page, not panels. */
+  .steps-panel,
+  .cards {
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
   }
   .steps {
     list-style: none;
+    counter-reset: step;
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 32px;
   }
-  .steps-panel h2,
-  .cards h2 {
-    margin: 0;
+  .step-item {
+    counter-increment: step;
+  }
+  .step-item::before {
+    content: counter(step);
+    display: block;
+    margin-bottom: 10px;
     font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    text-transform: none;
-    text-wrap: balance;
-    color: var(--fg);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent-strong);
+  }
+  .front h2 {
+    margin: 0;
   }
   .nowrap {
     white-space: nowrap;
   }
-  .step-item.last h2 {
-    color: var(--accent-strong);
-  }
   .steps-panel p,
   .cards p {
-    margin: 8px 0 0;
-    font-size: 16px;
+    margin: 6px 0 0;
+    max-width: 52ch;
+    font-size: 0.9375rem;
     line-height: 1.55;
     color: var(--fg-muted);
   }
@@ -552,7 +555,7 @@
     justify-content: space-between;
     gap: 16px 48px;
   }
-  .invite-line {
+  .steps-panel .invite-line {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -560,41 +563,30 @@
   }
   .invite-line :global(svg) {
     flex: none;
-    color: #aab3ff;
-  }
-  .invite-line a {
-    color: #c9cfff;
-    font-weight: 600;
   }
 
-  /* More ways in: the invite box gets a band, the rest are plain links. */
-  .cards {
-    margin-top: 120px;
-  }
   .invite-band {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 24px 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px 64px;
     align-items: center;
-    padding: 40px;
-    border-radius: var(--radius-xl);
-    background: var(--surface-raised);
-  }
-  .invite-band h2 {
-    font-size: 32px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
   }
   .ways {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px;
-    margin-top: 64px;
+    gap: 32px;
+    margin-top: 40px;
   }
   .way .link-arrow {
-    margin-top: 14px;
-    font-size: 16px;
+    margin-top: 10px;
+    font-size: 0.9375rem;
   }
   .way .links {
-    margin: 14px 0 0;
+    margin: 10px 0 0;
     display: flex;
     flex-wrap: wrap;
     gap: 6px 20px;
@@ -603,24 +595,6 @@
     margin-top: 0;
   }
 
-  /* Entrances: each part rises once, staggered. Nothing stays hidden
-     without motion: the animation only runs where motion is allowed. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(:root:not([data-reduce-motion="1"])) .rise {
-      animation: rise 560ms var(--ease) both;
-      animation-delay: var(--d, 0ms);
-    }
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
   @keyframes knock {
     30% {
       transform: translateX(-6px);
@@ -630,7 +604,7 @@
     }
   }
 
-  /* Below the tablet design target the hero and the bands stack. */
+  /* Below the tablet design target the hero and the rows stack. */
   @media (max-width: 819px) {
     .hero,
     .steps,
@@ -638,66 +612,30 @@
     .ways {
       grid-template-columns: minmax(0, 1fr);
     }
-    .steps-panel,
-    .invite-band {
-      padding: 28px 24px;
-    }
   }
 
   /* Phone width. The table itself stays tablet-minimum, but this page is
      what a link tapped in Discord opens, so it gets a layout of its own:
-     opponents shrink to a name and a life total, the actions go full
-     width, and the gaps tighten. */
+     the actions go full width and the gaps tighten. */
   @media (max-width: 599px) {
     .front {
-      padding-top: 40px;
-      padding-bottom: 64px;
-    }
-    .title {
-      font-size: clamp(36px, 10vw, 44px);
+      padding-top: 32px;
+      padding-bottom: 48px;
     }
     .lede {
-      font-size: 17px;
+      font-size: 1.0625rem;
     }
     .ctas .btn,
-    .practice .btn {
+    .guest .btn {
       width: 100%;
     }
-    .table {
-      padding: 10px;
-    }
-    .board {
-      gap: 8px;
-    }
-    .seat {
-      padding: 10px 12px;
-      gap: 6px;
-    }
-    .seat:not(.you) .row,
-    .chip {
-      display: none;
-    }
-    .seat .life {
-      font-size: 30px;
-    }
-    .seat.you .life {
-      font-size: 52px;
-    }
-    .who {
-      font-size: 14px;
-    }
-    .steps-panel {
-      margin-top: 56px;
-    }
+    .steps-panel,
     .cards {
-      margin-top: 72px;
-    }
-    .invite-band h2 {
-      font-size: 26px;
-    }
-    .ways {
-      gap: 28px;
       margin-top: 40px;
+      padding-top: 28px;
+    }
+    .invite-band {
+      padding: 20px 16px;
     }
   }
 </style>

@@ -650,16 +650,12 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
   }
   h3 {
     margin: 16px 0 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--fg-muted);
   }
   .meta {
