@@ -176,6 +176,17 @@ func Optional(t game.TriggeredAbility, question string) game.TriggeredAbility {
 	return t
 }
 
+// OptionalAboutIt is Optional for a "you may" whose "that card", "that
+// creature" or "it" is the object the triggering event was about — the
+// card discarded, the creature that died — so the prompt shows that card
+// (TriggerOptionalPrompt.ShowSubject, #4877, #7487). Several at once,
+// after a discard of two or a board wipe, each name their own.
+func OptionalAboutIt(t game.TriggeredAbility, question string) game.TriggeredAbility {
+	t = Optional(t, question)
+	t.OptionalPrompt.ShowSubject = true
+	return t
+}
+
 // OptionalDraw is Optional for a "you may draw N cards": the "yes" is a
 // choice to draw n cards, so a player a draw limit stops drawing that
 // many isn't asked and the ability does nothing (CR 121.2b, CR 121.3,

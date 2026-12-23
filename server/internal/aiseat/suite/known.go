@@ -28,12 +28,56 @@ import (
 // KnownMissesFile is the ledger's name inside a suite directory.
 const KnownMissesFile = "known-misses.txt"
 
-// KnownMisses reads dir's ledger: position id to the rest of its line
-// (the area routine or issue that owns it). A directory without a
-// ledger has no known misses. Blank lines and lines starting with '#'
-// are skipped.
+// KnownMissesDir holds the ledger's newer half inside a suite directory: one
+// file per position, named `<position id>.txt`, whose text is what the
+// ledger line would say (#7514). Add a miss there, not to KnownMissesFile:
+// two branches that each add one then merge without a conflict.
+const KnownMissesDir = "known-misses"
+
+// KnownMisses reads dir's ledger, both halves: position id to what is said
+// of it (the area routine or issue that owns it). A directory without a
+// ledger has no known misses. In KnownMissesFile, blank lines and lines
+// starting with '#' are skipped. A position listed twice, or in both, is an
+// error.
 func KnownMisses(dir string) (map[string]string, error) {
-	path := filepath.Join(dir, KnownMissesFile)
+	out, err := knownMissesFile(filepath.Join(dir, KnownMissesFile))
+	if err != nil {
+		return nil, err
+	}
+	entries, err := os.ReadDir(filepath.Join(dir, KnownMissesDir))
+	if errors.Is(err, fs.ErrNotExist) {
+		return out, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("suite: %w", err)
+	}
+	for _, e := range entries {
+		path := filepath.Join(dir, KnownMissesDir, e.Name())
+		id, ok := strings.CutSuffix(e.Name(), ".txt")
+		if !ok || e.IsDir() {
+			if e.Name() == "README.md" {
+				continue
+			}
+			return nil, fmt.Errorf("suite: %s is not a <position id>.txt file", path)
+		}
+		if _, dup := out[id]; dup {
+			return nil, fmt.Errorf("suite: %s: %s is listed twice", path, id)
+		}
+		raw, err := os.ReadFile(path) //nolint:gosec // the suite reads the directory it was pointed at
+		if err != nil {
+			return nil, fmt.Errorf("suite: %w", err)
+		}
+		why := strings.Join(strings.Fields(string(raw)), " ")
+		if why == "" {
+			return nil, fmt.Errorf("suite: %s is empty; say what the miss is", path)
+		}
+		out[id] = why
+	}
+	return out, nil
+}
+
+// knownMissesFile reads the one-line-per-position ledger.
+func knownMissesFile(path string) (map[string]string, error) {
 	f, err := os.Open(path) //nolint:gosec // the suite reads the directory it was pointed at
 	if errors.Is(err, fs.ErrNotExist) {
 		return map[string]string{}, nil

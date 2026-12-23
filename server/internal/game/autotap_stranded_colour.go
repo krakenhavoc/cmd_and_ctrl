@@ -4,8 +4,8 @@ import "github.com/google/uuid"
 
 // autotap_stranded_colour.go — tap21: the colours a costed source owes
 // (#7473), for manaLeftAfter and strandsCosted, and the costed plans with
-// a first-found filter left out (#7247), for unstrandCostedLocked
-// (autotap_stranded.go).
+// a first-found filter left out (#7247) or a land left out with its twins
+// (#7493), for unstrandCostedLocked (autotap_stranded.go).
 
 // colourFundable reports whether the sources a plan leaves untapped
 // (every candidate not in `in`) could make the colours costed source
@@ -139,6 +139,72 @@ func (g *Game) otherCostedPlansLocked(p *Player, cplan tapPlan, costed []tapSour
 func (plan tapPlan) books(s tapSource) bool {
 	for _, e := range plan {
 		if e.CardID == s.CardID && e.Ref == s.Ref {
+			return true
+		}
+	}
+	return false
+}
+
+// twinsOutCostedPlansLocked is the costed planner's plans for `cost`
+// with a plain entry of `cplan` left out together with every untapped
+// twin of it (sameTwin), once per twin class and only for an entry that
+// has one: leaving one Island out lets the planner book the next. A
+// caller's named source is never left out, and an entry with a named
+// twin is skipped. At most heldSearchCap.
+//
+// Caller must hold g.mu.
+func (g *Game) twinsOutCostedPlansLocked(p *Player, cplan tapPlan, ordinary, costed []tapSource, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish, filter func(tapSource) bool) []tapPlan {
+	var out []tapPlan
+	done := map[uuid.UUID]bool{}
+	tries := 0
+	for _, e := range cplan {
+		if done[e.CardID] || tries >= heldSearchCap {
+			continue
+		}
+		if cplan.booksAny(e, costed) {
+			continue
+		}
+		src, ok := sourceFor(ordinary, e)
+		if !ok || !twinable(src) {
+			continue
+		}
+		group := []uuid.UUID{e.CardID}
+		named := false
+		for _, s := range ordinary {
+			if s.CardID == e.CardID || done[s.CardID] || !twinable(s) || !sameTwin(s, src) {
+				continue
+			}
+			if _, n := excluded[s.CardID]; n {
+				named = true
+			}
+			group = append(group, s.CardID)
+		}
+		for _, id := range group {
+			done[id] = true
+		}
+		if _, n := excluded[e.CardID]; n || named || len(group) < 2 {
+			continue
+		}
+		tries++
+		ex := make(map[uuid.UUID]bool, len(excluded)+len(group))
+		for id, full := range excluded {
+			ex[id] = full
+		}
+		for _, id := range group {
+			ex[id] = true
+		}
+		if alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, filter); ok {
+			out = append(out, alt)
+		}
+	}
+	return out
+}
+
+// booksAny reports whether entry `e` of `plan` books a costed source's
+// ability.
+func (plan tapPlan) booksAny(e plannedTap, costed []tapSource) bool {
+	for _, s := range costed {
+		if s.CardID == e.CardID && s.Ref == e.Ref {
 			return true
 		}
 	}

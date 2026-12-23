@@ -495,6 +495,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-lowlifepickblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantLowLifePickBlind},
 		"heuristic-overkilluncapped":        {Tier: tiers.Heuristic, Variant: botarena.VariantOverkillUncapped},
 		"heuristic-opptopflat":              {Tier: tiers.Heuristic, Variant: botarena.VariantOppTopFlat},
+		"heuristic-lookattopflat":           {Tier: tiers.Heuristic, Variant: botarena.VariantLookAtTopFlat},
 		"heuristic-countersummaryblind":     {Tier: tiers.Heuristic, Variant: botarena.VariantCounterSummaryBlind},
 		"heuristic-countereachblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantCounterEachBlind},
 		"heuristic-becomecopyflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantBecomeCopyFlat},
@@ -531,6 +532,10 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-takesreanimationtarget":  {Tier: tiers.Heuristic, Variant: botarena.VariantTakesReanimationTarget},
 		"heuristic-noreturnaftermath":       {Tier: tiers.Heuristic, Variant: botarena.VariantNoReturnAftermath},
 		"heuristic-specialoverramp":         {Tier: tiers.Heuristic, Variant: botarena.VariantSpecialOverRamp},
+		"heuristic-clashtop":                {Tier: tiers.Heuristic, Variant: botarena.VariantClashTop},
+		"heuristic-destroyrestnone":         {Tier: tiers.Heuristic, Variant: botarena.VariantDestroyRestNone},
+		"heuristic-rockfundsnothing":        {Tier: tiers.Heuristic, Variant: botarena.VariantRockFundsNothing},
+		"heuristic-racekeepsforcers":        {Tier: tiers.Heuristic, Variant: botarena.VariantRaceKeepsForcers},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {
