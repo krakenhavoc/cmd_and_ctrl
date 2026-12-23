@@ -3342,6 +3342,15 @@ const VariantZeroXDamage = "zeroxdamage"
 // ZeroXDamageContestant is an arena name only.
 const ZeroXDamageContestant = string(tiers.Heuristic) + "-" + VariantZeroXDamage
 
+// VariantDoomedCastBody prices a creature cast the bot's own entering
+// damage kills as it enters as if its body stays, as before #3615
+// judged44's Config.DoomedCastBodies (#7461), seated as
+// `heuristic-doomedcastbody`.
+const VariantDoomedCastBody = "doomedcastbody"
+
+// DoomedCastBodyContestant is an arena name only.
+const DoomedCastBodyContestant = string(tiers.Heuristic) + "-" + VariantDoomedCastBody
+
 // VariantUntapUntapped is today's heuristic pricing an untap row's pick of a permanent already untapped at the flat activation price, as before #3615 judged39
 // (Config.IdleUntapPicks false), seated as `heuristic-untapuntapped`.
 const VariantUntapUntapped = "untapuntapped"
@@ -5565,6 +5574,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceKeepsExtras}, nil
 	case ZeroXDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantZeroXDamage}, nil
+	case DoomedCastBodyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDoomedCastBody}, nil
 	case UntapUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUntapUntapped}, nil
 	case CountPickFlatContestant:
@@ -6596,7 +6607,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
-	case VariantReplacementListed:
+	case VariantReplacementListed, VariantDoomedCastBody:
 		return true
 	case VariantPreventShieldHarm:
 		return true
@@ -9243,6 +9254,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantZeroXDamage:
 		h := heuristic.DefaultConfig()
 		h.ZeroXDamageIsEmpty = false
+		opt.Heuristic = &h
+	case VariantDoomedCastBody:
+		h := heuristic.DefaultConfig()
+		h.DoomedCastBodies = false
 		opt.Heuristic = &h
 	case VariantUntapUntapped:
 		h := heuristic.DefaultConfig()

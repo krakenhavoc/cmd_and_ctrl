@@ -1345,6 +1345,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #7081: a land put from the hand needs one there.
 		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
+		// #7461: a creature the bot's own entering damage kills as it
+		// enters keeps no body (doomed_cast_body.go).
+		ps.doomedBody = p.doomedCastBody(st, card, cp)
 		if p.cfg.CountSweeps && len(ps.sweeps) > 0 {
 			// #6703: a counted sweep at its count on this board, and the
 			// target it spares.
@@ -1398,13 +1401,17 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += tempDelta
 		// #3146: a landfall payoff or doubler is also worth what it will
 		// pay for the lands the bot puts down next (landfall.go).
-		v += p.landfallCastValue(st, card)
-		// #6595: an engine is also worth what its declared rows and
-		// counter statics yield over the next turns (engine_yield.go).
-		v += p.engineYieldValue(st, card)
-		// #6638: an amplifier is worth the damage it adds to the bot's
-		// sources (damage_bonus.go).
-		v += p.amplifierYield(st, card)
+		// #7461: none of these yields from a body that dies as it
+		// enters (doomed_cast_body.go).
+		if !ps.doomedBody {
+			v += p.landfallCastValue(st, card)
+			// #6595: an engine is also worth what its declared rows and
+			// counter statics yield over the next turns (engine_yield.go).
+			v += p.engineYieldValue(st, card)
+			// #6638: an amplifier is worth the damage it adds to the bot's
+			// sources (damage_bonus.go).
+			v += p.amplifierYield(st, card)
+		}
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)
@@ -1453,6 +1460,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		if tempKind != "" {
 			reason += " (" + tempKind + ": a body that leaves this turn)"
+		}
+		if ps.doomedBody {
+			reason += " (dies to its own entering damage)"
 		}
 		reason += finisherWhy
 	}
