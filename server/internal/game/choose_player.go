@@ -207,6 +207,19 @@ const EventPlayerChosen EventKind = "player_chosen"
 //
 // Caller must hold g.mu (an AsEnters hook does).
 func (g *Game) QueueChoosePlayerAsEntersForEffect(chooser, source uuid.UUID, question string, among []uuid.UUID) uuid.UUID {
+	return g.QueueChoosePlayerAsEntersWithPurposeForEffect(chooser, source, question, among, "")
+}
+
+// QueueChoosePlayerAsEntersWithPurposeForEffect is
+// QueueChoosePlayerAsEntersForEffect for a card that says what the
+// chosen player is in for (#7471): Sawhorn Nemesis doubles the damage
+// dealt to them, so its choice is a harm. The purpose rides the prompt
+// as ChoosePlayerPrompt.Purpose does at resolution (control_purpose on
+// the wire); it changes nothing about who may be chosen or what the
+// answer does. Empty when the card gives none.
+//
+// Caller must hold g.mu (an AsEnters hook does).
+func (g *Game) QueueChoosePlayerAsEntersWithPurposeForEffect(chooser, source uuid.UUID, question string, among []uuid.UUID, purpose ControlPurpose) uuid.UUID {
 	eligible := g.eligibleChosenPlayersLocked(among)
 	if len(eligible) == 0 {
 		return uuid.Nil
@@ -218,6 +231,7 @@ func (g *Game) QueueChoosePlayerAsEntersForEffect(chooser, source uuid.UUID, que
 		Source:   source,
 		Question: question,
 		Options:  g.seatChoiceOptionsLocked(eligible),
+		Purpose:  purpose,
 		ThenKey:  choosePlayerAsEntersThen,
 		Carry:    []uuid.UUID{source},
 	})

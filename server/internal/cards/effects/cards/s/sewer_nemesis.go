@@ -36,7 +36,7 @@ func init() {
 		OracleID:     "c7f1a49a-cc22-432f-bf3e-50ba61982b87",
 		Name:         "Sewer Nemesis",
 		Completeness: effects.CompletenessFull,
-		AsEnters:     effects.ChoosePlayerAsEnters("Sewer Nemesis", effects.Players),
+		AsEnters:     effects.ChoosePlayerAsEntersFor("Sewer Nemesis", effects.Players, game.ControlForHarm),
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of cards in the chosen player's graveyard.",
 			Layer:    game.Layer7PT,

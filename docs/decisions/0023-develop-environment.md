@@ -4,6 +4,7 @@
 **Revised:** 2026-09-09 · §2 replaced · Branch `chore/dev-env-second-vm`
 **Revised:** 2026-09-16 · §4 and Consequences corrected (nightly e2e
 runs locally; both follow-ups dropped) · Branch `docs/adr-0023-nightly-e2e`
+**Revised:** 2026-12-23 · §1, promotions may come from `promote/<date>` (#7517)
 **Amended by:** [ADR 0075](0075-table-settings-and-host-controls.md) (2026-09-19,
 S35). Spawning is no longer dev-only. A PRODUCTION table may opt in to it
 through the visible `allow_spawn` table setting, and then the host or the admin
@@ -40,6 +41,15 @@ tractable for one person.
 Feature branches PR into `develop`. `develop` deploys to
 `cmd-dev.labxp.io` on every push. Promotion to production is a PR
 from `develop` to `main`, which deploys to `cmd.labxp.io`.
+
+*Revised 2026-12-23 (#7517).* The PR's head may instead be a
+`promote/<date>` branch cut from a green `develop` commit. With `develop`
+as the head, each merge into it restarted the promotion's checks, about
+four times an hour at the worst, and the promotion never finished (#6888).
+`promotion-guard` accepts a `promote/*` head only if `develop` already
+has that commit, so the branch cannot carry anything `develop` did not
+review. The merge is still a merge commit, so `develop`'s commits stay
+ancestors of `main`.
 
 `main` remains exactly what it is today, so nothing about the
 production path changes shape. The alternative — trunk-based with

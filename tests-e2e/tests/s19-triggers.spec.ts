@@ -3,6 +3,7 @@ import { L } from "../../client/src/lib/labels";
 import { CARDS, MULLDRIFTER_ON_STACK } from "./s19-deck-fixture";
 import {
   adminMoveByName,
+  giveUntappedLands,
   findCardInPlayerGraveyard,
   findCardInPlayerHand,
   findCardOnBattlefield,
@@ -721,6 +722,8 @@ test.describe("S19 ETB triggers", () => {
       (v) => findCardOnBattlefield(v, CARDS.SmotheringTithe) !== null,
       "Smothering Tithe on battlefield",
     );
+
+    await giveUntappedLands(admin, caster.playerID, 2);
 
     // Caster draws one card → trigger on the stack (mandatory, no
     // prompt yet — the question comes at resolution).

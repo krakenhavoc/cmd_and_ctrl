@@ -4,6 +4,7 @@ import (
 	"math"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -146,10 +147,24 @@ type TriggerTraits struct {
 	ReadsCounters bool
 	Draws         bool
 	Discards      bool
-	LandFromHand  bool
-	Filters       bool
-	GainsLife     int
-	LosesLife     int
+	// DiscardsHand is a discard of its controller's whole hand: "discard
+	// your hand" (Manabond, Ox of Agonas, Smellerbee), "discard all the
+	// cards in your hand" (Book Devourer), "each player discards their
+	// hand" (Sire of Insanity). A card drawn before it is discarded with
+	// the rest, and a discard of one chosen card before it takes a card
+	// that was going anyway (#7453). A discard that counts what it
+	// discarded ("for each card discarded this way", Malfegor) is not
+	// one: a draw first is a bigger count. Nor is one that draws "that
+	// many" back (Book Devourer, Forgotten Creation). RefillsHand is
+	// such a refill ("draw that many cards", Mindmoil's "put your hand
+	// on the bottom … then draw that many"): a hand discarded before it
+	// is refilled just the same, so it keeps its place.
+	DiscardsHand bool
+	RefillsHand  bool
+	LandFromHand bool
+	Filters      bool
+	GainsLife    int
+	LosesLife    int
 	// LosesLifeShare is the denominator of a share of its controller's
 	// life total the trigger takes, "each player loses a third of their
 	// life, rounded up" (3), "you lose half your life, rounded up" (2),
@@ -238,6 +253,15 @@ type TriggerTraits struct {
 	MakesEnergy  bool
 	SpendsEnergy bool
 	CountsEnergy bool
+	// MakesHitCounter is a trigger that exiles a card with a hit counter on
+	// it or puts one there (Mari, the Killing Quill's "exile it with a hit
+	// counter on it", Etrata, the Silencer), and SpendsHitCounter one that
+	// removes a hit counter from a card in exile (the ability Mari gives her
+	// Assassins, Mercenaries and Rogues: "you may remove a hit counter from a
+	// card that player owns in exile. If you do, draw a card and create two
+	// Treasure tokens"), #7474.
+	MakesHitCounter  bool
+	SpendsHitCounter bool
 	// ReadsPowerAtLeast is a pump of "each creature you control with
 	// power N or greater" (#7044, Goreclaw, Terror of Qal Sisma): a
 	// counter or a pump first can bring another creature into it. It is
@@ -498,6 +522,19 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if kind, ok := pumpedKind(text); ok && !t.CountsBoard {
 		t.CountsBoard, t.CountsCreatures, t.CountsSubtype = true, true, kind
 	}
+	// #7454: a team grant of a keyword until end of turn, "attacking
+	// creatures you control gain flying" (Thunderhawk Gunship), is given
+	// to the creatures there as it resolves (CR 611.2c), like a team
+	// pump.
+	// The printed text is read first, then the label alone: the two
+	// joined make no clause.
+	kind, ok := teamGrantKind(strings.ToLower(withoutQuotedAbilities(triggerEffectText(item.AbilityText))))
+	if !ok {
+		kind, ok = teamGrantKind(strings.ToLower(item.Label))
+	}
+	if ok && !t.CountsBoard {
+		t.CountsBoard, t.CountsCreatures, t.CountsSubtype = true, true, kind
+	}
 	if i := strings.Index(text, "create"); i >= 0 && t.MakesTokens {
 		t.Creates = text[i:]
 	}
@@ -543,6 +580,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("discard") && !has("opponent discards") && !has("player discards") && !has("each opponent") {
 		t.Discards = true
 	}
+	if (has("discard your hand") || has("discard all the cards in your hand") || has("discard all cards in your hand") ||
+		has("each player discards their hand")) && !has("discarded this way") && !has("that many") {
+		t.DiscardsHand = true
+	}
+	t.RefillsHand = has("draw that many") || has("draws that many")
 	if has("land", "from your hand") {
 		t.LandFromHand = true
 	}
@@ -702,6 +744,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ExilesDyingCard = dyingCardExile.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText))) ||
 		has("— exile the creature and")
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
+	t.SpendsHitCounter = has("remove a hit counter")
+	// Ravenloft Adventurer's "for each card they own in exile with a hit
+	// counter on it" counts them, and makes none.
+	t.MakesHitCounter = !t.SpendsHitCounter && (has("exile it with a hit counter") || has("put a hit counter on"))
 	t.Source = item.SourceCardID
 	t.BoostsSelf, t.ReadsOwnPower = ownPowerSites(item, pu)
 	// Evolve puts its counter on its own source, the evolving creature
@@ -784,7 +830,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
 		has("total power") || has("power among") || has("with power"))
 	t.CountsAttacking = t.CountsCreatures && (has("each attacking creature") || has("each other attacking creature") ||
-		has("number of attacking creatures you control")) && !has("each creature you control") &&
+		has("number of attacking creatures you control") || has("attacking creatures you control gain ")) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
@@ -1733,6 +1779,72 @@ func pumpedKind(text string) (kind string, ok bool) {
 	return "", false
 }
 
+// teamGrantKind reads a team grant of an ability, "creatures you
+// control gain trample", "other creatures you control gain double
+// strike", "attacking creatures you control gain flying", as "" (every
+// creature), and "Warrior creatures you control gain menace" or "other
+// Villains you control gain flying" as the type ("warrior", "villain"),
+// #7454. ok is false for a text with no such grant, a grant to targets
+// chosen as it goes on the stack ("one or two target Klingons … you
+// control gain"), and one narrowed by a quality a new token rarely has
+// ("legendary creatures", "attacking modified creatures").
+func teamGrantKind(text string) (kind string, ok bool) {
+	for _, verb := range []string{" you control gain ", " you control each gain "} {
+		i := strings.Index(text, verb)
+		if i < 0 {
+			continue
+		}
+		head := text[:i]
+		if strings.Contains(afterLastOf(head, ".;:—"), "target") {
+			return "", false
+		}
+		words := strings.Fields(afterLastOf(head, ".;:—,"))
+		if len(words) == 0 {
+			return "", false
+		}
+		last, prev := words[len(words)-1], ""
+		if len(words) > 1 {
+			prev = words[len(words)-2]
+		}
+		if last == "creatures" {
+			switch prev {
+			case "", "other", "attacking", "all", "have", "and", "then":
+				return "", true
+			case "legendary", "modified", "tapped", "untapped", "nontoken", "token", "your":
+				return "", false
+			}
+			return prev, true
+		}
+		switch last {
+		case "artifacts", "lands", "enchantments", "permanents", "tokens", "planeswalkers", "you":
+			return "", false
+		}
+		switch {
+		case last == "allies":
+			return "ally", true
+		case strings.HasSuffix(last, "ves"): // elves, wolves
+			return strings.TrimSuffix(last, "ves") + "f", true
+		case strings.HasSuffix(last, "oes"): // heroes
+			return strings.TrimSuffix(last, "es"), true
+		case strings.HasSuffix(last, "s"):
+			return strings.TrimSuffix(last, "s"), true
+		}
+		return "", false
+	}
+	return "", false
+}
+
+// afterLastOf is s after the last rune of s found in chars, or all of
+// s when there is none.
+func afterLastOf(s, chars string) string {
+	j := strings.LastIndexAny(s, chars)
+	if j < 0 {
+		return s
+	}
+	_, n := utf8.DecodeRuneInString(s[j:])
+	return s[j+n:]
+}
+
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
 // counts, "vampire" (#6766), or "" when it counts every creature.
 func countedSubtype(text string) string {
@@ -1860,7 +1972,24 @@ var triggerOrderRules = []triggerOrderRule{
 		return b2f(a.Proliferates && !a.DoublesCounters && b.DoublesCounters)
 	}},
 	{"draws before discards", func(a, b TriggerTraits, _ int) float64 {
+		if a.DiscardsHand || b.DiscardsHand {
+			// #7453: April O'Neil's cards would go with the rest of the
+			// hand Manabond discards, and Smellerbee's new cards are what
+			// Wolf of Devil's Breach would discard after it.
+			return 0
+		}
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
+	}},
+	{"your hand discarded before you draw", func(a, b TriggerTraits, _ int) float64 {
+		// #7453: Manabond's "discard your hand" before April O'Neil's
+		// draw (seed 880507, turn 11), and before a loot's draw.
+		return b2f(a.DiscardsHand && b.Draws && !b.DiscardsHand && !b.RefillsHand)
+	}},
+	{"a chosen discard before your hand is discarded", func(a, b TriggerTraits, _ int) float64 {
+		// #7453: Wolf of Devil's Breach discards one of the cards
+		// Smellerbee's "discard your hand" takes anyway (seed 880305,
+		// turn 6). A loot draws first, so it waits for the hand to go.
+		return b2f(a.Discards && !a.Draws && !a.DiscardsHand && b.DiscardsHand)
 	}},
 	{"scry before draws", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Filters && b.Draws && !a.Draws)
@@ -2003,6 +2132,15 @@ var triggerOrderRules = []triggerOrderRule{
 		// gets is there when the Racer pays. A spender that also makes
 		// (Blaster Hulk) would add to the count, so it keeps its place.
 		return b2f(a.CountsEnergy && !a.SpendsEnergy && b.SpendsEnergy && !b.MakesEnergy && !b.CountsEnergy)
+	}},
+	{"a hit counter before what removes one", func(a, b TriggerTraits, _ int) float64 {
+		// #7474: Mari, the Killing Quill's "exile it with a hit counter on
+		// it" before the "remove a hit counter from a card that player owns
+		// in exile" her Rogues get, from the same combat damage step (seed
+		// 7525301, turn 17). The removal is a "may", and each exile only
+		// adds a card it can take its counter from; exiled first, the
+		// opponent's own blocker pays for the card and two Treasures.
+		return b2f(a.MakesHitCounter && b.SpendsHitCounter)
 	}},
 	{"a face-down creature before what turns one face up", func(a, b TriggerTraits, _ int) float64 {
 		// #7067: Curator Beastie's manifest dread before Ugin's

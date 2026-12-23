@@ -1,10 +1,16 @@
 name: cmd_and_ctrl promotion guard
 
-permissions: {}
+permissions:
+  contents: read
 
 # main is the release branch (ADR 0023). Exactly two things may merge
-# into it: a develop -> main promotion, and a hotfix/* branch. This check
-# is required by the "main: require CI" ruleset and fails everything else.
+# into it: a promotion, and a hotfix/* branch. This check is required by
+# the "main: require CI" ruleset and fails everything else.
+#
+# A promotion's head is develop, or promote/<date>: a branch cut from a
+# develop commit, which stays put while develop moves, so merges into
+# develop don't restart the promotion's checks (#7517). A promote/* branch
+# holds nothing of its own, so its head must be a commit develop already has.
 #
 # It exists because the written rule was not enough. After the S32
 # promotion (#288) every one of the next ~100 PRs targeted main -- it is
@@ -29,8 +35,10 @@ jobs:
     # Runs for fork PRs too, so keep it off the self-hosted runners.
     runs-on: ubuntu-latest
     steps:
-      - name: Head must be develop or hotfix/*
+      - name: Head must be develop, promote/* or hotfix/*
         env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPO: ${{ github.repository }}
@@ -44,6 +52,20 @@ jobs:
           case "${HEAD_REF}" in
             develop|hotfix/*)
               echo "OK: ${HEAD_REF} -> main"
+              ;;
+            promote/*)
+              # "behind" or "identical": every commit of the head is on
+              # develop. Anything else, a failed call included, is refused.
+              status=$(gh api "repos/${BASE_REPO}/compare/develop...${HEAD_SHA}" --jq .status) || status="unknown"
+              case "${status}" in
+                behind|identical)
+                  echo "OK: ${HEAD_REF} (${HEAD_SHA}) is on develop -> main"
+                  ;;
+                *)
+                  echo "::error::${HEAD_REF} (${HEAD_SHA}) is not a commit of develop (compare: ${status}). Cut promote/* branches from develop and add nothing to them. If the comparison itself failed, re-run this check. See docs/environments.md."
+                  exit 1
+                  ;;
+              esac
               ;;
             *)
               echo "::error::${HEAD_REF} cannot merge into main. Feature branches target develop: gh pr edit ${PR_NUMBER} --base develop. Production fixes that cannot wait for a promotion go on a hotfix/* branch. See docs/environments.md."

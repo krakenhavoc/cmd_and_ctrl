@@ -35,7 +35,9 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// data50: the sacrifice buys the target back, which the bot
+			// prices against what it gives up (Purpose.SacrificePayoff).
+			effects.WithSacrificePayoff(effects.Targeting(
 				effects.AtYourEndStep(name+" — choose a permanent card in your graveyard; you may sacrifice a permanent sharing a card type with it to return it",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -54,6 +56,7 @@ func init() {
 							share, false, spiritSistersCallReturn)
 					}),
 				effects.TargetCardInGraveyard("target permanent card in your graveyard", effects.YouOwn(), effects.Permanent())),
+				game.SacrificePayoff{ReturnsTarget: true}),
 		},
 	})
 }
