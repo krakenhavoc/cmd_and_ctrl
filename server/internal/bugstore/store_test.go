@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 const testBaseURL = "https://cmd.example.test"
@@ -203,12 +205,23 @@ func TestPinReplayIsASnapshot(t *testing.T) {
 }
 
 func TestPinReplayKeepsTailWhenOversized(t *testing.T) {
+	for _, form := range []string{"plain", "compressed"} {
+		t.Run(form, func(t *testing.T) { testPinReplayKeepsTail(t, form == "compressed") })
+	}
+}
+
+func testPinReplayKeepsTail(t *testing.T, compressed bool) {
 	s := newTestStore(t)
 	src := filepath.Join(t.TempDir(), "big.jsonl")
 	// One line just over the cap, then a short distinctive tail.
 	head := strings.Repeat("x", MaxReplayPinBytes) + "\n"
 	if err := os.WriteFile(src, []byte(head+"{\"seq\":999}\n"), 0o600); err != nil {
 		t.Fatalf("write src: %v", err)
+	}
+	if compressed {
+		if _, _, err := replayfile.Compress(src, func(swap func() error) error { return swap() }); err != nil {
+			t.Fatal(err)
+		}
 	}
 	r, _ := s.NewReport()
 	pin, err := r.PinReplay(src)

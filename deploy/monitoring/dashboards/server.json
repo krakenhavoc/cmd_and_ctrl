@@ -1091,7 +1091,7 @@
     {
       "type": "timeseries",
       "title": "Bytes sent per second, by type",
-      "description": "cmdctrl_ws_sent_bytes_total (ADR 0205): the bytes of every frame queued to a client, as marshalled. A frame shared by many connections counts once for each. Uncompressed: no transport compression is on.",
+      "description": "cmdctrl_ws_sent_bytes_total (ADR 0205): the bytes of every frame queued to a client, as marshalled. A frame shared by many connections counts once for each. \"On the wire\" is cmdctrl_ws_wire_bytes_total, the same frames after compression; it is counted only while CMDCTRL_WS_DEFLATE is on.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1105,6 +1105,18 @@
           },
           "expr": "sum by (type) (rate(cmdctrl_ws_sent_bytes_total{env=\"$env\"}[$__rate_interval])) > 0",
           "legendFormat": "{{type}}",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(cmdctrl_ws_wire_bytes_total{env=\"$env\"}[$__rate_interval])) > 0",
+          "legendFormat": "on the wire",
           "range": true,
           "instant": false,
           "editorMode": "code"

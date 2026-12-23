@@ -37,6 +37,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -46,6 +47,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 const (
@@ -388,22 +391,23 @@ func (r *Report) PinReplay(srcPath string) (*ReplayPin, error) {
 	if srcPath == "" {
 		return nil, ErrNotFound
 	}
-	src, err := os.Open(srcPath) //nolint:gosec // path comes from ws.Room, not the client
+	src, err := replayfile.Open(srcPath) // path comes from ws.Room, not the client
 	if err != nil {
-		if os.IsNotExist(err) {
+		if errors.Is(err, fs.ErrNotExist) {
 			return nil, ErrNotFound
 		}
 		return nil, fmt.Errorf("bugstore: open replay: %w", err)
 	}
 	defer func() { _ = src.Close() }()
 
-	info, err := src.Stat()
-	if err != nil {
-		return nil, fmt.Errorf("bugstore: stat replay: %w", err)
-	}
 	pin := &ReplayPin{}
-	if info.Size() > MaxReplayPinBytes {
-		if _, err := src.Seek(info.Size()-MaxReplayPinBytes, io.SeekStart); err != nil {
+	if skip := src.Size - MaxReplayPinBytes; skip > 0 {
+		if plain := src.Plain(); plain != nil {
+			_, err = plain.Seek(skip, io.SeekStart)
+		} else {
+			_, err = io.CopyN(io.Discard, src, skip)
+		}
+		if err != nil {
 			return nil, fmt.Errorf("bugstore: seek replay tail: %w", err)
 		}
 		pin.Truncated = true

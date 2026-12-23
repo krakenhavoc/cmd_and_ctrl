@@ -117,14 +117,22 @@ func TestCombatFogStillMatchesCombat(t *testing.T) {
 		givePriority(b.g, b.seat)
 		b.want(t, false, true, false, false)
 	})
-	// #7229's question is left alone: an opponent's item in declare
-	// attackers while you are attacked keeps the combat's prevent match.
+	// #7229 (the owner's decision of 2026-12-22): before blocks the combat
+	// matches no prevent, whatever is on the stack. The Murder threatens
+	// your creature, so it still matches the relic through the stack
+	// reading; a fog answers no Murder (#7251), so it waits for declare
+	// blockers as it does with the stack empty.
 	t.Run("declare attackers, an attacker at you, an opponent's Murder on your creature", func(t *testing.T) {
 		b := newFogBoard(t, 1)
 		a := battlefieldCard(b.g, b.active, creature("Attacker", "{2}{G}", 3, 3))
 		b.attack(t, a, b.seat.ID)
 		pushSpellAW(b.g, b.active, game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder},
 			game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+		givePriority(b.g, b.seat)
+		b.want(t, false, true, false, true)
+
+		// Nothing is lost: the same fogs match once blockers are declared.
+		b.toBlockers(t, nil, b.seat)
 		givePriority(b.g, b.seat)
 		b.want(t, true, true, true, true)
 	})

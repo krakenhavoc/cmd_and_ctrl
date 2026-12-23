@@ -22,7 +22,7 @@ func init() {
 		Name:         "Tendrils of Corruption",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, NeedsLandTypes: "Swamp"},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				x := tendrilsSwamps(ctx)

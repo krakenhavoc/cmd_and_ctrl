@@ -5321,6 +5321,8 @@ export interface PurposeView {
   // ADR 0136 §2: how many of `lands` enter untapped (Harrow 2, Nature's
   // Lore 1). Never more than `lands`; absent when they enter tapped.
   lands_untapped?: number;
+  // #6767: the N of "untap up to N lands" (Frantic Search 3).
+  refunds_lands?: number;
   tutors?: number;
   self_mill_tutor?: number;
   tokens?: number;
@@ -5356,6 +5358,9 @@ export interface PurposeView {
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact";
+  // #7442: the spell does nothing unless its controller controls a land
+  // with one of these land types, space separated (Corrupt "Swamp").
+  needs_land_types?: string;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered

@@ -63,7 +63,7 @@ func (st *state) proliferateGain() float64 {
 				}
 			}
 			if c.Counters["loyalty"] > 0 {
-				v += st.w.Loyalty
+				v += st.w.loyaltyChange(c, 1)
 			}
 			continue
 		}

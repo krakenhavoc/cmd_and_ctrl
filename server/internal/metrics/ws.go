@@ -123,13 +123,20 @@ var (
 	// wsSentBytes is ADR 0205's bytes-out series (delivery step 1,
 	// #4200): the length of every frame counted out by wsFrames, as the
 	// hub marshalled it. It is counted at the queue, so a frame shared
-	// by many connections counts once for each. There is no transport
-	// compression today, so this is what goes on the wire; it counts the
-	// uncompressed size, and a compressed one is ADR 0205 step 2's to add.
+	// by many connections counts once for each. It is the uncompressed
+	// size; wsWireBytes is what went on the wire.
 	wsSentBytes = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "cmdctrl_ws_sent_bytes_total",
 		Help: "Bytes of WebSocket frames queued to a client, by protocol frame type: the frame as marshalled, before any transport compression.",
 	}, []string{"type"})
+
+	// wsWireBytes is the compressed side of wsSentBytes (ADR 0205
+	// delivery step 2, #7512). It has no type label: the socket sees
+	// bytes, not frames.
+	wsWireBytes = prometheus.NewCounter(prometheus.CounterOpts{
+		Name: "cmdctrl_ws_wire_bytes_total",
+		Help: "Bytes written to WebSocket connections after any compression, frame headers, control frames and handshakes included. Counted only while CMDCTRL_WS_DEFLATE is on; off, frames go out as cmdctrl_ws_sent_bytes_total counts them.",
+	})
 
 	wsBroadcast = prometheus.NewHistogram(prometheus.HistogramOpts{
 		Name: "cmdctrl_ws_broadcast_seconds",
@@ -193,6 +200,9 @@ func WSSentBytes(kind string, n int) {
 	}
 	wsSentBytes.WithLabelValues(kind).Add(float64(n))
 }
+
+// WSWireBytes counts n bytes written to a WebSocket connection.
+func WSWireBytes(n int) { wsWireBytes.Add(float64(n)) }
 
 // WSBroadcast observes one snapshot broadcast's duration.
 func WSBroadcast(d time.Duration) { wsBroadcast.Observe(d.Seconds()) }
