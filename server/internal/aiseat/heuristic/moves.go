@@ -740,6 +740,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.cfg.IdleKeywordGrants && len(cp.Targets) == 0 && st.idleKeywordGrant(src, row, p.cfg.RemovalConfidence) {
 				return valueInResponse, "combat keyword: no combat left this turn"
 			}
+			// #7573: a power pump or an evasion grant after the turn's
+			// combat, or a combat grant with no creature in combat
+			// (idle_combat_rows.go).
+			if p.cfg.IdleCombatRows && len(cp.Targets) == 0 {
+				if st.idleAfterCombatGrant(src, row) {
+					return valueInResponse, "combat grant: the turn's combat is over"
+				}
+				if st.idleNoCombatRow(src, row) {
+					return valueInResponse, "combat grant: no creature is in combat"
+				}
+			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
 			// (landfall.go). Its declared lands are read nowhere else.
