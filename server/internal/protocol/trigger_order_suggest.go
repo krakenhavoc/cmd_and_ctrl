@@ -253,6 +253,15 @@ type TriggerTraits struct {
 	MakesEnergy  bool
 	SpendsEnergy bool
 	CountsEnergy bool
+	// MakesHitCounter is a trigger that exiles a card with a hit counter on
+	// it or puts one there (Mari, the Killing Quill's "exile it with a hit
+	// counter on it", Etrata, the Silencer), and SpendsHitCounter one that
+	// removes a hit counter from a card in exile (the ability Mari gives her
+	// Assassins, Mercenaries and Rogues: "you may remove a hit counter from a
+	// card that player owns in exile. If you do, draw a card and create two
+	// Treasure tokens"), #7474.
+	MakesHitCounter  bool
+	SpendsHitCounter bool
 	// ReadsPowerAtLeast is a pump of "each creature you control with
 	// power N or greater" (#7044, Goreclaw, Terror of Qal Sisma): a
 	// counter or a pump first can bring another creature into it. It is
@@ -735,6 +744,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ExilesDyingCard = dyingCardExile.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText))) ||
 		has("— exile the creature and")
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
+	t.SpendsHitCounter = has("remove a hit counter")
+	// Ravenloft Adventurer's "for each card they own in exile with a hit
+	// counter on it" counts them, and makes none.
+	t.MakesHitCounter = !t.SpendsHitCounter && (has("exile it with a hit counter") || has("put a hit counter on"))
 	t.Source = item.SourceCardID
 	t.BoostsSelf, t.ReadsOwnPower = ownPowerSites(item, pu)
 	// Evolve puts its counter on its own source, the evolving creature
@@ -2119,6 +2132,15 @@ var triggerOrderRules = []triggerOrderRule{
 		// gets is there when the Racer pays. A spender that also makes
 		// (Blaster Hulk) would add to the count, so it keeps its place.
 		return b2f(a.CountsEnergy && !a.SpendsEnergy && b.SpendsEnergy && !b.MakesEnergy && !b.CountsEnergy)
+	}},
+	{"a hit counter before what removes one", func(a, b TriggerTraits, _ int) float64 {
+		// #7474: Mari, the Killing Quill's "exile it with a hit counter on
+		// it" before the "remove a hit counter from a card that player owns
+		// in exile" her Rogues get, from the same combat damage step (seed
+		// 7525301, turn 17). The removal is a "may", and each exile only
+		// adds a card it can take its counter from; exiled first, the
+		// opponent's own blocker pays for the card and two Treasures.
+		return b2f(a.MakesHitCounter && b.SpendsHitCounter)
 	}},
 	{"a face-down creature before what turns one face up", func(a, b TriggerTraits, _ int) float64 {
 		// #7067: Curator Beastie's manifest dread before Ugin's

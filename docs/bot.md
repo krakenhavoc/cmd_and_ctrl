@@ -2461,7 +2461,10 @@ trigger gives ("you get {E}{E}", Satya, Aetherflux Genius) goes before a
 trigger that pays energy ("you may pay {E}{E}", Filigree Racer,
 Aetherstorm Roc) or counts it ("the amount of {E} you have", Razorfield
 Ripper); a delayed payment the trigger sets up is not read as its own
-(#6942). An untap
+(#6942). An exile with a hit counter (Mari, the Killing Quill's, Etrata,
+the Silencer's) goes before a trigger that removes one ("you may remove a
+hit counter from a card that player owns in exile"), so the removal can
+take a card that died in the same step (#7474). An untap
 (Amulet of Vigor's "untap it") resolves before a bounce land's "return a
 land you control to its owner's hand", so the land can be tapped for mana
 before the return (#6962). A pump until end of turn ("it gets +2/+2")
