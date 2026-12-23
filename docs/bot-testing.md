@@ -15046,6 +15046,22 @@ The two judged positions were frozen without the declaration, so they
 stay known misses; `TestLilianaUltimateStripsWideBoards` is their shape.
 Close #7399 when a later round re-captures a Liliana window that passes.
 
+**The re-capture (bot19).** 64 all-heuristic games on this branch with
+atraxa-superfriends at four tables (seeds 7399000–7399015, 7399100–,
+7399200– and 7399300–, `--rotate --lockstep --block-grace 0
+--decision-log`, the same dump) offered the −9 twice, and the bot took it
+both times. `judged-acdca82c-2427-s0` (seed 7399008, round 12,
+atraxa-superfriends against mardu-vampires and m3c-eldrazi-incursion) is
+the window #7399 describes: Liliana on 9, the bot on 45 life beside
+Atraxa, heuristic1 with ten creatures (Yahenni 17/17, Edgar Markov 9/9)
+and heuristic3 with two and a Thran Dynamo. The −9 is accepted (a land
+drop first is harmless) and the +1, the −4 and the pass are rejected,
+tagged `agree`: the pin takes the −9 too, because it reads the same
+declaration. With the row's declaration removed, as develop sends it,
+today's heuristic and the pin both make the +1's Zombie there. The other
+offer was a game against one opponent with a lethal Tezzeret line beside
+it, and is not in the suite.
+
 **Measured.** Head to head against `heuristic-keeponeflat` on two tables
 with Liliana, Dreadhorde General (atraxa-superfriends, mardu-vampires,
 selesnya-tokens, m3c-eldrazi-incursion; atraxa-superfriends,
