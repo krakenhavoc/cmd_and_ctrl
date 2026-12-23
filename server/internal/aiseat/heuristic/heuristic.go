@@ -4577,6 +4577,14 @@ type Config struct {
 	// (fuel.go, #7204). Off (the baseline and the arena's
 	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
 	FuelReadsAltCosts bool
+	// OpponentTopWorst charges an ordered placement on top of an
+	// opponent's library (Portent) for the card it leaves on top, a tenth
+	// of what that card is worth to its owner (opp_library_top.go, #3615
+	// judged38): every order tied at zero and "leave the order alone"
+	// left Flaming Tyrannosaurus on top over a Mountain. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-opptopflat`.
+	OpponentTopWorst bool
 	// CounterPickReadsSummary reads #7098's undeclared +1/+1 counter pick
 	// from a trigger summary that names the counter without "put"
 	// (Heliod, Sun-Crowned's "— a +1/+1 counter on target creature or
@@ -5825,6 +5833,8 @@ func DefaultConfig() Config {
 		PriceGraveyardToHand: true,
 		// #7204: a held card's fuel price reads its alternative costs.
 		FuelReadsAltCosts: true,
+		// judged38: an opponent's library top is its weakest card.
+		OpponentTopWorst: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
 		// #3615 judged31: a counter pick named by its trigger summary.
@@ -6531,6 +6541,7 @@ func BaselineConfig() Config {
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
+	c.OpponentTopWorst = false
 	c.CounterPickReadsSummary = false
 	c.PriceBecomeCopyPicks = false
 	c.PriceManaValueAnimate = false

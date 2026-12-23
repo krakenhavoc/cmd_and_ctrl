@@ -627,6 +627,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				} else {
 					v += 0.1 * st.cardValue(p.cfg, c)
 				}
+			} else if c != nil && p.cfg.OpponentTopWorst {
+				// judged38: an opponent's next draw is their weakest
+				// card (opp_library_top.go).
+				v -= 0.1 * st.opponentTopCost(p.cfg, c)
 			}
 		}
 		for _, id := range cp.Bottom {
