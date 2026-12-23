@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -52,6 +54,12 @@ import (
 // asks WHICH instance changes -- one option per slot, labelled with the
 // clause it answers -- and the choice is the controller's, as the
 // 2020-08-07 ruling has it. See game.finishPinnedRetargetLocked.
+//
+// #7416: the row declares its slot a redirect and `protect`. Moving an
+// opponent's spell or ability off you or yours onto Spellskite protects
+// it; smart auto-pass reads the redirect by the item it picks, so the row
+// stops you only under an opponent's item that targets you or yours, not
+// under every item on the stack.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e0aa6ce0-ca31-433b-ac6c-32b8675cdb71",
@@ -60,6 +68,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U/P}: Change a target of target spell or ability to this creature.",
 			Cost:    effects.ManaCost("{U/P}"),
+			Purpose: game.Purpose{Answers: game.AnswerProtect, Targets: game.ForTargets(effects.RedirectsTarget(0))},
 			Targets: effects.TargetSpellOrAbility("target spell or ability"),
 			Effect:  effects.ChangeATargetToThisCreature("Spellskite — choose the target to change to Spellskite", false),
 		}},

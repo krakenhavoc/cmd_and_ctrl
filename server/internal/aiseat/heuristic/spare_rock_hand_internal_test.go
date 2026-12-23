@@ -117,3 +117,26 @@ func TestARockIsSpareOnceTheHandIsCovered(t *testing.T) {
 		t.Errorf("d381aa57: Sphere not spare with seven sources and a three-drop")
 	}
 }
+
+// TestALesserRockInHandHoldsNoDraw pins #7412 (strength9): on the
+// precon M3C table (seed 560004, second seating, turn 8) the bot held
+// Dreamstone Hedron's "draw three cards" ({C}{C}{C}) for a castable
+// Commander's Sphere ({C}) beside nine other sources, and never cast the
+// Sphere. With Config.HandRockMatchesMana on, a rock that makes less mana
+// does not hold the draw; one that makes as much still comes first
+// (#7276's judged-d381aa57-1064-s1 and judged-48e4bed4-1210-s3 above).
+func TestALesserRockInHandHoldsNoDraw(t *testing.T) {
+	const hedronDraw = "Dreamstone Hedron: {3}, {T}, Sacrifice this artifact: Draw three cards."
+	in := loadStrengthPosition(t, "spare-rock-3bc6b83a-1342-s3")
+	if got := spareRockChose(t, in, DefaultConfig()); got != hedronDraw {
+		t.Errorf("chose %q, want the Hedron's draw", got)
+	}
+	if !rockSpare(t, in, DefaultConfig(), "Dreamstone Hedron") {
+		t.Errorf("Hedron not spare beside nine sources and a one-mana Sphere in hand")
+	}
+	off := DefaultConfig()
+	off.HandRockMatchesMana = false
+	if rockSpare(t, in, off, "Dreamstone Hedron") {
+		t.Errorf("switch off: Hedron spare, want it held for the castable Sphere as before")
+	}
+}

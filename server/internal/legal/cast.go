@@ -2234,7 +2234,7 @@ func (e *enumerator) castMoveEmitter(
 		// different modes are told apart (Prismari Command's [0,1] and
 		// [0,2] at the same two targets).
 		label += modesLabel(modeSpec, modes)
-		label += targetLabel(g, targets)
+		label += targetLabel(g, targets, e.seat)
 		targetsStack := targetsStackObject(g, targets)
 		answers := castAnswersOf(ownAnswers, modeSpec, modes, offer)
 		// #6677, #6678: the sources the policy would rather keep, kept
@@ -2292,11 +2292,14 @@ func (e *enumerator) castMoveEmitter(
 			// in the seat's fight, once blockers are declared.
 			// #7391: and "target creature can't be blocked" only at the
 			// seat's attacker, before blocks.
+			// #7416: and a redirect only when it moves an opponent's
+			// item off the seat or something of the seat's.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().handSizeVerdict(card.InstanceID,
 					e.answerWindow().combatTargetVerdict(targets, answers.Has(game.AnswerRemove),
 						e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
-							e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid))))),
+							e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
+								e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

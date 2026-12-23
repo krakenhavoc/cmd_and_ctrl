@@ -2286,6 +2286,8 @@ the first kind in 48 games, and passaudit13 11 of the second in 108.
   Every clause must be one it knows; otherwise the stop stays. So it stays
   for a modal spell, a copy, a granted or hidden ability, an Aura
   (Pacifism) and a card with no text installed.
+  A redirect (Spellskite, #7416) still answers such an item, since it moves
+  the goad onto something else.
 - *#7375.* An opponent's untargeted instant or sorcery whose chosen modes
   declare only `protect`, `survive`, `pump`, `combat_grant` and `value`
   can't reach you. `prevent` is left out (Comeuppance deals damage back).
@@ -3024,3 +3026,40 @@ opponent's ability), in an attack on you, under an opponent's Murder, at an
 opponent's end step and at your own beginning of combat; it fails
 without the change. `TestAnswersNowTargetedEvasionWithMoreKeepsItsVerdict`
 pins the pump case. Server-side only.
+
+### Amendment of 2026-12-23 (#7416): a redirect answers only an opponent's item that targets you or yours
+
+**Problem.** Spellskite's "{U/P}: Change a target of target spell or
+ability to this creature" declared nothing. Its move targets a stack
+item, so every reader classed it as a counter (`targets_stack`), and it
+stopped the seat under every spell and ability on the stack. pass19's
+audit (72 four-player games on six new tables, seeds 1910000 + 100·t + g)
+counted 242 idle stops held by it alone: under an opponent's untargeted
+Treasure, counter and draw triggers, on stacks of the seat's own items,
+and under the seat's own Spellskite activation, which the next move
+offered to retarget. Changing the targets of an item with no targets
+changes nothing (CR 115.7, and the card's 2020-08-07 ruling), and moving
+an opponent's spell off another opponent's permanent saves nothing of
+the seat's.
+
+**Decision.** Spellskite's row declares its slot a redirect
+(`RedirectsTarget(0)`) and `protect`. A cast or activation that carries a
+verdict and whose every target on the stack only redirects its pick
+(`slotOnlyRedirects`, #7373) is read by those picks, not as a counter
+(`redirectVerdict`): `answers_now` is true when one of them is an
+opponent's item that targets the seat, a permanent the seat controls, or
+a spell or ability the seat controls (`oppTargetsYours`, read with the
+stack) and no item of the seat's on the stack already targets it
+(`ownAims`: a second Spellskite activation at the spell the first is
+moving adds nothing), and false otherwise. #6523's own-trigger clause still applies on
+top of it, as #7373 narrowed it. A move with no verdict is unchanged: the
+redirect spells that declare `remove` (Deflecting Swat, Misdirection,
+Bolt Bend and the rest) keep today's windows by Q1.
+
+**Tests.** `answer_window_spellskite_redirect_test.go` (internal/legal):
+an opponent's Murder at your creature and Bolt at you (true), a Murder at
+another player's creature and an untargeted trigger (false), and your own
+Spellskite activation on top of an opponent's Murder (false at the
+activation and at the Murder). All five fail without the change.
+Server-side only; the smart-pass agreement fixture holds no such frame
+and is unchanged.

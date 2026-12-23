@@ -109,3 +109,17 @@ func TestSelfSacrificeIgnoresAHarmlessTarget(t *testing.T) {
 		})
 	}
 }
+
+// A redirect still answers a goad on your creature: it moves the goad
+// onto something else (#7416). Only the saving kinds ignore it.
+func TestSpellskiteStillRedirectsAGoadOffYourCreature(t *testing.T) {
+	withOracleTexts(t, map[string]string{oidTOP: "{3}, {T}: Goad target creature."})
+	g, me, opp, _, skite, bear := skiteBoard(t)
+	src := creature("Source", "{2}", 2, 2)
+	src.OracleID = oidTOP
+	id := battlefieldCard(g, opp, src)
+	goad := pushAbilityAW(g, opp, id, game.StackItemActivated, "goad target creature", nil, targetCard(bear))
+	if got := skiteVerdict(t, g, me, skite, goad); got != "true" {
+		t.Errorf("Spellskite at an opponent's goad on your creature: answers_now %s, want true", got)
+	}
+}

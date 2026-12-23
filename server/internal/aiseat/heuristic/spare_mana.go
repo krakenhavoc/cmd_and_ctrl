@@ -59,7 +59,7 @@ func (p *Policy) spareManaSource(st *state, c *protocol.CardView, paid []string)
 	// #7276: the hand's two dearest cards, and a mana rock still to
 	// cast, want the rock too (spare_rock_hand.go).
 	if p.cfg.SpareRockHandNeed {
-		if st.castableManaRockInHand() {
+		if p.castableManaRockInHand(st, c) {
 			return false
 		}
 		want = max(want, p.spareRockHandWant(st))

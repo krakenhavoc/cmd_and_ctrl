@@ -1191,6 +1191,12 @@ type PendingChoiceView struct {
 	// where the chooser cannot see it, but a spell is public from the
 	// moment it is cast (CR 601.2a).
 	ModeSpellName string `json:"mode_spell_name,omitempty"`
+	// TargetModeLabel is, on a modal trigger's pick_target, the oracle
+	// bullet of the chosen mode the target is for (#7256). `reason` is
+	// only the clause ("target permanent an opponent controls"), which
+	// does not say what happens to the pick. Absent for an ability with
+	// no modes and for a pick that is not a trigger's target.
+	TargetModeLabel string `json:"target_mode_label,omitempty"`
 	// DoubledBy / DoubledByName identify the public permanent that
 	// caused this additional trigger (CR 603.2d). They are
 	// present only on trigger_prompt and pick_target choices.
@@ -13158,6 +13164,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			pt.Harmful = c.PickTargetHarmful
 			pt.Beneficial = c.PickTargetBeneficial
 			v.PickTarget = pt
+			v.TargetModeLabel = game.PickTargetModeLabelForEffect(c)
 		}
 		if c.Kind == game.PendingChoiceRetarget && c.RetargetItem != uuid.Nil {
 			v.RetargetItem = c.RetargetItem.String()
