@@ -538,7 +538,9 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant},
+			// #7434: and a pump or a combat grant waits too, since the same
+			// step gives the seat priority again once its trigger resolves.
+		}, 0},
 		{"your attack, with your own trigger aimed at your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
@@ -555,7 +557,9 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Trigger Source — whenever a creature attacks you", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+			// #7434: the opponent's attack is still there once the seat's
+			// own trigger resolves, so every kind waits for that window.
+		}, 0},
 		{"your attack, with your own trigger over an opponent's", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)

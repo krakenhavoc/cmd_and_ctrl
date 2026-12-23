@@ -3141,8 +3141,10 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 							Interacts: manaMoveInteracts(g, e.seat, source, zone, ab),
 							// #4734: a declared or read sacrifice outlet,
 							// matched to the window.
-							AnswersNow: e.answerWindow().verdict(manaAnswersOf(ab), false,
-								selfSacrificed(source, zone, ab.SacrificeCost)),
+							// #7434: and under the seat's own trigger
+							// that threatens nothing of its own, false.
+							AnswersNow: e.answerWindow().ownTopQuiet(e.answerWindow().verdict(manaAnswersOf(ab), false,
+								selfSacrificed(source, zone, ab.SacrificeCost))),
 							Params: mustJSON(manaParams{
 								CardID:            source.InstanceID.String(),
 								AbilityIndex:      idx,

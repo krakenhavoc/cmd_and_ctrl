@@ -249,6 +249,12 @@ type answerWindow struct {
 	// (#7373): a redirect aimed at it has nothing to move (CR
 	// 115.7), so it changes nothing the trigger does.
 	ownTopUntargeted bool
+	// ownTopThreatens is set when that trigger could take or harm what
+	// the seat controls (#7434): it targets a permanent of the seat's or
+	// the seat, or declares a sweep that reaches the seat, an edict or
+	// an untargeted removal (abilityReaches). A save made in response
+	// to it is a play the trigger would lose, so every verdict stands.
+	ownTopThreatens bool
 	// ownBelow holds every other item on the stack the seat controls
 	// while its own trigger is on top (#6999): a move that copies one
 	// (Stella Lee) is lost once the trigger resolves and the own-stack
@@ -349,6 +355,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	}
 	top := g.StackMeta[w.ownTopTrigger]
 	w.ownTopUntargeted = len(top.Targets) == 0
+	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -365,6 +372,56 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		}
 		w.ownBelow[id] = true
 	}
+}
+
+// ownTriggerThreatens reports whether the seat's own trigger `item`
+// could take or harm what the seat controls (#7434): one of its targets
+// is the seat or a permanent the seat controls, or it reaches the seat
+// as an opponent's ability would (abilityReaches: annihilator, a sweep
+// whose class holds something of the seat's, or a declared removal),
+// except that a targeted removal reaches only what it targets.
+func ownTriggerThreatens(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
+	for _, r := range item.Targets {
+		switch r.Kind {
+		case game.TargetPlayer:
+			if r.ID == seat {
+				return true
+			}
+		case game.TargetCard:
+			if c := battlefieldCardByID(g, r.ID); c != nil && c.Controller == seat {
+				return true
+			}
+		}
+	}
+	if item.AnnihilatorSacrificeOf(seat) {
+		return true
+	}
+	p, ok := item.AbilityPurpose(battlefieldCardByID(g, item.SourceCardID))
+	if !ok {
+		return false
+	}
+	if !p.Sweep.IsZero() {
+		return sweepReaches(g, seat, p.Sweep.Matches)
+	}
+	return len(item.Targets) == 0 && p.Answers.Has(game.AnswerRemove)
+}
+
+// ownTopQuiet is ADR 0009's amendment of 2026-12-23 (#7434), laid over
+// a move's verdict once ownTriggerVerdict's clauses have not matched:
+// with the seat's own trigger on top and no opponent's item on the
+// stack, a move the window matched (first strike on its attacker, a
+// sacrifice outlet while its creature is blocked) is no play the
+// trigger changes or loses. The seat gets priority again in the same
+// step once the trigger resolves (CR 117.3b), where the same combat
+// still matches the move, so a true verdict becomes false and the
+// own-stack carve-out passes. A trigger that threatens the seat
+// (ownTopThreatens) keeps every verdict, and so does every other window.
+func (w *answerWindow) ownTopQuiet(v *bool) *bool {
+	if w.ownTopTrigger == uuid.Nil || w.oppItem || w.ownTopThreatens || v == nil || !*v {
+		return v
+	}
+	no := false
+	return &no
 }
 
 // sourceThreateningKeywords are the keyword upkeep triggers that
@@ -490,7 +547,9 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 //
 // Nobody chose to put a trigger on the stack, so unlike the seat's own
 // spell it is a window the seat may want: the client's own-stack
-// auto-pass holds for it. Any other move keeps `v`.
+// auto-pass holds for it. Any other move keeps `v`, through ownTopQuiet
+// (#7434): with no opponent's item on the stack and a trigger that
+// threatens nothing of the seat's, a window-only match is false.
 func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *game.TargetPurposes, activation bool, v *bool) *bool {
 	if w.ownTopTrigger == uuid.Nil {
 		return v
@@ -513,7 +572,7 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 			return &yes
 		}
 	}
-	return v
+	return w.ownTopQuiet(v)
 }
 
 // slotOnlyRedirects reports whether target slot `slot` is declared to

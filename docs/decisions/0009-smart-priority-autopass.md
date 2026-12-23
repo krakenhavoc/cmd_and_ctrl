@@ -2065,6 +2065,55 @@ declared `Purpose` flag can bring it back if wanted.
 `TestAnswersNowOwnTriggerThatLeavesItsSourceAloneKeepsTheVerdict`
 (internal/legal) fails without the change; the Otawara test still passes.
 
+### Amendment of 2026-12-23 (#7434): under your own trigger, a match that comes only from the window waits for the trigger
+
+**Problem.** The #6999 amendment's rule is "your own trigger on top holds
+for a play it would change or lose". Its four clauses are exactly that,
+but a move the window matched on its own (rule 6's combat and stack
+matches) also kept `answers_now: true` under the viewer's own trigger, so
+it held the own-stack carve-out too. Boros Reckoner's "{R/W}: This
+creature gains first strike" while it attacks held it under each of its
+controller's Frontier Warmonger menace triggers; Spawning Pit's sacrifice
+held it while the viewer's creature was blocked, under their own Sifter of
+Skulls and Midnight Reaper triggers. None of those is a play the trigger
+changes or loses: once the trigger resolves the viewer gets priority again
+in the same step (CR 117.3b, 117.4), where the same combat still matches
+the move and stops them. pass21's audit (72 games, seeds 2110000 +
+100·t + g) counted 24 such idle stops.
+
+**The rule.** With a triggered ability the viewer controls on top of the
+stack and no opponent's item anywhere on it, a cast or activation (a mana
+ability included) that none of #6999's clauses matches carries
+`answers_now: false` where it would have carried true
+(`answerWindow.ownTopQuiet`, internal/legal). A move with no verdict keeps
+none.
+
+These keep every verdict:
+
+- a trigger of the viewer's that targets the viewer or a permanent they
+  control, or declares a sweep that reaches them, an edict, annihilator or
+  an untargeted removal (`ownTriggerThreatens`, read as `abilityReaches`
+  reads an opponent's ability): a save from it is a play it would lose;
+- an opponent's item anywhere on the stack: rule 6 judges the window, as
+  before;
+- the four #6999 clauses (#6523's move aimed at the trigger, the
+  sacrificed source, a copy of the viewer's item below, an activation a
+  copying trigger copies), which stay true.
+
+**Given up.** Nothing a later window doesn't give back: the move is
+offered again, with the window's verdict, at the next priority in the same
+step. A trigger that harms the viewer without declaring it (an undeclared
+row) passes as a window-only match did not; it is read as threatening
+only through its targets and its declaration. The client and the MCP seat
+need no change: with the carve-out off both hold every own-stack window,
+as before.
+
+**Tests.** `answer_window_own_trigger_combat_test.go` (internal/legal):
+first strike on the viewer's attacker under their own Frontier Warmonger
+trigger is false (it fails without the change); the same over an
+opponent's item stays true; under their own trigger aimed at their
+creature it stays true; with the stack empty it stays true.
+
 ### Amendment of 2026-12-21 (#7077): a pump that raises only power matches only where power counts
 
 **Problem.** An activated row that declares `pump` but raises only power
