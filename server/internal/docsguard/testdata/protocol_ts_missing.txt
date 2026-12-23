@@ -4,6 +4,7 @@
 # only the bot seat reads. Prefer declaring a field in protocol.ts to adding a
 # line here. One line each, sorted; from server/, rewrite it with
 #   go test ./internal/docsguard -run ClientProtocol -update-protocol-ts
+# A line ending in "pending" waits for a pull request opened before this test.
 ActivatedAbilityView.level_adds
 AdditionalCostView.counter_add_blocked
 AdditionalCostView.counter_cost_add
@@ -87,6 +88,7 @@ PurposeView.each_player_draws_x
 PurposeView.entering_counters
 PurposeView.entering_damage
 PurposeView.enters_removes_creature
+PurposeView.enters_returns_to_hand pending
 PurposeView.exiles_host
 PurposeView.extra_land_drops
 PurposeView.fires
@@ -112,6 +114,7 @@ PurposeView.power_counts_creatures
 PurposeView.puts_creature_from_hand_or_top
 PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
+PurposeView.returns_target pending
 PurposeView.sacrifice_payoff
 PurposeView.sacrificed_noncreature_token
 PurposeView.sacrificer_poison

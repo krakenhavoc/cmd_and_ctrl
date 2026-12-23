@@ -33,7 +33,8 @@ var updateClientMissing = flag.Bool("update-protocol-ts", false, "rewrite "+clie
 // reported once, as `Type`. What is missing on purpose, nearly all of it
 // data only the bot seat reads, is listed in testdata/protocol_ts_missing.txt.
 // A line there that is no longer missing fails too, so the list shrinks as
-// the client catches up.
+// the client catches up. One ending in "pending" does not: a pull request
+// whose checks passed before this test existed brings that field.
 //
 // Only names are compared, not types.
 func TestClientProtocolHasEveryServerField(t *testing.T) {
@@ -64,19 +65,20 @@ func TestClientProtocolHasEveryServerField(t *testing.T) {
 		}
 	}
 
-	if *updateClientMissing {
-		writeClientMissing(t, missing)
-		return
-	}
-	listed := map[string]bool{}
+	listed, pending := map[string]bool{}, map[string]bool{}
 	raw, err := os.ReadFile(clientMissingFile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, l := range strings.Split(string(raw), "\n") {
 		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
-			listed[l] = true
+			l, wait := strings.CutSuffix(l, " pending")
+			listed[l], pending[l] = true, wait
 		}
+	}
+	if *updateClientMissing {
+		writeClientMissing(t, missing, pending)
+		return
 	}
 	for _, k := range sortedNames(missing) {
 		if !listed[k] {
@@ -84,7 +86,7 @@ func TestClientProtocolHasEveryServerField(t *testing.T) {
 		}
 	}
 	for _, k := range sortedNames(listed) {
-		if !missing[k] {
+		if !missing[k] && !pending[k] {
 			t.Errorf("%s is listed in internal/docsguard/%s but is not missing any more: delete the line", k, clientMissingFile)
 		}
 	}
@@ -324,16 +326,24 @@ func sortedNames(m map[string]bool) []string {
 	return out
 }
 
-func writeClientMissing(t *testing.T, missing map[string]bool) {
+func writeClientMissing(t *testing.T, missing, pending map[string]bool) {
 	t.Helper()
+	lines := sortedNames(missing)
+	for _, k := range sortedNames(pending) {
+		if pending[k] && !missing[k] {
+			lines = append(lines, k+" pending")
+		}
+	}
+	sort.Strings(lines)
 	const head = `# What internal/protocol sends and client/src/lib/protocol.ts does not declare
 # (#7518, TestClientProtocolHasEveryServerField). "Type" is a struct with no
 # interface of that name; "Type.field" is one field. Nearly all of it is data
 # only the bot seat reads. Prefer declaring a field in protocol.ts to adding a
 # line here. One line each, sorted; from server/, rewrite it with
 #   go test ./internal/docsguard -run ClientProtocol -update-protocol-ts
+# A line ending in "pending" waits for a pull request opened before this test.
 `
-	if err := os.WriteFile(clientMissingFile, []byte(head+strings.Join(sortedNames(missing), "\n")+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(clientMissingFile, []byte(head+strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }

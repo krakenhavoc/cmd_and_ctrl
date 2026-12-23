@@ -27,8 +27,11 @@ var cardTextRegexDirs = []string{"protocol", "legal", "aiseat/heuristic"}
 // line, fails: declare the fact on the card instead. A file below its line
 // fails until the line is lowered, so the count cannot climb back. The pins
 // are per file so that two branches that each remove one merge cleanly.
+//
+// A line ending in "pending" allows its count without requiring it: a pull
+// request whose checks passed before this test existed brings it.
 func TestCardTextRegexesOnlyFall(t *testing.T) {
-	pinned := map[string]int{}
+	pinned, pending := map[string]int{}, map[string]bool{}
 	raw, err := os.ReadFile(cardTextRegexFile)
 	if err != nil {
 		t.Fatal(err)
@@ -37,12 +40,13 @@ func TestCardTextRegexesOnlyFall(t *testing.T) {
 		if l = strings.TrimSpace(l); l == "" || strings.HasPrefix(l, "#") {
 			continue
 		}
+		l, wait := strings.CutSuffix(l, " pending")
 		file, n, ok := strings.Cut(l, " ")
 		count, err := strconv.Atoi(n)
 		if !ok || err != nil || count < 1 {
 			t.Fatalf("%s: %q is not \"<file> <count>\"", cardTextRegexFile, l)
 		}
-		pinned[file] = count
+		pinned[file], pending[file] = count, wait
 	}
 
 	found := map[string]int{}
@@ -72,7 +76,7 @@ func TestCardTextRegexesOnlyFall(t *testing.T) {
 		switch have, want := found[f], pinned[f]; {
 		case have > want:
 			t.Errorf("internal/%s compiles %d regular expressions, %d are allowed: declare the fact on the card (`Purpose`, ADR 0126) instead of reading its text", f, have, want)
-		case have < want:
+		case have < want && !pending[f]:
 			t.Errorf("internal/%s compiles %d regular expressions, down from %d: lower its line in internal/docsguard/%s (delete it at 0)", f, have, want, cardTextRegexFile)
 		}
 	}
