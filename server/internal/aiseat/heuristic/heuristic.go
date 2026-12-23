@@ -1873,6 +1873,21 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokillorder`.
 	DevelopAfterKill bool
+	// DeferCastsKillPiece makes, when DevelopAfterKill defers the
+	// window's cast, the best other cast on offer that is a piece of a
+	// kill line (killPieceOf: a haste body, burn, a pump) instead of the
+	// land or the pass, when the deferred card can still be paid for
+	// after it (kill_piece_first.go, #7576: Thundermaw Hellkite waited
+	// behind Disrupt Decorum). On in DefaultConfig; off in BaselineConfig
+	// (`heuristic-without:DeferCastsKillPiece`).
+	DeferCastsKillPiece bool
+	// KillCountsEnterTokens counts a cast's creature tokens against the
+	// bot's own creature-enter damage payoffs (Purphoros, Impact
+	// Tremors) in the kill search, each token as a creature cast's body
+	// is counted, and makes such a cast a kill piece (lethal_search.go,
+	// #7576: Krenko's Command under Purphoros). On in DefaultConfig; off
+	// in BaselineConfig (`heuristic-without:KillCountsEnterTokens`).
+	KillCountsEnterTokens bool
 	// HoldTaxedKillMana keeps, in the bot's precombat main phase, a cast
 	// or activation whose mana would leave too little to pay the attack
 	// tax of a swing that kills the taxed seat this turn
@@ -5322,6 +5337,10 @@ func DefaultConfig() Config {
 		KillWipeLast: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
+		// #7576: but a kill piece on offer is cast before combat.
+		DeferCastsKillPiece: true,
+		// #7576: tokens entering under Purphoros count toward the kill.
+		KillCountsEnterTokens: true,
 		// #7210: and so does a spend that leaves the attack tax unpaid.
 		HoldTaxedKillMana: true,
 		// #7210: heads-up, though the swing does not kill, when it is
@@ -6680,6 +6699,8 @@ func BaselineConfig() Config {
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
 	c.DevelopAfterKill = false
+	c.DeferCastsKillPiece = false
+	c.KillCountsEnterTokens = false
 	c.HoldTaxedKillMana = false
 	c.HoldTaxedSwingMana = false
 	c.LandBeforeKill = false
