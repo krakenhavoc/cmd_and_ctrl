@@ -3086,7 +3086,14 @@ func recruitGeneric(
 		// beside it pays exactly. The first candidate that fits replaces
 		// the first candidate overall, so with no overshoot the pick is
 		// the one the order already named.
-		if len(sources[pick].Slots) > deficit {
+		//
+		// tap18 (#7361): only when the sources left beside the pick can
+		// pay the deficit without it. Otherwise the pick is recruited
+		// later anyway and the fitting source's mana floats beside it:
+		// Coal Stoker {3}{R}, the Mountain booked for the {R}, took Model
+		// of Unity in Scorched Ruins' place and then Scorched Ruins for
+		// the two still owed (seed 88705 r12).
+		if len(sources[pick].Slots) > deficit && coverWithout(sources, candidateOrder, eligible, pick) >= deficit {
 			for _, i := range candidateOrder {
 				if i == pick || !eligible(i) || len(sources[i].Slots) > deficit {
 					continue
@@ -3113,6 +3120,27 @@ func recruitGeneric(
 		deficit -= len(sources[pick].Slots)
 	}
 	return true
+}
+
+// coverWithout is the most mana the eligible candidates can add with
+// the pick's permanent left out: each other permanent's largest
+// candidate (tap18, #7361, for #3604's overshoot fit). A permanent taps
+// once, so only one of its candidates counts.
+func coverWithout(sources []tapSource, order []int, eligible func(int) bool, pick int) int {
+	most := map[uuid.UUID]int{}
+	for _, i := range order {
+		if i == pick || sources[i].CardID == sources[pick].CardID || !eligible(i) {
+			continue
+		}
+		if n := len(sources[i].Slots); n > most[sources[i].CardID] {
+			most[sources[i].CardID] = n
+		}
+	}
+	n := 0
+	for _, m := range most {
+		n += m
+	}
+	return n
 }
 
 // swapBookedForFullerSiblings moves the coloured pass's bookings off a

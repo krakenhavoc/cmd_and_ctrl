@@ -597,6 +597,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit11_test.go`. Dropping the swap step fails `TestAutoTapSwapsSolRingForAPainlandsColorlessToFundASignet`. `TestAutoTapKeepsSolRingFundingWhenOnlyAPainlandsColorCouldSwapIn` is the guard.
 
+---
+
+### Amendment 2026-12-23: the overshoot fit swaps only where the sources beside the pick can pay ([#7361](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7361))
+
+**Why.** tap18 found Coal Stoker {3}{R} (seed 88705 r12) paid with a Mountain, Scorched Ruins ({C}{C}{C}{C}) and Model of Unity, floating two, where the Mountain and Scorched Ruins pay alone. In `fullerPlanLocked`'s re-solve the Mountain pays the {R}; for the {3}, #3604's overshoot fit in `recruitGeneric` swapped Scorched Ruins (4 > 3) for Model of Unity (1), and the two still owed were then paid with Scorched Ruins anyway.
+
+**What changes.** The fit swaps only when the eligible candidates with the pick's permanent left out (each permanent's largest candidate, `coverWithout`) can pay the deficit. Otherwise the pick would be recruited later anyway, so it stands.
+
+**Never weaker or stronger.** Ordering only: the same candidates, the same payability, a pick the order already named. Where the sources beside the pick can pay, the fit is unchanged (Sol Ring beside an Island for a lone {1} still taps the Island).
+
+**Back-outs** are in `autotap_tap18_test.go`. Dropping the condition fails `TestAutoTapLeavesARockOutThatABigLandRecruitedAfterItCovers`; `TestAutoTapKeepsARockTheBigLandDoesNotCover` ({5}{R} needs all three) and `TestAutoTapStillPaysALoneGenericWithAnIslandBesideSolRing` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

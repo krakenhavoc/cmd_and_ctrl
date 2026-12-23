@@ -1,6 +1,10 @@
 package game
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/google/uuid"
+)
 
 // autotap_tap18_test.go — tap18 (#7358). #3604's overshoot fit swaps a
 // generic pick that makes more than the deficit for one that fits, among
@@ -70,5 +74,82 @@ func TestAutoTapStillPaysALoneGenericWithAnIslandBesideSolRing(t *testing.T) {
 	autoCast(t, g, me, "Ornithopter Kit", "Artifact", "{1}", "")
 	if tappedOnBattlefield(t, g, sol) || !tappedOnBattlefield(t, g, island) {
 		t.Errorf("Sol Ring tapped %v, Island tapped %v; want the Island alone", tappedOnBattlefield(t, g, sol), tappedOnBattlefield(t, g, island))
+	}
+}
+
+// scorchedRuinsShape is Scorched Ruins: {T}: Add {C}{C}{C}{C}.
+func scorchedRuinsShape() []ManaAbilityShape {
+	return []ManaAbilityShape{{TapCost: true, Produced: "{C}{C}{C}{C}", Label: "Add {C}{C}{C}{C}"}}
+}
+
+// anyColourRockShape is Model of Unity's {T}: Add one mana of any color.
+func anyColourRockShape() []ManaAbilityShape {
+	return []ManaAbilityShape{{TapCost: true, Produced: "{W|U|B|R|G}", Label: "Add one mana of any color"}}
+}
+
+// sacLandShape is Crystal Vein ({C}) or Dwarven Ruins ({R}): "{T}: Add
+// <c>" and "{T}, Sacrifice this: Add <c><c>".
+func sacLandShape(c string) []ManaAbilityShape {
+	return []ManaAbilityShape{
+		{TapCost: true, Produced: c, Label: "Add " + c},
+		{TapCost: true, SacrificeCost: true, Produced: c + c, Label: "Sacrifice: Add " + c + c},
+	}
+}
+
+// coalStokerBoard is the #7361 board (seed 88705 r12, The Balrog of
+// Moria's seat): Crystal Vein, Model of Unity, Scorched Ruins, Dwarven
+// Ruins and a Mountain, with Final Act {4}{B}{B} and The Balrog of
+// Moria {4}{B}{B}{R} held.
+func coalStokerBoard(t *testing.T) (*Game, *Player, map[string]uuid.UUID) {
+	t.Helper()
+	g, me := restrictedBoard(t)
+	ids := map[string]uuid.UUID{
+		"Crystal Vein":   pushIntrinsicPermanent(g, me, "Crystal Vein", "Land", sacLandShape("{C}"), nil),
+		"Model of Unity": pushIntrinsicPermanent(g, me, "Model of Unity", "Artifact", anyColourRockShape(), nil),
+		"Scorched Ruins": pushIntrinsicPermanent(g, me, "Scorched Ruins", "Land", scorchedRuinsShape(), nil),
+		"Dwarven Ruins":  pushIntrinsicPermanent(g, me, "Dwarven Ruins", "Land", sacLandShape("{R}"), nil),
+		"Mountain":       pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", ""),
+	}
+	pushHandSpell(me, "Final Act", "Sorcery", "{4}{B}{B}")
+	pushHandSpell(me, "The Balrog of Moria", "Legendary Creature — Avatar Demon", "{4}{B}{B}{R}")
+	return g, me, ids
+}
+
+// #7361: Coal Stoker {3}{R} was paid with the Mountain, Scorched Ruins
+// and Model of Unity, floating two. The Mountain pays the {R}; for the
+// {3}, #3604's fit swapped Scorched Ruins (4 > 3) for Model of Unity
+// (1), and the two left were paid with Scorched Ruins anyway, so Model
+// of Unity's mana was never needed.
+func TestAutoTapLeavesARockOutThatABigLandRecruitedAfterItCovers(t *testing.T) {
+	g, me, ids := coalStokerBoard(t)
+	autoCast(t, g, me, "Coal Stoker", "Creature — Elemental", "{3}{R}", "")
+	tapped := 0
+	for _, id := range ids {
+		if tappedOnBattlefield(t, g, id) {
+			tapped++
+		}
+	}
+	if tappedOnBattlefield(t, g, ids["Scorched Ruins"]) && tappedOnBattlefield(t, g, ids["Model of Unity"]) && me.ManaPool.Total() >= 2 {
+		t.Errorf("Model of Unity was tapped beside Scorched Ruins, which covers the generic without it; %d floating", me.ManaPool.Total())
+	}
+	if n := me.ManaPool.Total(); n > 1 {
+		t.Errorf("%d mana floating (%d permanents tapped), want at most Scorched Ruins' 1 spare", n, tapped)
+	}
+}
+
+// Guard: where the small source is needed beside the big one it stays.
+// {5}{R}: the Mountain, Scorched Ruins and Model of Unity pay exactly.
+func TestAutoTapKeepsARockTheBigLandDoesNotCover(t *testing.T) {
+	g, me := restrictedBoard(t)
+	pushIntrinsicPermanent(g, me, "Scorched Ruins", "Land", scorchedRuinsShape(), nil)
+	model := pushIntrinsicPermanent(g, me, "Model of Unity", "Artifact", anyColourRockShape(), nil)
+	pushBattlefieldForTest(g, me.ID, "Mountain", "Basic Land — Mountain", "")
+
+	autoCast(t, g, me, "Big Spell", "Sorcery", "{5}{R}", "")
+	if !tappedOnBattlefield(t, g, model) {
+		t.Error("Model of Unity stayed untapped; the cost needs it")
+	}
+	if n := me.ManaPool.Total(); n != 0 {
+		t.Errorf("%d mana floating, want none", n)
 	}
 }
