@@ -357,7 +357,9 @@ What to know about how they behave:
   targets or interacts, or turning a face-down creature face up; in
   combat, crew or a manland too. A land, a mana ability, a pure value
   ability (a fetch, Mind Stone, cycling) and any other special action
-  (foretell, suspend, plot, unlock: #2861) are not, and nor is a value
+  (foretell, suspend, plot, unlock: #2861) are not, unless the server marks
+  it `answers_now: true`, as it does a foretell or suspend at your own empty
+  end step from a hand over its maximum size (#7547). Nor is a value
   instant (Opt) against an opponent's stack item. So a card that declares nothing still stops you
   where it did: that costs a click, never a window. A manland, a Crew row
   or a keyword grant carries no `answers_now` either at your own beginning
