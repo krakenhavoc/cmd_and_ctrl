@@ -2959,6 +2959,12 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-crackanswers`) the
 	// Seal went at a Talisman on turn 2.
 	OneShotAnswersWait bool
+	// LandTypePickCountsOwn answers the bot's own "choose a nonbasic land
+	// type" option pick (March from Velis Vel) by the type the most of its
+	// own lands have (land_type_pick.go, #7442). Off (the baseline and the
+	// arena's `heuristic-landtypefirst`) every type scored 0 and the first,
+	// Cave, won whatever the bot's lands were.
+	LandTypePickCountsOwn bool
 	// ShieldsMakeBlockers reads a spell whose declared answers are
 	// `prevent` with `makes_blocker` (Arachnogenesis, Druid's
 	// Deliverance, Inkshield, Galadhrim Ambush) as a shield, so it is
@@ -5167,6 +5173,8 @@ func DefaultConfig() Config {
 		SpareRockHandNeed:     true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
+		// #7442: March from Velis Vel names the type our lands have.
+		LandTypePickCountsOwn: true,
 		// #6770: Arachnogenesis is a shield.
 		ShieldsMakeBlockers: true,
 		// #7286: a copy that enters as a 0/0 adds nothing.
@@ -6277,6 +6285,7 @@ func BaselineConfig() Config {
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false
 	c.OneShotAnswersWait = false
+	c.LandTypePickCountsOwn = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false
 	c.PriceMassReturns = false

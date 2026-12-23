@@ -232,6 +232,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7442: "choose a nonbasic land type" by our own lands
+		// (land_type_pick.go).
+		if v, why, ok := st.landTypePickValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 	case choiceRetarget:
 		// #6764: Deflecting Swat's new target (redirect_choices.go).
 		if v, why, ok := st.retargetValue(p.cfg, ch, cp.Targets); ok {
