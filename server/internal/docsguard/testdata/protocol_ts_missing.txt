@@ -19,6 +19,7 @@ CardView.exiled_with
 CardView.flashback_cost
 CardView.flashback_life
 CardView.jump_start_cost
+CardView.keyword_grants
 CardView.retrace_cost
 CastPayoffView
 CastSurfaceView.flashback_cost
@@ -40,6 +41,7 @@ DraftPickPayload
 DraftTradePayload
 EarlierChoiceView
 EntryCounterView
+KeywordGrantView
 LandTypeEffectView
 LandfallPayoffView.cost
 LandfallPayoffView.doubles_counters

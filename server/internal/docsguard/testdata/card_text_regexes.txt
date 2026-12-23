@@ -30,6 +30,7 @@ aiseat/heuristic/haste_equip_move.go 2
 aiseat/heuristic/idle_keyword_grant.go 1
 aiseat/heuristic/kill_tax.go 2
 aiseat/heuristic/land_text.go 1
+aiseat/heuristic/low_life_picks.go 1
 aiseat/heuristic/mode_bullet_text.go 5
 aiseat/heuristic/opponent_gifts.go 4
 aiseat/heuristic/own_fight_row.go 4
