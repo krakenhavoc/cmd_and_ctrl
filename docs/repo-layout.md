@@ -82,6 +82,7 @@ cmd_and_ctrl/
 │   │   ├── shoplinks/   # the operator's shop link templates, one environment variable per retailer (ADR 0179)
 │   │   ├── supportlinks/ # the operator's optional Ko-fi and Patreon links, served on GET /config (#3558)
 │   │   ├── gamestats/   # a finished game's statistics record (ADR 0165): Compute from the final view + the whole log (protocol.FullLogOf), and the store behind migration 0023's three tables
+│   │   ├── replayfile/  # a replay log on disk: plain JSONL while a table can write it, zstd after (#7511); every reader opens it here
 │   │   ├── usersettings/ # a signed-in person's synced settings: one JSON object, 32 KiB cap, If-Match revision (ADR 0110 §4, migration 0008)
 │   │   ├── tablesetups/  # the last setup each person started a table with: settings, bots, tablemates (ADR 0110 §5, migration 0008)
 │   │   ├── moderation/  # the name and chat filter: a hand-kept denylist (denylist.txt) with normalisation, masking for chat, refusal for names, and the folded key a guest block uses; a test holds it clear of every card name (#2984, ADR 0075 §2.6)
@@ -93,6 +94,7 @@ cmd_and_ctrl/
 │   │   ├── accountdelete/ # self-serve account deletion (ADR 0149, migration 0015): one SQL transaction, the tombstone, and Inventory — every column with its deletion treatment, held to the live schema by a test
 │   │   ├── snapshotscrub/ # the scrubber behind cmd/snapshotscrub: generic-JSON rewrite, refuses snowflakes and emails (#522)
 │   │   ├── capacity/    # the server's caps and their defaults: weighted table load, WebSocket connections, creation rates; policy and arithmetic only, the lobby and hub enforce them (ADR 0148)
+│   │   ├── contain/     # recovering a panic, loudly: the switch only main.go turns on, the log line and the metric; the room, lobby and bot runner decide what becomes of the table (ADR 0244)
 │   │   ├── metrics/     # Prometheus metrics on our own registry, served on a loopback-only listener; route-pattern HTTP labels, closed label sets guarded by a test (ADR 0123)
 │   │   │   └── metricstest/ # test helper: a metric family's summed value for before/after deltas, and the names a set of collectors can report
 │   │   ├── docsguard/   # tests only: ADR numbering, the size of AGENTS.md, the CI shard list and other docs/ guards

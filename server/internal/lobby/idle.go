@@ -31,6 +31,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/capacity"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -222,7 +223,7 @@ func (l *Lobby) RunIdle(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			l.TickIdle()
+			contain.Do(nil, metrics.PanicLobby, l.TickIdle)
 		}
 	}
 }
@@ -275,21 +276,26 @@ func (l *Lobby) TickIdle() {
 				}
 			}
 		}
-		l.mu.Lock()
-		after := l.idleStepLocked(c.entry, lim, now, watched)
-		l.mu.Unlock()
-		if after != nil {
-			after()
-		}
+		l.idleTurn(c.entry, func() func() { return l.idleStepLocked(c.entry, lim, now, watched) })
 	}
 	for _, e := range unload {
-		l.mu.Lock()
-		after := l.unloadIdleLocked(e, now)
-		l.mu.Unlock()
+		l.idleTurn(e, func() func() { return l.unloadIdleLocked(e, now) })
+	}
+}
+
+// idleTurn runs one table's step of the sweep under l.mu and then what
+// it returned, with a panic contained to the table (ADR 0244).
+func (l *Lobby) idleTurn(e *gameEntry, step func() func()) {
+	e.room.Contain(nil, metrics.PanicLobby, func() {
+		after := func() func() {
+			l.mu.Lock()
+			defer l.mu.Unlock()
+			return step()
+		}()
 		if after != nil {
 			after()
 		}
-	}
+	})
 }
 
 // idleStepLocked is one table's turn of the sweep. It returns what must
@@ -297,7 +303,7 @@ func (l *Lobby) TickIdle() {
 // broadcast), or nil. Callers hold l.mu.
 func (l *Lobby) idleStepLocked(e *gameEntry, lim capacity.Limits, now time.Time, watched bool) func() {
 	id := e.meta.ID
-	if l.games[id] != e || e.meta.Archived() {
+	if l.games[id] != e || e.meta.Archived() || e.room.ClosedByPanic() {
 		return nil
 	}
 	state := e.room.Game.CurrentState()

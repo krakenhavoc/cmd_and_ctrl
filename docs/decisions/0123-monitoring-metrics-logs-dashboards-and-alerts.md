@@ -118,6 +118,7 @@ This is how the privacy rules in ADR 0017 §9 and AGENTS.md §5 carry over to me
 | `cmdctrl_boot_restore_deferred_games` | gauge | — *(ADR 0148: tables the boot left on disk because the load cap was full)* |
 | `cmdctrl_ws_frames_total` | counter | `direction` = `in\|out`, `type` (protocol frame types) |
 | `cmdctrl_ws_sent_bytes_total` | counter | `type` (as `cmdctrl_ws_frames_total`) *([ADR 0205](0205-view-frame-deltas-and-library-cards-in-the-dump.md) delivery step 1, #4200: the bytes of each frame counted `out`, as marshalled, before any transport compression)* |
+| `cmdctrl_ws_wire_bytes_total` | counter | — *(ADR 0205 delivery step 2, #7512: bytes written to the sockets after compression, frame headers, control frames and handshakes included; counted only while `CMDCTRL_WS_DEFLATE` is on)* |
 | `cmdctrl_ws_broadcast_seconds` | histogram | — |
 | Go runtime and process | `collectors.NewGoCollector`, `NewProcessCollector` | — |
 
@@ -135,6 +136,9 @@ This is how the privacy rules in ADR 0017 §9 and AGENTS.md §5 carry over to me
 | `cmdctrl_rooms_behind_restore_point` | gauge *(collector)* | — | Active rooms whose last applied action is not yet captured. |
 | `cmdctrl_boot_restore_games` | gauge | `outcome` = `restored\|ended\|abandoned` | The last boot's restore pass, set once at boot. |
 | `cmdctrl_boot_restore_degraded_cards` | gauge | — | Cards flagged `AbilitiesLostOnRestore` at the last boot. |
+| `cmdctrl_boot_restore_quarantined_games` | gauge | — | Tables left on disk because they were busy in two of the last three crashes *([ADR 0244](0244-a-panic-costs-one-table.md))*. |
+| `cmdctrl_panics_recovered_total` | counter | `where` = `commit\|undo\|rollback\|read\|restore_point\|boot_restore\|bot\|bot_policy\|socket\|lobby\|http` | Panics recovered instead of ending the process *(ADR 0244)*. |
+| `cmdctrl_tables_closed_by_panic_total` | counter | — | Tables closed after a panic that could not be undone *(ADR 0244)*. |
 | `cmdctrl_db_size_bytes` | gauge *(collector)* | — | The live SQLite file. |
 | `cmdctrl_db_backup_last_success_timestamp_seconds` | gauge | — | The in-process `VACUUM INTO` sweep. |
 
@@ -204,6 +208,8 @@ The rules live in `deploy/monitoring/rules/*.yml`. Alertmanager groups by `alert
 | `RestoreAbandonedGames` | `cmdctrl_boot_restore_games{outcome="abandoned"} > 0` within 15 m of a start | warning |
 | `RestorePointLagging` | `cmdctrl_restore_point_age_seconds > 600` for 10 m | warning |
 | `RestoreDeferredGames` | `cmdctrl_boot_restore_deferred_games > 0`: tables the boot left on disk because the load cap was full (ADR 0148). It stays until they are restored | warning |
+| `RestoreQuarantinedGames` | `cmdctrl_boot_restore_quarantined_games > 0` ([ADR 0244](0244-a-panic-costs-one-table.md)). It stays until they are released | warning |
+| `PanicRecovered` | `increase(cmdctrl_panics_recovered_total[15m]) > 0`, by `where` (ADR 0244) | warning |
 | `CapacityHigh` | `cmdctrl_capacity_used / cmdctrl_capacity_limit > 0.8` for 10 m, per `resource`, ignoring a cap that is off. A first guess | warning |
 | `PlayerReportFiled` | `increase(cmdctrl_player_reports_total[15m]) > 0` on prod. A first guess | warning |
 | `OffsiteBackupStale` | the backup's last success is older than 36 h, or its last exit was non-zero | warning |

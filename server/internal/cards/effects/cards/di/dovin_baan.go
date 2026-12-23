@@ -57,9 +57,10 @@ func init() {
 				Effect:  dovinBaanPlusOne,
 			},
 			{
-				Label:  "−1: You gain 2 life and draw a card.",
-				Cost:   effects.LoyaltyCost(-1),
-				Effect: effects.Do(effects.GainLife{Amount: 2}, effects.DrawCards{N: 1}),
+				Label:   "−1: You gain 2 life and draw a card.",
+				Cost:    effects.LoyaltyCost(-1),
+				Purpose: game.Purpose{Draws: 1, LifeGain: 2},
+				Effect:  effects.Do(effects.GainLife{Amount: 2}, effects.DrawCards{N: 1}),
 			},
 			{
 				Label: "−7: You get an emblem with \"Your opponents can't untap more than two permanents during their untap steps.\"",

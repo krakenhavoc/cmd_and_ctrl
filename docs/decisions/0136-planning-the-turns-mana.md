@@ -586,6 +586,22 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-23: a plan that still overshoots is trimmed to its own permanents ([#7320](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7320))
+
+**Why.** tapaudit14 found Giant Spider {3}{G} (seed 81400 r12) paid with a Forest and Gaea's Cradle, six creatures out, floating three mana, where the Cradle pays alone and the Forest stays untapped. `keepHeldCardsLocked`'s climb leaves one permanent (and its same-name twins) out and lets the planner split the cost again over every other candidate. With the Forests left out it paid the {G} with Woodland Cemetery, which strands a held {B} card, so the Cradle alone was never tried.
+
+**What changes.** `keepHeldCardsLocked` has a new last step, `trimOvershootLocked`. While the plan makes more mana than the cost asks for (`overshoots`), it tries the plans that tap only the plan's own permanents with one of them left out, every unplanned candidate excluded from that solve. It moves to the best one the held-cards judge ranks higher, and tries at most `heldSearchCap` plans.
+
+**The order: climbs, swap, one more tap (#7038), then the trim.** The one-more-tap step may change which permanents the plan taps, so a trim before it would leave its plan untrimmed and would give its climb fewer planned permanents to leave out. A trim after it cannot undo it: the trimmed plan taps a subset of the same permanents, so no held card loses a source. Both orders were run on 50,000 random boards. They scored the same on every one, so the order rests on that guarantee and not on a measured difference. Against no trim, 318 boards ended better by the judge, none ended worse, and none became unpayable or spent more.
+
+**Never weaker or stronger.** Ordering only: the same cost from a subset of the same candidates, and nothing spent (`heldThrift`) that the plan being trimmed does not spend. The bound is that plan and not the first one, because an earlier step may have given up a rider for a held card ([#6954](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6954)), and the first plan's riders would then refuse every trim. A caller's locks and exclusions stay excluded, a permanent the cast sacrifices is never left out, the affordability probe skips the step, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Not changed.** `fullerPlanLocked` runs after this check, and a plan it picks is not trimmed.
+
+**Back-outs** are in `autotap_held_trim_test.go`. Dropping the trim fails `TestAutoTapPaysWithGaeasCradleAloneBesideAHeldBlackCard`. Bounding it by the first plan fails `TestAutoTapTrimsAPlanThatGaveUpARider`. `TestAutoTapStillTapsAForestBesideAColourlessBigLand` is the guard: a {C}-only land cannot pay the {G}, so one Forest is still tapped.
+
+---
+
 ### Amendment 2026-12-22: a Signet funded from the plan's own spare mana; a stranded Signet's costed plan weighed when it floats ([#7222](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7222), [#7223](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7223), [#7230](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7230))
 
 **Why.** tapaudit11 (four- and five-colour Commander decks, seed 45000 + 100 × table + game) found three shapes the costed checks do not reach. Breya {W}{U}{B}{R} (seed 45016 r4) funded Izzet Signet from Talisman of Hierarchy's {C} and floated Azorius Chancery's spare {U}; `betterCostedLocked` left the Talisman out, and the costed planner took Talisman of Creativity's {C}, which scores no better. Archwing Dragon {2}{R}{R} (seed 45011) started the Signet chain from an Island; left out, the planner started it from Hallowed Fountain, the other land held Distinguished Conjurer {1}{W} needs, so the chain Sulfurous Springs' {C} starts through Darkwater Catacombs was never reached. Faerie Trickery {1}{U}{U} (seed 45702 r6) tapped an Island, Watery Grave and Sol Ring, floating a {C} and stranding two Signets and the Catacombs; #6931's retry took the costed planner's first plan, which funded a Signet from Sol Ring's spare {C} and floated more, so it left no more mana, and the alternatives (#6953, #6995) ran only while a held card was unpayable.
@@ -799,6 +815,17 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 **Never weaker or stronger.** Ordering only, under `consider`'s bounds: the same cost from a subset of the same candidates, as many held cards payable, no more Keep sources and nothing dearer. A caller's locks and exclusions are kept, and the plan is carried out on a clone first. Manual tapping is unchanged.
 
 **Back-out** is in `autotap_tap21_filters_test.go`. Dropping the call fails `TestAutoTapLeavesTheMountainForSunscorchedDivideBesideMossfire`; `TestAutoTapPaysBishopWithNothingHeldAsBefore` is the guard.
+
+### Amendment 2026-12-23: the lands a spell untaps are mana back ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767))
+
+**Why.** §2's members add mana as rocks, hasty dorks and untapped ramp lands. Frantic Search untaps up to three lands, which nothing on the wire said, so the plan paid its three mana and never found the four-drop its lands pay for (`judged-baaf2a72-962-s3`).
+
+**What changes.** `Config.PlanLandRefunds` (on by default, off in `BaselineConfig`), `plan_land_refunds.go`:
+
+1. **The purpose names the N.** `refunds_lands` is additive on the wire and declared for a spell's resolution or a permanent's enters trigger, as `lands_untapped` is. Nothing prices it.
+2. **Only tapped lands count, at a floor.** The lands are the bot's own that are tapped now, or that the plan taps up to that member, and each gives at most one mana. N or fewer come back as themselves. Of more than N, a colour counts only as often as the worst choice of N leaves it, because the untap pick does not weigh colours.
+3. **Lands pay for it.** A rock that paid would stay tapped. `ManaKeep` prices every nonland source above any reserve for such a cast, as one group, so the enumerator locks them out where the lands and the pool can pay. The walk pays the same way. Where they cannot, it assumes the rocks paid first.
+4. **Order.** Free is not urgent. A set payable without the untap keeps its §4 order and its §5 holds, so the switch only adds sets. In a set only the untap pays for, the member goes as late as the set is still payable: before the four-drop that needs its lands, but after a Lightning Bolt and a Primal Amulet the mana already pays for (`judged-f5ae1ab5-1982-s2`). Where the floor of item 2 cannot show a later place is payable, it still goes first, with one exception: a member that also discards never goes ahead of a sweep the mana pays for without the untap, because the sweep may be what it discards (`judged-2d9fb3ec-1804-s0`).
 
 ### Amendment 2026-12-23: the costed retry leaves a land out with its twins ([#7493](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7493))
 

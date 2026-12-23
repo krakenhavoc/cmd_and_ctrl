@@ -403,7 +403,7 @@ func TestStateFamiliesKeepLabelsClosed(t *testing.T) {
 		"cmdctrl_games_created_total", "cmdctrl_games_started_total", "cmdctrl_games_ended_total",
 		"cmdctrl_game_duration_seconds", "cmdctrl_users_created_total", "cmdctrl_ws_connects_total",
 		"cmdctrl_ws_disconnects_total", "cmdctrl_ws_upgrade_rejections_total", "cmdctrl_ws_frames_total",
-		"cmdctrl_ws_sent_bytes_total", "cmdctrl_ws_broadcast_seconds",
+		"cmdctrl_ws_sent_bytes_total", "cmdctrl_ws_wire_bytes_total", "cmdctrl_ws_broadcast_seconds",
 	} {
 		if !names[want] {
 			t.Errorf("registry has no %s", want)

@@ -33,6 +33,7 @@ func eventMetrics() []prometheus.Collector {
 		wsRejections,
 		wsFrames,
 		wsSentBytes,
+		wsWireBytes,
 		wsBroadcast,
 		// engine.go
 		actionsTotal,
@@ -72,6 +73,10 @@ func eventMetrics() []prometheus.Collector {
 		rematchesOffered,
 		// notify.go
 		dmNotifications,
+		// panics.go
+		panicsRecovered,
+		tablesClosedByPanic,
+		bootRestoreQuarantined,
 	}
 }
 

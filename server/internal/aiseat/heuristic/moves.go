@@ -171,7 +171,9 @@ func (p *Policy) costValue(st *state, src *protocol.CardView, c legal.MoveCost) 
 	if c.Loyalty != 0 {
 		// Loyalty counters are board value the evaluation already
 		// counts, so a +1 is a small gain and a −3 a real price.
-		v += st.w.Loyalty * float64(c.Loyalty)
+		// Counters the planeswalker cannot use are cheaper
+		// (spare_loyalty.go).
+		v += st.w.loyaltyChange(src, c.Loyalty)
 		if c.Loyalty < 0 && src != nil && src.Counters["loyalty"]+c.Loyalty <= 0 {
 			// The last counter: the planeswalker dies to CR 704.5i
 			// and the ability costs the whole permanent. The bot
@@ -340,7 +342,7 @@ func (w Weights) counterRemovalValue(c *protocol.CardView, kind string, n int) f
 	}
 	switch kind {
 	case "loyalty":
-		v := w.Loyalty * float64(n)
+		v := -w.loyaltyChange(c, -n)
 		if c != nil && isType(c, "planeswalker") && c.Counters["loyalty"]-n <= 0 {
 			v += w.permanentValue(c)
 		}
@@ -479,7 +481,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// it passes idleEquip only when the planner sends the new host.
 		hastePlanned := false
 		if !across {
-			if pays, ruled := p.hasteMoveByPlan(st, src, cp); ruled {
+			if pays, ruled := p.hasteMoveByPlan(st, src, cp, st.manaSpentBy(m)); ruled {
 				hastePlanned = pays
 			} else if hv, ok := p.equipHasteValue(st, src, cp); ok {
 				return hv, "equip haste onto a fresh attacker"
@@ -490,6 +492,20 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
+		}
+		// #7205: nor is a move that gives the new host only what it has
+		// already (attach_host.go).
+		if !across && !hastePlanned && p.attachAddsNothing(st, src, cp) {
+			return idleEquipMove, "equip onto a host that already has what it gives"
+		}
+		// #7205: a first equip is charged what the best host would gain
+		// over this one (attach_host.go).
+		var hostShort float64
+		if !across && src != nil {
+			if hs, ok := p.firstEquipShortfall(st, src, cp); ok && hs > 0 {
+				hostShort = hs
+				reason = "activate (a better host for it)"
+			}
 		}
 		// #2500: an untap of its own source that costs as much mana as
 		// the source makes nets nothing (untap_self.go).
@@ -974,7 +990,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 			}
 		}
-		v += targetV
+		v += targetV - hostShort
 		// ADR 0126 §7: priced by the chance the bot would have kept
 		// each permanent, less its death payoffs (sacrifice.go).
 		v -= p.sacrificeCost(st, cp.SacrificeIDs)
@@ -1253,6 +1269,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if tapsNoneForDamage(card, cp) {
 		return tapsNoneDeclined, "cast declined: taps no creature, so it deals no damage"
 	}
+	// #7442: a spell that counts lands of a type the bot has none of
+	// (cast_land_types.go).
+	if p.castLacksLandType(st, card) {
+		return tapsNoneDeclined, "cast declined: we control no land of a type it needs"
+	}
 	// ADR 0135 §3: an awaken cast's last target is its own land, which
 	// awakenValue prices as the body it becomes; it is not a pump on a
 	// permanent of the bot's (OwnPermanentTarget), and it does not make
@@ -1317,6 +1338,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	} else if a := auraPurposeOf(card); a != "" && p.cfg.PriceAuraPurpose && !targetsPriced {
 		// #3309: an Aura that declares a buff or a curse (aura_host.go).
 		targetV = st.auraTargetsValue(p.cfg, a, targets)
+		// #7205: a buff Aura is charged what the best of the bot's
+		// creatures would gain over its target (attach_host.go).
+		if hs, ok := p.buffAuraShortfall(st, card, targets); ok {
+			targetV -= hs
+		}
 	}
 	var v float64
 	reason := "cast"

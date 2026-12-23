@@ -76,6 +76,12 @@ type Weights struct {
 	Permanent    float64
 	Planeswalker float64
 	Loyalty      float64
+	// SpareLoyalty values each loyalty counter past the ones the
+	// planeswalker can use: its dearest fixed minus ability and one more,
+	// and at least the loyalty it enters with (spare_loyalty.go, #6665).
+	// Zero prices every counter at Loyalty, as before; BaselineConfig and
+	// the arena's `heuristic-loyaltyflat` zero it.
+	SpareLoyalty float64
 
 	// PermanentPerMana is ADR 0126 §3's mana-value floor for a
 	// permanent that is neither a creature, a mana source, a land nor a
@@ -213,6 +219,7 @@ func DefaultWeights() Weights {
 		Permanent:    1.20,
 		Planeswalker: 3.00,
 		Loyalty:      0.40,
+		SpareLoyalty: 0.20,
 
 		PermanentPerMana: 0.50,
 		RowTriggered:     0.60,
@@ -575,7 +582,7 @@ func (w Weights) permanentValue(c *protocol.CardView) float64 {
 	case isCreature(c):
 		return w.CreatureValue(c)
 	case isType(c, "planeswalker"):
-		return w.Permanent + w.Planeswalker + w.Loyalty*float64(c.Counters["loyalty"])
+		return w.Permanent + w.Planeswalker + w.loyaltyWorth(c, c.Counters["loyalty"])
 	case len(c.ManaAbilities) > 0 || isLand(c):
 		// ADR 0126 §2: a rock is priced by the mana it makes. A land is
 		// left alone (the land drop is priced on its own terms, and a

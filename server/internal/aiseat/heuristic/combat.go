@@ -725,6 +725,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 			attackers = grownByAttackTokens(attackers, st.attackTokensMade())
 		}
 	}
+	// #7205: and an attacker's own (self_attack_tokens.go).
+	if p.cfg.SelfAttackTokensInKill {
+		attackers = append(attackers, st.selfAttackTokens(def.ID, attackers)...)
+	}
 	// #7121: only the attackers the bot's mana pays the seat's attack
 	// tax for (kill_tax.go). The pumps below read the same open mana; a
 	// seat with both a tax and a pump row is rare, and the trim comes

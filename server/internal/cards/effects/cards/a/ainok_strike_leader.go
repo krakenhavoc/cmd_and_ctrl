@@ -31,8 +31,12 @@ func init() {
 		Name:         "Ainok Strike Leader",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, thisOrYourCommanderAttacked,
-				"Ainok Strike Leader — a tapped and attacking Goblin for each opponent", ainokGoblins)),
+			// Declared as its own attack's trigger. The commander's attack
+			// alone fires it too, which the frequency leaves unsaid.
+			effects.TriggerWithPurpose(
+				effects.OncePerBatch(effects.On(game.EventAttack, thisOrYourCommanderAttacked,
+					"Ainok Strike Leader — a tapped and attacking Goblin for each opponent", ainokGoblins)),
+				game.Purpose{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice this creature: Creature tokens you control gain indestructible until end of turn.",

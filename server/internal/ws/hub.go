@@ -26,6 +26,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/actions"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/capacity"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/moderation"
@@ -93,6 +94,10 @@ type Hub struct {
 	// set can be tweaked via SetAllowedOrigins without touching the
 	// package-level state.
 	upgrader websocket.Upgrader
+
+	// deflate offers permessage-deflate (deflate.go). Set by
+	// SetDeflate before the hub serves.
+	deflate bool
 
 	// allowedOrigins is a case-insensitive set of hostnames that
 	// CheckOrigin will honour in addition to same-origin. Empty by
@@ -479,7 +484,7 @@ func (h *Hub) connectionsFull() bool {
 func (h *Hub) refuseFull(w http.ResponseWriter, r *http.Request) {
 	metrics.WSUpgradeRejected(metrics.RejectCapacity)
 	metrics.CapacityRefused(metrics.RefuseWSConnections)
-	conn, err := h.upgrader.Upgrade(w, r, nil)
+	conn, err := h.upgrade(w, r)
 	if err != nil {
 		h.log.Warn("ws upgrade failed while refusing at the connection cap", "err", err, "remote", clientip.FromRequest(r))
 		return
@@ -584,7 +589,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := h.upgrader.Upgrade(w, r, nil)
+	conn, err := h.upgrade(w, r)
 	if err != nil {
 		metrics.WSUpgradeRejected(metrics.RejectUpgradeFailed)
 		h.log.Error("ws upgrade failed", "err", err, "remote", clientip.FromRequest(r))
@@ -593,7 +598,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 	client := &Client{
 		hub:      h,
 		conn:     conn,
-		send:     make(chan []byte, 16),
+		send:     make(chan outFrame, 16),
 		log:      h.log.With("remote", clientip.FromRequest(r), "game", gameID.String(), "player", playerID.String()),
 		gameID:   gameID,
 		playerID: playerID,
@@ -894,7 +899,7 @@ func (h *Hub) broadcastToRoom(gameID uuid.UUID, seq uint64, generation uint64, v
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	type built struct {
-		raw []byte
+		out outFrame
 		err error
 	}
 	frames := make(map[string]built, 4)
@@ -905,14 +910,16 @@ func (h *Hub) broadcastToRoom(gameID uuid.UUID, seq uint64, generation uint64, v
 		viewer := viewerIDForFilter(c.playerID, c.admin)
 		f, ok := frames[viewer]
 		if !ok {
-			f.raw, f.err = marshalSnapshotFrame(seq, generation, protocol.FilterViewFor(view, viewer))
+			var raw []byte
+			raw, f.err = marshalSnapshotFrame(seq, generation, protocol.FilterViewFor(view, viewer))
+			f.out = h.sharedFrame(raw)
 			frames[viewer] = f
 		}
 		if f.err != nil {
 			c.log.Error("marshal broadcast snapshot failed", "err", f.err)
 			continue
 		}
-		c.sendRaw(protocol.KindSnapshot, f.raw)
+		c.sendOut(protocol.KindSnapshot, f.out)
 	}
 }
 
@@ -924,11 +931,12 @@ func (h *Hub) broadcastToRoom(gameID uuid.UUID, seq uint64, generation uint64, v
 func (h *Hub) broadcastChat(gameID uuid.UUID, frame []byte) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
+	out := h.sharedFrame(frame)
 	for c := range h.clients {
 		if c.gameID != gameID {
 			continue
 		}
-		c.sendRaw(protocol.KindChat, frame)
+		c.sendOut(protocol.KindChat, out)
 	}
 }
 
@@ -957,7 +965,7 @@ func marshalSnapshotFrame(seq uint64, generation uint64, view protocol.GameView)
 type Client struct {
 	hub  *Hub
 	conn *websocket.Conn
-	send chan []byte
+	send chan outFrame
 	log  *slog.Logger
 
 	// gameID is the room this client is bound to for the lifetime of
@@ -1080,14 +1088,31 @@ func (c *Client) readPump() {
 	})
 
 	for {
-		_, raw, err := c.conn.ReadMessage()
+		raw, err := readMessage(c.conn)
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				c.log.Warn("ws read error", "err", err)
 			}
 			return
 		}
-		c.handleFrame(raw)
+		c.handleFrameContained(raw)
+	}
+}
+
+// handleFrameContained is handleFrame with a panic outside the table's
+// own lock (decoding, filtering, the fan-out) contained to this frame
+// (ADR 0244). The table is charged for it: one that cannot be shown to
+// its players is closed after MaxTablePanics.
+func (c *Client) handleFrameContained(raw []byte) {
+	if !contain.Do(c.log, metrics.PanicSocket, func() { c.handleFrame(raw) }, "game_id", c.gameID) {
+		return
+	}
+	c.sendError("", protocol.CodeInternal, "something went wrong on the server")
+	if c.feed != nil {
+		return
+	}
+	if room := c.hub.resolveRoom(c); room != nil {
+		room.NotePanic()
 	}
 }
 
@@ -1325,6 +1350,9 @@ func (c *Client) handleAction(frame protocol.Frame) {
 			case errors.Is(err, game.ErrNoUndosRemaining):
 				c.sendError(frame.ID, protocol.CodeBadRequest,
 					"no undos remaining this turn")
+			case errors.Is(err, ErrTablePanicked), errors.Is(err, ErrTableClosedByPanic):
+				code, msg := classifyActionError(err)
+				c.sendError(frame.ID, code, msg)
 			default:
 				c.sendError(frame.ID, protocol.CodeInternal, err.Error())
 			}
@@ -1606,6 +1634,12 @@ func classifyActionError(err error) (code, message string) {
 	// the game is in a state that can't satisfy it. Report as internal
 	// so clients don't treat it as "your input was malformed".
 	switch {
+	case errors.Is(err, ErrTablePanicked):
+		// ADR 0244: the action was undone, so the table is where this
+		// player last saw it, and trying something else is safe.
+		return protocol.CodeInternal, "something went wrong on the server, so nothing changed at the table; try something else"
+	case errors.Is(err, ErrTableClosedByPanic):
+		return protocol.CodeInternal, "the table was closed after a server error; its last save is kept"
 	case errors.Is(err, game.ErrGameNotActive):
 		return protocol.CodeInternal, "game is not in active state"
 	case errors.Is(err, game.ErrZoneEmpty):
@@ -2018,10 +2052,16 @@ func (c *Client) sendFrame(f protocol.Frame) {
 // kind is what cmdctrl_ws_frames_total counts a queued frame under,
 // and cmdctrl_ws_sent_bytes_total its length (ADR 0205).
 func (c *Client) sendRaw(kind protocol.Kind, raw []byte) {
+	c.sendOut(kind, outFrame{raw: raw})
+}
+
+// sendOut is sendRaw for a frame that may be shared with other
+// connections (Hub.sharedFrame).
+func (c *Client) sendOut(kind protocol.Kind, f outFrame) {
 	select {
-	case c.send <- raw:
+	case c.send <- f:
 		metrics.WSFrame(metrics.FrameOut, string(kind))
-		metrics.WSSentBytes(string(kind), len(raw))
+		metrics.WSSentBytes(string(kind), len(f.raw))
 	default:
 		c.log.Warn("ws send buffer full, disconnecting client")
 		_ = c.conn.Close()
@@ -2051,7 +2091,13 @@ func (c *Client) sendErrorPayload(id string, body protocol.ErrorPayload) {
 	})
 }
 
+// A panic closes this socket and no other (ADR 0244); the client dials
+// again.
 func (c *Client) writePump() {
+	contain.Do(c.log, metrics.PanicSocket, c.pumpWrites, "game_id", c.gameID)
+}
+
+func (c *Client) pumpWrites() {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
@@ -2073,7 +2119,7 @@ func (c *Client) writePump() {
 				return
 			}
 			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
-			if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+			if err := msg.writeTo(c.conn); err != nil {
 				c.log.Warn("ws write error", "err", err)
 				return
 			}
@@ -2101,6 +2147,22 @@ func (c *Client) writePump() {
 // so we don't touch h.clients under the write lock here — we just
 // close sockets and let the existing lifecycle drain.
 func (h *Hub) EvictGame(gameID uuid.UUID) int {
+	return h.evictGame(gameID, "game deleted")
+}
+
+// TablePanicReason is the close-frame reason EvictAfterPanic sends, with
+// code 1000. The client matches on it to say what happened (session.ts).
+const TablePanicReason = "table closed after a server error"
+
+// EvictAfterPanic is EvictGame for a table closed after a panic (ADR
+// 0244). The close is terminal on the client like a deletion's:
+// redialling finds no table until an operator or a restart brings it
+// back.
+func (h *Hub) EvictAfterPanic(gameID uuid.UUID) int {
+	return h.evictGame(gameID, TablePanicReason)
+}
+
+func (h *Hub) evictGame(gameID uuid.UUID, reason string) int {
 	h.mu.RLock()
 	victims := make([]*Client, 0)
 	for c := range h.clients {
@@ -2113,7 +2175,7 @@ func (h *Hub) EvictGame(gameID uuid.UUID) int {
 	for _, c := range victims {
 		_ = c.conn.WriteControl(
 			websocket.CloseMessage,
-			websocket.FormatCloseMessage(websocket.CloseNormalClosure, "game deleted"),
+			websocket.FormatCloseMessage(websocket.CloseNormalClosure, reason),
 			time.Now().Add(writeWait),
 		)
 		_ = c.conn.Close()

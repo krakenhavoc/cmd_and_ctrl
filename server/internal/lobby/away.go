@@ -38,7 +38,9 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
@@ -247,7 +249,7 @@ func (l *Lobby) RunAway(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			l.TickAway()
+			contain.Do(nil, metrics.PanicLobby, l.TickAway)
 		}
 	}
 }
@@ -275,11 +277,15 @@ func (l *Lobby) TickAway() {
 	live := make(map[uuid.UUID]bool, len(tables))
 	for _, t := range tables {
 		live[t.id] = true
-		l.refreshMovable(p, t, now)
-		// S7-27: the table clock stands still while a seat is gone.
-		holdWallClock(p, t)
-		// S8-20: a card's timer that has run out triggers now.
-		l.fireWallTimers(t)
+		// One table's panic must not stop the clocks of the others
+		// (ADR 0244).
+		t.room.Contain(nil, metrics.PanicLobby, func() {
+			l.refreshMovable(p, t, now)
+			// S7-27: the table clock stands still while a seat is gone.
+			holdWallClock(p, t)
+			// S8-20: a card's timer that has run out triggers now.
+			l.fireWallTimers(t)
+		})
 	}
 	l.away.mu.Lock()
 	for id := range l.away.seen {

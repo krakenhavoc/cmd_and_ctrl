@@ -958,7 +958,7 @@ one step per deploy.
 | How long until the server could serve? | `cmdctrl_boot_ready_seconds`: process start until the listener is bound | *Last boot: ready after*, *Boot to ready, by deploy* |
 | Where did that time go? | `cmdctrl_boot_phase_seconds{phase}`: `database`, `card_index`, `restore`. The rest is package init and wiring | *Last boot: phases* |
 | How long did nothing answer? | `cmdctrl_boot_downtime_seconds`: the previous process's shutdown record to this process starting. NaN if it left none | *Last boot: time down* |
-| How many tables came back, ended or were lost? | `cmdctrl_boot_restore_games{outcome}`: `restored`, `ended`, `abandoned` (existing); `cmdctrl_boot_restore_deferred_games` for the load cap | *Last boot: restored* and its neighbours |
+| How many tables came back, ended or were lost? | `cmdctrl_boot_restore_games{outcome}`: `restored`, `ended`, `abandoned` (existing); `cmdctrl_boot_restore_deferred_games` for the load cap; `cmdctrl_boot_restore_quarantined_games` for tables busy in recent crashes ([ADR 0244](decisions/0244-a-panic-costs-one-table.md)) | *Last boot: restored* and its neighbours |
 | How many were rewound? | `cmdctrl_boot_rewound_games` | *Last boot: tables rewound* |
 | By how much? | `cmdctrl_boot_rewind_actions` and `cmdctrl_boot_rewind_seconds`: one observation per restored table, 0 for a table that came back where it stood. The `le="0"` bucket is the tables that did not rewind; `_sum` is the total | *Actions rewound per restored table*, *Play rewound per restored table* |
 | How long did a table wait for its first frame? | `cmdctrl_boot_first_frame_seconds`: process start until the first snapshot frame went to any client of a restored table | *First frame after boot* |
@@ -1046,6 +1046,10 @@ request every deploy now makes after its restart. No build, no CI.
   the older binary may refuse to start, and the smoke request then fails.
   Follow "Rolling back past ..." below for that migration (stop the
   service, run its steps, start it), then re-run the smoke by hand.
+- **Compressed replays need the newer binary.** A release from before #7511
+  finds no `.jsonl.zst`, so finished games look as if they had no replay. The
+  files are intact and read again after rolling forward; to use them on the
+  old release, run `zstd -d --rm replays/*.zst` in the data directory.
 - **Nothing kept yet?** On a host that has not deployed since #3339 landed
   there is no `.prev` and the job fails saying so. The first deploy
   after it writes one.
@@ -1763,7 +1767,7 @@ Relative to `/var/lib/cmd_and_ctrl/data`, whichever of these exist:
 | `db/cmdctrl.backup.sqlite` | the user database, as the server's hourly `VACUUM INTO` copy (`CMDCTRL_DB_BACKUP_INTERVAL`). **Not** the live `cmdctrl.sqlite` or its `-wal`/`-shm`: a file copy of a live WAL database is not a consistent database |
 | `restore/`, `games/` | in-flight game state and snapshots |
 | `lobby/` | game metadata and invite tokens |
-| `replays/` | replay logs |
+| `replays/` | replay logs: `<id>.jsonl`, and `<id>.jsonl.zst` once a finished table has been quiet for an hour (`zstd -d` reads it) |
 | `bugreports/` | reporter screenshots and pinned replays |
 | `playmats/` | uploaded playmat images (ADR 0128). The database only holds the pointer, so without this directory a restore leaves every uploaded mat a dead link (#3340) |
 | `deletions/` | the account-deletion ledger (ADR 0149, #3340): one line per deleted account, ids only. A restore re-applies it ([below](#restore-rehearsal)) |

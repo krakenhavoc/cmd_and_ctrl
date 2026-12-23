@@ -4,7 +4,7 @@ ADR 0009's [amendment of 2026-10-30](decisions/0009-smart-priority-autopass.md#a
 says smart auto-pass stops for an answer you hold only when the server's
 `answers_now` says it can answer what is happening. Slice 8 asks for an arena
 measurement of that rule. This is the first one. To run it again, see
-[bot-testing.md](bot-testing.md#smart-auto-pass-measurement-4734-slice-8-s75).
+[the measurement](bot-measurements/4734-smart-auto-pass-measurement.md).
 
 ## How it was measured
 

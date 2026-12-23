@@ -44,8 +44,9 @@ func init() {
 				},
 			},
 			{
-				Label: "−2: Each opponent discards a card and you draw a card.",
-				Cost:  effects.LoyaltyCost(-2),
+				Label:   "−2: Each opponent discards a card and you draw a card.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Draws: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if err := effects.EachOpponentDiscardsOne(g, item); err != nil {
 						return err

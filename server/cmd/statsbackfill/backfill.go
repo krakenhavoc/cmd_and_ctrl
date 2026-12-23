@@ -17,6 +17,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/db"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestats"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // endedGame is a games row the backfill may compute a record for. A
@@ -121,7 +122,7 @@ func backfillOne(ctx context.Context, store gamestats.Store, dataDir string, idx
 	}
 
 	path := filepath.Join(dataDir, "replays", g.id.String()+".jsonl")
-	f, err := os.Open(path)
+	f, err := replayfile.Open(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return result{skip: "no replay"}, nil
 	}

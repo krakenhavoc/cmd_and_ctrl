@@ -78,7 +78,7 @@ func (h *Hub) ServeFeed(w http.ResponseWriter, r *http.Request, feed Feed, b Fee
 		h.refuseFull(w, r)
 		return
 	}
-	conn, err := h.upgrader.Upgrade(w, r, nil)
+	conn, err := h.upgrade(w, r)
 	if err != nil {
 		metrics.WSUpgradeRejected(metrics.RejectUpgradeFailed)
 		h.log.Error("ws feed upgrade failed", "err", err, "remote", clientip.FromRequest(r))
@@ -87,7 +87,7 @@ func (h *Hub) ServeFeed(w http.ResponseWriter, r *http.Request, feed Feed, b Fee
 	client := &Client{
 		hub:       h,
 		conn:      conn,
-		send:      make(chan []byte, 16),
+		send:      make(chan outFrame, 16),
 		log:       h.log.With("remote", clientip.FromRequest(r), "feed", b.Label),
 		userID:    b.UserID,
 		issuedAt:  b.IssuedAt,
