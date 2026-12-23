@@ -97,7 +97,7 @@ func TestAConverterWithNothingExiledIsNotTapped(t *testing.T) {
 		return newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
 			withBattlefield(converter), withExile(exiled...), withTurn(1, 0, "precombat_main"))
 	}
-	move := activate(t, 1, cardID(1), "Currency Converter: "+row, nil)
+	move := activate(t, 0, cardID(1), "Currency Converter: "+row, map[string]any{"ability_index": 1})
 	in := input(0, board(), passMove(0), move)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != passMove(0).Label {
 		t.Errorf("chose %q: nothing is exiled with the Converter", got)
