@@ -157,3 +157,35 @@ func TestPresortPlaysALowLifeCheckBeforeALifeGain(t *testing.T) {
 		}},
 	})
 }
+
+func TestPresortPlaysFlubsByTheHand(t *testing.T) {
+	const (
+		flubsOracle   = "29356966-652d-4456-84c8-7aeab5fc8d05"
+		tatyovaOracle = "0715e860-3b3b-4331-9718-207973e94fee"
+	)
+	// playALand leaves me with held cards in hand once the land is played.
+	playALand := func(held int) func(*testing.T, *game.Game) *game.Player {
+		return func(t *testing.T, g *game.Game) *game.Player {
+			me := g.Seats[g.Turn.ActiveSeat]
+			effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
+			presortPermanent(t, g, me, "Flubs, the Fool", "Legendary Creature — Frog Scout", flubsOracle, 0, 5)
+			presortPermanent(t, g, me, "Tatyova, Benthic Druid", "Legendary Creature — Merfolk Druid", tatyovaOracle, 3, 3)
+			g.WithWriteLock(func() { me.Hand.Cards = me.Hand.Cards[:held] })
+			effectstest.PlayLandFromHand(t, g, "Forest", "")
+			return me
+		}
+	}
+	playPresortCases(t, []presortCase{
+		{"the last card in hand", playALand(0), "Flubs", func(t *testing.T, _ *game.Game, me *game.Player) {
+			if n := me.Hand.Size(); n != 2 {
+				t.Errorf("%d cards in hand, want both draws", n)
+			}
+		}},
+		{"a card still in hand", playALand(1), "Tatyova", func(t *testing.T, g *game.Game, me *game.Player) {
+			// Tatyova's card is one of the two Flubs's discard chooses from.
+			if n := me.Hand.Size(); n != 2 || len(g.PendingChoices) == 0 {
+				t.Errorf("%d cards in hand with %d prompts, want 2 and Flubs's discard", n, len(g.PendingChoices))
+			}
+		}},
+	})
+}

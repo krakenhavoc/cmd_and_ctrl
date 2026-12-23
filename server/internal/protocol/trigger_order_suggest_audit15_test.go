@@ -138,3 +138,44 @@ func TestSuggestTriggerOrderACoinFlipForEachCreatureIsNoCount(t *testing.T) {
 	wantFirst(t, 30, audit15Sanctuary, [2]string{"Tishana — draw a card for each creature you control",
 		"When Tishana enters, draw a card for each creature you control."}, "tokens before what counts them")
 }
+
+// #7661: Flubs, the Fool draws only with no cards in hand as it resolves.
+func TestSuggestTriggerOrderADrawThatNeedsAnEmptyHandFirst(t *testing.T) {
+	flubs := [2]string{"Flubs, the Fool — draw a card if you have no cards in hand, otherwise discard a card",
+		"Whenever you play a land or cast a spell, draw a card if you have no cards in hand. Otherwise, discard a card."}
+	academy := [2]string{"Academy at Tolaria West — if you have no cards in hand, draw seven cards",
+		"At the beginning of your end step, if you have no cards in hand, draw seven cards."}
+	tatyova := [2]string{"Tatyova — gain 1 life and draw a card (landfall)",
+		"Landfall — Whenever a land you control enters, you gain 1 life and draw a card."}
+	kirk := [2]string{"Captain James T. Kirk — choose one (one or more with no cards in hand)",
+		"Whenever Captain Kirk enters or attacks, choose one. If you have no cards in hand, choose one or more instead. • Discard a card, then draw a card. • Create a 1/1 red Officer creature token. • Creatures you control get +1/+0 until end of turn."}
+	order := func(empty bool, trigs ...[2]string) []int {
+		traits := make([]TriggerTraits, len(trigs))
+		for i, tr := range trigs {
+			traits[i] = traitsOf(tr)
+			traits[i].HandEmpty = empty
+		}
+		got, _ := SuggestTriggerOrder(traits, 30)
+		return got
+	}
+	for _, tc := range []struct {
+		name        string
+		empty       bool
+		first, then [2]string
+	}{
+		{"an empty hand: Flubs", true, flubs, tatyova},
+		{"an empty hand: Academy at Tolaria West", true, academy, tatyova},
+		{"a card in hand: the draw", false, tatyova, flubs},
+		{"Kirk's modes are already chosen: the draw", true, tatyova, kirk},
+	} {
+		if got := order(tc.empty, tc.first, tc.then); !reflect.DeepEqual(got, []int{0, 1}) {
+			t.Errorf("%s: already first, but reordered to %v", tc.name, got)
+		}
+		if got := order(tc.empty, tc.then, tc.first); !reflect.DeepEqual(got, []int{1, 0}) {
+			t.Errorf("%s: order %v, want it first", tc.name, got)
+		}
+	}
+	if traitsOf(kirk).DrawsOnEmptyHand {
+		t.Error("Captain James T. Kirk read as a draw that needs an empty hand")
+	}
+}

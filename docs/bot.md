@@ -2816,7 +2816,11 @@ keeps its place (#7376). A check that its controller has N or less life
 life") go before that player's life gain, which would fail the check or be
 wasted; "N or more life" still gets the gain first (#7658). Rakdos, the
 Showstopper's "flip a coin for each creature" is no count: he destroys the
-ones that come up tails (#7659).
+ones that come up tails (#7659). With no cards in hand, "draw a card if
+you have no cards in hand, otherwise discard a card" (Flubs, the Fool)
+goes before the controller's other draws; with a card in hand the draw
+goes first, as before any discard. The hand size is read from the view,
+as the graveyard's is (#7661).
 The
 expert check behind these is
 in [Trigger prompts a player

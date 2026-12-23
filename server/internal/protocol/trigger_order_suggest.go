@@ -39,7 +39,9 @@ import (
 //   - a draw before a discard ("you may discard", a loot's second half)
 //     and before "put a land from your hand" or "put a creature card from
 //     your hand onto the battlefield" (the new card may be one), and such
-//     a put is itself a creature maker (#6864);
+//     a put is itself a creature maker (#6864); but with an empty hand,
+//     "draw a card if you have no cards in hand" goes before another
+//     draw (#7661, Flubs, the Fool);
 //   - a scry or surveil before a draw (the draw takes the kept card), and
 //     "reveal the top card of your library and put it into your hand" is
 //     a draw (#6864);
@@ -163,10 +165,16 @@ type TriggerTraits struct {
 	// is refilled just the same, so it keeps its place.
 	DiscardsHand bool
 	RefillsHand  bool
-	LandFromHand bool
-	Filters      bool
-	GainsLife    int
-	LosesLife    int
+	// DrawsOnEmptyHand is a draw its controller gets only with no cards
+	// in hand as it resolves (Flubs, the Fool, Academy at Tolaria West),
+	// #7661. HandEmpty is whether their hand is empty as the batch is
+	// ordered: like Graveyard, the caller fills it from the view.
+	DrawsOnEmptyHand bool
+	HandEmpty        bool
+	LandFromHand     bool
+	Filters          bool
+	GainsLife        int
+	LosesLife        int
 	// LosesLifeShare is the denominator of a share of its controller's
 	// life total the trigger takes, "each player loses a third of their
 	// life, rounded up" (3), "you lose half your life, rounded up" (2),
@@ -594,6 +602,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.DiscardsHand = true
 	}
 	t.RefillsHand = has("draw that many") || has("draws that many")
+	// Captain James T. Kirk's "choose one. If you have no cards in hand,
+	// choose one or more instead" reads the hand as its modes are chosen
+	// (CR 603.3c), before any trigger of the batch resolves.
+	t.DrawsOnEmptyHand = t.Draws && has("if you have no cards in hand") && !has("choose one")
 	if has("land", "from your hand") {
 		t.LandFromHand = true
 	}
@@ -2041,7 +2053,18 @@ var triggerOrderRules = []triggerOrderRule{
 			// Wolf of Devil's Breach would discard after it.
 			return 0
 		}
+		if b.DrawsOnEmptyHand && b.HandEmpty {
+			// #7661: Flubs, the Fool draws only while the hand is empty.
+			return 0
+		}
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
+	}},
+	{"a draw that needs an empty hand before your other draws", func(a, b TriggerTraits, _ int) float64 {
+		// #7661: with no cards in hand, Flubs, the Fool's "draw a card if
+		// you have no cards in hand. Otherwise, discard a card" before
+		// Tatyova's draw: two cards, where Tatyova first leaves none. With
+		// a card in hand the draw goes first, as before any discard.
+		return b2f(a.DrawsOnEmptyHand && a.HandEmpty && b.Draws && !b.DrawsOnEmptyHand)
 	}},
 	{"your hand discarded before you draw", func(a, b TriggerTraits, _ int) float64 {
 		// #7453: Manabond's "discard your hand" before April O'Neil's
@@ -2702,7 +2725,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		if c.Kind != "trigger_order" || len(c.TriggerOptions) < 2 {
 			continue
 		}
-		life, yard := 0, 0
+		life, yard, handEmpty := 0, 0, false
 		owner := c.Chooser
 		if c.OnBehalfOf != "" {
 			owner = c.OnBehalfOf
@@ -2711,6 +2734,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			if v.Seats[i].ID == owner {
 				life = v.Seats[i].Life
 				yard = ZoneSize(&v.Seats[i].Graveyard)
+				handEmpty = ZoneSize(&v.Seats[i].Hand) == 0
 			}
 		}
 		n := len(c.TriggerOptions)
@@ -2724,7 +2748,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 				item = &StackItemView{ID: base[i], Label: c.TriggerOptions[n-1-i].Label}
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
-			traits[i].Graveyard = yard
+			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
 			items[i] = item
 		}
 		// #7394: Genesis Chamber's Myr is its controller's own when the
