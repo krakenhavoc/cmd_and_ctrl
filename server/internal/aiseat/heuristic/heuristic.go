@@ -4741,6 +4741,15 @@ type Config struct {
 	// baseline and the arena's `heuristic-zeroxdamage`) it is priced as
 	// its targets, as before.
 	ZeroXDamageIsEmpty bool
+	// IdleUntapPicks prices an activation of the bot's own row whose whole
+	// text untaps one target permanent ("{T}: Untap another target
+	// permanent.", Kiora's Follower) below passing when every pick is
+	// already untapped: it nets nothing (untap_permanents.go, #3615
+	// judged39). Off (the baseline and the arena's
+	// `heuristic-untapuntapped`) such a pick of the bot's own permanent
+	// keeps the flat activation price, and Kiora's Follower untapped an
+	// untapped Chasm Skulker over cracking a Clue.
+	IdleUntapPicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5931,6 +5940,8 @@ func DefaultConfig() Config {
 		RaceSendsFreeExtras: true,
 		// judged40: an X-damage row with no counters to pay X deals 0.
 		ZeroXDamageIsEmpty: true,
+		// judged39: an untap of an untapped permanent nets nothing.
+		IdleUntapPicks: true,
 	}
 }
 
@@ -6629,6 +6640,7 @@ func BaselineConfig() Config {
 	c.IdleEquipWhileCreature = false
 	c.RaceSendsFreeExtras = false
 	c.ZeroXDamageIsEmpty = false
+	c.IdleUntapPicks = false
 	return c
 }
 
