@@ -785,6 +785,21 @@ Four picks used `cardValue`, a card's worth as a board piece:
 `heuristic-entombbest`, `heuristic-bouncelandflat` and
 `heuristic-manifestdiscards` seat today's heuristic without one.
 
+**A tutor's pick reads what the board needs** (#7411, `TutorReadsBoard`,
+`tutor_board.go`). A search or a look still starts from the price above,
+then four corrections apply. Removal (an instant or sorcery that declares
+`remove`) with nothing to hit keeps 0.3 of its price: no live opponent
+controls a permanent of the class its `target_mode` names. A library card
+carries no `legal_targets`, so a narrower filter is read as the wider class.
+A mana dork (power 2 or less) or a plain rock keeps 0.25 once the bot has
+mana to spare, by the test above. Removal that returns a body to the
+removed permanent's controller (Rapid Hybridization's 3/3) gives back that
+body's price, at most half its own. An X drain that kills a seat at the
+bot's mana sources, plus what its cast payoffs deal (Y'shtola's 2), earns
+half of `LethalBonus` per seat. So Diabolic Tutor takes Exsanguinate over
+Utter End against empty boards. `heuristic-tutorflat` seats today's
+heuristic without it.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

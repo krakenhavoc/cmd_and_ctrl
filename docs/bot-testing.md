@@ -15415,3 +15415,35 @@ holds none of, is an empty activation (see
 (1779 / 2118, against judged40-1's 1778); no other position changes.
 `TestZeroXDamageWithNoCountersPasses` fails with the switch off;
 `TestZeroXDamageOnlyReadsTheCounters` is the guard.
+
+### A tutor's pick reads the board (#7411, S75)
+
+`Config.TutorReadsBoard` (`tutor_board.go`; off is the arena's
+`heuristic-tutorflat`) corrects the price of a card named out of a library
+search or look by what the board needs. It discounts removal with nothing
+to hit and a mana dork or rock the bot has no use for. It charges a
+removal's returned body, and credits an X drain that kills a seat. The tests
+are judged38's three windows (#3615): `TestDiabolicTutorTakesTheKillOverIdleRemoval`
+(seed 1382003, game `2e1b3885`, seq 3335: Exsanguinate over Utter End
+against two empty boards, 15 Swamps and Y'shtola),
+`TestTransmuteTakesTheAnswerOverSpareRamp` (seed 1380902, `152dd73e`,
+seq 834: Mana Drain over Ornithopter of Paradise) and
+`TestOjutaiTakesTheCleanRemoval` (seed 1381010, `07d9ad78`, seq 896:
+Swords to Plowshares over Rapid Hybridization). Each fails with the switch
+off, and each has a guard: a Grave Titan to answer keeps Utter End, and a
+bot short of mana keeps the Ornithopter. The three windows' frozen views
+are judged38's to capture, so they are not suite positions here.
+
+Measured on develop `3ded33523` (roll-up 45) plus the change. Decks come
+from the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened. Lockstep, rotation, `BlockGrace` off, turn budget 60.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-tutorflat` on judged38's tables 20, 9 and 10 (mkc-deep-clue-sea, esper-control, otc-desert-bloom, m3c-tricky-terrain; azorius-counters, dsc-jump-scare, golgari-reanimator, m3c-graveyard-overdrive; otc-desert-bloom, mono-black-aristocrats, blc-family-matters, azorius-counters), both seatings | 7411000–7411011, 7411100–7411111, 7411200–7411211 | 72 | 36 / 72, 50.0% (38.7–61.3), Elo +0; deal pairs 0 / 0 / 36 split, 33 of 36 on the same turn |
+| `boteval strength --seeds 8` against the pin, develop and branch | 1000–1007 | 48 | 25 / 48 on both, 52.1% (38.3–65.5), Elo +14; pairs 5 / 4 / 15; all 48 games the same winner on the same turn |
+
+The games cannot see the change: a tutor window is rare, and when it comes
+the pick seldom decides the game. It is kept because it removes three
+judged wrong picks with no regression. Suite: 1768 of 2105 on develop and
+on the branch (pin 663), with no new miss.
