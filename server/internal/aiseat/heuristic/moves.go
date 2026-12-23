@@ -115,6 +115,13 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	}
 	// #7117 (declared_life.go): a declared row's life is only a cost.
 	c += p.declaredRowLife(st, m)
+	// #7150 (idle_mana.go): energy nothing else of the bot's uses.
+	if m.Kind == legal.KindActivate && m.Cost.Energy > 0 {
+		cp := decode[activateParams](m.Params)
+		if src := st.bf[cp.SourceCardID]; src != nil && p.idleEnergy(st, src, activatedRow(src, cp.AbilityIndex)) {
+			c += st.w.Energy * float64(m.Cost.Energy)
+		}
+	}
 	return v + c, reason
 }
 

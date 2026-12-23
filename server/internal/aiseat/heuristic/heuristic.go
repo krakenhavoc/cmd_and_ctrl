@@ -4953,6 +4953,29 @@ type Config struct {
 	// `heuristic-topuncastable`) the better card goes on top whether or
 	// not it can be cast.
 	LandOnTopOfUncastable bool
+	// IdleManaNow makes ADR 0126 §5's premise a test of the mana, not only
+	// of the window (idle_mana.go, #7150): mana no card in hand and no
+	// other ability of the bot's could spend before its untap step cracks a
+	// one-shot source (a Clue) in any opponent's end step, and a
+	// sorcery-speed one (a Map) in the first main phase; and mana floating
+	// in the pool is not a Treasure kept for later. Off (the baseline and
+	// the arena's `heuristic-idlecostskept`) they wait for the leftover
+	// windows.
+	IdleManaNow bool
+	// CopyIdleTriggers copies the bot's own trigger that makes a creature
+	// token or destroys an opponent's creature, when the mana is idle
+	// (idle_mana.go, #7150): a copy is made while the trigger is on the
+	// stack or not at all. Off (the baseline and the arena's
+	// `heuristic-idlecostskept`) a trigger that declares no purpose
+	// is copied only above the instant-speed bar, which its flat price
+	// never reaches.
+	CopyIdleTriggers bool
+	// IdleEnergyFree charges nothing for the energy a sorcery-speed row
+	// spends when nothing else of the bot's uses energy (idle_mana.go,
+	// #7150). Off (the baseline and the arena's `heuristic-idlecostskept`)
+	// each counter costs Weights.Energy, and Stone Idol Generator's 6/12
+	// stayed unmade.
+	IdleEnergyFree bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6203,6 +6226,10 @@ func DefaultConfig() Config {
 		PutSeesLandSubtype: true,
 		// #6764: the next draw is a land drop over a card it can't cast.
 		LandOnTopOfUncastable: true,
+		// #7150: a cost nothing else can use is no cost.
+		IdleManaNow:      true,
+		CopyIdleTriggers: true,
+		IdleEnergyFree:   true,
 	}
 }
 
@@ -6930,6 +6957,9 @@ func BaselineConfig() Config {
 	c.LowLifePicks = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false
+	c.IdleManaNow = false
+	c.CopyIdleTriggers = false
+	c.IdleEnergyFree = false
 	return c
 }
 
@@ -7772,6 +7802,16 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// the stack or not at all.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", a copy now or never"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.copiesIdleTrigger(st, moves[i]) {
+			// #7150 (idle_mana.go): the same for the bot's own trigger
+			// that declares nothing, with mana nothing else can use.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", a copy now or never with idle mana"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && !st.leftover && p.oneShotCrack(st, moves[i]) {
+			// #7150 (idle_mana.go): nothing else can use the mana. A
+			// leftover window keeps its own test (leftoverEligible).
+			bar = p.cfg.LeftoverThreshold
+			reason += ", idle mana"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareCombatGrant(st, moves[i]) {
 			// #4302: a change until end of turn on a creature in combat,
 			// with mana the rest of the turn does not need.

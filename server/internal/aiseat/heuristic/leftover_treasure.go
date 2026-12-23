@@ -52,7 +52,8 @@ func (p *Policy) leftoverCracksTreasure(st *state, m legal.Move) bool {
 			}
 		}
 	}
-	repeatable := 0
+	// #7150 (idle_mana.go): mana already floating pays first.
+	repeatable := p.floatingMana(st)
 	for _, c := range st.bf {
 		if c.Controller != st.me || c.Tapped || c.InstanceID == tapped {
 			continue

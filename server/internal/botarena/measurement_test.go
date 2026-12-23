@@ -514,6 +514,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-modepickdamage":          {Tier: tiers.Heuristic, Variant: botarena.VariantModePickDamage},
 		"heuristic-payuntapped":             {Tier: tiers.Heuristic, Variant: botarena.VariantPayUntapped},
 		"heuristic-strandpick":              {Tier: tiers.Heuristic, Variant: botarena.VariantStrandPick},
+		"heuristic-idlecostskept":           {Tier: tiers.Heuristic, Variant: botarena.VariantIdleCostsKept},
 		"heuristic-fightbulletflat":         {Tier: tiers.Heuristic, Variant: botarena.VariantFightBulletFlat},
 		"heuristic-putlandshare":            {Tier: tiers.Heuristic, Variant: botarena.VariantPutLandShare},
 		"heuristic-topuncastable":           {Tier: tiers.Heuristic, Variant: botarena.VariantTopUncastable},
