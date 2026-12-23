@@ -143,11 +143,12 @@ func (w *autoTapWish) memoable() bool {
 		w.spend.costSourceOnly == 0
 }
 
-// gather is gatherSources through the memo.
-func (m *ManaSourceMemo) gather(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
+// gatherInto is gatherSourcesInto through the memo: written into buf's
+// array when it has the room (perf9), else into a new slice.
+func (m *ManaSourceMemo) gatherInto(buf []tapSource, g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
 	key := manaSourceMemoKey{controller: controller, costed: costed, triggers: wish.countsTriggerMana(), wished: wish.key()}
 	if key.wished == (wishKey{}) && m.parent != nil {
-		return m.parent.gather(g, controller, excluded, wish, costed)
+		return m.parent.gatherInto(buf, g, controller, excluded, wish, costed)
 	}
 	all, ok := m.entries[key]
 	if ok {
@@ -162,18 +163,23 @@ func (m *ManaSourceMemo) gather(g *Game, controller uuid.UUID, excluded map[uuid
 		}
 		m.entries[key] = all
 	}
-	return filterExcluded(all, excluded)
+	return filterExcludedInto(buf, all, excluded)
 }
 
-// filterExcluded is a copy of sources with the exclusions applied as
+// filterExcludedInto is a copy of sources with the exclusions applied as
 // gatherSourcesRaw applies them (autoTapMayUse; a hand or graveyard
 // source is never a sacrifice, so a FALSE entry keeps it, as the zone
-// walk does). The copy is the caller's to sort and stamp.
-func filterExcluded(sources []tapSource, excluded map[uuid.UUID]bool) []tapSource {
+// walk does). The copy is the caller's to sort and stamp. It is written
+// into buf's array when that holds len(sources), so a caller that reuses
+// one buffer copies the memo's candidates without allocating (perf9).
+func filterExcludedInto(buf, sources []tapSource, excluded map[uuid.UUID]bool) []tapSource {
 	if len(sources) == 0 {
 		return nil
 	}
-	out := make([]tapSource, 0, len(sources))
+	out := buf[:0]
+	if cap(out) < len(sources) {
+		out = make([]tapSource, 0, len(sources))
+	}
 	for _, s := range sources {
 		if full, named := excluded[s.CardID]; named && (full || s.Sacrifices) {
 			continue

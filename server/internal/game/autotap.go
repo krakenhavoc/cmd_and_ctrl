@@ -5,6 +5,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/google/uuid"
 )
@@ -544,7 +545,19 @@ func (g *Game) autoTapWishedDearLocked(
 		return nil, false, planSpends{}
 	}
 	cost = cost.unfolded()
-	sources := gatherWishedSources(g, controller, excluded, wish)
+	// perf9: the candidates go into a pooled buffer, handed back (cleared)
+	// when the plan is made. Nothing the solve returns keeps a candidate:
+	// a plan entry and the spends are copies (plannedEntry, spendsOf).
+	bufp := tapSourceBufs.Get().(*[]tapSource)
+	sources := gatherSourcesInto(*bufp, g, controller, excluded, wish, false)
+	defer func() {
+		if cap(sources) > cap(*bufp) {
+			*bufp = sources
+		}
+		clear((*bufp)[:cap(*bufp)])
+		*bufp = (*bufp)[:0]
+		tapSourceBufs.Put(bufp)
+	}()
 	if len(sources) == 0 && (len(cost.Required) > 0 || cost.GenericWithX(xValue) > 0) {
 		return nil, false, planSpends{}
 	}
@@ -582,6 +595,11 @@ func (g *Game) autoTapWishedDearLocked(
 	// `unkept`; the candidates are the same.
 	return plan, ok, spendsOf(plan, sources)
 }
+
+// tapSourceBufs holds the candidate buffers autoTapWishedDearLocked reuses
+// (perf9). Each Get is one plan's alone, so concurrent trials under the
+// read lock never share one.
+var tapSourceBufs = sync.Pool{New: func() any { return new([]tapSource) }}
 
 // dearSource reports whether paying with the candidate spends more than
 // a tap: the thrift tiers above #6690's Keep (a sacrifice or a granted
@@ -1431,9 +1449,18 @@ func gatherWishedSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]b
 // the hand: a Spirit Guide owes no mana. Each costed candidate carries
 // its priced cost (tapSource.Cost).
 func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
+	return gatherSourcesInto(nil, g, controller, excluded, wish, costed)
+}
+
+// gatherSourcesInto is gatherSources that writes a memoised gather into
+// buf's array when it has the room (perf9, #3615): the copy of the memo's
+// candidates each payment sorts and stamps was a tenth of a big board's
+// allocation. A walk without the memo builds its own slice as before.
+// The result is the caller's until it hands buf on again.
+func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
 	// #6736: a pass that prices many payments gathers each seat once.
 	if m := wish.memoFor(g); m != nil {
-		out := m.gather(g, controller, excluded, wish, costed)
+		out := m.gatherInto(buf, g, controller, excluded, wish, costed)
 		stampDoomed(out, excluded)
 		stampKeepsTapless(out)
 		return out
