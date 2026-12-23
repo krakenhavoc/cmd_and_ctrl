@@ -22,6 +22,7 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:   []game.EventKind{game.EventDealDamage},
 			AppliesTo: effects.S82OldB723RedSpellDealsDamage,
+			Commutes:  game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount++
 				return nil

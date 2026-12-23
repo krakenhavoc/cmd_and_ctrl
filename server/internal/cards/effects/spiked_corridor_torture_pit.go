@@ -40,6 +40,7 @@ func init() {
 				p := g.PlayerByIDForEffect(ev.DamageTarget)
 				return p != nil && p.ID != src.Controller
 			},
+			Commutes: game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount += 2
 				return nil

@@ -290,6 +290,7 @@ func B34DoubleDamageToOpponents(label string) game.ReplacementEffect {
 			p := g.PlayerByIDForEffect(ev.DamageTarget)
 			return p != nil && !p.Eliminated && p.ID != src.Controller
 		},
+		Commutes: game.CommuteDamageMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2
 			return nil

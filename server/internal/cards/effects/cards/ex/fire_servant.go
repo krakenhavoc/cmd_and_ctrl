@@ -42,6 +42,7 @@ func init() {
 				return ok && (effects.HasFold(ch.Types, "Instant") || effects.HasFold(ch.Types, "Sorcery")) &&
 					slices.Contains(ch.Colors, src.TextColor("R"))
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

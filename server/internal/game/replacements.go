@@ -1925,7 +1925,7 @@ type ReplacementEffect struct {
 	// short list of modifications that give the same event in every
 	// order: enters tapped, a destination made exile, a fixed
 	// number added to or a fixed factor multiplied into a counter
-	// placement (replacement_commute.go). When every
+	// placement or damage (replacement_commute.go). When every
 	// applicable effect declares the same one, the CR 616 ordering
 	// prompt is skipped as it is for PureCancel. Leaving it at
 	// CommuteNone is always safe. Added in #7549.

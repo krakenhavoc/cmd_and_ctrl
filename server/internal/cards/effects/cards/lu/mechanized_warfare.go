@@ -59,6 +59,7 @@ func init() {
 				return effects.B40RedOrArtifactSourceControlledBy(ev, g, src.Controller) &&
 					effects.B40DamageHitsAnOpponentOf(ev, g, src.Controller)
 			},
+			Commutes: game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount++
 				return nil

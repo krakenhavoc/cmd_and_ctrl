@@ -21,6 +21,9 @@ const (
 	commuteScalesOracle    = "a1f3da21-af6d-450e-bf0b-985d158418e6"
 	commuteHydraOracle     = "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0"
 	commuteSeasonOracle    = "01546b7d-a233-4176-8843-d732074dc5b6"
+	commuteFurnaceOracle   = "68715465-6cf9-4006-87e9-31f227fe9ed3"
+	commuteGiselaOracle    = "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5"
+	commuteTorbranOracle   = "8c3495bf-02e7-4ad9-949d-92eb3d2b662a"
 )
 
 func replacementOrderPrompts(g *game.Game) int {
@@ -118,6 +121,43 @@ func TestHardenedScalesAndDoublingSeasonStillPrompt(t *testing.T) {
 	bear := effectstest.SeedCreature(g, "Bear", me.ID)
 	if err := g.AddCounter(bear, game.CounterPlusOne, 1); err != nil {
 		t.Fatalf("AddCounter: %v", err)
+	}
+	if n := replacementOrderPrompts(g); n != 1 {
+		t.Fatalf("replacement-order prompts = %d, want 1", n)
+	}
+}
+
+// Seed 7625200 table C: Furnace of Rath and Gisela, Blade of Goldnight
+// both double damage to an opponent. 3 becomes 12 in either order, and
+// nobody is asked.
+func TestFurnaceOfRathAndGiselaDoubleWithoutAPrompt(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.SeedPermanentWithOracle(g, me.ID, "Furnace of Rath", "Enchantment", commuteFurnaceOracle)
+	effectstest.SeedPermanentWithOracle(g, me.ID, "Gisela, Blade of Goldnight", "Legendary Creature — Angel", commuteGiselaOracle)
+	src := effectstest.SeedCreature(g, "Shock Source", me.ID)
+	life := opp.Life
+	if err := g.DealDamageToPlayerForEffect(src, opp.ID, 3); err != nil {
+		t.Fatalf("damage: %v", err)
+	}
+	if n := replacementOrderPrompts(g); n != 0 {
+		t.Fatalf("replacement-order prompts = %d, want 0", n)
+	}
+	if got := life - opp.Life; got != 12 {
+		t.Errorf("damage dealt = %d, want 12 (3 doubled twice)", got)
+	}
+}
+
+// Gisela's doubling and Torbran's +2 on a red source's damage to an
+// opponent: 3 is 10 or 8, so the order shows and is asked.
+func TestGiselaAndTorbranStillPrompt(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.SeedPermanentWithOracle(g, me.ID, "Gisela, Blade of Goldnight", "Legendary Creature — Angel", commuteGiselaOracle)
+	effectstest.SeedPermanentWithOracle(g, me.ID, "Torbran, Thane of Red Fell", "Legendary Creature — Dwarf Noble", commuteTorbranOracle)
+	src := effectstest.SeedColoredCreature(g, me.ID, "Red Source", []string{"R"}, 0)
+	if err := g.DealDamageToPlayerForEffect(src, opp.ID, 3); err != nil {
+		t.Fatalf("damage: %v", err)
 	}
 	if n := replacementOrderPrompts(g); n != 1 {
 		t.Fatalf("replacement-order prompts = %d, want 1", n)

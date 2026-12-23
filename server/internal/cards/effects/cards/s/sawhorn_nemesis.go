@@ -79,6 +79,7 @@ func doubleDamageToTheChosenPlayer(label string) game.ReplacementEffect {
 			perm, ok := g.LookupCardForEffect(ev.DamageTarget)
 			return ok && perm.Controller == chosen
 		},
+		Commutes: game.CommuteDamageMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2
 			return nil

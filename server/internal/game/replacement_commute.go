@@ -51,6 +51,18 @@ const (
 	// CommuteCounterMultiply: Replace only multiplies ev.CounterDelta by
 	// a fixed factor ("twice that many"). Products commute.
 	CommuteCounterMultiply
+
+	// CommuteDamageAdd: Replace only adds a fixed positive number to
+	// ev.DamageAmount ("it deals that much damage plus 2 instead",
+	// Torbran). Sums commute.
+	CommuteDamageAdd
+
+	// CommuteDamageMultiply: Replace only multiplies ev.DamageAmount by
+	// a fixed factor ("double that damage", Furnace of Rath, Gisela's
+	// doubling; "triple", Fiery Emancipation). Products commute. A
+	// prevention or a halving does not declare, so Gisela's doubling
+	// beside her own "prevent half" still asks (CR 615, 616.1).
+	CommuteDamageMultiply
 )
 
 // allCommute reports whether every gathered replacement declares the

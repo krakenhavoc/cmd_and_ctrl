@@ -35,6 +35,7 @@ func init() {
 				AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 					return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 && effects.OldB287DamageToYou(ev.DamageTarget, src)
 				},
+				Commutes: game.CommuteDamageMultiply,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.DamageAmount *= 2
 					return nil
@@ -48,6 +49,7 @@ func init() {
 				AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 					return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 && ev.DamageTarget == src.InstanceID
 				},
+				Commutes: game.CommuteDamageMultiply,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.DamageAmount *= 2
 					return nil

@@ -44,6 +44,7 @@ func init() {
 					return src != nil && ev.Kind == game.RepEventDamage && !ev.IsCombatDamage &&
 						ev.DamageAmount > 0 && ev.DamageTarget != uuid.Nil && ev.DamageSource == src.InstanceID
 				},
+				Commutes: game.CommuteDamageAdd,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.DamageAmount += 2
 					return nil

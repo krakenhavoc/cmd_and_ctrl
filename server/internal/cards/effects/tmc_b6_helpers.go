@@ -33,6 +33,7 @@ func TmcB6DoubleDamageFromCreaturesWithCounters(label string) game.ReplacementEf
 			}
 			return tmcB6HasACounter(g, ev.DamageSource)
 		},
+		Commutes: game.CommuteDamageMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2
 			return nil

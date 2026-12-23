@@ -46,6 +46,7 @@ func init() {
 				}
 				return effects.DamageHitsAnOpponentOf(ev, g, src.Controller)
 			},
+			Commutes: game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount += 2
 				return nil

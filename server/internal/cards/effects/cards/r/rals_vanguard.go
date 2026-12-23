@@ -56,6 +56,7 @@ func init() {
 					ch, ok := effects.DamageSourceCharacteristics(ev, g)
 					return ok && (effects.HasFold(ch.Types, "Instant") || effects.HasFold(ch.Types, "Sorcery"))
 				},
+				Commutes: game.CommuteDamageAdd,
 				Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 					ev.DamageAmount++
 					return nil

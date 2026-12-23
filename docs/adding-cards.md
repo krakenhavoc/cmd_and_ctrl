@@ -5045,7 +5045,8 @@ these and nothing else: `game.CommuteEntersTapped` (`ev.EntersTapped =
 true`), `game.CommuteToExile` (the destination becomes exile, with no
 counter and no link), `game.CommuteCounterAdd` or
 `game.CommuteCounterMultiply` (a fixed number added to or multiplied
-into `ev.CounterDelta`). When every applicable effect declares the same
+into `ev.CounterDelta`), `game.CommuteDamageAdd` or
+`game.CommuteDamageMultiply` (the same for `ev.DamageAmount`). When every applicable effect declares the same
 one, the CR 616 prompt is skipped: Authority of the Consuls with Blind
 Obedience, Rest in Peace with Leyline of the Void. Leaving it unset is
 always safe. A `Replace` that also gains life, makes a token, marks the

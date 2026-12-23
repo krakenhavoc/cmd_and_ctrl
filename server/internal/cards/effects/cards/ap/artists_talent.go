@@ -58,6 +58,7 @@ func init() {
 			Watches:    []game.EventKind{game.EventDealDamage},
 			RowLabel:   "Noncombat damage your sources would deal to an opponent or their permanents is increased by 2.",
 			AppliesTo:  effects.NoncombatDamageFromYourSourceToAnOpponent,
+			Commutes:   game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount += 2
 				return nil

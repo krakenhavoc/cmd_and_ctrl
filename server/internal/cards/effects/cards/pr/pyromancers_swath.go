@@ -43,6 +43,7 @@ func init() {
 					return effects.HasFold([]string{t}, "Instant") || effects.HasFold([]string{t}, "Sorcery")
 				})
 			},
+			Commutes: game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount += 2
 				return nil

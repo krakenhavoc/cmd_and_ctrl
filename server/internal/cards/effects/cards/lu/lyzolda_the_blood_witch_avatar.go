@@ -39,6 +39,7 @@ func init() {
 				ch, ok := effects.DamageSourceCharacteristics(ev, g)
 				return ok && ch.Controller == src.Controller
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

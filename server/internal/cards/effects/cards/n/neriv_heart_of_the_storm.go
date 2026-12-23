@@ -46,6 +46,7 @@ func init() {
 				return ok && effects.HasFold(ch.Types, "Creature") && ch.Controller == src.Controller &&
 					g.EnteredThisTurn(ev.DamageSource)
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

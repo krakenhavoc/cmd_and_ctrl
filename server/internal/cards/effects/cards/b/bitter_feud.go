@@ -41,6 +41,7 @@ func init() {
 				victim := feudVictimController(ev, g)
 				return (ch.Controller == a && victim == b) || (ch.Controller == b && victim == a)
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

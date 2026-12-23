@@ -38,6 +38,7 @@ func init() {
 				return ok && ch.Controller == src.Controller &&
 					(ch.AllCreatureTypes || slices.Contains(ch.Subtypes, src.TextSubtype("Giant")))
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

@@ -42,6 +42,7 @@ func init() {
 				}
 				return effects.DamageSourceControlledBy(ev, g, src.Controller)
 			},
+			Commutes: game.CommuteDamageAdd,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount++
 				return nil

@@ -72,6 +72,8 @@ func TestDeclaredCommutingReplacementsDoOnlyThat(t *testing.T) {
 		game.CommuteToExile:         10,
 		game.CommuteCounterAdd:      10,
 		game.CommuteCounterMultiply: 8,
+		game.CommuteDamageAdd:       8,
+		game.CommuteDamageMultiply:  10,
 	} {
 		if declared[c] < min {
 			t.Errorf("family %d: %d declarations, want at least %d", c, declared[c], min)
@@ -121,6 +123,27 @@ func checkCommuteDeclaration(t *testing.T, spec effects.Spec, slot int, rep game
 		if step[0] != step[1] || (rep.Commutes == game.CommuteCounterAdd && step[0] < 1) || (rep.Commutes == game.CommuteCounterMultiply && step[0] < 2) {
 			t.Errorf("%s slot %d (%q): family %d, steps %v from 1 and 3: not one fixed amount", name, slot, rep.Label, rep.Commutes, step)
 		}
+	case game.CommuteDamageAdd, game.CommuteDamageMultiply:
+		var step []int
+		for _, start := range []int{1, 3} {
+			ev := game.ReplacementEvent{Kind: game.RepEventDamage, DamageSource: moving, DamageTarget: other, DamageAmount: start}
+			before, after, changed := commuteProbe(t, spec, slot, ev)
+			got := after.DamageAmount
+			before.DamageAmount = got
+			if changed || !reflect.DeepEqual(before, after) {
+				t.Errorf("%s slot %d (%q): did more than change DamageAmount (game changed %v)", name, slot, rep.Label, changed)
+			}
+			if rep.Commutes == game.CommuteDamageAdd {
+				step = append(step, got-start)
+			} else if got%start != 0 {
+				step = append(step, -1)
+			} else {
+				step = append(step, got/start)
+			}
+		}
+		if step[0] != step[1] || (rep.Commutes == game.CommuteDamageAdd && step[0] < 1) || (rep.Commutes == game.CommuteDamageMultiply && step[0] < 2) {
+			t.Errorf("%s slot %d (%q): family %d, steps %v from 1 and 3: not one fixed amount", name, slot, rep.Label, rep.Commutes, step)
+		}
 	default:
 		t.Errorf("%s slot %d (%q): unknown family %d", name, slot, rep.Label, rep.Commutes)
 	}
@@ -142,6 +165,11 @@ func TestCommutingReplacementsOfTheIssueAreDeclared(t *testing.T) {
 		"Benevolent Hydra":             game.CommuteCounterAdd,
 		"Ozolith, the Shattered Spire": game.CommuteCounterAdd,
 		"Branching Evolution":          game.CommuteCounterMultiply,
+		"Furnace of Rath":              game.CommuteDamageMultiply,
+		"Dictate of the Twin Gods":     game.CommuteDamageMultiply,
+		"Gisela, Blade of Goldnight":   game.CommuteDamageMultiply,
+		"Fiery Emancipation":           game.CommuteDamageMultiply,
+		"Torbran, Thane of Red Fell":   game.CommuteDamageAdd,
 	}
 	byName := map[string]effects.Spec{}
 	for _, s := range effects.All() {

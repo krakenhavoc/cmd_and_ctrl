@@ -65,6 +65,7 @@ func init() {
 				// "Wizard" is a word of Trance Kuja's text (CR 612.2, #3984).
 				return ok && (effects.HasFold(ch.Subtypes, src.TextSubtype("Wizard")) || effects.HasFold(ch.Abilities, game.KeywordChangeling)) && ch.Controller == src.Controller
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

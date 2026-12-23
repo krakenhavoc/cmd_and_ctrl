@@ -46,6 +46,7 @@ func DoubleDamageFromCreaturesYouControl(label string) game.ReplacementEffect {
 			ch, ok := DamageSourceCharacteristics(ev, g)
 			return ok && HasFold(ch.Types, "Creature") && ch.Controller == src.Controller
 		},
+		Commutes: game.CommuteDamageMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2
 			return nil

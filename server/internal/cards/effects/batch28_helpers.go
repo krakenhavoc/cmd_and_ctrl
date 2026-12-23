@@ -316,6 +316,7 @@ func B28DoubleDamageFromCounteredCreaturesYouControl(label string) game.Replacem
 			c, ok := b28DamageSourceControlledBy(ev, g, src.Controller)
 			return ok && c.IsCreature() && OnBattlefield(g, c.InstanceID) && c.Counters["+1/+1"] > 0
 		},
+		Commutes: game.CommuteDamageMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2
 			return nil

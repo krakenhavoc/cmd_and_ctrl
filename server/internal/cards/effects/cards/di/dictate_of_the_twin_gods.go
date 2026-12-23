@@ -35,6 +35,7 @@ func init() {
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) bool {
 				return ev.Kind == game.RepEventDamage && ev.DamageAmount > 0
 			},
+			Commutes: game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil

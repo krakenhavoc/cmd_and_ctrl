@@ -73,6 +73,7 @@ func B07TripleDamageFromYourSources() game.ReplacementEffect {
 			}
 			return DamageSourceControlledBy(ev, g, src.Controller)
 		},
+		Commutes: game.CommuteDamageMultiply,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 3
 			return nil

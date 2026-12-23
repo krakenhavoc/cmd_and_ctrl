@@ -52,6 +52,7 @@ func init() {
 			Watches:   []game.EventKind{game.EventDealDamage},
 			RowLabel:  "Delirium — Noncombat damage your sources would deal is doubled while there are four or more card types among cards in your graveyard.",
 			AppliesTo: rollercrusherRideDoubles,
+			Commutes:  game.CommuteDamageMultiply,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.DamageAmount *= 2
 				return nil
