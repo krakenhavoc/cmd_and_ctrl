@@ -57,6 +57,8 @@ func rattlebackChoosesAKeyword(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Rattleback Apothecary — the creature gains your choice of menace or lifelink until end of turn",
 		Options:  options,
+		Grants:   rattlebackKeywords,
+		GrantsTo: []uuid.UUID{id},
 		ThenKey:  rattlebackKeywordChosen,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

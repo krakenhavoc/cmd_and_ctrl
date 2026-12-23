@@ -1384,6 +1384,12 @@ type PickOptionView struct {
 	// option.
 	Dungeon string `json:"dungeon,omitempty"`
 	Room    string `json:"room,omitempty"`
+	// Grants is the keyword the branch gives until end of turn and
+	// GrantsTo the permanents that gain it, on a "gains your choice of …"
+	// prompt (#7554): what a bot prices the branch by. Public, as the
+	// permanents are.
+	Grants   string   `json:"grants,omitempty"`
+	GrantsTo []string `json:"grants_to,omitempty"`
 }
 
 // LegalTargetsView is the wire shape of game.LegalTargets: player
@@ -12908,7 +12914,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
-				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room}
+				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room, Grants: opt.Grants}
+				for _, id := range opt.GrantsTo {
+					out.GrantsTo = append(out.GrantsTo, id.String())
+				}
 				if opt.Player != uuid.Nil {
 					out.Player = opt.Player.String()
 				}

@@ -2825,6 +2825,13 @@ export interface PickOptionView {
    */
   dungeon?: string;
   room?: string;
+  /**
+   * #7554: the keyword this option gives until end of turn, and the
+   * permanents that gain it, on a "gains your choice of …" prompt. For a
+   * bot's pricing; the client shows the label.
+   */
+  grants?: string;
+  grants_to?: string[];
 }
 
 export interface ReplacementOptionView {
@@ -5355,7 +5362,15 @@ export interface PurposeView {
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;
   // ADR 0130 (amendment of 2026-10-07): what an exert row does.
-  pump?: { power?: number; toughness?: number; keywords?: string[]; cant_be_blocked?: boolean };
+  // one_of (#7554): it also gains one of these keywords, its controller's
+  // choice as the ability resolves.
+  pump?: {
+    power?: number;
+    toughness?: number;
+    keywords?: string[];
+    cant_be_blocked?: boolean;
+    one_of?: string[];
+  };
   extra_combat?: number;
   // ADR 0188 Decision 10 (#3566): extra turns its controller takes
   // after this one (CR 500.7) and next turns it makes them skip

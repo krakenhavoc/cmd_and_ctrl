@@ -45,7 +45,7 @@ func init() {
 			{
 				Label:   "{B}: Target creature that's attacking alone gains your choice of deathtouch or lifelink until end of turn.",
 				Cost:    effects.ManaCost("{B}"),
-				Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+				Purpose: effects.ForTargets(effects.OneOfUntilEOT(0, viperKeywords...)),
 				Targets: effects.TargetCreature("target creature that's attacking alone", effects.AttackingAlone()),
 				Effect:  viperChoosesAKeyword,
 			},
@@ -71,6 +71,8 @@ func viperChoosesAKeyword(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Viper, Cruel Conspirator — the creature gains your choice of deathtouch or lifelink until end of turn",
 		Options:  options,
+		Grants:   viperKeywords,
+		GrantsTo: []uuid.UUID{id},
 		ThenKey:  viperKeywordChosen,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

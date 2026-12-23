@@ -681,10 +681,13 @@ func checkPump(pm *game.Pump, fail func(string)) {
 	if pm == nil {
 		return
 	}
-	if pm.Power == 0 && pm.Toughness == 0 && len(pm.Keywords) == 0 && !pm.CantBeBlocked && !pm.CantBlock {
-		fail("is a pump that gives nothing — set Power, Toughness, Keywords, CantBeBlocked or CantBlock")
+	if pm.Power == 0 && pm.Toughness == 0 && len(pm.Keywords) == 0 && !pm.CantBeBlocked && !pm.CantBlock && len(pm.OneOf) == 0 {
+		fail("is a pump that gives nothing — set Power, Toughness, Keywords, CantBeBlocked, CantBlock or OneOf")
 	}
-	for _, k := range pm.Keywords {
+	if len(pm.OneOf) == 1 {
+		fail("sets a pump's OneOf to one keyword — with nothing to choose from it is Keywords (#7554)")
+	}
+	for _, k := range slices.Concat(pm.Keywords, pm.OneOf) {
 		if k == "" || k != strings.ToLower(k) || strings.ContainsAny(k, "\t—") {
 			fail(fmt.Sprintf("names a pump keyword %q that is not lowercase", k))
 		}
@@ -712,6 +715,9 @@ func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if pm.Power < 0 || pm.Toughness < 0 {
 		fail("sets a TeamPump that takes power or toughness away — it is a benefit (#4320)")
+	}
+	if len(pm.OneOf) > 0 {
+		fail("sets OneOf on a TeamPump — no reader prices a team's keyword of choice (#7554)")
 	}
 	checkPump(pm, fail)
 }
@@ -1224,7 +1230,7 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	}
 	// #7086: a harm may add power when it also takes toughness, which is
 	// its point (Eldrazi Confluence's "+3/-3").
-	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || pm.CantBeBlocked) {
+	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || len(pm.OneOf) > 0 || pm.CantBeBlocked) {
 		fail(fmt.Sprintf("declares a harm on slot %d that adds power, toughness, a keyword or unblockability (#4302)", e.Slot))
 	}
 	if e.UntilEndOfTurn == game.TargetBenefit && pm.CantBlock {
@@ -1322,6 +1328,23 @@ func BenefitUntilEOT(slot, power, toughness int, keywords ...string) game.Target
 		e.Pump = &game.Pump{Power: power, Toughness: toughness, Keywords: keywords}
 	}
 	return e
+}
+
+// OneOfUntilEOT is BenefitUntilEOT for a clause whose pick gains its
+// controller's choice of one of the keywords (#7554): Golem Artisan's
+// "target artifact creature gains your choice of flying, trample, or haste
+// until end of turn" is OneOfUntilEOT(0, "flying", "trample", "haste").
+func OneOfUntilEOT(slot int, keywords ...string) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{OneOf: keywords}}
+}
+
+// GrantsOneOf is purpose p for an ability that gives its own source its
+// controller's choice of one of the keywords until end of turn, and
+// power/toughness beside it (#7554): Shifting Ceratops', Argivian
+// Avenger's -1/-1.
+func GrantsOneOf(p game.Purpose, power, toughness int, keywords ...string) game.Purpose {
+	p.Pump = &game.Pump{Power: power, Toughness: toughness, OneOf: keywords}
+	return p
 }
 
 // CantBeBlockedUntilEOT is BenefitUntilEOT for a clause that also makes

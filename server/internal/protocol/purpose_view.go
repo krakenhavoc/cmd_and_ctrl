@@ -838,6 +838,9 @@ type PumpView struct {
 	// CantBlock: a harm's change says the creature can't block this turn
 	// (#4977).
 	CantBlock bool `json:"cant_block,omitempty"`
+	// OneOf: the creature also gains one of these keywords, its
+	// controller's choice as the effect resolves (#7554).
+	OneOf []string `json:"one_of,omitempty"`
 }
 
 // DiscardPayoffView is game.DiscardPayoff on the wire: which discarded
@@ -1166,6 +1169,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if pm := p.Pump; pm != nil {
 		v.Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.Pump.CantBlock = pm.CantBlock // #4977
+		v.Pump.OneOf = append([]string(nil), pm.OneOf...)
 	}
 	if ca := p.CounterAnthem; ca != nil {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}
@@ -1247,6 +1251,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 				out[i].Pump.CantBlock = pm.CantBlock // #4977
+				out[i].Pump.OneOf = append([]string(nil), pm.OneOf...)
 			}
 			// #4976: a pump of the announced X.
 			out[i].PumpPowerIsX, out[i].PumpToughnessIsX = t.PumpPowerIsX, t.PumpToughnessIsX

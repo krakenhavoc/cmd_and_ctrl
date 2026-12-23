@@ -1517,6 +1517,12 @@ type Pump struct {
 	// reading it as the `cant_block` restriction the creature will have.
 	// Refused on a benefit and on a row's pump of its own source.
 	CantBlock bool
+	// OneOf is "gains your choice of reach, trample, or haste" (#7554,
+	// Shifting Ceratops): beside the rest, the creature gains ONE of
+	// these keywords, picked as the effect resolves (CR 608.2d). The
+	// question then names each option's keyword (ChoiceOption.Grants).
+	// Refused with fewer than two, on a harm and on a TeamPump.
+	OneOf []string
 }
 
 // Saves is the permanents a `survive` or `protect` row covers besides, or
