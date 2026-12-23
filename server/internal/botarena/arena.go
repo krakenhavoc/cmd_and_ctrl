@@ -2998,6 +2998,14 @@ const VariantOverkillUncapped = "overkilluncapped"
 // OverkillUncappedContestant is an arena name only.
 const OverkillUncappedContestant = string(tiers.Heuristic) + "-" + VariantOverkillUncapped
 
+// VariantOppTopFlat leaves an ordered placement on top of an opponent's
+// library unpriced, as before #3615 judged38's Config.OpponentTopWorst,
+// seated as `heuristic-opptopflat`.
+const VariantOppTopFlat = "opptopflat"
+
+// OppTopFlatContestant is an arena name only.
+const OppTopFlatContestant = string(tiers.Heuristic) + "-" + VariantOppTopFlat
+
 // VariantCounterSummaryBlind reads an undeclared +1/+1 counter pick from
 // its "put" wording only, as before Config.CounterPickReadsSummary (#3615
 // judged31: Heliod, Sun-Crowned's counter on itself while it is not a
@@ -5104,6 +5112,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFuelPrintedOnly}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
+	case OppTopFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOppTopFlat}, nil
 	case CounterSummaryBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterSummaryBlind}, nil
 	case BecomeCopyFlatContestant:
@@ -6090,7 +6100,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8528,6 +8538,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()
 		h.PushOverkillCapped = false
+		opt.Heuristic = &h
+	case VariantOppTopFlat:
+		h := heuristic.DefaultConfig()
+		h.OpponentTopWorst = false
 		opt.Heuristic = &h
 	case VariantCounterSummaryBlind:
 		h := heuristic.DefaultConfig()

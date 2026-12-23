@@ -5138,6 +5138,17 @@ priced the wrong thing. Each is a `Config` switch, on in
 turns it off alone; `heuristic-nochoicepicks` turns off the first five
 together.
 
+- **An opponent's library top** (`OpponentTopWorst`,
+  `opp_library_top.go`, #3615 judged38). An ordered placement on top
+  of an opponent's library (Portent) priced only the card left on top
+  of the bot's own library, so every order tied and "leave the order
+  alone" won: Portent left Flaming Tyrannosaurus on heuristic1's
+  library over a Mountain. Now the card an answer leaves on top of an
+  opponent's library is charged a tenth of its `cardValue` to that
+  player, a land read against that player's own lands (worth a draw
+  below `LandsWanted`, little after). Portent's "have that player
+  shuffle?" that follows declares nothing and is still taken.
+  `heuristic-opptopflat`.
 - **Untap picks** (`PriceUntapPicks`, `untap_pick.go`). "Untap up to
   five lands" (Peregrine Drake, Frantic Search, Time Spiral, Finale of
   Revelation, Teferi, Hero of Dominaria) is a choose_cards prompt over
