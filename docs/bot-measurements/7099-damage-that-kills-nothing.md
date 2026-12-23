@@ -18,7 +18,7 @@ protection and a bite.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-damagepayoffblind`, curated tables | 1000–1003 | 24 | 12 / 24, every table 4 / 8 |
+| head to head against `heuristic-without:DamageFeedsPayoffs`, curated tables | 1000–1003 | 24 | 12 / 24, every table 4 / 8 |
 | `boteval strength --seeds 4` against the pin, develop `3fbdfe47d` and the branch | 1000–1003 | 24 | 14 / 24 on both |
 | strength suite | | 2504 positions | 2051 on the branch, the pin 750, no new miss |
 

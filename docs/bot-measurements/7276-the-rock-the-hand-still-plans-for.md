@@ -12,9 +12,9 @@ cover, where the rock is still cashed in.
 | measurement (curated tables, seeds 1000–1003, both seatings) | games | result |
 |---|---:|---|
 | against the pin | 24 | 14 / 24, as develop `3fbdfe47d` |
-| head to head against `heuristic-handrockthiswindow` | 24 | 12 / 24, all 12 pairs split |
-| head to head against `heuristic-sparerocknoinstants` | 24 | 12 / 24, all 12 pairs split |
-| head to head against `heuristic-landfallteamfree` | 24 | 12 / 24, all 12 pairs split |
+| head to head against `heuristic-without:HandRockNextTurn` | 24 | 12 / 24, all 12 pairs split |
+| head to head against `heuristic-without:SpareRockHoldsInstants` | 24 | 12 / 24, all 12 pairs split |
+| head to head against `heuristic-without:LandfallTeamCounters` | 24 | 12 / 24, all 12 pairs split |
 
 The suite is 2054 of 2502 (develop 2049, pin 750); no other position
 changes between pass and miss. 24 games is a smoke test: it shows no gain

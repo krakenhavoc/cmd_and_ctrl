@@ -1921,6 +1921,23 @@ type ReplacementEffect struct {
 	// observable. Added in #710.
 	PureCancel bool
 
+	// Modification declares the one change Replace makes to the event,
+	// when that is all it does and the change is fixed: "enters tapped",
+	// a plain "exile it instead", a printed number added to or multiplied
+	// into the counters, damage or tokens (ModifyEntersTapped,
+	// ModifyExileInstead, ModifyAdd, ModifyMultiply). When every
+	// applicable effect declares the same one, the CR 616 ordering prompt
+	// has one answer and is skipped (sameDeclaredModificationLocked,
+	// #7549): Rest in Peace beside Leyline of the Void.
+	//
+	// PureCancel's rule holds here too: leaving it unset is always safe
+	// and costs a prompt, and setting it on an effect that does anything
+	// more (a counter on the exiled card, a token, life) is not. Leave it
+	// unset on a "may", and on an effect a card has on its own move.
+	// TestReplacementModificationsAreWhatReplaceDoes (cards/effects)
+	// checks every declaration. See replacement_modification.go.
+	Modification ReplacementModification
+
 	// Prevention declares a PREVENTION effect (CR 615.1a: an effect
 	// that uses the word "prevent"): one that watches a damage event
 	// and prevents some or all of it. Protection's built-in (CR
@@ -2474,7 +2491,7 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		if len(applicable) > 1 {
 			// CR 616: affected player picks order. Queue a prompt
 			// and stash the resume frame; caller returns without
-			// applying — with four exceptions, all of which apply
+			// applying — with five exceptions, all of which apply
 			// the gathered order inline instead, one effect per pass
 			// round this loop (CR 616.1f; applyFirstGatheredLocked).
 			//
@@ -2493,6 +2510,13 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// order N copies of one modification, so again there is
 			// only one answer.
 			if sameModification(applicable) {
+				g.applyFirstGatheredLocked(ev, applicable)
+				continue
+			}
+			// #7549: every applicable effect declares the SAME
+			// modification, on different cards — Kismet and Thalia,
+			// Rest in Peace and Leyline of the Void. One answer again.
+			if g.sameDeclaredModificationLocked(ev, applicable) {
 				g.applyFirstGatheredLocked(ev, applicable)
 				continue
 			}

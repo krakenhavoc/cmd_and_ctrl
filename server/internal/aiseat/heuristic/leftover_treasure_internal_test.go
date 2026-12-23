@@ -77,3 +77,37 @@ func TestLeftoverTreasureBuysARampCast(t *testing.T) {
 		})
 	}
 }
+
+// TestLeftoverRampSparesCreatures pins #7443's two boards (#3615
+// data47): Thought Vessel castable only by sacrificing an Eldrazi Scion
+// (otc 7470003 A, turn 7), and Conversion Apparatus only by sacrificing
+// both Scions beside Drowner of Hope (m3c 7470024 A, turn 5). A Scion is
+// a creature, not a Treasure, so the rock is not leftover and the bot
+// passes. With the switch off it casts, as roll-up 45 did.
+// TestLeftoverTreasureBuysARampCast is the guard: a Treasure still pays.
+func TestLeftoverRampSparesCreatures(t *testing.T) {
+	for _, tc := range []struct{ id, cast string }{
+		{"leftover-scion-8e952896-1118-s1", "Cast Thought Vessel"},
+		{"leftover-scion-6363a955-692-s2", "Cast Conversion Apparatus"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			in := loadStrengthPosition(t, tc.id)
+			chose := func(cfg Config) string {
+				t.Helper()
+				d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return in.Moves[d.Index].Label
+			}
+			if got := chose(DefaultConfig()); got != "Pass priority" {
+				t.Errorf("chose %q, want Pass priority: the cast sacrifices a Scion", got)
+			}
+			off := DefaultConfig()
+			off.LeftoverRampSparesCreatures = false
+			if got := chose(off); got != tc.cast {
+				t.Errorf("switch off: chose %q, want %q (the Scion spent)", got, tc.cast)
+			}
+		})
+	}
+}

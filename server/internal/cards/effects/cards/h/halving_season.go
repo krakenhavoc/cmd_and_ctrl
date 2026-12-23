@@ -54,8 +54,9 @@ func init() {
 					ev.CounterDelta /= 2
 					return nil
 				},
-				Controller: effects.VorinclexController,
-				Label:      "Halving Season: opponents put half as many counters",
+				Modification: game.ModifyHalve(),
+				Controller:   effects.VorinclexController,
+				Label:        "Halving Season: opponents put half as many counters",
 			},
 		},
 	})

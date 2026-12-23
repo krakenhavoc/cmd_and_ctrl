@@ -37,6 +37,7 @@ func init() {
 					ev.CounterDelta += 1
 					return nil
 				},
+				Modification: game.ModifyAdd(1),
 				Controller: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) uuid.UUID {
 					return src.Controller
 				},

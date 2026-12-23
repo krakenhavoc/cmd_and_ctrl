@@ -2294,12 +2294,15 @@ func (e *enumerator) castMoveEmitter(
 			// seat's attacker, before blocks.
 			// #7416: and a redirect only when it moves an opponent's
 			// item off the seat or something of the seat's.
+			// #7467: and not when its every target is the seat's own
+			// spell or ability, under an opponent's item.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
-				e.answerWindow().handSizeVerdict(card.InstanceID,
-					e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
-						e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
-							e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
-								e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))),
+				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
+					e.answerWindow().handSizeVerdict(card.InstanceID,
+						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
+							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
+								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
+									e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid))))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

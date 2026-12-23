@@ -649,6 +649,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
+		// #7448: a prevention shield's pick of an opponent's permanent, or
+		// of an opponent, helps that opponent (prevent_shield_pick.go).
+		if p.cfg.PreventShieldsHelpPick && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && preventShieldLabel(row.Label) {
+				var opposing []targetRef
+				rowTargets, opposing = st.splitHelpsOpponent(rowTargets)
+				benefitV += st.beneficialPickValue(p.cfg, opposing, nil)
+			}
+		}
 		// judged32: "becomes an artifact creature with power and toughness
 		// each equal to its mana value" kills only a 0 (mv_animate.go).
 		var animV float64
@@ -980,6 +989,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && (row.ReturnSelf || row.BottomSelf) {
 				v -= st.selfReturnCost(src)
+			}
+			// #3615 judged44: a row that exiles its own source from the
+			// battlefield gives it up as a sacrifice does
+			// (exile_self_cost.go).
+			if row := rowAt(src, cp.AbilityIndex); p.exileSelfCharged(st, src, row) {
+				v -= p.selfSacrificeCost(st, src)
 			}
 			// #4000: a row that exiles the permanent granting it (The
 			// Dominion Bracelet) gives that permanent up, priced as an
@@ -1362,6 +1377,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #7081: a land put from the hand needs one there.
 		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
+		// #7461: a creature the bot's own entering damage kills as it
+		// enters keeps no body (doomed_cast_body.go).
+		ps.doomedBody = p.doomedCastBody(st, card, cp)
 		if p.cfg.CountSweeps && len(ps.sweeps) > 0 {
 			// #6703: a counted sweep at its count on this board, and the
 			// target it spares.
@@ -1415,13 +1433,17 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += tempDelta
 		// #3146: a landfall payoff or doubler is also worth what it will
 		// pay for the lands the bot puts down next (landfall.go).
-		v += p.landfallCastValue(st, card)
-		// #6595: an engine is also worth what its declared rows and
-		// counter statics yield over the next turns (engine_yield.go).
-		v += p.engineYieldValue(st, card)
-		// #6638: an amplifier is worth the damage it adds to the bot's
-		// sources (damage_bonus.go).
-		v += p.amplifierYield(st, card)
+		// #7461: none of these yields from a body that dies as it
+		// enters (doomed_cast_body.go).
+		if !ps.doomedBody {
+			v += p.landfallCastValue(st, card)
+			// #6595: an engine is also worth what its declared rows and
+			// counter statics yield over the next turns (engine_yield.go).
+			v += p.engineYieldValue(st, card)
+			// #6638: an amplifier is worth the damage it adds to the bot's
+			// sources (damage_bonus.go).
+			v += p.amplifierYield(st, card)
+		}
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)
@@ -1470,6 +1492,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		if tempKind != "" {
 			reason += " (" + tempKind + ": a body that leaves this turn)"
+		}
+		if ps.doomedBody {
+			reason += " (dies to its own entering damage)"
 		}
 		reason += finisherWhy
 	}

@@ -297,6 +297,7 @@ func StaticRedirection(label string, w RedirectWhere) game.ReplacementEffect {
 			}
 			return nil
 		},
+		Modification: game.ModifyRedirect(),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

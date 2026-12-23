@@ -40,6 +40,7 @@ aiseat/heuristic/own_fight_row.go 4
 aiseat/heuristic/player_bullets.go 1 pending
 aiseat/heuristic/player_picks.go 3
 aiseat/heuristic/plus_minus_x.go 1
+aiseat/heuristic/prevent_shield_pick.go 1 pending
 aiseat/heuristic/pump_sign.go 1
 aiseat/heuristic/replacement_order.go 1 pending
 aiseat/heuristic/rummage.go 1

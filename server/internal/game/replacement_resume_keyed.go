@@ -1951,5 +1951,7 @@ func (g *Game) rebuildReplacementResumeLocked(s *replacementResumeSnapshot) *rep
 		}
 		frame.applicable = append(frame.applicable, a)
 	}
+	frame.suggested, frame.suggestedWhy = g.suggestReplacementOrderLocked(ev, frame.applicable,
+		affectedPlayerForEvent(ev, frame.applicable, g))
 	return frame
 }

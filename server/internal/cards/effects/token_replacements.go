@@ -59,6 +59,7 @@ func tokenMultiplier(label string, n int, yoursOnly bool) game.ReplacementEffect
 			ev.MultiplyTokens(n)
 			return nil
 		},
+		Modification: game.ModifyMultiply(n),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

@@ -326,6 +326,18 @@ required target is an enemy creature), Arena only with an enemy creature
 to goad, Trap! highest, then Catacombs, Archives, Stash and Lost Well
 (`heuristic/venture.go`).
 
+**A nonbasic land type for the bot's own lands (`option_pick` again,
+#7442).** March from Velis Vel's "Choose a nonbasic land type. Each land
+you control of that type becomes a copy of target creature you control"
+asks for the type as an option pick whose options are CR 205.3i's
+nonbasic land types. With `Config.LandTypePickCountsOwn`
+(`heuristic/land_type_pick.go`) the heuristic names the type the most of
+its own lands have, reading each land's subtypes after the dash ("Urza's"
+with Urza's Mine and Urza's Tower out, where Cave animates nothing).
+Only a prompt that says "nonbasic land type" is read this way: Illusionary
+Presence's "choose a land type" is about the defending player's lands.
+`heuristic-landtypefirst` turns it off; `BaselineConfig` leaves it off.
+
 **A choose-a-player prompt (`option_pick` again, #929).** "Choose a
 player" / "choose an opponent" — Gluntch, Skullwinder, Slithermuse —
 is an option pick whose branches are SEATS, one option per eligible
@@ -1694,6 +1706,14 @@ so nothing that keeps is lost. Roll-up 38 had held Arcane Signet,
 Perception Bobblehead and Rampant Growth in hand beside a Treasure.
 `heuristic-treasurekeptfromramp` turns it off; `BaselineConfig` leaves it
 off.
+With `LeftoverRampSparesCreatures` (#7443) that mana must come from
+one-shot sources that are not creatures: a Treasure, a Gold or Lotus Petal
+pays, and an Eldrazi Scion or Spawn does not. A Scion is a body and a
+sacrifice outlet's fuel, so a rock it would pay for keeps the normal
+threshold. data47 found roll-up 45 sacrificing a Scion for Thought Vessel
+and two Scions beside Drowner of Hope for Conversion Apparatus, both at the
+leftover bar. `heuristic-rampsacscreatures` turns it off; `BaselineConfig`
+leaves it off.
 
 ### Extra and skipped turns (#3566)
 
@@ -2428,7 +2448,7 @@ land (`judged-520d49c6-507-s1`). An instant or sorcery whose declared draw is
 more cards than the library holds would lose the game (CR 704.5b) and keeps
 nothing: Shamanic Revelation goes before Counterspell
 (`judged-e772f1dc-2289-s3`). The `{C}` gap is also read by a look at the
-library and the opening hand's bottom. `heuristic-discardmissesuncastable`
+library and the opening hand's bottom. `heuristic-without:DiscardSeesUncastable`
 turns it off.
 
 ### The order of its own triggers (#6676, S75)
@@ -3781,6 +3801,29 @@ Synod Sanctum's return).
 `BaselineConfig()` turns it off; `heuristic-copyemptyvat` seats today's
 heuristic without it.
 
+### A row that exiles its own source pays for it (#7458, S75)
+
+`moves.go` charged a row that sacrifices its source (`selfSacrificeCost`)
+and one that returns it to hand or puts it on the bottom of its library
+(`selfReturnCost`, #2028). A row whose cost exiles its own source from the
+battlefield ("Exile this enchantment: …", `exile_self` on a permanent) was
+charged nothing. Enhanced Surveillance's "Exile this enchantment: Shuffle
+your graveyard into your library." declares only `value`, so it priced the
+flat `ActivateBase` (+0.50) with the enchantment free. In judged44 the bot
+exiled it to shuffle two lands and Pile On into an 82-card library
+(`judged-c371cfdd-1103-s2`). With `Config.ChargeExileSelf` (on,
+`exile_self_cost.go`) such a row of the bot's own pays `selfSacrificeCost`
+for the source, as a sacrifice of it does: its value, scaled by the chance
+it is dying anyway, and nothing for a one-shot cracked with mana that would
+go unused. As #4318, #7079 and #7438 did for a sacrifice, the charge needs
+a source with another job: a creature, or a permanent with a static
+ability row. Hourglass of the Lost's undeclared exile row is that card's
+job and keeps its proxy (`TestHourglassWithCountersKeepsItsPrice`). A row
+that also sacrifices its source is left to the sacrifice rule, and a card
+exiled from a graveyard or a hand pays nothing here.
+`BaselineConfig()` turns it off, and `heuristic-freeexileself` seats
+today's heuristic without it.
+
 ### One more loyalty activation (#4191)
 
 The Chain Veil's "{4}, {T}: For each planeswalker you control, you may
@@ -4297,16 +4340,16 @@ Three more switches (#7276, on by default) cover the windows those left:
   in with Mind Stone and two lands in hand. The rock the draw waits for is
   also cast: `idleRock` no longer keeps mana from it for a row that gives
   every player cards and prices below passing (Folio of Fancies).
-  `heuristic-handrockthiswindow` turns it off.
+  `heuristic-without:HandRockNextTurn` turns it off.
 - `SpareRockHoldsInstants` (`spare_rock_instants.go`): an untapped rock is
   not spare while the open mana pays for the hand's instants together only
   with it. At 7 life Mind Stone was cashed in with Heroic Intervention, Fog
   and exactly three open mana. The end step before the bot's turn is read as
-  before. `heuristic-sparerocknoinstants` turns it off.
+  before. `heuristic-without:SpareRockHoldsInstants` turns it off.
 - `LandfallTeamCounters` (`landfall_team.go`): the bot's own landfall row
   that puts +1/+1 counters on a team (Avenger of Zendikar's Plants) pays a
   counter per creature it reaches, so Rampant Growth beats Swiftfoot Boots.
-  `heuristic-landfallteamfree` turns it off.
+  `heuristic-without:LandfallTeamCounters` turns it off.
 
 A hand the other sources cover, with no rock in it and no instant that needs
 this one's mana, still gives the rock up for a card.
@@ -6118,7 +6161,7 @@ creature: its controller is paid whenever it is dealt damage). It covers a
 trigger's or a spell's damage, a bite and a fight. Damage that kills, or
 that protection prevents, is priced as before. A payoff on another
 permanent (Wrathful Raptors) and a copied or divided damage spell are not
-read. Off (`BaselineConfig` and the arena's `heuristic-damagepayoffblind`)
+read. Off (`BaselineConfig` and the arena's `heuristic-without:DamageFeedsPayoffs`)
 such damage is worth nothing.
 
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
@@ -10050,7 +10093,7 @@ Two more reads of a block, both in `block_salvage.go`:
   Only a block that kills the attacker or loses nothing counts it, so it
   never pays for a chump.
 
-`BaselineConfig()` turns both off; `heuristic-blocknosalvage` seats
+`BaselineConfig()` turns both off; `heuristic-without:BlockSpendsSaves+BlockStopsHits` seats
 today's heuristic without them.
 
 ### A block reads what cards do beyond their bodies (#7141, blocks3, S75)
@@ -10292,6 +10335,27 @@ In #3615 judged40 (`judged-24e92ca6-1324-s0`) Arcbound Javelineer, its
 modular counter gone, tapped to deal 0 damage to Bola Slinger attacking
 another seat, priced +2.50 as a removal pick. `BaselineConfig()` turns it
 off, and `heuristic-zeroxdamage` seats today's heuristic without it.
+### A prevention shield helps what it picks (#7448, S75)
+
+`Config.PreventShieldsHelpPick` (`prevent_shield_pick.go`). An activated
+row whose whole text is a prevention shield for its target ("Prevent the
+next 1 damage that would be dealt to any target this turn", Elvish Healer;
+"Prevent all damage that would be dealt to target creature this turn")
+helps what it picks, as a clause declared Beneficial does (#6715). The
+catalog declares such a row `Answers: prevent` and leaves its clause
+undeclared, so `moves.go` priced the pick as harm, by the target's threat.
+With the switch an opponent's permanent, or an opponent, is priced below
+nothing by `beneficialPickValue`; the bot's own pick keeps its price. A
+shield against what the target deals ("damage that would be dealt by
+target creature") and a row that also does something else are left as
+they were.
+
+In #3615 judged43 (`judged-17b51a55-1393-s1`) the bot tapped Elvish Healer
+in its own upkeep, with an empty stack, to shield heuristic0's Vein Ripper
+(+11.37), and then paid the Ripper's ward by sacrificing Hagra
+Sharpshooter (`judged-17b51a55-1398-s1`, still a known miss: that window
+comes after the shield is on the stack). `BaselineConfig()` turns it off,
+and `heuristic-preventshieldharm` seats today's heuristic without it.
 
 ### A count of what the target opponent controls (#7430, S75)
 
@@ -10309,6 +10373,27 @@ price only as a tie-break. Only a one-word subtype is read: Reap's "black
 permanents" and Superior Numbers' "in excess of" keep the ordinary
 price. `BaselineConfig()` turns it off, and `heuristic-countpickflat`
 seats today's heuristic without it.
+
+### A creature cast into the bot's own entering damage (#7461, S75)
+
+`Config.DoomedCastBodies` (`doomed_cast_body.go`). A nontoken creature the
+bot casts while its own permanents deal damage to each creature entering
+under its control (Marauding Raptor's declared `entering_damage`, 2; two
+Raptors 4) dies as it enters when that damage reaches its toughness. Its
+toughness counts its declared +1/+1 and -1/-1 entry counters and, as an
+upper bound, every positive toughness anthem on the battlefield; an
+indestructible creature or one with protection is spared. Such a cast is
+priced without its lasting body (`purposeSet.doomedBody`:
+`resolvedValueFor` prices no body), and without the yields a permanent
+that stays brings (landfall payoffs, engine rows, a damage amplifier).
+Its enters effect, its commander bonus and its targets keep their price.
+It is #7183's `doomedTokenBody` for a creature spell.
+
+In #3615 judged44 (`judged-d1c33589-1332-s3`) the bot cast Malcolm,
+Keen-Eyed Navigator (2/2) and then Benthic Biomancer (1/1) into its own
+Raptor, and both died, while Pitiless Plunderer (1/4) and Seafloor Oracle
+(2/3) were castable. `BaselineConfig()` turns it off, and
+`heuristic-doomedcastbody` seats today's heuristic without it.
 
 ### Combat priced by what combat does (#2675, #2690, #2676)
 
@@ -11314,6 +11399,20 @@ Lantern waited a turn. A hand that needs none of that mana costs the
 attack nothing. The single attack, the wide swing (`wideValue`) and the
 attack at a planeswalker carry it; the race and the all-in kill do not.
 `heuristic-dorksattack` seats today's heuristic with it off.
+
+A creature whose {T} saves a creature stays home (#7538,
+`Config.AttackKeepsSavers`, `attack_keeps_savers.go`). Ian and Luke watched
+the bot swing Mother of Runes for 1, which left her tapped and her
+protection gone for the turn cycle. A saver is read off the activation's
+declared purpose, not its name: a {T} row that doesn't sacrifice its
+source and grants a target protection, hexproof, shroud or indestructible
+until end of turn, or declares a `protect` or `survive` answer for a
+target or for its controller's other permanents (Mother of Runes, Giver
+of Runes, Samite Elder). Without vigilance it is offered no attack, except
+at a seat an all-in swing kills (`lethalPush`) that the swing no longer
+kills with the saver home. The filter sits in front of `decideAttack`, and
+the attack dry run uses it too. `heuristic-saversattack` seats today's
+heuristic with it off.
 
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while

@@ -17,6 +17,6 @@ differently with the switches off, and neither block is a chump.
 | measurement | seeds | games | result |
 |---|---|---:|---|
 | against the pin, the curated tables | 1000–1003 | 24 | 14 / 24, as develop `3fbdfe47d` |
-| head to head against `heuristic-blocknosalvage`, same tables | 1000–1003 | 24 | 12 / 24 |
+| head to head against `heuristic-without:BlockSpendsSaves+BlockStopsHits`, same tables | 1000–1003 | 24 | 12 / 24 |
 
 That is a smoke test and shows no gain.

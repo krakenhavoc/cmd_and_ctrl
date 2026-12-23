@@ -46,9 +46,10 @@ func init() {
 				return ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 &&
 					ev.DamageSource != uuid.Nil && src.IsAttachedTo(ev.DamageSource)
 			},
-			Replace:    effects.B39DoubleTheDamage,
-			Controller: effects.B39SourceController,
-			Label:      "Mjölnir: double all damage the equipped creature would deal",
+			Replace:      effects.B39DoubleTheDamage,
+			Modification: game.ModifyMultiply(2),
+			Controller:   effects.B39SourceController,
+			Label:        "Mjölnir: double all damage the equipped creature would deal",
 		}},
 		Activated: []effects.ActivatedAbility{
 			worthy,
