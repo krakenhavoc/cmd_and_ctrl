@@ -79,6 +79,12 @@ func TestS82OldB006KothMinusTwoAddsRedPerMountain(t *testing.T) {
 	if got := effectstest.HazelPoolTotal(me); got != 3 {
 		t.Errorf("pool has %d mana, want 3 (three Mountains I control)", got)
 	}
+	// #7368: red mana a cost can spend, not tokens of colour "{R}".
+	for _, u := range me.ManaPool.Units() {
+		if u.Color != "R" {
+			t.Errorf("pool token colour %q, want R", u.Color)
+		}
+	}
 	if got := effectstest.LoyaltyOf(g, koth); got != 1 {
 		t.Errorf("loyalty %d, want 1", got)
 	}

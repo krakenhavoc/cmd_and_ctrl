@@ -39,7 +39,7 @@ func init() {
 				return nil
 			}
 			return effects.AddMana{
-				Amount: effects.ManaN(n, "{C}"),
+				Amount: effects.ManaN(n, "C"),
 				Riders: []game.ManaSpendRider{effects.KeepManaUntilEndOfTurn()},
 			}.Apply(ctx)
 		},

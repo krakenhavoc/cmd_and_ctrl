@@ -91,9 +91,9 @@ func (a AddMana) Apply(ctx *Context) error {
 }
 
 // ManaN is the count form of "Add N mana", each from the colour options
-// given: one option ("{R}") is N of that colour, several ("B", "R") are N
-// independent picks (Burnt Offering's "{B} or {R}" each). A count of zero
-// or less adds nothing. See AddMana.Amount.
+// given, as bare letters: one option ("R") is N of that colour, several
+// ("B", "R") are N independent picks (Burnt Offering's "{B} or {R}"
+// each). A count of zero or less adds nothing. See AddMana.Amount.
 func ManaN(n int, options ...string) game.ManaAmount {
 	return game.ManaAmount{Options: options, N: n}
 }

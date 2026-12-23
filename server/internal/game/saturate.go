@@ -157,10 +157,17 @@ type ManaAmount struct {
 // straight from the count with the MaxProducedMana ceiling applied to N
 // BEFORE anything is allocated, and capped reporting whether it bit.
 // No text exists at any point.
+//
+// An option is a bare colour letter ("R", "C"). A braced one ("{C}")
+// is read as its letter (#7368): copied as it stood, it minted a pool
+// token of colour "{C}" that the pool's total counted and no cost
+// symbol could spend, so the move list offered casts the payment
+// refused (Tundra Fumarole, Koth of the Hammer).
 func slotsFromAmount(a ManaAmount) (slots []ProducedManaEntry, capped bool) {
 	if a.N <= 0 || len(a.Options) == 0 {
 		return nil, false
 	}
+	a.Options = bareAmountOptions(a.Options)
 	n := a.N
 	if n > MaxProducedMana {
 		n, capped = MaxProducedMana, true
@@ -195,4 +202,24 @@ func manaAbilitySlotsLocked(g *Game, playerID, cardID uuid.UUID, ab *ManaAbility
 		return slots, nil
 	}
 	return ParseProducedMana(out.Text)
+}
+
+// bareAmountOptions is `options` with each option's braces stripped
+// ("{C}" → "C"), the same slice when none has any, so the shared
+// Options of an ability declared in bare letters is not copied.
+func bareAmountOptions(options []string) []string {
+	var out []string
+	for i, o := range options {
+		if !strings.HasPrefix(o, "{") && !strings.HasSuffix(o, "}") {
+			continue
+		}
+		if out == nil {
+			out = append([]string(nil), options...)
+		}
+		out[i] = strings.TrimSuffix(strings.TrimPrefix(o, "{"), "}")
+	}
+	if out == nil {
+		return options
+	}
+	return out
 }
