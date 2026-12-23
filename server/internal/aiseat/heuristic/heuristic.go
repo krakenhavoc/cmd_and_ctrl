@@ -4942,6 +4942,14 @@ type Config struct {
 	// `heuristic-payuntapped`) the bot paid Mana Vault's upkeep {4} with the
 	// Vault untapped, tapping four lands for nothing.
 	IdleUntapPayments bool
+	// CompanionWaits takes the companion (ADR 0172 §7) only with mana
+	// nothing else wants and into a hand with room for it: its {3} counts
+	// against a held answer's mana, it is priced below a cast it can't be
+	// paid beside, and it waits while the cleanup would discard for it
+	// (companion_waits.go, #6768). Off (the baseline and the arena's
+	// `heuristic-companioneager`) it keeps its flat price, and the bot
+	// took Jegantha into a full hand on turn 3 and discarded Path to Exile.
+	CompanionWaits bool
 	// PriceFightBullets prices a chosen mode's "Target creature you
 	// control fights target creature you don't control" bullet as the
 	// fight it is (fight_bullets.go, #7456, CR 701.14a): the kill when
@@ -6278,6 +6286,8 @@ func DefaultConfig() Config {
 		UndeclaredModePicks: true,
 		// #7425: no untap paid for a permanent already untapped.
 		IdleUntapPayments: true,
+		// #6768: the companion waits for spare mana and hand room.
+		CompanionWaits: true,
 		// #7456: a modal fight bullet is priced by who survives.
 		PriceFightBullets: true,
 		// #7204: a counter saves an engine's yield, not its body alone.
@@ -7030,6 +7040,7 @@ func BaselineConfig() Config {
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
+	c.CompanionWaits = false
 	c.PriceFightBullets = false
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
@@ -7766,6 +7777,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// mana source it can't be paid beside.
 		if y, why, ok := p.specialYield(st, moves, i, v, threshold); ok {
 			v, reason = y, reason+why
+		}
+		if w, why, ok := p.companionWait(st, moves, i, v, threshold); ok {
+			// #6768 (companion_waits.go): the companion can be taken on
+			// any later turn.
+			v, reason = w, reason+why
 		}
 		if d, ok := ahead[i]; ok {
 			v += d

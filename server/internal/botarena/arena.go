@@ -3354,6 +3354,13 @@ const VariantPayUntapped = "payuntapped"
 // PayUntappedContestant is an arena name only.
 const PayUntappedContestant = string(tiers.Heuristic) + "-" + VariantPayUntapped
 
+// VariantCompanionEager is today's heuristic taking its companion at a flat price, over a held answer's mana, a ramp cast and a full hand, as before #6768
+// (Config.CompanionWaits false), seated as `heuristic-companioneager`.
+const VariantCompanionEager = "companioneager"
+
+// CompanionEagerContestant is an arena name only.
+const CompanionEagerContestant = string(tiers.Heuristic) + "-" + VariantCompanionEager
+
 // VariantFightBulletFlat prices a modal fight bullet's picks as before
 // #7456's Config.PriceFightBullets: the bot's fighter at the flat
 // own-permanent price and the other creature as removed, whatever the
@@ -5551,6 +5558,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePickDamage}, nil
 	case PayUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPayUntapped}, nil
+	case CompanionEagerContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCompanionEager}, nil
 	case FightBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
 	case SpecialOverRampContestant:
@@ -6578,7 +6587,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
-	case VariantCounterBulletFlat, VariantPayUntapped, VariantRockFundsNothing:
+	case VariantCounterBulletFlat, VariantPayUntapped, VariantCompanionEager, VariantRockFundsNothing:
 		return true
 	case VariantSpecialOverRamp:
 		return true
@@ -9227,6 +9236,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPayUntapped:
 		h := heuristic.DefaultConfig()
 		h.IdleUntapPayments = false
+		opt.Heuristic = &h
+	case VariantCompanionEager:
+		h := heuristic.DefaultConfig()
+		h.CompanionWaits = false
 		opt.Heuristic = &h
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()
