@@ -2145,6 +2145,16 @@ type Config struct {
 	// PushOverkill is what PushLeastPower charges per point of an
 	// attacker's damage past what the seat still needs.
 	PushOverkill float64
+	// PushOverkillCapped caps PushLeastPower's overkill charge at half of
+	// LethalBonus (push_value.go, #3615 judged38), so an attacker that
+	// makes the kill is still priced well above passing however far past
+	// the kill it hits. Uncapped, a 1535/1535 trample menace Mossborn
+	// Hydra, the only attacker that got through a seat's four blockers on
+	// 26, was charged 1509 points × 0.05 and priced below passing, and
+	// the bot declared three non-trample attackers into the blockers and
+	// kept the Hydra home. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-overkilluncapped`.
+	PushOverkillCapped bool
 	// PriceCounterRelevance prices countering an opponent's spell at
 	// nothing when a counter from another seat already targets it, or
 	// when its every target belongs to a seat that is neither the bot
@@ -4979,6 +4989,8 @@ func DefaultConfig() Config {
 		// #6773: the least power that makes the kill.
 		PushLeastPower: true,
 		PushOverkill:   0.05,
+		// judged38: the overkill charge never sinks a kill below a pass.
+		PushOverkillCapped: true,
 		// #3615: one all-in kill at a time, and no overkill.
 		TrimLethalPush: true,
 		// #3615: no counter for a spell that spares the bot.
@@ -6191,6 +6203,7 @@ func BaselineConfig() Config {
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
+	c.PushOverkillCapped = false
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false

@@ -31,8 +31,24 @@ func (p *Policy) pushAttackValue(st *state, atk *protocol.CardView, seat string)
 	if p.cfg.PushLeastPower {
 		// push_least.go: damage past the kill is worth nothing here.
 		if need, ok := pushNeed(st, seat, base); ok && gain > need {
-			return p.cfg.LethalBonus + float64(need)*p.cfg.DamageToOpponent - float64(gain-need)*p.cfg.PushOverkill
+			return p.cfg.LethalBonus + float64(need)*p.cfg.DamageToOpponent - p.overkillCharge(gain-need)
 		}
 	}
 	return p.cfg.LethalBonus + float64(max(gain, 0))*p.cfg.DamageToOpponent
+}
+
+// overkillCharge is PushLeastPower's charge for `over` points of damage
+// past the kill. With Config.PushOverkillCapped (#3615 judged38) it is
+// at most half of LethalBonus: the charge only ranks the attackers that
+// make the kill, smallest first, and must not price the one that does
+// below passing. In judged38's seed 1380101 a 1535/1535 trample menace
+// Mossborn Hydra was the only attacker that got past four blockers to a
+// seat on 26; charged 1509 × 0.05 it priced at −42, and it stayed home
+// while three non-trample attackers were blocked.
+func (p *Policy) overkillCharge(over int) float64 {
+	c := float64(over) * p.cfg.PushOverkill
+	if p.cfg.PushOverkillCapped {
+		c = min(c, p.cfg.LethalBonus/2)
+	}
+	return c
 }
