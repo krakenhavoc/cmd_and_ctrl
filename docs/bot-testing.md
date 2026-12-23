@@ -16709,28 +16709,36 @@ its price: Urza's lands, one Desert, a Gate that is also an Island.
 One window of the issue, `judged-baaf2a72-962-s3`: four mana, Frantic
 Search and Talrand in hand, and the bot cast Reality Shift. The turn plan
 now counts the lands a spell untaps as mana back, and the bot casts
-Frantic Search first. Its next choice is not fixed: the plan follows the
-Search with Reality Shift, which the scorer prices above Talrand.
+Frantic Search first. The plan's second member is Reality Shift, which
+the scorer prices above Talrand, but it is also the cheapest card in that
+hand to discard (2.00, then Tower Winder 2.43, Talrand 3.50), so what the
+bot casts next turns on the two cards it draws.
 
 **Frozen view refreshed.** That one position's Frantic Search gained
 `"refunds_lands": 3`, additive, checked by stripping it and comparing
 bytes. The other positions that hold such a card were left as they were,
-so they still score a view without the field. A throwaway copy of the
-corpus with the field on all 151 of them, switch on against off:
+so they still score a view without the field. With the field set in
+memory on the 127 that hold one in a hand, on the battlefield or on the
+stack, switch on against off:
 
 | Position | Changes to | Outcome |
 |---|---|---|
 | `judged-baaf2a72-962-s3` | Frantic Search first | miss to pass |
-| `judged-2d9fb3ec-1804-s0` | Frantic Search ahead of the overloaded Mizzium Mortars, both in the plan | pass to miss |
 | `judged-29aa56f7-757-s1` | Frantic Search ahead of Wurmcoil Engine | miss either way |
 
-Four more changed only their plan, not their outcome. Whoever refreshes
-`judged-2d9fb3ec-1804-s0` has to settle whether a free Search may go ahead
-of a sweep; its note names the sweep or the land drop as the play.
+**A paid sweep goes first.** Before that rule the comparison also turned
+`judged-2d9fb3ec-1804-s0` from a pass to a miss: Frantic Search went ahead
+of the overloaded Mizzium Mortars that nine lands already paid for. The
+Mortars is among that hand's cheapest cards to keep (2.00, above only
+Strike It Rich 1.00 and the Island 0.30), so the Search would likely have
+discarded the sweep the plan was built on.
+`TestFranticSearchStaysBehindAPaidSweep` sets the field in memory. The
+wider rule, never ahead of any paid member cheap enough to be discarded,
+would undo `judged-baaf2a72-962-s3`, where Reality Shift is one.
 
 **Arena.** 20 lockstep games on `simic-ramp` (one Frantic Search, one
 Peregrine Drake), two seats against two `heuristic-nolandrefunds`, seed
-6767, rotated: 10 wins each. That is too few to say anything about
+6767, rotated, before the sweep rule: 10 wins each. That is too few to say anything about
 strength. The decision logs, some cut short at their size cap, show 17
 casts of Frantic Search with the switch and 4 without, and 11 of
 Peregrine Drake against 5.

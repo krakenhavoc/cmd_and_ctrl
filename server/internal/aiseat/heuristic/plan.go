@@ -177,6 +177,8 @@ type planCandidate struct {
 	// refund is the lands it untaps once it resolves (#6767,
 	// plan_land_refunds.go), nil for a card that untaps none.
 	refund *landRefund
+	// discards is set when its purpose discards from the bot's hand.
+	discards bool
 	// class is §4's order: 0 adds mana (or, with PlanLandDropsAsRamp,
 	// is a permanent that grants extra land drops), 1 draws or tutors,
 	// 2 the rest.
@@ -515,6 +517,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		}
 		c.adds = castAddsMana(c.card, ps, p.manaModel(st))
 		c.refund = p.landRefundOf(st, ps)
+		c.discards = ps.discards > 0
 		c.drawer = ps.draws > 0 || ps.tutors > 0
 		// The owner's decision of 2026-10-09 (ADR 0136 §5, question 2):
 		// only an instant-speed cast whose declared purpose is ramp or

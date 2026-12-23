@@ -89,3 +89,42 @@ func TestARestrictedLandIsNotGenericManaBack(t *testing.T) {
 		t.Errorf("two of three back = %v, want one blue only", got)
 	}
 }
+
+// A sweep the mana pays for holds back a refund that discards, whether the
+// lands pay for it or a rock cast before it does. A refund that discards
+// nothing (Snap), and a sweep only the refund pays for, hold nothing back.
+func TestADiscardingRefundStaysBehindAPaidSweep(t *testing.T) {
+	land := manaU | manaOfLand
+	rock := &planCandidate{cost: parseManaCost("{1}", 0), adds: []manaSource{{units: []manaUnit{manaC, manaC}}}}
+	sweep := func(cost string) *planCandidate {
+		return &planCandidate{cost: parseManaCost(cost, 0), sweep: true}
+	}
+	refund := func(discards bool) *planCandidate {
+		return &planCandidate{cost: parseManaCost("{2}{U}", 0), refund: &landRefund{n: 3, landsPay: true}, discards: discards}
+	}
+	lands := func(n int) []manaUnit {
+		var out []manaUnit
+		for range n {
+			out = append(out, land)
+		}
+		return out
+	}
+	for _, tc := range []struct {
+		name  string
+		base  []manaUnit
+		cands []*planCandidate
+		want  bool
+	}{
+		{"a discarding refund cannot lead a paid sweep", lands(4), []*planCandidate{refund(true), sweep("{4}")}, false},
+		{"one that discards nothing can", lands(4), []*planCandidate{refund(false), sweep("{4}")}, true},
+		{"a sweep a rock pays for counts", lands(4), []*planCandidate{refund(true), rock, sweep("{5}")}, false},
+		{"it follows the sweep where that is payable", lands(6), []*planCandidate{refund(true), sweep("{3}"), {cost: parseManaCost("{3}", 0)}}, true},
+		{"a sweep only the refund pays for may follow it", lands(4), []*planCandidate{
+			{cost: parseManaCost("{1}{U}", 0), refund: &landRefund{n: 3, tapped: lands(1), landsPay: true}, discards: true}, sweep("{5}")}, true},
+	} {
+		s := setSearch{base: tc.base}
+		if _, _, ok := s.refunded(tc.cands, identityOrder(len(tc.cands)), 1<<len(tc.cands)-1, nil); ok != tc.want {
+			t.Errorf("%s: payable = %v, want %v", tc.name, ok, tc.want)
+		}
+	}
+}

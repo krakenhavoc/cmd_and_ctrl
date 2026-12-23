@@ -23,6 +23,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Search went ahead of the Lightning Bolt and Primal Amulet the mana
 // already paid for (judged-f5ae1ab5-1982-s2).
 //
+// One that also discards never goes ahead of a sweep the mana pays for
+// without it (paidSweeps): a sweep is cheap to keep in hand, so it may be
+// what the Search throws away (judged-2d9fb3ec-1804-s0).
+//
 // What comes back is a floor, never a hope. Only the bot's own lands that
 // are tapped by then count: those tapped now and those this plan taps to
 // pay (refundWalk). Each gives at most one mana here, of what it makes:
@@ -276,14 +280,17 @@ func withoutRefunds(cands []*planCandidate) []*planCandidate {
 
 // refunded is s.feasible for a set the bot's mana pays for only with the
 // lands its members untap: those members, in order, as late among the rest
-// as the set is still payable. It returns the order that paid.
+// as the set is still payable, and behind any sweep paidSweeps names when
+// one of them discards. It returns the order that paid.
 func (s setSearch) refunded(cands []*planCandidate, order []int, mask uint, scratch []manaUnit) (uint, []int, bool) {
 	var untaps, rest []int
+	discards := false
 	for _, i := range order {
 		switch {
 		case mask&(1<<i) == 0:
 		case cands[i].refund != nil:
 			untaps = append(untaps, i)
+			discards = discards || cands[i].discards
 		default:
 			rest = append(rest, i)
 		}
@@ -291,11 +298,32 @@ func (s setSearch) refunded(cands []*planCandidate, order []int, mask uint, scra
 	if len(untaps) == 0 {
 		return 0, nil, false
 	}
-	for at := len(rest); at >= 0; at-- {
+	first := 0
+	if discards {
+		first = s.paidSweeps(cands, rest, scratch)
+	}
+	for at := len(rest); at >= first; at-- {
 		try := append(append(append([]int(nil), rest[:at]...), untaps...), rest[at:]...)
 		if held, ok := s.feasible(cands, try, mask, scratch); ok {
 			return held, try, true
 		}
 	}
 	return 0, nil, false
+}
+
+// paidSweeps is how many of rest, in order, run through the last declared
+// sweep the bot can pay for with no land untapped: on its own, or with the
+// mana the members before it add.
+func (s setSearch) paidSweeps(cands []*planCandidate, rest []int, scratch []manaUnit) int {
+	n, adds := 0, uint(0)
+	for k, i := range rest {
+		bit := uint(1) << i
+		if cands[i].sweep && (planFeasible(s.base, cands, rest, bit, scratch) || planFeasible(s.base, cands, rest, adds|bit, scratch)) {
+			n = k + 1
+		}
+		if len(cands[i].adds) > 0 {
+			adds |= bit
+		}
+	}
+	return n
 }
