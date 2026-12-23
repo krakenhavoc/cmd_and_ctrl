@@ -383,6 +383,12 @@ type TriggerTraits struct {
 	// the sacrifice can choose (#7337).
 	SacrificesChosen bool
 	TokensForOthers  bool
+	// TokensForEnterer narrows TokensForOthers to a maker whose tokens
+	// the entering creature's controller creates (Genesis Chamber's
+	// "that creature's controller creates a Myr"). When the batch shows
+	// that creature is its controller's own (ownEntererInBatch), the
+	// tokens are theirs (#7394).
+	TokensForEnterer bool
 	// ReturnsExiled is a return of exiled cards to the battlefield that
 	// its controller makes: Ghostway's delayed "return the exiled
 	// creatures", Gisa, Glorious Resurrector's "put all creature cards
@@ -835,6 +841,17 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		}
 	}
 	t.ReturnsExiled = returnsExiled(withoutReminder(text))
+
+	// #7394: exploit's only text is its reminder, "(When this creature
+	// enters, you may sacrifice a creature.)" (CR 702.110a), which
+	// withoutReminder strips; its engine label names the keyword.
+	if exploitLabel.MatchString(strings.ToLower(item.Label)) {
+		t.SacrificesChosen = true
+	}
+	// Amphin Mutineer's "that creature" is its target, and Bramble
+	// Sovereign's token copy may be of another player's creature.
+	t.TokensForEnterer = t.TokensForOthers && entererCreates.MatchString(text) &&
+		strings.Contains(strings.ToLower(item.AbilityText), "creature enters") && !has("target") && !has("copy of")
 	// #7338: Sanctuary Warden's "you may remove a counter from a creature
 	// or planeswalker you control; if you do, …" needs a counter already
 	// there, so a counter maker first can enable it.
@@ -955,6 +972,45 @@ func createsCreatureType(text string) bool {
 // "<source> — +1/+1 until end of turn …", "<source> — ferocious: +2/+2
 // until end of turn" (#7336): its power and toughness raises.
 var labelPump = regexp.MustCompile(`^[^—]+ — (?:[a-z ]+: )?\+(\d+|x)/\+(\d+|x) until end of turn\b`)
+
+// exploitLabel matches exploit's engine label, "<name> — exploit"
+// (effects.Exploit, #7394).
+var exploitLabel = regexp.MustCompile(` — exploit$`)
+
+// entererCreates matches a token made for the controller of the creature
+// whose entering triggered it (#7394): "that creature's controller
+// creates".
+var entererCreates = regexp.MustCompile(`\bthat creature's controller creates?\b`)
+
+// selfEnters matches a trigger of a creature's own entering: "When this
+// creature enters", "Whenever this creature enters or attacks", and
+// exploit (#7394).
+var selfEnters = regexp.MustCompile(`\bwhen(?:ever)? this creature enters\b`)
+
+// ownEntererInBatch reports whether the batch holds a trigger of a
+// creature's own entering whose source is a nontoken creature `owner`
+// controls (#7394). A trigger_order batch is one player's triggers that
+// triggered together, so that creature entered beside what else
+// triggered on an entering creature: Silumgar Scavenger's exploit beside
+// Genesis Chamber's Myr for "that creature's controller".
+func ownEntererInBatch(v *GameView, owner string, items []*StackItemView) bool {
+	for _, it := range items {
+		if it == nil || it.SourceCardID == "" {
+			continue
+		}
+		if !selfEnters.MatchString(strings.ToLower(it.AbilityText)) && !exploitLabel.MatchString(strings.ToLower(it.Label)) {
+			continue
+		}
+		for ci := range v.Battlefield.Cards {
+			c := &v.Battlefield.Cards[ci]
+			if c.InstanceID == it.SourceCardID && c.Controller == owner && !c.IsToken &&
+				strings.Contains(strings.ToLower(c.TypeLine), "creature") {
+				return true
+			}
+		}
+	}
+	return false
+}
 
 // othersCreature matches a creature made for, or put under the control
 // of, another player: "target opponent creates", "each player creates",
@@ -2442,6 +2498,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		n := len(c.TriggerOptions)
 		base := make([]string, n)
 		traits := make([]TriggerTraits, n)
+		items := make([]*StackItemView, n)
 		for i := range base {
 			base[i] = c.TriggerOptions[n-1-i].ID
 			item := pendingTriggerView(v, base[i])
@@ -2450,6 +2507,17 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
 			traits[i].Graveyard = yard
+			items[i] = item
+		}
+		// #7394: Genesis Chamber's Myr is its controller's own when the
+		// creature that entered is.
+		if ownEntererInBatch(v, owner, items) {
+			for i := range traits {
+				if traits[i].TokensForEnterer {
+					traits[i].TokensForOthers, traits[i].TokensForEnterer = false, false
+					traits[i].MakesOwnCreature = traits[i].MakesCreatures
+				}
+			}
 		}
 		order, sorted := SuggestTriggerOrder(traits, life)
 		c.TriggerOrderSuggested = make([]string, n)
