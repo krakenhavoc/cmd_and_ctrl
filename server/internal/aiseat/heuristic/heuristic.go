@@ -2980,6 +2980,12 @@ type Config struct {
 	// such a pick keeps choose_cards' flat price and the bot takes
 	// nothing.
 	PriceForeignExilePuts bool
+	// ExilePutsByBoard prices the card such a put chooses by the
+	// permanent it becomes, not by when the bot could cast it, and in
+	// Winter's exile pick adds the creature its enters trigger returns
+	// from what is left of the graveyard (exile_put_board.go, #7643).
+	// Needs PriceExilePuts. On in DefaultConfig; off in BaselineConfig.
+	ExilePutsByBoard bool
 	// PriceConvertPicks prices a choose_cards pick that sends an exiled
 	// card to its owner's graveyard for a token (Currency Converter's
 	// Treasure or 2/2 Rogue) by the token it makes (convert_pick.go,
@@ -5729,6 +5735,8 @@ func DefaultConfig() Config {
 		// #7439: no copy of a card exiled with nothing.
 		RefuseEmptyCopyRows: true,
 		PriceExilePuts:      true,
+		// #7643: an exiled card put in is the permanent it becomes.
+		ExilePutsByBoard: true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -6990,6 +6998,7 @@ func BaselineConfig() Config {
 	c.RefuseEmptyActivations = false
 	c.RefuseEmptyCopyRows = false
 	c.PriceExilePuts = false
+	c.ExilePutsByBoard = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false

@@ -5430,6 +5430,22 @@ its whole graveyard, and the put took choose_cards' flat price, so it put
 Walking Ballista as a 0/0 over Demolisher Spawn in #3615's judged21.
 `heuristic-exileputflat` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.ExilePutsByBoard` (`exile_put_board.go`, #7643), the card such
+a put chooses is priced as the permanent it becomes, not by `cardValue`,
+which discounts what the bot's untapped mana can't cast: Winter asks at the
+end step with the lands tapped, so a land read as one of the first few and
+went in over Carrion Grub (`judged-7bd6bdf4-1205-s2`). A land is now a
+hand put's (`putGain`), anything else a reanimated card's
+(`returnedPermanentValue`). In the exile pick, the permanent it will put
+also counts the best creature its own enters trigger returns from what the
+set leaves in the graveyard, so Metamorphosis Fanatic goes in and brings
+Titania back (`judged-15383311-1401-s3`). The trigger is read only when its
+row declares a reanimation, says no other time it fires and takes any
+"creature card from your graveyard". The put prompt itself can't see it,
+because an exiled card shows no ability rows, so the choice between
+permanents stays by body. The price per exiled card is unchanged.
+`BaselineConfig` leaves it off.
+
 With `Config.PriceForeignExilePuts` (`exile_put.go`'s `takesForeignExile`,
 #6764), the same put rule prices cards another player owns in exile when
 the question ends "onto the battlefield under your control": Oblivion
