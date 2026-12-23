@@ -566,7 +566,7 @@ func (s *Seat) decisionTextLocked(w *window) Result {
 		head = append(head, sum)
 	}
 	board := compactBoard(v, me, since, s.chatSince)
-	moves := renderMoves(v, w, "")
+	moves := renderMoves(v, w)
 	s.stats.noteMovesShown(len(w.moves), len(moves))
 
 	s.autoSince = map[string]int{}

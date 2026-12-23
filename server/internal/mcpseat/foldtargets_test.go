@@ -120,13 +120,13 @@ func TestAHandfulOfTargetsAndASpellAreWrittenOut(t *testing.T) {
 	f := newFakeServer(t)
 	for n, rows := range map[int]int{3: 3, foldTargetsOver: foldTargetsOver, foldTargetsOver + 1: 1} {
 		v, _, moves, _ := stripBoard(f, n)
-		text := renderMoves(&v, &window{me: f.playerID.String(), moves: moves}, "")
+		text := renderMoves(&v, &window{me: f.playerID.String(), moves: moves})
 		if got := strings.Count(text, "Destroy target land"); got != rows {
 			t.Errorf("%d targets take %d rows; want %d:\n%s", n, got, rows, text)
 		}
 	}
 	v, spell, ids := removalBoard(f, strings.Split("A B C D E F G H I J", " "))
-	text := renderMoves(&v, &window{me: f.playerID.String(), moves: exileMoves(f, v, spell, ids)}, "")
+	text := renderMoves(&v, &window{me: f.playerID.String(), moves: exileMoves(f, v, spell, ids)})
 	if got := strings.Count(text, "Cast Anguished Unmaking targeting"); got != len(ids) {
 		t.Errorf("a spell with %d targets takes %d rows:\n%s", len(ids), got, text)
 	}
@@ -158,7 +158,7 @@ func TestATargetRowKeepsApartWhatIsNotATarget(t *testing.T) {
 		moves = append(moves, activateAt(f, src, "Split damage targeting "+name(i), map[string]any{"distribution": map[string]int{id: 2}}, at(id)...))
 	}
 	moves = append(moves, activateAt(f, src, "Outlet: Zap sacrificing Elf", map[string]any{"sacrifice_ids": []string{"Elf"}}))
-	text := renderMoves(&v, &window{me: f.playerID.String(), moves: moves}, "")
+	text := renderMoves(&v, &window{me: f.playerID.String(), moves: moves})
 	for _, want := range []string{
 		`Outlet: Zap sacrificing Elf \[8 targets, `, `Outlet: Zap sacrificing Goblin \[8 targets, `,
 		`Charm \(Destroy it\) \[8 targets, `, `Charm \(Untap it\) \[8 targets, `, `Outlet: Zap sacrificing Elf\n`,
@@ -179,7 +179,7 @@ func TestATargetRowKeepsApartWhatIsNotATarget(t *testing.T) {
 			moves = append(moves, activateAt(f, src, "Swap targeting "+name(i)+" and "+name(j), nil, at(lands[i], lands[j])...))
 		}
 	}
-	text = renderMoves(&v, &window{me: f.playerID.String(), moves: moves}, "")
+	text = renderMoves(&v, &window{me: f.playerID.String(), moves: moves})
 	if !strings.Contains(text, "  0: Swap [4 + 4 targets in 2 slots, ") || strings.Count(text, "Swap") != 1 {
 		t.Errorf("two clauses are not one row:\n%s", text)
 	}
@@ -191,12 +191,12 @@ func TestATargetRowKeepsApartWhatIsNotATarget(t *testing.T) {
 func TestATargetRowNeverHidesATargetItCannotReach(t *testing.T) {
 	f := newFakeServer(t)
 	v, _, moves, lands := stripBoard(f, 20)
-	text := renderMoves(&v, &window{me: f.playerID.String(), moves: moves[:14]}, "")
+	text := renderMoves(&v, &window{me: f.playerID.String(), moves: moves[:14]})
 	if !strings.Contains(text, stripLabel+" [20 targets, ") {
 		t.Errorf("twelve of twenty listed, and the row does not count twenty:\n%s", text)
 	}
 	v.Battlefield.Cards[0].ActivatedAbilities[0].LegalTargets.Cards = lands[1:]
-	text = renderMoves(&v, &window{me: f.playerID.String(), moves: moves}, "")
+	text = renderMoves(&v, &window{me: f.playerID.String(), moves: moves})
 	if n := strings.Count(text, "Destroy target land"); n != len(lands) {
 		t.Errorf("%d rows; Land 00 is only reachable from its own, so want all %d:\n%s", n, len(lands), text)
 	}

@@ -467,8 +467,8 @@ func chatLine(p protocol.ChatPayload) string {
 // card's alternatives that differ only in which of several identical
 // permanents they name share one line (fold.go, #4737), as do those of an
 // activated ability with many targets (foldtargets.go, #7571).
-func renderMoves(v *protocol.GameView, w *window, onlySource string) string {
-	return renderMovesMatching(v, w, onlySource, "")
+func renderMoves(v *protocol.GameView, w *window) string {
+	return renderMovesMatching(v, w, "", "")
 }
 
 // renderMovesMatching is renderMoves limited to the moves whose label
