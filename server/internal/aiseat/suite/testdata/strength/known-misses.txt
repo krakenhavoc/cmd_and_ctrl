@@ -345,7 +345,6 @@ judged-8cd73ef5-1598-s3 judged (target): Gray Merchant drains 6 by devotion plus
 judged-55282656-804-s0 judged (target): All three cards are lands, but Command Tower and Cinder Glade make either color untapped and so beat a basic Mountain. [#7260]
 judged-15d9f600-1225-s3 judged (block): Valued protecting a low-loyalty planeswalker over its own life total while at low life against an evasive drain engine. [#3615]; chose "Block Solemn Simulacrum with Thopter"
 judged-19f971d8-764-s0 judged (attack): Missed a free attack on a low-loyalty planeswalker where every block outcome was also good for it. [#7332]; chose "Pass priority"
-judged-298702df-1662-s0 judged (activate): Missed a lethal line from sacrifice-outlet sequencing with a death-trigger payoff. [#6724]; chose "Pass priority"
 judged-364bb9b5-729-s3 judged (activate): Sequencing: the bot played its land before a discard-a-land draw effect, though a permission to play lands from the graveyard meant it could discard the land and still play it. [#6765]; chose "Play Rootbound Crag"
 judged-391e1346-1611-s3 judged (target): Picked a land over a cheap removal spell for the biggest threat to its life while at low life. [#7147]; chose "Dragonlord Ojutai — put one of them into your hand: choose Plains"
 judged-62ad45d8-1003-s0 judged (block): Undervalued a free trade where its own creature comes back as an enchantment. [#7141]; chose "No blocks"

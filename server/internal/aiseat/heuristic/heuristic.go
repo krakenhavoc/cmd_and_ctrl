@@ -4940,6 +4940,13 @@ type Config struct {
 	// `heuristic-lowlifepickblind`) the pick reads the target's body
 	// alone.
 	LowLifePicks bool
+	// DrainCountsOutletDeath lets a drain kill end with a creature
+	// outlet sacrificed to itself (outlet_last_death.go, #6724): Carrion
+	// Feeder, which can pay its own "sacrifice a creature", as the last
+	// death a payoff sees. Off (the baseline and the arena's
+	// `heuristic-outletneverdies`) the count always keeps the last outlet
+	// back, and the bot passed with exactly that kill on board.
+	DrainCountsOutletDeath bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6186,6 +6193,8 @@ func DefaultConfig() Config {
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
+		// #6724: the outlet's own death ends a drain kill.
+		DrainCountsOutletDeath: true,
 	}
 }
 
@@ -6911,6 +6920,7 @@ func BaselineConfig() Config {
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
+	c.DrainCountsOutletDeath = false
 	return c
 }
 

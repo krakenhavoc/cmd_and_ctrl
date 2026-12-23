@@ -7690,6 +7690,20 @@ casts the Feeder ("lethal line: Carrion Feeder kills heuristic1") and
 sacrifices it before Teysa. `BaselineConfig()` turns it off;
 `heuristic-blindsacgain` seats today's heuristic without it.
 
+**The outlet's own death (#6724).** Carrion Feeder's "Sacrifice a
+creature" can sacrifice the Feeder itself. The count above keeps one
+outlet back, so in judged34's `judged-298702df-1662-s0` the bot passed
+with the last opponent on 2: Typhoid Rats, then the Feeder, are two
+Vindictive Vampire triggers. With `Config.DrainCountsOutletDeath` (on,
+`outlet_last_death.go`), when the ordinary count finds no kill, a second
+count ends with the outlet sacrificed to itself. It takes only as many
+deaths as the kill needs, so an "another creature" payoff is still there
+for the last one, and it needs the self-sacrifice to be a legal move, so
+"sacrifice another creature" outlets are left out. It reads the
+battlefield only, not a line that casts a piece first. `BaselineConfig()`
+turns it off; `heuristic-outletneverdies` seats today's heuristic without
+it.
+
 ### Every creature's death, and a counter doubling (#6595, S75)
 
 Blood Artist, Falkenrath Noble and Syr Konrad fire on every creature's
