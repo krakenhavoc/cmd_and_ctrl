@@ -61,8 +61,8 @@ var (
 	// triggerHarmRE stops a trigger's condition from being cut past an
 	// effect: "When this enters, each opponent sacrifices a creature, …".
 	triggerHarmRE = regexp.MustCompile(`\b(?:deals?|damage|destroys?|exiles?|sacrifices?|loses?|gets?|each|return|gain control|targets?)\b`)
-	// permanentTargetRE is a line that targets something.
-	permanentTargetRE = regexp.MustCompile(`(?i)\btarget\b`)
+	// targetWordRE is a line that targets something.
+	targetWordRE = regexp.MustCompile(`(?i)\btarget\b`)
 	// playerOrSpellTargetRE is a target phrase that is no permanent.
 	playerOrSpellTargetRE = regexp.MustCompile(`\btarget (?:players?|opponents?|spells?|cards?|activated|triggered)\b|\bor (?:player|opponent)\b|\bany target\b`)
 )
@@ -76,7 +76,7 @@ func readHarmlessText(text, label string, spell bool) bool {
 	var lines []string
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
-		if line == "" || (!spell && !permanentTargetRE.MatchString(line)) {
+		if line == "" || (!spell && !targetWordRE.MatchString(line)) {
 			continue
 		}
 		if i := strings.Index(line, ":"); !spell && i >= 0 && !strings.Contains(line[:i], ".") {
@@ -98,7 +98,7 @@ func readHarmlessText(text, label string, spell bool) bool {
 		if !harmlessLine(line) {
 			return false
 		}
-		targets = targets || permanentTargetRE.MatchString(line)
+		targets = targets || targetWordRE.MatchString(line)
 	}
 	return targets
 }
@@ -116,7 +116,7 @@ func harmlessLine(line string) bool {
 		if at > first && triggerHarmRE.MatchString(line[first:at]) {
 			return false
 		}
-		if effect := line[at+2:]; !permanentTargetRE.MatchString(effect) {
+		if effect := line[at+2:]; !targetWordRE.MatchString(effect) {
 			return false
 		} else if harmlessClauses(effect) {
 			return true

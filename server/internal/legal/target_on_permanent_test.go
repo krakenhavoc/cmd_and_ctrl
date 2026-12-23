@@ -18,32 +18,34 @@ func targetCard(id uuid.UUID) game.TargetRef {
 // TestTargetOnYourPermanentReadsWhatTheItemDoes is #7357 (the owner's
 // decision of 2026-12-23): an opponent's item that targets a permanent of
 // yours and does it no harm a response could save it from matches no
-// saving kind. What the engine cannot read keeps them all.
+// saving kind. What the engine cannot read keeps them all, but for
+// `survive` where the text destroys nothing (#7396, survive_target.go).
 func TestTargetOnYourPermanentReadsWhatTheItemDoes(t *testing.T) {
+	const harmless, noSurvive = game.Answers(0), saving &^ game.AnswerSurvive
 	for _, c := range []struct {
 		name, text, label string
-		harmless          bool
+		want              game.Answers
 	}{
-		{"goad", "{3}, {T}: Goad target creature.", "goad target creature", true},
-		{"tap", "Sacrifice an Eldrazi Scion: Tap target creature.", "tap target creature", true},
-		{"tap and stun", "Whenever Fear of Sleep Paralysis or another enchantment you control enters, tap up to one target creature and put a stun counter on it.", "tap and stun", true},
-		{"tap, and it stays tapped", "When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step.", "tap", true},
-		{"can't attack or block", "{C}, {T}: Target creature can’t attack or block this turn.", "can't attack or block", true},
-		{"out of combat", "{4}, {T}: Remove target attacking or blocking creature from combat.", "remove", true},
-		{"a flood counter", "Whenever Xolatoyac enters or attacks, put a flood counter on target land. That land is an Island in addition to its other types for as long as it has a flood counter on it.", "flood", true},
-		{"a comma in the source's name", "Whenever Puppet Master, String Puller attacks, goad target creature. It can't block this turn.", "goad", true},
-		{"a reminder text that talks of damage", "{T}: Goad target creature. (It attacks and deals damage.)", "goad", true},
+		{"goad", "{3}, {T}: Goad target creature.", "goad target creature", harmless},
+		{"tap", "Sacrifice an Eldrazi Scion: Tap target creature.", "tap target creature", harmless},
+		{"tap and stun", "Whenever Fear of Sleep Paralysis or another enchantment you control enters, tap up to one target creature and put a stun counter on it.", "tap and stun", harmless},
+		{"tap, and it stays tapped", "When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step.", "tap", harmless},
+		{"can't attack or block", "{C}, {T}: Target creature can’t attack or block this turn.", "can't attack or block", harmless},
+		{"out of combat", "{4}, {T}: Remove target attacking or blocking creature from combat.", "remove", harmless},
+		{"a flood counter", "Whenever Xolatoyac enters or attacks, put a flood counter on target land. That land is an Island in addition to its other types for as long as it has a flood counter on it.", "flood", harmless},
+		{"a comma in the source's name", "Whenever Puppet Master, String Puller attacks, goad target creature. It can't block this turn.", "goad", harmless},
+		{"a reminder text that talks of damage", "{T}: Goad target creature. (It attacks and deals damage.)", "goad", harmless},
 
-		{"destroy", "{T}: Destroy target creature.", "destroy target creature", false},
-		{"tap, then damage", "{T}: Tap target creature. It deals 3 damage to itself.", "tap", false},
-		{"tap, then an unknown clause", "{T}: Tap target creature. Its controller juggles.", "tap", false},
-		{"a second target that is harmed", "{T}: Goad target creature, then exile target artifact.", "goad", false},
-		{"a trigger that also sacrifices", "When this creature enters, each opponent sacrifices a creature, tap target creature.", "tap", false},
-		{"a trigger whose first target is read past", "Whenever you cast a spell, put a -1/-1 counter on target creature, then draw a card.", "counter", false},
-		{"two abilities, one that harms", "{1}: Tap target creature.\n{2}: Destroy target creature.", "", false},
-		{"two abilities, the label picks the goad", "{1}: Goad target creature.\n{2}: Destroy target artifact.", "Source — goad target creature", true},
-		{"any target", "{T}: Goad any target.", "goad", false},
-		{"no text", "", "goad target creature", false},
+		{"destroy", "{T}: Destroy target creature.", "destroy target creature", saving},
+		{"tap, then damage", "{T}: Tap target creature. It deals 3 damage to itself.", "tap", saving},
+		{"tap, then an unknown clause", "{T}: Tap target creature. Its controller juggles.", "tap", noSurvive},
+		{"a second target that is harmed", "{T}: Goad target creature, then exile target artifact.", "goad", noSurvive},
+		{"a trigger that also sacrifices", "When this creature enters, each opponent sacrifices a creature, tap target creature.", "tap", noSurvive},
+		{"a trigger whose first target is read past", "Whenever you cast a spell, put a -1/-1 counter on target creature, then draw a card.", "counter", saving},
+		{"two abilities, one that harms", "{1}: Tap target creature.\n{2}: Destroy target creature.", "", saving},
+		{"two abilities, the label picks the goad", "{1}: Goad target creature.\n{2}: Destroy target artifact.", "Source — goad target creature", harmless},
+		{"any target", "{T}: Goad any target.", "goad", noSurvive},
+		{"no text", "", "goad target creature", saving},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			withOracleTexts(t, map[string]string{oidTOP: c.text})
@@ -54,11 +56,7 @@ func TestTargetOnYourPermanentReadsWhatTheItemDoes(t *testing.T) {
 			id := battlefieldCard(b.g, b.active, src)
 			pushAbilityAW(b.g, b.active, id, game.StackItemTriggered, c.label, nil, targetCard(b.bear))
 			givePriority(b.g, b.seat)
-			want := saving
-			if c.harmless {
-				want = 0
-			}
-			b.check(t, want)
+			b.check(t, c.want)
 		})
 	}
 }
@@ -72,7 +70,7 @@ func TestTargetOnYourPermanentReadsEveryLineOfASpell(t *testing.T) {
 	}{
 		{"tap and draw", "Tap target creature.\nDraw a card.", nil, onSpell},
 		{"a keyword line", "Up to two target creatures can't block this turn.\nFlashback {3}{R}", nil, onSpell},
-		{"a wipe on another line", "Tap target creature.\nDestroy all other creatures.", nil, saving | onSpell},
+		{"a wipe on another line", "Tap target creature.\nDestroy all other creatures.", nil, saving&^game.AnswerSurvive | onSpell},
 		{"a modal spell", "Choose one —\n• Tap target creature.\n• Destroy target creature.", []int{0}, saving | onSpell},
 	} {
 		t.Run(c.name, func(t *testing.T) {
