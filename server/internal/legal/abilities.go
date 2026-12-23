@@ -1434,7 +1434,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 														e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Targets, ab.Purpose.Answers.Has(game.AnswerRemove),
 															e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 																e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
-																	e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
+																	e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
 																		selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),

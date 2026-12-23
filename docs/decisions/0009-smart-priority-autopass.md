@@ -3580,3 +3580,62 @@ went 469 → 460, and missed answers stayed at 17.
 `TestAnswersNowRiotControlAndThoughtLashOnlyForYou` and
 `TestAnswersNowCombatFogForYouOnlyNeedsACombatAtYou` (internal/legal)
 fail without the change. Server-side only.
+
+### Amendment of 2026-12-23 (#7540): a spell aimed at you matches only a protect row that covers you
+
+**Problem.** #7334 matches `protect` and `prevent` for an opponent's
+item that targets the seat itself and harms it (Lightning Bolt at the
+player). Every move that declares `protect` then answered now, including
+rows whose protection reaches only permanents: Heroic Intervention
+("Permanents you control gain hexproof and indestructible") and the
+"target creature you control gains hexproof" rows. None of them stops a
+spell aimed at the player; only protection, hexproof or shroud on the
+player does. Dawn's Truce ("You and permanents you control gain
+hexproof") and Teferi's Protection do, and keep their stop. pass27's 72
+audit games had no window where such a row alone held a stop, so this
+removes a wrong match rather than a measured cluster.
+
+**Decision (owner, 2026-12-23).** The narrowing is worth taking without a
+measured cluster, and it reads the answering card's Oracle text, as #7334
+reads the item's, rather than a new declared `Purpose` field. `readStack`
+keeps what the items aimed at the seat itself match apart from every other
+match. When that player target is the only thing `protect` matches
+(`protectOnlyYou`: no permanent or spell of the seat's targeted, no sweep or
+edict that reaches it, no combat that matches protect), a cast or activated
+row keeps `protect` only if its card's text has a clause that can stop the
+item (`savesPlayer`):
+
+- the player gains or has hexproof, shroud or protection: "You gain
+  hexproof", "You and permanents you control gain hexproof", "Players gain
+  hexproof", Faith's Shield's "instead you and each permanent you control
+  gain protection". "Permanents you control gain hexproof" is none;
+- "your life total can't change", "you can't lose life" (Flare of
+  Fortitude, Courageous Resolve);
+- damage to the player or to any target is prevented by a row that doesn't
+  declare `prevent` (Withstand);
+- the item's target is changed (Bolt Bend, Mizzium Meddler);
+- the hand is exiled out of a discard's reach (Ignorant Bliss).
+
+The clauses come from reading all 333 catalog cards that declare `protect`
+against the card database.
+
+**What keeps the match.** A row whose text can't be read: no card database,
+no oracle ID, a face-down card, or a row another object granted, whose text
+is on another card. An item whose text can't be read, or that says it reaches
+what a player "controls" (Flame Wave: "each creature that player controls"),
+since a row for permanents does answer that half. The whole card is read, not
+the one row or mode, and a color is not checked (Veil of Summer under a red
+spell), so a card can stop the player for a clause that doesn't apply, never
+the reverse. `prevent` and `sac_outlet` are unchanged: Riot Control still
+answers Grapeshot at you.
+
+**Tests.** `player_protect_test.go` (internal/legal): under a Bolt at the
+player, Heroic Intervention and Glaring Spotlight's row are false (they fail
+without the change), and the cards above, Dawn's Truce, Teferi's Protection,
+Blossoming Calm and The Stasis Coffin's row are true; under a Bolt at the
+seat's creature, with one beside the Bolt at the player, and under Flame
+Wave, Heroic Intervention is true; an unreadable row stays true.
+`player_protect_internal_test.go` pins the clause reading. Server-side only;
+the smart-pass agreement fixture is unchanged. Reading the text
+adds one pattern to `card_text_regexes.txt`, which #7519's ratchet says only
+falls: the owner's decision above is the exception.
