@@ -661,6 +661,16 @@ threatens one of the bot's permanents (`threatsTo`), when it may be an
 answer. A targeted sink (a graveyard exile) is unchanged. `BaselineConfig()`
 turns it off; `heuristic-sinkonstack` seats today's heuristic without it.
 
+With `Config.SinkWaitsOnOwnStack` (#7584, judged50, `sink_own_stack.go`)
+a targeted sink waits too while every item on the stack is the bot's own,
+since there is nothing there for it to answer. Before, with its own
+Temple of Malady's scry trigger on the stack, the bot paid all 7 mana for
+Ishkanah, Grafwidow's `{6}{B}` "target opponent loses 1 life for each
+Spider you control" with one Spider, and Grist, Cultivate and Deluge of
+Doom, offered again once the scry resolved, went uncast
+(`judged-67550432-1270-s1`). `BaselineConfig()` turns it off, as does
+`heuristic-without:SinkWaitsOnOwnStack`.
+
 **A mana sink leaves a held card's mana** (#6770, `SinkKeepsHeldMana`,
 `sink_hold.go`). A card held for a later window (instant removal held for
 an opponent's turn, a draw held for the end step before the bot's turn, a
