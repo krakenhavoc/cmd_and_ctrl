@@ -767,6 +767,11 @@ func eachCard(v *protocol.GameView, fn func(*protocol.CardView, string) bool) {
 				name  string
 				cards []protocol.CardView
 			}{"library", s.Library.Cards},
+			// ADR 0172 §5: public, and in none of the game's zones (#7600).
+			struct {
+				name  string
+				cards []protocol.CardView
+			}{"companion, outside the game", companionsOf(s)},
 		)
 	}
 	for i := range v.PendingChoices {
@@ -782,6 +787,15 @@ func eachCard(v *protocol.GameView, fn func(*protocol.CardView, string) bool) {
 			}
 		}
 	}
+}
+
+// companionsOf is every companion a seat has waiting outside the game. The
+// view lists them all only when there is more than one.
+func companionsOf(s *protocol.PlayerView) []protocol.CardView {
+	if len(s.Companions) == 0 && s.Companion != nil {
+		return []protocol.CardView{*s.Companion}
+	}
+	return s.Companions
 }
 
 // windowKind names a window for the model (§3): mulligan, priority,
