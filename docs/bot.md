@@ -12350,4 +12350,3 @@ read "0 of mine for 0 of theirs", and died to it. Two switches close it:
 
 `BaselineConfig()` turns both off. `heuristic-racenotrades` seats today's
 heuristic with both off, `heuristic-commandertradedown` with the second off.
-
