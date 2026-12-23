@@ -2806,6 +2806,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-foodlifenow`.
 	FoodReadsThreat bool
+	// CopyPaymentReadsTargets declines a may-pay of the bot's own that
+	// makes its source a copy of another creature it controls (Aurora
+	// Shifter's {E}{E}) when no candidate is worth more than the source
+	// as it stands; a legendary one adds nothing (become_copy_payment.go,
+	// #7532). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-copypaysblind`.
+	CopyPaymentReadsTargets bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5589,6 +5596,8 @@ func DefaultConfig() Config {
 		FoodReadsThreat: true,
 		// #7442: March from Velis Vel names the type of the most lands.
 		LandTypePickCountsOwn: true,
+		// #7532: no copy payment with nothing worth copying.
+		CopyPaymentReadsTargets: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6844,6 +6853,7 @@ func BaselineConfig() Config {
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.LandTypePickCountsOwn = false
+	c.CopyPaymentReadsTargets = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
