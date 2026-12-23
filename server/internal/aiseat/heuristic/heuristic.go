@@ -2948,6 +2948,15 @@ type Config struct {
 	// the arena's `heuristic-ownfightflat`) both picks keep the flat
 	// OwnPermanentTarget and the row keeps ActivateBase.
 	FightRowsHarmOwn bool
+	// FightRowsReadEnrage (own_fight_row.go, #3615 data41) reads a
+	// keyword-labelled enrage row ("Enrage: draw a card", Ripjaw Raptor)
+	// as FightRowsHarmOwn's damage payoff, and with a payoff on the board
+	// charges a fight between the bot's own creatures the creature it
+	// kills, so Wayta fights the enrage creature without losing another.
+	// Off (the baseline and the arena's `heuristic-enrageunread`) only a
+	// row that says "is dealt damage" is a payoff, and with one every
+	// such fight keeps the flat price.
+	FightRowsReadEnrage bool
 	// OwnFlickersPriced prices a declared flicker of the bot's own
 	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
 	// mode) by what it does to it: a token is gone, and a nontoken
@@ -5186,6 +5195,7 @@ func DefaultConfig() Config {
 		SearchEntryByBoard:    true,
 		ReserveCountsBlockers: true,
 		FightRowsHarmOwn:      true,
+		FightRowsReadEnrage:   true,
 		OwnFlickersPriced:     true,
 		IdleKeywordGrants:     true,
 		SpareRockHandNeed:     true,
@@ -6299,6 +6309,7 @@ func BaselineConfig() Config {
 	c.SearchEntryByBoard = false
 	c.ReserveCountsBlockers = false
 	c.FightRowsHarmOwn = false
+	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false

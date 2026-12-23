@@ -5080,6 +5080,15 @@ does (`idle_pump.go`). `heuristic-ownfightflat`, `heuristic-ownflickerflat`
 and `heuristic-idlekeywordgrant` turn each off; `BaselineConfig` leaves all
 three off.
 
+With `Config.FightRowsReadEnrage` (`own_fight_row.go`, #7406, #3615
+data41), a triggered row the view labels by its ability word alone
+(Ripjaw Raptor's "Enrage: draw a card"; not a card named "Enraged …") is
+also `FightRowsHarmOwn`'s payoff, and under a payoff a fight between the
+bot's own creatures that kills one of them is charged that creature,
+while one that kills nothing keeps the row's price. Wayta fights Ripjaw
+Raptor (1 damage to it, 4 to the 1/5 Wayta), not Pantlaza at Ripjaw.
+`heuristic-enrageunread` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PricePickedRemoval` (`picked_removal.go`, #6921), a cast whose
 card declares `picked_removal` (Council's Judgment: each player votes for a
 nonland permanent its caster doesn't control, and nothing is targeted) is
