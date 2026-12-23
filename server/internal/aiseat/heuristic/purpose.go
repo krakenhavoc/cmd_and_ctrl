@@ -112,6 +112,11 @@ type purposeSet struct {
 	// what it does is then declared, so the proxy goes. Never set on a
 	// card being spent, which points at nothing.
 	targetsPriced bool
+	// doomedBody is set by valueOfCast on a nontoken creature cast the
+	// bot's own entering damage kills as it enters (#7461,
+	// Config.DoomedCastBodies, doomed_cast_body.go): resolvedValueFor
+	// prices no lasting body. Never set on a card being spent.
+	doomedBody bool
 
 	// riders is what it declares beside its main effect: scry, learn,
 	// discover, amass, the Ring (#4978, riders.go). Priced under

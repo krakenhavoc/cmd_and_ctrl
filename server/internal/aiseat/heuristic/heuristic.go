@@ -4787,6 +4787,14 @@ type Config struct {
 	// `heuristic-payuntapped`) the bot paid Mana Vault's upkeep {4} with the
 	// Vault untapped, tapping four lands for nothing.
 	IdleUntapPayments bool
+	// DoomedCastBodies prices a nontoken creature cast whose toughness the
+	// bot's own declared entering damage reaches (Marauding Raptor's 2)
+	// without its lasting body, keeping its enters effect
+	// (doomed_cast_body.go, #7461, #3615 judged44). Off (the baseline and
+	// the arena's `heuristic-doomedcastbody`) the body is priced as if it
+	// stays, and Malcolm (2/2) is cast into the bot's own Raptor over a
+	// Pitiless Plunderer (1/4).
+	DoomedCastBodies bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5989,6 +5997,8 @@ func DefaultConfig() Config {
 		UndeclaredModePicks: true,
 		// #7425: no untap paid for a permanent already untapped.
 		IdleUntapPayments: true,
+		// judged44: a creature its own Raptor kills as it enters keeps no body.
+		DoomedCastBodies: true,
 	}
 }
 
@@ -6693,6 +6703,7 @@ func BaselineConfig() Config {
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
+	c.DoomedCastBodies = false
 	return c
 }
 
