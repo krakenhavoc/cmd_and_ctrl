@@ -5336,6 +5336,9 @@ export interface PurposeView {
   // #6918: the death_payoff row does not fire on its own source's
   // death ("another creature": Syr Konrad, Pitiless Plunderer).
   death_payoff_others_only?: boolean;
+  // #7566: the death_payoff row also fires on a creature card put into a
+  // graveyard from anywhere but the battlefield (Syr Konrad).
+  death_payoff_creature_cards?: boolean;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;
@@ -6765,6 +6768,9 @@ export interface CardView extends CastSurfaceView {
   // #7147 (bot data) — a search_library option its owner may cast from the
   // graveyard by its own text (flashback, escape).
   casts_from_graveyard?: boolean;
+  // #7566 (bot data) — what that option does in the graveyard besides a
+  // cast: abilities that function there (unearth, a self-return) and dredge.
+  graveyard_uses?: number;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.

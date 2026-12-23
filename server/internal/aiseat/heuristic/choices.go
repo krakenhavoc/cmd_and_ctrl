@@ -557,8 +557,18 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return searchTakeBonus * float64(len(cp.SearchZones)), "search: every zone on offer"
 		}
 		var v float64
+		var plan *graveyardPlan
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			if p.cfg.PriceGraveyardSearch && p.cfg.GraveyardPickByUse && intoYourGraveyard(ch) {
+				// #7566 (graveyard_pick.go): what it does once it is there.
+				if plan == nil {
+					pl := st.graveyardPlanFor(p.cfg, ch)
+					plan = &pl
+				}
+				v += st.graveyardPickValue(p.cfg, *plan, c)
+				continue
+			}
 			if p.cfg.PriceGraveyardSearch && intoYourGraveyard(ch) {
 				// #7147 (library_pick.go): Entomb.
 				v += st.graveyardSearchValue(p.cfg, c)

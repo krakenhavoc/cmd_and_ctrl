@@ -301,6 +301,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-tutorwipeblind":          {Tier: tiers.Heuristic, Variant: botarena.VariantTutorWipeBlind},
 		"heuristic-tutorflat":               {Tier: tiers.Heuristic, Variant: botarena.VariantTutorFlat},
 		"heuristic-entombbest":              {Tier: tiers.Heuristic, Variant: botarena.VariantEntombBest},
+		"heuristic-entombhand":              {Tier: tiers.Heuristic, Variant: botarena.VariantEntombHand},
 		"heuristic-bouncelandflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantBounceLandFlat},
 		"heuristic-manifestdiscards":        {Tier: tiers.Heuristic, Variant: botarena.VariantManifestDiscards},
 		"heuristic-noreturnedcards":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoReturnedCards},

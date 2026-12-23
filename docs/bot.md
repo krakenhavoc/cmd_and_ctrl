@@ -800,6 +800,39 @@ Four picks used `cardValue`, a card's worth as a board piece:
 `heuristic-entombbest`, `heuristic-bouncelandflat` and
 `heuristic-manifestdiscards` seat today's heuristic without one.
 
+**A card searched into the graveyard is priced by its graveyard plans**
+(#7566, `GraveyardPickByUse`, `graveyard_pick.go`). It replaces
+`PriceGraveyardSearch`'s price, which it needs. A heuristic seat on the Syr
+Konrad deck cast Entomb and took a five-mana sorcery: with a bigger body
+already in the graveyard every creature priced at nothing over it, tied the
+sorcery, and the first card listed won. Each candidate is now priced, in
+order, as:
+
+- a reanimation target: `CreatureValue` over the best creature already there,
+  plus a quarter of the rest (a backup target), times how soon it can return.
+  A reanimation spell in hand, a castable one in the graveyard or a
+  reanimating row on the bot's battlefield is ready (all of it); one the
+  search's own candidates show in the library, or a reanimating commander in
+  the command zone, is soon (half); none is later (a quarter). Living Death
+  (`returns_graveyard_creatures`) counts as reanimation;
+- a card that works from there: `casts_from_graveyard` or
+  `graveyard_uses` (unearth, embalm, eternalize, scavenge, a self-return
+  trigger, dredge) keeps half its worth, and a reanimation spell cast from
+  there half the best creature there, as before. A creature takes the better
+  of this and its reanimation price;
+- plus, for a creature card, each `death_payoff_creature_cards` row on the
+  bot's battlefield (Syr Konrad): its damage to each opponent at
+  `DamageToOpponent`;
+- anything else is worth nothing.
+
+It covers every search whose prompt puts the card into the bot's graveyard:
+Entomb, Buried Alive (all three picks), Final Parting's second search,
+Unmarked Grave, Vile Entomber, Corpse Connoisseur. Entomber Exarch has no such
+pick (its modes return a creature card and make a discard), and Intuition is
+not in the catalog. Threshold and delirium are not read: no card declares
+either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
+today's heuristic without it.
+
 **A tutor's pick reads what the board needs** (#7411, `TutorReadsBoard`,
 `tutor_board.go`). A search or a look still starts from the price above,
 then four corrections apply. Removal (an instant or sorcery that declares

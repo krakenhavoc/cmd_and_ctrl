@@ -17668,3 +17668,27 @@ into the measuring binaries only, `GOMAXPROCS=1` (#7387).
 
 The strength suite is 2054 / 2503 on develop `cb44bff1a` and on the branch (pin 752),
 no position changed.
+
+### A card searched into the graveyard is priced by its graveyard plans (#7566)
+
+`Config.GraveyardPickByUse` (`graveyard_pick.go`; off = `heuristic-entombhand`;
+see [bot.md](bot.md)). All runs lockstep, `--block-grace 0`, `GOMAXPROCS=1`
+for the arena (#7387), decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| judged replay: every search into the graveyard in 32 all-heuristic games (mono-black-aristocrats, the Syr Konrad deck, twice at each table, beside golgari-reanimator ×2, or mono-white-weenie and esper-control), each window decided again with the switch on and off | 756700–756715, 756800–756815 | 32 | 26 windows (10 Entomb, 16 Vile Entomber). 20 pick the same card. In the other 6 the switch-off pick was Swamp, Mind Stone, High Market, Fabled Passage or Undead Butler; the switch-on pick was Phyrexian Delver, Warren Soultrader, Bloodghast or Phyrexian Delver |
+| head to head, two seats each, rotated, both seatings of each deal, on the same two tables | 756700–756715, 756800–756815 | 64 | 31 / 64, 48.4% (36.6–60.4), Elo −11; pairs 0 / 1 / 31 split |
+| `boteval strength --seeds 4` against the pin, develop `a5a6f1cf6` then the branch (`GOMAXPROCS=2`) | 7567600–7567603 | 24 | 12 / 24 on both, 50.0% (31.4–68.6), Elo +0, pairs 3 / 3 / 6; all 24 games the same |
+
+The suite holds 2092 / 2549 on both (pin 767), the same 457 misses.
+`judged-acd6d4dd-1164-s3` (#7147's Entomb) still takes Dread Return. The games
+can't tell the switch from noise: Entomb and Vile Entomber resolve in about
+one game in two, and the card they find rarely decides the game. It is kept
+because it removes a clearly wrong pick (a land or a rock entombed in 6 of the
+26 windows) with no regression. `TestEntombTakesTheBestReanimationTargetBesideSyrKonrad`
+(the live table's window: a bigger body already in the graveyard, so a
+sorcery was taken), `TestEntombTakesTheFlashbackCardWithoutReanimation` (and an
+unearth creature over a plain one) and `TestBuriedAliveTakesTheThreeBestTargets`
+fail with the switch off.
