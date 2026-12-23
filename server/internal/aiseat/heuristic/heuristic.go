@@ -4757,6 +4757,14 @@ type Config struct {
 	// and the arena's `heuristic-countpickflat`) the pick keeps the
 	// ordinary target price.
 	PickCountsTargetsPermanents bool
+	// UndeclaredModePicks prices a pick of another player by a bullet that
+	// declares nothing, on a modal row declared `value`, at nothing, and charges
+	// such a bullet that sacrifices its own source in its words for the source
+	// (mode_player_pick.go, #7421). Off (the baseline and the arena's
+	// `heuristic-modepickdamage`) the pick is priced as damage at that player, and
+	// Survivor's Med Kit's RadAway was sacrificed at the leader over a Stimpak
+	// draw with no rad counter anywhere.
+	UndeclaredModePicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5951,6 +5959,8 @@ func DefaultConfig() Config {
 		IdleUntapPicks: true,
 		// judged41: Carpet of Flowers at the seat with the Islands.
 		PickCountsTargetsPermanents: true,
+		// #7421: an undeclared bullet's player pick on a `value` row is no damage.
+		UndeclaredModePicks: true,
 	}
 }
 
@@ -6651,6 +6661,7 @@ func BaselineConfig() Config {
 	c.ZeroXDamageIsEmpty = false
 	c.IdleUntapPicks = false
 	c.PickCountsTargetsPermanents = false
+	c.UndeclaredModePicks = false
 	return c
 }
 

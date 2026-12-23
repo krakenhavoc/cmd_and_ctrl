@@ -3168,6 +3168,13 @@ const VariantCountPickFlat = "countpickflat"
 // CountPickFlatContestant is an arena name only.
 const CountPickFlatContestant = string(tiers.Heuristic) + "-" + VariantCountPickFlat
 
+// VariantModePickDamage is today's heuristic pricing an undeclared bullet's player pick on a modal row declared `value` as damage at that player, and not charging the bullet's own sacrifice, as before #7421
+// (Config.UndeclaredModePicks false), seated as `heuristic-modepickdamage`.
+const VariantModePickDamage = "modepickdamage"
+
+// ModePickDamageContestant is an arena name only.
+const ModePickDamageContestant = string(tiers.Heuristic) + "-" + VariantModePickDamage
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5219,6 +5226,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUntapUntapped}, nil
 	case CountPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCountPickFlat}, nil
+	case ModePickDamageContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePickDamage}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6193,7 +6202,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
-	case VariantNinjaHoldOpen, VariantUntapUntapped, VariantRaceKeepsExtras, VariantZeroXDamage:
+	case VariantNinjaHoldOpen, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
 	case VariantCounterBulletFlat:
 		return true
@@ -8715,6 +8724,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCountPickFlat:
 		h := heuristic.DefaultConfig()
 		h.PickCountsTargetsPermanents = false
+		opt.Heuristic = &h
+	case VariantModePickDamage:
+		h := heuristic.DefaultConfig()
+		h.UndeclaredModePicks = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()
