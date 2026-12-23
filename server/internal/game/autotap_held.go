@@ -135,9 +135,13 @@ func landDropColors(g *Game, controller uuid.UUID) [][]string {
 type heldJudge struct {
 	g          *Game
 	controller uuid.UUID
-	held       []heldCard
-	lands      [][]string
-	base       map[uuid.UUID]bool
+	// wish is the payment's own wish, asked how much of a plan's coloured
+	// mana the spell can use (readsUsed, #7330). Nil in a test that judges
+	// no colour reader.
+	wish  *autoTapWish
+	held  []heldCard
+	lands [][]string
+	base  map[uuid.UUID]bool
 	// solves counts the planner runs of the plan being judged, against
 	// payable's cap. judge starts it afresh for every plan (tap11,
 	// #7144): kept across the judge's life, the first plan judged on a
@@ -291,6 +295,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	j.solves = 0
 	var t heldThrift
 	var sc heldScore
+	var read []tapSource
 	bigDear := 0
 	out := make(map[uuid.UUID]bool, len(j.base)+len(plan))
 	for id := range j.base {
@@ -318,13 +323,14 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			t.wanted++
 		}
 		if s.ReadsColor {
-			t.reads++
+			read = append(read, s)
 		}
 		t.rider += int(s.RiderRank)
 		if s.Keep != keepPlain {
 			sc.keep++
 		}
 	}
+	t.reads = j.wish.readsUsed(j.g, j.controller, read)
 	// #6933: mana left counts only for a plan that spends nothing dear.
 	// A dear source (a Treasure, a costless once-each-turn ability) is a
 	// last resort by owner decision (#1621), so a plan is never preferred
@@ -383,7 +389,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if len(held) == 0 && !keeps && !over {
 		return plan
 	}
-	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
@@ -505,7 +511,7 @@ func heldSourceMemo(g *Game, wish *autoTapWish) *ManaSourceMemo {
 // Caller must hold g.mu.
 func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
 	held []heldCard, sources []tapSource, best tapPlan, first heldThrift) tapPlan {
-	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	bestScore, _ := j.judge(best, sources)
 	// A held card the whole board could not pay for, nothing tapped, no

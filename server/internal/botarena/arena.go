@@ -1685,6 +1685,14 @@ const VariantNoAnimateAttacks = "noanimateattacks"
 // NoAnimateAttacksContestant is an arena name only.
 const NoAnimateAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoAnimateAttacks
 
+// VariantDelveFlat is today's heuristic paying a delve spell in mana
+// whenever it can, whatever else the mana would cast, as before #7318
+// (Config.DelveSavesMana false), seated as `heuristic-delveflat`.
+const VariantDelveFlat = "delveflat"
+
+// DelveFlatContestant is an arena name only.
+const DelveFlatContestant = string(tiers.Heuristic) + "-" + VariantDelveFlat
+
 // VariantNoEngines10 is today's heuristic pricing a copy of Hakbal of the
 // Surging Soul's combat explore at nothing, as before #6809's last
 // Strionic Resonator window (Config.PriceCopiedTeamCounters false),
@@ -2387,6 +2395,14 @@ const VariantTokenEngineFlat = "tokenengineflat"
 // TokenEngineFlatContestant is an arena name only.
 const TokenEngineFlatContestant = string(tiers.Heuristic) + "-" + VariantTokenEngineFlat
 
+// VariantCopyLandFlat is today's heuristic copying the first land offered,
+// as before #7260 (Config.PriceCopiedLand false), seated as
+// `heuristic-copylandflat`.
+const VariantCopyLandFlat = "copylandflat"
+
+// CopyLandFlatContestant is an arena name only.
+const CopyLandFlatContestant = string(tiers.Heuristic) + "-" + VariantCopyLandFlat
+
 // VariantGiftAtThreat is today's heuristic with a gift to a chosen
 // opponent aimed at the biggest threat, as before #7148
 // (Config.PriceOpponentGifts false), seated as `heuristic-giftatthreat`.
@@ -2394,6 +2410,14 @@ const VariantGiftAtThreat = "giftatthreat"
 
 // GiftAtThreatContestant is an arena name only.
 const GiftAtThreatContestant = string(tiers.Heuristic) + "-" + VariantGiftAtThreat
+
+// VariantSylvanFlat is today's heuristic pricing Sylvan Library's pick as
+// a discard and paying life for a land it can't play this turn, as before
+// #7302 (Config.PriceSylvanPick false), seated as `heuristic-sylvanflat`.
+const VariantSylvanFlat = "sylvanflat"
+
+// SylvanFlatContestant is an arena name only.
+const SylvanFlatContestant = string(tiers.Heuristic) + "-" + VariantSylvanFlat
 
 // VariantNoAttackerSave is today's heuristic pricing removal at an
 // attacker by its body alone, whatever lethal damage it stops, as before
@@ -4351,6 +4375,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines9}, nil
 	case NoAnimateAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAnimateAttacks}, nil
+	case DelveFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDelveFlat}, nil
 	case NoEngines10Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines10}, nil
 	case HoldLandContestant:
@@ -4465,8 +4491,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClockFlat}, nil
 	case TokenEngineFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTokenEngineFlat}, nil
+	case CopyLandFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyLandFlat}, nil
 	case GiftAtThreatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantGiftAtThreat}, nil
+	case SylvanFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSylvanFlat}, nil
 	case NoAttackerSaveContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackerSave}, nil
 	case NoFogSaveContestant:
@@ -5207,6 +5237,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoAnimateAttacks:
 		return true
+	case VariantDelveFlat:
+		return true
 	case VariantNoEngines10:
 		return true
 	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms, VariantFloodBottoms:
@@ -5437,7 +5469,11 @@ func knownVariant(v string) bool {
 		return true
 	case VariantTokenEngineFlat:
 		return true
+	case VariantCopyLandFlat:
+		return true
 	case VariantGiftAtThreat:
+		return true
+	case VariantSylvanFlat:
 		return true
 	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
@@ -6802,6 +6838,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceAnimateAttacks = false
 		opt.Heuristic = &h
+	case VariantDelveFlat:
+		h := heuristic.DefaultConfig()
+		h.DelveSavesMana = false
+		opt.Heuristic = &h
 	case VariantNoEngines10:
 		h := heuristic.DefaultConfig()
 		h.PriceCopiedTeamCounters = false
@@ -7646,9 +7686,17 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceLethalTokenEngine = false
 		opt.Heuristic = &h
+	case VariantCopyLandFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceCopiedLand = false
+		opt.Heuristic = &h
 	case VariantGiftAtThreat:
 		h := heuristic.DefaultConfig()
 		h.PriceOpponentGifts = false
+		opt.Heuristic = &h
+	case VariantSylvanFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceSylvanPick = false
 		opt.Heuristic = &h
 	case VariantNoAttackerSave:
 		h := heuristic.DefaultConfig()

@@ -1116,3 +1116,39 @@ and undeclared paper payments, a counted X slot), `game/folded_run_test.go`
 `cards/effects/soul_burn_x_test.go` (the card, the auto-pay, the
 caster's declared allocation, a refused mark) and
 `client/src/lib/paperPayment.test.ts`.
+
+---
+
+## Amendment (2026-12-22, [#7330](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7330)): how much of a colour the card asks for
+
+**Why.** Vantress Paladin {3}{U} was auto-paid with two Islands and Thran
+Dynamo, floating a mana, where one Island and the Dynamo are exact (seed
+82402 r5). Adamant needs three blue mana and the board had two blue
+sources, so the second Island bought nothing. The held-cards judge never
+takes a plan with fewer colour-reading sources (`heldThrift.reads`), and
+it counted every one of them. It kept a second blue source for "if {U}
+was spent" in the same way.
+
+**What changes.** `Spec.WantsColorCount` says how many mana of each
+`WantsColors` colour the text asks for: 0 (one is enough), 3 on the
+adamant cards, 7 on Sundering Stroke, and `game.WantsEveryColoredMana` on
+Soul Burn, which counts them all. The judge counts what the card can use
+(`autoTapWish.readsUsed`): that number of mana when the plan and the
+floating pool make it, and nothing when they fall short. A slot that makes
+either of two read colours serves one of them. Converge and sunburst
+(`WantsDistinctColors`) are counted as before.
+
+A declaration, not a reading of `EntersWithCountersFromCast`: that clause
+is an opaque function, and only the five Paladins have one.
+
+**Never weaker or stronger.** Ordering only, the bound of the 2026-10-15
+amendment: the same cost from the same candidates. A plan that reaches
+adamant is never given up for one that does not. The recruit's own order
+is unchanged and still takes a read colour first, so when adamant is out
+of reach and nothing is held or floated the coloured source may still be
+the one tapped.
+
+**Back-outs** are in `autotap_reads_count_test.go`. Counting every source
+again fails `TestAutoTapLeavesAnIslandWhenAdamantIsOutOfReach` and
+`TestAutoTapSpendsOneBlueOnAOneBlueReader`;
+`TestAutoTapStillSpendsThreeBlueOnAdamant` is the guard.

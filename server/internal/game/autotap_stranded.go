@@ -131,7 +131,7 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 		return nil, false
 	}
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
-	j := &heldJudge{g: g, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	all := append(append([]tapSource(nil), ordinary...), costed...)
 	stranded := strandsCosted(plan, ordinary, costed)

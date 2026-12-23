@@ -20,12 +20,13 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "152bbb62-195b-4de1-90c6-10dd953f8c4b",
-		Name:           "Cauldron's Gift",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"B"},
-		Purpose:        game.Purpose{Answers: game.AnswerValue},
+		OracleID:        "152bbb62-195b-4de1-90c6-10dd953f8c4b",
+		Name:            "Cauldron's Gift",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"B"},
+		WantsColorCount: 3,
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.EldB1IfAdamantSpent("B", effects.MillCards{N: 4}),
 			effects.Instruction(effects.OldB140CauldronsGiftChoose),

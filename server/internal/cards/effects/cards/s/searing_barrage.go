@@ -18,13 +18,14 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "26c17025-1123-46d9-a8bd-edbad01c4b6e",
-		Name:           "Searing Barrage",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"R"},
-		Purpose:        effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
-		Targets:        effects.TargetCreature("target creature"),
-		OnResolve:      effects.OldB140SearingBarrageAdamantSpent,
+		OracleID:        "26c17025-1123-46d9-a8bd-edbad01c4b6e",
+		Name:            "Searing Barrage",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"R"},
+		WantsColorCount: 3,
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
+		Targets:         effects.TargetCreature("target creature"),
+		OnResolve:       effects.OldB140SearingBarrageAdamantSpent,
 	})
 }

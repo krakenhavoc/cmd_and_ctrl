@@ -387,6 +387,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		ReadsManaSpent:                             spec.ReadsManaSpent,
 		WantsManaFrom:                              spec.WantsManaFrom,
 		WantsColors:                                spec.WantsColors,
+		WantsColorCount:                            spec.WantsColorCount,
 		AdditionalLandPlays:                        unconditionalLandPlays(spec),
 		ConditionalLandPlays:                       conditionalLandPlays(spec),
 		XMatters:                                   spec.XMatters,
