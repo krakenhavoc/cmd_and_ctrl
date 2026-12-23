@@ -158,9 +158,17 @@ func (st *state) deathsStopped() bool {
 	}
 	for _, c := range st.bf {
 		for i := range c.AbilityRows {
-			if r := &c.AbilityRows[i]; r.Kind == "static" && deathsStoppedRe.MatchString(strings.TrimSpace(r.Label)) {
-				return true
+			r := &c.AbilityRows[i]
+			if r.Kind != "static" || !deathsStoppedRe.MatchString(strings.TrimSpace(r.Label)) {
+				continue
 			}
+			// "An opponent's graveyard" is the bot's only on an opponent's
+			// permanent, and "your graveyard" only on its own.
+			label, mine := strings.ToLower(r.Label), c.Controller == st.me
+			if (mine && strings.Contains(label, "an opponent's graveyard")) || (!mine && strings.Contains(label, "your graveyard")) {
+				continue
+			}
+			return true
 		}
 	}
 	return false

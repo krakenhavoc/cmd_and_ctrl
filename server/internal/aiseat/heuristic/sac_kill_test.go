@@ -120,6 +120,15 @@ func TestATableDrainKillIsMadeOnAnOpponentsTurn(t *testing.T) {
 	} {
 		checkSac(t, name, sacWindow{board: append([]protocol.CardView{c}, board...)}, passes)
 	}
+	// Neither of these exiles the bot's own creatures.
+	for name, c := range map[string]protocol.CardView{
+		"its own Leyline of the Void":     staticCard(50, 0, "Leyline of the Void", "Exile instead of an opponent's graveyard"),
+		"an opponent's Yawgmoth's Agenda": staticCard(50, 1, "Yawgmoth's Agenda", "Exile instead of your graveyard"),
+	} {
+		checkSac(t, name, sacWindow{board: append([]protocol.CardView{c}, board...)}, "sacrifice Spirit")
+	}
+	mine := staticCard(50, 0, "Yawgmoth's Agenda", "Exile instead of your graveyard")
+	checkSac(t, "its own Yawgmoth's Agenda", sacWindow{board: append([]protocol.CardView{mine}, board...)}, passes)
 	// Leyline of Sanctity stops no drain that doesn't target.
 	leyline := staticCard(50, 1, "Leyline of Sanctity", "You have hexproof.")
 	checkSac(t, "each opponent past hexproof", sacWindow{board: append([]protocol.CardView{leyline}, board...)}, "sacrifice Spirit")
