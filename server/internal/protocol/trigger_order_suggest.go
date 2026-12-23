@@ -935,7 +935,37 @@ func sacrificesChosen(text string) bool {
 			return true
 		}
 	}
-	return false
+	return eachPlayerSacrificesChosen(text)
+}
+
+// eachPlayerSacrificesChosen reports "each player sacrifices a creature of
+// their choice" (Fleshbag Marauder, Plaguecrafter), #7580: the trigger's
+// controller is one of the players and chooses their own as it resolves,
+// so a token they make first is one more they can choose. "Each player
+// sacrifices a nontoken creature" (Accursed Marauder) can't take a token,
+// and "each opponent sacrifices" is not theirs. Plain string search, not a
+// new pattern (#7519's ratchet).
+func eachPlayerSacrificesChosen(text string) bool {
+	const key = "each player sacrifices "
+	for rest := text; ; {
+		i := strings.Index(rest, key)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(key):]
+		words := strings.Fields(rest)
+		if len(words) < 2 {
+			continue
+		}
+		switch words[0] {
+		case "a", "an", "one", "two", "three", "x":
+		default:
+			continue
+		}
+		if !strings.HasPrefix(words[1], "nontoken") {
+			return true
+		}
+	}
 }
 
 var countsTapped = regexp.MustCompile(`\b(?:number of|each|for each) tapped creatures?\b`)
@@ -2251,7 +2281,9 @@ var triggerOrderRules = []triggerOrderRule{
 		// first only widen what the sacrifice can choose. A maker that
 		// counts deaths (Vile Redeemer) or its controller's graveyard,
 		// which the sacrifice can raise, keeps its place, as does a
-		// maker of another player's tokens.
+		// maker of another player's tokens. "Each player sacrifices a
+		// creature of their choice" is its controller's choice too
+		// (#7580: Doomed Dissenter's Zombie before Fleshbag Marauder).
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
 	}},
