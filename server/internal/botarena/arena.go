@@ -2480,6 +2480,15 @@ const VariantFoodLifeNow = "foodlifenow"
 // FoodLifeNowContestant is an arena name only.
 const FoodLifeNowContestant = string(tiers.Heuristic) + "-" + VariantFoodLifeNow
 
+// VariantCopyPaysBlind is today's heuristic paying Aurora Shifter's
+// {E}{E} whatever it could copy, as before #7532
+// (Config.CopyPaymentReadsTargets false), seated as
+// `heuristic-copypaysblind`.
+const VariantCopyPaysBlind = "copypaysblind"
+
+// CopyPaysBlindContestant is an arena name only.
+const CopyPaysBlindContestant = string(tiers.Heuristic) + "-" + VariantCopyPaysBlind
+
 // VariantStealsDoomed is today's heuristic stealing from the opponent it
 // kills this turn, as before #7022 (Config.StealLeavesWithOwner false),
 // seated as `heuristic-stealsdoomed`.
@@ -5217,6 +5226,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawPickHarm}, nil
 	case FoodLifeNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeNow}, nil
+	case CopyPaysBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPaysBlind}, nil
 	case StealsDoomedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStealsDoomed}, nil
 	case OwnCastLifeFreeContestant:
@@ -6339,7 +6350,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantCopyPaysBlind:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -8737,6 +8748,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFoodLifeNow:
 		h := heuristic.DefaultConfig()
 		h.FoodReadsThreat = false
+		opt.Heuristic = &h
+	case VariantCopyPaysBlind:
+		h := heuristic.DefaultConfig()
+		h.CopyPaymentReadsTargets = false
 		opt.Heuristic = &h
 	case VariantStealsDoomed:
 		h := heuristic.DefaultConfig()

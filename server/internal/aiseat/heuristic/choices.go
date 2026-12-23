@@ -1151,6 +1151,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may pay: decline, it is already untapped"
 		}
+		// #7532: Aurora Shifter's "pay {E}{E} to copy another
+		// creature you control?" with nothing worth copying
+		// (become_copy_payment.go).
+		if kind == choicePayUnless && p.idleBecomeCopyPayment(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: no creature to copy is worth more than this one"
+			}
+			return 1, "may pay: decline, nothing worth copying"
+		}
 		if kind == choicePayUnless {
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
