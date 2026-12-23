@@ -24,6 +24,6 @@ func init() {
 		// #6638: what it adds, so the bot prices the sources it adds to.
 		Purpose:      game.Purpose{DamageBonus: &game.DamageBonus{Times: 3}},
 		TapCost:      effects.Convoke(),
-		Replacements: []game.ReplacementEffect{effects.B07TripleDamageFromYourSources()},
+		Replacements: []game.ReplacementEffect{effects.B07TripleDamageFromYourSources("City on Fire")},
 	})
 }

@@ -192,7 +192,6 @@
 </script>
 
 <Page
-  eyebrow="Draft"
   title={L.draftNewTitle}
   lede="Open packs of one set, or of a cube of your own, take a card, pass the rest on. Three packs each, and the cards you take are your pool: build a 40-card deck from it and play three rounds."
   width="prose"

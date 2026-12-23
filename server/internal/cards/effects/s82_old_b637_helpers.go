@@ -60,9 +60,10 @@ func OldB637DamageToYourCreaturesMinusOne(name string) game.ReplacementEffect {
 			return ok && t.IsCreature() && t.Controller == src.Controller
 		},
 		// The same arithmetic as "prevent 1 of that damage": take 1 off, cancel at 0.
-		Replace:    S82OldB317PreventOneOfThatDamage,
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      name + " — damage to a creature you control is reduced by 1",
+		Replace:      S82OldB317PreventOneOfThatDamage,
+		Modification: game.ModifyPrevent(1),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        name + " — damage to a creature you control is reduced by 1",
 	}
 }
 

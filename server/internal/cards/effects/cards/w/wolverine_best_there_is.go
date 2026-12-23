@@ -40,9 +40,10 @@ func init() {
 				return ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 &&
 					ev.DamageSource != uuid.Nil && ev.DamageSource == src.InstanceID
 			},
-			Replace:    effects.B39DoubleTheDamage,
-			Controller: effects.B39SourceController,
-			Label:      "Wolverine, Best There Is: double all damage Wolverine would deal",
+			Replace:      effects.B39DoubleTheDamage,
+			Modification: game.ModifyMultiply(2),
+			Controller:   effects.B39SourceController,
+			Label:        "Wolverine, Best There Is: double all damage Wolverine would deal",
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{

@@ -129,7 +129,6 @@
 </script>
 
 <Page
-  eyebrow="Stats"
   title="Your games"
   lede="How your decks and commanders do at CMD & CTRL tables. Only your own seats are counted."
 >
@@ -315,34 +314,29 @@
   .tiles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
+    gap: 24px;
   }
   .tile {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 16px 18px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding: 14px 0 6px;
+    border-top: 1px solid var(--border-strong);
     min-width: 0;
   }
   .tile-label {
-    font: 600 0.72rem/1 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--fg-dim);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--fg-muted);
   }
   .tile-value {
-    font: 800 2rem/1.1 var(--font-display);
+    font: 700 2.25rem/1.1 var(--font-display);
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
   .tile-sub {
-    color: var(--fg-dim);
+    color: var(--fg-muted);
     font-size: 0.85rem;
-  }
-  h2 {
-    margin-top: 0;
   }
   .top {
     list-style: none;

@@ -15,7 +15,8 @@
 //     It registers the tools and converts their results. Everything else
 //     works in this package's own types, so the handlers are tested
 //     without the SDK in the way.
-//   - tools.go holds the ten tools' inputs and handlers.
+//   - tools.go holds the tools' inputs and handlers; lookup.go is `card`
+//     and deck.go is `deck`.
 //   - seat.go holds the seat's state: the session, the latest view, the
 //     current decision window, and the autopilot that answers trivial
 //     windows.

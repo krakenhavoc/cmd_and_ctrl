@@ -32,9 +32,10 @@ func OldB499PreventOneOfTheDamageToYou(name string) game.ReplacementEffect {
 			ev.DamageAmount--
 			return nil
 		},
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      name + " — prevent 1 of that damage",
-		RowLabel:   "Prevent 1 of the damage a source an opponent controls would deal to you.",
+		Modification: game.ModifyPrevent(1),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        name + " — prevent 1 of that damage",
+		RowLabel:     "Prevent 1 of the damage a source an opponent controls would deal to you.",
 	}
 }
 

@@ -39,10 +39,11 @@ func init() {
 				ch, ok := effects.DamageSourceCharacteristics(ev, g)
 				return ok && slices.Contains(ch.Types, "Creature")
 			},
-			Replace:    effects.S82OldB317PreventOneOfThatDamage,
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:      "Thunderstaff — prevent 1 of that damage",
-			RowLabel:   "As long as this artifact is untapped, if a creature would deal combat damage to you, prevent 1 of that damage.",
+			Replace:      effects.S82OldB317PreventOneOfThatDamage,
+			Modification: game.ModifyPrevent(1),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Thunderstaff — prevent 1 of that damage",
+			RowLabel:     "As long as this artifact is untapped, if a creature would deal combat damage to you, prevent 1 of that damage.",
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Attacking creatures get +1/+0 until end of turn.",

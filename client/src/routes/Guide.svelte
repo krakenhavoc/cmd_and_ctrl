@@ -34,7 +34,6 @@
 </script>
 
 <Page
-  eyebrow="Guide"
   title="Getting started"
   lede="CMD & CTRL is a free Commander table in your browser: four seats, a rules engine that plays thousands of cards for you, and bots for the empty chairs. Here's how to sit down and play."
   width="prose"
@@ -383,16 +382,13 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
   }
   .step {
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    padding: 16px 18px;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
   }
   .n {
     flex: none;
@@ -400,7 +396,7 @@
     place-items: center;
     width: 32px;
     height: 32px;
-    border-radius: 9px;
+    border-radius: var(--radius);
     background: var(--surface-raised);
     color: var(--fg);
     font-family: var(--font-display);

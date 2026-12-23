@@ -70,7 +70,7 @@
   }
 </script>
 
-<Page eyebrow="Pods" title="Join a pod" width="prose">
+<Page title="Join a pod" width="prose">
   {#if !isPerson}
     <div class="card note">
       <p>Sign in with Discord to join this pod.</p>

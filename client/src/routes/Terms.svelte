@@ -34,7 +34,6 @@
 </script>
 
 <Page
-  eyebrow="Terms"
   title="Terms of service"
   lede="These are the rules for using cmd_and_ctrl: who runs it, who may use it, how to behave at a table, and what happens to what you put on it. By using the site you agree to them. If you don't agree, please don't use it."
   width="prose"
