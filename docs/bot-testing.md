@@ -15755,3 +15755,30 @@ reflexive "becomes a copy of" trigger in the catalog.
 The suite is 1799 of 2156 on both (pin 672). The change is a card's
 wording, so it cannot be seated against itself; it is kept because it
 removes a clearly wrong decision with no regression.
+
+### An untap paid for a permanent already untapped (#7425)
+
+`Config.IdleUntapPayments` (`untap_payment.go`) declines a "you may pay …
+to untap it?" of the bot's own permanent while it is already untapped
+([bot.md](bot.md#an-untap-paid-for-a-permanent-already-untapped-7425-s75)).
+Off, as the arena's `heuristic-payuntapped`, the bot paid Mana Vault's
+upkeep {4} with the Vault untapped (tapaudit18: 6 upkeeps in 64 games).
+`TestManaVaultUpkeepIsDeclinedWhileTheVaultIsUntapped` is the 103300 round
+7 upkeep, with the switch on and off; `TestATappedManaVaultIsAnsweredAsBefore`
+is its guard.
+
+No precon or curated deck has Mana Vault, and tapaudit18's `ta21k` decks
+are not in the tree, so the games were played on a local build (not
+committed) with Mind Stone swapped for Mana Vault in otc-quick-draw,
+mkc-revenant-recon, lcc-explorers-of-the-deep and blc-family-matters, at
+one table of those four.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| four seats of today's heuristic, decision log on | 7425000–7425023 | 24 | the rule declined 17 upkeep payments in 12 games; against four `heuristic-payuntapped` seats on the same deals, 2 games end differently |
+| head to head against `heuristic-payuntapped`, both seatings, rotated | 7425000–7425023 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
+| `boteval strength --tables precon --seeds 4` against the pin, develop then the branch | 7394000–7394003 | 48 | identical: 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 8 / 2 / 14 |
+
+The suite is 1768 of 2105 on both (pin 663). The games cannot tell the
+fix from noise; it is kept because it removes a clearly wrong payment with
+no regression.
