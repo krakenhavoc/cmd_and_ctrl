@@ -619,7 +619,10 @@ the Ooze) adds a +1/+1 counter on the source at `Power + Toughness`. The
 Sash then exiles an opponent's creature or land first and an instant for
 next to nothing. The Ooze's life and the tokens Deluge and Feral Appetite
 make are left unpriced, so their prices are floors. It needs
-`PriceTargetPurposes`.
+`PriceTargetPurposes`. Suffer the Past declares `exiles` on its card
+clause (#7420): before, its picks of the bot's own graveyard were read as
+recursion, and judged39 saw it cast for X=2 at the bot's own Cultivate
+and Sol Ring for a net-zero drain.
 
 **A repeatable mana sink is spent last** (#4559, `SinkManaLast`,
 `mana_sink.go`). A sink is an activation of the bot's own permanent whose
