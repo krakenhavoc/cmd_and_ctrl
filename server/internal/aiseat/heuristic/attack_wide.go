@@ -127,10 +127,11 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	if len(swing) == 0 {
 		return 0, 0
 	}
-	blockers := defenderBlockers(st, def.ID)
+	// #7499 (attack_sweep.go): less what the swing's attack triggers kill.
+	blockers, swept := p.ownSweep(st, def.ID, fixed, members)
 	used := make([]bool, len(blockers))
 	blocked := make([]bool, len(swing))
-	var v float64
+	v := swept
 	for {
 		bi, ai, gain := -1, -1, 0.0
 		var bk, ak bool

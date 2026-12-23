@@ -158,6 +158,7 @@ func (p *Policy) freeBlockSaves(damage, saved float64, attackerKills bool) float
 // block the attacker, so that, with Config.AttackFreeBlocks, none of its
 // damage reaches the seat and the seat's threat does not scale it.
 func (p *Policy) blockedOutright(reason string) bool {
+	reason = withoutSweepNote(reason)
 	return p.cfg.AttackFreeBlocks && (reason == "blocked at a loss" || reason == "gang-blocked at a loss")
 }
 

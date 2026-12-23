@@ -38,8 +38,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Static: []game.StaticAbility{{
-			Layer: game.Layer6Ability,
-			Label: "Modified creatures you control have trample.",
+			Layer:          game.Layer6Ability,
+			Label:          "Modified creatures you control have trample.",
+			GrantsKeywords: []string{"trample"}, // #7498, ADR 0242
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller && effects.B07IsModified(g, *target)
 			},

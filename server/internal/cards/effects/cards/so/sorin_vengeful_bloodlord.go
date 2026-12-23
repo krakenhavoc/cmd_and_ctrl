@@ -47,8 +47,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 4,
 		Static: []game.StaticAbility{{
-			Label: "During your turn, creatures and planeswalkers you control have lifelink.",
-			Layer: game.Layer6Ability,
+			Label:          "During your turn, creatures and planeswalkers you control have lifelink.",
+			GrantsKeywords: []string{"lifelink"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.Controller == source.Controller &&
 					(target.IsCreature() || target.IsPlaneswalker()) &&

@@ -46,6 +46,9 @@ func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 	for _, name := range names {
 		var flags, pkgs []string
 		for _, arg := range lines(t, runShardScript(t, name)) {
+			if arg == "-race" {
+				continue // TestOnlyCardPackagesSkipTheRaceDetector
+			}
 			if strings.HasPrefix(arg, "-") {
 				flags = append(flags, arg)
 			} else {
@@ -121,6 +124,52 @@ func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 	if strings.Join(matrix, ",") != strings.Join(names, ",") {
 		t.Errorf("server-test's matrix in %s is %v, but %s --names is %v; a shard the matrix "+
 			"does not run is a set of packages CI never tests", ciWorkflow, matrix, shardScript, names)
+	}
+}
+
+// TestOnlyCardPackagesSkipTheRaceDetector is #7508's guard: a shard runs
+// without -race only if every package in it is one of the serial card
+// packages, the workflow does not add or drop the flag itself, and the
+// nightly runs each such shard under -race.
+func TestOnlyCardPackagesSkipTheRaceDetector(t *testing.T) {
+	const internal = "github.com/krakenhavoc/cmd_and_ctrl/server/internal/"
+	card := func(pkg string) bool {
+		return pkg == internal+"cards/effects" || strings.HasPrefix(pkg, internal+"cards/effects/") ||
+			pkg == internal+"cards/coverage" || pkg == internal+"deckcoverage"
+	}
+	nightly, err := os.ReadFile("../../../.github/workflows/e2e-nightly.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	racing := map[string]bool{}
+	for _, name := range lines(t, runShardScript(t, "--names")) {
+		args := lines(t, runShardScript(t, name))
+		if args[0] == "-race" {
+			for _, a := range args[1:] {
+				racing[a] = true
+			}
+			continue
+		}
+		for _, a := range args {
+			if !card(a) {
+				t.Errorf("shard %q runs %s without -race; only the card packages may skip it", name, a)
+			}
+		}
+		if !strings.Contains(string(nightly), "args=$(../scripts/ci-test-shard.sh "+name+")\n          go test -race ") {
+			t.Errorf("shard %q runs without -race, and e2e-nightly.yml does not run it with -race", name)
+		}
+	}
+	// It holds TestCachedLookupDefConcurrent, which is written for -race.
+	if !racing[internal+"cards/effects/tests/cr"] {
+		t.Error("cards/effects/tests/cr runs in no -race shard")
+	}
+	ci, err := os.ReadFile(ciWorkflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(ci), "\n          go test -cover -timeout 30m $SHARD_ARGS\n") {
+		t.Errorf("%s no longer runs a shard as `go test -cover -timeout 30m $SHARD_ARGS`; "+
+			"-race comes from %s, so check it still reaches every other shard", ciWorkflow, shardScript)
 	}
 }
 

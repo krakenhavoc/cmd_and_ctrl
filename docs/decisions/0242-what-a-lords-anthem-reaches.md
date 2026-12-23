@@ -22,3 +22,13 @@ A `Purpose` on the static row could say what the anthem gives, but not which cre
 - A lord built with one of the four constructors needs no per-card declaration: 435 catalog uses, Chief of the Foundry, Lyra Dawnbringer, Mist Dancer and Righteous Valkyrie among them.
 - A hand-written layer-7c anthem declares nothing until it sets `Anthem` (or moves to a constructor). The curated decks' nine did so with this ADR (Master of Etherium, Stridehangar Automaton, Glorious Anthem, Intangible Virtue, Spear of Heliod, Elesh Norn, Grand Cenobite, Caretaker's Talent, Flowering of the White Tree, Thunderfoot Baloth), and `TestCuratedLordsDeclareTheirAnthem` (`internal/decks`) fails on a curated deck's flat "+N/+N" static without one. A "for each" anthem (`TribalScalingAnthem`) and a pump that is not a flat +N/+N are left out: one number per creature cannot say what they give.
 - A seat could also read `anthems` to see why a creature is the size it is; the client draws nothing for it today.
+
+## Amendment of 2026-12-23: keyword grants (#7498)
+
+A static that gives keywords ("each creature you control with a +1/+1 counter on it has first strike", Ainok Bond-Kin) had the same gap: a seat told to sacrifice a creature could not see that giving up the Bond-Kin takes first strike from its best creature.
+
+1. `game.StaticAbility.GrantsKeywords` lists the canonical tokens a layer-6 static gives. The shared constructors (`KeywordGrant` and what is built on it, `B16GrantKeywords`) set it, as do 28 hand-written statics that reach a player's creatures or permanents. The engine never reads it.
+2. `CardView.KeywordGrants` (`keyword_grants`, battlefield only, omitted when empty) is one entry per keyword: `keyword` and `creatures`, the other creatures that have it from the static now. A creature with the keyword of its own, from its text or a counter, is left out, since it keeps it. It is a field beside `anthems` and not an entry in it, so a reader of `anthems` sees no new entries.
+3. `Config.SacrificeKeepsGrants` (`aiseat/heuristic/sacrifice_grant.go`) charges a sacrifice pick for them. Removal at an opposing granter does not read them yet.
+
+A hand-written keyword static that declares nothing prices as before. Nothing here is game state.

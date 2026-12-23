@@ -29,8 +29,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.RprB04Outlast("{W}")},
 		Static: []game.StaticAbility{{
-			Layer: game.Layer6Ability,
-			Label: "Modified creatures you control have lifelink.",
+			Layer:          game.Layer6Ability,
+			Label:          "Modified creatures you control have lifelink.",
+			GrantsKeywords: []string{"lifelink"}, // #7498, ADR 0242
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller && effects.B07IsModified(g, *target)
 			},

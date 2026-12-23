@@ -7064,7 +7064,7 @@ games; it ships for the decision it corrects.
 
 ## Test knobs
 
-- **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across six runners by `scripts/ci-test-shard.sh`, the same flags on each, `aiseat` is in the `rest` shard and `aiseat/suite` has its own, for its memory, shared with `cmd/boteval`, which runs the same suite, #2766, #7426):
+- **The whole-game tests are gated off by default** and the package owns the longest tests in the tree (CI runs `go test` with a 30m timeout because of them; `server-test` is sharded across eight runners by `scripts/ci-test-shard.sh`, the same flags on each, `aiseat` is in the `rest` shard and `aiseat/suite` has its own, for its memory, shared with `cmd/boteval`, which runs the same suite, #2766, #7426):
   - `AISEAT_GAME_TESTS=1` — the master gate. Without it every whole-game test in `internal/aiseat` skips. The nightly `bot-games` job runs `go test ./internal/aiseat/... -race -timeout 30m -skip 'TestFourRandomBotsPlayToAWinner|TestFourHeuristicBotsPlayToAWinner|TestTwoHeuristicBotsPlayToAWinner'`. The catalog soak is its own job, `catalog-soak` (#1456; it needs `CMDCTRL_SCRYFALL_DUMP`, fetched through the day-keyed Scryfall cache; like every test job it runs on a GitHub-hosted runner, because the self-hosted ones hold the deploy credentials, #3335). The skipped tests run without `-race` in their own jobs, side by side (#2661): the random-table run is `bot-random`, four shards of five games, and the heuristic gates are `bot-soak-4p` and `bot-soak-2p` (`.github/workflows/e2e-nightly.yml`).
   - `AISEAT_HEURISTIC_GAMES=N` / `AISEAT_H2H_GAMES=N` — widen the four-heuristic and heuristic-vs-random samples (defaults 3 and small, for CI). The nightly `bot-soak-4p` and `bot-soak-2p` jobs set `AISEAT_HEURISTIC_GAMES=20`, which is S31 exit criterion 2 (#685); the seeds are fixed at 101..120, so each plays the same twenty tables every night. Neither sets `AISEAT_H2H_GAMES`. Both tests play **lockstep** since #1409 (`playLockstepGame` in `heuristic_game_test.go`: the seats' ordinary act-loop called in seat order on one goroutine, through `aiseat.NewStepped` / `Runner.Step` since #1503), so a seed replays move for move — and `boteval arena --lockstep` plays the same schedule; the soak keeps the production one-goroutine-per-seat schedule, because concurrent liveness is what it tests (discussion #1390).
   - `AISEAT_HEURISTIC_SCHEDULE=concurrent` — plays the heuristic gate the old way, one runner goroutine per seat. For comparing the two schedules; the nightly does not set it.
@@ -16520,3 +16520,100 @@ The position itself is on no branch, so the window is
 `TestAConverterWithNothingExiledIsNotTapped`, which fails with the switch
 off. `judged-0464eb34-1318-s0`, where the tap was right, still passes: its
 frozen view predates the field.
+### Five lands and nothing by turn four (#7480)
+
+`Config.KeepFloodNeedsCast` (`mulligan.go`): on the free mulligan, a hand
+at the `KeepMaxLands` ceiling whose lands cast no spell in it by turn
+four is mulliganed. bot28's audit found one in 714 windows: seed 7562003
+kept five Forests, Old Gnawbone and Acidic Slime and cast nothing on its
+first three turns. `mulligan_flood_test.go` holds that hand, a four-drop
+of the wrong colour, and the keeps (a four-drop, four lands, a mulligan
+that costs a card).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-keepflood` (mono-green-stompy, mono-white-weenie, boros-voltron, wubrg-dragons; simic-ramp, jund-landfall, gruul-counters, golgari-reanimator), both seatings, lockstep | 7570000–7570005 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| `boteval strength --tables precon --seeds 4` against the pin, develop then the branch (#7480 and #7501 together) | 7572000–7572003 | 48 | 27 / 48 on both, 56.2% (42.3–69.3), Elo +44, pairs 7 / 4 / 13; every game the same winner, one three turns sooner |
+
+No suite position changes. The games cannot tell it from noise. It is
+kept because it removes a clearly wrong keep.
+
+### A draw-step tax against the main phase it costs (#7501)
+
+`Config.TaxReadsMainPhase` (`tax_main_phase.go`): Smothering Tithe's {2}
+in the bot's draw step is weighed against the casts its main phase would
+make, priced as casts (`valueOf`, `bestSet`), with the land drop and
+Carpet of Flowers' mana added after the tax. `judged-b0b81a40-684-s1`
+(seed 7565904, round 4, copied from `feat/bot-r11-judged47-1`) passes: it
+declined for a Seize the Spoils the {2} did not cost, then cast nothing.
+A first version also weighed the commander, and paid in
+`judged-48b4d713-2202-s1` and `judged-a4c9ed68-1393-s2`, where the
+commander stood in for the hand's cast; it is left out, as before.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-taxflat` on two tables with four Smothering Tithe decks (esper-control, simic-ramp, mono-red-aggro, mono-black-aristocrats; orzhov-aristocrats, boros-voltron, mono-green-stompy, mono-white-weenie), both seatings, lockstep | 7571000–7571005 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| `boteval strength --tables precon --seeds 4` against the pin | 7572000–7572003 | 48 | as in #7480's section above |
+
+No other suite position changes. No built-in deck holds Carpet of
+Flowers, and the games cannot tell the change from noise. It is kept
+because it removes a clearly wrong decision.
+
+### A chump gives way to a calm trade (#7502)
+
+`Config.BlockCalmTrade` (`block_calm_trade.go`): when the bot lives through
+this combat without blocking, a chump that kills nothing gives way to the same creature's
+trade with another attacker. `judged-cb763da2-1393-s0` is not in the
+suite: neither the position nor its `ta11c` decks are on any branch, so
+`block_calm_trade_test.go` rebuilds the window from the issue.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-chumpovertrade` (mono-red-aggro, gruul-counters, simic-ramp, boros-voltron; selesnya-tokens, mono-black-aristocrats, esper-control, mono-green-stompy), both seatings, rotated, lockstep | 1700000–1700005 | 24 | 11 / 24, 45.8% (27.9–64.9), Elo -29; pairs 0 / 1 / 11 split |
+
+On develop `a887758325` the suite agrees on 2052 positions before and
+after, and no block position changes. The games cannot tell it from noise.
+
+### A sacrifice keeps the granter (#7498)
+
+`Config.SacrificeKeepsGrants` (`sacrifice_grant.go`): a sacrifice pick is
+charged for the keywords, and on an edict the anthems, the creature gives
+the bot's others. `judged-539f16f6-1304-s3` is not on any branch;
+`sacrifice_grant_test.go` rebuilds it for both kinds of prompt.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-sacgrantblind` (orzhov-aristocrats, mono-white-weenie, gruul-counters, mono-black-aristocrats; mono-black-aristocrats, mono-green-stompy, orzhov-aristocrats, gruul-counters), both seatings, rotated, lockstep | 1700100–1700105 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+The binary held all four judged47 follow-ups (#7502, #7498, #7499,
+#7500). No suite position changes.
+
+### An attack counts its own sweep (#7499)
+
+`Config.AttackCountsOwnSweep` (`attack_sweep.go`): the creatures an
+attacker's own attack trigger kills do not block it and are priced as
+kills. `judged-eb7fca4d-1025-s3` is not on any branch;
+`attack_sweep_test.go` rebuilds the choice between the two seats.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-attackersweepblind` (mono-red-aggro, gruul-counters, simic-ramp, boros-voltron; mono-white-weenie, mono-green-stompy, mono-red-aggro, izzet-spellslinger), both seatings, rotated, lockstep | 1700200–1700205 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+No curated deck holds a card that declares such a trigger, so the games
+only show that nothing else moved. No suite position changes.
+
+### A trigger's target at low life (#7500)
+
+`Config.LowLifePicks` (`low_life_picks.go`): at 10 life or less a pick is
+charged for a sacrifice ward's death drain and prefers the creature whose
+attack kills the bot next. `judged-76e76d36-1566-s3` is not on any branch;
+`low_life_picks_test.go` rebuilds it, with the ward and the turn order
+each alone.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-lowlifepickblind` (orzhov-aristocrats, mono-white-weenie, simic-ramp, mono-black-aristocrats; esper-control, mono-red-aggro, mono-black-aristocrats, gruul-counters), both seatings, rotated, lockstep | 1700300–1700305 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+No curated deck holds Vein Ripper. One suite position changes its answer
+and still agrees: `judged-32017786-1549-s2` picks Valgavoth, Harrower of
+Souls over Kynaios and Tiro of Meletis.

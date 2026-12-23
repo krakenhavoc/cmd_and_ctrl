@@ -59,10 +59,11 @@ func init() {
 				},
 			},
 			{
-				Label:      "Creatures you control have menace.",
-				Layer:      game.Layer6Ability,
-				AppliesTo:  effects.CreaturesYouControl,
-				ActiveWhen: effects.Level(2),
+				Label:          "Creatures you control have menace.",
+				GrantsKeywords: []string{"menace"}, // #7498, ADR 0242
+				Layer:          game.Layer6Ability,
+				AppliesTo:      effects.CreaturesYouControl,
+				ActiveWhen:     effects.Level(2),
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					if !effects.EotHasAbility(c.Abilities, "menace") {
 						c.Abilities = append(c.Abilities, "menace")

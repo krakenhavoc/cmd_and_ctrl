@@ -27,8 +27,9 @@ func init() {
 		Name:         "Darksteel Splicer",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Label: "Golems you control have indestructible.",
-			Layer: game.Layer6Ability,
+			Label:          "Golems you control have indestructible.",
+			GrantsKeywords: []string{"indestructible"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.Controller == source.Controller && target.IsCreature() && target.HasSubtype(source.TextSubtype("Golem"))
 			},

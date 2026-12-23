@@ -67,9 +67,10 @@ func init() {
 				},
 			},
 			{
-				Label:     "Commander creatures you control have indestructible.",
-				Layer:     game.Layer6Ability,
-				AppliesTo: commanderCreatureYouControl,
+				Label:          "Commander creatures you control have indestructible.",
+				GrantsKeywords: []string{"indestructible"}, // #7498, ADR 0242
+				Layer:          game.Layer6Ability,
+				AppliesTo:      commanderCreatureYouControl,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					c.Abilities = append(c.Abilities, "indestructible")
 				},

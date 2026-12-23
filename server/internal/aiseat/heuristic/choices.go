@@ -135,7 +135,18 @@ func (p *Policy) decideChoice(ctx context.Context, st *state, moves []legal.Move
 	return aiseat.Decision{Index: best, Reason: bestReason}
 }
 
+// valueOfChoice prices one answer to a pending choice.
 func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
+	v, reason := p.choiceValue(st, m)
+	// #7500 (low_life_picks.go): what the pick does to a low life.
+	if adj, why := p.lowLifePickValue(st, m); adj != 0 {
+		return v + adj, why
+	}
+	return v, reason
+}
+
+// choiceValue is valueOfChoice before the low-life price.
+func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	// The cleanup-step discard is its own action type, not a pending
 	// choice: pitch whatever the bot wants least.
 	if m.Type == legal.TypeDiscardSelection {
@@ -723,6 +734,9 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 					v -= st.sacrificeLoss(p.cfg, c)
 				}
 			}
+			// #7498: and what it gives the creatures that stay
+			// (sacrifice_grant.go).
+			v -= p.edictGrantLoss(st, cp.CardIDs, lookup)
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"

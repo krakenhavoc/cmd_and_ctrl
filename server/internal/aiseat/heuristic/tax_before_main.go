@@ -23,7 +23,8 @@ import (
 // tax paid and once without. When paying costs it more than the decline
 // gives its owner (giftsValue, as tax.go prices it), it declines.
 // Otherwise, including a tax whose source declares nothing, it pays as
-// before.
+// before. With Config.TaxReadsMainPhase the mana and the casts are read as
+// the main phase will have them (tax_main_phase.go).
 
 // taxBeforeMain answers an opponent's mana tax in the bot's own upkeep
 // or draw step. ok is false when it has nothing to say.
@@ -55,6 +56,11 @@ func (p *Policy) taxBeforeMain(st *state, ch *protocol.PendingChoiceView) (decli
 	}
 	without := st.castableHandValue(p.cfg, units)
 	with := st.castableHandValue(p.cfg, rest)
+	if p.cfg.TaxReadsMainPhase {
+		if without, with, paid = p.mainPhaseCasts(st, tax); !paid {
+			return false, "", false
+		}
+	}
 	cost := -p.giftsValue(st, map[string]*giftAmounts{src.Controller: &gift}, nil)
 	what := "a card"
 	if gift.draws == 0 {

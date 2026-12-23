@@ -734,6 +734,10 @@ export interface GameView {
   // discarder. Each entry carries its own options[] already filtered
   // per the viewer's visibility.
   pending_choices?: PendingChoiceView[];
+  // #7468: whose triggered abilities are being announced now, and the
+  // seats whose prompts wait for them, in turn order (CR 101.4b). Absent
+  // when nobody waits.
+  trigger_turns?: { choosing: string; waiting: string[] };
   // ADR 0166 (CR 723): who is making whose decisions right now. A
   // prompt the controlled player owes arrives with `chooser` set to the
   // controller and `on_behalf_of` to the controlled player.
@@ -5559,6 +5563,8 @@ export interface SweepView {
   count_subtype?: string;
   spares_subtype?: string;
   spares_target?: boolean;
+  defending_player?: boolean;
+  spares_keyword?: string;
   opponents_only?: boolean;
   partial?: boolean;
 }

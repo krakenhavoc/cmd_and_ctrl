@@ -32,7 +32,7 @@ func init() {
 			return effects.DamageEachMatching(effects.NewContext(g, item),
 				effects.And(effects.Creature(), effects.WithoutKeyword("flying"), effects.ControlledBy(defender)), 1)
 		})
-	trigger.Purpose = game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true}}
+	trigger.Purpose = game.Purpose{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true, DefendingPlayer: true, SparesKeyword: "flying"}}
 	effects.Register(effects.Spec{
 		OracleID:     "fcca3c9d-a2b6-4f29-b43c-2f061074a332",
 		Name:         "Scalding Salamander",

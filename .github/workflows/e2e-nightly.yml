@@ -201,6 +201,33 @@ jobs:
         # night is a table whose second run buys nothing.
         run: go test ./internal/aiseat/... -race -timeout 30m -skip 'TestFourRandomBotsPlayToAWinner|TestFourHeuristicBotsPlayToAWinner|TestTwoHeuristicBotsPlayToAWinner'
 
+  # The card tests under the race detector (#7508). ci-cd.yml runs the
+  # same shard on every PR and push without -race: the tests are serial,
+  # and under the detector they took up to 43 minutes and could run the
+  # 16 GB runner out of memory. Skipping it there is only acceptable
+  # while this job runs, so do not remove it or leave it red.
+  #
+  # -p 2: one catalog test binary peaks at about 5 GB under -race, so
+  # Go's default of four at once is what exhausted the runner.
+  card-race:
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 150
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TESTED_REF }}
+
+      - *setup-go
+      - *go-mod-download
+
+      - name: Card tests under -race
+        working-directory: server
+        run: |
+          set -euo pipefail
+          args=$(../scripts/ci-test-shard.sh effects)
+          go test -race -p 2 -timeout 60m $args
+
   # S31's four-`random`-bots exit criterion: twenty consecutive
   # unattended games to a winner, no deadlocks, no illegal actions,
   # replays captured. Twenty is the sprint's number and it lives

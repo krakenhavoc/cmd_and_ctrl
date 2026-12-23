@@ -30,8 +30,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Static: []game.StaticAbility{{
-			Label: "Pegasus creatures you control have lifelink.",
-			Layer: game.Layer6Ability,
+			Label:          "Pegasus creatures you control have lifelink.",
+			GrantsKeywords: []string{"lifelink"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				// "Pegasus" is a word of the source's text (CR 612.2, #3984).
 				return target.Controller == source.Controller && target.IsCreature() && target.HasSubtype(source.TextSubtype("Pegasus"))

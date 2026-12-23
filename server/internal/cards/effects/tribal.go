@@ -206,9 +206,10 @@ func TribalKeywordGrant(f TribeFilter, keyword string) game.StaticAbility {
 // a Rat that prints toxic 1 gives a total of 2 (CR 702.164b).
 func KeywordGrant(applies func(target *game.Card, g *game.Game, source *game.Card) bool, keyword string) game.StaticAbility {
 	return game.StaticAbility{
-		Label:     "Grants " + keyword + ".",
-		Layer:     game.Layer6Ability,
-		AppliesTo: applies,
+		Label:          "Grants " + keyword + ".",
+		Layer:          game.Layer6Ability,
+		AppliesTo:      applies,
+		GrantsKeywords: []string{keyword}, // #7498, ADR 0242
 		// The keyword is a word of the SOURCE's text (CR 612.2): Magical
 		// Hack on a Goblin King makes its mountainwalk grant islandwalk.
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
