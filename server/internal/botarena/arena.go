@@ -3361,6 +3361,13 @@ const VariantSpecialOverRamp = "specialoverramp"
 // SpecialOverRampContestant is an arena name only.
 const SpecialOverRampContestant = string(tiers.Heuristic) + "-" + VariantSpecialOverRamp
 
+// VariantClashTop is today's heuristic leaving every card it reveals in a clash on top of its library, as before data51
+// (Config.PriceClashKeep false), seated as `heuristic-clashtop`.
+const VariantClashTop = "clashtop"
+
+// ClashTopContestant is an arena name only.
+const ClashTopContestant = string(tiers.Heuristic) + "-" + VariantClashTop
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5502,6 +5509,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
 	case SpecialOverRampContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpecialOverRamp}, nil
+	case ClashTopContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClashTop}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6513,6 +6522,8 @@ func knownVariant(v string) bool {
 	case VariantCounterBulletFlat, VariantPayUntapped:
 		return true
 	case VariantSpecialOverRamp:
+		return true
+	case VariantClashTop:
 		return true
 	case VariantCountPickFlat:
 		return true
@@ -9150,6 +9161,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSpecialOverRamp:
 		h := heuristic.DefaultConfig()
 		h.SpecialYieldsToRamp = false
+		opt.Heuristic = &h
+	case VariantClashTop:
+		h := heuristic.DefaultConfig()
+		h.PriceClashKeep = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

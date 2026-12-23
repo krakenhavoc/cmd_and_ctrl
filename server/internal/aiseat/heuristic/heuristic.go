@@ -4987,6 +4987,12 @@ type Config struct {
 	// action keeps its flat SpecialActionValue, and Watcher of Hours was
 	// suspended on turn 2 over Arcane Signet with two lands.
 	SpecialYieldsToRamp bool
+	// PriceClashKeep prices the bot's own clash question, "where do you
+	// put it?", as a scry of the revealed card (clash_value.go, data51):
+	// the bottom is ScryKeep less the card's drawValue. Off, the arena's
+	// `heuristic-clashtop`, every answer is unrecognised and the card is
+	// always left on top. On in DefaultConfig; off in BaselineConfig.
+	PriceClashKeep bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6244,6 +6250,8 @@ func DefaultConfig() Config {
 		LowLifePicks: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
+		// data51: a clash's "where do you put it?" is priced as a scry.
+		PriceClashKeep: true,
 	}
 }
 
@@ -6975,6 +6983,7 @@ func BaselineConfig() Config {
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
 	c.SpecialYieldsToRamp = false
+	c.PriceClashKeep = false
 	return c
 }
 

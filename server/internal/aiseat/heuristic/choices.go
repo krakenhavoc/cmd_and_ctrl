@@ -199,6 +199,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	case choiceEntryCounterKind:
 		return entryCounterKindValue(ch, cp.OptionIndex)
 	case choiceOptionPick:
+		// data51: a clash's "top or bottom" (clash_value.go).
+		if v, why, ok := p.clashKeepValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: the pick of a pile (piles.go).
 		if v, why, ok := st.pilePickValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
