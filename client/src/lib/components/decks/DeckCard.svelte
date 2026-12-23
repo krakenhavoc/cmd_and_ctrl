@@ -416,6 +416,11 @@
     border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
     background: var(--surface-sunken);
   }
+  /* The band is wider than the art and its foot fades out, so keep the top:
+     that is where a commander's face is. */
+  .band :global(img) {
+    object-position: center 8%;
+  }
   .band::after {
     content: "";
     position: absolute;
