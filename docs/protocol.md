@@ -4773,6 +4773,13 @@ into another card from its owner's hand.
   Wrath's "each non-Vampire creature", #6703).
 - `spares_target`: the creature it targets is spared ("each other
   creature", Showstopping Surprise, #6703).
+- `defending_player`: on a `self_attacks` row, only what the defending
+  player of that attack controls is removed (Swathcutter Giant, #7499).
+  `opponents_only` comes with it. The class and `spares_keyword` are then
+  the whole set, even with `partial`, which stays for a reader that knows
+  neither field.
+- `spares_keyword`: creatures with this keyword are spared by a
+  `defending_player` sweep (Scalding Salamander's "without flying").
 - `opponents_only`: only permanents its controller's opponents control
   ("creatures your opponents control", "target player controls").
 - `partial`: some permanents of the class are spared by a condition

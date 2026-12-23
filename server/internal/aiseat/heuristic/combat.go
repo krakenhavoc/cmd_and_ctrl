@@ -882,7 +882,13 @@ func byPower(attackers []*protocol.CardView) []int {
 // commander kill it and lose the Soldier, and neither kills it alone.
 // A commander attacker that dies also costs its next cast's tax.
 func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
-	v, reason := p.attackValueOf(st, atk, def, declared, declaredPower)
+	// #7499 (attack_sweep.go): the creatures its own attack trigger kills.
+	defenders, swept := p.ownSweep(st, def.ID, st.attackingSeat(def.ID), []*protocol.CardView{atk})
+	v, reason := p.attackValueOf(st, atk, def, defenders, declared, declaredPower)
+	if swept > 0 {
+		v += swept
+		reason += fmt.Sprintf("%s%+.2f)", sweepNote, swept)
+	}
 	// #6868 (attack_ping_price.go): Hellrider's ping lands whatever blocks.
 	if ping, _ := p.pingPrice(st, def, []*protocol.CardView{atk}); ping > 0 {
 		v += ping
@@ -890,8 +896,9 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 	return v, reason
 }
 
-// attackValueOf is attackValue without the attacker's pings.
-func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
+// attackValueOf is attackValue without the attacker's pings and sweep,
+// against the defender's untapped creatures in defenders.
+func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval, defenders []*protocol.CardView, declared, declaredPower int) (float64, string) {
 	damage := float64(combatPower(atk)) * p.cfg.DamageToOpponent
 	if hasKeyword(atk, "lifelink") && st.myEval != nil {
 		damage += float64(combatPower(atk)) * st.w.MarginalLife(st.myEval.Life)
@@ -901,7 +908,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	// attacker are their answer. A tapped board, or a ground board
 	// against a flier, is an open door.
 	var blockers []*protocol.CardView
-	for _, c := range defenderBlockers(st, def.ID) {
+	for _, c := range defenders {
 		if couldBlock(st, def.ID, atk, c) {
 			blockers = append(blockers, c)
 		}

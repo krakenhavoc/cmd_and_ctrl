@@ -4919,6 +4919,12 @@ type Config struct {
 	// edict asked as a choose_cards prompt counts the creature's own body
 	// and rows alone.
 	SacrificeKeepsGrants bool
+	// AttackCountsOwnSweep takes the creatures an attacker's own declared
+	// attack trigger kills at the seat it attacks out of that seat's
+	// blockers, and adds what they are worth (attack_sweep.go, #7499).
+	// Off (the baseline and the arena's `heuristic-attackersweepblind`)
+	// every untapped creature there may still block.
+	AttackCountsOwnSweep bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6157,6 +6163,9 @@ func DefaultConfig() Config {
 		// #7498: a sacrifice keeps the creature that gives the others
 		// first strike.
 		SacrificeKeepsGrants: true,
+		// #7499: Scalding Salamander's trigger kills the X/1s before they
+		// block.
+		AttackCountsOwnSweep: true,
 	}
 }
 
@@ -6879,6 +6888,7 @@ func BaselineConfig() Config {
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
 	c.SacrificeKeepsGrants = false
+	c.AttackCountsOwnSweep = false
 	return c
 }
 

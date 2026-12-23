@@ -5562,6 +5562,8 @@ export interface SweepView {
   count_subtype?: string;
   spares_subtype?: string;
   spares_target?: boolean;
+  defending_player?: boolean;
+  spares_keyword?: string;
   opponents_only?: boolean;
   partial?: boolean;
 }

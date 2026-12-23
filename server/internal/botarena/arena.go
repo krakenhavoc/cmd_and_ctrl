@@ -3098,6 +3098,14 @@ const VariantSacGrantBlind = "sacgrantblind"
 // SacGrantBlindContestant is an arena name only.
 const SacGrantBlindContestant = string(tiers.Heuristic) + "-" + VariantSacGrantBlind
 
+// VariantAttackerSweepBlind is today's heuristic pricing an attack
+// without the creatures its own attack trigger kills, as before #7499's
+// Config.AttackCountsOwnSweep, seated as `heuristic-attackersweepblind`.
+const VariantAttackerSweepBlind = "attackersweepblind"
+
+// AttackerSweepBlindContestant is an arena name only.
+const AttackerSweepBlindContestant = string(tiers.Heuristic) + "-" + VariantAttackerSweepBlind
+
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
 // seated as `heuristic-overkilluncapped`.
@@ -5360,6 +5368,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChumpOverTrade}, nil
 	case SacGrantBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSacGrantBlind}, nil
+	case AttackerSweepBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerSweepBlind}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -6397,6 +6407,8 @@ func knownVariant(v string) bool {
 	case VariantChumpOverTrade:
 		return true
 	case VariantSacGrantBlind:
+		return true
+	case VariantAttackerSweepBlind:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
@@ -8908,6 +8920,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSacGrantBlind:
 		h := heuristic.DefaultConfig()
 		h.SacrificeKeepsGrants = false
+		opt.Heuristic = &h
+	case VariantAttackerSweepBlind:
+		h := heuristic.DefaultConfig()
+		h.AttackCountsOwnSweep = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()
