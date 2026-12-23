@@ -16692,3 +16692,30 @@ passes 2044 and this branch 2045; the pin passes 749. Only
 games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
+
+### A clash's top or bottom (#7481)
+
+`Config.PriceClashKeep` (`clash_value.go`) answers the bot's own clash
+question as a scry of the revealed card
+([bot.md](bot.md#a-clashs-top-or-bottom-7481-s75)). Off, as the arena's
+`heuristic-clashtop`, every answer is unrecognised and the card stays on
+top: data51's logged replays answered all 12 clash questions "top", Sunken
+Ruins on a ten-land board with seven cards in hand among them (seed
+7543050, turn 14). `TestClashBottomsALandTheBotDoesNotNeed` pins that board
+with the switch on and off, and `TestClashKeepsACardWorthDrawing` keeps a
+card worth drawing on top when the question also reports the other
+clasher's choice.
+
+Only `ta11k-08-wubrg` (tapaudit11's audit deck, built into the measuring
+binary only) holds a clash card, Revive the Fallen, so the tables below
+seat it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-clashtop`, four tables holding `ta11k-08-wubrg`, both seatings, rotated | 7546000 + 100·table, 16 deals | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0; pairs 1 / 1 / 62 |
+| data51's two pin tables holding `ta11k-08-wubrg`, develop then the branch | 7540100, 7540300 (16 deals each) | 64 | 39 / 64 → 40 / 64; 63 games the same winner, one flip toward today's bot (7540304 B) |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | identical: 25 / 48, 52.1% (38.3–65.5), Elo +14; all 48 games the same winner on the same turn |
+
+The suite is 1982 of 2404 on both (pin 732), with no new miss. The card
+is rare, so the games cannot tell the fix from noise; it is kept because
+it removes a clearly wrong answer with no regression.
