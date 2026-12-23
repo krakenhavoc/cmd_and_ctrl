@@ -313,8 +313,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	switch p.ReturnsSource {
 	case "":
 	case game.ReturnsSourceBattlefield, game.ReturnsSourceUnearth, game.ReturnsSourceEncore:
-		if slot != PurposeOnActivated {
-			fail("sets ReturnsSource off an activated row — it returns the row's own card from its controller's graveyard (#7009)")
+		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.ReturnsSource == game.ReturnsSourceBattlefield) {
+			fail("sets ReturnsSource off an activated row or, for battlefield, a triggered one — it returns the row's own card from its controller's graveyard (#7009, #7637)")
 		}
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))

@@ -1242,6 +1242,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	if !desperate && !nextLethal {
 		st.blockSweep = p.ownNextSweep(st)
 	}
+	// #7637 (Config.BlockCountsEnterBurn): block_enter_burn.go.
+	burn := st.enterBurnNextTurn()
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
 	var cands []blockCand
@@ -1333,6 +1335,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump: the next attack kills either way"
+				case p.burnNeedsLife(st, atk, adding, burn, life, through, saved):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump before the next turn's burn"
 				default:
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}

@@ -433,7 +433,8 @@ type PurposeView struct {
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
 	// haste until the next end step) or "encore" (a hasty token copy
-	// per opponent until the next end step).
+	// per opponent until the next end step). "battlefield" also on a
+	// triggered row that returns its card for no cost (#7637): Bloodghast.
 	ReturnsSource string `json:"returns_source,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.

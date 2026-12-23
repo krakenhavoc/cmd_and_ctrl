@@ -5185,6 +5185,20 @@ type Config struct {
 	// body (block_own_death.go, #7636). On in DefaultConfig; off in
 	// BaselineConfig.
 	BlockCashesCards bool
+	// BlockDropsSpentEnters leaves an enters trigger out of what a
+	// creature in a block is worth, on both sides
+	// (block_spent_enters.go, #7637). Off (the baseline) the spent
+	// trigger is priced as a row that still works.
+	BlockDropsSpentEnters bool
+	// BlockCountsEnterBurn counts the damage opposing token makers deal
+	// next turn through creature-enter payoffs when a block asks whether
+	// the life it saves is needed (block_enter_burn.go, #7637). Off (the
+	// baseline) only attackers threaten the life this combat leaves.
+	BlockCountsEnterBurn bool
+	// BlockKillReturns makes killing an attacker that returns from the
+	// graveyard on its own trigger worth nothing (block_returns.go,
+	// #7637). Off (the baseline) it is a card gone for good.
+	BlockKillReturns bool
 	// SacrificeKeepsGrants charges a creature the bot gives up for the
 	// keywords and anthems it gives the bot's other creatures, from the
 	// creatures the view says each static reaches (sacrifice_grant.go,
@@ -6557,6 +6571,11 @@ func DefaultConfig() Config {
 		// #7636: Wurmcoil Engine's own Wurms, and Common Crook's Treasure.
 		BlockOwnDeathTokens: true,
 		BlockCashesCards:    true,
+		// #7637: a spent enters trigger, next turn's token burn, and a
+		// kill that comes back.
+		BlockDropsSpentEnters: true,
+		BlockCountsEnterBurn:  true,
+		BlockKillReturns:      true,
 		// #7498: a sacrifice keeps the creature that gives the others
 		// first strike.
 		SacrificeKeepsGrants: true,
@@ -7341,6 +7360,9 @@ func BaselineConfig() Config {
 	c.BlockCalmTrade = false
 	c.BlockOwnDeathTokens = false
 	c.BlockCashesCards = false
+	c.BlockDropsSpentEnters = false
+	c.BlockCountsEnterBurn = false
+	c.BlockKillReturns = false
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false

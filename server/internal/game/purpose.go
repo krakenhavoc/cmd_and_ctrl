@@ -808,6 +808,10 @@ type Purpose struct {
 	// Crew, for good), ReturnsSourceUnearth (with haste, exiled at the
 	// next end step) or ReturnsSourceEncore (a hasty token copy per
 	// opponent, sacrificed at the next end step). Not an amount.
+	// "battlefield" also on a triggered graveyard row that returns its
+	// card for no cost on an event its controller meets most turns
+	// (#7637): Bloodghast's landfall. Not on one that waits for more
+	// (Vengevine, Nether Spirit).
 	ReturnsSource string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble

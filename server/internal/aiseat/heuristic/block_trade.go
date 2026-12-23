@@ -49,6 +49,9 @@ func (p *Policy) tradeKillValue(st *state, atk *protocol.CardView) float64 {
 
 // tradeKillBase is tradeKillValue before the save cap.
 func (p *Policy) tradeKillBase(st *state, atk *protocol.CardView) float64 {
+	if p.cfg.BlockKillReturns && returnsByItself(atk) {
+		return 0 // #7637 (block_returns.go)
+	}
 	v := p.blockKillValue(st, atk)
 	if !p.cfg.BlockTradeCosts || atk == nil {
 		return v
