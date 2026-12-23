@@ -78,6 +78,12 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 			all = false
 			continue
 		}
+		// #7456: a fight bullet's picks are priced by fight_bullets.go,
+		// which reads indestructible itself.
+		if p.fightBulletPick(card, cp, t) {
+			all = false
+			continue
+		}
 		opposing := false
 		if c := st.bf[t.ID]; c != nil {
 			opposing = c.Controller != st.me

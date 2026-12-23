@@ -15999,3 +15999,30 @@ The games cannot tell it from noise: the lock and the held Fog rarely meet. It i
 | strength suite | | 2200 positions | 1838 on the branch against develop's 1836 on 2199 (the new window and the judged23 one), the pin 687, no new miss |
 
 The games cannot tell it from noise: the one flip against is matched by a replay of that lineup alone at 743003, where the branch wins both seatings and develop one. It is kept because it removes a clearly wrong decision with no regression in the suite.
+
+### A modal fight bullet is priced by who survives (#7456)
+
+`Config.PriceFightBullets` (`fight_bullets.go`) prices a chosen mode's
+"Target creature you control fights target creature you don't control"
+bullet as the fight (see [bot.md](bot.md)). Off, as the arena's
+`heuristic-fightbulletflat`, data48's 7481302 B (table 13, turn 6) priced
+Dromoka's Command's sacrifice plus a fight at +8.07 whether Wingmate Roc
+3/4, Tireless Provisioner 3/2 or Prosperous Innkeeper 1/1 fought the 5/5
+Steelbane Hydra. The bot sent the Roc, which died. With it, the three
+fights are priced below the sacrifice plus a counter on the Roc (+3.10),
+which the bot casts. `TestALosingFightBulletIsNotRemoval` pins that board
+with the switch on and off, and `TestAWinningFightBulletKeepsItsPrice` pins
+a fight the bot wins and a counter bullet that grows its fighter first.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-fightbulletflat`: `ta11c-14-wug` (Dromoka's Command) at three tables, `dsc-jump-scare` (Inscription of Abundance) at two | 7485000 + 100·table, 16 deals | 128 | 65 / 63, 50.8% (42.2–59.3), Elo +5, pairs 1 / 0 / 63 |
+| data48's four tables that hold those decks, against the pin, switch on and off | 7480000, 7480800, 7481200, 7481300 (12 deals each) | 96 | 58 / 38 both, 60.4% (50.4–69.6); 90 games the same winner, 3 flips each way, all six at Dromoka's Command and each pick sound |
+| `boteval strength --seeds 8` against the pin, switch on and off | 1000–1007 | 48 | 25 / 23 both; all 48 games the same winner on the same turn |
+| strength suite, switch on and off | | 2305 | 1910 both (pin 708), no new miss |
+
+The cards are rare, so the games cannot tell the fix from noise. It is kept
+because it removes a clearly wrong pick, a fight that loses the bot's
+creature and kills nothing priced as removal, with no regression in games
+or the suite. A whole-spell fight (Prey Upon) is not read: its two clauses
+look like those of a bite that does not declare `bites`.

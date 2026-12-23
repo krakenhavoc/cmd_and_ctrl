@@ -11333,6 +11333,19 @@ with `Config.IdleEquipWhileCreature` (`equip_creature.go`, #7400) its
 equip is priced below passing. `BaselineConfig()` turns it off;
 `heuristic-equipascreature` seats today's heuristic without it.
 
+A modal spell's "Target creature you control fights target creature you
+don't control" bullet declares no purpose. With `Config.PriceFightBullets`
+(`fight_bullets.go`, #7456), its two picks are priced as the fight they
+are (`fightValue`, CR 701.14a): the kill when the bot's fighter's power
+kills the other creature, less the fighter when the other's power kills it
+back, after any +1/+1 counter bullet that comes earlier in the same cast
+(CR 608.2c). Off, the fighter kept the flat own-permanent price and the
+other creature was priced as removed whatever the powers, so Dromoka's
+Command sent a 3/4 Wingmate Roc into a 5/5 Steelbane Hydra at +8.07. A
+whole-spell fight (Prey Upon) is not read: its clauses look like an
+undeclared bite's. `BaselineConfig()` turns it off;
+`heuristic-fightbulletflat` seats today's heuristic without it.
+
 **A haste Equipment follows the creature the planner would send**
 ([#7207](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7207),
 `Config.MoveHasteByPlan`, `haste_equip_move.go`). In the first main

@@ -4832,6 +4832,16 @@ type Config struct {
 	// `heuristic-payuntapped`) the bot paid Mana Vault's upkeep {4} with the
 	// Vault untapped, tapping four lands for nothing.
 	IdleUntapPayments bool
+	// PriceFightBullets prices a chosen mode's "Target creature you
+	// control fights target creature you don't control" bullet as the
+	// fight it is (fight_bullets.go, #7456, CR 701.14a): the kill when
+	// the bot's fighter's power kills the other creature, less the
+	// fighter when the other's power kills it back, after any +1/+1
+	// counter bullet the cast puts on either first. Off (the baseline
+	// and the arena's `heuristic-fightbulletflat`) the fighter keeps the
+	// flat own-permanent price and the other pick is priced as removed,
+	// whatever the powers.
+	PriceFightBullets bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6046,6 +6056,8 @@ func DefaultConfig() Config {
 		UndeclaredModePicks: true,
 		// #7425: no untap paid for a permanent already untapped.
 		IdleUntapPayments: true,
+		// #7456: a modal fight bullet is priced by who survives.
+		PriceFightBullets: true,
 	}
 }
 
@@ -6756,6 +6768,7 @@ func BaselineConfig() Config {
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
+	c.PriceFightBullets = false
 	return c
 }
 
