@@ -2795,6 +2795,11 @@ type Config struct {
 	// `heuristic-commanderkillcap`) it keeps the cap a removal spell's
 	// target has, its tax and a turn, and two small blockers outrank it.
 	CommanderKillByRecast bool
+	// LandTypePickCountsOwn (land_type_pick.go, #7442) answers an own
+	// "choose a nonbasic land type" option pick (March from Velis Vel) by
+	// the type the most of the bot's lands have. Off (the baseline and the
+	// arena's `heuristic-landtypefirst`) the first type offered is taken.
+	LandTypePickCountsOwn bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -5510,6 +5515,8 @@ func DefaultConfig() Config {
 		FoodByLife:            true,
 		// #7475: the Food's life after the next swing.
 		FoodReadsThreat: true,
+		// #7442: March from Velis Vel names the type of the most lands.
+		LandTypePickCountsOwn: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6743,6 +6750,7 @@ func BaselineConfig() Config {
 	c.CommanderKillByRecast = false
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
+	c.LandTypePickCountsOwn = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
