@@ -275,10 +275,7 @@ func RunStrength(ctx context.Context, sc StrengthConfig) (StrengthReport, error)
 	if sc.Parallel < 1 {
 		sc.Parallel = 1
 	}
-	base := sc.Base
-	base.Lockstep = true
-	base.Rotate = true
-	base.Games = 1
+	base := strengthBase(sc.Base)
 	// Validate every lineup once, up front, rather than failing a
 	// worker half-way through.
 	for ti := range sc.Tables {
@@ -354,6 +351,27 @@ feed:
 	rep.Revision = revision()
 	rep.Turns = base.withDefaults().TurnBudget
 	return rep, nil
+}
+
+// strengthBase is the Config every game of a strength run starts from:
+// sc.Base, lockstep and rotated, one game at a time.
+//
+// #7387: a lockstep game's moves may not depend on how busy the machine
+// is. The heuristic reads its window's deadline (MaxThink, two seconds
+// for the tier) in its plan, rank and lookahead loops and stops early
+// once it has passed, so a window that ran long on a loaded box would
+// choose from part of its list. Strength seats are heuristic seats only
+// (there is no model to wait for), so unless the caller set one the
+// deadline is the game's own wall clock, which bounds every window
+// anyway: a game that reaches it is stopped, not played differently.
+func strengthBase(b Config) Config {
+	b.Lockstep = true
+	b.Rotate = true
+	b.Games = 1
+	if b.Runner.MaxThink <= 0 {
+		b.Runner.MaxThink = b.withDefaults().Wall
+	}
+	return b
 }
 
 // strengthSeats is the lineup: the current policy in the even chairs,

@@ -92,3 +92,31 @@ func TestAHeldInstantIsKeptWhenTheDiscardTakesAnotherCard(t *testing.T) {
 		t.Errorf("the heuristic cast %q; the cleanup would discard the extra land, not the removal", got)
 	}
 }
+
+// #7387: two copies of the held instant, one card over hand size. The
+// cleanup's discard takes the cheaper card and, at an equal price, the
+// one earlier in hand (legal.DiscardOrder's sort is stable), so that
+// copy is the one released. Which copy that is must not depend on the
+// cards' IDs: they are fresh UUIDs in every game, and a tie broken on
+// their value made the same lockstep deal fork between two runs of one
+// binary (seed 990906 swapped=false forked at decision 1077 on Opt).
+func TestTheReleasedCopyIsTheOneEarlierInHandWhateverItsID(t *testing.T) {
+	ogre := creature(cardID(1), 1, "Ogre", 3, 3)
+	for _, ids := range [][2]string{{cardID(20), cardID(21)}, {cardID(21), cardID(20)}} {
+		first, second := ids[0], ids[1]
+		hand := append([]protocol.CardView{myMortify(first), myMortify(second)}, sevenBig()[:6]...)
+		v := newView(
+			[]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1), newSeat(2)},
+			withBattlefield(append([]protocol.CardView{ogre}, manaLands(3, 0, 100)...)...),
+			withTurn(9, 0, "end"),
+		)
+		v.Turn.PriorityHolder = 0
+		const want, other = "Mortify the Ogre (first in hand)", "Mortify the Ogre (second in hand)"
+		in := input(0, v, passMove(0),
+			castMove(t, 0, second, other, cardTarget(ogre.InstanceID)),
+			castMove(t, 0, first, want, cardTarget(ogre.InstanceID)))
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != want {
+			t.Errorf("first in hand %s, second %s: the heuristic chose %q, want %q: the cleanup discards the copy earlier in hand", first, second, got, want)
+		}
+	}
+}
