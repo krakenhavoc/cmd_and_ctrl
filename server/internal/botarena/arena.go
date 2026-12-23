@@ -2793,6 +2793,13 @@ const VariantNoLandFacts = "nolandfacts"
 // NoLandFactsContestant is an arena name only.
 const NoLandFactsContestant = string(tiers.Heuristic) + "-" + VariantNoLandFacts
 
+// VariantPowerUnlockFlat prices a +1/+1 counter pick without the power check its trigger makes, as before #7380 (Config.PowerUnlockPicks false, #7380), seated as
+// `heuristic-powerunlockflat`.
+const VariantPowerUnlockFlat = "powerunlockflat"
+
+// PowerUnlockFlatContestant is an arena name only.
+const PowerUnlockFlatContestant = string(tiers.Heuristic) + "-" + VariantPowerUnlockFlat
+
 // VariantLandBeforeBestPayoff plays the land before a landfall payoff that is the best-priced cast on offer when the spend search prefers other cards, as before #7379 (Config.LandfallPayoffBestCast false, #7379), seated as
 // `heuristic-landbeforebestpayoff`.
 const VariantLandBeforeBestPayoff = "landbeforebestpayoff"
@@ -4972,6 +4979,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandOneTurn}, nil
 	case NoLandFactsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandFacts}, nil
+	case PowerUnlockFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPowerUnlockFlat}, nil
 	case LandBeforeBestPayoffContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforeBestPayoff}, nil
 	case NoCommanderEngineContestant:
@@ -5775,6 +5784,8 @@ func knownVariant(v string) bool {
 	case VariantLandOneTurn:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
+		return true
+	case VariantPowerUnlockFlat:
 		return true
 	case VariantLandBeforeBestPayoff:
 		return true
@@ -7514,6 +7525,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BattleLandEntry = false
 		h.LandSpellNeedsTarget = false
+		opt.Heuristic = &h
+	case VariantPowerUnlockFlat:
+		h := heuristic.DefaultConfig()
+		h.PowerUnlockPicks = false
 		opt.Heuristic = &h
 	case VariantLandBeforeBestPayoff:
 		h := heuristic.DefaultConfig()

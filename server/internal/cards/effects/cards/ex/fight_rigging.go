@@ -25,6 +25,9 @@ import (
 // placement can pause on a CR 616 prompt. With the target gone the
 // counter is not put, but the check still happens (CR 608.2b).
 //
+// The row declares the check's 7 (Purpose.UnlocksAtPower, #7380), so a
+// bot puts the counter on the creature it takes to 7.
+//
 // No simplification.
 const fightRiggingLabel = "Fight Rigging — put a +1/+1 counter on target creature you control"
 
@@ -40,6 +43,9 @@ func init() {
 				AppliesTo: effects.StepBegan(game.StepBeginCombat, true),
 				Key:       fightRiggingLabel,
 				Targets:   effects.TargetCreature("target creature you control", effects.YouControl()),
+				// #7380: the power check after the counter, so the bot
+				// puts the counter where it reaches 7.
+				Purpose: game.Purpose{UnlocksAtPower: 7},
 				Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, fightRiggingLabel)
 					item.Params.Object = game.ObjectRef(game.ObjectRefOf(*source))

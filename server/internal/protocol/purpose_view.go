@@ -278,6 +278,10 @@ type PurposeView struct {
 	// with at least this power and puts its EnteringCounters on any
 	// other (#6595).
 	DrawsAtPower int `json:"draws_at_power,omitempty"`
+	// UnlocksAtPower: the row puts a +1/+1 counter on its target, then
+	// checks for a creature of its controller's with at least this
+	// power (#7380): Fight Rigging 7. Not an amount: Priced ignores it.
+	UnlocksAtPower int `json:"unlocks_at_power,omitempty"`
 	// LoseLifeThatMuch: a life_gain row's target opponent loses as much
 	// life as its controller gained (#6595).
 	LoseLifeThatMuch bool `json:"lose_life_that_much,omitempty"`
@@ -561,6 +565,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
 	q.EnteringDamage = 0
+	// Nor the power check after a counter (#7380, power_unlock.go).
+	q.UnlocksAtPower = 0
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -1102,6 +1108,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EnteringCounters:            p.EnteringCounters,
 		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,
+		UnlocksAtPower:              p.UnlocksAtPower,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		SacrificerPoison:            p.SacrificerPoison,

@@ -4493,6 +4493,19 @@ that is also a creature (Forest Dryad) below the bot's other lands: the
 counter is lost with the creature. `heuristic-landpickcreatures` turns
 it off; `BaselineConfig` leaves it off.
 
+With `Config.PowerUnlockPicks` (`power_unlock.go`, #7380), a trigger of
+the bot's own that puts a +1/+1 counter on its pick and then checks for
+a creature with power N or greater declares N on its row
+(`Purpose.UnlocksAtPower`, `unlocks_at_power`: Fight Rigging's 7, whose
+check lets its controller play the hidden card free). When no creature
+of the bot's has that power yet and a pick on offer reaches it with the
+counter, a pick that reaches it is worth one card (`Weights.Hand`) and
+one that does not is worth nothing. Before it the pick had no price of
+its own. On dsc-jump-scare's round 6 (`judged-2f651eeb-987-s0`) the
+counter went on Zimone, 4/4 to 5/5, beside a 6/6 Fear of Sleep
+Paralysis that the counter takes to 7. `heuristic-powerunlockflat` turns
+it off; `BaselineConfig` leaves it off.
+
 With `Config.StunSkipsStunned` (`stun_picks.go`, #7099), a trigger of
 the bot's own whose label only taps or stuns its pick (Fear of Sleep
 Paralysis's eerie trigger) prices an opposing creature already tapped
@@ -6488,6 +6501,19 @@ would not cast it: on curated A (seed 142006, round 6) Titania's Command at six 
 Benthic Druid behind Rejuvenating Springs, and the bot then cast Tatyova
 and Courser of Kruphix, which Tatyova first also pays for. A payoff the
 search cannot price (X, an additional cost) keeps the old condition.
+
+With `LandfallPayoffBestCast` (#7379, on; off in `BaselineConfig` and the
+arena's `heuristic-landbeforebestpayoff`) neither condition holds back a
+payoff that is the best-priced cast on offer, when the land makes no
+hand card payable that is not payable now. The bot casts it this turn
+whichever goes first, and the land's mana joins what is left. On
+dsc-jump-scare's round 4 (`judged-2f651eeb-520-s0`, judged36's seed
+951908) the spend search kept Island first for Fight Rigging and
+Experimental Lab (+1.50, +2.30), which the bot was not going to cast
+over Zimone, Mystery Unraveler (+6.65). The Island then went in before
+Zimone, and its manifest dread was lost. Zimone's landfall row now
+declares its body as `LandfallPayoff` `tokens: 1`. The face-down 2/2 is
+not a token, but it is the creature the turn's first land makes.
 
 **A landfall payoff is cast before a land spell** (#6765,
 `LandfallPayoffBeforeRamp`, `landfall_first.go`). The turn plan cast

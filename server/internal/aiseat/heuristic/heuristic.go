@@ -3516,6 +3516,13 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landbeforebestpayoff`.
 	LandfallPayoffBestCast bool
+	// PowerUnlockPicks puts a trigger's +1/+1 counter on the bot's
+	// creature it takes to the power the same trigger then checks
+	// (Purpose.UnlocksAtPower, power_unlock.go, #7380): Fight Rigging's
+	// counter on the 6/6, which turns the hidden card on, not on a 4/4.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-powerunlockflat`.
+	PowerUnlockPicks bool
 	// OpeningBottom prices the London mulligan's bottom pick (CR 103.5)
 	// by the hand it keeps as a whole: the lands it wants, the colours
 	// its spells need, and its ramp kept as a land drop
@@ -5475,6 +5482,8 @@ func DefaultConfig() Config {
 		LandfallPayoffBySpend:    true,
 		// #7379: the best-priced cast goes before the land it pays on.
 		LandfallPayoffBestCast: true,
+		// #7380: the counter goes where the power check turns on.
+		PowerUnlockPicks: true,
 		// The London mulligan's bottom keeps the opening's ramp.
 		OpeningBottom:       true,
 		OpeningBottomSpells: true,
@@ -6392,6 +6401,7 @@ func BaselineConfig() Config {
 	c.LandfallPayoffBeforeRamp = false
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
+	c.PowerUnlockPicks = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
 	c.CrackOneShots = false
