@@ -17506,3 +17506,23 @@ fails with the switch off. `TestAuroraShifterStillPaysForABetterCopy`
 The games cannot tell the fix from noise, because the window is rare. The
 fix is kept because it removes a clearly wrong decision with no
 regression in the games or the suite.
+
+### A ward's cost from its row, and no suspect at a suspected creature (#7534)
+
+`Config.WardCostReadsRow` (`ward_targets.go`; off = `heuristic-wardkeywordonly`)
+and `Config.SuspectSkipsSuspected` (off = `heuristic-resuspects`).
+`TestABareWardKeywordReadsItsRow` builds the warded creature as a game view
+does, with the bare `ward` keyword beside the "Ward {3}" row, and fails with
+the first switch off. `TestNellySuspectsNeitherOctaviaNorTheSuspectedApe`
+is judged48's `judged-5b706434-1062-s0`. With the ward switch off Nelly
+suspects Octavia; with the suspect switch off she suspects the Ape, already
+suspected (CR 701.60d). Both switches pass the window, so its
+`known-misses.txt` line goes. The suspect switch also passes judged25's
+`judged-97344243-1421-s2` (Atraxa, already suspected, #7253), whose line goes
+too.
+
+| measure | games | result |
+|---|---:|---|
+| head to head against `heuristic-wardkeywordonly` on T3 and T4, the two Nelly Borca and Octavia tables, both seatings, rotated, lockstep, `GOMAXPROCS=1`, seeds 7586300–7586315 and 7586400–7586415 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0, pairs 0 / 0 / 32 split (an exact mirror), 0 stalls |
+| `boteval strength --tables precon --seeds 4 --seed 7587000 --parallel 2` (`GOMAXPROCS=2`), develop `cb44bff1a` then this branch | 48 | 34 / 48 on both, 70.8% (56.8–81.8), Elo +154, pairs 11 / 1 / 12; the same winner in all 48 games, two of them a turn or two sooner |
+| suite | 2527 | 2078 against judged48-1's 2076 (pin 761): `judged-5b706434-1062-s0` and `judged-97344243-1421-s2`; no other position changes |
