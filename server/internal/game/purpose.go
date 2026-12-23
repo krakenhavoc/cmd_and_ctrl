@@ -1582,6 +1582,11 @@ type LandfallPayoff struct {
 	// (#6790): not a mill, but a card the library loses. Not a payoff the bot prices, but cards the library loses, which
 	// a nearly empty library cannot spare.
 	Mills int
+	// MillsPlayable: the cards Mills counts are exiled and its controller
+	// may play them (#7367): Valakut Exploration, whose card not played
+	// is damage to each opponent at the end step. The library loses them,
+	// but the bot keeps them as it keeps a card it draws.
+	MillsPlayable bool
 	// TeamCounters is the +1/+1 counters it puts on each creature its
 	// controller controls of TeamSubtype, or on each creature it controls
 	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each

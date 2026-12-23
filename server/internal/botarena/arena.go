@@ -3434,6 +3434,15 @@ const VariantDrawsPastHorizon = "drawspasthorizon"
 // DrawsPastHorizonContestant is an arena name only.
 const DrawsPastHorizonContestant = string(tiers.Heuristic) + "-" + VariantDrawsPastHorizon
 
+// VariantExilePlaysFlat is today's heuristic counting Valakut
+// Exploration's exiled card as a card the library horizon loses, as
+// before #7367 (Config.HorizonKeepsPlayableExile false), seated as
+// `heuristic-exileplaysflat`.
+const VariantExilePlaysFlat = "exileplaysflat"
+
+// ExilePlaysFlatContestant is an arena name only.
+const ExilePlaysFlatContestant = string(tiers.Heuristic) + "-" + VariantExilePlaysFlat
+
 // VariantKillWipeFirst is today's heuristic casting a kill line's sweep of
 // its own creatures in the order found and counting the swept creatures'
 // cast payoffs for every spell after it, as before #6610's closeout1 slice
@@ -5237,6 +5246,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWholeSagas}, nil
 	case DrawsPastHorizonContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawsPastHorizon}, nil
+	case ExilePlaysFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantExilePlaysFlat}, nil
 	case KillWipeFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillWipeFirst}, nil
 	case KrasisBodyContestant:
@@ -5974,6 +5985,8 @@ func knownVariant(v string) bool {
 	case VariantNoCopyRetargets:
 		return true
 	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval, VariantSpendsBeforeTax:
+		return true
+	case VariantExilePlaysFlat:
 		return true
 	case VariantNoPayoffEngines, VariantCommanderCap:
 		return true
@@ -7868,6 +7881,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDrawsPastHorizon:
 		h := heuristic.DefaultConfig()
 		h.DrawsKeepHorizon = false
+		opt.Heuristic = &h
+	case VariantExilePlaysFlat:
+		h := heuristic.DefaultConfig()
+		h.HorizonKeepsPlayableExile = false
 		opt.Heuristic = &h
 	case VariantKillWipeFirst:
 		h := heuristic.DefaultConfig()

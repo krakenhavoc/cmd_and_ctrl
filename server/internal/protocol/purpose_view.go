@@ -883,6 +883,9 @@ type LandfallPayoffView struct {
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
 	// Mills is the cards its controller mills per land (#6696).
 	Mills int `json:"mills,omitempty"`
+	// MillsPlayable: the cards Mills counts are exiled and may be played
+	// (#7367): Valakut Exploration.
+	MillsPlayable bool `json:"mills_playable,omitempty"`
 	// TeamCounters is the +1/+1 counters it puts per land on each
 	// creature its controller controls of TeamSubtype, or on each one
 	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
@@ -1166,7 +1169,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if l := p.LandfallPayoff; l != nil {
 		v.LandfallPayoff = &LandfallPayoffView{
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
-			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills,
+			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
 		}

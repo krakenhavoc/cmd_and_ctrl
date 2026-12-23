@@ -3395,6 +3395,14 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawspasthorizon`.
 	DrawsKeepHorizon bool
+	// HorizonKeepsPlayableExile counts a landfall row's cards declared
+	// mills_playable (Valakut Exploration's exile, which the bot may play
+	// and which is damage to each opponent if it does not) as cards kept
+	// under DrawsKeepHorizon, as a card drawn into room in hand is, not
+	// as cards lost (library_horizon.go, #7367: jund-landfall passed
+	// with seven lands in hand on 9 and 18 cards). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-exileplaysflat`.
+	HorizonKeepsPlayableExile bool
 	// PriceFightPrompts answers a "you may have it fight <creature>"
 	// trigger prompt of the bot's own creature by what the fight does
 	// (fightValue), declining a fight that only loses the creature
@@ -5346,6 +5354,8 @@ func DefaultConfig() Config {
 		LandfallKeepsLibrary: true,
 		// #7124: a draw past the hand under the library horizon.
 		DrawsKeepHorizon: true,
+		// #7367: Valakut Exploration's card is kept under the horizon.
+		HorizonKeepsPlayableExile: true,
 		// #6763: a fight prompt and Summoner's Sending's counter.
 		PriceFightPrompts:      true,
 		PriceExileTokenCounter: true,
@@ -6407,6 +6417,7 @@ func BaselineConfig() Config {
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
+	c.HorizonKeepsPlayableExile = false
 	c.PriceFightPrompts = false
 	c.PriceExileTokenCounter = false
 	c.SearchKeepsLibrary = false

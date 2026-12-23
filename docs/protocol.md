@@ -4847,6 +4847,9 @@ controller for each land, as printed amounts:
   [#6696](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6696)). Not a
   payoff; a bot counts it, with `draws`, against the cards left in its
   library.
+- `mills_playable`: the cards `mills` counts are exiled and its
+  controller may play them (Valakut Exploration, #7367). The library
+  still loses them; a bot keeps them as it keeps a card it draws.
 - `team_counters`, `team_subtype`: +1/+1 counters it puts on each
   creature its controller controls with that creature subtype, or on
   each one when `team_subtype` is absent (Avenger of Zendikar 1 on each
