@@ -4830,6 +4830,14 @@ type Config struct {
 	// with the creature free, and Whisperwood Elemental was sacrificed with
 	// no sweep in sight.
 	ChargeCreatureSelfSacrifice bool
+	// PreventShieldsHelpPick reads an activated row whose whole text is a
+	// prevention shield for its target ("Prevent the next 1 damage that
+	// would be dealt to any target this turn", Elvish Healer) as helping
+	// what it picks (prevent_shield_pick.go, #7448): an opponent's pick,
+	// or an opponent, is priced below nothing, as a Beneficial clause's
+	// is. Off (the baseline and the arena's `heuristic-preventshieldharm`)
+	// the undeclared pick is priced as harm, by the target's threat.
+	PreventShieldsHelpPick bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -6240,6 +6248,8 @@ func DefaultConfig() Config {
 		DestroyLabelSkipsCost: true,
 		// judged42: a creature's own undeclared sacrifice row pays for it.
 		ChargeCreatureSelfSacrifice: true,
+		// #7448: a prevention shield helps what it picks.
+		PreventShieldsHelpPick: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -7005,6 +7015,7 @@ func BaselineConfig() Config {
 	c.HoldNinjasPastBlockers = false
 	c.DestroyLabelSkipsCost = false
 	c.ChargeCreatureSelfSacrifice = false
+	c.PreventShieldsHelpPick = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PlayerBulletHelpsPick = false
