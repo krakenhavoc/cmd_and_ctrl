@@ -4646,6 +4646,19 @@ permanent", with "nontoken", "attacking" and "or" read too; a bullet the
 reader does not understand keeps its price. `heuristic-emptyedicts`
 turns it off.
 
+A modal bullet that helps the player it picks is not damage at that
+player (#7451). With `Config.PlayerBulletHelpsPick`
+(`player_bullets.go`) a chosen mode's player pick whose clause is
+declared `Beneficial`, or whose bullet reads "Target player gains N
+life" (or X, where X is the greatest power among creatures they
+control), is priced by the life it gives: at the bot, `Weights.Life` a
+point; at another player, the same as a cost. A `Beneficial` pick the
+reader cannot count is worth nothing at the bot and the damage price as
+a cost at an opponent. Inscription of Abundance's life at an opponent
+had priced as damage at them (+1.80 for a seat with no creature, over
+Brainstorm); it now prices −0.36, and its clause declares `Beneficial`.
+`heuristic-playerbulletdamage` seats the switch off.
+
 A modal bullet that grows a creature is not removal either (#7347). With
 `Config.CounterBulletIsGift` (`counter_bullets.go`) a chosen mode whose
 bullet reads "Put a +1/+1 counter (or N +1/+1 counters) on target
