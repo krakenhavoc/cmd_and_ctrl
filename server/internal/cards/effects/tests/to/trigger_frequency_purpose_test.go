@@ -53,6 +53,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #7140: the damage a clamped blocker's draws take.
 		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
+		// #7499: the defending player's creatures their attack damages.
+		{"fcca3c9d-a2b6-4f29-b43c-2f061074a332", "Scalding Salamander", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true, DefendingPlayer: true, SparesKeyword: "flying"}}}},
+		{"ce8fc1bb-5dd0-41b1-909a-bbfe6b165158", "Ronin Cliffrider", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, DefendingPlayer: true}}}},
+		{"fc16a2ce-a570-454f-8498-f9c604c0d68b", "Swathcutter Giant", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, DefendingPlayer: true}}}},
 		// #7204, ADR 0243: what each card an opponent draws pays.
 		{"311a449d-dc74-46e6-9a47-6a597931f736", "Consecrated Sphinx", []game.Purpose{{Fires: game.FiresOpponentDraw, Draws: 2}}},
 		{"88cd12e5-ca89-4176-96fd-320fe2ccd087", "Ob Nixilis, the Hate-Twisted", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},

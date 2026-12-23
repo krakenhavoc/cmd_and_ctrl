@@ -133,6 +133,7 @@ func everyFieldGameView(ownerID, oppID string) GameView {
 		AttackDirections:      []AttackDirectionView{{Direction: "left", Source: "Pramikon, Sky Rampart", Nearest: map[string]string{ownerID: oppID}}},
 		GraveyardTargetBans:   []string{"Cards in graveyards can't be the targets of spells or abilities. — Ground Seal"},
 		DiscardPending:        map[string]int{ownerID: 1},
+		TriggerTurns:          &TriggerTurnsView{Choosing: ownerID, Waiting: []string{oppID}},
 		PendingChoices: []PendingChoiceView{{
 			ID: "choice-1", Kind: "choose_cards", Chooser: ownerID, FromPlayer: ownerID, Count: 1,
 			Options: []CardView{{InstanceID: uuid.NewString(), Name: "Choice Card", Owner: ownerID, Controller: ownerID}},

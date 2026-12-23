@@ -73,6 +73,9 @@ export function passHint(view: GameView | null | undefined, viewerHasPriority: b
   // prompt and the caster a request with Cancel; this is the table's.
   const ask = view.pending_choices?.find((p) => p.assist);
   if (ask) return assistWaiting(ask, null, view.seats ?? []);
+  // #7468: players choose for their triggers one at a time.
+  const turns = triggerTurnsHint(view);
+  if (turns) return turns;
   if (!viewerHasPriority) return blockWaitHint(view);
 
   const top = topOfStackName(view);
@@ -157,6 +160,17 @@ function anyPlayerOfferWaiting(view: GameView): string {
   if (!c) return "";
   const name = findCardView(view, c.source)?.name || "a card";
   return anyPlayerWaiting(c, view.seats ?? [], name, view.battlefield?.cards);
+}
+
+// triggerTurnsHint says whose triggers' targets and modes are being
+// chosen while a later player's wait (#7468), or "". It names whose
+// triggers they are, not who answers, which can be another player.
+function triggerTurnsHint(view: GameView): string {
+  const t = view.trigger_turns;
+  if (!t) return "";
+  const whose = (id: string) =>
+    `${view.seats?.find((s) => s.id === id)?.name ?? "another player"}'s`;
+  return `choosing for ${whose(t.choosing)} triggers, then ${t.waiting.map(whose).join(", then ")}`;
 }
 
 // blockWaitHint names the defenders still declaring blockers while

@@ -35,8 +35,9 @@ func init() {
 		Name:         "Garruk's Uprising",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Layer: game.Layer6Ability,
-			Label: "Creatures you control have trample.",
+			Layer:          game.Layer6Ability,
+			Label:          "Creatures you control have trample.",
+			GrantsKeywords: []string{"trample"}, // #7498, ADR 0242
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller
 			},

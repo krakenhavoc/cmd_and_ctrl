@@ -1199,6 +1199,15 @@ const VariantNoTaxBeforeMain = "notaxbeforemain"
 // NoTaxBeforeMainContestant is an arena name only.
 const NoTaxBeforeMainContestant = string(tiers.Heuristic) + "-" + VariantNoTaxBeforeMain
 
+// VariantTaxFlat is today's heuristic weighing an opponent's tax in its
+// own draw step against every card its mana casts, at the card's price,
+// without its main phase's trigger mana, as before #7501
+// (Config.TaxReadsMainPhase false), seated as `heuristic-taxflat`.
+const VariantTaxFlat = "taxflat"
+
+// TaxFlatContestant is an arena name only.
+const TaxFlatContestant = string(tiers.Heuristic) + "-" + VariantTaxFlat
+
 // VariantNoLifeLethal prices an opposing commander whose combat power
 // reaches the bot's life total at #2679's cap, as before #6771
 // (Config.LethalHitByLife false), seated as `heuristic-nolifelethal`.
@@ -2857,6 +2866,14 @@ const VariantKeepScrewed = "keepscrewed"
 // KeepScrewedContestant is an arena name only.
 const KeepScrewedContestant = string(tiers.Heuristic) + "-" + VariantKeepScrewed
 
+// VariantKeepFlood is today's heuristic keeping a hand at the land
+// ceiling on the free mulligan whatever its spells cost, as before #7480
+// (Config.KeepFloodNeedsCast false), seated as `heuristic-keepflood`.
+const VariantKeepFlood = "keepflood"
+
+// KeepFloodContestant is an arena name only.
+const KeepFloodContestant = string(tiers.Heuristic) + "-" + VariantKeepFlood
+
 // VariantOldKeeps is today's heuristic counting every land in an opening
 // hand and keeping a no-land hand at the mulligan stops, as before #6702
 // (Config.KeepCountsManaLands false, Config.MulliganNoLandTo 0), seated
@@ -3102,6 +3119,41 @@ const VariantFoodLifeBlind = "foodlifeblind"
 
 // FoodLifeBlindContestant is an arena name only.
 const FoodLifeBlindContestant = string(tiers.Heuristic) + "-" + VariantFoodLifeBlind
+
+// VariantChumpOverTrade is today's heuristic chumping the biggest
+// attacker at a low total when the same creature could trade with
+// another, though nothing kills it, as before #7502's
+// Config.BlockCalmTrade, seated as `heuristic-chumpovertrade`.
+const VariantChumpOverTrade = "chumpovertrade"
+
+// ChumpOverTradeContestant is an arena name only.
+const ChumpOverTradeContestant = string(tiers.Heuristic) + "-" + VariantChumpOverTrade
+
+// VariantSacGrantBlind is today's heuristic pricing a sacrifice pick
+// without the keywords the creature gives the bot's others, as before
+// #7498's Config.SacrificeKeepsGrants, seated as
+// `heuristic-sacgrantblind`.
+const VariantSacGrantBlind = "sacgrantblind"
+
+// SacGrantBlindContestant is an arena name only.
+const SacGrantBlindContestant = string(tiers.Heuristic) + "-" + VariantSacGrantBlind
+
+// VariantAttackerSweepBlind is today's heuristic pricing an attack
+// without the creatures its own attack trigger kills, as before #7499's
+// Config.AttackCountsOwnSweep, seated as `heuristic-attackersweepblind`.
+const VariantAttackerSweepBlind = "attackersweepblind"
+
+// AttackerSweepBlindContestant is an arena name only.
+const AttackerSweepBlindContestant = string(tiers.Heuristic) + "-" + VariantAttackerSweepBlind
+
+// VariantLowLifePickBlind is today's heuristic choosing a trigger's
+// target at low life without the ward's drain or the next lethal attack,
+// as before #7500's Config.LowLifePicks, seated as
+// `heuristic-lowlifepickblind`.
+const VariantLowLifePickBlind = "lowlifepickblind"
+
+// LowLifePickBlindContestant is an arena name only.
+const LowLifePickBlindContestant = string(tiers.Heuristic) + "-" + VariantLowLifePickBlind
 
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
@@ -4905,6 +4957,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDiscardSources}, nil
 	case NoTaxBeforeMainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTaxBeforeMain}, nil
+	case TaxFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTaxFlat}, nil
 	case NoLifeLethalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeLethal}, nil
 	case NoSwingLethalContestant:
@@ -5307,6 +5361,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandTempo}, nil
 	case KeepScrewedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepScrewed}, nil
+	case KeepFloodContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepFlood}, nil
 	case OldKeepsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldKeeps}, nil
 	case ShipTwoLandsContestant:
@@ -5367,6 +5423,14 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBodyOnly}, nil
 	case FoodLifeBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeBlind}, nil
+	case ChumpOverTradeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChumpOverTrade}, nil
+	case SacGrantBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSacGrantBlind}, nil
+	case AttackerSweepBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerSweepBlind}, nil
+	case LowLifePickBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLowLifePickBlind}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -5989,6 +6053,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax, VariantNoSwingLethal:
 		return true
+	case VariantTaxFlat:
+		return true
 	case VariantNoChoicePicks:
 		return true
 	case VariantNoScrySources:
@@ -6174,6 +6240,8 @@ func knownVariant(v string) bool {
 	case VariantOldKeeps, VariantShipTwoLands, VariantKeepOneLand:
 		return true
 	case VariantKeepScrewed, VariantNoLandColours, VariantNoLandText:
+		return true
+	case VariantKeepFlood:
 		return true
 	case VariantLandOneTurn:
 		return true
@@ -6402,6 +6470,14 @@ func knownVariant(v string) bool {
 	case VariantNoSweepDrains:
 		return true
 	case VariantNoSweepCounts:
+		return true
+	case VariantChumpOverTrade:
+		return true
+	case VariantSacGrantBlind:
+		return true
+	case VariantAttackerSweepBlind:
+		return true
+	case VariantLowLifePickBlind:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
@@ -7343,6 +7419,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceTaxBeforeMain = false
 		opt.Heuristic = &h
+	case VariantTaxFlat:
+		h := heuristic.DefaultConfig()
+		h.TaxReadsMainPhase = false
+		opt.Heuristic = &h
 	case VariantNoLifeLethal:
 		h := heuristic.DefaultConfig()
 		h.LethalHitByLife = false
@@ -7927,6 +8007,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepScrewed:
 		h := heuristic.DefaultConfig()
 		h.KeepNeedsColour = false
+		opt.Heuristic = &h
+	case VariantKeepFlood:
+		h := heuristic.DefaultConfig()
+		h.KeepFloodNeedsCast = false
 		opt.Heuristic = &h
 	case VariantOldKeeps:
 		h := heuristic.DefaultConfig()
@@ -8917,6 +9001,22 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFoodLifeBlind:
 		h := heuristic.DefaultConfig()
 		h.FoodFeedsLifePayoffs = false
+		opt.Heuristic = &h
+	case VariantChumpOverTrade:
+		h := heuristic.DefaultConfig()
+		h.BlockCalmTrade = false
+		opt.Heuristic = &h
+	case VariantSacGrantBlind:
+		h := heuristic.DefaultConfig()
+		h.SacrificeKeepsGrants = false
+		opt.Heuristic = &h
+	case VariantAttackerSweepBlind:
+		h := heuristic.DefaultConfig()
+		h.AttackCountsOwnSweep = false
+		opt.Heuristic = &h
+	case VariantLowLifePickBlind:
+		h := heuristic.DefaultConfig()
+		h.LowLifePicks = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()

@@ -882,7 +882,13 @@ func byPower(attackers []*protocol.CardView) []int {
 // commander kill it and lose the Soldier, and neither kills it alone.
 // A commander attacker that dies also costs its next cast's tax.
 func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
-	v, reason := p.attackValueOf(st, atk, def, declared, declaredPower)
+	// #7499 (attack_sweep.go): the creatures its own attack trigger kills.
+	defenders, swept := p.ownSweep(st, def.ID, st.attackingSeat(def.ID), []*protocol.CardView{atk})
+	v, reason := p.attackValueOf(st, atk, def, defenders, declared, declaredPower)
+	if swept > 0 {
+		v += swept
+		reason += fmt.Sprintf("%s%+.2f)", sweepNote, swept)
+	}
 	// #6868 (attack_ping_price.go): Hellrider's ping lands whatever blocks.
 	if ping, _ := p.pingPrice(st, def, []*protocol.CardView{atk}); ping > 0 {
 		v += ping
@@ -890,8 +896,9 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 	return v, reason
 }
 
-// attackValueOf is attackValue without the attacker's pings.
-func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
+// attackValueOf is attackValue without the attacker's pings and sweep,
+// against the defender's untapped creatures in defenders.
+func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval, defenders []*protocol.CardView, declared, declaredPower int) (float64, string) {
 	damage := float64(combatPower(atk)) * p.cfg.DamageToOpponent
 	if hasKeyword(atk, "lifelink") && st.myEval != nil {
 		damage += float64(combatPower(atk)) * st.w.MarginalLife(st.myEval.Life)
@@ -901,7 +908,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	// attacker are their answer. A tapped board, or a ground board
 	// against a flier, is an open door.
 	var blockers []*protocol.CardView
-	for _, c := range defenderBlockers(st, def.ID) {
+	for _, c := range defenders {
 		if couldBlock(st, def.ID, atk, c) {
 			blockers = append(blockers, c)
 		}
@@ -1286,6 +1293,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
 			v := 0.0
 			walker := false
+			calmed, chump := 0.0, false
 			reason := "trade"
 			if len(adding) > 1 {
 				reason = "menace block"
@@ -1321,6 +1329,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					// No life to save: the Fog prevents it.
 				case desperate:
 					sv = p.desperateSaved(st, life, through, saved)
+					// #7502 (Config.BlockCalmTrade).
+					calmed = sv - (st.w.LifeCostValue(life, through) - st.w.LifeCostValue(life, through-saved))
+					chump = len(have) == 0
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
@@ -1340,6 +1351,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				// own track, when it is the nearer.
 				if cv := p.commanderSaved(st, atk, p.blockConnects(atk, have), saved); cv > sv {
 					sv = cv
+					calmed, chump = 0, false
 					reason = "block for commander damage"
 				}
 				v += sv
@@ -1356,6 +1368,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// block keeps off the bot.
 			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 {
 				v += pv
+				chump = false
 				if reason == "trade" || reason == "menace block" {
 					reason += " against poison"
 				}
@@ -1364,6 +1377,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// initiative this block keeps (crown_block.go).
 			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 {
 				v += cv
+				chump = false
 				reason += ", keeps the crown"
 			}
 			// #7142 (Config.BlockSpareKill): a kill with no damage to
@@ -1372,7 +1386,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				v += sk
 				reason = "gang block, a kill with damage to spare"
 			}
-			if gangKills(atk, gang) && !gangKills(atk, have) {
+			kills := gangKills(atk, gang) && !gangKills(atk, have)
+			if kills {
+				chump = false
 				v += p.tradeKillValue(st, atk)
 				// #6701: the attacking player's death triggers.
 				v -= p.attackerDeathCost(st, atk, deaths == nil)
@@ -1472,6 +1488,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				}, func(pair []*protocol.CardView) float64 { return clamp(nil, pair, nil) })
 				if partner != nil && pv > v {
 					v = pv
+					chump, kills = false, false
 					reason = "double block to kill, with " + partner.Name
 				}
 			}
@@ -1502,13 +1519,18 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if p.cfg.BlockPairLeadsBest && len(have) == 0 && len(adding) == 1 && single != nil {
 				lead = single[adding[0].InstanceID][atk.InstanceID]
 			}
-			cands = append(cands, blockCand{i: i, atk: atk, adding: adding, v: v, lead: lead, reason: reason, walker: walker})
+			cands = append(cands, blockCand{i: i, atk: atk, adding: adding, v: v, lead: lead, reason: reason, walker: walker, calm: v - calmed, chump: chump, kills: kills})
 		}
 	}
 	// #7139 (Config.BlockKeepsWalkerAlive): the one creature that can keep
 	// a planeswalker is not spent where another will do (block_walker.go).
 	if p.cfg.BlockKeepsWalkerAlive && !desperate && !nextLethal {
 		chargeWalkerKeepers(cands)
+	}
+	// #7502 (Config.BlockCalmTrade): a chump gives way to the same
+	// creatures' kill of another attacker (block_calm_trade.go).
+	if desperate && set == nil {
+		p.calmTrades(st, cands, life, through)
 	}
 	for _, c := range cands {
 		if best < 0 || c.v > bestVal+pairTie || c.v > bestVal-pairTie && c.lead > bestLead {

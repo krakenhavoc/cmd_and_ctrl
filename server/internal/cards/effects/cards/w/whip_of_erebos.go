@@ -57,8 +57,9 @@ func init() {
 		Name:         "Whip of Erebos",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Layer: game.Layer6Ability,
-			Label: "Creatures you control have lifelink.",
+			Layer:          game.Layer6Ability,
+			Label:          "Creatures you control have lifelink.",
+			GrantsKeywords: []string{"lifelink"}, // #7498, ADR 0242
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller
 			},

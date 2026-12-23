@@ -92,9 +92,10 @@ func B16Anthem(applies func(target *game.Card, g *game.Game, source *game.Card) 
 // keyword gets one badge.
 func B16GrantKeywords(applies func(target *game.Card, g *game.Game, source *game.Card) bool, keywords ...string) game.StaticAbility {
 	return game.StaticAbility{
-		Label:     "Gives " + joinWords(keywords) + ".",
-		Layer:     game.Layer6Ability,
-		AppliesTo: applies,
+		Label:          "Gives " + joinWords(keywords) + ".",
+		Layer:          game.Layer6Ability,
+		AppliesTo:      applies,
+		GrantsKeywords: keywords, // #7498, ADR 0242
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 			for _, kw := range keywords {
 				c.Abilities = game.AppendKeywordAbility(c.Abilities, kw)

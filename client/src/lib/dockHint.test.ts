@@ -286,3 +286,19 @@ describe("passHint while an assisted cast waits (ADR 0150 §5)", () => {
     expect(passHint(v, true)).toBe("Bob is deciding how much to help pay for Alice's Fan Favorite");
   });
 });
+
+describe("passHint while players choose for their triggers in turn order (#7468)", () => {
+  it("names whose triggers are being chosen for and whose come after", () => {
+    const v = view("precombat_main", {
+      seats: [
+        { id: "a", name: "Alice", seat: 0 },
+        { id: "b", name: "Bob", seat: 1 },
+        { id: "c", name: "Carol", seat: 2 },
+      ] as GameView["seats"],
+      trigger_turns: { choosing: "a", waiting: ["b", "c"] },
+    });
+    const line = "choosing for Alice's triggers, then Bob's, then Carol's";
+    expect(passHint(v, false)).toBe(line);
+    expect(passHint(v, true)).toBe(line);
+  });
+});

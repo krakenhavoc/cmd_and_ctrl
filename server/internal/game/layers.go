@@ -208,6 +208,15 @@ type StaticAbility struct {
 	// undoes. AppliesTo and Apply are what run.
 	Anthem *AnthemPump
 
+	// GrantsKeywords is printed metadata for a layer-6 static that gives
+	// each permanent it applies to one or more keywords ("each creature
+	// you control with a +1/+1 counter on it has first strike", Ainok
+	// Bond-Kin, #7498): the canonical tokens. Set by the shared keyword
+	// constructors (effects.KeywordGrant, B16GrantKeywords) and read by
+	// the view only (KeywordGrantsForEffect), as Anthem is. AppliesTo and
+	// Apply are what run.
+	GrantsKeywords []string
+
 	// KeepsManaAbilities narrows RemovesAbilities to "loses all
 	// abilities except mana abilities" (Blood Sun, #6246; CR 605.1a):
 	// the object's own mana abilities and a layer-6 grant of mana

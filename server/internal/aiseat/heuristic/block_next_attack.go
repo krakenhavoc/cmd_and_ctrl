@@ -66,8 +66,7 @@ func (p *Policy) deadEitherWay(st *state, atk *protocol.CardView, adding []*prot
 	if !p.cfg.BlockDeadEitherWay || st.view == nil || len(st.opps) != 1 {
 		return false
 	}
-	lands, blockers := st.seatSwing(atk.Controller)
-	return lands(blockers) >= life-through && lands(blockers-len(adding)) >= life-(through-saved)
+	return st.swingAfter(atk.Controller, nil) >= life-through && st.swingAfter(atk.Controller, adding) >= life-(through-saved)
 }
 
 // chumpsNowNotNext is Config.BlockChumpNow (#6791): with one opponent
@@ -95,9 +94,8 @@ func (p *Policy) chumpsNowNotNext(st *state, atk *protocol.CardView, adding []*p
 			return false
 		}
 	}
-	lands, blockers := st.seatSwing(atk.Controller)
-	home := life - through - lands(blockers)
-	now := life - (through - saved) - lands(blockers-len(adding))
+	home := life - through - st.swingAfter(atk.Controller, nil)
+	now := life - (through - saved) - st.swingAfter(atk.Controller, adding)
 	if home > st.lifeBar(p.cfg.BlockChumpLife) || now <= home {
 		return false
 	}
@@ -127,15 +125,16 @@ func (st *state) swingNeeds(seat string, with []*protocol.CardView) bool {
 	return unblockedPower(st, seat, all, blockers) >= def.Life && unblockedPower(st, seat, rest, blockers) < def.Life
 }
 
-// seatSwing reads seat's next attack: every creature it controls. lands is
-// what gets through when the biggest are each stopped by one of blockers
-// creatures; blockers is how many creatures the bot has.
-func (st *state) seatSwing(seat string) (lands func(blockers int) int, blockers int) {
+// swingAfter is the damage seat's next swing lands on the bot once the
+// creatures in gone have died: every creature the seat controls, less the
+// biggest that the bot's creatures, one each, can stop.
+func (st *state) swingAfter(seat string, gone []*protocol.CardView) int {
 	var swing []int
+	blockers := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		switch {
-		case !isCreature(c):
+		case !isCreature(c) || containsCard(gone, c):
 		case c.Controller == st.me:
 			blockers++
 		case c.Controller == seat:
@@ -143,12 +142,9 @@ func (st *state) seatSwing(seat string) (lands func(blockers int) int, blockers 
 		}
 	}
 	slices.Sort(swing)
-	lands = func(blockers int) int {
-		n := 0
-		for _, pw := range swing[:max(len(swing)-blockers, 0)] {
-			n += pw
-		}
-		return n
+	n := 0
+	for _, pw := range swing[:max(len(swing)-blockers, 0)] {
+		n += pw
 	}
-	return lands, blockers
+	return n
 }

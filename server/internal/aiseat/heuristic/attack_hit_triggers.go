@@ -28,7 +28,7 @@ func (p *Policy) hitTriggerValue(st *state, atk *protocol.CardView, reason strin
 	if !p.cfg.AttackPricesHitTriggers || atk == nil || combatPower(atk) <= 0 {
 		return 0
 	}
-	switch reason {
+	switch withoutSweepNote(reason) {
 	case "undefended", "outnumbers their blockers", "blockers can't profit", "lethal, unblockable":
 	default:
 		return 0
@@ -69,7 +69,7 @@ func (p *Policy) hitForgone(st *state, atk *protocol.CardView) float64 {
 			continue
 		}
 		declared, declaredPower := declaredAgainst(st, o.ID, p.cfg.FocusNeedsValue)
-		_, reason := p.attackValueOf(st, atk, o, declared, declaredPower)
+		_, reason := p.attackValueOf(st, atk, o, defenderBlockers(st, o.ID), declared, declaredPower)
 		best = max(best, p.hitTriggerValue(st, atk, reason))
 	}
 	return best

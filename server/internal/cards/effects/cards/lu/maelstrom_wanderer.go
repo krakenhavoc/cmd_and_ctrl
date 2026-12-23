@@ -32,8 +32,9 @@ func init() {
 			effects.Cascade(),
 		},
 		Static: []game.StaticAbility{{
-			Label: "Creatures you control have haste.",
-			Layer: game.Layer6Ability,
+			Label:          "Creatures you control have haste.",
+			GrantsKeywords: []string{"haste"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller
 			},
