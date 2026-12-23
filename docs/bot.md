@@ -4853,6 +4853,17 @@ that is also a creature (Forest Dryad) below the bot's other lands: the
 counter is lost with the creature. `heuristic-landpickcreatures` turns
 it off; `BaselineConfig` leaves it off.
 
+With `Config.BeneficialSkipsHeldCounters` (`held_counter_pick.go`,
+#7536), a Beneficial pick that adds a counter the pick already has the
+effect of ranks that permanent below the bot's other legal ones, still
+above an opponent's: a second everything counter (one makes a land every
+land type and a creature every creature type), or a keyword counter on a
+creature that already has the keyword (ADR 0101). Before it the first
+land offered won the tie, and data54 saw 34 of 52 of Omo's land picks go
+to a land already marked, an Island reaching six counters beside unmarked
+lands. `heuristic-heldcounterblind` turns it off; `BaselineConfig` leaves
+it off.
+
 With `Config.PowerUnlockPicks` (`power_unlock.go`, #7380), a trigger of
 the bot's own that puts a +1/+1 counter on its pick and then checks for
 a creature with power N or greater declares N on its row

@@ -16707,3 +16707,26 @@ passes 2044 and this branch 2045; the pin passes 749. Only
 games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
+
+### A counter the pick already has (#7536)
+
+`Config.BeneficialSkipsHeldCounters` (`held_counter_pick.go`): a beneficial
+pick that adds an everything counter, or a keyword counter, ranks a
+permanent that already has what it grants below the bot's other ones. data54
+found it in all-heuristic arena games on develop `cb44bff1a`: 34 of 52 of
+Omo, Queen of Vesuva's land picks and 21 of 54 creature picks went to a
+permanent already marked, with an unmarked one on offer.
+`held_counter_pick_test.go` rebuilds 7585500's turn-10 pick (an Island with
+five counters first, an unmarked Forest second) and a flying counter beside
+a creature that already flies. Games ran with the `ta11c-*` cube decks built
+into the measuring binaries only, `GOMAXPROCS=1` (#7387).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-heldcounterblind`, both seatings, rotated, lockstep, three tables holding m3c-tricky-terrain (Omo): `m3c-tricky-terrain, mkc-deep-clue-sea, ta11c-03-rg, ta11c-04-wg`; `m3c-tricky-terrain, otc-quick-draw, ta11c-13-wrg, ta11c-19-urg`; `m3c-tricky-terrain, lcc-veloci-ramp-tor, blc-squirreled-away, ta11c-00-wu` | 7588500–7588515, 7588700–7588715, 7588800–7588815 | 96 | 48 / 96, 50.0% (40.2–59.8), Elo +0; pairs 5 / 5 / 38 split |
+| the decision itself: all-heuristic arena games on the first table, develop then the branch | 7586500–7586503 | 4 | Omo picks of a permanent already marked, with an unmarked one on offer: 24 → 0 |
+| against the pin on data54's deals of the first table, develop then the branch | 7580500–7580511 | 24 | 13 / 24 on both; 22 games the same winner, one flip each way |
+| curated `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | 25 / 48 on both, 52.1% (38.3–65.5), Elo +14; pairs 5 / 4 / 15; all 48 games the same winner on the same turn |
+
+The strength suite is 2054 / 2503 on develop `cb44bff1a` and on the branch (pin 752),
+no position changed.
