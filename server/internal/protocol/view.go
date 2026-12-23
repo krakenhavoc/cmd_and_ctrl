@@ -964,6 +964,11 @@ type PendingChoiceView struct {
 	// upkeep). A hint: a bot refuses a mill its library can't spare.
 	// Absent when none is declared.
 	AcceptMills int `json:"accept_mills,omitempty"`
+	// AcceptExilesHand says a "yes" exiles the chooser's whole hand
+	// before it draws AcceptDraws cards (#7530: Wheel of Potential,
+	// Herigast, Erupting Nullkite). A hint: a bot weighs the hand it
+	// gives up against the draw. Absent when none is declared.
+	AcceptExilesHand bool `json:"accept_exiles_hand,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -12744,6 +12749,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// #7175: a "you may mill" says how many it mills.
 		if c.Kind == game.PendingChoiceConfirm {
 			v.AcceptMills = c.AcceptMills
+			// #7530: a "you may exile your hand and draw" says so.
+			v.AcceptExilesHand = c.AcceptExilesHand
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

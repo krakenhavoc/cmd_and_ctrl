@@ -967,6 +967,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.exploreBinValue(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, "explore: bin only what we would not draw"
 		}
+		// #7530: Wheel of Potential's "exile your hand and draw N?"
+		// (hand_swap.go).
+		if v, why, ok := p.handSwapAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		// #6920: Rhystic Study's "draw a card?" (may_draw.go).
 		if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why

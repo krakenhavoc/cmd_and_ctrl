@@ -17572,3 +17572,26 @@ stayed); `edict_pick_test.go` rebuilds that board.
 
 The window is rare (5 Rootcast picks in data53's 96 games), so the head to
 head is noise; the change removes a clearly wrong pick.
+
+### A hand traded for a draw (#7530)
+
+`Config.PriceHandSwaps` (`hand_swap.go`): "you may exile your hand and draw
+N" is answered by the hand's cards against the draw. data54 found it in
+all-heuristic arena games on develop `cb44bff1a`: 16 of 16 Wheel of
+Potential prompts were a yes, 12 of them on a hand of four to six cards.
+`hand_swap_test.go` rebuilds 7585500's turn-3 prompt (six cards for three:
+keep) and 7585001's (none or one card: take it);
+`s82_gap_b59_wheel_hand_swap_test.go` resolves the real Wheel of Potential
+and pins the hint on its prompt and on the wire. Games ran with the
+`ta11c-*` cube decks built into the measuring binaries only, `GOMAXPROCS=1`
+(#7387).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-handswapblind`, both seatings, rotated, lockstep, three tables holding `ta11c-03-rg` (Wheel of Potential): `ta11c-00-wu, ta11c-01-ub, ta11c-02-br, ta11c-03-rg`; `m3c-tricky-terrain, mkc-deep-clue-sea, ta11c-03-rg, ta11c-04-wg`; `otc-quick-draw, lcc-explorers-of-the-deep, ta11c-03-rg, ta11c-13-wrg` | 7587000 + 100·table + 0…15 | 96 | 49 / 96, 51.0% (41.2–60.8), Elo +7; pairs 1 / 0 / 47 split |
+| the decision itself: all-heuristic arena games on the first two tables, develop then the branch | 7585000–7585003, 7585500–7585503 | 8 | a yes on a hand of four or more cards: 12 of 12 → 1 of 12 (Count on Luck, Malicious Affliction, Fabled Passage, Mind Stone for three); hands of 0 and 1 still take the draw |
+| against the pin on data54's deals of the first two tables, develop then the branch | 7580000–7580011, 7580500–7580511 | 48 | 26 / 48 → 32 / 48, 66.7% (52.5–78.3); 38 games the same winner, 8 of the 10 flips to today's bot |
+| curated `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | 25 / 48 on both, 52.1% (38.3–65.5), Elo +14; pairs 5 / 4 / 15; all 48 games the same winner on the same turn |
+
+The strength suite is 2054 / 2503 on develop `cb44bff1a` and on the branch (pin 752),
+no position changed.

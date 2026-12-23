@@ -5051,6 +5051,13 @@ type Config struct {
 	// flat own-permanent price and the other pick is priced as removed,
 	// whatever the powers.
 	PriceFightBullets bool
+	// PriceHandSwaps answers a "you may exile your hand and draw N"
+	// prompt (Wheel of Potential, Herigast, Erupting Nullkite) by
+	// weighing the hand it gives up against the draw (hand_swap.go,
+	// #7530). Off (the baseline and the arena's
+	// `heuristic-handswapblind`) the accept branch wins at its flat
+	// price, whatever the hand holds.
+	PriceHandSwaps bool
 	// CounterReadsYield adds, to what countering a spell is worth, what
 	// the declared rows (ADR 0241's `fires`, ADR 0243) of the permanent at
 	// stake will yield its controller: the bot's own engine a removal
@@ -6430,6 +6437,8 @@ func DefaultConfig() Config {
 		IdleUntapPayments: true,
 		// #7456: a modal fight bullet is priced by who survives.
 		PriceFightBullets: true,
+		// #7530: a hand is kept when it is worth more than the draw.
+		PriceHandSwaps: true,
 		// #7204: a counter saves an engine's yield, not its body alone.
 		CounterReadsYield: true,
 		// #7080: a Food is a life-gain event for what pays one off.
@@ -7200,6 +7209,7 @@ func BaselineConfig() Config {
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
 	c.PriceFightBullets = false
+	c.PriceHandSwaps = false
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false

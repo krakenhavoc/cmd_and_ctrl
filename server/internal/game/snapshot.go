@@ -2609,6 +2609,9 @@ type pendingChoiceSnapshot struct {
 	// AcceptMills is PendingChoice.AcceptMills (#7175).
 	AcceptMills  int    `json:"acceptMills,omitempty"`
 	DeclineLabel string `json:"declineLabel,omitempty"`
+
+	// AcceptExilesHand is PendingChoice.AcceptExilesHand (#7530).
+	AcceptExilesHand bool `json:"acceptExilesHand,omitempty"`
 	// Private is PendingChoice.private (ADR 0133, #4298): the prompt names a
 	// card in a hidden zone, so the wire strips its words from every viewer
 	// but the chooser. Carried since the opening-hand offer is keyed.
@@ -4392,6 +4395,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
 		AcceptMills:           c.AcceptMills,
+		AcceptExilesHand:      c.AcceptExilesHand,
 		Private:               c.private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,
@@ -5710,6 +5714,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
 		AcceptMills:           c.AcceptMills,
+		AcceptExilesHand:      c.AcceptExilesHand,
 		private:               c.Private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,

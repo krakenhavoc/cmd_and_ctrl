@@ -590,6 +590,12 @@ Tampering's "mill three cards?", Barrowgoyf's hit, Shard of Broken Glass. A bot
 declines one that would leave its library too short. The field is omitted when
 the prompt declares no mill.
 
+**Hand-exile hint (#7530):** a `confirm` pending choice may carry
+`accept_exiles_hand: true` when its "yes" exiles the chooser's whole hand and
+then draws `accept_draws` cards: Wheel of Potential's "exile your hand and draw
+N cards?", Herigast, Erupting Nullkite's cast trigger. A bot keeps a hand worth
+more than the draw. The field is omitted when the prompt declares no exile.
+
 **Decline-draws hint (#6764):** a `choose_cards` pending choice may carry
 `decline_draws: N` when choosing nothing draws N cards for the chooser: Hakbal
 of the Surging Soul's "you may put a land card from your hand onto the
