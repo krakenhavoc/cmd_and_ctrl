@@ -1218,6 +1218,13 @@ step.
 `BaselineConfig()` turns all three off; `heuristic-idlecostskept` seats today's
 heuristic without them.
 
+**A drain counted from the board is priced by the count** (#7584,
+`PriceCountedLifeLoss`). "Target opponent loses 1 life for each Spider you
+control" declared no amount, so 1 life was priced like a full drain. The clause
+now names the subtype (`life_loss_per_controlled`: Ishkanah `spider`, Bishop of
+the Bloodstained `vampire`) and the bot counts its permanents of it. Only the
+bot's own rows are counted. `BaselineConfig()` turns it off.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any
