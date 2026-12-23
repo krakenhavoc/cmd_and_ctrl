@@ -5457,6 +5457,14 @@ export interface PurposeView {
   // #6608: team_pump reaches only the creatures with at least this power
   // as it resolves (Goreclaw, Terror of Qal Sisma's attack trigger: 4).
   team_pump_min_power?: number;
+  // #7450: on a creature_attacks_alone row, what the creature attacking
+  // alone gets until end of turn (Squall, SeeD Mercenary's double strike).
+  lone_attacker_pump?: {
+    power?: number;
+    toughness?: number;
+    keywords?: string[];
+    cant_be_blocked?: boolean;
+  };
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;
@@ -5717,6 +5725,10 @@ export interface LegalTargetsView {
   // picked (The Abyss's destroy), so a bot gives up its least valuable.
   // Also on a cast-path clause view (#4314: Simulacrum).
   harmful?: boolean;
+  // #7449: on a pick_target for a reflexive trigger, the damage it deals
+  // its pick as the board stands (Foray of Orcs), so a bot sees whether
+  // the pick dies.
+  damage?: number;
   // #1559: the clause's rule over the chosen SET (CR 601.2c) — no two
   // picks may share a key ("that each have a different mana value",
   // "controlled by different players"). The picker greys a candidate
