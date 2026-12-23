@@ -3354,6 +3354,13 @@ const VariantFightBulletFlat = "fightbulletflat"
 // FightBulletFlatContestant is an arena name only.
 const FightBulletFlatContestant = string(tiers.Heuristic) + "-" + VariantFightBulletFlat
 
+// VariantSpecialOverRamp is today's heuristic pricing a suspend, foretell or plot at its flat value over a mana source cast the mana can't pay beside it, Watcher of Hours suspended over Arcane Signet, as before judged46
+// (Config.SpecialYieldsToRamp false), seated as `heuristic-specialoverramp`.
+const VariantSpecialOverRamp = "specialoverramp"
+
+// SpecialOverRampContestant is an arena name only.
+const SpecialOverRampContestant = string(tiers.Heuristic) + "-" + VariantSpecialOverRamp
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5493,6 +5500,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPayUntapped}, nil
 	case FightBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
+	case SpecialOverRampContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpecialOverRamp}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6502,6 +6511,8 @@ func knownVariant(v string) bool {
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
 	case VariantCounterBulletFlat, VariantPayUntapped:
+		return true
+	case VariantSpecialOverRamp:
 		return true
 	case VariantCountPickFlat:
 		return true
@@ -9135,6 +9146,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceFightBullets = false
+		opt.Heuristic = &h
+	case VariantSpecialOverRamp:
+		h := heuristic.DefaultConfig()
+		h.SpecialYieldsToRamp = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

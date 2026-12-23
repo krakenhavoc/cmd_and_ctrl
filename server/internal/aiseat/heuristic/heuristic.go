@@ -4980,6 +4980,13 @@ type Config struct {
 	// `heuristic-lowlifepickblind`) the pick reads the target's body
 	// alone.
 	LowLifePicks bool
+	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
+	// foretell, plot) just below a mana source cast on offer that the
+	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
+	// Off (the baseline and the arena's `heuristic-specialoverramp`) the
+	// action keeps its flat SpecialActionValue, and Watcher of Hours was
+	// suspended on turn 2 over Arcane Signet with two lands.
+	SpecialYieldsToRamp bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6235,6 +6242,8 @@ func DefaultConfig() Config {
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
+		// judged46: a suspend waits for the mana rock it can't be paid beside.
+		SpecialYieldsToRamp: true,
 	}
 }
 
@@ -6965,6 +6974,7 @@ func BaselineConfig() Config {
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
+	c.SpecialYieldsToRamp = false
 	return c
 }
 
@@ -7684,6 +7694,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			v, reason = pv.value, pv.reason
 		} else {
 			v, reason = p.valueOf(st, moves[i])
+		}
+		// judged46 (special_yield.go): a special action waits for the
+		// mana source it can't be paid beside.
+		if y, why, ok := p.specialYield(st, moves, i, v, threshold); ok {
+			v, reason = y, reason+why
 		}
 		if d, ok := ahead[i]; ok {
 			v += d
