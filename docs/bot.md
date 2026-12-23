@@ -3297,7 +3297,15 @@ losses (Forest and Llanowar Elves; a lone Swamp). Off is the arena's
 `heuristic-shiptwolands`) ships a hand at the land floor with no rock,
 dork or land search its lands can cast on the free mulligan; see
 [bot-testing.md](bot-testing.md#openings-and-mulligans-round-11-6702)
-for why it stays off.
+for why it stays off. `KeepCountsFastMana` (#7479, on;
+`mulligan_fast_mana.go`) counts, once the mulligan costs a card, one
+land that makes mana, a rock of mana value one or less that nets two
+(Sol Ring) and a second mana source those two cast by turn two as two
+lands: that hand has four mana on turn two without a land drop. Seeds
+7557000, 7560000 and 7556009 shipped Forest, Sol Ring and Arcane Signet
+when keeping was still seven cards, and kept six or five. The free
+mulligan is unchanged, and so are Sol Ring with no second source and a
+lone Llanowar Elves. Off is the arena's `heuristic-shipfastmana`.
 
 ### Which cards a keep puts on the bottom (#3615)
 

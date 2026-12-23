@@ -16556,3 +16556,25 @@ offers the answers the other way round, and
 The suite is 1982 of 2404 on both (pin 732). The games cannot tell the
 fix from noise. It is kept because it removes a clearly wrong decision
 with no regression.
+
+### One land, Sol Ring and a second rock shipped (#7479)
+
+`Config.KeepCountsFastMana` (`mulligan_fast_mana.go`) counts Sol Ring as a
+second land beside a second mana source once the mulligan costs a card
+([bot.md](bot.md#the-mulligan-checks-for-something-to-cast-2693)). Off, as the arena's
+`heuristic-shipfastmana`, three hands were shipped after the free
+mulligan, where keeping was still seven cards.
+`TestMulliganKeepsOneLandSolRingAndASecondRockAtSix` is those three hands
+at seven and at six, with the switch on and off; the free mulligan, Sol
+Ring with no second source, and judged-d9da91c1-6-s2's Forest and
+Llanowar Elves are its guards.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| the audit games replayed with the switch on | 7557000, 7560000 (precon), 7556009 | 3 | each keeps its seven and casts two spells on its first turn (7557000, 7560000) or from its second (7556009), where with the switch off they kept five, six and five; all three seats still lose |
+| head to head against `heuristic-shipfastmana`, lcc and mkc precon tables, both seatings, rotated | 7572100–7572111, 7572200–7572211 | 48 | 24 / 24, 50.0% (36.4–63.6); pairs 0 / 0 / 24 split (no window came up, so the games were the same) |
+| `boteval strength --seeds 8` (curated) against the pin, develop then the branch with both bot28 switches | 7570000–7570007 | 48 | identical: 31 / 17, 64.6% (50.4–76.6), Elo +104; pairs 8 / 1 / 15; all 48 games the same winner in the same number of turns |
+
+The suite is 1982 of 2404 on both (pin 732). The games cannot tell the
+fix from noise. It is kept because it removes a clearly wrong decision
+with no regression.
