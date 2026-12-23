@@ -4836,6 +4836,14 @@ type Config struct {
 	// priced below no pick (mv_animate.go, judged32). Off (the baseline and
 	// the arena's `heuristic-mvanimateflat`) it is priced as removal.
 	PriceManaValueAnimate bool
+	// ManaValueAnimateSparesOwn extends PriceManaValueAnimate to the bot's
+	// own pick: its noncreature artifact of mana value 0 dies as a 0/0
+	// too, so the pick is priced as that permanent lost, below no pick
+	// (mv_animate_own.go, #7583, judged50: Karn's +1 killed the bot's own
+	// Treasure). Off (the baseline and
+	// `heuristic-without:ManaValueAnimateSparesOwn`) an own pick keeps the
+	// ordinary price.
+	ManaValueAnimateSparesOwn bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -6296,6 +6304,8 @@ func DefaultConfig() Config {
 		PriceBecomeCopyPicks: true,
 		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
 		PriceManaValueAnimate: true,
+		// #7583: Karn's +1 spares the bot's own mana value 0 artifact.
+		ManaValueAnimateSparesOwn: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
 		PutSeesZeroBody: true,
 		// judged33: removal before an equip gives its target shroud.
@@ -7077,6 +7087,7 @@ func BaselineConfig() Config {
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
 	c.PriceManaValueAnimate = false
+	c.ManaValueAnimateSparesOwn = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
