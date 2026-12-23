@@ -136,3 +136,20 @@ func TestRaceKeepsAReserveTheCrackBackMayNeed(t *testing.T) {
 		t.Fatalf("declared %v (%s); want the Bird alone, the reserve kept", got, why)
 	}
 }
+
+// TestRaceSpendsNoReserveIntoAnAttackCountTrigger is the window with an
+// Aurelia, the Law Above row at seat 2 ("whenever a player attacks with
+// three or more creatures, you draw a card"). The all-in would be the
+// third attacker that sets it off, and attackPunisherGate would keep
+// Bolg home after Rendmaw, so the race would go out half declared. Such
+// a swing is never the one the switch prefers: the Bird races alone, as
+// with the switch off.
+func TestRaceSpendsNoReserveIntoAnAttackCountTrigger(t *testing.T) {
+	v, moves := rendmawBoard(t, 6)
+	v.Battlefield.Cards = append(append([]protocol.CardView(nil), v.Battlefield.Cards...), aurelia(cardID(35), 2))
+	v.Battlefield.Count = len(v.Battlefield.Cards)
+	got, why := declareRace(t, v, moves, nil)
+	if len(got) != 1 || got[0] != cardID(1) {
+		t.Fatalf("declared %v (%s); want the Bird's race alone", got, why)
+	}
+}
