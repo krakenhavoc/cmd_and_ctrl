@@ -2787,6 +2787,19 @@ type Config struct {
 	// #7532). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-copypaysblind`.
 	CopyPaymentReadsTargets bool
+	// WardCostReadsRow reads a ward's cost from its "Ward {N}" row when the
+	// view's Abilities list carries the bare "ward" keyword, which it
+	// does in a game (ward_targets.go, #7534). Off, the bare keyword
+	// reads as a ward with no cost, so every ward counts as payable, as
+	// before. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-wardkeywordonly`.
+	WardCostReadsRow bool
+	// SuspectSkipsSuspected prices a suspect pick (Nelly Borca) at an
+	// opposing creature that is already suspected at nothing: it can't
+	// become suspected again (CR 701.60d) (ward_targets.go, #7534). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-resuspects`.
+	SuspectSkipsSuspected bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5414,6 +5427,10 @@ func DefaultConfig() Config {
 		FoodReadsThreat: true,
 		// #7532: no copy payment with nothing worth copying.
 		CopyPaymentReadsTargets: true,
+		// #7534: a ward's cost from its row, not the bare keyword.
+		WardCostReadsRow: true,
+		// #7534: no suspect at a creature already suspected.
+		SuspectSkipsSuspected: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6623,6 +6640,8 @@ func BaselineConfig() Config {
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.CopyPaymentReadsTargets = false
+	c.WardCostReadsRow = false
+	c.SuspectSkipsSuspected = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
@@ -7034,6 +7053,8 @@ type state struct {
 	menaceBlocks bool
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
+	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
+	wardReadsRow bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -7259,6 +7280,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		protectionEvades: p.cfg.ProtectionEvasion,
 		// #7270 (opponent_cards.go).
 		castsTheirCards: p.cfg.CastSeesOpponentCards,
+		wardReadsRow:    p.cfg.WardCostReadsRow,
 	}
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)

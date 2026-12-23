@@ -268,6 +268,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-drawpickharm":            {Tier: tiers.Heuristic, Variant: botarena.VariantDrawPickHarm},
 		"heuristic-foodlifenow":             {Tier: tiers.Heuristic, Variant: botarena.VariantFoodLifeNow},
 		"heuristic-copypaysblind":           {Tier: tiers.Heuristic, Variant: botarena.VariantCopyPaysBlind},
+		"heuristic-wardkeywordonly":         {Tier: tiers.Heuristic, Variant: botarena.VariantWardKeywordOnly},
+		"heuristic-resuspects":              {Tier: tiers.Heuristic, Variant: botarena.VariantResuspects},
 		"heuristic-stealsdoomed":            {Tier: tiers.Heuristic, Variant: botarena.VariantStealsDoomed},
 		"heuristic-owncastlifefree":         {Tier: tiers.Heuristic, Variant: botarena.VariantOwnCastLifeFree},
 		"heuristic-preconrowsflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantPreconRowsFlat},
