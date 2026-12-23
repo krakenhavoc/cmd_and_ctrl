@@ -2406,6 +2406,28 @@ on the stack, which still matches on its own.
 (internal/legal) fails without the change, and `TestAnswersNowByKind`'s
 "your attacker, unblocked" case drops `prevent`. Server-side only.
 
+### Amendment of 2026-12-23 (#7373): a redirect matches your own trigger only when it has a target
+
+**Problem.** #6523's clause matched any move aimed at the viewer's own
+trigger on top of the stack. That is right for a copy (Strionic Resonator)
+or a counter, but Deflecting Swat's only target slot declares `Redirects`
+(#6764): it changes the targets of what it picks (CR 115.7), and a trigger
+with no targets (Impact Tremors, Ragavan's Treasure, Psychosis Crawler)
+resolves the same after it. passaudit13 counted 78 idle own-stack stops
+held only by Deflecting Swat in 108 games; the heuristic never cast it
+there.
+
+**The rule.** A move aimed at the viewer's own top trigger through a slot
+that declares `Redirects` and not `Copies` (`slotOnlyRedirects`) matches
+only when the trigger has a target (`ownTopHasTargets`). Misdirection,
+Divert, Redirect Lightning, Meddle, Imp's Mischief, Ricochet Trap and Bolt
+Bend declare the same slot. Copies, counters, and the source, Stella Lee
+and copying-trigger clauses are unchanged.
+
+**Tests.** `TestAnswersNowARedirectAtYourUntargetedTriggerKeepsTheVerdict`
+(internal/legal) fails without the change;
+`TestAnswersNowARedirectAtYourTargetedTriggerAnswersIt` passes on both.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`

@@ -227,6 +227,9 @@ type answerWindow struct {
 	// CopiesOwnAbilities (#6999: Ulalek, Fused Atrocity): an activation
 	// made in response is copied by it.
 	ownTopCopiesAbilities bool
+	// ownTopHasTargets is set when that trigger has a target (#7373): a
+	// move that only redirects it (Deflecting Swat) changes it only then.
+	ownTopHasTargets bool
 	// ownBelow holds every other item on the stack the seat controls
 	// while its own trigger is on top (#6999): a move that copies one
 	// (Stella Lee) is lost once the trigger resolves and the own-stack
@@ -318,6 +321,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		return
 	}
 	top := g.StackMeta[w.ownTopTrigger]
+	w.ownTopHasTargets = len(top.Targets) > 0
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -441,7 +445,9 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 // answers:
 //
 //   - one of its targets is the trigger itself (Strionic Resonator or
-//     Lithoform Engine copying it, a Stifle of your own, #6523);
+//     Lithoform Engine copying it, a Stifle of your own, #6523), unless
+//     that target slot only redirects (Deflecting Swat, Misdirection)
+//     and the trigger has no targets to move (#7373, CR 115.7);
 //   - one of its targets is the trigger's source, when the trigger
 //     sacrifices that source (Otawara's channel bouncing your own Mystic
 //     Remora in response to its cumulative upkeep; #7052 narrowed it to
@@ -468,6 +474,12 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 		if r.Kind != game.TargetCard {
 			continue
 		}
+		if r.ID == w.ownTopTrigger && slotOnlyRedirects(purposes, r.Slot) && !w.ownTopHasTargets {
+			// #7373: choosing new targets for an ability with none
+			// changes nothing (CR 115.7), so Deflecting Swat aimed at
+			// your own Impact Tremors trigger is no answer to it.
+			continue
+		}
 		if r.ID == w.ownTopTrigger || (w.ownTopSource != uuid.Nil && r.ID == w.ownTopSource) {
 			return &yes
 		}
@@ -476,6 +488,18 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 		}
 	}
 	return v
+}
+
+// slotOnlyRedirects reports whether target slot `slot` is declared to
+// change its pick's targets (TargetPurpose.Redirects) and not also to
+// copy it (#7373).
+func slotOnlyRedirects(purposes *game.TargetPurposes, slot int) bool {
+	for _, t := range purposes.List() {
+		if t.Slot == slot && t.Redirects && !t.Copies {
+			return true
+		}
+	}
+	return false
 }
 
 // slotCopies reports whether target slot `slot` is declared to copy its
