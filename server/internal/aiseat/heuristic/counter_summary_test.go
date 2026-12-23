@@ -38,3 +38,21 @@ func TestCounterSummaryWording(t *testing.T) {
 		}
 	}
 }
+
+// TestCounterEachOfWording is Config.CounterPickReadsEachOf (#7431): the
+// "each of up to N target creatures" form is read, and a removal or a
+// -1/-1 counter in the same form is not.
+func TestCounterEachOfWording(t *testing.T) {
+	for text, want := range map[string]bool{
+		"rishkar, peema renegade — put a +1/+1 counter on each of up to two target creatures":      true,
+		"foo — put a +1/+1 counter on each of up to two other target creatures you control":        true,
+		"foo — put two +1/+1 counters on each of up to three target creatures":                     true,
+		"foo — put a -1/-1 counter on each of up to two target creatures":                          false,
+		"foo — remove a +1/+1 counter from each of up to two target creatures":                     false,
+		"foo — put a +1/+1 counter on target creature, then each of up to two target creatures fl": false,
+	} {
+		if got := counterPickEachWording.MatchString(text); got != want {
+			t.Errorf("%q: got %v, want %v", text, got, want)
+		}
+	}
+}
