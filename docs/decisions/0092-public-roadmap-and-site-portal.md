@@ -60,6 +60,11 @@ link into the catalogue, and the catalogue then shows the art as it does today. 
 sees plain text. *(Amended 2026-10-13, S70 #2985: the catalogue is public again, and every viewer's card names
 link into it. See [ADR 0042](0042-card-catalog-page.md)'s amendment.)*
 
+*(Amended 2026-12-23, S70 #2985, owner decision: the front page shows one screenshot of a real table,
+card art and artist credits included. It is a picture of the product, a static file in the client
+bundle, retaken with `tests-e2e/front-shot`. The other front-door pages still carry no card art, and
+the roadmap still publishes names and caveats only.)*
+
 The comments that still called the catalogue public are corrected in this ADR's first PR:
 `Catalog.svelte`, `Login.svelte`, `catalog/http.go`, `catalog/catalog.go`, and the endpoint list in
 AGENTS.md §5.

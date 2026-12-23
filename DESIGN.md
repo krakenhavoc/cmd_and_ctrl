@@ -434,9 +434,9 @@ menu away. Nothing animates for its own sake.
 **The front door may go further.** The front page (`#/`), the gate page
 (`#/request-access`), Roadmap, About and Guide address visitors who have not
 sat down yet. They may use the display face at hero size, more space
-and a wider measure for the pitch. The front page has one picture: the brand
-mark drawn as a table, four seats round a diamond, in the seat colours
-(`FrontPage.svelte`). It is built from tokens, so it follows the skin. They still use the same tokens, the same
+and a wider measure for the pitch. The front page has one picture: a
+screenshot of a real table (`FrontPage.svelte`), wide enough to read. Retake it
+whenever the board's look changes (`tests-e2e/front-shot`). They still use the same tokens, the same
 `.btn` and `.card` primitives, sentence case, and the same accessibility floor.
 They are not a separate brand.
 
@@ -444,7 +444,9 @@ They are not a separate brand.
 Scryfall, and only where cards are the subject: the table, Decks, and the
 Catalog (public by rule, since card data is never gated, [PLAN.md](PLAN.md) §3
 and [ADR 0042](docs/decisions/0042-card-catalog-page.md)'s amendment). **The
-front-door pages carry no card art**; the Roadmap publishes card names and
+front-door pages carry no card art but the front page's screenshot of a table**
+(owner decision, 2026-12-23), which shows the board as it is, artist credits
+included; the Roadmap publishes card names and
 caveats only, never art or oracle text
 ([ADR 0092](docs/decisions/0092-public-roadmap-and-site-portal.md) decision 1,
 held by a test). Where an art crop is the main view of a card, print the artist
@@ -498,7 +500,8 @@ Don't:
 - Use a game-signal colour for decoration, or the accent to mean "your turn".
 - Open a centred modal for something the game asks during play.
 - Add a phone-width table layout, a phone layout for an app screen, or a new page breakpoint.
-- Put card art on the front-door pages, or anything from Scryfall behind a
+- Put card art on the front-door pages, beyond the front page's table
+  screenshot, or anything from Scryfall behind a
   sign-in.
 - Use emoji, gradients or glows on controls, glass panels, decorative stripes
   and shapes, or mana colours as ornament.
