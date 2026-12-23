@@ -152,8 +152,28 @@ func (p *Policy) spareReserveOnce(st *state, memo **bool) bool {
 }
 
 // spareSure reports whether a two-turn race's swing, with the reserve
-// spare, has a next-turn kill no single removal stops: the case where a
-// free kill in it (givesFreeKill) still buys something.
-func (p *Policy) spareSure(st *state, def *SeatEval, e raceEval, memo **bool) bool {
-	return e.now < def.Life && p.spareReserveOnce(st, memo) && !st.fragileNext(def, e)
+// spare, has a next-turn kill no single removal stops and sets off no
+// attack-count trigger: the case where a free kill in it (givesFreeKill)
+// still buys something.
+func (p *Policy) spareSure(st *state, def *SeatEval, committed, swing []*protocol.CardView, e raceEval, memo **bool) bool {
+	return e.now < def.Life && p.spareReserveOnce(st, memo) && !st.fragileNext(def, e) && !p.swingPunished(st, committed, swing)
+}
+
+// swingPunished reports whether declaring the rest of swing brings the
+// bot's attackers to the threshold of an opponent's attack-count trigger
+// (attack_punisher.go, Aurelia, the Law Above): attackPunisherGate would
+// keep the attacker that does home, and the race would go out half
+// declared. Such a swing is counted fragile, so the switch never prefers
+// it; the ranking falls back to the free kills and the damage now.
+func (p *Policy) swingPunished(st *state, committed, swing []*protocol.CardView) bool {
+	if !p.cfg.AttackPunishers {
+		return false
+	}
+	have := st.myAttackers()
+	for n := have + 1; n <= have+len(swing)-len(committed); n++ {
+		if gifts, _ := st.attackPunishGifts(n); len(gifts) > 0 {
+			return true
+		}
+	}
+	return false
 }

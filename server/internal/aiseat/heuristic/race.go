@@ -264,7 +264,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		// can't stop is not refused while the reserve is spare
 		// (race_spare_reserve.go); the free kills still rank it.
 		if p.cfg.RaceRefusesFreeKills && e.now < def.Life && p.givesFreeKill(st, def, committed, swing, blockers, e) &&
-			!(soonest && p.spareSure(st, def, e, &spare)) {
+			!(soonest && p.spareSure(st, def, committed, swing, e, &spare)) {
 			continue
 		}
 		plan := &racePlan{
@@ -285,7 +285,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		}
 		// #7413: a next-turn kill one removal can't stop, while the
 		// reserve is spare (race_spare_reserve.go).
-		if turns == 2 && p.spareReserveOnce(st, &spare) && st.fragileNext(def, e) {
+		if turns == 2 && p.spareReserveOnce(st, &spare) && (st.fragileNext(def, e) || p.swingPunished(st, committed, swing)) {
 			key.fragile = 1
 		}
 		plan.key = key
