@@ -2267,6 +2267,41 @@ already declared. Every other `combat_grant` row is unchanged.
 and `TestAnswersNowBidentOfThassaAtAnOpponentsBeginningOfCombat`
 (internal/legal) fail without the change. Server-side only.
 
+### Amendment of 2026-12-23 (#7357, #7375): items that do your things no harm
+
+**Problem.** Q4 (a) matched every saving kind for any opponent's item that
+targets a permanent you control, and for any untargeted instant or
+sorcery not declared exactly `value`. A sacrifice outlet, indestructible,
+a pump or a damage shield does nothing against a goad or a tap, or
+against an opponent's Flawless Maneuver. pass16 counted 14 idle stops of
+the first kind in 48 games, and passaudit13 11 of the second in 108.
+
+**The rules (owner decisions, 2026-12-23).**
+
+- *#7357.* An opponent's item that targets your permanent matches no saving
+  kind when all it does is goad it, tap it, put stun counters on it, stop
+  it attacking or blocking, remove it from combat, or put a flood counter
+  on a land. A "Sacrifice this creature: …" row of that permanent waits
+  too. `legal.harmlessToItsTarget` reads the Oracle text #7334 reads.
+  Every clause must be one it knows; otherwise the stop stays. So it stays
+  for a modal spell, a copy, a granted or hidden ability, an Aura
+  (Pacifism) and a card with no text installed.
+- *#7375.* An opponent's untargeted instant or sorcery whose chosen modes
+  declare only `protect`, `survive`, `pump`, `combat_grant` and `value`
+  can't reach you. `prevent` is left out (Comeuppance deals damage back).
+  An undeclared spell, and a declared sweep that reaches you, still match.
+
+**Given up.** Hexproof or protection in response would counter a goad or a
+tap (CR 608.2b), and a creature about to be tapped can be sacrificed for
+value first. A pinned step still stops there. In declare attackers any
+opponent's item still restores the saving rows (#7229).
+
+**Tests.** `TestTargetOnYourPermanentReadsWhatTheItemDoes`,
+`TestTargetOnYourPermanentReadsEveryLineOfASpell`,
+`TestSelfSacrificeIgnoresAHarmlessTarget` and
+`TestAnswersNowOpponentSavesItsOwnThings` (internal/legal). Server-side
+only. The audits were not replayed.
+
 ### Amendment of 2026-12-22 (#7300): a creature that sacrifices itself waits for a block
 
 **Problem.** ADR 0142's owner answer 4 matched a "Sacrifice this

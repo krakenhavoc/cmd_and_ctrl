@@ -1,0 +1,111 @@
+package legal_test
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+)
+
+const oidTOP = "7357a000-0000-4000-8000-000000000001"
+
+func targetCard(id uuid.UUID) game.TargetRef {
+	return game.TargetRef{Kind: game.TargetCard, ID: id}
+}
+
+// TestTargetOnYourPermanentReadsWhatTheItemDoes is #7357 (the owner's
+// decision of 2026-12-23): an opponent's item that targets a permanent of
+// yours and does it no harm a response could save it from matches no
+// saving kind. What the engine cannot read keeps them all.
+func TestTargetOnYourPermanentReadsWhatTheItemDoes(t *testing.T) {
+	for _, c := range []struct {
+		name, text, label string
+		harmless          bool
+	}{
+		{"goad", "{3}, {T}: Goad target creature.", "goad target creature", true},
+		{"tap", "Sacrifice an Eldrazi Scion: Tap target creature.", "tap target creature", true},
+		{"tap and stun", "Whenever Fear of Sleep Paralysis or another enchantment you control enters, tap up to one target creature and put a stun counter on it.", "tap and stun", true},
+		{"tap, and it stays tapped", "When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step.", "tap", true},
+		{"can't attack or block", "{C}, {T}: Target creature can’t attack or block this turn.", "can't attack or block", true},
+		{"out of combat", "{4}, {T}: Remove target attacking or blocking creature from combat.", "remove", true},
+		{"a flood counter", "Whenever Xolatoyac enters or attacks, put a flood counter on target land. That land is an Island in addition to its other types for as long as it has a flood counter on it.", "flood", true},
+		{"a comma in the source's name", "Whenever Puppet Master, String Puller attacks, goad target creature. It can't block this turn.", "goad", true},
+		{"a reminder text that talks of damage", "{T}: Goad target creature. (It attacks and deals damage.)", "goad", true},
+
+		{"destroy", "{T}: Destroy target creature.", "destroy target creature", false},
+		{"tap, then damage", "{T}: Tap target creature. It deals 3 damage to itself.", "tap", false},
+		{"tap, then an unknown clause", "{T}: Tap target creature. Its controller juggles.", "tap", false},
+		{"a second target that is harmed", "{T}: Goad target creature, then exile target artifact.", "goad", false},
+		{"a trigger that also sacrifices", "When this creature enters, each opponent sacrifices a creature, tap target creature.", "tap", false},
+		{"a trigger whose first target is read past", "Whenever you cast a spell, put a -1/-1 counter on target creature, then draw a card.", "counter", false},
+		{"two abilities, one that harms", "{1}: Tap target creature.\n{2}: Destroy target creature.", "", false},
+		{"two abilities, the label picks the goad", "{1}: Goad target creature.\n{2}: Destroy target artifact.", "Source — goad target creature", true},
+		{"any target", "{T}: Goad any target.", "goad", false},
+		{"no text", "", "goad target creature", false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			withOracleTexts(t, map[string]string{oidTOP: c.text})
+			b := newKindBoard(t, 1, false)
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			src := creature("Source", "{2}", 2, 2)
+			src.OracleID = oidTOP
+			id := battlefieldCard(b.g, b.active, src)
+			pushAbilityAW(b.g, b.active, id, game.StackItemTriggered, c.label, nil, targetCard(b.bear))
+			givePriority(b.g, b.seat)
+			want := saving
+			if c.harmless {
+				want = 0
+			}
+			b.check(t, want)
+		})
+	}
+}
+
+// A spell does everything its text says, so every line is read.
+func TestTargetOnYourPermanentReadsEveryLineOfASpell(t *testing.T) {
+	for _, c := range []struct {
+		name, text string
+		modes      []int
+		want       game.Answers
+	}{
+		{"tap and draw", "Tap target creature.\nDraw a card.", nil, onSpell},
+		{"a keyword line", "Up to two target creatures can't block this turn.\nFlashback {3}{R}", nil, onSpell},
+		{"a wipe on another line", "Tap target creature.\nDestroy all other creatures.", nil, saving | onSpell},
+		{"a modal spell", "Choose one —\n• Tap target creature.\n• Destroy target creature.", []int{0}, saving | onSpell},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			withOracleTexts(t, map[string]string{oidTOP: c.text})
+			b := newKindBoard(t, 1, false)
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			id := pushSpellAW(b.g, b.active, game.Card{Name: "Toy Spell", TypeLine: "Instant", ManaCost: "{R}", OracleID: oidTOP}, targetCard(b.bear))
+			b.g.WithWriteLock(func() { b.g.StackMeta[id].Modes = c.modes })
+			givePriority(b.g, b.seat)
+			b.check(t, c.want)
+		})
+	}
+}
+
+// A goaded creature's own "Sacrifice this creature: …" row waits too, and
+// removal in the same place still matches it.
+func TestSelfSacrificeIgnoresAHarmlessTarget(t *testing.T) {
+	rc := game.Card{Name: "Ranger-Captain of Eos", TypeLine: "Creature — Human Soldier Ranger", OracleID: oracleRangerCaptainAW, ManaCost: "{1}{W}{W}", Power: 3, Toughness: 3}
+	for text, want := range map[string]bool{
+		"{T}: Goad target creature.":    false,
+		"{T}: Destroy target creature.": true,
+	} {
+		t.Run(text, func(t *testing.T) {
+			withOracleTexts(t, map[string]string{oidTOP: text})
+			b := newKindBoard(t, 1, false)
+			captain := battlefieldCard(b.g, b.seat, rc)
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			src := creature("Source", "{2}", 2, 2)
+			src.OracleID = oidTOP
+			id := battlefieldCard(b.g, b.active, src)
+			pushAbilityAW(b.g, b.active, id, game.StackItemTriggered, "Source", nil, targetCard(captain))
+			givePriority(b.g, b.seat)
+			wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), "Ranger-Captain", captain, legal.KindActivate, verdict(want))
+		})
+	}
+}

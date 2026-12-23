@@ -3,6 +3,7 @@ package legal
 import (
 	"reflect"
 	"strings"
+	"sync"
 
 	"github.com/google/uuid"
 
@@ -50,9 +51,10 @@ import (
 //   - protect, survive, pump, prevent, sac_outlet (savingAnswers): an
 //     opponent's item on the stack that threatens you or yours, or a
 //     combat that involves you. The threat is per kind (Q4): an item
-//     that targets a permanent you control, an instant or sorcery spell
-//     with no target that its declaration does not say misses you
-//     (CR 115.10), or an ability that declares a sweep reaching you or an
+//     that targets a permanent you control and does more to it than a
+//     goad, a tap or "can't attack or block" (#7357,
+//     harmlessToItsTarget), an instant or sorcery spell with no target
+//     that its declaration does not say misses you (CR 115.10), or an ability that declares a sweep reaching you or an
 //     edict (abilityReaches) threatens every one of them; an item that
 //     targets you only protect, prevent and sac_outlet; an item that
 //     targets a spell or ability you control only protect. A permanent
@@ -625,6 +627,9 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 			targets = e.item.Targets
 		}
 		targeted := false
+		// harmless is read once, and only for an item that targets a
+		// permanent the seat controls (#7357, target_on_permanent.go).
+		harmless := sync.OnceValue(func() bool { return harmlessToItsTarget(g, e) })
 		for _, r := range targets {
 			switch r.Kind {
 			case game.TargetPlayer:
@@ -634,11 +639,15 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				}
 			case game.TargetCard:
 				targeted = true
+				c := battlefieldCardByID(g, r.ID)
+				if c != nil && c.Controller == seat && harmless() {
+					continue
+				}
 				if w.targetedByOpp == nil {
 					w.targetedByOpp = map[uuid.UUID]bool{}
 				}
 				w.targetedByOpp[r.ID] = true
-				if c := battlefieldCardByID(g, r.ID); c != nil {
+				if c != nil {
 					if c.Controller == seat {
 						w.matched |= savingAnswers
 						if c.IsCreature() {
@@ -688,7 +697,8 @@ func inAGraveyard(g *game.Game, id uuid.UUID) bool {
 // untargetedSpellReaches reports whether an opponent's spell with no
 // target could reach what `seat` has (CR 115.10). An instant or sorcery
 // could be a wipe, an edict or a steal, unless its declaration says it
-// is not: exactly `value` for the modes it chose, or a sweep whose class
+// is not: only `value` and kinds that help its own controller's things
+// (ownSideAnswers, #7375) for the modes it chose, or a sweep whose class
 // holds nothing the seat controls. One that declares nothing reaches
 // (#3555). A permanent spell does nothing while it is on the stack.
 func untargetedSpellReaches(g *game.Game, seat uuid.UUID, e stackEntry) bool {
@@ -710,8 +720,16 @@ func untargetedSpellReaches(g *game.Game, seat uuid.UUID, e stackEntry) bool {
 	if !p.Sweep.IsZero() {
 		return sweepReaches(g, seat, p.Sweep.Matches)
 	}
-	return true
+	return answers == 0 || answers&^ownSideAnswers != 0
 }
+
+// ownSideAnswers are the kinds an untargeted spell can declare without
+// reaching another player's things (#7375, the owner's decision of
+// 2026-12-23): Flawless Maneuver, Heroic Intervention and Akroma's Will
+// save or strengthen their caster's own permanents. `prevent` is left
+// out: Comeuppance deals the damage it prevents back.
+const ownSideAnswers = game.AnswerProtect | game.AnswerSurvive |
+	game.AnswerPump | game.AnswerCombatGrant | game.AnswerValue
 
 // readCombat reads what a combat that involves `seat` lets each kind
 // answer, by step. Beginning of combat has no case: no combat exists
