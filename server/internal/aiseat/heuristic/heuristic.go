@@ -705,6 +705,13 @@ type Config struct {
 	// (returned_card.go, #6699). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noreturnedcards`.
 	PriceReturnedCards bool
+	// SelfExilePickSkipsSource prices the source of the bot's own trigger
+	// at nothing as its pick when the trigger exiles that source from the
+	// graveyard before it returns the pick: Greenwarden of Murasa's dies
+	// trigger aimed at itself returns nothing (self_exile_pick.go, #7577).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SelfExilePickSkipsSource`.
+	SelfExilePickSkipsSource bool
 	// PriceCommanderClock prices an opposing commander's removal, and what
 	// shields it, by the hits it needs to kill the bot by commander damage
 	// (commander_clock.go, #6719). On in DefaultConfig; off in BaselineConfig
@@ -5887,6 +5894,8 @@ func DefaultConfig() Config {
 		ManifestKeepsCreature: true,
 		// #6699: a graveyard return is priced by what the card does.
 		PriceReturnedCards: true,
+		// #7577: a self-exiling trigger is not aimed at its own source.
+		SelfExilePickSkipsSource: true,
 		// #6719: a commander two or three hits from killing the bot is priced
 		// nearer its full value.
 		PriceCommanderClock: true,
@@ -6945,6 +6954,7 @@ func BaselineConfig() Config {
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false
+	c.SelfExilePickSkipsSource = false
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
 	c.PriceCopiedLand = false

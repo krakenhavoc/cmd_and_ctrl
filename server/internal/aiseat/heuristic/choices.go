@@ -388,6 +388,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #7577: a trigger that exiles its own source before it returns
+		// the pick gets nothing back for the source (self_exile_pick.go).
+		if v, ok := p.selfExilePickValue(st, ch, targets); ok {
+			return v, "pick target: not the card the trigger exiles"
+		}
 		// #7099: a copy's new target, by what the copied spell does to
 		// it (copy_retarget.go).
 		if v, ok := p.copyRetargetValue(st, ch, targets); ok {
