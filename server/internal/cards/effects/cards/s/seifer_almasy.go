@@ -34,7 +34,7 @@ func init() {
 		Name:         "Seifer Almasy",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
+			effects.LoneAttackerGets(effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
 				"Seifer Almasy — the lone attacker gains double strike until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					attacker := item.Trigger.Event.CardID
@@ -46,7 +46,7 @@ func init() {
 						Keywords: []string{"double strike"},
 						Label:    "Seifer Almasy",
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), 0, 0, "double strike"),
 			fireCross,
 		},
 	})

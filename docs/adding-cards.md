@@ -3496,6 +3496,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  A trigger on "whenever a creature you control attacks alone" is wrapped
+  in `effects.LoneAttackerGets`, with what that creature gets until end of
+  turn: Squall, SeeD Mercenary is `LoneAttackerGets(On(...), 0, 0, "double
+  strike")` ([#7450](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7450),
+  ADR 0241's amendment of 2026-12-23). A trigger that reaches only some
+  creatures (Eiganjo Exemplar) or counts its amount (Angelic Exaltation)
+  declares none, and exalted is the keyword's own.
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`

@@ -158,3 +158,14 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **The heuristic** (`Config.PriceDrawPunishers`) charges the drawing bot that damage as life for each card, the worst of the targets the controller can pick.
 3. **It adds no engine yield.** Decision 6 expects one draw a turn from each opponent, which is the draw Bowmasters exempts.
 4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: a creature that attacks alone
+
+**Context.** Squall, SeeD Mercenary's "whenever a creature you control attacks alone, it gains double strike until end of turn" declared nothing, and the bot's swing sends every attacker together. Judged window `judged-1c9d2e24-1607-s1` (#7450, #3615 judged43): a seat on 3 with no flier or reach, and Glamer Spinners (2/4 flying) whose lone attack deals 4. The bot, on 7 under that seat's Havoc Festival, declared no attack.
+
+**Decisions.**
+
+1. **A new frequency, `creature_attacks_alone`** (`game.FiresCreatureAttacksAlone`): once when a creature its controller controls is the only creature declared as an attacker (CR 506.5).
+2. **`LoneAttackerPump`** (`lone_attacker_pump`, a `Pump`) on such a row: what that creature gets until end of turn. A +1/+1 counter it gets is declared as +1/+1. Squall is `{fires: creature_attacks_alone, lone_attacker_pump: {keywords: [double strike]}}`. The two are refused apart, and a pump that takes power or toughness away is refused (`checkFires`). `Priced` ignores it, so the card's cast is priced as before. `effects.LoneAttackerGets` declares it. A row that reaches only some creatures or counts its amount declares none. Exalted (CR 702.83a) is read off the creature's own keyword list and declares nothing.
+3. **The heuristic** (`Config.AttacksAloneKill`, `aiseat/heuristic/attacks_alone.go`; arena `heuristic-noattacksalone`): when no swing kills a seat, it looks for one attacker that kills one alone, past the seat's best block, with every declared pump and each instance of exalted its permanents have, sends it, and declares nothing beside it. A grant that makes no kill changes nothing.
+4. As decision 7: nothing here is game state. The judged position's frozen view carries the row's fields, additively, as a live view of the same window does.

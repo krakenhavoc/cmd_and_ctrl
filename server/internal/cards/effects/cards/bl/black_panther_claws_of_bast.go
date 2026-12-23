@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
+			effects.LoneAttackerGets(effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
 				"Black Panther, Claws of Bast — put a +1/+1 counter on the lone attacker",
 				func(g *game.Game, item *game.StackItem) error {
 					attacker := item.Trigger.Event.CardID
@@ -34,7 +34,7 @@ func init() {
 						return nil
 					}
 					return effects.AddCounter{Target: attacker, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				}), 1, 1),
 		},
 	})
 }

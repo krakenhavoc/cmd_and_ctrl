@@ -3309,6 +3309,17 @@ Withering Torment was about to destroy, and pumped with Purphoros for a
 kill the pings could not make (table A, seed 1013, turn 8); a source the
 stack already removes now pings nothing.
 
+### A lone attacker's kill (#7450)
+
+`Config.AttacksAloneKill` ([bot.md](bot.md)): one attacker whose
+attacks-alone grants kill a seat goes alone. `judged-1c9d2e24-1607-s1`
+(#3615 judged43) joins the suite with Squall's row purpose added, as a
+live view sends it; it misses with the switch off
+(`TestGlamerSpinnersAloneKillsUnderSquall`). A head to head against
+`heuristic-noattacksalone` on the synthetic table, seeds 7449000–7449003,
+8 games, is an exact mirror, 4 / 4: no deck there holds Squall or exalted,
+so it shows no side effect and nothing about strength.
+
 ## The commander in the two-turn rock comparison (#6655, S75)
 
 `Config.PlanCommanderEngine` ([bot.md](bot.md), the turn plan's table).

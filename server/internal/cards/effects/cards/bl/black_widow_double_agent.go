@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
+			effects.LoneAttackerGets(effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
 				"Black Widow, Double Agent — the lone attacker gains first strike and menace",
 				func(g *game.Game, item *game.StackItem) error {
 					attacker := item.Trigger.Event.CardID
@@ -38,7 +38,7 @@ func init() {
 						Keywords: []string{"first strike", "menace"},
 						Label:    "Black Widow, Double Agent",
 					}.Apply(effects.NewContext(g, item))
-				}),
+				}), 0, 0, "first strike", "menace"),
 		},
 	})
 }

@@ -1962,6 +1962,13 @@ type Config struct {
 	// declared (attack_pings.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpings`.
 	AttackPings bool
+	// AttacksAloneKill sends one attacker alone when the grants a creature
+	// attacking alone gets (each instance of exalted, and Purpose.
+	// LoneAttackerPump: Squall, SeeD Mercenary's double strike) make its
+	// attack kill a seat no swing of several kills, and keeps the rest
+	// home (attacks_alone.go, #7450). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noattacksalone`.
+	AttacksAloneKill bool
 	// SelfAttackDamage counts the damage each opponent takes from an
 	// attacker's own "whenever this creature attacks" row (Purpose.Fires
 	// self_attacks with DamageEachOpponent: Tectonic Giant's 3) in every
@@ -5207,6 +5214,8 @@ func DefaultConfig() Config {
 		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
+		// #7450: a lone attacker's exalted and double strike make a kill.
+		AttacksAloneKill: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
 		SelfAttackDamage: true,
 		// #6724: Beastmaster Ascension's anthem counts in the bot's own
@@ -6519,6 +6528,7 @@ func BaselineConfig() Config {
 	c.PriceClassLevelCasts = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
+	c.AttacksAloneKill = false
 	c.SelfAttackDamage = false
 	c.CounterAnthems = false
 	c.FirstStrikeHitCounters = false

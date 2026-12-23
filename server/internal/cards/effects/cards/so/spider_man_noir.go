@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
+			effects.LoneAttackerGets(effects.On(game.EventAttack, effects.MshB1YouAttackAlone,
 				"Spider-Man Noir — put a +1/+1 counter on the lone attacker, then surveil X",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -54,7 +54,7 @@ func init() {
 						return nil
 					}
 					return effects.Surveil{Player: item.Controller, N: x}.Apply(ctx)
-				}),
+				}), 1, 1),
 		},
 	})
 }

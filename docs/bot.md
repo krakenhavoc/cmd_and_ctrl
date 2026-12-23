@@ -7465,6 +7465,24 @@ view was re-applied additively with the Giant's row and Taunt's
 `BaselineConfig()` turns it off; `heuristic-noselfattackdamage` seats
 today's heuristic without it.
 
+### A lone attacker's kill (#7450, S75)
+
+Squall, SeeD Mercenary gives a creature that attacks alone double strike.
+The swing sends its attackers together and priced each as it stands, so
+in `judged-1c9d2e24-1607-s1` the bot declared no attack though Glamer
+Spinners (2/4 flying) alone deals 4 to a seat on 3 with no flier. The row
+now declares `{fires: creature_attacks_alone, lone_attacker_pump:
+{keywords: [double strike]}}` (ADR 0241's amendment of 2026-12-23), and
+with `Config.AttacksAloneKill` (on, `attacks_alone.go`) the bot, when no
+swing kills a seat, looks for one attacker that kills one alone past the
+seat's best block, with each declared pump and each instance of exalted
+(CR 702.83a) its permanents have. It sends that attacker and nothing
+beside it. It looks for no such kill while another creature must attack,
+nor with a creature that can't attack alone, and a grant that makes no
+kill changes nothing: a seat with exalted still swings wide.
+`BaselineConfig()` turns it off; `heuristic-noattacksalone` seats today's
+heuristic without it.
+
 ### Beastmaster Ascension's anthem in the bot's own swing (#6724, S75)
 
 Beastmaster Ascension puts a quest counter on itself for each creature

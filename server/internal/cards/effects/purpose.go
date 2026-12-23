@@ -514,6 +514,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CounterAnthem != nil {
 			fail("sets CounterAnthem without Fires — it is what one firing of a creature_attacks row builds toward (#6724)")
 		}
+		if p.LoneAttackerPump != nil {
+			fail("sets LoneAttackerPump without Fires — it is what one firing of a creature_attacks_alone row gives the attacker (#7450)")
+		}
 		if p.HalvesLife {
 			fail("sets HalvesLife without Fires — it is what one firing of a combat_damage_to_player row does (#6791)")
 		}
@@ -564,6 +567,15 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if ca.Kind == "" || ca.Threshold < 1 || ca.Pump.Power < 0 || ca.Pump.Toughness < 0 || (ca.Pump.Power == 0 && ca.Pump.Toughness == 0 && len(ca.Pump.Keywords) == 0) {
 			fail("sets CounterAnthem without a counter kind, a threshold of at least 1 and a pump that only adds (#6724)")
 		}
+	}
+	if (p.LoneAttackerPump != nil) != (p.Fires == game.FiresCreatureAttacksAlone) {
+		fail("sets LoneAttackerPump without Fires creature_attacks_alone, or creature_attacks_alone without LoneAttackerPump — it is what the lone attacker gets (#7450)")
+	}
+	if pm := p.LoneAttackerPump; pm != nil {
+		if pm.Power < 0 || pm.Toughness < 0 {
+			fail("sets a LoneAttackerPump that takes power or toughness away — it is a benefit (#7450)")
+		}
+		checkPump(pm, fail)
 	}
 	if p.HalvesLife && p.Fires != game.FiresCombatDamageToPlayer {
 		fail("sets HalvesLife on a row that does not fire on its source dealing combat damage to a player (#6791)")
@@ -1599,6 +1611,22 @@ func CreatureEnterPaying(t game.TriggeredAbility, pays game.CreatureEnterPayoff)
 //		Spells: game.CastPayoffNoncreature, DamageEachOpponent: 1})
 func CastPaying(t game.TriggeredAbility, pays game.CastPayoff) game.TriggeredAbility {
 	return TriggerWithPurpose(t, game.Purpose{CastPayoff: &pays})
+}
+
+// LoneAttackerGets is a "whenever a creature you control attacks alone"
+// row with what that creature gets until end of turn declared (#7450):
+// the purpose the heuristic reads when one attacker alone may kill.
+// Squall, SeeD Mercenary is
+//
+//	LoneAttackerGets(On(game.EventAttack, ...), 0, 0, "double strike")
+//
+// A row that reaches only some attackers (Eiganjo Exemplar's Samurai or
+// Warrior) or counts its amount (Angelic Exaltation) declares none.
+func LoneAttackerGets(t game.TriggeredAbility, power, toughness int, keywords ...string) game.TriggeredAbility {
+	return TriggerWithPurpose(t, game.Purpose{
+		Fires:            game.FiresCreatureAttacksAlone,
+		LoneAttackerPump: &game.Pump{Power: power, Toughness: toughness, Keywords: keywords},
+	})
 }
 
 // LifeGainPaying is a "whenever you gain life" row with what it pays for

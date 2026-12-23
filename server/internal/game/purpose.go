@@ -583,6 +583,12 @@ type Purpose struct {
 	// counters, seven for +5/+5. Refused on any other row. A reader
 	// counts the source's counters from the view.
 	CounterAnthem *CounterAnthem
+	// LoneAttackerPump: on a creature_attacks_alone row, what one firing
+	// gives the creature that attacks alone until end of turn (#7450):
+	// Squall, SeeD Mercenary's double strike. A +1/+1 counter it puts on
+	// the creature is declared as +1/+1. Printed amounts only. Refused on
+	// any other row, and such a row needs it.
+	LoneAttackerPump *Pump
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's. Refused on any other row.
@@ -1059,6 +1065,12 @@ const (
 	// attacks"). The row's DamageDefender is what one firing deals the
 	// player that creature attacks.
 	FiresCreatureAttacks TriggerFrequency = "creature_attacks"
+	// FiresCreatureAttacksAlone: once when a creature its controller
+	// controls attacks alone, the only creature declared as an attacker
+	// (CR 506.5; #7450; Squall, SeeD Mercenary's "whenever a creature you
+	// control attacks alone"). The row's LoneAttackerPump is what that
+	// creature gets. Exalted is the keyword's own, and declares nothing.
+	FiresCreatureAttacksAlone TriggerFrequency = "creature_attacks_alone"
 	// FiresPlayerAttacks: once each combat ANY player attacks with at
 	// least AttackersAtLeast creatures (#6922; Aurelia, the Law Above's
 	// "whenever a player attacks with five or more creatures"). The
@@ -1107,7 +1119,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresCreatureAttacksAlone, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast:
 		return true
 	}
 	return false
