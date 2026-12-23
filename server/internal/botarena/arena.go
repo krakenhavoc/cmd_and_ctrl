@@ -2977,6 +2977,13 @@ const VariantNinjaHoldOpen = "ninjaholdopen"
 // NinjaHoldOpenContestant is an arena name only.
 const NinjaHoldOpenContestant = string(tiers.Heuristic) + "-" + VariantNinjaHoldOpen
 
+// VariantCounterBulletFlat is today's heuristic pricing a modal +1/+1 counter bullet's pick of an opponent's creature as removal, as before #7347
+// (Config.CounterBulletIsGift false, #7347), seated as `heuristic-counterbulletflat`.
+const VariantCounterBulletFlat = "counterbulletflat"
+
+// CounterBulletFlatContestant is an arena name only.
+const CounterBulletFlatContestant = string(tiers.Heuristic) + "-" + VariantCounterBulletFlat
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4963,6 +4970,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NinjaHoldOpenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
+	case CounterBulletFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5918,6 +5927,8 @@ func knownVariant(v string) bool {
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
 	case VariantNinjaHoldOpen:
+		return true
+	case VariantCounterBulletFlat:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
@@ -8331,6 +8342,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNinjaHoldOpen:
 		h := heuristic.DefaultConfig()
 		h.HoldNinjasPastBlockers = false
+		opt.Heuristic = &h
+	case VariantCounterBulletFlat:
+		h := heuristic.DefaultConfig()
+		h.CounterBulletIsGift = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

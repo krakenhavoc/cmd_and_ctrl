@@ -4325,6 +4325,17 @@ permanent", with "nontoken", "attacking" and "or" read too; a bullet the
 reader does not understand keeps its price. `heuristic-emptyedicts`
 turns it off.
 
+A modal bullet that grows a creature is not removal either (#7347). With
+`Config.CounterBulletIsGift` (`counter_bullets.go`) a chosen mode whose
+bullet reads "Put a +1/+1 counter (or N +1/+1 counters) on target
+creature" and declares nothing is priced by what the counters add to the
+picked creature's body: a gain at the bot's own creature (times its
+counter doublers), the same amount as a loss at another player's, and its
+removal price is taken back. Dromoka's Command's counter on an opponent's
+Twinblade Assassins had priced as removing the Assassins (+9.35 with the
+sacrifice against +2.20 on the bot's own Undercover Crocodelf); it now
+goes on the Crocodelf. `heuristic-counterbulletflat` seats the switch off.
+
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an

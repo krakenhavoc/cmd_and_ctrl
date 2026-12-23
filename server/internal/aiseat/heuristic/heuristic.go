@@ -4542,6 +4542,13 @@ type Config struct {
 	// `heuristic-ninjaholdopen`) only an unblockable attacker holds the
 	// Ninja.
 	HoldNinjasPastBlockers bool
+	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
+	// (or N +1/+1 counters) on target creature" bullet by whose creature
+	// it picks (counter_bullets.go, #7347): at an opponent's creature it
+	// is the counters given away, not removal; at the bot's own, the
+	// counters it gains. Off (the baseline and the arena's
+	// `heuristic-counterbulletflat`) such a pick is priced as any pick.
+	CounterBulletIsGift bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5684,6 +5691,8 @@ func DefaultConfig() Config {
 		EquipKeepsFreshHaste: true,
 		// #7352: a Ninja waits for an attacker no blocker can profit from.
 		HoldNinjasPastBlockers: true,
+		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
+		CounterBulletIsGift: true,
 	}
 }
 
@@ -6358,6 +6367,7 @@ func BaselineConfig() Config {
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
+	c.CounterBulletIsGift = false
 	return c
 }
 
