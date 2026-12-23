@@ -13356,3 +13356,30 @@ The games cannot tell the fix from noise: a shockland drawn beside a
 removal spell with no target is a narrow window, and all 32 deals split.
 The change is kept because it removes a clearly wrong decision, 2 life paid
 for mana that is never used, with no regression in the suite.
+
+### A landfall payoff the turn casts anyway goes before the land (#7379)
+
+`Config.LandfallPayoffCastAnyway` (`landfall_first.go`'s `topCastOnOffer`)
+casts a landfall payoff before the land drop when it is the best-priced
+cast on offer, even when #6765's spend search finds a bigger turn by mana
+value without it (see [bot.md](bot.md)). Zimone, Mystery Unraveler's
+landfall row now declares its manifested body (`LandfallPayoff.Tokens: 1`).
+Off, as the arena's `heuristic-landfallspendonly`, the search put Fight
+Rigging and Experimental Lab (five mana value with the land) over Zimone at
+four, cards the bot was never going to cast over it, and Island went down
+first (`judged-ee4b6db0-520-s0`). The frozen position predates the row's
+declaration and stays a known miss; a copy of it with the row declared
+casts Zimone first. `TestLandfallPayoffTheTurnCastsAnywayGoesFirst` pins
+the window's shape with the switch on and off. The suite is unchanged:
+1611 of 1896.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-landfallspendonly`, two tables with Zimone and landfall payoffs: dsc-jump-scare, jund-landfall, simic-ramp, lcc-veloci-ramp-tor; dsc-jump-scare, m3c-tricky-terrain, golgari-reanimator, mono-green-stompy; both seatings, rotated | 957000–957015, 957100–957115 | 64 | 31 / 33, 48.4% (36.6–60.4), Elo −11; pairs 0 / 1 / 31 split |
+| `boteval strength --tables precon` against the pin, with both judged36 switches | 958000–958003 | 48 | 27 / 21, 56.2% (42.3–69.3), Elo +44; develop on the same deals 26 / 22, with 45 games identical |
+
+The games cannot tell the fix from noise: the window needs a landfall
+payoff that loses the spend search to cheaper cards, and 31 of the 32
+deals split. The change is kept because it removes a clearly wrong
+decision, a free landfall trigger thrown away, with no regression in the
+suite.
