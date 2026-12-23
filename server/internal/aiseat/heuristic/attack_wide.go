@@ -53,6 +53,14 @@ func (p *Policy) planWide(st *state, moves []legal.Move, continuing bool) *wideP
 	if !p.cfg.AttackWide {
 		return nil
 	}
+	// #7611: an attacker with a seat nothing can block it at does not join
+	// a swing at one that can (blockedWhileOpen, #6609). A swing already
+	// under way is still finished.
+	var open map[string]bool
+	leader := ""
+	if p.cfg.WideKeepsOpenSeats && !continuing {
+		open, leader = p.openSeats(st, moves), p.runawayLeader(st, moves)
+	}
 	cands := map[string][]*protocol.CardView{}
 	seen := map[string]bool{}
 	for i := range moves {
@@ -62,6 +70,9 @@ func (p *Policy) planWide(st *state, moves []legal.Move, continuing bool) *wideP
 		ap := decode[attackParams](moves[i].Params)
 		atk := st.bf[ap.Attacker]
 		if atk == nil || st.evals[ap.Target] == nil || combatPower(atk) <= 0 || seen[ap.Attacker+ap.Target] {
+			continue
+		}
+		if ap.Target != leader && blockedWhileOpen(st, open, atk, ap.Target) {
 			continue
 		}
 		seen[ap.Attacker+ap.Target] = true
