@@ -16277,3 +16277,27 @@ The suite is 2003 of 2430 against judged45-1's 2002 (pin 739); no other
 position changes. The games cannot tell it from noise. It is kept because
 it removes a clearly wrong decision with no regression in the games or
 the suite.
+
+### A creature a shrink kills has died, and the Confluence window (#7086)
+
+`Config.ShrinksAreDeaths` (`killedPicks` in `kill_drains.go`, bot.md [A
+creature a -N/-N kills has
+died](bot.md#a-creature-a--n-n-kills-has-died-7086-s75)): a declared -N/-N
+that kills, alone or summed over one move's picks of the creature, pays
+the death drains, is worth less by the victim's own death tokens and saves
+the bot from the attacker it kills. `shrink_deaths_test.go` holds one
+shrink and three stacked ones, indestructible, marked damage and +1/+1
+counters, Wurmcoil Engine, an attacker and the bot's own creature; the
+pricing tests show the difference with the switch off.
+
+`confluence-b901520d-679-s3` is #7086's window: precon m3c 54505 seating
+A at T5, replayed with decision logs on develop `3fbdfe47d`, where the
+game reaches the board of the issue again. Eldrazi Confluence's three
++3/-3s go on the 7/8 Benthic Anomaly (exiling the Omo token is accepted
+too), not over both. `StackShrinkPicks` and `PriceFlickers` already fixed
+it, and `TestEldraziConfluenceStackedShrinkPosition` fails with both off;
+the pin misses it. No victim there has a death trigger, so the position
+does not depend on `ShrinksAreDeaths`.
+
+The suite is 2050 of 2503 with the new position (2049 of 2502 before it;
+pin 750). No games were played for this change alone.

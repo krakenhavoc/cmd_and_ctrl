@@ -2535,6 +2535,16 @@ type Config struct {
 	// on one creature. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nostackshrinks`.
 	StackShrinkPicks bool
+	// ShrinksAreDeaths reads a pick whose declared -N/-N kills an opposing
+	// creature as a death (kill_drains.go, #7086), on its own or summed
+	// with the move's other shrinks of the same creature (the sum only
+	// with StackShrinkPicks on): it pays the death drains it sets off
+	// (PriceKillDrains), is worth less by what the victim's own death
+	// makes (PriceVictimDies), and takes an attacker out of combat
+	// (CreditAttackerRemoval). A creature several picks kill dies once.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noshrinkdeaths`.
+	ShrinksAreDeaths bool
 	// PriceFlickers prices an opposing pick a clause exiles and returns to
 	// the battlefield (TargetPurpose.Flickers, Eldrazi Confluence) as
 	// removal only on a token, and at nothing otherwise (flicker_picks.go,
@@ -5291,6 +5301,8 @@ func DefaultConfig() Config {
 		BounceModesIgnoreIndestructible: true,
 		// #7086: shrinks on one creature add up.
 		StackShrinkPicks: true,
+		// #7086: and a creature a shrink kills has died.
+		ShrinksAreDeaths: true,
 		// #7086: a flicker removes only a token.
 		PriceFlickers: true,
 		// #7085: what the bot does not control is not its to give up.
@@ -6518,6 +6530,7 @@ func BaselineConfig() Config {
 	c.BounceIgnoresIndestructible = false
 	c.BounceModesIgnoreIndestructible = false
 	c.StackShrinkPicks = false
+	c.ShrinksAreDeaths = false
 	c.PriceFlickers = false
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false
