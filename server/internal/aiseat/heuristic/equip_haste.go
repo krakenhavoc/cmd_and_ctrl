@@ -19,7 +19,9 @@ import (
 // priced it below passing.
 //
 // A host that entered this turn needs the haste itself, so the move is
-// left to idleEquip, and so is a pick with haste of its own.
+// left to idleEquip, and so is a pick with haste of its own. With
+// Config.PriceAttachHosts (#7205) a first equip is left to
+// attach_host.go, so the two do not price one equip two ways.
 
 // grantsHaste reports whether c's static rows give the creature it is
 // attached to haste ("Equipped creature has hexproof and haste.",
@@ -62,10 +64,18 @@ func (p *Policy) equipHasteValue(st *state, src *protocol.CardView, cp activateP
 	if pick == nil || pick.Controller != st.me || !isCreature(pick) || !pick.SummoningSick || hasKeyword(pick, "haste") {
 		return 0, false
 	}
-	if host := st.attach.hostOf(src); host != nil {
+	host := st.attach.hostOf(src)
+	if host != nil {
 		if host.InstanceID == pick.InstanceID || st.enteredThisTurn(host.InstanceID) {
 			return 0, false
 		}
+	}
+	// #7205: with Config.PriceAttachHosts a first equip (src on none of
+	// the bot's creatures) is ranked by what the grant adds to each host
+	// (attach_host.go), which counts this haste's attack and also what
+	// the host already has; this price is for a move off a host.
+	if p.cfg.PriceAttachHosts && (host == nil || host.Controller != st.me || !isCreature(host)) {
+		return 0, false
 	}
 	hasted := *pick
 	hasted.SummoningSick = false

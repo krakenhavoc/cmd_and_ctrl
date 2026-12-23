@@ -4915,7 +4915,8 @@ type CardView struct {
 	// mana abilities (ADR 0105's drop pip) are left out.
 	//
 	// On the battlefield, the hand, the command zone, the stack and,
-	// since #6699, a face-up graveyard card. Public on
+	// since #6699, a face-up graveyard card, and (#7411) on a library
+	// look's options in pending_choices. Public on
 	// a card the viewer can see, like the ability rows, and cleared
 	// with them for a viewer who cannot. Absent for an uncatalogued
 	// card, which keeps its `unimplemented` mark instead.
@@ -4930,7 +4931,8 @@ type CardView struct {
 	// overload on its offer (`alternative_costs[].purpose`) instead.
 	//
 	// On the hand, the battlefield, the command zone, the stack, exile
-	// and, since #6699, every face-up graveyard card. Public on a card the
+	// and, since #6699, every face-up graveyard card, and on the options
+	// of a library search (#6634) or look (#7411). Public on a card the
 	// viewer can see, and cleared with `ability_rows` for a viewer who
 	// cannot, so an opponent's hand card and a face-down object never
 	// carry one. The one thing a face-down permanent's controller is
@@ -12866,7 +12868,18 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					card, ok = g.LookupOutsideCardForEffect(id)
 				}
 				if ok {
-					v.Options = append(v.Options, viewOfCard(card))
+					cv := viewOfCard(card)
+					// #7411: a card looked at in a library says what it
+					// does, as a hand card does, so the chooser can tell a
+					// clean answer from one that gives back a 3/3, or a
+					// wipe of its own board. The library zone itself
+					// carries neither field. A viewer who does not know the
+					// card is not sent them (redactChoiceCards).
+					if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneLibrary {
+						cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
+						cv.AbilityRows = viewOfAbilityRowsPtr(&card)
+					}
+					v.Options = append(v.Options, cv)
 				}
 			}
 		}
