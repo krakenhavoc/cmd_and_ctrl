@@ -2599,6 +2599,14 @@ const VariantDeathTriggerBlind = "deathtriggerblind"
 // DeathTriggerBlindContestant is an arena name only.
 const DeathTriggerBlindContestant = string(tiers.Heuristic) + "-" + VariantDeathTriggerBlind
 
+// VariantChumpNextTurn is today's heuristic with a creature card kept home
+// that must chump the next swing for less, as before #6791
+// (Config.BlockChumpNow false), seated as `heuristic-chumpnextturn`.
+const VariantChumpNextTurn = "chumpnextturn"
+
+// ChumpNextTurnContestant is an arena name only.
+const ChumpNextTurnContestant = string(tiers.Heuristic) + "-" + VariantChumpNextTurn
+
 // VariantDeclineDrawsFree is today's heuristic with a declined land
 // offer's draw unread, as before #6764 (Config.PriceDeclineDraws false),
 // seated as `heuristic-declinedrawsfree`.
@@ -5225,6 +5233,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLostKeepsCards}, nil
 	case DeathTriggerBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeathTriggerBlind}, nil
+	case ChumpNextTurnContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChumpNextTurn}, nil
 	case DeclineDrawsFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDeclineDrawsFree}, nil
 	case WalkerLandsFlatContestant:
@@ -6332,6 +6342,8 @@ func knownVariant(v string) bool {
 	case VariantLostKeepsCards:
 		return true
 	case VariantDeathTriggerBlind:
+		return true
+	case VariantChumpNextTurn:
 		return true
 	case VariantDeclineDrawsFree:
 		return true
@@ -8757,6 +8769,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDeathTriggerBlind:
 		h := heuristic.DefaultConfig()
 		h.BlockDeathTriggers = false
+		opt.Heuristic = &h
+	case VariantChumpNextTurn:
+		h := heuristic.DefaultConfig()
+		h.BlockChumpNow = false
 		opt.Heuristic = &h
 	case VariantDeclineDrawsFree:
 		h := heuristic.DefaultConfig()
