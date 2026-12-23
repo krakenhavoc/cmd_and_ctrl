@@ -1,0 +1,159 @@
+package ws
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/coverage"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// trigger_order_presort_cards_test.go plays trigger batches raised by the
+// real cards, with their printed text, in the order the pre-sort suggests
+// (protocol/trigger_order_suggest.go), from both harvest orders, and
+// checks what the player ends up with. The S83 re-run of the
+// trigger-order audit found each of them.
+
+// usePrintedText serves the catalog's oracle fixtures as the printed text
+// a live table reads from Scryfall.
+func usePrintedText(t *testing.T) {
+	t.Helper()
+	fixture, err := coverage.LoadOracleFixture("../cards/coverage/testdata/oracle")
+	if err != nil {
+		t.Fatal(err)
+	}
+	oracletext.SetSource(func(id uuid.UUID) (oracletext.Card, bool) {
+		c, ok := fixture[id.String()]
+		if !ok {
+			return oracletext.Card{}, false
+		}
+		out := oracletext.Card{Name: c.Name}
+		for _, f := range c.AllFaces() {
+			out.Faces = append(out.Faces, oracletext.Face{Name: f.Name, Text: f.Text})
+		}
+		return out, true
+	})
+	t.Cleanup(func() { oracletext.SetSource(nil) })
+}
+
+// presortPermanent puts a permanent onto me's battlefield.
+func presortPermanent(t *testing.T, g *game.Game, me *game.Player, name, typeLine, oracleID string, power, toughness int) {
+	t.Helper()
+	if _, err := g.SpawnCards(me.ID, me.ID, game.ZoneBattlefield, game.Card{
+		Name: name, TypeLine: typeLine, OracleID: oracleID, Power: power, Toughness: toughness,
+	}, 1); err != nil {
+		t.Fatalf("spawn %s: %v", name, err)
+	}
+}
+
+// controlsNamed counts the permanents with name that me controls.
+func controlsNamed(g *game.Game, me *game.Player, name string) int {
+	n := 0
+	for i := range g.Battlefield.Cards {
+		if c := &g.Battlefield.Cards[i]; c.Controller == me.ID && strings.EqualFold(c.Name, name) {
+			n++
+		}
+	}
+	return n
+}
+
+// presortCase is one batch: setup raises it and returns its controller,
+// first is the source whose trigger the pre-sort puts first, and check
+// reads the table once the batch has resolved.
+type presortCase struct {
+	name  string
+	setup func(t *testing.T, g *game.Game) *game.Player
+	first string
+	check func(t *testing.T, g *game.Game, me *game.Player)
+}
+
+func playPresortCases(t *testing.T, cases []presortCase) {
+	usePrintedText(t)
+	for _, c := range cases {
+		for _, harvest := range []string{"as harvested", "harvested the other way"} {
+			t.Run(c.name+"/"+harvest, func(t *testing.T) {
+				_, g := newAutoAnswerRoom(t)
+				for _, p := range g.Seats {
+					if err := g.SetTriggerOrderPreference(p.ID, game.TriggerOrderAlways); err != nil {
+						t.Fatal(err)
+					}
+				}
+				me := c.setup(t, g)
+				prompt := triggerOrderPromptOf(g, me.ID)
+				if prompt == nil || len(prompt.TriggerOrderIDs) != 2 {
+					t.Fatalf("trigger-order prompt = %+v, want one for two triggers", prompt)
+				}
+				if harvest != "as harvested" {
+					g.WithWriteLock(func() { slices.Reverse(prompt.TriggerOrderIDs) })
+				}
+				order := protocol.SuggestedTriggerOrder(g, prompt.ID)
+				if len(order) != 2 {
+					t.Fatalf("suggested order %v, want two triggers", order)
+				}
+				for _, it := range g.PendingTriggers {
+					if it.ID == order[0] && !strings.HasPrefix(it.Label, c.first) {
+						t.Errorf("suggested %q first, want %s", it.Label, c.first)
+					}
+				}
+				if err := g.ResolveTriggerOrder(prompt.ID, me.ID, order); err != nil {
+					t.Fatal(err)
+				}
+				for i := 0; i < 6 && len(g.StackMeta) > 0 && len(g.PendingChoices) == 0; i++ {
+					effectstest.PassPriorityAroundTable(t, g)
+				}
+				c.check(t, g, me)
+			})
+		}
+	}
+}
+
+func TestPresortPlaysALowLifeCheckBeforeALifeGain(t *testing.T) {
+	const (
+		secondChanceOracle     = "aa19bbf0-7de3-4ec3-a98b-2ac7533c6b0b"
+		convalescentCareOracle = "162407d9-3e3c-440f-a7a9-22936d99fc8a"
+		formOfTheDragonOracle  = "7b389f2b-fddc-46fb-85d5-4470565323f3"
+		fountainOracle         = "df024c55-c008-48ec-a1a5-02ce336e3de6"
+		doggedPursuitOracle    = "987f8c13-0164-4536-b505-d9fa799222fb"
+	)
+	upkeepAtFive := func(name, oracleID string) func(*testing.T, *game.Game) *game.Player {
+		return func(t *testing.T, g *game.Game) *game.Player {
+			me := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			presortPermanent(t, g, me, name, "Enchantment", oracleID, 0, 0)
+			presortPermanent(t, g, me, "Fountain of Renewal", "Artifact", fountainOracle, 0, 0)
+			g.WithWriteLock(func() { me.Life = 5 })
+			effectstest.ToNextUpkeep(t, g)
+			return me
+		}
+	}
+	playPresortCases(t, []presortCase{
+		{"Second Chance with Fountain of Renewal at 5 life", upkeepAtFive("Second Chance", secondChanceOracle), "Second Chance",
+			func(t *testing.T, g *game.Game, me *game.Player) {
+				if len(g.ExtraTurns) != 1 || me.Life != 6 {
+					t.Errorf("extra turns %d, life %d; want 1 and 6", len(g.ExtraTurns), me.Life)
+				}
+			}},
+		{"Convalescent Care with Fountain of Renewal at 5 life", upkeepAtFive("Convalescent Care", convalescentCareOracle), "Convalescent Care",
+			func(t *testing.T, g *game.Game, me *game.Player) {
+				if me.Life != 9 {
+					t.Errorf("life %d, want 5 + 3 + 1", me.Life)
+				}
+			}},
+		{"Form of the Dragon with Dogged Pursuit", func(t *testing.T, g *game.Game) *game.Player {
+			me := g.Seats[g.Turn.ActiveSeat]
+			presortPermanent(t, g, me, "Form of the Dragon", "Enchantment", formOfTheDragonOracle, 0, 0)
+			presortPermanent(t, g, me, "Dogged Pursuit", "Enchantment", doggedPursuitOracle, 0, 0)
+			effectstest.AdvanceTo(t, g, game.StepEnd)
+			return me
+		}, "Form of the Dragon", func(t *testing.T, g *game.Game, me *game.Player) {
+			if me.Life != 6 {
+				t.Errorf("life %d, want 5 + 1", me.Life)
+			}
+		}},
+	})
+}

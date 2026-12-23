@@ -2810,7 +2810,11 @@ before the creature that entered's own boost of the others (End-Raze
 Forerunners' "other creatures you control get +2/+2", Ridgescale Tusker's
 counters): evolve compares the two creatures as it resolves, and the boost
 raises only the evolving one. A boost from another source reaches both and
-keeps its place (#7376).
+keeps its place (#7376). A check that its controller has N or less life
+(Second Chance, Convalescent Care) and a life total set to a new number
+(Form of the Dragon, Elderscale Wurm, Soulgorger Orgg's "lose all but 1
+life") go before that player's life gain, which would fail the check or be
+wasted; "N or more life" still gets the gain first (#7658).
 The
 expert check behind these is
 in [Trigger prompts a player

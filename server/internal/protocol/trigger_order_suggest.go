@@ -45,7 +45,9 @@ import (
 //     a draw (#6864);
 //   - life gain before life the controller loses or damage dealt to
 //     them, by far when the loss would otherwise take them to 0, and
-//     before what reads their life total;
+//     before what reads their life total; but a check that they have N
+//     or less life, or a reset of that total, goes before the gain
+//     (#7658: Second Chance, Form of the Dragon);
 //   - what destroys or sacrifices before what counts the creatures that
 //     died this turn;
 //   - a trigger that copies its controller's other triggered abilities
@@ -181,8 +183,15 @@ type TriggerTraits struct {
 	HalvesOpponentsLife bool
 	OpponentsLose       bool
 	ReadsLife           bool
-	CausesDeaths        bool
-	CountsDeaths        bool
+	// LowLifeCeiling is the N of a check its controller passes only at N
+	// or less life (Second Chance's "if you have 5 or less life", 0 for
+	// none), and ResetsLife a life total set whatever it was (Form of the
+	// Dragon's "your life total becomes 5"). A gain first fails the one
+	// and is wasted on the other, so neither is a ReadsLife (#7658).
+	LowLifeCeiling int
+	ResetsLife     bool
+	CausesDeaths   bool
+	CountsDeaths   bool
 	// CopiesTriggers is a trigger that copies its controller's other
 	// triggered abilities on the stack as it resolves (#6862, Ulalek,
 	// Fused Atrocity): it copies only what has not resolved yet.
@@ -642,7 +651,17 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.HalvesOpponentsLife = true
 	}
 	t.OpponentsLose = opponentLoss.MatchString(withoutReminder(text))
-	if has("life total") || has("or more life") || has("or less life") {
+	t.LowLifeCeiling, t.ResetsLife = lowLifeCeiling(text), resetsLife(text)
+	if t.LowLifeCeiling > 0 {
+		// Spawn of Mayhem's "1 damage to each player. Then if you have 10
+		// or less life" costs its controller life first, so at 1 life the
+		// gain still goes before it.
+		t.LosesLife = max(t.LosesLife, lifeAmount(text, "damage to each player"))
+	} else if t.ResetsLife {
+		// lifeAmount reads Soulgorger Orgg's "you lose all but 1 life" as
+		// a loss of 1.
+		t.LosesLife = 0
+	} else if has("life total") || has("or more life") || has("or less life") {
 		t.ReadsLife = true
 	}
 	// #7198: decayed's reminder, "(… When it attacks, sacrifice it at
@@ -1667,6 +1686,49 @@ func numberBefore(text, key string) int {
 	return numberWord(head[strings.LastIndexByte(head, ' ')+1:])
 }
 
+// lowLifeCeiling is the N of a check that a trigger's controller has N or
+// less life, or exactly N, or 0 (#7658): Second Chance's "if you have 5 or
+// less life", Near-Death Experience's "exactly 1 life", Cryptolith
+// Fragment's "if each player has 10 or less life". An opponent's or "that
+// player's" life is not one, nor is a check made as modes are chosen
+// (Disciple of Perdition), before any trigger of the batch resolves.
+func lowLifeCeiling(text string) int {
+	if strings.Contains(text, "choose one") {
+		return 0
+	}
+	head, _, _ := strings.Cut(text, " or less life")
+	who := head[:max(strings.LastIndexByte(head, ' '), 0)]
+	if strings.HasSuffix(who, "you have") || strings.HasSuffix(who, "each player has") {
+		return numberBefore(text, " or less life")
+	}
+	_, rest, _ := strings.Cut(text, "you have exactly ")
+	if w := strings.Fields(rest); len(w) > 1 && strings.HasPrefix(w[1], "life") {
+		return numberWord(w[0])
+	}
+	return 0
+}
+
+// resetsLife reports a life total set to a number that does not depend on
+// what it was (#7658): its controller's ("your life total becomes 5",
+// Elderscale Wurm's 7, Touch of the Eternal's count of permanents), each
+// player's (Arbiter of Knollridge), a target player's (Magister Sphinx,
+// Torgaar), or "you lose all but 1 life" (Soulgorger Orgg). A gain after it
+// is kept whoever the target is; a gain before it is wasted when the total
+// is its controller's. "That player's" and "each opponent's" are not read,
+// nor is a replacement that waits to happen (Nira, Hellkite Duelist).
+func resetsLife(text string) bool {
+	if strings.Contains(text, "would lose the game") {
+		return false
+	}
+	for _, s := range []string{"your life total become", "each player's life total become",
+		"target player's life total become", "you lose all but "} {
+		if strings.Contains(text, s) {
+			return true
+		}
+	}
+	return false
+}
+
 // surveilReachesThreshold reports whether a surveil resolving before a
 // self-mill threshold check (#6964, Cemetery Tampering) is the only way
 // the check passes: the graveyard stays short after the check's own mill
@@ -2029,6 +2091,23 @@ var triggerOrderRules = []triggerOrderRule{
 	}},
 	{"life gain before what checks life", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.GainsLife > 0 && b.ReadsLife)
+	}},
+	{"a low-life check or a life total reset before life gain", func(a, b TriggerTraits, _ int) float64 {
+		// #7658: Second Chance's "if you have 5 or less life" is checked
+		// again as it resolves (CR 603.4), so at 5 life Fountain of
+		// Renewal's 1 life first loses the extra turn, and Form of the
+		// Dragon's "your life total becomes 5" wastes a gain before it.
+		// Weighed above "life gain before life loss", not above a lethal
+		// loss.
+		if a.LowLifeCeiling == 0 && !a.ResetsLife || b.GainsLife <= 0 {
+			return 0
+		}
+		// Of two checks that gain life, the lower ceiling goes first:
+		// Convalescent Care's 5 before Convalescence's 10.
+		if a.GainsLife > 0 && b.LowLifeCeiling > 0 && b.LowLifeCeiling <= a.LowLifeCeiling {
+			return 0
+		}
+		return 1
 	}},
 	{"removal before what counts deaths", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.CausesDeaths && b.CountsDeaths)
