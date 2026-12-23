@@ -125,7 +125,7 @@ func (p *Policy) entryPayLifeValue(st *state, m legal.Move, apply *bool) (float6
 	if life-m.Cost.Life < p.cfg.LifeFloor {
 		return suicideValue, "pay life: would pay its last life"
 	}
-	if !st.untappedManaBuysSomething() {
+	if !st.untappedManaBuysSomething(p.cfg.ShockPayNeedsTarget) {
 		return -st.w.LifeCostValue(life, m.Cost.Life), "pay life: the mana would go unused, enter tapped"
 	}
 	gain := st.w.ManaSource - st.w.TappedManaSource + p.cfg.SpellPerMana
@@ -141,7 +141,12 @@ func (p *Policy) entryPayLifeValue(st *state, m legal.Move, apply *bool) (float6
 // hand and its commander (tax included). Any other time a tapped land
 // untaps in the bot's next untap step, so only what it can cast before
 // then counts: instants and flash.
-func (st *state) untappedManaBuysSomething() bool {
+//
+// With needTarget (Config.ShockPayNeedsTarget), a card whose spell needs a
+// target it has none of now (handCardHasNoTarget) is left out: on turn 1
+// Hallowed Fountain paid 2 life for Path to Exile with no creature on the
+// table (#3615 judged36, judged-f3b96acc-115-s0).
+func (st *state) untappedManaBuysSomething(needTarget bool) bool {
 	if st.seat == nil {
 		return false
 	}
@@ -149,7 +154,7 @@ func (st *state) untappedManaBuysSomething() bool {
 	ownMain := st.myTurn && st.step != "end" && st.step != "cleanup"
 	var spend int
 	consider := func(c *protocol.CardView, tax int) {
-		if isLand(c) {
+		if isLand(c) || needTarget && handCardHasNoTarget(c) {
 			return
 		}
 		if !ownMain && !isType(c, "instant") && !hasKeyword(c, "flash") {

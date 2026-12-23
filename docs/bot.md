@@ -499,7 +499,11 @@ answer of its own (`aiseat/heuristic/replacement.go`, `dredge.go`):
   cast more before the land would untap anyway (spells and its commander on
   its own turn, instants and flash otherwise), and only when the mana is
   worth more than the life at `LifeCostValue`'s price, which rises steeply
-  near death. At 2 life it never pays 2.
+  near death. At 2 life it never pays 2. With `Config.ShockPayNeedsTarget`
+  (#7378, judged36), a hand card whose spell needs a target it has none of
+  now (`handCardHasNoTarget`, as the land drop reads it since #6625) buys
+  nothing: on turn 1 Hallowed Fountain paid 2 life for Path to Exile with
+  no creature on the table. Off is the arena's `heuristic-shockpaysblind`.
 - **"Enter as a copy of"** (`copy_target`): the most valuable permanent on
   offer, as the bot's own. It used to take the first answer, which declines,
   so a Clone entered as a 0/0 and died. A legendary permanent the bot

@@ -4307,6 +4307,15 @@ type Config struct {
 	// (fuel.go, #7204). Off (the baseline and the arena's
 	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
 	FuelReadsAltCosts bool
+	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
+	// enters untapped?" a hand card whose spell needs a target it has none
+	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
+	// drop, #6625) (replacement.go's untappedManaBuysSomething, #3615
+	// judged36): on turn 1 Hallowed Fountain paid 2 life for Path to Exile
+	// with no creature on the table, and the mana went unused. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-shockpaysblind`.
+	ShockPayNeedsTarget bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5398,6 +5407,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
+		// judged36: a shockland's life buys only a spell that can be cast.
+		ShockPayNeedsTarget: true,
 	}
 }
 
@@ -6043,6 +6054,7 @@ func BaselineConfig() Config {
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
+	c.ShockPayNeedsTarget = false
 	return c
 }
 

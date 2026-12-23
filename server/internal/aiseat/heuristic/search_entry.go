@@ -78,7 +78,7 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView, ch *protocol.
 		return -gap + p.nextTurnUnlockAnyEntry(st, c)
 	}
 	if p.cfg.SearchLandFit && entry == "pay_life" {
-		if !st.untappedManaBuysSomething() {
+		if !st.untappedManaBuysSomething(false) {
 			return -searchEntryTie + p.nextTurnUnlockAnyEntry(st, c)
 		}
 		return -min(gap, st.w.LifeCostValue(st.myLife(), searchEntryLife))
@@ -178,7 +178,7 @@ func (p *Policy) nextTurnUnlockDrop(st *state, land *protocol.CardView, landIsTh
 // Hallowed Fountain, which would only cast Teval next turn, must not tie
 // it. Zero otherwise.
 func (p *Policy) nextTurnUnlockAnyEntry(st *state, c *protocol.CardView) float64 {
-	if !p.cfg.SearchNextTurnAnyEntry || !p.cfg.SearchLandFit || st.untappedManaBuysSomething() || !p.nextTurnUnlock(st, c) {
+	if !p.cfg.SearchNextTurnAnyEntry || !p.cfg.SearchLandFit || st.untappedManaBuysSomething(false) || !p.nextTurnUnlock(st, c) {
 		return 0
 	}
 	return landUnlockBonus
