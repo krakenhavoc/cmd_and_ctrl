@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "eb7b1284-0b2c-4b6a-a389-b2b932838083",
 		Name:         "Stump Stomp",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetPermanent("target creature or planeswalker you don't control",

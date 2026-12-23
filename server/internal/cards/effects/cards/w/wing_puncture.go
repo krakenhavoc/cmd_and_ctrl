@@ -1,8 +1,6 @@
 package cardsw
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,7 +19,7 @@ func init() {
 		OracleID:     "5de32ec7-3085-4b6b-a52e-5a1b3fdf07d3",
 		Name:         "Wing Puncture",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),

@@ -2276,9 +2276,20 @@ Private decks (upstream 401/403) and unsupported hosts surface as
   "commanders": ["Atraxa, Praetors' Voice"],
   "warnings": [
     { "code": "sideboard_not_supported_in_commander", "message": "..." }
+  ],
+  "cards": [
+    { "name": "Atraxa, Praetors' Voice", "count": 1, "scryfall_id": "<uuid>",
+      "type_line": "Legendary Creature — Phyrexian Angel Horror",
+      "mana_cost": "{G}{W}{U}{B}", "commander": true }
   ]
 }
 ```
+
+`cards` (omitempty) is the installed list, commanders first, one row per
+card with its count. Only this answer to the caller who installed the deck carries it, so
+a pre-built deck taken by id can be read by whoever is about to play it;
+the MCP seat's `deck` tool is its reader. Sideboard and companion cards
+are not in it.
 
 `deck_id` echoes the pre-built deck that was installed and is absent
 for an uploaded list. `sideboard` ([ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md),

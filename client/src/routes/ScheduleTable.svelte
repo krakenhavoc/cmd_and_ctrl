@@ -137,7 +137,6 @@
 </script>
 
 <Page
-  eyebrow="Play"
   title={L.scheduleTable}
   lede="Book a table for later. It opens 15 minutes before the start, and the people who reserved keep their seats until 10 minutes after it."
   width="prose"
@@ -353,6 +352,7 @@
   label[for],
   legend {
     padding: 0;
+    margin-bottom: 6px;
     font-size: 0.8rem;
     font-weight: 600;
   }

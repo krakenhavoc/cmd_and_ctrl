@@ -1614,7 +1614,8 @@
   {#if canCreate}
     <button
       type="button"
-      class="btn primary"
+      class="btn"
+      class:primary={now.length === 0}
       aria-label={L.newTable}
       aria-expanded={newOpen}
       onclick={openNewTable}
@@ -1630,7 +1631,6 @@
 <!-- The site header is the page's only chrome (ADR 0112 §1 item 4):
      Page draws it, and the title (ADR 0156 §3). -->
 <Page
-  eyebrow="Play"
   title="Tables"
   titleLabel={L.lobbyTitle}
   lede="Your tables now, and every game you've played."
@@ -2632,7 +2632,7 @@
     gap: 14px;
   }
   .history {
-    margin-top: 18px;
+    margin-top: 24px;
     scroll-margin-top: 16px;
   }
   .sec-head {
@@ -2720,14 +2720,11 @@
   .tcard {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  .tcard.mine {
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
   .thead {
     display: flex;
@@ -2753,7 +2750,7 @@
   }
   .ctx {
     font-size: 12.5px;
-    color: var(--fg-dim);
+    color: var(--fg-muted);
   }
   .tact {
     display: flex;
@@ -2772,12 +2769,12 @@
     height: 22px;
     padding: 0 9px;
     border-radius: 999px;
-    border: 1px solid var(--accent-line);
+    border: 1px solid var(--border-strong);
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--accent-strong);
+    color: var(--fg-muted);
     font-weight: 600;
     white-space: nowrap;
   }

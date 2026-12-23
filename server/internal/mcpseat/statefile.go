@@ -22,6 +22,10 @@ type savedSession struct {
 	PlayerID  uuid.UUID `json:"player_id"`
 	Token     string    `json:"token"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// DeckName and Deck are the list this seat installed, so a restarted
+	// binary can still answer `deck`. It is the agent's own deck.
+	DeckName string     `json:"deck_name,omitempty"`
+	Deck     []deckCard `json:"deck,omitempty"`
 }
 
 // stateStore keeps saved sessions under

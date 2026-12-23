@@ -31,7 +31,7 @@ func init() {
 			effects.TargetPermanent("target creature or planeswalker you don't control",
 				effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
 		),
-		Purpose: game.Purpose{Answers: game.AnswerRemove}, // #4734: a one-sided fight
+		Purpose: effects.BitePurpose(), // #4734: a one-sided fight
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.OneSidedBite(item, ctx); err != nil {
 				return err

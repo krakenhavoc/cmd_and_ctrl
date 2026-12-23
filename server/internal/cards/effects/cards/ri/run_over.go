@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "2b1bec38-5aaf-4ca0-9a04-fb4367c59c1e",
 		Name:         "Run Over",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),

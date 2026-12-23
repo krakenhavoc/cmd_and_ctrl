@@ -24,7 +24,7 @@ func init() {
 		Name:         "Coalhauler Swine",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B08EnrageTrigger("Coalhauler Swine — it deals that much damage to each player", coalhaulerSwineHitsEachPlayer),
+			effects.NoPayoffWhenDamaged(effects.Cmdr2B08EnrageTrigger("Coalhauler Swine — it deals that much damage to each player", coalhaulerSwineHitsEachPlayer)),
 		},
 	})
 }

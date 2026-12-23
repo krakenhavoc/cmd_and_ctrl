@@ -221,7 +221,7 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 		kv := st.handKeepValue(cfg, c)
 		// handKeepValue counts every land in hand as a future drop;
 		// the bottomed ones are not.
-		if extra := keptShort(st, c, lands, sources) - st.manaShort(c, sources, ""); extra > 0 && cfg.DiscardByDistance && !enough {
+		if extra := keptShort(st, c, lands, sources) - st.manaShort(cfg, c, sources, ""); extra > 0 && cfg.DiscardByDistance && !enough {
 			kv *= math.Pow(cfg.DistanceDiscount, float64(extra))
 		}
 		if openingRamp(c, lands, manaLands) {

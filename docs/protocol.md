@@ -4934,6 +4934,12 @@ row whose whole cost is sacrificing one creature, perhaps with life
 ("Sacrifice a creature:", Carrion Feeder). The server reads it off the
 cost; it is bot data a client may ignore.
 
+**`ability_rows[i].damaged_payoff`** (#7099) is `true` on a triggered row
+that pays its controller whenever its own object is dealt damage (Boros
+Reckoner, an enrage creature), and absent on a row that costs them (Jackal
+Pup) or that only combat damage sets off. Additive, `v` unmoved, no snapshot
+change; it is bot data a client may ignore.
+
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
 

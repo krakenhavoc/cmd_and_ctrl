@@ -23,6 +23,6 @@
     max-width: 880px;
   }
   .page-tip :global(.hint-card) {
-    margin-top: 16px;
+    margin-top: 0;
   }
 </style>
