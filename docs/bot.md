@@ -5892,6 +5892,20 @@ does (`idle_pump.go`). `heuristic-ownfightflat`, `heuristic-ownflickerflat`
 and `heuristic-idlekeywordgrant` turn each off; `BaselineConfig` leaves all
 three off.
 
+With `Config.IdleCombatRows` (`idle_combat_rows.go`, #7573, #3615 data56),
+and nothing of an opponent's on the stack, two neighbours of that rule wait
+for the stack too. A self pump of power alone (Immolating Souleater's
+"{R/P}: +1/+0", which paid 26 life after combat in seed 7710005) or a self
+grant of combat or evasion keywords only, landwalk included (Shore Snapper's
+islandwalk), waits in a postcombat main or end step of any turn, the
+opponents' included. An untargeted row whose text speaks of attacking or
+blocking creatures and declares nothing but a combat grant (Tidal Flats)
+waits while no creature is in combat. Toughness pumps stay `idle_pump.go`'s,
+and keywords that save or work outside combat (indestructible, hexproof,
+protection, lifelink, deathtouch) keep their price.
+`heuristic-without:IdleCombatRows` turns it off; `BaselineConfig` leaves it
+off.
+
 With `Config.FightRowsReadEnrage` (`own_fight_row.go`, #7406, #3615
 data41), a triggered row the view labels by its ability word alone
 (Ripjaw Raptor's "Enrage: draw a card"; not a card named "Enraged …") is
