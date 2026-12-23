@@ -688,6 +688,13 @@ type Config struct {
 	// does there (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-entombbest`.
 	PriceGraveyardSearch bool
+	// GraveyardPickByUse prices a card a search puts into the graveyard
+	// by its graveyard plans: a reanimation target by how soon it returns,
+	// a card that works from there, and Syr Konrad's payoff for a creature
+	// card (graveyard_pick.go, #7566). It needs PriceGraveyardSearch. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-entombhand`.
+	GraveyardPickByUse bool
 	// SearchBounceLand credits a searched land that returns a land with the
 	// land drop it gives back (library_pick.go, #7147). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-bouncelandflat`.
@@ -5881,6 +5888,8 @@ func DefaultConfig() Config {
 		// #7147: a search into the graveyard is priced by what the card does
 		// there.
 		PriceGraveyardSearch: true,
+		// #7566: and by its graveyard plans.
+		GraveyardPickByUse: true,
 		// #7147: a searched bounce land gives back a land drop.
 		SearchBounceLand: true,
 		// #7147: a manifested creature card can be turned face up.
@@ -6942,6 +6951,7 @@ func BaselineConfig() Config {
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
 	c.PriceGraveyardSearch = false
+	c.GraveyardPickByUse = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false

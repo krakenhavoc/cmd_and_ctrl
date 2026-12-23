@@ -3651,6 +3651,23 @@ as it did.
   graveyard (`Config.PriceGraveyardSearch`, docs/bot.md). Computed on every
   view, never stored, so no snapshot change.
 
+## What a searched card does in the graveyard (#7566)
+
+Two additive fields. A client that ignores them behaves exactly as it did.
+
+- **`CardView.graveyard_uses`** (int, omitted when zero) counts what a
+  `search_library` option does while in a graveyard beside a cast: each
+  activated or triggered ability that functions there (Hellspark Elemental's
+  unearth, Bloodghast's landfall return) and dredge. Set beside
+  `casts_from_graveyard`, on the options only the searcher is sent.
+- **`PurposeView.death_payoff_creature_cards`** (bool, omitted when false)
+  marks a `death_payoff` row that also fires when a creature card is put
+  into a graveyard from anywhere but the battlefield: Syr Konrad, the Grim.
+
+The heuristic bot reads both when a search puts the card into its graveyard
+(`Config.GraveyardPickByUse`, docs/bot.md). Computed on every view, never
+stored, so no snapshot change.
+
 ## A hand card's flashback cost (#6639)
 
 One additive field on `CardView`. A client that ignores it behaves exactly

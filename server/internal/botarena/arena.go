@@ -2703,6 +2703,15 @@ const VariantEntombBest = "entombbest"
 // EntombBestContestant is an arena name only.
 const EntombBestContestant = string(tiers.Heuristic) + "-" + VariantEntombBest
 
+// VariantEntombHand is today's heuristic pricing a card a search puts into
+// the graveyard as before #7566 (Config.GraveyardPickByUse false): a
+// creature only over the best one there, a reanimation spell only in
+// hand, and no Syr Konrad payoff. Seated as `heuristic-entombhand`.
+const VariantEntombHand = "entombhand"
+
+// EntombHandContestant is an arena name only.
+const EntombHandContestant = string(tiers.Heuristic) + "-" + VariantEntombHand
+
 // VariantBounceLandFlat is today's heuristic giving a searched bounce land
 // no credit for the land it returns, as before #7147
 // (Config.SearchBounceLand false), seated as `heuristic-bouncelandflat`.
@@ -5397,6 +5406,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorFlat}, nil
 	case EntombBestContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEntombBest}, nil
+	case EntombHandContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEntombHand}, nil
 	case BounceLandFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBounceLandFlat}, nil
 	case ManifestDiscardsContestant:
@@ -6541,6 +6552,8 @@ func knownVariant(v string) bool {
 	case VariantTutorFlat:
 		return true
 	case VariantEntombBest:
+		return true
+	case VariantEntombHand:
 		return true
 	case VariantBounceLandFlat:
 		return true
@@ -9031,6 +9044,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantEntombBest:
 		h := heuristic.DefaultConfig()
 		h.PriceGraveyardSearch = false
+		opt.Heuristic = &h
+	case VariantEntombHand:
+		h := heuristic.DefaultConfig()
+		h.GraveyardPickByUse = false
 		opt.Heuristic = &h
 	case VariantBounceLandFlat:
 		h := heuristic.DefaultConfig()

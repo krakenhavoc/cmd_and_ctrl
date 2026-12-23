@@ -4946,6 +4946,12 @@ type CardView struct {
 	// tell Dread Return from Zombify (#7147). Set on search_library options
 	// only, which only the searcher is sent.
 	CastsFromGraveyard bool `json:"casts_from_graveyard,omitempty"`
+	// GraveyardUses counts what a card a library search offers does
+	// while in a graveyard beside a cast (#7566, game.CardGraveyardUses):
+	// an activated or triggered ability that functions there (unearth,
+	// embalm, Bloodghast's return) and dredge. Set on search_library
+	// options only, as CastsFromGraveyard is.
+	GraveyardUses int `json:"graveyard_uses,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -12694,6 +12700,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// not. Only the chooser is sent the list.
 					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
 					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
+					// #7566: and what it does there besides.
+					cv.GraveyardUses = game.CardGraveyardUses(card)
 					// #7249: what a board-read mana row would add
 					// once the card entered (a Tron piece).
 					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
@@ -15285,6 +15293,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
 	out.CastsFromGraveyard = false
+	out.GraveyardUses = 0
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""
