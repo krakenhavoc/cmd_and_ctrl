@@ -5166,6 +5166,14 @@ type Config struct {
 	// `heuristic-without:ManaValueAnimateSparesOwn`) an own pick keeps the
 	// ordinary price.
 	ManaValueAnimateSparesOwn bool
+	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
+	// sink while every item on the stack is the bot's own: nothing there
+	// for it to answer, and priority comes back with the same sink once
+	// the items resolve (sink_own_stack.go, #7584, judged50: Ishkanah's
+	// {6}{B} for 1 life with the bot's own Temple scry on the stack, its
+	// sorceries not on offer). Off (the baseline and
+	// `heuristic-without:SinkWaitsOnOwnStack`) a targeted sink never waits.
+	SinkWaitsOnOwnStack bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -6778,6 +6786,8 @@ func DefaultConfig() Config {
 		PriceManaValueAnimate: true,
 		// #7583: Karn's +1 spares the bot's own mana value 0 artifact.
 		ManaValueAnimateSparesOwn: true,
+		// #7584: a targeted mana sink waits for the bot's own stack too.
+		SinkWaitsOnOwnStack: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
 		PutSeesZeroBody: true,
 		// judged33: removal before an equip gives its target shroud.
@@ -7627,6 +7637,7 @@ func BaselineConfig() Config {
 	c.PriceBecomeCopyPicks = false
 	c.PriceManaValueAnimate = false
 	c.ManaValueAnimateSparesOwn = false
+	c.SinkWaitsOnOwnStack = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
