@@ -203,6 +203,10 @@ func (n *normalizer) game(v protocol.GameView) protocol.GameView {
 	out.AttackDirections = n.attackDirections(v.AttackDirections)
 	out.GraveyardTargetBans = v.GraveyardTargetBans
 	out.DiscardPending = n.idKeyedIntMap(v.DiscardPending)
+	// #7468: player ids, all numbered with the seats.
+	if t := v.TriggerTurns; t != nil {
+		out.TriggerTurns = &protocol.TriggerTurnsView{Choosing: n.id(t.Choosing), Waiting: n.idList(t.Waiting)}
+	}
 	out.LoopNotice = n.loopNotice(v.LoopNotice)
 	out.LoopRecording = n.loopRecording(v.LoopRecording)
 	out.PlayerControls = n.playerControls(v.PlayerControls)
@@ -781,6 +785,7 @@ func everyFieldGameViewForNormalizer() protocol.GameView {
 		AttackDirections:      []protocol.AttackDirectionView{{Direction: "left", Source: "Pramikon, Sky Rampart", Nearest: map[string]string{ownerID: ownerID}}},
 		GraveyardTargetBans:   []string{"Cards in graveyards can't be the targets of spells or abilities. — Ground Seal"},
 		DiscardPending:        map[string]int{ownerID: 1},
+		TriggerTurns:          &protocol.TriggerTurnsView{Choosing: ownerID, Waiting: []string{oppID}},
 		PendingChoices: []protocol.PendingChoiceView{{
 			ID: "choice-1", Kind: "choose_cards", Chooser: ownerID, FromPlayer: ownerID, Count: 1,
 			Options: []protocol.CardView{{InstanceID: uuid.NewString(), Name: "Choice Card", Owner: ownerID, Controller: ownerID}},

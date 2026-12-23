@@ -3412,6 +3412,14 @@ type Config struct {
 	// tax it could pay was paid. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-notaxbeforemain`.
 	PriceTaxBeforeMain bool
+	// TaxReadsMainPhase weighs that tax against the main phase as it
+	// will be (tax_main_phase.go, #7501): Carpet of Flowers' mana counts,
+	// and a card is credited at what its cast is worth, in the best set
+	// the turn plan's search finds. Off, every card the mana cast counted
+	// at its card price, and a Tithe was declined for a Seize the Spoils
+	// the bot then did not cast. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-taxflat`.
+	TaxReadsMainPhase bool
 	// PriceGifts charges a cast that promises a gift (CR 702.174) what
 	// the gift gives its recipient, so the bot promises one only when
 	// the promise buys more, and gives it to the opponent it helps least
@@ -4599,6 +4607,14 @@ type Config struct {
 	// and still count as castable soon: the land drops the hand is
 	// relying on drawing.
 	KeepCastReach int
+	// KeepFloodNeedsCast checks a hand at the KeepMaxLands ceiling for a
+	// spell its lands cast by turn four (#7480, mulligan.go). A hand
+	// without one (five Forests, a five-drop and a seven-drop) is
+	// mulliganed when the mulligan is free, and kept as before when it
+	// would cost a card. Off keeps it on its land count. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-keepflood`.
+	KeepFloodNeedsCast bool
 	// KeepNeedsColour mulligans a hand in the land range whose lands
 	// cannot pay the coloured pips of any spell in it (#6653,
 	// mulligan.go), when the mulligan leads to six cards or more, free
@@ -4933,6 +4949,35 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-foodlifeblind`) a Food
 	// feeds nothing and eating it is the flat ActivateBase.
 	FoodFeedsLifePayoffs bool
+	// BlockCalmTrade drops a chump when this combat does not kill the bot
+	// and the same creature can kill another attacker, unless the life
+	// the chump saves is needed against an opponent's next swing
+	// (block_calm_trade.go, #7502). Off (the baseline and the arena's
+	// `heuristic-chumpovertrade`) a combat that leaves BlockChumpLife or
+	// less prices the extra damage above the kill.
+	BlockCalmTrade bool
+	// SacrificeKeepsGrants charges a creature the bot gives up for the
+	// keywords and anthems it gives the bot's other creatures, from the
+	// creatures the view says each static reaches (sacrifice_grant.go,
+	// #7498). Off (the baseline and the arena's
+	// `heuristic-sacgrantblind`) a lost keyword is not counted, and an
+	// edict asked as a choose_cards prompt counts the creature's own body
+	// and rows alone.
+	SacrificeKeepsGrants bool
+	// AttackCountsOwnSweep takes the creatures an attacker's own declared
+	// attack trigger kills at the seat it attacks out of that seat's
+	// blockers, and adds what they are worth (attack_sweep.go, #7499).
+	// Off (the baseline and the arena's `heuristic-attackersweepblind`)
+	// every untapped creature there may still block.
+	AttackCountsOwnSweep bool
+	// LowLifePicks makes the bot's own trigger, at Weights.DangerLife or
+	// less, charge a target whose ward is paid by sacrificing a creature
+	// for the life the opponents' death drains then take, and prefer the
+	// creature whose attack is the next one that kills the bot
+	// (low_life_picks.go, #7500). Off (the baseline and the arena's
+	// `heuristic-lowlifepickblind`) the pick reads the target's body
+	// alone.
+	LowLifePicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5573,6 +5618,8 @@ func DefaultConfig() Config {
 		ScryBySources: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
+		// #7501: against the casts the main phase makes, with its mana.
+		TaxReadsMainPhase: true,
 		// #3615: a promised gift costs what it gives, and goes to the
 		// opponent it helps least.
 		PriceGifts: true,
@@ -6082,6 +6129,8 @@ func DefaultConfig() Config {
 		// The lands in hand only: a two-land hand keeps a two-drop.
 		KeepNeedsCast: true,
 		KeepCastReach: 0,
+		// #7480: and five lands keep only beside a spell for turn four.
+		KeepFloodNeedsCast: true,
 		// #6653: and a hand whose lands cast nothing is mulliganed.
 		KeepNeedsColour: true,
 		// #6702: a land that makes no mana alone is no land drop, and a
@@ -6171,6 +6220,17 @@ func DefaultConfig() Config {
 		CounterReadsYield: true,
 		// #7080: a Food is a life-gain event for what pays one off.
 		FoodFeedsLifePayoffs: true,
+		// #7502: a trade before a chump whose life is not needed.
+		BlockCalmTrade: true,
+		// #7498: a sacrifice keeps the creature that gives the others
+		// first strike.
+		SacrificeKeepsGrants: true,
+		// #7499: Scalding Salamander's trigger kills the X/1s before they
+		// block.
+		AttackCountsOwnSweep: true,
+		// #7500: at 2 life the stun goes to the flier attacking next, not
+		// to a ward that drains 2.
+		LowLifePicks: true,
 	}
 }
 
@@ -6704,6 +6764,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
 	c.PriceTaxBeforeMain = false
+	c.TaxReadsMainPhase = false
 	c.PriceGifts = false
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
@@ -6861,6 +6922,8 @@ func BaselineConfig() Config {
 	// #2693: the mulligan counted lands only.
 	c.KeepNeedsCast = false
 	c.KeepCastReach = 0
+	// #7480: five lands were kept whatever the spells cost.
+	c.KeepFloodNeedsCast = false
 	// #6653: a colour-screwed hand was kept when its mulligan cost a card.
 	c.KeepNeedsColour = false
 	// #6702: every land counted, and a no-land hand kept at six.
@@ -6895,6 +6958,10 @@ func BaselineConfig() Config {
 	c.PriceFightBullets = false
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
+	c.BlockCalmTrade = false
+	c.SacrificeKeepsGrants = false
+	c.AttackCountsOwnSweep = false
+	c.LowLifePicks = false
 	return c
 }
 
@@ -7912,7 +7979,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 // five lands in seven is the standard keepable range; below the floor
 // the hand cannot function and above the ceiling it is all lands. With
 // KeepNeedsCast, a hand at the floor must also hold a spell it can cast
-// soon, or it takes the free mulligan (#2693, mulligan.go).
+// soon, or it takes the free mulligan (#2693, mulligan.go). With
+// KeepFloodNeedsCast, a hand at the ceiling must hold one it casts by
+// turn four (#7480).
 //
 // The engine's mulligan is the London mulligan (ADR 0168): it always
 // draws seven, and a keep puts MulliganBottom cards on the bottom (the
@@ -7990,6 +8059,13 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by %d mana", manaLands, size, manaLands+p.cfg.KeepCastReach),
+		}
+	}
+	// #7480: the ceiling's side of the same check.
+	if p.cfg.KeepFloodNeedsCast && lands-bottom == hi && next >= eff && !p.castableByTurn(st.seat.Hand.Cards, manaLands, keepFloodTurn) {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by turn %d, free", lands, size, keepFloodTurn),
 		}
 	}
 	if p.cfg.KeepTwoLandsNeedRamp && manaLands == lo && next >= eff && !hasRamp(st.seat.Hand.Cards, manaLands) {

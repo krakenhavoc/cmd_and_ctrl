@@ -101,6 +101,11 @@ type blockCand struct {
 	lead   float64
 	reason string
 	walker bool
+	// calm is v with the damage it saves priced on the life curve alone,
+	// chump marks a block that only keeps life, and kills one
+	// that kills the attacker (block_calm_trade.go, #7502).
+	calm         float64
+	chump, kills bool
 }
 
 // chargeWalkerKeepers charges the only creature whose block for the bot's

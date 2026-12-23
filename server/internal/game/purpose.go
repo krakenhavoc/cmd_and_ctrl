@@ -1772,6 +1772,16 @@ type Sweep struct {
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
 	SparesTarget bool
+	// DefendingPlayer is set on a self_attacks row's sweep that reaches
+	// only what the defending player of that attack controls (Swathcutter
+	// Giant, #7499). OpponentsOnly is set beside it. With it, the class
+	// and SparesKeyword are the whole printed set, whatever Partial says:
+	// Partial stays for a reader that knows neither.
+	DefendingPlayer bool
+	// SparesKeyword is a keyword whose holders a DefendingPlayer sweep
+	// spares: Scalding Salamander's "each creature without flying"
+	// (#7499). Declared with Partial.
+	SparesKeyword string
 	// OpponentsOnly is set when only permanents its controller's
 	// opponents control are removed: "creatures your opponents
 	// control", "you don't control", and "target player controls",

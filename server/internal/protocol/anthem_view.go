@@ -40,3 +40,34 @@ func stampAnthems(g *game.Game, view *ZoneView) {
 		}
 	}
 }
+
+// KeywordGrantView is one keyword a battlefield permanent's declared
+// static gives other creatures (game.StaticAbility.GrantsKeywords, #7498).
+type KeywordGrantView struct {
+	// Keyword is the canonical token.
+	Keyword string `json:"keyword"`
+	// Creatures are the instance IDs of the battlefield creatures, its
+	// source left out, that have the keyword from it now and not from
+	// their own text or a counter. Never empty.
+	Creatures []string `json:"creatures"`
+}
+
+// stampKeywordGrants sets CardView.KeywordGrants on each battlefield
+// permanent with a declared keyword grant (game.KeywordGrantsForEffect).
+func stampKeywordGrants(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		for _, r := range g.KeywordGrantsForEffect(i) {
+			ids := make([]string, 0, len(r.Creatures))
+			for _, id := range r.Creatures {
+				ids = append(ids, id.String())
+			}
+			view.Cards[i].KeywordGrants = append(view.Cards[i].KeywordGrants, KeywordGrantView{Keyword: r.Keyword, Creatures: ids})
+		}
+	}
+}

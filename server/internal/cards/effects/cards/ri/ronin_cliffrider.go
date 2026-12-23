@@ -23,7 +23,7 @@ func init() {
 	trigger := effects.On(game.EventAttack, effects.ThisAttacked,
 		"Ronin Cliffrider — you may have it deal 1 damage to each creature defending player controls",
 		effects.S82OldB38DamageEachCreatureDefendingPlayerControls(1))
-	trigger.Purpose = game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true}}
+	trigger.Purpose = game.Purpose{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, DefendingPlayer: true}}
 	effects.Register(effects.Spec{
 		OracleID:     "ce8fc1bb-5dd0-41b1-909a-bbfe6b165158",
 		Name:         "Ronin Cliffrider",

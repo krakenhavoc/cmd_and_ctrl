@@ -42,8 +42,9 @@ func init() {
 		Name:         "Darksteel Forge",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Label: "Artifacts you control have indestructible.",
-			Layer: game.Layer6Ability,
+			Label:          "Artifacts you control have indestructible.",
+			GrantsKeywords: []string{"indestructible"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsArtifact() && target.Controller == source.Controller
 			},

@@ -26,8 +26,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tutors: 1},
 		Static: []game.StaticAbility{{
-			Layer: game.Layer6Ability,
-			Label: "Modified creatures you control have menace.",
+			Layer:          game.Layer6Ability,
+			Label:          "Modified creatures you control have menace.",
+			GrantsKeywords: []string{"menace"}, // #7498, ADR 0242
 			AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller && effects.B07IsModified(g, *target)
 			},

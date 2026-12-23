@@ -57,6 +57,10 @@ func TestAWaitingTargetPromptIsNotOffered(t *testing.T) {
 	if got := choosers(); len(got) != 1 || got[0] != me.ID.String() {
 		t.Fatalf("prompts on the wire are for %v, want only the active player %s", got, me.ID)
 	}
+	if tt := protocol.FilterViewFor(protocol.ViewOfGame(g), next.ID.String()).TriggerTurns; tt == nil ||
+		tt.Choosing != me.ID.String() || len(tt.Waiting) != 1 || tt.Waiting[0] != next.ID.String() {
+		t.Errorf("trigger turns = %+v, want the active player choosing and the next one waiting", tt)
+	}
 	if moves := legal.EnumerateFor(g, next.ID); len(moves) != 0 {
 		t.Errorf("the waiting player is offered %v", labels(moves))
 	}
@@ -75,6 +79,9 @@ func TestAWaitingTargetPromptIsNotOffered(t *testing.T) {
 	}
 	if got := choosers(); len(got) != 1 || got[0] != next.ID.String() {
 		t.Errorf("prompts on the wire are for %v, want only the next player %s", got, next.ID)
+	}
+	if tt := protocol.ViewOfGame(g).TriggerTurns; tt != nil {
+		t.Errorf("trigger turns = %+v with nobody waiting", tt)
 	}
 	if len(legal.EnumerateFor(g, next.ID)) == 0 {
 		t.Error("the next player is still offered nothing")

@@ -8,6 +8,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // --- ward—pay N life -------------------------------------------------
@@ -289,4 +290,28 @@ func TestWardCostRejectsUnsupportedMixtures(t *testing.T) {
 	for _, ok := range []effects.WardCost{effects.WardMana("{2}"), effects.WardManaAndLife("{2}", 2), effects.WardLife(3), effects.WardSacrifice("a creature", effects.Creature())} {
 		effects.Ward(ok, "")
 	}
+}
+
+// #7500: the view carries what the bot reads off Vein Ripper: the ward's
+// cost in a triggered row's label, and the drain on any creature's death.
+func TestVeinRipperDeclaresItsWardAndItsDrain(t *testing.T) {
+	g, _, _, ripper := effectstest.WardTable(t, "Vein Ripper", "Creature — Vampire Assassin", effectstest.VeinRipperOracle)
+	v := protocol.ViewOfGame(g)
+	ward, drain := false, false
+	for _, c := range v.Battlefield.Cards {
+		if c.InstanceID != ripper.String() {
+			continue
+		}
+		for _, r := range c.AbilityRows {
+			ward = ward || r.Kind == "triggered" && r.Label == "Ward, sacrifice a creature"
+			if p := r.Purpose; p != nil && p.DeathPayoff && p.DeathPayoffAnyCreature && p.LifeGain == 2 && p.Targets != nil && len(*p.Targets) == 1 && (*p.Targets)[0].LifeLoss == 2 {
+				drain = true
+			}
+		}
+		if !ward || !drain {
+			t.Errorf("Vein Ripper's rows = %+v, want the ward's cost and the 2-life drain", c.AbilityRows)
+		}
+		return
+	}
+	t.Fatal("the Ripper is not in the view")
 }

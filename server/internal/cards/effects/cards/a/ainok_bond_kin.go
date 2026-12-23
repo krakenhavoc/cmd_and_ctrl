@@ -33,6 +33,8 @@ func init() {
 		Static: []game.StaticAbility{{
 			Label: "Each creature you control with a +1/+1 counter on it has first strike.",
 			Layer: game.Layer6Ability,
+			// #7498, ADR 0242: what sacrificing it would take away.
+			GrantsKeywords: []string{"first strike"},
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller && target.Counters["+1/+1"] > 0
 			},

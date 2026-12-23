@@ -25,6 +25,22 @@ func (p *Policy) castableSoon(hand []protocol.CardView, lands int) bool {
 	return castableByLands(hand, lands+p.cfg.KeepCastReach, p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands)
 }
 
+// keepFloodTurn is the turn by which a hand at the land ceiling must
+// cast something to be kept on the free mulligan (KeepFloodNeedsCast).
+const keepFloodTurn = 4
+
+// castableByTurn is castableSoon's test for a hand at the land ceiling
+// (#7480): whether its lands, one played a turn, cast a nonland spell in
+// it by `turn`. Seed 7562003 (mono-green-stompy) kept five Forests, Old
+// Gnawbone {5}{G}{G} and Acidic Slime {3}{G}{G} on the free mulligan and
+// cast nothing on its first three turns.
+//
+// Only the hand counts: that deck's commander, Goreclaw, costs four, and
+// one cast on turn four does not make the hand a keep.
+func (p *Policy) castableByTurn(hand []protocol.CardView, lands, turn int) bool {
+	return castableByLands(hand, min(lands, turn), p.cfg.KeepCountsManaLands, p.cfg.KeepCountsFilterLands)
+}
+
 // castableAtAll reports whether the hand's lands can pay the coloured
 // pips of any nonland spell in it, at any mana value: whether the hand
 // casts anything once its land drops come, whatever their colour.

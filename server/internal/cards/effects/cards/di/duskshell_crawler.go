@@ -31,8 +31,9 @@ func init() {
 		Name:         "Duskshell Crawler",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
-			Label: "Each creature you control with a +1/+1 counter on it has trample.",
-			Layer: game.Layer6Ability,
+			Label:          "Each creature you control with a +1/+1 counter on it has trample.",
+			GrantsKeywords: []string{"trample"}, // #7498, ADR 0242
+			Layer:          game.Layer6Ability,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.IsCreature() && target.Controller == source.Controller && target.Counters["+1/+1"] > 0
 			},

@@ -34,9 +34,10 @@ func init() {
 				},
 			},
 			{
-				Label:     "Creature tokens you control have vigilance.",
-				Layer:     game.Layer6Ability,
-				AppliesTo: B05CreatureTokenYouControl,
+				Label:          "Creature tokens you control have vigilance.",
+				Layer:          game.Layer6Ability,
+				AppliesTo:      B05CreatureTokenYouControl,
+				GrantsKeywords: []string{"vigilance"}, // #7498, ADR 0242
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 					if !EotHasAbility(c.Abilities, "vigilance") {
 						c.Abilities = append(c.Abilities, "vigilance")

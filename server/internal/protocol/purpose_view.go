@@ -989,6 +989,12 @@ type SweepView struct {
 	SparesSubtype string `json:"spares_subtype,omitempty"`
 	// SparesTarget: the creature it targets is spared.
 	SparesTarget bool `json:"spares_target,omitempty"`
+	// DefendingPlayer: on a self_attacks row, only what that attack's
+	// defending player controls is removed, and SparesKeyword is all of
+	// the class it spares (#7499).
+	DefendingPlayer bool `json:"defending_player,omitempty"`
+	// SparesKeyword: a defending_player sweep spares creatures with it.
+	SparesKeyword string `json:"spares_keyword,omitempty"`
 	// OpponentsOnly: only permanents its controller's opponents
 	// control are removed.
 	OpponentsOnly bool `json:"opponents_only,omitempty"`
@@ -1261,16 +1267,18 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if s := p.Sweep; !s.IsZero() {
 		v.Sweep = &SweepView{
-			Matches:       string(s.Matches),
-			How:           string(s.How),
-			Amount:        s.Amount,
-			AmountIsX:     s.AmountIsX,
-			AmountCounted: string(s.AmountCounted),
-			CountSubtype:  s.CountSubtype,
-			SparesSubtype: s.SparesSubtype,
-			SparesTarget:  s.SparesTarget,
-			OpponentsOnly: s.OpponentsOnly,
-			Partial:       s.Partial,
+			Matches:         string(s.Matches),
+			How:             string(s.How),
+			Amount:          s.Amount,
+			AmountIsX:       s.AmountIsX,
+			AmountCounted:   string(s.AmountCounted),
+			CountSubtype:    s.CountSubtype,
+			SparesSubtype:   s.SparesSubtype,
+			SparesTarget:    s.SparesTarget,
+			DefendingPlayer: s.DefendingPlayer,
+			SparesKeyword:   s.SparesKeyword,
+			OpponentsOnly:   s.OpponentsOnly,
+			Partial:         s.Partial,
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
 		}

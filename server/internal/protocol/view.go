@@ -244,6 +244,9 @@ type GameView struct {
 	// every client sees what its viewer is legally allowed to).
 	// Drained by resolve_choice actions. Added in S14 sub-PR 5.
 	PendingChoices []PendingChoiceView `json:"pending_choices,omitempty"`
+	// TriggerTurns is whose triggered abilities are being announced now
+	// and whose wait for them (#7468, CR 101.4b). Only while someone waits.
+	TriggerTurns *TriggerTurnsView `json:"trigger_turns,omitempty"`
 	// PlayerControls is who is making whose decisions right now (CR
 	// 723, ADR 0166): Word of Command's controller while its forced play
 	// happens and while the spell it forced resolves. FilterViewFor
@@ -4121,6 +4124,11 @@ type CardView struct {
 	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public;
 	// battlefield only; omitted when empty.
 	Anthems []AnthemView `json:"anthems,omitempty"`
+	// KeywordGrants are the keywords this permanent's declared statics
+	// give other creatures now (#7498, ADR 0242's amendment): Ainok
+	// Bond-Kin's first strike on each creature with a +1/+1 counter.
+	// Public; battlefield only; omitted when empty.
+	KeywordGrants []KeywordGrantView `json:"keyword_grants,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -7428,6 +7436,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 			GraveyardTargetBans:   graveyardTargetBanLines(g),
 			DiscardPending:        viewOfDiscardPending(g.DiscardPending),
 			PendingChoices:        viewOfPendingChoices(g),
+			TriggerTurns:          viewOfTriggerTurns(g),
 			PlayerControls:        viewOfPlayerControls(g),
 			LoopNotice:            viewOfLoopNotice(g.LoopNotice),
 			LoopRecording:         viewOfLoopRecording(g),
@@ -7485,6 +7494,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampDeathMarks(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
+		stampKeywordGrants(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -14162,7 +14172,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		if p.ID == "" || p.ID != viewerID {
 			out.Library = applyCastStampsFor(redactZone(libraryTopOnly(p.Library), isKnower), viewerID, playingFor...)
 		} else {
-			out.Library = applyCastStampsFor(redactZone(p.Library, isKnower), viewerID, playingFor...)
+			out.Library = applyCastStampsFor(redactOwnLibrary(p.Library, isKnower), viewerID, playingFor...)
 		}
 		// S82 GAP12: the owner's library cards with rows of their own.
 		out.LibraryAbilities = libraryAbilitiesFor(p.LibraryAbilities, p.ID, viewerID, playingFor)
@@ -14377,6 +14387,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		GraveyardTargetBans:   v.GraveyardTargetBans,
 		DiscardPending:        v.DiscardPending,
 		PendingChoices:        filterPendingChoices(v.PendingChoices, isKnower, viewerID),
+		TriggerTurns:          v.TriggerTurns,
 		LegalMoves:            legalMovesFor(v.legalBySeat, viewerID),
 		// ADR 0122 §6.1: the flag for the same list, under the same rule.
 		LegalMovesTruncated: legalTruncatedFor(v.legalTruncatedBySeat, viewerID),
@@ -14825,6 +14836,42 @@ func redactZone(z ZoneView, isKnower func(CardView) bool) ZoneView {
 	return out
 }
 
+// redactOwnLibrary is redactZone for the viewer's own library, whose
+// order they may not know (CR 401.2). A card keeps its instance ID
+// through a shuffle, so placeholders sent in library order let the owner
+// find every card they had already seen (a mulliganed hand, a tucked
+// card) by its ID alone.
+//
+// A card the viewer knows keeps its real position: a scryed top card is
+// still the last element. The unknown ones fill the other positions in
+// instance-ID order, which says which cards are in the library and not
+// where they are.
+func redactOwnLibrary(z ZoneView, isKnower func(CardView) bool) ZoneView {
+	out := ZoneView{
+		Kind:  z.Kind,
+		Owner: z.Owner,
+		Count: z.Count,
+		Cards: make([]CardView, len(z.Cards)),
+	}
+	// Indices, not cards: a CardView is several kilobytes to swap.
+	slots := make([]int, 0, len(z.Cards))
+	for i := range z.Cards {
+		if isKnower(z.Cards[i]) {
+			out.Cards[i] = redactCardForViewer(z.Cards[i], true)
+			continue
+		}
+		slots = append(slots, i)
+	}
+	byID := slices.Clone(slots)
+	slices.SortFunc(byID, func(a, b int) int {
+		return cmp.Compare(z.Cards[a].InstanceID, z.Cards[b].InstanceID)
+	})
+	for n, slot := range slots {
+		out.Cards[slot] = redactCardForViewer(z.Cards[byID[n]], false)
+	}
+	return out
+}
+
 // stampKnownBySeats sets KnownBySeats on the owner's own hand cards
 // (#671) from the pre-redaction zone's knowers. out and src are
 // index-aligned (redactZone preserves order). The owner is left out of
@@ -15254,6 +15301,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// as the rows are, and "+1/+1 to other artifact creatures" names a
 	// Chief of the Foundry.
 	out.Anthems = nil
+	// #7498: and so is a declared keyword grant.
+	out.KeywordGrants = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the
