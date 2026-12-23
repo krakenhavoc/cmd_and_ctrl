@@ -3081,3 +3081,57 @@ steal trigger (false), under an exile beside an untargeted sorcery
 (false). The Swords, Chaos Warp, artifact-class, steal and last cases
 fail without the change. Server-side only; the smart-pass agreement
 fixture holds no such frame and is unchanged.
+
+### Amendment of 2026-12-23 (#7434): under your own trigger, only a play it changes or loses holds
+
+**Problem.** With only the viewer's own items on the stack, smart
+auto-pass passes (#323), except when the viewer's own trigger is on top
+and a move carries `answers_now: true` (#6523, and the owner's rule of
+2026-12-18 on #6999: "you hold a play it would change or lose"). The
+server's verdict there was still the window's, so a move that matched
+only through the combat also carried `true` and held the carve-out under
+every attack trigger of the viewer's own: Boros Reckoner's first strike
+while it attacks, a sacrifice outlet while the viewer's creature is
+blocked, a manland in the viewer's own declare attackers step. None of
+those is a play the trigger changes or loses. Once it resolves the
+viewer gets priority again in the same step (CR 117.3b, 117.4), where the
+same combat still matches the move. pass21's audit (72 four-player
+games on six new tables, seeds 2110000 + 100·t + g) counted 24 such
+stops; Boros Reckoner's under the viewer's own Frontier Warmonger
+triggers were 11 of them.
+
+**Decision.** With a triggered ability the seat controls on top of the
+stack and no opponent's item anywhere on it (`ownTopOnly`), a cast,
+activation or mana move whose verdict is true only through the window,
+not through one of #6999's clauses (`ownTriggerVerdict`), carries
+`answers_now: false` (`ownTopHold`). A trigger that targets a permanent
+the seat controls, or that targets no permanent and declares a sweep
+reaching the seat or an edict (`ownTriggerThreatens`), keeps every
+verdict, since a save from it is lost once it resolves. With an
+opponent's item on the stack, or the viewer's own spell on top, nothing
+changes. Two `TestAnswersNowByKind` cases that #7166 wrote ("your attack,
+with your own attack trigger on the stack" and "an attack on you, with
+your own trigger on the stack") pinned pump, combat_grant, animate and
+makes_blocker as true there; they now expect false. Those kinds still
+match in the same step once the trigger resolves, as #7111 and #7166
+keep them.
+
+**Measured.** `boteval arena --autopass` with the card database
+installed, the same 72 games, `rollup/s75-50` against the same plus this
+change: every game had the same winner on the same turn. Stops on a stack
+of only the viewer's own items went 44 → 20, and the false stops among
+them 42 → 19; all false stops 3,616 → 3,593. Missed answers went 186 →
+187: an undeclared Laser Screwdriver activation (no verdict) under the
+viewer's own Frontier Warmonger trigger (seed 2110205, turn 8), held
+before only by Boros Reckoner's stop, and still offered in the same step
+once the trigger resolves. Strionic Resonator's and Deepfathom Skulker's
+stops under the viewer's own triggers are unchanged.
+
+**Tests.** `answer_window_own_top_hold_test.go` (internal/legal): a
+first-strike grant on the viewer's attacker is true with the stack
+empty and false under the viewer's own attack trigger (fails without the
+change), true under the viewer's own trigger over an opponent's, and
+true under the viewer's own trigger aimed at that attacker. The two
+`TestAnswersNowByKind` cases above fail without the change. Server-side
+only; the smart-pass agreement fixture holds no such frame and is
+unchanged.

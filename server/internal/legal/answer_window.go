@@ -269,6 +269,16 @@ type answerWindow struct {
 	// CopiesOwnAbilities (#6999: Ulalek, Fused Atrocity): an activation
 	// made in response is copied by it.
 	ownTopCopiesAbilities bool
+	// ownTopOnly is set when that trigger is on top and no item of an
+	// opponent's is on the stack (#7434): the own-stack carve-out's
+	// window, where a move holds only for a play the trigger would change
+	// or lose (the owner's decision of 2026-12-18 on #6999).
+	ownTopOnly bool
+	// ownTopThreatens is set when that trigger targets a permanent the
+	// seat controls, or, targeting no permanent, declares a sweep reaching
+	// the seat or an edict (abilityReaches): a save is a play it would
+	// lose (#7434).
+	ownTopThreatens bool
 	// ownTopUntargeted is set when that trigger has no target
 	// (#7373): a redirect aimed at it has nothing to move (CR
 	// 115.7), so it changes nothing the trigger does.
@@ -399,6 +409,8 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	}
 	top := g.StackMeta[w.ownTopTrigger]
 	w.ownTopUntargeted = len(top.Targets) == 0
+	w.ownTopOnly = !w.oppItem
+	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -563,7 +575,42 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 			return &yes
 		}
 	}
-	return v
+	return w.ownTopHold(v)
+}
+
+// ownTopHold is #7434: with the seat's own trigger on top and nothing of
+// an opponent's on the stack (ownTopOnly), a move that matched only
+// through the window, not through one of ownTriggerVerdict's clauses, is
+// false. It is no play the trigger would change or lose (the owner's
+// rule for that window, #6999): once the trigger resolves the seat gets
+// priority again in the same step (CR 117.3b, 117.4), where the same
+// combat or step still matches it. A trigger that threatens what the
+// seat controls (ownTopThreatens) keeps every verdict, since a save is
+// lost once it resolves. Every other window is unchanged.
+func (w *answerWindow) ownTopHold(v *bool) *bool {
+	if v == nil || !*v || w.ownTopTrigger == uuid.Nil || !w.ownTopOnly || w.ownTopThreatens {
+		return v
+	}
+	no := false
+	return &no
+}
+
+// ownTriggerThreatens reports whether the seat's own trigger `top` could
+// take something of the seat's (#7434): it targets a permanent the seat
+// controls, or it targets no permanent and declares a sweep that reaches
+// the seat or an edict (abilityReaches).
+func ownTriggerThreatens(g *game.Game, seat uuid.UUID, top *game.StackItem) bool {
+	targetsCard := false
+	for _, r := range top.Targets {
+		if r.Kind != game.TargetCard {
+			continue
+		}
+		targetsCard = true
+		if c := battlefieldCardByID(g, r.ID); c != nil && c.Controller == seat {
+			return true
+		}
+	}
+	return !targetsCard && abilityReaches(g, seat, top)
 }
 
 // slotOnlyRedirects reports whether target slot `slot` is declared to
