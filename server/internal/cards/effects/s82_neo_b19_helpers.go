@@ -53,9 +53,10 @@ func NeoB19ExileIfDamagedByYourSourcesWouldDie(label string) game.ReplacementEff
 			ev.NewZoneOwner = uuid.Nil
 			return nil
 		},
-		Controller: replacementSourceController,
-		Label:      label,
-		RowLabel:   "If a creature dealt damage this turn by a source you controlled would die, exile it instead.",
+		Modification: game.ModifyExileInstead(),
+		Controller:   replacementSourceController,
+		Label:        label,
+		RowLabel:     "If a creature dealt damage this turn by a source you controlled would die, exile it instead.",
 	}
 }
 

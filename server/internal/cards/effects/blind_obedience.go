@@ -48,6 +48,7 @@ func OpponentsArtifactsAndCreaturesEnterTapped(name string) game.ReplacementEffe
 			ev.EntersTapped = true
 			return nil
 		},
+		Modification: game.ModifyEntersTapped(),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

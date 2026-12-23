@@ -5038,6 +5038,20 @@ armor) declares `ActsOnItsSource`, which does the same. Any other
 *this* creature instead") should declare it too. See
 [ADR 0013 §5a](decisions/0013-replacement-effects.md).
 
+**Two different cards that make the same change need a declaration.** When
+your `Replace` does nothing but one fixed, printed change, say so with
+`Modification`, and the engine skips the prompt when everything applicable
+declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)):
+`game.ModifyEntersTapped()`, `game.ModifyExileInstead()`,
+`game.ModifyAdd(n)` (counters, damage) or `game.ModifyMultiply(n)`
+(counters, damage, tokens). Leave it off a "may", an effect a card has on
+its own move, an exile that also puts a counter on the card or links it,
+an amount the board decides, and anything else you can't state as exactly
+one of those four. Leaving it off only costs a prompt; a wrong one settles a player's
+choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
+every declaration against its `Replace`. See
+[ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
+
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
 controller before `Replace` runs, and that is now true on the

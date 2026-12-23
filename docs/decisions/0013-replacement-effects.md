@@ -7,6 +7,7 @@
 **Amended:** 2026-09-17 · Branch `fix/815-847-replacement-outcomes` — §5a's "never collapsed" limit now holds on the multi-effect order paths too, see [§5h](#5h-amendment-2026-09-17-a-may-inside-a-chosen-order-is-still-a-question)
 **Amended:** 2026-09-17 · Branch `fix/815-847-replacement-outcomes` — §5d's landed-outcome rule now decides the destruction COUNT as well, see [§5i](#5i-amendment-2026-09-17-destroyed-this-way-counts-what-was-destroyed)
 **Amended:** 2026-09-19 · Branch `feat/1027-1026-discard-continuation-and-springbloom` — §5x's run is shared with the prompted DISCARD, and §5g's "no continuation form" note is closed, see [§5y](#5y-amendment-2026-09-19-a-prompted-discard-is-the-same-run-and-both-verbs-share-one-body)
+**Amended:** 2026-12-23 · #7549 — §5a gains a third exception, different cards that declare the same modification, see the amendment at the end
 **Amended:** 2026-11-25 · #6210 — a mana-production replacement that asks for a colour chooses it at the tap, see the amendment at the end
 **Amended:** 2026-09-22 · Branch `feat/amount-replacements` — §13's deferred `RepEventManaProduced` is answered and the draw event grows a COUNT, see [§5ab](#5ab-amendment-2026-09-22-the-last-two-amount-replacements--mana-produced-and-cards-drawn)
 **Amended:** 2026-09-29 · Branch `fix/shuffle-after-replacement-1735` — a redirected library destination can now be a genuine shuffle, not just a placement, see [§5ah](#5ah-amendment-2026-09-29-a-redirected-library-destination-can-ask-for-a-shuffle)
@@ -219,6 +220,10 @@ Three deliberate limits:
   legendary — and AGENTS.md §7 (now docs/adding-cards.md) tells card authors to raise it rather
   than ship it quietly. If one ever lands, the fix is a declared flag
   in the `PureCancel` mould, not a per-card special case.
+
+*Amended 2026-12-23 (S75, #7549): there is a third exception, for
+different cards that declare the same modification. See
+"Amendment 2026-12-23 (S75, #7549)" at the end.*
 
 ### 5b. Amendment, 2026-09-17: what a paused life change owes its caller, and why a cost never pauses
 
@@ -5746,3 +5751,23 @@ say them, and every one is additive.
 **Snapshot impact.** None: no new field or kind. The counts were already written, and built-ins are registered by `NewGame`, not serialised. A table waiting on the shield choice is a restore point, as every CR 616 prompt with a shield is.
 
 **Cards.** Matopi Golem ships `full`. Skeleton Scavengers' controller is now asked when another source's shield is up beside its own, as CR 616.1 says. Tests: `game/regeneration_counter_shield_test.go`, and the Golem's two-shield tests in `effects/tests/s82m/s82_old_b785_cards_test.go`.
+
+## Amendment 2026-12-23 (S75, #7549): different cards that make the same change
+
+**The problem.** §5a skips the CR 616.1 prompt for pure cancels and for copies of one catalog slot. Kismet beside Thalia, Heretic Cathar, Rest in Peace beside Leyline of the Void, or The Ozolith beside Winding Constrictor still asked, although every order gives the same event. The engine can't see that: two cards' `Replace` functions are two closures.
+
+**Decision.** `ReplacementEffect.Modification` is a declaration in the `PureCancel` mould: `Replace` makes this one change and nothing else. The values are `ModifyEntersTapped()`, `ModifyExileInstead()`, `ModifyAdd(n)` (counters or damage) and `ModifyMultiply(n)` (counters, damage or tokens). `applyReplacementsLocked` has a third exception: when every applicable effect declares the SAME value, factor and amount included, the gathered order is applied one effect per pass, as the other two are (CR 616.1f).
+
+Leaving it unset is always safe and costs a prompt. Setting it on an effect that does more settles a real choice without asking, so the limits are:
+
+- **A mixed window still prompts with everything listed.** A +1 beside a doubler, two different factors, or one undeclared effect.
+- **A "may" is never skipped** (`asksItsOwnQuestion`), nor is an effect with a `Then`, an `EntryController`, `Prevention`, `RedirectsDamage`, `ActsOnItsSource` or `Preemptive`, whatever it declares.
+- **A self-replacement is never skipped**: one flagged `SelfReplacement`, or one a card has on its own entry. A tapland under Kismet still asks.
+- **An effect that reads the amount is asked again.** Mijo, the Bull doubles damage only when a source would deal exactly 2, so beside another doubler the order decides whether it applies. The engine re-asks every effect's `AppliesTo` on a copy of the event as 1, 2, … of the others would leave it, and prompts if one would drop out.
+- **Exile with anything attached is not a plain exile**: a counter (Dauthi Voidwalker), a link to the exiling card, a token (Kalitas, Traitor of Ghet). Neither is a creation that adds a token of its own.
+
+**What holds it true.** `TestReplacementModificationsAreWhatReplaceDoes` (`effects/tests/r/replacement_modification_test.go`) runs every declared `Replace` in the catalog, granted ones included, over events of each kind and compares the whole event with what the declaration says. It runs with no game, so a `Replace` that reads or writes the table fails too.
+
+**Left out.** Life, draw and mill multipliers are not declared: the issue's families don't include them, and they keep prompting.
+
+**Snapshot impact.** None. The declaration is catalog data. A table saved at a prompt that would no longer open restores with it open, and the answer applies as before (the `amass_army_order_cast_batch` fixture).

@@ -50,7 +50,8 @@ func peSearchEvents(g *game.Game, from int) int {
 // --- the issue's repro ---------------------------------------------
 
 // TestFetchedGuildgateArrivesAfterTheOrderingPromptIsAnswered is #478
-// exactly as reported: Kismet + Thalia, Circuitous Route, a Guildgate.
+// as reported, bar the second enters-tapped effect (Pe2EntersTapped):
+// Kismet, Circuitous Route, a Guildgate.
 func TestFetchedGuildgateArrivesAfterTheOrderingPromptIsAnswered(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

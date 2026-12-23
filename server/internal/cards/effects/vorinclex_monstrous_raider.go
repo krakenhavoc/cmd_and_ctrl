@@ -65,8 +65,9 @@ func init() {
 					ev.CounterDelta *= 2
 					return nil
 				},
-				Controller: VorinclexController,
-				Label:      "Vorinclex: double your counters",
+				Modification: game.ModifyMultiply(2),
+				Controller:   VorinclexController,
+				Label:        "Vorinclex: double your counters",
 			},
 			{
 				Watches: []game.EventKind{game.EventCounterPlaced},
