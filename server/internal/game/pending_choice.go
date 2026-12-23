@@ -5328,6 +5328,7 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		if !ok {
 			return false, nil
 		}
+		auditPaymentHook(g, p, false, "unless", source, cost, 0, spend, excluded, 0)
 		tap = true
 	}
 	if err := g.payPhyrexianLifeLocked(source, p.ID, lifeOwed); err != nil {

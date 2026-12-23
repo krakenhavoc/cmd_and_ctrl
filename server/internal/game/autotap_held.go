@@ -65,6 +65,10 @@ const heldSearchCap = 24
 type heldCard struct {
 	cost   ParsedCost
 	colors [5]bool
+	// tapSelf is the permanent a held ability's cost taps (tap24): it
+	// must stay untapped, and it can't pay toward its own cost. Nil for a
+	// card in hand or the command zone, and for an ability with no {T}.
+	tapSelf uuid.UUID
 }
 
 // heldCardsFor is the cards whose castability a payment by `controller`
@@ -109,7 +113,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	}
 	add(p.Hand)
 	add(p.Command)
-	return out
+	return append(out, heldAbilitiesFor(g, controller)...)
 }
 
 // landDropColors is the mana each land in `controller`'s hand could make,
@@ -156,6 +160,7 @@ type heldJudge struct {
 	// the game while a payment is planned, so the kept gather stays
 	// current for the judge's life.
 	sources *ManaSourceMemo
+	probeFull bool // AUDIT ONLY
 }
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
@@ -168,6 +173,19 @@ func (j *heldJudge) solveWish() *autoTapWish {
 func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	if j.solves >= heldSearchCap*8 {
 		return false
+	}
+	if h.tapSelf != uuid.Nil {
+		// tap24: an ability whose cost taps its source is lost when the
+		// plan taps that source, and the source pays nothing toward it.
+		if out[h.tapSelf] {
+			return false
+		}
+		widened := make(map[uuid.UUID]bool, len(out)+1)
+		for id := range out {
+			widened[id] = true
+		}
+		widened[h.tapSelf] = true
+		out = widened
 	}
 	solve := func(c ParsedCost) bool {
 		j.solves++
