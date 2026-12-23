@@ -3647,6 +3647,16 @@ pings still wins, so a ping that kills a creature beats one at a player.
 `BaselineConfig()` turns it off; `heuristic-keepdoomedcounters` seats
 today's heuristic without it.
 
+With `PingPlayersOnlyToKill` on (#7362, `idle_ping.go`), a ping at a
+player paid with its own creature's counters (Walking Ballista's) is
+taken only as part of a kill (`pingFinish`, #6610) or from a creature
+dying anyway (above). Priced one counter at a time, each ping at a player
+on low life cleared the bar, and the sum was a whole creature traded for
+damage that killed no one: a 7/7 Ballista fired seven counters at a seat
+on 8. A ping at a creature or a planeswalker keeps its price.
+`BaselineConfig()` turns it off; `heuristic-pingsplayers` seats today's
+heuristic without it.
+
 A blocker that dies in combat is dying anyway, but sacrificing it before
 combat damage moves its death ahead of the damage. With
 `EarlyDeathGrowth` on (#6700, `early_death_growth.go`), a sacrifice of

@@ -803,6 +803,13 @@ type Config struct {
 	// nothing of the bot's own clears: below LeftoverThreshold, because
 	// the counters are otherwise lost for nothing (doomed_counters.go).
 	DoomedCounterBar float64
+	// PingPlayersOnlyToKill leaves a ping at a player paid with its
+	// creature's own counters to the kill (pingFinish) and to a creature
+	// dying anyway (doomedFire): priced one counter at a time, a Walking
+	// Ballista spent itself on damage that killed no one (idle_ping.go,
+	// #7362). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-pingsplayers`.
+	PingPlayersOnlyToKill bool
 	// SacrificeExiledAnyway prices sacrificing a permanent an opponent's
 	// item on the stack is about to exile (RemovesByExile) at nothing, and
 	// credits its own death triggers at DeathPayoff; a mana ability that
@@ -5142,6 +5149,8 @@ func DefaultConfig() Config {
 		DoomedLifeOutlets: true,
 		DoomedCounters:    true,
 		DoomedCounterBar:  -1.00,
+		// #7362: a Ballista keeps counters that kill no one.
+		PingPlayersOnlyToKill: true,
 		// #6850: and certainly when an exile is taking it.
 		SacrificeExiledAnyway: true,
 		// #6850: Oblivion Ring's trigger too.
@@ -5425,6 +5434,7 @@ func BaselineConfig() Config {
 	c.SacrificeDyingAnyway = false
 	c.DoomedLifeOutlets = false
 	c.DoomedCounters = false
+	c.PingPlayersOnlyToKill = false
 	c.SacrificeExiledAnyway = false
 	c.SacrificeExiledTriggers = false
 	c.DeathPayoff = 0
@@ -6725,6 +6735,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			if v > threshold && (waited < 0 || v > waitedVal) {
 				waited, waitedVal, waitedReason = i, v, reason
 			}
+			continue
+		}
+		if p.idlePlayerPing(st, moves[i]) && !p.doomedFire(st, moves[i]) {
+			// #7362 (idle_ping.go): a counter fired at a player who
+			// does not die is a piece of the creature thrown away.
 			continue
 		}
 		bar := threshold

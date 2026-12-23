@@ -1820,6 +1820,15 @@ const VariantKeepDoomedCounters = "keepdoomedcounters"
 // KeepDoomedCountersContestant is an arena name only.
 const KeepDoomedCountersContestant = string(tiers.Heuristic) + "-" + VariantKeepDoomedCounters
 
+// VariantPingsPlayers is today's heuristic pricing a ping at a player
+// paid with its creature's own counters as any other activation, as
+// before #7362 (Config.PingPlayersOnlyToKill false), seated as
+// `heuristic-pingsplayers`.
+const VariantPingsPlayers = "pingsplayers"
+
+// PingsPlayersContestant is an arena name only.
+const PingsPlayersContestant = string(tiers.Heuristic) + "-" + VariantPingsPlayers
+
 // VariantPaysUpkeep is today's heuristic paying every upkeep cost of its own it can, as before #6635 (Config.PriceOwnUpkeep false), seated as `heuristic-paysupkeep`.
 const VariantPaysUpkeep = "paysupkeep"
 
@@ -3831,6 +3840,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-tappedfetch` (#3615 round 6) is one too.
 // `heuristic-paysupkeep` (#3615 round 6) is one too.
 // `heuristic-keepdoomedcounters` (#6682) is one too.
+// `heuristic-pingsplayers` (#7362) is one too.
 // `heuristic-keepwipes` (#3615 round 6) is one too.
 // `heuristic-nowalkerattacks` (#6633) is one too.
 // `heuristic-nofreecounters` (#6809) is one too.
@@ -4353,6 +4363,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyActivations}, nil
 	case KeepDoomedCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDoomedCounters}, nil
+	case PingsPlayersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPingsPlayers}, nil
 	case KeepWipesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
@@ -5214,6 +5226,8 @@ func knownVariant(v string) bool {
 	case VariantEmptyActivations:
 		return true
 	case VariantKeepDoomedCounters:
+		return true
+	case VariantPingsPlayers:
 		return true
 	case VariantKeepWipes:
 		return true
@@ -6714,6 +6728,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepDoomedCounters:
 		h := heuristic.DefaultConfig()
 		h.DoomedCounters = false
+		opt.Heuristic = &h
+	case VariantPingsPlayers:
+		h := heuristic.DefaultConfig()
+		h.PingPlayersOnlyToKill = false
 		opt.Heuristic = &h
 	case VariantPaysUpkeep:
 		h := heuristic.DefaultConfig()
