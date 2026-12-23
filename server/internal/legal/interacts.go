@@ -218,51 +218,38 @@ func sweepReaches(g *game.Game, seat uuid.UUID, m game.SweepMatch) bool {
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != seat {
-			continue
-		}
-		switch m {
-		case game.SweepCreatures:
-			if c.IsCreature() {
-				return true
-			}
-		case game.SweepCreaturesManaValue3OrLess:
-			if c.IsCreature() && c.ManaValue() <= 3 {
-				return true
-			}
-		case game.SweepCreaturesManaValue4OrMore:
-			if c.IsCreature() && c.ManaValue() >= 4 {
-				return true
-			}
-		case game.SweepCreaturesPower4OrMore:
-			if c.IsCreature() && c.CurrentPower() >= 4 {
-				return true
-			}
-		case game.SweepAttackingCreatures:
-			if c.IsCreature() && c.AttackingTarget != uuid.Nil {
-				return true
-			}
-		case game.SweepNonlandPermanents:
-			if !c.IsLand() {
-				return true
-			}
-		case game.SweepArtifacts:
-			if c.IsArtifact() {
-				return true
-			}
-		case game.SweepEnchantments:
-			if c.IsEnchantment() {
-				return true
-			}
-		case game.SweepArtifactsAndEnchantments:
-			if c.IsArtifact() || c.IsEnchantment() {
-				return true
-			}
-		default:
+		if c.Controller == seat && sweepMatchesCard(c, m) {
 			return true
 		}
 	}
 	return false
+}
+
+// sweepMatchesCard reports whether permanent c is in the class m names.
+// An unnamed or unknown class says yes.
+func sweepMatchesCard(c *game.Card, m game.SweepMatch) bool {
+	switch m {
+	case game.SweepCreatures:
+		return c.IsCreature()
+	case game.SweepCreaturesManaValue3OrLess:
+		return c.IsCreature() && c.ManaValue() <= 3
+	case game.SweepCreaturesManaValue4OrMore:
+		return c.IsCreature() && c.ManaValue() >= 4
+	case game.SweepCreaturesPower4OrMore:
+		return c.IsCreature() && c.CurrentPower() >= 4
+	case game.SweepAttackingCreatures:
+		return c.IsCreature() && c.AttackingTarget != uuid.Nil
+	case game.SweepNonlandPermanents:
+		return !c.IsLand()
+	case game.SweepArtifacts:
+		return c.IsArtifact()
+	case game.SweepEnchantments:
+		return c.IsEnchantment()
+	case game.SweepArtifactsAndEnchantments:
+		return c.IsArtifact() || c.IsEnchantment()
+	default:
+		return true
+	}
 }
 
 // battlefieldCardByID is the permanent with this id, or nil.

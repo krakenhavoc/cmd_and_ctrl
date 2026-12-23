@@ -3063,3 +3063,112 @@ Spellskite activation on top of an opponent's Murder (false at the
 activation and at the Murder). All five fail without the change.
 Server-side only; the smart-pass agreement fixture holds no such frame
 and is unchanged.
+
+### Amendment of 2026-12-23 (#7396): indestructible answers only a removal that could destroy, and a Saves row only its class
+
+**Problem.** `readStack` matched every saving kind when an opponent's
+item targeted a permanent the seat controls, whatever the item does. So
+an indestructible or regeneration row (`survive`) stopped the seat under
+an exile, a bounce, a steal or a shuffle, none of which it can stop:
+indestructible stops only destruction and lethal damage (CR 702.12b,
+704.5g), and a regeneration shield replaces only a destruction
+(CR 701.19a). A row's declared `Purpose.Saves` class was never read
+either, so Selfless Spirit ("creatures you control") stopped the seat for
+an Abrade aimed at an artifact. passaudit14 counted about 12 such idle
+stops in 108 games (Flawless Maneuver under Swords to Plowshares and
+Chaos Warp, Selfless Spirit under Abrade at Embercleave, Ainok Strike
+Leader under Coercive Recruiter, Mortivore under Tear Asunder).
+
+**Decision.** The engine declares how a targeted clause removes only in
+places, so the item is read from its Oracle text, as #7334 reads an item
+that targets a player (`stackEntryText`: an ability's own printed clause
+first, otherwise the card's text from the server's card database). An
+opponent's item aimed at a permanent of the seat's matches `survive`
+only when its targeting clause destroys, deals damage, cuts toughness,
+fights or sets a toughness (`survivableTarget`), or when the text can't
+be read (no text, a hidden or granted source, a copy, no clause with
+"target"): a missed response costs the player more than an extra stop.
+Protect, pump, prevent and sac_outlet match as before, so a sacrifice
+outlet or a protection row still answers an exile. An activated row that
+declares `Saves` matches `survive` through targets only when one of the
+targets indestructible could save is the row's own source or in its
+class (`savesATarget`; `Saves.Matches` is an upper bound, so a permanent
+outside it is certainly not covered). When `survive` also matches
+through a sweep, an edict or a combat that involves the seat
+(`surviveWide`), the class is not read. A cast declares no class
+(`Saves` is refused off an activated row), so Flawless Maneuver is
+narrowed by the mechanism only.
+
+**Measured.** `boteval arena --autopass` with the card database
+installed as the server installs it: 72 four-player all-heuristic games
+on six new mixed tables, seeds 2110000 + 100·t + g, `rollup/s75-50`
+against the same plus this change. Every game had the same winner on the
+same turn; false stops 3,616 → 3,615 (Ainok Strike Leader under Oblivion
+Stone's fate counter, seed 2110201, turn 5) and missed answers 186 → 186.
+The windows passaudit14 found are rare on these tables; the tests pin
+them.
+
+**Tests.** `answer_window_survive_target_test.go` (internal/legal):
+Selfless Spirit and Flawless Maneuver under Swords to Plowshares and
+Chaos Warp (false), under Murder, a -3/-3, Abrade at a creature and an
+unknown or textless spell (true); Selfless Spirit under Abrade at an
+artifact (false; Flawless Maneuver true), under Coercive Recruiter's
+steal trigger (false), under an exile beside an untargeted sorcery
+(true) and under an exile at a creature beside a destroy at an artifact
+(false). The Swords, Chaos Warp, artifact-class, steal and last cases
+fail without the change. Server-side only; the smart-pass agreement
+fixture holds no such frame and is unchanged.
+
+### Amendment of 2026-12-23 (#7434): under your own trigger, only a play it changes or loses holds
+
+**Problem.** With only the viewer's own items on the stack, smart
+auto-pass passes (#323), except when the viewer's own trigger is on top
+and a move carries `answers_now: true` (#6523, and the owner's rule of
+2026-12-18 on #6999: "you hold a play it would change or lose"). The
+server's verdict there was still the window's, so a move that matched
+only through the combat also carried `true` and held the carve-out under
+every attack trigger of the viewer's own: Boros Reckoner's first strike
+while it attacks, a sacrifice outlet while the viewer's creature is
+blocked, a manland in the viewer's own declare attackers step. None of
+those is a play the trigger changes or loses. Once it resolves the
+viewer gets priority again in the same step (CR 117.3b, 117.4), where the
+same combat still matches the move. pass21's audit (72 four-player
+games on six new tables, seeds 2110000 + 100·t + g) counted 24 such
+stops; Boros Reckoner's under the viewer's own Frontier Warmonger
+triggers were 11 of them.
+
+**Decision.** With a triggered ability the seat controls on top of the
+stack and no opponent's item anywhere on it (`ownTopOnly`), a cast,
+activation or mana move whose verdict is true only through the window,
+not through one of #6999's clauses (`ownTriggerVerdict`), carries
+`answers_now: false` (`ownTopHold`). A trigger that targets a permanent
+the seat controls, or that targets no permanent and declares a sweep
+reaching the seat or an edict (`ownTriggerThreatens`), keeps every
+verdict, since a save from it is lost once it resolves. With an
+opponent's item on the stack, or the viewer's own spell on top, nothing
+changes. Two `TestAnswersNowByKind` cases that #7166 wrote ("your attack,
+with your own attack trigger on the stack" and "an attack on you, with
+your own trigger on the stack") pinned pump, combat_grant, animate and
+makes_blocker as true there; they now expect false. Those kinds still
+match in the same step once the trigger resolves, as #7111 and #7166
+keep them.
+
+**Measured.** `boteval arena --autopass` with the card database
+installed, the same 72 games, `rollup/s75-50` against the same plus this
+change: every game had the same winner on the same turn. Stops on a stack
+of only the viewer's own items went 44 → 20, and the false stops among
+them 42 → 19; all false stops 3,616 → 3,593. Missed answers went 186 →
+187: an undeclared Laser Screwdriver activation (no verdict) under the
+viewer's own Frontier Warmonger trigger (seed 2110205, turn 8), held
+before only by Boros Reckoner's stop, and still offered in the same step
+once the trigger resolves. Strionic Resonator's and Deepfathom Skulker's
+stops under the viewer's own triggers are unchanged.
+
+**Tests.** `answer_window_own_top_hold_test.go` (internal/legal): a
+first-strike grant on the viewer's attacker is true with the stack
+empty and false under the viewer's own attack trigger (fails without the
+change), true under the viewer's own trigger over an opponent's, and
+true under the viewer's own trigger aimed at that attacker. The two
+`TestAnswersNowByKind` cases above fail without the change. Server-side
+only; the smart-pass agreement fixture holds no such frame and is
+unchanged.

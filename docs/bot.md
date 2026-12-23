@@ -922,6 +922,19 @@ creature") is now read too, so the pick is priced by what the counter adds,
 and a non-creature permanent gains nothing. `BaselineConfig()` turns it off;
 `heuristic-countersummaryblind` seats today's heuristic without it.
 
+**A +1/+1 counter on each of up to two target creatures** (#7431,
+`CounterPickReadsEachOf`, `counter_picks.go`). Rishkar, Peema Renegade,
+Weftblade Enhancer and Miles Morales enter with "put a +1/+1 counter on each
+of up to two target creatures", a clause the catalog declares neither
+Beneficial nor Harmful. #7098's reader knew only "on (up to one) target
+creature", so the pick was priced as removal and a counter went on an
+opponent's biggest creature. The "each of up to N" form is now read too.
+`BaselineConfig()` turns it off; `heuristic-countereachblind` seats today's
+heuristic without it. Love Song of Night and Day's chapter III, the same
+clause behind a summary with no "target" in it, is declared `Beneficial` in
+the catalog instead (judged41's `judged-7ad67a21-1842-s0`: the counter went
+on an opponent's Hydra Omnivore), so `PriceBeneficialPicks` prices it.
+
 **A "becomes a copy of" pick by the body it copies** (#7315,
 `PriceBecomeCopyPicks`, `copy_pick.go`). #7286's token-copy pick reads
 "token … copy of" only, and `own_pick_gain.go` leaves any "copy" wording
@@ -4652,6 +4665,15 @@ destroy, and its life is gained only "if a creature is destroyed this
 way". `heuristic-destroyanotherflat` turns that reading off;
 `BaselineConfig` leaves it off.
 
+With `Config.DestroyLabelSkipsCost` (`destroy_targets.go`, #3615
+judged42), the destroy-only reading above skips a row's cost, the text
+before the first ": ". A cost that sacrifices, taps or exiles is paid by
+the bot, not done to the pick, so it no longer keeps an indestructible
+pick priced as removal. Seal of Cleansing's "Sacrifice this enchantment:
+Destroy target artifact or enchantment." had gone at an indestructible
+Thassa, God of the Sea at +10.84, giving up the Seal for nothing.
+`heuristic-destroyreadscost` turns it off; `BaselineConfig` leaves it off.
+
 Omo, Queen of Vesuva's two everything-counter clauses and the shared
 partner-with tutor's "target player" (Ukkima, Cazur and every other
 "Partner with" card) are declared `Beneficial` (#7098), so the bot puts
@@ -5571,7 +5593,13 @@ arena.
   is on, so the bot no longer trades Sol Ring or Lightning Greaves for 3
   life, and a Treasure or Food token still cracks it at the flat price.
   Off in `BaselineConfig` and the arena's
-  `heuristic-freegrantedsacrifice`. Mind Stone declares its draw amount and
+  `heuristic-freegrantedsacrifice`. Under `ChargeCreatureSelfSacrifice`
+  (#7438, `creature_self_sacrifice.go`) a nontoken creature's own such
+  row pays for the creature too, at the dying-anyway price: Whisperwood
+  Elemental's "Sacrifice this creature: …" had been taken at the flat
+  +0.50 with nothing threatening it, and into a Wrath it dies to it
+  still is. Off in `BaselineConfig` and the arena's
+  `heuristic-freecreaturesac`. Mind Stone declares its draw amount and
   is priced by that amount less the source it spends. Each clears
   `LeftoverThreshold` when that is all it costs besides mana and taps. So a targeted Elder is sacrificed
   for its land in response, and an untargeted one is not.

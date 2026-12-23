@@ -23,6 +23,8 @@ func TestAnswerOnlyRowsWaitForSomethingToAnswer(t *testing.T) {
 				}
 				cfg := heuristic.DefaultConfig()
 				cfg.PriceAnswerOnlyRows = false
+				// #7438 charges a creature's own sacrifice row as well.
+				cfg.ChargeCreatureSelfSacrifice = false
 				if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != m.Label {
 					t.Errorf("back-out chose %q, want the idle activation", got)
 				}

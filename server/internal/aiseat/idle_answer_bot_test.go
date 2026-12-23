@@ -59,6 +59,9 @@ func TestHeuristicKeepsIdleDefensiveCreatures(t *testing.T) {
 				}
 				cfg := heuristic.DefaultConfig()
 				cfg.PriceAnswerOnlyRows = enabled
+				// #7438: a creature's own sacrifice row pays for the
+				// creature too; the back-out is the old free proxy.
+				cfg.ChargeCreatureSelfSacrifice = enabled
 				pol := heuristic.NewWithConfig(cfg)
 				made := playHeliodTurn(t, g, me, pol)
 				sacrificed := false

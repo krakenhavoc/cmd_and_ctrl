@@ -59,7 +59,10 @@ import (
 //     targets you only protect, prevent and sac_outlet; an item that
 //     targets a spell or ability you control only protect. A permanent
 //     spell threatens nothing: its enters trigger is judged as an item of
-//     its own (CR 603.3). Your own items never threaten you;
+//     its own (CR 603.3). Your own items never threaten you. An item that
+//     targets a permanent you control matches survive only when it could
+//     destroy it, and a survive row that declares Saves only when one
+//     such target is in its class (#7396, survive_target.go);
 //   - restrict: an opponent's upkeep (the first step anyone gets
 //     priority in, CR 502.4 and 503.1), or an opponent's spell on the
 //     stack, a copy included (CR 707.10). Never an opponent's ability;
@@ -268,6 +271,16 @@ type answerWindow struct {
 	// CopiesOwnAbilities (#6999: Ulalek, Fused Atrocity): an activation
 	// made in response is copied by it.
 	ownTopCopiesAbilities bool
+	// ownTopOnly is set when that trigger is on top and no item of an
+	// opponent's is on the stack (#7434): the own-stack carve-out's
+	// window, where a move holds only for a play the trigger would change
+	// or lose (the owner's decision of 2026-12-18 on #6999).
+	ownTopOnly bool
+	// ownTopThreatens is set when that trigger targets a permanent the
+	// seat controls, or, targeting no permanent, declares a sweep reaching
+	// the seat or an edict (abilityReaches): a save is a play it would
+	// lose (#7434).
+	ownTopThreatens bool
 	// ownTopUntargeted is set when that trigger has no target
 	// (#7373): a redirect aimed at it has nothing to move (CR
 	// 115.7), so it changes nothing the trigger does.
@@ -341,6 +354,16 @@ type answerWindow struct {
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
 	active bool
+	// surviveTargets holds the seat's permanents that an opponent's item
+	// on the stack targets with something indestructible or regeneration
+	// can stop (#7396, survivableTarget): a destroy, damage, a toughness
+	// cut, or what the reading can't tell.
+	surviveTargets []*game.Card
+	// surviveWide is set when `survive` matches through something other
+	// than a target (#7396): a sweep or an edict that could reach the
+	// seat, or a combat that involves it. A row's Saves class is not read
+	// against the targets then.
+	surviveWide bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -358,7 +381,13 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	active := isActiveSeat(g, seat)
 	w.active = active
 	w.readStack(g, seat)
+	fromStack := w.matched
+	w.matched = 0
 	w.readCombat(g, seat)
+	if w.matched.Has(game.AnswerSurvive) {
+		w.surviveWide = true
+	}
+	w.matched |= fromStack
 	if g.Turn.Step == game.StepUpkeep && !active {
 		w.matched |= game.AnswerRestrict
 	}
@@ -382,6 +411,8 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	}
 	top := g.StackMeta[w.ownTopTrigger]
 	w.ownTopUntargeted = len(top.Targets) == 0
+	w.ownTopOnly = !w.oppItem
+	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -546,7 +577,42 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 			return &yes
 		}
 	}
-	return v
+	return w.ownTopHold(v)
+}
+
+// ownTopHold is #7434: with the seat's own trigger on top and nothing of
+// an opponent's on the stack (ownTopOnly), a move that matched only
+// through the window, not through one of ownTriggerVerdict's clauses, is
+// false. It is no play the trigger would change or lose (the owner's
+// rule for that window, #6999): once the trigger resolves the seat gets
+// priority again in the same step (CR 117.3b, 117.4), where the same
+// combat or step still matches it. A trigger that threatens what the
+// seat controls (ownTopThreatens) keeps every verdict, since a save is
+// lost once it resolves. Every other window is unchanged.
+func (w *answerWindow) ownTopHold(v *bool) *bool {
+	if v == nil || !*v || w.ownTopTrigger == uuid.Nil || !w.ownTopOnly || w.ownTopThreatens {
+		return v
+	}
+	no := false
+	return &no
+}
+
+// ownTriggerThreatens reports whether the seat's own trigger `top` could
+// take something of the seat's (#7434): it targets a permanent the seat
+// controls, or it targets no permanent and declares a sweep that reaches
+// the seat or an edict (abilityReaches).
+func ownTriggerThreatens(g *game.Game, seat uuid.UUID, top *game.StackItem) bool {
+	targetsCard := false
+	for _, r := range top.Targets {
+		if r.Kind != game.TargetCard {
+			continue
+		}
+		targetsCard = true
+		if c := battlefieldCardByID(g, r.ID); c != nil && c.Controller == seat {
+			return true
+		}
+	}
+	return !targetsCard && abilityReaches(g, seat, top)
 }
 
 // slotOnlyRedirects reports whether target slot `slot` is declared to
@@ -713,7 +779,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				w.targetedByOpp[r.ID] = true
 				if c != nil {
 					if c.Controller == seat {
-						w.matched |= savingAnswers
+						w.matched |= w.targetSavingKinds(g, e, c)
 						yours = true
 						if c.IsCreature() {
 							w.powerPump = true
@@ -738,10 +804,12 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			w.matched |= savingAnswers
 			w.sweepReach = true
+			w.surviveWide = true
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			w.matched |= savingAnswers
 			w.sweepReach = true
+			w.surviveWide = true
 		}
 	}
 }
@@ -1063,6 +1131,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 	}
 	if p.Answers.Has(game.AnswerCombatGrant) && p.ExtraCombat > 0 && !w.active {
 		matched &^= game.AnswerCombatGrant
+	}
+	if p.Answers.Has(game.AnswerSurvive) && p.Saves != nil && !w.surviveWide && !w.savesATarget(p.Saves, source) {
+		matched &^= game.AnswerSurvive
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }
