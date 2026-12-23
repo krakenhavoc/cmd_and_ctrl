@@ -713,7 +713,8 @@ func (g *Game) planFundsLocked(p *Player, plan tapPlan, short, cost ParsedCost, 
 	if len(plan) == 0 {
 		return p.ManaPool.CanPayFor(cost, xValue, ctx)
 	}
-	trial := g.cloneLocked()
+	trial, lent := g.cloneForTrialLocked()
+	defer g.returnTrialLog(lent)
 	tp := trial.playerByIDLocked(p.ID)
 	if tp == nil {
 		return false

@@ -99,6 +99,7 @@ func init() {
 					}
 					return nil
 				},
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label: "−8: Exile all graveyards. Add {R}{R}{R}.",

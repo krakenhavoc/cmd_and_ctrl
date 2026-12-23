@@ -41,6 +41,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.SocB37ExileTheLegalTarget,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label:  "−6: You may put an artifact card from your hand or graveyard onto the battlefield.",

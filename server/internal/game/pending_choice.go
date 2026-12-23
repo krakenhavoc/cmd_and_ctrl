@@ -1386,6 +1386,13 @@ type PendingChoice struct {
 	// reads it; the continuation is what moves the card.
 	ChooseDestination ChooseDestination
 
+	// DeclineDraws is how many cards an answer naming nothing draws for
+	// the chooser, on a PendingChoiceChooseCards (#6764): "you may put a
+	// land card from your hand onto the battlefield. If you don't, draw a
+	// card" (Hakbal of the Surging Soul). Plain data for the client and
+	// the bot, like AcceptDraws; the keyed tail is what draws.
+	DeclineDraws int
+
 	// PickOptions are the branches of a PendingChoiceOptionPick — the
 	// card's own words for each, plus the cards it is about (a pile,
 	// or nothing). Wire-serialised via PendingChoiceView.PickOptions,

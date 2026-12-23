@@ -116,6 +116,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"ReadsManaSpent":             "a waived payment's question, not an ability (#3855)",
 	"WantsManaFrom":              "an auto-tapper hint",
 	"WantsColors":                "an auto-tapper hint",
+	"WantsColorCount":            "an auto-tapper hint",
 
 	// S10-20: The Good Gamers' commander-damage clause, read as its damage to a
 	// player settles (commander_damage_counts_as.go).

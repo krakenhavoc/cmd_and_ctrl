@@ -18,13 +18,14 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "33a162f3-e781-494f-ab8f-12a84801a694",
-		Name:           "Foreboding Fruit",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"B"},
-		Targets:        effects.TargetPlayer("target player"),
-		Purpose:        effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeLoss: 2}),
+		OracleID:        "33a162f3-e781-494f-ab8f-12a84801a694",
+		Name:            "Foreboding Fruit",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"B"},
+		WantsColorCount: 3,
+		Targets:         effects.TargetPlayer("target player"),
+		Purpose:         effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 2, LifeLoss: 2}),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.B32TargetPlayerDrawsAndLosesLife(ctx.Item, ctx, 2, 2) }),
 			effects.EldB1AdamantSpentFood("B"),

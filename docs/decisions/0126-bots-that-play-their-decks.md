@@ -3231,3 +3231,20 @@ Bite Down ("target creature you control deals damage equal to its power to targe
 ### Measurements
 
 `docs/bot-testing.md` has the runs. The judged position's view is frozen without the declaration, so it stays a known miss; `bite-a8d07aa9-807-s2` is the same board with today's view of Bite Down: today's heuristic passes, and with the switch off it bites Aurelia.
+
+## Amendment 2026-12-22 (#6715): a planeswalker's cast is priced with the removal it lands with
+
+**Status:** Accepted (owner decision, 2026-12-22). The code is in the PR that adds this section, behind one `Config` switch, `PriceLandingAbility`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-walkerlandsflat` is `DefaultConfig()` with it off.
+**Issue:** [#6715](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6715). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §3, which prices a permanent's cast by what the permanent is worth on the battlefield.
+
+### The problem
+
+A loyalty ability is priced once its walker is on the battlefield, from its legal targets. The cast had no such list, so a walker that answers the board cost the same as one that does not.
+
+### Decision
+
+1. **The server lists it.** `landing_abilities` on a planeswalker card its holder may cast: each loyalty ability with one target clause that removes what it picks and that the starting loyalty can pay, with its targets as if the walker had landed. The policy reads no rules text and runs no targeting rule of its own.
+2. **The catalog declares it.** A loyalty row still declares no `answers` (ADR 0142). It declares `RemovesByExile`, a target's `Damage`, or the new `DestroysTarget`.
+3. **The price is the best one, once.** The best opposing target's removal price less the loyalty spent is added to the body. It is not a sum over abilities, since one loyalty ability is activated a turn (CR 606.3).
+4. **Left out:** a bounce (the card is not lost), a steal, a sweep, and a -X ability, whose price depends on the X. Each keeps the body's price.

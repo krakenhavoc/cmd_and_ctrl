@@ -87,7 +87,7 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if m.Cost == nil {
 		return v, reason
 	}
-	if m.Cost.PhyrexianLife > 0 && st.myLife()-m.Cost.Life < phyrexianLifeFloor {
+	if m.Cost.PhyrexianLife > 0 && st.myLife()-m.Cost.Life < st.lifeBar(phyrexianLifeFloor) {
 		return phyrexianLifeDeclined, "Phyrexian life would take it below the floor"
 	}
 	if p.millCostShortLibrary(st, m.Cost.Mill) {
@@ -474,6 +474,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return hv, "equip haste onto a fresh attacker"
 			}
 		}
+		if !across && p.clampOntoFodder(st, src, cp) {
+			return clampFodderValue, "equip onto the creature a sacrifice takes next"
+		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
@@ -491,6 +494,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// (untap_lands.go), not its picks as removal.
 		if !across {
 			if v, why, ok := p.landUntapValue(st, cp); ok {
+				return v, why
+			}
+			// #7274: a fight between two of the bot's own creatures
+			// (own_fight_row.go).
+			if v, why, ok := p.ownFightRowValue(st, cp); ok {
 				return v, why
 			}
 		}
@@ -586,7 +594,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			st.grantPay = grantPayOf(src, activatedRow(src, cp.AbilityIndex), cp.XValue)
 		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
-			return rowHarmful(src, cp.AbilityIndex, t)
+			// #7274 (own_removal_row.go): an undeclared destroy or
+			// exile row's pick of the bot's own permanent.
+			return rowHarmful(src, cp.AbilityIndex, t) || p.removalRowHarmsOwn(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
@@ -643,6 +653,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// nothing on the stack at its source (idle_pump.go).
 			if p.cfg.PriceAnswers && p.cfg.PriceIdlePumps && len(cp.Targets) == 0 && st.idleToughnessPump(src, row, p.cfg.RemovalConfidence) {
 				return valueInResponse, "toughness pump: nothing to stop"
+			}
+			// #7274: a combat keyword for its own source after the bot's
+			// combat (idle_keyword_grant.go).
+			if p.cfg.IdleKeywordGrants && len(cp.Targets) == 0 && st.idleKeywordGrant(src, row, p.cfg.RemovalConfidence) {
+				return valueInResponse, "combat keyword: no combat left this turn"
 			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
@@ -1183,6 +1198,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// the cast is then priced by its purpose rather than its mana value.
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
+	}
+	// #7275: its pick's ward, unpaid after the cast, counters it
+	// (ward_cast.go).
+	if p.castWardCountered(st, m, cp, targets) {
+		return wardCountered, "cast declined: its target's ward would counter it"
 	}
 	// #7027: a counter at a spell that can't be countered (uncounterable.go).
 	if p.uncounterableDeclined(st, targets, castEntry) {
@@ -1872,6 +1892,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.attackTaxRelief(cfg, c)
 		// #7073 (opponent_amps.go): the damage an amplifier adds.
 		base += st.opponentAmpThreat(cfg, c)
+		// #6719 (commander_clock.go): what shields a clocked commander.
+		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
 		if cfg.PriceSagaChapters {

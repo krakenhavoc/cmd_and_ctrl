@@ -103,6 +103,7 @@ func init() {
 					}
 					return effects.DestroyTarget{Target: t.ID}.Apply(ctx)
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−6: For each creature card in your graveyard, create a token that's a copy of it, except it's a 1/1 black and green Insect.",

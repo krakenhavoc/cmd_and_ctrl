@@ -29,6 +29,7 @@ func init() {
 		OracleID:        "97a84e9d-bfc4-4ca2-b1e8-908dba56ccdb",
 		Name:            "Lumra, Bellow of the Woods",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsLands}, // #6699
 		PrintedKeywords: []string{"reach", "vigilance"},
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of lands you control.",

@@ -31,14 +31,15 @@ import (
 // allocation, and the record keeps it.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "063b0f5d-af27-4681-87b9-b553f6887061",
-		Name:           "Soul Burn",
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"B"},
-		XMatters:       true,
-		Completeness:   effects.CompletenessFull,
-		SpendOnly:      effects.SpellSpendOnlyOnX("B", "R"),
-		Targets:        effects.TargetAny(),
+		OracleID:        "063b0f5d-af27-4681-87b9-b553f6887061",
+		Name:            "Soul Burn",
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"B"},
+		WantsColorCount: game.WantsEveryColoredMana,
+		XMatters:        true,
+		Completeness:    effects.CompletenessFull,
+		SpendOnly:       effects.SpellSpendOnlyOnX("B", "R"),
+		Targets:         effects.TargetAny(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageThenGainUpToWhatItWas(ctx, item, blackSpentOnX(ctx))
 		},

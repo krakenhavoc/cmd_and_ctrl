@@ -17,7 +17,7 @@ import (
 // out. Lamentation's encore makes a token copy per opponent, each with
 // the trigger: three removals on a four-seat table. The card now declares
 // `enters_removes_creature` (and so does the encore row, since a
-// graveyard card carries no purpose of its own on the wire), and each
+// graveyard card carried no purpose of its own on the wire then), and each
 // removal is priced as a removal spell's pick on that creature
 // (targetsValue), the best opposing creatures first, one each.
 //

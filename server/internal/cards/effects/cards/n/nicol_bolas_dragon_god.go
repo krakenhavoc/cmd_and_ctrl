@@ -55,6 +55,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 				Effect:  effects.DestroyFirstLegalCardTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−8: Each opponent who doesn't control a legendary creature or planeswalker loses the game.",

@@ -66,6 +66,8 @@ import (
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
 //     DeathPayoffOthersOnly without it (#6918);
+//   - SizeCounts off the card or naming neither lands nor artifacts, and
+//     TargetsSpell at all, which is derived (#6699);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
@@ -263,6 +265,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
 		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
+	}
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
+		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
+	}
+	if p.TargetsSpell {
+		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")
 	}
 	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
 		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
@@ -1051,7 +1059,8 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		// hand is read off the pick the prompt offers, and a slot the built
 		// statement lacks is never asked about (Nantuko Slicer's kicker).
 		if !slices.ContainsFunc(entries, func(e game.TargetPurpose) bool {
-			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true}
+			// #6699: and one that is cast (Diluvian Primordial).
+			return e != game.TargetPurpose{Slot: e.Slot, ToHand: true} && e != game.TargetPurpose{Slot: e.Slot, CastsFree: true}
 		}) {
 			return
 		}
@@ -1093,6 +1102,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.ToHand && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
 			fail(fmt.Sprintf("puts slot %d into a hand from a graveyard, whose clause %q cannot target a card in a graveyard (#7071)", e.Slot, clause.Label))
+		}
+		if e.MovesGraveyardCard() && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
+			fail(fmt.Sprintf("returns or casts slot %d from a graveyard, whose clause %q cannot target a card in a graveyard (#6699)", e.Slot, clause.Label))
 		}
 		if e.Exiles && e.Reanimates {
 			fail(fmt.Sprintf("both exiles and reanimates slot %d (#4559)", e.Slot))
@@ -1417,6 +1429,28 @@ func Reanimates(slot int) game.TargetPurpose {
 // graveyard, not at the flat price of an opponent's graveyard card.
 func ToHandTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, ToHand: true}
+}
+
+// ReturnsWithinExperienceTarget is the target entry for "return [the pick
+// of clause `slot`] to the battlefield if its mana value is at most your
+// experience counters, otherwise to your hand" (#6699): Meren of Clan Nel
+// Toth.
+func ReturnsWithinExperienceTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, ReturnsWithinExperience: true}
+}
+
+// CastsFreeTarget is the target entry for "you may cast [the graveyard
+// card picked for clause `slot`] without paying its mana cost" (#6699):
+// Diluvian Primordial. The bot prices the pick by what the spell does.
+func CastsFreeTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, CastsFree: true}
+}
+
+// CastsThisTurnTarget is the target entry for "you may cast [the graveyard
+// card picked for clause `slot`] this turn", paying for it (#6699): Dire
+// Fleet Daredevil.
+func CastsThisTurnTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, CastsThisTurn: true}
 }
 
 // ThreatensTarget is the target entry for "gain control of [the pick of

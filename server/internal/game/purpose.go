@@ -183,6 +183,20 @@ type Purpose struct {
 	// Cathar. The tokens its controller makes as it attacks add to the
 	// damage it deals. Declared on the card only.
 	PowerCountsCreatures bool
+	// SizeCounts is set on a creature whose power and toughness are each
+	// the number of permanents of one kind its controller controls
+	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
+	// SizeCountsArtifacts (Master of Etherium). Off the battlefield the
+	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
+	// that prices the card coming back counts them itself. Declared on
+	// the card only.
+	SizeCounts string
+	// TargetsSpell reports that every target clause of the spell picks
+	// something on the stack (#6699): a counterspell, a redirect. A reader
+	// that prices a cast of it now knows there may be nothing to aim it
+	// at. Read off the card's target statement by CardPurposeOf, never
+	// declared.
+	TargetsSpell bool
 	// RemovesByExile is set on a spell whose removal of its target
 	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
 	// Indestructible and regeneration do not answer it, so a reader does
@@ -193,6 +207,13 @@ type Purpose struct {
 	// −2 row turning a creature into a Treasure. Declared on the card, or
 	// on an activated row's purpose.
 	RemovesByExile bool
+	// DestroysTarget is set on a loyalty ability that destroys its single
+	// target permanent (#6715): Ob Nixilis Reignited's −3. A loyalty row
+	// declares no Answers (ADR 0142), so this is how a reader pricing the
+	// walker's cast knows what it could remove on landing. One that exiles
+	// declares RemovesByExile, one that deals damage its target's Damage.
+	// Declared on an activated row only.
+	DestroysTarget bool
 	// Steals is set on an instant or sorcery that gives its controller
 	// control of its target permanent for good (#7022): Entrancing Melody,
 	// Blatant Thievery. The permanent leaves the game with its owner
@@ -1307,6 +1328,34 @@ type TargetPurpose struct {
 	// whoever owns the graveyard. Declared only on a clause that picks a
 	// card in a graveyard.
 	ToHand bool
+	// ReturnsWithinExperience is set when the clause puts the picked
+	// graveyard card onto the battlefield if its mana value is at most the
+	// number of experience counters the row's controller has, and into
+	// their hand otherwise (#6699): Meren of Clan Nel Toth. Declared only
+	// on a clause that picks a card in a graveyard.
+	ReturnsWithinExperience bool
+	// CastsFree is set when the row's controller may cast the picked
+	// graveyard card as the ability resolves, without paying its mana
+	// cost (#6699): Diluvian Primordial. Declared only on a clause that
+	// picks a card in a graveyard.
+	CastsFree bool
+	// CastsThisTurn is set when the row's controller may cast the picked
+	// graveyard card this turn, paying for it (#6699): Dire Fleet
+	// Daredevil. Declared only on a clause that picks a card in a
+	// graveyard.
+	CastsThisTurn bool
+}
+
+// The permanents Purpose.SizeCounts names (#6699).
+const (
+	SizeCountsLands     = "land"
+	SizeCountsArtifacts = "artifact"
+)
+
+// MovesGraveyardCard reports whether the entry says where a picked
+// graveyard card goes: the battlefield, a hand, or a cast.
+func (t TargetPurpose) MovesGraveyardCard() bool {
+	return t.Reanimates || t.ToHand || t.ReturnsWithinExperience || t.CastsFree || t.CastsThisTurn
 }
 
 // FreePlayFromSource is Purpose.FreePlayExiled for the cards exiled with
@@ -1376,7 +1425,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.ToHand
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -1813,6 +1862,21 @@ var SweepHows = []SweepHow{SweepDestroy, SweepExile, SweepBounce, SweepDamage, S
 // grant gives a permanent abilities, not a different resolution.
 func CardPurposeOf(c Card) Purpose { return CardPurposeOfPtr(&c) }
 
+// picksOnlyTheStack reports whether ts has a target clause and every one
+// of its clauses picks from the stack alone (Purpose.TargetsSpell).
+func picksOnlyTheStack(ts *TargetSpec) bool {
+	if ts == nil {
+		return false
+	}
+	for i := 0; i < ts.ClauseCount(); i++ {
+		c := ts.Clause(i)
+		if c.Players || len(c.Zones) != 1 || c.Zones[0] != ZoneStack {
+			return false
+		}
+	}
+	return ts.ClauseCount() > 0
+}
+
 // CardPurposeOfPtr is CardPurposeOf without the receiver copy (#2113).
 func CardPurposeOfPtr(c *Card) Purpose {
 	d := catalogDef(catalogKeyOf(c))
@@ -1831,6 +1895,7 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	}
 	p := d.Purpose
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
+	p.TargetsSpell = picksOnlyTheStack(d.Targets)
 	var counters EntryCounterAmounts
 	for _, r := range d.Replacements {
 		if r.SelfEntryCounters != nil && r.ActiveWhen == (Designation{}) && r.SelfEntryCounters.Amount > 0 {
@@ -1910,7 +1975,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
+		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
+		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
+		DestroysTarget:              p.DestroysTarget || o.DestroysTarget,
 		Steals:                      p.Steals || o.Steals,
 		ExilesHost:                  p.ExilesHost || o.ExilesHost,
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),

@@ -25,6 +25,7 @@ func init() {
 	enters := effects.WhenThisEnters("Dire Fleet Daredevil — exile target instant or sorcery card from an opponent's graveyard; you may cast it this turn", direFleetDaredevilEffect)
 	enters.Targets = effects.TargetCardInGraveyard("target instant or sorcery card from an opponent's graveyard",
 		effects.Or(effects.Instant(), effects.Sorcery()), effects.Not(effects.YouOwn()))
+	enters.Purpose = game.Purpose{Targets: game.ForTargets(effects.CastsThisTurnTarget(0))} // #6699
 	effects.Register(effects.Spec{
 		OracleID:        "7a3e50a5-c163-4c41-b62d-d52c233c55b7",
 		Name:            "Dire Fleet Daredevil",

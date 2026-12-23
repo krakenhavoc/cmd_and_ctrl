@@ -38,6 +38,7 @@ func init() {
 				Cost:    LoyaltyCost(-2),
 				Targets: TargetPermanent("target artifact or enchantment", Or(Artifact(), Enchantment())),
 				Effect:  DestroyFirstLegalTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−6: Draw a card for each green creature you control.",

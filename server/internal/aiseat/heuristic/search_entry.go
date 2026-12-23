@@ -73,10 +73,11 @@ func (p *Policy) searchEntryValue(st *state, c *protocol.CardView, ch *protocol.
 		return v
 	}
 	gap := st.w.ManaSource - st.w.TappedManaSource
-	if c.Purpose != nil && c.Purpose.LandEntry == "tapped" {
+	entry := p.searchedLandEntry(st, c) // #7266
+	if entry == "tapped" {
 		return -gap + p.nextTurnUnlockAnyEntry(st, c)
 	}
-	if p.cfg.SearchLandFit && c.Purpose != nil && c.Purpose.LandEntry == "pay_life" {
+	if p.cfg.SearchLandFit && entry == "pay_life" {
 		if !st.untappedManaBuysSomething() {
 			return -searchEntryTie + p.nextTurnUnlockAnyEntry(st, c)
 		}

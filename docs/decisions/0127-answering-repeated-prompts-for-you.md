@@ -363,3 +363,51 @@ Each question lists the most CR-faithful option first, then the others. The owne
 **Decision.** A doubled instance (its prompt carries `doubled_by`, CR 603.2d) whose clause can name only permanents is not a sibling for either scope: the client neither fills it in with a kept target nor keeps its own pick for another instance (`asksOwnTarget`, `client/src/lib/targeting.ts`). Doubling a "target permanent" ETB (Agent of Treachery, Ravenous Chupacabra, Banisher Priest) is played for a second permanent. A doubled clause that can name a player still shares, since twice "target opponent loses 1 life" at one opponent is the usual play, and undoubled repeats are unchanged. This follows ADR 0018's #2884 direction: a prompt left asking costs a click; a prompt wrongly answered takes a real choice away.
 
 **Tests.** `sharedTarget.test.ts` ("a doubled instance of a permanent-only clause asks") and `loneAbilityClick.render.test.ts` ("a doubled instance of a permanent-only trigger asks for its own target"). **Back-out:** removing `asksOwnTarget` from `siblingsOf` and `sharedPick` fails both.
+
+## Amendment 2026-12-22 — a pay-unless the player can't pay is not asked (#6804) · Accepted · S75
+
+Issue [#6804](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6804).
+
+### What was wrong
+
+A player asked "pay {1}?" with every land tapped has one answer, and still had to click it while the table waited. In the
+games measured on the issue, decline was the only answer to 473 of 1,271 pay-unless prompts, most of them Mystic Remora,
+Rhystic Study, Esper Sentinel and Smothering Tithe taxes.
+
+### Owner decision (2026-12-22)
+
+The game skips a pay-unless prompt the asked player can't pay, and logs it as automatic, as this ADR does.
+
+### Decision
+
+1. **The room declines it** through §4's machinery: a commit of its own, stamped with the chooser, with a free undo. It
+   needs no standing answer and no `auto_answer_key`, so §1's coverage does not limit it: a ward, an upkeep payment and a
+   "you may pay {1}. If you do" are declined the same way, because there is only one answer (CR 118.3, CR 118.12a).
+2. **The log says why**: "Bob couldn't pay {1} for Rhystic Study (automatic)", an `auto_answer` entry with call
+   `cant_pay`. No rule answered, so it has no key and the dock shows no notice. Undoing it asks the prompt by hand.
+3. **Only when it is certain.** A player may activate mana abilities while a payment is asked for (CR 605.3a), including
+   ones auto-pay never plans, so failing to auto-pay is not proof. The prompt is declined only when all the mana the player
+   has floating plus the most their untapped sources could add is less than the cost charges
+   (`provablyShortOfManaLocked`, `game/auto_answer_cant_pay.go`).
+4. **Still asked**, although declining may be the only answer:
+   - any mana source auto-pay doesn't plan or that isn't used once by tapping: a sacrifice outlet, a Gold or an Eldrazi
+     Spawn, a Signet or a filter land, an ability whose condition isn't met, a mana ability in the hand or graveyard
+     (Simian Spirit Guide), one any player may activate, one a player or an emblem has, and a card with a mana ability the
+     catalog hasn't automated;
+   - an untapped source while something may add to what it makes (Mana Flare, Mana Reflection, Wild Growth);
+   - enough mana of the wrong colours, or floating mana that can't be spent on this;
+   - a cost with {X} or a symbol payable with life, a waterbend, and a payment that isn't mana;
+   - a player who owes another answer that may be mana on its way, a seat another player controls, a bot, and any prompt
+     while the loop notice is up (§7).
+5. **Beside a standing answer.** Never declines as before, with its key and notice. Always no longer asks when the player
+   certainly can't pay, which narrows owner decision 3; it still asks when auto-pay falls short and the player might pay
+   another way.
+
+**Consequence.** A player whose board shows no mana and who is still asked may be holding a card with a mana ability. That
+is the price of never declining for a player who could have paid.
+
+**Snapshot and wire.** No new field. `call` on an `auto_answer` log entry gains the value `cant_pay`.
+
+**Tests.** `game/auto_answer_cant_pay_test.go` (each case above that is declined or asked),
+`TestAutoAnswerRhysticStudyUnpayableIsDeclined` with the real card, and `TestRoomDeclinesAPromptThatCantBePaid` for the
+commit and the undo.

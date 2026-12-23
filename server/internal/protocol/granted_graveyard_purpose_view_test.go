@@ -12,7 +12,7 @@ import (
 // graveyard card that prints no cast from there (Night's Whisper) carries
 // its declared purpose once a permission opens it, its owner's
 // (Snapcaster Mage's flashback, Mission Briefing) or another seat's
-// (Wrexial). Without a grant it carries none, as before.
+// (Wrexial). Since #6699 it carries it with no grant too.
 func TestGrantedGraveyardCastCarriesItsPurpose(t *testing.T) {
 	const nightsWhisper = "7ffae8f8-3006-4969-a339-6d30678f87ea"
 	seed := func(t *testing.T) (*game.Game, *game.Player, *game.Player, uuid.UUID) {
@@ -41,8 +41,8 @@ func TestGrantedGraveyardCastCarriesItsPurpose(t *testing.T) {
 	t.Run("no grant", func(t *testing.T) {
 		g, me, them, id := seed(t)
 		for _, viewer := range []uuid.UUID{me.ID, them.ID} {
-			if p := purposeOf(t, g, viewer, me.ID, id); p != nil {
-				t.Errorf("viewer %s: an ungranted graveyard card carries purpose %+v", viewer, p)
+			if p := purposeOf(t, g, viewer, me.ID, id); p == nil || p.Draws != 2 {
+				t.Errorf("viewer %s: ungranted Night's Whisper purpose = %+v, want its two draws (#6699)", viewer, p)
 			}
 		}
 	})

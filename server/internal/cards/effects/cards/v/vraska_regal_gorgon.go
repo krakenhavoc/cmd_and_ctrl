@@ -54,6 +54,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyTheTargetPermanent(item, effects.NewContext(g, item))
 				},
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label: "−10: For each creature card in your graveyard, put a +1/+1 counter on each creature you control.",

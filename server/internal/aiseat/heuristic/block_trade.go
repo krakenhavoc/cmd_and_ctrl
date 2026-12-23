@@ -79,7 +79,7 @@ func (st *state) deathExtraOf(seat string) int {
 // the bot is above BlockCardTradeLife with two or more live opponents
 // and the block is not desperate.
 func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*protocol.CardView, desperate bool, kept ...*protocol.CardView) float64 {
-	if !p.cfg.BlockTradeCosts || desperate || st.myEval == nil || st.myEval.Life <= p.cfg.BlockCardTradeLife {
+	if !p.cfg.BlockTradeCosts || desperate || st.myEval == nil || st.myEval.Life <= st.lifeBar(p.cfg.BlockCardTradeLife) {
 		return 0
 	}
 	// #7142 (Config.BlockToxicPoison): nor on the poison track.

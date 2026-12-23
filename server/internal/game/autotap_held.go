@@ -39,6 +39,9 @@ import (
 //     life, energy or once-a-turn abilities (dearSource), no more sources
 //     than it taps, no frozen source it did not tap, no fewer of the
 //     sources the spell asks for (the wish, #1212), and no worse riders.
+//     The one exception (#7038, the owner's decision of 2026-12-22): a
+//     plan that leaves more held cards payable may tap one source more
+//     (oneMoreTapLocked).
 //
 // "Payable" is the planner's own answer for the held card's printed cost
 // from the sources this payment leaves, a Signet funded from the others
@@ -132,9 +135,13 @@ func landDropColors(g *Game, controller uuid.UUID) [][]string {
 type heldJudge struct {
 	g          *Game
 	controller uuid.UUID
-	held       []heldCard
-	lands      [][]string
-	base       map[uuid.UUID]bool
+	// wish is the payment's own wish, asked how much of a plan's coloured
+	// mana the spell can use (readsUsed, #7330). Nil in a test that judges
+	// no colour reader.
+	wish  *autoTapWish
+	held  []heldCard
+	lands [][]string
+	base  map[uuid.UUID]bool
 	// solves counts the planner runs of the plan being judged, against
 	// payable's cap. judge starts it afresh for every plan (tap11,
 	// #7144): kept across the judge's life, the first plan judged on a
@@ -288,6 +295,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	j.solves = 0
 	var t heldThrift
 	var sc heldScore
+	var read []tapSource
 	bigDear := 0
 	out := make(map[uuid.UUID]bool, len(j.base)+len(plan))
 	for id := range j.base {
@@ -315,13 +323,14 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			t.wanted++
 		}
 		if s.ReadsColor {
-			t.reads++
+			read = append(read, s)
 		}
 		t.rider += int(s.RiderRank)
 		if s.Keep != keepPlain {
 			sc.keep++
 		}
 	}
+	t.reads = j.wish.readsUsed(j.g, j.controller, read)
 	// #6933: mana left counts only for a plan that spends nothing dear.
 	// A dear source (a Treasure, a costless once-each-turn ability) is a
 	// last resort by owner decision (#1621), so a plan is never preferred
@@ -380,7 +389,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if len(held) == 0 && !keeps && !over {
 		return plan
 	}
-	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
@@ -425,6 +434,53 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
+	return g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+}
+
+// oneMoreTapLocked is keepHeldCardsLocked's last step (#7038, the owner's
+// decision of 2026-12-22): when `best` still leaves a held card unpayable
+// that the board could pay for, it climbs once more over plans that may
+// tap one source more than the first plan did, and takes one only when it
+// leaves strictly more held cards payable. Stone Idol Generator's {5} from
+// a Forest and two lands that make {C}{C} strands Eldritch Immunity's {C};
+// two Forests, an Island and one of those lands pay it too.
+//
+// Everything else is still bounded by what was spent: no more Treasures,
+// cards, life, energy or once-a-turn abilities, no frozen source more, no
+// fewer wished sources, and no more riders given up than `best` already
+// gave up. Between such plans the one that taps less wins, then the usual
+// order.
+//
+// Caller must hold g.mu.
+func (g *Game) oneMoreTapLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan, first heldThrift) tapPlan {
+	score, spent := j.judge(best, sources)
+	if score.payable == len(j.held) {
+		return best
+	}
+	// A held card the whole board could not pay for, nothing tapped, no
+	// plan makes payable.
+	if ceiling, _ := j.judge(nil, sources); ceiling.payable <= score.payable {
+		return best
+	}
+	bound := first
+	bound.taps++
+	bound.rider = max(first.rider, spent.rider)
+	floor := score.payable
+	best, _ = g.climbHeldLocked(j, controller, short, excluded, wish, sources, best, score,
+		func(sc heldScore, th heldThrift) bool { return sc.payable > floor && th.noDearerThan(bound) },
+		func(a heldScore, at heldThrift, b heldScore, bt heldThrift) bool {
+			if a.payable != b.payable {
+				return a.payable > b.payable
+			}
+			if at.taps != bt.taps {
+				return at.taps < bt.taps
+			}
+			if at.rider != bt.rider {
+				return at.rider < bt.rider
+			}
+			return a.better(b)
+		})
 	return best
 }
 
@@ -455,7 +511,7 @@ func heldSourceMemo(g *Game, wish *autoTapWish) *ManaSourceMemo {
 // Caller must hold g.mu.
 func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
 	held []heldCard, sources []tapSource, best tapPlan, first heldThrift) tapPlan {
-	j := &heldJudge{g: g, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	bestScore, _ := j.judge(best, sources)
 	// A held card the whole board could not pay for, nothing tapped, no

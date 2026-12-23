@@ -591,7 +591,7 @@ var printedAbilityNeutralSlots = map[string]bool{
 // words of a clause implemented elsewhere (CastConditionLabel,
 // AugmentText). A grouping ignores them and no ability is made of them.
 var printedAbilityMetadataSlots = map[string]bool{
-	"XMatters": true, "ReadsManaSpent": true, "WantsColors": true, "WantsDistinctColors": true,
+	"XMatters": true, "ReadsManaSpent": true, "WantsColors": true, "WantsColorCount": true, "WantsDistinctColors": true,
 	"WantsManaFrom": true, "CastConditionLabel": true, "AugmentText": true,
 }
 

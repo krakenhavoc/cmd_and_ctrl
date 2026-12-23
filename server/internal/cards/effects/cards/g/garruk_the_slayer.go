@@ -50,6 +50,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-10),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  garrukSlayerDestroy,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:   "−25: Destroy all creatures Garruk the Slayer doesn't control.",

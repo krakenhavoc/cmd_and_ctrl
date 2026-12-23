@@ -264,6 +264,8 @@ type ChooseCardsPrompt struct {
 	// them somewhere a chooser wants them (#2680): PendingChoice's
 	// ChooseDestination. Zero declares nothing.
 	Destination ChooseDestination
+	// DeclineDraws is PendingChoice.DeclineDraws (#6764).
+	DeclineDraws int
 
 	// ThenKey is Then as a REGISTERED continuation
 	// (RegisterChooseCardsThen, choose_cards_keyed.go), and Carry the
@@ -364,6 +366,7 @@ func (g *Game) QueueChooseCardsForEffect(p ChooseCardsPrompt) uuid.UUID {
 		ChooseMin:         lo,
 		ChooseMax:         hi,
 		ChooseDestination: p.Destination,
+		DeclineDraws:      p.DeclineDraws,
 		PickThen:          key,
 		PickMatchArg:      p.CarryWord,
 		PickNums:          copyInts(p.CarryNums),

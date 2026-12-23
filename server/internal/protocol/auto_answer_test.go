@@ -17,6 +17,8 @@ func TestAutoAnswerLogLines(t *testing.T) {
 	}{
 		{game.AutoAnswerCallPay, "{1}", "Rhystic Study", "Bob paid {1} for Rhystic Study (automatic)"},
 		{game.AutoAnswerCallDontPay, "", "Rhystic Study", "Bob didn't pay for Rhystic Study (automatic)"},
+		{game.AutoAnswerCallCantPay, "{1}", "Rhystic Study", "Bob couldn't pay {1} for Rhystic Study (automatic)"},
+		{game.AutoAnswerCallCantPay, "", "", "Bob couldn't pay for a card (automatic)"},
 		{game.AutoAnswerCallYes, "Consecrated Sphinx — draw two cards", "Consecrated Sphinx",
 			"Bob answered Yes to Consecrated Sphinx — draw two cards (automatic)"},
 		{game.AutoAnswerCallNo, "Consecrated Sphinx — draw two cards", "Consecrated Sphinx",

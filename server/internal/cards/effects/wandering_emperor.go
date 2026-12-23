@@ -144,6 +144,7 @@ func init() {
 					}
 					return GainLife{Player: ctx.Controller(), Amount: 2}.Apply(ctx)
 				},
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 		},
 	})

@@ -285,6 +285,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #6699: a graveyard card by what it does when it comes back
+			// or is cast (returned_card.go).
+			if v, ok := p.returnedCardValue(st, t.ID, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			if v, ok := p.reanimationValue(st, t.ID, e); ok {
 				cards += v
 				priced = true

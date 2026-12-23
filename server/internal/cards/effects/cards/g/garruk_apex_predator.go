@@ -65,6 +65,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.Another(effects.TargetPermanent("another target planeswalker", effects.Planeswalker())),
 				Effect:  effects.DestroyFirstLegalCardTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:   "+1: Create a 3/3 black Beast creature token with deathtouch.",
@@ -79,6 +80,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  garrukApexPredatorDestroy,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 			{
 				Label:   "−8: Target opponent gets an emblem with \"Whenever a creature attacks you, it gets +5/+5 and gains trample until end of turn.\"",

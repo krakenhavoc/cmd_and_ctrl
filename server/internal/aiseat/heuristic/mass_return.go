@@ -48,7 +48,7 @@ func enterDamage(c *protocol.CardView) int {
 }
 
 // returningEnterDamage is enterDamage for a graveyard card, which
-// carries no ability rows on the wire: its own rows when it has them,
+// carried no ability rows on the wire before #6699: its own rows when it has them,
 // else what a card of its name declared when the policy last saw its
 // rows this game (Config.RememberEnterPayoffs, #6923). A card never seen
 // outside a graveyard or a library (milled, discarded from an unseen

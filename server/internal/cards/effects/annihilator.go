@@ -45,6 +45,9 @@ func AnnihilatorCounted(label string, count func(ctx *Context) int) game.Trigger
 		Watches:   []game.EventKind{game.EventAttack},
 		AppliesTo: ThisAttacked,
 		Key:       label,
+		// An untargeted edict, which smart auto-pass reads as a threat
+		// (TriggerEdict, ADR 0009's amendment of #7229).
+		Purpose: game.Purpose{Answers: game.AnswerRemove},
 		// A fill-in Build (ADR 0041 P9): it records the defending
 		// player and leaves the Effect to the row.
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {

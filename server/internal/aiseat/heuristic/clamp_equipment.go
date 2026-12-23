@@ -31,8 +31,7 @@ import (
 // grant is lost.
 //
 // A keyword granted until end of turn (Localized Destruction's
-// indestructible) is the other half of #7243. The view does not mark it,
-// so it is still charged.
+// indestructible) is the other half of #7243: clamp_loss.go.
 //
 // Off, as the arena's `heuristic-clampequipped`, the loss is the whole
 // creature, as before.
@@ -133,13 +132,4 @@ func (st *state) withoutEquipmentGrants(c *protocol.CardView) *protocol.CardView
 		}
 	}
 	return &bare
-}
-
-// clampLoss is what the bot gives up when a clamp kills c: sacrificeLoss
-// of c, without its own Equipment's grants under ClampKeepsEquipment.
-func (p *Policy) clampLoss(st *state, c *protocol.CardView) float64 {
-	if p.cfg.ClampKeepsEquipment {
-		c = st.withoutEquipmentGrants(c)
-	}
-	return st.sacrificeLoss(p.cfg, c)
 }

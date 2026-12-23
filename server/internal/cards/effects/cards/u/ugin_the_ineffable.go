@@ -50,6 +50,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target permanent that's one or more colors", effects.Not(effects.Colorless())),
 				Effect:  effects.DestroyFirstLegalCardTarget,
+				Purpose: game.Purpose{DestroysTarget: true},
 			},
 		},
 	})

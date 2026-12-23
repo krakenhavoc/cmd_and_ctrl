@@ -66,6 +66,17 @@ import (
 // when a card words the clause differently.
 var CatalogWantsColors func(oracleID string) []string
 
+// WantsEveryColoredMana is the Spec.WantsColorCount of a card that counts
+// every mana of the colour it names (Soul Burn's "the amount of {B} spent
+// on X"), so no amount of it is enough.
+const WantsEveryColoredMana = -1
+
+// CatalogWantsColorCount is the catalog hook for how many mana of a
+// WantsColors colour the card's text asks for (#7330): 0 (or 1) for "if
+// {R} was spent", 3 for adamant, WantsEveryColoredMana for a card that
+// counts them all. Nil hook means no catalog is wired, and reads as 0.
+var CatalogWantsColorCount func(oracleID string) int
+
 // spendWish is what a CAST's object reads back from its payment,
 // snapshotted when the ManaSpendContext is built. Plain data — an ID, a
 // bitset, two lists and a map of answers — so a context stored in game
@@ -85,6 +96,9 @@ type spendWish struct {
 	kinds    ManaSourceKinds
 	colors   []string
 	distinct bool
+	// colorCount is how many mana of each of `colors` the card asks for
+	// (WantsColorCount), as declared.
+	colorCount int
 
 	// verdicts is the answer to each conditioned rider key on the
 	// payer's floating mana (riderKey), stamped by
@@ -106,6 +120,9 @@ func newSpendWish(c Card) *spendWish {
 	}
 	if CatalogWantsColors != nil {
 		w.colors = wantsColorList(CatalogWantsColors(key))
+	}
+	if CatalogWantsColorCount != nil {
+		w.colorCount = CatalogWantsColorCount(key)
 	}
 	return w
 }
@@ -497,6 +514,60 @@ func (w *autoTapWish) stampReads(sources []tapSource) {
 			}
 		}
 	}
+}
+
+// readsUsed is how much of the mana a plan's colour-reading sources
+// (`read`, those stamped ReadsColor) make the spell can use (#7330), the
+// figure the held-cards judge never lets a plan lower (heldThrift.reads).
+//
+// A card that asks for N mana of a colour (WantsColorCount: one for "if
+// {U} was spent", three for adamant) uses N of it, and nothing of a plan
+// that makes fewer: two Islands buy Vantress Paladin no more than one
+// does. The floating mana of the colour counts toward N, since a payment
+// spends the pool before it taps. A slot that could be either of two
+// colours a card reads counts once.
+//
+// For a converge or sunburst spell, a card that counts every mana of its
+// colour, and a payment with no wish, it is the number of sources.
+//
+// Caller must hold g.mu.
+func (w *autoTapWish) readsUsed(g *Game, controller uuid.UUID, read []tapSource) int {
+	colors := w.colors()
+	if len(colors) == 0 || w.distinct() || w.spend.wish.colorCount == WantsEveryColoredMana {
+		return len(read)
+	}
+	need := max(w.spend.wish.colorCount, 1)
+	made := make(map[string]int, len(colors))
+	most := 0 // mana that could be any of the colours
+	if p := g.playerByIDLocked(controller); p != nil {
+		for _, tok := range p.ManaPool {
+			if containsFold(colors, tok.Color) && w.spend.allowsToken(tok) {
+				made[strings.ToUpper(tok.Color)] += tok.N()
+				most += tok.N()
+			}
+		}
+	}
+	for _, s := range read {
+		for _, slot := range s.Slots {
+			reads := false
+			for _, c := range colors {
+				if containsFold(slot.Options, c) {
+					made[c]++
+					reads = true
+				}
+			}
+			if reads {
+				most++
+			}
+		}
+	}
+	used := 0
+	for _, c := range colors {
+		if made[c] >= need {
+			used += need
+		}
+	}
+	return min(used, most)
 }
 
 // offeredColors is the distinct WUBRG colours a candidate can make, in

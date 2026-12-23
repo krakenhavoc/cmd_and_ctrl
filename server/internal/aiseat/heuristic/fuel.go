@@ -227,7 +227,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #6595: a planeswalker enters with its printed loyalty, and a
 		// sacrifice-outlet Altar is not a mana source (engine_value.go).
 		body = p.planeswalkerBody(body)
-		pv := st.w.permanentValue(body)
+		// #6715: and may remove something the turn it lands.
+		pv := st.w.permanentValue(body) + p.landingAbilityValue(st, c)
 		if ov, ok := p.outletCastValue(st, c); ok {
 			pv = ov
 		}

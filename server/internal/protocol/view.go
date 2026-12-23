@@ -982,6 +982,11 @@ type PendingChoiceView struct {
 	// where naming a card from the chooser's hand is giving it up.
 	// Withheld from a non-chooser with the bounds.
 	ChooseDestination string `json:"choose_destination,omitempty"`
+	// DeclineDraws is how many cards naming nothing draws for the
+	// chooser, on a "choose_cards" (#6764: Kynaios and Tiro of Meletis,
+	// Hakbal of the Surging Soul). Absent when the prompt declares none,
+	// and withheld from a non-chooser with the bounds.
+	DeclineDraws int `json:"decline_draws,omitempty"`
 
 	// ChoosePlayers and ChooseSuggested populate the "proliferate"
 	// kind (#2525, CR 701.34a). ChoosePlayers are the seats on offer
@@ -4888,7 +4893,8 @@ type CardView struct {
 	// has none (CR 708.2). Keyword abilities (the keyword chips) and
 	// mana abilities (ADR 0105's drop pip) are left out.
 	//
-	// Battlefield and hand only, the zones a tile is drawn in. Public on
+	// On the battlefield, the hand, the command zone, the stack and,
+	// since #6699, a face-up graveyard card. Public on
 	// a card the viewer can see, like the ability rows, and cleared
 	// with them for a viewer who cannot. Absent for an uncatalogued
 	// card, which keeps its `unimplemented` mark instead.
@@ -4902,7 +4908,8 @@ type CardView struct {
 	// spell declares it per bullet (`modes.options[].purpose`) and an
 	// overload on its offer (`alternative_costs[].purpose`) instead.
 	//
-	// On the hand, the battlefield and the stack. Public on a card the
+	// On the hand, the battlefield, the command zone, the stack, exile
+	// and, since #6699, every face-up graveyard card. Public on a card the
 	// viewer can see, and cleared with `ability_rows` for a viewer who
 	// cannot, so an opponent's hand card and a face-down object never
 	// carry one. The one thing a face-down permanent's controller is
@@ -4917,6 +4924,20 @@ type CardView struct {
 	// (engine ships, no card declares a static ability yet).
 	// Added in S16 sub-PR 1.
 	Abilities []string `json:"abilities,omitempty"`
+
+	// TemporaryKeywords are the entries of Abilities a resolved effect
+	// gave this permanent until the end of the current turn (#7243):
+	// Localized Destruction's indestructible. A keyword the permanent
+	// prints is never here. Battlefield only, public like Abilities and
+	// cleared with it. Bot data: a creature is priced for what it will
+	// still be next turn.
+	TemporaryKeywords []string `json:"temporary_keywords,omitempty"`
+	// CastsFromGraveyard says a card a library search offers can be cast
+	// from the graveyard by its own text (flashback, escape, "you may cast
+	// this card from your graveyard"), so a search into the graveyard can
+	// tell Dread Return from Zombify (#7147). Set on search_library options
+	// only, which only the searcher is sent.
+	CastsFromGraveyard bool `json:"casts_from_graveyard,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -5296,6 +5317,10 @@ type CastSurfaceView struct {
 	// each. Absent for every other card. Optional — spending no loyalty is
 	// always a legal cast; the picks ride cast_spell as `loyalty_payments`.
 	LoyaltyPay *LoyaltyPayView `json:"loyalty_pay,omitempty"`
+	// LandingAbilities is the removal a planeswalker card could use the
+	// turn it lands (#6715, landing_abilities_view.go). For the seat that
+	// may cast it alone, like legal_targets. Bot data.
+	LandingAbilities []LandingAbilityView `json:"landing_abilities,omitempty"`
 	// PhyrexianSymbols is how many symbols in the cost this card is
 	// being offered at carry CR 107.4's "or 2 life" option — {U/P}
 	// on Gitaxian Probe, {B/P}{B/P} on Dismember, {G/W/P} on a
@@ -7901,9 +7926,6 @@ func stampLegalTargets(g *game.Game, seats []PlayerView, anyGrant bool) {
 					s.applyPublicTo(c, zone.kind)
 					c.stampsFor(caster, s)
 					stampCastableFaces(g, caster, c, zone.kind, grant, true)
-					if zone.kind == game.ZoneGraveyard && live != nil {
-						stampGrantedGraveyardPurpose(c, live)
-					}
 					continue
 				}
 				// Hand and the command zone, by the same rule
@@ -8217,6 +8239,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.Assist = nil
 	// S82 GAP12: and a loyalty grant's walkers, "what may YOU spend".
 	s.LoyaltyPay = nil
+	// #6715: and what a walker could remove on landing, "whose board".
+	s.LandingAbilities = nil
 	// ADR 0202: the splice offers name other cards in the hand.
 	s.SpliceOffers = nil
 	// #1221: an activation row is the same kind of answer as
@@ -9030,6 +9054,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// permission this cast claims, as the engine's validator reads it.
 	if haveLive && grant != nil && grant.LoyaltyAsAnyColor {
 		out.LoyaltyPay = viewOfLoyaltyPay(g, caster, live, kind, f.index)
+	}
+	// #6715: what a planeswalker could remove the turn it lands.
+	if haveLive {
+		out.LandingAbilities = landingAbilitiesOf(g, src, live)
 	}
 	// #746: the printed clauses of a per-target price, for the X
 	// picker's note.
@@ -12650,6 +12678,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// enters tapped (land_entry) against one that does
 					// not. Only the chooser is sent the list.
 					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
+					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
 					// #7249: what a board-read mana row would add
 					// once the card entered (a Tron piece).
 					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
@@ -12789,6 +12818,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.ChooseMin = c.ChooseMin
 			v.ChooseMax = c.ChooseMax
 			v.ChooseDestination = string(c.ChooseDestination)
+			v.DeclineDraws = c.DeclineDraws
 			// #4962: with a sideboard seated, an outside pick "with
 			// different names" (Turtles Forever's outside half) is a
 			// choose_cards over the sideboard keyed by the same
@@ -13947,10 +13977,14 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// a permanent spell reads what its triggered rows will do on the
 		// battlefield (Grave Pact's edict for each death). The stack
 		// lane draws no art-tile chips, so the client shows nothing new.
+		// #6699: and the graveyard, for every seat: a seat choosing what to
+		// return, reanimate or cast from one reads what the card does when
+		// it comes back. A face-down card there shows neither.
 		command := z.Kind == game.ZoneCommand
+		graveyard := z.Kind == game.ZoneGraveyard && !c.FaceDown
 		if onBattlefield {
 			cards[i].AbilityRows = viewOfBattlefieldAbilityRowsPtr(c)
-		} else if z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack {
+		} else if z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || graveyard {
 			cards[i].AbilityRows = viewOfAbilityRowsPtr(c)
 		}
 		// ADR 0126 §6: what the card does, where a seat decides to
@@ -13959,12 +13993,10 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// adventure, an impulse draw), prices it as a permanent (the
 		// battlefield) or sees it coming (the stack). A face-down exile
 		// loses it to the redaction with the rest of its text.
-		// #7024: and a graveyard card with a cast of its own from there
-		// (flashback, escape, jump-start, retrace): without it a seat
-		// priced a flashback Deep Analysis's target as if the spell
-		// declared nothing, and gave an opponent the two cards.
-		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || z.Kind == game.ZoneExile ||
-			(z.Kind == game.ZoneGraveyard && graveyardCastable(c)) {
+		// #6699 (#7024): and every graveyard card, whether it casts from
+		// there (a flashback Deep Analysis), is cast by a grant (Snapcaster
+		// Mage) or is what a Sun Titan returns.
+		if onBattlefield || z.Kind == game.ZoneHand || command || z.Kind == game.ZoneStack || z.Kind == game.ZoneExile || graveyard {
 			cards[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(c))
 		}
 		// #6657: and, on the stack, what each alternative cost's cast
@@ -13985,40 +14017,6 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		Count: len(z.Cards),
 		Cards: cards,
 	}
-}
-
-// graveyardCastable reports whether c, a graveyard card, prints a cast
-// from the graveyard: an alternative cost bound to that zone (flashback,
-// escape, jump-start, retrace; game.AlternativeCostsOfferedFromZone's
-// rule, read without building the list). A cast another permanent
-// grants (Snapcaster Mage, Underworld Breach) is not printed on the card
-// and does not count (#7024).
-func graveyardCastable(c *game.Card) bool {
-	if c.FaceDown {
-		return false
-	}
-	for _, ac := range game.AlternativeCostsFor(game.CatalogKeyOf(c)) {
-		if ac.FromZone == game.ZoneGraveyard {
-			return true
-		}
-	}
-	return false
-}
-
-// stampGrantedGraveyardPurpose gives c, a graveyard card that some seat
-// may cast from there, its declared purpose when viewOfZone gave it none
-// (#7024). viewOfZone stamps it only on a card that prints its own
-// graveyard cast (graveyardCastable); a cast another permanent grants
-// (Snapcaster Mage's flashback, Mission Briefing, Underworld Breach's
-// escape, Lurrus) is known only here, where the grant opens the card.
-// Without it a seat priced the granted cast's targets as if the spell
-// declared nothing. The purpose is printed text about a card in a
-// public zone, so it is public, as viewOfZone's is.
-func stampGrantedGraveyardPurpose(c *CardView, live *game.Card) {
-	if c.Purpose != nil || live.FaceDown {
-		return
-	}
-	c.Purpose = viewOfPurpose(game.CardPurposeOfPtr(live))
 }
 
 // SpectatorViewerID is the viewerID of a spectator: a connection with
@@ -14539,6 +14537,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseMin = 0
 			out[i].ChooseMax = 0
 			out[i].ChooseDestination = ""
+			out[i].DeclineDraws = 0
 			out[i].DistinctNames = false
 			continue
 		}
@@ -14593,6 +14592,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 				out[i].ChooseMin = 0
 				out[i].ChooseMax = 0
 				out[i].ChooseDestination = ""
+				out[i].DeclineDraws = 0
 				out[i].ChooseSuggested = nil
 				out[i].DistinctNames = false
 			}
@@ -14622,6 +14622,7 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseMin = 0
 			out[i].ChooseMax = 0
 			out[i].ChooseDestination = ""
+			out[i].DeclineDraws = 0
 			// ADR 0187 §2: a per-object offer leg's suggested set is
 			// the chooser's own answer to make, so it goes with the
 			// rest of the pick. The offer and the earlier choices
@@ -15149,6 +15150,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Delve = nil
 	// S82 GAP12: and so does a loyalty-as-mana grant.
 	out.LoyaltyPay = nil
+	out.LandingAbilities = nil
 	// ADR 0150: and so does "assist".
 	out.Assist = nil
 	// ADR 0202: an offer to splice onto it says it is an Arcane spell.
@@ -15229,6 +15231,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// the card underneath, and "rarely" is not the bar this function
 	// holds a field to.
 	out.GrantedAbilities = nil
+	out.TemporaryKeywords = nil
+	out.CastsFromGraveyard = false
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""
@@ -15871,9 +15875,6 @@ func stampGrantedPermissions(g *game.Game, seats []PlayerView, zone *ZoneView, l
 			continue
 		}
 		v.ExilePlay = exilePlayViewOf(g, card, perm)
-		if kind == game.ZoneGraveyard {
-			stampGrantedGraveyardPurpose(v, &live.Cards[i])
-		}
 		// Each holder's own answer, including their own grant: the
 		// public `exile_play` above names whichever live permission
 		// came first, and a client whose seat holds the second one

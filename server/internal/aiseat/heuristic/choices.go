@@ -422,6 +422,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
 			return v, why
 		}
+		// #7148: a card, a token or life given to a chosen opponent
+		// (opponent_gifts.go).
+		if v, ok := p.opponentGiftValue(st, ch, targets); ok {
+			return v, "pick target: the gift where it helps the bot most"
+		}
 		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).
@@ -496,9 +501,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		var v float64
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			if p.cfg.PriceGraveyardSearch && intoYourGraveyard(ch) {
+				// #7147 (library_pick.go): Entomb.
+				v += st.graveyardSearchValue(p.cfg, c)
+				continue
+			}
 			// #6634: and how a land enters (search_entry.go).
 			// #7249: and the mana a computed row adds (a Tron piece).
-			v += st.searchValue(p.cfg, c) + p.searchEntryValue(st, c, ch) + p.searchComputedMana(st, c)
+			v += st.searchValue(p.cfg, c) + p.searchEntryValue(st, c, ch) + st.bounceLandDrop(p.cfg, ch, c) + p.searchComputedMana(st, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -707,6 +717,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.openingBottomValue(st, ch, cp.CardIDs); ok {
 			return v, "bottom what the opening needs least"
 		}
+		// #7302: Sylvan Library's pick puts a card back or buys it, not a
+		// discard (sylvan_pick.go).
+		if v, ok := p.sylvanPickValue(st, ch, cp.CardIDs); ok {
+			return v, "name what is cheapest to put back or pay for"
+		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
 			// #7074: a rummage's draws (rummage.go).
 			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
@@ -906,6 +921,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				if kv, ok := p.lifeBuysKeep(st, ch, *m.Cost, c); ok {
 					return kv, "confirm: keep a card the hand has no room for"
 				}
+				// #7302 (sylvan_pick.go): nor is a land bought that the
+				// bot cannot play this turn.
+				if kv, ok := p.sylvanSpareLand(st, ch, *m.Cost, c); ok {
+					return kv, "confirm: a land past this turn's land drops"
+				}
 				return 1 + c, "confirm: take the offer"
 			}
 			return 1, "confirm: take the offer"
@@ -943,6 +963,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// boxes with (Deadpool, Trading Card).
 		if ch != nil && ch.ExchangesText {
 			return st.textExchangeValue(cp.CardIDs, lookup)
+		}
+		// #7260: among lands, the one worth most to the bot.
+		if v, reason, ok := p.copyLandValue(st, ch, cp.CardIDs, lookup); ok {
+			return v, reason
 		}
 		// #2390: "enter as a copy of" — the best permanent on offer.
 		return st.copyTargetValue(cp.CardIDs, lookup)
@@ -1151,7 +1175,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				} else {
 					n = *ch.PayDamage
 				}
-				if st.myLife()-n < phyrexianLifeFloor {
+				if st.myLife()-n < st.lifeBar(phyrexianLifeFloor) {
 					return phyrexianLifeDeclined, "the life would take it below the floor"
 				}
 				return 0.75, "pay with life"
@@ -1162,11 +1186,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			// below it, and below the all-mana payment above it.
 			// #6713: Ripples of Undeath's "pay {1} and 3 life", whose
 			// life half rides only the question, takes the same floor.
-			if n := p.promptLifeCost(ch); kind == choicePayUnless && n > 0 && st.myLife()-n < phyrexianLifeFloor {
+			if n := p.promptLifeCost(ch); kind == choicePayUnless && n > 0 && st.myLife()-n < st.lifeBar(phyrexianLifeFloor) {
 				return phyrexianLifeDeclined, "the life would take it below the floor"
 			}
 			if kind == choicePayUnless && m.Cost != nil && m.Cost.PhyrexianLife > 0 {
-				if st.myLife()-m.Cost.Life < phyrexianLifeFloor {
+				if st.myLife()-m.Cost.Life < st.lifeBar(phyrexianLifeFloor) {
 					return phyrexianLifeDeclined, "Phyrexian life would take it below the floor"
 				}
 				return 0.75, "pay with life"
@@ -1319,6 +1343,10 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 		}
 		if slices.Contains(named, id) {
 			if manifest {
+				if cfg.ManifestKeepsCreature && isCreature(c) && c.ManaCost != "" {
+					// #7147 (library_pick.go): it can be turned face up.
+					kept += manifestCreatureKeep * st.handKeepValue(cfg, c)
+				}
 				continue
 			}
 			// Named is discarded: what the bot's own discard payoffs
@@ -1404,6 +1432,11 @@ func (st *state) valueTakenFromLibrary(cfg Config, ch *protocol.PendingChoiceVie
 	}
 	var v float64
 	for _, id := range named {
+		if cfg.LibraryPicksByHand && intoYourHand(ch) {
+			// #7147 (library_pick.go).
+			v += libraryTakeFloor + st.libraryPickValue(cfg, opts[id])
+			continue
+		}
 		v += libraryTakeFloor + st.searchValue(cfg, opts[id])
 	}
 	return v, true

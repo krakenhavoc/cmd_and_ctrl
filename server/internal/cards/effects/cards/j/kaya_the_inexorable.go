@@ -78,6 +78,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				Effect:  effects.SocB37ExileTheLegalTarget,
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 			{
 				Label:  "−7: You get an emblem with \"At the beginning of your upkeep, you may cast a legendary spell from your hand, from your graveyard, or from among cards you own in exile without paying its mana cost.\"",

@@ -32,6 +32,42 @@ func (g *Game) Clone() *Game {
 	return g.cloneLocked()
 }
 
+// cloneForTrialLocked is cloneLocked for a throwaway trial: a clone
+// that runs the real executor to answer a question (can this plan fund
+// the cost, would this spell destroy that) and is then dropped, its
+// events with it (#7282, #3615 perf8).
+//
+// A clone's log is the original's, capped at its length (#629), so the
+// trial's first event copied the whole log: a payment check late in a
+// big game copied thousands of events to emit three taps. Here the
+// trial is lent the original's spare capacity instead, so its events
+// go into slots past the original's length that no reader of the
+// original can see (every slice of this log is at most its length: a
+// clone or a snapshot is capped, and the log is only ever appended to
+// or replaced by a capped slice, RestoreFrom). The original's next
+// event overwrites them, as an undone action's events are overwritten.
+//
+// Only one trial may borrow at a time (trials run under the read lock,
+// so two readers can ask at once); the others copy as before. The
+// caller must call g.returnTrialLog(lent) once it is done with the
+// trial, and must not let the trial, or anything holding its log,
+// outlive that. Caller must hold g.mu (read or write).
+func (g *Game) cloneForTrialLocked() (trial *Game, lent bool) {
+	trial = g.cloneLocked()
+	if cap(g.Events) == len(g.Events) || !g.trialLogLent.CompareAndSwap(false, true) {
+		return trial, false
+	}
+	trial.Events = g.Events[:len(g.Events):cap(g.Events)]
+	return trial, true
+}
+
+// returnTrialLog ends cloneForTrialLocked's loan.
+func (g *Game) returnTrialLog(lent bool) {
+	if lent {
+		g.trialLogLent.Store(false)
+	}
+}
+
 // cloneLocked is the unlocked variant. Caller must already hold
 // g.mu (read or write).
 func (g *Game) cloneLocked() *Game {

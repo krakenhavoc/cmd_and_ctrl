@@ -423,6 +423,9 @@ func manaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, AbilityOrig
 // surcharge: the rows as their definitions price them.
 func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, AbilityOrigins) {
 	var declared []ManaAbilityShape
+	// #7234: whether declared is a shared catalog slice (or nothing), so
+	// the merged answer can be memoised by its parts' identity.
+	declaredShared := true
 	switch {
 	// S24 layer 6: an ability-removing effect takes the DECLARED half
 	// and leaves the INTRINSIC half, and the split is the whole of
@@ -454,6 +457,7 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	// longer has.
 	case len(c.ManaAbilities) > 0 && c.TextBox == nil:
 		declared = c.ManaAbilities
+		declaredShared = false
 	// The OWN key, not CatalogAbilityKey: that one composes the
 	// layered grants in too, and they are the third half below. And
 	// CatalogKey, not c.OracleID: an MDFC back face keys on
@@ -463,6 +467,20 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	}
 	intrinsic := intrinsicLandManaAbilities(c)
 	grants := layeredGrants(c)
+	// #7234: the no-origins read of a merged list answers from the memo
+	// (mana_rows_memo.go). Not with a borrow (its rows are built per
+	// ask) or a token's own carried rows (not a shared slice).
+	var memoKey mergedManaKey
+	memoOK := false
+	if !wantOrigins && declaredShared && CatalogManaAbilities != nil &&
+		(len(grants) > 0 || len(intrinsic) > 0 && len(declared) > 0) && len(layeredBorrows(c)) == 0 {
+		memoKey, memoOK = mergedManaKeyOf(declared, intrinsic, grants)
+		if memoOK {
+			if rows, hit := memoKey.get(); hit {
+				return rows, nil
+			}
+		}
+	}
 	var granted []ManaAbilityShape
 	var grantedOrigins AbilityOrigins
 	if len(grants) > 0 && CatalogManaAbilities != nil {
@@ -538,6 +556,9 @@ func untaxedManaAbilityRows(c *Card, wantOrigins bool) ([]ManaAbilityShape, Abil
 	if wantOrigins {
 		origins = append(origins, grantedOrigins...)
 		origins = append(origins, borrowedOrigins...)
+	}
+	if memoOK {
+		out = memoKey.put(out)
 	}
 	return out, origins
 }

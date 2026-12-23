@@ -38,7 +38,7 @@ func init() {
 				Label:   "−3: Destroy target artifact, creature, or enchantment. Create a Treasure token.",
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetPermanent("target artifact, creature, or enchantment", effects.Or(effects.Artifact(), effects.Creature(), effects.Enchantment())),
-				Purpose: game.Purpose{Tokens: 1},
+				Purpose: game.Purpose{DestroysTarget: true, Tokens: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if len(ctx.LegalTargets()) == 0 {

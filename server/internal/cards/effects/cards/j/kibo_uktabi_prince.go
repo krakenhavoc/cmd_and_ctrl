@@ -42,7 +42,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, effects.S82MomB14OpponentArtifactPutIntoGraveyard,
 				"Kibo, Uktabi Prince — put a +1/+1 counter on each Ape and Monkey you control", kiboCounters),
-			effects.WheneverThisAttacks("Kibo, Uktabi Prince — defending player sacrifices an artifact of their choice", kiboSacrifice),
+			effects.TriggerEdict(effects.WheneverThisAttacks("Kibo, Uktabi Prince — defending player sacrifices an artifact of their choice", kiboSacrifice)),
 		},
 	})
 }

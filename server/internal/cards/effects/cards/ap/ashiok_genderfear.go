@@ -82,6 +82,7 @@ func init() {
 					}
 					return effects.ExileWithCounterOnIt{Target: id, Kind: ashiokGenderfearDeceit}.Apply(ctx)
 				},
+				Purpose: game.Purpose{RemovesByExile: true},
 			},
 		},
 	})

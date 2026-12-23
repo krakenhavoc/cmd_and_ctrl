@@ -25,6 +25,7 @@ func init() {
 		Completeness:               effects.CompletenessFull,
 		ReadsManaSpent:             game.ReadsOwnPayment,
 		WantsColors:                []string{"W"},
+		WantsColorCount:            3,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.OldB140CountersIfAdamantSpent(game.CounterPlusOne, "W")},
 	})
 }
