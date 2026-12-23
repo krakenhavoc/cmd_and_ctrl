@@ -3248,3 +3248,47 @@ trigger something ("whenever you cast an instant").
 **Tests.** `TestAnswersNowARitualWhereItsManaIsLost` (internal/legal)
 fails without the change and pins Opt beside it. No client change: the
 browser already reads `answers_now: false` as no response.
+
+### Amendment of 2026-12-23 (#7467): a counter aimed only at your own spell answers no opponent
+
+With an opponent's item on the stack, a cast or activation whose every
+target is a spell or ability the viewer controls now carries
+`answers_now: false` (`ownStackOnlyVerdict`), whatever it declares. A
+counterspell declares `remove`, which keeps no verdict (Q1), so the
+client read its `targets_stack` as a response, and Negate stopped its
+holder under an opponent's Consecrated Sphinx trigger when its only
+legal target was the holder's own Enter the Enigma below it. Countering
+your own spell answers nothing the opponent did, and with the viewer's
+own items alone on the stack the client already passes (#4186). This is
+the shape of #7299, where a removal aimed only at the viewer's own
+unblocked attacker became false.
+
+These keep the verdict they had:
+
+- a target that an opponent's item targets: Remand, or a copy of your
+  spell under an opponent's Counterspell, saves it;
+- a slot declaring `Copies` or `Redirects` (#6999's copy clause, #7416's
+  redirects);
+- #6523's own-trigger clauses, which are laid over this one, so a
+  Stifle of your own trigger on top keeps its match;
+- a move with any other target;
+- a stack of only the viewer's own items.
+
+**Measured.** `boteval arena --autopass`: 48 four-player all-heuristic
+games on four instant-heavy curated tables, seeds 7530000 + 100·t + g,
+lockstep, rotation, turn budget 60, `--block-grace 0`, on `rollup/s75-53`
+against the same plus this change. All 48 games had the same winner on
+the same turn. Stops held only by moves aimed at the viewer's own
+items, under an opponent's item, went 86 → 2; the bot acted in none of
+them. All stops went 12,896 → 12,812, false stops 4,122 → 4,038, and
+missed answers stayed at 93.
+
+**Tests.** `answer_window_own_stack_counter_test.go` (internal/legal):
+Counterspell at your own Divination is false under an opponent's
+trigger and over an opponent's Grizzly Bears, and a counter row that
+declares a kind is false there too. All three fail without the change.
+These keep their verdict: Counterspell at the opponent's spell and at
+your Divination under an opponent's Counterspell (no verdict), your
+Divination alone on the stack (no verdict), and a copy row at your
+Divination (true). The change is server-side only, and the smart-pass
+agreement fixture is unchanged.
