@@ -43,6 +43,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/schedule"
@@ -374,7 +375,8 @@ func (l *Lobby) RunSchedule(ctx context.Context, c Config) {
 	if c.Schedule == nil {
 		return
 	}
-	l.TickSchedule(c)
+	tick := func() { contain.Do(nil, metrics.PanicLobby, func() { l.TickSchedule(c) }) }
+	tick()
 	t := time.NewTicker(ScheduleTickEvery)
 	defer t.Stop()
 	for {
@@ -382,7 +384,7 @@ func (l *Lobby) RunSchedule(ctx context.Context, c Config) {
 		case <-ctx.Done():
 			return
 		case <-t.C:
-			l.TickSchedule(c)
+			tick()
 		}
 	}
 }

@@ -10,10 +10,12 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/deck"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/draft"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/drafthistory"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 )
 
 // draft_matches.go is the lobby's half of a draft's rounds (ADR 0222
@@ -152,7 +154,7 @@ func (l *Lobby) watchDraft(id uuid.UUID, e *draftEntry) {
 			return
 		case <-e.room.Wake():
 		}
-		l.syncDraft(id, e)
+		contain.Do(nil, metrics.PanicLobby, func() { l.syncDraft(id, e) }, "draft_id", id)
 	}
 }
 
@@ -397,7 +399,8 @@ func (l *Lobby) openDraftMatch(draftID uuid.UUID, e *draftEntry, draftName strin
 	l.syncStateLocked(entry)
 	l.syncHostLocked(entry)
 	l.startWatchLocked(entry)
-	go l.watchDraftMatch(entry, l.draftMatchLimits.withDefaults())
+	limits := l.draftMatchLimits.withDefaults()
+	go l.watchContained(entry, func() { l.watchDraftMatch(entry, limits) })
 	if start := l.botStartLocked(entry); start != nil {
 		after = append(after, start)
 	}
@@ -416,6 +419,9 @@ func (l *Lobby) watchDraftMatch(entry *gameEntry, limits DraftMatchLimits) {
 	defer age.Stop()
 	reported := false
 	for {
+		if entry.room.ClosedByPanic() {
+			return // dropAfterPanic reports it
+		}
 		if !reported && entry.room.Game.CurrentState() == game.StateEnded {
 			reported = true
 			l.reportDraftMatch(entry, false)

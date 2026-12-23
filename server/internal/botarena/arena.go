@@ -350,15 +350,6 @@ const VariantNoForcedAttacks = "noforcedattacks"
 // NoForcedAttacksContestant is an arena name only.
 const NoForcedAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoForcedAttacks
 
-// VariantNoForcedHold spends the mana of a forced attack (Bident of
-// Thassa) on the bot's own turn, as before #7164
-// (Config.HoldForcedAttackMana false), seated as
-// `heuristic-noforcedhold`.
-const VariantNoForcedHold = "noforcedhold"
-
-// NoForcedHoldContestant is an arena name only.
-const NoForcedHoldContestant = string(tiers.Heuristic) + "-" + VariantNoForcedHold
-
 // VariantRiderLifeProxy pays the LifePayoff proxy on a row whose only
 // declared payoff is a rider, as before #7187 (Config.RiderRowsPayLife
 // false), seated as `heuristic-riderlifeproxy`.
@@ -2398,15 +2389,6 @@ const VariantSinkSpendsHeld = "sinkspendsheld"
 // SinkSpendsHeldContestant is an arena name only.
 const SinkSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantSinkSpendsHeld
 
-// VariantActivationsSpendAnswer is today's heuristic letting an activated
-// ability spend the mana a held counterspell or shield needs, as before
-// #6770 (Config.ActivationsKeepAnswer false), seated as
-// `heuristic-activationsspendanswer`.
-const VariantActivationsSpendAnswer = "activationsspendanswer"
-
-// ActivationsSpendAnswerContestant is an arena name only.
-const ActivationsSpendAnswerContestant = string(tiers.Heuristic) + "-" + VariantActivationsSpendAnswer
-
 // VariantFreeRowSinks is today's heuristic reading an activation with no
 // stamped cost as free in holdUp's line, and letting a mana sink spend a
 // held shield's or counterspell's mana, as before #7083
@@ -3414,13 +3396,6 @@ const VariantPayUntapped = "payuntapped"
 // PayUntappedContestant is an arena name only.
 const PayUntappedContestant = string(tiers.Heuristic) + "-" + VariantPayUntapped
 
-// VariantCompanionEager is today's heuristic taking its companion at a flat price, over a held answer's mana, a ramp cast and a full hand, as before #6768
-// (Config.CompanionWaits false), seated as `heuristic-companioneager`.
-const VariantCompanionEager = "companioneager"
-
-// CompanionEagerContestant is an arena name only.
-const CompanionEagerContestant = string(tiers.Heuristic) + "-" + VariantCompanionEager
-
 // VariantFightBulletFlat prices a modal fight bullet's picks as before
 // #7456's Config.PriceFightBullets: the bot's fighter at the flat
 // own-permanent price and the other creature as removed, whatever the
@@ -4423,13 +4398,6 @@ const VariantUpkeepActivations = "upkeepactivations"
 // UpkeepActivationsContestant is an arena name only.
 const UpkeepActivationsContestant = string(tiers.Heuristic) + "-" + VariantUpkeepActivations
 
-// VariantUpkeepHandPlays is today's heuristic cycling, and casting what another permanent gives flash, in its own upkeep or draw step, as before #6700
-// (Config.WaitForMainFromHand false), seated as `heuristic-upkeephandplays`.
-const VariantUpkeepHandPlays = "upkeephandplays"
-
-// UpkeepHandPlaysContestant is an arena name only.
-const UpkeepHandPlaysContestant = string(tiers.Heuristic) + "-" + VariantUpkeepHandPlays
-
 // VariantAnswersTriggers is today's heuristic casting in its own upkeep or
 // draw step in response to triggered abilities that target nothing, as
 // before #6719 (Config.WaitPastTriggers false), seated as
@@ -4921,8 +4889,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPopulate}, nil
 	case NoForcedAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForcedAttacks}, nil
-	case NoForcedHoldContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForcedHold}, nil
 	case RiderLifeProxyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRiderLifeProxy}, nil
 	case NoMassGoadContestant:
@@ -5405,8 +5371,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkOnStack}, nil
 	case SinkSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkSpendsHeld}, nil
-	case ActivationsSpendAnswerContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantActivationsSpendAnswer}, nil
 	case FreeRowSinksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
 	case InstantSpendsHeldContestant:
@@ -5663,8 +5627,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePickDamage}, nil
 	case PayUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPayUntapped}, nil
-	case CompanionEagerContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCompanionEager}, nil
 	case FightBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
 	case SpecialOverRampContestant:
@@ -5721,8 +5683,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoProtectionEvasion}, nil
 	case NoLibraryClockContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLibraryClock}, nil
-	case UpkeepHandPlaysContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepHandPlays}, nil
 	case UpkeepActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case AnswersTriggersContestant:
@@ -6220,7 +6180,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantConvertFlat:
 		return true
-	case VariantNoStackShrinks, VariantNoPopulate, VariantNoForcedAttacks, VariantNoForcedHold, VariantRiderLifeProxy, VariantNoMassGoad:
+	case VariantNoStackShrinks, VariantNoPopulate, VariantNoForcedAttacks, VariantRiderLifeProxy, VariantNoMassGoad:
 		return true
 	case VariantNoFlickers:
 		return true
@@ -6516,8 +6476,6 @@ func knownVariant(v string) bool {
 		return true
 	case VariantUpkeepActivations:
 		return true
-	case VariantUpkeepHandPlays:
-		return true
 	case VariantAnswersTriggers:
 		return true
 	case VariantCastOnOwnStack:
@@ -6664,7 +6622,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantSylvanFlat:
 		return true
-	case VariantActivationsSpendAnswer, VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
+	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
 	case VariantInstantShrinksX:
 		return true
@@ -6708,7 +6666,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
-	case VariantCounterBulletFlat, VariantPayUntapped, VariantCompanionEager, VariantRockFundsNothing:
+	case VariantCounterBulletFlat, VariantPayUntapped, VariantRockFundsNothing:
 		return true
 	case VariantSpecialOverRamp:
 		return true
@@ -7392,10 +7350,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoForcedAttacks:
 		h := heuristic.DefaultConfig()
 		h.PriceForcedAttacks = false
-		opt.Heuristic = &h
-	case VariantNoForcedHold:
-		h := heuristic.DefaultConfig()
-		h.HoldForcedAttackMana = false
 		opt.Heuristic = &h
 	case VariantRiderLifeProxy:
 		h := heuristic.DefaultConfig()
@@ -8439,10 +8393,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceLibraryClock = false
 		opt.Heuristic = &h
-	case VariantUpkeepHandPlays:
-		h := heuristic.DefaultConfig()
-		h.WaitForMainFromHand = false
-		opt.Heuristic = &h
 	case VariantUpkeepActivations:
 		h := heuristic.DefaultConfig()
 		h.ActivationsWaitForMain = false
@@ -9006,10 +8956,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.SinkKeepsHeldMana = false
 		opt.Heuristic = &h
-	case VariantActivationsSpendAnswer:
-		h := heuristic.DefaultConfig()
-		h.ActivationsKeepAnswer = false
-		opt.Heuristic = &h
 	case VariantFreeRowSinks:
 		h := heuristic.DefaultConfig()
 		h.HoldUpChargesRows = false
@@ -9397,10 +9343,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPayUntapped:
 		h := heuristic.DefaultConfig()
 		h.IdleUntapPayments = false
-		opt.Heuristic = &h
-	case VariantCompanionEager:
-		h := heuristic.DefaultConfig()
-		h.CompanionWaits = false
 		opt.Heuristic = &h
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()

@@ -205,7 +205,7 @@ type Config struct {
 	// or channel. It also lets go of a miracle cast and an upkeep-only
 	// activation, which the main phase would not offer. On in
 	// DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-upkeephandplays`.
+	// `heuristic-without:WaitForMainFromHand`.
 	WaitForMainFromHand bool
 	// WaitPastTriggers holds WaitForMain's casts and activations in the
 	// bot's own upkeep and draw step when the stack holds only triggered
@@ -443,7 +443,7 @@ type Config struct {
 	// worth more, or when the end step before the bot's turn makes the same
 	// activation at no loss (activation_answer.go, #6770). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-activationsspendanswer`.
+	// `heuristic-without:ActivationsKeepAnswer`.
 	ActivationsKeepAnswer bool
 	// HoldUpChargesSpecials charges a CR 116.2 special action (foretell, turn
 	// face up) its mana in holdUp's line and against held removal. Off, a
@@ -3265,7 +3265,7 @@ type Config struct {
 	// before it untaps is worth more than what the mana develops. It also
 	// adds to that price what the attack does to the bot: the attackers
 	// its blockers kill, less the life the unblocked ones take. Needs
-	// PriceForcedAttacks. Off, the arena's `heuristic-noforcedhold`, the
+	// PriceForcedAttacks. Off, the arena's `heuristic-without:HoldForcedAttackMana`, the
 	// mana is spent on the bot's own turn. On in DefaultConfig; off in
 	// BaselineConfig.
 	HoldForcedAttackMana bool
@@ -5018,7 +5018,7 @@ type Config struct {
 	// against a held answer's mana, it is priced below a cast it can't be
 	// paid beside, and it waits while the cleanup would discard for it
 	// (companion_waits.go, #6768). Off (the baseline and the arena's
-	// `heuristic-companioneager`) it keeps its flat price, and the bot
+	// `heuristic-without:CompanionWaits`) it keeps its flat price, and the bot
 	// took Jegantha into a full hand on turn 3 and discarded Path to Exile.
 	CompanionWaits bool
 	// PriceFightBullets prices a chosen mode's "Target creature you

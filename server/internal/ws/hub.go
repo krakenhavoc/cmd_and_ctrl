@@ -26,6 +26,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/actions"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/capacity"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/moderation"
@@ -1094,7 +1095,24 @@ func (c *Client) readPump() {
 			}
 			return
 		}
-		c.handleFrame(raw)
+		c.handleFrameContained(raw)
+	}
+}
+
+// handleFrameContained is handleFrame with a panic outside the table's
+// own lock (decoding, filtering, the fan-out) contained to this frame
+// (ADR 0244). The table is charged for it: one that cannot be shown to
+// its players is closed after MaxTablePanics.
+func (c *Client) handleFrameContained(raw []byte) {
+	if !contain.Do(c.log, metrics.PanicSocket, func() { c.handleFrame(raw) }, "game_id", c.gameID) {
+		return
+	}
+	c.sendError("", protocol.CodeInternal, "something went wrong on the server")
+	if c.feed != nil {
+		return
+	}
+	if room := c.hub.resolveRoom(c); room != nil {
+		room.NotePanic()
 	}
 }
 
@@ -1332,6 +1350,9 @@ func (c *Client) handleAction(frame protocol.Frame) {
 			case errors.Is(err, game.ErrNoUndosRemaining):
 				c.sendError(frame.ID, protocol.CodeBadRequest,
 					"no undos remaining this turn")
+			case errors.Is(err, ErrTablePanicked), errors.Is(err, ErrTableClosedByPanic):
+				code, msg := classifyActionError(err)
+				c.sendError(frame.ID, code, msg)
 			default:
 				c.sendError(frame.ID, protocol.CodeInternal, err.Error())
 			}
@@ -1613,6 +1634,12 @@ func classifyActionError(err error) (code, message string) {
 	// the game is in a state that can't satisfy it. Report as internal
 	// so clients don't treat it as "your input was malformed".
 	switch {
+	case errors.Is(err, ErrTablePanicked):
+		// ADR 0244: the action was undone, so the table is where this
+		// player last saw it, and trying something else is safe.
+		return protocol.CodeInternal, "something went wrong on the server, so nothing changed at the table; try something else"
+	case errors.Is(err, ErrTableClosedByPanic):
+		return protocol.CodeInternal, "the table was closed after a server error; its last save is kept"
 	case errors.Is(err, game.ErrGameNotActive):
 		return protocol.CodeInternal, "game is not in active state"
 	case errors.Is(err, game.ErrZoneEmpty):
@@ -2064,7 +2091,13 @@ func (c *Client) sendErrorPayload(id string, body protocol.ErrorPayload) {
 	})
 }
 
+// A panic closes this socket and no other (ADR 0244); the client dials
+// again.
 func (c *Client) writePump() {
+	contain.Do(c.log, metrics.PanicSocket, c.pumpWrites, "game_id", c.gameID)
+}
+
+func (c *Client) pumpWrites() {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
@@ -2114,6 +2147,22 @@ func (c *Client) writePump() {
 // so we don't touch h.clients under the write lock here — we just
 // close sockets and let the existing lifecycle drain.
 func (h *Hub) EvictGame(gameID uuid.UUID) int {
+	return h.evictGame(gameID, "game deleted")
+}
+
+// TablePanicReason is the close-frame reason EvictAfterPanic sends, with
+// code 1000. The client matches on it to say what happened (session.ts).
+const TablePanicReason = "table closed after a server error"
+
+// EvictAfterPanic is EvictGame for a table closed after a panic (ADR
+// 0244). The close is terminal on the client like a deletion's:
+// redialling finds no table until an operator or a restart brings it
+// back.
+func (h *Hub) EvictAfterPanic(gameID uuid.UUID) int {
+	return h.evictGame(gameID, TablePanicReason)
+}
+
+func (h *Hub) evictGame(gameID uuid.UUID, reason string) int {
 	h.mu.RLock()
 	victims := make([]*Client, 0)
 	for c := range h.clients {
@@ -2126,7 +2175,7 @@ func (h *Hub) EvictGame(gameID uuid.UUID) int {
 	for _, c := range victims {
 		_ = c.conn.WriteControl(
 			websocket.CloseMessage,
-			websocket.FormatCloseMessage(websocket.CloseNormalClosure, "game deleted"),
+			websocket.FormatCloseMessage(websocket.CloseNormalClosure, reason),
 			time.Now().Add(writeWait),
 		)
 		_ = c.conn.Close()
