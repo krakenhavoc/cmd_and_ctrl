@@ -3549,6 +3549,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-floodbottoms`.
 	OpeningBottomSpells bool
+	// OpeningRampCoversLand counts the ramp a keep of six or more holds
+	// (a mana rock or land search its lands cast early) as the last of
+	// its wanted lands, so a fourth land beside Sol Ring is a surplus
+	// land, not a land drop (opening_bottom.go, #6768): seed 123048
+	// bottoms a Mountain, not Swords to Plowshares. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-rampnocover`.
+	OpeningRampCoversLand bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -5500,8 +5507,9 @@ func DefaultConfig() Config {
 		// #7380: the counter goes where the power check turns on.
 		PowerUnlockPicks: true,
 		// The London mulligan's bottom keeps the opening's ramp.
-		OpeningBottom:       true,
-		OpeningBottomSpells: true,
+		OpeningBottom:         true,
+		OpeningBottomSpells:   true,
+		OpeningRampCoversLand: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -6423,6 +6431,7 @@ func BaselineConfig() Config {
 	c.PowerUnlockPicks = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
+	c.OpeningRampCoversLand = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
