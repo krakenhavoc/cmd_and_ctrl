@@ -16394,6 +16394,7 @@ each alone.
 No curated deck holds Vein Ripper. One suite position changes its answer
 and still agrees: `judged-32017786-1549-s2` picks Valgavoth, Harrower of
 Souls over Kynaios and Tiro of Meletis.
+
 ## A put land's own subtype, and a land drawn before an uncastable card (#6764, S75)
 
 `Config.PutSeesLandSubtype` (`put_landfall.go`) and
@@ -16402,14 +16403,10 @@ Souls over Kynaios and Tiro of Meletis.
 Dragon over the only land in hand) passes with the second and leaves
 `known-misses.txt`.
 
-Ten more of #6764's windows stay known misses only because their frozen views
-are older than what the wire now declares: six land-or-draw offers without
-`decline_draws`, two Currency Converter picks without `graveyard_for_token`,
-Oblivion Sower's land without `battlefield`, and
-`judged-a747fe19-2654-s1`, whose Hazezon, Shaper of Sand did not declare its
-Desert payoff. `TestOldFreeValueWindowsPassOnTodaysWire` sets those
-declarations on a copy of each and the bot answers all ten as the judge did.
-The first nine passed that way before this change.
+Ten more of #6764's windows were misses only because their frozen views were
+older than what the wire now declares. The refresh below brings them up to
+date. `judged-a747fe19-2654-s1` (Kynaios and Tiro's offer beside Hazezon,
+Shaper of Sand) also needs the first switch.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
@@ -16420,3 +16417,20 @@ The first nine passed that way before this change.
 The games show no measurable difference. The switches are kept for the
 decisions they correct. Hazezon's declaration was on for both sides, so the
 games do not measure it.
+
+**The #6764 re-capture.** The frozen views now carry what a live view sends
+for four declarations (additive, no other field touched, as the Alexios
+refresh above was), in 28 positions:
+
+- `decline_draws: 1` on six land-or-draw offers: Hakbal of the Surging Soul's,
+  and Kynaios and Tiro of Meletis's to an opponent of its controller.
+- `choose_destination: "graveyard_for_token"` on two Currency Converter picks.
+- `choose_destination: "battlefield"` on one Oblivion Sower pick.
+- Hazezon, Shaper of Sand's `landfall_payoff` (two tokens, `land_subtype`
+  Desert) on its Desert row in 19 positions: on the battlefield, in a hand or
+  in a graveyard. Five graveyard or exile Hazezons captured without ability
+  rows are left alone, and so are the `final_board` summaries.
+
+The ten windows above pass and leave `known-misses.txt`, and no position that
+passed now misses. The suite is 2064 of 2502, ten more than without the
+refresh. The pin is at 751.
