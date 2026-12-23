@@ -2756,7 +2756,10 @@ pump goes first (#7336). A token maker goes before its controller's
 sacrifice of a permanent of their choice (Mycoloth's Saprolings before
 Chitterspitter's "you may sacrifice a token"), unless the maker counts
 deaths or its controller's graveyard, which the sacrifice can raise
-(#7337). Exploit is such a sacrifice, read from its label since its only
+(#7337). "Each player sacrifices a creature of their choice" (Fleshbag
+Marauder, Plaguecrafter) is such a sacrifice too, since its controller
+chooses their own; "each player sacrifices a nontoken creature" is not
+(#7580). Exploit is such a sacrifice, read from its label since its only
 text is reminder text, and Genesis Chamber's "that creature's controller
 creates a Myr" is its controller's own token when the batch holds an
 enter trigger of a nontoken creature they control (Silumgar Scavenger's
