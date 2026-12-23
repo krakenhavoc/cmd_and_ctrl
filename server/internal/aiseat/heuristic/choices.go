@@ -203,7 +203,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		}
 		// #6901: a Food or a Treasure (food_treasure.go).
 		if p.cfg.FoodByLife {
-			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex); ok {
+			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex, p.cfg.FoodReadsThreat); ok {
 				return v, why
 			}
 		}

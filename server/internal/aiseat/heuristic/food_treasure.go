@@ -17,12 +17,19 @@ import (
 // Treasure at a mana source's worth when the hand holds a card the bot's
 // mana sources cannot yet cast, and half that when they can. A Clue is a
 // card drawn later, at half the Hand weight.
+//
+// With Config.FoodReadsThreat (#7475) the Food's life is priced at
+// the life the bot would be on after the biggest opposing board's next
+// swing (foodLifeAfterSwing), not at its life now: at 12 life against a
+// 28-power board the bot took a Treasure it had nothing to spend on
+// (judged45's judged-2eadc212-1765-s2), because 12 is above the danger
+// line and the Food's 3 life read as 0.36 against the Treasure's 0.50.
 
 const foodLife = 3
 
 // foodTreasureValue prices one option of a token choice. ok is false
 // when the option is not a Food, a Treasure or a Clue.
-func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int) (float64, string, bool) {
+func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int, threat bool) (float64, string, bool) {
 	if ch == nil || idx == nil || *idx < 0 || *idx >= len(ch.PickOptions) || st.myEval == nil {
 		return 0, "", false
 	}
@@ -32,7 +39,11 @@ func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int) (fl
 	}
 	switch {
 	case strings.Contains(l, "food"):
-		return foodLife * st.w.MarginalLife(st.myEval.Life), "a Food: 3 life", true
+		life := st.myEval.Life
+		if threat {
+			life = st.foodLifeAfterSwing()
+		}
+		return foodLife * st.w.MarginalLife(life), "a Food: 3 life", true
 	case strings.Contains(l, "treasure"):
 		v := st.w.ManaSource / 2
 		if st.handNeedsMana() {
@@ -63,4 +74,26 @@ func (st *state) handNeedsMana() bool {
 		}
 	}
 	return false
+}
+
+// foodLifeAfterSwing is the bot's life less the power of the biggest
+// opposing board: every creature an opponent still in the game controls
+// with power above 0 and no defender, the next attack it could make at
+// the bot. Never below 1.
+func (st *state) foodLifeAfterSwing() int {
+	swing := map[string]int{}
+	for _, c := range st.bf {
+		if c == nil || c.Controller == st.me || !isCreature(c) || c.Power <= 0 || hasKeyword(c, "defender") {
+			continue
+		}
+		if ev := st.evals[c.Controller]; ev == nil || ev.Eliminated {
+			continue
+		}
+		swing[c.Controller] += c.Power
+	}
+	most := 0
+	for _, p := range swing {
+		most = max(most, p)
+	}
+	return max(st.myEval.Life-most, 1)
 }

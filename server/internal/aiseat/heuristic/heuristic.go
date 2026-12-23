@@ -2759,6 +2759,12 @@ type Config struct {
 	SacrificeDiesCredit bool
 	DamageByKills       bool
 	FoodByLife          bool
+	// FoodReadsThreat prices FoodByLife's Food at the life the bot would
+	// be on after the biggest opposing board's next swing, not at its
+	// life now (food_treasure.go, #7475). Needs FoodByLife. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-foodlifenow`.
+	FoodReadsThreat bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5317,6 +5323,8 @@ func DefaultConfig() Config {
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
 		FoodByLife:            true,
+		// #7475: the Food's life after the next swing.
+		FoodReadsThreat: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6502,6 +6510,7 @@ func BaselineConfig() Config {
 	c.DamageByKills = false
 	c.CommanderKillByRecast = false
 	c.FoodByLife = false
+	c.FoodReadsThreat = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
