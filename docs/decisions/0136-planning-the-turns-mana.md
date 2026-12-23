@@ -810,6 +810,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap21_twins_test.go`. Dropping the call fails `TestAutoTapFundsFerrousLakeFromCinderGladeBesideTwoIslands`; `TestAutoTapPaysWithTwoIslandsBesideFerrousLakeWithNothingHeld` is the guard.
 
+### Amendment 2026-12-23: the payer's own board abilities count as held ([#7557](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7557))
+
+**Why.** tap24's whole-turn audit (128 games on manland and utility-land decks) flagged 26 payments in 5,701, and 15 of them had one cause. The held cards' judge asked only about the cards in hand and the command zone, never about the activated abilities already on the payer's board. Knight of Dawn's Light {1}{W} (seed 7620203 r10) was paid with Mana Prism's {C} and a Plains beside six Swamps, which leaves Icatian Priest's {1}{W}{W} one {W} short. A Swamp in the Prism's place pays the same. Nephalia Drownyard's {1}{U}{B} (7620002 r14) tapped both Islands and a Swamp, so Knight of Dusk's {B}{B} was lost, where an Island funding Dimir Signet pays the same.
+
+**What changes.** `heldCardsFor` also lists the payer's own non-mana activated abilities on the battlefield (`heldAbilitiesFor`, `autotap_held_abilities.go`). It takes those that work there and whose mana cost prints a pip only some sources pay, as for a card, at most eight, with an identical cost and source counted once. An ability whose cost includes {T} counts only while its source is untapped and able to activate. The judge counts it unpayable when the plan taps that source, and the source never pays toward its own ability. Loyalty abilities cost no mana and are left out. Nothing else changes: an ability is one more held item in every climb that already weighs held cards.
+
+**Never weaker or stronger.** Ordering only, under the same thrift rule (`heldThrift.noDearerThan`): no Treasure, life, card or extra tap is spent to keep an ability payable. Nothing is activated, the same cost is paid from the same candidates, a caller's locks and exclusions stay excluded, and manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap24_abilities_test.go`. Making `heldAbilitiesFor` return nothing fails `TestAutoTapLeavesManaPrismForIcatianPriestsSecondWhite` and `TestAutoTapLeavesBothSwampsForKnightOfDusk`. `TestAutoTapPaysAWhiteTwoBesideManaPrismWithNoAbilityAsBefore` is the guard, and `TestHeldAbilitiesSkipATappedSourceAndExcludeItsOwnTap` pins the {T} rule.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
