@@ -27,6 +27,11 @@ import (
 
 // heldCombatFog reports whether the bot holds a shield spell that
 // declares `prevent`, at instant speed, that its open mana pays for.
+//
+// With Config.HeldFogReadsCantCast (#3615 judged25) a card stamped
+// `cant_cast` is not one: the stamp is the cast gate's own refusal
+// (Dragonlord Dromoka's "your opponents can't cast spells during your
+// turn"), so shieldSave will never be offered the Fog.
 func (p *Policy) heldCombatFog(st *state) bool {
 	if !p.cfg.BlockHeldFog || !p.cfg.PriceShieldSaves || st.seat == nil || st.myTurn || p.shieldOnStack(st) {
 		return false
@@ -35,6 +40,9 @@ func (p *Policy) heldCombatFog(st *state) bool {
 	for i := range st.seat.Hand.Cards {
 		c := &st.seat.Hand.Cards[i]
 		if !instantSpeed(c) || !isShieldSpell(c, castParams{}) || !c.Purpose.Declares("prevent") {
+			continue
+		}
+		if p.cfg.HeldFogReadsCantCast && c.CantCast != "" {
 			continue
 		}
 		if manaValue(c.ManaCost, 0) <= mana {

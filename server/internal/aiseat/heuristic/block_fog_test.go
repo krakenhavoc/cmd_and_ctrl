@@ -98,3 +98,32 @@ func TestAHeldFogStillKillsButKeepsTheLethal(t *testing.T) {
 		t.Fatalf("9 life, 10 coming: chose %q; want No blocks (the Bear block leaves 8, and no Fog)", got)
 	}
 }
+
+func fogIgnoresCantCast(c *heuristic.Config) { c.HeldFogReadsCantCast = false }
+
+// judged25 (judged-06a555c0-1995-s1, seed 262502): Riot Control held
+// under the attacker's Dragonlord Dromoka ("your opponents can't cast
+// spells during your turn") is stamped cant_cast and never comes. At 26
+// life facing 33 in the air the bot blocked nothing; Zinnia on the
+// non-trampling Ur-Dragon leaves it on 3.
+func TestAFogTheTableStopsCastingIsNoFog(t *testing.T) {
+	zinnia := creature(cardID(1), 0, "Zinnia, Valley's Voice", 1, 3)
+	zinnia.IsCommander = true
+	atk := []protocol.CardView{
+		creature(cardID(900), 1, "The Ur-Dragon", 10, 10),
+		creature(cardID(901), 1, "Teval, Arbiter of Virtue", 6, 6),
+		creature(cardID(902), 1, "Dragonlord Dromoka", 5, 7),
+		creature(cardID(903), 1, "Neriv, Crackling Vanguard", 4, 4),
+		creature(cardID(904), 1, "Dragonlord Atarka", 8, 8),
+	}
+	blk := []protocol.CardView{zinnia}
+	rc := riotControl(cardID(50))
+	rc.CantCast = "Dragonlord Dromoka — your opponents can't cast spells during your turn."
+	fog := []protocol.CardView{rc}
+	if got := fogBlock(t, 26, 3, fog, atk, blk, nil); got != "Block The Ur-Dragon with Zinnia, Valley's Voice" {
+		t.Fatalf("Riot Control stamped cant_cast: chose %q; want Zinnia on the Ur-Dragon", got)
+	}
+	if got := fogBlock(t, 26, 3, fog, atk, blk, fogIgnoresCantCast); got != "No blocks" {
+		t.Fatalf("switch off: chose %q; want No blocks, as before judged25", got)
+	}
+}

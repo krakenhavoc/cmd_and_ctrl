@@ -9573,6 +9573,15 @@ loyalty is unchanged: the Fog prevents damage to the bot, not to its
 walker. `BaselineConfig()` turns it off; `heuristic-chumpunderfog` seats
 today's heuristic without it.
 
+`Config.HeldFogReadsCantCast` (on, `block_fog.go`, #7252, #3615 judged25):
+a Fog in hand that carries a `cant_cast` stamp is not counted. The stamp
+is the cast gate's own refusal, so under the attacker's Dragonlord
+Dromoka ("your opponents can't cast spells during your turn") Riot
+Control never comes. Without it the bot declared no block at 26 life
+facing 33 in the air and died, where Zinnia on the Ur-Dragon left it on
+3. `heuristic-fogignorescantcast` turns it off; `BaselineConfig()` leaves
+it off.
+
 ### A double striker's two hits in a block (#3615 blocks1, S75)
 
 `decideBlock` read the damage coming at the bot as each attacker's

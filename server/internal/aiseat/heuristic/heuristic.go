@@ -4429,6 +4429,13 @@ type Config struct {
 	// taken (block_fog.go, #3615 blocks1). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-chumpunderfog`.
 	BlockHeldFog bool
+	// HeldFogReadsCantCast leaves a held Fog stamped `cant_cast` out of
+	// BlockHeldFog's test (block_fog.go, #3615 judged25): under an
+	// opponent's "your opponents can't cast spells during your turn"
+	// (Dragonlord Dromoka, Grand Abolisher) the Fog never comes, so the
+	// bot blocked nothing and took 33 at 26 life. Off (the baseline and
+	// the arena's `heuristic-fogignorescantcast`) the stamp is not read.
+	HeldFogReadsCantCast bool
 	// BlockDoubleStrike counts a double striker's two hits in the damage
 	// a block reads as coming at the bot and as saved (block_double_strike.go,
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
@@ -5920,6 +5927,8 @@ func DefaultConfig() Config {
 		BlockKillSaves: true,
 		// blocks1: no chump under a held Fog.
 		BlockHeldFog: true,
+		// judged25: a Fog the table stops casting is no Fog.
+		HeldFogReadsCantCast: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
 		// #7142: toxic poison, and a kill with damage to spare.
@@ -6225,6 +6234,7 @@ func BaselineConfig() Config {
 	c.BlockPairLeadsBest = false
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
+	c.HeldFogReadsCantCast = false
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
