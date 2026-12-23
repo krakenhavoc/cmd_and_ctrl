@@ -5000,6 +5000,14 @@ type Config struct {
 	// every answer is unrecognised and "choose nothing" destroys the bot's
 	// whole board. On in DefaultConfig; off in BaselineConfig.
 	DestroyRestKeepsBest bool
+	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
+	// open deficit) at fundingRockPrice inside a turn-plan set whose
+	// other members spend its mana this turn (plan_rock_funds.go,
+	// #7484). Off (the baseline and the arena's
+	// `heuristic-rockfundsnothing`) its late price counts in the set,
+	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
+	// (+3.95) and the Signet was stranded with one Swamp left.
+	PlanRockFundsSet bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6261,6 +6269,8 @@ func DefaultConfig() Config {
 		PriceClashKeep: true,
 		// data51: Duneblast keeps the bot's best creature.
 		DestroyRestKeepsBest: true,
+		// #7484: a late rock whose mana pays this turn's other cast.
+		PlanRockFundsSet: true,
 	}
 }
 
@@ -6994,6 +7004,7 @@ func BaselineConfig() Config {
 	c.SpecialYieldsToRamp = false
 	c.PriceClashKeep = false
 	c.DestroyRestKeepsBest = false
+	c.PlanRockFundsSet = false
 	return c
 }
 

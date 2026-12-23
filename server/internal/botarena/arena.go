@@ -3375,6 +3375,15 @@ const VariantDestroyRestNone = "destroyrestnone"
 // DestroyRestNoneContestant is an arena name only.
 const DestroyRestNoneContestant = string(tiers.Heuristic) + "-" + VariantDestroyRestNone
 
+// VariantRockFundsNothing prices a late mana rock in a turn plan at its
+// own price below zero even when the plan's other cast spends its mana
+// this turn, as before #7484 (Config.PlanRockFundsSet false). Seated as
+// `heuristic-rockfundsnothing`.
+const VariantRockFundsNothing = "rockfundsnothing"
+
+// RockFundsNothingContestant is an arena name only.
+const RockFundsNothingContestant = string(tiers.Heuristic) + "-" + VariantRockFundsNothing
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5520,6 +5529,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClashTop}, nil
 	case DestroyRestNoneContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDestroyRestNone}, nil
+	case RockFundsNothingContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRockFundsNothing}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6528,7 +6539,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
-	case VariantCounterBulletFlat, VariantPayUntapped:
+	case VariantCounterBulletFlat, VariantPayUntapped, VariantRockFundsNothing:
 		return true
 	case VariantSpecialOverRamp:
 		return true
@@ -9180,6 +9191,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDestroyRestNone:
 		h := heuristic.DefaultConfig()
 		h.DestroyRestKeepsBest = false
+		opt.Heuristic = &h
+	case VariantRockFundsNothing:
+		h := heuristic.DefaultConfig()
+		h.PlanRockFundsSet = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()
