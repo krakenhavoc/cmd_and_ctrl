@@ -1441,6 +1441,7 @@ server picks the local one when both are set.
 | `CMDCTRL_BOT_MAX_THINK` | The model tiers' hard deadline, as a Go duration. Defaults to 20s with a local endpoint. |
 | `CMDCTRL_BOT_THINK` | `1` lets the model think before it picks a move. An experiment, off by default — see [Letting the model think](#letting-the-model-think-2196). |
 | `CMDCTRL_BOT_MAX_TOKENS` | The decision calls' reply budget in tokens. Unset keeps 128 routine / 256 frontier, or 8000 with `CMDCTRL_BOT_THINK` on. |
+| `CMDCTRL_BOT_TEMPERATURE` | The decision calls' sampling temperature on a local endpoint, `0` to `2`. Unset sends none, so the server's own default applies. Its effect on play has not been measured. `boteval probe` and `suite run` take it as `--temperature`; `boteval arena` does not read it. |
 | `CMDCTRL_BOT_IMPROVISE` | `0` turns [improvisation](#improvisation-and-why-an-undo-is-free) off. On by default for the model tiers. |
 | `CMDCTRL_ANTHROPIC_API_KEY` | The hosted alternative. `CMDCTRL_ANTHROPIC_ENDPOINT` overrides the URL. Subject to the spend caps below. |
 | `CMDCTRL_BOT_MODEL_DAILY_TOKENS` | Cap on hosted-model tokens per UTC day. Default `1000000`; `0` turns it off. |

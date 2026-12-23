@@ -153,6 +153,10 @@
 //	CMDCTRL_BOT_MAX_TOKENS     — the decision calls' reply budget in tokens.
 //	                             Unset keeps 128 routine / 256 frontier, or
 //	                             8000 with CMDCTRL_BOT_THINK on.
+//	CMDCTRL_BOT_TEMPERATURE    — the decision calls' sampling temperature, 0
+//	                             to 2, on a local endpoint. Unset (the
+//	                             default) sends none. Ignored, with a
+//	                             warning, on the Anthropic transport.
 //	CMDCTRL_BOT_IMPROVISE      — "0" / "off" / "false" turns ADR 0033 §8
 //	                             improvisation OFF for the model tiers, which
 //	                             have it on by default. With it off, a bot
@@ -1398,6 +1402,10 @@ type config struct {
 	// Both zero is the shipped behaviour.
 	BotThink     bool
 	BotMaxTokens int
+	// BotTemperature is the decision calls' sampling temperature on a
+	// self-hosted model (CMDCTRL_BOT_TEMPERATURE). Nil, the shipped
+	// behaviour, sends none.
+	BotTemperature *float64
 	// BotModelLimits are the daily and monthly caps on hosted model
 	// spend, in tokens (CMDCTRL_BOT_MODEL_DAILY_TOKENS /
 	// CMDCTRL_BOT_MODEL_MONTHLY_TOKENS, #2980). On by default; 0
@@ -1527,6 +1535,13 @@ func loadConfig(log *slog.Logger) config {
 		os.Exit(1)
 	}
 	c.BotThink, c.BotMaxTokens = think, maxTokens
+
+	temp, tmpErr := model.TemperatureFromEnv()
+	if tmpErr != nil {
+		log.Error("bot temperature invalid", "err", tmpErr)
+		os.Exit(1)
+	}
+	c.BotTemperature = temp
 
 	// The mode only matters when the log is ON, and it fails the boot
 	// only then. Same posture as CMDCTRL_BOT_MAX_THINK for a
@@ -2032,6 +2047,23 @@ const (
 	localMinSaneMaxThink = 5 * time.Second
 )
 
+// botTemperature is the sampling temperature the model tiers send: the
+// configured one on a self-hosted model, and none on Anthropic's. The
+// shipped frontier model there answers 400 to the field, and a 400 on
+// every escalated window is a seat playing the heuristic under a model
+// tier's name.
+func botTemperature(log *slog.Logger, t *float64, local bool) *float64 {
+	switch {
+	case t == nil:
+		return nil
+	case !local:
+		log.Warn("CMDCTRL_BOT_TEMPERATURE is ignored with the Anthropic transport, whose newer models refuse the field; it applies to a self-hosted CMDCTRL_OPENAI_ENDPOINT model")
+		return nil
+	}
+	log.Info("bot temperature set (CMDCTRL_BOT_TEMPERATURE); its effect on play has not been measured", "temperature", *t)
+	return t
+}
+
 // botFactory builds the policy factory for the bot seats, and logs
 // what this deployment can therefore offer.
 //
@@ -2085,6 +2117,10 @@ func botFactory(log *slog.Logger, cfg config, idx *cards.Index, database *db.DB,
 		if !local {
 			log.Warn("CMDCTRL_BOT_THINK with the Anthropic transport sends thinking {type: adaptive}, which not every model accepts; it was measured only against a local OpenAI-compatible endpoint")
 		}
+	}
+	var temperature *float64
+	if client != nil {
+		temperature = botTemperature(log, cfg.BotTemperature, local)
 	}
 	// The silent-downgrade warning. A local model that cannot answer
 	// inside the deadline falls back to the heuristic on EVERY
@@ -2167,6 +2203,7 @@ func botFactory(log *slog.Logger, cfg config, idx *cards.Index, database *db.DB,
 		NoImprovise: cfg.BotNoImprovise,
 		Think:       cfg.BotThink,
 		MaxTokens:   cfg.BotMaxTokens,
+		Temperature: temperature,
 		DeckProfile: func(deckID string) (model.DeckProfile, bool) {
 			return deckprofile.Build(idx, deckID)
 		},

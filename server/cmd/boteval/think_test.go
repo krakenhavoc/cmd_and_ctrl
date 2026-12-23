@@ -22,6 +22,7 @@ func clearThinkEnv(t *testing.T) {
 	t.Helper()
 	t.Setenv(model.EnvBotThink, "")
 	t.Setenv(model.EnvBotMaxTokens, "")
+	t.Setenv(model.EnvBotTemperature, "")
 	t.Setenv("CMDCTRL_BOT_MAX_THINK", "")
 }
 
@@ -134,6 +135,49 @@ func TestParseSuiteRunRefusesABadThinkVariable(t *testing.T) {
 	t.Setenv(model.EnvBotThink, "perhaps")
 	if _, err := parseSuiteRun([]string{"--policy", "assisted"}); err == nil {
 		t.Fatal("a malformed CMDCTRL_BOT_THINK was accepted; the run would report the baseline under the experiment's name")
+	}
+}
+
+// Nothing is sent unless it is asked for; the flag beats the variable;
+// and the report names the temperature a run used.
+func TestSuiteTemperature(t *testing.T) {
+	clearThinkEnv(t)
+	body, _, rep := suiteRequest(t)
+	if v, ok := body["temperature"]; ok {
+		t.Errorf("temperature = %v was sent by default", v)
+	}
+	if strings.Contains(rep.Note, "temperature") {
+		t.Errorf("a default report's note changed: %q", rep.Note)
+	}
+
+	t.Setenv(model.EnvBotTemperature, "0.7")
+	if body, _, _ = suiteRequest(t); body["temperature"] != 0.7 {
+		t.Errorf("temperature = %v, want the variable's 0.7", body["temperature"])
+	}
+	body, _, rep = suiteRequest(t, "--temperature", "0")
+	if body["temperature"] != float64(0) {
+		t.Errorf("temperature = %v, want the flag's 0", body["temperature"])
+	}
+	if !strings.Contains(rep.Note, "temperature 0") {
+		t.Errorf("report note %q does not record the temperature", rep.Note)
+	}
+
+	for _, args := range [][]string{{"--temperature", "hot"}, nil} {
+		t.Setenv(model.EnvBotTemperature, "warm")
+		if _, err := parseSuiteRun(append([]string{"--policy", "assisted"}, args...)); err == nil {
+			t.Errorf("args %v: a malformed temperature was accepted", args)
+		}
+	}
+}
+
+func TestArenaSaysItDoesNotReadTheTemperature(t *testing.T) {
+	clearThinkEnv(t)
+	if n := arenaTemperatureNote(); n != "" {
+		t.Errorf("note with the variable unset: %q", n)
+	}
+	t.Setenv(model.EnvBotTemperature, "0")
+	if n := arenaTemperatureNote(); !strings.Contains(n, model.EnvBotTemperature) {
+		t.Errorf("note = %q, want it to name the variable", n)
 	}
 }
 

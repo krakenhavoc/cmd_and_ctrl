@@ -75,6 +75,10 @@ type FactoryOptions struct {
 	// CMDCTRL_BOT_MAX_TOKENS; #2196). Both off by default.
 	Think     bool
 	MaxTokens int
+	// Temperature is tiers.Options' own (CMDCTRL_BOT_TEMPERATURE). It is
+	// for the server's model: a seat on its owner's own key never gets
+	// it, because some hosted models refuse the field.
+	Temperature *float64
 	// Gate is the hosted-model spend guard (#2980). Nil means no guard.
 	// It does NOT make a model tier unbuildable: a tier the gate blocks
 	// is still built, and its seat plays the heuristic under the tier's
@@ -221,6 +225,7 @@ func (f *Factory) NewPolicy(seat aiseat.SeatSpec) (aiseat.Policy, error) {
 		NoImprovise: f.opt.NoImprovise,
 		Think:       f.opt.Think,
 		MaxTokens:   f.opt.MaxTokens,
+		Temperature: f.opt.Temperature,
 	}
 	if tier.NeedsModel() && f.opt.DeckProfile != nil && seat.Deck != "" {
 		if profile, ok := f.opt.DeckProfile(seat.Deck); ok {

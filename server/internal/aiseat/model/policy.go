@@ -48,6 +48,10 @@ type ModelProfile struct {
 	Thinking string
 	// MaxTokens caps the reply. The reply is one small JSON object.
 	MaxTokens int
+	// Temperature and Seed are Request's own (ADR 0052 §5). Nil, the
+	// shipped value of both, omits the field.
+	Temperature *float64
+	Seed        *int64
 }
 
 // Config tunes the funnel. Use DefaultConfig or StrongConfig; the
@@ -314,6 +318,53 @@ func ThinkingFromEnv() (think bool, maxTokens int, err error) {
 func (c Config) WithMaxTokens(n int) Config {
 	if n > 0 {
 		c.Routine.MaxTokens, c.Frontier.MaxTokens = n, n
+	}
+	return c
+}
+
+// EnvBotTemperature is the decision calls' sampling temperature on a
+// self-hosted model (ADR 0052 §5). Unset sends none, so the server's own
+// default applies.
+const EnvBotTemperature = "CMDCTRL_BOT_TEMPERATURE"
+
+// maxTemperature is the top of the OpenAI-compatible range.
+const maxTemperature = 2
+
+// ParseTemperature reads a temperature from an env var or a flag. Empty
+// is nil: send none.
+func ParseTemperature(raw string) (*float64, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	t, err := strconv.ParseFloat(raw, 64)
+	// Negated so that NaN, which compares false to everything, is refused.
+	if err != nil || !(t >= 0 && t <= maxTemperature) {
+		return nil, fmt.Errorf("temperature %q: want a number from 0 to %d", raw, maxTemperature)
+	}
+	return &t, nil
+}
+
+// TemperatureFromEnv reads EnvBotTemperature. A malformed value is an
+// error for ThinkingFromEnv's reason: a run that silently used the
+// server's default would be reported under the setting's name.
+func TemperatureFromEnv() (*float64, error) {
+	t, err := ParseTemperature(os.Getenv(EnvBotTemperature))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", EnvBotTemperature, err)
+	}
+	return t, nil
+}
+
+// WithTemperature returns c with the decision profiles' temperature set
+// to t. Nil changes nothing. Improv is left alone, as WithThinking
+// leaves it.
+//
+// ADR 0052 §5 wants 0 as the local default. It is opt-in until a suite
+// and arena run on a real model says what it does to play (#837).
+func (c Config) WithTemperature(t *float64) Config {
+	if t != nil {
+		c.Routine.Temperature, c.Frontier.Temperature = t, t
 	}
 	return c
 }
@@ -620,6 +671,9 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 		Effort:    profile.Effort,
 		Thinking:  profile.Thinking,
 		Choices:   choicesOf(shown),
+
+		Temperature: profile.Temperature,
+		Seed:        profile.Seed,
 	}
 	tr.Prompt = tracePrompt(req)
 
@@ -754,6 +808,9 @@ func (p *Policy) BuildRequest(ctx context.Context, in aiseat.Input) (Request, []
 		Effort:    profile.Effort,
 		Thinking:  profile.Thinking,
 		Choices:   choicesOf(shown),
+
+		Temperature: profile.Temperature,
+		Seed:        profile.Seed,
 	}, cands, v
 }
 

@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/model"
 )
@@ -41,4 +43,35 @@ func thinkingNote(think bool, maxTokens int) string {
 		return fmt.Sprintf("thinking off, max tokens %d", maxTokens)
 	}
 	return ""
+}
+
+// temperatureFlag resolves --temperature, falling back to
+// CMDCTRL_BOT_TEMPERATURE. Nil sends none.
+func temperatureFlag(raw string) (*float64, error) {
+	if strings.TrimSpace(raw) == "" {
+		return model.TemperatureFromEnv()
+	}
+	t, err := model.ParseTemperature(raw)
+	if err != nil {
+		return nil, fmt.Errorf("--%w", err)
+	}
+	return t, nil
+}
+
+// temperatureNote is what a report says about it. Empty when none was
+// sent, so a default report is what it always was.
+func temperatureNote(t *float64) string {
+	if t == nil {
+		return ""
+	}
+	return fmt.Sprintf("temperature %g", *t)
+}
+
+// arenaTemperatureNote tells an arena run that the variable does nothing
+// there: only probe and suite run read it.
+func arenaTemperatureNote() string {
+	if strings.TrimSpace(os.Getenv(model.EnvBotTemperature)) == "" {
+		return ""
+	}
+	return "boteval arena does not read " + model.EnvBotTemperature + "; its model seats use the server's own default temperature"
 }

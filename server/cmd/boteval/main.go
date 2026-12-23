@@ -55,6 +55,9 @@ func main() {
 	case "probe":
 		os.Exit(runProbe(os.Args[2:]))
 	case "arena":
+		if note := arenaTemperatureNote(); note != "" {
+			fmt.Fprintln(os.Stderr, note)
+		}
 		os.Exit(runArena(os.Args[2:]))
 	case "suite":
 		os.Exit(runSuite(os.Args[2:]))
@@ -82,11 +85,12 @@ subcommands:
           whether the reply parsed as an index, and wall time.
 
           boteval probe [--endpoint URL] [--model ID] [--max-tokens N] [--think]
-                        [--deck mono-red-aggro] [--dump path/to/default-cards.json]
+                        [--temperature T] [--deck mono-red-aggro]
+                        [--dump path/to/default-cards.json]
 
           Env fallbacks: CMDCTRL_OPENAI_ENDPOINT, CMDCTRL_OPENAI_API_KEY,
           CMDCTRL_BOT_MODEL, CMDCTRL_BOT_THINK, CMDCTRL_BOT_MAX_TOKENS,
-          CMDCTRL_SCRYFALL_DUMP.
+          CMDCTRL_BOT_TEMPERATURE, CMDCTRL_SCRYFALL_DUMP.
 
   arena   play N bot-vs-bot games headlessly and report who won, how
           the funnel behaved and how long decisions took. Stalls are
@@ -117,7 +121,8 @@ subcommands:
           the prompt a model would see.
 
           boteval suite run     [--dir DIR] [--policy heuristic|heuristic-pinned|assisted|strong]
-                                [--think] [--max-tokens N] [--note text]
+                                [--think] [--max-tokens N] [--temperature T]
+                                [--note text]
           boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/
           boteval suite render  --pos path/to/position.json
 

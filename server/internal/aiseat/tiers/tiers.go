@@ -155,6 +155,9 @@ type Options struct {
 	// because thinking is unbounded and needs a deadline in minutes.
 	Think     bool
 	MaxTokens int
+	// Temperature is the decision calls' sampling temperature
+	// (model.Config.WithTemperature). Nil, the default, sends none.
+	Temperature *float64
 	// Config overrides the model funnel's tuning. Nil takes the
 	// tier's default.
 	Config *model.Config
@@ -285,6 +288,7 @@ func New(t Tier, opt Options) (aiseat.Policy, error) {
 		} else {
 			cfg = cfg.WithMaxTokens(opt.MaxTokens)
 		}
+		cfg = cfg.WithTemperature(opt.Temperature)
 		if think := opt.MaxThink; think > t.MaxThink() {
 			// The runner's deadline moved, so the call budget inside
 			// it has to move too — everything less the reserve the
