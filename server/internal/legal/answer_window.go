@@ -548,6 +548,22 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 	return &yes
 }
 
+// handSizeActivationVerdict is handSizeVerdict for an activated ability
+// (#7543): at the seat's own end step with an empty stack, while its hand
+// holds more cards than its maximum hand size, an ability activated from
+// that hand whose cost discards or exiles the card itself (cycling,
+// typecycling, channel) matches, whatever it declares. The card would
+// otherwise be one the cleanup step can make the seat discard (CR 514.1),
+// and cycling it first turns it into a new card. An ability activated from
+// any other zone, one whose card stays in the hand, and every other window
+// keep `v`.
+func (w *answerWindow) handSizeActivationVerdict(source *game.Card, zone game.ZoneKind, cost game.AbilityCost, v *bool) *bool {
+	if source == nil || zone != game.ZoneHand || !(cost.DiscardSelf || cost.ExileSelf) {
+		return v
+	}
+	return w.handSizeVerdict(source.InstanceID, v)
+}
+
 // ownTriggerVerdict is #6523's match, laid over a move's verdict, as
 // widened by ADR 0009's amendment of 2026-12-19 (#6999): with the seat's
 // own triggered ability on top of the stack, a cast or activation the

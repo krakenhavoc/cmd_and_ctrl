@@ -1461,6 +1461,7 @@ func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded 
 	// #6736: a pass that prices many payments gathers each seat once.
 	if m := wish.memoFor(g); m != nil {
 		out := m.gatherInto(buf, g, controller, excluded, wish, costed)
+		stampActivating(out, wish)
 		stampDoomed(out, excluded)
 		stampKeepsTapless(out)
 		return out
@@ -1468,6 +1469,7 @@ func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded 
 	out := gatherSourcesRaw(g, controller, excluded, wish, costed)
 	stampHandDemand(g, controller, wish.paidCard(), out)
 	wish.stampReads(out)
+	stampActivating(out, wish)
 	stampDoomed(out, excluded)
 	stampKeepsTapless(out)
 	return out
