@@ -795,6 +795,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if ev, ok := p.selfEvasionValue(st, src, row, len(cp.Targets)); ok {
 				v, reason, purposed = ev, "activate (unblockable this turn)", true
 			}
+			// #7554: "gains your choice of reach, trample, or haste", worth
+			// the best of them now (keyword_choice.go), in place of
+			// ActivateBase.
+			if kv, ok := p.keywordChoiceValue(st, src, row, len(cp.Targets)); ok {
+				v, reason, purposed = kv, "activate (keyword of my choice)", true
+			}
 			// #6665: a row that animates the bot's own land is worth the
 			// animated land's attack (animate_attack.go), in place of
 			// ActivateBase; its target is not priced again as a benefit.

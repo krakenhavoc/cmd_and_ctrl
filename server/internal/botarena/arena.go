@@ -845,6 +845,13 @@ const VariantIdleKeywordGrant = "idlekeywordgrant"
 // IdleKeywordGrantContestant is an arena name only.
 const IdleKeywordGrantContestant = string(tiers.Heuristic) + "-" + VariantIdleKeywordGrant
 
+// VariantKeywordChoiceFlat is today's heuristic not pricing a keyword of its choice, as before #7554 (Config.PriceKeywordChoices false), seated as
+// `heuristic-keywordchoiceflat`.
+const VariantKeywordChoiceFlat = "keywordchoiceflat"
+
+// KeywordChoiceFlatContestant is an arena name only.
+const KeywordChoiceFlatContestant = string(tiers.Heuristic) + "-" + VariantKeywordChoiceFlat
+
 // VariantSpareRockDearest reads a mana rock as spare once the bot's other
 // sources cover its hand's single dearest card, even with a mana rock in
 // hand to cast, as before #7276's Config.SpareRockHandNeed, seated as
@@ -5040,6 +5047,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnFlickerFlat}, nil
 	case IdleKeywordGrantContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleKeywordGrant}, nil
+	case KeywordChoiceFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeywordChoiceFlat}, nil
 	case SpareRockDearestContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockDearest}, nil
 	case HandRockAnyCastContestant:
@@ -6173,7 +6182,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantHandRockAnyCast, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantReserveOverWalkerKill, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantHandRockAnyCast, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantKeywordChoiceFlat, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantReserveOverWalkerKill, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -8890,6 +8899,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantIdleKeywordGrant:
 		h := heuristic.DefaultConfig()
 		h.IdleKeywordGrants = false
+		opt.Heuristic = &h
+	case VariantKeywordChoiceFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceKeywordChoices = false
 		opt.Heuristic = &h
 	case VariantSpareRockDearest:
 		h := heuristic.DefaultConfig()

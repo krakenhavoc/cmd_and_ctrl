@@ -242,6 +242,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.pumpSignValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7554: "gains your choice of" keywords (keyword_choice.go).
+		if v, why, ok := p.keywordOptionValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #6764: "tap or untap that permanent" by whose it is
 		// (redirect_choices.go).
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {

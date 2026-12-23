@@ -99,6 +99,11 @@ func (p *Policy) temporaryBenefitValue(st *state, c *protocol.CardView, pump *pr
 		return redundantGrant
 	}
 	gain, _ := p.pumpAttackGain(st, c, pump)
+	if p.cfg.PriceKeywordChoices && pump != nil && len(pump.OneOf) > 0 {
+		// #7554: the best keyword of the bot's choice, which does nothing
+		// when none of them helps now, in combat or not.
+		return max(gain, p.bestKeywordGain(st, c, pump))
+	}
 	if inCombatNow(st, c) {
 		gain += p.cfg.CombatGrant
 	}

@@ -3083,6 +3083,13 @@ type Config struct {
 	// #7274). Off (the baseline and `heuristic-idlekeywordgrant`) it
 	// keeps the flat ActivateBase there.
 	IdleKeywordGrants bool
+	// PriceKeywordChoices prices "gains your choice of reach, trample, or
+	// haste until end of turn" (Shifting Ceratops) by what the best of the
+	// keywords does now, nothing when none does anything, and answers the
+	// question with that keyword (keyword_choice.go, #7554). Off (the
+	// baseline and `heuristic-keywordchoiceflat`) the row keeps the flat
+	// ActivateBase and the first keyword is taken.
+	PriceKeywordChoices bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its
 	// hand or command zone together, and never while a mana permanent in
@@ -5637,6 +5644,7 @@ func DefaultConfig() Config {
 		FightRowsReadEnrage:       true,
 		OwnFlickersPriced:         true,
 		IdleKeywordGrants:         true,
+		PriceKeywordChoices:       true,
 		SpareRockHandNeed:         true,
 		HandRockMatchesMana:       true,
 		// #6719: Seal of Cleansing waits for a threat.
@@ -6859,6 +6867,7 @@ func BaselineConfig() Config {
 	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
+	c.PriceKeywordChoices = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.OneShotAnswersWait = false

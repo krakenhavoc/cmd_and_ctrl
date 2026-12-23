@@ -5483,6 +5483,21 @@ does (`idle_pump.go`). `heuristic-ownfightflat`, `heuristic-ownflickerflat`
 and `heuristic-idlekeywordgrant` turn each off; `BaselineConfig` leaves all
 three off.
 
+With `Config.PriceKeywordChoices` (`keyword_choice.go`, #7554), "gains your
+choice of reach, trample, or haste until end of turn" (Shifting Ceratops)
+is worth the best of its keywords now, in place of `ActivateBase`, and
+nothing when none does anything. The row declares the list
+(`pump.one_of`), and each option of the question says its keyword and who
+gains it (`pick_options[].grants`, `grants_to`), so the answer is priced
+the same way. Before blocks in the bot's turn a keyword is worth the attack
+it adds (`pumpAttackGain`): haste only for a summoning-sick creature. When
+opponents attack the bot, reach, flying or shadow is worth the block it
+opens. After blocks, evasion is worth nothing and first strike, deathtouch,
+trample, lifelink and double strike the difference they make to that
+combat. A keyword that saves the creature is worth the save (`grantSave`).
+Banding is not priced. `heuristic-keywordchoiceflat` turns it off, as
+`BaselineConfig` does.
+
 With `Config.FightRowsReadEnrage` (`own_fight_row.go`, #7406, #3615
 data41), a triggered row the view labels by its ability word alone
 (Ripjaw Raptor's "Enrage: draw a card"; not a card named "Enraged …") is
