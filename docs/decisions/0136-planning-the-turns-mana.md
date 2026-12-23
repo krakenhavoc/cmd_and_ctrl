@@ -718,6 +718,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap17_test.go`. Dropping both order keys fails `TestAutoTapTapsHeartOfRamosForAGenericBesideThreeLands`; dropping them and the `manaLeftAfter` count fails `TestAutoTapTapsARamosArtifactBeforeALandItCouldSpare`. `TestAutoTapNeverSacrificesARamosArtifactWhereItsTapPays` is the guard.
 
+---
+
+### Amendment 2026-12-23: #6834's Keep retry weighed for the held cards and the overshoot ([#7435](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7435))
+
+**Why.** tapaudit19 (3,271 auto-tapped payments) found two boards where the first plan tapped a Keep source and #6834's retry returned the costed planner's plan as it first built it. Bladewing the Risen's {B}{R} beside Restless Vents (seed 111601 r11) funded Rakdos Signet from Sol Ring and floated a {C}, where Exotic Orchard funds it exactly and Sol Ring stays. Galvanic Key's {3} beside Horizon of Progress (seed 112602 r12) took Overflowing Basin and the Plains, where Skycloud Expanse pays in the Plains' place and a held Warping Wail {1}{C} stays payable. #6779's costed plan just below it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), and so do #7030's plan and the costed fallback. This one never did.
+
+**What changes.** When `plainKeepingLocked` finds no plain plan that taps no more permanents, #6834's costed plan gets `betterCostedLocked` before it is returned.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit19_test.go`. Dropping the check fails `TestAutoTapFundsASignetFromALandNotSolRingBesideAManland` and `TestAutoTapKeepsAHeldColorlessCardPayableBesideTwoFilters`. `TestAutoTapFundsASignetFromALandWithNoManlandAsBefore` is the guard: with no Keep source the costed fallback pays the same way.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
