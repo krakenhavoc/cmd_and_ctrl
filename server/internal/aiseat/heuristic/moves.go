@@ -506,6 +506,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && p.pingKeepsBody(st, src, cp.AbilityIndex, cp.Targets) {
 			return valueInResponse, "ping: a counter at a player that kills no one keeps the body"
 		}
+		// #3615 judged40: X damage whose X is counters the source does
+		// not have (empty_activations.go).
+		if p.cfg.ZeroXDamageIsEmpty && !across && zeroXDamageOnly(src, rowAt(src, cp.AbilityIndex)) {
+			return emptyActivation, "activate: X is 0 (no counters to remove), so it deals no damage"
+		}
 		// #7134: a row that untaps target lands is worth the mana it nets
 		// (untap_lands.go), not its picks as removal.
 		if !across {

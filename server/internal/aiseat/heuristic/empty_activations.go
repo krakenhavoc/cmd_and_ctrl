@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"reflect"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // empty_activations.go — #7183: an activation whose only result on this
 // board is a loss (Config.RefuseEmptyActivations).
@@ -77,4 +81,32 @@ func (st *state) doomedTokenBody(cfg Config, body *protocol.CardView) bool {
 	}
 	d := st.enteringDamage()
 	return d > 0 && d >= body.Toughness
+}
+
+// zeroXDamageOnly reports that row, an activated row of the bot's own
+// src, deals X damage and does nothing else, with X paid by removing
+// counters of a kind src holds none of, so X can only be 0
+// (Config.ZeroXDamageIsEmpty, #3615 judged40). judged40's
+// `judged-24e92ca6-1324-s0`: Arcbound Javelineer, its modular counter
+// gone, tapped to deal 0 damage to an attacker at another seat, priced
+// +2.50 as a removal pick.
+func zeroXDamageOnly(src *protocol.CardView, row *protocol.ActivatedAbilityView) bool {
+	if src == nil || row == nil || row.Purpose == nil || row.Purpose.Targets == nil || len(*row.Purpose.Targets) == 0 {
+		return false
+	}
+	if !row.CounterCostSelf || !row.CounterCostVariable || row.CounterCostKind == "" {
+		return false
+	}
+	if src.Counters[row.CounterCostKind] > 0 {
+		return false
+	}
+	for _, e := range *row.Purpose.Targets {
+		only := protocol.TargetPurposeView{Slot: e.Slot, DamageIsX: true}
+		if !reflect.DeepEqual(e, only) {
+			return false
+		}
+	}
+	rest := *row.Purpose
+	rest.Targets = nil
+	return reflect.DeepEqual(rest, protocol.PurposeView{})
 }
