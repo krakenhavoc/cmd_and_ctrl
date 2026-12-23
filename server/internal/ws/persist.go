@@ -153,6 +153,12 @@ type RestoreOutcome struct {
 	// game whose file was removed).
 	Deferred bool
 
+	// Quarantined is set on a game left on disk, unread, because it was
+	// busy in recent crashes (ADR 0244, crash_record.go). Like Deferred,
+	// its file and its rows are untouched; unlike it, no later pass
+	// brings it back until ReleaseQuarantine.
+	Quarantined bool
+
 	// Reason categorises Err for LogRestoreSummary's tally (#524), so
 	// an operator can see AT A GLANCE how many abandonments were a
 	// rollback (schema_too_new — expected, rolls forward and comes
@@ -190,8 +196,12 @@ const (
 	ReasonNotRestorable     = "not_restorable"
 	ReasonUnknownEffectKey  = "unknown_effect_key"
 	ReasonOther             = "other"
+	// ReasonPanic is a restore that panicked (ADR 0244).
+	ReasonPanic = "panic"
 	// ReasonOverCapacity tags a Deferred outcome (ADR 0148).
 	ReasonOverCapacity = "over_capacity"
+	// ReasonQuarantined tags a Quarantined outcome (ADR 0244).
+	ReasonQuarantined = "quarantined"
 )
 
 // Restored reports whether this game is live again.
@@ -285,7 +295,20 @@ func (m *RoomManager) restoreRoomsAdmitting(admit RestoreAdmission) []RestoreOut
 			continue
 		}
 		path := filepath.Join(dir, name)
-		file, bad := m.readRestorePoint(path)
+		// The file is named after its game; a name that is not an id
+		// leaves it Nil, and the contents say which game it is.
+		id, _ := uuid.Parse(strings.TrimSuffix(name, ".json"))
+		if m.Quarantined(id) {
+			m.log.Error("restore point left on disk: the table was busy in recent crashes (look at the crash, then POST /admin/games/{id}/release-quarantine)",
+				"game_id", id, "path", path)
+			out = append(out, RestoreOutcome{GameID: id, Quarantined: true, Reason: ReasonQuarantined})
+			continue
+		}
+		var file *restorePointFile
+		bad := m.containRestore(id, path, func() (res RestoreOutcome) {
+			file, res = m.readRestorePoint(path)
+			return res
+		})
 		if file == nil {
 			out = append(out, bad)
 			continue
@@ -327,7 +350,7 @@ func (m *RoomManager) restoreRoomsAdmitting(admit RestoreAdmission) []RestoreOut
 			out = append(out, RestoreOutcome{GameID: id, Deferred: true, Reason: ReasonOverCapacity})
 			continue
 		}
-		out = append(out, m.restoreFile(f.path, f.file))
+		out = append(out, m.containRestore(id, f.path, func() RestoreOutcome { return m.restoreFile(f.path, f.file) }))
 	}
 	return out
 }
@@ -501,10 +524,11 @@ func (m *RoomManager) restoreFile(path string, file *restorePointFile) RestoreOu
 // from the same tally, zeros included when there was nothing to
 // restore. The boot calls it once, so they are set once.
 func LogRestoreSummary(log *slog.Logger, outcomes []RestoreOutcome) {
-	var restored, ended, failed, deferred, degradedGames, degradedCards int
+	var restored, ended, failed, deferred, quarantined, degradedGames, degradedCards int
 	defer func() {
 		metrics.SetBootRestore(restored, ended, failed, degradedCards)
 		metrics.SetBootRestoreDeferred(deferred)
+		metrics.SetBootRestoreQuarantined(quarantined)
 	}()
 	if len(outcomes) == 0 {
 		return
@@ -516,6 +540,8 @@ func LogRestoreSummary(log *slog.Logger, outcomes []RestoreOutcome) {
 			restored++
 		case o.Deferred:
 			deferred++
+		case o.Quarantined:
+			quarantined++
 		case o.Skipped != "":
 			ended++
 		default:
@@ -534,6 +560,9 @@ func LogRestoreSummary(log *slog.Logger, outcomes []RestoreOutcome) {
 	attrs := []any{"restored", restored, "ended", ended, "abandoned", failed}
 	if deferred > 0 {
 		attrs = append(attrs, "deferred_over_capacity", deferred)
+	}
+	if quarantined > 0 {
+		attrs = append(attrs, "quarantined", quarantined)
 	}
 	if failed > 0 {
 		attrs = append(attrs, "abandoned_reasons", reasons)

@@ -6,6 +6,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/actions"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -43,12 +44,19 @@ func (r *Room) ReplayLoop() (protocol.GameView, uint64, error) {
 	return view, seq, err
 }
 
-func (r *Room) replayLoop() (protocol.GameView, uint64, error) {
+func (r *Room) replayLoop() (_ protocol.GameView, _ uint64, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.ClosedByPanic() {
+		return protocol.GameView{}, 0, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	back := r.markLocked()
+	defer r.containLocked(metrics.PanicCommit, &back, &err)
 	if !r.Game.LoopReplayDue() {
 		return protocol.GameView{}, 0, ErrNoLoopDue
 	}
+	back.pre = r.Game.Clone()
 	r.replayLoopLocked()
 	return r.captureLocked(true)
 }

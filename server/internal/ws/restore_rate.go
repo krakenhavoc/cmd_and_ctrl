@@ -113,6 +113,46 @@ func (r *Room) noteRestorePointLocked(seq uint64) {
 		return
 	}
 	p, ok := r.captureRestorePointLocked(seq)
+	if r.staged != nil {
+		// Inside a commit that may capture again: held back until it is
+		// complete (autoAnswerThenCaptureLocked).
+		if ok {
+			r.staged.newest = &p
+		}
+		r.staged.captured, r.staged.newestOK = true, ok
+		return
+	}
+	r.noteCapturedLocked(p, ok)
+}
+
+// stagedRestorePoint is what the captures of the commit in progress left
+// to write: the newest that is a restore point, and whether the last one
+// taken was.
+type stagedRestorePoint struct {
+	newest   *pendingRestorePoint
+	captured bool
+	newestOK bool
+}
+
+// settleStagedRestorePointLocked hands on what the commit that just
+// completed staged. Caller MUST hold r.mu.
+func (r *Room) settleStagedRestorePointLocked() {
+	s := r.staged
+	r.staged = nil
+	if s == nil || !s.captured {
+		return
+	}
+	if s.newest != nil {
+		r.noteCapturedLocked(*s.newest, true)
+	}
+	if !s.newestOK {
+		r.noteCapturedLocked(pendingRestorePoint{}, false)
+	}
+}
+
+// noteCapturedLocked writes a capture, now or later, or deals with one
+// that is not a restore point (ok false). Caller MUST hold r.mu.
+func (r *Room) noteCapturedLocked(p pendingRestorePoint, ok bool) {
 	if !ok {
 		// An ended table keeps its final state as its restore point,
 		// so a deploy does not take it from the players still looking
@@ -141,9 +181,19 @@ func (r *Room) noteRestorePointLocked(seq uint64) {
 // so a graceful restart loses nothing to the rate limit. It reports
 // what it did, for the shutdown record (#3037).
 func (r *Room) FlushRestorePoint() FlushOutcome {
+	out, err := r.flushRestorePoint()
+	if err != nil {
+		return FlushFailed
+	}
+	return out
+}
+
+func (r *Room) flushRestorePoint() (_ FlushOutcome, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.flushRestorePointLocked()
+	defer r.Busy()()
+	defer r.containLocked(metrics.PanicRestorePoint, &rollbackPoint{read: true}, &err)
+	return r.flushRestorePointLocked(), nil
 }
 
 // FlushOutcome is what one FlushRestorePoint did, spelled as the flush
@@ -209,6 +259,9 @@ func (r *Room) armRestoreTimerLocked() {
 	r.restoreTimer = time.AfterFunc(r.restoreEvery-time.Since(r.restoreLastWrite), func() {
 		r.mu.Lock()
 		defer r.mu.Unlock()
+		defer r.Busy()()
+		var err error // logged and counted by containLocked
+		defer r.containLocked(metrics.PanicRestorePoint, &rollbackPoint{read: true}, &err)
 		// A timer stopped too late to keep it from firing finds a
 		// newer token (or none) and leaves the newer timer's work to it.
 		if r.restoreTimer == nil || tok != r.restoreTimerTok {
