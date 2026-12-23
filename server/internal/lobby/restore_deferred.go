@@ -43,6 +43,10 @@ type RestoreDeferredResult struct {
 	// schema, an unreadable file, a table with no usable rows). They
 	// are not deferred: the pass logs each, exactly as the boot does.
 	Failed int `json:"failed"`
+	// Quarantined is the tables left on disk because they were busy in
+	// recent crashes (ADR 0244). This pass does not bring them back;
+	// POST /admin/games/{id}/release-quarantine does.
+	Quarantined int `json:"quarantined"`
 	// Load and LoadLimit are the table load after the pass, against the
 	// cap (0 is no cap), so the caller can see why the rest did not fit.
 	Load      int `json:"load"`
@@ -72,13 +76,15 @@ func (l *Lobby) RestoreDeferred(log *slog.Logger) RestoreDeferredResult {
 	for _, o := range outcomes {
 		switch {
 		case o.Restored():
-			if l.adoptRestored(log, o) {
+			if ok, _ := l.adoptContained(log, o); ok {
 				res.Restored++
 			} else {
 				res.Failed++
 			}
 		case o.Deferred:
 			res.StillDeferred++
+		case o.Quarantined:
+			res.Quarantined++
 		case o.Skipped != "":
 			// An ended table past retention: its file is gone, as at boot.
 		default:
@@ -86,6 +92,7 @@ func (l *Lobby) RestoreDeferred(log *slog.Logger) RestoreDeferredResult {
 		}
 	}
 	metrics.SetBootRestoreDeferred(res.StillDeferred)
+	metrics.SetBootRestoreQuarantined(res.Quarantined)
 	if res.Restored > 0 || res.StillDeferred > 0 {
 		log.Info("hot restore of deferred tables",
 			"restored", res.Restored, "still_deferred", res.StillDeferred, "failed", res.Failed)

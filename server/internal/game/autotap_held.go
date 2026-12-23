@@ -472,11 +472,12 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
-	return g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
+	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)
 }
 
-// oneMoreTapLocked is keepHeldCardsLocked's last step (#7038, the owner's
-// decision of 2026-12-22): when `best` still leaves a held card unpayable
+// oneMoreTapLocked is keepHeldCardsLocked's step after the swap (#7038,
+// the owner's decision of 2026-12-22): when `best` still leaves a held card unpayable
 // that the board could pay for, it climbs once more over plans that may
 // tap one source more than the first plan did, and takes one only when it
 // leaves strictly more held cards payable. Stone Idol Generator's {5} from
@@ -519,6 +520,85 @@ func (g *Game) oneMoreTapLocked(j *heldJudge, controller uuid.UUID, short Parsed
 			}
 			return a.better(b)
 		})
+	return best
+}
+
+// trimOvershootLocked is keepHeldCardsLocked's last step (#7320): while
+// `best` makes more mana than `short` asks for (overshoots), it tries the
+// plans that tap only `best`'s own permanents with one of them left out,
+// and moves to the one the held-cards judge ranks highest while it beats
+// the plan it trims and spends nothing that plan does not.
+//
+// The climbs leave a permanent out and let the planner split the cost
+// afresh over every other candidate, so it may tap an unplanned source in
+// the left-out one's place. Gaea's Cradle with six creatures out pays
+// {3}{G} alone, but the plan tapped a Forest for the {G} beside it, and
+// with the Forests left out the planner paid the {G} with Woodland
+// Cemetery, which strands a held {B} card: the Cradle alone was never
+// tried, and three mana floated (Giant Spider, seed 81400 r12). Here the
+// Cemetery stays out of the solve.
+//
+// It runs after oneMoreTapLocked. That step may change which permanents
+// the plan taps, so a trim before it would leave its plan untrimmed, and
+// would hand its climb fewer planned permanents to leave out. A trim
+// after it cannot undo it: the trimmed plan taps a subset of the same
+// permanents, so every source a held card was kept payable with is still
+// untapped. The bound is what `best` spends, not what the first plan did,
+// because an earlier step may have given up a rider for a held card
+// (#6954) and the first plan's riders would then refuse every trim.
+//
+// Ordering only, as the climbs: the same cost from a subset of the same
+// candidates, a caller's locks and exclusions kept, the plan carried out
+// on a clone first by the caller. It tries at most heldSearchCap plans.
+//
+// Caller must hold g.mu.
+func (g *Game) trimOvershootLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan) tapPlan {
+	bestScore, spent := j.judge(best, sources)
+	tries := 0
+	for improved := true; improved && overshoots(best, sources, short); {
+		improved = false
+		// Every candidate the plan does not tap stays out of each solve.
+		only := make(map[uuid.UUID]bool, len(excluded)+len(sources))
+		for id, full := range excluded {
+			only[id] = full
+		}
+		for _, s := range sources {
+			if _, named := only[s.CardID]; !named && !best.hasCard(s.CardID) {
+				only[s.CardID] = true
+			}
+		}
+		var next tapPlan
+		var nextScore heldScore
+		var nextSpent heldThrift
+		for _, e := range best {
+			// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+			if _, named := excluded[e.CardID]; named {
+				continue
+			}
+			if tries >= heldSearchCap {
+				break
+			}
+			tries++
+			only[e.CardID] = true
+			alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, only, wish)
+			delete(only, e.CardID)
+			if !ok {
+				continue
+			}
+			sc, th := j.judge(alt, sources)
+			if !th.noDearerThan(spent) || !sc.better(bestScore) {
+				continue
+			}
+			if next == nil || sc.better(nextScore) {
+				next, nextScore, nextSpent = alt, sc, th
+			}
+		}
+		if next != nil {
+			best, bestScore, spent = next, nextScore, nextSpent
+			improved = true
+		}
+	}
 	return best
 }
 

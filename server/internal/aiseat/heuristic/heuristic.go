@@ -690,6 +690,11 @@ type Config struct {
 	TutorIdleRemovalShare float64
 	TutorSpareRampShare   float64
 	TutorLethalShare      float64
+	// ReadLookPurposes reads what a card offered by a look at the library
+	// declares it does (its purpose and ability rows), as the bot reads a
+	// hand card's (look_purposes.go, #7411). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-lookpurposeflat`.
+	ReadLookPurposes bool
 	// PriceGraveyardSearch prices a search into the graveyard by what the card
 	// does there (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-entombbest`.
@@ -1102,6 +1107,17 @@ type Config struct {
 	// attaches and holds unattach rows whose benefit is not modelled (#4321).
 	// Off preserves the flat activation price for arena comparisons.
 	PriceReconfigure bool
+	// PriceAttachHosts prices the first equip of an Equipment and the
+	// cast of a buff Aura at one of the bot's creatures by what the
+	// attachment's static grant adds to that creature against the best
+	// one it may go on (attach_host.go, #7205): this turn's attack, the
+	// lasting body with keywords it already has counting for nothing, and
+	// a first shield. The best host keeps the old price. An attachment's
+	// own "attach it to target creature you control" trigger is priced
+	// the same way (attach_pick.go), and a move that gives the new host
+	// only what it has already is not made. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-flatattachhosts`.
+	PriceAttachHosts bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -1910,6 +1926,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-hastecommanderflat`.
 	HasteMoveGuardsCommander bool
+	// HasteMovePaysMana takes the mana an equip costs off what moving a
+	// haste Equipment onto a summoning-sick creature is worth, at
+	// AttackTaxPenalty a mana (haste_equip_move.go, #7283): Swiftfoot
+	// Boots' {1} no longer leaves a 3/3 for a 2/2's attack. Read only with
+	// MoveHasteByPlan. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-hastemovefree`.
+	HasteMovePaysMana bool
 	// DeadAnywayAttacks sends every attacker with power at the last
 	// opponent when the crack-back kills the bot whatever it keeps home
 	// and the swing could kill unblocked (dead_anyway.go, #6724, #6791).
@@ -2024,6 +2047,13 @@ type Config struct {
 	// all-in kill check (attack_tokens.go, #6723). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-noattacktokens`.
 	AttackTokensInKill bool
+	// SelfAttackTokensInKill counts the creature tokens a creature's own
+	// attack makes attacking each opponent (Fires "self_attacks" with
+	// CreatureTokens and PerOpponent: Ainok Strike Leader's Goblins) in
+	// the all-in kill check, when that creature is in the swing
+	// (self_attack_tokens.go, #7205). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noselfattacktokens`.
+	SelfAttackTokensInKill bool
 	// PushByKill prices an attacker at a seat in the all-in push by
 	// LethalBonus and the damage it adds past the seat's blocks, not by
 	// what blocking it saves a seat that dies anyway (push_value.go,
@@ -2557,6 +2587,16 @@ type Config struct {
 	// on one creature. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nostackshrinks`.
 	StackShrinkPicks bool
+	// ShrinksAreDeaths reads a pick whose declared -N/-N kills an opposing
+	// creature as a death (kill_drains.go, #7086), on its own or summed
+	// with the move's other shrinks of the same creature (the sum only
+	// with StackShrinkPicks on): it pays the death drains it sets off
+	// (PriceKillDrains), is worth less by what the victim's own death
+	// makes (PriceVictimDies), and takes an attacker out of combat
+	// (CreditAttackerRemoval). A creature several picks kill dies once.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noshrinkdeaths`.
+	ShrinksAreDeaths bool
 	// PriceFlickers prices an opposing pick a clause exiles and returns to
 	// the battlefield (TargetPurpose.Flickers, Eldrazi Confluence) as
 	// removal only on a token, and at nothing otherwise (flicker_picks.go,
@@ -5159,6 +5199,8 @@ func DefaultConfig() Config {
 		// #4302: a change until end of turn, priced by what it does now.
 		PriceTemporaryEffects: true,
 		PriceReconfigure:      true,
+		// #7205: an attachment's host by what its grant adds there.
+		PriceAttachHosts: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -5338,6 +5380,8 @@ func DefaultConfig() Config {
 		MoveHasteByPlan: true,
 		// #7283: and does not leave the commander bare for a small attack.
 		HasteMoveGuardsCommander: true,
+		// #7283: an equip that moves haste pays for its mana.
+		HasteMovePaysMana: true,
 		// #6724, #6791: dead to the crack-back anyway, swing.
 		DeadAnywayAttacks: true,
 		// #6610: one blocker cannot stop a menace attacker.
@@ -5366,9 +5410,11 @@ func DefaultConfig() Config {
 		KillTracksNow: true,
 		// #6723: Adeline's Humans count toward an all-in kill.
 		AttackTokensInKill: true,
-		PushByKill:         true,
-		DeathDrains:        true,
-		PriceStackDoom:     true,
+		// #7205: and so do an attacker's own.
+		SelfAttackTokensInKill: true,
+		PushByKill:             true,
+		DeathDrains:            true,
+		PriceStackDoom:         true,
 		// #6729: a first striker holds a trampler only if they can kill it.
 		FirstStrikeTeam: true,
 		// #6767: one removal card, its best pick held, is not spent on a
@@ -5497,6 +5543,8 @@ func DefaultConfig() Config {
 		BounceModesIgnoreIndestructible: true,
 		// #7086: shrinks on one creature add up.
 		StackShrinkPicks: true,
+		// #7086: and a creature a shrink kills has died.
+		ShrinksAreDeaths: true,
 		// #7086: a flicker removes only a token.
 		PriceFlickers: true,
 		// #7085: what the bot does not control is not its to give up.
@@ -5930,6 +5978,8 @@ func DefaultConfig() Config {
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
 		TutorSpareRampShare:   tutorSpareRampShare,
 		TutorLethalShare:      tutorLethalShare,
+		// #7411: a looked-at card says what it does.
+		ReadLookPurposes: true,
 		// #7147: a search into the graveyard is priced by what the card does
 		// there.
 		PriceGraveyardSearch: true,
@@ -6439,6 +6489,8 @@ func BaselineConfig() Config {
 	// #4302: a change until end of turn priced as an ordinary target.
 	c.PriceTemporaryEffects = false
 	c.PriceReconfigure = false
+	// #7205: the first equip was flat on every host.
+	c.PriceAttachHosts = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0
@@ -6690,6 +6742,7 @@ func BaselineConfig() Config {
 	c.LandBeforeKill = false
 	c.MoveHasteByPlan = false
 	c.HasteMoveGuardsCommander = false
+	c.HasteMovePaysMana = false
 	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false
@@ -6706,6 +6759,7 @@ func BaselineConfig() Config {
 	c.ReadLockedLife = false
 	c.KillTracksNow = false
 	c.AttackTokensInKill = false
+	c.SelfAttackTokensInKill = false
 	c.PushByKill = false
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
@@ -6777,6 +6831,7 @@ func BaselineConfig() Config {
 	c.BounceIgnoresIndestructible = false
 	c.BounceModesIgnoreIndestructible = false
 	c.StackShrinkPicks = false
+	c.ShrinksAreDeaths = false
 	c.PriceFlickers = false
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false
@@ -7002,6 +7057,7 @@ func BaselineConfig() Config {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
+	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
@@ -7507,6 +7563,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	for i := range v.PendingChoices {
 		c := &v.PendingChoices[i]
+		if !p.cfg.ReadLookPurposes {
+			c = withoutLookPurposes(c)
+		}
 		if st.choices == nil {
 			st.choices = make(map[string]*protocol.PendingChoiceView, len(v.PendingChoices))
 		}

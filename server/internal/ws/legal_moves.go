@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -68,15 +69,20 @@ func (l *legalMovesLimiter) allow(now time.Time) bool {
 // owed reports whether the seat owes a decision at all. A request for
 // one card that has no moves is an empty answer, not a refusal, so for
 // a filtered request that comes back empty the whole seat is asked.
-func (r *Room) LegalMoves(seat uuid.UUID, opts legal.Options) (rep legal.Report, seq, generation uint64, owed bool) {
+func (r *Room) LegalMoves(seat uuid.UUID, opts legal.Options) (rep legal.Report, seq, generation uint64, owed bool, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.ClosedByPanic() {
+		return legal.Report{}, 0, 0, false, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	defer r.containLocked(metrics.PanicRead, &rollbackPoint{read: true}, &err)
 	rep = legal.EnumerateReport(r.Game, seat, opts)
 	owed = len(rep.Moves) > 0
 	if !owed && (opts.Source != uuid.Nil || opts.Choice != "") {
 		owed = len(legal.EnumerateFor(r.Game, seat)) > 0
 	}
-	return rep, r.seq, r.generation, owed
+	return rep, r.seq, r.generation, owed, nil
 }
 
 // handleLegalMovesRequest answers a legal_moves_request. The answer is
@@ -128,7 +134,12 @@ func (c *Client) handleLegalMovesRequest(frame protocol.Frame) {
 		c.sendError(frame.ID, protocol.CodeInternal, "game is no longer available")
 		return
 	}
-	rep, seq, generation, owed := room.LegalMoves(c.playerID, opts)
+	rep, seq, generation, owed, err := room.LegalMoves(c.playerID, opts)
+	if err != nil {
+		code, msg := classifyActionError(err)
+		c.sendError(frame.ID, code, msg)
+		return
+	}
 	if !owed {
 		c.sendError(frame.ID, protocol.CodeNoDecision, "this seat owes no decision right now")
 		return

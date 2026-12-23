@@ -9,7 +9,13 @@ import {
   isTerminalClose,
   withSessionToken,
 } from "./ws";
-import { REMOVED_NOTICE, removedNotice, session, type Session } from "./session";
+import {
+  REMOVED_NOTICE,
+  removedNotice,
+  session,
+  TABLE_ERROR_NOTICE,
+  type Session,
+} from "./session";
 import { REWIND_NOTICE } from "./connectionBanner";
 import { PROTOCOL_VERSION } from "./protocol";
 
@@ -434,6 +440,20 @@ describe('#2785 — close 1000 "removed from table"', () => {
     const { socket } = connected();
     closeFrom(socket, CLOSE_NORMAL, "game deleted");
     expect(get(removedNotice)).toBe("");
+  });
+});
+
+describe("ADR 0244 — close 1000 after a server error at the table", () => {
+  it("is terminal and says the table is saved", () => {
+    removedNotice.set("");
+    const { client, socket } = connected();
+    closeFrom(socket, CLOSE_NORMAL, "table closed after a server error");
+
+    expect(get(removedNotice)).toBe(TABLE_ERROR_NOTICE);
+    expect(get(client.status)).toBe("disconnected");
+    vi.advanceTimersByTime(LADDER_MS);
+    expect(FakeSocket.opened).toHaveLength(1);
+    removedNotice.set("");
   });
 });
 

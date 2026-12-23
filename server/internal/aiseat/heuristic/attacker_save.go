@@ -117,12 +117,9 @@ func (st *state) blocksAnAttacker(b *protocol.CardView) bool {
 	return false
 }
 
-// removesAttacker reports whether a pick with entry e takes attacker c
-// out of combat.
-func removesAttacker(e *protocol.TargetPurposeView, c, source *protocol.CardView) bool {
-	if entryKills(e, c, source) {
-		return true
-	}
+// takesFromCombat reports whether a pick with entry e takes an attacker
+// out of combat without killing it. The kills are killedPicks'.
+func takesFromCombat(e *protocol.TargetPurposeView) bool {
 	return e != nil && e.Damage == 0 && (e.Exiles || e.PhasesOut)
 }
 
@@ -133,6 +130,10 @@ func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf fun
 	if !p.cfg.CreditAttackerRemoval || !st.blocksKnown(p.cfg.EvasiveAttackSave) {
 		return 0
 	}
+	dead := map[string]bool{}
+	for _, t := range p.killedPicks(st, targets, entryOf, source) {
+		dead[t.ID] = true
+	}
 	skip := map[string]bool{}
 	for _, t := range targets {
 		if t.Kind == "player" {
@@ -142,7 +143,7 @@ func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf fun
 		if c == nil || c.AttackingTarget != st.me {
 			continue
 		}
-		if removesAttacker(entryOf(t), c, source) {
+		if dead[t.ID] || takesFromCombat(entryOf(t)) {
 			skip[c.InstanceID] = true
 		}
 	}

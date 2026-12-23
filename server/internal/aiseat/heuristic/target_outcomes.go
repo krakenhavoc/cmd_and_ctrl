@@ -132,13 +132,13 @@ func (p *Policy) fightValue(st *state, src *protocol.CardView, targets []targetR
 				v += st.w.killedManaValue(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
 			}
 			// #6917 (kill_drains.go): less what its death drains.
-			dv, refuse := p.killDrainCost(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
+			dv, refuse := p.killDrainCost(st, []targetRef{t})
 			if refuse {
 				return suicideValue, true
 			}
 			v -= dv
 			// #6917 (victim_dies.go): and what its own death makes.
-			v -= p.victimDiesValue(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
+			v -= p.victimDiesValue(st, []targetRef{t})
 		} else if kill < 0 {
 			// #7099 (damaged_payoff.go): the damage only feeds it.
 			v += kill

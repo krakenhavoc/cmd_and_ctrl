@@ -29,6 +29,7 @@ package ws
 // clock reads.
 
 import (
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
@@ -118,8 +119,11 @@ func (st *commitStat) hold() func() {
 	return func() { st.held = time.Since(start) }
 }
 
-func (st *commitStat) record() {
-	metrics.RecordAction(st.typ, st.kind, st.applied, st.held)
+// record counts the commit. One that panicked was rolled back, or closed
+// the table, however far it got (panic.go).
+func (st *commitStat) record(err error) {
+	applied := st.applied && !errors.Is(err, ErrTablePanicked) && !errors.Is(err, ErrTableClosedByPanic)
+	metrics.RecordAction(st.typ, st.kind, applied, st.held)
 }
 
 // roomLag is one room's restore-point bookkeeping, copied under r.mu.
