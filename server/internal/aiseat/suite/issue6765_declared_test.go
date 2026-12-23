@@ -2,75 +2,51 @@ package suite
 
 import (
 	"context"
-	"strings"
 	"testing"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// issue6765_declared_test.go replays two frozen windows as a live view
-// gives them now. Felidar Retreat's and Ob Nixilis, the Fallen's landfall
-// rows declared no payoff when the positions were captured, so
-// LandfallPayoffFirst could not see them; the declarations themselves are
-// pinned by TestLandfallPayoffDeclarations.
+// issue6765_declared_test.go replays the judged windows of #6765. Those
+// that turn on Felidar Retreat's or Ob Nixilis, the Fallen's landfall row
+// need the payoff their frozen views carry, as a live view does; the
+// declarations are pinned by TestLandfallPayoffDeclarations.
 
-// withDeclaredPayoff is position id's input with card name's landfall row
-// in the bot's hand declaring pays, and that card's cast move.
-func withDeclaredPayoff(t *testing.T, id, name string, pays protocol.LandfallPayoffView) aiseat.Input {
-	t.Helper()
-	pos, err := LoadFile(strengthDir + "/" + id + ".json.gz")
+// Ob Nixilis comes down before the Swamp because his row declares what a
+// land pays; LandfallPayoffFirst alone does not decide this window.
+func TestDeclaredObNixilisIsCastBeforeTheLand(t *testing.T) {
+	pos, err := LoadFile(strengthDir + "/judged-1f80ae5e-2048-s0.json.gz")
 	if err != nil {
 		t.Fatal(err)
 	}
-	in := pos.Input
+	outcome := func() Outcome {
+		return Run(context.Background(), []Position{pos}, heuristic.New(), RunOptions{}).Results[0].Outcome
+	}
+	if got := outcome(); got != OutcomeAgree {
+		t.Errorf("with the declared payoff: %v, want agree", got)
+	}
 	n := 0
-	for s := range in.View.Seats {
-		hand := in.View.Seats[s].Hand.Cards
+	for s := range pos.Input.View.Seats {
+		hand := pos.Input.View.Seats[s].Hand.Cards
 		for i := range hand {
-			if hand[i].Name != name {
+			if hand[i].Name != "Ob Nixilis, the Fallen" {
 				continue
 			}
 			for r := range hand[i].AbilityRows {
-				if row := &hand[i].AbilityRows[r]; row.Kind == "triggered" {
-					row.Purpose = &protocol.PurposeView{LandfallPayoff: &pays}
-					n++
-				}
+				hand[i].AbilityRows[r].Purpose = nil
+				n++
 			}
 		}
 	}
 	if n != 1 {
-		t.Fatalf("%s: declared %d rows on %s, want 1", id, n, name)
+		t.Fatalf("cleared %d rows on Ob Nixilis, want 1", n)
 	}
-	return in
-}
-
-func decideLabel(t *testing.T, cfg heuristic.Config, in aiseat.Input) (string, legal.Move) {
-	t.Helper()
-	d, err := heuristic.NewWithConfig(cfg).Decide(context.Background(), in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return in.Moves[d.Index].Label, in.Moves[d.Index]
-}
-
-func TestDeclaredRetreatIsCastBeforeTheLand(t *testing.T) {
-	in := withDeclaredPayoff(t, "judged-5ba7b0b8-1129-s1", "Felidar Retreat", protocol.LandfallPayoffView{Tokens: 1})
-	if got, _ := decideLabel(t, heuristic.DefaultConfig(), in); got != "Cast Felidar Retreat" {
-		t.Errorf("chose %q; want Felidar Retreat before the Forest", got)
+	if got := outcome(); got == OutcomeAgree {
+		t.Error("still agrees without the declared payoff; the declaration is not what fixes it")
 	}
 }
 
-func TestDeclaredObNixilisIsCastBeforeTheLand(t *testing.T) {
-	in := withDeclaredPayoff(t, "judged-1f80ae5e-2048-s0", "Ob Nixilis, the Fallen", protocol.LandfallPayoffView{Counters: 3})
-	if got, _ := decideLabel(t, heuristic.DefaultConfig(), in); !strings.HasPrefix(got, "Cast Ob Nixilis") {
-		t.Errorf("chose %q; want Ob Nixilis before the Swamp", got)
-	}
-}
-
-// The judged windows each which-land switch fixes, and the nearest ones it
+// The judged windows each switch fixes, and the nearest ones it
 // must leave alone.
 func TestLandChoiceSwitchesFixTheirWindows(t *testing.T) {
 	ctx := context.Background()
@@ -100,6 +76,8 @@ func TestLandChoiceSwitchesFixTheirWindows(t *testing.T) {
 		{"LandDropSpareAbility", func(c *heuristic.Config) { c.LandDropSpareAbility = false }, "judged-e42a20b2-1755-s3", "judged-91ede471-944-s0"},
 		{"LandTwoTurnsMore", func(c *heuristic.Config) { c.LandTwoTurnsMore = false }, "judged-8a4c6df8-560-s1", "judged-1408f749-183-s1"},
 		{"DiscardLandBeforeDrop", func(c *heuristic.Config) { c.DiscardLandBeforeDrop = false }, "judged-364bb9b5-729-s3", ""},
+		{"LandfallPayoffFirst", func(c *heuristic.Config) { c.LandfallPayoffFirst = false }, "judged-5ba7b0b8-1129-s1", ""},
+		{"BattleLandEntry", func(c *heuristic.Config) { c.BattleLandEntry = false }, "judged-d5b862da-874-s0", ""},
 	} {
 		if !agrees(heuristic.DefaultConfig(), c.fixes) {
 			t.Errorf("%s: %s misses with the switch on", c.name, c.fixes)

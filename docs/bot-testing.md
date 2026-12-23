@@ -16516,3 +16516,15 @@ without playing one. On the first, all such turns were simic-ramp's, at
 about the same count with the switch on (10) and off (11). Eight of that
 table's 32 games hit the decision log's size cap, so their late turns are
 not in those counts.
+
+**Frozen views refreshed.** 245 positions gain, additively as in the
+help-opp re-capture, what a live view sends today: the `landfall_payoff`
+on Felidar Retreat's and Ob Nixilis's rows (with the row itself on a
+graveyard card that had none; no position shows Retreat to Emeria), and
+`land_entry_basics_at_least: 2` on the five battle lands. Only the zones
+and library searches that send a purpose are touched, never `final_board`
+or another prompt's options. No label, board or gate changes. Four more
+known misses pass (`judged-5ba7b0b8-1129-s1`, `judged-1f80ae5e-2048-s0`,
+`judged-d5b862da-874-s0`, and #3615's `judged-e4d27b79-1549-s3`), and no
+position newly misses: the suite is 2067 of 2502. Ob Nixilis's window
+passes on the declaration even with `LandfallPayoffFirst` off.
