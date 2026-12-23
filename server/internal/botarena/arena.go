@@ -2604,6 +2604,14 @@ const VariantLibraryPickFlat = "librarypickflat"
 // LibraryPickFlatContestant is an arena name only.
 const LibraryPickFlatContestant = string(tiers.Heuristic) + "-" + VariantLibraryPickFlat
 
+// VariantTutorFlat is today's heuristic pricing a tutor's pick without
+// reading the board, as before #7411 (Config.TutorReadsBoard false),
+// seated as `heuristic-tutorflat`.
+const VariantTutorFlat = "tutorflat"
+
+// TutorFlatContestant is an arena name only.
+const TutorFlatContestant = string(tiers.Heuristic) + "-" + VariantTutorFlat
+
 // VariantEntombBest is today's heuristic taking the best board piece in a
 // search that puts it into the graveyard, as before #7147
 // (Config.PriceGraveyardSearch false), seated as `heuristic-entombbest`.
@@ -5047,6 +5055,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantImpulseNoMana}, nil
 	case LibraryPickFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLibraryPickFlat}, nil
+	case TutorFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTutorFlat}, nil
 	case EntombBestContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEntombBest}, nil
 	case BounceLandFlatContestant:
@@ -6114,6 +6124,8 @@ func knownVariant(v string) bool {
 	case VariantImpulseNoMana:
 		return true
 	case VariantLibraryPickFlat:
+		return true
+	case VariantTutorFlat:
 		return true
 	case VariantEntombBest:
 		return true
@@ -8503,6 +8515,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLibraryPickFlat:
 		h := heuristic.DefaultConfig()
 		h.LibraryPicksByHand = false
+		opt.Heuristic = &h
+	case VariantTutorFlat:
+		h := heuristic.DefaultConfig()
+		h.TutorReadsBoard = false
 		opt.Heuristic = &h
 	case VariantEntombBest:
 		h := heuristic.DefaultConfig()

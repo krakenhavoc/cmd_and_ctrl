@@ -59,13 +59,8 @@ func (st *state) libraryPickValue(cfg Config, c *protocol.CardView) float64 {
 	if c == nil {
 		return 0
 	}
-	sources, lands := st.manaSources(), 0
-	for _, h := range st.seatHand() {
-		if isLand(&h) {
-			lands++
-		}
-	}
-	spare := sources >= cfg.RampWantCap || lands >= 2 || lands == 1 && sources >= surplusLandSources
+	sources := st.manaSources()
+	spare := st.rampSpare(cfg, sources)
 	switch {
 	case isLand(c) && spare:
 		return st.w.ManaSource*0.3 + st.landColorFit(cfg, c)

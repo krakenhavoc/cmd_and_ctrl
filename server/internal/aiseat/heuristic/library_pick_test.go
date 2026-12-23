@@ -65,7 +65,7 @@ func TestALookIntoHandPassesASpareRock(t *testing.T) {
 	ch := libraryChoice("look", "Dragonlord Ojutai — put one of them into your hand", 1, 1, rock, counter)
 	in := pickOne(t, newSeat(0, withLibrary(rock, counter), withHand(land(cardID(10), 0))), islands(6), "combat_damage", ch)
 	checkPick(t, in, heuristic.New(), "take Three Steps Ahead")
-	checkPick(t, in, withConfig(func(c *heuristic.Config) { c.LibraryPicksByHand = false }), "take Thought Vessel")
+	checkPick(t, in, withConfig(func(c *heuristic.Config) { c.LibraryPicksByHand, c.TutorReadsBoard = false, false }), "take Thought Vessel")
 }
 
 // judged-acd6d4dd-1164-s3: Entomb with Wurmcoil Engine already in the
