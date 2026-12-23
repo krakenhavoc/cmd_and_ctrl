@@ -2946,3 +2946,46 @@ row declares an extra combat).
 **Tests.** `TestAnswersNowExtraCombatGrantMatchesOnlyTheSeatsOwnCombat`
 and `TestAnswersNowNajeelaInAnOpponentsCombat` (internal/legal) fail
 without the change. Server-side only.
+
+### Amendment of 2026-12-23 (#7391): "target creature can't be blocked" matches only your attacker before blocks
+
+**Problem.** About 80 catalog rows and spells are built from
+`effects.CantBeBlockedUntilEOT(slot, 0, 0)` alone: Thassa, God of the
+Sea's "{1}{U}: Target creature you control can't be blocked this turn",
+Higure, the Still Wind, Merfolk Sovereign, Rogue's Passage, Deepfathom
+Skulker. Most declare no kind, so they kept the targeted class and
+stopped the viewer under every opponent's item, in their upkeep and draw
+step and at every opponent's end step; through #7132 they also matched
+the viewer's own attacker after blockers were declared. Infiltrate,
+Teleport and Key to the City declare `combat_grant` on the same body,
+which matched every combat that involves the viewer, an attack on them
+included. passaudit14 counted 80 idle stops held only by such rows in
+108 games.
+
+**The rule.** A cast or activation whose purpose is that clause and
+nothing else (no kind or only `combat_grant`, every target clause a
+benefit until end of turn whose pump is `cant_be_blocked` alone, no other
+field) carries `answers_now: true` only in the declare attackers step
+when it targets one of the viewer's attacking creatures, and `false`
+everywhere else. Evasion is checked as blockers are declared (CR 509.1b)
+and a blocked creature stays blocked (CR 509.1h), so after blocks, on a
+creature that isn't attacking, and in an attack on the viewer the grant
+changes nothing. With only the viewer's own items on the stack it is
+`false` there too: the viewer gets priority again in the step once they
+resolve (CR 117.3b), as #7166 reads the viewer's own items. At the viewer's own beginning of combat with no
+opponent's item on the stack it keeps no verdict, as the owner decided
+on 2026-10-31 for animate and `combat_grant` moves. This is #7109's rule
+for "this creature can't be blocked", extended to the targeted form.
+
+**Given up.** Nothing a player could use: a move that also pumps, grants
+a keyword, draws, or sacrifices something as a cost keeps its kinds
+(Taigam's Strike's "+2/+0 and can't be blocked" still matches as a pump).
+Manual priority and the stops grid are unchanged.
+
+**Tests.** `TestAnswersNowTargetedEvasionOnlyInYourDeclareAttackers`
+(internal/legal) pins Thassa and Infiltrate in your attack before and
+after blocks (and before blocks under your own trigger and under an
+opponent's ability), in an attack on you, under an opponent's Murder, at an
+opponent's end step and at your own beginning of combat; it fails
+without the change. `TestAnswersNowTargetedEvasionWithMoreKeepsItsVerdict`
+pins the pump case. Server-side only.

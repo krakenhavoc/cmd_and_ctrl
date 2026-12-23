@@ -1,6 +1,7 @@
 package legal
 
 import (
+	"reflect"
 	"strings"
 
 	"github.com/google/uuid"
@@ -133,6 +134,15 @@ import (
 // blockers are declared (CR 509.1b) and a blocked creature stays blocked
 // (CR 509.1h), so it changes nothing after blocks or on a creature that
 // isn't attacking.
+//
+// A cast or activation whose only purpose is "target creature can't be
+// blocked this turn" (targetedEvasionOnly, #7391: Thassa, God of the
+// Sea's row, Rogue's Passage, Infiltrate), declaring no kind or only
+// combat_grant, matches only in the declare attackers step when it
+// targets one of the seat's attackers, for the same reason; everywhere
+// else it is false, except at the seat's own beginning of combat with no
+// opponent's item on the stack, where it keeps no verdict as an animate
+// or combat_grant move does there.
 //
 // A cast or activation with no verdict of its own (undeclared, or
 // declaring remove) that targets a creature in a fight that involves you
@@ -276,6 +286,16 @@ type answerWindow struct {
 	// restriction is checked as blockers are declared (CR 509.1b), and a
 	// blocked creature stays blocked (CR 509.1h).
 	beforeBlocks bool
+	// ownAttackers holds the seat's attacking creatures in the declare
+	// attackers step (#7391): the only creatures a "target creature can't
+	// be blocked this turn" move can still keep unblocked
+	// (targetedEvasionVerdict). Nil in every other window.
+	ownAttackers map[uuid.UUID]bool
+	// ownItem is set when an item the seat controls is on the stack
+	// (#7391): with only its own items there, the seat gets priority again
+	// in this step once they resolve (CR 117.3b), so a move that is only
+	// worth making before the step ends can wait.
+	ownItem bool
 	// ownUnblocked is set in the declare blockers and first-strike damage
 	// steps when the seat controls an unblocked attacker: the window a
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
@@ -586,6 +606,7 @@ func stackEntries(g *game.Game) []stackEntry {
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	for _, e := range stackEntries(g) {
 		if e.controller == seat {
+			w.ownItem = true
 			continue
 		}
 		// #7228: the legacy "the goad ends" trigger ends nothing, and the
@@ -710,6 +731,10 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 			if c.Controller == seat {
 				attacking = true
+				if w.ownAttackers == nil {
+					w.ownAttackers = map[uuid.UUID]bool{}
+				}
+				w.ownAttackers[c.InstanceID] = true
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat {
 				attacked = true
@@ -1143,6 +1168,70 @@ func evasionOnlyGrant(p game.Purpose) bool {
 		}
 	}
 	return true
+}
+
+// targetedEvasionOnly reports whether a statement's purpose is "target
+// creature can't be blocked this turn" and nothing else (#7391): it
+// declares no kind or only combat_grant, at least one target clause,
+// every target clause effects.CantBeBlockedUntilEOT(slot, 0, 0) (a
+// benefit until end of turn whose pump is CantBeBlocked alone), and no
+// other field. Thassa, God of the Sea's "{1}{U}: Target creature you
+// control can't be blocked this turn", Rogue's Passage and Infiltrate are
+// such. A clause with power, toughness or a keyword beside the evasion
+// (Taigam's Strike) is a pump too and is left to its kinds.
+func targetedEvasionOnly(p game.Purpose) bool {
+	if p.Answers != 0 && p.Answers != game.AnswerCombatGrant {
+		return false
+	}
+	list := p.Targets.List()
+	if len(list) == 0 {
+		return false
+	}
+	for _, t := range list {
+		if t.Pump == nil || !reflect.DeepEqual(*t.Pump, game.Pump{CantBeBlocked: true}) {
+			return false
+		}
+		rest := t
+		rest.Pump = nil
+		if !reflect.DeepEqual(rest, game.TargetPurpose{Slot: t.Slot, UntilEndOfTurn: game.TargetBenefit}) {
+			return false
+		}
+	}
+	rest := p
+	rest.Answers, rest.Targets = 0, nil
+	return reflect.DeepEqual(rest, game.Purpose{})
+}
+
+// targetedEvasionVerdict is #7391: v for a move whose purpose p is not
+// targetedEvasionOnly, or that gives up a permanent as a cost
+// (sacrifices, whose outlet keeps its own match). Otherwise whether it
+// targets one of the seat's attackers in the declare attackers step:
+// evasion is checked as blockers are declared (CR 509.1b) and a blocked
+// creature stays blocked (CR 509.1h), so the grant changes nothing
+// after blocks, on a creature that isn't attacking, in an attack on the
+// seat, or under an opponent's item outside that step. With only the
+// seat's own items on the stack it is false too: the seat gets priority
+// again in the step once they resolve (CR 117.3b), and its own items
+// never threaten it. At the seat's own
+// beginning of combat with no opponent's item on the stack it keeps no
+// verdict (ownBeginCombat, the owner's decision of 2026-10-31, #4734).
+func (w *answerWindow) targetedEvasionVerdict(p game.Purpose, targets []game.TargetRef, sacrifices bool, v *bool) *bool {
+	if sacrifices || !targetedEvasionOnly(p) {
+		return v
+	}
+	if w.ownBeginCombat {
+		return nil
+	}
+	now := false
+	if w.ownItem && !w.oppItem {
+		return &now
+	}
+	for _, r := range targets {
+		if r.Kind == game.TargetCard && w.ownAttackers[r.ID] {
+			now = true
+		}
+	}
+	return &now
 }
 
 // selfFightPump reports whether a row's declared pump is of its own
