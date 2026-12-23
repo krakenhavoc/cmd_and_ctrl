@@ -2817,6 +2817,14 @@ const VariantKeepScrewed = "keepscrewed"
 // KeepScrewedContestant is an arena name only.
 const KeepScrewedContestant = string(tiers.Heuristic) + "-" + VariantKeepScrewed
 
+// VariantKeepFlood is today's heuristic keeping a hand at the land
+// ceiling on the free mulligan whatever its spells cost, as before #7480
+// (Config.KeepFloodNeedsCast false), seated as `heuristic-keepflood`.
+const VariantKeepFlood = "keepflood"
+
+// KeepFloodContestant is an arena name only.
+const KeepFloodContestant = string(tiers.Heuristic) + "-" + VariantKeepFlood
+
 // VariantOldKeeps is today's heuristic counting every land in an opening
 // hand and keeping a no-land hand at the mulligan stops, as before #6702
 // (Config.KeepCountsManaLands false, Config.MulliganNoLandTo 0), seated
@@ -5257,6 +5265,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandTempo}, nil
 	case KeepScrewedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepScrewed}, nil
+	case KeepFloodContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepFlood}, nil
 	case OldKeepsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldKeeps}, nil
 	case ShipTwoLandsContestant:
@@ -6122,6 +6132,8 @@ func knownVariant(v string) bool {
 	case VariantOldKeeps, VariantShipTwoLands, VariantKeepOneLand:
 		return true
 	case VariantKeepScrewed, VariantNoLandColours, VariantNoLandText:
+		return true
+	case VariantKeepFlood:
 		return true
 	case VariantLandOneTurn:
 		return true
@@ -7867,6 +7879,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepScrewed:
 		h := heuristic.DefaultConfig()
 		h.KeepNeedsColour = false
+		opt.Heuristic = &h
+	case VariantKeepFlood:
+		h := heuristic.DefaultConfig()
+		h.KeepFloodNeedsCast = false
 		opt.Heuristic = &h
 	case VariantOldKeeps:
 		h := heuristic.DefaultConfig()

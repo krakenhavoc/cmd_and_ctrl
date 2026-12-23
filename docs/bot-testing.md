@@ -16297,3 +16297,20 @@ The position itself is on no branch, so the window is
 `TestAConverterWithNothingExiledIsNotTapped`, which fails with the switch
 off. `judged-0464eb34-1318-s0`, where the tap was right, still passes: its
 frozen view predates the field.
+### Five lands and nothing by turn four (#7480)
+
+`Config.KeepFloodNeedsCast` (`mulligan.go`): on the free mulligan, a hand
+at the `KeepMaxLands` ceiling whose lands cast no spell in it by turn
+four is mulliganed. bot28's audit found one in 714 windows: seed 7562003
+kept five Forests, Old Gnawbone and Acidic Slime and cast nothing on its
+first three turns. `mulligan_flood_test.go` holds that hand, a four-drop
+of the wrong colour, and the keeps (a four-drop, four lands, a mulligan
+that costs a card).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-keepflood` (mono-green-stompy, mono-white-weenie, boros-voltron, wubrg-dragons; simic-ramp, jund-landfall, gruul-counters, golgari-reanimator), both seatings, lockstep | 7570000–7570005 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| `boteval strength --tables precon --seeds 4` against the pin, develop then the branch (#7480 and #7501 together) | 7572000–7572003 | 48 | 27 / 48 on both, 56.2% (42.3–69.3), Elo +44, pairs 7 / 4 / 13; every game the same winner, one three turns sooner |
+
+No suite position changes. The games cannot tell it from noise. It is
+kept because it removes a clearly wrong keep.

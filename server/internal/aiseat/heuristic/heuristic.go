@@ -4554,6 +4554,14 @@ type Config struct {
 	// and still count as castable soon: the land drops the hand is
 	// relying on drawing.
 	KeepCastReach int
+	// KeepFloodNeedsCast checks a hand at the KeepMaxLands ceiling for a
+	// spell its lands cast by turn four (#7480, mulligan.go). A hand
+	// without one (five Forests, a five-drop and a seven-drop) is
+	// mulliganed when the mulligan is free, and kept as before when it
+	// would cost a card. Off keeps it on its land count. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-keepflood`.
+	KeepFloodNeedsCast bool
 	// KeepNeedsColour mulligans a hand in the land range whose lands
 	// cannot pay the coloured pips of any spell in it (#6653,
 	// mulligan.go), when the mulligan leads to six cards or more, free
@@ -6028,6 +6036,8 @@ func DefaultConfig() Config {
 		// The lands in hand only: a two-land hand keeps a two-drop.
 		KeepNeedsCast: true,
 		KeepCastReach: 0,
+		// #7480: and five lands keep only beside a spell for turn four.
+		KeepFloodNeedsCast: true,
 		// #6653: and a hand whose lands cast nothing is mulliganed.
 		KeepNeedsColour: true,
 		// #6702: a land that makes no mana alone is no land drop, and a
@@ -6800,6 +6810,8 @@ func BaselineConfig() Config {
 	// #2693: the mulligan counted lands only.
 	c.KeepNeedsCast = false
 	c.KeepCastReach = 0
+	// #7480: five lands were kept whatever the spells cost.
+	c.KeepFloodNeedsCast = false
 	// #6653: a colour-screwed hand was kept when its mulligan cost a card.
 	c.KeepNeedsColour = false
 	// #6702: every land counted, and a no-land hand kept at six.
@@ -7851,7 +7863,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 // five lands in seven is the standard keepable range; below the floor
 // the hand cannot function and above the ceiling it is all lands. With
 // KeepNeedsCast, a hand at the floor must also hold a spell it can cast
-// soon, or it takes the free mulligan (#2693, mulligan.go).
+// soon, or it takes the free mulligan (#2693, mulligan.go). With
+// KeepFloodNeedsCast, a hand at the ceiling must hold one it casts by
+// turn four (#7480).
 //
 // The engine's mulligan is the London mulligan (ADR 0168): it always
 // draws seven, and a keep puts MulliganBottom cards on the bottom (the
@@ -7929,6 +7943,13 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 		return aiseat.Decision{
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by %d mana", manaLands, size, manaLands+p.cfg.KeepCastReach),
+		}
+	}
+	// #7480: the ceiling's side of the same check.
+	if p.cfg.KeepFloodNeedsCast && lands-bottom == hi && next >= eff && !p.castableByTurn(st.seat.Hand.Cards, manaLands, keepFloodTurn) {
+		return aiseat.Decision{
+			Index:  mull,
+			Reason: fmt.Sprintf("mulligan: %d lands in %d and nothing castable by turn %d, free", lands, size, keepFloodTurn),
 		}
 	}
 	if p.cfg.KeepTwoLandsNeedRamp && manaLands == lo && next >= eff && !hasRamp(st.seat.Hand.Cards, manaLands) {

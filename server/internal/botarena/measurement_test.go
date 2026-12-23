@@ -303,6 +303,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noidlecrew":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoIdleCrew},
 		"heuristic-nolandtempo":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandTempo},
 		"heuristic-keepscrewed":             {Tier: tiers.Heuristic, Variant: botarena.VariantKeepScrewed},
+		"heuristic-keepflood":               {Tier: tiers.Heuristic, Variant: botarena.VariantKeepFlood},
 		"heuristic-oldkeeps":                {Tier: tiers.Heuristic, Variant: botarena.VariantOldKeeps},
 		"heuristic-shiptwolands":            {Tier: tiers.Heuristic, Variant: botarena.VariantShipTwoLands},
 		"heuristic-nolandcolours":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandColours},
