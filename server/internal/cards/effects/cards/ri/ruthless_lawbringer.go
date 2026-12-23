@@ -29,7 +29,8 @@ func init() {
 		Name:         "Ruthless Lawbringer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Ruthless Lawbringer — you may sacrifice another creature", ruthlessLawbringerSacrifice),
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Ruthless Lawbringer — you may sacrifice another creature", ruthlessLawbringerSacrifice),
+				game.SacrificePayoff{DestroysNonland: true}),
 		},
 	})
 }

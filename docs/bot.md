@@ -5536,6 +5536,12 @@ together.
   side (a creature's value, as a declared reanimation's pick), read off
   its stack item, so a token goes for Ondu Spiritdancer and a commander
   stays for a 1/1. `heuristic-sisterreturnfree`.
+  #7482 declares the earlier payoffs on seven more cards: Ruthless
+  Lawbringer's `destroys_nonland` (Skyfisher Spider's text), Heart-Piercer
+  Manticore's and Surtland Flinger's `damage_at_power` (the Flinger's
+  doubling for a Giant is not counted), and `draws: 1` on Benthic
+  Criminologists, Buzzard-Wasp Colony, Swarm Culler and Wilhelt, the
+  Rotcleaver.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents

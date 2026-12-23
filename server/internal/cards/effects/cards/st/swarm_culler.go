@@ -29,12 +29,12 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack}, effects.ThisBecameTapped,
+			effects.WithSacrificePayoff(effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack}, effects.ThisBecameTapped,
 				"Swarm Culler — you may sacrifice another creature or artifact to draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Swarm Culler — sacrifice another creature or artifact to draw a card?",
 						effects.Or(effects.Creature(), effects.Artifact()), true, swarmCullerDraw)
-				}),
+				}), game.SacrificePayoff{Draws: 1}),
 		},
 	})
 }
