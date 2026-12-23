@@ -347,6 +347,8 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			shared := p.cfg.RampPerMana * float64(min(amount, p.planDeficit(s.want, s.sources, cands, mask)))
 			value += min(premium, shared)
 		}
+		// #7484: a late rock whose mana this set's other members spend.
+		value += p.rockFundsLift(s, mask, units)
 		// Ties go to the smaller set (§3), then to the set found first.
 		better := bestMask == 0 || value > bestVal+planEpsilon ||
 			(value > bestVal-planEpsilon && size < bits.OnesCount(bestMask))

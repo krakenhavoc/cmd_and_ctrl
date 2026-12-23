@@ -396,12 +396,19 @@ The game skips a pay-unless prompt the asked player can't pay, and logs it as au
      catalog hasn't automated;
    - an untapped source while something may add to what it makes (Mana Flare, Mana Reflection, Wild Growth);
    - enough mana of the wrong colours, or floating mana that can't be spent on this;
-   - a cost with {X} or a symbol payable with life, a waterbend, and a payment that isn't mana;
+   - a cost with {X} or a symbol payable with life, a waterbend, and a payment that isn't mana, except energy (below);
    - a player who owes another answer that may be mana on its way, a seat another player controls, a bot, and any prompt
      while the loop notice is up (§7).
 5. **Beside a standing answer.** Never declines as before, with its key and notice. Always no longer asks when the player
    certainly can't pay, which narrows owner decision 3; it still asks when auto-pay falls short and the player might pay
    another way.
+
+6. **Energy (#7486).** A fixed energy payment (ADR 0129 §3, "pay {E}{E}?") is declined the same way when the player has
+   fewer energy counters than it asks for: energy is an exact count that no ability adds while the payment is asked
+   (CR 107.14, CR 118.3), so the count is the proof. The log reads "Bob couldn't pay {E}{E} for Aurora Shifter
+   (automatic)", and the decline branch runs: nothing for a "you may pay", the sacrifice for an "unless". A player with
+   enough energy is still asked, and the exclusions of point 4 (another answer owed, a controlled seat, a bot, the loop
+   notice) still apply.
 
 **Consequence.** A player whose board shows no mana and who is still asked may be holding a card with a mana ability. That
 is the price of never declining for a player who could have paid.

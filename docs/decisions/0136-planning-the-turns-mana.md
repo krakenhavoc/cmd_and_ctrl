@@ -811,6 +811,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 3. **Lands pay for it.** A rock that paid would stay tapped. `ManaKeep` prices every nonland source above any reserve for such a cast, as one group, so the enumerator locks them out where the lands and the pool can pay. The walk pays the same way. Where they cannot, it assumes the rocks paid first.
 4. **Order.** Free is not urgent. A set payable without the untap keeps its §4 order and its §5 holds, so the switch only adds sets. In a set only the untap pays for, the member goes as late as the set is still payable: before the four-drop that needs its lands, but after a Lightning Bolt and a Primal Amulet the mana already pays for (`judged-f5ae1ab5-1982-s2`). Where the floor of item 2 cannot show a later place is payable, it still goes first, with one exception: a member that also discards never goes ahead of a sweep the mana pays for without the untap, because the sweep may be what it discards (`judged-2d9fb3ec-1804-s0`).
 
+### Amendment 2026-12-23: the costed retry leaves a land out with its twins ([#7493](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7493))
+
+**Why.** tap21's second audit batch found Star Compass {2} (seed 7523302 r6) paid with two Islands beside Cinder Glade and Ferrous Lake ({1}: {U}{R}), so a held Illusionary Terrain {U}{U} couldn't be cast. The costed plan funded the Lake from an Island. Its one-out retry left that Island out, and the planner booked the other Island in its place, so the plan where the Glade funds the Lake was never weighed.
+
+**What changes.** While the costed plan leaves a held card unpayable, `twinsOutCostedPlansLocked` (`autotap_stranded_colour.go`) also asks the costed planner with a plain entry left out together with every untapped twin of it (`sameTwin`, the costed search's own twin test), once per twin class. A caller's named source is never left out. `consider` weighs each plan. This is tapaudit19's twin fix in `fullerPlanLocked` (#7441), applied to `unstrandCostedLocked`'s retries.
+
+**Never weaker or stronger.** Ordering only, under `consider`'s bounds: the same cost from a subset of the same candidates, as many held cards payable, no more Keep sources and nothing dearer. A caller's locks and exclusions are kept, and the plan is carried out on a clone first. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap21_twins_test.go`. Dropping the call fails `TestAutoTapFundsFerrousLakeFromCinderGladeBesideTwoIslands`; `TestAutoTapPaysWithTwoIslandsBesideFerrousLakeWithNothingHeld` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

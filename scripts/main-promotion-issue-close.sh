@@ -43,11 +43,12 @@ api_write() {
   printf '%s' "$3" | gh api -X "$1" -H "X-GitHub-Api-Version: 2022-11-28" --input - "$2" >/dev/null
 }
 
-# A promotion is a merged PR from this repository's develop into main.
+# A promotion is a merged PR into main from this repository's develop, or from
+# a promote/* branch cut from it (#7517).
 # shellcheck disable=SC2016 # a jq program; $repository is a jq variable
 PROMOTION_FILTER='.merged_at != null
   and .base.ref == "main"
-  and .head.ref == "develop"
+  and (.head.ref == "develop" or (.head.ref | startswith("promote/")))
   and .head.repo.full_name == $repository'
 
 cmd_resolve() {
