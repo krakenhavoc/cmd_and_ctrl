@@ -180,6 +180,11 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 		if !x.acceptable(st) {
 			continue
 		}
+		// #7544 (Config.AttritionKeepsCommander): not my commander for
+		// less than it is worth (attrition_commander_trade.go).
+		if p.cfg.AttritionKeepsCommander && st.commanderTradedDown(def, o) {
+			continue
+		}
 		next, nextDef := st.afterExchange(def, o, x)
 		if !hasEdge(next, nextDef) {
 			continue
@@ -233,6 +238,10 @@ type exchange struct {
 // phase (mineReady, #3080), and the defender's creatures that die.
 type outcome struct {
 	mineDead, mineBack, mineReady, theirDead map[string]bool
+	// theirLost is every creature of the defender's that dies, its
+	// commanders cast again included: theirDead, or under the free
+	// answer the blockers it casts again (#7544, commanderTradedDown).
+	theirLost map[string]bool
 }
 
 // outcomeOf is the answer the line plays forward. It is
@@ -263,9 +272,9 @@ type outcome struct {
 // (CR 302.6). That is what the bot does in a real game (#3066, #3079).
 // Otherwise it is cast on my next turn and is summoning sick there.
 func (p *Policy) outcomeOf(st *state, def *SeatEval, e raceEval, recast bool) outcome {
-	o := outcome{mineDead: e.mineDead, mineBack: map[string]bool{}, mineReady: map[string]bool{}, theirDead: e.d.deadDef}
+	o := outcome{mineDead: e.mineDead, mineBack: map[string]bool{}, mineReady: map[string]bool{}, theirDead: e.d.deadDef, theirLost: e.d.deadDef}
 	if p.cfg.HorizonPlaysFreeAnswer && e.d.guessed && e.free < def.Life {
-		o.mineDead, o.theirDead = e.freeAns.mineDead, map[string]bool{}
+		o.mineDead, o.theirDead, o.theirLost = e.freeAns.mineDead, map[string]bool{}, e.freeAns.recast
 	}
 	if recast {
 		for i := range st.view.Battlefield.Cards {
