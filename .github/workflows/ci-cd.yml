@@ -1977,6 +1977,31 @@ jobs:
           if [ "${discord_presence}" = "1" ]; then dstatus=on; else dstatus=off; fi
           echo "set the community variables (sign-up gate ${gate}, invite ${shown}, voice category ${rooms}, lfg channel ${board}, lfg role ${ping}, results channel ${feed}, bug forum ${mirror}, mod log ${modlog}, scheduled events ${events}, discord status ${dstatus}, ${#exempt_ids[@]} exempt id(s))"
 
+      # ADR 0205 delivery step 2 (#7512): WebSocket compression, measured
+      # on the preview before production has it. On for the preview and off
+      # for production unless CMDCTRL_WS_DEFLATE is set as an Actions
+      # variable, 1 or 0; a GitHub environment's value overrides the
+      # repo's. Always written, so a cleared variable brings the default
+      # back.
+      - name: Sync server env (WebSocket compression)
+        env:
+          CMDCTRL_WS_DEFLATE: ${{ vars.CMDCTRL_WS_DEFLATE }}
+        run: |
+          value="${CMDCTRL_WS_DEFLATE//[[:space:]]/}"
+          if [ -z "${value}" ]; then
+            if [ "${IS_DEV}" = "true" ]; then value=1; else value=0; fi
+          fi
+          case "${value}" in
+            0 | 1) ;;
+            *)
+              echo "::error::CMDCTRL_WS_DEFLATE must be 1 (on), 0 (off) or empty (the default). Fix the variable in the '${APP_ENV}' environment (or the repo) and rerun."
+              exit 1
+              ;;
+          esac
+          printf '%s' "${value}" | ssh ${SSH_OPTS} krkn@${CMDCTRL_HOST} \
+            "sudo ${DEPLOY_ROOT}/scripts/set-server-env.sh CMDCTRL_WS_DEFLATE ${ENV_FILE}"
+          echo "set CMDCTRL_WS_DEFLATE=${value}"
+
       # ADR 0211 §7: the idle cleanup's thresholds. An unstarted table with
       # no activity for CMDCTRL_IDLE_LOBBY_TABLE_AFTER (default 24h), a
       # started game with no human move for CMDCTRL_IDLE_GAME_AFTER (48h)

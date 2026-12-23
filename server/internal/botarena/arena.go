@@ -409,6 +409,14 @@ const VariantLoyaltyAfterCast = "loyaltyaftercast"
 // LoyaltyAfterCastContestant is an arena name only.
 const LoyaltyAfterCastContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyAfterCast
 
+// VariantLoyaltyFlat prices every loyalty counter the same, usable or not,
+// as before #6665 (Config.Weights.SpareLoyalty 0), seated as
+// `heuristic-loyaltyflat`.
+const VariantLoyaltyFlat = "loyaltyflat"
+
+// LoyaltyFlatContestant is an arena name only.
+const LoyaltyFlatContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyFlat
+
 // VariantNoActivatedSweepDrains prices an activated sweep without the
 // death drains it sets off, as before #7090
 // (Config.PriceActivatedSweepDrains false), seated as
@@ -887,6 +895,14 @@ const VariantCopyZeroBody = "copyzerobody"
 
 // CopyZeroBodyContestant is an arena name only.
 const CopyZeroBodyContestant = string(tiers.Heuristic) + "-" + VariantCopyZeroBody
+
+// VariantLandlessCasts casts a spell that needs a land of a type the bot
+// controls none of (March from Velis Vel), as before #7442's
+// Config.CastNeedsLandTypes, seated as `heuristic-landlesscasts`.
+const VariantLandlessCasts = "landlesscasts"
+
+// LandlessCastsContestant is an arena name only.
+const LandlessCastsContestant = string(tiers.Heuristic) + "-" + VariantLandlessCasts
 
 // VariantTreasureKeptFromRamp keeps a leftover cast that cracks a
 // Treasure out of the leftover window even when the cast is itself a
@@ -3902,6 +3918,14 @@ const VariantLandUntapsAsRemoval = "landuntapsasremoval"
 // LandUntapsAsRemovalContestant is an arena name only.
 const LandUntapsAsRemovalContestant = string(tiers.Heuristic) + "-" + VariantLandUntapsAsRemoval
 
+// VariantNoLandRefunds is today's heuristic planning a turn as if a spell
+// that untaps lands (Frantic Search) gave no mana back, as before #6767
+// (Config.PlanLandRefunds false), seated as `heuristic-nolandrefunds`.
+const VariantNoLandRefunds = "nolandrefunds"
+
+// NoLandRefundsContestant is an arena name only.
+const NoLandRefundsContestant = string(tiers.Heuristic) + "-" + VariantNoLandRefunds
+
 // VariantNoPayoffEngines is today's heuristic pricing removal at an
 // opposing creature-enter or cast payoff, Purphoros or Guttersnipe, by its
 // body alone, as before #7211 (Config.PriceOpposingPayoffs
@@ -4837,6 +4861,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-killwipefirst` (#6610) is one too.
 // `heuristic-krasisbody` (#7138) is one too.
 // `heuristic-landuntapsasremoval` (#7134) is one too.
+// `heuristic-nolandrefunds` (#6767) is one too.
 // `heuristic-counteroffersfree` (#7208) is one too.
 // `heuristic-grantsanywhere` (#7209) is one too.
 // `heuristic-flatcounters` (#6717) is one too.
@@ -4987,6 +5012,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
 	case LoyaltyAfterCastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
+	case LoyaltyFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyFlat}, nil
 	case NoForeignPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForeignPicks}, nil
 	case NoActivatedSweepDrainsContestant:
@@ -5135,6 +5162,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBounceLethal}, nil
 	case CopyZeroBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyZeroBody}, nil
+	case LandlessCastsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandlessCasts}, nil
 	case TreasureKeptFromRampContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTreasureKeptFromRamp}, nil
 	case RampSacsCreaturesContestant:
@@ -5843,6 +5872,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillWipeFirst}, nil
 	case KrasisBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKrasisBody}, nil
+	case NoLandRefundsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandRefunds}, nil
 	case LandUntapsAsRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandUntapsAsRemoval}, nil
 	case NoPayoffEnginesContestant:
@@ -6274,6 +6305,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDiscardSources:
 		return true
+	case VariantLandlessCasts:
+		return true
 	case VariantNoOthersOnly, VariantSwingBeforeDrain, VariantBlindSacrificeGain:
 		return true
 	case VariantPinned:
@@ -6297,6 +6330,8 @@ func knownVariant(v string) bool {
 	case VariantNoForeignPicks:
 		return true
 	case VariantLoyaltyAfterCast:
+		return true
+	case VariantLoyaltyFlat:
 		return true
 	case VariantNoActivatedSweepDrains:
 		return true
@@ -6604,7 +6639,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantSpendsBeforeSwing:
 		return true
-	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval, VariantSpendsBeforeTax:
+	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval, VariantSpendsBeforeTax, VariantNoLandRefunds:
 		return true
 	case VariantExilePlaysFlat:
 		return true
@@ -7504,6 +7539,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLoyaltyAfterCast:
 		h := heuristic.DefaultConfig()
 		h.LoyaltyBeforeCast = false
+		opt.Heuristic = &h
+	case VariantLoyaltyFlat:
+		h := heuristic.DefaultConfig()
+		h.Weights.SpareLoyalty = 0
 		opt.Heuristic = &h
 	case VariantNoActivatedSweepDrains:
 		h := heuristic.DefaultConfig()
@@ -8613,6 +8652,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.PriceHalfXDraws = false
 		opt.Heuristic = &h
+	case VariantNoLandRefunds:
+		h := heuristic.DefaultConfig()
+		h.PlanLandRefunds = false
+		opt.Heuristic = &h
 	case VariantLandUntapsAsRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceLandUntaps = false
@@ -9033,6 +9076,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCopyZeroBody:
 		h := heuristic.DefaultConfig()
 		h.CopyPickSeesToughness = false
+		opt.Heuristic = &h
+	case VariantLandlessCasts:
+		h := heuristic.DefaultConfig()
+		h.CastNeedsLandTypes = false
 		opt.Heuristic = &h
 	case VariantTreasureKeptFromRamp:
 		h := heuristic.DefaultConfig()

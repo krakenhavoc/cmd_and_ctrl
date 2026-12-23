@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "dd397a32-06b0-4530-b075-412e2881aa53",
 		Name:         "Flow of Ideas",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{NeedsLandTypes: "Island"},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := effects.B33IslandsControlled(ctx.Game, item.Controller, ctx.TextSubtype("Island"))
 			return effects.DrawCards{Player: item.Controller, N: n}.Apply(ctx)
