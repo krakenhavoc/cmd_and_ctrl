@@ -5878,6 +5878,18 @@ sweep, or the move is marked `interacts`. The heuristic tier turns the
 rule off when its Config has `PriceAnswers` off, so
 `heuristic-baseline` plays as before.
 
+A second one, `hold-burn` (#7533), passes a quiet window of another
+player's turn whose only alternatives to passing are plain burn instants
+from hand (and floating mana). Quiet means an empty stack, no creature in
+combat, and not the end step before the bot's own turn. Plain means a
+fixed amount of damage to one target, for mana alone. It escalates when
+the heuristic might cast: a creature with marked damage, a planeswalker,
+an opponent the burn would leave at 10 life or less, more than 5 damage,
+or a permanent that pays when a creature enters. The heuristic tier turns
+it off when its Config does not hold instant removal or prices burn at a
+face above its instant bar (`holdsIdleBurn`, `aiseat/tiers`). The MCP
+seat does not absorb it: holding a burn spell is the agent's own choice.
+
 The model tiers' prompt and the MCP seat's move list show a row's
 answers after its label, "(answers: protect)".
 
@@ -8566,7 +8578,8 @@ human at the table changes how many windows a bot sees.
 
 The reference point to check the result against is ADR 0033 §5's
 estimate of "cents per game", and the two facts that are already
-measured: Layer A absorbs ~90% of windows, and ~60–70% of the
+measured: Layer A absorbs ~82% of windows (#7533, 2026-12-23; ~90% when
+the ADR's update was written), and ~60–70% of the
 survivors escalate to the frontier model rather than the ~20% the ADR
 guessed.
 

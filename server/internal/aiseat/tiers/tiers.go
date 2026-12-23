@@ -215,6 +215,19 @@ var (
 	_ aiseat.Unwrapper = (*model.Policy)(nil)
 )
 
+// holdsIdleBurn reports whether a heuristic seated with cfg passes every
+// window rules.RuleHoldBurn does (rules/hold_burn.go has the argument):
+// it holds instant removal at a creature, prices declared damage by what
+// it does, and values the most damage the rule lets through at a safe
+// opponent's face, less the card, under its instant bar. Heads-up is the
+// most one opponent's loss weighs, both opposition weights in full.
+func holdsIdleBurn(cfg heuristic.Config) bool {
+	w := cfg.Weights
+	face := cfg.DamageToOpponent*rules.HoldBurnMaxDamage*(w.OpponentMean+w.OpponentMax) - w.Hand
+	return cfg.HoldInstantRemoval && cfg.PriceTargetPurposes && cfg.DamageByLethality &&
+		face <= cfg.InstantThreshold && w.Hand > 0 && cfg.InstantThreshold >= 0 && w.DangerLife <= rules.HoldBurnSafeLife
+}
+
 // New builds a policy for the tier.
 func New(t Tier, opt Options) (aiseat.Policy, error) {
 	switch t {
@@ -235,6 +248,9 @@ func New(t Tier, opt Options) (aiseat.Policy, error) {
 		// Layer A's value-only rule agrees with the heuristic only when
 		// it prices declared answers (ADR 0142 decision 6).
 		f.Options.NoValueOnly = opt.Heuristic != nil && !opt.Heuristic.PriceAnswers
+		// #7533: and hold-burn only when it holds instant removal and
+		// prices burn at a safe face under its instant bar.
+		f.Options.NoHoldBurn = opt.Heuristic != nil && !holdsIdleBurn(*opt.Heuristic)
 		// #6850: an Altar's sacrifice of what an exile is taking is a
 		// decision when the heuristic prices it.
 		f.Options.ManaSacrificeAnswers = opt.Heuristic == nil || opt.Heuristic.SacrificeExiledAnyway
