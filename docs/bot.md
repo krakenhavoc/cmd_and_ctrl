@@ -1104,6 +1104,31 @@ precombat main phase, is worth the attack that creature then makes
 Teval. A host that entered this turn keeps them. `BaselineConfig()` turns
 both off; `heuristic-idlefreevalue` seats today's heuristic without them.
 
+**A cost nothing else can use is no cost** (#7150, `idle_mana.go`). ADR 0126
+§5 lowers the bar in the bot's last main phase and in the end step before its
+turn. Mana is idle earlier than that when, after the move is paid for, what is
+left still pays for every instant and flash card in hand together and for the
+dearest other activation on the bot's battlefield, and on the bot's own turn
+for its biggest castable card, with no land left to play. A card the open mana
+cannot reach is not counted, since the mana does not grow before the untap
+step.
+
+- `IdleManaNow`: with idle mana, a one-shot source that only draws, scries or
+  surveils (a Clue) is cracked in any opponent's end step, and a sorcery-speed
+  one (a Map) in the first main phase, so the creature it grows attacks with
+  it. Mana floating in the pool pays before a Treasure would, and the first
+  main phase's idle rock no longer keeps mana for an instant it cannot reach.
+- `CopyIdleTriggers`: Strionic Resonator copies the bot's own trigger that
+  declares no purpose when its text creates a creature token, or destroys an
+  opponent's creature and another one is left. A text that also makes the bot
+  lose life, sacrifice, discard or pay is not copied.
+- `IdleEnergyFree`: the energy a sorcery-speed row spends costs nothing when no
+  other row of the bot's, on the battlefield or on a card in hand, spends any
+  (Stone Idol Generator).
+
+`BaselineConfig()` turns all three off; `heuristic-idlecostskept` seats today's
+heuristic without them.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any
