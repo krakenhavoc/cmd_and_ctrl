@@ -24,6 +24,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// #6638: what it adds, so the bot prices the sources it adds to.
 		Purpose:      game.Purpose{DamageBonus: &game.DamageBonus{Times: 3}},
-		Replacements: []game.ReplacementEffect{effects.B07TripleDamageFromYourSources()},
+		Replacements: []game.ReplacementEffect{effects.B07TripleDamageFromYourSources("Fiery Emancipation")},
 	})
 }

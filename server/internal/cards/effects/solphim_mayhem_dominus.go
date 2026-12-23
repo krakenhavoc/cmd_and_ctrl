@@ -52,6 +52,8 @@ func init() {
 				ev.DamageAmount *= 2
 				return nil
 			},
+			Modification: game.ModifyMultiply(2),
+			Label:        "Solphim, Mayhem Dominus: double that damage",
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},

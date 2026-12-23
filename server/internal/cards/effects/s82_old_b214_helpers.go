@@ -50,8 +50,9 @@ func OldB214PreventOfDamageToEquipped(n int, label string) game.ReplacementEffec
 			ev.DamageAmount -= n
 			return nil
 		},
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      label,
-		RowLabel:   "Prevent 2 of the damage that would be dealt to the equipped creature.",
+		Modification: game.ModifyPrevent(n),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        label,
+		RowLabel:     "Prevent 2 of the damage that would be dealt to the equipped creature.",
 	}
 }
