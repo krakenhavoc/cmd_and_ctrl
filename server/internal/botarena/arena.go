@@ -409,6 +409,14 @@ const VariantLoyaltyAfterCast = "loyaltyaftercast"
 // LoyaltyAfterCastContestant is an arena name only.
 const LoyaltyAfterCastContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyAfterCast
 
+// VariantLoyaltyFlat prices every loyalty counter the same, usable or not,
+// as before #6665 (Config.Weights.SpareLoyalty 0), seated as
+// `heuristic-loyaltyflat`.
+const VariantLoyaltyFlat = "loyaltyflat"
+
+// LoyaltyFlatContestant is an arena name only.
+const LoyaltyFlatContestant = string(tiers.Heuristic) + "-" + VariantLoyaltyFlat
+
 // VariantNoActivatedSweepDrains prices an activated sweep without the
 // death drains it sets off, as before #7090
 // (Config.PriceActivatedSweepDrains false), seated as
@@ -4801,6 +4809,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRemovalPicks}, nil
 	case LoyaltyAfterCastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyAfterCast}, nil
+	case LoyaltyFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLoyaltyFlat}, nil
 	case NoForeignPicksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForeignPicks}, nil
 	case NoActivatedSweepDrainsContestant:
@@ -6065,6 +6075,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLoyaltyAfterCast:
 		return true
+	case VariantLoyaltyFlat:
+		return true
 	case VariantNoActivatedSweepDrains:
 		return true
 	case VariantNoSweepAftermath:
@@ -7238,6 +7250,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLoyaltyAfterCast:
 		h := heuristic.DefaultConfig()
 		h.LoyaltyBeforeCast = false
+		opt.Heuristic = &h
+	case VariantLoyaltyFlat:
+		h := heuristic.DefaultConfig()
+		h.Weights.SpareLoyalty = 0
 		opt.Heuristic = &h
 	case VariantNoActivatedSweepDrains:
 		h := heuristic.DefaultConfig()

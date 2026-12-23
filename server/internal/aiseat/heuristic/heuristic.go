@@ -6401,6 +6401,8 @@ func BaselineConfig() Config {
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
 	c.Weights.BlockOnlyBody = 0
+	// #6665: every loyalty counter was worth the same.
+	c.Weights.SpareLoyalty = 0
 	// #2400: the race and the attrition horizon sent the smallest swing
 	// that qualifies, and counted the free answer the #2310 way.
 	c.RaceEndsSoonest = false

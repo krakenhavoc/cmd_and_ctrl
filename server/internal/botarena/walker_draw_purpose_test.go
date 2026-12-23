@@ -91,10 +91,10 @@ func pickedLabel(t *testing.T, in aiseat.Input) string {
 	return in.Moves[d.Index].Label
 }
 
-// The −5 is worth more than passing. The window offers only those two: the
-// +1 still outbids the −5 whenever both are on offer (0.90 or more against
-// 0.40), because each loyalty counter is priced the same at 31 as at 6, so
-// the strength position judged-cb835e6b-1380-s3 stays a known miss.
+// The −5 is worth more than passing. The window offers only those two, so
+// the test is of the declaration alone; the −5 against the +1 is
+// Weights.SpareLoyalty's (TestSpareLoyaltyIsSpentOnCards, and the strength
+// position judged-cb835e6b-1380-s3).
 func TestAethersparkDrawBeatsPassing(t *testing.T) {
 	in := walkerWindow(t, "The Aetherspark", "Legendary Artifact Planeswalker — Equipment", "{4}", "483c747a-b602-4747-95bc-72c2c17ed509", 31)
 	const draw = "The Aetherspark: −5: Draw two cards."

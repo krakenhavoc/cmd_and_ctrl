@@ -16742,3 +16742,30 @@ Peregrine Drake), two seats against two `heuristic-nolandrefunds`, seed
 strength. The decision logs, some cut short at their size cap, show 17
 casts of Frantic Search with the switch and 4 without, and 11 of
 Peregrine Drake against 5.
+
+### Loyalty a planeswalker cannot use (#6665)
+
+`Weights.SpareLoyalty` (`spare_loyalty.go`): a loyalty counter past the
+planeswalker's dearest fixed minus and one more, and past its starting
+loyalty, is worth 0.20 instead of `Weights.Loyalty`'s 0.40. Every other
+counter keeps its price, and so does a planeswalker with a −X ability.
+`judged-cb835e6b-1380-s3` (The Aetherspark on 31 loyalty) draws two cards
+with the −5 and leaves `known-misses.txt`; the pin still takes the +1.
+Its frozen view was given the one field a live view now carries, the −5's
+declared draws. `spare_loyalty_test.go` holds the window, a planeswalker
+at or under its dearest minus, and the −X exception.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-loyaltyflat` on two tables with atraxa-superfriends (jund-landfall, atraxa-superfriends, group-hug, dimir-ninjas; atraxa-superfriends, selesnya-tokens, blc-family-matters, m3c-tricky-terrain), both seatings, rotated, lockstep | 966500–966519 | 80 | 39 / 36 / 5 stalls, 52.0% of 75 decided (40.9–62.9), Elo +14; pairs 2 / 0 / 34 split, 4 with a stall |
+| `boteval strength` on the first of those tables against the pin, `heuristic-loyaltyflat` then today's heuristic | 966700–966707 | 16 | 7 / 16, 43.8% (23.1–66.8) → 7 / 15 decided, 46.7% (24.8–69.9); 15 of 16 games the same result, 13 of them on the same turn; the undecided game ended with no single survivor |
+
+All 5 stalls are Liliana, Dreadhorde General's −9: a seat owes her "one
+permanent of each type" choice and is offered no legal move (#7521). The
+same stall happens at a table of four `heuristic-loyaltyflat` seats (seed
+966512, the first table).
+
+The suite is 2050 of 2502 with the switch on and 2049 with it off (pin
+750); no other position changes. The games cannot tell it from noise. It
+is kept because it removes a clearly wrong decision with no regression in
+the games or the suite.
