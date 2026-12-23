@@ -59,7 +59,7 @@ func init() {
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					n := effects.S82OneB20LandsControlled(g, item.Controller, ctx.TextSubtype("Mountain"))
-					return effects.AddMana{Amount: effects.ManaN(n, "{R}")}.Apply(ctx)
+					return effects.AddMana{Amount: effects.ManaN(n, "R")}.Apply(ctx)
 				},
 			},
 			{
