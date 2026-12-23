@@ -39,6 +39,7 @@ func init() {
 				return nil
 			},
 			Modification: game.ModifyMultiply(2),
+			Label:        "The Sound of Drums: double that damage",
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},

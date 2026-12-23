@@ -63,8 +63,9 @@ func DrainEachOpponent(g *game.Game, item *game.StackItem) error {
 // b07TripleDamageFromYourSources is Fiery Emancipation and City on
 // Fire: "if a source you control would deal damage to a permanent or
 // player, it deals triple that damage instead." Angrath's Marauders'
-// doubler with a 3, and — unlike Solphim — combat damage included.
-func B07TripleDamageFromYourSources() game.ReplacementEffect {
+// doubler with a 3, and — unlike Solphim — combat damage included. `name`
+// is the card's, for the CR 616 prompt's row (#7555).
+func B07TripleDamageFromYourSources(name string) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventDealDamage},
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
@@ -78,6 +79,7 @@ func B07TripleDamageFromYourSources() game.ReplacementEffect {
 			return nil
 		},
 		Modification: game.ModifyMultiply(3),
+		Label:        name + ": triple that damage",
 		RowLabel:     "If a source you control would deal damage to a permanent or player, it deals triple that damage instead.",
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller

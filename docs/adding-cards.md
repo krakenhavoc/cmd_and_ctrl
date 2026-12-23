@@ -2485,6 +2485,10 @@ not.
 - **`RowLabel`, not `Label`, on a replacement.** `ReplacementEffect.Label`
   is the CR 616 ordering prompt's header; the chip's wording is
   separate so changing one never changes the other.
+- **A replacement needs words for its order prompt** (#7555). A row with no
+  `Label` reads as the card's name and its `RowLabel`. One that changes
+  damage needs a `Label` ("City on Fire: triple that damage"), because the
+  bot reads it. `TestEveryCatalogReplacementSaysWhatItDoes` checks both.
 - **A replacement spent on entry sets `EntryOnly: true`.** The chip
   drops it once the permanent is on the battlefield
   (`game.AbilityRowsOnBattlefield`); the hand tile keeps it.
