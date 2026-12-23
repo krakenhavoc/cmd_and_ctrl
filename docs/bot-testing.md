@@ -13528,3 +13528,16 @@ harness as #7294 above.
 The games cannot tell the switch apart; it is kept for the clearly wrong
 pass it removes. `TestABallistaPingKillsAOneLoyaltyCommanderWalker` fails
 with it off.
+## A shockland pays no life for a spell with no target (#7378, S75)
+
+`Config.ShockSpellNeedsTarget` (`replacement.go`; off = `heuristic-shockanyspell`). judged36's `judged-f3b96acc-115-s0` is in the suite as `judged-235f1f8a-115-s0` (group-hug, turn 1: Hallowed Fountain paid 2 life for a Path to Exile with no creature on the table). It passes, and `TestShocklandPaysNoLifeForASpellWithNoTarget` fails with the switch off. `TestShocklandStillPaysForATargetedSpell` is the control. Measured on develop `fcc5eb278` (roll-up 41) plus the change, lockstep, rotation, `BlockGrace` off, turn budget 60, decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened. The window was recaptured by replaying its judged36 seed with decision logs (`boteval arena --decision-log`, then `boteval suite harvest`). The game id differs from judged36's, but the window is move for move the same.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-shockanyspell`, curated tables | 952000–952023 | 144 | 72 / 72, 50.0% (41.9–58.1), Elo +0; pairs 0 / 0 / 72 split |
+| the same, judged36's table 10 (group-hug, otc-desert-bloom, mono-green-stompy, dsc-endless-punishment) | 953000–953015 | 32 | 16 / 16, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 954000–954007 | 48 | 28 / 20 both, 58.3% (44.3–71.2), Elo +58; 46 games the same winner (43 on the same turn), 1 flip each way |
+| the same on table 10 | 955000–955007 | 16 | 10 / 6 both; all 16 the same winner on the same turn |
+| strength suite | | 1847 positions | 1578 on the branch against develop's 1577 (the new window), the pin 604, no new miss |
+
+The games cannot tell it from noise: the window is rare. It is kept because it removes a clearly wrong decision with no regression in the suite or the games.

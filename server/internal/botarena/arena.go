@@ -2710,6 +2710,14 @@ const VariantNoLandFacts = "nolandfacts"
 // NoLandFactsContestant is an arena name only.
 const NoLandFactsContestant = string(tiers.Heuristic) + "-" + VariantNoLandFacts
 
+// VariantShockAnySpell pays a shockland's life for a hand spell with no
+// legal target, as before #7378 (Config.ShockSpellNeedsTarget false),
+// seated as `heuristic-shockanyspell`.
+const VariantShockAnySpell = "shockanyspell"
+
+// ShockAnySpellContestant is an arena name only.
+const ShockAnySpellContestant = string(tiers.Heuristic) + "-" + VariantShockAnySpell
+
 // VariantNoCommanderEngine is today's heuristic pricing the commander
 // in the two-turn rock comparison like any other card, as before
 // #6655 (Config.PlanCommanderEngine 0), seated as
@@ -4737,6 +4745,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandOneTurn}, nil
 	case NoLandFactsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandFacts}, nil
+	case ShockAnySpellContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockAnySpell}, nil
 	case NoCommanderEngineContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderEngine}, nil
 	case NoCountedDrawsLastContestant:
@@ -5496,6 +5506,8 @@ func knownVariant(v string) bool {
 	case VariantLandOneTurn:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
+		return true
+	case VariantShockAnySpell:
 		return true
 	case VariantNoCommanderEngine, VariantNoCountedDrawsLast, VariantNoLandSpendRocks:
 		return true
@@ -7197,6 +7209,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BattleLandEntry = false
 		h.LandSpellNeedsTarget = false
+		opt.Heuristic = &h
+	case VariantShockAnySpell:
+		h := heuristic.DefaultConfig()
+		h.ShockSpellNeedsTarget = false
 		opt.Heuristic = &h
 	case VariantNoCommanderEngine:
 		h := heuristic.DefaultConfig()

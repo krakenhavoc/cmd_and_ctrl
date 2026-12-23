@@ -137,6 +137,12 @@ type Config struct {
 	// is held up for a spell to come. Off (with BattleLandEntry) is
 	// the arena's `heuristic-nolandfacts`.
 	LandSpellNeedsTarget bool
+	// ShockSpellNeedsTarget leaves the same spells out of a shockland's
+	// "pay 2 life so it enters untapped?" (#7378): a Path to Exile with
+	// no creature on the table does not make the untapped mana worth 2
+	// life, so Hallowed Fountain enters tapped. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-shockanyspell`.
+	ShockSpellNeedsTarget bool
 
 	Weights Weights
 
@@ -4400,7 +4406,9 @@ func DefaultConfig() Config {
 		BattleLandEntry: true,
 		// #6625: a spell with no target buys the land drop nothing.
 		LandSpellNeedsTarget: true,
-		Weights:              DefaultWeights(),
+		// #7378: no shockland life for a spell with no target.
+		ShockSpellNeedsTarget: true,
+		Weights:               DefaultWeights(),
 
 		PassThreshold:    0.25,
 		InstantThreshold: 1.50,
@@ -5516,6 +5524,7 @@ func BaselineConfig() Config {
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
+	c.ShockSpellNeedsTarget = false
 	c.PriceHandFlashback = false
 	c.PriceHandRecastDiscard = false
 	c.ExileReadsDredge = false

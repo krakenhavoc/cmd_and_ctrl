@@ -9464,6 +9464,16 @@ the table, and the Bog cost turn 3's mana. A counterspell's
 (`target_mode: stack_spell`) empty stack is not read that way: it is
 held up for a spell to come, and a clause counted by X is not read.
 
+A shockland's life goes by the same read (#7378,
+`Config.ShockSpellNeedsTarget`, on; off in `BaselineConfig` and the
+arena's `heuristic-shockanyspell`). The entry prompt's "pay 2 life so
+it enters untapped?" asks whether the untapped mana casts something
+this turn (`untappedManaBuysSomething`). It now leaves out a hand card
+`handCardHasNoTarget` leaves out of the land drop. On group-hug's turn
+1 (`judged-235f1f8a-115-s0`, judged36's seed 951000) Hallowed Fountain
+was paid for with Path to Exile and no creature on the table. The
+mana went unused and the 2 life bought nothing.
+
 A tapped land weighed over two turns (#6765, `Config.LandDropTwoTurns`,
 `land_two_turns.go`, on; off in `BaselineConfig` and the arena's
 `heuristic-landoneturn`). A tapped land in hand costs one mana on

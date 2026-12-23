@@ -125,7 +125,7 @@ func (p *Policy) entryPayLifeValue(st *state, m legal.Move, apply *bool) (float6
 	if life-m.Cost.Life < p.cfg.LifeFloor {
 		return suicideValue, "pay life: would pay its last life"
 	}
-	if !st.untappedManaBuysSomething() {
+	if !st.untappedManaBuysFor(p.cfg.ShockSpellNeedsTarget) {
 		return -st.w.LifeCostValue(life, m.Cost.Life), "pay life: the mana would go unused, enter tapped"
 	}
 	gain := st.w.ManaSource - st.w.TappedManaSource + p.cfg.SpellPerMana
@@ -142,6 +142,13 @@ func (p *Policy) entryPayLifeValue(st *state, m legal.Move, apply *bool) (float6
 // untaps in the bot's next untap step, so only what it can cast before
 // then counts: instants and flash.
 func (st *state) untappedManaBuysSomething() bool {
+	return st.untappedManaBuysFor(false)
+}
+
+// untappedManaBuysFor is untappedManaBuysSomething; with needTarget a
+// hand card whose spell has no legal target now (handCardHasNoTarget,
+// #7378) buys nothing.
+func (st *state) untappedManaBuysFor(needTarget bool) bool {
 	if st.seat == nil {
 		return false
 	}
@@ -149,7 +156,7 @@ func (st *state) untappedManaBuysSomething() bool {
 	ownMain := st.myTurn && st.step != "end" && st.step != "cleanup"
 	var spend int
 	consider := func(c *protocol.CardView, tax int) {
-		if isLand(c) {
+		if isLand(c) || needTarget && handCardHasNoTarget(c) {
 			return
 		}
 		if !ownMain && !isType(c, "instant") && !hasKeyword(c, "flash") {
