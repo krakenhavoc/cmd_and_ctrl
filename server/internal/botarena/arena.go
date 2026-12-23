@@ -2977,6 +2977,14 @@ const VariantNinjaHoldOpen = "ninjaholdopen"
 // NinjaHoldOpenContestant is an arena name only.
 const NinjaHoldOpenContestant = string(tiers.Heuristic) + "-" + VariantNinjaHoldOpen
 
+// VariantRaceKeepsExtras keeps every creature outside a committed race's
+// swing home, as before #3615 judged40's Config.RaceSendsFreeExtras,
+// seated as `heuristic-racekeepsextras`.
+const VariantRaceKeepsExtras = "racekeepsextras"
+
+// RaceKeepsExtrasContestant is an arena name only.
+const RaceKeepsExtrasContestant = string(tiers.Heuristic) + "-" + VariantRaceKeepsExtras
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4963,6 +4971,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NinjaHoldOpenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
+	case RaceKeepsExtrasContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceKeepsExtras}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5917,7 +5927,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
-	case VariantNinjaHoldOpen:
+	case VariantNinjaHoldOpen, VariantRaceKeepsExtras:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
@@ -8331,6 +8341,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNinjaHoldOpen:
 		h := heuristic.DefaultConfig()
 		h.HoldNinjasPastBlockers = false
+		opt.Heuristic = &h
+	case VariantRaceKeepsExtras:
+		h := heuristic.DefaultConfig()
+		h.RaceSendsFreeExtras = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

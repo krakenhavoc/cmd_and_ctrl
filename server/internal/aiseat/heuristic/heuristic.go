@@ -4542,6 +4542,14 @@ type Config struct {
 	// `heuristic-ninjaholdopen`) only an unblockable attacker holds the
 	// Ninja.
 	HoldNinjasPastBlockers bool
+	// RaceSendsFreeExtras lets a committed race or attrition plan, once
+	// its swing is declared, still send an attacker that can't block or
+	// has vigilance when no creature at the defending seat can block it
+	// (race_free_extra.go, #3615 judged40): it is no part of the reserve
+	// the crack-back check counted on. Off (the baseline and the arena's
+	// `heuristic-racekeepsextras`) every creature outside the swing stays
+	// home.
+	RaceSendsFreeExtras bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5684,6 +5692,8 @@ func DefaultConfig() Config {
 		EquipKeepsFreshHaste: true,
 		// #7352: a Ninja waits for an attacker no blocker can profit from.
 		HoldNinjasPastBlockers: true,
+		// judged40: a race still sends a free attacker that is no reserve.
+		RaceSendsFreeExtras: true,
 	}
 }
 
@@ -6358,6 +6368,7 @@ func BaselineConfig() Config {
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
+	c.RaceSendsFreeExtras = false
 	return c
 }
 
