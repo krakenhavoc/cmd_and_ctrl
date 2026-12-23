@@ -40,8 +40,9 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Draw two cards, then put a card from your hand on the bottom of your library.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Draw two cards, then put a card from your hand on the bottom of your library.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Draws: 2},
 				// The card goes to the bottom after a prompt the draws ask (a dredge offer; CR 608.2c, #4155).
 				Effect: effects.Do(
 					effects.DrawCards{N: 2},

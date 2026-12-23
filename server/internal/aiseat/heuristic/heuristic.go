@@ -1351,7 +1351,8 @@ type Config struct {
 	ReadComputedMana bool
 	// LandGiveUpColors (#7258, land_give_up.go) prices a land the bot
 	// gives up (a sacrifice for a payoff such as Yuma's draw, an
-	// Annihilator or karoo pick among its own permanents) by the colours
+	// Annihilator or karoo pick among its own permanents, and since #7496
+	// an effect's sacrifice_choice such as Custody Battle's) by the colours
 	// it makes as well: the last source of a colour the hand or
 	// commander needs is kept, a redundant basic goes. Off (the baseline
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
@@ -1952,7 +1953,7 @@ type Config struct {
 	// for, Wizard Class 3 by its draw steps, a gated anthem by the
 	// creatures it reaches, a graveyard return by the best card there. On
 	// in DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-noclassboard`.
+	// `heuristic-without:PriceClassLevelBoard`.
 	PriceClassLevelBoard bool
 	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
 	// declare what it buys from being taken last as SinkManaLast takes
@@ -2660,7 +2661,7 @@ type Config struct {
 	// drain out every opponent left, counting the creature tokens those
 	// deaths make and the counters they add (Elenda, the Dusk Rose:
 	// drain_win.go, #6610). On in DefaultConfig; off in BaselineConfig
-	// and the arena's `heuristic-nodrainwin`.
+	// and the arena's `heuristic-without:DrainWinsNow`.
 	DrainWinsNow bool
 	// DrainCountsSacrificeGain makes the drain kill count what each
 	// opponent gains back for each sacrifice (an opponent_sacrifice row's
@@ -3105,6 +3106,12 @@ type Config struct {
 	// and dies (copy_pick.go, #7286). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-copyzerobody`.
 	CopyPickSeesToughness bool
+	// CastNeedsLandTypes declines a cast whose purpose declares
+	// `needs_land_types` while the bot controls no land with one of them,
+	// since the spell then does nothing (cast_land_types.go, #7442). Off
+	// (the baseline and the arena's `heuristic-landlesscasts`) March from
+	// Velis Vel was cast with two Islands and a Forest.
+	CastNeedsLandTypes bool
 	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
 	// move crack a Treasure when the move is a cast that makes at least
 	// that much mana every turn after: a mana rock (Arcane Signet,
@@ -3840,6 +3847,14 @@ type Config struct {
 	// extort spends mana the plan does not budget), so it ships off and
 	// the arena's `heuristic-triggermana` turns it on (docs/bot-testing.md).
 	PlanTriggerMana bool
+	// PlanLandRefunds counts the lands a spell untaps as it resolves
+	// ("untap up to three lands", Frantic Search's refunds_lands) as mana
+	// back for the plan's members after it, limited by the lands that are
+	// tapped by then and what they make, and pays such a spell with lands
+	// rather than rocks where they can (plan_land_refunds.go, #6767). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolandrefunds`.
+	PlanLandRefunds bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -4459,7 +4474,7 @@ type Config struct {
 	// opponent who could kill it: in the needed-at-home price, and in the
 	// race and the attrition exchanges when the swing is what opens it
 	// (crack_answered.go, #6791). On in DefaultConfig; off in
-	// BaselineConfig and the arena's `heuristic-nocrackanswered`.
+	// BaselineConfig and the arena's `heuristic-without:CrackBackAnswered`.
 	CrackBackAnswered bool
 	// BlockNextAttack prices the damage a block of spare creature tokens
 	// saves at the desperate rate when the life this combat leaves is no
@@ -4587,7 +4602,7 @@ type Config struct {
 	// before regular damage (#7477, block_early_growth.go): Yahenni,
 	// Undying Partisan grows when the Saproling chumping a first striker
 	// dies. On in DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-blocknoearlygrowth`.
+	// `heuristic-without:BlockEarlyGrowth`.
 	BlockEarlyGrowth bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
@@ -4773,8 +4788,16 @@ type Config struct {
 	// there: kept when that beats a random card of the library, shuffled
 	// away when it is worse (ordered_top_shuffle.go, #7410). Off, the offer
 	// is always taken and the order is lost. On in DefaultConfig; off in
-	// BaselineConfig and the arena's `heuristic-ordershuffled`.
+	// BaselineConfig and the arena's `heuristic-without:KeepOrderedTop`.
 	KeepOrderedTop bool
+	// PriceLookAtTop prices a look_at_top prompt ("look at the top N
+	// cards of your library, then put them back in any order": Ponder,
+	// Index, Sensei's Divining Top, Spy Network) by the card each answer
+	// leaves on top, a tenth of its drawValue (look_at_top.go, #3615
+	// data52): no branch read the kind, so "leave the order alone" always
+	// won. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-lookattopflat`.
+	PriceLookAtTop bool
 	// CounterPickReadsSummary reads #7098's undeclared +1/+1 counter pick
 	// from a trigger summary that names the counter without "put"
 	// (Heliod, Sun-Crowned's "— a +1/+1 counter on target creature or
@@ -5023,6 +5046,38 @@ type Config struct {
 	// action keeps its flat SpecialActionValue, and Watcher of Hours was
 	// suspended on turn 2 over Arcane Signet with two lands.
 	SpecialYieldsToRamp bool
+	// PriceClashKeep prices the bot's own clash question, "where do you
+	// put it?", as a scry of the revealed card (clash_value.go, data51):
+	// the bottom is ScryKeep less the card's drawValue. Off, the arena's
+	// `heuristic-clashtop`, every answer is unrecognised and the card is
+	// always left on top. On in DefaultConfig; off in BaselineConfig.
+	PriceClashKeep bool
+	// DestroyRestKeepsBest prices the bot's own "choose up to one
+	// creature; destroy the rest" (Duneblast) by what each answer spares
+	// (destroy_rest.go, data51): its own creature at sacrificeLoss, an
+	// opponent's below nothing. Off, the arena's `heuristic-destroyrestnone`,
+	// every answer is unrecognised and "choose nothing" destroys the bot's
+	// whole board. On in DefaultConfig; off in BaselineConfig.
+	DestroyRestKeepsBest bool
+	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
+	// open deficit) at fundingRockPrice inside a turn-plan set whose
+	// other members spend its mana this turn (plan_rock_funds.go,
+	// #7484). Off (the baseline and the arena's
+	// `heuristic-rockfundsnothing`) its late price counts in the set,
+	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
+	// (+3.95) and the Signet was stranded with one Swamp left.
+	PlanRockFundsSet bool
+	// RaceSendsForcingExtras lets a committed race or attrition plan, once
+	// its swing is declared, also send an attacker at the plan's seat when
+	// the swing's damage plus that attacker's kills the seat unless it
+	// blocks the attacker, and no creature there can kill it in a block
+	// (race_forcing_extra.go, #7413, judged47). The bot's life must stay
+	// above the plan's crack-back plus the biggest opposing creature's
+	// power, the block the attacker no longer makes at home. Off (the
+	// baseline and the arena's `heuristic-racekeepsforcers`) Fire-Field
+	// Ogre (4/2 first strike) stayed home while Seacoast Drake raced a
+	// seat on 2 whose only blocker was Ancient Hydra 5/1.
+	RaceSendsForcingExtras bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5140,6 +5195,8 @@ func DefaultConfig() Config {
 		PlanLandDropsAsRamp: true,
 		PlanFilterLands:     true,
 		PlanRestrictedMana:  true,
+		// #6767: Frantic Search's three lands pay for the next spell.
+		PlanLandRefunds: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -5580,6 +5637,8 @@ func DefaultConfig() Config {
 		ShieldsMakeBlockers: true,
 		// #7286: a copy that enters as a 0/0 adds nothing.
 		CopyPickSeesToughness: true,
+		// #7442: March from Velis Vel needs a land with a nonbasic type.
+		CastNeedsLandTypes: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -6219,6 +6278,8 @@ func DefaultConfig() Config {
 		OpponentTopWorst: true,
 		// #7410: a good order is not shuffled away.
 		KeepOrderedTop: true,
+		// #3615 data52: a look_at_top order puts the best draw on top.
+		PriceLookAtTop: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
 		// #3615 judged31: a counter pick named by its trigger summary.
@@ -6288,6 +6349,14 @@ func DefaultConfig() Config {
 		LowLifePicks: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
+		// data51: a clash's "where do you put it?" is priced as a scry.
+		PriceClashKeep: true,
+		// data51: Duneblast keeps the bot's best creature.
+		DestroyRestKeepsBest: true,
+		// #7484: a late rock whose mana pays this turn's other cast.
+		PlanRockFundsSet: true,
+		// judged47: a race sends an attacker that forces a block it survives.
+		RaceSendsForcingExtras: true,
 	}
 }
 
@@ -6427,6 +6496,8 @@ func BaselineConfig() Config {
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
 	c.Weights.BlockOnlyBody = 0
+	// #6665: every loyalty counter was worth the same.
+	c.Weights.SpareLoyalty = 0
 	// #2400: the race and the attrition horizon sent the smallest swing
 	// that qualifies, and counted the free answer the #2310 way.
 	c.RaceEndsSoonest = false
@@ -6519,6 +6590,7 @@ func BaselineConfig() Config {
 	c.PlanRestrictedMana = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
+	c.PlanLandRefunds = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
@@ -6780,6 +6852,7 @@ func BaselineConfig() Config {
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false
+	c.CastNeedsLandTypes = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
@@ -6992,6 +7065,7 @@ func BaselineConfig() Config {
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
 	c.KeepOrderedTop = false
+	c.PriceLookAtTop = false
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
@@ -7024,6 +7098,10 @@ func BaselineConfig() Config {
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
 	c.SpecialYieldsToRamp = false
+	c.PriceClashKeep = false
+	c.DestroyRestKeepsBest = false
+	c.PlanRockFundsSet = false
+	c.RaceSendsForcingExtras = false
 	return c
 }
 

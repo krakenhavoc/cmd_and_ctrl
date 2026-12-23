@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/auth"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
 
@@ -432,6 +434,40 @@ func TestReplayFilterHandlesOversizedSnapshotLines(t *testing.T) {
 	for i, p := range payloads {
 		if len(p.Game.Seats[aliceSeat].Hand.Cards) == 0 {
 			t.Errorf("line %d: own hand missing from an oversized record", i)
+		}
+	}
+}
+
+// #7511: a finished table's replay is stored compressed, and every viewer
+// downloads the same bytes as before.
+func TestReplayDownloadIsTheSameOnceCompressed(t *testing.T) {
+	f := newReplayFixture(t)
+	f.end(t)
+	tokens := map[string]string{
+		"admin": f.session(t, auth.Principal{Role: auth.RoleAdmin, Name: "root"}),
+		"player": f.session(t, auth.Principal{
+			Role: auth.RolePlayer, GameID: f.gameID, PlayerID: f.alice, Name: "Alice",
+		}),
+	}
+	before := map[string]string{}
+	for who, tok := range tokens {
+		got := doAuthGet(t, f.srv, f.path(), tok)
+		if got.code != http.StatusOK || got.body == "" {
+			t.Fatalf("%s: status %d, %d bytes", who, got.code, len(got.body))
+		}
+		before[who] = got.body
+	}
+	path := f.lobby.RoomOf(f.gameID).ReplayPath()
+	if _, _, err := replayfile.Compress(path, func(swap func() error) error { return swap() }); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("the plain replay is still there: %v", err)
+	}
+	for who, tok := range tokens {
+		got := doAuthGet(t, f.srv, f.path(), tok)
+		if got.code != http.StatusOK || got.body != before[who] {
+			t.Errorf("%s: status %d, %d bytes, want the %d bytes served before", who, got.code, len(got.body), len(before[who]))
 		}
 	}
 }

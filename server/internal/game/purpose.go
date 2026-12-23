@@ -216,6 +216,13 @@ type Purpose struct {
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
 	SizeCounts string
+	// NeedsLandTypes is set on a spell that does nothing unless its
+	// controller controls a land with one of these land types as it
+	// resolves (#7442), space separated as LandEntryUnlessLandTypes is:
+	// every nonbasic type for March from Velis Vel, "Swamp" for Corrupt.
+	// A reader counts its controller's lands. Declared on the card only,
+	// and only when nothing at all is left without such a land.
+	NeedsLandTypes string
 	// TargetsSpell reports that every target clause of the spell picks
 	// something on the stack (#6699): a counterspell, a redirect. A reader
 	// that prices a cast of it now knows there may be nothing to aim it
@@ -301,6 +308,11 @@ type Purpose struct {
 	// it fetches still enters tapped, which the reader cannot know
 	// before the search.
 	LandsUntapped int
+	// RefundsLands is the N of "untap up to N lands", the free-spell
+	// cycle's clause (#6767): Frantic Search 3, Snap 2, or a permanent's
+	// enters trigger, Peregrine Drake 5. The turn plan counts the lands'
+	// mana back once it resolves; nothing prices it.
+	RefundsLands int
 	// LandsFromHand says those Lands are put from its controller's own
 	// hand ("you may put a land card from your hand onto the
 	// battlefield", #7081): Growth Spiral. It is worth nothing to a hand
@@ -2091,6 +2103,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
+		RefundsLands:        p.RefundsLands + o.RefundsLands,
 		SelfMills:           p.SelfMills + o.SelfMills,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.
@@ -2183,6 +2196,11 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.PickedRemoval = o.PickedRemoval
 	}
 	out.CreatureEntryCounters = p.CreatureEntryCounters + o.CreatureEntryCounters
+	// #7442: with both halves cast, a land either half needs is enough,
+	// and a half that needs none always does something.
+	if p.NeedsLandTypes != "" && o.NeedsLandTypes != "" {
+		out.NeedsLandTypes = p.NeedsLandTypes + " " + o.NeedsLandTypes
+	}
 	// #4978: the riders. A discover's N is one discover's, so a fused
 	// spell keeps the half that declares one rather than adding them.
 	out.Scry, out.Learn, out.Amass, out.RingTempts = p.Scry+o.Scry, p.Learn+o.Learn, p.Amass+o.Amass, p.RingTempts+o.RingTempts

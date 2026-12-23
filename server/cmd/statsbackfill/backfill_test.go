@@ -16,6 +16,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/db"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/gamestats"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 var gameID = uuid.MustParse("6f1c1a52-1b44-4c55-9a1c-3c5e4f8d2a10")
@@ -210,9 +211,21 @@ func standardReplay(t *testing.T) string {
 }
 
 func TestBackfillEndToEnd(t *testing.T) {
+	t.Run("plain", func(t *testing.T) { testBackfillEndToEnd(t, false) })
+	// #7511: a finished table's replay is stored compressed.
+	t.Run("compressed", func(t *testing.T) { testBackfillEndToEnd(t, true) })
+}
+
+func testBackfillEndToEnd(t *testing.T, compressed bool) {
 	e := newEnv(t)
 	e.addGame(t, gameID, "ended")
 	e.writeReplay(t, gameID, standardReplay(t))
+	if compressed {
+		path := filepath.Join(e.dir, "replays", gameID.String()+".jsonl")
+		if _, _, err := replayfile.Compress(path, func(swap func() error) error { return swap() }); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	// Not backfilled: still active, no replay, and a practice table (no row).
 	active := uuid.New()

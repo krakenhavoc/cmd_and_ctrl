@@ -17,6 +17,11 @@ import "github.com/google/uuid"
 // including ones the auto-tapper never plans: a sacrifice outlet, a
 // Signet, a Spirit Guide in hand. So the prompt is skipped only when the
 // mana that player could possibly have is counted and is short.
+//
+// An energy payment (ADR 0129 §3) is the one non-mana payment read here
+// (#7486): its counters are a number no ability adds mid-payment, so a
+// player holding fewer than it asks for is declined the same way. Every
+// other non-mana payment (a sacrifice, a discard) is still asked.
 
 // autoAnswerCantPay is the rule an unpayable pay-unless is answered with:
 // decline. It is read from the board, not filed under a key, so it is
@@ -42,13 +47,19 @@ func (g *Game) cantPayPromptLocked(c *PendingChoice) bool {
 		return false
 	}
 	f := payUnlessFrameOf(c)
-	if f == nil || f.action != nil || !f.tap.Empty() {
+	if f == nil || !f.tap.Empty() || (f.action != nil && f.action.Kind != PayActionEnergy) {
 		return false
 	}
 	for _, o := range g.PendingChoices {
 		if o != nil && o.Chooser == p.ID && o.Kind != PendingChoicePayUnless && o.Kind != PendingChoiceConfirm {
 			return false
 		}
+	}
+	if f.action != nil {
+		// #7486: energy is an exact count that no mana ability adds, so
+		// a player with fewer counters than the payment provably can't
+		// pay it (CR 107.14, CR 118.3).
+		return !g.energyPaymentPayableLocked(p.ID, f.action)
 	}
 	return g.provablyShortOfManaLocked(p, f.cost)
 }

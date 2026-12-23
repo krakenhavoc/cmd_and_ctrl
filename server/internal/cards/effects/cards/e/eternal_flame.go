@@ -20,7 +20,7 @@ func init() {
 		Name:         "Eternal Flame",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetOpponentOrPlaneswalker(),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, NeedsLandTypes: "Mountain"},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB857TargetAndYou(mountains, func(c *effects.Context) int { return (mountains(c) + 1) / 2 })(ctx.Game, item)
 		},

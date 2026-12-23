@@ -65,9 +65,10 @@ func init() {
 				},
 			},
 			{
-				Label:  "−10: You gain 7 life, draw seven cards, then put up to seven permanent cards from your hand onto the battlefield.",
-				Cost:   effects.LoyaltyCost(-10),
-				Effect: uginMinusTen,
+				Label:   "−10: You gain 7 life, draw seven cards, then put up to seven permanent cards from your hand onto the battlefield.",
+				Cost:    effects.LoyaltyCost(-10),
+				Purpose: game.Purpose{Draws: 7, LifeGain: 7},
+				Effect:  uginMinusTen,
 			},
 		},
 	})

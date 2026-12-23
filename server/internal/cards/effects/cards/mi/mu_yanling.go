@@ -31,9 +31,10 @@ func init() {
 				Effect:  effects.TargetCantBeBlockedThisTurn("Mu Yanling"),
 			},
 			{
-				Label:  "−3: Draw two cards.",
-				Cost:   effects.LoyaltyCost(-3),
-				Effect: effects.Do(effects.DrawCards{N: 2}),
+				Label:   "−3: Draw two cards.",
+				Cost:    effects.LoyaltyCost(-3),
+				Purpose: game.Purpose{Draws: 2},
+				Effect:  effects.Do(effects.DrawCards{N: 2}),
 			},
 			{
 				Label:   "−10: Tap all creatures your opponents control. You take an extra turn after this one.",

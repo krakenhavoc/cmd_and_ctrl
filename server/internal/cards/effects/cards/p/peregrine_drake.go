@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "0bd67481-6bd9-48d6-92bd-8933b5ea1eae",
 		Name:            "Peregrine Drake",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{RefundsLands: 5},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Peregrine Drake — untap up to five lands", effects.Do(effects.UntapUpToLands{

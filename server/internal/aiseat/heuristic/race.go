@@ -1033,7 +1033,12 @@ func (p *Policy) raceAttack(st *state, moves []legal.Move, plan *racePlan) (aise
 	if best < 0 {
 		// #3615 judged40: an attacker outside the swing that is no
 		// reserve and that nothing blocks (race_free_extra.go).
-		return p.raceFreeExtra(st, moves, plan)
+		if d, ok := p.raceFreeExtra(st, moves, plan); ok {
+			return d, true
+		}
+		// judged47: an attacker that forces a block it survives at the
+		// race's seat (race_forcing_extra.go).
+		return p.raceForcingExtra(st, moves, plan)
 	}
 	reason := plan.reason
 	if reason == "" {

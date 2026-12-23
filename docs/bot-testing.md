@@ -15315,8 +15315,8 @@ the Mountain goes on top and the window passes; no other position changes: 1806 
 develop's 1804 (1725 and 1723 of 2051 on roll-up 44).
 `TestPortentLeavesTheOpponentsWeakestCardOnTop` pins the window with the
 switch on and off, and `TestOpponentTopCostReadsTheOwnersLands` pins the
-land reading. The "have that player shuffle their library?" that follows is
-[the next section](#the-shuffle-after-an-order-7410).
+land reading. The shuffle that follows is measured in
+[bot-measurements/7410-shuffle-after-an-order.md](bot-measurements/7410-shuffle-after-an-order.md).
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
@@ -15327,33 +15327,6 @@ land reading. The "have that player shuffle their library?" that follows is
 Portent is in one precon (dsc-jump-scare), so the games cannot tell the
 fix from noise. It is kept because it removes a clearly wrong pick with no
 regression in games or the suite.
-
-### The shuffle after an order (#7410)
-
-`Config.KeepOrderedTop` (`ordered_top_shuffle.go`) is the other half: the
-"may shuffle" after Portent, Natural Selection, Ponder, Omen and Pondering
-Mage now carries `accept_shuffles_ordered_top`, and the bot shuffles only
-when a random card of that library beats the order it set (see
-[bot.md](bot.md)). Off, as the arena's `heuristic-ordershuffled`, it always
-shuffles. `TestPortentKeepsTheWeakCardItLeftOnTop` plays
-`judged-5fa5fa11-1449-s2` on to the shuffle question with the switch on and
-off; `TestPonderKeepsAGoodTopAndShufflesThreePoorCards` pins its own
-library both ways, and `TestHeuristicKeepsAGoodOrderOnTheRealCards` plays
-all five cards through the engine. The strength suite can't hold the
-window: a position is one decision, and the bot remembers the order from
-the decision before. The suite is unchanged, 2052 of 2502 on and off.
-
-| measurement | seeds | games | result |
-|---|---|---:|---|
-| head to head against `heuristic-ordershuffled`: lcc-veloci-ramp-tor, dsc-jump-scare, blc-peace-offering, simic-ramp | 7410000–7410007 | 16 | 8 / 8, 50.0% (28.0–72.0); pairs 0 / 0 / 8 split |
-| the same: azorius-counters, m3c-creative-energy, otc-quick-draw, gruul-counters | 7410100–7410107 | 16 | 8 / 8, 50.0% (28.0–72.0); pairs 0 / 0 / 8 split |
-| all-heuristic with decision logs: azorius-counters, m3c-creative-energy, otc-quick-draw, dsc-jump-scare | 7410200–7410209 | 10 | the question came up 14 times: 5 of 5 Portent orders kept, 2 of 9 Ponder orders kept |
-
-The games can't tell the switch from noise: every pair split. It is kept
-because it removes a clearly wrong answer, Portent's order shuffled away.
-Ponder keeps few orders here because its `look_at_top` prompt was still
-unpriced (#7494): the bot left a Mountain on top of Angrath's Marauders,
-then shuffled both away. The shuffle is right for the top it was given.
 
 ## Judged positions, judged40 (#3615, S75)
 
@@ -16139,55 +16112,6 @@ rather have kept them.
 | against the pin, with #7204's switch too: esper-control, simic-ramp, mono-black-aristocrats, izzet-spellslinger; the first table | 1530000–1530003 | 16 | 9 / 7, 56.2% (33.2–76.9), Elo +44; pairs 2 / 1 / 5 split |
 | the same deals on develop `377680745` | 1530000–1530003 | 16 | 9 / 7, Elo +44: the same winner in all 16 |
 
-### Class levels counted from the board (#7080)
-
-`Config.PriceClassLevelBoard` (`class_level_board.go`; see [bot.md](bot.md))
-prices the levels whose worth is counted from the bot's board, hand and
-graveyard, Alchemist's Talent's level 3 first. `heuristic-noclassboard`
-turns it off. `TestAlchemistsLevelThreeCountsTreasurePaidSpells` (five lands,
-two doubled Treasures, a seven-drop: 6.30, against the flat 0.50) fails with
-the switch off, as does each case of `TestClassLevelsCountedFromTheBoard`.
-The strength suite does not change.
-
-Twenty-four logged games of one policy in all four chairs, before and after,
-eight on each table: A is blc-family-matters, blc-animated-army,
-blc-peace-offering, blc-squirreled-away (seeds 7081000–7081007); B is
-otc-most-wanted, blc-family-matters, blc-animated-army, selesnya-tokens
-(7081100–7081107); C is otc-most-wanted, jund-landfall, selesnya-tokens,
-blc-peace-offering (7081200–7081207). Windows offering the level, and the
-times it was taken:
-
-| level | switch off | switch on |
-|---|---:|---:|
-| Alchemist's Talent 2 | 25, taken 2 | 25, taken 2 (one at 1.50) |
-| Alchemist's Talent 3 | 10, taken 2 | 10, taken 2, both at the flat 0.50 |
-| Caretaker's Talent 2 | 25, taken 2 | 11, taken 2, one and two turns sooner |
-| Caretaker's Talent 3 | 15, taken 0 | 3, taken 2, at 5.80 and 8.70 |
-| Wizard Class 3 | 6, taken 0 | 3, taken 1, at 2.90 |
-| Druid Class 2 | 20, taken 4 | 26, taken 4, at 0.50, 0.50, 2.75 and 24.20 |
-
-The 24.20 is right: the extra land doubles the counters on a Mossborn Hydra
-at 16/16. The winner was the same in 22 of the 24 games; the other two were
-on table C.
-
-**Alchemist's Talent's level 3 was never priced above the flat 0.50 in a real
-game.** Eight more games with the switch on (otc-most-wanted twice,
-blc-animated-army, blc-family-matters, seeds 7081300–7081307) offered it in 9
-windows and took it twice, again at 0.50: the bot held at most two Treasures,
-and its lands could cast what was in hand or the level itself would have
-cracked them. So the price is pinned by its test and not by play.
-
-| measurement | seeds | games | result |
-|---|---|---:|---|
-| head to head against `heuristic-noclassboard`, table A | 7082000–7082005, 7082008–7082013 | 24 | 12 / 12, pairs 0 / 0 / 12 split |
-| table B | 7082100–7082105, 7082108–7082113 | 24 | 12 / 12, pairs 0 / 0 / 12 split |
-| table C | 7082200–7082205, 7082208–7082213 | 24 | 13 / 11, pairs 1 / 0 / 11 split |
-| against `heuristic-baseline` (the config before S66), tables A and B | 7083000–7083003 | 16 | 11 / 5 with the switch on and off |
-| against the pin (`heuristic-pinned`), tables A and B | 7083000–7083003 | 16 | 10 / 6, 62.5% (38.6–81.5), Elo +89, pairs 3 / 1 / 4 split, with the switch on and off |
-
-In all 72 head to head games: 37 / 35, 51.4%, pairs 1 / 0 / 35 split. That is
-no measured change in strength; the levels come too rarely to show one.
-
 ## Heads-up, a taxed attack is weighed against the spend (#7210, S75)
 
 **`Config.HoldTaxedSwingMana`** (`taxed_swing_hold.go`;
@@ -16600,40 +16524,6 @@ The suite is 1982 of 2404 both ways (judged 1608 of 2030, pin 732), no new miss.
 The games cannot tell the change from noise; it is kept because it removes
 a clearly wrong kill credit with no regression.
 
-### A chump's death grows the attacker before regular damage (#7477)
-
-`Config.BlockEarlyGrowth` (`block_early_growth.go`; off =
-`heuristic-blocknoearlygrowth`) is the other half of the same window. The
-Saproling chumping Edgar Markov (first strike) dies in the first combat
-damage step, and Yahenni's "whenever a creature an opponent controls dies"
-counter resolves before the second (CR 510.4, 510.3a), so Badger's and
-Bello's 6 damage met a 7/7. The row now declares `fires:
-opponent_creature_dies` with `source_counters` 1, as do six other cards
-with the same trigger (ADR 0241), and a block is priced against each
-attacker without first strike with the counters that the declared blocks'
-first-step deaths put on it.
-
-`TestNoGangBlockOnAnAttackerFirstStrikeDeathsGrow` and
-`TestTeamCountersGrowTheBlockedAttacker` fail with the switch off.
-`TestGoodGangBlocksAreStillMade` (no first striker, no growth row, an
-attacker that can't have counters, a pair that kills it grown too) and
-`TestAFirstStrikeGangBeatsTheGrowth` are the guards.
-
-Develop `30d304d08` (after roll-up 54) plus both halves, decks from the
-`all-cards` dump, lockstep, `--block-grace 0`. Both sides carry the
-declarations; only the switch differs:
-
-| measurement | seeds | games | result |
-|---|---|---:|---|
-| the audit's game, all four seats on, then all four off (turn budget 40) | 7550107 | 1 each | the window comes up again, the same up to it. On: Badger alone blocks Yahenni (+22.13). Off: Badger (+18.21), then Bello joins (+1.20) |
-| all four seats on, then all four off, on the two tables with mardu-vampires above, rotated | 7477100–7477115 on each | 32 each | every game the same move for move: the switch changed no decision |
-| head to head, both seatings, the same tables | 7477100–7477115 on each | 64 | 32 / 32; pairs 0 / 0 / 32 split |
-| `boteval strength` against the pin, curated, switch on, then off | 7477200–7477207 | 48 | 26 / 48 both ways, 54.2% (40.3–67.4), Elo +29; every game the same winner on the same turn |
-
-The suite is 2052 of 2502 both ways (pin 750), no new miss. The window is
-rare and the games show no strength gain; the switch is kept because it
-removes a clearly wrong block and changed nothing else in these games.
-
 ## Opening hands, bot28 (#3615, S75)
 
 bot28 audited the heuristic's mulligans and London bottom picks on
@@ -16817,110 +16707,274 @@ games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
 
-## A lone blocker their board can answer (#6791, S75)
 
-`Config.CrackBackAnswered` (`crack_answered.go`; see [bot.md](bot.md)).
-judged36's `judged-88a151a3-1431-s2` (seed 950604): at 16 commander damage
-from an 8/8 flying Atraxa, the attrition plan sent Drana for 3 and left
-Marshland Bloodcaster as the one flier home. The crack-back did count
-commander damage (#7055). It read 7 against 20 life because the
-Bloodcaster can block Atraxa. What it missed is Teferi, Master of Time on
-2 loyalty beside her: he reaches 3 on the turns in between and phases the
-Bloodcaster out. With the switch the swing's cost counts that opponent as
-a killer (needed at home −2.95), and the bot passes, which the judge
-accepts. `crack_answered_test.go` holds ten boards (the loyalty Teferi can
-and cannot reach, damage that does and does not kill, mana the opponent
-does not have, another seat's walker), and
-`TestDranaStaysHomeWhenTeferiAnswersTheOtherFlier` pins the window with
-the switch on and off.
+## A cast that needs a land of a type (#7442)
 
-Lockstep, both seatings of every deal, rotation, turn budget 60, on
-develop `30d304d08` plus the change:
+`Config.CastNeedsLandTypes` (`cast_land_types.go`): a cast whose purpose
+declares `needs_land_types` is declined while the bot controls no land with
+one of them. In data49's seed 7490216 B, turn 4, March from Velis Vel was
+cast with two Islands and a Forest. `cast_land_types_test.go` holds that
+board, which fails with the switch off, and the boards where the cast keeps
+its price: Urza's lands, one Desert, a Gate that is also an Island.
+`heuristic-landlesscasts` seats the switch off. No games were run for it.
 
-| measurement | seeds | games | result |
-|---|---|---:|---|
-| head to head against `heuristic-nocrackanswered`: gruul-counters, atraxa-superfriends (Teferi), otc-most-wanted, m3c-tricky-terrain (the window's decks) | 6791000–6791015 | 32 | 16 / 16, 50.0%, Elo +0; pairs 0 / 0 / 16 split |
-| the same: esper-control (Teferi), atraxa-superfriends, mono-black-aristocrats, otc-most-wanted | 6791100–6791115 | 32 | 16 / 16, 50.0%, Elo +0; pairs 0 / 0 / 16 split |
-| `boteval strength --seeds 8` against the pin, switch on and off | 6791200–6791207 | 48 | 30 / 18 both, 62.5% (48.4–74.8), Elo +89, pairs 8 / 2 / 14; all 48 games the same winner on the same turn |
-| strength suite, switch on and off | | 2502 positions | 2053 against 2052 (pin 750); the window is the only position that changes |
+## Lands a spell untaps (#6767, `Config.PlanLandRefunds`)
 
-The games cannot tell it from noise: the head to heads are exact mirrors,
-so the case is rare. It is kept because it removes a clearly wrong attack
-with no regression in the games or the suite.
+One window of the issue, `judged-baaf2a72-962-s3`: four mana, Frantic
+Search and Talrand in hand, and the bot cast Reality Shift. The turn plan
+now counts the lands a spell untaps as mana back, and the bot casts
+Frantic Search first. The plan's second member is Reality Shift, which
+the scorer prices above Talrand, but it is also the cheapest card in that
+hand to discard (2.00, then Tower Winder 2.43, Talrand 3.50), so what the
+bot casts next turns on the two cards it draws.
 
-**The Kokusho window (`judged-1023ce24-1342-s0`) stays a known miss.**
-#6791's comments say it needs Ouroboroid's team counters declared and the
-crack-back to read them with Doubling Season. Replayed with those 18
-counters put on heuristic1's three creatures by hand (27, 27 and 21
-power), the bot still sends Kokusho, at +3.01. Three blockers are left for
-those three attackers, so no opponent alone kills it with or without
-Kokusho. The price of the seat stays the same (needed at home −0.24), and
-even one more certain killer would cost only 8 / 3 = 2.67. So that seam
-would not fix this window.
+**Frozen view refreshed.** That one position's Frantic Search gained
+`"refunds_lands": 3`, additive, checked by stripping it and comparing
+bytes. The other positions that hold such a card were left as they were,
+so they still score a view without the field. With the field set in
+memory on the 127 that hold one in a hand, on the battlefield or on the
+stack, switch on against off:
 
-## A drain that wins the game (#6610, S75)
+| Position | Changes to | Outcome |
+|---|---|---|
+| `judged-baaf2a72-962-s3` | Frantic Search first | miss to pass |
+| `judged-29aa56f7-757-s1` | Frantic Search ahead of Wurmcoil Engine | miss either way |
 
-`Config.DrainWinsNow` (`drain_win.go`, see
-[bot.md](bot.md#death-drains-6610-6595-s75)): whenever the bot has
-priority, it sacrifices to a free outlet when the deaths drain out every
-opponent left, counting the creature tokens those deaths make and the
-counters they add. Off is the arena's `heuristic-nodrainwin`. Two of
-#6610's aristocrats windows pass and leave `known-misses.txt`:
+**A paid sweep goes first.** Before that rule the comparison also turned
+`judged-2d9fb3ec-1804-s0` from a pass to a miss: Frantic Search went ahead
+of the overloaded Mizzium Mortars that nine lands already paid for. The
+Mortars is among that hand's cheapest cards to keep (2.00, above only
+Strike It Rich 1.00 and the Island 0.30), so the Search would likely have
+discarded the sweep the plan was built on.
+`TestFranticSearchStaysBehindAPaidSweep` sets the field in memory. The
+wider rule, never ahead of any paid member cheap enough to be discarded,
+would undo `judged-baaf2a72-962-s3`, where Reality Shift is one.
 
-- `judged-1fead797-1582-s2`, on the last opponent's turn at 23 life:
-  Spawning Pit, Teysa Karlov, Blood Artist, Elenda and four Spirits.
-- `judged-60d3ebac-2032-s3`, with the bot's own drain on the stack.
+**Arena.** 20 lockstep games on `simic-ramp` (one Frantic Search, one
+Peregrine Drake), two seats against two `heuristic-nolandrefunds`, seed
+6767, rotated, before the sweep rule: 10 wins each. That is too few to say anything about
+strength. The decision logs, some cut short at their size cap, show 17
+casts of Frantic Search with the switch and 4 without, and 11 of
+Peregrine Drake against 5.
 
-Both frozen views carry the declarations a live view of the same board
-sends (additive, as the `help-opp` re-capture was): Elenda's
-`source_counters` and `source_power` rows, and `death_payoff_others_only`
-on Elas il-Kor's and Pitiless Plunderer's rows. Without them the first is
-not a win, since nothing says what Elenda's death makes.
-`TestElendaDrainWin` fails with the switch off.
+### Loyalty a planeswalker cannot use (#6665)
 
-`TestADrainWinTheBotStartsIsOneTheEngineFinishes` plays the count against
-the real cards and the real engine at each life total from 20 to 44. The
-board drains 36: at 20 to 36 the bot starts and wins on the spot, and at
-37, one short, and above it sacrifices nothing. Its first run caught the
-count reading only the moves on offer, which are capped: at 27 the bot
-spent Elenda, saw 12 moves for its Vampires and stopped, with the
-opponent on 21. The count now reads the outlet's `sacrifice_options`.
-`TestNoDrainWinOneDrainShort` is the same near miss on a built board, and
-`TestADrainWinUnderRestInPeaceCostsOneCreature` the board whose deaths
-drain nothing.
-
-Two tables: mono-blue-artifacts, izzet-spellslinger, orzhov-aristocrats,
-gruul-counters; and mono-red-aggro, simic-ramp, mardu-vampires,
-mono-black-aristocrats. Both seatings.
+`Weights.SpareLoyalty` (`spare_loyalty.go`): a loyalty counter past the
+planeswalker's dearest fixed minus and one more, and past its starting
+loyalty, is worth 0.20 instead of `Weights.Loyalty`'s 0.40. Every other
+counter keeps its price, and so does a planeswalker with a −X ability.
+`judged-cb835e6b-1380-s3` (The Aetherspark on 31 loyalty) draws two cards
+with the −5 and leaves `known-misses.txt`; the pin still takes the +1.
+Its frozen view was given the one field a live view now carries, the −5's
+declared draws. `spare_loyalty_test.go` holds the window, a planeswalker
+at or under its dearest minus, and the −X exception.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-nodrainwin` | 6611000–6611011 | 48 | 24 / 24, 50.0% (36.4–63.6), Elo +0; every pair split |
-| against the pin | 6613000–6613003 | 16 | 10 / 6, 62.5% (38.6–81.5), Elo +89; pairs 3 / 1 / 4 split |
-| the same deals with the switch off | 6613000–6613003 | 16 | 10 / 6, Elo +89; pairs 3 / 1 / 4 split |
+| head to head against `heuristic-loyaltyflat` on two tables with atraxa-superfriends (jund-landfall, atraxa-superfriends, group-hug, dimir-ninjas; atraxa-superfriends, selesnya-tokens, blc-family-matters, m3c-tricky-terrain), both seatings, rotated, lockstep | 966500–966519 | 80 | 39 / 36 / 5 stalls, 52.0% of 75 decided (40.9–62.9), Elo +14; pairs 2 / 0 / 34 split, 4 with a stall |
+| `boteval strength` on the first of those tables against the pin, `heuristic-loyaltyflat` then today's heuristic | 966700–966707 | 16 | 7 / 16, 43.8% (23.1–66.8) → 7 / 15 decided, 46.7% (24.8–69.9); 15 of 16 games the same result, 13 of them on the same turn; the undecided game ended with no single survivor |
 
-In 12 all-heuristic games of orzhov-aristocrats, mardu-vampires,
-mono-black-aristocrats and gruul-counters (seeds 6610000–6610011,
-lockstep, decision log), the bot started two of these lines, one of them
-through Elenda, and both won on that turn. With the switch off the same
-seat won both games anyway, one of them two turns later, and the other
-ten games were the same. A window that chose such a sacrifice took 1.4 ms
-at the median and 2.4 ms at most, view parsing included; over all windows
-the median was 3.1 µs against 2.95 µs with the switch off, and the 99th
-percentile 7.6 ms against 6.0 ms, on a machine other work was sharing.
+All 5 stalls are Liliana, Dreadhorde General's −9: a seat owes her "one
+permanent of each type" choice and is offered no legal move (#7521). The
+same stall happens at a table of four `heuristic-loyaltyflat` seats (seed
+966512, the first table).
 
-The suite is 2054 of 2502 (develop 2052, pin 750); no other position
-changes. The games cannot tell the switch from noise. It is kept because
-it starts a win the bot could not see, with no regression in the games or
-the suite. The second window is the weaker case: its pass lets the bot's
-own drain resolve, after which the old drain kill could go on.
+The suite is 2050 of 2502 with the switch on and 2049 with it off (pin
+750); no other position changes. The games cannot tell it from noise. It
+is kept because it removes a clearly wrong decision with no regression in
+the games or the suite.
 
-Still open on #6610: `judged-794d8064-1857-s1` needs a declared amount
-for a payoff that sees only tokens (Nadier's Nightblade) and an edict per
-death (Grave Pact) in front of the attack it opens;
-`judged-454512ca-1705-s3` is a sacrifice-cost spell that leaves the
-opponent on 3, not a kill; `judged-1b6d3b51-2405-s2` needs Wrathful
-Raptors' redirect declared and counted for blocked attackers; and
-`judged-c2e81d24-1541-s0` needs the attack to send nothing at a seat that
-Aurelia, the Law Above's five-attacker trigger (declared since the
-position was frozen) kills before blocks.
+### A clash's top or bottom (#7481)
+
+`Config.PriceClashKeep` (`clash_value.go`) answers the bot's own clash
+question as a scry of the revealed card
+([bot.md](bot.md#a-clashs-top-or-bottom-7481-s75)). Off, as the arena's
+`heuristic-clashtop`, every answer is unrecognised and the card stays on
+top: data51's logged replays answered all 12 clash questions "top", Sunken
+Ruins on a ten-land board with seven cards in hand among them (seed
+7543050, turn 14). `TestClashBottomsALandTheBotDoesNotNeed` pins that board
+with the switch on and off, and `TestClashKeepsACardWorthDrawing` keeps a
+card worth drawing on top when the question also reports the other
+clasher's choice.
+
+Only `ta11k-08-wubrg` (tapaudit11's audit deck, built into the measuring
+binary only) holds a clash card, Revive the Fallen, so the tables below
+seat it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-clashtop`, four tables holding `ta11k-08-wubrg`, both seatings, rotated | 7546000 + 100·table, 16 deals | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0; pairs 1 / 1 / 62 |
+| data51's two pin tables holding `ta11k-08-wubrg`, develop then the branch | 7540100, 7540300 (16 deals each) | 64 | 39 / 64 → 40 / 64; 63 games the same winner, one flip toward today's bot (7540304 B) |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | identical: 25 / 48, 52.1% (38.3–65.5), Elo +14; all 48 games the same winner on the same turn |
+
+The suite is 1982 of 2404 on both (pin 732), with no new miss. The card
+is rare, so the games cannot tell the fix from noise; it is kept because
+it removes a clearly wrong answer with no regression.
+
+### Duneblast keeps the bot's best creature (#7485)
+
+`Config.DestroyRestKeepsBest` (`destroy_rest.go`) prices the bot's own
+"choose up to one creature; destroy the rest" by what each answer spares
+(see [bot.md](bot.md)). Off, as the arena's `heuristic-destroyrestnone`,
+every answer is unrecognised and "choose nothing" wins: on data51's seed
+7540203, seating B, turn 14, the caster destroyed its own Ironsoul
+Enforcer, Scuttling Doom Engine and ten other creatures with the rest.
+`TestDuneblastKeepsTheBotsBestCreature` pins that board with the switch on
+(Ironsoul Enforcer or Scuttling Doom Engine kept) and off (nothing kept),
+and `TestDuneblastNeverSparesAnOpponentsCreature` keeps nothing when only
+an opponent's creature and an indestructible one of the bot's own are on
+offer.
+
+Only `ta11k-07-wubrg` (tapaudit11's audit deck, built into the measuring
+binary only) holds Duneblast, so the tables below seat it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-destroyrestnone`, four tables holding `ta11k-07-wubrg`, both seatings, rotated | 7547000 + 100·table, 16 deals | 128 | 62 / 66, 48.4% (40.0–57.0), Elo −11; pairs 0 / 2 / 62 |
+| data51's pin table holding `ta11k-07-wubrg`, develop then the branch | 7540200–7540215 | 32 | identical: 17 / 32, every game the same winner |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | identical: 25 / 48, 52.1% (38.3–65.5), Elo +14; all 48 games the same winner on the same turn |
+
+The two pairs won both ways by the switch-off side (7547203 and 7547213,
+table 2) replay one game at a time, and both first differ at Duneblast:
+the switch keeps the caster's commander, Azlask, the Swelling Scourge
+(+7.9, every other answer lower), where the switch-off side keeps nothing.
+Both picks with the switch are sound, and both games are lost later. The
+suite is 1982 of 2404 on both (pin 732), with no new miss. The card is
+rare, so the games cannot tell the fix from noise; it is kept because it
+removes a clearly wrong answer, a sweep that kills its caster's whole
+board, with no regression.
+
+### A late rock that pays for this turn's other cast goes first (#7484)
+
+`Config.PlanRockFundsSet` (`plan_rock_funds.go`) counts a late mana rock
+(priced below zero, no open deficit) at 0.10 in a turn-plan pair the bot
+can pay for only with the rock first (see [bot.md](bot.md)). Off, as the
+arena's `heuristic-rockfundsnothing`, judged46's `judged-1f906a25-1648-s3`
+(seed 7545100, otc-most-wanted, round 8) cast Vihaan, Goldwaker (+4.15)
+over Arcane Signet then Vihaan (+3.95) with two Swamps, a Mountain and
+Commander's Sphere open, and the Signet was stranded. The lift is held to a
+pair whose other cast adds no mana, is not a declared sweep and is not an
+instant the plan may hold: with longer sets, or a sweep, five judged and
+counted positions (Sai, Treasure Cruise, The Great Henge, Damn, Olivia's
+Wrath) lost their main cast to a rock, and the gated
+`harrow-sacrifices-the-tapped-land` cast Talisman of Curiosity before Harrow.
+`TestRockThatPaysForTheOtherCastGoesFirst` pins the Vihaan board with the
+switch on and off; `TestRockWhoseManaGoesUnspentStaysOut` and
+`TestRockFundsOnlyAPair` are the guards.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-rockfundsnothing`, judged46's T1 (mkc-blame-game, blc-squirreled-away, m3c-tricky-terrain, otc-most-wanted) and T6 (otc-quick-draw, dsc-death-toll, m3c-eldrazi-incursion, mkc-revenant-recon), both seatings, rotated, lockstep, `--block-grace 0` | 7548000–7548015, 7548100–7548115 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11; pairs 3 / 2 / 27 split |
+| `boteval strength --tables precon --seeds 4` against the pin, switch on and off | 7549000–7549003 | 48 | on 25 / 48, 52.1% (38.3–65.5), Elo +14; off 26 / 48, 54.2% (40.3–67.4), Elo +29; 4 games differ, 1 changed winner |
+| strength suite on develop `3fbdfe47d`, switch on and off | | 2502 | 2050 against 2049 (pin 750): `judged-29098c95-687-s2` (Arcane Signet before Sanguinary Priest) passes and leaves `known-misses.txt`; no new miss |
+
+On develop `ce1af8167` with judged46's 25 positions (`feat/bot-r11-judged46-1`)
+added, the suite is 2050 of 2501 and `judged-1f906a25-1648-s3` passes. The games cannot tell the fix
+from noise. It is kept because it removes a clearly wrong decision, a rock
+stranded by the cast it would have paid for, with no regression in the
+games or the suite.
+
+## Judged positions, judged47 (#3615, S75)
+
+judged45's method on develop `ce1af8167` (roll-up 53), on cube and
+combat tables. 128 all-heuristic four-seat games on 16 new lineups drawn
+with Python's `random.Random(7565000)`: twelve of four of tapaudit11's
+40-card `ta11c-*` cube decks and four of two cube decks beside two combat
+curated decks (mono-red-aggro, gruul-counters, mono-white-weenie,
+boros-voltron, wubrg-dragons). Table *t* (1–16) played 8 games at seeds
+7565000 + 100·*t* + *g*, *g* = 0–7 (`--rotate --lockstep --block-grace
+0`, turn budget 60, `--decision-log-mode all`, `GOMAXPROCS=1` per game
+for #7387, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened and its art-series rows dropped;
+the cube decks were built into the measuring binary only). No earlier
+round used these seeds. 0 stalls, 0 draws.
+
+The sample is judged45's (two or more distinct non-mana moves, no two
+sharing a label; ×4 for a seat that lost, ×3 for rounds 4–10, ×1.5 for
+three or more non-mana moves; at most one window per game and kind;
+mulligans, trigger orders, combat damage assignment and mana picks left
+out), with the combat quota per table: 4 attack, 4 block, 2 target, 1
+cast, 1 activate, 1 choice (`random.Random(7565022 + t)`). 208 windows.
+Eight blind passes judged them (two tables each), with the oracle text
+of every card in view. A second review re-derived the 16 clear windows
+the bot got wrong, with its move, its reason and the rest of the round
+shown: 10 kept, 1 arguable (Defiler of Instinct cast a turn early for 3
+life) and 5 where the judge was wrong. In one of those the judge read
+Frontier Warmonger's menace onto a lethal swing, but Tishana's
+Tidebinder had taken the Warmonger's abilities. In another the bot made
+the judge's Ickspitter ping one step later. In two more the bot's block
+was half of a double block that kills the attacker, and in the fifth
+Jewel Thief already had damage marked. `suite run` reproduced the
+in-game pick on all 208 windows.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees |
+|---|---:|---|---:|---:|
+| attack | 64 (40, 2) | 18 of 22 (82%, 61–93) | 4 | 16 |
+| block | 64 (29, 9) | 24 of 26 (92%, 76–98) | 2 | 24 |
+| target | 32 (12, 1) | 18 of 19 (95%, 75–99) | 1 | 15 |
+| cast | 16 (10, 0) | 6 of 6 (100%, 61–100) | 0 | 6 |
+| activate | 16 (8, 2) | 5 of 6 (83%, 44–97) | 1 | 5 |
+| choice | 16 (6, 0) | 8 of 10 (80%, 49–94) | 2 | 9 |
+| **all** | **208 (105, 14)** | **79 of 89 (89%, 81–94)** | **10 (4.8%, 3–9)** | **75** |
+
+Over all 208 windows the miss rate is 4.8% (3–9), inside judged45's
+3.4% (2–7) and judged43's 4.9% (3–9). Over the clear windows it is 10 of
+89, 11.2% (6–19), against judged45's 6.2% (3–12) and judged43's 9.7%
+(5–17). Attacks carry the most (4 of 22 clear). The pin misses 14 of the
+89 clear windows, 8 of the 10 misses among them. Five causes are new:
+#7498 (a sacrifice pick gives up Ainok Bond-Kin, Treebeard's first
+strike), #7499 (Scalding Salamander's attack-trigger sweep not read in
+its target), #7500 (a stun at 2 life pays Vein Ripper's ward with a
+sacrifice whose death drains the bot), #7501 (Smothering Tithe declined
+for a cast the bot then doesn't make) and #7502 (a chump of a 5/5 over an
+even trade at 12 life). The Fire-Field Ogre window is #7413's and is
+fixed below. The others are evidence on open issues: #7150 (B'Elanna's
+{2} left unused postcombat), #6610 (Phyrexian Souleater's pumps paid in
+life reach a seat on 15), #7235 (Aurelia 7/7 lifelink skips a free
+block of a 1/1 token) and #3615 (at 1 life under Havoc Festival, dead
+before its next turn, no all-in attack).
+
+| window | kind | seed, table, round | cause | issue |
+|---|---|---|---|---|
+| `judged-228645fa-1549-s2` | attack | 7565204, T2, round 10 | dead before its next turn under Havoc Festival, no all-in for Raph & Leo's second combat | #3615 |
+| `judged-2cef1910-1484-s1` | activate | 7565505, T5, round 9 | B'Elanna's {2} left unused with Ionize still payable | #7150 |
+| `judged-539f16f6-1304-s3` | choice | 7565500, T5, round 8 | Kaya's Guile takes Ainok Bond-Kin over a vanilla 2/2 | #7498 |
+| `judged-9fa3cab9-1337-s1` | attack | 7565607, T6, round 7 | Shaman and Souleater kept home where Phyrexian pumps reach a seat on 15 | #6610 |
+| `judged-eb7fca4d-1025-s3` | attack | 7565601, T6, round 6 | Scalding Salamander at a seat its trigger can't clear | #7499 |
+| `judged-76e76d36-1566-s3` | target | 7565800, T8, round 8 | stun on Vein Ripper at 2 life, its ward's sacrifice drains the bot | #7500 |
+| `judged-b0b81a40-684-s1` | choice | 7565904, T9, round 4 | Smothering Tithe declined for Seize the Spoils, then nothing cast | #7501 |
+| `judged-cb763da2-1393-s0` | block | 7566105, T11, round 7 | The Third Doctor chumps a 5/5 over trading with a 3/2 at 12 life | #7502 |
+| `judged-0bdd883b-895-s3` | attack | 7566300, T13, round 5 | Fire-Field Ogre kept home by a race at a seat on 2 | #7413 |
+| `judged-5fd531cc-1117-s0` | block | 7566503, T15, round 7 | no free Aurelia block of a 1/1 token | #7235 |
+
+**In the suite.** 22 more `judged` positions, tagged by kind with a
+third tag `miss`, `pin-miss` or `agree`: the 10 misses, with the bot's
+move as a reject (each but `judged-0bdd883b-895-s3` has a
+`known-misses.txt` line naming its issue), the 6 clear windows only the
+pin misses, and one agreement per kind. The suite is 2498 positions: on
+develop `ce1af8167` plus the positions, today's heuristic passes 2039
+and the pin 750.
+
+### A race sends an attacker that forces a block it survives (#7413)
+
+`Config.RaceSendsForcingExtras` (`race_forcing_extra.go`): once a
+committed race or attrition plan has declared its swing, an attacker
+outside it attacks the plan's seat when the swing's damage plus its own
+kills the seat unless it is blocked, no blocker there kills it
+(first strike read) and the bot's life stays above the plan's crack-back
+plus the biggest opposing power (see
+[bot.md](bot.md#a-race-sends-an-attacker-that-forces-a-block-it-survives-7413-s75)).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-racekeepsforcers` on judged47's T13 (mono-red-aggro, gruul-counters, ta11c-06-ur, ta11c-11-ubr) and T16 (ta11c-02-br, ta11c-18-wbr, mono-white-weenie, mono-red-aggro), both seatings, rotated, lockstep | 7567000–7567015, 7567100–7567115 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split (an exact mirror) |
+| `boteval strength --seeds 8` against the pin, develop `ce1af8167` then the branch | 7568000–7568007 | 48 | 31 / 48 on both, 64.6% (50.4–76.6), Elo +104; the same wins on every table and every deck |
+
+`judged-0bdd883b-895-s3` passes and has no known-misses line (2040 /
+2498, develop 2039, pin 750); no other position changes.
+`TestRaceSendsAnOgreThatForcesABlockItSurvives` fails with the switch
+off; `TestRaceKeepsAnOgreAFirstStrikeBlockerKills` (the Hydra given first
+strike) and judged40's `TestRaceStillKeepsABlockableExtraHome` are the
+guards. The games cannot tell it from noise. It is kept because it
+removes a clearly wrong decision with no regression in the games or the
+suite.

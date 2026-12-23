@@ -125,6 +125,10 @@ type PurposeView struct {
 	// controls (#6699: Lumra, Master of Etherium). Off the battlefield its
 	// `power` and `toughness` are absent.
 	SizeCounts string `json:"size_counts,omitempty"`
+	// NeedsLandTypes: the spell does nothing unless its controller controls
+	// a land with one of these land types, space separated (#7442, March
+	// from Velis Vel's nonbasic types, Corrupt "Swamp").
+	NeedsLandTypes string `json:"needs_land_types,omitempty"`
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
@@ -167,6 +171,8 @@ type PurposeView struct {
 	// mana is there the turn it resolves (ADR 0136 §2). Never more than
 	// Lands.
 	LandsUntapped int `json:"lands_untapped,omitempty"`
+	// RefundsLands is the N of its "untap up to N lands" (#6767).
+	RefundsLands int `json:"refunds_lands,omitempty"`
 	// TutorsOntoBattlefield is how many of Tutors it puts onto the
 	// battlefield rather than into the hand (#6665): Kuldotha
 	// Forgemaster 1.
@@ -622,6 +628,9 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// Lands a spell untaps are mana for the turn plan alone (#6767,
+	// plan_land_refunds.go).
+	q.RefundsLands = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills = 0
 	// A strip of the opponents' protection only opens the way (#7112).
@@ -638,6 +647,8 @@ func (p *PurposeView) Priced() bool {
 	q.PowerCountsCreatures = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
+	// Nor does what a spell needs to do anything (#7442).
+	q.NeedsLandTypes = ""
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
@@ -1080,6 +1091,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,
+		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget,
@@ -1095,6 +1107,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,
+		RefundsLands:                p.RefundsLands,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield,
 		Tutors:                      p.Tutors,
 		SelfMillTutor:               p.SelfMillTutor,

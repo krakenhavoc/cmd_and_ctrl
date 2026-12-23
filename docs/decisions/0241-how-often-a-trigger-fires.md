@@ -169,7 +169,7 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **What one firing does**: `DamageEachOpponentCastMV` (a `you_cast` row only), `TargetCounters`, and on a `becomes_level` row `GraveyardReturn` and `CopiesToken`. `checkFires` refuses each elsewhere, and `Priced` ignores them.
 3. **A level's statics.** The view reads a gated anthem from its own declaration (ADR 0242) into `level_anthems`, and a land play counted from a level into `level_adds`. A static the catalog cannot read declares its purpose on the level-up row (`effects.LevelUpWithStatic`): Alchemist's Talent's level 2, `TreasureExtraMana`, refused on any other purpose.
 4. **Existing payoffs.** Cleric Class's level 2 is a `life_gain_payoff` and Cool but Rude's level 2 a `discard_payoff`, so once the level is reached the readers of those payoffs see them too.
-5. **The heuristic** (`Config.PriceClassLevelBoard`, `aiseat/heuristic/class_level_board.go`; arena `heuristic-noclassboard`) prices them, each frequency at its low end ([bot.md](../bot.md)).
+5. **The heuristic** (`Config.PriceClassLevelBoard`, `aiseat/heuristic/class_level_board.go`; arena `heuristic-without:PriceClassLevelBoard`) prices them, each frequency at its low end ([bot.md](../bot.md)).
 6. As decision 7: nothing here is game state.
 
 ## Amendment 2026-12-23: an opponent's creature dying
@@ -179,5 +179,5 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 **Decisions.**
 
 1. **A new frequency, `opponent_creature_dies`** (`game.FiresOpponentCreatureDies`): once for each creature an opponent of its controller controls that dies. **`SourceCounters`** is allowed on such a row, as on a `death_payoff` trigger (#7141). Yahenni, Malakir Cullblade, Slaughter Specialist, Legolas, Counter of Kills and Sephiroth, Planet's Heir declare `{fires: opponent_creature_dies, source_counters: 1}`, Istvan, Butcher of Eln `source_counters: 2`, and Grandmother Ravi Sengir also `life_gain: 1`. The Underworld Fantasy Queen's row, which fires in summer only, declares none.
-2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-blocknoearlygrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
+2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-without:BlockEarlyGrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
 3. As decision 7: nothing here is game state.
