@@ -15572,3 +15572,29 @@ The games cannot tell the fix from noise: the row is in one deck, and no
 deal went to the same policy in both seatings. The change is kept because
 it removes a clearly wrong decision with no regression in the suite or the
 games.
+
+### Suffer the Past's card clause exiles (#7420)
+
+Suffer the Past declared only `Answers: graveyard`, so its graveyard card
+picks fell to `cardTargetValue`, which reads a card in the bot's own
+graveyard as recursion. The bot cast it for X=2 at its own Cultivate and
+Sol Ring at +2.90, over X=2 at heuristic1's graveyard (+2.60) and the
+pass, for a net-zero drain (`judged-668cd9fa-909-s0`). The card clause now
+declares `ExilesFromGraveyard(1, "")`, as Purify the Grave's does, so
+`PriceGraveyardExile` (#4559) charges the bot's own card as a cost. It
+needs no new Config field: `PriceGraveyardExile` off (inside the arena's
+`heuristic-nomanasink`) reads the picks as before. The frozen window
+predates the declaration, so it stays in `known-misses.txt`.
+`TestSufferThePastIsNotAimedAtItsOwnGraveyard` adds the entry to that
+window. With the entry the bot does not aim the spell at itself, and with
+the switch off it does again. The suite is unchanged: 1799 of 2156.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| against the pin on judged39's T9 and T17 (each with m3c-graveyard-overdrive, the only deck with Suffer the Past), both seatings, rotated, with the change | 7395000–7395015 on each table | 64 | 38 / 26, 59.4% (47.1–70.5), Elo +66; pairs 8 / 2 / 22 split |
+| the same deals without it (judged39-1) | 7395000–7395015 | 64 | 36 / 28, 56.2% (44.1–67.7), Elo +44; pairs 7 / 3 / 22 split; 4 games differ |
+| `boteval strength --tables precon --seeds 4` against the pin, with the change | 7394000–7394003 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 8 / 2 / 14 split; 1 game differs from judged39-1, same result |
+
+The games cannot tell the fix from noise (two more wins in 64). It is kept
+because it removes a clearly wrong decision with no regression in the
+suite or the games.
