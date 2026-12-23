@@ -3465,6 +3465,16 @@ const VariantNoClassCasts = "noclasscasts"
 // NoClassCastsContestant is an arena name only.
 const NoClassCastsContestant = string(tiers.Heuristic) + "-" + VariantNoClassCasts
 
+// VariantNoClassBoard is today's heuristic leaving at the flat level-up
+// price a Class level whose worth is counted from the board, hand and
+// graveyard, as before #7080's fourth slice
+// (Config.PriceClassLevelBoard false), seated as
+// `heuristic-noclassboard`.
+const VariantNoClassBoard = "noclassboard"
+
+// NoClassBoardContestant is an arena name only.
+const NoClassBoardContestant = string(tiers.Heuristic) + "-" + VariantNoClassBoard
+
 // VariantNoEnterRemoval is today's heuristic pricing a creature without
 // its enters trigger's removal, as before #7040
 // (Config.PriceEnterRemoval false), seated as `heuristic-noenterremoval`.
@@ -5543,6 +5553,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoClassEffects}, nil
 	case NoClassCastsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoClassCasts}, nil
+	case NoClassBoardContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoClassBoard}, nil
 	case FreeDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeDamage}, nil
 	case NoGrowthContestant:
@@ -6324,7 +6336,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoClassEffects:
 		return true
-	case VariantNoClassCasts:
+	case VariantNoClassCasts, VariantNoClassBoard:
 		return true
 	case VariantFreeDamage:
 		return true
@@ -8206,6 +8218,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoClassCasts:
 		h := heuristic.DefaultConfig()
 		h.PriceClassLevelCasts = false
+		opt.Heuristic = &h
+	case VariantNoClassBoard:
+		h := heuristic.DefaultConfig()
+		h.PriceClassLevelBoard = false
 		opt.Heuristic = &h
 	case VariantFreeDamage:
 		h := heuristic.DefaultConfig()

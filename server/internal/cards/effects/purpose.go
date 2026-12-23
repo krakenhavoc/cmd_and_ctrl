@@ -82,6 +82,10 @@ import (
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
 //     TeamSubtype without TeamCounters (#6899);
+//   - DamageEachOpponentCastMV off a you_cast row, TargetCounters without
+//     Fires, GraveyardReturn (of an unknown kind or of no card) or
+//     CopiesToken off a becomes_level row, or TreasureExtraMana at all,
+//     which only a Class's LevelStatic says (#7080);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
@@ -451,6 +455,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamPumpExceptSubtype != "" && p.TeamPumpSubtype != "" {
 		fail("sets TeamPumpExceptSubtype beside a TeamPumpSubtype — a pump reaches one subtype or every creature but one (#7155)")
 	}
+	if p.TreasureExtraMana != 0 {
+		fail("sets TreasureExtraMana on a purpose — it is what a Class's level turns on, declared by LevelUpWithStatic (#7080)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
@@ -508,6 +515,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
+		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || p.GraveyardReturn != nil || p.CopiesToken {
+			fail("sets DamageEachOpponentCastMV, TargetCounters, GraveyardReturn or CopiesToken without Fires — each is what one firing does (#7080)")
+		}
 		if p.DamageDefender != 0 {
 			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
@@ -550,9 +560,28 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
 	}
 	switch p.CastSpells {
-	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary:
+	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid:
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
+	}
+	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
+		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
+	}
+	if p.TargetCounters < 0 {
+		fail("has a negative amount")
+	}
+	if (p.GraveyardReturn != nil || p.CopiesToken) && p.Fires != game.FiresBecomesLevel {
+		fail("sets GraveyardReturn or CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
+	}
+	if r := p.GraveyardReturn; r != nil {
+		switch r.Kind {
+		case game.ReturnsCreature, game.ReturnsArtifact, game.ReturnsInstantOrSorcery, game.ReturnsNoncreaturePermanent:
+		default:
+			fail("sets GraveyardReturn to an unknown kind of card " + strconv.Quote(r.Kind) + " (#7080)")
+		}
+		if r.Cards < 1 {
+			fail("sets GraveyardReturn without a card to return (#7080)")
+		}
 	}
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
 		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")

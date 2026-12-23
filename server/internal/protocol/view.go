@@ -6593,6 +6593,11 @@ type ActivatedAbilityView struct {
 	// every other row and when the level's abilities declare nothing.
 	// Public with the row.
 	LevelAdds []PurposeView `json:"level_adds,omitempty"`
+	// LevelAnthems is, on the same row, each declared anthem level N turns
+	// on, with the creatures it would reach now (game.ClassLevelAnthems,
+	// #7080): Paladin Class's level 2. Absent when it has none, and off
+	// the battlefield. Public with the row.
+	LevelAnthems []AnthemView `json:"level_anthems,omitempty"`
 }
 
 // CounterCostView describes the counter components of an ability's
@@ -16596,6 +16601,9 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 				if pv := viewOfPurpose(lp); pv != nil {
 					v.LevelAdds = append(v.LevelAdds, *pv)
 				}
+			}
+			if zone == game.ZoneBattlefield {
+				v.LevelAnthems = anthemViews(g.ClassLevelAnthems(&c, a.ClassLevelTo))
 			}
 		}
 		// #1594: a computed life component (War Room's "pay life

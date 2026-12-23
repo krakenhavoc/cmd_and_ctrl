@@ -158,3 +158,16 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **The heuristic** (`Config.PriceDrawPunishers`) charges the drawing bot that damage as life for each card, the worst of the targets the controller can pick.
 3. **It adds no engine yield.** Decision 6 expects one draw a turn from each opponent, which is the draw Bowmasters exempts.
 4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: the other Class levels
+
+**Context.** #7080: after `becomes_level` and `you_cast`, most Class levels still said nothing. Alchemist's Talent's level 3 fires on a spell paid with Treasure mana, Wizard Class's on a draw, and others return a card, copy a token or are statics, which have no purpose at all.
+
+**Decisions.**
+
+1. **Two frequencies**: `you_draw` (`game.FiresYouDraw`, each card its controller draws) and `opponent_artifact_dies` (`game.FiresOpponentArtifactDies`). A `you_cast` row's `cast_spells` may be `treasure_paid` (`game.CastSpellsTreasurePaid`).
+2. **What one firing does**: `DamageEachOpponentCastMV` (a `you_cast` row only), `TargetCounters`, and on a `becomes_level` row `GraveyardReturn` and `CopiesToken`. `checkFires` refuses each elsewhere, and `Priced` ignores them.
+3. **A level's statics.** The view reads a gated anthem from its own declaration (ADR 0242) into `level_anthems`, and a land play counted from a level into `level_adds`. A static the catalog cannot read declares its purpose on the level-up row (`effects.LevelUpWithStatic`): Alchemist's Talent's level 2, `TreasureExtraMana`, refused on any other purpose.
+4. **Existing payoffs.** Cleric Class's level 2 is a `life_gain_payoff` and Cool but Rude's level 2 a `discard_payoff`, so once the level is reached the readers of those payoffs see them too.
+5. **The heuristic** (`Config.PriceClassLevelBoard`, `aiseat/heuristic/class_level_board.go`; arena `heuristic-noclassboard`) prices them, each frequency at its low end ([bot.md](../bot.md)).
+6. As decision 7: nothing here is game state.

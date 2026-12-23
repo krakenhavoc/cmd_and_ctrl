@@ -39,8 +39,36 @@ func (g *Game) AnthemsForEffect(i int) []AnthemReach {
 	if src.lostAllAbilities() {
 		return nil
 	}
+	return g.anthemReach(src, staticAbilitiesOf(src))
+}
+
+// ClassLevelAnthems is the declared anthems c's card gates at exactly
+// Class level n (CR 716.2), with the creatures each would reach now: what
+// the level-up adds to the board as it stands (#7080). Nil for a card with
+// none. Caller holds g's read lock with the layers current.
+func (g *Game) ClassLevelAnthems(c *Card, n int) []AnthemReach {
+	if g == nil || g.Battlefield == nil || c == nil || n <= 1 {
+		return nil
+	}
+	d := catalogDef(catalogAbilityKeyOf(c))
+	if d == nil {
+		return nil
+	}
+	gate := ClassLevel(n)
+	var gated []StaticAbility
+	for _, s := range d.Static {
+		if s.ActiveWhen == gate {
+			gated = append(gated, s)
+		}
+	}
+	return g.anthemReach(c, gated)
+}
+
+// anthemReach is the declared anthems among statics of src with the
+// creatures each applies to now.
+func (g *Game) anthemReach(src *Card, statics []StaticAbility) []AnthemReach {
 	var out []AnthemReach
-	for _, s := range staticAbilitiesOf(src) {
+	for _, s := range statics {
 		if s.Anthem == nil || s.AppliesTo == nil {
 			continue
 		}

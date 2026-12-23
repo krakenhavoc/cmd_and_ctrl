@@ -3040,6 +3040,29 @@ unless played that turn). Stormchaser's Talent 3, Sorcerer Class 3,
 Leader's Talent 3 and Bard Class 3 declare it. Off in
 `heuristic-noclasscasts`.
 
+`Config.PriceClassLevelBoard` (the fourth slice, `class_level_board.go`)
+prices the levels whose worth is counted from the bot's board, hand and
+graveyard. Each frequency is the low end, and a level that adds nothing now
+keeps the flat price and waits as a sink.
+
+| level | counted as |
+|---|---|
+| Alchemist's Talent 3 | the spells its Treasures will pay for over `engineTurns`, each at its mana value to each opponent. The auto-tapper cracks a Treasure only for mana the repeatable sources cannot make, so only spells past those count, with the Treasures left after the level is paid for |
+| Alchemist's Talent 2 | one more Treasure for each Treasure |
+| Wizard Class 3 | a counter for each draw step's card; no draw spell counted |
+| Ranger Class 2 | a counter on half its turns, with a creature to attack with |
+| Cleric Class 2 | a counter for each life gain the bot expects |
+| Cool but Rude 2 | one discard on half its turns: its own level 1 rummages on an attack |
+| Party Dude 2 | a card for each artifact token opponents can sacrifice, at most one a turn |
+| Paladin Class 2, Caretaker's Talent 3, Ninja Teen 2 | what the anthem adds to the creatures it reaches now (`level_anthems`); Ninja Teen's menace is not counted |
+| Druid Class 2 | an extra land play, as a cast that adds one is |
+| Cleric Class 3, Builder's Talent 3, Stormchaser's Talent 2, Does Machines 2 | the best cards of that kind in the graveyard now |
+| Caretaker's Talent 2 | the best token the bot controls |
+
+The other levels keep the flat price;
+`TestEveryClassLevelSaysWhatItAddsOrWhyNot` lists each with its reason. Off
+in `heuristic-noclassboard`.
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into

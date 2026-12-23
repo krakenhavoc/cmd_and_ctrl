@@ -173,6 +173,17 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"negative riot", effects.PurposeOnCard, game.Purpose{CreatureEntryCounters: -1}, "negative"},
 		{"counted by counters on the card", effects.PurposeOnCard, game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}, ""},
 		{"counted by counters on a trigger", effects.PurposeOnTriggered, game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}, "off the card"},
+		{"the cast spell's mana value", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsTreasurePaid, DamageEachOpponentCastMV: true}, ""},
+		{"the cast spell's mana value on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouDraw, DamageEachOpponentCastMV: true}, "does not fire on its controller casting"},
+		{"a target's counter per draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouDraw, TargetCounters: 1}, ""},
+		{"a target's counter without fires", effects.PurposeOnTriggered, game.Purpose{TargetCounters: 1}, "without Fires"},
+		{"a card an opponent's artifact", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentArtifactDies, Draws: 1}, ""},
+		{"a level's return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, ""},
+		{"a level's return on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, "does not fire on its Class"},
+		{"a level's return of nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature}}, "without a card to return"},
+		{"a level's return of an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: "land", Cards: 1}}, "unknown kind"},
+		{"a level's token copy", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, CopiesToken: true}, ""},
+		{"a Treasure's mana on a row", effects.PurposeOnTriggered, game.Purpose{TreasureExtraMana: 1}, "LevelUpWithStatic"},
 		{"an unknown count", effects.PurposeOnCard, game.Purpose{DrawsCounted: "lands_with_a_counter"}, "other than creatures"},
 	}
 	for _, c := range cases {

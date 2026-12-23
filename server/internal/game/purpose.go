@@ -525,8 +525,33 @@ type Purpose struct {
 	// (#7080): CastPayoffInstantOrSorcery (Stormchaser's Talent 3,
 	// Sorcerer Class 3), CastPayoffNoncreature, CastSpellsLegendary (Bard
 	// Class 3), or "" for any spell (Leader's Talent 3). Refused unless
-	// Fires is you_cast.
+	// Fires is you_cast. CastSpellsTreasurePaid (Alchemist's Talent 3) is
+	// any spell that mana from a Treasure was spent to cast.
 	CastSpells string
+	// DamageEachOpponentCastMV: on a you_cast row, one firing deals each
+	// opponent damage equal to the mana value of the spell whose cast
+	// fired it (#7080): Alchemist's Talent 3. No printed number would be
+	// true, so a reader takes the spell's. Refused on any other row.
+	DamageEachOpponentCastMV bool
+	// TargetCounters is the +1/+1 counters one firing puts on one target
+	// creature its controller controls (#7080): Wizard Class 3, Ranger
+	// Class 2. Refused below 0 and without Fires.
+	TargetCounters int
+	// GraveyardReturn is the cards a becomes_level row returns from its
+	// controller's own graveyard as it resolves (#7080): Cleric Class 3's
+	// creature to the battlefield, Does Machines 2's two artifacts to the
+	// hand. Refused on any other row. A pointer so Purpose stays
+	// comparable.
+	GraveyardReturn *GraveyardReturn
+	// CopiesToken: a becomes_level row makes a token that is a copy of a
+	// token its controller controls (#7080): Caretaker's Talent 2. Refused
+	// on any other row.
+	CopiesToken bool
+	// TreasureExtraMana is the additional mana each Treasure its
+	// controller controls makes (#7080): Alchemist's Talent 2's "add two
+	// mana of any one color" is 1. Declared only as what a Class's level
+	// turns on (ActivatedAbility.LevelStatic).
+	TreasureExtraMana int
 
 	// The fields below were added for exert (ADR 0130 §9 and its
 	// amendment of 2026-10-07). The heuristic reads them on a row the
@@ -1102,12 +1127,19 @@ const (
 	// "Whenever you cast an instant or sorcery spell, create a 1/1
 	// Otter"). The row's amounts are what one firing does.
 	FiresYouCast TriggerFrequency = "you_cast"
+	// FiresYouDraw: once for each card its controller draws (#7080;
+	// Wizard Class's level 3).
+	FiresYouDraw TriggerFrequency = "you_draw"
+	// FiresOpponentArtifactDies: once for each artifact an opponent of
+	// its controller controls that is put into a graveyard from the
+	// battlefield (#7080; Party Dude's level 2).
+	FiresOpponentArtifactDies TriggerFrequency = "opponent_artifact_dies"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies:
 		return true
 	}
 	return false
@@ -1697,6 +1729,27 @@ const (
 	// CastSpellsLegendary is a you_cast row's legendary spells (#7080:
 	// Bard Class 3). Purpose.CastSpells only; no CastPayoff pays on it.
 	CastSpellsLegendary = "legendary"
+	// CastSpellsTreasurePaid is a you_cast row's spells that mana from a
+	// Treasure was spent to cast (#7080: Alchemist's Talent 3).
+	// Purpose.CastSpells only; no CastPayoff pays on it.
+	CastSpellsTreasurePaid = "treasure_paid"
+)
+
+// GraveyardReturn is Purpose.GraveyardReturn (#7080): up to Cards cards
+// of Kind go from its controller's graveyard to the battlefield, or to
+// the hand when ToHand is set.
+type GraveyardReturn struct {
+	Kind   string
+	Cards  int
+	ToHand bool
+}
+
+// The kinds of card a GraveyardReturn takes.
+const (
+	ReturnsCreature             = "creature"
+	ReturnsArtifact             = "artifact"
+	ReturnsInstantOrSorcery     = "instant_or_sorcery"
+	ReturnsNoncreaturePermanent = "noncreature_nonland_permanent"
 )
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
@@ -2109,6 +2162,11 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}
+	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
+	out.TargetCounters = p.TargetCounters + o.TargetCounters
+	out.CopiesToken = p.CopiesToken || o.CopiesToken
+	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
+	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {

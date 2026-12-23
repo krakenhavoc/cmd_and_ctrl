@@ -1946,6 +1946,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noclasscasts`.
 	PriceClassLevelCasts bool
+	// PriceClassLevelBoard prices the level-ups whose worth is counted
+	// from the bot's board, hand and graveyard (class_level_board.go,
+	// #7080): Alchemist's Talent 3 by the spells its Treasures will pay
+	// for, Wizard Class 3 by its draw steps, a gated anthem by the
+	// creatures it reaches, a graveyard return by the best card there. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclassboard`.
+	PriceClassLevelBoard bool
 	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
 	// declare what it buys from being taken last as SinkManaLast takes
 	// a mana sink (class_level.go, classLevelOneShot): each level is
@@ -5253,6 +5261,7 @@ func DefaultConfig() Config {
 		PriceClassLevels:       true,
 		PriceClassLevelEffects: true,
 		PriceClassLevelCasts:   true,
+		PriceClassLevelBoard:   true,
 		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
@@ -6577,6 +6586,7 @@ func BaselineConfig() Config {
 	c.PriceClassLevels = false
 	c.PriceClassLevelEffects = false
 	c.PriceClassLevelCasts = false
+	c.PriceClassLevelBoard = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false

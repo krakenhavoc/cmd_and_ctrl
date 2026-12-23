@@ -88,6 +88,9 @@ var activatedRowScopes = map[string]rowScope{
 	"Equip": rowPublic, "Reconfigure": rowPublic, "UntapSelf": rowPublic,
 	// #7080: a Class level row's gated purposes, read off the catalog like Purpose.
 	"LevelAdds": rowPublic,
+	// #7080: the anthems the level would turn on, and the creatures on the
+	// battlefield each would reach, as a permanent's anthems row is.
+	"LevelAnthems": rowPublic,
 	// The printed discard clause: the count in "Discard two cards"
 	// and the clause's words. Public — the issue's own line. #4896:
 	// "with different names" is printed text too.
