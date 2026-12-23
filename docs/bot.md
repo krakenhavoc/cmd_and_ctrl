@@ -3632,6 +3632,19 @@ damage reaches (summed over its permanents) is worth nothing in
 `BaselineConfig()` turns it off; `heuristic-emptyactivations` seats
 today's heuristic without it.
 
+judged42 (#7439) found a third: Mimic Vat paid {3} and tapped with no
+card exiled with it, over a castable Arcane Signet
+(`judged-ea036c30-2047-s1`). The row declares its token, so it was priced
+as one, and with nothing linked to the Vat (CR 607.2a) it made nothing.
+With `Config.RefuseEmptyCopyRows` (on, `empty_copy_rows.go`) a row of the
+bot's own whose effect, the text after its cost, makes a copy of "a card
+exiled with this", "a card exiled with" its own name or "the exiled card",
+and whose cost exiles nothing, is priced below the pass while no card in
+exile has `exiled_with` naming its source. A cost that exiles a card
+(Dollhouse of Horrors) brings its own card and keeps its price.
+`BaselineConfig()` turns it off; `heuristic-copyemptyvat` seats today's
+heuristic without it.
+
 ### One more loyalty activation (#4191)
 
 The Chain Veil's "{4}, {T}: For each planeswalker you control, you may
