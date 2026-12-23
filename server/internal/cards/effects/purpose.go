@@ -180,7 +180,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.Draws < 0 || p.ControllerLosesLife < 0 || p.Discards < 0 || p.Lands < 0 ||
 		p.Tutors < 0 || p.SelfMillTutor < 0 || p.Tokens < 0 || p.Energy < 0 || p.Sweep.Amount < 0 ||
 		p.ExtraCombat < 0 || p.ExtraTurns < 0 || p.SkipsTurns < 0 || p.DamageToCreature < 0 || p.DamageEachOpponent < 0 || p.LifeGain < 0 ||
-		p.AwakenLand < 0 || p.ExtraLandDrops < 0 || p.LandfallExtraTriggers < 0 || p.InstantSorceryExtraTriggers < 0 || p.DeathExtraTriggers < 0 || p.LoseLifeEachOpponent < 0 || p.ExtraLoyaltyActivations < 0 || p.LandsUntapped < 0 || p.Impulse < 0 || p.CreatureTokens < 0 || p.SourceCounters < 0 {
+		p.AwakenLand < 0 || p.ExtraLandDrops < 0 || p.LandfallExtraTriggers < 0 || p.InstantSorceryExtraTriggers < 0 || p.DeathExtraTriggers < 0 || p.LoseLifeEachOpponent < 0 || p.ExtraLoyaltyActivations < 0 || p.LandsUntapped < 0 || p.RefundsLands < 0 || p.Impulse < 0 || p.CreatureTokens < 0 || p.SourceCounters < 0 {
 		fail("has a negative amount")
 	}
 	if p.PileSplit < 0 {

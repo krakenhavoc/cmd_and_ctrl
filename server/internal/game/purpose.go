@@ -308,6 +308,11 @@ type Purpose struct {
 	// it fetches still enters tapped, which the reader cannot know
 	// before the search.
 	LandsUntapped int
+	// RefundsLands is the N of "untap up to N lands", the free-spell
+	// cycle's clause (#6767): Frantic Search 3, Snap 2, or a permanent's
+	// enters trigger, Peregrine Drake 5. The turn plan counts the lands'
+	// mana back once it resolves; nothing prices it.
+	RefundsLands int
 	// LandsFromHand says those Lands are put from its controller's own
 	// hand ("you may put a land card from your hand onto the
 	// battlefield", #7081): Growth Spiral. It is worth nothing to a hand
@@ -2035,6 +2040,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
+		RefundsLands:        p.RefundsLands + o.RefundsLands,
 		SelfMills:           p.SelfMills + o.SelfMills,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.

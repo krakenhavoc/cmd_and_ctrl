@@ -5303,6 +5303,8 @@ export interface PurposeView {
   // ADR 0136 §2: how many of `lands` enter untapped (Harrow 2, Nature's
   // Lore 1). Never more than `lands`; absent when they enter tapped.
   lands_untapped?: number;
+  // #6767: the N of "untap up to N lands" (Frantic Search 3).
+  refunds_lands?: number;
   tutors?: number;
   self_mill_tutor?: number;
   tokens?: number;

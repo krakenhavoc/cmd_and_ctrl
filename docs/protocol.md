@@ -4661,6 +4661,7 @@ Every field is omitted when zero.
 | `returns_land_on_entry` | the printed mandatory return of a land you control on entry (#4317) | Simic Growth Chamber |
 | `lands` | land cards it puts onto the battlefield | Harrow 2 |
 | `lands_untapped` | how many of those `lands` enter untapped, so their mana can be spent the turn it resolves ([ADR 0136](decisions/0136-planning-the-turns-mana.md) §2). Never more than `lands`; absent when they enter tapped. A land with its own enters-tapped clause still enters tapped | Harrow 2, Nature's Lore 1 |
+| `refunds_lands` | the N of its "untap up to N lands", on a spell or a permanent's enters trigger: mana back once it resolves, for as many of its controller's lands as are tapped by then ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767), [ADR 0136](decisions/0136-planning-the-turns-mana.md)) | Frantic Search 3, Snap 2, Peregrine Drake 5 |
 | `lands_from_hand` | those `lands` are put from its controller's own hand, so they need a land card there ([#7081](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7081)). Never without `lands` | Growth Spiral, Walking Atlas |
 | `tutors` | cards it searches out to hand or to the top of the library | Demonic Tutor 1 |
 | `tutors_onto_battlefield` | how many of those `tutors` it puts onto the battlefield rather than into the hand ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)). Never more than `tutors` | Kuldotha Forgemaster's row 1 |

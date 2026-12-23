@@ -6078,6 +6078,20 @@ The bot counts its own mana from the view (§2, `plan.go`):
 - **Mana added during the turn:** a rock, a hasty dork, or a ramp spell
   whose lands enter untapped (`purpose.lands_untapped`) adds its mana
   for the spells after it.
+- **Lands a spell untaps** (`PlanLandRefunds`, `plan_land_refunds.go`,
+  #6767): Frantic Search's "untap up to three lands"
+  (`purpose.refunds_lands`) is mana back for the spells after it. The
+  same field covers an enters trigger (Peregrine Drake). Only the bot's
+  own lands that are tapped by then count, the ones the plan taps
+  included, at one mana each of what they make. When more are tapped
+  than may untap, a colour counts only as often as the worst choice
+  leaves it. `ManaKeep` keeps rocks and mana creatures out of such a
+  spell's payment when lands can pay it, since a rock would stay tapped;
+  when they cannot, the plan takes the rocks to have paid first. A set
+  of casts payable without the untap is planned as before; in one only
+  the untap pays for, the spell goes as late as the set can be paid.
+  `BaselineConfig()` turns it off, and `heuristic-nolandrefunds` seats
+  today's heuristic without it.
 - **Filter lands:** a filter land such as Flooded Grove counts as a
   filter, paid with one of the colours its cost names. When nothing can
   pay that cost, it counts as its plain {C} ability.
@@ -7919,6 +7933,7 @@ and off in `BaselineConfig()`:
 | `PlanLandDropsAsRamp` | on | Extra land drops order with the mana (§4, 2026-10-08). |
 | `PlanFilterLands` | on | Filter lands modelled as filters (§2). |
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
+| `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |

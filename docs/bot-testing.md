@@ -16703,3 +16703,34 @@ cast with two Islands and a Forest. `cast_land_types_test.go` holds that
 board, which fails with the switch off, and the boards where the cast keeps
 its price: Urza's lands, one Desert, a Gate that is also an Island.
 `heuristic-landlesscasts` seats the switch off. No games were run for it.
+
+## Lands a spell untaps (#6767, `Config.PlanLandRefunds`)
+
+One window of the issue, `judged-baaf2a72-962-s3`: four mana, Frantic
+Search and Talrand in hand, and the bot cast Reality Shift. The turn plan
+now counts the lands a spell untaps as mana back, and the bot casts
+Frantic Search first. Its next choice is not fixed: the plan follows the
+Search with Reality Shift, which the scorer prices above Talrand.
+
+**Frozen view refreshed.** That one position's Frantic Search gained
+`"refunds_lands": 3`, additive, checked by stripping it and comparing
+bytes. The other positions that hold such a card were left as they were,
+so they still score a view without the field. A throwaway copy of the
+corpus with the field on all 151 of them, switch on against off:
+
+| Position | Changes to | Outcome |
+|---|---|---|
+| `judged-baaf2a72-962-s3` | Frantic Search first | miss to pass |
+| `judged-2d9fb3ec-1804-s0` | Frantic Search ahead of the overloaded Mizzium Mortars, both in the plan | pass to miss |
+| `judged-29aa56f7-757-s1` | Frantic Search ahead of Wurmcoil Engine | miss either way |
+
+Four more changed only their plan, not their outcome. Whoever refreshes
+`judged-2d9fb3ec-1804-s0` has to settle whether a free Search may go ahead
+of a sweep; its note names the sweep or the land drop as the play.
+
+**Arena.** 20 lockstep games on `simic-ramp` (one Frantic Search, one
+Peregrine Drake), two seats against two `heuristic-nolandrefunds`, seed
+6767, rotated: 10 wins each. That is too few to say anything about
+strength. The decision logs, some cut short at their size cap, show 17
+casts of Frantic Search with the switch and 4 without, and 11 of
+Peregrine Drake against 5.
