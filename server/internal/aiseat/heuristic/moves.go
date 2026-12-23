@@ -582,6 +582,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropIndestructible(rowTargets)
 			}
 		}
+		// #7253: a goad at a creature the bot already goaded does
+		// nothing (goad_regoad.go).
+		if p.cfg.GoadSkipsGoaded && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && goadOnlyLabel(row.Label) {
+				rowTargets = st.dropRegoads(rowTargets)
+			}
+		}
 		// #7022: a steal from the opponent the attack kills this turn
 		// (owner_leaves.go).
 		if row := rowAt(src, cp.AbilityIndex); !across && row != nil && stealLabel(row.Label) && p.onlyDoomedSteals(st, rowTargets) {

@@ -126,10 +126,15 @@ func goadsPick(text string) bool {
 
 // goadTargetsValue prices the picks of a suspect or goad. Its own
 // creature is priced as before.
-func (st *state) goadTargetsValue(cfg Config, targets []targetRef) float64 {
+func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads bool) float64 {
 	var v float64
 	for _, t := range targets {
 		c := st.bf[t.ID]
+		// judged25 (Config.GoadSkipsGoaded, goad_regoad.go): the bot's
+		// second goad on a creature does nothing.
+		if goads && cfg.GoadSkipsGoaded && t.Kind == "card" && c != nil && c.Controller != st.me && st.goadedByMe(t.ID) {
+			continue
+		}
 		if t.Kind != "card" || c == nil || !isCreature(c) || c.Controller == st.me {
 			v += st.targetsValue(cfg, []targetRef{t})
 			continue

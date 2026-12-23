@@ -4189,6 +4189,14 @@ const VariantBlindGoad = "blindgoad"
 // BlindGoadContestant is an arena name only.
 const BlindGoadContestant = string(tiers.Heuristic) + "-" + VariantBlindGoad
 
+// VariantReGoad is today's heuristic pricing a goad at a creature it has
+// already goaded at the creature's body, as before #7253
+// (Config.GoadSkipsGoaded false), seated as `heuristic-regoad`.
+const VariantReGoad = "regoad"
+
+// ReGoadContestant is an arena name only.
+const ReGoadContestant = string(tiers.Heuristic) + "-" + VariantReGoad
+
 // VariantNoNextKill is today's heuristic pricing an attack's damage
 // without what it does toward next turn's kill, as before #6609's second
 // slice (Config.AttackTowardKill false), seated as `heuristic-nonextkill`.
@@ -5519,6 +5527,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCrackBackTrample}, nil
 	case BlindGoadContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindGoad}, nil
+	case ReGoadContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReGoad}, nil
 	case NoNextKillContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoNextKill}, nil
 	case RaceFocusFirstContestant:
@@ -6270,6 +6280,8 @@ func knownVariant(v string) bool {
 	case VariantCountPickFlat:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
+		return true
+	case VariantReGoad:
 		return true
 	case VariantFlatFocus, VariantNoFreeBlocks, VariantNoDeathAttacks, VariantNoTokenTrades, VariantAttritionFocus, VariantNoRound6Attacks:
 		return true
@@ -8825,6 +8837,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlindGoad:
 		h := heuristic.DefaultConfig()
 		h.CrackBackReadsGoad = false
+		opt.Heuristic = &h
+	case VariantReGoad:
+		h := heuristic.DefaultConfig()
+		h.GoadSkipsGoaded = false
 		opt.Heuristic = &h
 	case VariantNoNextKill:
 		h := heuristic.DefaultConfig()
