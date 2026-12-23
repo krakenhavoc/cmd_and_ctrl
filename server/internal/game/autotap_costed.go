@@ -929,7 +929,13 @@ func (g *Game) payPlannedManaCostLocked(p *Player, source Card, ab *ManaAbilityS
 	var named ManaPool
 	for _, f := range funded {
 		for i, tok := range rest {
-			if tok.Source != f.Source || tok.Color != f.Color || len(tok.Restrictions) > 0 || len(tok.Riders) > 0 {
+			// A rider token the plan named pays here too (#7424): no
+			// rider fires on a mana ability's own cost
+			// (mana_spend_rider.go), and the solver books a rider
+			// source to fund a cost like any other. Passing over it
+			// paid the cost from the pool as a whole and spent the
+			// mana the plan kept for the spell.
+			if tok.Source != f.Source || tok.Color != f.Color || len(tok.Restrictions) > 0 {
 				continue
 			}
 			// One mana off the run (#3041): the run shrinks, and only

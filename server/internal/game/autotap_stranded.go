@@ -267,6 +267,48 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 				consider(alt)
 			}
 		}
+		// tap19 (#7423): a frozen source (Mana Vault, #1242) is ranked
+		// last, so the costed planner books every land before it, and a
+		// try with one land left out still taps the other. When the plan
+		// taps a frozen source anyway, it is tried once more with every
+		// other ordinary entry left out at once, so the frozen source's
+		// spare mana funds the filter: Frost Raptor {2}{U} with Mana
+		// Vault, Arcum's Astrolabe, a snow Island and Highland Weald is
+		// the Vault and the Astrolabe, not the Vault and the Island with
+		// a {C} floating (seed 103306 r3).
+		frozen := make(map[uuid.UUID]bool)
+		for _, s := range all {
+			if s.Frozen {
+				frozen[s.CardID] = true
+			}
+		}
+		tapsFrozen := false
+		for _, e := range cplan {
+			tapsFrozen = tapsFrozen || (frozen[e.CardID] && !isCosted[abilityKey{e.CardID, e.Ref}])
+		}
+		if tapsFrozen {
+			ex := make(map[uuid.UUID]bool, len(excluded)+len(cplan))
+			for id, full := range excluded {
+				ex[id] = full
+			}
+			left := 0
+			for _, e := range cplan {
+				if frozen[e.CardID] || isCosted[abilityKey{e.CardID, e.Ref}] {
+					continue
+				}
+				if full, named := excluded[e.CardID]; named && !full {
+					continue
+				}
+				ex[e.CardID] = true
+				left++
+			}
+			// One left out is the loop above's try.
+			if left > 1 {
+				if alt, aok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, filter); aok {
+					consider(alt)
+				}
+			}
+		}
 	}
 	return best, best != nil
 }
