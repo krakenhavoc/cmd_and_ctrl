@@ -926,7 +926,53 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 			left[ai] = over
 		}
 	}
+	// #7544 (Config.RaceDefenderTrades): the defender also trades its
+	// deathtoucher for my commander. A spare deathtouch blocker worth
+	// less than the commander (its CombatValue and its tax) blocks it,
+	// though the blocker dies, as decideBlock's own "trade" does: a 1/1
+	// deathtoucher in front of a 5/5 commander. Biggest first, each
+	// with the cheapest such blocker. Only a deathtoucher and only my
+	// commander: a defender's trade of an ordinary body is a choice the
+	// race's pinned lines (#2310, #6597, #7283) leave to it, while a
+	// deathtoucher kills whatever it blocks and the commander's death
+	// costs its tax on top.
+	trades := func() {
+		if !p.cfg.RaceDefenderTrades {
+			return
+		}
+		for _, ai := range order {
+			a := swing[ai]
+			if !a.IsCommander || d.blockedMine[a.InstanceID] || left[ai] <= 0 {
+				continue
+			}
+			gain := st.w.CombatValue(a) + st.w.CommanderTax
+			pick := -1
+			for bi, b := range blockers {
+				if used[bi] || !hasKeyword(b, "deathtouch") || !couldBlock(st, def.ID, a, b) || !gangKills(a, []*protocol.CardView{b}) {
+					continue
+				}
+				if st.w.CombatValue(b) >= gain {
+					continue
+				}
+				if pick < 0 || st.w.CombatValue(b) < st.w.CombatValue(blockers[pick]) {
+					pick = bi
+				}
+			}
+			if pick < 0 {
+				continue
+			}
+			b := blockers[pick]
+			block(a, pick)
+			if blockerDies(a, b) {
+				d.deadDef[b.InstanceID] = true
+			}
+			over := overflowPast(a, b, left[ai])
+			d.through -= left[ai] - over
+			left[ai] = over
+		}
+	}
 	if d.through < def.Life {
+		trades()
 		gangUp()
 		return done()
 	}
@@ -1009,6 +1055,7 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 			return g
 		}
 	}
+	trades()
 	gangUp()
 	return done()
 }

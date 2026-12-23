@@ -3226,6 +3226,25 @@ const VariantLowLifePickBlind = "lowlifepickblind"
 // LowLifePickBlindContestant is an arena name only.
 const LowLifePickBlindContestant = string(tiers.Heuristic) + "-" + VariantLowLifePickBlind
 
+// VariantRaceNoTrades is today's heuristic whose race model never has the
+// defender trade a cheap killer for an attacker, and whose attrition line
+// may trade its commander down, as before #7544 (Config.RaceDefenderTrades
+// and Config.AttritionKeepsCommander both false), seated as
+// `heuristic-racenotrades`.
+const VariantRaceNoTrades = "racenotrades"
+
+// RaceNoTradesContestant is an arena name only.
+const RaceNoTradesContestant = string(tiers.Heuristic) + "-" + VariantRaceNoTrades
+
+// VariantCommanderTradeDown is today's heuristic whose attrition
+// line may trade its commander for less than it is worth, as before
+// #7544's Config.AttritionKeepsCommander, seated as
+// `heuristic-commandertradedown`.
+const VariantCommanderTradeDown = "commandertradedown"
+
+// CommanderTradeDownContestant is an arena name only.
+const CommanderTradeDownContestant = string(tiers.Heuristic) + "-" + VariantCommanderTradeDown
+
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
 // seated as `heuristic-overkilluncapped`.
@@ -5627,6 +5646,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerSweepBlind}, nil
 	case LowLifePickBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLowLifePickBlind}, nil
+	case RaceNoTradesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceNoTrades}, nil
+	case CommanderTradeDownContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderTradeDown}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -6709,6 +6732,8 @@ func knownVariant(v string) bool {
 	case VariantAttackerSweepBlind:
 		return true
 	case VariantLowLifePickBlind:
+		return true
+	case VariantRaceNoTrades, VariantCommanderTradeDown:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantRaceKeepsForcers, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantLookAtTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
@@ -9307,6 +9332,15 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLowLifePickBlind:
 		h := heuristic.DefaultConfig()
 		h.LowLifePicks = false
+		opt.Heuristic = &h
+	case VariantRaceNoTrades:
+		h := heuristic.DefaultConfig()
+		h.RaceDefenderTrades = false
+		h.AttritionKeepsCommander = false
+		opt.Heuristic = &h
+	case VariantCommanderTradeDown:
+		h := heuristic.DefaultConfig()
+		h.AttritionKeepsCommander = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()
