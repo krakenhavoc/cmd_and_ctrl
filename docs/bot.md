@@ -3571,7 +3571,23 @@ creature tokens × (what the bot's own creature-enter payoffs pay per creature)
 is added to a declared purpose's value, so Hordeling Outburst with
 Purphoros out is worth three Goblins × 2 damage × three opponents more,
 and Krenko's activation is priced by its Goblins instead of the flat
-`ActivateBase`. A creature spell's own entering is not repriced.
+`ActivateBase`.
+
+A creature spell's own entry fires the same rows. With
+`PriceCastEnterPayoffs` on (`cast_enter_payoff.go`, #7317), a creature
+cast is also worth what the bot's battlefield declares for a creature
+entering: each `creature_enter_payoff`, and each `fires: creature_enters`
+row's one firing (Guardian Project's card, The Great Henge's counter and
+card, Tribute to the World Tree's card at power 3 or two counters below
+it). The cards are priced together by `drawsValue`, and `draws_at_power`
+reads the power the creature enters with, its declared entry counters and
+an announced X included. A trigger limited to a creature type (Coercive
+Recruiter's "another Pirate you control") declares neither form, so it is
+still not priced, nor is a creature's own enter effect firing them again
+(Siege-Gang Commander's Goblins under Purphoros), nor Marauding Raptor's
+damage to the creature cast. Off, as the arena's
+`heuristic-castenterflat`, a creature spell is priced by its own body and
+rows alone.
 
 ### Landfall payoffs (#3072)
 

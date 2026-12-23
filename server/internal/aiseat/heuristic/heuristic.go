@@ -1500,6 +1500,13 @@ type Config struct {
 	// zero value) prices a token by TokenWeight alone, and Krenko's
 	// activation at the flat ActivateBase.
 	PriceTokenPayoffs bool
+	// PriceCastEnterPayoffs adds, to a creature cast, what the bot's own
+	// declared creature-enter rows pay as the creature enters: Purphoros's
+	// damage, Guardian Project's card, Tribute to the World Tree's card or
+	// counters (cast_enter_payoff.go, #7317's first step). Off (the
+	// baseline and the arena's `heuristic-castenterflat`) a creature spell
+	// is priced by its own body and rows alone.
+	PriceCastEnterPayoffs bool
 	// PriceLifeGainPayoffs adds, to a lifelink grant on the bot's
 	// creature in combat made with spare mana, what its own declared
 	// lifegain payoffs pay for the life-gain event that creature's damage
@@ -5082,6 +5089,7 @@ func DefaultConfig() Config {
 		LandfallPayoffKinds:    true,
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
+		PriceCastEnterPayoffs:  true,
 		PriceLifeGainPayoffs:   true,
 		// #6922: Aurelia's five-attacker trigger.
 		AttackPunishers: true,
@@ -6435,6 +6443,8 @@ func BaselineConfig() Config {
 	c.PriceFetchLandfall = false
 	// #3165: creature-enter payoffs on tokens.
 	c.PriceTokenPayoffs = false
+	// #7317: and on creature spells.
+	c.PriceCastEnterPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
 	c.AttackPunishers = false

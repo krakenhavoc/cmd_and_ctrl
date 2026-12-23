@@ -1969,6 +1969,14 @@ const VariantLandfallPlain = "landfallplain"
 // LandfallPlainContestant is an arena name only.
 const LandfallPlainContestant = string(tiers.Heuristic) + "-" + VariantLandfallPlain
 
+// VariantCastEnterFlat prices a creature spell without the bot's own
+// creature-enter triggers it fires, as before #7317's
+// Config.PriceCastEnterPayoffs, seated as `heuristic-castenterflat`.
+const VariantCastEnterFlat = "castenterflat"
+
+// CastEnterFlatContestant is an arena name only.
+const CastEnterFlatContestant = string(tiers.Heuristic) + "-" + VariantCastEnterFlat
+
 // VariantNoRampFirst is today's heuristic casting a small creature, or
 // removal at one, over a mana rock or a ramp spell on its turns 2 and
 // 3, as before the owner's decision of 2026-12-21 on #6655 and #6625
@@ -5153,6 +5161,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
 	case LandfallPlainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandfallPlain}, nil
+	case CastEnterFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastEnterFlat}, nil
 	case NoRampFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRampFirst}, nil
 	case LandBeforePayoffContestant:
@@ -6139,7 +6149,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
-	case VariantLandfallPlain:
+	case VariantLandfallPlain, VariantCastEnterFlat:
 		return true
 	case VariantKeepOneShots:
 		return true
@@ -7857,6 +7867,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandfallPlain:
 		h := heuristic.DefaultConfig()
 		h.LandfallPayoffKinds = false
+		opt.Heuristic = &h
+	case VariantCastEnterFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceCastEnterPayoffs = false
 		opt.Heuristic = &h
 	case VariantLandBeforePayoff:
 		h := heuristic.DefaultConfig()
