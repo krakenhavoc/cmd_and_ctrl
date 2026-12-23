@@ -5,6 +5,28 @@ config switch, the table of games (decks, seeds, count, result with its Wilson
 interval), the strength-suite count before and after, and why it was kept or
 dropped. Say what the games cannot show.
 
-Earlier measurements are the sections of [`../bot-testing.md`](../bot-testing.md).
-Don't add to the end of that file: every branch that does conflicts with the
-others (#7515).
+Measurements made before #7515 were sections of
+[`../bot-testing.md`](../bot-testing.md). [moved.md](moved.md) lists them in their
+old order. Don't add to that list or to `bot-testing.md`: every branch that adds to
+one shared file conflicts with the others.
+
+## A branch that still adds to bot-testing.md
+
+Its merge of develop conflicts there. Take develop's page and let the script move
+the sections the branch added:
+
+```bash
+git merge origin/develop
+```
+
+```bash
+git checkout --theirs docs/bot-testing.md
+```
+
+```bash
+python3 scripts/split-bot-measurements.py --from ORIG_HEAD
+```
+
+It writes a file for each section the branch added or changed, and names any it
+can't settle. Then `git add docs/bot-testing.md docs/bot-measurements` and commit
+the merge.
