@@ -5433,6 +5433,15 @@ together.
 - **Surveil** (`PriceSurveil`, `surveil.go`). A surveil had no rule and
   kept every card on top. It is priced as a scry into the graveyard.
   `heuristic-nosurveil`.
+- **Clash** (`PriceClashBottom`, `clash_value.go`, #7481). A clash's
+  "Clash — you revealed X. Where do you put it?" (an option_pick, top
+  first) scored both answers 0, so every clashed card stayed on top,
+  Sunken Ruins on a ten-land board among them (data51's seed 7543050,
+  T14). Who won is settled by the reveal (CR 701.30d), so it is priced as
+  a scry of the card, read from the view's reveals as explore's confirm
+  reads it: "top" at 0, "bottom" at `ScryKeep` less `drawValue`. A card it
+  cannot find keeps the old answer. "Choose an opponent to clash with" is
+  still unpriced. `heuristic-clashtop`.
 - **Sacrifices** (`PriceSacrificeLoss`, `sacrifice_loss.go`). An edict's
   pick and a sacrifice_choice read the board value, which discounts a
   tapped or summoning-sick creature for this turn and prices a token

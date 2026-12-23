@@ -219,6 +219,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.ventureRoomValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7481: a clash's "where do you put it?", a scry of one
+		// (clash_value.go).
+		if v, why, ok := p.clashBottomValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: "choose a player / an opponent" (choose_player.go).
 		if v, why, ok := st.choosePlayerValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why

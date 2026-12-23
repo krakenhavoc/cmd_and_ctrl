@@ -539,6 +539,14 @@ const VariantNoFreeChoiceValue = "nofreechoicevalue"
 // NoFreeChoiceValueContestant is an arena name only.
 const NoFreeChoiceValueContestant = string(tiers.Heuristic) + "-" + VariantNoFreeChoiceValue
 
+// VariantClashTop leaves a clash's "where do you put it?" unpriced, as
+// before #7481's Config.PriceClashBottom: every clashed card stays on
+// top. Seated as `heuristic-clashtop`.
+const VariantClashTop = "clashtop"
+
+// ClashTopContestant is an arena name only.
+const ClashTopContestant = string(tiers.Heuristic) + "-" + VariantClashTop
+
 // VariantNoMassReturns prices Living Death's returns at nothing, as
 // before #6923 (Config.PriceMassReturns false), seated as
 // `heuristic-nomassreturns`.
@@ -4694,6 +4702,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFieldTutors}, nil
 	case NoFreeChoiceValueContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
+	case ClashTopContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClashTop}, nil
 	case NoMassReturnsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMassReturns}, nil
 	case WalkerSoloContestant:
@@ -5872,7 +5882,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantEmptyEdicts:
 		return true
-	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoRummageDraws, VariantNoFreeChoiceValue, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin, VariantLandAuraShare:
+	case VariantNoOwnRemoval, VariantNoTokenRemoval, VariantNoBeneficialPicks, VariantNoDestroyIndestructible, VariantNoBeneficialRows, VariantNoRummageDraws, VariantNoFreeChoiceValue, VariantClashTop, VariantNoTargetOutcomes, VariantNoShrinkPicks, VariantNoTapPicks, VariantHoldThroughCleanup, VariantNoKillMargin, VariantLandAuraShare:
 		return true
 	case VariantNoKillMana, VariantNoSurplusRocks, VariantNoEnteredCounters, VariantNoIdleEquipment:
 		return true
@@ -7124,6 +7134,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoFreeChoiceValue:
 		h := heuristic.DefaultConfig()
 		h.PriceFreeChoiceValue = false
+		opt.Heuristic = &h
+	case VariantClashTop:
+		h := heuristic.DefaultConfig()
+		h.PriceClashBottom = false
 		opt.Heuristic = &h
 	case VariantNoMassReturns:
 		h := heuristic.DefaultConfig()

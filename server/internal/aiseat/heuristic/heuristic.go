@@ -2809,6 +2809,13 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// PriceClashBottom prices the bot's own clash question, "where do
+	// you put it?", as a scry of the revealed card (clash_value.go,
+	// #7481, CR 701.30a): "top" at 0, "bottom" at ScryKeep less the
+	// card as the next draw. Off (the baseline and the arena's
+	// `heuristic-clashtop`) both answers are unrecognised and every
+	// clashed card stays on top.
+	PriceClashBottom bool
 	// CounterOfferBarsAttacks charges an opponent's counter offer whose
 	// rider bars the accepting player's attacks at that opponent (Orzhov
 	// Advokist, Noble Heritage) the attacks it gives up: one hit of each
@@ -5334,7 +5341,9 @@ func DefaultConfig() Config {
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
-		PriceFreeChoiceValue:    true,
+		PriceFreeChoiceValue: true,
+		// #7481: a clashed card is bottomed as a scry would.
+		PriceClashBottom:        true,
 		CounterOfferBarsAttacks: true,
 		GrantsNeedAnAttack:      true,
 		// #6764: a free turn face up is taken.
@@ -6516,6 +6525,7 @@ func BaselineConfig() Config {
 	c.PriceVictimDies = false
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
+	c.PriceClashBottom = false
 	c.CounterOfferBarsAttacks = false
 	c.GrantsNeedAnAttack = false
 	c.PriceFreeFaceUp = false
