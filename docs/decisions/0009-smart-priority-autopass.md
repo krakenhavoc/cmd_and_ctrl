@@ -2600,11 +2600,14 @@ declare attackers step (flying on a creature that could block a flier,
 menace on an attacker being declared), #7109's "can't be blocked" rule,
 and a grant with any other keyword (first strike, trample, deathtouch,
 protection). Haste is left out: it also lets a creature use a {T}
-ability.
+ability. 66 self rows that declared `combat_grant` with no keyword body
+(Olivia's Dragoon, Cobalt Golem) now declare their keywords, so the rule
+reads them.
 
 **Tests.** `TestAnswersNowDeclarationOnlyGrantWaitsForNothingAfterBlocks`
-(internal/legal) fails 6 of 8 cases without the change. Server-side
-only.
+(internal/legal) fails 9 of 12 cases on develop. With the rule but
+without the bodies, Cobalt Golem's 3 after-blocks cases still fail.
+Server-side only.
 
 ## Context
 
