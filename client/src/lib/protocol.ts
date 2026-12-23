@@ -5287,6 +5287,9 @@ export interface PurposeView {
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;
+  // An optional trigger's yes makes its chooser's spells cost this much
+  // more generic mana this turn (#7574).
+  yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
   // #3712: the card may be cast as though it had flash and is sacrificed

@@ -49,6 +49,7 @@ import (
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
+//   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
@@ -389,6 +390,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	if p.YesSpellTax < 0 || (p.YesSpellTax != 0 && slot != PurposeOnTriggered) {
+		fail("sets YesSpellTax off a triggered row or below zero — it is the spell tax an optional trigger's yes takes on (#7574)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)

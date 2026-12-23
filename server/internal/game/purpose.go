@@ -177,6 +177,13 @@ type Purpose struct {
 	// for a removal spell or damage that follows, so such a row declares
 	// `value` and a reader holds it until something follows it.
 	StripsProtection bool
+	// YesSpellTax is set on an optional triggered row whose "yes" makes
+	// every spell its chooser casts this turn cost this much more generic
+	// mana (#7574): Academy Loremaster's "that player may draw an
+	// additional card. If they do, spells they cast this turn cost {2}
+	// more to cast." A reader weighs the yes against what that costs the
+	// turn's casts.
+	YesSpellTax int
 	// LosesLifeTargetManaValue is set on a spell whose controller loses
 	// life equal to its target's mana value on resolution (#6713): Feed
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it

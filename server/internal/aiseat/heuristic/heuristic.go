@@ -3432,6 +3432,14 @@ type Config struct {
 	// tax it could pay was paid. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-notaxbeforemain`.
 	PriceTaxBeforeMain bool
+	// PriceDrawTax weighs a "you may draw" whose source declares that
+	// its yes makes the chooser's spells cost {N} more this turn
+	// (YesSpellTax: Academy Loremaster) against what this turn's casts
+	// lose to the increase, and declines when they lose more than the
+	// cards drawn are worth (draw_tax.go, #7574). Off (the baseline and
+	// `heuristic-without:PriceDrawTax`) the draw is taken at the flat
+	// yes, as before.
+	PriceDrawTax bool
 	// TaxReadsMainPhase weighs that tax against the main phase as it
 	// will be (tax_main_phase.go, #7501): Carpet of Flowers' mana counts,
 	// and a card is credited at what its cast is worth, in the best set
@@ -5733,6 +5741,8 @@ func DefaultConfig() Config {
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
 		TaxReadsMainPhase: true,
+		// #7574: Academy Loremaster's draw against its spell tax.
+		PriceDrawTax: true,
 		// #3615: a promised gift costs what it gives, and goes to the
 		// opponent it helps least.
 		PriceGifts: true,
@@ -6902,6 +6912,7 @@ func BaselineConfig() Config {
 	c.ScryBySources = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
+	c.PriceDrawTax = false
 	c.PriceGifts = false
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
