@@ -94,3 +94,29 @@ func TestAnnouncementWaitEndsWhenTheEarlierPlayerLeaves(t *testing.T) {
 		}
 	}
 }
+
+// An earlier player who gets another announcement while the later one is
+// choosing is waited for again (CR 101.4d).
+func TestAnnouncementWaitReturnsWhenTheEarlierPlayerIsAskedAgain(t *testing.T) {
+	withBatchCatalog(t)
+	g := newFourPlayerActiveGame(t)
+	ap, nap := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	pushBatchSource(g, nap, batchTargetedOracle)
+	pushBatchSource(g, ap, batchTargetedOracle)
+	fireBatch(g, ap)
+	mine, theirs := openPickTarget(g, ap.ID), openPickTarget(g, nap.ID)
+	if err := g.ResolvePickTarget(mine.ID, ap.ID, TargetRef{Kind: TargetPlayer, ID: nap.ID}); err != nil {
+		t.Fatal(err)
+	}
+	if w := g.ChoiceWaitsFor(theirs); w != uuid.Nil {
+		t.Fatalf("still waiting for %s", w)
+	}
+
+	fireBatch(g, ap)
+	if openPickTarget(g, ap.ID) == nil {
+		t.Fatal("the active player's trigger did not ask again")
+	}
+	if w := g.ChoiceWaitsFor(theirs); w != ap.ID {
+		t.Errorf("the next player waits for %s, want the active player", w)
+	}
+}
