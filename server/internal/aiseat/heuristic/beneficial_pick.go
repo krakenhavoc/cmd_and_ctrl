@@ -191,9 +191,11 @@ func rowBeneficial(src *protocol.CardView, index int, t targetRef) bool {
 // splitBeneficialOpposing splits a row's picks into those it prices as
 // before and the picks of a Beneficial clause that help an opponent: an
 // opponent's permanent, or an opponent.
-func (st *state) splitBeneficialOpposing(src *protocol.CardView, index int, targets []targetRef) (rest, opposing []targetRef) {
+func (st *state) splitBeneficialOpposing(cfg Config, src *protocol.CardView, index int, targets []targetRef) (rest, opposing []targetRef) {
 	for _, t := range targets {
-		if rowBeneficial(src, index, t) && st.helpsAnOpponent(t) {
+		// judged49 (row_counter_pick.go): an undeclared +1/+1 counter row.
+		beneficial := rowBeneficial(src, index, t) || (cfg.RowCounterPicksBeneficial && rowUndeclaredCounter(src, index, t))
+		if beneficial && st.helpsAnOpponent(t) {
 			opposing = append(opposing, t)
 			continue
 		}

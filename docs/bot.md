@@ -990,6 +990,19 @@ clause behind a summary with no "target" in it, is declared `Beneficial` in
 the catalog instead (judged41's `judged-7ad67a21-1842-s0`: the counter went
 on an opponent's Hydra Omnivore), so `PriceBeneficialPicks` prices it.
 
+**A +1/+1 counter row the bot activates** (#7561,
+`RowCounterPicksBeneficial`, `row_counter_pick.go`). #7098's reader sees a
+trigger's prompt; an activated row's pick is priced in the move, where only a
+declared Beneficial clause (#6715) kept an opponent's creature from the
+removal price. Shambling Shell's "Sacrifice this creature: Put a +1/+1
+counter on target creature" declares neither way, so the bot sacrificed a
+fresh 3/1 to grow an opponent's Chief Warg's Company 5/3 (judged49). A row
+whose effect, the label after its cost, puts +1/+1 counters on "target
+creature" is now priced as a Beneficial row: an opponent's creature below
+nothing, the bot's own at the row's usual price. `BaselineConfig()` turns it
+off; `heuristic-without:RowCounterPicksBeneficial` seats today's heuristic
+without it.
+
 **A "becomes a copy of" pick by the body it copies** (#7315,
 `PriceBecomeCopyPicks`, `copy_pick.go`). #7286's token-copy pick reads
 "token … copy of" only, and `own_pick_gain.go` leaves any "copy" wording

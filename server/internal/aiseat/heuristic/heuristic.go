@@ -2844,6 +2844,15 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-resuspects`.
 	SuspectSkipsSuspected bool
+	// RowCounterPicksBeneficial is PriceUndeclaredCounterPicks for the
+	// bot's own activated rows (row_counter_pick.go, #7561): a row whose
+	// effect puts +1/+1 counters on "target creature" and whose clause
+	// declares neither Beneficial nor Harmful (Shambling Shell's
+	// "Sacrifice this creature: Put a +1/+1 counter on target creature")
+	// is priced as a Beneficial row under PriceBeneficialRows, so an
+	// opponent's creature is no longer its removal target. On in
+	// DefaultConfig; off in BaselineConfig.
+	RowCounterPicksBeneficial bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5660,6 +5669,8 @@ func DefaultConfig() Config {
 		WardCostReadsRow: true,
 		// #7534: no suspect at a creature already suspected.
 		SuspectSkipsSuspected: true,
+		// #7561: an undeclared +1/+1 counter row's pick.
+		RowCounterPicksBeneficial: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6926,6 +6937,7 @@ func BaselineConfig() Config {
 	c.CopyPaymentReadsTargets = false
 	c.WardCostReadsRow = false
 	c.SuspectSkipsSuspected = false
+	c.RowCounterPicksBeneficial = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
