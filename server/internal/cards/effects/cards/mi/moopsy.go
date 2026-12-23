@@ -22,7 +22,7 @@ func init() {
 		PrintedKeywords: []string{"deathtouch"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gains reach until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"reach"}}},
 			Cost:    effects.ManaCost("{2}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("reach", "Moopsy — reach until end of turn"),
 		}},

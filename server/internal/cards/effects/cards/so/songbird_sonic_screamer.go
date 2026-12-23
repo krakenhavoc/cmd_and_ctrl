@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: Songbird gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.DiscardACard(),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Songbird — flying until end of turn"),
 		}},

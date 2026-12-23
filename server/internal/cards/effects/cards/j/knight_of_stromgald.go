@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"protection from white"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}: This creature gains first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Cost:    effects.ManaCost("{B}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Knight of Stromgald — first strike until end of turn"),
 		}, {

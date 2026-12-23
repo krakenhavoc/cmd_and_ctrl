@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: This creature gains first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Unyielding Krumar — first strike until end of turn"),
 		}},

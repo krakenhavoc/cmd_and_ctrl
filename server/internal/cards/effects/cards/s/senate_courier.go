@@ -23,7 +23,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: This creature gains vigilance until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance"}}},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("vigilance", "Senate Courier — vigilance until end of turn"),
 		}},

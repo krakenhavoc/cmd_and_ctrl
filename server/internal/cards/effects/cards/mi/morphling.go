@@ -32,7 +32,7 @@ func init() {
 			},
 			{
 				Label:   "{U}: This creature gains flying until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 				Cost:    effects.ManaCost("{U}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Morphling — flying until end of turn"),
 			},

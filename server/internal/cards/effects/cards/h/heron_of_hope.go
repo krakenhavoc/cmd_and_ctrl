@@ -35,7 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: This creature gains lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Heron of Hope — lifelink until end of turn"),
 		}},

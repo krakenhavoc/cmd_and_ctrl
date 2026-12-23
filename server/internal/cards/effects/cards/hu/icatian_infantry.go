@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}: This creature gains first strike until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 				Cost:    effects.ManaCost("{1}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Icatian Infantry — first strike until end of turn"),
 			},

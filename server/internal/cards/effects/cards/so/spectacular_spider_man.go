@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}: Spectacular Spider-Man gains flying until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 				Cost:    effects.ManaCost("{1}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Spectacular Spider-Man — flying until end of turn"),
 			},

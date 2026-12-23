@@ -25,7 +25,7 @@ func init() {
 		Static:       []game.StaticAbility{effects.FraThresholdSelfPT(2, 2), effects.FraThresholdSelfKeywords("shroud")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, Discard a card: This creature gains trample until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"trample"}}},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.DiscardACard()),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("trample", "Crashing Centaur — trample until end of turn"),
 		}},

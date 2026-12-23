@@ -27,13 +27,13 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{B}: This creature gains menace until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"menace"}}},
 				Cost:    effects.ManaCost("{B}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("menace", "Endling — menace until end of turn"),
 			},
 			{
 				Label:   "{B}: This creature gains deathtouch until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"deathtouch"}}},
 				Cost:    effects.ManaCost("{B}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("deathtouch", "Endling — deathtouch until end of turn"),
 			},

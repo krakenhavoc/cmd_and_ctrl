@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {Q}: The Ice Dancer gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.OldB531UntapCost("{2}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.OnBattlefield(g, item.SourceCardID) {

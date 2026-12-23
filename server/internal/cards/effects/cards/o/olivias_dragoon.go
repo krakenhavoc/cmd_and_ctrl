@@ -34,7 +34,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.DiscardACard(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.GrantKeywordUntilEOT{

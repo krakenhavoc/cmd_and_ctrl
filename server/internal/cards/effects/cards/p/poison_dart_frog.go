@@ -32,7 +32,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This creature gains deathtouch until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"deathtouch"}}},
 			Cost:    effects.ManaCost("{2}"),
 			Effect:  effects.ThisCreatureUntilEOT("Poison Dart Frog — deathtouch until end of turn", 0, 0, "deathtouch"),
 		}},

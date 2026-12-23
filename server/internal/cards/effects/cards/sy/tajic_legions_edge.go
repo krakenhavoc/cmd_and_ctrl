@@ -38,7 +38,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}{W}: Tajic gains first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Cost:    effects.ManaCost("{R}{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", "Tajic, Legion's Edge — first strike until end of turn"),
 		}},

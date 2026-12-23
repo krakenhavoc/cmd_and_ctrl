@@ -20,7 +20,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: This creature gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Kor Sky Climber — flying until end of turn"),
 		}},

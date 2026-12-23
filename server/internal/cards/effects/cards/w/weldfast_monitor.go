@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature gains menace until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"menace"}}},
 			Cost:    effects.ManaCost("{R}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("menace", "Weldfast Monitor — menace until end of turn"),
 		}},

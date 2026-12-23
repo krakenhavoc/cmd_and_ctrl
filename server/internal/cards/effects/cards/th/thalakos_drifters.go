@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Discard a card: This creature gains shadow until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"shadow"}}},
 			Cost:    effects.DiscardACard(),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shadow", "Thalakos Drifters — shadow"),
 		}},

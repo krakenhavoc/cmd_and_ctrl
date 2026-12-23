@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.ManaCost("{R}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Goblin Balloon Brigade — flying until end of turn"),
 		}},

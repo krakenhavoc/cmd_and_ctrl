@@ -20,7 +20,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W/B}: This creature gains lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 			Cost:    effects.ManaCost("{1}{W/B}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Obscura Initiate — lifelink until end of turn"),
 		}},

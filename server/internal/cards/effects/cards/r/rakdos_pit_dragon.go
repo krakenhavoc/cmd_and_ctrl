@@ -35,7 +35,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{R}{R}: This creature gains flying until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 				Cost:    effects.ManaCost("{R}{R}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Rakdos Pit Dragon — flying until end of turn"),
 			},

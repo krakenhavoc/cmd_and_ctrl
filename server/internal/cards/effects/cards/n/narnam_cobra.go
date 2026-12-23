@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: This creature gains deathtouch until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"deathtouch"}}},
 			Cost:    effects.ManaCost("{G}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("deathtouch", "Narnam Cobra — deathtouch until end of turn"),
 		}},

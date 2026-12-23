@@ -28,13 +28,13 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{W}: This creature gains vigilance until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance"}}},
 				Cost:    effects.ManaCost("{W}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("vigilance", "Brightling — vigilance until end of turn"),
 			},
 			{
 				Label:   "{W}: This creature gains lifelink until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 				Cost:    effects.ManaCost("{W}"),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Brightling — lifelink until end of turn"),
 			},

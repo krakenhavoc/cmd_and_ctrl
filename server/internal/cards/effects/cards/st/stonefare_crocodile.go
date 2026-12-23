@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}: This creature gains lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 			Cost:    effects.ManaCost("{2}{B}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Stonefare Crocodile — lifelink until end of turn"),
 		}},

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}: This creature gains lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 			Cost:    effects.ManaCost("{B}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Prakhata Pillar-Bug — lifelink until end of turn"),
 		}},

@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}: This creature gains flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Cost:    effects.ManaCost("{3}{U}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("flying", "Steeple Creeper — flying"),
 		}},

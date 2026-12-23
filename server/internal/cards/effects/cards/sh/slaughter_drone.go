@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{C}: This creature gains deathtouch until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"deathtouch"}}},
 			Cost:    effects.ManaCost("{C}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("deathtouch", "Slaughter Drone — deathtouch until end of turn"),
 		}},

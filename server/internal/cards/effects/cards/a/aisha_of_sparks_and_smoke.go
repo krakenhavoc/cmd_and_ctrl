@@ -33,7 +33,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordProwess},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R/W}: Aisha of Sparks and Smoke gains first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Cost:    effects.ManaCost("{R/W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

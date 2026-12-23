@@ -28,7 +28,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: This creature gains reach until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"reach"}}},
 			Cost:    effects.ManaCost("{G}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("reach", "Matsu-Tribe Birdstalker — reach until end of turn"),
 		}},

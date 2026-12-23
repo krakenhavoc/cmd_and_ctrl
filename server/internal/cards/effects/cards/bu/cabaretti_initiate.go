@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{R/W}: This creature gains double strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"double strike"}}},
 			Cost:    effects.ManaCost("{2}{R/W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("double strike", "Cabaretti Initiate — double strike until end of turn"),
 		}},

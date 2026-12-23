@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{W}, Exile three cards from your graveyard: This creature gains first strike until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 				Cost:    effects.Plus(effects.ManaCost("{W}"), effects.ExileFromGraveyard(3, "three cards from your graveyard", nil)),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("first strike", name+" — first strike until end of turn"),
 			},

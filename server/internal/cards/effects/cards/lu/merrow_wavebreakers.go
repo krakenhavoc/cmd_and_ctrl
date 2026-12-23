@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, {Q}: This creature gains flying until end of turn.",
 			Cost:    effects.OldB531UntapCost("{1}{U}"),
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"flying"}}},
 			Effect:  effects.OldB531ThisGainsUntilEOT("Merrow Wavebreakers — flying until end of turn", "flying"),
 		}},
 	})

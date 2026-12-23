@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}: This creature gains shadow until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"shadow"}}},
 			Cost:    effects.ManaCost("{W}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("shadow", "Soltari Emissary — shadow until end of turn"),
 		}},

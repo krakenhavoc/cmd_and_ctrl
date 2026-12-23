@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []ActivatedAbility{{
 			Label:   "{1}{B/R}: This creature gains menace until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"menace"}}},
 			Cost:    ManaCost("{1}{B/R}"),
 			Effect:  ThisGainsKeywordUntilEndOfTurn("menace", "Cindering Cutthroat — menace until end of turn"),
 		}},

@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{W}: This creature gains vigilance until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"vigilance"}}},
 				Cost:    effects.ManaCost("{W}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if !effects.SourceIsStillThisPermanent(g, item) {

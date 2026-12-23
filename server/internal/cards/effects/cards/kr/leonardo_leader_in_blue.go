@@ -40,7 +40,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: Leonardo gains first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"first strike"}}},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect:  effects.ThisCreatureUntilEOT("Leonardo, Leader in Blue — first strike", 0, 0, "first strike"),
 		}},

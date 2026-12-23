@@ -18,7 +18,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B/G}: This creature gains deathtouch until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"deathtouch"}}},
 			Cost:    effects.ManaCost("{1}{B/G}"),
 			Effect:  effects.ThisGainsKeywordUntilEndOfTurn("deathtouch", "Riveteers Initiate — deathtouch until end of turn"),
 		}},
