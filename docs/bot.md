@@ -7423,6 +7423,18 @@ the second kill in what is left. A kill by commander damage or poison
 keeps the old price. `heuristic-pushbiggest` seats today's heuristic
 without it.
 
+That charge had no ceiling, so a huge attacker that was the only one
+able to make the kill was priced below passing. In judged38's seed
+1380101 (#3615) a 1535/1535 trample, menace Mossborn Hydra was the one
+attacker that got past a seat's four untapped blockers to its 26 life:
+charged 1509 × 0.05, it came to −42, and the bot sent three attackers
+without trample into the blockers and kept the Hydra home.
+`Config.PushOverkillCapped` (on, `push_value.go`'s `overkillCharge`)
+caps the charge at half of `LethalBonus`, so the smallest attacker that
+makes the kill still goes first and any attacker that makes it is priced
+well above a pass. `heuristic-overkilluncapped` seats today's heuristic
+without the cap.
+
 `lethalPush`, the trim and the winning swing counted only life. With
 `Config.KillTracksNow` (on, `kill_tracks.go`), a seat also dies to the
 swing when one of the bot's commanders gets enough damage past all of

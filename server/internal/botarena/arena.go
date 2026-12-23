@@ -2990,6 +2990,14 @@ const VariantFuelPrintedOnly = "fuelprintedonly"
 // FuelPrintedOnlyContestant is an arena name only.
 const FuelPrintedOnlyContestant = string(tiers.Heuristic) + "-" + VariantFuelPrintedOnly
 
+// VariantOverkillUncapped charges PushLeastPower's overkill per point
+// without a cap, as before #3615 judged38's Config.PushOverkillCapped,
+// seated as `heuristic-overkilluncapped`.
+const VariantOverkillUncapped = "overkilluncapped"
+
+// OverkillUncappedContestant is an arena name only.
+const OverkillUncappedContestant = string(tiers.Heuristic) + "-" + VariantOverkillUncapped
+
 // VariantCounterSummaryBlind reads an undeclared +1/+1 counter pick from
 // its "put" wording only, as before Config.CounterPickReadsSummary (#3615
 // judged31: Heliod, Sun-Crowned's counter on itself while it is not a
@@ -5094,6 +5102,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReshield}, nil
 	case FuelPrintedOnlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFuelPrintedOnly}, nil
+	case OverkillUncappedContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case CounterSummaryBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterSummaryBlind}, nil
 	case BecomeCopyFlatContestant:
@@ -6080,7 +6090,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8514,6 +8524,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFuelPrintedOnly:
 		h := heuristic.DefaultConfig()
 		h.FuelReadsAltCosts = false
+		opt.Heuristic = &h
+	case VariantOverkillUncapped:
+		h := heuristic.DefaultConfig()
+		h.PushOverkillCapped = false
 		opt.Heuristic = &h
 	case VariantCounterSummaryBlind:
 		h := heuristic.DefaultConfig()
