@@ -4925,6 +4925,14 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-attackersweepblind`)
 	// every untapped creature there may still block.
 	AttackCountsOwnSweep bool
+	// LowLifePicks makes the bot's own trigger, at Weights.DangerLife or
+	// less, charge a target whose ward is paid by sacrificing a creature
+	// for the life the opponents' death drains then take, and prefer the
+	// creature whose attack is the next one that kills the bot
+	// (low_life_picks.go, #7500). Off (the baseline and the arena's
+	// `heuristic-lowlifepickblind`) the pick reads the target's body
+	// alone.
+	LowLifePicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6166,6 +6174,9 @@ func DefaultConfig() Config {
 		// #7499: Scalding Salamander's trigger kills the X/1s before they
 		// block.
 		AttackCountsOwnSweep: true,
+		// #7500: at 2 life the stun goes to the flier attacking next, not
+		// to a ward that drains 2.
+		LowLifePicks: true,
 	}
 }
 
@@ -6889,6 +6900,7 @@ func BaselineConfig() Config {
 	c.BlockCalmTrade = false
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
+	c.LowLifePicks = false
 	return c
 }
 
