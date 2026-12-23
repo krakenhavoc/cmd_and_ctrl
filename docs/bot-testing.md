@@ -15987,3 +15987,15 @@ The games cannot tell it from noise. It is kept because it removes a clearly wro
 | strength suite | | 2200 positions | 1837 on the branch against develop's 1836 (the new window), the pin 688, no new miss |
 
 The games cannot tell it from noise: the lock and the held Fog rarely meet. It is kept because it removes a clearly wrong decision with no regression in the suite or the games.
+## No second goad by the bot (#7253, S75)
+
+`Config.GoadSkipsGoaded` (`goad_regoad.go`; off = `heuristic-regoad`), rebuilt from judged25's RETURNED `feat/bot-r11-judged25-2`. judged25's `judged-7dd0826f-3023-s1` (seed 263600, otc-most-wanted, round 16: Laurine sacrifices a Mercenary to goad Nelly Borca again) is in the suite and passes, and judged23's `judged-061a0ad8-2520-s2` (Laurine spends the last Blood on an already goaded Zinnia) passes now, so its known-miss line goes. `TestTheBotDoesNotGoadACreatureItAlreadyGoaded` fails with the switch off. Measured on develop `70ecc233c` (roll-up 47) plus the change, lockstep, rotation, `BlockGrace` off, turn budget 60, decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-regoad`, otc-most-wanted (Laurine) with mkc-blame-game, dimir-ninjas and lcc-ahoy-mateys | 725300–725331 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11; pairs 1 / 0 / 31 split; 0 stalls |
+| `boteval strength --tables precon --seeds 4` against the pin, develop then the branch | 743000–743003 | 48 | 24 / 24 → 23 / 25, 47.9% (34.5–61.7), Elo −14; 47 games the same winner on the same turn, 1 flip to the pin (MKC table, 743003) |
+| the MKC table (Nelly Borca, Agitator Ant) against the pin, develop then the branch | 744000–744007 | 16 | 10 / 6 both; all 16 the same winner (15 on the same turn) |
+| strength suite | | 2200 positions | 1838 on the branch against develop's 1836 on 2199 (the new window and the judged23 one), the pin 687, no new miss |
+
+The games cannot tell it from noise: the one flip against is matched by a replay of that lineup alone at 743003, where the branch wins both seatings and develop one. It is kept because it removes a clearly wrong decision with no regression in the suite.
