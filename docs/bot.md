@@ -745,6 +745,15 @@ now charged no more than a one-mana creature card: `Weights.Hand` plus one
 `PermanentPerMana` (1.70). `BaselineConfig()` turns it off;
 `heuristic-clamptokenbody` seats today's heuristic without it.
 
+**Myr Battlesphere taps its Myr** (#7365 `PriceTapXHits`, `tap_x_hit.go`).
+Its attack trigger asks "tap X untapped Myr you control" as a `choose_cards`
+whose rows declare nothing, so every answer was the flat 0.50 and the first,
+"choose nothing", won (`judged-6eddd497-3018-s0`). Each named permanent is
+now two points of `DamageToOpponent` (the X damage and the +X/+0) less what
+tapping it costs (`tapCreatureCost`). Battle Myrsphere asks the same question
+of its battles. `BaselineConfig()` turns it off; `heuristic-tapxflat` seats
+today's heuristic without it.
+
 **A pick is priced by where the card goes** (#7147, `library_pick.go`).
 Four picks used `cardValue`, a card's worth as a board piece:
 

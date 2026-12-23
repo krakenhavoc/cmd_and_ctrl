@@ -4556,6 +4556,12 @@ type Config struct {
 	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
+	// PriceTapXHits prices Myr Battlesphere's "tap X untapped Myr you
+	// control" attack pick by the damage and power each tapped Myr adds,
+	// less the blocker it costs (tap_x_hit.go, #7365). Off (the baseline and
+	// the arena's `heuristic-tapxflat`) every answer is the flat 0.50 and
+	// the bot taps none.
+	PriceTapXHits bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5702,6 +5708,8 @@ func DefaultConfig() Config {
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
+		// #7365: Myr Battlesphere taps its Myr for the damage.
+		PriceTapXHits: true,
 	}
 }
 
@@ -6378,6 +6386,7 @@ func BaselineConfig() Config {
 	c.HoldNinjasPastBlockers = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
+	c.PriceTapXHits = false
 	return c
 }
 

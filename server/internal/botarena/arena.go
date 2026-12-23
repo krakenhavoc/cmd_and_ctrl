@@ -2991,6 +2991,13 @@ const VariantClampTokenBody = "clamptokenbody"
 // ClampTokenBodyContestant is an arena name only.
 const ClampTokenBodyContestant = string(tiers.Heuristic) + "-" + VariantClampTokenBody
 
+// VariantTapXFlat prices Myr Battlesphere's tap-X pick flat, as before
+// #7365's Config.PriceTapXHits, seated as `heuristic-tapxflat`.
+const VariantTapXFlat = "tapxflat"
+
+// TapXFlatContestant is an arena name only.
+const TapXFlatContestant = string(tiers.Heuristic) + "-" + VariantTapXFlat
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4981,6 +4988,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case ClampTokenBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTokenBody}, nil
+	case TapXFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTapXFlat}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5929,7 +5938,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantClampTokenBody, VariantNoShroudWindow, VariantEquipLeavesFresh:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8359,6 +8368,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantClampTokenBody:
 		h := heuristic.DefaultConfig()
 		h.ClampCapsTokens = false
+		opt.Heuristic = &h
+	case VariantTapXFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceTapXHits = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

@@ -663,6 +663,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.faceUpGiftValue(st, ch, cp.CardIDs); ok {
 			return v, "turn our own face up for free"
 		}
+		// #7365: Myr Battlesphere's tap X for X damage (tap_x_hit.go).
+		if v, ok := p.tapXHitValue(st, ch, cp.CardIDs, lookup); ok {
+			return v, "tap X for X damage"
+		}
 		// #3664: an edict's pick ("each player sacrifices a creature")
 		// is a sacrifice, priced as the sacrifice_choice kind above
 		// prices one: give up the least.
