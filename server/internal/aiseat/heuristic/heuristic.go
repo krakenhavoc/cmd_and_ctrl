@@ -3095,6 +3095,15 @@ type Config struct {
 	// #7274). Off (the baseline and `heuristic-idlekeywordgrant`) it
 	// keeps the flat ActivateBase there.
 	IdleKeywordGrants bool
+	// IdleCombatRows holds, with nothing of an opponent's on the stack,
+	// a self pump of power alone or a self grant of combat or evasion
+	// keywords (landwalk included) in a postcombat main or end step of
+	// any turn, and an untargeted combat grant over attacking or blocking
+	// creatures while none is in combat (Tidal Flats), for the stack, as
+	// IdleKeywordGrants does (idle_combat_rows.go, #7573). Off (the
+	// baseline and `heuristic-without:IdleCombatRows`) they keep the flat
+	// ActivateBase there: Immolating Souleater paid 26 life after combat.
+	IdleCombatRows bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its
 	// hand or command zone together, and never while a mana permanent in
@@ -5638,6 +5647,7 @@ func DefaultConfig() Config {
 		FightRowsReadEnrage:   true,
 		OwnFlickersPriced:     true,
 		IdleKeywordGrants:     true,
+		IdleCombatRows:        true,
 		SpareRockHandNeed:     true,
 		HandRockMatchesMana:   true,
 		// #6719: Seal of Cleansing waits for a threat.
@@ -6854,6 +6864,7 @@ func BaselineConfig() Config {
 	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
+	c.IdleCombatRows = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.OneShotAnswersWait = false
