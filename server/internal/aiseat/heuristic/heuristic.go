@@ -5028,6 +5028,14 @@ type Config struct {
 	// source free, and Enhanced Surveillance was exiled to shuffle three
 	// cards back into a 72-card library.
 	ChargeExileSelf bool
+	// LoneAttackGrants counts what attacking alone adds to one attacker
+	// (lone_attack.go, #7450): each exalted permanent's +1/+1 and a
+	// triggered row's "the lone attacker gains double strike" (Squall,
+	// SeeD Mercenary). A creature that kills a seat alone, past its
+	// blockers, is declared, and nothing joins it. Off (the baseline and
+	// `heuristic-without:LoneAttackGrants`) every attacker is priced at
+	// its printed power.
+	LoneAttackGrants bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -6505,6 +6513,8 @@ func DefaultConfig() Config {
 		PreventShieldsHelpPick: true,
 		// judged44: a row that exiles its own source pays for it.
 		ChargeExileSelf: true,
+		// #7450: a lone attacker's exalted and double strike in the kill.
+		LoneAttackGrants: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -7302,6 +7312,7 @@ func BaselineConfig() Config {
 	c.ChargeCreatureSelfSacrifice = false
 	c.PreventShieldsHelpPick = false
 	c.ChargeExileSelf = false
+	c.LoneAttackGrants = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PlayerBulletHelpsPick = false
