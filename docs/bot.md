@@ -6212,6 +6212,18 @@ answered with a regeneration shield. An item that declares nothing is
 still presumed removal. Off (`BaselineConfig` and the arena's
 `heuristic-benefitthreats`) every such item is a threat, as before.
 
+With `GoadEndsNoThreat` on (#7535, `goad_ends.go`), an opponent's legacy
+"goad — the goad ends" delayed trigger is no threat to the creatures it
+lists. It ends nothing (every goad it names ended as the goader's turn
+began, `game.StackItem.EndsOnlyExpiredGoads`) and its payload rides as
+targets without being one (CR 115.1), as smart auto-pass already reads it
+(#7228). The view carries no marker, so the item is a triggered one with
+no ability text whose label ends "the goad ends". `targetedByAnOpponent`,
+`itemDooms` and `threatsTo` skip it, so a Walking Ballista Agitator Ant
+grew no longer fires its last counter as "counters dying anyway". Off
+(`BaselineConfig`, `heuristic-without:GoadEndsNoThreat`) it is removal, as
+before.
+
 With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
 declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
 #6700; Bite Down and the other `effects.BitingSpell` cards) is priced by
