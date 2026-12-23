@@ -163,6 +163,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nofirststrikecounters":   {Tier: tiers.Heuristic, Variant: botarena.VariantNoFirstStrikeCounters},
 		"heuristic-nohalvinghits":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoHalvingHits},
 		"heuristic-chumpunderfog":           {Tier: tiers.Heuristic, Variant: botarena.VariantChumpUnderFog},
+		"heuristic-fogignorescantcast":      {Tier: tiers.Heuristic, Variant: botarena.VariantFogIgnoresCantCast},
 		"heuristic-blockonehit":             {Tier: tiers.Heuristic, Variant: botarena.VariantBlockOneHit},
 		"heuristic-blockignorespoison":      {Tier: tiers.Heuristic, Variant: botarena.VariantBlockIgnoresPoison},
 		"heuristic-blockexactkills":         {Tier: tiers.Heuristic, Variant: botarena.VariantBlockExactKills},

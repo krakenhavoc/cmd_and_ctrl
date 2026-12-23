@@ -3772,6 +3772,15 @@ const VariantChumpUnderFog = "chumpunderfog"
 // ChumpUnderFogContestant is an arena name only.
 const ChumpUnderFogContestant = string(tiers.Heuristic) + "-" + VariantChumpUnderFog
 
+// VariantFogIgnoresCantCast counts a held Fog stamped `cant_cast` as one
+// the bot can cast, so it skips the chump the Fog would make needless, as
+// before #3615 judged25's Config.HeldFogReadsCantCast (#7252), seated as
+// `heuristic-fogignorescantcast`.
+const VariantFogIgnoresCantCast = "fogignorescantcast"
+
+// FogIgnoresCantCastContestant is an arena name only.
+const FogIgnoresCantCastContestant = string(tiers.Heuristic) + "-" + VariantFogIgnoresCantCast
+
 // VariantBlockOneHit is today's heuristic counting a double striker's
 // damage once when it blocks (Config.BlockDoubleStrike false), seated as
 // `heuristic-blockonehit` (#3615 blocks1).
@@ -5392,6 +5401,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHalvingHits}, nil
 	case ChumpUnderFogContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantChumpUnderFog}, nil
+	case FogIgnoresCantCastContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFogIgnoresCantCast}, nil
 	case BlockOneHitContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockOneHit}, nil
 	case BlockIgnoresPoisonContestant:
@@ -6111,6 +6122,8 @@ func knownVariant(v string) bool {
 	case VariantFlatCounters:
 		return true
 	case VariantNoPairBlocks, VariantNoBlockPunish, VariantNoBlockCosts, VariantNoBlockCredits, VariantNoNextAttack, VariantNoCombatGrants, VariantNoTapKeep, VariantNoHalvingHits, VariantChumpUnderFog, VariantBlockOneHit:
+		return true
+	case VariantFogIgnoresCantCast:
 		return true
 	case VariantBlockIgnoresPoison, VariantBlockExactKills, VariantBlockSpendsAny, VariantFixedLife, VariantFixedReserve, VariantBlockOwnAmps, VariantBlockFreeGang, VariantNoSourceGrowth:
 		return true
@@ -8066,6 +8079,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantChumpUnderFog:
 		h := heuristic.DefaultConfig()
 		h.BlockHeldFog = false
+		opt.Heuristic = &h
+	case VariantFogIgnoresCantCast:
+		h := heuristic.DefaultConfig()
+		h.HeldFogReadsCantCast = false
 		opt.Heuristic = &h
 	case VariantBlockOneHit:
 		h := heuristic.DefaultConfig()
