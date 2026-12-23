@@ -16434,8 +16434,9 @@ compares the two prices to within rounding, since off, Adeline's equip is
 | strength suite | | 1514 positions | 1297 (judged 932 / 1149), every miss a known one, as on develop; the pin 538 | |
 
 **The judged windows (2026-12-23, develop `3fbdfe47d`).** Every number
-above is from the first cut, on the develop it names; nothing below was
-measured in games here. That cut was returned because
+above is from the first cut, on the develop it names; the final version
+was measured with the rest of its batch (next section). That cut was
+returned because
 `judged-19ca84f3-546-s0` became a new miss: Swiftfoot Boots on a 1/1
 Thelonite Hermit for one damage, over the commander Kaust. A shield on the
 bot's own commander now counts at 0.20 of its worth. Two windows bound the
@@ -16482,7 +16483,25 @@ board with a free equip, which still moves. Replayed with the switch,
 
 With the three positions the suite is 2052 of 2505 (develop 2050, the pin
 753); the two that change are the Grumgully windows. No head to head was
-played for this switch.
+played for this switch alone.
+
+### The batch of #7086, #7205, #7283, #7320 and #7411, measured (S75)
+
+2026-12-23 UTC, lockstep, rotation, turn budget 60, decks from the
+`work/s82-cards` branch's `all-cards.json.gz` with its 35
+`reversible_card` printings flattened.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| #7205: head to head against `heuristic-flatattachhosts` on its six tables, develop `30d304d08` with #7086, #7205 and #7283 | 7591000–7591007 | 96 | 49 / 96, 51.0% (41.2–60.8), Elo +7 | 1 / 0, 47 split |
+| `boteval strength --seeds 8` against the pin, develop `8bc538613` | 7592000–7592007 | 48 | 35 / 48, 72.9% (59.0–83.4), Elo +172 | 12 / 1, 11 split |
+| the same deals, that develop with the whole batch | 7592000–7592007 | 48 | 34 / 48, 70.8% (56.8–81.8), Elo +154 | 11 / 1, 12 split |
+
+44 of the 48 pin games have the same winner on the same turn, three the
+same winner on another turn, and one (table 1, seed 7592006) goes to the
+pin instead. The suite goes from 2053 of 2502 to 2060 of 2507 (pin 751,
+then 754). The games show neither a gain nor a loss; the changes are kept
+for the wrong decisions they remove.
 
 ## Nothing exiled with it: Currency Converter (#7459, S75)
 
