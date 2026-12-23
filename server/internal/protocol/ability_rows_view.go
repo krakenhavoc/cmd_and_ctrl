@@ -37,6 +37,11 @@ type AbilityRowView struct {
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
 	// "Sacrifice a creature:". Absent on every other row.
 	SacrificeOutlet bool `json:"sacrifice_outlet,omitempty"`
+	// LocksOpponentsOnYourTurn is true on the static row "your opponents
+	// can't cast spells during your turn", every spell and no other
+	// condition (game.AbilityRow.LocksOpponentsOnYourTurn, #6696):
+	// Dragonlord Dromoka, Grand Abolisher. Absent on every other row.
+	LocksOpponentsOnYourTurn bool `json:"locks_opponents_on_your_turn,omitempty"`
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
@@ -64,7 +69,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet, LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

@@ -2792,6 +2792,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockflankblind`.
 	BlockReadsFlanking bool
+	// ActBeforeLockedTurn does not hold an instant for an opponent's turn
+	// the bot can't cast in ("your opponents can't cast spells during
+	// your turn", Dragonlord Dromoka) when it removes the creature that
+	// makes that opponent's next swing lethal (locked_turn.go, #6696),
+	// and prices that creature's removal at LethalClockFloor or more. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdthroughlock`.
+	ActBeforeLockedTurn bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5435,6 +5443,8 @@ func DefaultConfig() Config {
 		FoodReadsThreat: true,
 		// #7141: flanking shrinks the bot's blockers.
 		BlockReadsFlanking: true,
+		// #6696: removal before a turn the bot can't cast in.
+		ActBeforeLockedTurn: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6649,6 +6659,7 @@ func BaselineConfig() Config {
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.BlockReadsFlanking = false
+	c.ActBeforeLockedTurn = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false

@@ -6249,6 +6249,19 @@ cards back. Before, Infernal Grasp was held at Goldspan Dragon (+9.08)
 through the end step and then discarded. `heuristic-holdthroughcleanup`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.ActBeforeLockedTurn` (`locked_turn.go`, #6696) removal is
+not held for a turn the bot can't cast in. "Your opponents can't cast
+spells during your turn" (Dragonlord Dromoka, Grand Abolisher, Voice of
+Victory) is marked on its ability row as `locks_opponents_on_your_turn`.
+When an opponent has one, and its next all-in swing kills the bot through
+the bot's blockers with a creature and falls short without it, instant
+removal at that creature is cast in any window, and its removal is priced
+at `LethalClockFloor` or more, as a lethal commander's is. Removal that
+leaves the swing lethal, or at that seat's other creatures, is held as
+before. `heuristic-holdthroughlock` turns it off; `BaselineConfig` leaves
+it off. The measurement is in
+[bot-testing.md](bot-testing.md#removal-before-a-turn-the-bot-cant-cast-in-6696).
+
 With `Config.HoldKeepsColours` (`hold_keeps_colours.go`, #7061), the
 check that this turn's line leaves a held card payable is read the way
 the cast is paid: when the worst-case walk refuses it, the held card's

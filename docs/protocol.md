@@ -4921,6 +4921,13 @@ row whose whole cost is sacrificing one creature, perhaps with life
 ("Sacrifice a creature:", Carrion Feeder). The server reads it off the
 cost; it is bot data a client may ignore.
 
+**`ability_rows[i].locks_opponents_on_your_turn`** (#6696) is `true` on
+the static row "Your opponents can't cast spells during your turn"
+(Dragonlord Dromoka, Grand Abolisher, Voice of Victory): every spell, on
+its controller's turn, with no other condition. A narrower lock, or one
+with a condition (Conqueror's Flail, only while attached), leaves it out.
+It is bot data a client may ignore.
+
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
 

@@ -2498,6 +2498,15 @@ const VariantBlockFlankBlind = "blockflankblind"
 // BlockFlankBlindContestant is an arena name only.
 const BlockFlankBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockFlankBlind
 
+// VariantHoldThroughLock is today's heuristic holding instant removal for
+// an opponent's turn it can't cast in, as before #6696
+// (Config.ActBeforeLockedTurn false), seated as
+// `heuristic-holdthroughlock`.
+const VariantHoldThroughLock = "holdthroughlock"
+
+// HoldThroughLockContestant is an arena name only.
+const HoldThroughLockContestant = string(tiers.Heuristic) + "-" + VariantHoldThroughLock
+
 // VariantStealsDoomed is today's heuristic stealing from the opponent it
 // kills this turn, as before #7022 (Config.StealLeavesWithOwner false),
 // seated as `heuristic-stealsdoomed`.
@@ -5250,6 +5259,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeNow}, nil
 	case BlockFlankBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockFlankBlind}, nil
+	case HoldThroughLockContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHoldThroughLock}, nil
 	case StealsDoomedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStealsDoomed}, nil
 	case OwnCastLifeFreeContestant:
@@ -6374,7 +6385,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantBlockFlankBlind, VariantIdleReturns:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantHoldThroughLock, VariantBlockFlankBlind, VariantIdleReturns:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -8784,6 +8795,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockFlankBlind:
 		h := heuristic.DefaultConfig()
 		h.BlockReadsFlanking = false
+		opt.Heuristic = &h
+	case VariantHoldThroughLock:
+		h := heuristic.DefaultConfig()
+		h.ActBeforeLockedTurn = false
 		opt.Heuristic = &h
 	case VariantStealsDoomed:
 		h := heuristic.DefaultConfig()
