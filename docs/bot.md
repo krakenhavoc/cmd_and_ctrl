@@ -5102,6 +5102,18 @@ Orcish Bowmasters is not declared: its 1 damage goes to any target, not
 necessarily the drawer. `heuristic-nodrawpunishers` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.PriceDrawTax` (`draw_tax.go`, #7574, #3615 data56), a "you
+may draw" whose source's triggered row declares that its yes makes the
+chooser's spells cost {N} more this turn (`yes_spell_tax`: Academy
+Loremaster's "draw an additional card? (Your spells cost {2} more this
+turn.)", 2) fills the mana the bot can make now, plus a land drop, with
+its hand's casts, worth most first, as `tax_before_main.go` does: once at
+their printed costs and once with {N} more on each. When the casts lose more
+than the cards the yes draws are worth (`Weights.Hand` each, less any the
+cleanup step would discard), it declines; otherwise the prompt is answered as
+before. `heuristic-without:PriceDrawTax` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.PriceSacrificePunishers` (`sacrifice_punisher.go`, #7023),
 each permanent a move sacrifices gets the bot the poison its opponents'
 declared per-sacrifice punishers give: every `opponent_sacrifice` row
