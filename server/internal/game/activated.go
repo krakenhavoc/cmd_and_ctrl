@@ -1871,6 +1871,7 @@ type ActivateAbilityParams struct {
 //
 // Caller must NOT hold g.mu.
 func (g *Game) ActivateCatalogAbility(playerID, cardID uuid.UUID, index int, params ActivateAbilityParams) error {
+	auditCatFailHook(g, playerID, cardID, index, params)
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return g.activateCatalogAbilityLocked(playerID, cardID, index, params)
@@ -3912,6 +3913,7 @@ func (g *Game) payAbilityManaCostNoteLocked(p *Player, sourceID uuid.UUID, sourc
 		if !ok {
 			return paid, note, &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, x, spendCtx)}
 		}
+		auditPaymentHook(g, p, false, "act:"+sourceName, sourceID, cost, x, spendCtx, excluded, 0)
 		g.materializePlanInLocked(p, plan, short, spendCtx)
 	}
 	if !p.ManaPool.CanPayFor(cost, x, spendCtx) {

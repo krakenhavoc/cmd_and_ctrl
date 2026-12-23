@@ -528,6 +528,15 @@ func (g *Game) autoTapTopUpMemoLocked(
 						if alt, aok := g.plainKeepingLocked(controller, short, excluded, wish); aok && plannedPermanents(alt) <= plannedPermanents(cplan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 							return alt, short, true
 						}
+						// tapaudit19 (#NNNN): weighed as #6779's costed plan
+						// below is (tap12, #7163). Its funding is the costed
+						// planner's first find: Bladewing the Risen's {B}{R}
+						// beside Restless Vents funded Rakdos Signet from Sol
+						// Ring and floated a {C}, where Exotic Orchard funds it
+						// exactly and Sol Ring stays (seed 111601 r11).
+						if better, bok := g.betterCostedLocked(p, cplan, cost, xValue, excluded, wish); bok && g.planFundsLocked(p, better, cost, cost, xValue, ctx) {
+							cplan = better
+						}
 					}
 					return cplan, cost, true
 				}

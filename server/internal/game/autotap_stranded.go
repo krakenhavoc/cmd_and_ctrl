@@ -176,6 +176,7 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 	// fullerPlanLocked weigh for an overshoot never fund the filter land.
 	over := overshoots(plan, ordinary, short)
 	was, wasThrift := j.judge(plan, all)
+	actsDebug("UNSTRAND plan=%v stranded=%v over=%v was=%+v thrift=%+v held=%d", g.actsPlanNames(plan), stranded, over, was, wasThrift, len(j.held))
 	if !stranded && !over && was.payable == len(j.held) {
 		return nil, false
 	}
@@ -186,6 +187,7 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 	consider := func(c tapPlan) {
 		now, nowThrift := j.judge(c, all)
 		left := manaLeftAfter(c, ordinary, costed)
+		actsDebug("  CONSIDER %v now=%+v thrift=%+v left=%d wasLeft=%d", g.actsPlanNames(c), now, nowThrift, left, wasLeft)
 		if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
 			return
 		}
@@ -210,6 +212,7 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 		filter = nil
 		cplan, ok = g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, filter)
 	}
+	actsDebug("  CPLAN ok=%v filterNil=%v %v", ok, filter == nil, g.actsPlanNames(cplan))
 	if !ok {
 		return nil, false
 	}
