@@ -57,7 +57,10 @@ import (
 //     targets you only protect, prevent and sac_outlet; an item that
 //     targets a spell or ability you control only protect. A permanent
 //     spell threatens nothing: its enters trigger is judged as an item of
-//     its own (CR 603.3). Your own items never threaten you;
+//     its own (CR 603.3). Your own items never threaten you. An item that
+//     targets a permanent you control matches survive only when it could
+//     destroy it, and a survive row that declares Saves only when one
+//     such target is in its class (#7396, survive_target.go);
 //   - restrict: an opponent's upkeep (the first step anyone gets
 //     priority in, CR 502.4 and 503.1), or an opponent's spell on the
 //     stack, a copy included (CR 707.10). Never an opponent's ability;
@@ -339,6 +342,16 @@ type answerWindow struct {
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
 	active bool
+	// surviveTargets holds the seat's permanents that an opponent's item
+	// on the stack targets with something indestructible or regeneration
+	// can stop (#7396, survivableTarget): a destroy, damage, a toughness
+	// cut, or what the reading can't tell.
+	surviveTargets []*game.Card
+	// surviveWide is set when `survive` matches through something other
+	// than a target (#7396): a sweep or an edict that could reach the
+	// seat, or a combat that involves it. A row's Saves class is not read
+	// against the targets then.
+	surviveWide bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -356,7 +369,13 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	active := isActiveSeat(g, seat)
 	w.active = active
 	w.readStack(g, seat)
+	fromStack := w.matched
+	w.matched = 0
 	w.readCombat(g, seat)
+	if w.matched.Has(game.AnswerSurvive) {
+		w.surviveWide = true
+	}
+	w.matched |= fromStack
 	if g.Turn.Step == game.StepUpkeep && !active {
 		w.matched |= game.AnswerRestrict
 	}
@@ -702,7 +721,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				w.targetedByOpp[r.ID] = true
 				if c := battlefieldCardByID(g, r.ID); c != nil {
 					if c.Controller == seat {
-						w.matched |= savingAnswers
+						w.matched |= w.targetSavingKinds(g, e, c)
 						yours = true
 						if c.IsCreature() {
 							w.powerPump = true
@@ -727,10 +746,12 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			w.matched |= savingAnswers
 			w.sweepReach = true
+			w.surviveWide = true
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			w.matched |= savingAnswers
 			w.sweepReach = true
+			w.surviveWide = true
 		}
 	}
 }
@@ -1043,6 +1064,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 	}
 	if p.Answers.Has(game.AnswerCombatGrant) && p.ExtraCombat > 0 && !w.active {
 		matched &^= game.AnswerCombatGrant
+	}
+	if p.Answers.Has(game.AnswerSurvive) && p.Saves != nil && !w.surviveWide && !w.savesATarget(p.Saves, source) {
+		matched &^= game.AnswerSurvive
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }
