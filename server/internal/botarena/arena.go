@@ -2446,6 +2446,14 @@ const VariantPlayerPickHarm = "playerpickharm"
 // PlayerPickHarmContestant is an arena name only.
 const PlayerPickHarmContestant = string(tiers.Heuristic) + "-" + VariantPlayerPickHarm
 
+// VariantDrawPickHarm is today's heuristic pricing an undeclared "target
+// player draws" pick as harm to the opponent, as before #7472
+// (Config.PricePlayerDrawPicks false, #7472), seated as `heuristic-drawpickharm`.
+const VariantDrawPickHarm = "drawpickharm"
+
+// DrawPickHarmContestant is an arena name only.
+const DrawPickHarmContestant = string(tiers.Heuristic) + "-" + VariantDrawPickHarm
+
 // VariantStealsDoomed is today's heuristic stealing from the opponent it
 // kills this turn, as before #7022 (Config.StealLeavesWithOwner false),
 // seated as `heuristic-stealsdoomed`.
@@ -5106,6 +5114,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampEquipped}, nil
 	case PlayerPickHarmContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerPickHarm}, nil
+	case DrawPickHarmContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawPickHarm}, nil
 	case StealsDoomedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStealsDoomed}, nil
 	case OwnCastLifeFreeContestant:
@@ -6206,7 +6216,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -8572,6 +8582,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPlayerPickHarm:
 		h := heuristic.DefaultConfig()
 		h.PricePlayerPickGains = false
+		opt.Heuristic = &h
+	case VariantDrawPickHarm:
+		h := heuristic.DefaultConfig()
+		h.PricePlayerDrawPicks = false
 		opt.Heuristic = &h
 	case VariantStealsDoomed:
 		h := heuristic.DefaultConfig()

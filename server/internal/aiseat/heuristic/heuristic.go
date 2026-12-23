@@ -521,6 +521,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-playerpickharm`.
 	PricePlayerPickGains bool
+	// PricePlayerDrawPicks reads an undeclared "target player draws N
+	// cards" pick (Dire Undercurrents, Bloodgift Demon) as the bot's own
+	// card draw: its own pick is worth the cards, less the life the clause
+	// costs, an opponent's a little below nothing, and an opponent the
+	// draw or the loss kills is the pick (draw_pick.go, #7472). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-drawpickharm`.
+	PricePlayerDrawPicks bool
 	// StealLeavesWithOwner prices a steal of a permanent whose owner the
 	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -5608,6 +5616,8 @@ func DefaultConfig() Config {
 		ClampKeepsEquipment: true,
 		// #7148: a player pick goes where it gains the most.
 		PricePlayerPickGains: true,
+		// #7472: a "target player draws" pick is our own draw.
+		PricePlayerDrawPicks: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
 		// #7061: its own Teval's life is part of a cast's price.
@@ -6650,6 +6660,7 @@ func BaselineConfig() Config {
 	c.ClampKillsFirst = false
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
+	c.PricePlayerDrawPicks = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false

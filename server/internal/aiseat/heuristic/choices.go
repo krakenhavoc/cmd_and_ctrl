@@ -437,6 +437,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.countedPickValue(st, ch, targets); ok {
 			return v, why
 		}
+		// #7472: an undeclared "target player draws" goes to the bot
+		// (draw_pick.go).
+		if v, why, ok := p.drawPickValue(st, ch, targets); ok {
+			return v, why
+		}
 		// #7148: Oblivion Sower's lands in exile and a self-mill deck's
 		// own mill (player_picks.go).
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
