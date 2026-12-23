@@ -46,11 +46,21 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	if power <= 0 || protectedFrom(w, atk) {
 		return 0, "nothing to a planeswalker", true
 	}
+	// The defender's creatures that can block atk, and how many of them
+	// the bot's attackers declared elsewhere at the same seat leave free.
+	blockers, declared, free := p.walkerBlockers(st, atk, w)
+
 	left := w.Counters["loyalty"]
-	for i := range st.view.Battlefield.Cards {
-		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me && c.AttackingTarget == w.InstanceID && c.InstanceID != atk.InstanceID {
-			left -= combatPower(c)
+	if p.cfg.AttackWalkerGangs {
+		// #7332: power already sent counts only past the blocks the
+		// defender can still make (attack_walker_gang.go).
+		left = gangLoyaltyLeft(st, w, atk, free)
+	} else {
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == st.me && c.AttackingTarget == w.InstanceID && c.InstanceID != atk.InstanceID {
+				left -= combatPower(c)
+			}
 		}
 	}
 	if left <= 0 {
@@ -61,6 +71,7 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 		share = float64(power) / float64(left)
 	}
 	value := st.permanentValue(w)
+	kill := st.commanderRemovalValue(p.cfg, w, value) * p.cfg.RemovalConfidence * st.leaderBoost(p.cfg, w.Controller)
 	if share >= 1 {
 		value = st.commanderRemovalValue(p.cfg, w, value)
 	}
@@ -72,14 +83,6 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 
 	// The defender's best block: the loyalty it keeps, plus the
 	// attacker it kills, less the blocker it loses.
-	var blockers []*protocol.CardView
-	for _, c := range defenderBlockers(st, w.Controller) {
-		if couldBlock(st, w.Controller, atk, c) {
-			blockers = append(blockers, c)
-		}
-	}
-	declared, _ := declaredAgainst(st, w.Controller, p.cfg.FocusNeedsValue)
-	declared += attacksAtWalkersOf(st, w.Controller)
 	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") {
 		return v, "attack planeswalker: " + reason + ", undefended", true
 	}
@@ -98,6 +101,11 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 	}
 	if worst <= 0 {
 		return v, "attack planeswalker: " + reason + ", blockers can't profit", true
+	}
+	// #7332: with other attackers, the kill past the blockers
+	// (attack_walker_gang.go).
+	if gv, why, ok := p.walkerGangValue(st, atk, w, blockers, free, kill); ok && gv > v-worst {
+		return gv, why, true
 	}
 	return v - worst, "attack planeswalker: " + reason + ", blocked at a loss", true
 }

@@ -547,6 +547,15 @@ const VariantNoMassReturns = "nomassreturns"
 // NoMassReturnsContestant is an arena name only.
 const NoMassReturnsContestant = string(tiers.Heuristic) + "-" + VariantNoMassReturns
 
+// VariantWalkerSolo is today's heuristic pricing each attacker at an
+// opposing planeswalker alone against its controller's blockers, as
+// before #7332 (Config.AttackWalkerGangs false), seated as
+// `heuristic-walkersolo`.
+const VariantWalkerSolo = "walkersolo"
+
+// WalkerSoloContestant is an arena name only.
+const WalkerSoloContestant = string(tiers.Heuristic) + "-" + VariantWalkerSolo
+
 // VariantNoEnterSeen counts only the entry payoffs that survive on the
 // battlefield when Living Death's returns are priced, as before #6923's
 // leftover: a returning Witty Roastmaster counts nothing
@@ -4542,6 +4551,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFreeChoiceValue}, nil
 	case NoMassReturnsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoMassReturns}, nil
+	case WalkerSoloContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWalkerSolo}, nil
 	case NoEnterSeenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnterSeen}, nil
 	case NoTargetOutcomesContestant:
@@ -5635,6 +5646,8 @@ func knownVariant(v string) bool {
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
 	case VariantNoMassReturns:
+		return true
+	case VariantWalkerSolo:
 		return true
 	case VariantNoEnterSeen:
 		return true
@@ -6914,6 +6927,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoMassReturns:
 		h := heuristic.DefaultConfig()
 		h.PriceMassReturns = false
+		opt.Heuristic = &h
+	case VariantWalkerSolo:
+		h := heuristic.DefaultConfig()
+		h.AttackWalkerGangs = false
 		opt.Heuristic = &h
 	case VariantNoEnterSeen:
 		h := heuristic.DefaultConfig()

@@ -10507,6 +10507,28 @@ it too. `BaselineConfig()` turns it off; `heuristic-hitblind` seats
 today's heuristic without it. The measurement is in
 [bot-testing.md](bot-testing.md#a-hit-trigger-needs-a-player-7351).
 
+With `Config.AttackWalkerGangs` (on, `attack_walker_gang.go`, #7332),
+attackers at one planeswalker are priced together. Priced one at a
+time, a single blocker turned every attacker away, since a block keeps
+that attacker's loyalty: judged32 (seed 610200, round 6) sent a token and
+Smirking Spelljacker at a player while Elspeth, Storm Slayer sat on 3
+behind one Atraxa, which can block only one of them. The defender can
+block as many attackers at the walker as it has blockers to spare, and
+it blocks the hardest hitters, so the power left over that reaches the
+loyalty kills it. An attacker that completes such a kill, or starts one
+that other creatures offered an attack there can finish, is priced at
+its even share of the kill less what those blocks gain the defender
+beyond the loyalty. Power already sent counts against the loyalty only
+past those blocks, so the second attacker does not read the walker as
+dead. Such a gang, and the attacker that finishes one already started,
+is sent before an attrition plan, which prices only seats: judged32's
+window had sent the whole attack at heuristic2 for a three-exchange race.
+A race inside two turns still comes first, and a walker that one
+attacker kills alone with no blocker to spare for it is left to the
+ordinary price (judged20's flier at Tezzeret on 1, not Morska and a
+partner). `judged-7e1bb3a6-962-s1` now passes. `BaselineConfig()` turns
+it off; `heuristic-walkersolo` seats today's heuristic without it.
+
 ### A commander trade on the horizon (#2474)
 
 The full seed-1409 Wurm mirror used to stop on its last board: the
