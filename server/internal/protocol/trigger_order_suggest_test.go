@@ -171,7 +171,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 			TriggerTraits{MakesTokens: true}},
 		{"food or treasure", "Tireless Provisioner — create a Treasure (landfall)",
 			`Landfall — Whenever a land you control enters, create a Food token or a Treasure token. (Food is an artifact with "{2}, {T}, Sacrifice this token: You gain 3 life." Treasure is an artifact with "{T}, Sacrifice this token: Add one mana of any color.")`,
-			TriggerTraits{MakesTokens: true}},
+			TriggerTraits{MakesTokens: true, MakesMana: true}},
 		{"blood", "Glass-Cast Heart — create a Blood token",
 			`Whenever this Equipment becomes attached to a creature, create a Blood token. (It's an artifact with "{1}, {T}, Discard a card, Sacrifice this token: Draw a card.")`,
 			TriggerTraits{MakesTokens: true}},

@@ -76,6 +76,9 @@ import (
 //     {E}{E}") or reads how much its controller has ("the amount of {E}
 //     you have"), #6942: Satya, Aetherflux Genius before Razorfield
 //     Ripper, Filigree Racer and Aetherstorm Roc.
+//   - mana ("add {R}") or a Treasure or Gold token before what asks its
+//     controller to pay mana ("you may pay {1}. If you do, …"), #7491:
+//     Ramirez DePietro's Treasures before Emperor Mihail II's Merfolk.
 //   - a manifest, a manifest dread or a cloak before what turns a
 //     face-down creature its controller controls face up as it
 //     resolves (#7067: Curator Beastie's manifest dread before Ugin's
@@ -230,6 +233,17 @@ type TriggerTraits struct {
 	// creature, so they change nothing Pantlaza reads.
 	CountersOnEntering bool
 	ReadsEnteringSize  bool
+	// MakesMana is a trigger that gives its controller mana, or a token
+	// they can sacrifice for it at once, whatever the payment does: a
+	// Treasure, a Gold, "add {R}" (#7491). A tapped Treasure or Powerstone
+	// is not one, nor mana spent "only" on something named, nor an amount
+	// counted from the board, which the payment may change. PaysMana is a
+	// trigger that asks its controller for mana as it resolves ("you may
+	// pay {1}. If you do, …"), and PaysLife one that asks for life too
+	// ("you may pay {1} and 1 life").
+	MakesMana bool
+	PaysMana  bool
+	PaysLife  bool
 	// MakesEnergy is a trigger that gives its controller energy ("you
 	// get {E}{E}"), SpendsEnergy one that pays it ("you may pay {E}{E}",
 	// Blaster Hulk's "pay eight {E}"), and CountsEnergy one whose result
@@ -624,6 +638,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if strings.Contains(deathText, "died this turn") || diedThisTurn.MatchString(deathText) {
 		t.CountsDeaths = true
 	}
+	// #7491: the printed clause when the view has one, else the label:
+	// a label often leaves out "tapped" or what is counted.
+	effect := withoutQuotedAbilities(triggerEffectText(item.AbilityText))
+	if strings.TrimSpace(effect) == "" {
+		effect = item.Label
+	}
+	t.MakesMana, t.PaysMana, t.PaysLife = manaUse(withoutReminder(strings.ToLower(effect)))
 	if has("copy all") && has("triggered abilities you control") {
 		t.CopiesTriggers = true
 	}
@@ -1630,6 +1651,49 @@ func surveilReachesThreshold(surveil, check TriggerTraits) bool {
 	return after < check.GraveyardAtLeast && after+surveil.Surveils >= check.GraveyardAtLeast
 }
 
+// manaUse reads whether a trigger makes mana its controller can spend at
+// once, asks them to pay mana, and asks them to pay life (#7491). text has
+// no reminder text. A clause the trigger only sets up for later ("at the
+// beginning of your next main phase", "whenever you tap a land for mana")
+// is not read.
+func manaUse(text string) (makes, pays, paysLife bool) {
+	for _, c := range strings.FieldsFunc(text, func(r rune) bool { return r == '.' || r == ';' }) {
+		if laterClause.MatchString(c) {
+			continue
+		}
+		pays = pays || manaPayment.MatchString(c)
+		paysLife = paysLife || lifePayment.MatchString(c)
+		if manaMaker.MatchString(c) && !manaCounted.MatchString(c) &&
+			(!othersMana.MatchString(c) || ownMana.MatchString(c)) {
+			makes = true
+		}
+	}
+	return makes && !manaOnlyFor.MatchString(text), pays, paysLife
+}
+
+var (
+	laterClause = regexp.MustCompile(`\bat the beginning of (?:the|your) next\b|\bat the next\b|\bwhenever\b`)
+	// manaMaker is a Treasure or Gold token named right after its number,
+	// so "a tapped Treasure token" is none, or mana added.
+	manaMaker = regexp.MustCompile(`\bcreates?\b.*?\b(?:a|an|one|two|three|four|five|x|many|of) (?:treasures?|gold)\b|\badds? (?:\{|.*?(?:\bmana\b|\{[wubrgc]\}))`)
+	// manaCounted is an amount read from something the payment may change
+	// ("for each artifact you control", "equal to its power"), not from the
+	// damage dealt or from what the opponents control.
+	manaCounted = regexp.MustCompile(`\b(?:for each|equal to|number of) .*?\b(?:(?:you|creatures?) control|your (?:devotion|party|graveyard|hand)|its power|this creature's power|counters?|attacking|died|opponents have lost)\b`)
+	// othersMana is a maker of another player's mana ("that player
+	// creates", "they add"), and ownMana one its controller shares in ("you
+	// and target opponent each create", "each player creates").
+	othersMana = regexp.MustCompile(`\b(?:opponents?|players?|controllers?|they) (?:[^,]*? )?(?:creates?|adds?)\b`)
+	ownMana    = regexp.MustCompile(`\byou\b[^,]*?\b(?:create|add)\b|\beach player (?:creates|adds)\b`)
+	// manaOnlyFor is mana that can't pay for an ability as it resolves:
+	// "spend this mana only to cast creature spells".
+	manaOnlyFor = regexp.MustCompile(`\bspend (?:this mana )?only\b`)
+	// manaPayment is a payment of mana the trigger asks its controller for;
+	// a label may drop the "you may" ("— pay {G} to draw a card").
+	manaPayment = regexp.MustCompile(`(?:\byou may (?:.*? (?:or|and) )?|— )pay (?:\{[^e}]|any amount of (?:mana|\{[wubrgc]\}))`)
+	lifePayment = regexp.MustCompile(`\bpay (?:\{\S+ and )?(?:(?:\d+|x|any amount of|that much) )?life\b`)
+)
+
 // energyUse reads whether a trigger gives its controller energy, pays
 // energy, or reads how much they have (#6942, #7068). A delayed trigger
 // the ability sets up is not read: Satya's "at the beginning of the next
@@ -1988,6 +2052,18 @@ var triggerOrderRules = []triggerOrderRule{
 		// counters are put on the Vampires all the same; the Vat's "may"
 		// lets the player decline.
 		return b2f(a.TakesDyingCard && !a.ExilesDyingCard && b.ExilesDyingCard)
+	}},
+	{"mana before what asks for it", func(a, b TriggerTraits, _ int) float64 {
+		// #7491: Ramirez DePietro's two Treasures before Emperor Mihail
+		// II's "you may pay {1}". The payment is offered as it resolves,
+		// and mana stays in the pool until the step ends (CR 500.5), so
+		// the maker first only makes the payment possible. A maker that
+		// asks for mana itself keeps its place, and so does one that costs
+		// life before a payment of life.
+		if a.PaysMana || b.PaysLife && (a.PaysLife || a.LosesLife > 0 || a.LosesLifeShare > 0) {
+			return 0
+		}
+		return b2f(a.MakesMana && b.PaysMana)
 	}},
 	{"energy before what spends or counts it", func(a, b TriggerTraits, _ int) float64 {
 		// #6942: Razorfield Ripper both gets and counts energy; a plain

@@ -2456,7 +2456,13 @@ rises most, so a trigger no rule orders cannot block a move, as it did
 when adjacent swaps left ten Cordial Vampire counters before Clavileño's
 Vampire Demons (#7094). A trigger
 that copies its controller's other triggered abilities (Ulalek, Fused
-Atrocity) resolves before the ones it would copy (#6862). Energy a
+Atrocity) resolves before the ones it would copy (#6862). A Treasure or
+Gold token, or mana a trigger adds, goes before a trigger that asks its
+controller for mana ("you may pay {1}. If you do, …"): Ramirez DePietro's
+Treasures before Emperor Mihail II's Merfolk. A tapped Treasure, mana
+spent only on something named and an amount counted from the board keep
+their place, as does a maker that costs life before a payment of life
+(#7491). Energy a
 trigger gives ("you get {E}{E}", Satya, Aetherflux Genius) goes before a
 trigger that pays energy ("you may pay {E}{E}", Filigree Racer,
 Aetherstorm Roc) or counts it ("the amount of {E} you have", Razorfield
