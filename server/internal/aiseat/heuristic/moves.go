@@ -1277,6 +1277,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #7347: a modal +1/+1 counter bullet is a gift at an opponent's
 	// creature, not removal (counter_bullets.go).
 	targetV += p.counterBulletDelta(st, card, cp, targets, castEntry)
+	// #7456: a modal fight bullet is priced as the fight, not removal
+	// (fight_bullets.go).
+	targetV += p.fightBulletDelta(st, card, cp, targets, castEntry)
 	// #6568: one-for-one removal at a token (token_removal.go).
 	targetV -= p.tokenRemovalWaste(st, card, cp, targets, castEntry)
 	// #4977: an "up to" can't-block cast that names no creature is

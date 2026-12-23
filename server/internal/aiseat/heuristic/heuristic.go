@@ -4729,6 +4729,15 @@ type Config struct {
 	// counters it gains. Off (the baseline and the arena's
 	// `heuristic-counterbulletflat`) such a pick is priced as any pick.
 	CounterBulletIsGift bool
+	// FightBulletIsFight prices a chosen mode's "target creature you
+	// control fights target creature you don't control" bullet as the
+	// fight (fight_bullets.go, #7456): the kill when the bot's fighter's
+	// power kills the other creature, less the fighter when the other's
+	// power kills it back, with a +1/+1 counter bullet printed earlier
+	// grown in first (CR 608.2c). Off (the baseline and the arena's
+	// `heuristic-fightbulletflat`) the other creature is priced as removed
+	// whatever the powers.
+	FightBulletIsFight bool
 	// ClampCapsTokens charges a token a clamp kills at most what a one-mana
 	// creature card costs to have again (Weights.Hand plus one
 	// PermanentPerMana), as ClampReplacementLoss caps a card (clamp_loss.go,
@@ -5998,6 +6007,8 @@ func DefaultConfig() Config {
 		ChargeCreatureSelfSacrifice: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
+		// #7456: a modal fight bullet is priced as the fight.
+		FightBulletIsFight: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
 		// #7365: Myr Battlesphere taps its Myr for the damage.
@@ -6716,6 +6727,7 @@ func BaselineConfig() Config {
 	c.DestroyLabelSkipsCost = false
 	c.ChargeCreatureSelfSacrifice = false
 	c.CounterBulletIsGift = false
+	c.FightBulletIsFight = false
 	c.ClampCapsTokens = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
