@@ -145,7 +145,9 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 	if short := manaValue(c.ManaCost, 0) - (st.manaSources() + 1); short > 0 {
 		v *= math.Pow(handTurnDiscount, float64(short))
 	}
-	return v
+	// A return is never worth less than nothing for the reanimation target
+	// it takes (return_aftermath.go).
+	return max(v-p.reanimationTargetLoss(st, c), min(v, 0))
 }
 
 // castFromGraveyardValue is c cast as the ability resolves or this turn.

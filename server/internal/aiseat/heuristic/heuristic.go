@@ -5006,6 +5006,22 @@ type Config struct {
 	// that order spends more over the two turns, not only as much, and
 	// casts the commander a turn earlier (land_two_turns.go, #6765).
 	LandTwoTurnsMore bool
+	// DrainGainsLife counts the life a devotion drain (Gray Merchant)
+	// gains the bot, over its own life curve, beside the life the
+	// opponents lose (return_aftermath.go, #6699). Off (the baseline and
+	// the arena's `heuristic-nodraingain`) only their loss is counted.
+	DrainGainsLife bool
+	// PriceReturnLifeLoss charges a trigger's graveyard pick the life the
+	// trigger takes for its mana value (Phyrexian Delver), and refuses one
+	// below LifeFloor (return_aftermath.go, #6699). Off (the baseline and
+	// the arena's `heuristic-freereturnlife`) the life is free.
+	PriceReturnLifeLoss bool
+	// KeepReanimationTarget charges a creature card returned to hand what
+	// it was worth as the target of a reanimation spell the bot already
+	// holds (return_aftermath.go, #6699). Off (the baseline and the
+	// arena's `heuristic-takesreanimationtarget`) the return ignores the
+	// spell.
+	KeepReanimationTarget bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6269,6 +6285,10 @@ func DefaultConfig() Config {
 		IdleBounceLand:       true,
 		LandDropSpareAbility: true,
 		LandTwoTurnsMore:     true,
+		// #6699: what a graveyard return does besides the card.
+		DrainGainsLife:        true,
+		PriceReturnLifeLoss:   true,
+		KeepReanimationTarget: true,
 	}
 }
 
@@ -7006,6 +7026,9 @@ func BaselineConfig() Config {
 	c.IdleBounceLand = false
 	c.LandDropSpareAbility = false
 	c.LandTwoTurnsMore = false
+	c.DrainGainsLife = false
+	c.PriceReturnLifeLoss = false
+	c.KeepReanimationTarget = false
 	return c
 }
 

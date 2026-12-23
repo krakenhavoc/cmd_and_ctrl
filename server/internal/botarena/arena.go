@@ -3365,6 +3365,39 @@ const VariantOldLandChoice = "oldlandchoice"
 // OldLandChoiceContestant is an arena name only.
 const OldLandChoiceContestant = string(tiers.Heuristic) + "-" + VariantOldLandChoice
 
+// VariantNoDrainGain is today's heuristic pricing a devotion drain without
+// the life it gains the bot, as before #6699's Config.DrainGainsLife.
+// Seated as `heuristic-nodraingain`.
+const VariantNoDrainGain = "nodraingain"
+
+// NoDrainGainContestant is an arena name only.
+const NoDrainGainContestant = string(tiers.Heuristic) + "-" + VariantNoDrainGain
+
+// VariantFreeReturnLife is today's heuristic with the life a trigger takes
+// for the card it returns free, as before #6699's
+// Config.PriceReturnLifeLoss. Seated as `heuristic-freereturnlife`.
+const VariantFreeReturnLife = "freereturnlife"
+
+// FreeReturnLifeContestant is an arena name only.
+const FreeReturnLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeReturnLife
+
+// VariantTakesReanimationTarget is today's heuristic returning a creature
+// card to hand whatever reanimation spell it holds, as before #6699's
+// Config.KeepReanimationTarget. Seated as
+// `heuristic-takesreanimationtarget`.
+const VariantTakesReanimationTarget = "takesreanimationtarget"
+
+// TakesReanimationTargetContestant is an arena name only.
+const TakesReanimationTargetContestant = string(tiers.Heuristic) + "-" + VariantTakesReanimationTarget
+
+// VariantNoReturnAftermath is today's heuristic with all three of #6699's
+// return_aftermath.go switches off, for one head to head. Seated as
+// `heuristic-noreturnaftermath`.
+const VariantNoReturnAftermath = "noreturnaftermath"
+
+// NoReturnAftermathContestant is an arena name only.
+const NoReturnAftermathContestant = string(tiers.Heuristic) + "-" + VariantNoReturnAftermath
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5495,6 +5528,14 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforeDiscard}, nil
 	case OldLandChoiceContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldLandChoice}, nil
+	case NoDrainGainContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrainGain}, nil
+	case FreeReturnLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeReturnLife}, nil
+	case TakesReanimationTargetContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTakesReanimationTarget}, nil
+	case NoReturnAftermathContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoReturnAftermath}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6487,7 +6528,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLowLifePickBlind:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick, VariantIdleCostsKept, VariantLandBeforeDiscard, VariantOldLandChoice:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick, VariantIdleCostsKept, VariantLandBeforeDiscard, VariantOldLandChoice, VariantNoDrainGain, VariantFreeReturnLife, VariantTakesReanimationTarget, VariantNoReturnAftermath:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
@@ -9138,6 +9179,22 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.IdleBounceLand = false
 		h.LandDropSpareAbility = false
 		h.LandTwoTurnsMore = false
+		opt.Heuristic = &h
+	case VariantNoDrainGain:
+		h := heuristic.DefaultConfig()
+		h.DrainGainsLife = false
+		opt.Heuristic = &h
+	case VariantFreeReturnLife:
+		h := heuristic.DefaultConfig()
+		h.PriceReturnLifeLoss = false
+		opt.Heuristic = &h
+	case VariantTakesReanimationTarget:
+		h := heuristic.DefaultConfig()
+		h.KeepReanimationTarget = false
+		opt.Heuristic = &h
+	case VariantNoReturnAftermath:
+		h := heuristic.DefaultConfig()
+		h.DrainGainsLife, h.PriceReturnLifeLoss, h.KeepReanimationTarget = false, false, false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()
