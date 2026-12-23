@@ -25,3 +25,24 @@ func TestAgentsMDStaysSlim(t *testing.T) {
 		t.Errorf("AGENTS.md is %d bytes, over the %d-byte cap: move reference material to docs/ and link it from AGENTS.md", info.Size(), agentsMaxBytes)
 	}
 }
+
+// botTestingFile is docs/bot-testing.md relative to this package.
+const botTestingFile = "../../../docs/bot-testing.md"
+
+// botTestingMaxBytes caps docs/bot-testing.md a little above the 36 KB it
+// was cut to in #7515.
+const botTestingMaxBytes = 40_000
+
+// TestBotTestingMDStaysSlim is #7515's guard: docs/bot-testing.md is the
+// bot's commands, gates and test knobs. It had grown past 1 MB because
+// every measurement was added to its end, where any two bot branches
+// conflicted. A measurement is a file in docs/bot-measurements/.
+func TestBotTestingMDStaysSlim(t *testing.T) {
+	info, err := os.Stat(botTestingFile)
+	if err != nil {
+		t.Fatalf("stat %s: %v", botTestingFile, err)
+	}
+	if info.Size() > botTestingMaxBytes {
+		t.Errorf("docs/bot-testing.md is %d bytes, over the %d-byte cap: a measurement goes in its own file in docs/bot-measurements/ (see its README.md)", info.Size(), botTestingMaxBytes)
+	}
+}
