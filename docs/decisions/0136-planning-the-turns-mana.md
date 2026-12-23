@@ -999,3 +999,15 @@ Each question lists the recommended option first. The recommendation is the most
 **Never weaker or stronger.** Ordering only: the same cost from the same candidates, the caller's locks and a cast's sacrifices stay as named, and the payer carries the plan out on a clone first. Where the lands can't pay alone ({5}{G} on that board), the try finds no plan and the Treasures are cracked as before. Manual tapping is untouched.
 
 **Back-outs.** `autotap_tap20_test.go`: without the extra try `TestAutoTapPaysWithAGiftOfParadiseForestsTwoBesideTreasures` fails; the no-Treasure board and the {5}{G} guard pass both ways.
+
+---
+
+### Amendment 2026-12-23: the held cards' judge breaks a last tie by the colours left ([#7370](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7370))
+
+**Why.** With the Treasure fix above, the #7370 board (a Forest enchanted with Gift of Paradise, Canopy Vista, a Plains, held Lotus Cobra and Abuelo's Awakening; {2}{G}) pays with the Forest's two and one land, but the climb kept whichever plan it met first, and that one left the Plains ({W}) where Canopy Vista ({G} or {W}) could stay. Both plans leave one mana and the same held cards payable, so the judge tied them. follow4 (#7248) added the colours tie-break (`coloursLeftAfter`) for `betterCostedLocked` only.
+
+**What changes.** `heldJudge.judge` sets `heldScore.colours` for every plan it scores, so every climb that ranks plans by the held cards breaks a tie left by payable, keep, mana left, restricted mana and coverage by the colours the untapped plain sources make. Dear candidates still count for nothing, as in follow4.
+
+**Never weaker or stronger.** Ordering only: it is the last key of the comparison, so it changes a plan only between plans that score the same on every earlier key and that spend nothing the first did not. Manual tapping is untouched.
+
+**Back-outs.** `TestAutoTapLeavesCanopyVistaBesideAGiftOfParadiseForest` (`autotap_tap20_test.go`) fails without it, with and without the Treasures.

@@ -56,7 +56,7 @@ func tap20Board(t *testing.T, treasures int) (*Game, *Player, uuid.UUID, uuid.UU
 // ta19k-10-wbg seat): the Forest's two and one other land pay, and no
 // Treasure is cracked. Develop tapped all three lands. Which land stays
 // (Canopy Vista rather than the Plains) is the held judge's colour
-// tie-break, queued on feat/follow4-1, so this test asks only for two.
+// tie-break (follow4, coloursLeftAfter): TestAutoTapLeavesCanopyVistaBesideAGiftOfParadiseForest.
 func TestAutoTapPaysWithAGiftOfParadiseForestsTwoBesideTreasures(t *testing.T) {
 	g, p, forest, vista, plains, tr := tap20Board(t, 2)
 
@@ -102,6 +102,23 @@ func TestAutoTapStillCracksTreasuresBesideAGiftOfParadiseForestWhenNeeded(t *tes
 	for _, id := range tr {
 		if onBattlefieldForTest(g, id) {
 			t.Error("a Treasure stayed; the lands make four of the six")
+		}
+	}
+}
+
+// tap20-2: of the two plans that pay with the Forest's two, the one that
+// leaves Canopy Vista ({G} or {W}) untapped beats the one that leaves the
+// Plains ({W}): both leave one mana, and the Vista makes more colours
+// (follow4's tie-break, coloursLeftAfter).
+func TestAutoTapLeavesCanopyVistaBesideAGiftOfParadiseForest(t *testing.T) {
+	for _, n := range []int{0, 2} {
+		g, p, forest, vista, plains, _ := tap20Board(t, n)
+
+		if err := castAutoTapped(g, p, "{2}{G}"); err != nil {
+			t.Fatalf("%d Treasures: auto-tapped {2}{G}: %v", n, err)
+		}
+		if !tappedForTest(g, forest) || !tappedForTest(g, plains) || tappedForTest(g, vista) {
+			t.Errorf("%d Treasures: want the Forest's two and the Plains, Canopy Vista untapped", n)
 		}
 	}
 }

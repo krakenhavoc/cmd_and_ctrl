@@ -274,7 +274,7 @@ type heldScore struct {
 	keep     int // Keep sources tapped (fewer is better)
 	left     int // mana the untapped sources can still make (#6933)
 	coverage int // untapped sources of a colour a held card needs
-	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
+	colours  int // colours the untapped plain sources make (follow4, #7248); set by the judge (tap20) and betterCostedLocked
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -395,6 +395,12 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			}
 		}
 	}
+	// tap20 (#7370): last, the plan that leaves the plain sources making
+	// more colours (follow4's tie-break, coloursLeftAfter), for every
+	// climb the judge ranks. The Forest enchanted with Gift of Paradise
+	// paid {2}{G} with its two beside the Plains or beside Canopy Vista,
+	// both leaving one mana, and the climb kept whichever it met first.
+	sc.colours = coloursLeftAfter(plan, sources)
 	return sc, t
 }
 
