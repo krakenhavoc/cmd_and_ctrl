@@ -3978,6 +3978,16 @@ three four-drops in hand, Commander's Sphere beside Izoni ({2}{B}{B}{G}{G})
 and a four-drop, and a Sphere drawn with over a castable Talisman.
 `heuristic-sparerockdearest` turns it off.
 
+With `HandRockMatchesMana` on (#7412, `spare_rock_hand.go`; on by
+default), that castable rock holds the draw only when it makes at least
+as much mana a turn as the rock the cost gives up, since the point is
+for it to take that rock's place. Without it, on the precon M3C table,
+m3c-creative-energy held Dreamstone Hedron's "draw three cards" ({C}{C}{C})
+for a castable Commander's Sphere ({C}). It had nine other sources and
+never cast the Sphere, so it drew a turn late and a land drop short. A
+Talisman or Thought Vessel against Mind Stone or a Sphere still comes
+first. `heuristic-handrockanycast` turns it off.
+
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
 it has been tapped for mana this turn: being tapped is a discount for

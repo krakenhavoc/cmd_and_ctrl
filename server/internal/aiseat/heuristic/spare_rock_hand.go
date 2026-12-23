@@ -63,11 +63,27 @@ func (p *Policy) spareRockHandWant(st *state) int {
 
 // castableManaRockInHand reports whether a nonland mana permanent in the
 // bot's hand is cast by one of this window's moves.
-func (st *state) castableManaRockInHand() bool {
+//
+// With Config.HandRockMatchesMana on (#7412, strength9) the castable rock
+// counts against `rock`, the rock a cost gives up, only when it makes at
+// least as much mana a turn. The gate holds the draw so the new rock is
+// cast first and takes the old one's place; one that makes less cannot.
+// On the precon M3C table (seed 560004, second seating, turn 8)
+// m3c-creative-energy held Dreamstone Hedron ({C}{C}{C}) and its "draw
+// three cards" for a castable Commander's Sphere ({C}) beside nine other
+// sources, never cast the Sphere, and drew a turn late, a land drop
+// short. A Talisman or Thought Vessel against a one-mana rock (#7276's
+// judged27 windows) still comes first.
+func (p *Policy) castableManaRockInHand(st *state, rock *protocol.CardView) bool {
 	for id := range st.castableFromHand() {
-		if c := st.mine[id]; c != nil && !isLand(c) && repeatableMana(c) > 0 {
-			return true
+		c := st.mine[id]
+		if c == nil || isLand(c) || repeatableMana(c) <= 0 {
+			continue
 		}
+		if p.cfg.HandRockMatchesMana && rock != nil && repeatableMana(c) < repeatableMana(rock) {
+			continue
+		}
+		return true
 	}
 	return false
 }
