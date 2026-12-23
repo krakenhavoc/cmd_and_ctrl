@@ -24,7 +24,7 @@ func init() {
 		Name:         "Jackal Pup",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B08EnrageTrigger("Jackal Pup — it deals that much damage to you", effects.FiredrinkerSatyrReflect),
+			effects.NoPayoffWhenDamaged(effects.Cmdr2B08EnrageTrigger("Jackal Pup — it deals that much damage to you", effects.FiredrinkerSatyrReflect)),
 		},
 	})
 }

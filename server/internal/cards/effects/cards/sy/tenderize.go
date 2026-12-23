@@ -1,8 +1,6 @@
 package cardssy
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -21,7 +19,7 @@ func init() {
 		OracleID:     "a03fa584-ceb5-410c-9b80-f75d00215537",
 		Name:         "Tenderize",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),

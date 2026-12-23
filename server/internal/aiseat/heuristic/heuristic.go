@@ -529,6 +529,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawpickharm`.
 	PricePlayerDrawPicks bool
+	// DamageFeedsPayoffs prices damage that does not kill an opposing
+	// creature as a loss when that creature pays its controller for being
+	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
+	// Reckoner). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-damagepayoffblind`.
+	DamageFeedsPayoffs bool
 	// StealLeavesWithOwner prices a steal of a permanent whose owner the
 	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -5686,6 +5692,8 @@ func DefaultConfig() Config {
 		PricePlayerPickGains: true,
 		// #7472: a "target player draws" pick is our own draw.
 		PricePlayerDrawPicks: true,
+		// #7099: a ping that only feeds an enrage creature is a loss.
+		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
 		// #7061: its own Teval's life is part of a cast's price.
@@ -6739,6 +6747,7 @@ func BaselineConfig() Config {
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
+	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false

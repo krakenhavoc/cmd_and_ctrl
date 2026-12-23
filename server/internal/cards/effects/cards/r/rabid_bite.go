@@ -1,8 +1,6 @@
 package cardsr
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +20,7 @@ func init() {
 		OracleID:     "6d5dc34b-3eea-4b77-8db7-94bc30b14c4c",
 		Name:         "Rabid Bite",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // one-sided fight, as Bite Down (#4734)
+		Purpose:      effects.BitePurpose(), // one-sided fight, as Bite Down (#4734)
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),

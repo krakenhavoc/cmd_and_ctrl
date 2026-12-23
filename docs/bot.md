@@ -5899,7 +5899,8 @@ still presumed removal. Off (`BaselineConfig` and the arena's
 
 With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
 declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
-#6700; Bite Down and the other `effects.BitingSpell` cards) is priced by
+#6700; Bite Down and every other one-sided bite that declares
+`effects.BitePurpose`, #7099) is priced by
 the biter's damage. The biter's own pick costs nothing, and the other
 pick is priced as damage equal to the biter's power from the biter:
 removal if it kills, a chip if it does not, and nothing when the
@@ -5907,8 +5908,20 @@ recipient has protection from the biter (CR 702.16e). In #3615's round 9
 the bot cast Bite Down with Elvish Mystic at Aurelia, the Law Above, who
 has protection from creatures (`judged-a8d07aa9-807-s2`). Off
 (`BaselineConfig` and the arena's `heuristic-nobites`) both picks keep the
-removal price. Not covered: two-sided fights cast as spells, a bite that
-deals twice its power, and a bite inside a mode, which declare nothing.
+removal price. A copied bite's own creature is picked by its power. Not
+covered: two-sided fights cast as spells, a bite that grows its creature
+first or deals twice its power, and a bite inside a mode, which declare
+no biter.
+
+With `DamageFeedsPayoffs` on (#7099, `damaged_payoff.go`), declared damage
+that does not kill an opposing creature costs 0.6, one payoff, when that
+creature has a row marked `damaged_payoff` (Boros Reckoner, an enrage
+creature: its controller is paid whenever it is dealt damage). It covers a
+trigger's or a spell's damage, a bite and a fight. Damage that kills, or
+that protection prevents, is priced as before. A payoff on another
+permanent (Wrathful Raptors) and a copied or divided damage spell are not
+read. Off (`BaselineConfig` and the arena's `heuristic-damagepayoffblind`)
+such damage is worth nothing.
 
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and

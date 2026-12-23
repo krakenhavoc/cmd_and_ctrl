@@ -32,6 +32,11 @@ type AbilityRowView struct {
 	// dies (game.TriggeredAbility.Dies, #6611): Doomed Traveler's "When
 	// this creature dies, create a 1/1 Spirit". Absent on every other row.
 	Dies bool `json:"dies,omitempty"`
+	// DamagedPayoff is true on a triggered row that pays its controller
+	// whenever its own object is dealt damage
+	// (game.TriggeredAbility.DamagedPayoff, #7099): Boros Reckoner, an
+	// enrage creature. Absent on every other row.
+	DamagedPayoff bool `json:"damaged_payoff,omitempty"`
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
@@ -64,7 +69,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, SacrificeOutlet: r.SacrificeOutlet}
 	}
 	return out
 }

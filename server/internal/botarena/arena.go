@@ -2487,6 +2487,16 @@ const VariantDrawPickHarm = "drawpickharm"
 // DrawPickHarmContestant is an arena name only.
 const DrawPickHarmContestant = string(tiers.Heuristic) + "-" + VariantDrawPickHarm
 
+// VariantDamagePayoffBlind is today's heuristic pricing damage that does
+// not kill a creature at nothing whatever that creature pays its
+// controller for being dealt damage, as before #7099
+// (Config.DamageFeedsPayoffs false), seated as
+// `heuristic-damagepayoffblind`.
+const VariantDamagePayoffBlind = "damagepayoffblind"
+
+// DamagePayoffBlindContestant is an arena name only.
+const DamagePayoffBlindContestant = string(tiers.Heuristic) + "-" + VariantDamagePayoffBlind
+
 // VariantFoodLifeNow is today's heuristic pricing a Food's life at the
 // bot's life now, whatever the opposing boards, as before #7475
 // (Config.FoodReadsThreat false), seated as `heuristic-foodlifenow`.
@@ -5191,6 +5201,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerPickHarm}, nil
 	case DrawPickHarmContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawPickHarm}, nil
+	case DamagePayoffBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDamagePayoffBlind}, nil
 	case FoodLifeNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeNow}, nil
 	case StealsDoomedContestant:
@@ -6301,7 +6313,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantDamagePayoffBlind, VariantFoodLifeNow:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -8691,6 +8703,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDrawPickHarm:
 		h := heuristic.DefaultConfig()
 		h.PricePlayerDrawPicks = false
+		opt.Heuristic = &h
+	case VariantDamagePayoffBlind:
+		h := heuristic.DefaultConfig()
+		h.DamageFeedsPayoffs = false
 		opt.Heuristic = &h
 	case VariantFoodLifeNow:
 		h := heuristic.DefaultConfig()

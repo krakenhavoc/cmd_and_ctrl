@@ -6895,6 +6895,9 @@ export interface AbilityRowView {
   // #6611: true on a row that triggers when its own object dies
   // (Doomed Traveler). Bot data.
   dies?: true;
+  // #7099: true on a row that pays its controller whenever its own object
+  // is dealt damage (Boros Reckoner). Bot data.
+  damaged_payoff?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;
