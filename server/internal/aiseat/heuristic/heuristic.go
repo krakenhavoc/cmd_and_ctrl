@@ -4765,6 +4765,12 @@ type Config struct {
 	// Survivor's Med Kit's RadAway was sacrificed at the leader over a Stimpak
 	// draw with no rad counter anywhere.
 	UndeclaredModePicks bool
+	// IdleUntapPayments declines a "you may pay … to untap it?" of the bot's
+	// own permanent while that permanent is already untapped: the payment buys
+	// nothing (untap_payment.go, #7425). Off (the baseline and the arena's
+	// `heuristic-payuntapped`) the bot paid Mana Vault's upkeep {4} with the
+	// Vault untapped, tapping four lands for nothing.
+	IdleUntapPayments bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5961,6 +5967,8 @@ func DefaultConfig() Config {
 		PickCountsTargetsPermanents: true,
 		// #7421: an undeclared bullet's player pick on a `value` row is no damage.
 		UndeclaredModePicks: true,
+		// #7425: no untap paid for a permanent already untapped.
+		IdleUntapPayments: true,
 	}
 }
 
@@ -6662,6 +6670,7 @@ func BaselineConfig() Config {
 	c.IdleUntapPicks = false
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
+	c.IdleUntapPayments = false
 	return c
 }
 
