@@ -44,7 +44,7 @@ func init() {
 		OracleID:     "2f9107c5-991a-4c20-9b77-2e2fb4b9dc53",
 		Name:         "Sawhorn Nemesis",
 		Completeness: effects.CompletenessFull,
-		AsEnters:     effects.ChoosePlayerAsEnters("Sawhorn Nemesis", effects.Players),
+		AsEnters:     effects.ChoosePlayerAsEntersFor("Sawhorn Nemesis", effects.Players, game.ControlForHarm),
 		Replacements: []game.ReplacementEffect{
 			doubleDamageToTheChosenPlayer("Sawhorn Nemesis: double damage to the chosen player"),
 		},

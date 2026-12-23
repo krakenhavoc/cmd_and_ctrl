@@ -5672,6 +5672,14 @@ and a choice made for another player's effect keep their old answers.
 `heuristic-noplayerchoices` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+The as-enters form (CR 614.12, `effects.ChoosePlayerAsEnters`) asked
+with no purpose until #7471, and its seat list is in life order with the
+controller on it, so the bot named itself for Sawhorn Nemesis whenever
+it led on life. The five cards whose pool is every player (Sawhorn
+Nemesis, Stuffy Doll, Saskia the Unyielding, True-Name Nemesis, Sewer
+Nemesis) now ask through `effects.ChoosePlayerAsEntersFor` with
+`game.ControlForHarm`, so the same switch prices them.
+
 ### Declared answers (ADR 0142)
 
 Every catalog activated row in scope declares what it can do in
