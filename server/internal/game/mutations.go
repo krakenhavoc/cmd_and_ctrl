@@ -3676,6 +3676,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	// (#3909).
 	pending := colourLedger(cost.unfolded().Required)
 	identity := commanderIdentityFor(g, p)
+	plan = g.sacrificesLastLocked(p.ID, plan, spend)
 	for _, planned := range plan {
 		cardID := planned.CardID
 		var card *Card
