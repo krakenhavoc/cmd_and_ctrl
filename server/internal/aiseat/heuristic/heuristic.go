@@ -3062,6 +3062,26 @@ type Config struct {
 	// `heuristic-handrockanycast`) any castable rock holds the draw:
 	// Dreamstone Hedron's three cards waited for a Commander's Sphere.
 	HandRockMatchesMana bool
+	// HandRockNextTurn also holds a spare mana rock for a rock in hand
+	// the bot's other sources could cast next turn, and lets idleRock
+	// cast the one the draw waits for past a row that only feeds the
+	// table (hand_rock_next.go, #7276): Commander's Sphere was cashed in
+	// with Mind Stone in hand and the turn's mana spent. Off (the
+	// baseline and the arena's `heuristic-handrockthiswindow`) only a
+	// rock castable in the window holds the draw.
+	HandRockNextTurn bool
+	// SpareRockHoldsInstants keeps a mana rock from being spare while the
+	// mana open covers the instants in hand together only with it
+	// (spare_rock_instants.go, #7276): Mind Stone was cashed in with
+	// Heroic Intervention and Fog in hand and three sources open. Off
+	// (the baseline and the arena's `heuristic-sparerocknoinstants`)
+	// only next turn's sources are counted.
+	SpareRockHoldsInstants bool
+	// LandfallTeamCounters prices the bot's own landfall rows that put
+	// +1/+1 counters on a team (landfall_team.go, #7276): Avenger of
+	// Zendikar's on each Plant. Off (the baseline and the arena's
+	// `heuristic-landfallteamfree`) such a row pays nothing.
+	LandfallTeamCounters bool
 	// OneShotAnswersWait keeps a one-shot permanent whose
 	// sacrifice-itself row targets an opponent's permanent (Seal of
 	// Cleansing) at its board value in a leftover window, instead of
@@ -5426,14 +5446,17 @@ func DefaultConfig() Config {
 		// #7266: and reads a conditional land's entry off the board.
 		SearchEntryByBoard: true,
 		// #7224: a searched fetch or bounce land is one more landfall.
-		SearchLaterLandfall:   true,
-		ReserveCountsBlockers: true,
-		FightRowsHarmOwn:      true,
-		FightRowsReadEnrage:   true,
-		OwnFlickersPriced:     true,
-		IdleKeywordGrants:     true,
-		SpareRockHandNeed:     true,
-		HandRockMatchesMana:   true,
+		SearchLaterLandfall:    true,
+		ReserveCountsBlockers:  true,
+		FightRowsHarmOwn:       true,
+		FightRowsReadEnrage:    true,
+		OwnFlickersPriced:      true,
+		IdleKeywordGrants:      true,
+		SpareRockHandNeed:      true,
+		HandRockMatchesMana:    true,
+		HandRockNextTurn:       true,
+		SpareRockHoldsInstants: true,
+		LandfallTeamCounters:   true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -6600,6 +6623,9 @@ func BaselineConfig() Config {
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
+	c.HandRockNextTurn = false
+	c.SpareRockHoldsInstants = false
+	c.LandfallTeamCounters = false
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false

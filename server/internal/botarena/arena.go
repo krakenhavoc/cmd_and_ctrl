@@ -849,6 +849,30 @@ const VariantHandRockAnyCast = "handrockanycast"
 // HandRockAnyCastContestant is an arena name only.
 const HandRockAnyCastContestant = string(tiers.Heuristic) + "-" + VariantHandRockAnyCast
 
+// VariantHandRockThisWindow cashes a spare mana rock in beside a rock in hand it
+// could cast next turn but not in this window, as before #7276's
+// Config.HandRockNextTurn, seated as `heuristic-handrockthiswindow`.
+const VariantHandRockThisWindow = "handrockthiswindow"
+
+// HandRockThisWindowContestant is an arena name only.
+const HandRockThisWindowContestant = string(tiers.Heuristic) + "-" + VariantHandRockThisWindow
+
+// VariantSpareRockNoInstants cashes a spare mana rock in when the hand's instants
+// need its mana open, as before #7276's
+// Config.SpareRockHoldsInstants, seated as `heuristic-sparerocknoinstants`.
+const VariantSpareRockNoInstants = "sparerocknoinstants"
+
+// SpareRockNoInstantsContestant is an arena name only.
+const SpareRockNoInstantsContestant = string(tiers.Heuristic) + "-" + VariantSpareRockNoInstants
+
+// VariantLandfallTeamFree prices its own landfall rows that put +1/+1
+// counters on a team at nothing, as before #7276's
+// Config.LandfallTeamCounters, seated as `heuristic-landfallteamfree`.
+const VariantLandfallTeamFree = "landfallteamfree"
+
+// LandfallTeamFreeContestant is an arena name only.
+const LandfallTeamFreeContestant = string(tiers.Heuristic) + "-" + VariantLandfallTeamFree
+
 // VariantCrackAnswers cracks a one-shot answer (Seal of Cleansing) free
 // in a leftover window, as before #6719's Config.OneShotAnswersWait,
 // seated as `heuristic-crackanswers`.
@@ -4811,6 +4835,12 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockDearest}, nil
 	case HandRockAnyCastContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHandRockAnyCast}, nil
+	case HandRockThisWindowContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHandRockThisWindow}, nil
+	case SpareRockNoInstantsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpareRockNoInstants}, nil
+	case LandfallTeamFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandfallTeamFree}, nil
 	case CrackAnswersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCrackAnswers}, nil
 	case NoBlockerShieldsContestant:
@@ -5885,7 +5915,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantHandRockAnyCast, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantHandRockAnyCast, VariantHandRockThisWindow, VariantSpareRockNoInstants, VariantLandfallTeamFree, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -8531,6 +8561,18 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantHandRockAnyCast:
 		h := heuristic.DefaultConfig()
 		h.HandRockMatchesMana = false
+		opt.Heuristic = &h
+	case VariantHandRockThisWindow:
+		h := heuristic.DefaultConfig()
+		h.HandRockNextTurn = false
+		opt.Heuristic = &h
+	case VariantSpareRockNoInstants:
+		h := heuristic.DefaultConfig()
+		h.SpareRockHoldsInstants = false
+		opt.Heuristic = &h
+	case VariantLandfallTeamFree:
+		h := heuristic.DefaultConfig()
+		h.LandfallTeamCounters = false
 		opt.Heuristic = &h
 	case VariantCrackAnswers:
 		h := heuristic.DefaultConfig()

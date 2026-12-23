@@ -57,10 +57,8 @@ func rockSpare(t *testing.T, in aiseat.Input, cfg Config, rock string) bool {
 // TestARockTheHandStillWantsIsKept pins #7276's judged27 windows: each
 // cashed a mana rock in for a card while the hand still wanted its mana.
 // With Config.SpareRockHandNeed on the rock is kept; off, it is drawn
-// with as before. Two of the six still draw: judged-0625629c-1357-s3
-// (seven other sources cover the hand's two dearest, 4 + 3, exactly)
-// and judged-746f15a1-2729-s2 (twelve lands; the miss is the instants'
-// mana held this turn, not the hand's want).
+// with as before. The other two, judged-0625629c-1357-s3 and
+// judged-746f15a1-2729-s2, are hand_rock_next_internal_test.go's.
 func TestARockTheHandStillWantsIsKept(t *testing.T) {
 	for _, tc := range []struct {
 		id, draw, why string

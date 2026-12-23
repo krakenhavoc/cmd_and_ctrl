@@ -4156,6 +4156,28 @@ never cast the Sphere, so it drew a turn late and a land drop short. A
 Talisman or Thought Vessel against Mind Stone or a Sphere still comes
 first. `heuristic-handrockanycast` turns it off.
 
+Three more switches (#7276, on by default) cover the windows those left:
+
+- `HandRockNextTurn` (`hand_rock_next.go`): a rock in hand that the other
+  sources could cast next turn holds the draw too, since most of these
+  windows come after the turn's mana is spent. Commander's Sphere was cashed
+  in with Mind Stone and two lands in hand. The rock the draw waits for is
+  also cast: `idleRock` no longer keeps mana from it for a row that gives
+  every player cards and prices below passing (Folio of Fancies).
+  `heuristic-handrockthiswindow` turns it off.
+- `SpareRockHoldsInstants` (`spare_rock_instants.go`): an untapped rock is
+  not spare while the open mana pays for the hand's instants together only
+  with it. At 7 life Mind Stone was cashed in with Heroic Intervention, Fog
+  and exactly three open mana. The end step before the bot's turn is read as
+  before. `heuristic-sparerocknoinstants` turns it off.
+- `LandfallTeamCounters` (`landfall_team.go`): the bot's own landfall row
+  that puts +1/+1 counters on a team (Avenger of Zendikar's Plants) pays a
+  counter per creature it reaches, so Rampant Growth beats Swiftfoot Boots.
+  `heuristic-landfallteamfree` turns it off.
+
+A hand the other sources cover, with no rock in it and no instant that needs
+this one's mana, still gives the rock up for a card.
+
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
 it has been tapped for mana this turn: being tapped is a discount for
