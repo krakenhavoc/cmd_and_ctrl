@@ -5337,6 +5337,9 @@ export interface PurposeView {
   // pile split (Fact or Fiction 5).
   draws_is_x?: boolean;
   draws_counted?: string;
+  // #7242: what a spell that only adds mana counts. Bot data.
+  mana_counted?: string;
+  mana_count_subtype?: string;
   pile_split?: number;
   controller_loses_life?: number;
   discards?: number;

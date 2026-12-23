@@ -2539,6 +2539,30 @@ nothing: Shamanic Revelation goes before Counterspell
 library and the opening hand's bottom. `heuristic-without:DiscardSeesUncastable`
 turns it off.
 
+`Config.DiscardSeesDeadCards` (on, #7242, `discard_dead_cards.go`) reads four
+more cards the bot has no use for:
+
+- A spell whose mana value in damage from an opponent's cast punisher
+  (`damage_is_cast_mv`: Kaervek the Merciless) is at least the bot's life
+  keeps nothing: at 2 life Thought Vessel goes before a Swamp
+  (`judged-da80e21d-2070-s3`).
+- A spell that only adds mana for each of something (`mana_counted`) keeps
+  nothing while there is none on the board and none in the bot's hand or
+  command zone: Brightstone Ritual with no Goblin (`judged-3f43e1c9-1821-s0`).
+- An instant or sorcery that only puts lands onto the battlefield is spare
+  once the bot has `RampWantCap` sources, can cast all it holds and has no
+  landfall payoff. It goes after a surplus land and before a live spell:
+  Farseek at 11 lands goes before Ghostly Prison (`judged-d32a21ac-1795-s0`).
+- A land loses `DiscardLandFloor` when the bot can play better lands from the
+  same hand through the end of its next turn, and those give it `LandsWanted`
+  sources and cast everything it holds. More mana, then untapped, then the
+  colours the hand needs say which land is better: a tapped dual goes before
+  the Mountain and before Abrade (`judged-7833f2c6-658-s2`).
+
+It changes every price that reads a hand card's keep value: a discard, the
+cleanup, a rummage's or loot's cost, a put from hand and Sylvan Library's
+pick. `heuristic-without:DiscardSeesDeadCards` turns it off.
+
 ### The order of its own triggers (#6676, S75)
 
 When several of the bot's triggers wait at once, the engine asks it to

@@ -1744,6 +1744,12 @@ func (p *Policy) manaWant(st *state, card *protocol.CardView) int {
 // manaWantFull is manaWant without the RampWantCap: the most mana any
 // one card in the bot's hand or command zone (its tax included) costs.
 func (p *Policy) manaWantFull(st *state, card *protocol.CardView) int {
+	return st.dearestCast(card)
+}
+
+// dearestCast is manaWantFull's count: the dearest cost in the bot's hand
+// and command zone, tax included, leaving out `card`.
+func (st *state) dearestCast(card *protocol.CardView) int {
 	if st.seat == nil {
 		return 0
 	}

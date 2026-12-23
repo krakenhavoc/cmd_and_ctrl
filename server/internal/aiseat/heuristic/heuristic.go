@@ -1613,6 +1613,16 @@ type Config struct {
 	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
 	// value) prices {C} as generic mana and never counts the library.
 	DiscardSeesUncastable bool
+	// DiscardSeesDeadCards prices four more cards the bot has no use for
+	// (#7242, discard_dead_cards.go). A spell whose cast an opponent's
+	// punisher (TargetPurpose.DamageIsCastMV: Kaervek the Merciless) turns
+	// into lethal damage, and one that adds mana for each of something
+	// nobody has (Purpose.ManaCounted: Brightstone Ritual), keep nothing.
+	// A spell that only fetches lands is spare once the bot wants no more
+	// mana, kept just over a surplus land. A land behind the ones the bot
+	// plays by the end of its next turn loses DiscardLandFloor when those
+	// cast everything it holds. Off (the zero value) reads none of them.
+	DiscardSeesDeadCards bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -5461,8 +5471,10 @@ func DefaultConfig() Config {
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
 		DiscardSeesUncastable: true,
-		PriceSelfEvasion:      true,
-		PriceAnimateAttacks:   true,
+		// #7242: and a dead spell, spare ramp and a land with no drop.
+		DiscardSeesDeadCards: true,
+		PriceSelfEvasion:     true,
+		PriceAnimateAttacks:  true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -6904,6 +6916,7 @@ func BaselineConfig() Config {
 	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
+	c.DiscardSeesDeadCards = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false

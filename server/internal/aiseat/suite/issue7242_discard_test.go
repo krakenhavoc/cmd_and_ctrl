@@ -104,3 +104,55 @@ func TestDiscardSeesUncastableOnItsWindows(t *testing.T) {
 		t.Fatalf("found %d of 2 positions in %s", seen, strengthDir)
 	}
 }
+
+// TestDiscardSeesDeadCardsOnItsWindows: the four windows
+// Config.DiscardSeesDeadCards was written for pass with it on and miss
+// with it off. Two frozen views predate what the price reads (Kaervek's
+// damage_is_cast_mv, Brightstone Ritual's mana_counted) and stay known
+// misses, so they are asked with the field a live view now carries.
+func TestDiscardSeesDeadCardsOnItsWindows(t *testing.T) {
+	asIs := func(p Position) Position { return p }
+	windows := map[string]func(Position) Position{
+		"judged-7833f2c6-658-s2":  asIs,
+		"judged-d32a21ac-1795-s0": asIs,
+		"judged-3f43e1c9-1821-s0": func(p Position) Position {
+			return stampHand(t, p, "Brightstone Ritual", func(c *protocol.CardView) {
+				ps := *c.Purpose
+				ps.ManaCounted, ps.ManaCountSubtype = "creatures_of_subtype", "Goblin"
+				c.Purpose = &ps
+			})
+		},
+		"judged-da80e21d-2070-s3": func(p Position) Position {
+			cards := append([]protocol.CardView(nil), p.Input.View.Battlefield.Cards...)
+			for i := range cards {
+				if cards[i].Name == "Kaervek the Merciless" {
+					rows := append([]protocol.AbilityRowView(nil), cards[i].AbilityRows...)
+					rows[0].Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{DamageIsCastMV: true}}}
+					cards[i].AbilityRows = rows
+				}
+			}
+			p.Input.View.Battlefield.Cards = cards
+			return p
+		},
+	}
+	off := heuristic.DefaultConfig()
+	off.DiscardSeesDeadCards = false
+	seen := 0
+	for _, p := range loadStrength(t) {
+		stamp, ok := windows[p.ID]
+		if !ok {
+			continue
+		}
+		seen++
+		one := []Position{stamp(p)}
+		if r := Run(context.Background(), one, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		if r := Run(context.Background(), one, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees with DiscardSeesDeadCards off too; the switch is not what fixes it", r.ID)
+		}
+	}
+	if seen != len(windows) {
+		t.Fatalf("found %d of %d positions in %s", seen, len(windows), strengthDir)
+	}
+}

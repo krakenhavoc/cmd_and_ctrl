@@ -160,6 +160,15 @@ type Purpose struct {
 	// spell that does anything else (Manamorphose draws, Spoils of Evil
 	// gains life) does not declare it.
 	ManaOnly bool
+	// ManaCounted is set on a ManaOnly spell that adds mana for each of
+	// something counted as it resolves, and names what is counted (#7242),
+	// as DrawsCounted does for a draw: Battle Hymn's creatures, Brightstone
+	// Ritual's Goblins. With none, the spell does nothing. The bot reads
+	// it to give up such a card; it prices no cast by it.
+	ManaCounted ManaCount
+	// ManaCountSubtype is the creature type ManaCountCreaturesOfSubtype
+	// counts ("Goblin"). Empty for every other count.
+	ManaCountSubtype string
 	// NeedsExiledCard is set on an activated row that only moves cards
 	// exiled with its source (Card.ExiledWith, CR 607.2a) and so does
 	// nothing while none is (#7459): Currency Converter's "{T}: Put a card
@@ -1235,6 +1244,20 @@ const (
 	// Armorcraft Judge's "draw a card for each creature you control with
 	// a +1/+1 counter on it").
 	DrawCountCreaturesWithPlusOneCounter DrawCount = "creatures_with_plus_one_counter"
+)
+
+// ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
+type ManaCount string
+
+const (
+	// ManaCountCreatures counts the creatures its controller controls.
+	ManaCountCreatures ManaCount = "creatures"
+	// ManaCountCreatureCardsInYourGraveyard counts the creature cards in
+	// its controller's graveyard (Songs of the Damned).
+	ManaCountCreatureCardsInYourGraveyard ManaCount = "creature_cards_in_your_graveyard"
+	// ManaCountCreaturesOfSubtype counts the creatures of
+	// ManaCountSubtype on the battlefield, whoever controls them.
+	ManaCountCreaturesOfSubtype ManaCount = "creatures_of_subtype"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.

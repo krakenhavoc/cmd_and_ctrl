@@ -51,6 +51,8 @@ import (
 //   - NeedsExiledCard off an activated row (#7459);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
+//   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
+//     match its count (#7242);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
@@ -404,6 +406,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	switch p.ManaCounted {
+	case "", game.ManaCountCreatures, game.ManaCountCreatureCardsInYourGraveyard, game.ManaCountCreaturesOfSubtype:
+	default:
+		fail("names a ManaCounted other than creatures, creature_cards_in_your_graveyard or creatures_of_subtype (#7242)")
+	}
+	if p.ManaCounted != "" && !p.ManaOnly {
+		fail("sets ManaCounted without ManaOnly: with nothing to count, the spell must do nothing (#7242)")
+	}
+	if (p.ManaCounted == game.ManaCountCreaturesOfSubtype) != (p.ManaCountSubtype != "") {
+		fail("sets ManaCountSubtype without ManaCounted creatures_of_subtype, or that count without a subtype (#7242)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)

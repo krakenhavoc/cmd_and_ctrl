@@ -76,6 +76,14 @@ type PurposeView struct {
 	// controls with a +1/+1 counter: Armorcraft Judge, #6655). Draws is
 	// then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
+	// ManaCounted names what a spell that only adds mana, one amount for
+	// each, counts as it resolves (#7242): "creatures" (its controller's:
+	// Battle Hymn), "creature_cards_in_your_graveyard" (Songs of the
+	// Damned) or "creatures_of_subtype" (every ManaCountSubtype creature on
+	// the battlefield: Brightstone Ritual's Goblins). With none it does
+	// nothing. Not an amount of this purpose, so Priced does not count it.
+	ManaCounted      string `json:"mana_counted,omitempty"`
+	ManaCountSubtype string `json:"mana_count_subtype,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
 	EachPlayerDrawsX bool `json:"each_player_draws_x,omitempty"`
@@ -625,6 +633,8 @@ func (p *PurposeView) Priced() bool {
 	// Tokens its source counts are read by their own price (#6917,
 	// victim_dies.go).
 	q.TokensCounted = ""
+	// What a ritual counts says when it adds nothing (#7242).
+	q.ManaCounted, q.ManaCountSubtype = "", ""
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -1080,6 +1090,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Draws:                       p.Draws,
 		DrawsIsX:                    p.DrawsIsX,
 		DrawsCounted:                string(p.DrawsCounted),
+		ManaCounted:                 string(p.ManaCounted),
+		ManaCountSubtype:            p.ManaCountSubtype,
 		PileSplit:                   p.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
 		ControllerLosesLife:         p.ControllerLosesLife,
