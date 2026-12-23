@@ -810,6 +810,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap21_twins_test.go`. Dropping the call fails `TestAutoTapFundsFerrousLakeFromCinderGladeBesideTwoIslands`; `TestAutoTapPaysWithTwoIslandsBesideFerrousLakeWithNothingHeld` is the guard.
 
+### Amendment 2026-12-23: #6834's Keep retry where one Keep source is unavoidable ([#7445](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7445))
+
+**Why.** tap20's payment audit (64 four-seat games on `ta23k-*` decks with utility lands, manlands, mana creatures and Signets) found four payments that tapped two Keep sources (#6690) where a Signet chain taps one. Asceticism's {1}{G} (seed 113103 r10) tapped Lair of the Hydra and Maraleaf Pixie beside Ancient Tomb, where the Lair funds Simic Signet and the Pixie stays untapped. Sting, Bilbo's Sword's equip {3} (113203 r11), Rogue's Passage's {4} (113601 r15) and Restless Cottage's {2}{B}{G} (113602 r11) did the same with Howltooth Hollow, Cradle of the Accursed and Inventors' Fair. #6834's retry asks the costed planner for a plan with no Keep and no dear candidate at all, so when one Keep is unavoidable it finds nothing and the first plan stands. [#7030](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7030) is the same shape for dear sources.
+
+**What changes.** When #6834's retry finds no plan and the first plan spends nothing dear, `fewerKeepCostedLocked` (`autotap_keep_second.go`) weighs the first plan with `betterCostedLocked` and keeps the result only when it taps fewer Keep permanents. A plan that spends something dear still goes to #6779's and #7030's retries, as before.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, no fewer held cards payable, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-out** is in `autotap_tap20_keep_second_test.go`. Dropping the call fails `TestAutoTapFundsASignetFromAUtilityLandWhereOneKeepIsUnavoidable`. The guards `TestAutoTapStillPaysWithAPlainsAndASwampBesideAUtilityLand` (the plain lands still pay and the Signet stays untapped) and `TestAutoTapFundsASignetFromAPlainsWhereOneUtilityLandIsUnavoidable` pass both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
