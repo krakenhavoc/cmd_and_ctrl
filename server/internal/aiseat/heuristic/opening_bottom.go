@@ -74,6 +74,24 @@ func openingLandsWanted(n int) int {
 	return 2
 }
 
+// openingRampCoverFrom is the smallest wanted land count kept ramp
+// covers one of (Config.OpeningRampCoversLand): a six-card or larger
+// keep. A smaller keep's lands are all it has.
+const openingRampCoverFrom = 4
+
+// Config.OpeningRampCoversLand (#6768) is the opening's side of
+// surplus_land.go's RockCoversLand. A six-card keep wanted four lands at
+// DiscardLandFloor and a fifth at half of it, whatever ramp it kept, so a
+// mana rock it casts early (openingRamp) kept the floor of a land drop
+// and every land kept its own as well. The opening audit's seed 123048
+// (boros-voltron, one mulligan) kept four lands, Boros Garrison among
+// them, Sol Ring and Sword of Vengeance, and put Swords to Plowshares,
+// the hand's only answer, on the bottom: Swords keeps its mana value, 1,
+// below a fourth land's 2.5. With the switch on, a keep of six or more
+// that holds such ramp counts it as the wanted count's last land, so the
+// fourth land is a surplus land (landWantedValue) and the land goes to
+// the bottom. A five-card keep's three lands are untouched.
+
 // isOpeningBottom reports whether ch is the London mulligan's bottom
 // pick over the bot's own hand: a choose_cards to the bottom of the
 // library while the mulligans are open.
@@ -141,9 +159,18 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 	}
 	want := openingLandsWanted(len(lands) + len(spells))
 	surplus := st.landWantedValue(cfg, cfg.LandsWanted)
+	// #6768 (Config.OpeningRampCoversLand): kept ramp is the wanted
+	// count's last land.
+	covered := cfg.OpeningRampCoversLand && want >= openingRampCoverFrom && slices.ContainsFunc(spells, func(c *protocol.CardView) bool {
+		return openingRamp(c, lands, manaLands)
+	})
 	var v float64
 	for i, l := range lands {
 		switch {
+		case covered && i >= want-1:
+			// The ramp makes this land's mana: it is a surplus land,
+			// with no half-price slot after it.
+			v += surplus
 		case i >= want && cfg.OpeningBottomSpells && len(spells) < 2:
 			// Past the wanted lands beside one spell or none: a
 			// spell is worth more than another land here.

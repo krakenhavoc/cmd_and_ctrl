@@ -3127,6 +3127,17 @@ need, so a Commander's Sphere hand kept Benthic Anomaly, a blue
 seven-drop, over Talisman of Hierarchy beside two lands. The measurement
 is in [bot-testing.md](bot-testing.md#mulligan-audit-mull1-kept-hands-against-the-same-hands-thrown-back-3615-s75).
 
+`Config.OpeningRampCoversLand` (on; off in `BaselineConfig` and the
+arena's `heuristic-rampnocover`, #6768) is the opening's side of
+`Config.RockCoversLand`: a keep of six or more that holds ramp its lands
+cast early (the ramp `openingRamp` keeps at a land's floor) counts it as
+the last of its four wanted lands, so the fourth land is a surplus land
+and there is no half-price fifth. Before it, seed 123048 (boros-voltron,
+one mulligan) kept four lands, Sol Ring and Sword of Vengeance and put
+Swords to Plowshares, its only answer, on the bottom: Swords keeps its
+mana value, 1, below a fourth land's 2.5. It now bottoms a Mountain. A
+five-card keep's three lands are untouched.
+
 ### Which land a search takes (#2677)
 
 A library search scores each answer by `cardValue`, and every land is

@@ -1943,6 +1943,14 @@ const VariantFloodBottoms = "floodbottoms"
 // FloodBottomsContestant is an arena name only.
 const FloodBottomsContestant = string(tiers.Heuristic) + "-" + VariantFloodBottoms
 
+// VariantRampNoCover is today's heuristic keeping a London mulligan's
+// fourth land at a land drop's floor beside the ramp it keeps, as before
+// #6768's Config.OpeningRampCoversLand, seated as `heuristic-rampnocover`.
+const VariantRampNoCover = "rampnocover"
+
+// RampNoCoverContestant is an arena name only.
+const RampNoCoverContestant = string(tiers.Heuristic) + "-" + VariantRampNoCover
+
 // VariantCastBeforeFetch is today's heuristic casting before it cracks a
 // fetch land whose land enters untapped, as before #6903
 // (Config.FetchBeforeCasts false), seated as `heuristic-castbeforefetch`.
@@ -4839,6 +4847,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldBottoms}, nil
 	case FloodBottomsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFloodBottoms}, nil
+	case RampNoCoverContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRampNoCover}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -5747,7 +5757,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms, VariantFloodBottoms:
+	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms, VariantFloodBottoms, VariantRampNoCover:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -7440,6 +7450,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFloodBottoms:
 		h := heuristic.DefaultConfig()
 		h.OpeningBottomSpells = false
+		opt.Heuristic = &h
+	case VariantRampNoCover:
+		h := heuristic.DefaultConfig()
+		h.OpeningRampCoversLand = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()

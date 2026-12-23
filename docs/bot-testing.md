@@ -14824,3 +14824,36 @@ Aetherize was held (for a lethal attack or a board) in 13 of the first
 table's 32 games. The games cannot tell it from noise; the change is kept
 because it removes a clearly wrong decision with no regression in the
 suite or the games.
+
+### A kept rock covers a London mulligan's fourth land (#6768)
+
+`Config.OpeningRampCoversLand` (`opening_bottom.go`). The opening audit
+on #3615 (224 mixed four-seat games, seeds 123000–123223) found the London
+mulligan's bottom pick putting one-mana removal under cards that do less.
+In seed 123048 (game `46c344ee`, seq 8, seat 0, boros-voltron) the
+six-card keep held four lands (one a Boros Garrison), Sol Ring, Sword of
+Vengeance and Swords to Plowshares, and Swords went to the bottom: every
+one of four kept lands keeps `DiscardLandFloor` (2.5) in a six-card keep,
+and Swords keeps its mana value (1.0). Sol Ring is a land drop's worth of
+mana on turn 1, so with the switch a keep of six or more that holds ramp
+its lands cast early counts that ramp as the last wanted land: the fourth
+land is a surplus land (`landWantedValue`), and a Mountain goes to the
+bottom, as the judge put it. A five-card keep is not changed. Removal's
+own keep price is not changed either: two removal floors in the discard
+were dropped at 45.8% and 48.6% (#6768). The arena seats the switch off
+as `heuristic-rampnocover`. `TestOpeningRampCoversTheFourthLand` is the
+window, and fails with the switch off; `TestOpeningWithoutRampKeepsFourLands`
+keeps four lands and bottoms a spell when no ramp is kept. Seed 123160
+(Path to Exile bottomed under Amulet of Vigor) is not this cause and
+still misses.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-rampnocover`, boros-voltron, simic-ramp, mono-white-weenie, wubrg-dragons, both seatings, rotated | 302000–302015 | 32 | 16 / 16; pairs 0 / 0 / 16 split |
+| the same, gruul-counters, orzhov-aristocrats, esper-control, mono-green-stompy | 303000–303015 | 32 | 16 / 16; pairs 0 / 0 / 16 split |
+| `boteval strength` (curated) against the pin | 304000–304003 | 24 | 13 / 24, 54.2% (35.1–72.1), Elo +29; game for game the same as with the switch off |
+
+Suite 1687 / 1991, as develop; no position changes (the window is not a
+suite position). The switch changed no game in these 88: a six-card keep
+with a rock and four lands is rare. It is kept because it removes a
+clearly wrong pick with no regression.
