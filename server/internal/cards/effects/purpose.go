@@ -105,7 +105,9 @@ import (
 //     DevotionDrain anywhere but the card, beside it, or
 //     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
-//     (#6638), OpponentsCantBlock anywhere but the card (#6610),
+//     (#6638), OpponentsCreaturesShrink anywhere but the card, below
+//     zero or on a card with no Static (#7150), OpponentsCantBlock
+//     anywhere but the card (#6610),
 //     ForcesOpponentsAttack anywhere but an activated row (#7041),
 //     GoadsOpponents anywhere but the card (#7154), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
@@ -416,6 +418,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 		if strings.Trim(db.Colors, "WUBRG") != "" {
 			fail("names a DamageBonus colour outside WUBRG (#6638)")
+		}
+	}
+	if p.OpponentsCreaturesShrink != 0 {
+		if slot != PurposeOnCard {
+			fail("sets OpponentsCreaturesShrink off the card — it is a permanent's static ability (#7150)")
+		}
+		if p.OpponentsCreaturesShrink < 0 {
+			fail("declares a negative OpponentsCreaturesShrink — it is the toughness taken away (#7150)")
 		}
 	}
 	if p.OpponentsCantBlock && slot != PurposeOnCard {
@@ -905,6 +915,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.DoublesPlusOneCounters && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesPlusOneCounters but has no Replacement: the purpose says what the replacement does (#6595)", name))
+	}
+	if spec.Purpose.OpponentsCreaturesShrink != 0 && len(spec.Static) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares OpponentsCreaturesShrink but has no Static: the purpose says what the static does (#7150)", name))
 	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))

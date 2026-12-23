@@ -463,6 +463,10 @@ type PurposeView struct {
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
 	DamageBonus *DamageBonusView `json:"damage_bonus,omitempty"`
+	// OpponentsCreaturesShrink: while it is on the battlefield, every
+	// creature its controller's opponents control has this much less
+	// toughness (#7150): Elesh Norn, Grand Cenobite 2.
+	OpponentsCreaturesShrink int `json:"opponents_creatures_shrink,omitempty"`
 	// OpponentsCantBlock: on a spell, no creature its controller's
 	// opponents control can block this turn (#6610): Taunt from the
 	// Rampart.
@@ -573,6 +577,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
 	q.EnteringDamage = 0
+	// Nor the toughness it takes from the opponents' creatures, which a
+	// creature about to enter under it reads (#7150, idle_mana.go).
+	q.OpponentsCreaturesShrink = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
 	// A team counter doubling is read by its own price, which a Config
@@ -1094,6 +1101,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeX:                   p.GainLifeX,
 		HalvesX:                     p.HalvesX,
 		DevotionDrain:               p.DevotionDrain,
+		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
 		GoadsOpponents:              p.GoadsOpponents,

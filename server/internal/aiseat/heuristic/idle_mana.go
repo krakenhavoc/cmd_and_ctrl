@@ -1,8 +1,6 @@
 package heuristic
 
 import (
-	"regexp"
-	"strconv"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -119,29 +117,18 @@ func (p *Policy) floatingMana(st *state) int {
 	return protocol.ManaPoolTotal(st.seat.ManaPool)
 }
 
-// opponentsShrink reads Elesh Norn's "Creatures your opponents control get
-// -2/-2." off a static row.
-var opponentsShrink = regexp.MustCompile(`(?i)^creatures your opponents control get [-\x{2212}]\d+/[-\x{2212}](\d+)\.?$`)
-
 // entersUnderShrink reports whether creature card c would die as it enters,
-// to the opponents' static shrinks: a mana dork cast with idle mana is then
-// a card thrown away (judged-052c330a-1621-s3).
+// to the shrinks the opponents' permanents declare
+// (Purpose.OpponentsCreaturesShrink, Elesh Norn's 2): a mana dork cast with
+// idle mana is then a card thrown away (judged-052c330a-1621-s3).
 func (st *state) entersUnderShrink(c *protocol.CardView) bool {
 	if c == nil || !isCreature(c) {
 		return false
 	}
 	n := 0
 	for _, b := range st.bf {
-		if b.Controller == st.me {
-			continue
-		}
-		for i := range b.AbilityRows {
-			if r := &b.AbilityRows[i]; r.Kind == "static" {
-				if m := opponentsShrink.FindStringSubmatch(r.Label); m != nil {
-					k, _ := strconv.Atoi(m[1])
-					n += k
-				}
-			}
+		if b.Controller != st.me && b.Purpose != nil {
+			n += b.Purpose.OpponentsCreaturesShrink
 		}
 	}
 	return n > 0 && n >= c.Toughness

@@ -149,7 +149,7 @@ func TestIdleManaDoesNotCastADoomedDork(t *testing.T) {
 	elf := creature(cardID(70), 0, "Llanowar Elves", 1, 1)
 	elf.ManaCost, elf.ManaAbilities = "{G}", []protocol.ManaAbilityView{{TapCost: true, Produced: "{G}", Label: "Add {G}"}}
 	norn := creature(cardID(80), 1, "Elesh Norn, Grand Cenobite", 4, 7)
-	norn.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Creatures your opponents control get -2/-2."}}
+	norn.Purpose = &protocol.PurposeView{OpponentsCreaturesShrink: 2}
 	const label = "Cast Llanowar Elves"
 	for _, shrunk := range []bool{false, true} {
 		seat := newSeat(0, withHand(elf, handSpell(cardID(71), "Beast Within", "Instant", "{2}{G}")))

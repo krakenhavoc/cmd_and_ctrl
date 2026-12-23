@@ -5446,6 +5446,10 @@ export interface PurposeView {
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;
+  // #7150: while the permanent is on the battlefield, every creature its
+  // controller's opponents control has this much less toughness (Elesh
+  // Norn, Grand Cenobite: 2).
+  opponents_creatures_shrink?: number;
   // #6657: on a counterspell, its controller later adds mana equal to the
   // countered spell's mana value (Mana Drain).
   counter_refunds_mana?: boolean;

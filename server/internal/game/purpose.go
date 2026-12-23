@@ -636,6 +636,17 @@ type Purpose struct {
 	// price the amplifier by the sources it adds to. Refused off the
 	// card.
 	DamageBonus *DamageBonus
+	// OpponentsCreaturesShrink is the toughness a permanent's static
+	// ability takes from every creature its controller's opponents control
+	// while it is on the battlefield (#7150): Elesh Norn, Grand Cenobite's
+	// "Creatures your opponents control get -2/-2" is 2. A creature of that
+	// toughness or less dies as it enters. A Sweep that is a minus says the
+	// same of a one-shot shrink (Massacre Wurm's enters effect), so it can't
+	// be read for this. A static that reaches only some of those creatures
+	// (Smog Elemental's fliers) does not declare it. The engine's static
+	// does the shrinking; this only says so. Refused off the card and on a
+	// card with no Static.
+	OpponentsCreaturesShrink int
 	// OpponentsCantBlock is set on a spell after which no creature its
 	// controller's opponents control can block this turn (#6610): Taunt
 	// from the Rampart's "those creatures can't block". The engine's
@@ -1957,6 +1968,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	p := d.Purpose
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
+	if p.OpponentsCreaturesShrink != 0 && c.HasLostAllAbilities() {
+		// #7150: a permanent that lost its abilities (CR 613.1f) shrinks
+		// nothing, and lists no static row either.
+		p.OpponentsCreaturesShrink = 0
+	}
 	var counters EntryCounterAmounts
 	for _, r := range d.Replacements {
 		if r.SelfEntryCounters != nil && r.ActiveWhen == (Designation{}) && r.SelfEntryCounters.Amount > 0 {

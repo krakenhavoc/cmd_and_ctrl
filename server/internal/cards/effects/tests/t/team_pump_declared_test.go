@@ -49,6 +49,10 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"a damage bonus taking damage away", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: -1, Times: 2}}}, "adds nothing"},
 		{"a damage bonus of no colour", effects.Spec{Purpose: game.Purpose{DamageBonus: &game.DamageBonus{Plus: 2, Colors: "C"}}}, "outside WUBRG"},
 		// #6610: a spell that leaves the opponents no blockers (Taunt).
+		{"a shrink on the card", effects.Spec{Purpose: game.Purpose{OpponentsCreaturesShrink: 2}, Static: []game.StaticAbility{effects.B16Anthem(effects.B27CreaturesOpponentsControl, -2, -2)}}, ""},
+		{"a shrink on a card with no static", effects.Spec{Purpose: game.Purpose{OpponentsCreaturesShrink: 2}}, "has no Static"},
+		{"a shrink on a row", effects.Spec{Activated: row(game.Purpose{OpponentsCreaturesShrink: 2})}, "off the card"},
+		{"a negative shrink", effects.Spec{Purpose: game.Purpose{OpponentsCreaturesShrink: -2}}, "negative"},
 		{"no blockers on the card", effects.Spec{Purpose: game.Purpose{OpponentsCantBlock: true}}, ""},
 		{"no blockers on a row", effects.Spec{Activated: row(game.Purpose{OpponentsCantBlock: true})}, "off the card"},
 		// #7154: a spell that goads every opposing creature (Disrupt Decorum).
