@@ -15227,3 +15227,30 @@ The games cannot tell the fix from noise: a lone killer that hits that far
 past the kill is rare, and no deal in the head-to-head changed. The fix is
 kept because it removes a clearly wrong decision, a lethal attack declined,
 with no regression in games or the suite.
+
+### An opponent's library top is its weakest card (#7410)
+
+`Config.OpponentTopWorst` (`opp_library_top.go`) charges an ordered
+placement on top of an opponent's library for the card it leaves on top, a
+tenth of what that card is worth to its owner, a land read against that
+player's own lands (see [bot.md](bot.md)). Off, as the arena's
+`heuristic-opptopflat`, every order of Portent's three cards tied at zero
+and "leave the order alone" left Flaming Tyrannosaurus on top of
+heuristic1's library over a Mountain (`judged-5fa5fa11-1449-s2`). With it
+the Mountain goes on top and the window passes; no other position changes: 1806 of 2165 on roll-up 45, against
+develop's 1804 (1725 and 1723 of 2051 on roll-up 44).
+`TestPortentLeavesTheOpponentsWeakestCardOnTop` pins the window with the
+switch on and off, and `TestOpponentTopCostReadsTheOwnersLands` pins the
+land reading. The issue stays open for its other half: Portent's "have
+that player shuffle their library?" that follows declares nothing, so the
+bot still takes it and the order it set is lost to the shuffle.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-opptopflat`, two tables with Portent's deck: lcc-veloci-ramp-tor, dsc-jump-scare, blc-peace-offering, simic-ramp (judged38's table 16); dsc-jump-scare, izzet-spellslinger, esper-control, gruul-counters; both seatings, rotated | 1391000–1391015, 1391100–1391115 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
+| `boteval strength --tables precon` against the pin, with both judged38 switches | 1392000–1392003 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 10 / 4 / 10 split; the same as develop game for game |
+| the same deals with `--current heuristic-opptopflat` | 1392000–1392003 | 48 | 31 / 17, Elo +104: 47 games the same winner on the same turn, one flipped to today's heuristic. Develop and the branch match on all 48, so the flip is #7387's run-to-run drift (the two runs shared the CPU) |
+
+Portent is in one precon (dsc-jump-scare), so the games cannot tell the
+fix from noise. It is kept because it removes a clearly wrong pick with no
+regression in games or the suite.
