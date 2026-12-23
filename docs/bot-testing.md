@@ -15018,3 +15018,24 @@ rotated, seeds 979000–979015 and 979100–979115, 64 games: 32 / 64, 50.0%
 980000–980003, both judged37 switches): 25 / 48, Elo +14, identical game
 for game to develop. Suite 1717 / 2037 against judged37-1's 1716 (pin
 649): `judged-101c2ead-1851-s3` passes, and no other position changes.
+**`Config.StopTargetLoops`** (`target_loop.go`, #7392;
+`heuristic-targetloops` turns it off). Found by data42: on cube deal
+1042215 (tapaudit11's `ta11c-02-br`, `ta11c-06-ur`, `ta11c-15-wbg` and
+`ta11c-19-urg`, built into the measuring binary only), Stolen Identity
+copied an opponent's Venser, Fervent Forger. Every Venser token's enter
+trigger then copied that same Venser again, and both seatings ran out the
+10-minute wall: the pin's seat in seating A, today's in seating B.
+Lockstep, rotation, `BlockGrace` off, turn budget 60.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-targetloops`, the same table | 1042900–1042915 | 32 | 16 / 15 / 1 stall, 51.6% (34.8–68.0), Elo +11 | 0 / 0, 16 split |
+| data42's table against the pin, develop then the branch | 1042200–1042215 | 32 | 19 / 10 / 3 stalls → 19 / 11 / 2 | 31 of 32 games the same winner on the same turn |
+| `boteval strength --seeds 8` against the pin, develop and the branch | 1000–1007 | 48 | 28 / 48 on both, 58.3% (44.3–71.2), Elo +58 | 7 / 3, 14 split; all 48 games the same |
+| strength suite | | | 1586 / 1846 on develop and with the change (pin 604), the same results position by position | |
+
+The head to head's one stall (1042906 A) is the switch-off seat in the
+same loop. On the pin table, 1042215 B now ends on turn 16. The games
+cannot tell the switch apart, because the window is rare. It is kept
+because it removes a stall. `TestAVenserTokenStopsCopyingTheSameVenser`
+fails with the switch off.

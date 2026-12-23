@@ -346,6 +346,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if cp.Target != nil {
 			targets = append(append([]targetRef(nil), targets...), *cp.Target)
 		}
+		// A target the bot already picked for this prompt optionalLoopCap
+		// times this turn is a loop it has to stop itself (target_loop.go).
+		if p.targetLoopSpent(st, ch, targets) {
+			return loopPickPrice, "pick target: stop the loop, picked too often this turn"
+		}
 		// #7025 (spread_triggers.go): a pick one of the bot's own items
 		// already takes is worth nothing more.
 		if rest, n := p.dropOwnRepeatedPicks(st, ch, targets); n > 0 {
