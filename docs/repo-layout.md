@@ -30,7 +30,7 @@ cmd_and_ctrl/
 │   │   ├── actions/     # action type enum + Dispatch(Game, Action) router
 │   │   ├── legal/       # legal-move enumerator — the closed move list a bot picks from and the client's timing lookup (ADR 0033 §1)
 │   │   ├── ws/          # gorilla/websocket hub, Room, RoomManager, per-viewer broadcast
-│   │   ├── mcpseat/     # the MCP seat's library: ten tools over stdio, Layer A imported from aiseat/rules, imports no server state (ADR 0122)
+│   │   ├── mcpseat/     # the MCP seat's library: eleven tools over stdio, Layer A imported from aiseat/rules, imports no server state (ADR 0122)
 │   │   ├── aiseat/      # AI bot seats (S31): runner goroutine per bot, tiered policies, curated decks, announced improvisation — see docs/bot.md
 │   │   │   ├── boardtext/ # the board half of the bot prompt as a pure Render(view, seat, opts): shared with the MCP seat (ADR 0122 §5)
 │   │   │   ├── rules/     # Layer A: resolves a decision window outright when the rules already settle it (ADR 0033 §5)

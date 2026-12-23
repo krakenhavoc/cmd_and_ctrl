@@ -19,11 +19,17 @@ import (
 const (
 	// budgetCompact holds the board in wait_for_decision and
 	// get_state(compact), log and chat lines included.
-	budgetCompact = 6000
+	// It was 6,000 until Options.Detail; the thousand is what the new lines
+	// cost, so they take no room from the board.
+	budgetCompact = 7000
 	// budgetFull holds get_state(full).
 	budgetFull = 24000
 	// budgetCard holds one `card` answer.
 	budgetCard = 2000
+	// budgetCards holds a `card` answer that names several.
+	budgetCards = 10000
+	// budgetDeck holds one `deck` answer.
+	budgetDeck = 8000
 	// compactZoneCards is the zone cap the bot uses too.
 	compactZoneCards = 24
 	// trimmedBattlefield is how many of an opponent's permanent GROUPS
@@ -207,9 +213,10 @@ func graveyardsToCounts(v *protocol.GameView) {
 
 // boardOptions are the renderer's knobs for this reader: the bot's zone
 // cap, the unimplemented note spelled out (§5), and each owed choice's id
-// for legal_moves(choice) (#2794).
+// for legal_moves(choice) (#2794), and the public facts of the table the
+// bot's prompt leaves out (Options.Detail, #3615).
 func boardOptions(maxZone int) boardtext.Options {
-	return boardtext.Options{MaxZoneCards: maxZone, NoteUnimplemented: true, ChoiceIDs: true,
+	return boardtext.Options{MaxZoneCards: maxZone, NoteUnimplemented: true, ChoiceIDs: true, Detail: true,
 		MoreHint: " (call get_state(detail: \"full\"))"}
 }
 
@@ -260,8 +267,10 @@ func (l *sinceLog) dropOldest() {
 // compactBoard is the board in wait_for_decision and get_state(compact),
 // with the public log and chat lines since the last decision, held to
 // budgetCompact. Over the cap it degrades in §5's order: graveyards to
-// counts, then opponents' battlefields to 12 groups each (boardtext's cut), then log and chat lines from the oldest. A cut log says how
-// many entries it left out.
+// counts, then opponents' battlefields to 12 groups each (boardtext's cut), then log and chat lines from the oldest, then opponents to fewer
+// groups still. A cut log says how many entries it left out. The stack, the
+// combat and the owed choices lead the board (Options.Detail), so the last
+// resort, a cut from the end, never reaches them.
 func compactBoard(v *protocol.GameView, me string, log sinceLog, chatLines []string) string {
 	sv := safeView(v)
 	board := boardtext.Render(sv, me, boardOptions(compactZoneCards))
@@ -290,7 +299,14 @@ func compactBoard(v *protocol.GameView, me string, log sinceLog, chatLines []str
 			chatLines = chatLines[1:]
 		}
 	}
-	return hardCut(joinBoard(board, compactLogBlock(sinceLog{dropped: log.dropped}), nil), budgetCompact)
+	dropped := compactLogBlock(sinceLog{dropped: log.dropped})
+	for _, opts.OpponentMaxZoneCards = range []int{trimmedBattlefield, 8, 5, 3} {
+		board = boardtext.Render(sv, me, opts)
+		if text = joinBoard(board, dropped, nil); len(text) <= budgetCompact {
+			return text
+		}
+	}
+	return hardCut(text, budgetCompact)
 }
 
 // compactLogBlock is the SINCE YOUR LAST DECISION section of the compact
@@ -392,7 +408,9 @@ func hardCut(s string, max int) string {
 func fullBoard(v *protocol.GameView, me string) string {
 	sv := safeView(v)
 	nw := newViewerNameWrapper(v, me)
-	board := boardtext.Render(sv, me, boardOptions(1<<20))
+	opts := boardOptions(1 << 20)
+	opts.Exile = true
+	board := boardtext.Render(sv, me, opts)
 	var logLines []string
 	start := len(v.Log) - fullLogLines
 	if start < 0 {

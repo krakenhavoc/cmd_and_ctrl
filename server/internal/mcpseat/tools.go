@@ -17,7 +17,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// The ten tools' inputs (§3). Plain structs of ours: transport.go hands
+// The tools' inputs (§3). Plain structs of ours: transport.go hands
 // them to the SDK, which infers each tool's schema from the json and
 // jsonschema tags. A field with omitempty is optional.
 
@@ -54,10 +54,15 @@ type LegalMovesInput struct {
 	TargetsFor *int   `json:"targets_for,omitempty" jsonschema:"optional move number: list that move's target clauses, each with its bounds and every candidate on the board, for act's targets"`
 }
 
-// CardInput is `card`'s input.
+// CardInput is `card`'s input: exactly one of the three.
 type CardInput struct {
-	Ref string `json:"ref" jsonschema:"a card instance id you can see, or the name of a card on the table"`
+	Ref  string   `json:"ref,omitempty" jsonschema:"one card: an instance id you can see, or the name of a card on the table or in your own deck"`
+	Refs []string `json:"refs,omitempty" jsonschema:"several cards at once, each as ref takes it (up to 20)"`
+	Zone string   `json:"zone,omitempty" jsonschema:"every distinct card you can see in a zone (basic lands left out): hand, stack, battlefield, command, graveyard or exile"`
 }
+
+// DeckToolInput is `deck`'s input: none.
+type DeckToolInput struct{}
 
 // ActInput is `act`'s input.
 type ActInput struct {
@@ -72,6 +77,10 @@ type ActInput struct {
 	// discard to hand size, a discard prompt), instead of a listed
 	// combination (#4186).
 	Cards []string `json:"cards,omitempty" jsonschema:"only for a move that chooses cards from a hand (discard to hand size, a discard prompt): the exact card ids to choose, any set of the size the move list's CHOOSE line states. They replace the move's own cards"`
+	// WaitS and PassUntil fold the wait_for_decision that follows nearly
+	// every act into it: one call a decision instead of two.
+	WaitS     int    `json:"wait_s,omitempty" jsonschema:"once the move is accepted, wait up to this many seconds (1 to 50) for your next decision and return it in this answer, as wait_for_decision would. Leave it out to return at once"`
+	PassUntil string `json:"pass_until,omitempty" jsonschema:"only with wait_s: as wait_for_decision's pass_until"`
 }
 
 // SayInput is `say`'s input.
@@ -397,6 +406,7 @@ func (s *Seat) installDeck(ctx context.Context, d DeckInput) Result {
 	if err != nil {
 		return errorResult("the server refused the deck: %v", err)
 	}
+	s.rememberDeck(ans)
 	lines := []string{fmt.Sprintf("deck installed: %s (%d cards)", untrusted(ans.DeckName, 80), ans.CardCount)}
 	if len(ans.Commanders) > 0 {
 		lines = append(lines, "commanders: "+strings.Join(ans.Commanders, ", "))
@@ -407,6 +417,9 @@ func (s *Seat) installDeck(ctx context.Context, d DeckInput) Result {
 	if len(ans.Unimplemented) > 0 {
 		lines = append(lines, "the engine does not run these cards' text (they resolve to nothing; say in chat what they should do): "+
 			strings.Join(ans.Unimplemented, ", "))
+	}
+	if len(ans.Cards) > 0 {
+		lines = append(lines, "Read the list with deck before the game starts, and any card you don't know with card.")
 	}
 	return textResult(lines...)
 }
@@ -754,51 +767,6 @@ func (s *Seat) staleLocked() Result {
 	return textResult("status: stale — the board moved and no decision is open now. Nothing was sent. Call wait_for_decision.")
 }
 
-// --- card ---------------------------------------------------------------
-
-// Card shows one card's printed text, from the server's card route.
-func (s *Seat) Card(ctx context.Context, in CardInput) (Result, error) {
-	s.mu.Lock()
-	sess, view := s.sess, s.view
-	s.mu.Unlock()
-	if sess == nil || view == nil {
-		return errorResult("not seated: call join first"), nil
-	}
-	ref := strings.TrimSpace(in.Ref)
-	c, zone := findCard(view, ref)
-	if c == nil {
-		eachCard(view, func(cv *protocol.CardView, z string) bool {
-			if cv.Name != "" && strings.EqualFold(cv.Name, ref) && (!cv.FaceDown || cv.FaceVisible) {
-				c, zone = cv, z
-				return false
-			}
-			return true
-		})
-	}
-	if c == nil {
-		return errorResult("no card %q is visible to you", cut(ref, 80)), nil
-	}
-	if c.IsFaceDownPermanent() || (c.FaceDown && !c.FaceVisible) || c.Name == "" {
-		return textResult(boardtext.CardName(c) + " (" + zone + "): you may not see its face."), nil
-	}
-	var lines []string
-	lines = append(lines, fmt.Sprintf("%s (%s) [%s]", c.Name, zone, c.InstanceID))
-	if c.Unimplemented {
-		lines = append(lines, boardtext.UnimplementedNote+". If it should do something, say so in chat for a person to resolve.")
-	}
-	meta, err := s.cardMeta(ctx, sess, c.ScryfallID)
-	switch {
-	case c.ScryfallID == "":
-		lines = append(lines, cardFromView(c)...)
-	case err != nil:
-		lines = append(lines, cardFromView(c)...)
-		lines = append(lines, "(oracle text unavailable: "+err.Error()+")")
-	default:
-		lines = append(lines, cardFromMeta(meta)...)
-	}
-	return Result{Text: hardCut(strings.Join(lines, "\n"), budgetCard)}, nil
-}
-
 func cardFromView(c *protocol.CardView) []string {
 	var out []string
 	if c.TypeLine != "" {
@@ -809,6 +777,10 @@ func cardFromView(c *protocol.CardView) []string {
 	}
 	if strings.Contains(strings.ToLower(c.TypeLine), "creature") {
 		out = append(out, fmt.Sprintf("power/toughness now: %d/%d", c.Power, c.Toughness))
+	}
+	// A token has no printing to look up; the view carries its text.
+	if c.TokenText != "" {
+		out = append(out, "text: "+c.TokenText)
 	}
 	return out
 }
@@ -871,23 +843,46 @@ func (s *Seat) cardMeta(ctx context.Context, sess *savedSession, id string) (*ca
 
 // --- act ----------------------------------------------------------------
 
-// Act sends one move of the current window, and reports the server's ack
-// or error (§3, §6.4). Nothing is inferred from other seats' snapshots.
+// Act makes one move and, with wait_s, waits for the next decision once
+// the server has accepted it. Any other outcome is returned as it is: the
+// agent has something to read before it waits for anything.
 func (s *Seat) Act(ctx context.Context, in ActInput) (Result, error) {
+	if in.PassUntil != "" && in.WaitS <= 0 {
+		return errorResult("pass_until needs wait_s. Nothing was sent."), nil
+	}
+	if _, ok := parsePassUntil(in.PassUntil); !ok {
+		return errorResult("pass_until is none, my_turn_or_stack or smart. Nothing was sent."), nil
+	}
+	r, accepted := s.act(ctx, in)
+	if !accepted || in.WaitS <= 0 {
+		return r, nil
+	}
+	next, err := s.WaitForDecision(ctx, WaitInput{TimeoutS: in.WaitS, PassUntil: in.PassUntil})
+	if err != nil {
+		return r, err
+	}
+	head, _, _ := strings.Cut(r.Text, "\nCall wait_for_decision")
+	// next.IsError is a table that is gone; the move itself landed.
+	return Result{Text: head + "\n\nNEXT\n" + next.Text, IsError: next.IsError}, nil
+}
+
+// act sends one move of the current window, and reports the server's ack
+// or error (§3, §6.4). Nothing is inferred from other seats' snapshots.
+func (s *Seat) act(ctx context.Context, in ActInput) (r Result, accepted bool) {
 	s.mu.Lock()
 	if s.sess == nil {
 		s.mu.Unlock()
-		return errorResult("not seated: call join first"), nil
+		return errorResult("not seated: call join first"), false
 	}
 	w := s.win
 	if w == nil || w.key != s.key || w.token != in.Window || w.state != winDecision {
 		r := s.staleLocked()
 		s.mu.Unlock()
-		return r, nil
+		return r, false
 	}
 	if in.Move < 0 || in.Move >= len(w.moves) {
 		s.mu.Unlock()
-		return errorResult("move %d is not in this window's list (0 to %d)", in.Move, len(w.moves)-1), nil
+		return errorResult("move %d is not in this window's list (0 to %d)", in.Move, len(w.moves)-1), false
 	}
 	m := w.moves[in.Move]
 	if w.rejections >= maxRejections && !m.AlwaysLegal {
@@ -898,13 +893,13 @@ func (s *Seat) Act(ctx context.Context, in ActInput) (Result, error) {
 			}
 		}
 		s.mu.Unlock()
-		return errorResult("three moves were refused in this window; only an always-legal move is accepted now: %s", strings.Join(safe, ", ")), nil
+		return errorResult("three moves were refused in this window; only an always-legal move is accepted now: %s", strings.Join(safe, ", ")), false
 	}
 	s.mu.Unlock()
 
 	params, err := applyValue(m, in.Value)
 	if err != nil {
-		return errorResult("%v", err), nil
+		return errorResult("%v", err), false
 	}
 	if len(in.Targets) > 0 {
 		s.mu.Lock()
@@ -912,7 +907,7 @@ func (s *Seat) Act(ctx context.Context, in ActInput) (Result, error) {
 		s.mu.Unlock()
 		params, err = applyTargets(view, m, params, in.Targets)
 		if err != nil {
-			return errorResult("%v", err), nil
+			return errorResult("%v", err), false
 		}
 	}
 	if in.Cards != nil {
@@ -922,15 +917,15 @@ func (s *Seat) Act(ctx context.Context, in ActInput) (Result, error) {
 		s.mu.Unlock()
 		params, err = applyCards(view, me, m, params, in.Cards)
 		if err != nil {
-			return errorResult("%v", err), nil
+			return errorResult("%v", err), false
 		}
 	}
 	if err := s.actions.wait(ctx); err != nil {
-		return textResult("status: cancelled", "Nothing was sent."), nil
+		return textResult("status: cancelled", "Nothing was sent."), false
 	}
 	ch, err := s.sendAction(m, params)
 	if err != nil {
-		return errorResult("status: not_sent\n%v", err), nil
+		return errorResult("status: not_sent\n%v", err), false
 	}
 	s.mu.Lock()
 	s.stats.acts++
@@ -939,47 +934,47 @@ func (s *Seat) Act(ctx context.Context, in ActInput) (Result, error) {
 	wait, legacy := s.ackWait()
 	t := time.NewTimer(wait)
 	defer t.Stop()
-	var r reply
+	var rp reply
 	select {
-	case r = <-ch:
+	case rp = <-ch:
 	case <-t.C:
 		why := fmt.Sprintf("No acknowledgement within %s.", wait)
 		if legacy {
 			why = "This server predates ADR 0122 PR 5 and sends no acknowledgements, and no error came back."
 		}
 		return textResult("status: unknown",
-			why+" The move may or may not have landed: call wait_for_decision to read the state."), nil
+			why+" The move may or may not have landed: call wait_for_decision to read the state."), false
 	case <-ctx.Done():
-		return textResult("status: unknown", "Cancelled after sending. Call wait_for_decision to read the state."), nil
+		return textResult("status: unknown", "Cancelled after sending. Call wait_for_decision to read the state."), false
 	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	switch r.kind {
+	switch rp.kind {
 	case protocol.KindAck:
 		if s.win == w {
 			w.state = winActed
 		}
 		s.stats.decisionTimes = append(s.stats.decisionTimes, s.now().Sub(w.openedAt))
-		return textResult("status: accepted", fmt.Sprintf("seq: %d", r.ack.Seq), "Call wait_for_decision for the next decision."), nil
+		return textResult("status: accepted", fmt.Sprintf("seq: %d", rp.ack.Seq), "Call wait_for_decision for the next decision."), true
 	case protocol.KindError:
 		s.stats.rejections++
 		w.rejections++
-		lines := []string{"status: rejected", "code: " + r.err.Code, "message: " + nameWrapperFor(s.view).apply(r.err.Message)}
-		if r.err.Reason != "" {
-			lines = append(lines, "reason: "+r.err.Reason)
+		lines := []string{"status: rejected", "code: " + rp.err.Code, "message: " + nameWrapperFor(s.view).apply(rp.err.Message)}
+		if rp.err.Reason != "" {
+			lines = append(lines, "reason: "+rp.err.Reason)
 		}
-		if len(r.err.Missing) > 0 {
-			lines = append(lines, "missing: "+strings.Join(r.err.Missing, ""))
+		if len(rp.err.Missing) > 0 {
+			lines = append(lines, "missing: "+strings.Join(rp.err.Missing, ""))
 		}
 		if w.rejections >= maxRejections {
 			lines = append(lines, "That is three refusals in this window: only an always-legal move is accepted now.")
 		} else {
 			lines = append(lines, "The window is still open; choose again from the same list.")
 		}
-		return textResult(lines...), nil
+		return textResult(lines...), false
 	default:
-		return textResult("status: unknown", "The connection dropped before the server answered. Call wait_for_decision to read the state."), nil
+		return textResult("status: unknown", "The connection dropped before the server answered. Call wait_for_decision to read the state."), false
 	}
 }
 

@@ -60,6 +60,18 @@ type Options struct {
 	// must shrink the board trims opponents without ever dropping a
 	// permanent unannounced (#3123).
 	OpponentMaxZoneCards int
+	// Detail adds the public facts a decision turns on that the bot's
+	// prompt has never carried (detail.go): commander damage and tax,
+	// who attacks whom, goad and restrictions, land drops, untapped mana,
+	// the text of what is on the stack, known hidden cards. It also puts
+	// the stack, the combat and the owed choices above the seats, so a
+	// reader that cuts from the end never cuts those. The bot leaves it
+	// off: its prompt is held byte for byte, and changing it needs an
+	// arena measurement.
+	Detail bool
+	// Exile lists every seat's face-up exiled cards, not only the ones it
+	// may play. Read only with Detail; the MCP seat's full view sets it.
+	Exile bool
 }
 
 func (o Options) maxZoneCards() int {
@@ -121,7 +133,15 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 	case protocol.PassHintYourTurnNext:
 		b.WriteString(" — last priority before your turn: passing starts your turn")
 	}
+	if opts.Detail {
+		b.WriteString(gameNotes(v, me))
+	}
 	b.WriteByte('\n')
+	if opts.Detail {
+		writeStack(&b, v, me, opts)
+		writeCombat(&b, v, me)
+		writeChoices(&b, v, me, opts)
+	}
 
 	// Seats, starting with this one.
 	order := make([]*protocol.PlayerView, 0, len(v.Seats))
@@ -176,6 +196,9 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 			b.WriteString(", CAN'T PLAY CARDS FROM HAND")
 		}
 		b.WriteByte('\n')
+		if opts.Detail {
+			writeSeatDetail(&b, v, s, me, max, opts)
+		}
 		// ADR 0114 §7: one line per emblem, the Ring with its count.
 		for _, e := range s.Emblems {
 			fmt.Fprintf(&b, "  emblem: %s\n", EmblemLine(e))
@@ -235,34 +258,51 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 			if hand := describeCards(s.Hand.Cards, max, opts); hand != "" {
 				fmt.Fprintf(&b, "  your hand: %s\n", hand)
 			}
-			if cmd := describeCards(s.Command.Cards, max, opts); cmd != "" {
+			// Detail prints every seat's command zone with its tax.
+			if cmd := describeCards(s.Command.Cards, max, opts); cmd != "" && !opts.Detail {
 				fmt.Fprintf(&b, "  your command zone: %s\n", cmd)
 			}
 		}
 	}
 
+	if !opts.Detail {
+		writeStack(&b, v, me, opts)
+		writeChoices(&b, v, me, opts)
+	}
+	return b.String()
+}
+
+// writeStack is the STACK section, absent for an empty stack.
+func writeStack(b *strings.Builder, v *protocol.GameView, me string, opts Options) {
 	if len(v.StackItems) > 0 {
 		b.WriteString("\nSTACK (bottom first — the last entry resolves next)\n")
 		for i := range v.StackItems {
 			it := &v.StackItems[i]
-			fmt.Fprintf(&b, "  %s — %s", StackLabel(it, v), StackOwnership(it, v, me))
+			fmt.Fprintf(b, "  %s — %s", StackLabel(it, v), StackOwnership(it, v, me))
 			if len(it.Targets) > 0 {
-				fmt.Fprintf(&b, " — targets: %s", targetList(v, it.Targets, me))
+				fmt.Fprintf(b, " — targets: %s", targetList(v, it.Targets, me))
+			}
+			if opts.Detail {
+				b.WriteString(stackDetail(it))
 			}
 			b.WriteByte('\n')
 		}
 	}
+}
+
+// writeChoices is one block per choice the seat owes.
+func writeChoices(b *strings.Builder, v *protocol.GameView, me string, opts Options) {
 	for i := range v.PendingChoices {
 		ch := &v.PendingChoices[i]
 		if ch.Chooser != me {
 			continue
 		}
-		fmt.Fprintf(&b, "\nYOU OWE A CHOICE: %s", ch.Kind)
+		fmt.Fprintf(b, "\nYOU OWE A CHOICE: %s", ch.Kind)
 		if opts.ChoiceIDs && ch.ID != "" {
-			fmt.Fprintf(&b, " [id %s]", ch.ID)
+			fmt.Fprintf(b, " [id %s]", ch.ID)
 		}
 		if ch.Reason != "" {
-			fmt.Fprintf(&b, " — %s", ch.Reason)
+			fmt.Fprintf(b, " — %s", ch.Reason)
 		}
 		earlier := earlierChoicesText(v, ch.EarlierChoices, me)
 		// ADR 0115 decision 4: the one fact the CR 903.9a question
@@ -278,18 +318,18 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 		// #3015: why the order was asked, the sentence the browser's
 		// prompt shows. The moves name each ordering by its triggers.
 		if ch.Kind == "trigger_order" && ch.TriggerOrderWhy != "" {
-			fmt.Fprintf(&b, " (%s)", ch.TriggerOrderWhy)
+			fmt.Fprintf(b, " (%s)", ch.TriggerOrderWhy)
 		}
 		// ADR 0129 §3: what an energy payment asks, beside the energy
 		// the seat line already shows.
 		if ch.PayEnergy != nil {
-			fmt.Fprintf(&b, " (pay %d energy)", *ch.PayEnergy)
+			fmt.Fprintf(b, " (pay %d energy)", *ch.PayEnergy)
 		}
 		if ch.PayLife != nil {
-			fmt.Fprintf(&b, " (pay %d life)", *ch.PayLife)
+			fmt.Fprintf(b, " (pay %d life)", *ch.PayLife)
 		}
 		if ch.PayDamage != nil {
-			fmt.Fprintf(&b, " (take %d damage)", *ch.PayDamage)
+			fmt.Fprintf(b, " (take %d damage)", *ch.PayDamage)
 		}
 		// ADR 0187 §5: an either payment names each way to pay (the
 		// moves repeat them by index), so a reader of the board alone
@@ -303,30 +343,28 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 				}
 				words = append(words, w)
 			}
-			fmt.Fprintf(&b, " (pay one of: %s)", strings.Join(words, "; or "))
+			fmt.Fprintf(b, " (pay one of: %s)", strings.Join(words, "; or "))
 		}
 		if ch.Kind == "pay_unless" && ch.LifeCost > 0 {
-			fmt.Fprintf(&b, " (also pay %d life)", ch.LifeCost)
+			fmt.Fprintf(b, " (also pay %d life)", ch.LifeCost)
 			if ch.LifeCostUnpayable {
 				b.WriteString(" (life payment unavailable)")
 			}
 		}
 		if ch.Kind == "confirm" && ch.PoisonCost > 0 {
-			fmt.Fprintf(&b, " (accepting gives you %d poison counters)", ch.PoisonCost)
+			fmt.Fprintf(b, " (accepting gives you %d poison counters)", ch.PoisonCost)
 		}
 		if pa := ch.PayAmount; pa != nil {
-			writePayAmount(&b, pa)
+			writePayAmount(b, pa)
 		}
 		if ch.Count > 0 && ch.PayAmount == nil {
-			fmt.Fprintf(&b, " (choose %d)", ch.Count)
+			fmt.Fprintf(b, " (choose %d)", ch.Count)
 		}
 		b.WriteByte('\n')
 		if earlier != "" {
-			fmt.Fprintf(&b, "  earlier choices: %s\n", earlier)
+			fmt.Fprintf(b, "  earlier choices: %s\n", earlier)
 		}
 	}
-
-	return b.String()
 }
 
 // earlierChoicesText names prior selectors and their chosen permanents
@@ -428,7 +466,7 @@ func battlefieldOf(v *protocol.GameView, seat, viewer string, opts Options) stri
 		if c.Controller != seat {
 			continue
 		}
-		label := permanentLabelWith(c, opts, relationPhrases(v, c))
+		label := permanentLabelWith(c, opts, labelPhrases(v, c, viewer, opts))
 		g := byLabel[label]
 		if g == nil {
 			g = &group{label: label, class: permanentClass(c)}
@@ -510,7 +548,16 @@ func PermanentLabel(c *protocol.CardView, opts Options) string {
 // MCP seat, #4737) groups by this same text, so it never merges two
 // permanents the board tells apart.
 func GroupLabel(v *protocol.GameView, c *protocol.CardView, opts Options) string {
-	return permanentLabelWith(c, opts, relationPhrases(v, c))
+	return permanentLabelWith(c, opts, labelPhrases(v, c, "", opts))
+}
+
+// labelPhrases is what the label says beyond the card's own fields.
+func labelPhrases(v *protocol.GameView, c *protocol.CardView, me string, opts Options) []string {
+	out := relationPhrases(v, c)
+	if opts.Detail {
+		out = append(out, detailPhrases(v, c, me)...)
+	}
+	return out
 }
 
 // permanentLabelWith is PermanentLabel plus relation phrases the view
@@ -534,10 +581,10 @@ func permanentLabelWith(c *protocol.CardView, opts Options, extra []string) stri
 	if c.DamageMarked > 0 {
 		flags = append(flags, strconv.Itoa(c.DamageMarked)+" damage")
 	}
-	if c.AttackingTarget != "" {
+	if c.AttackingTarget != "" && !opts.Detail {
 		flags = append(flags, "attacking")
 	}
-	if c.BlockingTarget != "" {
+	if c.BlockingTarget != "" && !opts.Detail {
 		flags = append(flags, "blocking")
 	}
 	if c.IsCommander {
@@ -636,6 +683,11 @@ func describeCards(cards []protocol.CardView, max int, opts Options) string {
 		}
 		if c.TypeLine != "" {
 			s += " — " + c.TypeLine
+		}
+		// 0/0 is left out: it is also how a size the wire can't state (a
+		// printed star) reads.
+		if opts.Detail && isCreatureLine(c.TypeLine) && (c.Power != 0 || c.Toughness != 0) {
+			s += fmt.Sprintf(" %d/%d", c.Power, c.Toughness)
 		}
 		if c.Unimplemented {
 			if noteUnimplemented {
