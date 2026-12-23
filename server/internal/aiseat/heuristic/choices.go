@@ -203,7 +203,7 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		}
 		// #6901: a Food or a Treasure (food_treasure.go).
 		if p.cfg.FoodByLife {
-			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex); ok {
+			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex, p.cfg.FoodReadsThreat); ok {
 				return v, why
 			}
 		}
@@ -435,6 +435,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// judged41: an X that counts what the target opponent controls
 		// (Carpet of Flowers' Islands, counted_pick.go).
 		if v, why, ok := p.countedPickValue(st, ch, targets); ok {
+			return v, why
+		}
+		// #7472: an undeclared "target player draws" goes to the bot
+		// (draw_pick.go).
+		if v, why, ok := p.drawPickValue(st, ch, targets); ok {
 			return v, why
 		}
 		// #7148: Oblivion Sower's lands in exile and a self-mill deck's

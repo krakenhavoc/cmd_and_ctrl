@@ -27,25 +27,20 @@ func init() {
 	}
 }
 
-// c17CurseWhenAttacked is the pair of abilities a Commander 2017 Curse
-// prints: "Whenever enchanted player is attacked, you <do X>. Each opponent
-// attacking that player does the same." The first is Curse of Verbosity's
-// own trigger, batched so one declaration is one "is attacked" (CR 506.3);
-// the second is eachAttackingOpponentDoesTheSame, the attacking opponent's
-// copy of the effect under their control. Curse of Bounty, Curse of
+// c17CurseWhenAttacked is a Commander 2017 Curse's "Whenever enchanted
+// player is attacked, you <do X>. Each opponent attacking that player does
+// the same.": CurseYouAndEachAttackingOpponent under label, with the two
+// rows it had before #7466 kept retired. Curse of Bounty, Curse of
 // Disturbance and Curse of Vitality.
-func C17CurseWhenAttacked(mine, theirs string, effect Effect) []game.TriggeredAbility {
-	you := OncePerBatch(On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-		return source.AttachedTo.Kind == game.TargetPlayer && source.AttachedTo.ID == ev.Target
-	}, mine, effect))
-	return []game.TriggeredAbility{you, EachAttackingOpponentDoesTheSame(theirs, effect)}
+func C17CurseWhenAttacked(label, retiredMine, retiredTheirs string, effect func(ctx *Context, player uuid.UUID) error) []game.TriggeredAbility {
+	return CurseYouAndEachAttackingOpponent(label, retiredMine, retiredTheirs, effect)
 }
 
 // c17UntapAllNonlandYouControl is "untap all nonland permanents you
-// control" for the item's controller, who is the attacking opponent on
-// Curse of Bounty's second ability.
-func C17UntapAllNonlandYouControl(g *game.Game, item *game.StackItem) error {
-	return B16UntapAllYouControlMatching(NewContext(g, item), item.Controller, func(c game.Card) bool { return !c.IsLand() })
+// control" for player: the Curse's controller on Curse of Bounty's first
+// part, the attacking opponent on its second.
+func C17UntapAllNonlandYouControl(ctx *Context, player uuid.UUID) error {
+	return B16UntapAllYouControlMatching(ctx, player, func(c game.Card) bool { return !c.IsLand() })
 }
 
 // c17ARatDied is Hungry Lynx's "Whenever a Rat dies": any player's creature

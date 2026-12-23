@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +24,10 @@ func init() {
 		Name:         "Curse of Vitality",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: effects.C17CurseWhenAttacked("Curse of Vitality — you gain 2 life",
-			"Curse of Vitality — the attacking opponent gains 2 life", effects.Do(effects.GainLife{Amount: 2})),
+		Triggered: effects.C17CurseWhenAttacked("Curse of Vitality — you gain 2 life; the attacking opponent does the same",
+			"Curse of Vitality — you gain 2 life",
+			"Curse of Vitality — the attacking opponent gains 2 life", func(ctx *effects.Context, player uuid.UUID) error {
+				return effects.GainLife{Amount: 2, Player: player}.Apply(ctx)
+			}),
 	})
 }

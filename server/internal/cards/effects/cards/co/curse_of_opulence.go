@@ -1,7 +1,7 @@
 package cardsco
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
@@ -24,48 +24,30 @@ import (
 // The one-red-mana political card: point it at whoever is ahead and
 // the whole table is paid to attack them.
 //
-// "IS ATTACKED" is once per combat in paper (CR 506.3 — one or more
-// creatures attacking that player). The engine emits one EventAttack
-// per attacker, so both bullets are batched by the OncePerBatch guard
-// Professional Face-Breaker uses: one declaration is one batch (see
-// docs/adding-cards.md). Without that, three attackers would make three
-// Golds, which is STRONGER than printed and not shippable.
+// It is one ability (CurseYouAndEachAttackingOpponent): "IS ATTACKED" is
+// once per combat in paper (CR 506.3 — one or more creatures attacking that
+// player). The engine emits one EventAttack per attacker, so it is batched
+// by the OncePerBatch guard Professional Face-Breaker uses: one declaration
+// is one batch (see docs/adding-cards.md). Without that, three attackers
+// would make three Golds, which is STRONGER than printed and not shippable.
 //
-// "EACH OPPONENT ATTACKING THAT PLAYER DOES THE SAME" — closed
-// (previously a declared gap). Only the active player declares
-// attackers in any one combat (CR 508.1), so "each opponent attacking
-// that player" is never more than one player per batch; the second
-// ability below fires for THAT attacker (excluding the Curse's own
-// controller, since the clause says "opponent") and hands the token
-// to them rather than to the Curse's controller, using the same
-// item.Controller override WhenYouLoseControlOfThis uses. Two
-// creatures from the same attacking player still mint that player
-// exactly one Gold (OncePerBatch, keyed by the attacker's controller
-// via BatchKey), matching the "IS ATTACKED" batching above.
+// "EACH OPPONENT ATTACKING THAT PLAYER DOES THE SAME": only the active
+// player declares attackers in any one combat (CR 508.1), so that is at
+// most one player per batch, and never the Curse's own controller ("each
+// opponent"). The Gold is theirs; the ability is still the Curse
+// controller's (CR 603.3a), so it is placed with their other triggers in
+// APNAP order (CR 603.3b, #7466).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ba0d3df2-3acf-46d7-8d64-8d67d1579adc",
 		Name:         "Curse of Opulence",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return source.AttachedTo.Kind == game.TargetPlayer &&
-					source.AttachedTo.ID == ev.Target
-			}, "Curse of Opulence — create a Gold token", effects.Do(effects.CreateToken{
-				Template: effects.GoldToken(),
-				N:        1,
-			}))),
-			curseOfOpulenceEachAttackingOpponent(),
-		},
+		Triggered: effects.CurseYouAndEachAttackingOpponent("Curse of Opulence — create a Gold token; the attacking opponent does the same",
+			"Curse of Opulence — create a Gold token",
+			"Curse of Opulence — the attacking opponent creates a Gold token",
+			func(ctx *effects.Context, player uuid.UUID) error {
+				return effects.CreateToken{Template: effects.GoldToken(), N: 1, Controller: player}.Apply(ctx)
+			}),
 	})
-}
-
-// curseOfOpulenceEachAttackingOpponent is "each opponent attacking
-// that player does the same": a Gold token for the ATTACKING player, not
-// the Curse's controller (eachAttackingOpponentDoesTheSame batches it per
-// attacker, so a multi-creature swing still mints one Gold).
-func curseOfOpulenceEachAttackingOpponent() game.TriggeredAbility {
-	return effects.EachAttackingOpponentDoesTheSame("Curse of Opulence — the attacking opponent creates a Gold token",
-		effects.Do(effects.CreateToken{Template: effects.GoldToken(), N: 1}))
 }

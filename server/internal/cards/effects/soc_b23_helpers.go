@@ -25,7 +25,15 @@ func SocB23DifferentlyNamedLands(ctx *Context) int {
 // spell resolves: the caster picks tap it, untap it or leave it, and the
 // answer is applied to the target carried on the prompt.
 func SocB23MayTapOrUntap(ctx *Context, cardName string, target uuid.UUID) error {
+	return SocB23MayTapOrUntapFor(ctx, uuid.Nil, cardName, target)
+}
+
+// SocB23MayTapOrUntapFor is SocB23MayTapOrUntap asked of player, or of the
+// resolving effect's controller when player is uuid.Nil: Curse of Inertia's
+// "that attacking player may tap or untap target permanent" (#7466).
+func SocB23MayTapOrUntapFor(ctx *Context, player uuid.UUID, cardName string, target uuid.UUID) error {
 	return PickOption{
+		Player:   player,
 		Question: cardName + " — you may tap or untap " + CardNameFor(ctx.Game, target),
 		Options: []game.ChoiceOption{
 			{Label: "Tap it", Cards: []uuid.UUID{target}},

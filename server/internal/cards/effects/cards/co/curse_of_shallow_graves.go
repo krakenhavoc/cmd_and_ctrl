@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -14,12 +16,13 @@ import (
 //	 that attacking player may create a tapped 2/2 black Zombie creature
 //	 token."
 //
-// One trigger per declaration per attacking player, controlled by that
-// player, who is asked and who controls the token. The Zombie enters tapped.
+// One trigger per declaration per attacking player, controlled by the
+// Curse's controller (CR 603.3a, #7466). The attacking player is asked and
+// controls the token. The Zombie enters tapped.
 //
 // No simplification.
-var curseOfShallowGravesMake = effects.MayYes("confirm/curse-of-shallow-graves", func(ctx *effects.Context, _ game.ConfirmAnswer) error {
-	return effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("2/2 black Zombie")).EntersTapped(), N: 1}.Apply(ctx)
+var curseOfShallowGravesMake = effects.MayYes("confirm/curse-of-shallow-graves", func(ctx *effects.Context, a game.ConfirmAnswer) error {
+	return effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("2/2 black Zombie")).EntersTapped(), N: 1, Controller: a.Chooser}.Apply(ctx)
 })
 
 func init() {
@@ -31,11 +34,12 @@ func init() {
 		Targets:      effects.EnchantPlayer(),
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.OldB383WhenAPlayerAttacksEnchantedPlayer(label, func(g *game.Game, item *game.StackItem) error {
+			effects.OldB383WhenAPlayerAttacksEnchantedPlayer(label, func(ctx *effects.Context, player uuid.UUID) error {
 				return effects.MayChoice{
 					Question: "Curse of Shallow Graves — create a tapped 2/2 black Zombie creature token?",
+					Player:   player,
 					Then:     curseOfShallowGravesMake,
-				}.Apply(effects.NewContext(g, item))
+				}.Apply(ctx)
 			}),
 		},
 	})
