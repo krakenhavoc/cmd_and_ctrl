@@ -2054,6 +2054,12 @@ const VariantEmptyActivations = "emptyactivations"
 // EmptyActivationsContestant is an arena name only.
 const EmptyActivationsContestant = string(tiers.Heuristic) + "-" + VariantEmptyActivations
 
+// VariantCopyEmptyVat is today's heuristic activating a row that copies a card exiled with its source while none is, Mimic Vat with nothing imprinted, as before #7439 (Config.RefuseEmptyCopyRows false), seated as `heuristic-copyemptyvat`.
+const VariantCopyEmptyVat = "copyemptyvat"
+
+// CopyEmptyVatContestant is an arena name only.
+const CopyEmptyVatContestant = string(tiers.Heuristic) + "-" + VariantCopyEmptyVat
+
 // VariantTappedFetch is today's heuristic pricing a searched land that enters tapped like one that does not, as before #6634 (Config.SearchUntappedLands false), seated as `heuristic-tappedfetch`.
 const VariantTappedFetch = "tappedfetch"
 
@@ -4970,6 +4976,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case EmptyActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyActivations}, nil
+	case CopyEmptyVatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyEmptyVat}, nil
 	case KeepDoomedCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDoomedCounters}, nil
 	case DoomedRebornContestant:
@@ -5931,6 +5939,8 @@ func knownVariant(v string) bool {
 	case VariantPaysUpkeep:
 		return true
 	case VariantEmptyActivations:
+		return true
+	case VariantCopyEmptyVat:
 		return true
 	case VariantKeepDoomedCounters:
 		return true
@@ -7499,6 +7509,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantEmptyActivations:
 		h := heuristic.DefaultConfig()
 		h.RefuseEmptyActivations = false
+		opt.Heuristic = &h
+	case VariantCopyEmptyVat:
+		h := heuristic.DefaultConfig()
+		h.RefuseEmptyCopyRows = false
 		opt.Heuristic = &h
 	case VariantTappedFetch:
 		h := heuristic.DefaultConfig()

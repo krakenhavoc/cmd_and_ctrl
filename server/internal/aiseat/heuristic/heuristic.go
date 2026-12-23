@@ -2848,6 +2848,12 @@ type Config struct {
 	// nothing. Off (the baseline and the arena's
 	// `heuristic-emptyactivations`) both keep their old prices.
 	RefuseEmptyActivations bool
+	// RefuseEmptyCopyRows prices below the pass a row that copies a card
+	// exiled with its source while none is (empty_copy_rows.go, #7439):
+	// Mimic Vat with nothing imprinted makes no token. Off (the baseline
+	// and the arena's `heuristic-copyemptyvat`) it keeps the price of
+	// what it declares.
+	RefuseEmptyCopyRows bool
 	// PriceExilePuts prices a pick that puts one of the bot's own exiled
 	// cards onto the battlefield (Winter, Cynical Opportunist) by the
 	// card's cardValue, and a 0/0 with an {X} cost, which enters dead, at
@@ -5304,7 +5310,9 @@ func DefaultConfig() Config {
 		SearchLandFit: true,
 		// #7183: an activation that only costs the bot is not made.
 		RefuseEmptyActivations: true,
-		PriceExilePuts:         true,
+		// #7439: no copy of a card exiled with nothing.
+		RefuseEmptyCopyRows: true,
+		PriceExilePuts:      true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -6465,6 +6473,7 @@ func BaselineConfig() Config {
 	c.PriceHideawayPicks = false
 	c.SearchLandFit = false
 	c.RefuseEmptyActivations = false
+	c.RefuseEmptyCopyRows = false
 	c.PriceExilePuts = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
