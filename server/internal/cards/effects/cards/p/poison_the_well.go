@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "a47ae84f-dcbc-4a60-9266-c1a02f92e7f8",
 		Name:         "Poison the Well",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

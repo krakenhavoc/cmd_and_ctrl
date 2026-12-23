@@ -38,7 +38,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice this enchantment: Destroy target artifact or enchantment. This enchantment deals 2 damage to that permanent's controller.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 			Cost:    game.AbilityCost{SacrificeSelf: true, Mana: "{1}"},
 			Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			Effect:  cindervinesDestroy,

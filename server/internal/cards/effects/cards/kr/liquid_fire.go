@@ -27,6 +27,7 @@ func init() {
 		OracleID:       "867d603d-3aa4-4160-9112-a18f795f3d53",
 		Name:           "Liquid Fire",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{DamagesUntargetedPlayer: true},
 		AdditionalCost: effects.ChooseNumberCost(5),
 		XCeiling:       effects.XCeilingNumber(5),
 		Targets:        effects.TargetCreature("target creature"),

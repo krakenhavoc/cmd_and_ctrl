@@ -33,10 +33,10 @@ func init() {
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DamageEachMatching(ctx, effects.Creature(), 1)
 				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}}),
-			effects.ModeDoing("Fiery Confluence deals 2 damage to each opponent.", nil,
+			effects.ModeWithPurpose(effects.ModeDoing("Fiery Confluence deals 2 damage to each opponent.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DamageToEachOpponent(ctx.Game, item, 2)
-				}),
+				}), game.Purpose{DamagesUntargetedPlayer: true}),
 			effects.ModeDoing("Destroy target artifact.",
 				effects.TargetPermanent("target artifact", effects.Artifact()),
 				effects.DestroyTheModesTarget),

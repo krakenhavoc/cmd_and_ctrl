@@ -26,7 +26,7 @@ func init() {
 		Name:         "The Fate of the Flammable",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenYouSetThisSchemeInMotion("The Fate of the Flammable — target opponent chooses self or others",
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.WhenYouSetThisSchemeInMotion("The Fate of the Flammable — target opponent chooses self or others",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					opp := effects.OpponentTarget(ctx)
@@ -35,7 +35,7 @@ func init() {
 					}
 					return effects.F221AskSelfOrOthers(ctx, opp, "The Fate of the Flammable — choose self (6 damage to you) or others (3 damage to each of the archenemy's other opponents)", theFateOfTheFlammableAnswered)
 				}),
-				effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetPlayer("target opponent", effects.Opponent()))),
 		},
 	})
 }

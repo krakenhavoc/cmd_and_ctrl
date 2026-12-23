@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "6696d2e4-28ee-4ba7-8710-c1b735745270",
 		Name:         "Gandalf's Sanction",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := 0

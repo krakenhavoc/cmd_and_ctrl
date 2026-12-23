@@ -24,7 +24,7 @@ func init() {
 		ReadsManaSpent:  game.ReadsOwnPayment,
 		WantsColors:     []string{"R"},
 		WantsColorCount: 3,
-		Purpose:         effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
+		Purpose:         effects.DamagingUntargetedPlayer(effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove)),
 		Targets:         effects.TargetCreature("target creature"),
 		OnResolve:       effects.OldB140SearingBarrageAdamantSpent,
 	})

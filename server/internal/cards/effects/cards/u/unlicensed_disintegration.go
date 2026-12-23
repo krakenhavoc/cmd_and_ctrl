@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "eaa2ff39-c3cf-428b-a2f1-a6a99a2c806b",
 		Name:         "Unlicensed Disintegration",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ts := ctx.LegalTargets()

@@ -169,6 +169,29 @@ type Purpose struct {
 	// down hides from a seat that may not look at it, so a row over those
 	// does not declare it.
 	NeedsExiledCard bool
+	// PreventsOnlyDamageToYou is set on a row or spell whose every
+	// prevention is of damage that would be dealt to its controller
+	// (#7313): Thought Lash's "Prevent the next 1 damage that would be
+	// dealt to you this turn", Riot Control, the Circles of Protection.
+	// It saves no creature or other permanent, so an opponent's item that
+	// targets only a permanent, or a fight of blocked and blocking
+	// creatures, is nothing it prevents. Server-side only: smart auto-pass
+	// reads it (internal/legal, you_prevent.go); it is not on the wire.
+	// Only beside AnswerPrevent.
+	PreventsOnlyDamageToYou bool
+	// DamagesUntargetedPlayer is set on a spell, mode or ability that
+	// has a target and also deals damage, or can, to a player it doesn't
+	// target (#7313): the controller or owner of what it targets (Smash to
+	// Smithereens), each player (Devastate) or each
+	// opponent (Extended Absence). A damage behind a kicker, an "unless" or
+	// a condition counts. The targets alone don't show that player is
+	// threatened, so smart auto-pass reads this for a move that only
+	// prevents damage to its controller (PreventsOnlyDamageToYou).
+	// DamagesController is the caster's own damage, not this. Server-side
+	// only, not on the wire. TestDamageToAnUntargetedPlayerIsDeclared
+	// (internal/cards/coverage) finds a card that prints it and declares
+	// nothing.
+	DamagesUntargetedPlayer bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -2047,6 +2070,11 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
 			(p.PreventsCombatDamageOnly || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsCombatDamageOnly || !o.Answers.Has(AnswerPrevent)),
+		// Only damage to its controller when every half that prevents says so.
+		PreventsOnlyDamageToYou: (p.PreventsOnlyDamageToYou || o.PreventsOnlyDamageToYou) &&
+			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
+			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
+		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
