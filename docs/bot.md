@@ -5544,6 +5544,18 @@ over the Chalice it kills (+1.70), and at an Arcane Signet over no
 target. `heuristic-mvanimateflat` turns it off; `BaselineConfig` leaves
 it off.
 
+With `Config.ManaValueAnimateSparesOwn` (`mv_animate_own.go`, #7583,
+judged50), the same change at the bot's own noncreature artifact of mana
+value 0 is priced as that permanent lost, `manaValueAnimateOwnLoss`
+(0.5) below no pick: it dies as a 0/0 just as an opponent's does
+(CR 704.5f). Before, the bot's own pick kept the ordinary price, a bonus
+over no pick, and Karn's +1 went at its own Treasure (+1.30) over the +1
+with no target (+0.90), so the Treasure that paid for Alchemist's
+Talent's level 3 died (`judged-d21cdc1a-1190-s3`). An own artifact of
+mana value 1 or more keeps the ordinary price.
+`heuristic-without:ManaValueAnimateSparesOwn` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.PriceForcedAttacks` (`forced_attack.go`, #7041), a row that
 declares `forces_opponents_attack` (Bident of Thassa's "{1}{U}, {T}:
 Creatures your opponents control attack this turn if able") is priced by

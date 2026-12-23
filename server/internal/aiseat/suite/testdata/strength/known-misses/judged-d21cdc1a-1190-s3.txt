@@ -1,1 +1,0 @@
-judged (activate): Karn, the Great Creator's +1 at the bot's own Treasure, mana value 0, which dies as a 0/0, over the +1 with no target. [#7583]; chose "Karn, the Great Creator: +1: Until your next turn, up to one target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value. targeting Treasure"
