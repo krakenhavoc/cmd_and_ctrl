@@ -3237,6 +3237,16 @@ export interface PayToCancelView {
   next_turn_only?: boolean;
 }
 
+// HandFromGraveyardView is one card in the viewer's own hand that would
+// still be of use in their graveyard (#7242): a land they could play from
+// there, or a card their own hand cards or permanents could return. Bot
+// data; the client does not read it.
+export interface HandFromGraveyardView {
+  card: string;
+  playable?: boolean;
+  returned_by?: string[];
+}
+
 // RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin
 // Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at any
 // time to return it to their hand.)"): a button on the seat's own panel
@@ -3658,6 +3668,9 @@ export interface PlayerView {
   // kind: "ransom", card_id: id, strict: true, auto_tap: true }`; live
   // while the seat's legal_moves carry that move.
   ransoms?: RansomView[];
+  // #7242: this seat's hand cards that would still be of use in its
+  // graveyard. Its own frame only. Bot data; the client does not read it.
+  hand_from_graveyard?: HandFromGraveyardView[];
   // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
   // end of turn. Its own frame only. Each row is a button that sends
   // `special_action { kind: "pay_to_prevent", card_id: target, strict:
@@ -5457,6 +5470,10 @@ export interface PurposeView {
   // copies of it) onto the battlefield: "battlefield", "unearth" or
   // "encore".
   returns_source?: string;
+  // #7242: a triggered row that exiles each card its controller discards
+  // from their graveyard: "may" (Currency Converter) or "always" (Bag of
+  // Holding).
+  exiles_discard?: string;
   // #6665: an activated row whose controller's opponents each discard
   // this many cards (Tinybones, Bauble Burglar 1).
   each_opponent_discards?: number;

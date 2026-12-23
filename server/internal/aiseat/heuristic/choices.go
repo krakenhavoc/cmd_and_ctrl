@@ -156,6 +156,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// the subset scored highest here is offered first (#6592).
 			v -= st.discardKeepPrice(p.cfg, id)
 		}
+		// #7242: what the discard gets the bot (discard_gains.go).
+		v += p.discardGains(st, nil, decode[discardSelectionParams](m.Params).CardIDs)
 		return v, "discard to hand size"
 	}
 
@@ -643,6 +645,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				v += st.discardPayoff(p.cfg, c) + st.forcedDiscardCredit(p.cfg, c, forced)
 			}
 		}
+		if sign < 0 {
+			v += p.discardGains(st, ch, cp.CardIDs) // #7242
+		}
 		return v, reason
 
 	case choiceSurveil:
@@ -822,6 +827,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "name what is cheapest to put back or pay for"
 		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
+			v += p.discardGains(st, ch, cp.CardIDs) // #7242
 			// #7074: a rummage's draws (rummage.go).
 			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
 				return v + d, "discard the worst for the draws"
@@ -1104,6 +1110,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may: the old imprint is worth more"
 			}
 			return 1, "may: keep the better imprint"
+		}
+		// #7242: "you may exile that card" of a discard the bot means to
+		// reanimate (discard_gains.go).
+		if kind == choiceTriggerPrompt && p.keepsDiscardToReturn(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the discard is worth more returned"
+			}
+			return 1, "may: keep the discard to return it"
 		}
 		// #6763: "you may have it fight Grothama", by what the fight
 		// does (fight_prompt.go).

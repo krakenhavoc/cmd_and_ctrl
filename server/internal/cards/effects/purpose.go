@@ -324,6 +324,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
 	}
+	switch p.ExilesDiscard {
+	case "":
+	case game.ExilesDiscardMay, game.ExilesDiscardAlways:
+		if slot != PurposeOnTriggered {
+			fail("sets ExilesDiscard off a triggered row — it exiles what its controller discards (#7242)")
+		}
+	default:
+		fail(fmt.Sprintf("names an ExilesDiscard %q other than may or always (#7242)", p.ExilesDiscard))
+	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
 	}
@@ -336,8 +345,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamBaseX && p.TeamPump != nil {
 		fail("sets TeamBaseX beside a TeamPump — X/X replaces base power and toughness, a TeamPump adds to them (#6693)")
 	}
-	if p.DiscardPayoff != nil && slot != PurposeOnTriggered {
-		fail("sets DiscardPayoff off a triggered row")
+	if d := p.DiscardPayoff; d != nil && slot != PurposeOnTriggered {
+		// #7242: or on an activated row that discards, for the cards that
+		// row draws on a matching discard and nothing else.
+		if slot != PurposeOnActivated || p.Discards == 0 || d.Draws == 0 || d.Tokens != 0 || d.Counters != 0 || d.DamageEachOpponent != 0 {
+			fail("sets DiscardPayoff off a triggered row, and not as the Draws of an activated row that discards")
+		}
+	} else if d != nil && d.Draws != 0 {
+		fail("sets DiscardPayoff.Draws on a triggered row — it is what an activated row that discards draws (#7242)")
 	}
 	if p.OnOpponentDiscard != nil && slot != PurposeOnTriggered {
 		fail("sets OnOpponentDiscard off a triggered row")
@@ -787,11 +802,11 @@ func checkDiscardPayoff(d *game.DiscardPayoff, fail func(string)) {
 			fail(fmt.Sprintf("names a discard payoff type %q that is not one lowercase word", t))
 		}
 	}
-	if d.Tokens < 0 || d.Counters < 0 || d.DamageEachOpponent < 0 {
+	if d.Tokens < 0 || d.Counters < 0 || d.DamageEachOpponent < 0 || d.Draws < 0 {
 		fail("has a negative amount")
 	}
-	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 {
-		fail("is a discard payoff that pays nothing — set Tokens, Counters or DamageEachOpponent")
+	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 && d.Draws == 0 {
+		fail("is a discard payoff that pays nothing — set Tokens, Counters, DamageEachOpponent or Draws")
 	}
 }
 

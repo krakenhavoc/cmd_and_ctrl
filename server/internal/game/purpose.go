@@ -841,6 +841,11 @@ type Purpose struct {
 	// next end step) or ReturnsSourceEncore (a hasty token copy per
 	// opponent, sacrificed at the next end step). Not an amount.
 	ReturnsSource string
+	// ExilesDiscard: a triggered row exiles each card its controller
+	// discards from their graveyard (#7242), so the card is no use there:
+	// ExilesDiscardMay or ExilesDiscardAlways. Refused off a triggered
+	// row.
+	ExilesDiscard string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
 	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
@@ -1641,7 +1646,24 @@ type DiscardPayoff struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per card: Glint-Horn Buccaneer's 1.
 	DamageEachOpponent int
+	// Draws is the cards an activated row that makes its controller
+	// discard draws on top of its own Draws when a matching card is
+	// among the discarded, once however many match (#7242): Lord
+	// Windgrace's "If a land card is discarded this way, draw an
+	// additional card." 1. Refused off such a row, where it is the only
+	// amount.
+	Draws int
 }
+
+// What a triggered row does with a card its controller discards
+// (Purpose.ExilesDiscard, #7242).
+const (
+	// ExilesDiscardMay: "you may exile that card from your graveyard"
+	// (Currency Converter).
+	ExilesDiscardMay = "may"
+	// ExilesDiscardAlways: the card is exiled (Bag of Holding).
+	ExilesDiscardAlways = "always"
+)
 
 // SacrificePayoff is what one optional sacrifice of a triggered row
 // buys (#6984), as printed amounts: the reflexive "when you do" or the

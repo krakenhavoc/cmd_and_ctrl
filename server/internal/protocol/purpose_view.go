@@ -443,6 +443,10 @@ type PurposeView struct {
 	// haste until the next end step) or "encore" (a hasty token copy
 	// per opponent until the next end step).
 	ReturnsSource string `json:"returns_source,omitempty"`
+	// ExilesDiscard: a triggered row exiles each card its controller
+	// discards from their graveyard (#7242): "may" (Currency Converter)
+	// or "always" (Bag of Holding).
+	ExilesDiscard string `json:"exiles_discard,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.
 	EachOpponentDiscards int `json:"each_opponent_discards,omitempty"`
@@ -619,6 +623,9 @@ func (p *PurposeView) Priced() bool {
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
+	// And a row that exiles its controller's discards (discard_gains.go,
+	// #7242).
+	q.ExilesDiscard = ""
 	// And the opponents' discards (opponent_discard.go, #6665).
 	q.EachOpponentDiscards = 0
 	// And the life a next spell may be paid in (next_spell_life.go,
@@ -895,6 +902,11 @@ type DiscardPayoffView struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per card.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// Draws, on an activated row that makes its controller discard, is
+	// the cards the row draws on top of its own `draws` when a matching
+	// card is discarded, once however many match (#7242): Lord
+	// Windgrace's land.
+	Draws int `json:"draws,omitempty"`
 }
 
 // SacrificePayoffView is game.SacrificePayoff on the wire: what one
@@ -1171,6 +1183,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamSubtype:                 p.TeamSubtype,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
 		ReturnsSource:               p.ReturnsSource,
+		ExilesDiscard:               p.ExilesDiscard,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
 		TeamBaseX:                   p.TeamBaseX,
@@ -1238,6 +1251,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Tokens:             d.Tokens,
 			Counters:           d.Counters,
 			DamageEachOpponent: d.DamageEachOpponent,
+			Draws:              d.Draws,
 		}
 	}
 	if d := p.OnOpponentDiscard; d != nil {
@@ -1247,6 +1261,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Tokens:             d.Tokens,
 			Counters:           d.Counters,
 			DamageEachOpponent: d.DamageEachOpponent,
+			Draws:              d.Draws,
 		}
 	}
 	if l := p.LandfallPayoff; l != nil {

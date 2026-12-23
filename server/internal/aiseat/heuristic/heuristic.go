@@ -1623,6 +1623,13 @@ type Config struct {
 	// plays by the end of its next turn loses DiscardLandFloor when those
 	// cast everything it holds. Off (the zero value) reads none of them.
 	DiscardSeesDeadCards bool
+	// DiscardSeesGains prices a discard the bot picks by what it gets
+	// (#7242, discard_gains.go): the extra card Lord Windgrace's +2 draws
+	// for a land, a land it can still play or return from its graveyard,
+	// and the creature a reanimation it can use would bring back. It also
+	// declines to exile that creature (Currency Converter). Off (the zero
+	// value) prices a discard by what the card is worth in hand.
+	DiscardSeesGains bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -5475,6 +5482,8 @@ func DefaultConfig() Config {
 		DiscardSeesDeadCards: true,
 		PriceSelfEvasion:     true,
 		PriceAnimateAttacks:  true,
+		// #7242: and what the discard gets.
+		DiscardSeesGains: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -6917,6 +6926,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
 	c.DiscardSeesDeadCards = false
+	c.DiscardSeesGains = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false

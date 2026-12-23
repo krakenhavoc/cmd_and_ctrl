@@ -2563,6 +2563,21 @@ It changes every price that reads a hand card's keep value: a discard, the
 cleanup, a rummage's or loot's cost, a put from hand and Sylvan Library's
 pick. `heuristic-without:DiscardSeesDeadCards` turns it off.
 
+`Config.DiscardSeesGains` (on, #7242, `discard_gains.go`) prices what a
+discard gets the bot. The row asking for it may draw more for some cards:
+Lord Windgrace's +2 draws one more for a land (`discard_payoff.draws`), worth
+`Weights.Unknown` a card. The seat's `hand_from_graveyard` says which hand
+cards are still of use in the graveyard. A land the bot could play from there
+(Titania, Nature's Force), or that a permanent it can activate returns
+(Windgrace's −3), keeps `FuelRecast` of its worth. The best creature a
+reanimation it can pay for would return (Persist in hand) is worth its body,
+less the best body that reanimation could already return; Currency
+Converter's "you may exile that card" is then declined. A permanent that
+exiles every discard (Bag of Holding, `exiles_discard`) takes the land's and
+the creature's credit away, and one that may takes the land's. Bloodghast's
+landfall return is still not read. `heuristic-without:DiscardSeesGains` turns it
+off.
+
 ### The order of its own triggers (#6676, S75)
 
 When several of the bot's triggers wait at once, the engine asks it to
