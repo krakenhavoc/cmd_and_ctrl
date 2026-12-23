@@ -790,6 +790,26 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap7446_big_funder_test.go`. Dropping the try fails `TestAutoTapFundsASignetFromAForestBesideTwoBigSources`, `TestAutoTapSpitfireHandlerBoardLeavesBothBigSources` and `TestAutoTapFundsASignetFromTheSmallestBigSource`. `TestAutoTapThranDynamoStillPaysWhereNoPlainLandFundsTheSignet` is the guard: Thran Dynamo still pays where the only other land costs life or is a utility land.
 
+### Amendment 2026-12-23: a costed source's coloured cost is funded only by a source of its colour ([#7473](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7473))
+
+**Why.** tap21's colour-fixing audit found Sarkhan the Mad {3}{B}{R} (seed 7520705 r6) paid with both Islands, the Mountain, Graven Cairns and Dimir Signet beside Apprentice Wizard ({U}, {T}: add {C}{C}{C}), leaving the Swamp. The Wizard then has no {U}, so one mana is left and the Arcane Signet in hand can't be cast. With the Swamp tapped in an Island's place, the Island funds the Wizard and three mana are left. `manaLeftAfter` and `strandsCosted` compared the amount a costed source owes with the amount left, never its colour, so the two plans tied.
+
+**What changes.** `colourFundable` (`autotap_stranded_colour.go`) matches each coloured pip of a costed source's cost to a different permanent the plan leaves untapped that can make it: an ordinary source, or a costed source whose own cost prints no colour. A costed source that fails the match adds no mana left, and the plan strands it. In `unstrandCostedLocked`, the costed plan's one-out alternatives are also tried when that plan itself strands a costed source this way. Phyrexian, snow, legendary and numeric-alternative pips are read by count alone, as before.
+
+**Never weaker or stronger.** Ordering only: it changes how two plans of the same cost from the same candidates are ranked, and the alternatives still pass `consider` (as many held cards payable, no more Keep sources, nothing dearer by `heldThrift`). A caller's locks and exclusions are kept, and the plan is carried out on a clone first. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap21_colour_test.go`. Dropping the colour match fails `TestAutoTapLeavesAnIslandForApprenticeWizardsBluePip`; `TestAutoTapPaysSarkhanWithNoWizardAsBefore` is the guard.
+
+### Amendment 2026-12-23: the costed plan is also tried with its filter left out ([#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247))
+
+**Why.** tap21's colour-fixing audit found Bishop of Rebirth {3}{W}{W} (seed 7520200 r17) paid with a Plains, Temple Garden, Plaza of Harmony, a Mountain and a Forest, leaving Fellwar Stone, Sunscorched Divide ({1}: {R}{W}) and Mossfire Valley ({1}: {R}{G}). Only one {W} could be made from those, so the held Dauntless Veteran {1}{W}{W} couldn't be cast. The costed plan `unstrandCostedLocked` weighs funded the Divide from the Mountain, and its one-out alternatives leave out only plain entries, so the planner's first choice of filter was never questioned. With the Divide left out, the Forest funds Mossfire Valley. The Mountain, the Divide and Fellwar Stone are left, and they pay the Veteran.
+
+**What changes.** While the costed plan leaves a held card unpayable and another costed source is left untapped, `otherCostedPlansLocked` asks the costed planner again with each costed source the plan books left out, once per permanent and never one a caller named. `consider` weighs each of those plans as it weighs the one-out plans.
+
+**Never weaker or stronger.** Ordering only, under `consider`'s bounds: the same cost from a subset of the same candidates, as many held cards payable, no more Keep sources and nothing dearer. A caller's locks and exclusions are kept, and the plan is carried out on a clone first. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap21_filters_test.go`. Dropping the call fails `TestAutoTapLeavesTheMountainForSunscorchedDivideBesideMossfire`; `TestAutoTapPaysBishopWithNothingHeldAsBefore` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

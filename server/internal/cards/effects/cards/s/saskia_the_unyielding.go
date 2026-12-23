@@ -43,7 +43,7 @@ func init() {
 		Name:            "Saskia the Unyielding",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "haste"},
-		AsEnters:        effects.ChoosePlayerAsEnters("Saskia the Unyielding", effects.Players),
+		AsEnters:        effects.ChoosePlayerAsEntersFor("Saskia the Unyielding", effects.Players, game.ControlForHarm),
 		Triggered:       []game.TriggeredAbility{trigger},
 	})
 }

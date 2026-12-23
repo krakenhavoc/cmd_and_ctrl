@@ -4,13 +4,14 @@
 #   scripts/ci-test-shard.sh --names    the shard names, one per line, in
 #                                       the order ci-cd.yml's matrix lists them
 #   scripts/ci-test-shard.sh <name>     that shard's `go test` arguments, one
-#                                       per line: a -run or -skip flag first
-#                                       if the shard has one, then its
-#                                       packages' import paths, sorted
+#                                       per line: -race unless the shard is
+#                                       in NORACE, a -run or -skip flag if
+#                                       it has one, then its packages'
+#                                       import paths, sorted
 #
 # `server-test` in .github/workflows/ci-cd.yml is a matrix with one job per
 # shard, each on its own runner, each running
-#   go test -race -cover -timeout 30m <that shard's arguments>
+#   go test -cover -timeout 30m <that shard's arguments>
 # A test binary's wall clock is its package's, so the job used to last as
 # long as internal/game. The heavy packages are PINNED below to shards of
 # their own, chosen by measured package time (#2766); every other package
@@ -35,7 +36,8 @@
 # cannot drop a package silently. A PINNED entry ending in /... pins every
 # package of that tree (#5906: internal/cards/effects/... is the core, the
 # card shards, effectstest and the test packages); it fails if the tree has
-# no package. A SPLITS line names one package, never a pattern.
+# no package. A SPLITS line names one package, never a pattern. A package in
+# EXCEPT is left out of a pinned tree and so lands in `rest`.
 set -euo pipefail
 
 MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
@@ -50,24 +52,45 @@ MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
 # `rest` it reached 11 GB and ran the runner out of memory again. Both
 # now set a soft memory limit near the suite's ~2 GB live size, which
 # holds each to about 6 GB; together this shard peaks near 12 GB.
-# protocol is pinned beside lobby for its memory too (#7408): under -race
+# protocol is pinned beside botarena for its memory too (#7408): under -race
 # its tests peak at about 6.6 GB, legal's at 4.2 GB and decks' at 5.2 GB,
 # and with all three in `rest` the runner ran out of memory again
-# (shutdown signal, exit 143, five times on roll-up 46). lobby (4.4 GB)
-# and botarena (3.4 GB) leave room for it, and it adds about two minutes
-# to a shard that takes half an hour.
+# (shutdown signal, exit 143, five times on roll-up 46). botarena (3.4 GB)
+# leaves room for it.
+# coverage and deckcoverage are beside the card tests because, like them,
+# each loads the whole catalog and starts no goroutine (NORACE below).
 PINNED=(
-  "effects internal/cards/effects/..."
-  "lobby internal/lobby internal/botarena internal/protocol"
+  "effects internal/cards/effects/... internal/cards/coverage internal/deckcoverage"
+  "bots internal/botarena internal/protocol"
   "suite internal/aiseat/suite cmd/boteval"
+)
+
+# Packages a pinned tree leaves to `rest`. tests/cr holds the one card test
+# written for the race detector (TestCachedLookupDefConcurrent), so it stays
+# in a shard that has it.
+EXCEPT=(
+  internal/cards/effects/tests/cr
+)
+
+# Shards that run without -race (#7508). The card tests are serial, and
+# under the detector they took 24 to 43 minutes on the 16 GB runner and
+# sometimes ran it out of memory; without it the shard takes about 9 minutes
+# from an empty cache and peaks under 8 GB. e2e-nightly.yml's `card-race`
+# job runs these packages under -race every night. Only card packages may be
+# here: TestOnlyCardPackagesSkipTheRaceDetector (internal/docsguard).
+NORACE=(
+  effects
 )
 
 # package, the regular expression, the -skip shard, the -run shard.
 # internal/game: about 4,200 small serial tests. ^Test[N-Z] splits its
 # measured time roughly in half (TestEveryCarriedFieldSurvivesTheSnapshot
 # is in the first half).
+# internal/lobby: about 1,060 serial tests, 25 to 28 minutes in one binary
+# under -race. ^Test[M-Z] is just over half of its measured time (#7508).
 SPLITS=(
   "internal/game ^Test[N-Z] game-1 game-2"
+  "internal/lobby ^Test[M-Z] lobby-1 lobby-2"
 )
 
 REST=rest
@@ -103,12 +126,19 @@ all="$(cd "$server_dir" && go list ./...)" || die "go list ./... failed"
 
 declare -A taken=() # package -> shard(s) that run it
 declare -A names=()
+declare -A except=() # packages a pinned tree leaves alone
+
+for rel in "${EXCEPT[@]}"; do
+  grep -qxF "$MODULE/$rel" <<<"$all" || die "$rel is in EXCEPT but go list ./... has no such package"
+  except["$MODULE/$rel"]=1
+done
 
 claim() { # claim <package-relative> <owner>; a trailing /... claims the tree
   if [[ "$1" == */... ]]; then
     local base="$MODULE/${1%/...}" pkg found=
     while IFS= read -r pkg; do
       if [ "$pkg" = "$base" ] || [[ "$pkg" == "$base"/* ]]; then
+        [ -z "${except[$pkg]:-}" ] || continue
         claim_one "$pkg" "${pkg#"$MODULE"/}" "$2"
         found=1
       fi
@@ -152,6 +182,14 @@ for line in "${PINNED[@]}"; do
   done
 done
 
+race=-race
+for name in "${NORACE[@]}"; do
+  [ "$name" = "$REST" ] || [ -n "${names[$name]:-}" ] || die "NORACE names '$name', which is no shard"
+  [ "$want" != "$name" ] || race=
+done
+[ "$want" = "$REST" ] || [ -n "${names[$want]:-}" ] || die "no shard named '$want' (see --names)"
+[ -z "$race" ] || echo "$race"
+
 if [ -n "${split_out:-}" ]; then
   echo "$split_out"
   exit 0
@@ -164,7 +202,6 @@ if [ "$want" = "$REST" ]; then
   exit 0
 fi
 
-[ -n "${names[$want]:-}" ] || die "no shard named '$want' (see --names)"
 for pkg in "${!taken[@]}"; do
   [ "${taken[$pkg]}" != "$want" ] || echo "$pkg"
 done | sort

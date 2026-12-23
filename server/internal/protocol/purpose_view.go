@@ -867,6 +867,9 @@ type SacrificePayoffView struct {
 	// giving creatures of AnthemSubtype +1/+1.
 	SubtypeAnthemCounters int    `json:"subtype_anthem_counters,omitempty"`
 	AnthemSubtype         string `json:"anthem_subtype,omitempty"`
+	// ReturnsTarget: the row's own target, a permanent card in its
+	// controller's graveyard, returns to the battlefield.
+	ReturnsTarget bool `json:"returns_target,omitempty"`
 }
 
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
@@ -1254,6 +1257,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Draws:                          sp.Draws,
 			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
 			AnthemSubtype:                  sp.AnthemSubtype,
+			ReturnsTarget:                  sp.ReturnsTarget,
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {

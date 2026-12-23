@@ -90,7 +90,7 @@ concurrency:
 #
 # Every checkout below reads TESTED_REF instead of picking its own
 # default (the two soak jobs read the SHA `bot-soak-seed` resolved it
-# to), and the soak-tracker issue names TESTED_BRANCH plus the commit
+# to), and the nightly-tracker issues name TESTED_BRANCH plus the commit
 # the soak jobs actually tested, so the jobs can never disagree about
 # what ran.
 env:
@@ -199,7 +199,42 @@ jobs:
         # list on the same argument as its four-seat sibling: the
         # `bot-soak-2p` job below plays it, and a table played twice a
         # night is a table whose second run buys nothing.
-        run: go test ./internal/aiseat/... -race -timeout 30m -skip 'TestFourRandomBotsPlayToAWinner|TestFourHeuristicBotsPlayToAWinner|TestTwoHeuristicBotsPlayToAWinner'
+        run: go test ./internal/aiseat/... -race -timeout 30m -skip 'TestFourRandomBotsPlayToAWinner|TestFourHeuristicBotsPlayToAWinner|TestTwoHeuristicBotsPlayToAWinner|TestHeuristicDecisionLatency'
+
+      # Without -race (#7509): it bounds the heuristic's p99 decision at
+      # 50 ms, and under the detector it measured the detector, 53 to 73 ms
+      # on nights when the same games took under 6 ms without it.
+      - name: Heuristic decision latency
+        if: ${{ !cancelled() }}
+        working-directory: server
+        run: go test ./internal/aiseat/ -run 'TestHeuristicDecisionLatency$' -v -timeout 10m
+
+  # The card tests under the race detector (#7508). ci-cd.yml runs the
+  # same shard on every PR and push without -race: the tests are serial,
+  # and under the detector they took up to 43 minutes and could run the
+  # 16 GB runner out of memory. Skipping it there is only acceptable
+  # while this job runs, so do not remove it or leave it red.
+  #
+  # -p 2: one catalog test binary peaks at about 5 GB under -race, so
+  # Go's default of four at once is what exhausted the runner.
+  card-race:
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 150
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TESTED_REF }}
+
+      - *setup-go
+      - *go-mod-download
+
+      - name: Card tests under -race
+        working-directory: server
+        run: |
+          set -euo pipefail
+          args=$(../scripts/ci-test-shard.sh effects)
+          go test -race -p 2 -timeout 60m $args
 
   # S31's four-`random`-bots exit criterion: twenty consecutive
   # unattended games to a winner, no deadlocks, no illegal actions,
@@ -748,7 +783,7 @@ jobs:
         with:
           ref: ${{ env.TESTED_REF }}
 
-      # #1456: the soak-tracker issue names the commit the soak jobs
+      # #1456: a nightly-tracker issue names the commit the soak jobs
       # actually tested. `github.sha` isn't it on a schedule — that
       # context is always the default branch's tip, not TESTED_REF —
       # so record what checkout put in the working tree instead. Both
@@ -1005,108 +1040,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # One standing issue, not one per night.
-  #
-  # A nightly that files a fresh issue every morning trains everyone to
-  # close them unread, and a nightly that files nothing is a gate
-  # nobody is told about. So: find the open issue with this exact
-  # title and comment on it, or open it if there is none. Closing it is
-  # how you say "handled"; the next red night opens a fresh one.
-  #
-  # Scheduled runs only. A workflow_dispatch against a branch is
-  # somebody checking their own work and is expected to go red.
-  #
-  # #2661: `needs` names all three soak jobs, and failure() is true when
-  # any of them failed, so a red four-seat or two-seat job each still
-  # files here (as does a seed job that never let either start).
-  soak-tracker:
-    needs: [bot-soak-seed, bot-soak-4p, bot-soak-2p]
-    if: ${{ failure() && github.event_name == 'schedule' }}
-    # Hosted since #3335: curl, jq and the API are all it needs.
-    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
-    permissions:
-      issues: write
-    steps:
-      # curl is the house style for talking to the API from a workflow
-      # (see issue-triage.yml, which explains why: no gh, no
-      # actions/github-script). That file also says
-      # "no jq", because its writes are idempotent and need no
-      # read-modify-write. This one does need one — "comment if it
-      # exists, else create" — and jq is already a hard dependency of
-      # this workflow through scripts/scryfall-refresh.sh.
-      - name: Open or update the standing soak-failure issue
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          API: ${{ github.api_url }}/repos/${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          # #1456: `github.sha` is the default branch's tip on a
-          # schedule, not what this run tested (TESTED_REF pins
-          # `develop`). `bot-soak-seed`'s checkout recorded the real
-          # commit, and both soak jobs tested it; this job only runs on a schedule (see the `if:`
-          # above), so TESTED_BRANCH is always "develop" here too, but
-          # it's named explicitly rather than hard-coded so this stays
-          # correct if the trigger condition ever widens.
-          SHA: ${{ needs.bot-soak-seed.outputs.tested_sha }}
-          BRANCH: ${{ env.TESTED_BRANCH }}
-          TITLE: "Nightly bot soak is red (S31 standing gates)"
-        run: |
-          set -euo pipefail
-
-          api() {
-            curl -sS \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              "$@"
-          }
-
-          # Exact title match over the label pair, not the search API:
-          # search is a separate, eventually-consistent index, and a
-          # stale answer here means a duplicate issue.
-          existing=$(api "${API}/issues?state=open&labels=bug,tech-debt&per_page=100" \
-            | jq -r --arg t "${TITLE}" '[.[] | select(.title == $t)] | .[0].number // empty')
-
-          # printf rather than a heredoc: a heredoc inside a YAML block
-          # scalar keeps the block's indentation, and four indented
-          # lines are a Markdown code fence nobody meant to write.
-          body=$(printf '%s\n' \
-            'The nightly `bot-soak-4p` or `bot-soak-2p` job failed: a' \
-            'heuristic-20 gate, a 100-game randomised soak, or more than one.' \
-            'These are S31 exit criteria' \
-            '2 and 4 (docs/sprints.md § S31), and they are gates rather than' \
-            'claims only while this job is green.' \
-            '' \
-            "- Run: ${RUN_URL}" \
-            "- Tested: \`${SHA}\` on \`${BRANCH}\`" \
-            '' \
-            'The `bot-soak-logs` and `bot-soak-logs-2p` artifacts on that run' \
-            'hold the `go test -v` logs. Every game is seeded and every seed is printed, including' \
-            'on a green night, and a stalled table prints the exact command' \
-            'that replays it.' \
-            '' \
-            'This is one standing issue rather than one per night: a later' \
-            'red night comments here instead of filing again. Close it once' \
-            'the nightly is green, and the next failure opens a fresh one.')
-
-          if [ -n "${existing}" ]; then
-            payload=$(jq -n --arg b "${body}" '{body: $b}')
-            code=$(api -o /dev/null -w '%{http_code}' -X POST -d "${payload}" \
-              "${API}/issues/${existing}/comments")
-            case "${code}" in
-              201) echo "commented on #${existing}" ;;
-              *) echo "::error::commenting on #${existing} failed with HTTP ${code}"; exit 1 ;;
-            esac
-          else
-            payload=$(jq -n --arg t "${TITLE}" --arg b "${body}" \
-              '{title: $t, body: $b, labels: ["bug", "tech-debt"]}')
-            code=$(api -o /dev/null -w '%{http_code}' -X POST -d "${payload}" "${API}/issues")
-            case "${code}" in
-              201) echo "opened the standing soak-failure issue" ;;
-              *) echo "::error::opening the soak-failure issue failed with HTTP ${code}"; exit 1 ;;
-            esac
-          fi
-
-
   # The browser suite, in four shards (#2661). It used to be one ~20-
   # minute job at `workers: 1`. Sharding splits the spec files across
   # four jobs; inside each, `workers: 1` and the serial order are
@@ -1225,3 +1158,43 @@ jobs:
           name: playwright-report-${{ matrix.shard }}
           path: tests-e2e/playwright-report/
           retention-days: 5
+
+  # One standing issue per red job, not one per night (#7509).
+  #
+  # A nightly that files a fresh issue every morning trains everyone to
+  # close them unread, and a nightly that files nothing is a gate nobody
+  # is told about: only the soak jobs used to file, and the rest were red
+  # for a month. scripts/nightly-tracker.sh opens "Nightly job is red:
+  # <job>" or comments on it, and closes it on the job's next green night.
+  #
+  # Scheduled runs only. A workflow_dispatch against a branch is
+  # somebody checking their own work and is expected to go red.
+  #
+  # `needs` names every other job; TestNightlyTrackerWaitsForEveryJob
+  # (internal/docsguard) fails if one is missing. !cancelled(), so it runs
+  # when they fail but not when a newer run replaces this one.
+  nightly-tracker:
+    needs: [bot-games, card-race, bot-random, catalog-soak, curated-decks, bot-strength, realdump, bot-soak-seed, bot-soak-4p, bot-soak-2p, playwright]
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      # This workflow's own commit, not TESTED_REF: the script and the job
+      # that calls it have to match.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Open, update or close each job's issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API: ${{ github.api_url }}/repos/${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # #1456: `github.sha` is the default branch's tip on a schedule,
+          # not what this run tested. bot-soak-seed's checkout recorded that.
+          SHA: ${{ needs.bot-soak-seed.outputs.tested_sha }}
+          BRANCH: ${{ env.TESTED_BRANCH }}
+        run: scripts/nightly-tracker.sh

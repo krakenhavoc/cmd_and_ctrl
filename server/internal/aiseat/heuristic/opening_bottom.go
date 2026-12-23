@@ -206,6 +206,12 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 	slices.SortStableFunc(spells, func(a, b *protocol.CardView) int {
 		return manaValue(a.ManaCost, 0) - manaValue(b.ManaCost, 0)
 	})
+	if cfg.OpeningRampByMana {
+		// The ramp that makes the most mana keeps the full price.
+		slices.SortStableFunc(spells, func(a, b *protocol.CardView) int {
+			return openingRampRank(b, lands, manaLands) - openingRampRank(a, lands, manaLands)
+		})
+	}
 	ramps := 0
 	// With OpeningBottomSpells a keep that already holds the lands it
 	// wants takes no discount for the lands it bottoms: those were
@@ -219,7 +225,7 @@ func (p *Policy) openingKeepValue(st *state, lands, spells []*protocol.CardView)
 			kv *= math.Pow(cfg.DistanceDiscount, float64(extra))
 		}
 		if openingRamp(c, lands, manaLands) {
-			floor := cfg.DiscardLandFloor
+			floor := openingRampFloor(cfg, c)
 			if ramps > 0 {
 				floor /= 2
 			}
