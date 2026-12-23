@@ -556,6 +556,47 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	for _, id := range bigs {
 		try(keeps, map[uuid.UUID]bool{id: true})
 	}
+	// tapaudit19 (#7441): a plan that floats beside a source of more than
+	// one mana, where leaving a one-mana land out has the planner reach for
+	// its untapped twin. Marhault Elsdragon {5}{R}{R}{G} took two Mountains,
+	// two Forests and Bighorner Rancher's five {G}, floating one, where the
+	// Mountains, one Forest and the Rancher pay exactly; with one Forest
+	// left out the recruit took another Forest (seed 115702 r9). So each
+	// planned one-mana source is left out with every untapped source of its
+	// name, once per name.
+	if len(bigs) > 0 {
+		names := map[string]bool{}
+		for _, e := range plan {
+			if most[e.CardID] != 1 {
+				continue
+			}
+			if full, named := excluded[e.CardID]; named && !full {
+				continue
+			}
+			name := g.sourceNameLocked(e.CardID)
+			if names[name] {
+				continue
+			}
+			names[name] = true
+			out := map[uuid.UUID]bool{e.CardID: true}
+			twins := false
+			for _, s := range sources {
+				if out[s.CardID] || plan.hasCard(s.CardID) || most[s.CardID] != 1 {
+					continue
+				}
+				if _, named := excluded[s.CardID]; named {
+					continue
+				}
+				if g.sourceNameLocked(s.CardID) == name {
+					out[s.CardID] = true
+					twins = true
+				}
+			}
+			if twins {
+				try(out)
+			}
+		}
+	}
 	// tapacts1: a mana trigger doubles a whole kind of source (Nissa, Who
 	// Shakes the World: every Forest makes {G}{G}). Leaving one doubled
 	// Forest out has the planner take another, or Canopy Vista, a Forest
