@@ -42,9 +42,14 @@ MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
 
 # name, then the packages it runs, relative to the module.
 # suite is pinned for its memory, not its time: under -race it holds every
-# strength position at once and peaks at about 6 GiB. In `rest`, beside
-# other packages that each load the card catalog, that ran the 16 GB runner
-# out of memory ("received a shutdown signal", exit 143).
+# strength position at once and peaked at about 6 GiB (8 GB by #7426). In
+# `rest`, beside other packages that each load the card catalog, that ran
+# the 16 GB runner out of memory ("received a shutdown signal", exit 143).
+# cmd/boteval runs the same whole strength suite (twice, current and
+# pinned policy) and is pinned beside it for the same reason (#7426): in
+# `rest` it reached 11 GB and ran the runner out of memory again. Both
+# now set a soft memory limit near the suite's ~2 GB live size, which
+# holds each to about 6 GB; together this shard peaks near 12 GB.
 # protocol is pinned beside lobby for its memory too (#7408): under -race
 # its tests peak at about 6.6 GB, legal's at 4.2 GB and decks' at 5.2 GB,
 # and with all three in `rest` the runner ran out of memory again
@@ -54,7 +59,7 @@ MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
 PINNED=(
   "effects internal/cards/effects/..."
   "lobby internal/lobby internal/botarena internal/protocol"
-  "suite internal/aiseat/suite"
+  "suite internal/aiseat/suite cmd/boteval"
 )
 
 # package, the regular expression, the -skip shard, the -run shard.

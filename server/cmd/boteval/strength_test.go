@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"io"
+	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -62,6 +63,15 @@ func TestParseStrength(t *testing.T) {
 }
 
 func TestStrengthSuiteReportsByArea(t *testing.T) {
+	// The whole strength suite is about 2 GB live, and the default GC
+	// lets the heap reach twice that before it collects. Under -race the
+	// detector's shadow memory multiplies that: this one test peaked at
+	// 11 GB RSS and, beside the rest of CI's `rest` shard, ran the 16 GB
+	// runner out of memory (#7426; #7374 moved internal/aiseat/suite out
+	// for the same reason). A soft limit near the live size makes the GC
+	// collect sooner (5.8 GB RSS, same wall time) and grades exactly the
+	// same positions.
+	defer debug.SetMemoryLimit(debug.SetMemoryLimit(strengthSuiteMemoryLimit))
 	rep, err := strengthSuite(context.Background(), "../../"+defaultStrengthSuiteDir, botarena.SeatSpec{})
 	if err != nil {
 		t.Fatal(err)
@@ -95,3 +105,9 @@ func TestStrengthSuiteReportsByArea(t *testing.T) {
 		}
 	}
 }
+
+// strengthSuiteMemoryLimit is TestStrengthSuiteReportsByArea's soft
+// heap limit, 2.5 GiB: a little above the suite's live size, so the GC
+// keeps the heap near it rather than doubling it. It is soft: as the
+// suite grows past it the GC collects more often, it never fails.
+const strengthSuiteMemoryLimit = 5 << 29
