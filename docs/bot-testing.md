@@ -14995,3 +14995,26 @@ for game (no precon plays Liliana). The suite is 1716 / 2037 on develop
 with no position changed. The games
 cannot tell; the change is kept for the clearly wrong decision it
 removes, with no regression in games or the suite.
+
+### An Equipment that is a creature is not equipped (#7400)
+
+An opponent's Karn, the Great Creator made the bot's Skullclamp a 1/1,
+and with an empty hand the bot equipped it onto Ledger Shredder three
+times that turn and again in `judged-101c2ead-1851-s3`. Each equip
+resolved and the Skullclamp fell off at once: CR 301.5c says an Equipment
+that's also a creature can't equip a creature unless it has reconfigure,
+and the engine unattaches it as a state-based action (CR 704.5n). With
+`Config.IdleEquipWhileCreature` (`equip_creature.go`) such an equip is
+priced below passing, before the clamp's kill-for-draws and haste prices.
+The window passes and leaves `known-misses.txt`;
+`TestAnAnimatedEquipmentIsNotEquipped` is its board cut down.
+
+**Measured.** Head to head against `heuristic-equipascreature` on judged37's
+table 2 (dimir-ninjas, blc-squirreled-away, m3c-graveyard-overdrive,
+simic-ramp) and a table with Karn and Skullclamp (atraxa-superfriends,
+dimir-ninjas, mono-blue-artifacts, mardu-vampires), both seatings,
+rotated, seeds 979000–979015 and 979100–979115, 64 games: 32 / 64, 50.0%
+(38.1–61.9), Elo +0, pairs 0 / 0 / 32 split. Against the pin (seeds
+980000–980003, both judged37 switches): 25 / 48, Elo +14, identical game
+for game to develop. Suite 1717 / 2037 against judged37-1's 1716 (pin
+649): `judged-101c2ead-1851-s3` passes, and no other position changes.
