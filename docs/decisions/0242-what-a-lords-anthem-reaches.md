@@ -27,7 +27,7 @@ A `Purpose` on the static row could say what the anthem gives, but not which cre
 
 A static that gives keywords ("each creature you control with a +1/+1 counter on it has first strike", Ainok Bond-Kin) had the same gap: a seat told to sacrifice a creature could not see that giving up the Bond-Kin takes first strike from its best creature.
 
-1. `game.StaticAbility.GrantsKeywords` lists the canonical tokens a layer-6 static gives. The shared constructors (`KeywordGrant` and what is built on it, `B16GrantKeywords`) set it, as do 26 hand-written statics that reach a player's creatures or permanents. The engine never reads it.
+1. `game.StaticAbility.GrantsKeywords` lists the canonical tokens a layer-6 static gives. The shared constructors (`KeywordGrant` and what is built on it, `B16GrantKeywords`) set it, as do 28 hand-written statics that reach a player's creatures or permanents. The engine never reads it.
 2. `CardView.KeywordGrants` (`keyword_grants`, battlefield only, omitted when empty) is one entry per keyword: `keyword` and `creatures`, the other creatures that have it from the static now. A creature with the keyword of its own, from its text or a counter, is left out, since it keeps it. It is a field beside `anthems` and not an entry in it, so a reader of `anthems` sees no new entries.
 3. `Config.SacrificeKeepsGrants` (`aiseat/heuristic/sacrifice_grant.go`) charges a sacrifice pick for them. Removal at an opposing granter does not read them yet.
 

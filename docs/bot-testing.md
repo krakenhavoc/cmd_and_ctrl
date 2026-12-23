@@ -16335,3 +16335,62 @@ commander stood in for the hand's cast; it is left out, as before.
 No other suite position changes. No built-in deck holds Carpet of
 Flowers, and the games cannot tell the change from noise. It is kept
 because it removes a clearly wrong decision.
+
+### A chump gives way to a calm trade (#7502)
+
+`Config.BlockCalmTrade` (`block_calm_trade.go`): when the bot lives through
+this combat without blocking, a chump that kills nothing gives way to the same creature's
+trade with another attacker. `judged-cb763da2-1393-s0` is not in the
+suite: neither the position nor its `ta11c` decks are on any branch, so
+`block_calm_trade_test.go` rebuilds the window from the issue.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-chumpovertrade` (mono-red-aggro, gruul-counters, simic-ramp, boros-voltron; selesnya-tokens, mono-black-aristocrats, esper-control, mono-green-stompy), both seatings, rotated, lockstep | 1700000–1700005 | 24 | 11 / 24, 45.8% (27.9–64.9), Elo -29; pairs 0 / 1 / 11 split |
+
+On develop `a887758325` the suite agrees on 2052 positions before and
+after, and no block position changes. The games cannot tell it from noise.
+
+### A sacrifice keeps the granter (#7498)
+
+`Config.SacrificeKeepsGrants` (`sacrifice_grant.go`): a sacrifice pick is
+charged for the keywords, and on an edict the anthems, the creature gives
+the bot's others. `judged-539f16f6-1304-s3` is not on any branch;
+`sacrifice_grant_test.go` rebuilds it for both kinds of prompt.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-sacgrantblind` (orzhov-aristocrats, mono-white-weenie, gruul-counters, mono-black-aristocrats; mono-black-aristocrats, mono-green-stompy, orzhov-aristocrats, gruul-counters), both seatings, rotated, lockstep | 1700100–1700105 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+The binary held all four judged47 follow-ups (#7502, #7498, #7499,
+#7500). No suite position changes.
+
+### An attack counts its own sweep (#7499)
+
+`Config.AttackCountsOwnSweep` (`attack_sweep.go`): the creatures an
+attacker's own attack trigger kills do not block it and are priced as
+kills. `judged-eb7fca4d-1025-s3` is not on any branch;
+`attack_sweep_test.go` rebuilds the choice between the two seats.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-attackersweepblind` (mono-red-aggro, gruul-counters, simic-ramp, boros-voltron; mono-white-weenie, mono-green-stompy, mono-red-aggro, izzet-spellslinger), both seatings, rotated, lockstep | 1700200–1700205 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+No curated deck holds a card that declares such a trigger, so the games
+only show that nothing else moved. No suite position changes.
+
+### A trigger's target at low life (#7500)
+
+`Config.LowLifePicks` (`low_life_picks.go`): at 10 life or less a pick is
+charged for a sacrifice ward's death drain and prefers the creature whose
+attack kills the bot next. `judged-76e76d36-1566-s3` is not on any branch;
+`low_life_picks_test.go` rebuilds it, with the ward and the turn order
+each alone.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-lowlifepickblind` (orzhov-aristocrats, mono-white-weenie, simic-ramp, mono-black-aristocrats; esper-control, mono-red-aggro, mono-black-aristocrats, gruul-counters), both seatings, rotated, lockstep | 1700300–1700305 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+No curated deck holds Vein Ripper. One suite position changes its answer
+and still agrees: `judged-32017786-1549-s2` picks Valgavoth, Harrower of
+Souls over Kynaios and Tiro of Meletis.
