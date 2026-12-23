@@ -5668,6 +5668,21 @@ together.
   so `drawValue` reads the bot's mana sources, tapped or not, and wants
   a land while the sources are short of `LandsWanted` or a card in hand
   cannot yet be cast. `heuristic-noscrysources`.
+- **A next draw that fits the mana** (`DrawFitsMana`, `draw_fit.go`,
+  #7331). `drawValue` still kept three weak draws on top. A land was
+  wanted for any card in hand the bot couldn't cast, however far off
+  (Ancient Stone Idol's {10} on seven sources), whatever lands it held;
+  a card far out of reach kept 0.6 of its board price; and a mana rock
+  kept its price on ten sources. Now the lands in hand count toward
+  `LandsWanted`, and past it only a hand card within `drawReach` (two)
+  mana makes a land or a plain rock wanted. A land or rock the bot
+  doesn't want, and a card more than `drawReach` mana away that doesn't
+  cycle, are worth a late land (0.3). A split card, an adventure, a
+  prototype or a modal card is as far away as its cheapest face; a
+  discount the card gives itself isn't on the wire, so it isn't read. A wanted
+  rock is worth 1.2, just over an unknown card. Scry, surveil, explore
+  and the card left on top of the bot's library all read it.
+  `heuristic-drawfitflat`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the

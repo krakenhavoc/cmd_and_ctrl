@@ -3406,6 +3406,13 @@ type Config struct {
 	// two-mana removal and kept every land. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noscrysources`.
 	ScryBySources bool
+	// DrawFitsMana has that price read the lands in hand and what the bot
+	// can reach (draw_fit.go, #7331): a land past what the hand needs, a
+	// card three or more mana out of reach and a rock on enough sources
+	// are worth a late land. A surveil kept all of them on top. Needs
+	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-drawfitflat`.
+	DrawFitsMana bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -5706,6 +5713,8 @@ func DefaultConfig() Config {
 		PriceSacrificeLoss: true,
 		// #3615: a scry reads the mana the bot will have when it draws.
 		ScryBySources: true,
+		// #7331: the next draw reads the lands in hand and the reach.
+		DrawFitsMana: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -6872,6 +6881,7 @@ func BaselineConfig() Config {
 	c.PriceSurveil = false
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
+	c.DrawFitsMana = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceGifts = false

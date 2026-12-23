@@ -1252,6 +1252,14 @@ const VariantNoScrySources = "noscrysources"
 // NoScrySourcesContestant is an arena name only.
 const NoScrySourcesContestant = string(tiers.Heuristic) + "-" + VariantNoScrySources
 
+// VariantDrawFitFlat is today's heuristic pricing its next draw without
+// the lands in its hand or what it can reach, as before #7331
+// (Config.DrawFitsMana false), seated as `heuristic-drawfitflat`.
+const VariantDrawFitFlat = "drawfitflat"
+
+// DrawFitFlatContestant is an arena name only.
+const DrawFitFlatContestant = string(tiers.Heuristic) + "-" + VariantDrawFitFlat
+
 // VariantRockVetoed is today's heuristic letting a move that waits for
 // the end step veto an idle late rock, as before #6754
 // (Config.IdleRockPastWaits false), seated as `heuristic-rockvetoed`.
@@ -5077,6 +5085,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoChoicePicks}, nil
 	case NoScrySourcesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoScrySources}, nil
+	case DrawFitFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawFitFlat}, nil
 	case RockVetoedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRockVetoed}, nil
 	case NoSelectionContestant:
@@ -6194,7 +6204,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoChoicePicks:
 		return true
-	case VariantNoScrySources:
+	case VariantNoScrySources, VariantDrawFitFlat:
 		return true
 	case VariantRockVetoed:
 		return true
@@ -7601,6 +7611,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoScrySources:
 		h := heuristic.DefaultConfig()
 		h.ScryBySources = false
+		opt.Heuristic = &h
+	case VariantDrawFitFlat:
+		h := heuristic.DefaultConfig()
+		h.DrawFitsMana = false
 		opt.Heuristic = &h
 	case VariantRockVetoed:
 		h := heuristic.DefaultConfig()
