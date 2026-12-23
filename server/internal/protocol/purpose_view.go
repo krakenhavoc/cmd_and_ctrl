@@ -689,7 +689,27 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// Nor a target that is only copied to a token: the cast keeps its
+	// proxy unless the legend rule takes the copy (#7575,
+	// copy_held_legend.go).
+	if onlyTokenCopies(q.Targets) {
+		q.Targets = nil
+	}
 	return q != PurposeView{}
+}
+
+// onlyTokenCopies reports whether every target entry says MakesTokenCopy
+// and nothing else.
+func onlyTokenCopies(targets *[]TargetPurposeView) bool {
+	if targets == nil {
+		return false
+	}
+	for _, t := range *targets {
+		if t != (TargetPurposeView{Slot: t.Slot, MakesTokenCopy: true}) {
+			return false
+		}
+	}
+	return true
 }
 
 // Declares reports whether the purpose declares answer a, a wire name
@@ -762,6 +782,10 @@ type TargetPurposeView struct {
 	// the battlefield, so only a token is removed (CR 400.7, CR 111.7,
 	// #7086).
 	Flickers bool `json:"flickers,omitempty"`
+	// MakesTokenCopy: the clause creates a token for the row's controller
+	// that is a plain copy of the picked permanent, legendary when it is
+	// (CR 707.2, CR 704.5j, #7575).
+	MakesTokenCopy bool `json:"makes_token_copy,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
 	// for the row's controller (CR 707.10, #6758).
 	Copies bool `json:"copies,omitempty"`
@@ -1283,6 +1307,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
+				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
 				Threatens:               t.Threatens,                                                                       // #7025
 				ToHand:                  t.ToHand,                                                                          // #7071
 				ReturnsWithinExperience: t.ReturnsWithinExperience, CastsFree: t.CastsFree, CastsThisTurn: t.CastsThisTurn, // #6699

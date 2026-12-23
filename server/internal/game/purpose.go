@@ -1414,6 +1414,16 @@ type TargetPurpose struct {
 	// Declared only on a clause that can pick a permanent, and on no
 	// other change to the same pick.
 	Flickers bool
+	// MakesTokenCopy is set when the clause creates a token for the row's
+	// controller that is a copy of its picked permanent and nothing else
+	// (CR 707.2, #7575): Stolen Identity. The copy is legendary when the
+	// permanent is, so a reader can see that the legend rule (CR 704.5j)
+	// takes it from a player who already has one. A copy with an exception
+	// ("except it isn't legendary", "except it's a 1/1 green Frog") or one
+	// that leaves at the end step does not declare it. Declared only on a
+	// clause that can pick a permanent, and on no other change to the same
+	// pick.
+	MakesTokenCopy bool
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -1546,7 +1556,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

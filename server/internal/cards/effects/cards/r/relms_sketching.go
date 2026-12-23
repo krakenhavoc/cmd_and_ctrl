@@ -47,6 +47,7 @@ func init() {
 		OracleID:     "dd6601c6-810d-4883-89d2-5d31419fb1cc",
 		Name:         "Relm's Sketching",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		Targets:      effects.TargetPermanent("target artifact, creature, or land", effects.Or(effects.Artifact(), effects.Creature(), effects.Land())),
 		OnResolve:    effects.TokenCopyOfSingleTarget,
 	})

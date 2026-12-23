@@ -137,3 +137,23 @@ func TestExileCounterAtRidesTheView(t *testing.T) {
 		t.Error("an entry with only ExileCounterAt reads as zero")
 	}
 }
+
+// #7575: a target that is only copied to a token is on the wire, and is no
+// amount the cast is priced by.
+func TestATokenCopyTargetRidesTheViewUnpriced(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{MakesTokenCopy: true})})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"targets":[{"slot":0,"makes_token_copy":true}]}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+	if v.Priced() {
+		t.Error("a token copy alone reads as a priced purpose")
+	}
+	v = viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{MakesTokenCopy: true}, game.TargetPurpose{Slot: 1, Damage: 2})})
+	if !v.Priced() {
+		t.Error("damage beside a token copy no longer reads as a priced purpose")
+	}
+}

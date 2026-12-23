@@ -1216,6 +1216,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Flickers && (e.HasPlayerAmount() || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("flickers slot %d beside another change to the same pick (#7086)", e.Slot))
 		}
+		if e.MakesTokenCopy && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("makes a token copy of slot %d, whose clause %q cannot target a permanent (#7575)", e.Slot, clause.Label))
+		}
+		if e.MakesTokenCopy && e != (game.TargetPurpose{Slot: e.Slot, MakesTokenCopy: true}) {
+			fail(fmt.Sprintf("makes a token copy of slot %d beside another change to the same pick (#7575)", e.Slot))
+		}
 		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
 			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
 		}
@@ -1430,6 +1436,15 @@ func CantBlockUntilEOT(slot, power, toughness int) game.TargetPurpose {
 // prices the pick as removal only on a token (CR 111.7).
 func FlickersTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Flickers: true}
+}
+
+// TokenCopyTarget is the target entry for a clause that creates a token
+// that's a plain copy of its pick (#7575): Stolen Identity's "Create a
+// token that's a copy of target artifact or creature" is
+// ForTargets(TokenCopyTarget(0)). The bot prices the pick by what the
+// legend rule leaves when it already has that legend.
+func TokenCopyTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
 }
 
 // PhasesOutTarget is the target entry for a clause that phases its pick

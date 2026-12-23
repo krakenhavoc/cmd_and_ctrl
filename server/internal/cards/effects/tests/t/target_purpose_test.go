@@ -152,6 +152,12 @@ func TestTargetPurposeGuard(t *testing.T) {
 			Purpose: entries(effects.RemovalReturning(0, game.TargetReturn{Lands: 1, LandsUntapped: 2}))}, "untapped lands"},
 		{"a negative return", effects.Spec{Targets: effects.TargetCreature("target creature"),
 			Purpose: entries(effects.RemovalReturning(0, game.TargetReturn{Lands: -1}))}, "negative return"},
+		{"a token copy of a creature", effects.Spec{Targets: effects.TargetCreature("target creature"),
+			Purpose: entries(effects.TokenCopyTarget(0))}, ""},
+		{"a token copy of a spell", effects.Spec{Targets: effects.TargetSpell("target spell"),
+			Purpose: entries(effects.TokenCopyTarget(0))}, "cannot target a permanent"},
+		{"a token copy of what it damages", effects.Spec{Targets: effects.TargetCreature("target creature"),
+			Purpose: entries(game.TargetPurpose{Damage: 2, MakesTokenCopy: true})}, "beside another change"},
 		{"on a row built at trigger time", effects.Spec{Triggered: []game.TriggeredAbility{{
 			Key: "t", Purpose: entries(effects.DamageToTarget(0, 1)),
 			TargetsFrom: func(game.TriggerContext, *game.Card, *game.Game) *game.TargetSpec { return effects.TargetAny() },

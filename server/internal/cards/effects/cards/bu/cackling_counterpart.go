@@ -34,7 +34,7 @@ func init() {
 		OracleID:         "9e2adca5-f39c-4a09-bcce-8238ebac2c4a",
 		Name:             "Cackling Counterpart",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerMakesBlocker},
+		Purpose:          game.Purpose{Answers: game.AnswerMakesBlocker, Targets: game.ForTargets(effects.TokenCopyTarget(0))},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{U}{U}")},
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
