@@ -414,6 +414,8 @@ func main() {
 	// load cap.
 	l.SetCapacity(cfg.Capacity, hub.Count)
 	hub.SetMaxConnections(cfg.Capacity.MaxConns)
+	hub.SetDeflate(cfg.WSDeflate)
+	log.Info("websocket compression", "var", "CMDCTRL_WS_DEFLATE", "on", cfg.WSDeflate)
 	log.Info("capacity caps",
 		"max_table_load", cfg.Capacity.MaxLoad,
 		"weight_table", cfg.Capacity.TableWeight,
@@ -1422,6 +1424,9 @@ type config struct {
 	// CMDCTRL_MAX_WS_CONNECTIONS and the CMDCTRL_CREATE_* rates. Every
 	// one defaults, and a malformed value fails the boot.
 	Capacity capacity.Limits
+	// WSDeflate offers permessage-deflate on WebSocket connections
+	// (CMDCTRL_WS_DEFLATE, ADR 0205). Off by default.
+	WSDeflate bool
 	// MetricsAddr is where /metrics is served (CMDCTRL_METRICS_ADDR,
 	// ADR 0123 §2): its own listener, loopback only. Empty is off.
 	MetricsAddr string
@@ -1445,6 +1450,7 @@ func loadConfig(log *slog.Logger) config {
 		Addr:                 envOr("CMDCTRL_ADDR", ":8080"),
 		AdminToken:           os.Getenv("CMDCTRL_ADMIN_TOKEN"),
 		SeedDemo:             os.Getenv("CMDCTRL_SEED_DEMO") == "1",
+		WSDeflate:            envflag.Truthy(os.Getenv("CMDCTRL_WS_DEFLATE")),
 		SessionTTL:           12 * time.Hour,
 		IdentityTTL:          720 * time.Hour,
 		BotDecisionLog:       strings.TrimSpace(os.Getenv("CMDCTRL_BOT_DECISION_LOG")),

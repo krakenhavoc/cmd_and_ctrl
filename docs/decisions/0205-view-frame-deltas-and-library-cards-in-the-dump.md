@@ -147,6 +147,7 @@ Two questions were not put to the owner and are settled here:
    - Turn on `EnableCompression` and send each viewer's frame as a `websocket.PreparedMessage`, behind an env switch that is off by default.
    - Turn it on in cmd-dev and check end to end through Cloudflare: the frames are compressed in the browser and on the bytes metric, the CPU matches the benchmark, and the MCP seat still receives uncompressed frames.
    - Promote it to prod once the owner has reviewed the numbers.
+   - *Amended 2026-12-23 (#7512):* the switch is `CMDCTRL_WS_DEFLATE`, at level 1, and the deploy turns it on for cmd-dev and leaves it off in production (docs/env.md). `cmdctrl_ws_sent_bytes_total` counts a frame as it is queued, before it is deflated, so it cannot show the saving: a second counter, `cmdctrl_ws_wire_bytes_total`, counts what reaches the sockets. Negotiating the extension also lets a client send compressed frames, so the inbound 64 KB limit now holds for the inflated frame as well as the one on the wire. The cmd-dev measurements are still to be made.
 
 ## Consequences
 
