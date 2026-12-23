@@ -1228,6 +1228,15 @@ const VariantNoSwingLethal = "noswinglethal"
 // NoSwingLethalContestant is an arena name only.
 const NoSwingLethalContestant = string(tiers.Heuristic) + "-" + VariantNoSwingLethal
 
+// VariantNoTeamGrowth reads an opposing commander's next hit at its
+// current power, without the team growth its controller's activated rows
+// can pay for (Config.CommanderReadsTeamGrowth false, #7546),
+// seated as `heuristic-noteamgrowth`.
+const VariantNoTeamGrowth = "noteamgrowth"
+
+// NoTeamGrowthContestant is an arena name only.
+const NoTeamGrowthContestant = string(tiers.Heuristic) + "-" + VariantNoTeamGrowth
+
 // VariantNoCardTax pays an opponent's draw tax whatever it costs and
 // reads no life from a pay_unless question, as before #6713
 // (Config.TaxManaPerCard 0, ReadPromptLife false), seated as
@@ -4982,6 +4991,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLifeLethal}, nil
 	case NoSwingLethalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSwingLethal}, nil
+	case NoTeamGrowthContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoTeamGrowth}, nil
 	case NoCardTaxContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCardTax}, nil
 	case NoChoicePicksContestant:
@@ -6076,7 +6087,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDrawPunishers, VariantNoSacrificePunishers:
 		return true
-	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax, VariantNoSwingLethal:
+	case VariantNoTaxBeforeMain, VariantNoLifeLethal, VariantNoCardTax, VariantNoSwingLethal, VariantNoTeamGrowth:
 		return true
 	case VariantTaxFlat:
 		return true
@@ -7459,6 +7470,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoSwingLethal:
 		h := heuristic.DefaultConfig()
 		h.CommanderSwingLethal = false
+		opt.Heuristic = &h
+	case VariantNoTeamGrowth:
+		h := heuristic.DefaultConfig()
+		h.CommanderReadsTeamGrowth = false
 		opt.Heuristic = &h
 	case VariantNoCardTax:
 		h := heuristic.DefaultConfig()

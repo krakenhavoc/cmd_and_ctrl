@@ -2105,6 +2105,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noswinglethal`.
 	CommanderSwingLethal bool
+	// CommanderReadsTeamGrowth adds, to an opposing commander's power in
+	// the "next hit is lethal" read, the growth its controller's own
+	// activated team rows (TeamCounters, TeamPump) can pay for on that
+	// seat's next turn (team_growth_lethal.go, #7546): Olivia,
+	// Opulent Outlaw's Treasure counters. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noteamgrowth`.
+	CommanderReadsTeamGrowth bool
 	// LethalClockFloor is the least a removal pick of an opposing
 	// commander one hit from lethal commander damage is worth
 	// (RemovalByThreat).
@@ -5291,6 +5298,8 @@ func DefaultConfig() Config {
 		LethalHitByLife: true,
 		// #6660: a commander that makes its seat's swing lethal.
 		CommanderSwingLethal: true,
+		// #7546: and counts the team growth its seat can pay for.
+		CommanderReadsTeamGrowth: true,
 		// #6771: a kill that needs this turn's marked damage is not held.
 		ReleaseMarkedKills: true,
 		// #6770: held removal keeps its mana when that is worth more.
@@ -6589,6 +6598,7 @@ func BaselineConfig() Config {
 	c.EnterDoomSkipsClock = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
+	c.CommanderReadsTeamGrowth = false
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.LandFloorCountsHand = false

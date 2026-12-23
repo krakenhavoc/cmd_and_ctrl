@@ -6491,6 +6491,23 @@ so Bite Down kills her now. The margin there is the one token, and the
 pin also kills her. `BaselineConfig()` turns it off;
 `heuristic-noswinglethal` seats today's heuristic without it.
 
+**The commander her seat grows into lethal (#7546).** With
+`Config.CommanderReadsTeamGrowth` (on, `team_growth_lethal.go`) the
+"next hit is lethal" read adds, to an opposing commander's power, the
+best growth its controller's own activated team rows can pay for on its
+next turn: a declared `team_counters` (narrowed by `team_subtype`) or a
+`team_pump`'s power (narrowed by its subtype and minimum-power fields; a
+per-creature pump is left out), times how many times the seat's mana
+sources, tapped or not, pay the row's mana. A row that taps or
+sacrifices its source counts once, and a row with X or no mana is left
+out. Other costs aren't on the wire (Olivia's two Treasures), so the
+count errs toward lethal, as `crackBackPower` does. In deal 7605006
+Olivia, Opulent Outlaw had dealt heuristic0 10 commander damage as a 7/7
+flier beside five Treasures. Three activations made her 13/13 and killed
+the bot from 22 life, while its removal went elsewhere.
+`BaselineConfig()` turns it off; `heuristic-noteamgrowth` seats today's
+heuristic without it.
+
 **A runaway leader (#7213).** `LeaderBoost` was all or nothing: 1.5
 for a leader 3% ahead and the same 1.5 for golgari-reanimator at 103
 against the other seat's 28 (`882969c9-2515`, 190605 W1 T13), whose

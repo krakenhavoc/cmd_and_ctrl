@@ -106,6 +106,10 @@ func (st *state) commanderLethalNext(cfg Config, c *protocol.CardView) bool {
 	if p <= 0 || st.enterDoomed(cfg) {
 		return false
 	}
+	if cfg.CommanderReadsTeamGrowth {
+		// team_growth_lethal.go: Olivia's Treasure counters.
+		p += st.teamGrowthFor(c)
+	}
 	if st.seat.CommanderDamage[c.InstanceID]+p >= st.commanderDamageLimit() {
 		return true
 	}

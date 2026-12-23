@@ -16692,3 +16692,23 @@ passes 2044 and this branch 2045; the pin passes 749. Only
 games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
+
+### An opposing commander's team growth in the lethal read (#7546)
+
+`Config.CommanderReadsTeamGrowth` (`team_growth_lethal.go`): the "next
+hit is lethal" read of an opposing commander adds the growth its seat's
+own activated `team_counters` / `team_pump` rows can pay for on its next
+turn. `team_growth_lethal_test.go` rebuilds deal 7605006's Olivia: a 7/7
+flier at 10 commander damage beside five Treasures and six lands. Murder
+goes at her with the switch on and at a 12/12 trampler with it off.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-noteamgrowth` (otc-most-wanted, lcc-veloci-ramp-tor, dsc-death-toll, mkc-deadly-disguise; mono-red-aggro, boros-voltron, simic-ramp, gruul-counters), both seatings, rotation, lockstep, `GOMAXPROCS=1` | 7606000–7606007, 7606100–7606107 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0, pairs 0 / 0 / 16 split, every pair on the same turn |
+| `boteval strength --seeds 8` against the pin (curated), develop `cb44bff1a` then the branch, `GOMAXPROCS=4` | 7607000–7607007 | 48 | 20 / 48 on both, 41.7% (28.8–55.7), Elo −58, pairs 2 / 6 / 16, all 48 the same winner on the same turn |
+| suite | | 2503 | 2054 on both (pin 752), the same 449 misses |
+
+The games can't tell it from noise: the read fired in none of them. Deal
+7605006 also replays move for move, because once Olivia's hit was lethal
+the bot had no removal to point at her. The change is kept because it
+removes a clearly wrong read with no regression.
