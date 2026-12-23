@@ -15705,3 +15705,27 @@ of the card (`pick_target.beneficial`); it passes and the pin misses it.
 The suite is 1793 of 2138 (pin 670), no other position changes. The
 games are the table above: the curated strength run is identical game
 for game, and the two cube tables against the pin are within noise.
+
+### An undeclared bullet's player pick on a value row (#7421)
+
+`Config.UndeclaredModePicks` (`mode_player_pick.go`) prices a pick of
+another player by an undeclared bullet of a modal row declared `value` at
+nothing, and charges such a bullet that sacrifices its own source for it
+([bot.md](bot.md#an-undeclared-bullets-player-pick-on-a-value-row-7421-s75)).
+Off, as the arena's `heuristic-modepickdamage`, Survivor's Med Kit's
+RadAway was priced +2.30 at the leader over Stimpak's +0.50 with no rad
+counter anywhere (`judged-58d72452-925-s2`). With it RadAway is −1.10 at
+an opponent and the bot draws; the window passes and leaves
+`known-misses.txt`, and no other position changes: 1800 of 2156 (pin 672).
+`TestMedKitDrawsOverRadAwayPosition` pins the window with the switch on
+and off; `TestAnUndeclaredRowKeepsItsPlayerPickPrice` is its guard.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-modepickdamage`, two tables with blc-squirreled-away (the only precon or curated deck with Survivor's Med Kit): blc-squirreled-away, lcc-explorers-of-the-deep, mkc-revenant-recon, otc-quick-draw; and blc-squirreled-away, dsc-death-toll, m3c-graveyard-overdrive, lcc-veloci-ramp-tor; both seatings, rotated | 7421000–7421015 and 7421100–7421115 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 1 / 1 / 30 split |
+| `boteval strength --tables precon --seeds 4` against the pin, with the change | 7394000–7394003 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; pairs 8 / 2 / 14 |
+| the same deals on judged39-1 | 7394000–7394003 | 48 | identical: every game the same winner on the same turn |
+
+The games cannot tell the fix from noise: the Med Kit is in one deck and
+is used once a game at most. It is kept because it removes a clearly
+wrong decision with no regression in the suite or the games.
