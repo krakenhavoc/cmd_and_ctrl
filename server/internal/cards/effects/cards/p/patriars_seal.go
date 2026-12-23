@@ -30,8 +30,13 @@ func init() {
 			Label:    "Add one mana of any color",
 		}},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{1}, {T}: Untap target legendary creature you control.",
-			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
+			Label: "{1}, {T}: Untap target legendary creature you control.",
+			Cost:  effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
+			// #7418: an untap of your own creature, a combat grant as
+			// High Alert's "Untap target creature" declares (an untapped
+			// creature can block). `value` is refused on a row whose
+			// every announcement has a target (ADR 0142).
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
 			Targets: effects.TargetCreature("target legendary creature you control", effects.YouControl(), effects.B05Legendary()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
