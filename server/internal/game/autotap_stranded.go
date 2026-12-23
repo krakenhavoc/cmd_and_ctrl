@@ -272,6 +272,17 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 			for _, alt := range g.otherCostedPlansLocked(p, cplan, costed, cost, xValue, excluded, wish, filter) {
 				consider(alt)
 			}
+			// tap21: and a plain entry with an untapped twin is left out
+			// with its twins, or the planner books the twin in its place.
+			// Star Compass {2} was paid with two Islands beside Cinder
+			// Glade and Ferrous Lake ({1}: {U}{R}); the costed plan funded
+			// the Lake from an Island, and with that Island left out it
+			// took the other. With both left out, the Glade funds the Lake
+			// and the Islands stay for a held Illusionary Terrain {U}{U}
+			// (seed 7523302 r6, #7493).
+			for _, alt := range g.twinsOutCostedPlansLocked(p, cplan, ordinary, costed, cost, xValue, excluded, wish, filter) {
+				consider(alt)
+			}
 		}
 		tries := 0
 		for _, e := range cplan {

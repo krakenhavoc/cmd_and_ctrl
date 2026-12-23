@@ -3517,8 +3517,13 @@ the board alone (`ProducedReadsBoard`, the Tron lands today).
 
 A land the bot gives up is priced by the colours it makes as well as its
 mana, with `Config.LandGiveUpColors` (on, `land_give_up.go`, #7258). That
-covers a sacrifice for a payoff (Yuma, Proud Protector's draw) and a pick
-among its own permanents (Annihilator, a karoo's return). Each colour the
+covers a sacrifice for a payoff (Yuma, Proud Protector's draw), a pick
+among its own permanents (Annihilator, a karoo's return) and, since #7496,
+a sacrifice an effect asks for (`sacrifice_choice`, and an edict's
+`choose_cards` pick): Custody Battle's "sacrifice a land", Fade Away's
+"sacrifice a permanent". Before #7496 those priced every land alike, and in
+data52's seed 7560102 A the bot gave up Brushland, its one green source,
+over two Plains with Prosperous Innkeeper {G} in hand. Each colour the
 land makes is worth `LandColorNeed / sources` when the hand or a
 commander asks for it (the sources include the land itself and the lands
 in hand, as `searchColorFit` counts them), or `landColorUnneeded` when
@@ -4066,6 +4071,18 @@ tapaudit18 saw the bot pay the Vault's {4} with the Vault untapped in 6
 upkeeps of 64 games, tapping four lands or rocks before its main phase.
 A tapped source is answered as before, and players keep the prompt.
 `heuristic-payuntapped` seats today's heuristic without the rule.
+
+### A clash's top or bottom (#7481, S75)
+
+`Config.PriceClashKeep` (on, `clash_value.go`) answers the bot's own clash
+question, "Clash — you revealed X. Where do you put it?" (CR 701.30a), as a
+scry of the revealed card, read from the view's reveals as explore's
+confirm is: leaving it on top is 0, the bottom is `ScryKeep` less the
+card's `drawValue`. Who won is settled by the reveal (CR 701.30d), so only
+the next draw is at stake. Before, both answers were unrecognised and the
+card always stayed on top: data51 saw Sunken Ruins kept on a ten-land board
+with seven cards in hand. `heuristic-clashtop` seats today's heuristic
+without it.
 
 ### Sacrifices
 
@@ -5489,6 +5506,14 @@ together.
   below `LandsWanted`, little after). Portent's "have that player
   shuffle?" that follows declares nothing and is still taken.
   `heuristic-opptopflat`.
+- **Look at the top, put back in any order** (`PriceLookAtTop`,
+  `look_at_top.go`, #7494). Ponder, Index, Sensei's Divining Top, Spy
+  Network and the other `LookAtTop` rows ask a `look_at_top` prompt,
+  which no branch priced: every answer tied and "leave the order alone"
+  won (29 of 29 in data52's games). Each answer is now priced by the
+  card it leaves on top, a tenth of its `drawValue`, as an ordered
+  `put_in_library` prices the bot's own top card.
+  `heuristic-lookattopflat`.
 - **Untap picks** (`PriceUntapPicks`, `untap_pick.go`). "Untap up to
   five lands" (Peregrine Drake, Frantic Search, Time Spiral, Finale of
   Revelation, Teferi, Hero of Dominaria) is a choose_cards prompt over
@@ -5598,6 +5623,14 @@ together.
   that stay, what its landfall rows pay over the lands it expects, and its
   declared yield, so The Eldest Reborn takes the Thopter token over
   Stridehangar Automaton, which pumps it. `heuristic-sacengineflat`.
+- **Destroy the rest** (`DestroyRestKeepsBest`, `destroy_rest.go`, #7485).
+  Duneblast's "choose up to one creature; destroy the rest" is an
+  own_permanents pick of zero or one over every creature on the
+  battlefield, and no reader priced it, so "choose nothing" won and the
+  caster destroyed its whole board, though the cast was priced as a sweep
+  that spares part of it. A creature of the bot's own is now priced at its
+  `sacrificeLoss`, an opponent's below nothing, an indestructible one at
+  nothing. `heuristic-destroyrestnone`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal
@@ -7910,6 +7943,7 @@ and off in `BaselineConfig()`:
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
+| `PlanRockFundsSet` | true | A late mana rock (priced below zero, no open deficit) in a pair with one other cast, not a sweep, that the bot can pay for only with the rock first counts at 0.10 instead of its own price (#7484, `plan_rock_funds.go`): Arcane Signet off two Swamps, then Vihaan, Goldwaker off the Mountain, Commander's Sphere and the Signet, beats Vihaan alone with the Signet stranded. A pair the bot can pay either way, and any set of three or more, keeps the rock's price. The arena's `heuristic-rockfundsnothing` turns it off. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `LandSpendRocks` | true | The land drop's spend search (`land_spend.go`, `land_two_turns.go`) pays for a mana permanent cast this turn first and counts its mana for the spells after it (`castAddsMana`: a Signet, a Talisman, Arcane Signet), and reads a land's `trigger_adds` mana (Wolfwillow Haven), #7050. Forest, Gruul Signet and Bello off the Signet now beats Temple of Abandon on turn 3. Next turn's set in the two-turn rule still reads a rock as a spell. The arena's `heuristic-nolandspendrocks` turns it off. |
 | `IdleLateRocks` | on | The idle late rock (ADR 0126 §2). |
@@ -10087,6 +10121,26 @@ With the switch on it attacks for 2. #7413's second window, a race made
 only of a goaded Bird that keeps Rendmaw and Bolg home at a seat on 3
 life, is not this switch's. `BaselineConfig()` turns it off, and
 `heuristic-racekeepsextras` seats today's heuristic without it.
+
+### A race sends an attacker that forces a block it survives (#7413, S75)
+
+`Config.RaceSendsForcingExtras` (`race_forcing_extra.go`). After a
+committed race or attrition plan has declared its swing, and no free extra
+(`race_free_extra.go`) is on offer, the bot also attacks the plan's seat
+with a creature outside the swing when three things hold. The swing's
+damage now plus the creature's own reaches the seat's life, so the seat
+must block it or die. No creature there kills it in a block
+(`blockerDies`, which reads first strike). And the creatures there that
+could block it deal less than its toughness together. The reserve it
+leaves is priced as one block: the bot's life must stay above the plan's
+crack-back plus the biggest power among its opponents' creatures.
+
+In #3615 judged47 (`judged-0bdd883b-895-s3`) Seacoast Drake raced a seat
+on 2 with no flier, and Fire-Field Ogre (4/2 first strike) stayed home.
+The seat's only blocker, Ancient Hydra 5/1, dies to the Ogre's
+first-strike damage before it deals any, so the Ogre's attack is the kill
+or the Hydra. With the switch on it attacks. `BaselineConfig()` turns it
+off, and `heuristic-racekeepsforcers` seats today's heuristic without it.
 
 ### An X-damage row with no counters to pay X (#7099, S75)
 

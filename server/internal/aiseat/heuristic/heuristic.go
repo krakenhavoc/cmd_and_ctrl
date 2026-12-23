@@ -1351,7 +1351,8 @@ type Config struct {
 	ReadComputedMana bool
 	// LandGiveUpColors (#7258, land_give_up.go) prices a land the bot
 	// gives up (a sacrifice for a payoff such as Yuma's draw, an
-	// Annihilator or karoo pick among its own permanents) by the colours
+	// Annihilator or karoo pick among its own permanents, and since #7496
+	// an effect's sacrifice_choice such as Custody Battle's) by the colours
 	// it makes as well: the last source of a colour the hand or
 	// commander needs is kept, a redundant basic goes. Off (the baseline
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
@@ -4739,6 +4740,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-opptopflat`.
 	OpponentTopWorst bool
+	// PriceLookAtTop prices a look_at_top prompt ("look at the top N
+	// cards of your library, then put them back in any order": Ponder,
+	// Index, Sensei's Divining Top, Spy Network) by the card each answer
+	// leaves on top, a tenth of its drawValue (look_at_top.go, #3615
+	// data52): no branch read the kind, so "leave the order alone" always
+	// won. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-lookattopflat`.
+	PriceLookAtTop bool
 	// CounterPickReadsSummary reads #7098's undeclared +1/+1 counter pick
 	// from a trigger summary that names the counter without "put"
 	// (Heliod, Sun-Crowned's "— a +1/+1 counter on target creature or
@@ -4987,6 +4996,38 @@ type Config struct {
 	// action keeps its flat SpecialActionValue, and Watcher of Hours was
 	// suspended on turn 2 over Arcane Signet with two lands.
 	SpecialYieldsToRamp bool
+	// PriceClashKeep prices the bot's own clash question, "where do you
+	// put it?", as a scry of the revealed card (clash_value.go, data51):
+	// the bottom is ScryKeep less the card's drawValue. Off, the arena's
+	// `heuristic-clashtop`, every answer is unrecognised and the card is
+	// always left on top. On in DefaultConfig; off in BaselineConfig.
+	PriceClashKeep bool
+	// DestroyRestKeepsBest prices the bot's own "choose up to one
+	// creature; destroy the rest" (Duneblast) by what each answer spares
+	// (destroy_rest.go, data51): its own creature at sacrificeLoss, an
+	// opponent's below nothing. Off, the arena's `heuristic-destroyrestnone`,
+	// every answer is unrecognised and "choose nothing" destroys the bot's
+	// whole board. On in DefaultConfig; off in BaselineConfig.
+	DestroyRestKeepsBest bool
+	// PlanRockFundsSet prices a mana rock below zero (a late rock, no
+	// open deficit) at fundingRockPrice inside a turn-plan set whose
+	// other members spend its mana this turn (plan_rock_funds.go,
+	// #7484). Off (the baseline and the arena's
+	// `heuristic-rockfundsnothing`) its late price counts in the set,
+	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
+	// (+3.95) and the Signet was stranded with one Swamp left.
+	PlanRockFundsSet bool
+	// RaceSendsForcingExtras lets a committed race or attrition plan, once
+	// its swing is declared, also send an attacker at the plan's seat when
+	// the swing's damage plus that attacker's kills the seat unless it
+	// blocks the attacker, and no creature there can kill it in a block
+	// (race_forcing_extra.go, #7413, judged47). The bot's life must stay
+	// above the plan's crack-back plus the biggest opposing creature's
+	// power, the block the attacker no longer makes at home. Off (the
+	// baseline and the arena's `heuristic-racekeepsforcers`) Fire-Field
+	// Ogre (4/2 first strike) stayed home while Seacoast Drake raced a
+	// seat on 2 whose only blocker was Ancient Hydra 5/1.
+	RaceSendsForcingExtras bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6175,6 +6216,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
 		OpponentTopWorst: true,
+		// #3615 data52: a look_at_top order puts the best draw on top.
+		PriceLookAtTop: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
 		// #3615 judged31: a counter pick named by its trigger summary.
@@ -6244,6 +6287,14 @@ func DefaultConfig() Config {
 		LowLifePicks: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
+		// data51: a clash's "where do you put it?" is priced as a scry.
+		PriceClashKeep: true,
+		// data51: Duneblast keeps the bot's best creature.
+		DestroyRestKeepsBest: true,
+		// #7484: a late rock whose mana pays this turn's other cast.
+		PlanRockFundsSet: true,
+		// judged47: a race sends an attacker that forces a block it survives.
+		RaceSendsForcingExtras: true,
 	}
 }
 
@@ -6943,6 +6994,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
+	c.PriceLookAtTop = false
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
@@ -6975,6 +7027,10 @@ func BaselineConfig() Config {
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
 	c.SpecialYieldsToRamp = false
+	c.PriceClashKeep = false
+	c.DestroyRestKeepsBest = false
+	c.PlanRockFundsSet = false
+	c.RaceSendsForcingExtras = false
 	return c
 }
 
