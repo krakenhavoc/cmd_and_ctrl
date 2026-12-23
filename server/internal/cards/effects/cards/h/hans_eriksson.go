@@ -112,17 +112,9 @@ func hansErikssonReveal(g *game.Game, item *game.StackItem) error {
 	case 1:
 		return hansErikssonPut(g, item, revealed[0], targets[0])
 	}
-	options := make([]game.ChoiceOption, len(targets))
-	for i, id := range targets {
-		options[i] = game.ChoiceOption{Label: "Attack " + effects.AttackTargetName(g, id)}
-	}
-	return effects.PickOption{
-		Question: "Hans Eriksson — what does it attack?",
-		Options:  options,
-		ThenKey:  hansErikssonAttacks,
-		WithItem: true,
-		Carry:    append([]uuid.UUID{revealed[0]}, targets...),
-	}.Apply(ctx)
+	pick := effects.AttackPick(ctx, "Hans Eriksson — what does it attack?", revealed[0], targets, hansErikssonAttacks)
+	pick.WithItem = true
+	return pick.Apply(ctx)
 }
 
 var hansErikssonAttacks = effects.OptionPickThen("option-pick/hans-eriksson-attacks", func(ctx *effects.Context, r game.OptionPicked) error {
@@ -130,11 +122,7 @@ var hansErikssonAttacks = effects.OptionPickThen("option-pick/hans-eriksson-atta
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return hansErikssonPut(ctx.Game, ctx.Item, card, targets[index])
+	return hansErikssonPut(ctx.Game, ctx.Item, card, effects.AttackPicked(r, targets))
 })
 
 // hansErikssonPut puts the revealed creature card onto the battlefield tapped

@@ -195,6 +195,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	case choiceEntryReadAhead:
 		return readAheadValue(cp.OptionIndex)
 	case choiceEntryAttackTarget:
+		if v, why, ok := p.entryAttackValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		return st.entryAttackTargetValue(ch, cp.OptionIndex)
 	case choiceEntryCounterKind:
 		return entryCounterKindValue(ch, cp.OptionIndex)
@@ -237,6 +240,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		// ADR 0203: a venture's room choice (venture.go).
 		if v, why, ok := st.ventureRoomValue(ch, cp.OptionIndex); ok {
+			return v, why
+		}
+		// #7552: "what does it attack?" (entry_attack.go).
+		if v, why, ok := p.entryAttackValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
 		// #3615: "choose a player / an opponent" (choose_player.go).

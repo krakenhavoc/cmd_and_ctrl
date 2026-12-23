@@ -29,21 +29,7 @@ func FinB11PutAttackingThen(ctx *Context, card uuid.UUID, from game.ZoneKind, na
 	if len(refs) == 1 {
 		return FinB11PutAttacking(ctx.Game, me, card, from, refs[0].ID, ctx.Tail(then))
 	}
-	options := make([]game.ChoiceOption, len(refs))
-	carry := []uuid.UUID{card}
-	for i, r := range refs {
-		options[i] = game.ChoiceOption{Label: "Attack " + AttackTargetName(ctx.Game, r.ID)}
-		if r.Kind != game.AttackTargetPlayer {
-			options[i].Cards = []uuid.UUID{r.ID}
-		}
-		carry = append(carry, r.ID)
-	}
-	return PickOption{
-		Question: name + " — what does it attack?",
-		Options:  options,
-		ThenKey:  answer,
-		Carry:    carry,
-	}.Apply(ctx)
+	return AttackPick(ctx, name+" — what does it attack?", card, AttackTargetIDs(refs), answer).Apply(ctx)
 }
 
 // finB11PutAttacking puts the card, if it is still in `from`, onto the
@@ -64,11 +50,7 @@ func FinB11PickedAttack(r game.OptionPicked) (card, target uuid.UUID, err error)
 		return uuid.Nil, uuid.Nil, fmt.Errorf("%w: no attack target to pick", game.ErrInvalidParam)
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return card, targets[index], nil
+	return card, AttackPicked(r, targets), nil
 }
 
 // finB12OwnedCreatureCardsHaveFlash is Teferi, Mage of Zhalfir's "creature

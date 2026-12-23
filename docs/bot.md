@@ -457,6 +457,21 @@ can't lose for life, and on a tie keeps it with the attack it already
 made (the first option). Planeswalkers and battles are offered but never
 preferred. See `entryAttackTargetValue` in `aiseat/heuristic/choices.go`.
 
+With `Config.PriceEntryAttacks` (#7552, `entry_attack.go`) that question is
+priced as the attack it is, and so is the same question asked as an
+`option_pick` with `control_purpose: "attack"` (Arthur, Marigold Knight,
+Winota, Joiner of Forces and every other "put onto the battlefield attacking"
+card). No rule read that one, so every answer scored 0 and the first listed
+opponent was attacked: 3 of 3 in data53, once into an untapped 13/13 and 9/8
+with another seat open. Each prompt now names its defenders and shows its
+chooser the attacker as `subject`. A seat is worth `attackValueOf` with its
+best block, a kill the attackers already sent do not make alone, the crown and
+the creature's hit triggers, plus up to `FocusBonus` for how close it is to
+dying; a seat already dying to those attackers scores last. A planeswalker is
+worth `walkerAttackValue`. With no attacker on the wire (a token not yet made)
+the least life decides, as before. Off with
+`heuristic-without:PriceEntryAttacks`.
+
 **Sending a commander home (`commander_return`, [ADR 0115](decisions/0115-commanders-die.md),
 CR 903.9a).** When the bot's commander has been put into a graveyard or
 exile, the state-based action asks its owner whether it goes to the

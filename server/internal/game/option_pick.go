@@ -379,7 +379,8 @@ type OptionPickPrompt struct {
 
 	// Purpose is what the choice does to the player it names, for a
 	// "choose a player / an opponent" (ChoosePlayerPrompt.Purpose):
-	// ControlForHarm or ControlForBenefit, the card's own reading, as
+	// ControlForHarm or ControlForBenefit, the card's own reading (or
+	// ControlForAttack, for "what does it attack?"), as
 	// ADR 0102 gives one for the entry_controller prompt. Projected as
 	// `control_purpose`. Empty when the card gave none, and on every
 	// other option pick.

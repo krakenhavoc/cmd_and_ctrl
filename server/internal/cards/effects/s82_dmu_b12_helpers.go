@@ -48,21 +48,7 @@ func PhoenixChickReturn(ctx *Context, card uuid.UUID) error {
 	if len(refs) == 1 {
 		return phoenixChickPut(ctx.Game, me, card, refs[0].ID)
 	}
-	options := make([]game.ChoiceOption, len(refs))
-	carry := []uuid.UUID{card}
-	for i, r := range refs {
-		options[i] = game.ChoiceOption{Label: "Attack " + AttackTargetName(ctx.Game, r.ID)}
-		if r.Kind != game.AttackTargetPlayer {
-			options[i].Cards = []uuid.UUID{r.ID}
-		}
-		carry = append(carry, r.ID)
-	}
-	return PickOption{
-		Question: "Phoenix Chick — what does it attack?",
-		Options:  options,
-		ThenKey:  phoenixChickAttackPicked,
-		Carry:    carry,
-	}.Apply(ctx)
+	return AttackPick(ctx, "Phoenix Chick — what does it attack?", card, AttackTargetIDs(refs), phoenixChickAttackPicked).Apply(ctx)
 }
 
 func phoenixChickPut(g *game.Game, me, card, target uuid.UUID) error {
@@ -83,9 +69,5 @@ var phoenixChickAttackPicked = OptionPickThen("option-pick/phoenix-chick-attack"
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return phoenixChickPut(ctx.Game, ctx.Controller(), card, targets[index])
+	return phoenixChickPut(ctx.Game, ctx.Controller(), card, AttackPicked(r, targets))
 })

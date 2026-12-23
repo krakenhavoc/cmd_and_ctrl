@@ -72,21 +72,7 @@ var doorsOfDurinReveal = effects.MayYes("confirm/doors-of-durin-reveal", func(ct
 	if len(refs) == 1 {
 		return doorsOfDurinPut(ctx, card, refs[0].ID)
 	}
-	options := make([]game.ChoiceOption, len(refs))
-	carry := []uuid.UUID{card}
-	for i, r := range refs {
-		options[i] = game.ChoiceOption{Label: "Attack " + effects.AttackTargetName(g, r.ID)}
-		if r.Kind != game.AttackTargetPlayer {
-			options[i].Cards = []uuid.UUID{r.ID}
-		}
-		carry = append(carry, r.ID)
-	}
-	return effects.PickOption{
-		Question: "Doors of Durin — what does it attack?",
-		Options:  options,
-		ThenKey:  doorsOfDurinAttacks,
-		Carry:    carry,
-	}.Apply(ctx)
+	return effects.AttackPick(ctx, "Doors of Durin — what does it attack?", card, effects.AttackTargetIDs(refs), doorsOfDurinAttacks).Apply(ctx)
 })
 
 var doorsOfDurinAttacks = effects.OptionPickThen("option-pick/doors-of-durin-attacks", func(ctx *effects.Context, r game.OptionPicked) error {
@@ -94,11 +80,7 @@ var doorsOfDurinAttacks = effects.OptionPickThen("option-pick/doors-of-durin-att
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return doorsOfDurinPut(ctx, card, targets[index])
+	return doorsOfDurinPut(ctx, card, effects.AttackPicked(r, targets))
 })
 
 // doorsOfDurinPut puts the revealed creature card onto the battlefield tapped

@@ -94,6 +94,11 @@ const (
 	// whether to pay the tribute (tribute.go). The control does not
 	// change, and the effect is not in CR 616.1b's tier.
 	ControlForTribute ControlPurpose = "tribute"
+	// ControlForAttack — "what does it attack?" for a creature put onto
+	// the battlefield attacking (CR 508.4, #7552): the option chosen, a
+	// player, a planeswalker or a battle, is what the prompt's subject
+	// attacks. Only an option pick carries it (effects.AttackPick).
+	ControlForAttack ControlPurpose = "attack"
 )
 
 // EntryControllerChoice is the declaration on ReplacementEffect: "this
