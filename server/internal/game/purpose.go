@@ -1945,6 +1945,15 @@ func picksOnlyTheStack(ts *TargetSpec) bool {
 	return ts.ClauseCount() > 0
 }
 
+// declaredPurpose is the definition's own Purpose, zero when it declares
+// none.
+func (d *CardDef) declaredPurpose() Purpose {
+	if d.Purpose == nil {
+		return Purpose{}
+	}
+	return *d.Purpose
+}
+
 // CardPurposeOfPtr is CardPurposeOf without the receiver copy (#2113).
 func CardPurposeOfPtr(c *Card) Purpose {
 	d := catalogDef(catalogKeyOf(c))
@@ -1955,13 +1964,13 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		// look at it is sent (redactCardForViewer clears Purpose
 		// otherwise). Nothing else of the card's purpose crosses.
 		if c.faceDownPermanent() {
-			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil && fd.Purpose.FaceUp != nil {
+			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil && fd.declaredPurpose().FaceUp != nil {
 				return Purpose{FaceUp: fd.Purpose.FaceUp}
 			}
 		}
 		return Purpose{}
 	}
-	p := d.Purpose
+	p := d.declaredPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
 	var counters EntryCounterAmounts

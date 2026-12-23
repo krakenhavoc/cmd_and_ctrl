@@ -247,7 +247,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		ReturnedAura:                      spec.ReturnedAura,
 		AttachOnlyTo:                      spec.AttachOnlyTo,
 		Modes:                             spec.Modes,
-		Purpose:                           spec.Purpose,
+		Purpose:                           declaredPurpose(spec),
 		Replacements:                      spec.Replacements,
 		EntersWithCountersFromCast:        spec.EntersWithCountersFromCast,
 		PrintedKeywords:                   spec.PrintedKeywords,
@@ -713,4 +713,14 @@ func manaForageBranches(forage bool) []game.AbilityCostBranch {
 		return nil
 	}
 	return game.ForageAbilityBranches()
+}
+
+// declaredPurpose is a Spec's Purpose as its CardDef holds it: a pointer,
+// nil for a card that declares none (#7516).
+func declaredPurpose(spec Spec) *game.Purpose {
+	if spec.Purpose == (game.Purpose{}) {
+		return nil
+	}
+	p := spec.Purpose
+	return &p
 }
