@@ -375,7 +375,6 @@ judged-3b297f70-794-s2 judged (cast): With no creatures of its own, the bot cast
 judged-40c65b80-1701-s1 judged (activate): The bot spent five mana activating Forger's Foundry with no cards exiled under it, so the activation did nothing. [#3615]
 judged-4767c18b-2652-s3 judged (activate): With seven lands in hand, Exploration for an extra drop and a full landfall board (Avenger of Zendikar's 13 Plants, Mossborn Hydra, Moraug's extra combats, Bristly Bill, Earthbender Ascension), the bot passed its precombat main without playing a land and skipped combat. [#7367]
 judged-6eddd497-3018-s0 judged (target): The bot tapped no Myr for Myr Battlesphere's attack trigger. [#7365]
-judged-8ed14473-2798-s2 judged (activate): The bot re-equipped Skullclamp to Wurmcoil Engine, which already held it, then repeated that no-op about 20 times and burned its mana. [#7364]
 judged-a747fe19-2654-s1 judged (target): On Kynaios and Tiro's end-step trigger the bot put no land onto the battlefield and took the draw, though it held 14 cards (Thought Vessel, so no discard pressure) including six lands. [#6764]
 judged-bc998c43-1873-s3 judged (activate): Passed with {R} open instead of unearthing Molten Gatekeeper, whose entry sets off Purphoros and Impact Tremors for 3. [#7150]
 judged-bfd727c2-2471-s3 judged (activate): At 11 life against heuristic2's lethal board (12 Soldiers, Storm-Kiln Artist 16/2, Niv-Mizzet and more), the bot used Garruk's +1 for one 3/3 Beast that cannot stop the swarm. [#3615]

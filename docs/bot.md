@@ -735,6 +735,16 @@ top of `PriceClampDraws` and `ClampKillsFirst`:
 `heuristic-clampdeathsfree` and `heuristic-impulsenomana` seat today's
 heuristic without one.
 
+**A token the clamp kills costs a one-mana card at most** (#7364
+`ClampCapsTokens`, `clamp_loss.go`). `ClampReplacementLoss` caps a card, but
+a token has no card to cast again, so its whole body was charged, and flying
+made a 1/1 Thopter 2.95 against the clamp's two cards at 2.40. The bot left
+six Thopters unclamped and re-equipped the clamp onto Wurmcoil Engine, its
+own host, about 20 times (judged35, `judged-8ed14473-2798-s2`). A token is
+now charged no more than a one-mana creature card: `Weights.Hand` plus one
+`PermanentPerMana` (1.70). `BaselineConfig()` turns it off;
+`heuristic-clamptokenbody` seats today's heuristic without it.
+
 **A pick is priced by where the card goes** (#7147, `library_pick.go`).
 Four picks used `cardValue`, a card's worth as a board piece:
 

@@ -83,6 +83,8 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 	body := st.w.CombatValue(&whole)
 	if !c.IsToken {
 		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(manaValue(c.ManaCost, 0)))
+	} else if p.cfg.ClampCapsTokens {
+		body = min(body, tokenReplacementCap(st))
 	}
 	whole.AbilityRows = nil
 	for _, r := range c.AbilityRows {
@@ -99,6 +101,18 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 		v += st.w.ManaSource
 	}
 	return v
+}
+
+// tokenReplacementCap is Config.ClampCapsTokens (#7364): the most an X/1
+// token a clamp kills costs. A token has no card to cast again, so
+// replacementLoss charged its whole body, and keywords make a small body
+// dear: a 1/1 flying Thopter was 2.95, more than Skullclamp's two cards at
+// 2.40, so the bot moved the clamp between creatures it does not kill
+// while six Thopters stood by (judged35, mono-blue-artifacts at 73 life).
+// No token is worth more to the clamp than a one-mana creature card is: a
+// card and one mana's permanent.
+func tokenReplacementCap(st *state) float64 {
+	return st.w.Hand + st.w.PermanentPerMana
 }
 
 // clampManaSources is how many mana sources still make a mana creature

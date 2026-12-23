@@ -4549,6 +4549,13 @@ type Config struct {
 	// counters it gains. Off (the baseline and the arena's
 	// `heuristic-counterbulletflat`) such a pick is priced as any pick.
 	CounterBulletIsGift bool
+	// ClampCapsTokens charges a token a clamp kills at most what a one-mana
+	// creature card costs to have again (Weights.Hand plus one
+	// PermanentPerMana), as ClampReplacementLoss caps a card (clamp_loss.go,
+	// #7364). Off (the baseline and the arena's `heuristic-clamptokenbody`)
+	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
+	// Skullclamp's two cards at 2.40.
+	ClampCapsTokens bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5693,6 +5700,8 @@ func DefaultConfig() Config {
 		HoldNinjasPastBlockers: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
+		// #7364: a token a clamp kills costs at most a one-mana card.
+		ClampCapsTokens: true,
 	}
 }
 
@@ -6368,6 +6377,7 @@ func BaselineConfig() Config {
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
 	c.CounterBulletIsGift = false
+	c.ClampCapsTokens = false
 	return c
 }
 

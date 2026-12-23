@@ -34,7 +34,8 @@ func TestClampIgnoresAKeywordThatEndsThisTurn(t *testing.T) {
 	if v := valueOf(t, heuristic.New(), lasting, 1, passMove(0), kill); v >= on {
 		t.Errorf("a keyword that stays is charged: %.2f, not under %.2f", v, on)
 	}
-	off := withConfig(func(c *heuristic.Config) { c.ClampDropsTemporary = false })
+	// ClampCapsTokens (#7364) takes this token on its own, so it is off too.
+	off := withConfig(func(c *heuristic.Config) { c.ClampDropsTemporary, c.ClampCapsTokens = false, false })
 	if got := chose(t, in, decide(t, off, in)); got != passMove(0).Label {
 		t.Errorf("with the switch off the bot chose %q, want the old pass", got)
 	}

@@ -2984,6 +2984,13 @@ const VariantCounterBulletFlat = "counterbulletflat"
 // CounterBulletFlatContestant is an arena name only.
 const CounterBulletFlatContestant = string(tiers.Heuristic) + "-" + VariantCounterBulletFlat
 
+// VariantClampTokenBody charges a token Skullclamp kills its whole body, as
+// before #7364's Config.ClampCapsTokens, seated as `heuristic-clamptokenbody`.
+const VariantClampTokenBody = "clamptokenbody"
+
+// ClampTokenBodyContestant is an arena name only.
+const ClampTokenBodyContestant = string(tiers.Heuristic) + "-" + VariantClampTokenBody
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4972,6 +4979,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
 	case CounterBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
+	case ClampTokenBodyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTokenBody}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5920,7 +5929,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantNoShroudWindow, VariantEquipLeavesFresh:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantClampTokenBody, VariantNoShroudWindow, VariantEquipLeavesFresh:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8346,6 +8355,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCounterBulletFlat:
 		h := heuristic.DefaultConfig()
 		h.CounterBulletIsGift = false
+		opt.Heuristic = &h
+	case VariantClampTokenBody:
+		h := heuristic.DefaultConfig()
+		h.ClampCapsTokens = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()
