@@ -6155,6 +6155,11 @@ type Policy struct {
 	cfg Config
 
 	mu sync.Mutex
+	// manaView is the last view withComputedMana rewrote, so the hooks
+	// of one window share one copy of the board (computed_mana.go,
+	// #7383). It has its own lock: newState is not always called under
+	// mu.
+	manaView computedManaMemo
 	// agg is the aggression rotation (threat.go).
 	agg aggression
 	// hopelessTurns counts consecutive turns the position has been
@@ -6427,7 +6432,7 @@ type state struct {
 func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
-		in.View = withComputedMana(in.View)
+		in.View = p.manaView.apply(in.View)
 	}
 	v := &in.View
 	st := &state{

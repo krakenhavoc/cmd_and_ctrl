@@ -1,9 +1,12 @@
 package heuristic
 
 import (
+	"bytes"
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -356,7 +359,23 @@ type SeatEval struct {
 
 // isType reports whether a card's effective type line names t.
 func isType(c *protocol.CardView, t string) bool {
-	return strings.Contains(strings.ToLower(c.TypeLine), t)
+	return lowerContains(c.TypeLine, t)
+}
+
+// lowerContains is strings.Contains(strings.ToLower(s), t), lowering s
+// into a buffer on the stack instead of a new string (#7383: isCreature
+// and isLand lowered every card's type line of every state, 0.45 GB of
+// one big-board game). It maps rune by rune with unicode.ToLower, as
+// strings.ToLower does (strings.Map), and an invalid byte becomes
+// U+FFFD as it does there, so the answer is the same for any s and t.
+// A type line longer than the buffer still works; it only allocates.
+func lowerContains(s, t string) bool {
+	var buf [256]byte
+	b := buf[:0]
+	for _, r := range s {
+		b = utf8.AppendRune(b, unicode.ToLower(r))
+	}
+	return bytes.Contains(b, []byte(t))
 }
 
 func isCreature(c *protocol.CardView) bool { return isType(c, "creature") }

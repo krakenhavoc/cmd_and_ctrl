@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"slices"
+	"sync"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -40,6 +41,47 @@ func withComputedMana(v protocol.GameView) protocol.GameView {
 		v.PendingChoices = choices
 	}
 	return v
+}
+
+// computedManaMemo is withComputedMana for the hooks of one window
+// (#7383). The runner hands the same view to every hook it asks in a
+// window (the decision, ShouldConcede, TargetOrder, DiscardPrice,
+// CostFuelPrice, ManaKeep, XOffer, Rank, ...), and each builds its own
+// state; on a board with a computed row (Cradle, Coffers, Tron) each
+// copied the whole battlefield again. A view is read-only once built, so
+// the same battlefield and pending-choice slices give the same answer:
+// the memo keeps the last view's inputs (which keeps their arrays alive,
+// so their addresses cannot be reused) and hands back its copy.
+type computedManaMemo struct {
+	mu                  sync.Mutex
+	ok                  bool
+	inCards, outCards   []protocol.CardView
+	inChoice, outChoice []protocol.PendingChoiceView
+}
+
+// apply is withComputedMana(v), copying the board only when v's
+// battlefield or pending choices are not the ones the last call saw.
+func (m *computedManaMemo) apply(v protocol.GameView) protocol.GameView {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.ok && sameSlice(m.inCards, v.Battlefield.Cards) && sameSlice(m.inChoice, v.PendingChoices) {
+		v.Battlefield.Cards, v.PendingChoices = m.outCards, m.outChoice
+		return v
+	}
+	out := withComputedMana(v)
+	m.ok = true
+	m.inCards, m.inChoice = v.Battlefield.Cards, v.PendingChoices
+	m.outCards, m.outChoice = out.Battlefield.Cards, out.PendingChoices
+	return out
+}
+
+// sameSlice reports whether a and b are the same slice: one array, the
+// same start and the same length.
+func sameSlice[T any](a, b []T) bool {
+	if len(a) != len(b) || cap(a) != cap(b) {
+		return false
+	}
+	return len(a) == 0 || &a[0] == &b[0]
 }
 
 // cardsWithComputedMana is cards with produces_now read as produced, and
