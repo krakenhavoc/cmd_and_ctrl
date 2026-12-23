@@ -14403,3 +14403,97 @@ wins at turn 10; seating B never meets the window. The games cannot tell
 the switch from noise (three deals each way). It is kept because the
 pass it removes is a clearly wrong decision. Suite: 1406 of 1646 against
 develop's 1403 of 1643 (pin 571), no new miss.
+
+## Judged positions, judged40 (#3615, S75)
+
+judged29's method on develop `3ded33523` (roll-up 45), pointed at cube
+decks and combat. 128 all-heuristic four-seat games on 16 new lineups
+drawn with Python's `random.Random(7400500)`: 12 of four of tapaudit11's
+40-card `ta11c-*` cube decks and 4 of two cube decks and two curated ones.
+Table *t* (1–16) played 8 games at seeds 7400500 + 30·*t* + *g*, *g* = 0–7
+(`--rotate --lockstep --block-grace 0`, turn budget 60, escalated
+decision logs, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened). The cube decks were built into
+the measuring binary only, under the Commander format as in data33–43.
+No earlier round used these seeds. 0 stalls, 0 draws.
+
+The sample is judged29's, with the quota moved onto combat: windows with
+two or more distinct non-mana moves and no two moves sharing a label, ×4
+for a seat that lost, ×3 for rounds 4–10, ×1.5 for three or more non-mana
+moves, at most one window per game and kind, and a quota per table of 4
+attack, 4 block, 2 target, 1 cast, 1 activate and 1 choice (each table
+sampled with `random.Random(7400522 + t)`). That is 208 windows, 187 from
+seats that lost. Eight blind passes judged the sheets (board with P/T,
+counters and who attacks or blocks what, oracle text in view, the seat's
+hand, the stack, commander damage, the last 30 log lines, the moves
+without mana taps), two tables each. A second review re-derived the 4
+clear windows the bot got wrong, with its move and reason shown: 3 kept, 1
+arguable (Prosperous Innkeeper added to a swing at a seat with two 1-power
+blockers, a trade the blind pass called a loss). `suite run` reproduced
+the in-game pick on all 208 windows.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees | judged37 | judged36 | judged33 |
+|---|---:|---|---:|---|---:|---:|---:|
+| attack | 64 (49, 2) | 14 of 15 (93%, 70–99) | 1 (1.6%) | 13 (87%) | 0% | 10% | 0% |
+| block | 64 (36, 8) | 27 of 28 (96%, 82–99) | 1 (1.6%) | 27 (96%) | 8% | 0% | 8% |
+| target | 32 (20, 1) | 11 of 12 (92%, 65–99) | 1 (3.1%) | 10 (83%) | 10% | 4% | 13% |
+| cast | 16 (7, 1) | 9 of 9 (100%, 70–100) | 0 (0.0%) | 9 (100%) | 5% | 8% | 2% |
+| activate | 16 (10, 7) | 6 of 6 (100%, 61–100) | 0 (0.0%) | 6 (100%) | 3% | 5% | 8% |
+| choice | 16 (7, 3) | 9 of 9 (100%, 70–100) | 0 (0.0%) | 8 (89%) | 10% | 10% | 15% |
+| **all** | **208 (129, 22)** | **76 of 79 (96%, 89–99)** | **3 (1.4%, 0–4)** | **73 (92%)** | 5.8% (4–9) | 5.5% (3–8) | 7.6% (5–11) |
+
+The arguable count holds the 128 windows the blind passes called arguable
+and the one clear window the review set aside. At 62% it is higher than in
+any earlier round (judged37 169 of 330, judged36 114, judged33 142):
+most windows are now attacks and blocks, and the judges called most
+combat windows close. So the overall
+rate, 1.4% (0–4), is below judged33–37's 4.5–7.6% with intervals that
+barely overlap, but it is not a like-for-like number. Counted over the
+clear windows alone it is 3 of 79, 3.8% (1–11), against judged37's 19 of
+143 (13%), judged36's 18 of 188 (10%) and judged33's 25 of 188 (13%). Attacks and blocks, the focus of this round, miss 2 of 128.
+The pin misses 6 of the clear windows, 3 of the misses among them, so
+today's lead is 3 windows.
+
+One miss class is new: #7413 (a committed race or attrition plan keeps
+every attacker outside its swing home, two windows, the first fixed
+below). The other two misses are windows on #7099 (Arcbound Javelineer
+tapped with no counter left to deal X = 0 damage, fixed on
+`feat/bot-r11-judged40-2`) and #7141 (a block that adds Frenzied Devils
+to Deathbloom Ritualist's block on Dralnu, Lich Lord, whose damage is
+a sacrifice of that many permanents). Ten more windows the bot played
+differently from the judge were arguable; three of them are the same
+#7413 shape (a free attack at a low seat skipped: Firewing Phoenix with
+no flier across, Ludevic at a seat on 5 with no creatures).
+
+| window | kind | seed, table, round (deck) | cause (reviewer) | issue |
+|---|---|---|---|---|
+| `judged-3062907e-1217-s3` | attack | 7400680 + g, T6, round 7 (seat 3) | An attrition plan sent Gisa and Glamer Spinners; Phoenix of Ash, decayed and unable to block, stayed home with no untapped flier across the table. Blind pass: arguable; the review called it clear and the suite holds it as a miss. | #7413 |
+| `judged-ed97f330-1181-s2` | attack | 7400860 + g, T12, round 6 (seat 2) | A race plan made only of a goaded Bird at a seat on 3 kept Rendmaw (5/5 menace) and Bolg (5/5) home against three blockers that cannot stop all of them, crack-back 6 against 33. | #7413 |
+| `judged-24e92ca6-1324-s0` | target | 7400680 + g, T6, round 7 (seat 0) | Arcbound Javelineer, its modular counter gone, tapped to deal X = 0 damage to Bola Slinger attacking another seat (+2.50). | #7099 |
+| `judged-fe0de35c-1867-s3` | block | 7400770 + g, T9, round 12 (seat 3) | Done blocking with Frenzied Devils free, where adding it to the block on Dralnu, Lich Lord (damage to Dralnu is a sacrifice of that many permanents) takes six of the attacker's permanents, not three. | #7141 |
+
+**In the suite.** 13 more `judged` positions, tagged by kind with a third
+tag `miss`, `pin-miss` or `agree`: the 4 misses above (`judged-3062907e-1217-s3`
+included, on the review's call), with the bot's move as a reject (each has a
+`known-misses.txt` line naming its issue until a fix removes it), the 3
+clear windows only the pin misses, and one agreement per kind. The whole
+suite is 2118 positions: on develop `3ded33523` plus the positions,
+today's heuristic passes 1777 and the pin 669.
+
+### A race still sends a free attacker that is no reserve (#7413)
+
+`Config.RaceSendsFreeExtras` (`race_free_extra.go`): once a committed race
+or attrition plan has declared its swing, an attacker that can't block or
+has vigilance, and that no creature at the defending seat can block,
+attacks too (see
+[bot.md](bot.md#a-race-still-sends-a-free-attacker-that-is-no-reserve-7413-s75)).
+
+| run | games | result |
+|---|---:|---|
+| head to head against `heuristic-racekeepsextras`: judged40's table 6 (ta11c-10-wub, ta11c-08-wr, ta11c-05-wb, ta11c-06-ur, the Gisa and Phoenix of Ash table) and a white cube table (ta11c-15-wbg, ta11c-00-wu, ta11c-14-wug, ta11c-13-wrg), both seatings, seeds 7402000–7402015 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; deal pairs 0 / 0 / 32 split |
+| against the pin, `boteval strength --tables precon --seeds 4`, seeds 7402200–7402203, with both judged40 switches (judged40-2's build) | 48 | 26 / 48, 54.2% (40.3–67.4), Elo +29; pairs 5 / 3 / 16. Develop `3ded33523` on the same deals: identical game for game |
+
+`judged-3062907e-1217-s3` passes and leaves `known-misses.txt`
+(1778 / 2118); no other position changes. `TestRaceSendsAFreeAttackerThatCantBlock`
+fails with the switch off; `TestRaceStillKeepsABlockableExtraHome` is the
+guard (#7413's second window stays open).
