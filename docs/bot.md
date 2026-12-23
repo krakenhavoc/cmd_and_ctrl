@@ -7931,7 +7931,7 @@ already out. With `Config.SacrificeKills` (on, `sac_kill.go`):
 An opponent's possible response is not weighed. `BaselineConfig()` turns it
 off; `heuristic-nosacrificekills` seats today's heuristic without it. The
 measurement is in
-[its measurement](bot-measurements/6610-a-drain-kill-in-any-window.md).
+[bot-measurements](bot-measurements/6610-a-drain-kill-in-any-window.md).
 
 ### Every creature's death, and a counter doubling (#6595, S75)
 
