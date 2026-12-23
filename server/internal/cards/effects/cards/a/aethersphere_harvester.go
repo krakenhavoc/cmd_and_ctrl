@@ -31,8 +31,10 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "Pay {E}: This Vehicle gains lifelink until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Label: "Pay {E}: This Vehicle gains lifelink until end of turn.",
+				// #7395: the keyword as its Pump body, so smart auto-pass
+				// reads it as a grant to this Vehicle alone.
+				Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Pump: &game.Pump{Keywords: []string{"lifelink"}}},
 				Cost:    effects.PayEnergy(1),
 				Effect:  effects.ThisGainsKeywordUntilEndOfTurn("lifelink", "Aethersphere Harvester — lifelink until end of turn"),
 			},
