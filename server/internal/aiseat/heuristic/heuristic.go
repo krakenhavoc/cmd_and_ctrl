@@ -3090,6 +3090,12 @@ type Config struct {
 	// and dies (copy_pick.go, #7286). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-copyzerobody`.
 	CopyPickSeesToughness bool
+	// CastNeedsLandTypes declines a cast whose purpose declares
+	// `needs_land_types` while the bot controls no land with one of them,
+	// since the spell then does nothing (cast_land_types.go, #7442). Off
+	// (the baseline and the arena's `heuristic-landlesscasts`) March from
+	// Velis Vel was cast with two Islands and a Forest.
+	CastNeedsLandTypes bool
 	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
 	// move crack a Treasure when the move is a cast that makes at least
 	// that much mana every turn after: a mana rock (Arcane Signet,
@@ -5541,6 +5547,8 @@ func DefaultConfig() Config {
 		ShieldsMakeBlockers: true,
 		// #7286: a copy that enters as a 0/0 adds nothing.
 		CopyPickSeesToughness: true,
+		// #7442: March from Velis Vel needs a land with a nonbasic type.
+		CastNeedsLandTypes: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -6732,6 +6740,7 @@ func BaselineConfig() Config {
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false
+	c.CastNeedsLandTypes = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

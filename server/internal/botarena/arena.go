@@ -882,6 +882,14 @@ const VariantCopyZeroBody = "copyzerobody"
 // CopyZeroBodyContestant is an arena name only.
 const CopyZeroBodyContestant = string(tiers.Heuristic) + "-" + VariantCopyZeroBody
 
+// VariantLandlessCasts casts a spell that needs a land of a type the bot
+// controls none of (March from Velis Vel), as before #7442's
+// Config.CastNeedsLandTypes, seated as `heuristic-landlesscasts`.
+const VariantLandlessCasts = "landlesscasts"
+
+// LandlessCastsContestant is an arena name only.
+const LandlessCastsContestant = string(tiers.Heuristic) + "-" + VariantLandlessCasts
+
 // VariantTreasureKeptFromRamp keeps a leftover cast that cracks a
 // Treasure out of the leftover window even when the cast is itself a
 // mana rock or a land-ramp spell, as before #7360's
@@ -4930,6 +4938,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBounceLethal}, nil
 	case CopyZeroBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyZeroBody}, nil
+	case LandlessCastsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandlessCasts}, nil
 	case TreasureKeptFromRampContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTreasureKeptFromRamp}, nil
 	case NoEnteredCountersContestant:
@@ -6017,6 +6027,8 @@ func knownVariant(v string) bool {
 	case VariantNoCounterRelevance, VariantNoAttackerSweeps:
 		return true
 	case VariantNoDiscardSources:
+		return true
+	case VariantLandlessCasts:
 		return true
 	case VariantNoOthersOnly, VariantSwingBeforeDrain, VariantBlindSacrificeGain:
 		return true
@@ -8728,6 +8740,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCopyZeroBody:
 		h := heuristic.DefaultConfig()
 		h.CopyPickSeesToughness = false
+		opt.Heuristic = &h
+	case VariantLandlessCasts:
+		h := heuristic.DefaultConfig()
+		h.CastNeedsLandTypes = false
 		opt.Heuristic = &h
 	case VariantTreasureKeptFromRamp:
 		h := heuristic.DefaultConfig()

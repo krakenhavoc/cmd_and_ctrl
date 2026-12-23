@@ -71,6 +71,8 @@ import (
 //     DeathPayoffOthersOnly without it (#6918);
 //   - SizeCounts off the card or naming neither lands nor artifacts, and
 //     TargetsSpell at all, which is derived (#6699);
+//   - NeedsLandTypes off the card, or naming a word that is no land type
+//     (#7442);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
@@ -271,6 +273,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
+	}
+	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
+		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
+	}
+	for _, t := range strings.Fields(p.NeedsLandTypes) {
+		if !game.IsLandType(t) {
+			fail(fmt.Sprintf("names %q in NeedsLandTypes, which is no land type (CR 205.3i, #7442)", t))
+		}
 	}
 	if p.TargetsSpell {
 		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")

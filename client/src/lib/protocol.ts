@@ -5338,6 +5338,9 @@ export interface PurposeView {
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact";
+  // #7442: the spell does nothing unless its controller controls a land
+  // with one of these land types, space separated (Corrupt "Swamp").
+  needs_land_types?: string;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered

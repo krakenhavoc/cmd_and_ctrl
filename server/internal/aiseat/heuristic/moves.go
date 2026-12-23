@@ -1253,6 +1253,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if tapsNoneForDamage(card, cp) {
 		return tapsNoneDeclined, "cast declined: taps no creature, so it deals no damage"
 	}
+	// #7442: a spell that counts lands of a type the bot has none of
+	// (cast_land_types.go).
+	if p.castLacksLandType(st, card) {
+		return tapsNoneDeclined, "cast declined: we control no land of a type it needs"
+	}
 	// ADR 0135 §3: an awaken cast's last target is its own land, which
 	// awakenValue prices as the body it becomes; it is not a pump on a
 	// permanent of the bot's (OwnPermanentTarget), and it does not make

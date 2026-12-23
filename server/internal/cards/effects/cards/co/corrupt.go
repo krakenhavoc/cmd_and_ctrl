@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "a88a1c53-7de3-423a-a95a-24ed5666ab96",
 		Name:         "Corrupt",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, NeedsLandTypes: "Swamp"},
 		Targets:      effects.TargetAny(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			ts := ctx.LegalTargets()

@@ -5405,6 +5405,15 @@ cast card. Before it, in #3615's judged27, Pongify was cast at Hulking
 Raptor (ward {2}) with one mana left after the {U}.
 `heuristic-castignoresward` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.CastNeedsLandTypes` (`cast_land_types.go`, #7442), a cast
+whose purpose declares `needs_land_types` is declined below passing while
+the bot controls no land with one of those types, read off each land's type
+line. March from Velis Vel declares every nonbasic land type, and a spell
+that only counts one type of its caster's lands declares that type (Corrupt
+"Swamp", Gates Ablaze "Gate"). Before it, March was cast with two Islands
+and a Forest, and no type it could name animated a land.
+`heuristic-landlesscasts` turns it off; `BaselineConfig` leaves it off.
+
 Three more readings close #7274's other judged27 windows, each its own
 switch. With `Config.FightRowsHarmOwn` (`own_fight_row.go`), an activated
 fight row that declares nothing ("Target creature you control fights
