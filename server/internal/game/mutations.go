@@ -791,6 +791,7 @@ func (e *InsufficientManaError) Unwrap() error { return ErrInsufficientMana }
 // is unchanged — the caster retains priority. SBA loop and pending-
 // trigger drain are sub-PR 7 / 6 territory.
 func (g *Game) CastSpell(playerID, cardID uuid.UUID, params CastSpellParams) error {
+	auditCastHook(g, playerID, cardID, params)
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	// #2947, CR 608.2g: a copy a resolution is offering its chooser is
