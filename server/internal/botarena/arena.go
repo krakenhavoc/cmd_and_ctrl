@@ -3909,6 +3909,15 @@ const VariantBlockSpendsAny = "blockspendsany"
 // BlockSpendsAnyContestant is an arena name only.
 const BlockSpendsAnyContestant = string(tiers.Heuristic) + "-" + VariantBlockSpendsAny
 
+// VariantBlockNoSalvage is today's heuristic charging a block its whole
+// lost blocker and counting no hit trigger it stops
+// (Config.BlockSpendsSaves and BlockStopsHits false), seated as
+// `heuristic-blocknosalvage` (#7235).
+const VariantBlockNoSalvage = "blocknosalvage"
+
+// BlockNoSalvageContestant is an arena name only.
+const BlockNoSalvageContestant = string(tiers.Heuristic) + "-" + VariantBlockNoSalvage
+
 // VariantBlockTrickAnyway is today's heuristic charging a free block the
 // trick risk and a lifelink blocker nothing for its gain
 // (Config.BlockFreeSurvivors false), seated as
@@ -4572,7 +4581,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-blockonehit` (#3615 blocks1) is one too.
 // `heuristic-blockignorespoison` and `heuristic-blockexactkills` (#7142) are too.
 // `heuristic-blockspendsany` (#7140) is one too.
-// `heuristic-blocktrickanyway` (#7235) is one too.
+// `heuristic-blocktrickanyway` and `heuristic-blocknosalvage` (#7235) are too.
 // `heuristic-blockownamps`, `heuristic-blockfreegang` and `heuristic-nosourcegrowth` (#7141) are too.
 // `heuristic-fixedlife` (#7192) is one too.
 // `heuristic-fixedreserve` (#7192) is one too.
@@ -5539,6 +5548,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockExactKills}, nil
 	case BlockSpendsAnyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockSpendsAny}, nil
+	case BlockNoSalvageContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockNoSalvage}, nil
 	case BlockTrickAnywayContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockTrickAnyway}, nil
 	case BlockOwnAmpsContestant:
@@ -6261,7 +6272,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoBlockPick, VariantNoBlockSaves, VariantNoDrawLadder, VariantNoEOTDrawRoom, VariantNoAttackBounceHold, VariantNoKillGuard, VariantRocksNoLand, VariantNoEdictEngines, VariantPumpCountersFlat, VariantNoSalvage, VariantSalvageOverAnswer:
 		return true
-	case VariantBlockTrickAnyway:
+	case VariantBlockTrickAnyway, VariantBlockNoSalvage:
 		return true
 	case VariantNoLifeGuard:
 		return true
@@ -8249,6 +8260,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockSpendsAny:
 		h := heuristic.DefaultConfig()
 		h.BlockSpendsCheapest = false
+		opt.Heuristic = &h
+	case VariantBlockNoSalvage:
+		h := heuristic.DefaultConfig()
+		h.BlockSpendsSaves, h.BlockStopsHits = false, false
 		opt.Heuristic = &h
 	case VariantBlockTrickAnyway:
 		h := heuristic.DefaultConfig()

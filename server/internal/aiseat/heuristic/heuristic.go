@@ -4534,6 +4534,17 @@ type Config struct {
 	// trick risk unless the attacker has prowess (block_free.go, #7235). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blocktrickanyway`.
 	BlockFreeSurvivors bool
+	// BlockSpendsSaves prices a lost blocker by what the bot cannot keep
+	// of it: its own free sacrifice row (Sakura-Tribe Elder), or an
+	// instant in hand that saves it in a block that kills the attacker
+	// (block_salvage.go, #7235). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blocknosalvage`.
+	BlockSpendsSaves bool
+	// BlockStopsHits counts the attacker's combat damage triggers a block
+	// stops, unless the block is a chump (block_salvage.go, #7235). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blocknosalvage`.
+	BlockStopsHits bool
 	// BlockOwnDamageBonus has a block read the bot's own damage bonuses
 	// (Purpose.DamageBonus) on its blockers' damage, and its halving
 	// (DamageBonus.HalvesTaken, Gisela) on the damage the attackers at
@@ -6045,6 +6056,8 @@ func DefaultConfig() Config {
 		BlockForCrown: true,
 		// #7235: a free block is taken.
 		BlockFreeSurvivors: true,
+		BlockSpendsSaves:   true,
+		BlockStopsHits:     true,
 		// #7141: Gisela's doubling and halving in a block.
 		BlockOwnDamageBonus: true,
 		// #7141: a gang of free deaths built up to a kill.
@@ -6353,6 +6366,8 @@ func BaselineConfig() Config {
 	c.BlockSpareKill = false
 	c.BlockSpendsCheapest = false
 	c.BlockFreeSurvivors = false
+	c.BlockSpendsSaves = false
+	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false

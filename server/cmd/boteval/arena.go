@@ -145,6 +145,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	// One line per variant, off the --seats line above: every bot change edits
 	// that one, and two of them in flight always conflict.
 	for _, v := range []string{
+		"heuristic-blocknosalvage (today's heuristic charging a block its whole lost blocker though a free sacrifice or a held instant keeps its worth, and counting no hit trigger the block stops, as before #7235)",
 		"heuristic-copyasremoval (today's heuristic pricing a pick a token copies among other players' permanents as removal)",
 		"heuristic-commanderkillcap (today's heuristic pricing a commander its combat damage kills at a removal target's cap)",
 	} {

@@ -171,6 +171,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-blockignorespoison":      {Tier: tiers.Heuristic, Variant: botarena.VariantBlockIgnoresPoison},
 		"heuristic-blockexactkills":         {Tier: tiers.Heuristic, Variant: botarena.VariantBlockExactKills},
 		"heuristic-blockspendsany":          {Tier: tiers.Heuristic, Variant: botarena.VariantBlockSpendsAny},
+		"heuristic-blocknosalvage":          {Tier: tiers.Heuristic, Variant: botarena.VariantBlockNoSalvage},
 		"heuristic-blocktrickanyway":        {Tier: tiers.Heuristic, Variant: botarena.VariantBlockTrickAnyway},
 		"heuristic-blockownamps":            {Tier: tiers.Heuristic, Variant: botarena.VariantBlockOwnAmps},
 		"heuristic-blockfreegang":           {Tier: tiers.Heuristic, Variant: botarena.VariantBlockFreeGang},
