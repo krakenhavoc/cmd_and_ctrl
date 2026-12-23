@@ -642,3 +642,20 @@ The owner's answers did not settle these. Each is decided above, and each can be
 - **The agent was not the slow part.** The table spent more time in `wait_for_decision` (15.4 min) than waiting on the agent (9.6 min).
 
 **Next time, capture the report.** Claude Code's MCP log kept only the binary's first stderr line, so the game-over line was lost. Register the binary with `--log-file`, which appends the whole log, game-over line included, to a file. [docs/mcp-seat.md](../mcp-seat.md) now says so in the Quickstart and the Recipes. Token usage still has to come from the client. A repeat game with the report will settle how much Layer A absorbs, and whether §9's estimate needs replacing rather than qualifying.
+
+## Amendment (2026-12-23, #3615): what the agent is told
+
+A review of the seat found the transport sound and the information thin. The seat's own frame carried facts a player decides on that the text never printed: commander damage and tax, opponents' command zones, who attacks whom, goad and restrictions, land drops, a stack ability's text. An agent that took a pre-built deck by id never learned what was in it. No wire rule changes here, and the agent is shown nothing a browser in its seat is not.
+
+1. **`boardtext.Options.Detail`** prints those facts, and moves the stack, combat and owed choices above the seats, so the budget's hard cut can no longer remove the thing being decided. The bot leaves it off and its prompt stays byte-identical, as §5 requires.
+2. **The compact board's budget rises from 6,000 to 7,000 bytes** (§5, call 10). At 6,000 the new lines displaced permanents on a crowded board. That costs up to about 250 more tokens a decision, only on boards large enough to fill it.
+3. **`card` takes several refs or a zone** (§3). Oracle text is still on demand (call 16), but in the first measured game the agent made 3 lookups in about 154 decisions, and at one card a call that is what the interface asks for. One batch is capped at 20 cards and 10,000 bytes.
+4. **An eleventh tool, `deck`**, lists the seat's own deck and, during a game, what it has not yet seen. The deck install response (`POST .../deck`) gains `cards`, sent only to the caller who installed it. The list is kept in the saved session so that a restart keeps it; it holds nothing secret from its owner.
+5. **`act` takes `wait_s` and `pass_until`**, and returns the next decision with the ack. It folds two calls into one. It answers nothing on the model's behalf, and a refused move returns at once.
+6. **The server instructions carry a short playing guide**, kept under 2 KB. It is general Commander advice and names no move.
+
+7. **The log since the last decision is tidied before it is cut.** A four-seat game on cmd.labxp.io (2026-12-23, this seat, 49 decisions) showed the 30 lines filling with step changes and trigger chains, so the agent never saw the spell that swept its board. Steps now shrink to one line a turn, repeating chains to one copy, and a cut takes routine entries first and casts, attacks and the seat's own life last. The seat holds entries the wire's 200-entry log has dropped. In that game the seat was also told it was eliminated with no reason: `eliminated` now carries the cause and the log up to it, once, and `wait_for_decision` then waits for the end instead of answering at once.
+
+This is seat revision 6. **Not measured:** whether any of this wins more games. That needs a set of games with and without it.
+
+**Left out on purpose:** showing the agent the heuristic bot's ranking of its moves. It would very likely help a weaker model, but it would make the agent partly our bot, and `mcpseat` may not import the bot's packages (§2). It needs an owner's decision.

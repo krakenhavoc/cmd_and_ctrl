@@ -294,6 +294,20 @@ func TestUploadDeckInstallsAPrebuiltDeck(t *testing.T) {
 	if out.CardCount != 100 {
 		t.Errorf("card_count %d, want 100", out.CardCount)
 	}
+	// #3615: the answer names what was installed, commander marked.
+	total, commanders := 0, 0
+	for _, c := range out.Cards {
+		total += c.Count
+		if c.Commander {
+			commanders++
+		}
+		if c.Name == "" || c.ScryfallID == "" {
+			t.Errorf("a listed card has no name or printing: %+v", c)
+		}
+	}
+	if total != 100 || commanders != 1 {
+		t.Errorf("cards: %d copies and %d commanders, want 100 and 1", total, commanders)
+	}
 	if out.DeckID != d.ID {
 		t.Errorf("deck_id %q, want %q", out.DeckID, d.ID)
 	}

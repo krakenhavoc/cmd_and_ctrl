@@ -27,16 +27,13 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 16px 18px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    padding: 14px 0 6px;
+    border-top: 1px solid var(--border-strong);
     min-width: 0;
   }
   .tile-label {
-    font: 600 0.72rem/1.2 var(--font-mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--fg-muted);
   }
   .tile-value {

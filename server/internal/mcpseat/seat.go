@@ -165,7 +165,13 @@ type Seat struct {
 
 	autoSince   map[string]int
 	logSeqShown uint64
-	chatSince   []string
+	// What a later frame may no longer carry (noteViewLocked).
+	logTurnShown int
+	logPending   []protocol.LogEvent
+	commanders   map[string]protocol.CardView
+	out          *protocol.LogEvent // the entry that put this seat out
+	toldOut      bool
+	chatSince    []string
 
 	cardCache map[string]*cardMeta
 	stats     stats
@@ -443,6 +449,7 @@ func (s *Seat) onSnapshot(raw json.RawMessage) {
 		s.mu.Unlock()
 		return
 	}
+	rewound := s.haveView && p.Generation != s.key.gen
 	view := p.Game
 	s.view = &view
 	s.haveView = true
@@ -458,6 +465,7 @@ func (s *Seat) onSnapshot(raw json.RawMessage) {
 			s.passMode = passNone
 		}
 	}
+	s.noteViewLocked(&view, rewound)
 	s.lastActive = view.Turn.ActiveSeat
 	over := gameOver(&view) && !s.reportedOver
 	if over {

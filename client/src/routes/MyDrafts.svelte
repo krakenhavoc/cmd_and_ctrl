@@ -113,7 +113,6 @@
   </Page>
 {:else}
   <Page
-    eyebrow="Draft"
     title={L.myDrafts}
     lede="The drafts you have finished while signed in: what you picked, what you built, and how it went. Only you can see them."
     width="wide"

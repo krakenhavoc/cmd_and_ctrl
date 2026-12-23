@@ -3662,6 +3662,44 @@ type uploadDeckResponse struct {
 	// could not be saved to the library: today only the 200-deck cap
 	// (decklibrary.ErrLibraryFull, ADR 0110 section 6).
 	LibraryNote string `json:"library_note,omitempty"`
+	// Cards is the seated commanders and mainboard, one entry per
+	// distinct card in decklist order (#3615). Whoever installed the deck
+	// sent it or picked it, so it tells them nothing new; the MCP seat
+	// reads it, since an agent that took a pre-built deck by id has no
+	// other way to learn what is in it.
+	Cards []seatedDeckCard `json:"cards,omitempty"`
+}
+
+// seatedDeckCard is one distinct card of an installed deck.
+type seatedDeckCard struct {
+	Name       string `json:"name"`
+	Count      int    `json:"count"`
+	ScryfallID string `json:"scryfall_id"`
+	TypeLine   string `json:"type_line,omitempty"`
+	ManaCost   string `json:"mana_cost,omitempty"`
+	Commander  bool   `json:"commander,omitempty"`
+}
+
+// seatedDeckCards folds a deck's cards by name, commanders apart.
+func seatedDeckCards(cards []game.Card) []seatedDeckCard {
+	type key struct {
+		name      string
+		commander bool
+	}
+	at := map[key]int{}
+	var out []seatedDeckCard
+	for i := range cards {
+		c := &cards[i]
+		k := key{c.Name, c.IsCommander}
+		if j, ok := at[k]; ok {
+			out[j].Count++
+			continue
+		}
+		at[k] = len(out)
+		out = append(out, seatedDeckCard{Name: c.Name, Count: 1, ScryfallID: c.ScryfallID,
+			TypeLine: c.TypeLine, ManaCost: c.ManaCost, Commander: c.IsCommander})
+	}
+	return out
 }
 
 // detectDeckFormat guesses a decklist's format from its first non-
@@ -3966,6 +4004,9 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 		Warnings:      warnings,
 		Unimplemented: game.UnimplementedNames(gameCards),
 		LibraryNote:   libraryNote,
+		// ToGameCards seats these first; the companion, sideboard and
+		// the rest follow.
+		Cards: seatedDeckCards(gameCards[:len(list.Commanders)+len(list.Mainboard)]),
 	})
 }
 

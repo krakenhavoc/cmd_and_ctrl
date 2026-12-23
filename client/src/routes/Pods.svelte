@@ -139,11 +139,7 @@
   }
 </script>
 
-<Page
-  eyebrow="Pods"
-  title="Your pods"
-  lede="A pod is a group you play with. Make one, then invite your friends."
->
+<Page title="Your pods" lede="A pod is a group you play with. Make one, then invite your friends.">
   {#snippet actions()}
     {#if isPerson && data && !off}
       <button type="button" class="btn primary" onclick={() => (naming = true)}>{L.newPod}</button>
@@ -335,9 +331,6 @@
   }
   h2 {
     margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
   }
   .sr-only {
     position: absolute;
