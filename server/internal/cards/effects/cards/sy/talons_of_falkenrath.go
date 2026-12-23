@@ -32,9 +32,11 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
-				Label:   text,
-				Cost:    effects.ManaCost("{1}{R}"),
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Label: text,
+				Cost:  effects.ManaCost("{1}{R}"),
+				// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+				// raises only this creature's power (#7194).
+				Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 2}},
 				Effect:  effects.ThisGetsUntilEndOfTurn(2, 0, "Talons of Falkenrath — +2/+0"),
 			}},
 			Text: text,

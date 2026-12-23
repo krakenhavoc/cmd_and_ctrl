@@ -177,7 +177,7 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 			TriggerTraits{MakesTokens: true}},
 		{"connive keeps its reminder", "Ledger Shredder — connive",
 			`Whenever a player casts their second spell each turn, this creature connives. (Draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on this creature.)`,
-			TriggerTraits{MakesCounters: true, BoostsSelf: true, CountersOnOwn: true, Draws: true, Discards: true}},
+			TriggerTraits{MakesCounters: true, BoostsSelf: true, CountersOnOwn: true, Draws: true, Discards: true, RaisesPower: true}},
 		{"a token's granted ability", "Ophiomancer — create a Snake",
 			`At the beginning of each upkeep, if you control no Snakes, create a 1/1 black Snake creature token with deathtouch and "When this creature dies, draw a card."`,
 			TriggerTraits{MakesTokens: true, MakesCreatures: true, MakesOwnCreature: true}},

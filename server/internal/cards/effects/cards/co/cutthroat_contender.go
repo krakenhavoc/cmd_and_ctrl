@@ -24,8 +24,10 @@ func init() {
 		Name:         "Cutthroat Contender",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:     label,
-			Purpose:   game.Purpose{Answers: game.AnswerPump},
+			Label: label,
+			// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+			// raises only this creature's power (#7194).
+			Purpose:   game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:      effects.PayLife(1),
 			Condition: effects.OncePerTurnActivation(label),
 			Effect:    effects.ThisGetsUntilEndOfTurn(1, 0, "Cutthroat Contender — +1/+0"),

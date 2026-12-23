@@ -19,8 +19,10 @@ import (
 // blocked creature stays blocked (CR 509.1h).
 //
 // Such a row now matches only in the declare attackers step while its own
-// creature is attacking. A grant of a keyword (first strike, flying) keeps
-// every window it had.
+// creature is attacking. A grant of first strike to its own creature
+// matches while that creature attacks or blocks (#7278, selfFightGrant):
+// not in an attack it isn't in, nor at home before blocks, where it can
+// take the grant once it blocks.
 
 // grantCreature is a 2/1 with one free, untargeted row that declares
 // `combat_grant` and grants its own creature `p`.
@@ -63,7 +65,7 @@ func TestAnswersNowEvasionOnlyGrantMatchesOnlyBeforeBlocksOnItsAttacker(t *testi
 			b.attack(t, b.bear, b.other.ID)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, false, true},
+		}, false, false},
 		{"your own attack, after blocks, the row's creature unblocked", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 0)
 			b.attack(t, r.evasion, b.other.ID)
@@ -80,13 +82,13 @@ func TestAnswersNowEvasionOnlyGrantMatchesOnlyBeforeBlocksOnItsAttacker(t *testi
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.otherBear: r.evasion}, b.other)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, false, true},
+		}, false, false},
 		{"an attack on you, before blocks", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			b.attack(t, battlefieldCard(b.g, b.active, creature("Attacker", "{2}{G}", 3, 3)), b.seat.ID)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, false, true},
+		}, false, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b, r := tc.build(t)

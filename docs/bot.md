@@ -2412,7 +2412,15 @@ is read as such damage (#7267). A count of the controller's own
 graveyard (Graveblade Marauder's "creature cards in your graveyard")
 resolves before a trigger that takes a card out of it (Archpriest of
 Shadows' "return target creature card from your graveyard"), unless that
-trigger mills first (#7268). Damage dealt to each creature (Kozilek's
+trigger mills first (#7268). An upkeep "sacrifice this creature unless
+you exile the top creature card of your graveyard" (Barrow Ghoul, Anurid
+Scavenger) is such a take, not a feeder, and a count that is a condition
+checked as it resolves (Oversold Cemetery's "four or more creature cards
+in your graveyard") goes before it even though it takes a card itself
+(#7288). "Draw a card for each graveyard with seven or more cards in it"
+counts graveyards, so a mill goes first (#7289), and a discard of the
+controller's own card (a loot) feeds their graveyard (#7290).
+Damage dealt to each creature (Kozilek's
 Return's "5 damage to each creature") resolves before a trigger that
 puts its controller's creature onto the battlefield (Artisan of
 Kozilek's reanimation, a creature token, a manifest), so the new
@@ -2422,6 +2430,10 @@ creature ("target opponent creates"), a return from any graveyard under
 its owner's control, and a token copy (Benthic Anomaly's copy of the
 creatures the sweep may kill) keep their places, as does damage whose
 amount counts the board.
+A count of creatures "with power 2 or less" (Arabella, Abandoned Doll)
+resolves before a +1/+1 counter, a pump of +1 or more power or a
+doubling of power, which can only take a creature out of it; Haazda
+Vigilante's target with that ceiling goes first the same way (#7291).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
@@ -3739,6 +3751,16 @@ give up a rock a nine-drop still needs. With seven lands, a tapped
 Commander's Sphere and Zacama, Primal Calamity in hand, the bot cashed
 the Sphere in for a card. Zacama then came a turn late. Ramp's own
 deficit keeps the cap. `heuristic-sparerockcapped` turns it off.
+
+With `SpareRockHandNeed` on (#7276, `spare_rock_hand.go`; on by
+default), the other sources must cover the two dearest cards in hand or
+the command zone together, this turn's play and next turn's, and a rock
+is never spare while a mana permanent in hand can be cast in this
+window: that rock comes first, and the old one may be spare in the next
+window. #3615 judged27 found Mind Stone cashed in beside five lands and
+three four-drops in hand, Commander's Sphere beside Izoni ({2}{B}{B}{G}{G})
+and a four-drop, and a Sphere drawn with over a castable Talisman.
+`heuristic-sparerockdearest` turns it off.
 
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
@@ -9498,6 +9520,19 @@ blocker costs. `BaselineConfig()` turns it off; `heuristic-blockbodies`
 seats today's heuristic with it off. The measurement is in
 [bot-testing.md](bot-testing.md#blocks-priced-by-their-cards-6611-s75).
 
+With `Config.BlockKillsYield` (`block_value.go`, #7141), the attacker a
+block kills is also worth what its declared firing rows would yield its
+controller, read as `Config.PriceOpposingYield` reads a removal target
+(`opposingYield`). Before it, an engine creature's kill was its board
+value, which counts a row as a flat utility: in #3615's judged24
+(`judged-6c71faf3-969-s2`) Eternal Witness, its enter trigger spent, let an
+attacking Esper Sentinel through rather than trade with it. The catalog now
+declares Esper Sentinel's tax draw `{fires: opponent_cast, draws: 1}`, as
+Rhystic Study's (its first noncreature spell each turn, within the one cast
+per opponent a turn cycle that `opponent_cast` already counts), so a removal
+target and the bot's own cast read it too. `heuristic-blockkillbody` turns
+the block read off; `BaselineConfig()` leaves it off.
+
 ### Late attackers still face the defender's best block (#4316, S75)
 
 With `Config.PriceOutnumberLoss`, outnumbering blockers does not make a
@@ -10448,6 +10483,29 @@ against the boost the host loses. This also prevents a detach/reattach
 cycle from replacing the repeated attach. The engine still offers both
 halves. `heuristic-noreconfigure` disables this pricing in the arena;
 `BaselineConfig` disables it too.
+
+**A haste Equipment follows the creature the planner would send**
+([#7207](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7207),
+`Config.MoveHasteByPlan`, `haste_equip_move.go`). In the first main
+phase, a move of an Equipment that grants haste (Lightning Greaves,
+Swiftfoot Boots) between two of the bot's creatures onto a
+summoning-sick one is made, whatever the host comparison above says,
+when the bot's own attack planner, run before combat on the board after
+the move (`plannedAttack`, `attack_dry_run.go`), sends the new host and
+more damage than it sends from the board as it is; a shield moved
+between the two hosts counts at 0.15 of each one's worth. A first try
+priced the move by the creature's own attack and moved onto creatures
+the planner then kept home (4 of 6 in replays). An Equipment moves this
+way once a turn, so a host left sick cannot pull it back. This is the
+one price of such a move: #7150's `EquipHasteToFresh` (`equip_haste.go`)
+priced it by the new host's lone attack (`attackGivenUp`), and with
+`MoveHasteByPlan` that price is kept for a first equip only. A planner
+that keeps the new host home to block, or a commander that would lose
+its shroud for a token's 2 damage, now leaves the Equipment where it is;
+a swing the lone price reads as a trade (a deathtouch blocker that can
+stop only one of two attackers) now moves it. `MoveHasteByPlan` needs
+`EquipHasteToFresh` on. `heuristic-hastestays` turns it off in the
+arena, which prices the move as `EquipHasteToFresh` alone did.
 
 **A bot does not untap a Monolith for no net mana.** Basalt Monolith
 taps for {C}{C}{C} and untaps for {3}, and priced like any activation of

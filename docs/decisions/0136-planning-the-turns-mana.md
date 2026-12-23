@@ -654,6 +654,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit12_test.go`. Dropping the overshoot trigger, or the overshoot condition on the alternatives, fails `TestAutoTapFundsAFilterLandRatherThanFloatABounceLandsSpare`. Measuring against the whole cost again fails `TestAutoTapFundsASignetFromTheFloatingPoolRatherThanTapALand`. The guards are `TestAutoTapKeepsAPlainPlanThatFloatsNothingBesideAFilterLand`, `TestAutoTapFloatsABounceLandsSpareWhenNothingElseFundsTheFilter` and `TestAutoTapTapsTheSwampIntoTheSignetWhenThePoolIsNotEnough`.
 
+---
+
+### Amendment 2026-12-22: the plain source left untapped makes the most colours ([#7248](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7248))
+
+**Why.** Replayed from tap14's audit snapshots, the 49506 r11 board (Pitiless Plunderer, six mana with an opponent's tax) and the 49807 r9 board (Nightshade Schemers {4}{B}) now fund Darkwater Catacombs or Shadowblood Ridge in a plain source's place, as the amendment above makes them. But of the two plain sources the plan could leave untapped, the climb left the basic (an Island, a Swamp) and tapped the dual (Watery Grave, Steam Vents). Each plan leaves one mana to make, so the climb kept whichever it met first. The 49411 r8 board (Vorstclaw) already pays as filed.
+
+**What changes.** `heldScore` gains a last tie-break, `colours`: how many of the five colours the plain sources the plan leaves untapped make between them for a tap alone (`coloursLeftAfter`). A dear candidate (a painland's coloured half, City of Brass, a Treasure: `dearSource`) counts for nothing, so a painland left beside a basic is worth only its {C}, and #7222's Archwing Dragon board still keeps the Island. Only `betterCostedLocked`'s score sets it, so every other planner that reads `heldScore` compares zeros and is unchanged. It follows the generic recruit's order (#2278): what stays untapped should make as many colours as it can. It ranks after held cards payable, Keep sources tapped, mana left and held-colour coverage, so a held card that needs the basic's colour still keeps the basic.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, nothing dearer by `heldThrift` and no more taps, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_follow4_test.go`. Dropping the tie-break fails `TestAutoTapLeavesWateryGraveNotAnIslandBesideFundedCatacombs` and `TestAutoTapLeavesSteamVentsNotASwampBesideAFundedRidge`; `TestAutoTapLeavesTheSwampAHeldCardNeedsOverSteamVents` (a held {B} keeps a Swamp) is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

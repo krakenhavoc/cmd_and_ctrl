@@ -468,16 +468,22 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 		}
 		// #7150: a haste Equipment moved onto a summoning-sick creature
-		// is worth the attack it makes this turn (equip_haste.go).
+		// is worth the attack it makes this turn (equip_haste.go); with
+		// #7207's MoveHasteByPlan a move off one of the bot's creatures
+		// is the attack planner's to judge instead (haste_equip_move.go):
+		// it passes idleEquip only when the planner sends the new host.
+		hastePlanned := false
 		if !across {
-			if hv, ok := p.equipHasteValue(st, src, cp); ok {
+			if pays, ruled := p.hasteMoveByPlan(st, src, cp); ruled {
+				hastePlanned = pays
+			} else if hv, ok := p.equipHasteValue(st, src, cp); ok {
 				return hv, "equip haste onto a fresh attacker"
 			}
 		}
 		if !across && p.clampOntoFodder(st, src, cp) {
 			return clampFodderValue, "equip onto the creature a sacrifice takes next"
 		}
-		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
+		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
 		// #2500: an untap of its own source that costs as much mana as

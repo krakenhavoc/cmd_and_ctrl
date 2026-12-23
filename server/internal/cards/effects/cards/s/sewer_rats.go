@@ -22,8 +22,10 @@ func init() {
 		Name:         "Sewer Rats",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:     label,
-			Purpose:   game.Purpose{Answers: game.AnswerPump},
+			Label: label,
+			// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+			// raises only this creature's power (#7194).
+			Purpose:   game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:      effects.Plus(effects.ManaCost("{B}"), effects.PayLife(1)),
 			Condition: effects.AtMostNActivationsPerTurn(label, 3),
 			Effect: func(g *game.Game, item *game.StackItem) error {

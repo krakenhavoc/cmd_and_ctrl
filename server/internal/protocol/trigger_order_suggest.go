@@ -349,6 +349,18 @@ type TriggerTraits struct {
 	// copy reads the creatures a sweep may kill first) are not one. It
 	// goes after damage dealt to each creature (#7159).
 	MakesOwnCreature bool
+	// ChecksOwnGraveyardSize is a condition on how many cards are in its
+	// controller's graveyard, "if you have four or more creature cards in
+	// your graveyard", checked again as it resolves (CR 603.4)
+	// (#7288).
+	ChecksOwnGraveyardSize bool
+	// CountsPowerAtMost is a read of creatures "with power 2 or less"
+	// (Arabella, Abandoned Doll's count, Haazda Vigilante's target), and
+	// RaisesPower a +1/+1 counter, a pump of +1 or more power, or a
+	// doubling of power: one first can only take a creature out of that
+	// set (#7291).
+	CountsPowerAtMost bool
+	RaisesPower       bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -545,6 +557,22 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.FeedsGraveyard = !sacrificesOnlyTokens(text)
 		t.FeedsOthersGraveyard = othersFeed.MatchString(text) && !ownFeed.MatchString(withoutReminder(text))
 	}
+	// #7288: an upkeep "sacrifice this creature unless you exile the
+	// top creature card of your graveyard" (Barrow Ghoul, Anurid
+	// Scavenger) is the take a player who keeps the creature makes, not a
+	// feeder (seeds 330609 turn 5, 331204 turns 14 and 15).
+	if unlessGraveyardTake.MatchString(withoutReminder(text)) {
+		t.FeedsGraveyard, t.FeedsOthersGraveyard = false, false
+		t.TakesFromOwnGraveyard = true
+	}
+	// #7290: a discard of its controller's own card feeds their
+	// graveyard (Wharf Infiltrator's loot before Hallowed Spiritkeeper's
+	// count, seed 331112, turn 12). "Target player discards" may be
+	// anyone's and is left as it was.
+	if ownDiscard.MatchString(withoutReminder(text)) {
+		t.FeedsGraveyard = true
+		t.FeedsOthersGraveyard = false
+	}
 	if has("cards in your graveyard") || has("cards in all graveyards") || has("cards in graveyards") ||
 		has("card types among cards in") || has("for each", "card in your graveyard") ||
 		// Mortal Combat's "if twenty or more creature cards are in
@@ -554,10 +582,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// #7043: Winter, Cynical Opportunist picks "any number of cards
 		// from your graveyard with four or more card types among them"
 		// as it resolves; a mill first only widens its choice.
-		has("from your graveyard", "card types among them") {
+		has("from your graveyard", "card types among them") ||
+		// #7289: The Master of Lake-town's "draw a card for each
+		// graveyard with seven or more cards in it" (seed 331104, turn 6).
+		has("for each graveyard with") {
 		t.CountsGraveyard = true
 		t.CountsOwnGraveyard = !has("graveyards") && !has("a graveyard") && !has("that player's graveyard") &&
-			!has("their graveyard")
+			!has("their graveyard") && !has("each graveyard")
 	}
 	// The Vat's stack label reads "exile that card; if you do, …".
 	if has("exile that card") && (has("you may") || has("if you do")) {
@@ -636,8 +667,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
 	t.PumpsOwnToughness = t.Pumps && pumpsOwnToughness(withoutReminder(text), t)
-	t.TakesFromOwnGraveyard = ownGraveyardTake.MatchString(withoutReminder(text))
+	t.TakesFromOwnGraveyard = t.TakesFromOwnGraveyard || ownGraveyardTake.MatchString(withoutReminder(text))
+	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
 	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
+	t.CountsPowerAtMost = powerAtMost.MatchString(text)
+	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
 	return t
 }
 
@@ -692,6 +726,33 @@ func pumpsOwnToughness(text string, t TriggerTraits) bool {
 // (#7268). "From an opponent's graveyard" and Mimic Vat's "exile that
 // card" are not.
 var ownGraveyardTake = regexp.MustCompile(`\b(?:return|put|exile|shuffle)\b[^.;]*?\bfrom your graveyard\b`)
+
+// unlessGraveyardTake matches a sacrifice its controller avoids by taking
+// a card out of their graveyard: "sacrifice this creature unless you
+// exile the top creature card of your graveyard", "… unless you put a
+// card from your graveyard on the bottom of your library" (#7288).
+// graveyardThreshold matches a check of how many cards are in its
+// controller's graveyard: "four or more creature cards in your
+// graveyard", "seven or more cards in your graveyard", "twenty or more
+// creature cards are in your graveyard" (#7288).
+var graveyardThreshold = regexp.MustCompile(`\bor more (?:[a-z]+ )?cards (?:are )?in your graveyard\b`)
+
+// powerAtMost matches a read of creatures by a power ceiling, "creatures
+// you control with power 2 or less"; powerRaise a pump of +1 or more
+// power, "gets +2/+0", "get +1/+1", or a doubling, "double its power"
+// (#7291). A "+0/+3" or a "-1/-0" raises none.
+var (
+	powerAtMost = regexp.MustCompile(`\bwith power (?:\d+|x) or less\b`)
+	powerRaise  = regexp.MustCompile(`\bgets? \+(?:[1-9]\d*|x)/|\bdouble (?:its|the|this creature's|that creature's) power\b`)
+)
+
+var unlessGraveyardTake = regexp.MustCompile(`\bsacrifice [^.;]*?\bunless you (?:exile|put|return|shuffle)\b[^.;]*?\b(?:from|of) your graveyard\b`)
+
+// ownDiscard matches a discard of its controller's own card: a loot's
+// "draw a card, then discard a card", "you may draw a card; if you do,
+// discard a card", "you may discard a card", a label's "— discard a
+// card", "each player discards" (#7290).
+var ownDiscard = regexp.MustCompile(`(?:\byou (?:may )?discard|\beach player discards|(?:then|do,|— ) ?discard) (?:a|an|one|two|three|x|that|up to|your)\b`)
 
 // lifeShare matches a loss of a share of a life total that includes the
 // trigger's controller (#7197): "each player loses a third of their
@@ -1289,6 +1350,17 @@ var triggerOrderRules = []triggerOrderRule{
 		}
 		return b2f(a.Pumps && !a.ReadsPower && b.ReadsPower)
 	}},
+	{"a count of creatures with power N or less before what raises power", func(a, b TriggerTraits, _ int) float64 {
+		// #7291: Arabella, Abandoned Doll's "X is the number of creatures
+		// you control with power 2 or less" before Gleam of Battle's
+		// counters (seed 330801, turn 9) and Overclocked Electromancer's
+		// doubling (seed 330809, turn 8). A power raise first can only
+		// take a creature out of the count. Haazda Vigilante's "target
+		// creature you control with power 2 or less" is checked again as
+		// it resolves (CR 608.2b), so it goes before another raise, and
+		// two such triggers cancel.
+		return b2f(a.CountsPowerAtMost && b.RaisesPower)
+	}},
 	{"untap before a land returns to hand", func(a, b TriggerTraits, _ int) float64 {
 		// #6962: Amulet of Vigor's untap before Simic Growth Chamber's
 		// return, so the untapped land can be tapped for mana first.
@@ -1431,8 +1503,15 @@ var triggerOrderRules = []triggerOrderRule{
 		// controller first (Teval, the Balanced Scale's "mill three
 		// cards. Then you may return a land card") is a feeder, put
 		// before the count by the feeder rule.
+		// A count that is a condition checked as it resolves (Oversold
+		// Cemetery's "if you have four or more creature cards in your
+		// graveyard", CR 603.4) goes first even though it takes a card
+		// too: its target is chosen as it goes on the stack (CR 603.3d),
+		// and a take first can only fail the condition (#7288, seed
+		// 331204, turns 14 and 15, before Barrow Ghoul).
 		ownFeeder := b.FeedsGraveyard && !b.FeedsOthersGraveyard
-		return b2f(a.CountsOwnGraveyard && !a.TakesFromOwnGraveyard && b.TakesFromOwnGraveyard && !ownFeeder)
+		counts := a.CountsOwnGraveyard && (!a.TakesFromOwnGraveyard || a.ChecksOwnGraveyardSize)
+		return b2f(counts && b.TakesFromOwnGraveyard && !ownFeeder)
 	}},
 }
 

@@ -43,8 +43,10 @@ func init() {
 // +1/+0 until end of turn." rows.
 func vaevictisAsmadiPump(cost string) effects.ActivatedAbility {
 	return effects.ActivatedAbility{
-		Label:   cost + ": Vaevictis Asmadi gets +1/+0 until end of turn.",
-		Purpose: game.Purpose{Answers: game.AnswerPump},
+		Label: cost + ": Vaevictis Asmadi gets +1/+0 until end of turn.",
+		// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+		// raises only this creature's power (#7194).
+		Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 		Cost:    effects.ManaCost(cost),
 		Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Vaevictis Asmadi — +1/+0"),
 	}
