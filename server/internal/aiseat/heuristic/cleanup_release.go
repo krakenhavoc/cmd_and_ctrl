@@ -48,24 +48,28 @@ func (p *Policy) cleanupDiscards(st *state, m legal.Move) bool {
 	if card == nil {
 		return false
 	}
-	in := false
+	at := -1
 	for i := range st.seat.Hand.Cards {
 		if st.seat.Hand.Cards[i].InstanceID == card.InstanceID {
-			in = true
+			at = i
 			break
 		}
 	}
-	if !in {
+	if at < 0 {
 		return false
 	}
+	// The discard offers the cheapest cards first, and its sort is
+	// stable (legal.DiscardOrder): at an equal price the card earlier in
+	// hand goes first. The tie is broken by hand position, never by an
+	// ID's value: IDs are fresh UUIDs in every game, so a tie broken on
+	// them made one lockstep deal two different games (#7387).
 	keep := st.discardKeepPrice(p.cfg, card.InstanceID)
 	below := 0
 	for i := range st.seat.Hand.Cards {
-		c := &st.seat.Hand.Cards[i]
-		if c.InstanceID == card.InstanceID {
+		if i == at {
 			continue
 		}
-		if k := st.discardKeepPrice(p.cfg, c.InstanceID); k < keep || (k == keep && c.InstanceID < card.InstanceID) {
+		if k := st.discardKeepPrice(p.cfg, st.seat.Hand.Cards[i].InstanceID); k < keep || (k == keep && i < at) {
 			below++
 		}
 	}

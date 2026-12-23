@@ -8121,11 +8121,16 @@ while a seat holds":
   float sum keyed by ID is a different order in every run. `ScoreEval`
   sums the opposition in value order for this reason (#2730 sorted by
   seat ID and still forked seeds 13 and 52 of a rotated four-deck run,
-  #2904).
+  #2904), and the cleanup release breaks a tie between two equally
+  priced cards by hand position, as the discard itself does (#7387: on
+  the ID's value it forked a `boteval strength` deal between two runs of
+  one binary, which looked like CPU load and was not).
 - **Model seats are only as reproducible as their endpoint.** Lockstep
   removes the scheduler, not the model's own sampling, and a decision
   that overruns `--max-think` falls back — the one place wall clock
-  still reaches a lockstep game.
+  still reaches a lockstep game. A heuristic window reads its deadline
+  too (plan, rank and lookahead stop early once it has passed), so
+  `boteval strength` sets it to the game's wall clock (#7387).
 - **It is not how a live table runs.** Use it to reproduce and to
   compare two policies move for move; keep the default for a run whose
   numbers should reflect production's scheduling, races included. The

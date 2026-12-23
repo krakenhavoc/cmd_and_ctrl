@@ -1500,6 +1500,45 @@ or passes fewer suite positions than the pin. `--fail-elo N` narrows the
 first half: the games fail only when the interval lies below 50% AND the
 Elo point estimate is N or more below the baseline.
 
+**What a deal-for-deal comparison can claim (#7387).** On one binary and
+one dump, a strength game is a function of its deal and nothing else:
+not of `--parallel`, the machine's load, the order the games finish in,
+or the UUIDs the game happens to draw. #7387 measured it on its table
+(`azorius-counters, group-hug, mardu-vampires, dimir-ninjas`, `--seeds 8
+--seed 990900`, 16 games, about 32,000 decisions): idle twice, with a
+random sleep before every decision, with engine timestamps rounded to the
+millisecond, and at GOMAXPROCS=1 with GOGC at 5 beside six busy goroutines
+(windows up to 0.8 s), every move log was byte-identical. What did fork
+games between two runs was the IDs: the cleanup release broke a tie
+between two equally priced cards on their UUIDs, which are fresh in every
+game. With that fixed, the same deals under three seeded UUID streams
+gave identical games: the issue's table and the curated
+`mono-red-aggro` and `mono-blue-artifacts` tables, 48 games and about
+97,000 decisions per stream.
+`TestLockstepStrengthDealIsTheSameGameUnderLoadAndOtherIDs` (botarena,
+needs the dump) replays the deal that forked on another UUID stream under
+contention, and the strength harness gives each window the game's wall
+clock as its deadline, so a slow window finishes its search.
+
+So, comparing two builds deal for deal:
+
+- **A game that changed, changed because of the code.** A rerun of the
+  same binary is the same game, so "N of M games the same winner on the
+  same turn" is exact, not a noisy count, and there is no box noise to
+  subtract.
+- **It does not say the change is why the game was won or lost.** One
+  different decision anywhere, even a tie broken the other way, plays the
+  rest of the game differently, so a flip shows the change reached that
+  game, not that it helped or hurt. Whether the bot is stronger is the
+  share and its interval.
+- **Only on the same dump and the same deck lists.** A different card
+  file deals different libraries.
+- **If one binary's rerun ever differs, that is a bug, not noise.** It
+  means a decision read something besides the game: an ID's value
+  ([bot.md, Lockstep runs](bot.md#lockstep-runs-1503)), a map's order,
+  or the clock. File it with the seed, the seating and the first
+  differing decision.
+
 **The wide tables (#3615).** The curated tables hold the twelve decks
 every change has been tuned on. `--tables wide` runs two more tables of
 four decks each, in archetypes none of the twelve has: tokens
