@@ -79,6 +79,9 @@ func TestS82OldB006KothMinusTwoAddsRedPerMountain(t *testing.T) {
 	if got := effectstest.HazelPoolTotal(me); got != 3 {
 		t.Errorf("pool has %d mana, want 3 (three Mountains I control)", got)
 	}
+	if got := me.ManaPool.CountColor("R"); got != 3 {
+		t.Errorf("%d red in the pool %v, want {R}{R}{R} a cost can spend (#7368)", got, me.ManaPool.Units())
+	}
 	if got := effectstest.LoyaltyOf(g, koth); got != 1 {
 		t.Errorf("loyalty %d, want 1", got)
 	}

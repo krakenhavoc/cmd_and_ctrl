@@ -165,6 +165,7 @@ func slotsFromAmount(a ManaAmount) (slots []ProducedManaEntry, capped bool) {
 	if n > MaxProducedMana {
 		n, capped = MaxProducedMana, true
 	}
+	a.Options = bareManaOptions(a.Options)
 	if a.OneColor && len(a.Options) > 1 {
 		entry := ProducedManaEntry{Options: a.Options}
 		if n != 1 {
@@ -180,6 +181,28 @@ func slotsFromAmount(a ManaAmount) (slots []ProducedManaEntry, capped bool) {
 		slots[i] = ProducedManaEntry{Options: a.Options}
 	}
 	return slots, capped
+}
+
+// bareManaOptions is opts with any braces stripped ("{C}" is "C"), so
+// a braced option cannot mint a pool token of colour "{C}" that the
+// pool counts but no cost symbol spends (#7368). It returns opts itself
+// when nothing is braced, keeping the no-copy sharing above.
+func bareManaOptions(opts []string) []string {
+	braced := false
+	for _, c := range opts {
+		if strings.ContainsAny(c, "{}") {
+			braced = true
+			break
+		}
+	}
+	if !braced {
+		return opts
+	}
+	out := make([]string, len(opts))
+	for i, c := range opts {
+		out[i] = strings.Trim(c, "{}")
+	}
+	return out
 }
 
 // manaAbilitySlotsLocked is the produced-mana slots one mana ability

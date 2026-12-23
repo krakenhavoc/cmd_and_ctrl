@@ -3,6 +3,8 @@ package game
 import (
 	"runtime"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 // produced_amount_test.go — #3042: a count-driven mana ability hands the
@@ -109,5 +111,60 @@ func TestSlotsFromAmountDoesNotAllocateTheAskedForAmount(t *testing.T) {
 	// of megabytes.
 	if grew := after.TotalAlloc - before.TotalAlloc; grew > 1<<20 {
 		t.Errorf("slotsFromAmount(5e6) allocated %d bytes, want well under 1 MiB", grew)
+	}
+}
+
+// #7368: a braced option ("{C}", as Tundra Fumarole and Koth passed it)
+// is the same colour as the bare letter, not a pool token of colour
+// "{C}" that no cost symbol can spend.
+func TestSlotsFromAmountStripsBracesFromAnOption(t *testing.T) {
+	for _, tc := range []struct {
+		in   ManaAmount
+		want []string
+	}{
+		{ManaAmount{Options: []string{"{C}"}, N: 2}, []string{"C"}},
+		{ManaAmount{Options: []string{"{R}"}, N: 1}, []string{"R"}},
+		{ManaAmount{Options: []string{"{B}", "R"}, N: 2}, []string{"B", "R"}},
+		{ManaAmount{Options: []string{"{W}", "{U}"}, N: 3, OneColor: true}, []string{"W", "U"}},
+	} {
+		slots, _ := slotsFromAmount(tc.in)
+		if len(slots) == 0 {
+			t.Fatalf("%v: no slots", tc.in.Options)
+		}
+		for i, s := range slots {
+			if !equalStrings(s.Options, tc.want) {
+				t.Errorf("%v slot %d options %v, want %v", tc.in.Options, i, s.Options, tc.want)
+			}
+			if tc.in.OneColor {
+				for _, c := range tc.want {
+					if got := s.AmountFor(c); got != tc.in.N {
+						t.Errorf("%v: %s amount %d, want %d", tc.in.Options, c, got, tc.in.N)
+					}
+				}
+			}
+		}
+	}
+}
+
+// The pool a braced ManaN option fills pays a generic cost: two {C} from
+// "{C}" plus one more mana pay {3} (seed 90707's Burnished Hart).
+func TestBracedManaAmountPaysAGenericCost(t *testing.T) {
+	g := newActiveGame(t)
+	p := g.Seats[0]
+	g.WithWriteLock(func() {
+		if err := g.AddManaWithOptionsForEffect(p.ID, uuid.New(), "", AddManaOptions{Amount: ManaAmount{Options: []string{"{C}"}, N: 2}}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if got := p.ManaPool.CountColor("C"); got != 2 {
+		t.Fatalf("%d colourless in the pool, want 2", got)
+	}
+	p.ManaPool.AddMana(ManaToken{Color: "R"})
+	cost, err := ParseCost("{3}")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.ManaPool.SpendMana(cost, 0) {
+		t.Fatalf("pool %v cannot pay {3}", p.ManaPool.Units())
 	}
 }

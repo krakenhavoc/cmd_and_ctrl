@@ -129,6 +129,9 @@ func TestOldB064TundraFumaroleAddsColourlessForSnowManaAndKeepsIt(t *testing.T) 
 	if got := me.ManaPool.Total(); got != 2 {
 		t.Fatalf("%d mana in the pool, want {C}{C} for the two snow mana spent", got)
 	}
+	if got := me.ManaPool.CountColor("C"); got != 2 {
+		t.Fatalf("%d colourless in the pool %v, want {C}{C} a cost can spend (#7368)", got, me.ManaPool.Units())
+	}
 	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
 	if got := me.ManaPool.Total(); got != 2 {
 		t.Errorf("%d mana after the step ended, want it kept until end of turn", got)
