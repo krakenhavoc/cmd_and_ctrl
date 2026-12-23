@@ -103,10 +103,12 @@ func (p *Policy) drawHorizonCost(st *state, n, room float64) float64 {
 
 // landfallLibrary is the cards one land entering under the bot's control
 // draws and mills through its declared landfall rows, times the triggers
-// each land causes.
-func (st *state) landfallLibrary(cfg Config) (draws, mills int) {
+// each land causes. playable is the part of mills declared
+// mills_playable (Valakut Exploration's exile, #7367), counted only with
+// Config.HorizonKeepsPlayableExile.
+func (st *state) landfallLibrary(cfg Config) (draws, mills, playable int) {
 	if st.view == nil {
-		return 0, 0
+		return 0, 0, 0
 	}
 	cards := st.view.Battlefield.Cards
 	for i := range cards {
@@ -118,11 +120,14 @@ func (st *state) landfallLibrary(cfg Config) (draws, mills int) {
 			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.LandfallPayoff != nil {
 				draws += max(r.Purpose.LandfallPayoff.Draws, 0)
 				mills += max(r.Purpose.LandfallPayoff.Mills, 0)
+				if cfg.HorizonKeepsPlayableExile && r.Purpose.LandfallPayoff.MillsPlayable {
+					playable += max(r.Purpose.LandfallPayoff.Mills, 0)
+				}
 			}
 		}
 	}
 	k := st.landfallTriggers(cfg)
-	return draws * k, mills * k
+	return draws * k, mills * k, playable * k
 }
 
 // landsHorizonCost is what `lands` lands entering under the bot's
@@ -137,7 +142,7 @@ func (p *Policy) landsHorizonCost(st *state, lands int, searched, credited bool,
 	if lands <= 0 || !p.horizonOn(st) {
 		return 0
 	}
-	d, m := st.landfallLibrary(p.cfg)
+	d, m, pl := st.landfallLibrary(p.cfg)
 	taken := lands * (d + m)
 	if searched {
 		taken += lands
@@ -146,7 +151,10 @@ func (p *Policy) landsHorizonCost(st *state, lands int, searched, credited bool,
 		return 0
 	}
 	draws := float64(lands * d)
-	kept := min(max(st.drawRoom(self), 0), draws)
+	keptDraws := min(max(st.drawRoom(self), 0), draws)
+	// #7367: a card exiled that the bot may play (Valakut Exploration's)
+	// is kept like a card drawn, and needs no room in hand.
+	kept := keptDraws + float64(lands*pl)
 	lost := p.horizonLoss(st, float64(taken), kept)
 	if lost <= 0 {
 		return 0
@@ -155,7 +163,7 @@ func (p *Policy) landsHorizonCost(st *state, lands int, searched, credited bool,
 	if credited {
 		// landfallRowValue credited each draw a card: the ones not kept
 		// are charged it back.
-		cost += st.w.Hand * min(lost, draws-kept)
+		cost += st.w.Hand * min(lost, draws-keptDraws)
 	}
 	return cost
 }

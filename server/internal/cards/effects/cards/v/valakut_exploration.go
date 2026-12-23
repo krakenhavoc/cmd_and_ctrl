@@ -76,7 +76,9 @@ import (
 //
 // Its landfall row declares LandfallPayoff{Mills: 1} (#6790): the top
 // card leaves the library on every land drop, so the heuristic's
-// landfall deck-out guard counts it.
+// landfall deck-out guard counts it. It also declares MillsPlayable
+// (#7367): the card may be played, and is damage to each opponent if it
+// is not, so the bot's library horizon counts it as a card kept.
 
 const ValakutExplorationOracle = "d6861319-ae16-4e6c-af87-a264f667d694"
 
@@ -100,8 +102,9 @@ func init() {
 			// #6790: the exile is not a mill, but it is a card the
 			// library loses per land, which a nearly empty library
 			// cannot spare: declared as LandfallPayoff.Mills so the
-			// heuristic's landfall deck-out guard counts it.
-			effects.LandfallPaying(valakutExplorationExileLabel, game.LandfallPayoff{Mills: 1}, valakutExplorationLandfall),
+			// heuristic's landfall deck-out guard counts it. #7367: the
+			// card may be played (MillsPlayable).
+			effects.LandfallPaying(valakutExplorationExileLabel, game.LandfallPayoff{Mills: 1, MillsPlayable: true}, valakutExplorationLandfall),
 			{
 				Watches: []game.EventKind{game.EventBeginEndStep},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
