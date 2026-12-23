@@ -315,6 +315,10 @@ type answerWindow struct {
 	// with no verdict of its own matches when it targets one
 	// (combatTargetVerdict). Nil in every other window.
 	seatFight map[uuid.UUID]bool
+	// ownFight is the part of seatFight the seat controls (pass23,
+	// #7457): a clause that only deals damage, aimed at one of them,
+	// answers nothing in the fight (combatTargetVerdict).
+	ownFight map[uuid.UUID]bool
 	// forcedAttack is set at an opponent's beginning of combat while that
 	// player controls a creature that could attack (#7164): the last
 	// priority before attackers are declared (CR 507.2, 508.1), where a
@@ -818,6 +822,15 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		// prevent match above, so it waits on your own unblocked attack too.
 		w.combatPrevent = blocking || blocked || unblockedAtYou
 		w.seatFight = seatFight(g, seat)
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if w.seatFight[c.InstanceID] && c.Controller == seat {
+				if w.ownFight == nil {
+					w.ownFight = map[uuid.UUID]bool{}
+				}
+				w.ownFight[c.InstanceID] = true
+			}
+		}
 	}
 }
 
@@ -875,27 +888,58 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // removing it only takes its damage away. A move that declares nothing
 // keeps the match there, since it could be a pump, which is a play on an
 // unblocked attacker (ADR 0009's #7261 amendment).
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, removes bool, v *bool) *bool {
+//
+// A target the row's declared clause only deals damage to
+// (damageOnlyClause), when it is one of the seat's own creatures in the
+// fight, doesn't match either, and a move with only such targets gets
+// false (pass23, #7457): Walking Ballista's "1 damage to any target" at
+// the seat's own attacker. Damage removes no creature from combat and
+// prevents no combat damage, so on the seat's own
+// creature it only brings that creature closer to dying.
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}
-	ownUnblocked := false
+	ownOnly := false
 	for _, r := range targets {
 		if r.Kind != game.TargetCard || !w.seatFight[r.ID] {
 			continue
 		}
 		if removes && w.ownUnblockedAttackers[r.ID] {
-			ownUnblocked = true
+			ownOnly = true
+			continue
+		}
+		if w.ownFight[r.ID] && damageOnlyClause(slots, r.Slot) {
+			ownOnly = true
 			continue
 		}
 		yes := true
 		return &yes
 	}
-	if ownUnblocked {
+	if ownOnly {
 		no := false
 		return &no
 	}
 	return v
+}
+
+// damageOnlyClause reports whether the declared purpose of target clause
+// `slot` deals damage to its pick and does nothing else to it
+// (effects.DamageToTarget and its X, per-tapped and cast-MV forms). An
+// undeclared clause is not: it could be a pump.
+func damageOnlyClause(slots *game.TargetPurposes, slot int) bool {
+	for _, t := range slots.List() {
+		if t.Slot != slot {
+			continue
+		}
+		if t.Damage <= 0 && !t.DamageIsX && t.DamagePerTapped <= 0 && !t.DamageIsCastMV {
+			return false
+		}
+		rest := t
+		rest.Slot, rest.Damage, rest.DamageIsX, rest.DamagePerTapped, rest.DamageIsCastMV = 0, 0, false, 0, false
+		return reflect.DeepEqual(rest, game.TargetPurpose{})
+	}
+	return false
 }
 
 // verdict is Move.AnswersNow for a move whose announcement declares

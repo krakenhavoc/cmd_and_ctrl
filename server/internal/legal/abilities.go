@@ -1415,7 +1415,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// before blocks.
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 										e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
-											e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Answers.Has(game.AnswerRemove),
+											e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Targets, ab.Purpose.Answers.Has(game.AnswerRemove),
 												e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 													e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
 														selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))))),

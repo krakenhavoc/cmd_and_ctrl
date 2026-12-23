@@ -2539,6 +2539,45 @@ move with a verdict of its own; every other step.
 what stays. Server-side only; the smart-pass agreement fixture holds no
 such frame and is unchanged.
 
+### Amendment of 2026-12-23 (#7457): damage aimed only at your own fighter matches nothing
+
+**Problem.** #7132's `combatTargetVerdict` matches a move with no verdict
+of its own when it targets any creature in a fight that involves the
+viewer, the viewer's own creatures included. Walking Ballista's "Remove a
++1/+1 counter: 1 damage to any target" declares
+`ForTargets(DamageToTarget(0, 1))` and no answer kind, so aimed at the
+viewer's own attacker (or at the Ballista itself while it attacks) it
+stopped smart auto-pass in the viewer's own declare blockers step. In
+pass23's audit (72 four-player games on six new tables, `rollup/s75-52`)
+that ping was the only move holding the stop in 12 windows, and the bot
+never took it there. The #7299 amendment kept Ballista's ping because an
+undeclared clause could be a pump. This clause is declared, and it only
+deals damage.
+
+**Decision.** In the declare blockers and first-strike damage steps, a
+target that is one of the viewer's own creatures in the fight does not
+match when the move's declared purpose for that target clause only deals
+damage (`Damage`, `DamageIsX`, `DamagePerTapped` or `DamageIsCastMV`, and
+no other field: `damageOnlyClause`). A move whose fight targets are all
+such carries `answers_now: false`, as #7299's removal at the viewer's own
+unblocked attacker does. Damage takes no creature out of combat and
+prevents no combat damage, so on the viewer's own
+fighter it only brings that creature closer to dying. Unchanged: the same
+ping at a blocker or at an attacker coming at the viewer; an undeclared
+clause (Labyrinth of Skophos), which could still be a pump; a move with a
+verdict of its own; every other step.
+
+**Given up.** A creature that profits from being dealt damage (Boros
+Reckoner, Spitemare) pinged in combat on purpose. That play doesn't
+depend on the fight, and manual priority and the stops grid still reach
+it.
+
+**Tests.** `TestAnswersNowDamageAtYourOwnFighter` (internal/legal) fails
+without the change on your blocked and unblocked attacker in both steps.
+Its blocker and "an opponent's attacker at you" cases, and #7132's and
+#7299's tests, pin what stays. Server-side only. The smart-pass agreement
+fixture holds no such frame and is unchanged.
+
 ### Amendment of 2026-12-22 (#7334): a target on you matches by what the item does
 
 **Problem.** Q4 (a) had an opponent's item that targets you match
