@@ -1245,7 +1245,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "paragraph",
     owners: [`${BOARD}XCostModal.svelte`],
-    doc: "the X picker's ceiling for a special action's {X} (#5249, CR 107.3d): the largest X the server says the viewer can pay from the pool and auto-tap",
+    doc: "the X picker's ceiling for a special action's {X} (#5249, CR 107.3d), and for a cast or an activated ability's {X} the auto-tap preview's `x_best` (#7578): the largest X the server says the viewer can pay from the pool and auto-tap",
   }),
   castFree: label({
     name: "Cast without paying its mana cost",
