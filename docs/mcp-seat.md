@@ -208,7 +208,7 @@ good in the window it was shown in.
 |---|---|---|
 | `join` | `invite_url` (required: the invite link, or an admin's seat-reclaim link), `display_name` (default: the MCP client's name, see below), `deck` (optional `{id}` for a pre-built deck or `{list}` for a decklist) | Takes a guest seat, or reattaches to the seat this binary already holds (`resumed`). One binary holds one seat: a second table needs `leave` first. Refused for an origin not on `--allow-origin`. A 429 is retried after 1, 2, 4 s. Before the game starts, the answer lists the server's pre-built decks (id, name, commander, colours, archetype) from `GET /decks`, the catalog `set_deck` validates against. |
 | `set_deck` | `deck`, as above | Installs a deck before the game starts. `{id}` takes one of the ids `join` lists. An unknown id answers with the ids the server has. |
-| `wait_for_decision` | `timeout_s` (1 to 50, default 25), `pass_until` (`none`, `my_turn_or_stack` or `smart`) | Waits for a real choice. Statuses: `decision` (with `window`, `kind`, the compact board, the numbered moves, and the log and chat since last time plus a count of what was answered automatically; a run of identical log lines shows once as `(xN)`, and a log cut to its 30 lines or to the board's budget says how many earlier entries it left out), `waiting` (call again), `not_started`, `eliminated`, `game_over` (with the outcome and the report below), `disconnected` (an error). |
+| `wait_for_decision` | `timeout_s` (1 to 50, default 25), `pass_until` (`none`, `my_turn_or_stack` or `smart`) | Waits for a real choice. Statuses: `decision` (with `window`, `kind`, the compact board, the numbered moves, and the log and chat since last time plus a count of what was answered automatically; see [The log](#the-log)), `waiting` (call again), `not_started`, `eliminated` (once, with what put the seat out and the log up to it; `waiting` after that until the game ends), `game_over` (with the outcome and the report below), `disconnected` (an error). |
 | `get_state` | `detail`: `compact` (default) or `full` | The board as the seat sees it. |
 | `legal_moves` | `card` (an instance id, as each group header prints it) or `choice` (a pending choice id, which `YOU OWE A CHOICE: <kind> [id <id>]` prints; the kind itself when the seat owes one choice of that kind; or `cleanup_discard`), `match` (text), `targets_for` (a move number), all optional | The open window's full numbered list, grouped by card. With `card` or `choice`, that card's or prompt's moves with the enumerator's caps lifted (up to 512). Two owed choices of one kind make the kind ambiguous; the answer lists their ids. A one-card request with no moves answers an empty list. `match` keeps only the moves whose label contains the text (case-insensitive), numbered as in the full list: `legal_moves(choice: "<id>", match: "Black Lotus")` finds one card in a search. `targets_for: N` lists move N's target clauses, see [Targets](#targets). |
 | `card` | exactly one of `ref` (an instance id or a card name), `refs` (up to 20 of them) or `zone` (`hand`, `stack`, `battlefield`, `command`, `graveyard` or `exile`) | Name, type, cost, power/toughness and oracle text, with a note when the engine does not run the card's text. On the battlefield it adds the current power/toughness, keywords and granted abilities. A name not on the table is looked up in the seat's own deck. `zone` reads every card there the seat can see, basic lands left out; past 20 cards or 10,000 bytes it names the cards it did not reach. Cached per id. |
@@ -658,6 +658,22 @@ The server instructions an MCP client loads at start-up also carry a short
 playing guide (read your cards before the first turn, develop mana, hold
 up answers, attack whoever is closest to winning). Its effect on results has **not**
 been measured.
+
+### The log
+
+A decision carries the public log since the last one, which can be three
+other turns and over a hundred entries. To fit it in 30 lines the seat:
+
+- shows one line where a turn starts, and none for its steps;
+- shows a run of identical lines once, as `(xN)`, and a repeating chain (two
+  permanents that trigger each other) once, with how often it happened;
+- cuts routine lines first: draws, triggers, resolutions and other players'
+  life changes. Casts, attacks and the seat's own life go last;
+- says how many entries it left out.
+
+The server's log holds its newest 200 entries. The seat keeps the ones it
+has not shown yet, so they survive a longer wait. It also remembers each
+commander's name, so commander damage stays readable after one leaves.
 
 ## Pace and cost
 

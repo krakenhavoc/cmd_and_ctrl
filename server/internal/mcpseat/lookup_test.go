@@ -194,7 +194,7 @@ func TestAnOverfullBoardKeepsItsStackAndChoices(t *testing.T) {
 	v := bigBoard(me)
 	v.StackItems = []protocol.StackItemView{{ID: "i", Kind: "spell", Controller: v.Seats[1].ID, Label: "Damnation"}}
 	v.PendingChoices = []protocol.PendingChoiceView{{ID: "q", Kind: "confirm", Chooser: me}}
-	board := compactBoard(v, me, sinceLog{}, nil)
+	board := compactBoard(v, me, nil, sinceLog{}, nil)
 	if len(board) > budgetCompact {
 		t.Fatalf("%d bytes", len(board))
 	}

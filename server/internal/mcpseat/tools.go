@@ -488,8 +488,11 @@ func (s *Seat) statusLocked() (Result, bool) {
 		return Result{}, false
 	}
 	if self := s.selfLocked(); self != nil && self.Eliminated {
-		return textResult("status: eliminated",
-			"Your seat is out of the game; the others play on. Call leave to disconnect, or keep calling wait_for_decision to watch for game_over."), true
+		// Told once; after that the seat waits for the game to end.
+		if s.toldOut {
+			return Result{}, false
+		}
+		return s.eliminatedLocked(), true
 	}
 	// A held decision is not offered while the socket is down: act would
 	// refuse it as not_sent, so the seat waits (notReadyLocked says
@@ -515,6 +518,9 @@ func (s *Seat) notReadyLocked() Result {
 	if !s.isConnected {
 		line += " (reconnecting to the table)"
 	}
+	if s.toldOut {
+		return textResult(line, "You are out of the game and the others play on. Call wait_for_decision again to hear how it ends, or leave.")
+	}
 	return textResult(line, "Nothing for you to decide yet. Call wait_for_decision again.")
 }
 
@@ -535,7 +541,11 @@ func (s *Seat) gameOverLocked() Result {
 	} else {
 		lines = append(lines, "outcome: the table ended with no result")
 	}
-	since := unshownLog(v, s.logSeqShown, newViewerNameWrapper(v, s.sess.PlayerID.String()))
+	if out := s.outLineLocked(); out != "" {
+		lines = append(lines, out)
+	}
+	// Not marked as shown: a second call answers the same.
+	since, _ := s.unshownLogLocked(0)
 	if block := compactLogBlock(since); block != "" {
 		lines = append(lines, "", untrustedNote, strings.TrimSuffix(block, "\n"))
 	}
@@ -550,18 +560,7 @@ func (s *Seat) decisionTextLocked(w *window) Result {
 	v := s.view
 	me := s.sess.PlayerID.String()
 	nw := newViewerNameWrapper(v, me)
-	var logLines []string
-	var maxSeq uint64
-	for _, e := range v.Log {
-		if e.Seq > s.logSeqShown {
-			logLines = append(logLines, logLine(e, nw))
-		}
-		if e.Seq > maxSeq {
-			maxSeq = e.Seq
-		}
-	}
-	since := collapseLog(logLines)
-	since.keepLast(sinceLogLines)
+	since := s.takeLogLocked(0)
 	var head []string
 	head = append(head, "status: decision", "window: "+w.token, "kind: "+w.kind)
 	if self := mySeat(v, me); self != nil {
@@ -578,15 +577,12 @@ func (s *Seat) decisionTextLocked(w *window) Result {
 	if sum := absorbedSummary(s.autoSince); sum != "" {
 		head = append(head, sum)
 	}
-	board := compactBoard(v, me, since, s.chatSince)
+	board := compactBoard(v, me, s.commanders, since, s.chatSince)
 	moves := renderMoves(v, w, "")
 	s.stats.noteMovesShown(len(w.moves), len(moves))
 
 	s.autoSince = map[string]int{}
 	s.chatSince = nil
-	if maxSeq > s.logSeqShown {
-		s.logSeqShown = maxSeq
-	}
 	return textResult(strings.Join(head, "\n"), "", board, "", moves)
 }
 
@@ -609,9 +605,9 @@ func (s *Seat) GetState(_ context.Context, in GetStateInput) (Result, error) {
 	}
 	switch in.Detail {
 	case "", "compact":
-		return textResult(header, untrustedNote, "", compactBoard(s.view, me, sinceLog{}, nil)), nil
+		return textResult(header, untrustedNote, "", compactBoard(s.view, me, s.commanders, sinceLog{}, nil)), nil
 	case "full":
-		return textResult(header, "", fullBoard(s.view, me)), nil
+		return textResult(header, "", fullBoard(s.view, me, s.commanders)), nil
 	default:
 		return errorResult("detail is compact or full"), nil
 	}
@@ -1144,6 +1140,7 @@ func (s *Seat) Leave(_ context.Context, _ LeaveInput) (Result, error) {
 	s.endReason, s.reportedOver, s.passMode = "", false, passNone
 	s.noMoveReq, s.probed = false, false
 	s.autoSince, s.chatSince, s.logSeqShown = map[string]int{}, nil, 0
+	s.logTurnShown, s.logPending, s.commanders, s.out, s.toldOut = 0, nil, nil, nil, false
 	s.broadcastLocked()
 	s.mu.Unlock()
 	return textResult("status: left", "Disconnected, and the saved session is deleted."), nil

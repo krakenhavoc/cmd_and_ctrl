@@ -55,7 +55,7 @@ func writeSeatDetail(b *strings.Builder, v *protocol.GameView, s *protocol.Playe
 	if len(facts) > 0 {
 		fmt.Fprintf(b, "  status: %s\n", strings.Join(facts, "; "))
 	}
-	if cd := commanderDamage(v, s, me); cd != "" {
+	if cd := commanderDamage(v, s, me, opts.KnownCommanders); cd != "" {
 		fmt.Fprintf(b, "  commander damage taken: %s\n", cd)
 	}
 	if cmd := commandZone(s, me, max, opts); cmd != "" {
@@ -139,7 +139,7 @@ func creatureTotals(v *protocol.GameView, seat string) (n, power int) {
 // commanderDamage is each commander's running total against a seat, worst
 // first, with the number that loses the game (CR 903.10a; a table can set
 // another).
-func commanderDamage(v *protocol.GameView, s *protocol.PlayerView, me string) string {
+func commanderDamage(v *protocol.GameView, s *protocol.PlayerView, me string, known map[string]protocol.CardView) string {
 	type hit struct {
 		name string
 		n    int
@@ -147,7 +147,7 @@ func commanderDamage(v *protocol.GameView, s *protocol.PlayerView, me string) st
 	var hits []hit
 	for id, n := range s.CommanderDamage {
 		if n > 0 {
-			hits = append(hits, hit{commanderName(v, id, me), n})
+			hits = append(hits, hit{commanderName(v, id, me, known), n})
 		}
 	}
 	if len(hits) == 0 {
@@ -172,7 +172,7 @@ func commanderDamage(v *protocol.GameView, s *protocol.PlayerView, me string) st
 
 // commanderName finds a commander in whichever zone the viewer can see it,
 // and says whose it is: two seats can bring the same one.
-func commanderName(v *protocol.GameView, id, me string) string {
+func commanderName(v *protocol.GameView, id, me string, known map[string]protocol.CardView) string {
 	zones := [][]protocol.CardView{v.Battlefield.Cards, v.Stack.Cards, v.Exile.Cards, v.PhasedOut.Cards}
 	for i := range v.Seats {
 		s := &v.Seats[i]
@@ -184,6 +184,9 @@ func commanderName(v *protocol.GameView, id, me string) string {
 				return CardName(&z[i]) + " (" + SeatLabelByID(v, z[i].Owner, me) + "'s)"
 			}
 		}
+	}
+	if c, ok := known[id]; ok {
+		return CardName(&c) + " (" + SeatLabelByID(v, c.Owner, me) + "'s)"
 	}
 	return "a commander you can't see now"
 }

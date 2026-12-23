@@ -72,6 +72,10 @@ type Options struct {
 	// Exile lists every seat's face-up exiled cards, not only the ones it
 	// may play. Read only with Detail; the MCP seat's full view sets it.
 	Exile bool
+	// KnownCommanders names commanders by instance id, for commander damage
+	// dealt by one that is in no zone the viewer can see now (its owner left
+	// the game, a library). Name and Owner are read. Only with Detail.
+	KnownCommanders map[string]protocol.CardView
 }
 
 func (o Options) maxZoneCards() int {
