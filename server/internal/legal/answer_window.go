@@ -214,6 +214,15 @@ type answerWindow struct {
 	// oppItem is set when an item an opponent controls is on the stack:
 	// a move that targets the stack answers it.
 	oppItem bool
+	// oppTargetsYours holds the stack ids of the opponents' items that
+	// target the seat, a permanent it controls, or a spell or ability it
+	// controls (#7416): the only items a redirect onto something else
+	// (Spellskite) changes anything for the seat by moving.
+	oppTargetsYours map[uuid.UUID]bool
+	// ownAims holds the stack ids the seat's own items on the stack
+	// target (#7416): a second Spellskite activation at the spell the
+	// first is already moving adds nothing.
+	ownAims map[uuid.UUID]bool
 	// combatStep is set in declare attackers, declare blockers and the
 	// first-strike damage step: where owner answer 4's blocking creature
 	// can still be saved, and more power on a fighting creature counts.
@@ -550,6 +559,44 @@ func slotOnlyRedirects(purposes *game.TargetPurposes, slot int) bool {
 	return false
 }
 
+// redirectVerdict is #7416's reading of a move whose every target on
+// the stack only redirects its pick (TargetPurpose.Redirects, no copy:
+// Spellskite's "change a target of target spell or ability to this
+// creature"). Such a move is no counter, so it is not matched by any
+// opponent's item being on the stack: moving the targets of an item
+// with none changes nothing (CR 115.7), and moving them off something
+// that isn't the seat's protects nothing of the seat's. It answers now
+// only when one of its picks is an opponent's item that targets the
+// seat, a permanent it controls, or a spell or ability it controls
+// (oppTargetsYours) and that no item of the seat's on the stack already
+// targets (ownAims: the redirect it would add is already on its way). A
+// move that carries no verdict (one that declares
+// `remove`, as Deflecting Swat and Misdirection do: the owner's Q1)
+// keeps none. Every other move keeps v.
+func (w *answerWindow) redirectVerdict(g *game.Game, targets []game.TargetRef, purposes *game.TargetPurposes, v *bool) *bool {
+	if v == nil {
+		return v
+	}
+	onStack := false
+	now := false
+	for _, r := range targets {
+		if r.Kind != game.TargetCard || !targetsStackObject(g, []game.TargetRef{r}) {
+			continue
+		}
+		if !slotOnlyRedirects(purposes, r.Slot) {
+			return v
+		}
+		onStack = true
+		if w.oppTargetsYours[r.ID] && !w.ownAims[r.ID] {
+			now = true
+		}
+	}
+	if !onStack {
+		return v
+	}
+	return &now
+}
+
 // slotCopies reports whether target slot `slot` is declared to copy its
 // pick (TargetPurpose.Copies).
 func slotCopies(purposes *game.TargetPurposes, slot int) bool {
@@ -567,6 +614,9 @@ type stackEntry struct {
 	item       *game.StackItem
 	card       *game.Card
 	controller uuid.UUID
+	// id is the item's stack id, the one a target names: the spell
+	// card's instance id, or the ability's metadata key.
+	id uuid.UUID
 }
 
 // spell reports whether the entry is a spell (a copy included).
@@ -583,7 +633,7 @@ func stackEntries(g *game.Game) []stackEntry {
 	if g.Stack != nil {
 		for i := range g.Stack.Cards {
 			c := &g.Stack.Cards[i]
-			e := stackEntry{item: g.StackMeta[c.InstanceID], controller: c.Controller}
+			e := stackEntry{item: g.StackMeta[c.InstanceID], controller: c.Controller, id: c.InstanceID}
 			if e.item != nil {
 				e.controller = e.item.Controller
 			}
@@ -598,7 +648,7 @@ func stackEntries(g *game.Game) []stackEntry {
 		if item == nil || onZone[id] {
 			continue
 		}
-		out = append(out, stackEntry{item: item, controller: item.Controller})
+		out = append(out, stackEntry{item: item, controller: item.Controller, id: id})
 	}
 	return out
 }
@@ -609,6 +659,16 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	for _, e := range stackEntries(g) {
 		if e.controller == seat {
 			w.ownItem = true
+			if e.item != nil {
+				for _, r := range e.item.Targets {
+					if r.Kind == game.TargetCard {
+						if w.ownAims == nil {
+							w.ownAims = map[uuid.UUID]bool{}
+						}
+						w.ownAims[r.ID] = true
+					}
+				}
+			}
 			continue
 		}
 		// #7228: the legacy "the goad ends" trigger ends nothing, and the
@@ -625,12 +685,14 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 			targets = e.item.Targets
 		}
 		targeted := false
+		yours := false
 		for _, r := range targets {
 			switch r.Kind {
 			case game.TargetPlayer:
 				targeted = true
 				if r.ID == seat {
 					w.matched |= targetOnYouKinds(g, e)
+					yours = true
 				}
 			case game.TargetCard:
 				targeted = true
@@ -641,18 +703,26 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				if c := battlefieldCardByID(g, r.ID); c != nil {
 					if c.Controller == seat {
 						w.matched |= savingAnswers
+						yours = true
 						if c.IsCreature() {
 							w.powerPump = true
 						}
 					}
 				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
 					w.matched |= game.AnswerProtect
+					yours = true
 				} else if inAGraveyard(g, r.ID) {
 					w.matched |= game.AnswerGraveyard
 				}
 			case game.TargetSelf:
 				targeted = true
 			}
+		}
+		if yours {
+			if w.oppTargetsYours == nil {
+				w.oppTargetsYours = map[uuid.UUID]bool{}
+			}
+			w.oppTargetsYours[e.id] = true
 		}
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			w.matched |= savingAnswers
