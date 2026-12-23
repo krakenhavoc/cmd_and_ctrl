@@ -45,9 +45,15 @@ MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
 # strength position at once and peaks at about 6 GiB. In `rest`, beside
 # other packages that each load the card catalog, that ran the 16 GB runner
 # out of memory ("received a shutdown signal", exit 143).
+# protocol is pinned beside lobby for its memory too (#7408): under -race
+# its tests peak at about 6.6 GB, legal's at 4.2 GB and decks' at 5.2 GB,
+# and with all three in `rest` the runner ran out of memory again
+# (shutdown signal, exit 143, five times on roll-up 46). lobby (4.4 GB)
+# and botarena (3.4 GB) leave room for it, and it adds about two minutes
+# to a shard that takes half an hour.
 PINNED=(
   "effects internal/cards/effects/..."
-  "lobby internal/lobby internal/botarena"
+  "lobby internal/lobby internal/botarena internal/protocol"
   "suite internal/aiseat/suite"
 )
 
