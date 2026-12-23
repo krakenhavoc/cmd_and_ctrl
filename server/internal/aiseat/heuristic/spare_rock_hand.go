@@ -61,8 +61,10 @@ func (p *Policy) spareRockHandWant(st *state) int {
 	return want
 }
 
-// castableManaRockInHand reports whether a nonland mana permanent in the
-// bot's hand is cast by one of this window's moves.
+// manaRockInHandFirst reports whether a nonland mana permanent in the
+// bot's hand comes before the draw `rock` is given up for: one of this
+// window's moves casts it or, with Config.HandRockNextTurn on, the bot's
+// `others` mana could next turn (hand_rock_next.go).
 //
 // With Config.HandRockMatchesMana on (#7412, strength9) the castable rock
 // counts against `rock`, the rock a cost gives up, only when it makes at
@@ -74,10 +76,15 @@ func (p *Policy) spareRockHandWant(st *state) int {
 // sources, never cast the Sphere, and drew a turn late, a land drop
 // short. A Talisman or Thought Vessel against a one-mana rock (#7276's
 // judged27 windows) still comes first.
-func (p *Policy) castableManaRockInHand(st *state, rock *protocol.CardView) bool {
-	for id := range st.castableFromHand() {
-		c := st.mine[id]
-		if c == nil || isLand(c) || repeatableMana(c) <= 0 {
+func (p *Policy) manaRockInHandFirst(st *state, rock *protocol.CardView, others int) bool {
+	castable := st.castableFromHand()
+	hand := st.seatHand()
+	for i := range hand {
+		c := &hand[i]
+		if isLand(c) || repeatableMana(c) <= 0 {
+			continue
+		}
+		if !castable[c.InstanceID] && !p.handRockNextTurn(c, others) {
 			continue
 		}
 		if p.cfg.HandRockMatchesMana && rock != nil && repeatableMana(c) < repeatableMana(rock) {

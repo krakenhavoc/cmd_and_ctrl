@@ -28,9 +28,10 @@ func S82OldB699RamosAbilities(symbol string) []ManaAbility {
 func S82OldB699DealtDamageMayCreateTokens(name, template string) game.TriggeredAbility {
 	label := name + " — create that many " + template + " creature tokens"
 	return Optional(game.TriggeredAbility{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Key:        label,
-		AtBatchEnd: ThatMuchDamage(),
+		Watches:       []game.EventKind{game.EventDealDamage},
+		DamagedPayoff: true,
+		Key:           label,
+		AtBatchEnd:    ThatMuchDamage(),
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return B35SelfWasDealtDamage(ev, source)
 		},

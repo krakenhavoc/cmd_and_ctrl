@@ -28,13 +28,13 @@ func init() {
 		PrintedKeywords: []string{"defender"},
 		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.PaysWhenDamaged(effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B35SelfWasDealtDamage(ev, source)
 			}, "Sprouting Phytohydra — create a token that's a copy of this creature",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateTokenCopy{Controller: item.Controller, Copy: item.SourceCardID, N: 1}.Apply(effects.NewContext(g, item))
 				}),
-				"Sprouting Phytohydra — create a token that's a copy of this creature?"),
+				"Sprouting Phytohydra — create a token that's a copy of this creature?")),
 		},
 	})
 }

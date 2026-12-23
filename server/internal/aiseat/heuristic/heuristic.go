@@ -529,6 +529,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawpickharm`.
 	PricePlayerDrawPicks bool
+	// DamageFeedsPayoffs prices damage that does not kill an opposing
+	// creature as a loss when that creature pays its controller for being
+	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
+	// Reckoner). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:DamageFeedsPayoffs`.
+	DamageFeedsPayoffs bool
 	// StealLeavesWithOwner prices a steal of a permanent whose owner the
 	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -1584,6 +1590,14 @@ type Config struct {
 	// zero value) prices both by mana value, and a flashback that pays
 	// life is not credited at all.
 	DiscardSeesGraveyard bool
+	// DiscardSeesUncastable prices a card the bot weighs in hand by two
+	// more ways it can't be cast to any use (#7242,
+	// discard_uncastable.go): a {C} pip counts toward the mana it is short
+	// (CR 107.4c), so Eldrazi Confluence on Islands and Swamps is two
+	// short, and an instant or sorcery whose own draw is more cards than
+	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
+	// value) prices {C} as generic mana and never counts the library.
+	DiscardSeesUncastable bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -3128,6 +3142,26 @@ type Config struct {
 	// `heuristic-handrockanycast`) any castable rock holds the draw:
 	// Dreamstone Hedron's three cards waited for a Commander's Sphere.
 	HandRockMatchesMana bool
+	// HandRockNextTurn also holds a spare mana rock for a rock in hand
+	// the bot's other sources could cast next turn, and lets idleRock
+	// cast the one the draw waits for past a row that only feeds the
+	// table (hand_rock_next.go, #7276): Commander's Sphere was cashed in
+	// with Mind Stone in hand and the turn's mana spent. Off (the
+	// baseline and the arena's `heuristic-without:HandRockNextTurn`) only a
+	// rock castable in the window holds the draw.
+	HandRockNextTurn bool
+	// SpareRockHoldsInstants keeps a mana rock from being spare while the
+	// mana open covers the instants in hand together only with it
+	// (spare_rock_instants.go, #7276): Mind Stone was cashed in with
+	// Heroic Intervention and Fog in hand and three sources open. Off
+	// (the baseline and the arena's `heuristic-without:SpareRockHoldsInstants`)
+	// only next turn's sources are counted.
+	SpareRockHoldsInstants bool
+	// LandfallTeamCounters prices the bot's own landfall rows that put
+	// +1/+1 counters on a team (landfall_team.go, #7276): Avenger of
+	// Zendikar's on each Plant. Off (the baseline and the arena's
+	// `heuristic-without:LandfallTeamCounters`) such a row pays nothing.
+	LandfallTeamCounters bool
 	// OneShotAnswersWait keeps a one-shot permanent whose
 	// sacrifice-itself row targets an opponent's permanent (Seal of
 	// Cleansing) at its board value in a leftover window, instead of
@@ -4630,6 +4664,17 @@ type Config struct {
 	// trick risk unless the attacker has prowess (block_free.go, #7235). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blocktrickanyway`.
 	BlockFreeSurvivors bool
+	// BlockSpendsSaves prices a lost blocker by what the bot cannot keep
+	// of it: its own free sacrifice row (Sakura-Tribe Elder), or an
+	// instant in hand that saves it in a block that kills the attacker
+	// (block_salvage.go, #7235). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:BlockSpendsSaves+BlockStopsHits`.
+	BlockSpendsSaves bool
+	// BlockStopsHits counts the attacker's combat damage triggers a block
+	// stops, unless the block is a chump (block_salvage.go, #7235). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockSpendsSaves+BlockStopsHits`.
+	BlockStopsHits bool
 	// BlockOwnDamageBonus has a block read the bot's own damage bonuses
 	// (Purpose.DamageBonus) on its blockers' damage, and its halving
 	// (DamageBonus.HalvesTaken, Gisela) on the damage the attackers at
@@ -5317,8 +5362,10 @@ func DefaultConfig() Config {
 		SacrificeReturnsTarget: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
-		PriceSelfEvasion:     true,
-		PriceAnimateAttacks:  true,
+		// #7242: and a {C} cost, and a draw that would deck the bot.
+		DiscardSeesUncastable: true,
+		PriceSelfEvasion:      true,
+		PriceAnimateAttacks:   true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -5706,14 +5753,17 @@ func DefaultConfig() Config {
 		// #7266: and reads a conditional land's entry off the board.
 		SearchEntryByBoard: true,
 		// #7224: a searched fetch or bounce land is one more landfall.
-		SearchLaterLandfall:   true,
-		ReserveCountsBlockers: true,
-		FightRowsHarmOwn:      true,
-		FightRowsReadEnrage:   true,
-		OwnFlickersPriced:     true,
-		IdleKeywordGrants:     true,
-		SpareRockHandNeed:     true,
-		HandRockMatchesMana:   true,
+		SearchLaterLandfall:    true,
+		ReserveCountsBlockers:  true,
+		FightRowsHarmOwn:       true,
+		FightRowsReadEnrage:    true,
+		OwnFlickersPriced:      true,
+		IdleKeywordGrants:      true,
+		SpareRockHandNeed:      true,
+		HandRockMatchesMana:    true,
+		HandRockNextTurn:       true,
+		SpareRockHoldsInstants: true,
+		LandfallTeamCounters:   true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -5949,6 +5999,8 @@ func DefaultConfig() Config {
 		PricePlayerPickGains: true,
 		// #7472: a "target player draws" pick is our own draw.
 		PricePlayerDrawPicks: true,
+		// #7099: a ping that only feeds an enrage creature is a loss.
+		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
 		// #7061: its own Teval's life is part of a cast's price.
@@ -6306,6 +6358,8 @@ func DefaultConfig() Config {
 		BlockForCrown: true,
 		// #7235: a free block is taken.
 		BlockFreeSurvivors: true,
+		BlockSpendsSaves:   true,
+		BlockStopsHits:     true,
 		// #7141: Gisela's doubling and halving in a block.
 		BlockOwnDamageBonus: true,
 		// #7141: a gang of free deaths built up to a kill.
@@ -6657,6 +6711,8 @@ func BaselineConfig() Config {
 	c.BlockSpareKill = false
 	c.BlockSpendsCheapest = false
 	c.BlockFreeSurvivors = false
+	c.BlockSpendsSaves = false
+	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
@@ -6723,6 +6779,7 @@ func BaselineConfig() Config {
 	c.SacrificeSurplusLands = false
 	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
+	c.DiscardSeesUncastable = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false
@@ -6946,6 +7003,9 @@ func BaselineConfig() Config {
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
+	c.HandRockNextTurn = false
+	c.SpareRockHoldsInstants = false
+	c.LandfallTeamCounters = false
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false
@@ -7062,6 +7122,7 @@ func BaselineConfig() Config {
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
+	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false
