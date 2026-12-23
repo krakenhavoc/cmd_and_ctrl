@@ -73,6 +73,10 @@ func eventMetrics() []prometheus.Collector {
 		rematchesOffered,
 		// notify.go
 		dmNotifications,
+		// panics.go
+		panicsRecovered,
+		tablesClosedByPanic,
+		bootRestoreQuarantined,
 	}
 }
 

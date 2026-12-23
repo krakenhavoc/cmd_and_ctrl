@@ -88,14 +88,16 @@ func TestNoLockTakingAccessorInsideASnapshotBody(t *testing.T) {
 }
 
 // lockTakingGameAccessors parses this package and returns the exported
-// methods on *Game whose body acquires g.mu in either mode.
+// methods on *Game whose body acquires g.mu in either mode, itself or
+// through an unexported method that does (rlockFresh, and the helpers
+// that hold it by defer for a panic's sake: ADR 0244).
 func lockTakingGameAccessors(t *testing.T) map[string]bool {
 	t.Helper()
 	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatalf("glob: %v", err)
 	}
-	out := map[string]bool{}
+	var methods []*ast.FuncDecl
 	fset := token.NewFileSet()
 	for _, name := range files {
 		if strings.HasSuffix(name, "_test.go") {
@@ -107,12 +109,21 @@ func lockTakingGameAccessors(t *testing.T) map[string]bool {
 		}
 		for _, decl := range file.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
-			if !ok || fn.Body == nil || !gameMethod(fn) || !ast.IsExported(fn.Name.Name) {
-				continue
+			if ok && fn.Body != nil && gameMethod(fn) {
+				methods = append(methods, fn)
 			}
-			if takesTheGameLock(fn.Body) {
-				out[fn.Name.Name] = true
-			}
+		}
+	}
+	helpers := map[string]bool{}
+	for _, fn := range methods {
+		if !ast.IsExported(fn.Name.Name) && takesTheGameLock(fn.Body, nil) {
+			helpers[fn.Name.Name] = true
+		}
+	}
+	out := map[string]bool{}
+	for _, fn := range methods {
+		if ast.IsExported(fn.Name.Name) && takesTheGameLock(fn.Body, helpers) {
+			out[fn.Name.Name] = true
 		}
 	}
 	return out
@@ -132,10 +143,9 @@ func gameMethod(fn *ast.FuncDecl) bool {
 }
 
 // takesTheGameLock reports whether body calls g.mu.Lock / g.mu.RLock
-// directly. A method that reaches the lock through a helper is not
-// counted: the helper is the one with the lock, and it is the one the
-// derivation finds.
-func takesTheGameLock(body *ast.BlockStmt) bool {
+// directly, or one of helpers on g. A method that reaches the lock
+// through an exported one is not counted: the derivation finds that one.
+func takesTheGameLock(body *ast.BlockStmt, helpers map[string]bool) bool {
 	found := false
 	ast.Inspect(body, func(n ast.Node) bool {
 		call, ok := n.(*ast.CallExpr)
@@ -143,7 +153,14 @@ func takesTheGameLock(body *ast.BlockStmt) bool {
 			return true
 		}
 		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok || (sel.Sel.Name != "Lock" && sel.Sel.Name != "RLock") {
+		if !ok {
+			return true
+		}
+		if on, ok := sel.X.(*ast.Ident); ok && on.Name == "g" && helpers[sel.Sel.Name] {
+			found = true
+			return true
+		}
+		if sel.Sel.Name != "Lock" && sel.Sel.Name != "RLock" {
 			return true
 		}
 		if inner, ok := sel.X.(*ast.SelectorExpr); ok && inner.Sel.Name == "mu" {
@@ -325,7 +342,7 @@ func nested(g *game.Game) {
 // lint is reading the wrong package.
 func TestSnapshotLockGuardDerivesTheRealAccessors(t *testing.T) {
 	accessors := lockTakingGameAccessors(t)
-	for _, want := range []string{"PlayerByID", "ReadSnapshot", "WithWriteLock", "ChangePlayerLife"} {
+	for _, want := range []string{"PlayerByID", "ReadSnapshot", "WithWriteLock", "ChangePlayerLife", "OutcomeKind"} {
 		if !accessors[want] {
 			t.Errorf("%s is not in the derived set of lock-taking accessors", want)
 		}
