@@ -3660,6 +3660,60 @@ func (g *Game) materializePlanLocked(p *Player, plan tapPlan, cost ParsedCost) {
 	g.materializePlanInLocked(p, plan, cost, ManaSpendContext{})
 }
 
+// executionOrder is the order materializePlanInLocked activates a
+// plan's sources in (#7371): every source whose mana ability sacrifices
+// nothing first, in plan order, then the ones whose cost sacrifices
+// their source, in plan order. The planner read each scaled output
+// (Gaea's Cradle's creatures, Elvish Archdruid's Elves) with every
+// planned sacrifice still on the battlefield, so the counting sources
+// must be activated while that is still true; CR 601.2g lets the player
+// activate the mana abilities in any order. A sacrifice whose mana funds
+// a Costed entry (FundedBy) keeps its place, because that entry's cost
+// is paid out of the pool when it is reached. The plan itself, and so
+// the preview and the move list, are unchanged.
+//
+// Caller must hold g.mu.
+func (g *Game) executionOrder(p *Player, plan tapPlan, spend ManaSpendContext) tapPlan {
+	if len(plan) < 2 {
+		return plan
+	}
+	funds := map[uuid.UUID]bool{}
+	for _, planned := range plan {
+		for _, tok := range planned.FundedBy {
+			funds[tok.Source] = true
+		}
+	}
+	var first, last tapPlan
+	for _, planned := range plan {
+		if !funds[planned.CardID] && !planned.Costed && g.plannedSourceSacrificesLocked(p, planned, spend) {
+			last = append(last, planned)
+			continue
+		}
+		first = append(first, planned)
+	}
+	if len(last) == 0 || len(first) == 0 {
+		return plan
+	}
+	return append(first, last...)
+}
+
+// plannedSourceSacrificesLocked reports whether a planned battlefield
+// source's mana ability sacrifices it (executionOrder). A source that is
+// not on the battlefield, or whose ability is not found, reads false and
+// keeps its place; the executor's own checks then decide what it does.
+//
+// Caller must hold g.mu.
+func (g *Game) plannedSourceSacrificesLocked(p *Player, planned plannedTap, spend ManaSpendContext) bool {
+	for i := range g.Battlefield.Cards {
+		if g.Battlefield.Cards[i].InstanceID != planned.CardID {
+			continue
+		}
+		ab := g.plannedAbilityLocked(p.ID, g.Battlefield.Cards[i], planned, &spend)
+		return ab != nil && ab.SacrificeCost
+	}
+	return false
+}
+
 // materializePlanInLocked is materializePlanLocked under the spend
 // context the plan was made in (#3874). The planner admits a restricted
 // mana ability only for a cast its restrictions allow
@@ -3676,7 +3730,7 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 	// (#3909).
 	pending := colourLedger(cost.unfolded().Required)
 	identity := commanderIdentityFor(g, p)
-	for _, planned := range plan {
+	for _, planned := range g.executionOrder(p, plan, spend) {
 		cardID := planned.CardID
 		var card *Card
 		for i := range g.Battlefield.Cards {

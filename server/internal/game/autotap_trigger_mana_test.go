@@ -392,12 +392,16 @@ func TestNoTriggerManaWithoutATap(t *testing.T) {
 }
 
 // Item 8: the plan judges every trigger against the board before the
-// payment, and the executor at each tap. Here they differ: the Crypt
-// Ghast-style trigger rides a Treasure the cast wants cracked, so the plan
-// cracks it first and the Swamp's extra {B} never arrives. The clone check
-// refuses that plan and the payer pays with the plan it made before the
-// amendment: the Treasure and both Swamps.
-func TestPlannerFallsBackWhenTheTriggerManaWillNotArrive(t *testing.T) {
+// payment, and the executor at each tap. Here the Crypt Ghast-style
+// trigger rides a Treasure the cast wants cracked. Before #7371 the
+// executor cracked it first, in plan order, so the Swamp's extra {B}
+// never arrived, the clone check refused the plan and the payer fell
+// back to the Treasure and both Swamps. The executor now activates every
+// source that sacrifices nothing before the sacrifices (executionOrder),
+// so the Swamp is tapped while the Treasure is still there, the trigger
+// adds its {B}, and the plan the planner made pays: the Treasure and one
+// Swamp.
+func TestTriggerManaArrivesWhenItsTreasureIsCrackedLast(t *testing.T) {
 	g, me, _ := triggerTable(t)
 	treasure := pushPlannerSource(g, me, "Treasure", "Token Artifact — Treasure", plannerTreasureOracle,
 		ManaAbilityShape{TapCost: true, SacrificeCost: true, Produced: "{W|U|B|R|G}", Label: "{T}, Sacrifice: Add one mana of any color"})
@@ -420,15 +424,18 @@ func TestPlannerFallsBackWhenTheTriggerManaWillNotArrive(t *testing.T) {
 	if len(first) != 2 || first[0].CardID != treasure || !first.countsTriggerMana() {
 		t.Fatalf("first plan = %+v, want the wished Treasure, then one Swamp counted for {B}{B}", first)
 	}
-	if funds {
-		t.Fatal("the clone check passed a plan whose trigger leaves with the Treasure")
+	if !funds {
+		t.Fatal("the clone check refused a plan whose Swamp is tapped before its trigger's Treasure is cracked")
 	}
 
 	if !payAutoTapped(t, g, me, "{B}{B}{B}", ManaSourceTreasure) {
-		t.Fatal("{B}{B}{B} was refused, but the plan before the amendment pays it")
+		t.Fatal("{B}{B}{B} was refused")
 	}
-	if findCard(g, treasure) != nil || !isTapped(t, g, s1) || !isTapped(t, g, s2) {
-		t.Error("want the Treasure cracked and both Swamps tapped, the fallback plan")
+	if findCard(g, treasure) != nil {
+		t.Error("want the Treasure cracked")
+	}
+	if isTapped(t, g, s1) == isTapped(t, g, s2) {
+		t.Error("want exactly one Swamp tapped: its trigger's {B} pays the third pip")
 	}
 	if n := me.ManaPool.Total(); n != 0 {
 		t.Errorf("%d mana floating, want none: %v", n, me.ManaPool)

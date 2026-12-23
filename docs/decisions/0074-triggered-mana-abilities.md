@@ -395,6 +395,8 @@ The preview is advisory. The cast plans again at the moment it pays (`applyAutoT
 
 When a plan that counts trigger mana fails the clone check, the payer plans once more without trigger mana (exactly today's planner) and checks that plan instead. Every board that pays today still pays, and trigger mana is counted whenever it will really arrive. The fallback can tap more than the first plan only on a board where the counted mana would not have arrived, and on such a board the extra tap is needed.
 
+Amendment (2026-12-23, #7371): the executor activates every planned source whose mana ability sacrifices nothing before the sources whose cost sacrifices them, each group in plan order (`executionOrder`), unless a sacrifice's mana funds a Costed entry. A sacrifice in the plan therefore no longer removes a trigger's permanent, or a creature Gaea's Cradle counted, before the tap that needed it, and a plan that counts a Crypt Ghast-style trigger on a Treasure now pays without the fallback. The fallback stays for what is left, such as one sacrifice removing the trigger on another.
+
 #### 9. What does not change
 
 - **CR 106.7, "could produce".** Decision 5's third bullet stands. Trigger mana is not something the land can produce (Wild Growth's ruling, 2004-10-04), so an Exotic Orchard facing a Wild Growth Island still sees {U}. The view's `produced` and `color_options` do not include trigger mana. The planner's slots are a planning model, not a CR 106.7 answer.
