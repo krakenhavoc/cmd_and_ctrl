@@ -4540,6 +4540,17 @@ beside Dictate of Erebos and Teysa with twenty tokens to feed them was a
 the bot passed (`judged-048b60bb-2057-s2`). `heuristic-noedictengines`
 turns it off in the arena; `BaselineConfig` leaves it off.
 
+The bot's own answer to an edict is "sacrifice the least" (#3664): a
+`choose_cards` pick tagged `choose_destination: "sacrifice"` gives up the
+permanents worth least to keep (`sacrificeLoss`, less #7498's lost grants,
+plus #7241's death payoffs). Since #7551 the engine tags every
+`effects.SacrificeChoice` that way, not only an "each player sacrifices"
+leg, so Rootcast Apprenticeship's "target opponent sacrifices a nontoken
+artifact of their choice" gives up Mind Stone, not Aetherworks Marvel
+(data53, 7573501 turn 9). `Config.PriceEdictPicks` switches the rule; off
+(`heuristic-edictpickflat`) takes the first listed permanent. It is on in
+`BaselineConfig`, which had #3664's price before the switch existed.
+
 Two kinds of spell that are not permanents put power on the table, and
 the mana-value share priced them as a draw (#7203, `counter_puts.go`).
 With `Config.CounterTeamPumps`, a team pump (Overrun, Craterhoof

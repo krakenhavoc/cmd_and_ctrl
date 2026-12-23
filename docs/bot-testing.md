@@ -17553,3 +17553,22 @@ commander.
 Strength suite 2079 of 2530 against develop `ee4624c37`'s 2076: the two new positions
 and `judged-d7e96574-2344-s0` (its commander, Aminatou, Veil Piercer, now stays home), which
 leaves `known-misses.txt`. No position is lost.
+
+### An effects.SacrificeChoice pick gives up the least (#7551)
+
+`Config.PriceEdictPicks` (`choices.go`'s edict branch, #3664): since the
+engine tags every `effects.SacrificeChoice` pick `choose_destination:
+"sacrifice"`, Rootcast Apprenticeship's "target opponent sacrifices a
+nontoken artifact of their choice" gives up the artifact worth least.
+data53 found it on seed 7573501 (table 5, turn 9: Mind Stone, Aetherworks
+Marvel and Midnight Crusader Shuttle went in list order, Thought Vessel
+stayed); `edict_pick_test.go` rebuilds that board.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-edictpickflat`, both seatings, three precon tables each holding a Rootcast deck (m3c-graveyard-overdrive, blc-animated-army, lcc-blood-rites, otc-desert-bloom; otc-grand-larceny, blc-peace-offering, dsc-miracle-worker, m3c-tricky-terrain; blc-squirreled-away, otc-grand-larceny, lcc-ahoy-mateys, dsc-death-toll) | 7574400 + 100·table + 0…15 | 96 | 51 / 45, 53.1% (43.2–62.8), Elo +22; pairs 4 / 1 / 43 |
+| against the pin, develop `cb44bff1a` then the branch, data53's tables 4 and 5 | 7573400–7573407, 7573500–7573507 | 16 + 16 | 12 / 16 on both, every game the same winner on the same turn |
+| `boteval strength --seeds 8 --seed 7575000` (curated), develop then the branch | 7575000–7575007 | 48 + 48 | 24 / 48 on both, Elo +0, pairs 6 / 6 / 12, all 48 games the same; suite 2054 / 2503 on both (pin 752) |
+
+The window is rare (5 Rootcast picks in data53's 96 games), so the head to
+head is noise; the change removes a clearly wrong pick.

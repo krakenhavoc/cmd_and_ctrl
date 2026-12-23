@@ -740,7 +740,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3664: an edict's pick ("each player sacrifices a creature")
 		// is a sacrifice, priced as the sacrifice_choice kind above
 		// prices one: give up the least.
-		if ch != nil && ch.ChooseDestination == chooseSacrifice {
+		if ch != nil && ch.ChooseDestination == chooseSacrifice && p.cfg.PriceEdictPicks {
 			var v float64
 			for _, id := range cp.CardIDs {
 				if c := lookup(id); c != nil {

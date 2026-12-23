@@ -406,6 +406,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-convertflat":             {Tier: tiers.Heuristic, Variant: botarena.VariantConvertFlat},
 		"heuristic-filterlandsnone":         {Tier: tiers.Heuristic, Variant: botarena.VariantFilterLandsNone},
 		"heuristic-pingsspendbody":          {Tier: tiers.Heuristic, Variant: botarena.VariantPingsSpendBody},
+		"heuristic-edictpickflat":           {Tier: tiers.Heuristic, Variant: botarena.VariantEdictPickFlat},
 		"heuristic-copypickflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantCopyPickFlat},
 		"heuristic-walkerkillnet":           {Tier: tiers.Heuristic, Variant: botarena.VariantWalkerKillNet},
 		"heuristic-switchpickflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantSwitchPickFlat},

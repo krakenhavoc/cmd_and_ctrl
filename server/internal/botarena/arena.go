@@ -4650,6 +4650,15 @@ const VariantPingsSpendBody = "pingsspendbody"
 // PingsSpendBodyContestant is an arena name only.
 const PingsSpendBodyContestant = string(tiers.Heuristic) + "-" + VariantPingsSpendBody
 
+// VariantEdictPickFlat takes the first listed permanent on a choose_cards
+// sacrifice pick (Config.PriceEdictPicks false): an edict's leg (#3664)
+// and, since #7551, an effects.SacrificeChoice such as Rootcast
+// Apprenticeship's. Seated as `heuristic-edictpickflat`.
+const VariantEdictPickFlat = "edictpickflat"
+
+// EdictPickFlatContestant is an arena name only.
+const EdictPickFlatContestant = string(tiers.Heuristic) + "-" + VariantEdictPickFlat
+
 // VariantPinned seats the heuristic FROZEN at pinned.Commit
 // (internal/aiseat/pinned, scripts/pin-heuristic.sh): not a Config of
 // today's code but a copy of the code itself, so a change to the
@@ -5990,6 +5999,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFilterLandsNone}, nil
 	case PingsSpendBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPingsSpendBody}, nil
+	case EdictPickFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEdictPickFlat}, nil
 	}
 	t, err := tiers.Parse(s)
 	if err != nil {
@@ -6228,6 +6239,8 @@ func knownVariant(v string) bool {
 	case VariantFilterLandsNone:
 		return true
 	case VariantPingsSpendBody:
+		return true
+	case VariantEdictPickFlat:
 		return true
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
@@ -7391,6 +7404,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPingsSpendBody:
 		h := heuristic.DefaultConfig()
 		h.PingsKeepTheBody = false
+		opt.Heuristic = &h
+	case VariantEdictPickFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceEdictPicks = false
 		opt.Heuristic = &h
 	case VariantNoStackDoom:
 		h := heuristic.DefaultConfig()
