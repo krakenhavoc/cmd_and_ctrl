@@ -5080,6 +5080,13 @@ type Config struct {
 	// Ogre (4/2 first strike) stayed home while Seacoast Drake raced a
 	// seat on 2 whose only blocker was Ancient Hydra 5/1.
 	RaceSendsForcingExtras bool
+	// ReadBlockerBars reads an attacker's "can't be blocked by creatures
+	// with power 2 or less" and the other comparisons of power off the view
+	// (blocker_bars.go, #7550), so couldBlock leaves the barred creatures
+	// out. Off (the baseline and the arena's `heuristic-blockbarsblind`)
+	// any untapped creature may block it, and Questing Beast was priced as
+	// chumped by a 1/1.
+	ReadBlockerBars bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6362,6 +6369,8 @@ func DefaultConfig() Config {
 		PlanRockFundsSet: true,
 		// judged47: a race sends an attacker that forces a block it survives.
 		RaceSendsForcingExtras: true,
+		// #7550: a 1/1 can't block Questing Beast.
+		ReadBlockerBars: true,
 	}
 }
 
@@ -7107,6 +7116,7 @@ func BaselineConfig() Config {
 	c.DestroyRestKeepsBest = false
 	c.PlanRockFundsSet = false
 	c.RaceSendsForcingExtras = false
+	c.ReadBlockerBars = false
 	return c
 }
 
@@ -7337,6 +7347,8 @@ type state struct {
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
+	// blockerBars is Config.ReadBlockerBars (#7550) for couldBlock.
+	blockerBars bool
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
@@ -7453,6 +7465,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		firstStrikeHitCounters: p.cfg.FirstStrikeHitCounters,
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
+		// #7550 (blocker_bars.go).
+		blockerBars: p.cfg.ReadBlockerBars,
 		// #7270 (opponent_cards.go).
 		castsTheirCards: p.cfg.CastSeesOpponentCards,
 	}

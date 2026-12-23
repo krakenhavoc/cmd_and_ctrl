@@ -3198,6 +3198,15 @@ const VariantLowLifePickBlind = "lowlifepickblind"
 // LowLifePickBlindContestant is an arena name only.
 const LowLifePickBlindContestant = string(tiers.Heuristic) + "-" + VariantLowLifePickBlind
 
+// VariantBlockBarsBlind is today's heuristic letting any untapped creature
+// block an attacker that "can't be blocked by creatures with power 2 or
+// less", as before #7550's Config.ReadBlockerBars, seated as
+// `heuristic-blockbarsblind`.
+const VariantBlockBarsBlind = "blockbarsblind"
+
+// BlockBarsBlindContestant is an arena name only.
+const BlockBarsBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockBarsBlind
+
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
 // seated as `heuristic-overkilluncapped`.
@@ -5569,6 +5578,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackerSweepBlind}, nil
 	case LowLifePickBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLowLifePickBlind}, nil
+	case BlockBarsBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockBarsBlind}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -6645,6 +6656,8 @@ func knownVariant(v string) bool {
 	case VariantAttackerSweepBlind:
 		return true
 	case VariantLowLifePickBlind:
+		return true
+	case VariantBlockBarsBlind:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantRaceKeepsForcers, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantLookAtTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
@@ -9227,6 +9240,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLowLifePickBlind:
 		h := heuristic.DefaultConfig()
 		h.LowLifePicks = false
+		opt.Heuristic = &h
+	case VariantBlockBarsBlind:
+		h := heuristic.DefaultConfig()
+		h.ReadBlockerBars = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()

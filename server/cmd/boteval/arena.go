@@ -150,6 +150,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		"heuristic-commanderkillcap (today's heuristic pricing a commander its combat damage kills at a removal target's cap)",
 		"heuristic-tutorwipeblind (today's heuristic pricing a tutored wipe without the seats its deaths kill through the bot's death drains, as before #6610)",
 		"heuristic-blockignoresselfsave (today's heuristic crediting a block the whole kill of an attacker that can save itself for free, Yahenni's sacrifice-a-creature indestructible, as before #7477)",
+		"heuristic-blockbarsblind (today's heuristic letting any untapped creature block an attacker that can't be blocked by creatures with power 2 or less, as before #7550)",
 	} {
 		fs.Lookup("seats").Usage += ", " + v
 	}

@@ -1045,6 +1045,11 @@ func couldBlock(st *state, defender string, atk, blk *protocol.CardView) bool {
 		// #6723 (protection_evasion.go): CR 702.16f.
 		return false
 	}
+	if st != nil && st.blockerBars && barredFromBlocking(atk, blk) {
+		// #7550 (blocker_bars.go): "can't be blocked by creatures with
+		// power 2 or less".
+		return false
+	}
 	if hasKeyword(atk, "fear") && !isArtifact(blk) && !hasColor(blk, "B") {
 		return false
 	}
