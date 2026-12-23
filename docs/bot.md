@@ -3349,6 +3349,17 @@ Swords to Plowshares, its only answer, on the bottom: Swords keeps its
 mana value, 1, below a fourth land's 2.5. It now bottoms a Mountain. A
 five-card keep's three lands are untouched.
 
+`Config.OpeningRampByMana` (on; off in `BaselineConfig` and the arena's
+`heuristic-rampflatfloor`, #7478) prices that ramp by the mana it makes:
+a rock or dork keeps a land drop's floor for each mana it nets a turn,
+at most two (`opening_ramp_mana.go`), and the piece that makes the most
+is counted first, so it keeps the full floor and a second piece half.
+Before it, Sol Ring and a Talisman kept the same floor and the tie went
+to the answer offered first: seed 7561006 (simic-ramp, three mulligans)
+put Sol Ring and Hour of Promise on the bottom and kept Talisman of
+Curiosity beside Strip Mine, Forest and Field of the Dead. A land search
+keeps one land drop's floor, as before.
+
 ### Which land a search takes (#2677)
 
 A library search scores each answer by `cardValue`, and every land is
