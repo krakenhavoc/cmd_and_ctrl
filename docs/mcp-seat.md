@@ -250,6 +250,11 @@ What to know about how they behave:
   header names `legal_moves(targets_for: N)` and `act(targets: …)`
   instead, which reach every target (see [Targets](#targets)). The
   game-end report counts a window as truncated when either cap cut it.
+- **A block says who already blocks the attacker (#7599).** `Block
+  Hullbreaker Horror (already blocked by Pest) with Pest`. When several
+  attackers share a name, the line also ends with the one it means,
+  `(attacker [<id>])`, and an attack at one of several permanents of a name
+  ends with `(defender [<id>])`.
 - <a id="waiting"></a>**A wait that times out says who the table is
   waiting on (#7582).** One line gives the turn, the step, how many items
   are on the stack, the active player and who is holding the table up:
@@ -266,10 +271,12 @@ What to know about how they behave:
   are printed once, with how many more there are and their numbers:
   `13: Cast Void Rend targeting Treasure (…) [and 295 more like it, each
   naming another identical permanent: moves 14-308]`. Every number is a
-  move `act` takes. Permanents are identical when the board would print
-  them as one entry (`Treasure x296`): same name, state and counters,
-  same controller and owner, and both tokens or both cards. A face-down
-  permanent is never folded. `match` folds nothing, so
+  move `act` takes. Permanents are identical when nothing the seat sees
+  tells them apart: same name, state and counters, same controller and
+  owner, both tokens or both cards, and the same things pointing at them
+  (an aura, a creature blocking, a spell on the stack). That is stricter
+  than the board, which prints a blocked and an unblocked attacker as one
+  entry (#7599). A face-down permanent is never folded. `match` folds nothing, so
   `legal_moves(card: "<id>", match: "Treasure")` lists them one by one.
 - **An activated ability with more than six targets is one row** (#7571).
   A Strip Mine over a late board used to list every distinct land in every
