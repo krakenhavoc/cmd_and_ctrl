@@ -298,37 +298,24 @@ func TestTwoDoublingSeasonsPlusHardenedScalesStillPrompts(t *testing.T) {
 	}
 }
 
-// TestBranchingEvolutionStacksWithDoublingSeason — both are
-// "creatures only, +1/+1 only" doublers. With both + a third
-// counter on a creature, the prompt has 2 entries (same shape,
-// different source cards), and either order produces 4.
-//
-// Two DIFFERENT cards, so #792 does not collapse them: the rules say
-// the affected player chooses, and only an ordering nobody could
-// observe is safe to skip. Commuting by arithmetic accident is not
-// the same thing as being one effect.
+// TestBranchingEvolutionStacksWithDoublingSeason — both double the +1/+1
+// counters put on a creature you control, and both declare that they do
+// (#7549), so nobody is asked for an order: either one gives 4.
 func TestBranchingEvolutionStacksWithDoublingSeason(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	p0 := g.Seats[0].ID
 
-	beID := effectstest.SeedReplacementPermanent(g, effectstest.BranchingEvolutionOracle, "Branching Evolution", p0)
-	dsID := effectstest.SeedReplacementPermanent(g, effectstest.DoublingSeasonOracle, "Doubling Season", p0)
+	effectstest.SeedReplacementPermanent(g, effectstest.BranchingEvolutionOracle, "Branching Evolution", p0)
+	effectstest.SeedReplacementPermanent(g, effectstest.DoublingSeasonOracle, "Doubling Season", p0)
 	bear := effectstest.SeedCreature(g, "Bears", p0)
 
 	if err := g.AddCounter(bear, "+1/+1", 1); err != nil {
 		t.Fatalf("AddCounter: %v", err)
 	}
-	if len(g.PendingChoices) != 1 {
-		t.Fatalf("prompt not queued")
-	}
-	prompt := g.PendingChoices[0]
-	// Pick whichever order — both doublers multiply, so (1*2)*2 = 4 regardless.
-	if err := g.ResolveReplacementOrder(prompt.ID, p0, prompt.ReplacementEffectIDs); err != nil {
-		t.Fatalf("ResolveReplacementOrder: %v", err)
+	if n := len(g.PendingChoices); n != 0 {
+		t.Fatalf("%d prompts open, want none: both effects make the same change", n)
 	}
 	if got := effectstest.CountersOn(g, bear, "+1/+1"); got != 4 {
 		t.Errorf("counters = %d, want 4 ((1*2)*2 from BE + DS)", got)
 	}
-	_ = beID
-	_ = dsID
 }

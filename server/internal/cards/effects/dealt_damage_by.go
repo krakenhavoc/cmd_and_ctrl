@@ -77,8 +77,9 @@ func exileIfDealtDamageByWouldDie(label string, dealer func(g *game.Game, src *g
 			ev.NewZoneOwner = uuid.Nil
 			return nil
 		},
-		Controller: replacementSourceController,
-		Label:      label,
+		Modification: game.ModifyExileInstead(),
+		Controller:   replacementSourceController,
+		Label:        label,
 	}
 }
 

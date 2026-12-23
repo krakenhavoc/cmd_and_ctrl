@@ -63,9 +63,39 @@ func (p *Policy) leftoverCracksTreasure(st *state, m legal.Move) bool {
 		return false
 	}
 	if p.cfg.LeftoverTreasureBuysMana && castMakesMana(st, m) >= need-repeatable {
-		return false
+		if !p.cfg.LeftoverRampSparesCreatures || st.oneShotNoncreatureMana() >= need-repeatable {
+			return false
+		}
 	}
 	return true
+}
+
+// oneShotNoncreatureMana is the mana the bot's untapped self-sacrificing
+// sources that are not creatures make (a Treasure, a Gold, Lotus Petal):
+// what Config.LeftoverRampSparesCreatures (#7443) lets a leftover rock or
+// ramp cast spend. An Eldrazi Scion or Spawn is left out. data47 (otc
+// 7470003 A, m3c 7470024 A) sacrificed a Scion for Thought Vessel and two
+// beside Drowner of Hope for Conversion Apparatus at the leftover bar,
+// and the pin won both deals that roll-up 44 had won.
+func (st *state) oneShotNoncreatureMana() int {
+	n := 0
+	for _, c := range st.bf {
+		if c.Controller != st.me || isCreature(c) {
+			continue
+		}
+		best := 0
+		for i := range c.ManaAbilities {
+			ab := &c.ManaAbilities[i]
+			if !ab.SacrificeCost || ab.AddsNoMana || (ab.TapCost && c.Tapped) {
+				continue
+			}
+			if k := manaAmount(ab.Produced) - manaValue(ab.ManaCost, 0); k > best {
+				best = k
+			}
+		}
+		n += best
+	}
+	return n
 }
 
 // castMakesMana is the mana a cast adds every turn after it resolves:

@@ -727,6 +727,16 @@ type PendingChoiceView struct {
 	// ("scry before draws; life gain before life loss"), or is absent
 	// when no rule moved a trigger.
 	TriggerOrderSuggestedWhy string `json:"trigger_order_suggested_why,omitempty"`
+	// ReplacementOrderSuggested is, on a "replacement_order" prompt, every
+	// ReplacementOptions ID once, in the order the game suggests applying
+	// them (#7556): the best result for the chooser, the player the event
+	// affects, worked out on the event's own amount. The client starts the
+	// list from it. Display only, and public, like the options. Absent when
+	// the game doesn't know every effect or which result is better.
+	ReplacementOrderSuggested []string `json:"replacement_order_suggested,omitempty"`
+	// ReplacementOrderSuggestedWhy says what that order gets: "least
+	// damage: 4 instead of 5". Present whenever the suggestion is.
+	ReplacementOrderSuggestedWhy string `json:"replacement_order_suggested_why,omitempty"`
 
 	// PickTarget populates the S20 "pick_target" kind: the legal
 	// players / cards a targeted trigger's controller may choose
@@ -3047,7 +3057,16 @@ type ReplacementOptionView struct {
 	// the only kind it may remember. Absent on an unkeyed prompt and on
 	// every other kind. The chooser's alone, like AutoAnswerKey.
 	Row int `json:"row,omitempty"`
+
+	// hidden marks a row that names a card in a hidden zone (#7555);
+	// filterPendingChoices takes its words and card from everyone but the
+	// chooser. Never on the wire.
+	hidden bool
 }
+
+// hiddenReplacementLabel is what another seat reads for a row that names a
+// card it may not see yet.
+const hiddenReplacementLabel = "An effect of the card that is moving"
 
 // StackItemView is the wire shape of a stack-item's announce-time
 // metadata. Mirrors `game.StackItem` with UUIDs serialised as
@@ -13144,16 +13163,22 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceReplacementOrder && len(c.ReplacementEffectIDs) > 0 {
 			v.ReplacementOptions = make([]ReplacementOptionView, 0, len(c.ReplacementEffectIDs))
 			for _, id := range c.ReplacementEffectIDs {
-				label, srcID := g.ReplacementOptionMetaForEffect(id)
+				row := g.ReplacementOptionForEffect(c, id)
 				opt := ReplacementOptionView{
-					ID:    game.ReplacementEffectIDToString(id),
-					Label: label,
+					ID:     game.ReplacementEffectIDToString(id),
+					Label:  row.Label,
+					hidden: row.Hidden,
 				}
-				if srcID != (uuid.UUID{}) {
-					opt.SourceCardID = srcID.String()
+				if row.Card != (uuid.UUID{}) {
+					opt.SourceCardID = row.Card.String()
 				}
 				v.ReplacementOptions = append(v.ReplacementOptions, opt)
 			}
+			suggested, why := c.ReplacementOrderSuggestion()
+			for _, id := range suggested {
+				v.ReplacementOrderSuggested = append(v.ReplacementOrderSuggested, game.ReplacementEffectIDToString(id))
+			}
+			v.ReplacementOrderSuggestedWhy = why
 		}
 		// PendingChoicePickTarget — S20 sub-PR 2: the frozen legal set.
 		// S27: the legend rule asks the same question shape — pick one
@@ -14557,6 +14582,19 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 					opts[j] = o
 				}
 				out[i].TriggerOptions = opts
+			}
+			// #7555: a card put onto the battlefield from a library or a
+			// hand is still there while its order prompt is open, so a row
+			// about its own effect is the chooser's to read.
+			if slices.ContainsFunc(c.ReplacementOptions, func(o ReplacementOptionView) bool { return o.hidden }) {
+				opts := slices.Clone(c.ReplacementOptions)
+				for j := range opts {
+					if opts[j].hidden {
+						opts[j].Label = hiddenReplacementLabel
+						opts[j].SourceCardID = ""
+					}
+				}
+				out[i].ReplacementOptions = opts
 			}
 			// #3817: so is the trigger's card identity, which names the
 			// card behind a prompt only its chooser answers.

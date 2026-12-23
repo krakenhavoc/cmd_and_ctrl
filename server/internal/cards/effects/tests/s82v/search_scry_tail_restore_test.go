@@ -166,7 +166,7 @@ func TestAnchorToRealityIsARestorePointAtTheEquipmentsOrderingPrompt(t *testing.
 	for i := 0; i < 3; i++ {
 		effectstest.PushLibraryCardForTest(me, game.Card{Name: "Filler", TypeLine: "Land"})
 	}
-	// An artifact creature, so that Kismet and Thalia both apply.
+	// An artifact creature, so that both enters-tapped effects apply.
 	golem := effectstest.PushLibraryCardForTest(me, game.Card{Name: "Golem Equipment", TypeLine: "Artifact Creature — Equipment Golem", ManaCost: "{3}"})
 	effectstest.PaCast(t, g, "Anchor to Reality", "Sorcery", "{2}{U}{U}", effectstest.AnchorToRealityOracle, game.CastSpellParams{
 		SacrificeIDs: []uuid.UUID{effectstest.PaPermanent(g, me.ID, "Relic", "Artifact", "{5}", 0, 0)},
