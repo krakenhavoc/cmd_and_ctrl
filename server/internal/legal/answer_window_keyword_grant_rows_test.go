@@ -29,13 +29,17 @@ func TestAnswersNowKeywordGrantRowsDontSurvive(t *testing.T) {
 	for _, tc := range []struct {
 		card game.Card
 		land string
+		// blocking is the verdict while the creature blocks. Fear on a
+		// creature already blocking changes nothing (CR 509.1b), so
+		// declarationOnlyGrant (#7350) holds no stop for it there.
+		blocking bool
 	}{
 		{game.Card{Name: "Beast Walkers", TypeLine: "Creature — Human Beast Soldier", ManaCost: "{1}{W}{W}",
-			Power: 2, Toughness: 2, OracleID: "68dfc626-66d5-4a40-9410-2b15676ebcec"}, "Forest"},
+			Power: 2, Toughness: 2, OracleID: "68dfc626-66d5-4a40-9410-2b15676ebcec"}, "Forest", true},
 		{game.Card{Name: "Hooded Kavu", TypeLine: "Creature — Kavu", ManaCost: "{2}{B}",
-			Power: 2, Toughness: 2, OracleID: "52934f16-eb9b-4d0a-b372-155461660f6e"}, "Swamp"},
+			Power: 2, Toughness: 2, OracleID: "52934f16-eb9b-4d0a-b372-155461660f6e"}, "Swamp", false},
 		{game.Card{Name: "Henge Guardian", TypeLine: "Artifact Creature — Dragon Wurm", ManaCost: "{5}",
-			Power: 3, Toughness: 4, OracleID: "71744428-65ae-42ac-893d-0802fd41e9b4"}, "Mountain"},
+			Power: 3, Toughness: 4, OracleID: "71744428-65ae-42ac-893d-0802fd41e9b4"}, "Mountain", true},
 	} {
 		t.Run(tc.card.Name+"/an opponent's removal at it", func(t *testing.T) {
 			b := newKindBoard(t, 1, false)
@@ -63,7 +67,7 @@ func TestAnswersNowKeywordGrantRowsDontSurvive(t *testing.T) {
 			b.attack(t, attacker, b.seat.ID)
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{id: attacker}, b.seat)
 			givePriority(b.g, b.seat)
-			wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), tc.card.Name, id, legal.KindActivate, verdict(true))
+			wantVerdict(t, legal.EnumerateFor(b.g, b.seat.ID), tc.card.Name, id, legal.KindActivate, verdict(tc.blocking))
 		})
 		t.Run(tc.card.Name+"/its own attack before blockers", func(t *testing.T) {
 			b := newKindBoard(t, 0, false)
