@@ -4877,6 +4877,13 @@ type Config struct {
 	// `heuristic-without:LoneAttackGrants`) every attacker is priced at
 	// its printed power.
 	LoneAttackGrants bool
+	// AmassedArmyDamagePicks reads a pick of the bot's own amass spell's
+	// reflexive "damage equal to the amassed Army's power" (Foray of
+	// Orcs) as that much damage (army_damage_pick.go, #7449): a creature
+	// it can't kill is a chip, not removal. Off (the baseline and
+	// `heuristic-without:AmassedArmyDamagePicks`) the pick is priced by
+	// the target's value, as if it killed.
+	AmassedArmyDamagePicks bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -6307,6 +6314,8 @@ func DefaultConfig() Config {
 		ChargeExileSelf: true,
 		// #7450: a lone attacker's exalted and double strike in the kill.
 		LoneAttackGrants: true,
+		// #7449: Foray of Orcs' reflexive damage is the Army's power.
+		AmassedArmyDamagePicks: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -7080,6 +7089,7 @@ func BaselineConfig() Config {
 	c.PreventShieldsHelpPick = false
 	c.ChargeExileSelf = false
 	c.LoneAttackGrants = false
+	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PlayerBulletHelpsPick = false
