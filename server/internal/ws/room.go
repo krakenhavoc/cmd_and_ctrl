@@ -18,6 +18,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // Room bundles an authoritative game.Game with the wire-format
@@ -1163,7 +1164,15 @@ func (r *Room) appendReplayLocked(payload []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0o644)
+	if os.IsNotExist(err) {
+		// The first line, or a finished table writing again after its
+		// replay was compressed (#7511): put the plain file back first.
+		if err := replayfile.Expand(path); err != nil {
+			return fmt.Errorf("expand replay: %w", err)
+		}
+		f, err = os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	}
 	if err != nil {
 		return err
 	}
@@ -1174,9 +1183,10 @@ func (r *Room) appendReplayLocked(payload []byte) error {
 	return nil
 }
 
-// ReplayPath returns the on-disk path to the replay JSONL for this
+// ReplayPath returns the plain path of the replay JSONL for this
 // room's game, or an empty string when crash recovery / replay is
-// disabled (dumpDir empty). Used by the lobby's GET
+// disabled (dumpDir empty). A finished table's replay is stored
+// compressed, so read it with replayfile.Open, never os.Open. Used by the lobby's GET
 // /games/{id}/replay handler to stream the file back to the client.
 func (r *Room) ReplayPath() string {
 	if r.dumpDir == "" {

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "3513d862-ef0d-4949-b33a-3fa9437cc444",
 		Name:         "Seismic Strike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, NeedsLandTypes: "Mountain"},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 			mountains := effects.B08LandsWithSubtypeControlled(ctx.Game, ctx.Controller(), ctx.TextSubtype("Mountain"))

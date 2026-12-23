@@ -16708,6 +16708,83 @@ games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
 
+
+## A cast that needs a land of a type (#7442)
+
+`Config.CastNeedsLandTypes` (`cast_land_types.go`): a cast whose purpose
+declares `needs_land_types` is declined while the bot controls no land with
+one of them. In data49's seed 7490216 B, turn 4, March from Velis Vel was
+cast with two Islands and a Forest. `cast_land_types_test.go` holds that
+board, which fails with the switch off, and the boards where the cast keeps
+its price: Urza's lands, one Desert, a Gate that is also an Island.
+`heuristic-landlesscasts` seats the switch off. No games were run for it.
+
+## Lands a spell untaps (#6767, `Config.PlanLandRefunds`)
+
+One window of the issue, `judged-baaf2a72-962-s3`: four mana, Frantic
+Search and Talrand in hand, and the bot cast Reality Shift. The turn plan
+now counts the lands a spell untaps as mana back, and the bot casts
+Frantic Search first. The plan's second member is Reality Shift, which
+the scorer prices above Talrand, but it is also the cheapest card in that
+hand to discard (2.00, then Tower Winder 2.43, Talrand 3.50), so what the
+bot casts next turns on the two cards it draws.
+
+**Frozen view refreshed.** That one position's Frantic Search gained
+`"refunds_lands": 3`, additive, checked by stripping it and comparing
+bytes. The other positions that hold such a card were left as they were,
+so they still score a view without the field. With the field set in
+memory on the 127 that hold one in a hand, on the battlefield or on the
+stack, switch on against off:
+
+| Position | Changes to | Outcome |
+|---|---|---|
+| `judged-baaf2a72-962-s3` | Frantic Search first | miss to pass |
+| `judged-29aa56f7-757-s1` | Frantic Search ahead of Wurmcoil Engine | miss either way |
+
+**A paid sweep goes first.** Before that rule the comparison also turned
+`judged-2d9fb3ec-1804-s0` from a pass to a miss: Frantic Search went ahead
+of the overloaded Mizzium Mortars that nine lands already paid for. The
+Mortars is among that hand's cheapest cards to keep (2.00, above only
+Strike It Rich 1.00 and the Island 0.30), so the Search would likely have
+discarded the sweep the plan was built on.
+`TestFranticSearchStaysBehindAPaidSweep` sets the field in memory. The
+wider rule, never ahead of any paid member cheap enough to be discarded,
+would undo `judged-baaf2a72-962-s3`, where Reality Shift is one.
+
+**Arena.** 20 lockstep games on `simic-ramp` (one Frantic Search, one
+Peregrine Drake), two seats against two `heuristic-nolandrefunds`, seed
+6767, rotated, before the sweep rule: 10 wins each. That is too few to say anything about
+strength. The decision logs, some cut short at their size cap, show 17
+casts of Frantic Search with the switch and 4 without, and 11 of
+Peregrine Drake against 5.
+
+### Loyalty a planeswalker cannot use (#6665)
+
+`Weights.SpareLoyalty` (`spare_loyalty.go`): a loyalty counter past the
+planeswalker's dearest fixed minus and one more, and past its starting
+loyalty, is worth 0.20 instead of `Weights.Loyalty`'s 0.40. Every other
+counter keeps its price, and so does a planeswalker with a −X ability.
+`judged-cb835e6b-1380-s3` (The Aetherspark on 31 loyalty) draws two cards
+with the −5 and leaves `known-misses.txt`; the pin still takes the +1.
+Its frozen view was given the one field a live view now carries, the −5's
+declared draws. `spare_loyalty_test.go` holds the window, a planeswalker
+at or under its dearest minus, and the −X exception.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-loyaltyflat` on two tables with atraxa-superfriends (jund-landfall, atraxa-superfriends, group-hug, dimir-ninjas; atraxa-superfriends, selesnya-tokens, blc-family-matters, m3c-tricky-terrain), both seatings, rotated, lockstep | 966500–966519 | 80 | 39 / 36 / 5 stalls, 52.0% of 75 decided (40.9–62.9), Elo +14; pairs 2 / 0 / 34 split, 4 with a stall |
+| `boteval strength` on the first of those tables against the pin, `heuristic-loyaltyflat` then today's heuristic | 966700–966707 | 16 | 7 / 16, 43.8% (23.1–66.8) → 7 / 15 decided, 46.7% (24.8–69.9); 15 of 16 games the same result, 13 of them on the same turn; the undecided game ended with no single survivor |
+
+All 5 stalls are Liliana, Dreadhorde General's −9: a seat owes her "one
+permanent of each type" choice and is offered no legal move (#7521). The
+same stall happens at a table of four `heuristic-loyaltyflat` seats (seed
+966512, the first table).
+
+The suite is 2050 of 2502 with the switch on and 2049 with it off (pin
+750); no other position changes. The games cannot tell it from noise. It
+is kept because it removes a clearly wrong decision with no regression in
+the games or the suite.
+
 ### A clash's top or bottom (#7481)
 
 `Config.PriceClashKeep` (`clash_value.go`) answers the bot's own clash

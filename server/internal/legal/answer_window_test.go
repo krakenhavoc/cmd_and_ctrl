@@ -515,9 +515,12 @@ func TestAnswersNowByKind(t *testing.T) {
 		}, game.AnswerPump | game.AnswerCombatGrant},
 		// #7111 (the owner's decision of 2026-12-21): with nothing on the
 		// stack, sac_outlet, survive, protect and prevent wait for declare
-		// blockers (the four cases above). With an item on the stack in
-		// declare attackers, an opponent's attack trigger that declares
-		// nothing included, the combat matches them as before.
+		// blockers (the four cases above). #7229 (the owner's decision of
+		// 2026-12-22): so they do under an opponent's item that threatens
+		// nothing of yours, such as the attacker's own attack trigger.
+		// What an item threatens still matches them through the stack
+		// reading: a trigger aimed at your creature, a Murder, a wipe, an
+		// edict.
 		{"an attack on you, with the attacker's trigger on the stack", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			a := attacker(b)
@@ -526,7 +529,39 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, "Attack Trigger Source — whenever a creature attacks", nil)
 			givePriority(b.g, b.seat)
 			return b
+		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"an attack on you, with the attacker's trigger aimed at your creature", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, attacker(b), b.seat.ID)
+			src := battlefieldCard(b.g, b.active, creature("Attack Trigger Source", "{R}", 1, 1))
+			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, "Attack Trigger Source — damage", nil,
+				game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			givePriority(b.g, b.seat)
+			return b
 		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		{"an attack on you, with an opponent's Murder on your creature", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, attacker(b), b.seat.ID)
+			pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker | onSpell},
+		{"an attack on you, with an opponent's untargeted instant that could be a wipe", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			b.attack(t, attacker(b), b.seat.ID)
+			pushSpellAW(b.g, b.active, game.Card{Name: "Mystery Instant", TypeLine: "Instant", ManaCost: "{2}{B}"})
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker | onSpell},
+		{"your attack, with an opponent's edict trigger on the stack", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 0, false)
+			b.attack(t, b.bear, b.other.ID)
+			src := battlefieldCard(b.g, b.other, marauder)
+			ref, label := triggerRefAW(t, marauder, "each player sacrifices")
+			pushAbilityAW(b.g, b.other, src, game.StackItemTriggered, label, ref)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant},
 		// #7166: your own items threaten nothing of yours, so with
 		// only your own items on the stack the four kinds still wait for
 		// declare blockers: your own attack trigger is no reason to stop
@@ -569,7 +604,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"your attack, with an opponent's Murder on your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)

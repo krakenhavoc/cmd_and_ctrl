@@ -21,7 +21,7 @@ func init() {
 		Name:         "Spire Barrage",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny(),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, NeedsLandTypes: "Mountain"},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := effects.B08LandsWithSubtypeControlled(ctx.Game, ctx.Controller(), ctx.TextSubtype("Mountain"))
 			for _, t := range ctx.LegalTargets() {

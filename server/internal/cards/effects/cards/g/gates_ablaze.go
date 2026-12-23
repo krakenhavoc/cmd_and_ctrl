@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "3b97bf8e-d5c4-4eae-a453-73456e0461a1",
 		Name:         "Gates Ablaze",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}, NeedsLandTypes: "Gate"},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.CountYouControl(ctx, effects.HasSubtype("Gate"))
 			return effects.DamageEachMatching(ctx, effects.Creature(), x)
