@@ -77,3 +77,38 @@ func TestLeftoverTreasureBuysARampCast(t *testing.T) {
 		})
 	}
 }
+
+// TestLeftoverRockSparesTheScions pins #3615 data47's two boards (#7443):
+// Thought Vessel castable only with Sunken Hollow and an Eldrazi Scion,
+// and Conversion Apparatus only with Glacial Fortress and two Scions
+// beside Drowner of Hope. A Scion is a blocker and sacrifice fodder,
+// not only a mana, so the leftover rock keeps the normal threshold and
+// the bot passes. With the switch off it casts, as roll-up 45 did.
+// TestLeftoverTreasureBuysARampCast is the guard: a Treasure still buys
+// the rock.
+func TestLeftoverRockSparesTheScions(t *testing.T) {
+	for _, tc := range []struct{ id, cast string }{
+		{"leftover-scion-a1fc5798-1118-s1", "Cast Thought Vessel"},
+		{"leftover-scion-f0cb7e88-692-s2", "Cast Conversion Apparatus"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			in := loadStrengthPosition(t, tc.id)
+			chose := func(cfg Config) string {
+				t.Helper()
+				d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return in.Moves[d.Index].Label
+			}
+			if got := chose(DefaultConfig()); got != "Pass priority" {
+				t.Errorf("chose %q, want Pass priority: the cast sacrifices an Eldrazi Scion", got)
+			}
+			off := DefaultConfig()
+			off.LeftoverBuysManaSparesCreatures = false
+			if got := chose(off); got != tc.cast {
+				t.Errorf("switch off: chose %q, want %q", got, tc.cast)
+			}
+		})
+	}
+}

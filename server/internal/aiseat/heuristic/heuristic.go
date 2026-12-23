@@ -2983,6 +2983,16 @@ type Config struct {
 	// baseline and the arena's `heuristic-treasurekeptfromramp`) every
 	// move that cracks a Treasure keeps the normal threshold.
 	LeftoverTreasureBuysMana bool
+	// LeftoverBuysManaSparesCreatures narrows LeftoverTreasureBuysMana's
+	// exception to a cast whose mana beyond the bot's repeatable sources
+	// comes from untapped one-shot sources that are not creatures
+	// (Treasure, Gold, Lotus Petal, Cactus Preserve). A creature that
+	// sacrifices itself for mana (an Eldrazi Scion) is a blocker and
+	// sacrifice fodder as well as a mana, so a cast that would spend one
+	// keeps the normal threshold (leftover_treasure.go, #7443). Off (the
+	// baseline and the arena's `heuristic-scionbuysrock`) a Scion counts
+	// like a Treasure.
+	LeftoverBuysManaSparesCreatures bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -5150,6 +5160,8 @@ func DefaultConfig() Config {
 		SacrificePickPayoffs:     true,
 		LeftoverKeepsTreasures:   true,
 		LeftoverTreasureBuysMana: true,
+		// #7443: but not by sacrificing a creature (an Eldrazi Scion).
+		LeftoverBuysManaSparesCreatures: true,
 		// #7184: and reads where the search puts the land.
 		SearchReadsDest: true,
 		// #7184: and counts next turn's land drop from the hand.
@@ -6264,6 +6276,7 @@ func BaselineConfig() Config {
 	c.SacrificePickPayoffs = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
+	c.LeftoverBuysManaSparesCreatures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
 	c.PaymentKeepsTarget = false

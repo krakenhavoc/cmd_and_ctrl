@@ -849,6 +849,15 @@ const VariantTreasureKeptFromRamp = "treasurekeptfromramp"
 // TreasureKeptFromRampContestant is an arena name only.
 const TreasureKeptFromRampContestant = string(tiers.Heuristic) + "-" + VariantTreasureKeptFromRamp
 
+// VariantScionBuysRock lets a leftover mana-rock or ramp cast sacrifice
+// an Eldrazi Scion for its mana as if it were a Treasure, as before
+// #7443's Config.LeftoverBuysManaSparesCreatures, seated as
+// `heuristic-scionbuysrock`.
+const VariantScionBuysRock = "scionbuysrock"
+
+// ScionBuysRockContestant is an arena name only.
+const ScionBuysRockContestant = string(tiers.Heuristic) + "-" + VariantScionBuysRock
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -4581,6 +4590,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyZeroBody}, nil
 	case TreasureKeptFromRampContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTreasureKeptFromRamp}, nil
+	case ScionBuysRockContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantScionBuysRock}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -5598,6 +5609,8 @@ func knownVariant(v string) bool {
 	case VariantPinned:
 		return true
 	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantLeftoverTreasures, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
+		return true
+	case VariantScionBuysRock:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -8201,6 +8214,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTreasureKeptFromRamp:
 		h := heuristic.DefaultConfig()
 		h.LeftoverTreasureBuysMana = false
+		opt.Heuristic = &h
+	case VariantScionBuysRock:
+		h := heuristic.DefaultConfig()
+		h.LeftoverBuysManaSparesCreatures = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()

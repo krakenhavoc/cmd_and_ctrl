@@ -32,6 +32,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 // three deals on roll-up 38 to this: Arcane Signet (otc 840022 A, turn
 // 7), Perception Bobblehead (otc 840042 A, turn 8) and Rampant Growth
 // (m3c 840033 B, turn 5) stayed in hand with a Treasure untapped.
+//
+// Config.LeftoverBuysManaSparesCreatures (#7443, #3615 data47) narrows
+// that exception to the mana noncreature one-shot sources can make. An
+// Eldrazi Scion also sacrifices itself for one mana, but it is a 1/1
+// blocker and sacrifice fodder too (Drowner of Hope taps a creature
+// with one), so spending it on a rock at the leftover bar gives up a
+// body for a mana a turn. data47 lost two deals to it: Thought Vessel
+// paid with a Scion (otc 7470003 A, turn 7) and Conversion Apparatus
+// paid with two (m3c 7470024 A, turn 5). A cast the creatures would
+// have to fund keeps the normal threshold.
 
 // leftoverCracksTreasure reports whether m's mana exceeds what the bot's
 // untapped repeatable sources make.
@@ -62,10 +72,28 @@ func (p *Policy) leftoverCracksTreasure(st *state, m legal.Move) bool {
 	if need <= repeatable {
 		return false
 	}
-	if p.cfg.LeftoverTreasureBuysMana && castMakesMana(st, m) >= need-repeatable {
+	short := need - repeatable
+	if p.cfg.LeftoverTreasureBuysMana && castMakesMana(st, m) >= short &&
+		(!p.cfg.LeftoverBuysManaSparesCreatures || noncreatureOneShotMana(st) >= short) {
 		return false
 	}
 	return true
+}
+
+// noncreatureOneShotMana counts the bot's untapped self-sacrificing
+// mana sources that are not creatures (Treasure, Gold, Lotus Petal),
+// one mana each, as paymentSacrificePoison counts them.
+func noncreatureOneShotMana(st *state) int {
+	n := 0
+	for _, c := range st.bf {
+		if c.Controller != st.me || c.Tapped || isCreature(c) || repeatableMana(c) > 0 {
+			continue
+		}
+		if sacrificesForMana(c) {
+			n++
+		}
+	}
+	return n
 }
 
 // castMakesMana is the mana a cast adds every turn after it resolves:
