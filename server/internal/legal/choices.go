@@ -3345,7 +3345,9 @@ func choiceSeatName(g *game.Game, id uuid.UUID) string {
 //     miss least, which is Options.OrderCostFuel's question. Scapeshift
 //     sacrificing any number of lands is a seat spending its own
 //     board, and a policy handed OrderTargets there would keep its
-//     worst land and sacrifice its best.
+//     worst land and sacrifice its best. The exception is an optional
+//     pick that also offers permanents that are not the seat's at all
+//     (Duneblast), which spends nothing it names: anyonesPermanentsPool.
 //
 // choose_cards and untap_choice are deliberately left in engine order.
 // Neither hook asks their question — one is usually a hand, and the
@@ -3361,6 +3363,11 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 		// which is OrderTargets' question about somebody else's board.
 		return e.mostValuableFirst(c.ChooseCards)
 	case game.PendingChoiceOwnPermanents, game.PendingChoiceEntryDiscardFromHand, game.PendingChoiceEntrySacrifice:
+		if c.Kind == game.PendingChoiceOwnPermanents && c.ChooseMin == 0 {
+			if pool, ok := e.anyonesPermanentsPool(c); ok {
+				return pool
+			}
+		}
 		// ADR 0098: a discard or a sacrifice SPENDS what it names, so
 		// the cheapest cards come first and survive the budget.
 		return e.cheapestFuelFirst(c.ChooseCards)
@@ -3380,6 +3387,49 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 		return proliferatePool(c)
 	}
 	return c.ChooseCards
+}
+
+// anyonesPermanentsPool orders an optional own_permanents pick that ranges
+// over other players' permanents too: Duneblast's "choose up to one
+// creature; destroy the rest" (#7485). Such a pick is not a cost, so
+// cheapest first is the wrong end: twelve opposing tokens filled the cap
+// and the chooser's own best creature was never offered. The most valuable
+// of the chooser's and of everyone else's take turns, the chooser's first,
+// so the best of both survive the cap.
+//
+// ok is false when no candidate belongs to somebody else. A permanent the
+// chooser owns under another player's control does not count as one:
+// Phenomenon Investigators' "return a nonland permanent you own to your
+// hand" offers those and is still a cost.
+func (e *enumerator) anyonesPermanentsPool(c *game.PendingChoice) ([]uuid.UUID, bool) {
+	var own, others []uuid.UUID
+	foreign := false
+	for _, id := range c.ChooseCards {
+		card := findBattlefield(e.g, id)
+		if card != nil && card.Controller == e.seat {
+			own = append(own, id)
+			continue
+		}
+		others = append(others, id)
+		foreign = foreign || (card != nil && card.Owner != e.seat)
+	}
+	if !foreign {
+		return nil, false
+	}
+	if e.opts.OrderTargets == nil {
+		return c.ChooseCards, true
+	}
+	own, others = e.mostValuableFirst(own), e.mostValuableFirst(others)
+	out := make([]uuid.UUID, 0, len(c.ChooseCards))
+	for i := range max(len(own), len(others)) {
+		if i < len(own) {
+			out = append(out, own[i])
+		}
+		if i < len(others) {
+			out = append(out, others[i])
+		}
+	}
+	return out, true
 }
 
 // offerLegPool is a per-object any-player offer leg's candidates in the
