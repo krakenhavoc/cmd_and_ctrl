@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"os"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // ReplayFrames reads a replay JSONL (ADR 0041: one
@@ -44,12 +44,13 @@ func ReplayFrames(r io.Reader, gameID string) Frames {
 	}
 }
 
-// ReplayFile is ReplayFrames over the file at path, opened when the
+// ReplayFile is ReplayFrames over the replay at path, plain or
+// compressed (replayfile.Open), opened when the
 // frames are read. A file that cannot be opened yields nothing and is not
 // whole.
 func ReplayFile(path, gameID string) Frames {
 	return func(yield func(*protocol.GameView) bool) bool {
-		f, err := os.Open(path)
+		f, err := replayfile.Open(path)
 		if err != nil {
 			return false
 		}

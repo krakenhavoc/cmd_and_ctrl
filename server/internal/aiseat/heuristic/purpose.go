@@ -73,6 +73,9 @@ type purposeSet struct {
 	// landsUntapped is how many of `lands` enter untapped (ADR 0136 §2):
 	// mana the turn plan may spend this turn. Not priced.
 	landsUntapped int
+	// refundsLands is the N of its "untap up to N lands" (#6767,
+	// plan_land_refunds.go): mana back for the turn plan. Not priced.
+	refundsLands int
 	// landsFromHand is how many of lands come from the hand, and
 	// landsFromHandUntapped how many of those enter untapped (#7081,
 	// precon_rows.go).
@@ -147,6 +150,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.landsFromHandUntapped += p.LandsUntapped
 	}
 	ps.landsUntapped += p.LandsUntapped
+	ps.refundsLands += p.RefundsLands
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
 	ps.selfMill += p.SelfMillTutor

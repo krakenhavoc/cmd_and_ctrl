@@ -2157,7 +2157,9 @@ extra blocker before blocks change the blocks); an item on the stack in
 declare attackers, an opponent's attack trigger included, which matches
 the saving kinds through the combat and through its own threat as
 before; and owner answer 4 (ADR 0142), a "Sacrifice this creature: …"
-row on its own attacking creature.
+row on its own attacking creature. (Since #7229, below, the combat matches
+none of the four before blocks, whatever is on the stack. An opponent's
+item there matches them only through its own threat.)
 
 **The owner's condition: stopping there by hand.** A player who wants to
 act before blocks still can, and nothing new was needed in the client:
@@ -2226,7 +2228,8 @@ which `readStack` sets before `readCombat` runs) instead of "an empty
 stack". The viewer's own items never threaten the viewer (the stack
 reading's rule since #4734), so an own trigger is no more a danger before
 blocks than an empty stack. An opponent's item on the stack still matches
-the four kinds in declare attackers, whatever it does, as #7111 kept.
+the four kinds in declare attackers, whatever it does, as #7111 kept
+(until #7229, below).
 Everything else #7111 left unchanged stays unchanged. A play an own
 trigger changes still matches through its own clause (#6523, #6999).
 
@@ -2296,7 +2299,8 @@ the first kind in 48 games, and passaudit13 11 of the second in 108.
 **Given up.** Hexproof or protection in response would counter a goad or a
 tap (CR 608.2b), and a creature about to be tapped can be sacrificed for
 value first. A pinned step still stops there. In declare attackers any
-opponent's item still restores the saving rows (#7229).
+opponent's item still restored the saving rows when this was written;
+#7229, below, ended that.
 
 **Tests.** `TestTargetOnYourPermanentReadsWhatTheItemDoes`,
 `TestTargetOnYourPermanentReadsEveryLineOfASpell`,
@@ -2420,8 +2424,9 @@ on the wire; `effects.Register` refuses it without `prevent`). Its
 `prevent` match (`readCombat`): declare blockers and first-strike damage
 with a creature of the viewer's fighting or an unblocked attacker at the
 viewer, and declare attackers while the viewer is in the combat and an
-opponent's item is on the stack (#7229's question left alone). An item
-on the stack never makes it match. A cast is combat-only when every
+opponent's item is on the stack (#7229's question left alone here; its
+amendment, below, answers it, and a fog now waits for declare blockers
+there too). An item on the stack never makes it match. A cast is combat-only when every
 purpose that speaks for its announcement and declares `prevent` declares
 the flag (`castPreventsCombatOnly`). The 36 catalog rows that declare it
 are pinned by `TestCombatOnlyFogsDeclarePreventsCombatDamageOnly`.
@@ -2566,8 +2571,8 @@ targets only the viewer's own unblocked attackers carries
 `answers_now: false` (`combatTargetVerdict`, `ownUnblockedAttackers`).
 Unchanged: the same move aimed at a blocked attacker of the viewer's, at
 a blocker, or at an attacker coming at the viewer; a move that declares
-nothing (Labyrinth of Skophos, Walking Ballista's ping), which keeps
-#7132's match because it could be a pump, and more damage is a play; a
+nothing (Labyrinth of Skophos; Walking Ballista's ping until #7457), which
+keeps #7132's match because it could be a pump, and more damage is a play; a
 move with a verdict of its own; every other step.
 
 **Tests.** `TestAnswersNowRemovalOnYourOwnUnblockedAttacker`
@@ -3292,3 +3297,188 @@ your Divination under an opponent's Counterspell (no verdict), your
 Divination alone on the stack (no verdict), and a copy row at your
 Divination (true). The change is server-side only, and the smart-pass
 agreement fixture is unchanged.
+
+### Amendment of 2026-12-23 (#7229): saving rows also wait for blocks under an opponent's harmless item
+
+**Problem.** After #7111 and #7166, any opponent's item on the stack in
+the declare attackers step still made the combat match `sac_outlet`,
+`survive`, `protect` and `prevent`, whatever the item did. Attack triggers
+are everywhere in four-player Commander (Combat Calligrapher, Hakbal,
+Martial Impetus, Goldspan Dragon), so each one stopped every player in the
+fight for a sacrifice outlet or a prevent spell before anything could be
+blocked. In pass10's 144 four-player precon games that was the largest
+single window: 218 idle matched stops, 74 of them held only by saving rows.
+passaudit13 counted 122 more in 108 games, held by one Captain America,
+Unbowed under Authority of the Consuls triggers.
+
+**Decision (owner, 2026-12-22): "skip harmless".** In declare attackers the
+combat adds none of the four kinds (`beforeBlocksIdle`), whatever is on the
+stack. An opponent's item that doesn't threaten the viewer leaves them
+unmatched, as an empty stack (#7111) and the viewer's own items (#7166)
+already do. An item that does still matches them through the stack reading
+(`readStack`), as in any other step: one that targets the viewer's
+permanent and does it harm (#7357), or targets the viewer (#7334), an
+untargeted instant or sorcery that could reach them, a sweep or an edict.
+What `readStack` narrows now holds before blocks as well: a goad aimed at
+the viewer's creature, or an exile for a `survive` row (#7396), used to be
+matched there by the combat. Unchanged: everything #7111 left unchanged, the
+declare blockers and first-strike damage steps, and a counter's match.
+
+**A fog before blocks.** #7251 let a combat-only prevention (Fog, Spore
+Frog) match in declare attackers while any opponent's item was on the
+stack, and pinned it with an opponent's Murder on the viewer's creature.
+That match now ends too. The Murder threatens the viewer, but a match needs
+an answer to the threat, and by #7251 a fog answers no item on the stack.
+The combat was its only reason to stop, and #7111 already holds that the
+combat is no reason to stop for `prevent` before blocks. Keeping the match
+would stop the viewer under a Murder for a spell that can't answer it,
+while the same attack with an empty stack passes. Nothing is lost: declare
+blockers matches the fog before any combat damage is dealt (CR 509.2,
+510.1). A prevention that reaches other damage keeps its match under the
+Murder.
+
+**Given up.** A sacrifice or a fog before blocks in answer to a harmless
+attack trigger, which the declare blockers step offers again. A player who
+wants that window pins it on the phase track or ticks the step, as #7111
+records.
+
+**Tests.** `TestAnswersNowByKind`'s "an attack on you, with the attacker's
+trigger on the stack" and "your attack, with your own trigger over an
+opponent's", the declare attackers Murder case of
+`TestCombatFogStillMatchesCombat`, and the 3376a15c frame
+`3376a15c_smaug_trigger_at_bot1_attack_on_seat` (Smaug's trigger aimed at
+another player during an attack on the seat) pinned the old match; they
+now expect none, and fail without the change. Four new cases pin what
+stays: the attacker's trigger aimed at the viewer's creature, a Murder on
+it, an untargeted instant and an edict trigger. `smart_pass_agreement.json`
+was regenerated for the Smaug frame, which now passes. Server-side only:
+the browser and the MCP seat read `answers_now`.
+
+### Amendment of 2026-12-23 (#7173): a threat waits until no harmless opponent's item sits above it
+
+**Problem.** The stack reading reads every opponent's item, not only the
+top one, so a threat anywhere in the stack matched the saving kinds. A
+spell cast into a table of "whenever a player casts" triggers (Veyran,
+Young Pyromancer, Ms. Bumbleflower, prowess) has those triggers above it,
+and they resolve one at a time. Each resolution gave the viewer priority
+again with the same threat underneath, so smart auto-pass stopped once per
+trigger for the same sacrifice outlet or shield. In passaudit6's 216 games
+129 such idle stops formed 65 chains, so 64 were repeats (Pongify under ten
+Dragon Elemental and Veyran triggers with Riot Control held: 18 stops in
+one chain).
+
+**Decision (owner, 2026-12-22, option 2).** An opponent's item matches
+through what it threatens only while no opponent's item that threatens
+nothing sits above it, by `StackItem.Seq` (`readStack`). Cast triggers go on
+the stack above the spell before anyone gets priority (CR 117.5, 603.3), so
+the viewer first stops for the threat once the harmless items above it have
+resolved and it is on top. A threatening item above it matches as its own
+item, so it still stops the viewer. The viewer's own items bury nothing.
+
+An item threatens nothing when it matches no saving kind: an untargeted
+trigger that declares no sweep or edict, a permanent spell, an item aimed at
+another player's things, and what #7334, #7357 and #7375 read as harmless (a
+draw, a goad, an opponent's own Flawless Maneuver). The legacy "goad ends"
+trigger (#7228) is read as nothing, so it buries nothing either.
+
+What waits is everything the threat matched: the saving kinds, owner answer
+4 on the creature it targets, a self pump whose creature it targets or could
+sweep (#7194, #7227), the targets `survive` reads (#7396), and a redirect
+that would move it (Spellskite, #7416), which answers the threat rather than
+the stack. Unchanged: `restrict` and `graveyard`, a counterspell's "an
+opponent's item on the stack", the combat's own matches, and an item with no
+`Seq` (a snapshot older than the field), which keeps the old reading.
+
+**Given up.** Answering before the triggers above the threat resolve, for
+example before a prowess pump lands on the creature a Pongify targets. The
+play is not lost: every player gets priority again before the threat itself
+resolves (CR 117.4), and passaudit6's replay offered every one of those moves
+at a later stop. Option 3 (stop once per threat) needs state across windows,
+which the per-enumeration reading does not keep.
+
+**Measured.** `boteval arena --autopass`, 12 four-player all-heuristic
+games on one precon table (lcc-blood-rites, blc-family-matters,
+otc-quick-draw, mkc-blame-game; seeds 7229000–7229011, lockstep, rotation,
+no Oracle text database): a small sample. Every game had the same winner on
+the same turn. Develop, then with #7229, then with this change too: stops
+2,518 → 2,462 → 2,457; false stops 571 → 515 → 510; missed answers 12 → 12
+→ 12. This change's five were all on an opponent's ability.
+
+**Tests.** `answer_window_buried_threat_test.go` (internal/legal): Murder,
+Wrath of God and Lightning Bolt under one or three harmless triggers, under
+a goad and under a Flawless Maneuver; a threatening trigger under a harmless
+one; the self-sacrifice, self-pump and Spellskite rows. Those fail without
+the change. The same file pins what still matches: the threat alone, over a
+trigger, under the viewer's own trigger, under a threatening trigger, under a
+goad-ends trigger, a second threat on top, and an item with no `Seq`.
+Server-side only; the smart-pass agreement fixture holds no such frame and is
+unchanged.
+
+### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
+
+**Problem.** Walking Ballista's "Remove a +1/+1 counter: 1 damage to any
+target" declares `ForTargets(DamageToTarget(0, 1))` and no answer kind.
+#7132's `combatTargetVerdict` matched it at any creature in a fight that
+involves the viewer, their own attacker included, though damage only brings
+that attacker closer to dying. With that match gone the pings at a player or
+at a creature outside the fight still carried no verdict, and an activation
+with none is a response in a combat (rule 7), so the stop stayed. pass23's
+audit (72 games) found 12 stops in the viewer's own declare blockers held by
+nothing but Ballista.
+
+**Decision (2026-12-23, delegated by the owner).** In the viewer's **own**
+declare blockers and first-strike damage steps, an activated row whose
+declared target clauses only deal damage (`damageOnlyClause`: `Damage`,
+`DamageIsX`, `DamagePerTapped` or `DamageIsCastMV`, and no other field) and
+that declares nothing else carries `answers_now: false`
+
+- at the viewer's own creature in the fight, blocked or not (a cast's
+  damage-only clause too, when nothing else gave it a verdict); and
+- at a player, or at a creature outside the fight (`outsideDamageVerdict`).
+  The play is as good in the second main phase.
+
+At an opposing creature in the fight it is still `true`.
+
+**What keeps the stop.** The pings outside the fight keep no verdict, as
+before, when waiting could cost something:
+
+- the row's source is an attacker that has been blocked. Its counters go
+  with it if it dies (CR 122.2). Whether it would die is not worked out: a
+  block is enough. An unblocked source nothing threatens doesn't hold;
+- an opponent's item is on the stack. It could take the source, or save
+  what the ping would kill (a pump on a creature outside the fight);
+- an opposing creature is in the fight. Killing something outside it can
+  change it: the creature that pumps the blocker, or the player who controls
+  the blocker (CR 800.4a). The per-source cap of 12 moves can also leave the
+  ping at the blocker itself off the list. For Ballista this adds no stop,
+  since the ping at the blocker already holds;
+- the row sacrifices another permanent, which the fight could kill.
+
+Unchanged: every other step, opponents' turns (a ping at the viewer's own
+blocker included), a row that declares an answer kind or nothing at all
+(Labyrinth of Skophos), and an instant aimed outside the fight.
+
+**Given up.** Pinging one's own attacker that profits from damage (Boros
+Reckoner), or a player before combat damage rather than after it. Manual
+priority and the stops grid still reach both.
+
+**Measured.** pass23's own seeds, #7173 against the same plus this change:
+tables T0 (8 games) and T1 (12), and the two single games that hold its
+other two windows. A small sample, with no Oracle text database. Every game
+had the same winner on the same turn and missed answers didn't change
+(61 → 61 on T0 and T1). Ten of the 12 windows now pass, seed 2310111 turn 2
+among them, where Ballista itself attacked unblocked. Two still stop (seed
+2310111 turn 8, seed 2310211 turn 7): an opposing creature was blocking and
+the cap had left the ping at it off the list. No window stopped because of
+a blocked source.
+
+**Tests.** `answer_window_combat_target_own_damage_test.go`
+(internal/legal): the ping at your own attacker, blocked and unblocked, at a
+player and at an outside creature, in both steps; Ballista itself attacking,
+unblocked (false) and blocked (no verdict), also once the blocker has left;
+under an opponent's Murder; on an opponent's turn and before blocks
+(unchanged). `TestSmartPassBallistaInYourOwnDeclareBlockers` reads the whole
+window as the MCP seat does: it passes with Ballista the only possible
+response, and stops when Ballista is blocked. Server-side only: the browser
+and the MCP seat read `answers_now` first and hold no copy of this rule. The
+smart-pass agreement fixture holds no such frame and is unchanged.

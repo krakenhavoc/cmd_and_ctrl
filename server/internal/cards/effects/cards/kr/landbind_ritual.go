@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "63500b81-8fac-4208-91d3-0fe642899d87",
 		Name:         "Landbind Ritual",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{NeedsLandTypes: "Plains"},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.CountYouControl(ctx, effects.HasSubtype(ctx.TextSubtype("Plains")))
 			return effects.GainLife{Amount: 2 * n}.Apply(ctx)

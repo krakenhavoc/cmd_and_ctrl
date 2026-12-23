@@ -22,7 +22,7 @@ func init() {
 		Name:         "Spitting Earth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 1}),
+		Purpose:      effects.WithNeedsLandTypes(effects.ForTargets(game.TargetPurpose{Slot: 0, Damage: 1}), "Mountain"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

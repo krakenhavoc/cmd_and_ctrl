@@ -24,15 +24,14 @@ import (
 
 // deflate_bench_test.go — ADR 0205 delivery step 1 (#4200): what
 // permessage-deflate would cost a broadcast, measured before it is
-// turned on. Nothing here changes the hub: the upgrader still has
-// EnableCompression unset.
+// turned on. The switch itself is deflate.go (step 2, #7512).
 //
 // The benchmark runs the real broadcastToRoom (filter and marshal once
 // per viewer ID, #3884), then plays the write pump for every connection
 // onto a gorilla *websocket.Conn whose socket only counts bytes:
 //
 //   - off: today, one WriteMessage per connection, uncompressed.
-//   - level1, level6: what step 2 would do, one websocket.PreparedMessage
+//   - level1, level6: what step 2 does (at level 1), one websocket.PreparedMessage
 //     per viewer frame, shared by every connection that was queued the
 //     same bytes, on a connection that negotiated permessage-deflate
 //     (no context takeover, the only mode gorilla has) at that level.
@@ -125,7 +124,7 @@ func queuedFrames(h *Hub, g *game.Game, view protocol.GameView, seq uint64, clie
 	h.broadcastToRoom(g.ID, seq, 0, view)
 	frames := make([][]byte, len(clients))
 	for i, c := range clients {
-		frames[i] = <-c.send
+		frames[i] = (<-c.send).raw
 	}
 	return frames
 }

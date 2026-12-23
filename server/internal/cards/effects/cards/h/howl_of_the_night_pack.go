@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "868b758c-e21c-4079-a1fc-4c89af106f4b",
 		Name:         "Howl of the Night Pack",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{NeedsLandTypes: "Forest"},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := effects.B33IslandsControlled(ctx.Game, ctx.Controller(), ctx.TextSubtype("Forest"))
 			if n <= 0 {

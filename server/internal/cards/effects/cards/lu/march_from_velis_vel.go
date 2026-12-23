@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -29,20 +31,27 @@ func init() {
 		OracleID:         "25ba6f57-3d50-4c3e-ab55-284e91d684a6",
 		Name:             "March from Velis Vel",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerValue},
+		Purpose:          game.Purpose{Answers: game.AnswerValue, NeedsLandTypes: strings.Join(nonbasicLandTypes(), " ")},
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{U}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			var options []string
-			for _, t := range game.LandTypes {
-				if !game.IsBasicLandType(t) {
-					options = append(options, t)
-				}
-			}
-			return effects.ChooseBasicLandTypeTail(ctx, "March from Velis Vel — choose a nonbasic land type", options, ctx.ItemTail(marchFromVelisVelChosen))
+			return effects.ChooseBasicLandTypeTail(ctx, "March from Velis Vel — choose a nonbasic land type", nonbasicLandTypes(), ctx.ItemTail(marchFromVelisVelChosen))
 		},
 	})
+}
+
+// nonbasicLandTypes is CR 205.3i's land types other than the five basic
+// ones, in the rule's order: the types the spell offers, and the ones it
+// does nothing without a land of.
+func nonbasicLandTypes() []string {
+	var out []string
+	for _, t := range game.LandTypes {
+		if !game.IsBasicLandType(t) {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 // marchFromVelisVelChosen is the type chosen (the tail's Word): each land its

@@ -3096,6 +3096,12 @@ type Config struct {
 	// and dies (copy_pick.go, #7286). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-copyzerobody`.
 	CopyPickSeesToughness bool
+	// CastNeedsLandTypes declines a cast whose purpose declares
+	// `needs_land_types` while the bot controls no land with one of them,
+	// since the spell then does nothing (cast_land_types.go, #7442). Off
+	// (the baseline and the arena's `heuristic-landlesscasts`) March from
+	// Velis Vel was cast with two Islands and a Forest.
+	CastNeedsLandTypes bool
 	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
 	// move crack a Treasure when the move is a cast that makes at least
 	// that much mana every turn after: a mana rock (Arcane Signet,
@@ -3840,6 +3846,14 @@ type Config struct {
 	// extort spends mana the plan does not budget), so it ships off and
 	// the arena's `heuristic-triggermana` turns it on (docs/bot-testing.md).
 	PlanTriggerMana bool
+	// PlanLandRefunds counts the lands a spell untaps as it resolves
+	// ("untap up to three lands", Frantic Search's refunds_lands) as mana
+	// back for the plan's members after it, limited by the lands that are
+	// tapped by then and what they make, and pays such a spell with lands
+	// rather than rocks where they can (plan_land_refunds.go, #6767). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolandrefunds`.
+	PlanLandRefunds bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -5192,6 +5206,8 @@ func DefaultConfig() Config {
 		PlanLandDropsAsRamp: true,
 		PlanFilterLands:     true,
 		PlanRestrictedMana:  true,
+		// #6767: Frantic Search's three lands pay for the next spell.
+		PlanLandRefunds: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -5633,6 +5649,8 @@ func DefaultConfig() Config {
 		ShieldsMakeBlockers: true,
 		// #7286: a copy that enters as a 0/0 adds nothing.
 		CopyPickSeesToughness: true,
+		// #7442: March from Velis Vel needs a land with a nonbasic type.
+		CastNeedsLandTypes: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -6493,6 +6511,8 @@ func BaselineConfig() Config {
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
 	c.Weights.BlockOnlyBody = 0
+	// #6665: every loyalty counter was worth the same.
+	c.Weights.SpareLoyalty = 0
 	// #2400: the race and the attrition horizon sent the smallest swing
 	// that qualifies, and counted the free answer the #2310 way.
 	c.RaceEndsSoonest = false
@@ -6584,6 +6604,7 @@ func BaselineConfig() Config {
 	c.PlanRestrictedMana = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
+	c.PlanLandRefunds = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
@@ -6845,6 +6866,7 @@ func BaselineConfig() Config {
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false
+	c.CastNeedsLandTypes = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false

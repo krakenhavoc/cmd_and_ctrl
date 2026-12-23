@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "2a4bf27f-cf53-4a10-b909-be2ca696649d",
 		Name:         "Wrath of Leknif",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}, RefundsLands: 4},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.DestroyAllMatching{Match: effects.Creature(), CantBeRegenerated: true}.Apply(ctx)

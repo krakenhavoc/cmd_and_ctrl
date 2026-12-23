@@ -23,7 +23,7 @@ func init() {
 		Name:         "Downhill Charge",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump),
+		Purpose:      effects.WithNeedsLandTypes(effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump), "Mountain"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(1, "a Mountain", 0, effects.HasSubtype("Mountain")),
 		},

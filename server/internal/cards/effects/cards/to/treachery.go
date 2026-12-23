@@ -21,7 +21,7 @@ func init() {
 		Name:         "Treachery",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
-		Purpose:      game.Purpose{Aura: game.AuraHarm},
+		Purpose:      game.Purpose{Aura: game.AuraHarm, RefundsLands: 5},
 		Static:       []game.StaticAbility{effects.ControlAttachedBySource()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Treachery — untap up to five lands",
