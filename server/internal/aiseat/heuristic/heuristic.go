@@ -5173,6 +5173,18 @@ type Config struct {
 	// `heuristic-chumpovertrade`) a combat that leaves BlockChumpLife or
 	// less prices the extra damage above the kill.
 	BlockCalmTrade bool
+	// BlockOwnDeathTokens takes the creature tokens a blocker's own dies
+	// row makes off what losing it costs, when they are worth more than
+	// the flat card, and doubles a clamped blocker's draws by the bot's
+	// death_extra_triggers (block_own_death.go, #7636). On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockOwnDeathTokens bool
+	// BlockCashesCards lets a creature card chump before a lethal next
+	// attack as a spare token does (BlockNextAttack), when its own death
+	// pays back enough that losing it costs no more than a token of its
+	// body (block_own_death.go, #7636). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockCashesCards bool
 	// SacrificeKeepsGrants charges a creature the bot gives up for the
 	// keywords and anthems it gives the bot's other creatures, from the
 	// creatures the view says each static reaches (sacrifice_grant.go,
@@ -6542,6 +6554,9 @@ func DefaultConfig() Config {
 		FoodFeedsLifePayoffs: true,
 		// #7502: a trade before a chump whose life is not needed.
 		BlockCalmTrade: true,
+		// #7636: Wurmcoil Engine's own Wurms, and Common Crook's Treasure.
+		BlockOwnDeathTokens: true,
+		BlockCashesCards:    true,
 		// #7498: a sacrifice keeps the creature that gives the others
 		// first strike.
 		SacrificeKeepsGrants: true,
@@ -7324,6 +7339,8 @@ func BaselineConfig() Config {
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
+	c.BlockOwnDeathTokens = false
+	c.BlockCashesCards = false
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false

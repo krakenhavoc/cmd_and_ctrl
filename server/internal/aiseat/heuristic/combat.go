@@ -1327,7 +1327,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
-				case nextLethal && allSpareTokens(adding):
+				case nextLethal && (allSpareTokens(adding) || p.allCashed(st, adding)):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
