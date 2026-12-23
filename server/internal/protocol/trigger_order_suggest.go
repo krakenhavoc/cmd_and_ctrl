@@ -383,6 +383,28 @@ type TriggerTraits struct {
 	// the sacrifice can choose (#7337).
 	SacrificesChosen bool
 	TokensForOthers  bool
+	// CountsTapped narrows CountsCreatures to tapped creatures, "the
+	// number of tapped creatures you control" (Throne of the
+	// God-Pharaoh), and MakesTapped is a maker whose tokens enter tapped
+	// ("tapped and attacking"): an untapped token first is not counted
+	// (#7404). CountsOwnCreatures is a number its controller's creatures
+	// make as it resolves ("the number of creatures you control", "for
+	// each creature you control"), and SacrificesOwn a forced sacrifice
+	// of a named creature of its controller's own: "sacrifice it",
+	// "sacrifice this creature", Mobilize's "sacrifice the Warriors". A
+	// count first is never smaller (#7404).
+	CountsTapped       bool
+	MakesTapped        bool
+	CountsOwnCreatures bool
+	SacrificesOwn      bool
+	// ReturnsOwnExiled is a trigger that puts creatures its controller
+	// exiled back onto the battlefield: Ghostway's delayed "return the
+	// exiled creatures", Gisa's "put all creature cards exiled with Gisa
+	// onto the battlefield under your control". A return to a hand, and
+	// another player's return ("that player returns"), are not one. It
+	// goes before a sacrifice of its controller's choice, which it can
+	// only widen (#7403).
+	ReturnsOwnExiled bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -568,7 +590,18 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	// Vile Redeemer's "for each nontoken creature that died under your
 	// control this turn" counts deaths too (#7337).
-	if has("died this turn") || diedThisTurn.MatchString(text) {
+	// #7402: Morbid's "if a creature died this turn, populate" is an
+	// intervening "if" (CR 603.4), already true as the trigger resolves:
+	// a sacrifice first cannot help it, so it is no count.
+	deaths := text
+	if effect := strings.ToLower(strings.TrimSpace(withoutQuotedAbilities(triggerEffectText(item.AbilityText)))); moribundCondition(effect) {
+		label := strings.ToLower(item.Label)
+		if name, rest, ok := strings.Cut(label, " — "); ok {
+			label = name + " — " + interveningDied.ReplaceAllString(rest, "")
+		}
+		deaths = label + " " + interveningDied.ReplaceAllString(effect, "")
+	}
+	if strings.Contains(deaths, "died this turn") || diedThisTurn.MatchString(deaths) {
 		t.CountsDeaths = true
 	}
 	if has("copy all") && has("triggered abilities you control") {
@@ -721,6 +754,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("number of attacking creatures you control")) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
+	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
+	t.MakesTapped = t.MakesAttackers || t.MakesCreatures && strings.Contains(t.Creates, "tapped")
+	t.CountsOwnCreatures = ownCreatureCount.MatchString(text)
+	t.SacrificesOwn = sacrificesOwn(withoutReminder(text))
+	t.ReturnsOwnExiled = returnsOwnExiled(withoutReminder(text))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
@@ -786,6 +824,59 @@ func sacrificesChosen(text string) bool {
 		if !othersSacrifice.MatchString(m[1]) {
 			return true
 		}
+	}
+	return false
+}
+
+var countsTapped = regexp.MustCompile(`\b(?:number of|each|for each) tapped creatures?\b`)
+
+// ownCreatureCount matches a number its controller's creatures make as
+// the trigger resolves: "the number of tapped creatures you control"
+// (Throne of the God-Pharaoh), "for each creature you control" (#7404).
+var ownCreatureCount = regexp.MustCompile(`\b(?:the number of|for each) (?:other |tapped |untapped |attacking |nontoken )*creatures? (?:you control|on the battlefield)\b`)
+
+// ownSacrifice matches a forced sacrifice of a named creature of the
+// controller's own (#7404): Stenchskipper's "sacrifice this creature",
+// "sacrifice it unless …", Mobilize's "sacrifice the Warriors". A
+// sacrifice another player makes ("each opponent sacrifices") or one the
+// controller may decline ("you may sacrifice it") is not one.
+var ownSacrifice = regexp.MustCompile(`([^.;:—]*?)\bsacrifice (?:it|this creature|this permanent|the warriors|the tokens?|the creatures?|them|those (?:creatures|tokens)|that creature|that token)\b([^.;]*)`)
+
+// A sacrifice the trigger only schedules ("sacrifice it at the
+// beginning of the next end step", "at end of combat, sacrifice it")
+// happens later, not as it resolves.
+var laterSacrifice = regexp.MustCompile(`\b(?:at the beginning of|at end of combat|when)\b`)
+
+func sacrificesOwn(text string) bool {
+	for _, m := range ownSacrifice.FindAllStringSubmatch(text, -1) {
+		if othersSacrifice.MatchString(m[1]) || strings.Contains(m[1], "controllers") || strings.Contains(m[1], "may") ||
+			strings.Contains(m[1], "at end of combat") || laterSacrifice.MatchString(m[2]) {
+			continue
+		}
+		return true
+	}
+	return false
+}
+
+// exiledReturn matches a return of exiled cards to the battlefield
+// (#7403): Ghostway's "return the exiled creatures", Gisa's "put all
+// creature cards exiled with Gisa onto the battlefield", a flicker's
+// "return the exiled card". The clause's subject and where the cards go
+// are read by returnsOwnExiled.
+var exiledReturn = regexp.MustCompile(`([^.;:—]*?)\b(?:return|put) (?:all |the )?(?:exiled (?:cards?|creatures?|permanents?)|(?:creature |permanent )?cards exiled with)\b([^.;]*)`)
+
+func returnsOwnExiled(text string) bool {
+	for _, m := range exiledReturn.FindAllStringSubmatch(text, -1) {
+		// Bottled Cloister's return to its owner's hand puts no body
+		// on the battlefield, and Dimensional Breach's "that player
+		// returns" is another player's.
+		// "Under its owner's control" (Banisher Priest's return) may be
+		// another player's creature.
+		if othersSacrifice.MatchString(m[1]) || strings.Contains(m[2], "hand") ||
+			strings.Contains(m[2], "library") || strings.Contains(m[2], "graveyard") || strings.Contains(m[2], "owner") {
+			continue
+		}
+		return true
 	}
 	return false
 }
@@ -1335,6 +1426,9 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		// the number of attacking creatures" damages the attackers, so
 		// "you control" is required: a token first is more damage.
 		strings.Contains(text, "number of attacking creatures you control") ||
+		// Throne of the God-Pharaoh's "equal to the number of tapped
+		// creatures you control" (#7404).
+		strings.Contains(text, "number of tapped creatures") ||
 		strings.Contains(text, "for each other attacking creature")
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
@@ -1458,6 +1552,11 @@ var triggerOrderRules = []triggerOrderRule{
 			// #7181: Orochi Soul-Reaver's Treasure and manifest are not
 			// attacking, so Drana's "each attacking creature" misses
 			// them (CR 508.4).
+			return 0
+		}
+		if b.CountsTapped && !a.MakesTapped {
+			// #7404: an untapped Spirit is not one of Throne of the
+			// God-Pharaoh's tapped creatures.
 			return 0
 		}
 		if b.CountsSubtype != "" {
@@ -1740,6 +1839,28 @@ var triggerOrderRules = []triggerOrderRule{
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
 	}},
+	{"a return of your exiled creatures before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
+		// #7403: Ghostway's return of the creatures it exiled before
+		// Birthing Ritual's "you may sacrifice a creature" (seed 770307,
+		// turn 11), Gisa's put before Demonic Taskmaster's sacrifice
+		// (seed 770006, turn 11). The sacrifice is chosen as it resolves,
+		// so the returned creatures first only widen the choice; the
+		// Ritual's "if you control a creature" was already true (CR
+		// 603.4).
+		returns := a.ReturnsOwnExiled && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(returns && b.SacrificesChosen)
+	}},
+	{"a count of your creatures before your own sacrifice", func(a, b TriggerTraits, _ int) float64 {
+		// #7404: Throne of the God-Pharaoh's "the number of tapped
+		// creatures you control" before Stenchskipper's "sacrifice this
+		// creature" (seed 770207, turn 6) and Mobilize's sacrifice of the
+		// Warriors (seed 770202, turn 5). The count is made as it
+		// resolves (CR 608.2h), and the sacrifice is forced either way,
+		// so the count first is never smaller. A count that reads deaths
+		// or the graveyard the sacrifice feeds keeps its place.
+		counts := a.CountsOwnCreatures && !a.SacrificesOwn && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(counts && b.SacrificesOwn && !b.CountsOwnCreatures)
+	}},
 }
 
 // moveToImprove improves a batch too large to price every ordering of
@@ -1961,13 +2082,36 @@ func triggerEffectText(s string) string {
 			return s
 		}
 	}
-	// "Landfall — Whenever a land you control enters, ..."
-	if i := strings.Index(l, "— whenever"); i >= 0 {
-		if j := strings.Index(s[i:], ", "); j >= 0 {
-			return s[i+j+2:]
+	// "Landfall — Whenever a land you control enters, ...", and
+	// Muster the Departed's "Morbid — At the beginning of your end step,
+	// ..." (#7402).
+	for _, cond := range []string{"— whenever", "— when", "— at the beginning"} {
+		if i := strings.Index(l, cond); i >= 0 {
+			if j := strings.Index(s[i:], ", "); j >= 0 {
+				return s[i+j+2:]
+			}
 		}
 	}
 	return s
+}
+
+// interveningDied matches an intervening "if" on a death this turn that
+// opens an effect clause, Morbid's "if a creature died this turn, …"
+// (CR 603.4): the trigger exists only because the death has happened,
+// so it reads no count of deaths (#7402).
+var interveningDied = regexp.MustCompile(`^if [^,.;]*\bdied\b[^,.;]*\bthis turn, `)
+
+// moribundCondition reports an effect clause that opens with such an
+// "if", which deaths can only keep true: "if a creature died this turn",
+// "if two or more creatures died this turn". "If no creatures died this
+// turn" is made false by a death, and "you gain that much life" counts
+// them, so both are still read as counts.
+func moribundCondition(effect string) bool {
+	if !interveningDied.MatchString(effect) || strings.HasPrefix(effect, "if no ") {
+		return false
+	}
+	return !strings.Contains(effect, "that much") && !strings.Contains(effect, "that many") &&
+		!strings.Contains(effect, "for each")
 }
 
 // withoutQuotedAbilities drops the quoted abilities from a printed

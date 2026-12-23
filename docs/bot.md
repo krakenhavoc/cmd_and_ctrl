@@ -2366,7 +2366,19 @@ its power is less than this creature's power" and Carmen, Cruel
 Skymarcher's "mana value less than or equal to Carmen's power" read their
 source's power as they resolve, so the Avengers' own Melee, or Gleam of
 Battle's counter on Carmen, goes first; another creature's Melee keeps its
-place (#7393). A +1/+1 counter put on
+place (#7393). Morbid's "if a creature died this turn" is an intervening
+"if" already true as the trigger resolves, so it is no count of deaths and
+a sacrifice is not moved before Muster the Departed's populate (#7402);
+"if no creatures died" and "you gain that much life" still read deaths.
+Ghostway's return of the creatures it exiled, and Gisa, Glorious
+Resurrector's put, go before a sacrifice of their controller's choice
+(Birthing Ritual, Demonic Taskmaster), which they only widen; a return to
+a hand or under its owner's control keeps its place (#7403). "The number
+of tapped creatures you control" (Throne of the God-Pharaoh) is a count of
+creatures that an untapped token does not raise, and a count of its
+controller's creatures goes before a forced sacrifice of their own
+(Stenchskipper's "sacrifice this creature", Mobilize's Warriors), unless it
+reads deaths or the graveyard (#7404). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
