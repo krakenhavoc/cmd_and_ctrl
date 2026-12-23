@@ -12273,6 +12273,13 @@ The issue's other window, `judged-d44b2c23-386-s0` (Elvish Mystic at a
 seat with an untapped Thieving Skydiver), is a trade and not a free kill:
 the Mystic's 1 damage kills the 2/1 Skydiver, so the existing
 `soloExchange` read ("blockers can't profit") is not changed.
+The owner agreed on 2026-12-23, so that position's label accepts the
+attack as well as staying home.
+
+`judged-a89f0504-652-s2` itself still misses. Its hand also holds
+Rampant Growth, which Forest and Birds pay for without the Elves, so the
+attack costs the Lantern's cast but not the turn's mana. With Rampant
+Growth taken out of the hand the bot stays home.
 
 ## Long games: counter offers that bar attacks, and attack grants with no attack (#7208, #7209, S75)
 
