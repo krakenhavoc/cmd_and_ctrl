@@ -697,6 +697,11 @@ func TestAHeldDecisionIsNotOfferedWhileDisconnected(t *testing.T) {
 	if strings.Contains(r.Text, "status: decision") || !strings.Contains(r.Text, "status: waiting (reconnecting to the table)") {
 		t.Fatalf("a held decision was offered while disconnected:\n%s", r.Text)
 	}
+	// #7582: the last view is stale while the socket is down, so this answer
+	// does not say who the table is waiting on.
+	if want := "status: waiting (reconnecting to the table)\nNothing for you to decide yet. Call wait_for_decision again."; r.Text != want {
+		t.Errorf("the reconnecting answer changed:\n%s", r.Text)
+	}
 	r, _ = s.GetState(context.Background(), GetStateInput{})
 	if strings.Contains(r.Text, "open decision") {
 		t.Fatalf("get_state claims an open decision while disconnected:\n%s", r.Text)
