@@ -1976,13 +1976,6 @@ type Config struct {
 	// declared (attack_pings.go, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noattackpings`.
 	AttackPings bool
-	// AttacksAloneKill sends one attacker alone when the grants a creature
-	// attacking alone gets (each instance of exalted, and Purpose.
-	// LoneAttackerPump: Squall, SeeD Mercenary's double strike) make its
-	// attack kill a seat no swing of several kills, and keeps the rest
-	// home (attacks_alone.go, #7450). On in DefaultConfig; off in
-	// BaselineConfig and the arena's `heuristic-noattacksalone`.
-	AttacksAloneKill bool
 	// SelfAttackDamage counts the damage each opponent takes from an
 	// attacker's own "whenever this creature attacks" row (Purpose.Fires
 	// self_attacks with DamageEachOpponent: Tectonic Giant's 3) in every
@@ -2084,12 +2077,6 @@ type Config struct {
 	// below which GradeLeaderBoost counts the seats near-tied. 1 or less
 	// turns that half off.
 	LeaderTieRatio float64
-	// PricePickDamage prices the target of a reflexive trigger by the
-	// damage its prompt declares (LegalTargetsView.Damage: Foray of Orcs'
-	// amassed Army's power), so a creature the damage does not kill is a
-	// chip, not removal (pick_damage.go, #7449). On in DefaultConfig; off
-	// in BaselineConfig and the arena's `heuristic-nopickdamage`.
-	PricePickDamage bool
 	// PriceCastMVDamage prices a trigger's target whose damage is the cast
 	// spell's mana value (Kaervek the Merciless, cast_mv_damage.go, #7213)
 	// as that much damage, so only what it kills is priced as removed. Off
@@ -3499,12 +3486,6 @@ type Config struct {
 	// had Mortivore regenerate in answer. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-benefitthreats`.
 	BenefitsNoThreat bool
-	// GoadEndNoThreat reads no target in an opponent's legacy "goad —
-	// the goad ends" trigger (goad_end.go, #7535): it does nothing to the
-	// creatures it lists, but Walking Ballista fired its last counter as
-	// if removal were coming. On in DefaultConfig; off in BaselineConfig
-	// and the arena's `heuristic-goadendthreat`.
-	GoadEndNoThreat bool
 	// PriceBites prices a cast whose target entry declares a biter
 	// (bites.go, #6700): the other pick takes damage equal to the
 	// biter's power from the biter, so a recipient with protection from
@@ -5356,8 +5337,6 @@ func DefaultConfig() Config {
 		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
-		// #7450: a lone attacker's exalted and double strike make a kill.
-		AttacksAloneKill: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
 		SelfAttackDamage: true,
 		// #6724: Beastmaster Ascension's anthem counts in the bot's own
@@ -5393,8 +5372,6 @@ func DefaultConfig() Config {
 		LeaderBoostMax:     2.0,
 		// #7214: a lord is worth what its anthem gives.
 		PriceLordAnthems: true,
-		// #7449: Foray of Orcs' damage is the amassed Army's power.
-		PricePickDamage: true,
 		// #7213: Kaervek's damage is the cast spell's mana value.
 		PriceCastMVDamage:   true,
 		EnterDoomSkipsClock: true,
@@ -5764,8 +5741,6 @@ func DefaultConfig() Config {
 		ShieldsStand: true,
 		// #6757: a benefit aimed at the bot's creature is no threat.
 		BenefitsNoThreat: true,
-		// #7535: nor is a trigger that only ends goads already over.
-		GoadEndNoThreat: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
@@ -6705,7 +6680,6 @@ func BaselineConfig() Config {
 	c.PriceClassLevelCasts = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
-	c.AttacksAloneKill = false
 	c.SelfAttackDamage = false
 	c.CounterAnthems = false
 	c.FirstStrikeHitCounters = false
@@ -6722,7 +6696,6 @@ func BaselineConfig() Config {
 	c.GradeLeaderBoost = false
 	c.PriceLordAnthems = false
 	c.PriceCastMVDamage = false
-	c.PricePickDamage = false
 	c.EnterDoomSkipsClock = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false
@@ -6924,7 +6897,6 @@ func BaselineConfig() Config {
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
-	c.GoadEndNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
@@ -7421,10 +7393,6 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
-	}
-	if p.cfg.GoadEndNoThreat {
-		// #7535 (goad_end.go).
-		in.View = withoutGoadEndTargets(in.View)
 	}
 	v := &in.View
 	st := &state{

@@ -3324,17 +3324,6 @@ Withering Torment was about to destroy, and pumped with Purphoros for a
 kill the pings could not make (table A, seed 1013, turn 8); a source the
 stack already removes now pings nothing.
 
-### A lone attacker's kill (#7450)
-
-`Config.AttacksAloneKill` ([bot.md](bot.md)): one attacker whose
-attacks-alone grants kill a seat goes alone. `judged-1c9d2e24-1607-s1`
-(#3615 judged43) joins the suite with Squall's row purpose added, as a
-live view sends it; it misses with the switch off
-(`TestGlamerSpinnersAloneKillsUnderSquall`). A head to head against
-`heuristic-noattacksalone` on the synthetic table, seeds 7449000–7449003,
-8 games, is an exact mirror, 4 / 4: no deck there holds Squall or exalted,
-so it shows no side effect and nothing about strength.
-
 ## The commander in the two-turn rock comparison (#6655, S75)
 
 `Config.PlanCommanderEngine` ([bot.md](bot.md), the turn plan's table).
@@ -6987,27 +6976,6 @@ dying-anyway bar at `LeftoverThreshold`, which the ping's own price
 (−0.05 at an opponent on 40 life) did not clear; the lower bar is what
 that comment's "a doomed source's own activation needs a floor" asked
 for.
-
-## A goad that has already ended is no removal (#7535, S75)
-
-`GoadEndNoThreat` (`goad_end.go`): the bot reads no target in an
-opponent's legacy "goad — the goad ends" trigger, which the wire now marks
-(`ends_only_expired_goads`). `goad_end_test.go` holds the Ballista at one
-and three counters under one trigger and two, and a Murder or another
-targeting ability beside it, which still count.
-
-Table: judged48's T1 (m3c-creative-energy, mkc-deadly-disguise,
-lcc-explorers-of-the-deep, otc-desert-bloom; Agitator Ant is in the
-second, Walking Ballista in the other three), both seatings, rotated,
-lockstep.
-
-| run | seeds | games | result |
-|---|---|---:|---|
-| decision logs, seed 7585101's round-5 window | 7585100–7585103 | 8 | the seat with the switch off fires all three counters (seqs 749–751, as judged48 saw); with it on it passes all 4 windows |
-| head to head against `heuristic-goadendthreat` | 7585100–7585115 | 32 | 16 / 32, 50.0% (33.6–66.4); pairs 0 / 0 / 16 split |
-
-The games cannot tell it from noise. It is kept because it removes a
-clearly wrong decision with no regression in the games or the suite.
 
 ## Vito's team lifelink (#6919, S75)
 
@@ -13035,17 +13003,6 @@ plus the runaway half), decks from the `work/s82-cards` dump with its 35
 The head to heads are noise. The change is kept because it removes a
 clearly wrong price (3 damage priced as removing a 2/4 or a 3/7) and
 lets the near-tie half ship with no regression in games or the suite.
-
-## A reflexive trigger's damage at its pick (#7449, S75)
-
-`Config.PricePickDamage` ([bot.md](bot.md)): Foray of Orcs' prompt says
-the amassed Army's power, so its pick is damage of that size, not
-removal. `judged-53f50caf-1389-s3` and `judged-1bc0890e-652-s1` (#3615
-judged43) join the suite with `pick_target.damage` 2 added, as a live view
-sends it; both miss with the switch off (`TestForayOfOrcsKillsWhatItsArmyCan`).
-A head to head against `heuristic-nopickdamage` on the synthetic table,
-seeds 7449000–7449003, 8 games, is an exact mirror, 4 / 4: no deck there
-holds Foray of Orcs, so it shows no side effect and nothing about strength.
 
 ## Where a searched land goes (#7184, S75)
 

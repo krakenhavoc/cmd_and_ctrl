@@ -14,7 +14,7 @@ import (
 // attacker is stamped; the creature that gains it is the one the event
 // names, and one that left in response gains nothing (CR 400.7).
 func AlaB1LoneAttackerGains(name, keyword string) game.TriggeredAbility {
-	return LoneAttackerGets(On(game.EventAttack, MshB1YouAttackAlone,
+	return On(game.EventAttack, MshB1YouAttackAlone,
 		name+" — the lone attacker gains "+keyword+" until end of turn",
 		func(g *game.Game, item *game.StackItem) error {
 			attacker := item.Trigger.Event.CardID
@@ -26,7 +26,7 @@ func AlaB1LoneAttackerGains(name, keyword string) game.TriggeredAbility {
 				Keywords: []string{keyword},
 				Label:    name + " — " + keyword,
 			}.Apply(NewContext(g, item))
-		}), 0, 0, keyword)
+		})
 }
 
 // alaB1PowerFiveOrGreater is the Naya cards' "if you control a creature

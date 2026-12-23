@@ -833,19 +833,6 @@ func Beneficial(spec *game.TargetSpec) *game.TargetSpec {
 	return spec
 }
 
-// DealsPayloadPower marks a reflexive trigger's clause whose pick takes
-// damage equal to the power of the first card the trigger's creator named
-// in its Cards payload (game.TargetSpec.DealsPayloadPower, #7449): Foray
-// of Orcs. A bot then prices a creature the damage does not kill as a
-// chip, not as removed. Declare it on the body's ReflexiveBody clause,
-// and only when the body deals exactly that damage.
-//
-//	DealsPayloadPower(TargetCreature("target creature an opponent controls", OpponentControls()))
-func DealsPayloadPower(spec *game.TargetSpec) *game.TargetSpec {
-	spec.DealsPayloadPower = true
-	return spec
-}
-
 // TheyControl is the "they control" of "target creature of an opponent's
 // choice they control" (Evangelize, Preacher, Arena): the candidate must
 // be controlled by the opponent who chooses it (game.TargetSpec.

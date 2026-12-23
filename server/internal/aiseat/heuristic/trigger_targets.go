@@ -37,10 +37,6 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	if src == nil {
 		src = st.graveyard[ch.Source]
 	}
-	// #7449: a reflexive trigger has no row; the prompt says the damage.
-	if v, ok := p.pickDamageValue(st, ch, targets, src); ok {
-		return v, true
-	}
 	if src == nil || (src.Controller != "" && src.Controller != st.me) {
 		return 0, false
 	}

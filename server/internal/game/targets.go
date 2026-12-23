@@ -1062,17 +1062,6 @@ type TargetSpec struct {
 	// Harmful.
 	Beneficial bool
 
-	// DealsPayloadPower says a reflexive trigger (CR 603.12) deals its
-	// pick damage equal to the power of the first card its creator named
-	// (the ReflexiveTrigger's Cards payload): Foray of Orcs' "X damage to
-	// target creature an opponent controls, where X is the amassed Army's
-	// power" (#7449). Nothing else on the prompt says how much damage the
-	// pick takes, and a bot would price every creature as killed. Read by
-	// the wire only (LegalTargetsView.Damage, through
-	// PickTargetDamageForEffect), never by a rule. Build it with
-	// effects.DealsPayloadPower.
-	DealsPayloadPower bool
-
 	// ControlledByChooser is "… they control" on a ChosenByOpponent
 	// clause: the candidate must be controlled by the opponent who
 	// chooses it (Evangelize, Preacher, Arena). The opponent is bound

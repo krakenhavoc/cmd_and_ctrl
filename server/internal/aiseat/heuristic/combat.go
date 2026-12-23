@@ -367,11 +367,6 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// who swings, at whom, and that everyone else stays home — because
 	// its crack-back check counted on exactly that reserve (race.go).
 	if len(push) == 0 && len(secured) == 0 {
-		// #7450: one attacker whose "attacks alone" grants make the kill
-		// goes, and stays, alone (attacks_alone.go).
-		if d, ok, decided := p.loneAttack(st, moves); decided {
-			return d, ok
-		}
 		// #6724, #6791: dead to the crack-back whatever stays home, so
 		// the swing is the only out (dead_anyway.go).
 		if d, ok := p.deadAnywayAttack(st, moves); ok {

@@ -24,7 +24,7 @@ import (
 // No simplification.
 func init() {
 	const label = "Strategic Intervention — the attacker gets +1/+1 until end of turn; tap up to one target creature defending player controls"
-	trigger := effects.LoneAttackerGets(effects.On(game.EventAttack, effects.MshB1YouAttackAlone, label,
+	trigger := effects.On(game.EventAttack, effects.MshB1YouAttackAlone, label,
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
 			if effects.OnBattlefield(g, item.Trigger.Event.CardID) {
@@ -33,7 +33,7 @@ func init() {
 				}
 			}
 			return effects.B36TapChosenCreature(g, item)
-		}), 1, 1)
+		})
 	trigger.TargetsFrom = effects.UpToOne(func(tc game.TriggerContext, _ *game.Card, g *game.Game) *game.TargetSpec {
 		attacker, ok := g.LookupCardForEffect(tc.Event.CardID)
 		if !ok {

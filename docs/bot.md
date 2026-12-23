@@ -6107,15 +6107,6 @@ answered with a regeneration shield. An item that declares nothing is
 still presumed removal. Off (`BaselineConfig` and the arena's
 `heuristic-benefitthreats`) every such item is a threat, as before.
 
-With `GoadEndNoThreat` on (#7535, `goad_end.go`), an opponent's legacy
-"goad — the goad ends" trigger (`ends_only_expired_goads` on the stack
-item) has no targets for the heuristic: every goad it names has already
-ended, and the creatures it lists are no target (CR 115.1). Before it,
-Agitator Ant's trigger read as removal, and Walking Ballista fired its
-last counter at a player on 36 and died. A removal spell on the same
-stack still counts. `BaselineConfig` and the arena's
-`heuristic-goadendthreat` leave it off.
-
 With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
 declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
 #6700; Bite Down and the other `effects.BitingSpell` cards) is priced by
@@ -6682,23 +6673,6 @@ the second opponent gets a boost between 1 and 1.5 by its lead.
 `BaselineConfig()` turns the two switches off; `heuristic-castmvflat`
 seats today's heuristic with all three off, `heuristic-notieboost` with
 only the tie half off.
-
-### A reflexive trigger's damage at its pick (#7449, S75)
-
-Foray of Orcs amasses Orcs 2 and then deals the Army's power to target
-creature an opponent controls. That trigger is made as the sorcery
-resolves (CR 603.12), so no catalog row says what it deals, and its pick
-took the generic target price, as if any creature were removed. In
-`judged-53f50caf-1389-s3` a 2-power Army's damage went at Aurora Phoenix
-(5/3) over Xorn (3/2), and in `judged-1bc0890e-652-s1` at Goldspan Dragon
-(4/4) over Audacious Infiltrator (3/1). The prompt now carries the damage
-(wire `pick_target.damage`, from the clause's `DealsPayloadPower` and the
-Army the trigger names), and with `Config.PricePickDamage` (on,
-`pick_damage.go`) the pick is priced as damage of that size: removal only
-of what it kills. Foray of Orcs is the one card that declares it. The two
-judged positions' frozen views carry the 2, as a live view does.
-`BaselineConfig()` turns it off; `heuristic-nopickdamage` seats today's
-heuristic without it.
 
 ### A kill that needs this turn's marked damage (#6771, S75)
 
@@ -7675,24 +7649,6 @@ view was re-applied additively with the Giant's row and Taunt's
 `TestTauntThenTectonicGiant` fails with the switch off.
 `BaselineConfig()` turns it off; `heuristic-noselfattackdamage` seats
 today's heuristic without it.
-
-### A lone attacker's kill (#7450, S75)
-
-Squall, SeeD Mercenary gives a creature that attacks alone double strike.
-The swing sends its attackers together and priced each as it stands, so
-in `judged-1c9d2e24-1607-s1` the bot declared no attack though Glamer
-Spinners (2/4 flying) alone deals 4 to a seat on 3 with no flier. The row
-now declares `{fires: creature_attacks_alone, lone_attacker_pump:
-{keywords: [double strike]}}` (ADR 0241's amendment of 2026-12-23), and
-with `Config.AttacksAloneKill` (on, `attacks_alone.go`) the bot, when no
-swing kills a seat, looks for one attacker that kills one alone past the
-seat's best block, with each declared pump and each instance of exalted
-(CR 702.83a) its permanents have. It sends that attacker and nothing
-beside it. It looks for no such kill while another creature must attack,
-nor with a creature that can't attack alone, and a grant that makes no
-kill changes nothing: a seat with exalted still swings wide.
-`BaselineConfig()` turns it off; `heuristic-noattacksalone` seats today's
-heuristic without it.
 
 ### Beastmaster Ascension's anthem in the bot's own swing (#6724, S75)
 

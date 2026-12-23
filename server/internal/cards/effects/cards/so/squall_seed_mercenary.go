@@ -36,9 +36,9 @@ func init() {
 		Name:         "Squall, SeeD Mercenary",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LoneAttackerGets(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && game.AttackedAlone(g)
-			}, "Squall — Rough Divide: the lone attacker gains double strike", squallRoughDivide), 0, 0, "double strike"),
+			}, "Squall — Rough Divide: the lone attacker gains double strike", squallRoughDivide),
 			effects.Targeting(
 				effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Source == source.InstanceID && effects.CombatDamageToPlayerBy(ev, source.Controller, g)

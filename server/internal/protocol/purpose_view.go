@@ -264,8 +264,7 @@ type PurposeView struct {
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
-	// "self_dies" (#6712), "creature_attacks" (#6724),
-	// "creature_attacks_alone" (#7450), "saddled_attacks"
+	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
 	// "becomes_level" (#7080, once) or "you_cast" (#7080, each spell of
 	// CastSpells' kind its controller casts), once per event. The row's other amounts are what one
@@ -346,10 +345,6 @@ type PurposeView struct {
 	// more every creature its controller controls gets pump (#6724):
 	// Beastmaster Ascension's {kind: quest, threshold: 7, pump: +5/+5}.
 	CounterAnthem *CounterAnthemView `json:"counter_anthem,omitempty"`
-	// LoneAttackerPump: on a creature_attacks_alone row, what the
-	// creature that attacks alone gets until end of turn (#7450):
-	// Squall, SeeD Mercenary's {keywords: [double strike]}.
-	LoneAttackerPump *PumpView `json:"lone_attacker_pump,omitempty"`
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's.
@@ -659,9 +654,6 @@ func (p *PurposeView) Priced() bool {
 	// A counter anthem, by the swing it adds to (#6724,
 	// counter_anthem.go): the card's cast is priced as before.
 	q.CounterAnthem = nil
-	// And a lone attacker's grant, by the kill it makes (#7450,
-	// attacks_alone.go).
-	q.LoneAttackerPump = nil
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
@@ -1174,9 +1166,6 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if pm := p.Pump; pm != nil {
 		v.Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.Pump.CantBlock = pm.CantBlock // #4977
-	}
-	if pm := p.LoneAttackerPump; pm != nil {
-		v.LoneAttackerPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 	}
 	if ca := p.CounterAnthem; ca != nil {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}

@@ -1,12 +1,10 @@
 package testsr
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // raffine_a_test2_test.go — Queza and Squall, slice raffine-a (#3212).
@@ -60,27 +58,6 @@ func TestSquallGivesAnAloneAttackerDoubleStrike(t *testing.T) {
 	if !effectstest.EffectiveAbilitiesContain(t, g, a, "double strike") {
 		t.Error("the lone attacker did not gain double strike")
 	}
-}
-
-// #7450: the row says what the lone attacker gets, so a bot counts it.
-func TestSquallsRoughDivideIsOnTheWire(t *testing.T) {
-	g := effectstest.NewCatalogGame(t)
-	me := g.Seats[g.Turn.ActiveSeat]
-	squall := effectstest.PushCatalogPermanent(g, me.ID, "Squall, SeeD Mercenary", "Legendary Creature — Human Knight Mercenary", squallOracle, false)
-	for _, c := range protocol.ViewOfGame(g).Battlefield.Cards {
-		if c.InstanceID != squall.String() {
-			continue
-		}
-		for _, r := range c.AbilityRows {
-			if p := r.Purpose; p != nil && p.Fires == "creature_attacks_alone" {
-				if p.LoneAttackerPump == nil || !slices.Equal(p.LoneAttackerPump.Keywords, []string{"double strike"}) {
-					t.Errorf("lone_attacker_pump = %+v, want double strike", p.LoneAttackerPump)
-				}
-				return
-			}
-		}
-	}
-	t.Error("no creature_attacks_alone row on Squall")
 }
 
 func TestSquallGivesNothingWhenTwoCreaturesAttack(t *testing.T) {

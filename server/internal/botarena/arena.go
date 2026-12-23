@@ -1597,15 +1597,6 @@ const VariantNoAttackPings = "noattackpings"
 // NoAttackPingsContestant is an arena name only.
 const NoAttackPingsContestant = string(tiers.Heuristic) + "-" + VariantNoAttackPings
 
-// VariantNoAttacksAlone is today's heuristic blind to what a creature
-// attacking alone gets (exalted, Squall's double strike) when that makes
-// the kill, as before #7450 (Config.AttacksAloneKill false), seated as
-// `heuristic-noattacksalone`.
-const VariantNoAttacksAlone = "noattacksalone"
-
-// NoAttacksAloneContestant is an arena name only.
-const NoAttacksAloneContestant = string(tiers.Heuristic) + "-" + VariantNoAttacksAlone
-
 // VariantNoSelfAttackDamage is today's heuristic blind to the damage an
 // attacker's own "whenever this creature attacks" row deals each opponent
 // (Tectonic Giant) in its swing, as before #6610's slice
@@ -1796,15 +1787,6 @@ const VariantCastMVFlat = "castmvflat"
 
 // CastMVFlatContestant is an arena name only.
 const CastMVFlatContestant = string(tiers.Heuristic) + "-" + VariantCastMVFlat
-
-// VariantNoPickDamage is today's heuristic pricing a reflexive trigger's
-// target as removal whatever damage its prompt declares (Foray of Orcs),
-// as before #7449 (Config.PricePickDamage false), seated as
-// `heuristic-nopickdamage`.
-const VariantNoPickDamage = "nopickdamage"
-
-// NoPickDamageContestant is an arena name only.
-const NoPickDamageContestant = string(tiers.Heuristic) + "-" + VariantNoPickDamage
 
 // VariantNoTieBoost is today's heuristic with #7213's near-tie grading
 // off (LeaderTieRatio 1) and Kaervek's damage still read, seated as
@@ -2271,15 +2253,6 @@ const VariantBenefitThreats = "benefitthreats"
 
 // BenefitThreatsContestant is an arena name only.
 const BenefitThreatsContestant = string(tiers.Heuristic) + "-" + VariantBenefitThreats
-
-// VariantGoadEndThreat is today's heuristic reading an opponent's legacy
-// "goad — the goad ends" trigger as removal aimed at the creatures it
-// lists, as before #7535 (Config.GoadEndNoThreat false), seated as
-// `heuristic-goadendthreat`.
-const VariantGoadEndThreat = "goadendthreat"
-
-// GoadEndThreatContestant is an arena name only.
-const GoadEndThreatContestant = string(tiers.Heuristic) + "-" + VariantGoadEndThreat
 
 // VariantNoBites is today's heuristic pricing a bite (Bite Down) as a
 // removal of both picks, blind to the biter's power and the recipient's
@@ -4624,7 +4597,6 @@ const PinnedContestant = pinned.Name
 // `heuristic-flatleaderboost` (#7213) is one too.
 // `heuristic-nolordanthems` (#7214) is one too.
 // `heuristic-castmvflat` and `heuristic-notieboost` (#7213) are too.
-// `heuristic-nopickdamage` (#7449) is one too.
 // `heuristic-triggermana` (#4770) is one too.
 // `heuristic-xpumps` (#4976) is one too.
 // `heuristic-restack` (#6750) is one too.
@@ -4677,7 +4649,6 @@ const PinnedContestant = pinned.Name
 // `heuristic-nopayoffmana` (#6724) is one too.
 // `heuristic-noownattackpumps` (#6724) is one too.
 // `heuristic-noattackpings` (#6724) is one too.
-// `heuristic-noattacksalone` (#7450) is one too.
 // `heuristic-noselfattackdamage` (#6610) is one too.
 // `heuristic-nocounteranthems` (#6724) is one too.
 // `heuristic-nofirststrikecounters` (#6724) is one too.
@@ -5205,8 +5176,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOwnAttackPumps}, nil
 	case NoAttackPingsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttackPings}, nil
-	case NoAttacksAloneContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoAttacksAlone}, nil
 	case NoSelfAttackDamageContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSelfAttackDamage}, nil
 	case NoCounterAnthemsContestant:
@@ -5249,8 +5218,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatLeaderBoost}, nil
 	case NoLordAnthemsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLordAnthems}, nil
-	case NoPickDamageContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickDamage}, nil
 	case CastMVFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastMVFlat}, nil
 	case NoTieBoostContestant:
@@ -5275,8 +5242,6 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLeftoverAnswers}, nil
 	case BenefitThreatsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBenefitThreats}, nil
-	case GoadEndThreatContestant:
-		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantGoadEndThreat}, nil
 	case NoBitesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBites}, nil
 	case LandfallDecksContestant:
@@ -6316,8 +6281,6 @@ func knownVariant(v string) bool {
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks, VariantEarlyDeaths:
 		return true
-	case VariantGoadEndThreat:
-		return true
 	case VariantSinkOnStack:
 		return true
 	case VariantNoWide:
@@ -6402,7 +6365,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoBlockerRemoval, VariantNoFaceDownBlocker:
 		return true
-	case VariantNoOwnAttackPumps, VariantNoAttackPings, VariantNoAttacksAlone, VariantNoSelfAttackDamage, VariantNoCounterAnthems, VariantNoFirstStrikeCounters:
+	case VariantNoOwnAttackPumps, VariantNoAttackPings, VariantNoSelfAttackDamage, VariantNoCounterAnthems, VariantNoFirstStrikeCounters:
 		return true
 	case VariantNoEngines6:
 		return true
@@ -6420,7 +6383,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoLordAnthems:
 		return true
-	case VariantCastMVFlat, VariantNoTieBoost, VariantNoPickDamage:
+	case VariantCastMVFlat, VariantNoTieBoost:
 		return true
 	case VariantBlindTheirCards:
 		return true
@@ -7831,10 +7794,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.AttackPings = false
 		opt.Heuristic = &h
-	case VariantNoAttacksAlone:
-		h := heuristic.DefaultConfig()
-		h.AttacksAloneKill = false
-		opt.Heuristic = &h
 	case VariantNoSelfAttackDamage:
 		h := heuristic.DefaultConfig()
 		h.SelfAttackDamage = false
@@ -7919,10 +7878,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLordAnthems:
 		h := heuristic.DefaultConfig()
 		h.PriceLordAnthems = false
-		opt.Heuristic = &h
-	case VariantNoPickDamage:
-		h := heuristic.DefaultConfig()
-		h.PricePickDamage = false
 		opt.Heuristic = &h
 	case VariantCastMVFlat:
 		h := heuristic.DefaultConfig()
@@ -8050,10 +8005,6 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBenefitThreats:
 		h := heuristic.DefaultConfig()
 		h.BenefitsNoThreat = false
-		opt.Heuristic = &h
-	case VariantGoadEndThreat:
-		h := heuristic.DefaultConfig()
-		h.GoadEndNoThreat = false
 		opt.Heuristic = &h
 	case VariantNoBites:
 		h := heuristic.DefaultConfig()

@@ -25,9 +25,9 @@ func init() {
 		Name:         "Agents of S.H.I.E.L.D.",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LoneAttackerGets(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller) && game.AttackedAlone(g)
-			}, "Agents of S.H.I.E.L.D. — the lone attacker gets +1/+1 until end of turn", agentsOfShieldPump), 1, 1),
+			}, "Agents of S.H.I.E.L.D. — the lone attacker gets +1/+1 until end of turn", agentsOfShieldPump),
 		},
 	})
 }
