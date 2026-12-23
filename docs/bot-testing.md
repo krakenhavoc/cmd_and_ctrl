@@ -15782,3 +15782,28 @@ one table of those four.
 The suite is 1768 of 2105 on both (pin 663). The games cannot tell the
 fix from noise; it is kept because it removes a clearly wrong payment with
 no regression.
+
+### A creature cast into the bot's own entering damage (#7461)
+
+`Config.DoomedCastBodies` (`doomed_cast_body.go`): a nontoken creature
+cast whose toughness the bot's own declared entering damage reaches
+(Marauding Raptor's 2) is priced without its lasting body (see
+[bot.md](bot.md#a-creature-cast-into-the-bots-own-entering-damage-7461-s75)).
+Develop `4050abe0a` (roll-up 50), decks from the `work/s82-cards` dump
+with its 35 `reversible_card` printings flattened, lockstep, rotation,
+`--block-grace 0`, turn budget 60.
+
+| run | games | result |
+|---|---:|---|
+| head to head against `heuristic-doomedcastbody`: judged44's table 5 (m3c-creative-energy, lcc-ahoy-mateys, otc-most-wanted, mkc-deep-clue-sea, seeds 7461000–7461015) and a second Raptor table (lcc-veloci-ramp-tor, mkc-revenant-recon, lcc-ahoy-mateys, otc-grand-larceny, seeds 7461100–7461115), both seatings | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; deal pairs 0 / 0 / 32 split. In the decision-logged replay of the switch's seats the switch priced 10 doomed casts, all on the veloci-ramp-tor table, at −1.20 below the pass, and once took a discovered creature to hand rather than cast it into the Raptor |
+| against the pin, `boteval strength --tables precon --seeds 4`, seeds 7461200–7461203 | 48 | 35 / 48, 72.9% (59.0–83.4), Elo +172; pairs 11 / 0 / 13. Develop on the same deals: identical game for game |
+
+Suite 1956 / 2371 on both (pin 725); no position changes, as the judged
+window (`judged-d1c33589-1332-s3`) has no frozen position in the suite.
+`TestNoCreatureIsCastIntoTheBotsOwnRaptor` fails with the switch off (it
+casts Malcolm at 2.76); `TestDoomedCastKeepsItsEntersEffect`,
+`TestDoomedCastSparesIndestructible` and
+`TestEnteringToughnessCountsAnthemsAndCounters` are the guards.
+
+The games cannot tell the fix from noise. It is kept because it removes a
+clearly wrong decision with no regression in the suite or the games.
