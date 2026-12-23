@@ -538,7 +538,9 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant},
+			// #7434: the trigger changes none of these, and pump and
+			// combat_grant match again once it resolves (CR 117.3b).
+		}, 0},
 		{"your attack, with your own trigger aimed at your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
@@ -555,7 +557,9 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Trigger Source — whenever a creature attacks you", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+			// #7434: as above, every one of them matches again once the
+			// trigger resolves.
+		}, 0},
 		{"your attack, with your own trigger over an opponent's", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
