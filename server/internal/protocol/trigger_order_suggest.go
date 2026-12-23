@@ -391,6 +391,20 @@ type TriggerTraits struct {
 	// another player's return (Dimensional Breach's "that player returns")
 	// are not one.
 	ReturnsExiled bool
+	// CountsTapped narrows CountsCreatures to tapped creatures, "the
+	// number of tapped creatures you control" (Throne of the
+	// God-Pharaoh), and MakesTapped is a maker whose tokens enter tapped
+	// ("tapped and attacking"): an untapped token first is not counted
+	// (#7404). CountsOwnCreatures is a number its controller's creatures
+	// make as it resolves ("the number of creatures you control", "for
+	// each creature you control"), and SacrificesOwn a forced sacrifice
+	// of a named creature of its controller's own: "sacrifice it",
+	// "sacrifice this creature", Mobilize's "sacrifice the Warriors". A
+	// count first is never smaller (#7404).
+	CountsTapped       bool
+	MakesTapped        bool
+	CountsOwnCreatures bool
+	SacrificesOwn      bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -739,6 +753,10 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("number of attacking creatures you control")) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
+	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
+	t.MakesTapped = t.MakesAttackers || t.MakesCreatures && strings.Contains(t.Creates, "tapped")
+	t.CountsOwnCreatures = ownCreatureCount.MatchString(text)
+	t.SacrificesOwn = sacrificesOwn(withoutReminder(text))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
 	}
@@ -805,6 +823,36 @@ func sacrificesChosen(text string) bool {
 		if !othersSacrifice.MatchString(m[1]) {
 			return true
 		}
+	}
+	return false
+}
+
+var countsTapped = regexp.MustCompile(`\b(?:number of|each|for each) tapped creatures?\b`)
+
+// ownCreatureCount matches a number its controller's creatures make as
+// the trigger resolves: "the number of tapped creatures you control"
+// (Throne of the God-Pharaoh), "for each creature you control" (#7404).
+var ownCreatureCount = regexp.MustCompile(`\b(?:the number of|for each) (?:other |tapped |untapped |attacking |nontoken )*creatures? (?:you control|on the battlefield)\b`)
+
+// ownSacrifice matches a forced sacrifice of a named creature of the
+// controller's own (#7404): Stenchskipper's "sacrifice this creature",
+// "sacrifice it unless …", Mobilize's "sacrifice the Warriors". A
+// sacrifice another player makes ("each opponent sacrifices") or one the
+// controller may decline ("you may sacrifice it") is not one.
+var ownSacrifice = regexp.MustCompile(`([^.;:—]*?)\bsacrifice (?:it|this creature|this permanent|the warriors|the tokens?|the creatures?|them|those (?:creatures|tokens)|that creature|that token)\b([^.;]*)`)
+
+// A sacrifice the trigger only schedules ("sacrifice it at the
+// beginning of the next end step", "at end of combat, sacrifice it")
+// happens later, not as it resolves.
+var laterSacrifice = regexp.MustCompile(`\b(?:at the beginning of|at end of combat|when)\b`)
+
+func sacrificesOwn(text string) bool {
+	for _, m := range ownSacrifice.FindAllStringSubmatch(text, -1) {
+		if othersSacrifice.MatchString(m[1]) || strings.Contains(m[1], "controllers") || strings.Contains(m[1], "may") ||
+			strings.Contains(m[1], "at end of combat") || laterSacrifice.MatchString(m[2]) {
+			continue
+		}
+		return true
 	}
 	return false
 }
@@ -1396,6 +1444,9 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		// the number of attacking creatures" damages the attackers, so
 		// "you control" is required: a token first is more damage.
 		strings.Contains(text, "number of attacking creatures you control") ||
+		// Throne of the God-Pharaoh's "equal to the number of tapped
+		// creatures you control" (#7404).
+		strings.Contains(text, "number of tapped creatures") ||
 		strings.Contains(text, "for each other attacking creature")
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
@@ -1519,6 +1570,11 @@ var triggerOrderRules = []triggerOrderRule{
 			// #7181: Orochi Soul-Reaver's Treasure and manifest are not
 			// attacking, so Drana's "each attacking creature" misses
 			// them (CR 508.4).
+			return 0
+		}
+		if b.CountsTapped && !a.MakesTapped {
+			// #7404: an untapped Spirit is not one of Throne of the
+			// God-Pharaoh's tapped creatures.
 			return 0
 		}
 		if b.CountsSubtype != "" {
@@ -1813,6 +1869,17 @@ var triggerOrderRules = []triggerOrderRule{
 		// sacrifice feeds keeps its place.
 		back := a.ReturnsExiled && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(back && b.SacrificesChosen)
+	}},
+	{"a count of your creatures before your own sacrifice", func(a, b TriggerTraits, _ int) float64 {
+		// #7404: Throne of the God-Pharaoh's "the number of tapped
+		// creatures you control" before Stenchskipper's "sacrifice this
+		// creature" (seed 770207, turn 6) and Mobilize's sacrifice of the
+		// Warriors (seed 770202, turn 5). The count is made as it
+		// resolves (CR 608.2h), and the sacrifice is forced either way,
+		// so the count first is never smaller. A count that reads deaths
+		// or the graveyard the sacrifice feeds keeps its place.
+		counts := a.CountsOwnCreatures && !a.SacrificesOwn && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
+		return b2f(counts && b.SacrificesOwn && !b.CountsOwnCreatures)
 	}},
 }
 
