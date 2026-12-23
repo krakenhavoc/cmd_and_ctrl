@@ -352,7 +352,7 @@ func (l *Lobby) OfferRematch(oldID, hostPlayer uuid.UUID) (RematchResult, error)
 	var perr error
 	broadcast, perr = l.pushRematchLocked(entry)
 	if offer.open && l.presence != nil {
-		go l.watchRematch(entry, offer)
+		go l.watchContained(entry, func() { l.watchRematch(entry, offer) })
 	}
 	l.mu.Unlock()
 	if perr != nil {
@@ -719,43 +719,51 @@ func (l *Lobby) watchRematch(entry *gameEntry, offer *rematchOffer) {
 		// lobby never holds its own across a call into the hub.
 		present := presence.ConnectedSeats(entry.meta.ID)
 
-		var broadcast func()
-		l.mu.Lock()
-		if entry.rematch != offer || !offer.open {
-			l.mu.Unlock()
-			return
-		}
-		now := time.Now()
-		waiting := false
-		for _, id := range offer.undecidedLocked(entry) {
-			if present[id] {
-				delete(offer.absentSince, id)
-				waiting = true
-				continue
-			}
-			since, seen := offer.absentSince[id]
-			if !seen {
-				offer.absentSince[id] = now
-				waiting = true
-				continue
-			}
-			if now.Sub(since) < grace {
-				waiting = true
-			}
-		}
+		waiting, broadcast := l.closeAbsentRematch(entry, offer, present, grace)
 		if waiting {
-			l.mu.Unlock()
 			continue
 		}
-		l.closeRematchLocked(entry)
-		b, err := l.pushRematchLocked(entry)
-		if err == nil {
-			broadcast = b
-		}
-		l.mu.Unlock()
 		if broadcast != nil {
 			broadcast()
 		}
 		return
 	}
+}
+
+// closeAbsentRematch is one look of watchRematch: it closes the offer if
+// everyone it waits on has been gone for grace, and returns the
+// broadcast that shows it. waiting says the offer is still worth
+// watching.
+func (l *Lobby) closeAbsentRematch(entry *gameEntry, offer *rematchOffer, present map[uuid.UUID]bool, grace time.Duration) (waiting bool, broadcast func()) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if entry.rematch != offer || !offer.open {
+		return false, nil
+	}
+	now := time.Now()
+	for _, id := range offer.undecidedLocked(entry) {
+		if present[id] {
+			delete(offer.absentSince, id)
+			waiting = true
+			continue
+		}
+		since, seen := offer.absentSince[id]
+		if !seen {
+			offer.absentSince[id] = now
+			waiting = true
+			continue
+		}
+		if now.Sub(since) < grace {
+			waiting = true
+		}
+	}
+	if waiting {
+		return true, nil
+	}
+	l.closeRematchLocked(entry)
+	broadcast, err := l.pushRematchLocked(entry)
+	if err != nil {
+		return false, nil
+	}
+	return false, broadcast
 }

@@ -108,6 +108,24 @@ type GameOutcome struct {
 	Source uuid.UUID `json:"source,omitempty"`
 }
 
+// recordedOutcomeKind is the kind the engine recorded, "" for none, and
+// whether the game has ended.
+func (g *Game) recordedOutcomeKind() (kind string, ended bool) {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	// ADR 0222 §3: a finished best-of-three's result is the match's.
+	if k, _, ok := g.matchResultLocked(); ok {
+		return k, true
+	}
+	if g.State != StateEnded {
+		return "", false
+	}
+	if g.Outcome != nil {
+		kind = g.Outcome.Kind
+	}
+	return kind, true
+}
+
 // OutcomeKind is the kind of an ended game's result, for the lobby's
 // games.outcome column (ADR 0057 Decision 7): OutcomeWin, OutcomeDraw,
 // or "" when it is unknown — the game has not ended, an admin closed
@@ -117,21 +135,8 @@ type GameOutcome struct {
 // A game ended with no Outcome but exactly one seat left standing is a
 // win, the same fallback WinnerSeat applies.
 func (g *Game) OutcomeKind() string {
-	g.mu.RLock()
-	ended, kind := g.State == StateEnded, ""
-	if g.Outcome != nil {
-		kind = g.Outcome.Kind
-	}
-	// ADR 0222 §3: a finished best-of-three's result is the match's.
-	if k, _, ok := g.matchResultLocked(); ok {
-		g.mu.RUnlock()
-		return k
-	}
-	g.mu.RUnlock()
-	if !ended {
-		return ""
-	}
-	if kind != "" {
+	kind, ended := g.recordedOutcomeKind()
+	if kind != "" || !ended {
 		return kind
 	}
 	if _, ok := g.WinnerSeat(); ok {

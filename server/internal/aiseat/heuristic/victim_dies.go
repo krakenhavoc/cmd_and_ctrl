@@ -14,7 +14,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // of six, each leaving two 3/3s. The kill was priced as the body gone,
 // as if nothing came back.
 //
-// With the switch on, a pick that kills an opposing creature (entryKills,
+// With the switch on, a pick that kills an opposing creature (killedPicks,
 // a fight it wins) is worth less by the creature tokens its own self_dies
 // rows declare: a printed number (Wurmcoil's two 3/3s) or one its state
 // counts (TokensCounted: Hangarback's +1/+1 counters, Elenda's power),
@@ -68,21 +68,20 @@ func (st *state) countedTokensValue(c *protocol.CardView, pp *protocol.PurposeVi
 	return float64(n) * st.w.CreatureValue(&token)
 }
 
-// victimDiesValue is what the opposing creatures the picks kill leave
-// their controllers on dying, on the removal's scale, for the caller to
-// take off the pick's price. kills reports whether a pick kills its
-// creature.
-func (p *Policy) victimDiesValue(st *state, targets []targetRef, kills func(t targetRef, c *protocol.CardView) bool) float64 {
+// victimDiesValue is what the opposing creatures killed names (the picks
+// that kill, killedPicks) leave their controllers on dying, on the
+// removal's scale, for the caller to take off the pick's price.
+func (p *Policy) victimDiesValue(st *state, killed []targetRef) float64 {
 	if !p.cfg.PriceVictimDies {
 		return 0
 	}
 	var v float64
-	for _, t := range targets {
+	for _, t := range killed {
 		if t.Kind == "player" {
 			continue
 		}
 		c := st.bf[t.ID]
-		if c == nil || c.Controller == st.me || !isCreature(c) || !kills(t, c) {
+		if c == nil || c.Controller == st.me || !isCreature(c) {
 			continue
 		}
 		v += st.selfDiesTokens(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)

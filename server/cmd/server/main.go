@@ -210,6 +210,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/oracletext"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/tokenart"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/catalog"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cubes"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/db"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/deck"
@@ -342,6 +343,10 @@ func main() {
 	// back to the in-memory store with a loud warning; a key that is
 	// set but too short fails the boot. There is no default key.
 	authenticator := newAuthenticator(log, cfg)
+	// From here a panic on one table is contained to it (ADR 0244).
+	// Before the manager reads what the last process left: the busy
+	// markers and the boot restore are part of it.
+	contain.Enable()
 	mgr := ws.NewRoomManager(log, cfg.DataDir)
 	// Before the restore pass, so restored rooms get it too (#3823).
 	mgr.SetRestorePointInterval(cfg.RestorePointInterval)
