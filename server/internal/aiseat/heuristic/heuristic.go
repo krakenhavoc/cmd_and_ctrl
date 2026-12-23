@@ -2986,6 +2986,11 @@ type Config struct {
 	// from what is left of the graveyard (exile_put_board.go, #7643).
 	// Needs PriceExilePuts. On in DefaultConfig; off in BaselineConfig.
 	ExilePutsByBoard bool
+	// PriceCastLockout charges a cast that bars the bot's other spells
+	// this turn (Conduit of Worlds' graveyard cast) the best spell from
+	// its hand or command zone it could pay for instead (cast_lockout.go,
+	// #7643). On in DefaultConfig; off in BaselineConfig.
+	PriceCastLockout bool
 	// PriceConvertPicks prices a choose_cards pick that sends an exiled
 	// card to its owner's graveyard for a token (Currency Converter's
 	// Treasure or 2/2 Rogue) by the token it makes (convert_pick.go,
@@ -5737,6 +5742,8 @@ func DefaultConfig() Config {
 		PriceExilePuts:      true,
 		// #7643: an exiled card put in is the permanent it becomes.
 		ExilePutsByBoard: true,
+		// #7643: a cast that is the turn's last costs the best it bars.
+		PriceCastLockout: true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -6999,6 +7006,7 @@ func BaselineConfig() Config {
 	c.RefuseEmptyCopyRows = false
 	c.PriceExilePuts = false
 	c.ExilePutsByBoard = false
+	c.PriceCastLockout = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false

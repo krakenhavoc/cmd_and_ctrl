@@ -1662,6 +1662,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// is the forward-looking half.
 		v -= st.w.CommanderTax * 0.5
 	}
+	// #7643 (cast_lockout.go): Conduit of Worlds' cast is the bot's last
+	// this turn, so it costs the best one it bars.
+	if lost := p.castLockoutCost(st, m); lost > 0 {
+		v -= lost
+		reason += " (bars the bot's other spells this turn)"
+	}
 	// #3521: a cast the holder's next pass closes (discover, cascade,
 	// rebound, Chandra's paid cast) is taken before the mana goes
 	// elsewhere, because spending it first leaves the pass that closes

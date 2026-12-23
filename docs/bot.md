@@ -5446,6 +5446,14 @@ because an exiled card shows no ability rows, so the choice between
 permanents stays by body. The price per exiled card is unchanged.
 `BaselineConfig` leaves it off.
 
+With `Config.PriceCastLockout` (`cast_lockout.go`, #7643), the cast Conduit
+of Worlds offers as its ability resolves ("if you do, you can't cast
+additional spells this turn") costs the best spell in the bot's hand or
+command zone that it has the mana for and that needs no target. It cast a
+1/1 and locked out The Eldest Reborn (`judged-42393ea4-1325-s2`). It is
+matched by the source's row text, which an aiseat test pins; whether to
+activate the ability is not priced here. `BaselineConfig` leaves it off.
+
 With `Config.PriceForeignExilePuts` (`exile_put.go`'s `takesForeignExile`,
 #6764), the same put rule prices cards another player owns in exile when
 the question ends "onto the battlefield under your control": Oblivion
