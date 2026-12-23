@@ -127,3 +127,85 @@ func TestSuggestTriggerOrderAPumpOnAnotherSourceMissesHerPowerCheck(t *testing.T
 		t.Errorf("Viv and Kolaghan: order %v (sorted %v), want Kolaghan first", got, sorted)
 	}
 }
+
+// #7429: an effect-side "if you control N or more <kind>" (Docent of
+// Perfection's Wizards, Stormbeacon Blade's attacking creatures, Rabble
+// Rousing's creatures) is counted as the trigger resolves (CR 608.2h),
+// so a token of that kind made first can only help it. An intervening
+// one, right after the trigger condition, keeps its place (CR 603.4).
+func TestSuggestTriggerOrderTokensBeforeAThresholdCount(t *testing.T) {
+	docent := [2]string{"Docent of Perfection — create a 1/1 Human Wizard; then transform if you control three or more Wizards",
+		"Whenever you cast an instant or sorcery spell, create a 1/1 blue Human Wizard creature token. Then if you control three or more Wizards, transform this creature."}
+	blade := [2]string{"Stormbeacon Blade — draw a card if you control three or more attacking creatures",
+		"Whenever equipped creature attacks, draw a card if you control three or more attacking creatures."}
+	rabble := [2]string{"Rabble Rousing — create that many Citizens",
+		"Whenever you attack with one or more creatures, create that many 1/1 green and white Citizen creature tokens. Then if you control ten or more creatures, you may play the exiled card without paying its mana cost."}
+	wizards := [2]string{"Final Iteration — create a 1/1 blue Human Wizard",
+		"Whenever you cast an instant or sorcery spell, create a 1/1 blue Human Wizard creature token."}
+	birds := [2]string{"Murmuring Mystic — create a 1/1 Bird Illusion",
+		"Whenever you cast an instant or sorcery spell, create a 1/1 blue Bird Illusion creature token with flying."}
+	ainok := [2]string{"Ainok Strike Leader — a tapped and attacking Goblin for each opponent",
+		"Whenever you attack with this creature and/or your commander, for each opponent, create a 1/1 red Goblin creature token that's tapped and attacking that player."}
+	spirit := [2]string{"Muster the Departed — create a 1/1 white Spirit with flying",
+		"When this enchantment enters, create a 1/1 white Spirit creature token with flying."}
+	for _, tc := range []struct {
+		name         string
+		count, maker [2]string
+		want         bool
+	}{
+		{"Docent and Wizards", docent, wizards, true},
+		{"Docent and Birds", docent, birds, false},
+		{"Stormbeacon and attacking Goblins", blade, ainok, true},
+		{"Stormbeacon and a Spirit", blade, spirit, false},
+		{"Rabble Rousing and Goblins", rabble, ainok, true},
+	} {
+		got, sorted := suggestFor(20, tc.count, tc.maker)
+		if moved := sorted && reflect.DeepEqual(got, []int{1, 0}); moved != tc.want {
+			t.Errorf("%s: order %v (sorted %v), want the maker first %v; traits %+v", tc.name, got, sorted, tc.want, traitsOf(tc.count))
+		}
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(wizards), traitsOf(docent)}, 20); !strings.Contains(why, "tokens before what counts them") {
+		t.Errorf("why %q", why)
+	}
+	for _, tc := range [][2]string{
+		{"Sanctum Seeker — draw", "At the beginning of your end step, if you control five or more creatures, draw a card."},
+		{"Leinore, Autumn Sovereign — put a +1/+1 counter on up to one target creature you control",
+			"Coven — At the beginning of combat on your turn, put a +1/+1 counter on up to one target creature you control. Then if you control three or more creatures with different powers, draw a card."},
+		{"Shuri — draw if three or more artifacts", "Whenever Shuri attacks, draw a card if you control three or more artifacts."},
+	} {
+		if got, sorted := suggestFor(20, tc, spirit); sorted {
+			t.Errorf("%s and a Spirit: reordered to %v", tc[0], got)
+		}
+	}
+	if kind, _, ok := creatureThreshold(&StackItemView{AbilityText: "Whenever this creature attacks, draw a card. Then if you control four or more Elves, untap them."}); !ok || kind != "elf" {
+		t.Errorf("Elves: kind %q ok %v", kind, ok)
+	}
+}
+
+// #7429: Ordeal of Nylea's "then if it has three or more +1/+1 counters
+// on it, sacrifice this Aura" reads the counters as it resolves (CR
+// 608.2h), so Wilderland Scrounger's counter on each creature you
+// control first can bring it to three (seed 850700, turn 7).
+func TestSuggestTriggerOrderCountersBeforeACounterThreshold(t *testing.T) {
+	scrounger := [2]string{"Wilderland Scrounger — ferocious: a +1/+1 counter on each creature you control",
+		"Ferocious — Whenever this creature attacks while you control a creature with power 4 or greater, put a +1/+1 counter on each creature you control."}
+	ordeal := [2]string{"Ordeal of Nylea — put a +1/+1 counter on it, then sacrifice this Aura if it has three or more",
+		"Whenever enchanted creature attacks, put a +1/+1 counter on it. Then if it has three or more +1/+1 counters on it, sacrifice this Aura."}
+	if tr := traitsOf(ordeal); !tr.ReadsCounters {
+		t.Errorf("Ordeal: ReadsCounters false")
+	}
+	got, sorted := suggestFor(20, ordeal, scrounger)
+	if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Fatalf("order %v (sorted %v), want the Scrounger (1) first", got, sorted)
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(scrounger), traitsOf(ordeal)}, 20); !strings.Contains(why, "counters before what reads them") {
+		t.Errorf("why %q", why)
+	}
+	// Another kind of counter keeps its place: Cursed Recording's
+	// seventh time counter deals 20 damage to you.
+	cursed := [2]string{"Cursed Recording — put a time counter; then 20 damage to you at seven",
+		"Whenever you cast an instant or sorcery spell, put a time counter on this artifact. Then if there are seven or more time counters on it, remove those counters and it deals 20 damage to you."}
+	if tr := traitsOf(cursed); tr.ReadsCounters {
+		t.Errorf("Cursed Recording: ReadsCounters true")
+	}
+}
