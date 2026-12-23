@@ -2476,6 +2476,12 @@ type Config struct {
 	// to it. Off (the baseline and the arena's
 	// `heuristic-nolibraryclock`) the draws are priced as before.
 	PriceLibraryClock bool
+	// AttackDrawsCheckLibrary keeps home an attacker whose own
+	// mandatory attack trigger (a declared self_attacks row's Draws)
+	// draws the bot more cards than its library holds
+	// (attack_deck_out.go, #7563; CR 704.5b): Ambling Stormshell from a
+	// library of two. On in DefaultConfig; off in BaselineConfig.
+	AttackDrawsCheckLibrary bool
 	// DrawsKeepNextTurn refuses a draw the bot chooses that leaves its
 	// library fewer cards than the next turn of the library clock
 	// (library_next_turn.go, #7174), as a draw past the last
@@ -5611,6 +5617,8 @@ func DefaultConfig() Config {
 		// #6790: the library is a clock.
 		PriceLibraryClock: true,
 		DrawsKeepNextTurn: true,
+		// #7563: no attack whose own trigger decks the bot.
+		AttackDrawsCheckLibrary: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
@@ -6941,6 +6949,7 @@ func BaselineConfig() Config {
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false
 	c.PriceLibraryClock = false
+	c.AttackDrawsCheckLibrary = false
 	c.DrawsKeepNextTurn = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
@@ -7872,6 +7881,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 			// #6922: not the attacker that sets off an opponent's
 			// attack-count trigger for nothing (attack_punisher.go).
 			if d2, stop := p.attackPunisherGate(st, am, d); stop {
+				return back(d2), nil, nil
+			}
+			// #7563: not an attacker whose own attack trigger draws the
+			// bot out (attack_deck_out.go).
+			if d2, ok := p.attackDeckOutGate(st, am, d); ok {
 				return back(d2), nil, nil
 			}
 			return back(d), nil, nil
