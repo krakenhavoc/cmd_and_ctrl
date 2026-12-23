@@ -456,6 +456,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// judged19 (clamp_draws.go): an equip that kills its new host
 		// for the Equipment's death draws, Skullclamp's.
 		if !across && src != nil {
+			// judged37 (equip_creature.go): an Equipment that is a
+			// creature falls off whatever it equips (CR 301.5c).
+			if p.cfg.IdleEquipWhileCreature && equipsAsCreature(src, cp) {
+				return idleEquipMove, "equip by an Equipment that is a creature, which falls off"
+			}
 			if cv, ok := p.clampDrawValue(st, src, cp); ok {
 				return cv, "equip kills its host for the draws"
 			}

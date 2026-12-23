@@ -4633,6 +4633,14 @@ type Config struct {
 	// `heuristic-keeponeflat`) it is priced as any partial sweep, half
 	// of every permanent its class holds.
 	PriceKeepOneOfEach bool
+	// IdleEquipWhileCreature prices an equip of an Equipment that is
+	// itself a creature, without reconfigure, below passing: it becomes
+	// unattached as soon as it attaches (CR 301.5c, CR 704.5n), so the
+	// activation buys nothing and repeats (equip_creature.go, #3615
+	// judged37: an animated Skullclamp equipped onto Ledger Shredder
+	// again and again). Off (the baseline and the arena's
+	// `heuristic-equipascreature`) it keeps the equip's ordinary price.
+	IdleEquipWhileCreature bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5797,6 +5805,8 @@ func DefaultConfig() Config {
 		ShockPayNeedsTarget: true,
 		// judged37: a keep-one-of-each sweep takes all but the kept set.
 		PriceKeepOneOfEach: true,
+		// judged37: an animated Equipment's equip does nothing.
+		IdleEquipWhileCreature: true,
 	}
 }
 
@@ -6483,6 +6493,7 @@ func BaselineConfig() Config {
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
 	c.PriceKeepOneOfEach = false
+	c.IdleEquipWhileCreature = false
 	return c
 }
 

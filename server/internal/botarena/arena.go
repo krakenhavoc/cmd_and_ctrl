@@ -3062,6 +3062,15 @@ const VariantKeepOneFlat = "keeponeflat"
 // KeepOneFlatContestant is an arena name only.
 const KeepOneFlatContestant = string(tiers.Heuristic) + "-" + VariantKeepOneFlat
 
+// VariantEquipAsCreature keeps the ordinary price of an equip by an
+// Equipment that is itself a creature, which falls off at once (CR
+// 301.5c), as before #3615 judged37's Config.IdleEquipWhileCreature,
+// seated as `heuristic-equipascreature`.
+const VariantEquipAsCreature = "equipascreature"
+
+// EquipAsCreatureContestant is an arena name only.
+const EquipAsCreatureContestant = string(tiers.Heuristic) + "-" + VariantEquipAsCreature
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5078,6 +5087,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockPaysBlind}, nil
 	case KeepOneFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneFlat}, nil
+	case EquipAsCreatureContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipAsCreature}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6038,7 +6049,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8508,6 +8519,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepOneFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceKeepOneOfEach = false
+		opt.Heuristic = &h
+	case VariantEquipAsCreature:
+		h := heuristic.DefaultConfig()
+		h.IdleEquipWhileCreature = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()
