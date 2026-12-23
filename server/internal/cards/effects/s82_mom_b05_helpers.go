@@ -19,7 +19,11 @@ import (
 // `mods` are those effects, applied in the same until-end-of-turn
 // effect as the keywords and the bundle, and only to another creature
 // (CR 702.165a).
-
+//
+// The target clause is Beneficial (#6572): a +1/+1 counter and the
+// abilities it grants only help the creature it picks, so a bot puts
+// them on its own (#7447, #3615 judged43: Bola Slinger's counter went on
+// an opponent's 6/6 flier).
 func BackupAlso(name string, n int, grantKey string, mods []game.Mod, keywords ...string) game.TriggeredAbility {
 	kws := append([]string(nil), keywords...)
 	t := Targeting(WhenThisEnters(name+" — backup "+strconv.Itoa(n), func(g *game.Game, item *game.StackItem) error {
@@ -49,7 +53,7 @@ func BackupAlso(name string, n int, grantKey string, mods []game.Mod, keywords .
 				Label: name + " — backup: the creature gains its abilities until end of turn"}.Apply(ctx)
 		}
 		return nil
-	}), TargetCreature("target creature"))
+	}), Beneficial(TargetCreature("target creature")))
 	t.Keyword = game.KeywordBackup
 	// S11-01: what it shares, as data on the row (game/backup_shares.go).
 	t.BackupShares = &game.BackupShare{GrantKey: grantKey, Keywords: kws, Mods: append([]game.Mod(nil), mods...)}

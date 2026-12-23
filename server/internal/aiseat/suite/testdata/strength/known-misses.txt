@@ -491,3 +491,12 @@ judged-9fa3cab9-1337-s1 judged (attack): heuristic3 on 15 has one 2/2 blocker; S
 judged-eb7fca4d-1025-s3 judged (attack): Scalding Salamander's attack trigger at heuristic0 kills Rank Rat and Coral Eel, leaving no blocker; the bot sent it at heuristic2, where Nightshade Schemers 3/2 blocks and kills it. [#7499]; chose "Attack heuristic2 with Scalding Salamander"
 judged-76e76d36-1566-s3 judged (target): At 2 life the stun went to Vein Ripper, whose ward sacrifice drained the bot for 2 through Vein Ripper's own death trigger; Memory Guardian 3/4 flying, lethal next turn, was the target. [#7500]; chose "target creature an opponent controls targeting Vein Ripper"
 judged-5fd531cc-1117-s0 judged (block): Aurelia 7/7 lifelink (Lyra) blocks an attacking 1/1 Human token with no risk, killing it and gaining 7; the bot did not block. [#7235]; chose "Done blocking"
+judged-17b51a55-1398-s1 judged (choice): The sacrifice only keeps a 1-damage prevention shield on an opponent's Vein Ripper: let it be countered. [#7448]
+judged-53f50caf-1389-s3 judged (target): Foray of Orcs deals 2 (the Army's power): Xorn 3/2 is the best creature it kills; Aurora Phoenix 5/3 survives. [#7449]
+judged-1bc0890e-652-s1 judged (target): Foray of Orcs deals 2 (the Army's power): Audacious Infiltrator 3/1 dies; Goldspan Dragon 4/4 survives. [#7449]
+judged-1c9d2e24-1607-s1 judged (attack): Glamer Spinners attacking alone gets double strike from Squall: 4 in the air kills heuristic0 at 3. [#7450]
+judged-0a82d23b-266-s3 judged (cast): Dockside Extortionist on turn 2 makes three Treasures from Sol Ring, Torment and Mind Stone. [#6655]
+judged-e22ef33b-1532-s1 judged (block): The 1/1 Human dies to any of these blockers and cannot kill one: a free block. [#7235]
+judged-051f7e10-2480-s1 judged (block): At 40 life, chumping a 5/9 with Gyre Engineer loses a creature for 5 life that does not matter. [#7141]
+judged-cd78457d-2571-s1 judged (block): Vizier and Blistercoil Weird beside Yargle put 6 damage on the 6/6 B'Elanna Torres, which dies. [#7141]
+judged-c7e5ce9f-969-s0 judged (attack): Indestructible Purphoros with Torbran deals 8: Adeline either dies blocking or heuristic3 takes 8. [#3615]
