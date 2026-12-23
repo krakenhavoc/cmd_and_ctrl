@@ -472,6 +472,19 @@ worth `walkerAttackValue`. With no attacker on the wire (a token not yet made)
 the least life decides, as before. Off with
 `heuristic-without:PriceEntryAttacks`.
 
+**A secretly chosen opponent (Stalking Leonin, #7553).** Its reveal exiles
+an attacking creature only if the player it secretly chose controls it, so
+naming a seat that never attacks wastes the card. No rule read the prompt and
+the first listed opponent was named, 8 of 8 in data53. The prompt now carries
+`control_purpose: "defense"` (Guardian Archon's too), and
+`Config.PriceDefensePicks` (`defense_pick.go`) names the opponent with the
+most power to attack with, evasive power counted again, and on level power the
+one the threat model reads as closest to winning. Emissary of Grudges turns a
+spell back on the player chosen, so it declares `"harm"` and
+`PricePlayerChoices` names the leader. The runner narrates no answer to a
+secret prompt: its label is the answer, and "the biggest attacker" is nearly
+one. Off with `heuristic-without:PriceDefensePicks`.
+
 **Sending a commander home (`commander_return`, [ADR 0115](decisions/0115-commanders-die.md),
 CR 903.9a).** When the bot's commander has been put into a graveyard or
 exile, the state-based action asks its owner whether it goes to the

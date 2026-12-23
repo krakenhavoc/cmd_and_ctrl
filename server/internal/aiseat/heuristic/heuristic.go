@@ -5181,6 +5181,12 @@ type Config struct {
 	// option pick goes at the first defender offered, and an
 	// entry_attack_target at the opponent with the least life.
 	PriceEntryAttacks bool
+	// PriceDefensePicks answers "secretly choose an opponent" on a card
+	// that then answers that player's attack (Stalking Leonin, Guardian
+	// Archon) with the biggest attacker the threat model reads
+	// (defense_pick.go, #7553). Off (the baseline) the first opponent
+	// offered is named.
+	PriceDefensePicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6486,6 +6492,8 @@ func DefaultConfig() Config {
 		// #7552: a creature put in attacking goes where its attack is
 		// worth the most.
 		PriceEntryAttacks: true,
+		// #7553: Stalking Leonin names the biggest attacker.
+		PriceDefensePicks: true,
 	}
 }
 
@@ -7246,6 +7254,7 @@ func BaselineConfig() Config {
 	c.RaceSendsForcingExtras = false
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
+	c.PriceDefensePicks = false
 	return c
 }
 

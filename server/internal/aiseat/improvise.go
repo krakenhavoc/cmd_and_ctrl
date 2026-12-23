@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/actions"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
@@ -405,6 +406,20 @@ func (r *Runner) narrate(label, reason string) {
 		return
 	}
 	r.announce(protocol.ChatKindBotReasoning, label, reason)
+}
+
+// answersInSecret reports whether mv answers a prompt whose answer the rest
+// of the table must not learn (#7553: Stalking Leonin's "secretly choose an
+// opponent", a secret ballot). Such a move is not narrated at all: its label
+// is the answer, and a reason such as "the biggest attacker" gives it away.
+func (r *Runner) answersInSecret(mv legal.Move) bool {
+	var p struct {
+		ChoiceID uuid.UUID `json:"choice_id"`
+	}
+	if mv.Type != string(actions.TypeResolveChoice) || json.Unmarshal(mv.Params, &p) != nil {
+		return false
+	}
+	return r.room.Game.ChoiceAnswerIsSecret(p.ChoiceID)
 }
 
 // announce posts one chat line as this seat, if the broadcaster can

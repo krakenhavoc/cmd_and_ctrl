@@ -1,12 +1,15 @@
 package testscm
 
 import (
+	"encoding/json"
+	"regexp"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 const (
@@ -337,7 +340,7 @@ func TestS49StalkingLeoninExilesOnlyTheChosenPlayersAttacker(t *testing.T) {
 	leo := effectstest.PushCatalogPermanent(g, me.ID, "Stalking Leonin", "Creature — Cat Archer", s49Leonin, false)
 	// The enters trigger is what asks; run it by hand through the prompt.
 	g.WithWriteLock(func() {
-		g.QueueSecretPlayerChoiceForEffect(me.ID, leo, "choose", []uuid.UUID{o1.ID, o2.ID, g.Seats[3].ID})
+		g.QueueSecretPlayerChoiceForEffect(me.ID, leo, "choose", []uuid.UUID{o1.ID, o2.ID, g.Seats[3].ID}, game.ControlForDefense)
 	})
 	effectstest.AnswerOptionPick(t, g, me.ID, 1) // o2
 	if w, by := g.SecretChosenPlayerOf(leo); w != o2.ID || by != me.ID {
@@ -368,12 +371,66 @@ func TestS49StalkingLeoninExilesOnlyTheChosenPlayersAttacker(t *testing.T) {
 	}
 }
 
+// #7553: the prompt says what the card does with the player chosen, and
+// nothing any other viewer is sent says who that was: with the same table
+// answered two ways, every other seat and a spectator get the same bytes,
+// events included.
+func TestS49StalkingLeoninsChoiceReachesNobodyElse(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.CastCatalogSpell(t, g, "Stalking Leonin", "Creature — Cat Archer", s49Leonin, nil)
+	effectstest.PassPriorityAroundTable(t, g) // the Leonin
+	effectstest.PassPriorityAroundTable(t, g) // its trigger
+	prompt := effectstest.LatestOptionPickFor(g, me.ID)
+	if prompt == nil {
+		t.Fatal("the Leonin did not ask")
+	}
+	if prompt.ControlPurpose != game.ControlForDefense {
+		t.Errorf("purpose %q, want %q", prompt.ControlPurpose, game.ControlForDefense)
+	}
+	answered := func(index int) (*game.Game, map[string]string) {
+		c := g.Clone()
+		if err := c.ResolveOptionPick(prompt.ID, me.ID, index); err != nil {
+			t.Fatal(err)
+		}
+		views := map[string]string{}
+		for _, viewer := range []string{c.Seats[1].ID.String(), c.Seats[2].ID.String(), c.Seats[3].ID.String(), protocol.SpectatorViewerID} {
+			raw, err := json.Marshal(protocol.ViewOfGameFor(c, viewer))
+			if err != nil {
+				t.Fatal(err)
+			}
+			views[viewer] = string(raw)
+		}
+		return c, views
+	}
+	first, one := answered(0)
+	second, two := answered(1)
+	chosen := func(c *game.Game) uuid.UUID {
+		for i := range c.Battlefield.Cards {
+			if c.Battlefield.Cards[i].Name == "Stalking Leonin" {
+				id, _ := c.SecretChosenPlayerOf(c.Battlefield.Cards[i].InstanceID)
+				return id
+			}
+		}
+		return uuid.Nil
+	}
+	if chosen(first) != g.Seats[1].ID || chosen(second) != g.Seats[2].ID {
+		t.Fatal("the two answers did not store two players, so the comparison shows nothing")
+	}
+	stamp := regexp.MustCompile(`"\d{4}-\d\d-\d\dT[^"]*"`)
+	for viewer := range one {
+		if stamp.ReplaceAllString(one[viewer], "") != stamp.ReplaceAllString(two[viewer], "") {
+			t.Errorf("viewer %s can tell which opponent was chosen", viewer)
+		}
+	}
+}
+
 func TestS49StalkingLeoninExilesTheChosenPlayersAttacker(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, o1 := g.Seats[0], g.Seats[1]
 	leo := effectstest.PushCatalogPermanent(g, me.ID, "Stalking Leonin", "Creature — Cat Archer", s49Leonin, false)
 	g.WithWriteLock(func() {
-		g.QueueSecretPlayerChoiceForEffect(me.ID, leo, "choose", []uuid.UUID{o1.ID})
+		g.QueueSecretPlayerChoiceForEffect(me.ID, leo, "choose", []uuid.UUID{o1.ID}, game.ControlForDefense)
 	})
 	effectstest.AnswerOptionPick(t, g, me.ID, 0)
 	a1 := effectstest.PushCatalogPermanent(g, o1.ID, "Raider1", "Creature — Bear", "", false)

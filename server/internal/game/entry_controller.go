@@ -99,6 +99,11 @@ const (
 	// player, a planeswalker or a battle, is what the prompt's subject
 	// attacks. Only an option pick carries it (effects.AttackPick).
 	ControlForAttack ControlPurpose = "attack"
+	// ControlForDefense — "secretly choose an opponent" for a card that
+	// then answers that player's attack on the chooser (Stalking Leonin,
+	// Guardian Archon, #7553). It says what the card does, never who was
+	// chosen. A bot names its biggest attacker.
+	ControlForDefense ControlPurpose = "defense"
 )
 
 // EntryControllerChoice is the declaration on ReplacementEffect: "this

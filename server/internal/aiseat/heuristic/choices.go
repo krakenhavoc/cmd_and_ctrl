@@ -246,6 +246,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.entryAttackValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7553: a card that will answer the chosen player's attack
+		// (defense_pick.go).
+		if v, why, ok := p.defensePickValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: "choose a player / an opponent" (choose_player.go).
 		if v, why, ok := st.choosePlayerValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why

@@ -2284,8 +2284,10 @@ export interface PendingChoiceView {
   // picker reads it only for its wording. #3615: also on a player-choosing
   // "option_pick" (what the card does to the seat chosen), read by the bot
   // only, as is #7552's "attack": the option chosen is what `subject`, put
-  // onto the battlefield attacking, attacks.
-  control_purpose?: "harm" | "benefit" | "tribute" | "attack" | string;
+  // onto the battlefield attacking, attacks. #7553's "defense" is on a
+  // "secretly choose an opponent" whose card then answers that player's
+  // attack (Stalking Leonin).
+  control_purpose?: "harm" | "benefit" | "tribute" | "attack" | "defense" | string;
   // #3309: populated for kind "aura_host" — what the entering Aura does
   // to the permanent it enchants. Absent when the card declares none.
   // The bot reads it; the client ignores it.

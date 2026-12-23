@@ -542,7 +542,9 @@ type PendingChoiceView struct {
 	// opponent", #3615): what the rest of the card does to the seat
 	// chosen, "harm" (Myrkul's Edict) or "benefit" (Wishclaw
 	// Talisman), when the card says; and "attack" on one that asks what
-	// a creature put in attacking attacks (#7552). Absent on every
+	// a creature put in attacking attacks (#7552), and "defense" on a
+	// "secretly choose an opponent" whose card answers that player's
+	// attack (#7553; the answer is never on a view). Absent on every
 	// other kind.
 	ControlPurpose string `json:"control_purpose,omitempty"`
 
