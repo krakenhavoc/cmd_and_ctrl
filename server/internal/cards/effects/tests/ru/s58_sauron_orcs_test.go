@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // --- Mauhúr -----------------------------------------------------------
@@ -268,6 +269,12 @@ func TestForayOfOrcsDamagesByTheAmassedArmysPower(t *testing.T) {
 	effectstest.CastCatalogSpell(t, g, "Foray of Orcs", "Sorcery", effectstest.ForayOfOrcsOracle, nil)
 	effectstest.PassPriorityAroundTable(t, g)
 	if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
+		// The prompt says the damage: the Army's power now (#7449).
+		for _, c := range protocol.ViewOfGameFor(g, me.ID.String()).PendingChoices {
+			if c.PickTarget != nil && c.PickTarget.Damage != 5 {
+				t.Errorf("the prompt's damage = %d, want the 5/5 Army's 5", c.PickTarget.Damage)
+			}
+		}
 		// Only an opponent's creature is a legal target.
 		if err := g.ResolvePickTarget(p.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: mine}); err == nil {
 			t.Error("Foray of Orcs may only target a creature an opponent controls")
@@ -283,6 +290,32 @@ func TestForayOfOrcsDamagesByTheAmassedArmysPower(t *testing.T) {
 	}
 	if g.Battlefield.Contains(victim) {
 		t.Error("5 damage from a 5-power Army should have destroyed the 5/5")
+	}
+}
+
+// With the Army gone the prompt declares no damage (#7449): what it last
+// was is the resolution's to read, not the prompt's to promise.
+func TestForayOfOrcsPromptDeclaresNoDamageOnceTheArmyIsGone(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[1]
+	effectstest.PushDiesCreatureForTest(g, opp.ID, "Bear", "", "Creature — Bear", 2, 2)
+	effectstest.CastCatalogSpell(t, g, "Foray of Orcs", "Sorcery", effectstest.ForayOfOrcsOracle, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	damage := func() int {
+		for _, c := range protocol.ViewOfGameFor(g, me.ID.String()).PendingChoices {
+			if c.PickTarget != nil {
+				return c.PickTarget.Damage
+			}
+		}
+		t.Fatal("no pick_target prompt")
+		return 0
+	}
+	if got := damage(); got != 2 {
+		t.Errorf("the prompt's damage = %d, want the new 2/2 Army's 2", got)
+	}
+	effectstest.ExileCreature(t, g, effectstest.ArmyOf(t, g, me.ID).InstanceID)
+	if got := damage(); got != 0 {
+		t.Errorf("with the Army exiled the prompt's damage = %d, want none", got)
 	}
 }
 

@@ -1508,6 +1508,13 @@ type LegalTargetsView struct {
 	// pick to its own permanent. Absent otherwise.
 	Beneficial bool `json:"beneficial,omitempty"`
 
+	// Damage is, on a pick_target prompt for a reflexive trigger whose
+	// clause declares it, the damage the trigger deals its pick as the
+	// board stands (game.PickTargetDamageForEffect, #7449): Foray of Orcs'
+	// amassed Army's power. A bot prices the pick by whether it kills.
+	// Absent otherwise.
+	Damage int `json:"damage,omitempty"`
+
 	// Different is the clause's rule over the chosen SET (#1559, CR
 	// 601.2c): no two picks may share a key — "that each have a
 	// different mana value", "controlled by different players". The
@@ -13178,6 +13185,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			}
 			pt.Harmful = c.PickTargetHarmful
 			pt.Beneficial = c.PickTargetBeneficial
+			pt.Damage = g.PickTargetDamageForEffect(c)
 			v.PickTarget = pt
 			v.TargetModeLabel = game.PickTargetModeLabelForEffect(c)
 		}

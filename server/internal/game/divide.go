@@ -474,6 +474,36 @@ func PickTargetDivideForEffect(c *PendingChoice) *DivideSpec {
 	return clause.Divide
 }
 
+// PickTargetDamageForEffect is the damage a reflexive trigger's
+// pick_target prompt will deal to its pick as the board stands, for the
+// view (#7449): the power, now, of the card its creator named, when the
+// clause declares DealsPayloadPower. Zero when it declares nothing, when
+// the card has left the battlefield, and for any other prompt. The body
+// reads the power again as the trigger resolves; this is only what the
+// chooser can already see.
+//
+// Caller must hold g.mu with fresh layers.
+func (g *Game) PickTargetDamageForEffect(c *PendingChoice) int {
+	if c == nil || c.Kind != PendingChoicePickTarget || c.pickTargetResume == nil {
+		return 0
+	}
+	f := c.pickTargetResume
+	clause := f.currentClause()
+	if clause == nil || !clause.DealsPayloadPower || f.ability.reflexive == nil {
+		return 0
+	}
+	for _, t := range f.ability.reflexive.Payload {
+		if t.Kind != TargetCard {
+			continue
+		}
+		if card := findBattlefieldCard(g, t.ID); card != nil {
+			return card.CurrentPower()
+		}
+		return 0
+	}
+	return 0
+}
+
 // PickTargetModeLabelForEffect is the oracle bullet of the mode whose
 // target a trigger's pick_target prompt is asking for (CR 603.3c: the
 // modes are chosen before the targets), for the view: Venser, Fervent

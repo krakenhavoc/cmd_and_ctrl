@@ -1755,6 +1755,15 @@ const VariantCastMVFlat = "castmvflat"
 // CastMVFlatContestant is an arena name only.
 const CastMVFlatContestant = string(tiers.Heuristic) + "-" + VariantCastMVFlat
 
+// VariantNoPickDamage is today's heuristic pricing a reflexive trigger's
+// target as removal whatever damage its prompt declares (Foray of Orcs),
+// as before #7449 (Config.PricePickDamage false), seated as
+// `heuristic-nopickdamage`.
+const VariantNoPickDamage = "nopickdamage"
+
+// NoPickDamageContestant is an arena name only.
+const NoPickDamageContestant = string(tiers.Heuristic) + "-" + VariantNoPickDamage
+
 // VariantNoTieBoost is today's heuristic with #7213's near-tie grading
 // off (LeaderTieRatio 1) and Kaervek's damage still read, seated as
 // `heuristic-notieboost`.
@@ -4449,6 +4458,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-flatleaderboost` (#7213) is one too.
 // `heuristic-nolordanthems` (#7214) is one too.
 // `heuristic-castmvflat` and `heuristic-notieboost` (#7213) are too.
+// `heuristic-nopickdamage` (#7449) is one too.
 // `heuristic-triggermana` (#4770) is one too.
 // `heuristic-xpumps` (#4976) is one too.
 // `heuristic-restack` (#6750) is one too.
@@ -5057,6 +5067,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatLeaderBoost}, nil
 	case NoLordAnthemsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLordAnthems}, nil
+	case NoPickDamageContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPickDamage}, nil
 	case CastMVFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastMVFlat}, nil
 	case NoTieBoostContestant:
@@ -6183,7 +6195,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoLordAnthems:
 		return true
-	case VariantCastMVFlat, VariantNoTieBoost:
+	case VariantCastMVFlat, VariantNoTieBoost, VariantNoPickDamage:
 		return true
 	case VariantBlindTheirCards:
 		return true
@@ -7649,6 +7661,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLordAnthems:
 		h := heuristic.DefaultConfig()
 		h.PriceLordAnthems = false
+		opt.Heuristic = &h
+	case VariantNoPickDamage:
+		h := heuristic.DefaultConfig()
+		h.PricePickDamage = false
 		opt.Heuristic = &h
 	case VariantCastMVFlat:
 		h := heuristic.DefaultConfig()

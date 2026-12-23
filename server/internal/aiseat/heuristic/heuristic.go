@@ -2063,6 +2063,12 @@ type Config struct {
 	// below which GradeLeaderBoost counts the seats near-tied. 1 or less
 	// turns that half off.
 	LeaderTieRatio float64
+	// PricePickDamage prices the target of a reflexive trigger by the
+	// damage its prompt declares (LegalTargetsView.Damage: Foray of Orcs'
+	// amassed Army's power), so a creature the damage does not kill is a
+	// chip, not removal (pick_damage.go, #7449). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-nopickdamage`.
+	PricePickDamage bool
 	// PriceCastMVDamage prices a trigger's target whose damage is the cast
 	// spell's mana value (Kaervek the Merciless, cast_mv_damage.go, #7213)
 	// as that much damage, so only what it kills is priced as removed. Off
@@ -5236,6 +5242,8 @@ func DefaultConfig() Config {
 		LeaderBoostMax:     2.0,
 		// #7214: a lord is worth what its anthem gives.
 		PriceLordAnthems: true,
+		// #7449: Foray of Orcs' damage is the amassed Army's power.
+		PricePickDamage: true,
 		// #7213: Kaervek's damage is the cast spell's mana value.
 		PriceCastMVDamage:   true,
 		EnterDoomSkipsClock: true,
@@ -6527,6 +6535,7 @@ func BaselineConfig() Config {
 	c.GradeLeaderBoost = false
 	c.PriceLordAnthems = false
 	c.PriceCastMVDamage = false
+	c.PricePickDamage = false
 	c.EnterDoomSkipsClock = false
 	c.LethalHitByLife = false
 	c.CommanderSwingLethal = false

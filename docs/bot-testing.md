@@ -12989,6 +12989,17 @@ The head to heads are noise. The change is kept because it removes a
 clearly wrong price (3 damage priced as removing a 2/4 or a 3/7) and
 lets the near-tie half ship with no regression in games or the suite.
 
+## A reflexive trigger's damage at its pick (#7449, S75)
+
+`Config.PricePickDamage` ([bot.md](bot.md)): Foray of Orcs' prompt says
+the amassed Army's power, so its pick is damage of that size, not
+removal. `judged-53f50caf-1389-s3` and `judged-1bc0890e-652-s1` (#3615
+judged43) join the suite with `pick_target.damage` 2 added, as a live view
+sends it; both miss with the switch off (`TestForayOfOrcsKillsWhatItsArmyCan`).
+A head to head against `heuristic-nopickdamage` on the synthetic table,
+seeds 7449000–7449003, 8 games, is an exact mirror, 4 / 4: no deck there
+holds Foray of Orcs, so it shows no side effect and nothing about strength.
+
 ## Where a searched land goes (#7184, S75)
 
 `Config.SearchReadsDest` and `Config.NextTurnHandLand` (see bot.md,

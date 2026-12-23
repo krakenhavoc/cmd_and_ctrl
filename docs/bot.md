@@ -6472,6 +6472,23 @@ the second opponent gets a boost between 1 and 1.5 by its lead.
 seats today's heuristic with all three off, `heuristic-notieboost` with
 only the tie half off.
 
+### A reflexive trigger's damage at its pick (#7449, S75)
+
+Foray of Orcs amasses Orcs 2 and then deals the Army's power to target
+creature an opponent controls. That trigger is made as the sorcery
+resolves (CR 603.12), so no catalog row says what it deals, and its pick
+took the generic target price, as if any creature were removed. In
+`judged-53f50caf-1389-s3` a 2-power Army's damage went at Aurora Phoenix
+(5/3) over Xorn (3/2), and in `judged-1bc0890e-652-s1` at Goldspan Dragon
+(4/4) over Audacious Infiltrator (3/1). The prompt now carries the damage
+(wire `pick_target.damage`, from the clause's `DealsPayloadPower` and the
+Army the trigger names), and with `Config.PricePickDamage` (on,
+`pick_damage.go`) the pick is priced as damage of that size: removal only
+of what it kills. Foray of Orcs is the one card that declares it. The two
+judged positions' frozen views carry the 2, as a live view does.
+`BaselineConfig()` turns it off; `heuristic-nopickdamage` seats today's
+heuristic without it.
+
 ### A kill that needs this turn's marked damage (#6771, S75)
 
 Held instant removal waits for an opponent's turn (above), and the kill

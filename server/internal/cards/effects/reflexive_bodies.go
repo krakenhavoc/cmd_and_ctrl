@@ -135,7 +135,7 @@ var (
 	// trigger resolves.
 	forayOfOrcsDamageBody = game.ReflexiveBody("foray-of-orcs/damage", SimpleBody(forayOfOrcsDamage),
 		ConstTargets(func() *game.TargetSpec {
-			return TargetCreature("target creature an opponent controls", OpponentControls())
+			return DealsPayloadPower(TargetCreature("target creature an opponent controls", OpponentControls()))
 		}))
 
 	// Riddle Gate Gargoyle (ADR 0129 §3): "when you do, target creature
