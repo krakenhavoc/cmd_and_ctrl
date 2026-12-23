@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "0023888e-7bec-43e0-8dee-d1a4eb94b372",
 		Name:            "Palinchron",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{RefundsLands: 7},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Palinchron — untap up to seven lands", effects.Do(effects.UntapUpToLands{

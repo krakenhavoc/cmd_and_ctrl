@@ -55,6 +55,9 @@ var _ aiseat.ManaKeeper = (*Policy)(nil)
 // source a price of its own (keepOwnStep apart), so two mana creatures
 // are locked one at a time.
 const (
+	// keepRefundPrice is one group above every reserve: a spell that
+	// untaps lands is paid with lands where they can pay it (#6767).
+	keepRefundPrice   = 5.0
 	keepHeldPrice     = 4.0
 	keepNextPrice     = 2.0
 	keepHeldStep      = 0.05
@@ -75,6 +78,9 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	k := st.newManaKeep(manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana})
 	if k == nil {
 		return nil
+	}
+	if p.cfg.PlanLandRefunds {
+		k.landsPay, k.nonland = st.landRefundSpells(), st.nonlandManaSources()
 	}
 	return func(cast legal.ManaKeepCast, c legal.TargetCandidate) float64 {
 		return k.price(cast.Spell.String(), cast.Mana, c.ID.String())
@@ -106,6 +112,10 @@ type manaKeep struct {
 	sources  []keepSource
 	held     []keepHeld
 	reserves map[string]map[string]float64
+	// landsPay are the spells in hand that untap lands, and nonland the
+	// mana sources that are not lands, kept out of their payment
+	// (keepRefundPrice, plan_land_refunds.go).
+	landsPay, nonland map[string]bool
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -172,6 +182,9 @@ func (st *state) newManaKeep(mm manaModel) *manaKeep {
 // `spell` charging `mana`: its own worth or its place in a reserve,
 // whichever is more.
 func (k *manaKeep) price(spell, mana, src string) float64 {
+	if k.landsPay[spell] && k.nonland[src] {
+		return keepRefundPrice
+	}
 	key := spell + mana
 	r, ok := k.reserves[key]
 	if !ok {

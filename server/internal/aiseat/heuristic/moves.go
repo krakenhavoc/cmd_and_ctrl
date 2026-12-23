@@ -178,7 +178,9 @@ func (p *Policy) costValue(st *state, src *protocol.CardView, c legal.MoveCost) 
 	if c.Loyalty != 0 {
 		// Loyalty counters are board value the evaluation already
 		// counts, so a +1 is a small gain and a −3 a real price.
-		v += st.w.Loyalty * float64(c.Loyalty)
+		// Counters the planeswalker cannot use are cheaper
+		// (spare_loyalty.go).
+		v += st.w.loyaltyChange(src, c.Loyalty)
 		if c.Loyalty < 0 && src != nil && src.Counters["loyalty"]+c.Loyalty <= 0 {
 			// The last counter: the planeswalker dies to CR 704.5i
 			// and the ability costs the whole permanent. The bot
@@ -347,7 +349,7 @@ func (w Weights) counterRemovalValue(c *protocol.CardView, kind string, n int) f
 	}
 	switch kind {
 	case "loyalty":
-		v := w.Loyalty * float64(n)
+		v := -w.loyaltyChange(c, -n)
 		if c != nil && isType(c, "planeswalker") && c.Counters["loyalty"]-n <= 0 {
 			v += w.permanentValue(c)
 		}
@@ -1264,6 +1266,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #3961: Burn at the Stake tapping no creature deals no damage.
 	if tapsNoneForDamage(card, cp) {
 		return tapsNoneDeclined, "cast declined: taps no creature, so it deals no damage"
+	}
+	// #7442: a spell that counts lands of a type the bot has none of
+	// (cast_land_types.go).
+	if p.castLacksLandType(st, card) {
+		return tapsNoneDeclined, "cast declined: we control no land of a type it needs"
 	}
 	// ADR 0135 §3: an awaken cast's last target is its own land, which
 	// awakenValue prices as the body it becomes; it is not a pump on a

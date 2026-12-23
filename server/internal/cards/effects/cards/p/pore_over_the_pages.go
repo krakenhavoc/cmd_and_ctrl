@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "55fe5ec3-1c81-4e9d-9e4c-f68ce6d7c2de",
 		Name:         "Pore Over the Pages",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 3, Discards: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Draws: 3, Discards: 1, RefundsLands: 2, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 3},
 			effects.UntapUpToLands{N: 2, Question: "Pore Over the Pages — untap up to two lands"},

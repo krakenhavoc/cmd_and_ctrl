@@ -33,6 +33,7 @@ func eventMetrics() []prometheus.Collector {
 		wsRejections,
 		wsFrames,
 		wsSentBytes,
+		wsWireBytes,
 		wsBroadcast,
 		// engine.go
 		actionsTotal,

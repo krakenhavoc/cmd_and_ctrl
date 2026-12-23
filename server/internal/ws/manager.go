@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // RoomManager is the keyed registry of active Rooms, one per active
@@ -43,6 +44,10 @@ type RoomManager struct {
 	// way of turning the option on. Off by default: a forgotten call
 	// fails closed.
 	planechaseOffered bool
+	// replayMu is held while a replay file is replaced or removed, so the
+	// compression sweep (replay_compress.go), an account deletion's scrub
+	// and a table's deletion never cross. Taken after a room's mu.
+	replayMu sync.Mutex
 }
 
 // SetPlanechaseOffered sets whether tables may turn Planechase on. The
@@ -191,13 +196,17 @@ func (m *RoomManager) Delete(id uuid.UUID) {
 	// writers use, so the reaper can't drift from the layout.
 	for _, path := range []string{
 		snapshotPath(dumpDir, id),
-		replayPath(dumpDir, id),
 		// A deleted game must not be rebuilt by the next boot.
 		restorePointPath(dumpDir, id),
 	} {
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			m.log.Warn("delete game artifact failed", "path", path, "err", err)
 		}
+	}
+	m.replayMu.Lock()
+	defer m.replayMu.Unlock()
+	if err := replayfile.Remove(replayPath(dumpDir, id)); err != nil {
+		m.log.Warn("delete game artifact failed", "path", replayPath(dumpDir, id), "err", err)
 	}
 }
 
