@@ -703,6 +703,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("you control with power") && (has("gets +") || has("get +")) && !powerAtMost.MatchString(text) {
 		t.ReadsPowerAtLeast = true
 	}
+	// #7415: Scalestorm Summoner's "create a 3/1 red Dinosaur … if you
+	// control a creature with power 4 or greater" follows its effect, so
+	// it is no intervening "if" (CR 603.4) and is checked as the trigger
+	// resolves (CR 608.2h): a pump or a counter first can make it true.
+	if controlsPowerFloor(item) {
+		t.ReadsPowerAtLeast = true
+	}
 	if has("land card") && (has("onto the battlefield") || has("to the battlefield")) {
 		t.PutsLands = true
 	}
@@ -756,6 +763,21 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
 	t.MakesTapped = t.MakesAttackers || t.MakesCreatures && strings.Contains(t.Creates, "tapped")
 	t.CountsOwnCreatures = ownCreatureCount.MatchString(text)
+	// #7429: Docent of Perfection's "then if you control three or more
+	// Wizards" and Stormbeacon Blade's "draw a card if you control three
+	// or more attacking creatures" follow their effects, so they are
+	// counted as the trigger resolves (CR 608.2h): a token of that kind
+	// made first can only help them reach the number.
+	if kind, attacking, ok := creatureThreshold(item); ok && !t.CountsBoard {
+		t.CountsBoard, t.CountsCreatures, t.CountsSubtype, t.CountsAttacking = true, true, kind, attacking
+	}
+	// The Ordeals' "then if it has three or more +1/+1 counters on it,
+	// sacrifice this Aura" and Hadana's Climb's transform read the
+	// counters as they resolve, so another counter first can only help
+	// them (#7429).
+	if counterThreshold(item) {
+		t.ReadsCounters = true
+	}
 	t.SacrificesOwn = sacrificesOwn(withoutReminder(text))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
@@ -1155,6 +1177,108 @@ func countersOnNewToken(text string) bool {
 // card, lose 1 life".
 var drawAndLose = regexp.MustCompile(`(?:\byou [^.;]*?\band|— draw [^.;]*?,) lose (\d+|x) life`)
 
+// creatureThresholdCheck matches "if you control three or more
+// Wizards", "… five or more creatures", "… three or more attacking
+// creatures" (#7429).
+var creatureThresholdCheck = regexp.MustCompile(`\bif you control (?:two|three|four|five|six|seven|eight|nine|ten|\d+) or more (attacking )?([a-z]+)\b( with\b)?`)
+
+// creatureThreshold reports an effect-side creatureThresholdCheck of
+// creatures or of one creature type: kind is that type ("" for any
+// creature), attacking a count of attacking creatures. One that opens
+// the effect, right after the trigger condition, is an intervening "if"
+// (CR 603.4), already true when the ability triggered. Lands,
+// artifacts and enchantments are not counted here, nor creatures "with"
+// some quality (Leinore's "three or more creatures with different
+// powers").
+func creatureThreshold(item *StackItemView) (kind string, attacking, ok bool) {
+	eff := strings.ToLower(item.Label)
+	if item.AbilityText != "" {
+		eff = effectClause(item.AbilityText)
+		if strings.HasPrefix(eff, "if ") {
+			return "", false, false
+		}
+	}
+	m := creatureThresholdCheck.FindStringSubmatch(eff)
+	if m == nil || m[3] != "" {
+		return "", false, false
+	}
+	attacking = m[1] != ""
+	if m[2] == "creatures" {
+		return "", attacking, true
+	}
+	if attacking {
+		return "", false, false
+	}
+	for _, one := range []string{strings.TrimSuffix(m[2], "s"), strings.TrimSuffix(m[2], "ves") + "f"} {
+		if one != m[2] && game.IsCreatureType(one) {
+			return one, false, true
+		}
+	}
+	return "", false, false
+}
+
+// counterThresholdCheck matches "if it has three or more +1/+1
+// counters on it" (#7429). Other kinds of counters are left out: Cursed
+// Recording's seventh time counter deals 20 damage to its controller.
+var counterThresholdCheck = regexp.MustCompile(`\bif [a-z][a-z ,'-]*? has (?:two|three|four|five|six|seven|eight|nine|ten|\d+) or more \+1/\+1 counters on it\b`)
+
+// counterThreshold reports an effect-side counterThresholdCheck; an
+// intervening one (CR 603.4) was already true when it triggered.
+func counterThreshold(item *StackItemView) bool {
+	eff := strings.ToLower(item.Label)
+	if item.AbilityText != "" {
+		if eff = effectClause(item.AbilityText); strings.HasPrefix(eff, "if ") {
+			return false
+		}
+	}
+	return counterThresholdCheck.MatchString(eff)
+}
+
+// controlsPowerFloorCheck matches a check that its controller controls
+// a creature with at least some power, "if you control a creature with
+// power 4 or greater" (#7415), that their creatures have a total power
+// ("if creatures you control have total power 10 or greater", Finneas,
+// Ace Archer; Ultra Magnus's "if those creatures have total power 8 or
+// greater"), or that one creature has it ("then if Cloud has power 7 or
+// greater", Viv Vision's "draw a card if her power is 4 or greater"),
+// #7428. A spell's power ("if that spell's power is 4 or greater",
+// Eshki) is the card's on the stack, which no pump reaches.
+var controlsPowerFloorCheck = regexp.MustCompile(`\bif (?:you control (?:a|an|another|two or more|three or more) [a-z ]*?with power|(?:creatures you control|those creatures) have total power|[a-z][a-z ,'-]*? has power|(?:its|her|his|[a-z][a-z ,'-]*?'s) power is) \d+ or greater\b`)
+
+// controlsPowerFloor reports an effect-side controlsPowerFloorCheck
+// (Scalestorm Summoner). One that opens the effect, right after the
+// trigger condition (Ferocious), is an intervening "if" (CR 603.4):
+// it was already true when the ability triggered, and a pump can't
+// make it so.
+func controlsPowerFloor(item *StackItemView) bool {
+	if item.AbilityText == "" {
+		return controlsPowerFloorCheck.MatchString(strings.ToLower(item.Label))
+	}
+	eff := effectClause(item.AbilityText)
+	if strings.HasPrefix(eff, "if ") {
+		return false
+	}
+	m := controlsPowerFloorCheck.FindString(eff)
+	// Tribute to the World Tree's "draw a card if its power is 3 or
+	// greater. Otherwise, put two +1/+1 counters on it" pays either
+	// way, and a pump first trades the counters for the card.
+	return m != "" && !strings.Contains(m, "spell's power") && !strings.Contains(eff, "otherwise")
+}
+
+// effectClause is a printed trigger's effect, lower-cased, without its
+// quoted abilities, its trigger condition or an ability word before
+// it: "Ferocious — At the beginning of combat on your turn, if you
+// control …" is "if you control …".
+func effectClause(abilityText string) string {
+	s := abilityText
+	if lead, rest, ok := strings.Cut(s, " — "); ok && !strings.ContainsAny(lead, ".,") {
+		if l := strings.ToLower(rest); strings.HasPrefix(l, "when") || strings.HasPrefix(l, "at ") {
+			s = rest
+		}
+	}
+	return strings.ToLower(withoutQuotedAbilities(triggerEffectText(s)))
+}
+
 // powerComparison matches a comparison with a creature's power named by
 // its owner, "if its power is less than this creature's power", "mana
 // value less than or equal to Carmen's power" (#7393).
@@ -1318,11 +1442,18 @@ func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn b
 		owner := s + "'s"
 		if s == "it" {
 			owner = "its"
+			for _, p := range []string{"if her power is", "if his power is"} {
+				reads += strings.Count(rest, p)
+				rest = strings.ReplaceAll(rest, p, "")
+			}
 		}
 		for _, p := range []string{s + " deals damage equal to its power", s + " fights target creature you don't control",
 			s + " fights up to one target creature you don't control", "equal to " + owner + " power",
 			// #7393: the target's power is not its controller's to raise.
-			"its power is less than " + owner + " power", "less than or equal to " + owner + " power"} {
+			"its power is less than " + owner + " power", "less than or equal to " + owner + " power",
+			// #7428: Viv Vision's "draw a card if her power is 4 or
+			// greater", Cloud's "then if Cloud has power 7 or greater".
+			"if " + owner + " power is", "if " + s + " has power"} {
 			reads += strings.Count(rest, p)
 			rest = strings.ReplaceAll(rest, p, "")
 		}
@@ -1577,6 +1708,13 @@ var triggerOrderRules = []triggerOrderRule{
 			// counters on each creature you control" doubles only the
 			// counters already there: Threefold Thunderhulk's new Gnomes
 			// have none (seed 830509, turn 11).
+			return 0
+		}
+		if a.ReadsPowerAtLeast && b.Pumps && !b.ReadsPower {
+			// #7415: Scalestorm Summoner's Dinosaur waits on "if you
+			// control a creature with power 4 or greater", which
+			// Kolaghan's +1/+0 first can make true. The Dinosaur isn't
+			// attacking, so the +1/+0 gives it nothing this combat.
 			return 0
 		}
 		if b.CountsTapped && !a.MakesTapped {

@@ -706,6 +706,14 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-23: one more mana left beats a held-back rider ([#7366](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7366))
+
+**Why.** #3853 holds a source back when its spend rider would be wasted on the spell: Path of Ancestry's scry fires only for a creature that shares a type with the commander. #3604's overshoot fit never crossed that line, so Cliffhaven Kitesail {1} tapped Sol Ring and floated a {C} with Path of Ancestry untapped beside it.
+
+**What changes** (the owner's decision, 2026-12-23). When the generic recruit's pick would float a mana and no source of its own group fits, a source held back only for its rider pays instead, if it pays what is owed exactly (`exactHeldRider`). A pick that floats nothing, a pick whose own rider fires, and a rider source that differs in any other tier (pain, sacrifice, a colour the hand needs) are unchanged. Ordering only: what can be paid does not change.
+
+**Tests.** `TestAutoTapPaysWithAHeldRiderRatherThanFloat` fails without the change.
+
 ### Amendment 2026-12-22: a Ramos artifact's tap before a land it could spare ([#7326](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7326))
 
 **Why.** tapaudit15 found 3 of its 4 worse payments in 6,516 audited casts on the Ramos artifacts (Heart, Skull, Eye and Horn of Ramos: "{T}: Add one" and "Sacrifice this: Add one", the second with no {T}). The planner books one candidate per permanent (ADR 0093 Decision 6), so one payment reaches one of the two rows. Reiterate {1}{R}{R} (seed 86104 r7) was paid with a Forest and two Mountains beside an untapped Skull of Ramos, where the Skull's {T} pays the {1} and leaves the Forest and the Skull's sacrifice row: two mana the auto-tapper can reach, not one. Change of Plans with X=1 and Invert // Invent (seed 86603) did the same beside Heart of Ramos.
@@ -738,13 +746,17 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap19_dear_test.go`. Dropping the extra try fails `TestAutoTapPaysAnEnchantedLandsTwoBesideUntappedTreasures`; `TestAutoTapStillCracksTreasuresTheLandsCannotCover` ({5}{G}) is the guard.
 
-### Amendment 2026-12-23: one more mana left beats a held-back rider ([#7366](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7366))
+---
 
-**Why.** #3853 holds a source back when its spend rider would be wasted on the spell: Path of Ancestry's scry fires only for a creature that shares a type with the commander. #3604's overshoot fit never crossed that line, so Cliffhaven Kitesail {1} tapped Sol Ring and floated a {C} with Path of Ancestry untapped beside it.
+### Amendment 2026-12-23: a frozen source the first plan taps is conceded in the costed retry ([#7423](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7423))
 
-**What changes** (the owner's decision, 2026-12-23). When the generic recruit's pick would float a mana and no source of its own group fits, a source held back only for its rider pays instead, if it pays what is owed exactly (`exactHeldRider`). A pick that floats nothing, a pick whose own rider fires, and a rider source that differs in any other tier (pain, sacrifice, a colour the hand needs) are unchanged. Ordering only: what can be paid does not change.
+**Why.** tapaudit18 (5,930 auto-tapped payments on snow decks) found Frost Raptor {2}{U} paid with Mana Vault and a Snow-Covered Island, floating a {C}, beside an untapped Arcum's Astrolabe (seed 103306 r3). The Vault's spare {C} funds the Astrolabe, and the two pay alone, so the Island and Highland Weald stay untapped. The lands alone can't pay, so the frozen Vault (#1242) is tapped either way. The ordinary plan overshoots, so `unstrandCostedLocked` runs. The costed planner books every plain source before a frozen one, so its plan taps both lands, and the one-out retries still tap one of them.
 
-**Tests.** `TestAutoTapPaysWithAHeldRiderRatherThanFloat` fails without the change.
+**What changes.** When the first plan taps a frozen source, `unstrandCostedLocked` makes one more costed solve. That solve leaves out every plain entry of the costed plan except the frozen sources the first plan taps (`frozenTapped`). The result is weighed by `consider` like the one-out plans: no fewer held cards payable, no more utility sources, nothing dearer by `heldThrift`, and more mana left.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). A frozen source the first plan leaves untapped is never conceded. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit18_test.go`. Dropping the solve fails `TestAutoTapFundsArcumsAstrolabeFromAFrozenManaVaultsSpare`. `TestAutoTapFundsArcumsAstrolabeFromAnUntappingRock` and `TestAutoTapLeavesAFrozenManaVaultWhenTheLandsPay` are the guards.
 
 ## Worked: the evidence windows under the plan
 

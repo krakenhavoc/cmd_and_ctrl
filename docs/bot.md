@@ -933,6 +933,13 @@ source becomes a copy of it is now priced as the token copy is: by the
 picked body without its counters, and nothing for a legendary one (CR
 704.5j). `BaselineConfig()` turns it off; `heuristic-becomecopyflat` seats
 today's heuristic without it.
+A reflexive "when you do" trigger has no catalog row the view can show, so
+its prompt's reason has to say it: Aurora Shifter's copy pick asked only
+"another target creature you control", and the bot copied its own
+legendary commander, Satya, as the biggest body (#7422, judged39's
+`judged-0dce49f8-1253-s3`). Its reason is now "another target creature you
+control for this creature to become a copy of"; it is the only reflexive
+"becomes a copy of" trigger in the catalog.
 
 **A threaten is worth its attack** (#7025, #7118, `PriceThreatens`,
 `threaten.go`). "Gain control of target creature until end of turn. Untap it.
@@ -2473,7 +2480,27 @@ it reads deaths or the graveyard (#7404). A doubling of the +1/+1
 counters on each creature you control (Kalonian Hydra) gains nothing
 from a new token without counters, so Threefold Thunderhulk's Gnomes no
 longer go first and the doubling goes before the Thunderhulk's read of
-its power (#7414). A +1/+1 counter put on
+its power (#7414). "If you control a creature with power 4 or greater"
+after the effect (Scalestorm Summoner's Dinosaur, Fight Rigging's free
+cast) is checked as the trigger resolves, so a pump or a counter (Kolaghan,
+the Storm's Fury's +1/+0) goes before it and its token no longer goes
+first under "tokens before what counts them"; the same check right after
+the trigger condition (Ferocious) is an intervening "if" and keeps its
+place (#7415). An effect-side "if creatures you control have total power
+N or greater" (Finneas, Ace Archer; Ultra Magnus, Armored Carrier) and
+"then if Cloud has power 7 or greater" (Viv Vision's "if her power is 4
+or greater") are read the same way, so a pump goes before them, though
+not a spell's power on the stack (Eshki); Formidable's and Owlbear
+Shepherd's, which open the effect, keep their place (#7428). An
+effect-side "if you control N or more <kind>" of creatures, a creature
+type or attacking creatures (Docent of Perfection's Wizards, Stormbeacon
+Blade's attackers, Rabble Rousing's ten creatures) is a count of the
+board as it resolves, so a token maker of that kind goes before it under
+"tokens before what counts them"; an intervening one keeps its place.
+"Then if it has three or more +1/+1 counters on it" (the Ordeals,
+Hadana's Climb) reads the counters as it resolves, so another counter
+maker goes before it; other kinds of counter keep their place, since
+Cursed Recording's seventh time counter hurts its controller (#7429). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
@@ -2733,6 +2760,22 @@ pump) are left alone, and `untap_lands.go` runs first for land-only
 rows. judged39 saw Kiora's Follower untap an untapped Chasm Skulker over
 cracking a Clue (`judged-fb7e8856-1889-s2`). `heuristic-untapuntapped`
 seats today's heuristic without the rule.
+
+### An undeclared bullet's player pick on a value row (#7421, S75)
+
+`Config.UndeclaredModePicks` (on, `mode_player_pick.go`). Survivor's Med
+Kit's row is declared `value`, and none of its three bullets declares
+what it does. RadAway ("Target player loses all rad counters. Sacrifice
+this artifact.") picks a player, and `targetsValue` prices any player pick
+as damage at that player, so with no rad counter anywhere the bot
+sacrificed the Med Kit at the leader (+2.30) over Stimpak's draw (+0.50)
+(`judged-58d72452-925-s2`). On a modal row declared `value`, a pick of
+another player by a bullet that declares nothing is now priced at
+nothing, and such a bullet whose words sacrifice its own source
+("Sacrifice this artifact.") pays for the source as a row with that cost
+does. A pick of the bot itself keeps its penalty, a declared bullet or a
+row entry keeps its own price, and a row with no purpose is not read.
+`heuristic-modepickdamage` seats today's heuristic without the rule.
 
 ### Life priced by what it buys (#6713, S75)
 
@@ -3868,6 +3911,17 @@ casts more, the bot declines. `BaselineConfig()` turns it off;
 `heuristic-paysupkeep` seats today's heuristic without it. The
 measurement is in
 [bot-testing.md](bot-testing.md#the-bots-own-upkeep-cost-6635-s75).
+
+### An untap paid for a permanent already untapped (#7425, S75)
+
+`Config.IdleUntapPayments` (on, `untap_payment.go`) declines a "you may
+pay … to untap it?" of the bot's own permanent while that permanent is
+already untapped: Mana Vault's upkeep {4}, Brass Man's {1}, Jasconian
+Isle's and Island Fish Jasconius's. The payment buys nothing, and
+tapaudit18 saw the bot pay the Vault's {4} with the Vault untapped in 6
+upkeeps of 64 games, tapping four lands or rocks before its main phase.
+A tapped source is answered as before, and players keep the prompt.
+`heuristic-payuntapped` seats today's heuristic without the rule.
 
 ### Sacrifices
 
@@ -9788,6 +9842,23 @@ In #3615 judged40 (`judged-24e92ca6-1324-s0`) Arcbound Javelineer, its
 modular counter gone, tapped to deal 0 damage to Bola Slinger attacking
 another seat, priced +2.50 as a removal pick. `BaselineConfig()` turns it
 off, and `heuristic-zeroxdamage` seats today's heuristic without it.
+
+### A count of what the target opponent controls (#7430, S75)
+
+Carpet of Flowers' trigger adds "X mana of any one color, where X is the
+number of Islands target opponent controls". The pick is a player, and no
+reader knew its X counts what that player controls, so it kept the
+ordinary target price, harm to the opponent the bot fears most: the
+trigger went at a seat with no Island while another held one (#3615
+judged41, `judged-7ea0c192-313-s0` and `judged-a64e442d-685-s0`). With
+`Config.PickCountsTargetsPermanents` (`counted_pick.go`) a "target
+opponent" pick whose X is "the number of <subtype>s target opponent
+controls" is worth one for each permanent of that subtype the opponent
+controls (an Island by any means, a shockland too), with the usual target
+price only as a tie-break. Only a one-word subtype is read: Reap's "black
+permanents" and Superior Numbers' "in excess of" keep the ordinary
+price. `BaselineConfig()` turns it off, and `heuristic-countpickflat`
+seats today's heuristic without it.
 
 ### Combat priced by what combat does (#2675, #2690, #2676)
 

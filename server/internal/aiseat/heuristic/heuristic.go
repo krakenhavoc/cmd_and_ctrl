@@ -4766,6 +4766,27 @@ type Config struct {
 	// keeps the flat activation price, and Kiora's Follower untapped an
 	// untapped Chasm Skulker over cracking a Clue.
 	IdleUntapPicks bool
+	// PickCountsTargetsPermanents sends a "target opponent" pick whose X
+	// is "the number of <subtype>s target opponent controls" to the
+	// opponent with the most of them (counted_pick.go, #3615 judged41):
+	// Carpet of Flowers at the seat with the Islands. Off (the baseline
+	// and the arena's `heuristic-countpickflat`) the pick keeps the
+	// ordinary target price.
+	PickCountsTargetsPermanents bool
+	// UndeclaredModePicks prices a pick of another player by a bullet that
+	// declares nothing, on a modal row declared `value`, at nothing, and charges
+	// such a bullet that sacrifices its own source in its words for the source
+	// (mode_player_pick.go, #7421). Off (the baseline and the arena's
+	// `heuristic-modepickdamage`) the pick is priced as damage at that player, and
+	// Survivor's Med Kit's RadAway was sacrificed at the leader over a Stimpak
+	// draw with no rad counter anywhere.
+	UndeclaredModePicks bool
+	// IdleUntapPayments declines a "you may pay … to untap it?" of the bot's
+	// own permanent while that permanent is already untapped: the payment buys
+	// nothing (untap_payment.go, #7425). Off (the baseline and the arena's
+	// `heuristic-payuntapped`) the bot paid Mana Vault's upkeep {4} with the
+	// Vault untapped, tapping four lands for nothing.
+	IdleUntapPayments bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5962,6 +5983,12 @@ func DefaultConfig() Config {
 		ZeroXDamageIsEmpty: true,
 		// judged39: an untap of an untapped permanent nets nothing.
 		IdleUntapPicks: true,
+		// judged41: Carpet of Flowers at the seat with the Islands.
+		PickCountsTargetsPermanents: true,
+		// #7421: an undeclared bullet's player pick on a `value` row is no damage.
+		UndeclaredModePicks: true,
+		// #7425: no untap paid for a permanent already untapped.
+		IdleUntapPayments: true,
 	}
 }
 
@@ -6663,6 +6690,9 @@ func BaselineConfig() Config {
 	c.RaceSendsFreeExtras = false
 	c.ZeroXDamageIsEmpty = false
 	c.IdleUntapPicks = false
+	c.PickCountsTargetsPermanents = false
+	c.UndeclaredModePicks = false
+	c.IdleUntapPayments = false
 	return c
 }
 

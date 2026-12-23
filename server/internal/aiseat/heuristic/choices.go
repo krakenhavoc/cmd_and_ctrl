@@ -432,6 +432,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			rest, picks := st.splitTapPicks(targets)
 			return st.targetsValue(p.cfg, rest) + p.tapPicksValue(st, picks), "pick target: what the tap stops"
 		}
+		// judged41: an X that counts what the target opponent controls
+		// (Carpet of Flowers' Islands, counted_pick.go).
+		if v, why, ok := p.countedPickValue(st, ch, targets); ok {
+			return v, why
+		}
 		// #7148: Oblivion Sower's lands in exile and a self-mill deck's
 		// own mill (player_picks.go).
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
@@ -1117,6 +1122,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may pay: the stack is a loop's already, stop it"
 			}
 			return 1, "may pay: decline, stop the loop"
+		}
+		// #7425: "pay … to untap it?" while it is untapped
+		// (untap_payment.go).
+		if kind == choicePayUnless && p.idleUntapPayment(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: it is already untapped"
+			}
+			return 1, "may pay: decline, it is already untapped"
 		}
 		if kind == choicePayUnless {
 			// #3615: Smothering Tithe in the bot's own draw step, before

@@ -929,7 +929,16 @@ func (g *Game) payPlannedManaCostLocked(p *Player, source Card, ab *ManaAbilityS
 	var named ManaPool
 	for _, f := range funded {
 		for i, tok := range rest {
-			if tok.Source != f.Source || tok.Color != f.Color || len(tok.Restrictions) > 0 || len(tok.Riders) > 0 {
+			// tapaudit18 (#7424): a token with a spend rider is spent
+			// here as the plan named it. No rider fires on a mana
+			// ability's own cost (mana_spend_rider.go), and the solver
+			// books such a source to fund one like any other, so passing
+			// it over left the pool as a whole to pay the cost: Faceless
+			// Haven's {S}{S}{S} funded Arcum's Astrolabe from Path of
+			// Ancestry's {W} (scry rider), the walk spent the Haven's
+			// snow {C} instead, and the activation the move list offered
+			// was refused (seed 104500).
+			if tok.Source != f.Source || tok.Color != f.Color || len(tok.Restrictions) > 0 {
 				continue
 			}
 			// One mana off the run (#3041): the run shrinks, and only

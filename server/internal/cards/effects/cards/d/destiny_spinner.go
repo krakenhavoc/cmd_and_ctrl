@@ -32,8 +32,11 @@ func init() {
 			effects.SpellsYouControlCantBeCountered("Creature and enchantment spells you control can't be countered.", effects.Or(effects.Creature(), effects.Enchantment())),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{3}{G}: Target land you control becomes an X/X Elemental creature with trample and haste until end of turn, where X is the number of enchantments you control. It's still a land.",
-			Cost:    effects.ManaCost("{3}{G}"),
+			Label: "{3}{G}: Target land you control becomes an X/X Elemental creature with trample and haste until end of turn, where X is the number of enchantments you control. It's still a land.",
+			Cost:  effects.ManaCost("{3}{G}"),
+			// #7418: an animate. Its size is the enchantments you control,
+			// so no Animates slot (#6665 needs a printed size).
+			Purpose: game.Purpose{Answers: game.AnswerAnimate},
 			Targets: effects.TargetPermanent("target land you control", effects.And(effects.Land(), effects.YouControl())),
 			Effect:  destinySpinnerAnimateLand,
 		}},

@@ -53,6 +53,8 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label: "{4}{G}{G}, {T}: Distribute two +1/+1 counters among one or two target creatures you control.",
 			Cost:  effects.Plus(effects.ManaCost("{4}{G}{G}"), effects.TapCost()),
+			// #7418: +1/+1 counters on your creatures, a pump.
+			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Targets: effects.TargetCreature("one or two target creatures you control", effects.YouControl()).
 				WithCount(1, 2).Dividing(effects.Divide(2)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
