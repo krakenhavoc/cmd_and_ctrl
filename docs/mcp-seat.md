@@ -285,6 +285,21 @@ What to know about how they behave:
   is never folded this way, and neither is a move that names no target or
   divides an amount among its targets. The limit is `foldTargetsOver` in
   `mcpseat/foldtargets.go`.
+- **Identical attackers share a line too (#7581).** Six identical untapped
+  Pests and three opponents are three lines, not 18: `1: Attack «Bob» with
+  Pest [and 5 more like it, each with another identical creature: moves 4,
+  7, 10, 13, 16]`. Each number is still one creature's attack, so sending
+  four of the six is four `act` calls. The test is stricter than the
+  board's: the creatures must be equal in everything the seat's view says
+  about them (tapped, counters, damage, summoning sickness, controller and
+  owner, a goad, a shield, what is attached to them, what on the stack
+  names them) and have the same legal moves, so the same defenders. A
+  face-down creature, or one whose moves the server cut, keeps its lines.
+  Single blocks fold the same way, for identical blockers of one attacker.
+  A grouped block (two creatures against menace) does not, and neither
+  does a row that already stands for several identical targets: whether two
+  creatures pick the same one matters there, and only the creature's own
+  header says whose number is whose.
 - **A capped search is fetched in full.** The enumerator's caps cut a
   prompt's answers too, such as a search or a discard. The frame's
   `legal_prompt_cuts` says so, whatever the length of the list (#4765),
