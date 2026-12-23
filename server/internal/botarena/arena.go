@@ -3024,6 +3024,13 @@ const VariantNinjaHoldOpen = "ninjaholdopen"
 // NinjaHoldOpenContestant is an arena name only.
 const NinjaHoldOpenContestant = string(tiers.Heuristic) + "-" + VariantNinjaHoldOpen
 
+// VariantDoomedCastsKept is today's heuristic pricing a creature cast as if it stays when its own Marauding Raptor's entering damage kills it, as before #7461
+// (Config.PriceDoomedCasts false, #7461), seated as `heuristic-doomedcastskept`.
+const VariantDoomedCastsKept = "doomedcastskept"
+
+// DoomedCastsKeptContestant is an arena name only.
+const DoomedCastsKeptContestant = string(tiers.Heuristic) + "-" + VariantDoomedCastsKept
+
 // VariantFreeExileSelf is today's heuristic leaving a row that exiles its own source from the battlefield uncharged for that source, as before #3615 judged44
 // (Config.ChargeExileSelf false, #3615 judged44), seated as `heuristic-freeexileself`.
 const VariantFreeExileSelf = "freeexileself"
@@ -5084,6 +5091,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NinjaHoldOpenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
+	case DoomedCastsKeptContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDoomedCastsKept}, nil
 	case FreeExileSelfContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeExileSelf}, nil
 	case CounterBulletFlatContestant:
@@ -6065,6 +6074,8 @@ func knownVariant(v string) bool {
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
 	case VariantNinjaHoldOpen:
+		return true
+	case VariantDoomedCastsKept:
 		return true
 	case VariantFreeExileSelf:
 		return true
@@ -8510,6 +8521,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNinjaHoldOpen:
 		h := heuristic.DefaultConfig()
 		h.HoldNinjasPastBlockers = false
+		opt.Heuristic = &h
+	case VariantDoomedCastsKept:
+		h := heuristic.DefaultConfig()
+		h.PriceDoomedCasts = false
 		opt.Heuristic = &h
 	case VariantFreeExileSelf:
 		h := heuristic.DefaultConfig()

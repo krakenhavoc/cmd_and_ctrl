@@ -4596,6 +4596,13 @@ type Config struct {
 	// `heuristic-ninjaholdopen`) only an unblockable attacker holds the
 	// Ninja.
 	HoldNinjasPastBlockers bool
+	// PriceDoomedCasts prices a nontoken creature cast without its lasting
+	// body when the bot's own entering damage reaches its toughness, as
+	// #7183's doomedTokenBody does for a token (doomed_cast.go, #7461).
+	// Off (the baseline and the arena's `heuristic-doomedcastskept`) the
+	// body is priced as if it stays, and Malcolm, Keen-Eyed Navigator
+	// and Benthic Biomancer were cast into the bot's own Marauding Raptor.
+	PriceDoomedCasts bool
 	// ChargeExileSelf charges a row of the bot's own that exiles its
 	// source from the battlefield as a cost for that source, as a
 	// sacrifice of it is charged (exile_self_cost.go, #3615 judged44). Off
@@ -5803,6 +5810,8 @@ func DefaultConfig() Config {
 		EquipKeepsFreshHaste: true,
 		// #7352: a Ninja waits for an attacker no blocker can profit from.
 		HoldNinjasPastBlockers: true,
+		// #7461: a creature the bot's own Marauding Raptor kills as it enters has no lasting body.
+		PriceDoomedCasts: true,
 		// judged44: a row that exiles its own source pays for it.
 		ChargeExileSelf: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
@@ -6498,6 +6507,7 @@ func BaselineConfig() Config {
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
+	c.PriceDoomedCasts = false
 	c.ChargeExileSelf = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false

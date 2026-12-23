@@ -1346,6 +1346,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		var tempDelta float64
 		tempDelta, tempKind = p.temporaryBodyDelta(st, card, cp)
 		v += tempDelta
+		// #7461: a creature the bot's own entering damage kills as it
+		// enters keeps no body (doomed_cast.go).
+		if tempKind == "" {
+			v += p.doomedCastDelta(st, card)
+		}
 		// #3146: a landfall payoff or doubler is also worth what it will
 		// pay for the lands the bot puts down next (landfall.go).
 		v += p.landfallCastValue(st, card)
