@@ -4647,6 +4647,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXPumps}, nil
 	case CopyAsRemovalContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyAsRemoval}, nil
+	case CommanderPickCapContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderPickCap}, nil
 	case CommanderKillCapContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCommanderKillCap}, nil
 	case MaxXLifeContestant:
@@ -5905,7 +5907,7 @@ func (c Config) Validate() error {
 // variants.
 func knownVariant(v string) bool {
 	switch v {
-	case VariantRampCurve, VariantCopyAsRemoval, VariantCommanderKillCap:
+	case VariantRampCurve, VariantCopyAsRemoval, VariantCommanderKillCap, VariantCommanderPickCap:
 		return true
 	case VariantBaseline, VariantNoExert, VariantNoPlan, VariantNoTemporary, VariantNoGrants, VariantNoIdleAnswers, VariantNoReconfigure, VariantNoOutnumber, VariantNoLandOrder, VariantNoEntryCounters, VariantNoManaSink, VariantNoModePicks, VariantSpareTokens, VariantNoRiders:
 		return true
@@ -6950,6 +6952,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCopyAsRemoval:
 		h := heuristic.DefaultConfig()
 		h.PriceOpposingCopyPicks = false
+		opt.Heuristic = &h
+	case VariantCommanderPickCap:
+		h := heuristic.DefaultConfig()
+		h.CommanderPickByRecast = false
 		opt.Heuristic = &h
 	case VariantCommanderKillCap:
 		h := heuristic.DefaultConfig()

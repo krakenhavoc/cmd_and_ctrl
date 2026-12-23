@@ -5277,6 +5277,20 @@ Removal spells keep the cap. A blocker's own death trigger (Scrap Trawler)
 is still not read. `heuristic-commanderkillcap` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.CommanderPickByRecast` (`commander_pick.go`, #6719), a target
+prompt of the bot's own effect prices an opposing commander by the same
+recast cost (`commanderRecastCost`), never above its uncapped price nor
+below #2679's cap. The cap answers whether to spend a card on a commander;
+by the prompt the trigger is already happening, and it only asks which
+permanent goes. Bronzebeak Foragers had exiled a 1/1 H.E.R.B.I.E. and Grasp
+of Fate an idle Ugin's Mastery, both over Mirko, Obsessive Theorist. A
+spell or an activation still being weighed keeps the cap (Swords to
+Plowshares on a turn-3 Veyran, `judged-152bdc18-352-s2`). So does a prompt
+that also offers players: it is damage, and where its row declares no
+amount the price takes every permanent as removed, which sent Pyrogoyf's 6
+damage at a 5/9 commander. `heuristic-commanderpickcap` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
 activation that costs no mana and works at instant speed waits in the
 bot's own main phase when it gives nothing usable this turn. A card-flow

@@ -2787,6 +2787,13 @@ type Config struct {
 	// `heuristic-commanderkillcap`) it keeps the cap a removal spell's
 	// target has, its tax and a turn, and two small blockers outrank it.
 	CommanderKillByRecast bool
+	// CommanderPickByRecast prices an opposing commander the same way when
+	// the bot answers a target prompt of its own effect, a trigger that is
+	// already happening (commander_pick.go, #6719). Off (the baseline and
+	// the arena's `heuristic-commanderpickcap`) it keeps #2679's cap, and
+	// the trigger takes a mana creature over the commander. A spell or an
+	// activation being weighed keeps the cap either way.
+	CommanderPickByRecast bool
 	// PriceDestroyIndestructible prices the pick of an opposing
 	// indestructible permanent by the bot's own trigger or activated row
 	// whose text only destroys its target at nothing (destroy_targets.go,
@@ -5402,6 +5409,8 @@ func DefaultConfig() Config {
 		DamageByKills:       true,
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
+		// #6719: a commander picked by the bot's own trigger.
+		CommanderPickByRecast: true,
 		FoodByLife:            true,
 		// #7475: the Food's life after the next swing.
 		FoodReadsThreat: true,
@@ -6611,6 +6620,7 @@ func BaselineConfig() Config {
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
 	c.CommanderKillByRecast = false
+	c.CommanderPickByRecast = false
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.PriceDestroyIndestructible = false
