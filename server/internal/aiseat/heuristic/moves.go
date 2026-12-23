@@ -1306,6 +1306,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// data35: an edict bullet at a player with nothing to sacrifice
 	// (edict_bullets.go).
 	targetV -= p.emptyEdictWaste(st, card, cp, targets, castEntry)
+	// #7451: a modal bullet that helps the player it picks is priced by
+	// the help, not as damage at that player (player_bullets.go).
+	targetV += p.playerBulletDelta(st, card, cp, targets, castEntry)
 	// #7347: a modal +1/+1 counter bullet is a gift at an opponent's
 	// creature, not removal (counter_bullets.go).
 	targetV += p.counterBulletDelta(st, card, cp, targets, castEntry)

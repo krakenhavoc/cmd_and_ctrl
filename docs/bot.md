@@ -2505,7 +2505,10 @@ trigger gives ("you get {E}{E}", Satya, Aetherflux Genius) goes before a
 trigger that pays energy ("you may pay {E}{E}", Filigree Racer,
 Aetherstorm Roc) or counts it ("the amount of {E} you have", Razorfield
 Ripper); a delayed payment the trigger sets up is not read as its own
-(#6942). An untap
+(#6942). An exile with a hit counter (Mari, the Killing Quill's, Etrata,
+the Silencer's) goes before a trigger that removes one ("you may remove a
+hit counter from a card that player owns in exile"), so the removal can
+take a card that died in the same step (#7474). An untap
 (Amulet of Vigor's "untap it") resolves before a bounce land's "return a
 land you control to its owner's hand", so the land can be tapped for mana
 before the return (#6962). A pump until end of turn ("it gets +2/+2")
@@ -2591,7 +2594,24 @@ it ("a token big enough for a power check before it"): Gut, True-Soul
 Zealot's 4/1 Skeleton before the Summoner's power 4, and any creature token
 before a total power. It is weighed above "tokens before a sacrifice of
 your choice", since the wrong order there loses the whole token; a floor
-on one creature ("if Cloud has power 7") keeps its place (#7433). A +1/+1 counter put on
+on one creature ("if Cloud has power 7") keeps its place (#7433). A
+discard of its controller's whole hand ("discard your hand": Manabond,
+Smellerbee, Ox of Agonas; "each player discards their hand") goes
+before that player's draws, a loot's included, since a card drawn first
+is discarded with the rest ("your hand discarded before you draw"), and
+after a discard of one chosen card that draws nothing (Wolf of Devil's
+Breach), which takes a card that was going anyway. One that counts what
+it discarded (Malfegor's "for each card discarded this way") or draws
+"that many" back (Book Devourer) keeps "draws before discards", and a
+refill of "that many" (Mindmoil) is no draw it can waste (#7453). A
+team grant of an ability until end of turn ("creatures you control gain
+trample", "attacking creatures you control gain flying", "Warrior
+creatures you control gain menace") is given to the creatures there as
+it resolves (CR 611.2c), so it is counted like a team pump: Rite of
+Ascension's tapped and attacking Warriors go before Thunderhawk
+Gunship's flying. A grant to targets (K't'inga-Class Battle Cruiser) or
+to a narrower set ("legendary creatures", "attacking modified
+creatures") keeps its place (#7454). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
@@ -2708,6 +2728,28 @@ The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
 sees](bot-testing.md#trigger-prompts-a-player-sees-6720-s75).
+
+### The order of replacements on damage to it (#7460, S75)
+
+When two or more replacement or prevention effects would modify one
+event, the affected player, or the controller of the affected
+permanent, picks the order (CR 616.1). For damage that is the player
+or permanent dealt it, so a damage prompt reaches the bot only for
+damage to itself or its own permanents. Until #7460 the bot took the
+listed order. Two Gisela, Blade of Goldnight, an opponent's doubling the
+damage to the bot and the bot's own preventing half of it, doubled 5 to
+10 and then prevented 5: it took 5. Halving first prevents 3 and then
+doubles 2, so it would have taken 4.
+
+With `Config.OrderDamageReplacements` (`replacement_order.go`), when
+every option's label reads as a damage modifier, the bot takes the order
+that leaves the least damage. The modifiers it reads are double or triple
+that damage, prevent half (rounded up or down), deal half, prevent N and
+prevent all. The prompt does not say how much damage it is, so each
+order is summed over the amounts 1 to 10. A tie keeps the listed order. A
+prompt with any other option (an exile instead, a counter moved) keeps
+the listed order, as before. `heuristic-replacementlisted` seats the
+switch off.
 
 ### Its own trigger's target (#6679, S75)
 
@@ -3320,7 +3362,15 @@ losses (Forest and Llanowar Elves; a lone Swamp). Off is the arena's
 `heuristic-shiptwolands`) ships a hand at the land floor with no rock,
 dork or land search its lands can cast on the free mulligan; see
 [bot-testing.md](bot-testing.md#openings-and-mulligans-round-11-6702)
-for why it stays off.
+for why it stays off. `KeepCountsFastMana` (#7479, on;
+`mulligan_fast_mana.go`) counts, once the mulligan costs a card, one
+land that makes mana, a rock of mana value one or less that nets two
+(Sol Ring) and a second mana source those two cast by turn two as two
+lands: that hand has four mana on turn two without a land drop. Seeds
+7557000, 7560000 and 7556009 shipped Forest, Sol Ring and Arcane Signet
+when keeping was still seven cards, and kept six or five. The free
+mulligan is unchanged, and so are Sol Ring with no second source and a
+lone Llanowar Elves. Off is the arena's `heuristic-shipfastmana`.
 
 ### Which cards a keep puts on the bottom (#3615)
 
@@ -3371,6 +3421,17 @@ one mulligan) kept four lands, Sol Ring and Sword of Vengeance and put
 Swords to Plowshares, its only answer, on the bottom: Swords keeps its
 mana value, 1, below a fourth land's 2.5. It now bottoms a Mountain. A
 five-card keep's three lands are untouched.
+
+`Config.OpeningRampByMana` (on; off in `BaselineConfig` and the arena's
+`heuristic-rampflatfloor`, #7478) prices that ramp by the mana it makes:
+a rock or dork keeps a land drop's floor for each mana it nets a turn,
+at most two (`opening_ramp_mana.go`), and the piece that makes the most
+is counted first, so it keeps the full floor and a second piece half.
+Before it, Sol Ring and a Talisman kept the same floor and the tie went
+to the answer offered first: seed 7561006 (simic-ramp, three mulligans)
+put Sol Ring and Hour of Promise on the bottom and kept Talisman of
+Curiosity beside Strip Mine, Forest and Field of the Dead. A land search
+keeps one land drop's floor, as before.
 
 ### Which land a search takes (#2677)
 
@@ -4691,6 +4752,19 @@ permanent", with "nontoken", "attacking" and "or" read too; a bullet the
 reader does not understand keeps its price. `heuristic-emptyedicts`
 turns it off.
 
+A modal bullet that helps the player it picks is not damage at that
+player (#7451). With `Config.PlayerBulletHelpsPick`
+(`player_bullets.go`) a chosen mode's player pick whose clause is
+declared `Beneficial`, or whose bullet reads "Target player gains N
+life" (or X, where X is the greatest power among creatures they
+control), is priced by the life it gives: at the bot, `Weights.Life` a
+point; at another player, the same as a cost. A `Beneficial` pick the
+reader cannot count is worth nothing at the bot and the damage price as
+a cost at an opponent. Inscription of Abundance's life at an opponent
+had priced as damage at them (+1.80 for a seat with no creature, over
+Brainstorm); it now prices −0.36, and its clause declares `Beneficial`.
+`heuristic-playerbulletdamage` seats the switch off.
+
 A modal bullet that grows a creature is not removal either (#7347). With
 `Config.CounterBulletIsGift` (`counter_bullets.go`) a chosen mode whose
 bullet reads "Put a +1/+1 counter (or N +1/+1 counters) on target
@@ -5520,6 +5594,13 @@ together.
   an eighth basic for a card and keeps a land it needs. A land with an
   ability row (a Desert) or one making more than one mana keeps its full
   price.
+  Spirit-Sister's Call's "you may sacrifice a permanent that shares a
+  card type with the chosen card. If you do, return the chosen card"
+  declares `returns_target` (#7470): with `SacrificeReturnsTarget` the
+  payoff is the trigger's graveyard target as a permanent on the bot's
+  side (a creature's value, as a declared reanimation's pick), read off
+  its stack item, so a token goes for Ondu Spiritdancer and a commander
+  stays for a 1/1. `heuristic-sisterreturnfree`.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents
@@ -5681,6 +5762,14 @@ with no purpose (an opponent who separates piles), a ballot (`vote.go`)
 and a choice made for another player's effect keep their old answers.
 `heuristic-noplayerchoices` turns it off in the arena; `BaselineConfig`
 leaves it off.
+
+The as-enters form (CR 614.12, `effects.ChoosePlayerAsEnters`) asked
+with no purpose until #7471, and its seat list is in life order with the
+controller on it, so the bot named itself for Sawhorn Nemesis whenever
+it led on life. The five cards whose pool is every player (Sawhorn
+Nemesis, Stuffy Doll, Saskia the Unyielding, True-Name Nemesis, Sewer
+Nemesis) now ask through `effects.ChoosePlayerAsEntersFor` with
+`game.ControlForHarm`, so the same switch prices them.
 
 ### Declared answers (ADR 0142)
 
@@ -12071,3 +12160,17 @@ costs the life the opponents' declared "a creature dies" drains then take, and
 gains `LethalBonus` at a creature without which the first lethal attack to
 come, in turn order, no longer kills. `BaselineConfig()` turns it off;
 `heuristic-lowlifepickblind` seats today's heuristic without it.
+
+## A suspend waits for the rock it can't be paid beside (#7483, S75)
+
+A suspend, foretell or plot is priced at a flat `SpecialActionValue` (+1.00),
+meant for mana the seat has nothing better to do with. An early mana rock's
+ramp premium can be below that: with two lands, mkc-revenant-recon suspended
+Watcher of Hours for {1}{U} over Arcane Signet (+0.80) on round 2. With
+`Config.SpecialYieldsToRamp` (`special_yield.go`), in the bot's own main
+phase, a suspend, foretell or plot that costs mana is priced just below the
+best mana-source cast on offer (a cast with a ramp premium) that clears the
+window's bar, when the open mana cannot pay for both. The rock goes first,
+and the action is offered again afterwards. When both fit, nothing changes.
+`BaselineConfig()` turns it off; `heuristic-specialoverramp` seats today's
+heuristic without it.

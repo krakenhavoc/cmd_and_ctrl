@@ -101,6 +101,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nopunisherkill":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoPunisherKill},
 		"heuristic-nopickedremoval":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoPickedRemoval},
 		"heuristic-nosacrificepayoffs":      {Tier: tiers.Heuristic, Variant: botarena.VariantNoSacrificePayoffs},
+		"heuristic-sisterreturnfree":        {Tier: tiers.Heuristic, Variant: botarena.VariantSisterReturnFree},
 		"heuristic-nopressleader":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoPressLeader},
 		"heuristic-discardmissesgraveyard":  {Tier: tiers.Heuristic, Variant: botarena.VariantDiscardMissesGraveyard},
 		"heuristic-nodrawpunishers":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoDrawPunishers},
@@ -176,6 +177,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-blockownamps":            {Tier: tiers.Heuristic, Variant: botarena.VariantBlockOwnAmps},
 		"heuristic-blockfreegang":           {Tier: tiers.Heuristic, Variant: botarena.VariantBlockFreeGang},
 		"heuristic-nosourcegrowth":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoSourceGrowth},
+		"heuristic-blockignoresselfsave":    {Tier: tiers.Heuristic, Variant: botarena.VariantBlockIgnoresSelfSave},
 		"heuristic-fixedlife":               {Tier: tiers.Heuristic, Variant: botarena.VariantFixedLife},
 		"heuristic-fixedreserve":            {Tier: tiers.Heuristic, Variant: botarena.VariantFixedReserve},
 		"heuristic-fullaurahost":            {Tier: tiers.Heuristic, Variant: botarena.VariantFullAuraHost},
@@ -234,6 +236,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-oldbottoms":              {Tier: tiers.Heuristic, Variant: botarena.VariantOldBottoms},
 		"heuristic-floodbottoms":            {Tier: tiers.Heuristic, Variant: botarena.VariantFloodBottoms},
 		"heuristic-rampnocover":             {Tier: tiers.Heuristic, Variant: botarena.VariantRampNoCover},
+		"heuristic-rampflatfloor":           {Tier: tiers.Heuristic, Variant: botarena.VariantRampFlatFloor},
+		"heuristic-shipfastmana":            {Tier: tiers.Heuristic, Variant: botarena.VariantShipFastMana},
 		"heuristic-castbeforefetch":         {Tier: tiers.Heuristic, Variant: botarena.VariantCastBeforeFetch},
 		"heuristic-lateidlerock":            {Tier: tiers.Heuristic, Variant: botarena.VariantLateIdleRock},
 		"heuristic-keeponeshots":            {Tier: tiers.Heuristic, Variant: botarena.VariantKeepOneShots},
@@ -503,8 +507,10 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-freecreaturesac":         {Tier: tiers.Heuristic, Variant: botarena.VariantFreeCreatureSac},
 		"heuristic-counterbulletflat":       {Tier: tiers.Heuristic, Variant: botarena.VariantCounterBulletFlat},
 		"heuristic-clamptokenbody":          {Tier: tiers.Heuristic, Variant: botarena.VariantClampTokenBody},
+		"heuristic-playerbulletdamage":      {Tier: tiers.Heuristic, Variant: botarena.VariantPlayerBulletDamage},
 		"heuristic-tapxflat":                {Tier: tiers.Heuristic, Variant: botarena.VariantTapXFlat},
 		"heuristic-shockpaysblind":          {Tier: tiers.Heuristic, Variant: botarena.VariantShockPaysBlind},
+		"heuristic-replacementlisted":       {Tier: tiers.Heuristic, Variant: botarena.VariantReplacementListed},
 		"heuristic-keeponeflat":             {Tier: tiers.Heuristic, Variant: botarena.VariantKeepOneFlat},
 		"heuristic-equipascreature":         {Tier: tiers.Heuristic, Variant: botarena.VariantEquipAsCreature},
 		"heuristic-racekeepsextras":         {Tier: tiers.Heuristic, Variant: botarena.VariantRaceKeepsExtras},
@@ -524,6 +530,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-freereturnlife":          {Tier: tiers.Heuristic, Variant: botarena.VariantFreeReturnLife},
 		"heuristic-takesreanimationtarget":  {Tier: tiers.Heuristic, Variant: botarena.VariantTakesReanimationTarget},
 		"heuristic-noreturnaftermath":       {Tier: tiers.Heuristic, Variant: botarena.VariantNoReturnAftermath},
+		"heuristic-specialoverramp":         {Tier: tiers.Heuristic, Variant: botarena.VariantSpecialOverRamp},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

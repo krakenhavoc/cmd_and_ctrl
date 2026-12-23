@@ -1544,6 +1544,13 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// SacrificeReturnsTarget prices a declared sacrifice payoff that
+	// returns the row's own graveyard target to the battlefield
+	// (SacrificePayoff.ReturnsTarget, data50, sacrifice_return.go) at
+	// what the returned permanent is worth: Spirit-Sister's Call. Off
+	// (the zero value) leaves that payoff at 0, so "choose nothing"
+	// wins, as before; the arena's `heuristic-sisterreturnfree`.
+	SacrificeReturnsTarget bool
 	// DiscardSeesGraveyard prices a discard the bot picks by what the
 	// card still does (#7242, discard_graveyard.go): a hand card with
 	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
@@ -3690,6 +3697,15 @@ type Config struct {
 	// bottoms a Mountain, not Swords to Plowshares. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-rampnocover`.
 	OpeningRampCoversLand bool
+	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
+	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
+	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
+	// one, and the piece that makes the most keeps the full price. Off,
+	// every rock kept the same floor, and seed 7561006 (simic-ramp)
+	// bottomed Sol Ring to keep Talisman of Curiosity on a tie. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-rampflatfloor`.
+	OpeningRampByMana bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -4544,6 +4560,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosourcegrowth`.
 	BlockSourceGrowth bool
+	// BlockSelfSaves extends BlockKillSaves to the attacker's own free
+	// save (#7477): a `survive` row on the attacker with no mana, no tap
+	// and at most a sacrifice of another permanent its controller has
+	// (Yahenni's "Sacrifice another creature: indestructible") caps the
+	// kill at the cheapest sacrifice (block_saves.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blockignoresselfsave`.
+	BlockSelfSaves bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4618,6 +4642,15 @@ type Config struct {
 	// can cast (#6702's third bullet). Off is the default: see
 	// docs/bot-testing.md for the measurement.
 	KeepTwoLandsNeedRamp bool
+	// KeepCountsFastMana counts, once a mulligan costs a card, a one-land
+	// hand's Sol Ring (a rock of mana value one or less that nets two)
+	// as its second land when the hand also holds a second mana source
+	// those two cast by turn two (mulligan_fast_mana.go, #3615 bot28):
+	// seeds 7557000, 7560000 and 7556009 shipped Forest, Sol Ring and
+	// Arcane Signet and kept six or five cards. The free mulligan is
+	// unchanged. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-shipfastmana`.
+	KeepCountsFastMana bool
 	// MaxMulligans caps how far the bot will dig. London mulligans
 	// cost a card each; three is already a losing hand.
 	MaxMulligans int
@@ -4810,6 +4843,13 @@ type Config struct {
 	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
+	// PlayerBulletHelpsPick prices a chosen mode's player pick that the
+	// bullet helps (declared Beneficial, or "target player gains N life")
+	// by the help (player_bullets.go, #7451): at the bot, the life it
+	// gains; at another player, the same as a cost. Off (the baseline and
+	// the arena's `heuristic-playerbulletdamage`) such a pick is priced as
+	// damage at that player.
+	PlayerBulletHelpsPick bool
 	// PriceTapXHits prices Myr Battlesphere's "tap X untapped Myr you
 	// control" attack pick by the damage and power each tapped Myr adds,
 	// less the blocker it costs (tap_x_hit.go, #7365). Off (the baseline and
@@ -4825,6 +4865,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-shockpaysblind`.
 	ShockPayNeedsTarget bool
+	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
+	// whose options all modify damage (double, triple, prevent half,
+	// prevent N, prevent all) with the order that leaves the least damage
+	// (replacement_order.go, #7460): the affected player, the bot, is the
+	// one dealt it. Off (the baseline and the arena's
+	// `heuristic-replacementlisted`) the listed order is taken.
+	OrderDamageReplacements bool
 	// PriceKeepOneOfEach prices a sweep that leaves each affected player
 	// one permanent of each type (Liliana, Dreadhorde General's −9,
 	// game.Sweep.KeepsOneOfEachType) by what it takes: every permanent
@@ -5022,6 +5069,13 @@ type Config struct {
 	// arena's `heuristic-takesreanimationtarget`) the return ignores the
 	// spell.
 	KeepReanimationTarget bool
+	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
+	// foretell, plot) just below a mana source cast on offer that the
+	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
+	// Off (the baseline and the arena's `heuristic-specialoverramp`) the
+	// action keeps its flat SpecialActionValue, and Watcher of Hours was
+	// suspended on turn 2 over Arcane Signet with two lands.
+	SpecialYieldsToRamp bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5181,6 +5235,8 @@ func DefaultConfig() Config {
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
 		SacrificeSurplusLands: true,
+		// data50: Spirit-Sister's Call's sacrifice buys its target back.
+		SacrificeReturnsTarget: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
 		PriceSelfEvasion:     true,
@@ -5940,6 +5996,8 @@ func DefaultConfig() Config {
 		OpeningBottom:         true,
 		OpeningBottomSpells:   true,
 		OpeningRampCoversLand: true,
+		// bot28: Sol Ring over a Talisman in the bottom pick.
+		OpeningRampByMana: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -6156,6 +6214,7 @@ func DefaultConfig() Config {
 		BlockFreeGangKills: true,
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
+		BlockSelfSaves:    true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -6176,6 +6235,8 @@ func DefaultConfig() Config {
 		MulliganNoLandTo:      5,
 		// #6702: a one-land six is mulliganed to five.
 		MulliganOneLandTo: 5,
+		// bot28: one land, Sol Ring and a Signet is a keep at six.
+		KeepCountsFastMana: true,
 
 		BlockChumpLife: 8,
 		// #7192 (start_life.go).
@@ -6231,10 +6292,14 @@ func DefaultConfig() Config {
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
+		// #7451: a modal bullet's helping player pick is priced as help.
+		PlayerBulletHelpsPick: true,
 		// #7365: Myr Battlesphere taps its Myr for the damage.
 		PriceTapXHits: true,
 		// judged36: a shockland's life buys only a spell that can be cast.
 		ShockPayNeedsTarget: true,
+		// #7460: damage replacements in the order that leaves the least.
+		OrderDamageReplacements: true,
 		// judged37: a keep-one-of-each sweep takes all but the kept set.
 		PriceKeepOneOfEach: true,
 		// judged37: an animated Equipment's equip does nothing.
@@ -6289,6 +6354,8 @@ func DefaultConfig() Config {
 		DrainGainsLife:        true,
 		PriceReturnLifeLoss:   true,
 		KeepReanimationTarget: true,
+		// judged46: a suspend waits for the mana rock it can't be paid beside.
+		SpecialYieldsToRamp: true,
 	}
 }
 
@@ -6498,6 +6565,7 @@ func BaselineConfig() Config {
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
+	c.BlockSelfSaves = false
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
@@ -6555,6 +6623,7 @@ func BaselineConfig() Config {
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
+	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
@@ -6953,6 +7022,7 @@ func BaselineConfig() Config {
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
 	c.OpeningRampCoversLand = false
+	c.OpeningRampByMana = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
@@ -6983,6 +7053,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFilterLands = false
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
+	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
 	c.CounterPickReadsSummary = false
@@ -6997,8 +7068,10 @@ func BaselineConfig() Config {
 	c.ChargeCreatureSelfSacrifice = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
+	c.PlayerBulletHelpsPick = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
+	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
 	c.RaceSendsFreeExtras = false
@@ -7029,6 +7102,7 @@ func BaselineConfig() Config {
 	c.DrainGainsLife = false
 	c.PriceReturnLifeLoss = false
 	c.KeepReanimationTarget = false
+	c.SpecialYieldsToRamp = false
 	return c
 }
 
@@ -7753,6 +7827,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		} else {
 			v, reason = p.valueOf(st, moves[i])
 		}
+		// judged46 (special_yield.go): a special action waits for the
+		// mana source it can't be paid beside.
+		if y, why, ok := p.specialYield(st, moves, i, v, threshold); ok {
+			v, reason = y, reason+why
+		}
 		if d, ok := ahead[i]; ok {
 			v += d
 			reason += fmt.Sprintf(" (lookahead %+.2f)", d)
@@ -8084,6 +8163,12 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 	size := len(st.seat.Hand.Cards)
 	lands, manaLands := p.handLands(st.seat.Hand.Cards)
 	next := decode[mulliganParams](moves[mull].Params).HandSize
+	// #3615 bot28: once the mulligan costs a card, one land with Sol
+	// Ring and a second mana source counts the rock as a second land.
+	fast := p.cfg.KeepCountsFastMana && next < size-min(st.seat.MulliganBottom, size) && fastManaLand(st.seat.Hand.Cards, manaLands)
+	if fast {
+		manaLands = 2
+	}
 	// #6702: a hand with no land that makes mana casts nothing at all;
 	// it digs past the stops below while the next hand is big enough.
 	if manaLands == 0 && size > 0 && p.cfg.MulliganNoLandTo > 0 && next >= p.cfg.MulliganNoLandTo {
@@ -8154,6 +8239,9 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d and no ramp, free", manaLands, size),
 		}
+	}
+	if fast {
+		return aiseat.Decision{Index: keep, Reason: fmt.Sprintf("keep: one land that makes mana, Sol Ring and a second mana source in %d", size)}
 	}
 	return aiseat.Decision{Index: keep, Reason: fmt.Sprintf("keep: %d lands in %d", lands, size)}
 }
