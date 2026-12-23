@@ -1224,3 +1224,32 @@ controller and ends when the plane is planeswalked away from. Nothing else chang
 same `zoneGranted` stamp. A table without Planechase has no face-up zone and pays nothing.
 
 Pinned by the `planes_seam5_d_cave_of_skulls_test.go` tests (`internal/cards/effects/tests/p`).
+
+## Amendment of 2026-12-23 — a tap row and a tapless sacrifice row may be booked together (S75 #7326)
+
+Decision 6 makes the candidates of one permanent mutually exclusive. That is right for two {T} rows and
+wrong for one printed shape: the Ramos artifacts have "{T}: Add {B}" and "Sacrifice this artifact: Add {B}",
+and a player paying by hand taps one for mana and then sacrifices it for a second. The auto-tapper reached
+only one. **Owner decision (2026-12-23): the rules allow both, so one auto-tapped payment may book both.**
+
+- **Which rows.** By shape, not by name (`manaPairRowOf`): a {T} row that leaves the permanent on the
+  battlefield, and a sacrifice-this row with no {T} whose legality and output the tap cannot change (no
+  condition, counter cost or computed output). Every other two candidates of a permanent stay alternatives.
+  Rows that owe mana do not pair: a costed row runs after every ordinary one, so a costed {T} would come
+  after the sacrifice.
+- **Only as a last resort.** The pair is planned only when the ordinary and the costed planner have both
+  found no plan. Every payment that had a plan keeps it, and none sacrifices a permanent it spared before.
+  In a paired plan, each paired sacrifice is left out again when the rest still pays.
+- **One count.** The payment, the move list's probe, the preview, the held-cards judge and `manaLeftAfter`
+  agree: an untapped Ramos artifact is two mana, one a plan has tapped is one, and a sacrificed one is none.
+- **Order.** The plan lists the paired sacrifices after the taps and before the costed chain, and the
+  executor runs it in that order. The payment is still tried on a clone first, so a refusal spends nothing.
+- **Wire.** Unchanged. The preview lists the permanent once, with both `tap` and `sacrifice` set.
+
+The solvers are unchanged: the sacrifice row is solved under an ID of its own and mapped back
+(`autotap_paired.go`), which costs one more solve of the same size, and nothing on a board with no such pair.
+
+**Cards.** Heart, Skull, Eye, Horn and Tooth of Ramos, and any permanent with a sacrifice-only mana ability
+that is granted a {T} one (an Eldrazi Spawn under Cryptolith Rite).
+
+Pinned by the `autotap_paired_test.go` tests (`internal/game`).

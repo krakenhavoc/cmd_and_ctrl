@@ -70366,6 +70366,7 @@ pendingChoices[].acceptExilesHand	bool
 pendingChoices[].acceptKeepsCard	bool
 pendingChoices[].acceptLabel	string
 pendingChoices[].acceptMills	number:int
+pendingChoices[].acceptShufflesOrderedTop	bool
 pendingChoices[].anyPlayerOffer	object
 pendingChoices[].anyPlayerOffer.controller	custom(uuid.UUID)
 pendingChoices[].anyPlayerOffer.declined	array

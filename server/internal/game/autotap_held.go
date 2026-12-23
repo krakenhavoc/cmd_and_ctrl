@@ -162,11 +162,15 @@ type heldJudge struct {
 	// the game while a payment is planned, so the kept gather stays
 	// current for the judge's life.
 	sources *ManaSourceMemo
+	// tapped is the permanents the plan being judged only taps: their
+	// tapless rows are sources after it (a Ramos artifact's sacrifice,
+	// #7326).
+	tapped map[uuid.UUID]bool
 }
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
 func (j *heldJudge) solveWish() *autoTapWish {
-	return &autoTapWish{sources: j.sources}
+	return &autoTapWish{sources: j.sources, tapped: j.tapped}
 }
 
 // payable reports whether `h` could be paid for from the sources not in
@@ -190,7 +194,8 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	}
 	solve := func(c ParsedCost) bool {
 		j.solves++
-		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, j.solveWish()); ok {
+		wish := j.solveWish()
+		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, wish); ok {
 			return true
 		}
 		// #6858: a Signet or another source whose ability costs mana is
@@ -210,11 +215,19 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// land's chain beside City of Brass pays there. The judge asks
 		// the same, after the cheap candidates and only when a dear one
 		// is left to widen to.
-		if !j.dearLeft(out) {
+		if j.dearLeft(out) {
+			j.solves++
+			if _, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), nil); ok {
+				return true
+			}
+		}
+		// #7326: and the payment's last resort, a Ramos artifact's tap and
+		// sacrifice together. Free on a board with no such permanent.
+		if !wish.pairs {
 			return false
 		}
 		j.solves++
-		_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), nil)
+		_, _, ok := j.g.autoTapPairedLocked(j.controller, pairedAsk{shorts: []ParsedCost{c}, p: p, cost: c, probe: true}, out, wish)
 		return ok
 	}
 	if solve(h.cost) {
@@ -386,6 +399,16 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			sc.keep++
 		}
 	}
+	// #7326: a permanent the plan only taps keeps its tapless rows, unless
+	// the payment spends it some other way.
+	j.tapped = tapOnlyPlanned(plan, sources)
+	for id := range j.tapped {
+		if _, named := j.base[id]; named {
+			delete(j.tapped, id)
+			continue
+		}
+		delete(out, id)
+	}
 	t.reads = j.wish.readsUsed(j.g, j.controller, read)
 	// #6933: mana left counts only for a plan that spends nothing dear.
 	// A dear source (a Treasure, a costless once-each-turn ability) is a
@@ -410,7 +433,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	}
 	counted := map[uuid.UUID]bool{}
 	for _, s := range sources {
-		if out[s.CardID] || counted[s.CardID] {
+		if out[s.CardID] || counted[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
 			continue
 		}
 		for _, k := range sourceColorIdx(s) {

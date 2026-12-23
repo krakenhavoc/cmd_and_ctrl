@@ -53,6 +53,8 @@ var oldB159AskShuffle = CardTail("tail/old-b159-ask-shuffle", func(ctx *Context,
 		YesLabel: "Shuffle",
 		NoLabel:  "Keep that order",
 		Then:     oldB159ShuffleThenDraw,
+
+		AcceptShufflesOrderedTop: true,
 	}.Apply(ctx)
 })
 

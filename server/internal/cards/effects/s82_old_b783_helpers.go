@@ -54,6 +54,8 @@ var s82OldB783AskShuffle = CardTail("tail/s82-old-b783-ask-shuffle", func(ctx *C
 		YesLabel: "Shuffle",
 		NoLabel:  "Keep that order",
 		Then:     s82OldB783ShuffleThenDraw,
+
+		AcceptShufflesOrderedTop: true,
 	}.Apply(ctx)
 })
 

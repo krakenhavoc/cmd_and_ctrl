@@ -2549,6 +2549,8 @@
     const t = $targeting;
     if (!t || t === autoPicked || dividePrompt) return;
     if (t.choiceID && autoAnswered.has(t.choiceID)) return;
+    // #7492: undoing the server's automatic pick asks by hand.
+    if (t.undone) return;
     const ref = lonePick(t) ?? sharedPick(t, $sharedTarget);
     if (!ref) return;
     autoPicked = t;

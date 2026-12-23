@@ -316,6 +316,27 @@ describe("one usable ability activates on click (#2201)", () => {
     });
   });
 
+  // #7492: the server picks a trigger's only legal target, and an undo of
+  // that pick asks by hand, so the client doesn't pick it again.
+  it("a trigger's lone target is asked after its automatic pick was undone", () => {
+    const pick = {
+      id: "pick-1",
+      kind: "pick_target",
+      chooser: ME,
+      source: "bear",
+      reason: "Choose target creature",
+      pick_target: { cards: ["bear"], min: 1, max: 1 },
+      pick_target_cards: ["bear"],
+      options: [],
+      asked_by_hand: "undone",
+    };
+    const b = mountBoard([bear()], [pick]);
+    const answers = () => b.sent.filter((s) => s.type === "resolve_choice");
+    expect(answers()).toHaveLength(0);
+    click(b.tile("bear"));
+    expect(answers()).toHaveLength(1);
+  });
+
   // #3265: two instances of one trigger. The player clicks the first's
   // target; the second is answered with it once the server has taken
   // the first, and the first's re-opened prompt is not answered again.

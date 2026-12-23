@@ -172,6 +172,8 @@ func (g *Game) QueueConfirmKeyedForEffect(p ConfirmPrompt, then ConfirmThen, car
 		Asked:           copyAskedItem(p.Asked),
 
 		AcceptExilesHand: p.AcceptExilesHand,
+
+		AcceptShufflesOrderedTop: p.AcceptShufflesOrderedTop,
 	}), nil
 }
 

@@ -2019,6 +2019,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noclasscasts`.
 	PriceClassLevelCasts bool
+	// PriceClassLevelBoard prices the level-ups whose worth is counted
+	// from the bot's board, hand and graveyard (class_level_board.go,
+	// #7080): Alchemist's Talent 3 by the spells its Treasures will pay
+	// for, Wizard Class 3 by its draw steps, a gated anthem by the
+	// creatures it reaches, a graveyard return by the best card there. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceClassLevelBoard`.
+	PriceClassLevelBoard bool
 	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
 	// declare what it buys from being taken last as SinkManaLast takes
 	// a mana sink (class_level.go, classLevelOneShot): each level is
@@ -2737,6 +2745,13 @@ type Config struct {
 	// fodderDrainKill, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-swingbeforedrain`.
 	DrainBeforeSwing bool
+	// DrainWinsNow sacrifices to a free outlet at any priority window,
+	// not only in the bot's empty-stack main phase, when the deaths
+	// drain out every opponent left, counting the creature tokens those
+	// deaths make and the counters they add (Elenda, the Dusk Rose:
+	// drain_win.go, #6610). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:DrainWinsNow`.
+	DrainWinsNow bool
 	// DrainCountsSacrificeGain makes the drain kill count what each
 	// opponent gains back for each sacrifice (an opponent_sacrifice row's
 	// LifeGain: Carmen, Cruel Skymarcher), and lets a creature outlet die
@@ -4643,6 +4658,13 @@ type Config struct {
 	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackBackCommanderDamage bool
+	// CrackBackAnswered counts an opponent whose swing kills the bot once
+	// an activated ability on its own board takes one blocker away as an
+	// opponent who could kill it: in the needed-at-home price, and in the
+	// race and the attrition exchanges when the swing is what opens it
+	// (crack_answered.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:CrackBackAnswered`.
+	CrackBackAnswered bool
 	// BlockNextAttack prices the damage a block of spare creature tokens
 	// saves at the desperate rate when the life this combat leaves is no
 	// more than the power attacking the bot (block_next_attack.go,
@@ -4775,6 +4797,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockignoresselfsave`.
 	BlockSelfSaves bool
+	// BlockEarlyGrowth prices a block against an attacker with the +1/+1
+	// counters that the deaths in the first-strike damage step put on it
+	// before regular damage (#7477, block_early_growth.go): Yahenni,
+	// Undying Partisan grows when the Saproling chumping a first striker
+	// dies. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockEarlyGrowth`.
+	BlockEarlyGrowth bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4954,6 +4983,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-opptopflat`.
 	OpponentTopWorst bool
+	// KeepOrderedTop answers a "may shuffle" that follows an order the bot
+	// has just set on a library's top (Portent, Ponder) by the card it left
+	// there: kept when that beats a random card of the library, shuffled
+	// away when it is worse (ordered_top_shuffle.go, #7410). Off, the offer
+	// is always taken and the order is lost. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:KeepOrderedTop`.
+	KeepOrderedTop bool
 	// PriceLookAtTop prices a look_at_top prompt ("look at the top N
 	// cards of your library, then put them back in any order": Ponder,
 	// Index, Sensei's Divining Top, Spy Network) by the card each answer
@@ -5541,6 +5577,7 @@ func DefaultConfig() Config {
 		PriceClassLevels:       true,
 		PriceClassLevelEffects: true,
 		PriceClassLevelCasts:   true,
+		PriceClassLevelBoard:   true,
 		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
@@ -5719,6 +5756,8 @@ func DefaultConfig() Config {
 		DrainOthersOnly: true,
 		// #6724: a fodder drain kill comes before the swing.
 		DrainBeforeSwing: true,
+		// #6610: a drain that wins the game starts at any window.
+		DrainWinsNow: true,
 		// #6724: Carmen's gain per sacrifice is in the drain count.
 		DrainCountsSacrificeGain: true,
 		// #6895: and to the creature it helps most.
@@ -6425,6 +6464,8 @@ func DefaultConfig() Config {
 		BlockDeathCredits:        true,
 		BlockCommanderDamage:     true,
 		CrackBackCommanderDamage: true,
+		// #6791: a lone blocker their board can answer.
+		CrackBackAnswered: true,
 		// #6791: spare tokens chump inside the next attack.
 		BlockNextAttack: true,
 		// #6791: Shredder's halving counts in a block.
@@ -6465,6 +6506,7 @@ func DefaultConfig() Config {
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
 		BlockSelfSaves:    true,
+		BlockEarlyGrowth:  true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -6514,6 +6556,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
 		OpponentTopWorst: true,
+		// #7410: a good order is not shuffled away.
+		KeepOrderedTop: true,
 		// #3615 data52: a look_at_top order puts the best draw on top.
 		PriceLookAtTop: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
@@ -6798,6 +6842,7 @@ func BaselineConfig() Config {
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
 	c.CrackBackCommanderDamage = false
+	c.CrackBackAnswered = false
 	c.BlockNextAttack = false
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
@@ -6818,6 +6863,7 @@ func BaselineConfig() Config {
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
 	c.BlockSelfSaves = false
+	c.BlockEarlyGrowth = false
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
@@ -6936,6 +6982,7 @@ func BaselineConfig() Config {
 	c.PriceClassLevels = false
 	c.PriceClassLevelEffects = false
 	c.PriceClassLevelCasts = false
+	c.PriceClassLevelBoard = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
@@ -7031,6 +7078,7 @@ func BaselineConfig() Config {
 	c.StopTargetLoops = false
 	c.DrainOthersOnly = false
 	c.DrainBeforeSwing = false
+	c.DrainWinsNow = false
 	c.DrainCountsSacrificeGain = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
@@ -7331,6 +7379,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
+	c.KeepOrderedTop = false
 	c.PriceLookAtTop = false
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
@@ -7429,6 +7478,9 @@ type Policy struct {
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
 	loopPicksThisTurn *turnPickCounts
+	// orderedTop is the card the policy last left on top of a library it
+	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
+	orderedTop *orderedTopMemo
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -7443,6 +7495,9 @@ type Policy struct {
 	// controlled when the policy first saw the item
 	// (Config.DoomedAtFirstSight, doomed_first_sight.go).
 	doomWitness map[string]map[string]bool
+	// drainWinLast is the last sacrifice the policy made for a drain win
+	// (Config.DrainWinsNow, drain_win.go).
+	drainWinLast *drainWinMemo
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -7477,6 +7532,8 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.loopPicksThisTurn = nil
+	p.drainWinLast = nil
+	p.orderedTop = nil
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
@@ -7612,6 +7669,10 @@ type state struct {
 	// copy of the board changed (block_own_amps.go, #7141). Nil
 	// elsewhere.
 	blockBase map[string]*protocol.CardView
+	// ungrown is, inside decideBlock under Config.BlockEarlyGrowth, each
+	// attacker the first-strike step grows as it is before that step's
+	// counters (beforeGrowth).
+	ungrown map[string]*protocol.CardView
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
@@ -7646,6 +7707,8 @@ type state struct {
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
 	crackCmdr bool
+	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
+	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
 	// attackPings is Config.AttackPings for lethalCombatWith
@@ -7708,6 +7771,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
+		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
@@ -7904,6 +7968,13 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
+		p.noteOrderedTop(st, in.Moves, d)
+		return d, nil, nil
+	}
+
+	// #6610: sacrifices whose drains end the game go before anything,
+	// combat too (drain_win.go).
+	if d, ok := p.drainWin(st, in.Moves); ok {
 		return d, nil, nil
 	}
 
