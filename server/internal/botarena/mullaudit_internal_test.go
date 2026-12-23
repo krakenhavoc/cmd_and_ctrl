@@ -72,6 +72,8 @@ type mullSeat struct {
 	LandTurn  []bool       `json:"land_turn"` // own turns 1..6
 	CastTurn  []int        `json:"cast_turn"` // casts per own turn 1..6
 	FirstCast int          `json:"first_cast"`
+	TurnState []turnSnap   `json:"turn_state,omitempty"` // own turns 1..8, at the first decision
+	Commander string       `json:"commander,omitempty"`
 	Win       bool         `json:"win"`
 	Winner    int          `json:"winner"`
 	Rounds    int          `json:"rounds"`
@@ -82,6 +84,12 @@ type mullSeat struct {
 type mullWatch struct {
 	mu    sync.Mutex
 	seats map[string]*mullSeatWatch
+}
+
+type turnSnap struct {
+	BFLands   int `json:"bf_lands"`
+	HandLands int `json:"hand_lands"`
+	HandSpell int `json:"hand_spells"`
 }
 
 type mullSeatWatch struct {
@@ -165,6 +173,9 @@ func (w *mullWatch) Observe(ev aiseat.DecisionEvent) {
 	}
 	if sw.preTurn && me != nil {
 		sw.preTurn = false
+		for i := range me.Command.Cards {
+			sw.rec.Commander = me.Command.Cards[i].Name + " " + me.Command.Cards[i].ManaCost
+		}
 		for i := range me.Hand.Cards {
 			sw.rec.Kept = append(sw.rec.Kept, me.Hand.Cards[i].Name)
 		}
@@ -174,6 +185,23 @@ func (w *mullWatch) Observe(ev aiseat.DecisionEvent) {
 		sw.turns = append(sw.turns, seq)
 	}
 	own := len(sw.turns)
+	if len(sw.rec.TurnState) < own && own <= 8 && me != nil {
+		ts := turnSnap{}
+		for i := range v.Battlefield.Cards {
+			c := &v.Battlefield.Cards[i]
+			if c.Controller == ev.Seat.String() && strings.Contains(c.TypeLine, "Land") {
+				ts.BFLands++
+			}
+		}
+		for i := range me.Hand.Cards {
+			if strings.Contains(me.Hand.Cards[i].TypeLine, "Land") {
+				ts.HandLands++
+			} else {
+				ts.HandSpell++
+			}
+		}
+		sw.rec.TurnState = append(sw.rec.TurnState, ts)
+	}
 	switch m.Kind {
 	case legal.KindLand:
 		sw.land[own] = true
@@ -361,6 +389,19 @@ func TestMulliganAudit(t *testing.T) {
 	cfOn := os.Getenv("MULLAUDIT_NOCF") == ""
 	variant := os.Getenv("MULLAUDIT_VARIANT")
 	tables := PreconStrengthTables
+	if spec := os.Getenv("MULLAUDIT_TABLES"); spec != "" {
+		tables = nil
+		for _, k := range strings.Split(spec, ",") {
+			switch k {
+			case "precon":
+				tables = append(tables, PreconStrengthTables...)
+			case "curated":
+				tables = append(tables, DefaultStrengthTables...)
+			case "wide":
+				tables = append(tables, WideStrengthTables...)
+			}
+		}
+	}
 	out, err := os.Create(os.Getenv("MULLAUDIT_OUT"))
 	if err != nil {
 		t.Fatal(err)

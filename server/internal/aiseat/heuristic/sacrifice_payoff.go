@@ -131,6 +131,10 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 		}
 		v += float64(sp.SubtypeAnthemCounters*max(n, 1)) * (st.w.Power + st.w.Toughness)
 	}
+	if sp.ReturnsTarget && p.cfg.SacrificeReturnsTarget {
+		// data50 (sacrifice_return.go): the target comes back.
+		v += st.returnedTargetValue(src)
+	}
 	return v
 }
 

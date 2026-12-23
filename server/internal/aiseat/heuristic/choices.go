@@ -1371,8 +1371,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		return 0.5, "declared order"
 	case choiceReplacementOrder:
-		// Either canonical order is as good as the other at this
-		// level; take the declared one.
+		// #7460: damage modifiers in the order that leaves the least
+		// damage (replacement_order.go).
+		if v, why, ok := p.replacementOrderValue(ch, cp.Order); ok {
+			return v, why
+		}
+		// Otherwise either canonical order is as good as the other at
+		// this level; take the declared one.
 		return 0.5, "declared order"
 	}
 	return 0, "unrecognised choice"
