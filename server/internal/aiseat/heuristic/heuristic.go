@@ -3689,6 +3689,15 @@ type Config struct {
 	// bottoms a Mountain, not Swords to Plowshares. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-rampnocover`.
 	OpeningRampCoversLand bool
+	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
+	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
+	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
+	// one, and the piece that makes the most keeps the full price. Off,
+	// every rock kept the same floor, and seed 7561006 (simic-ramp)
+	// bottomed Sol Ring to keep Talisman of Curiosity on a tie. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-rampflatfloor`.
+	OpeningRampByMana bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -5882,6 +5891,8 @@ func DefaultConfig() Config {
 		OpeningBottom:         true,
 		OpeningBottomSpells:   true,
 		OpeningRampCoversLand: true,
+		// bot28: Sol Ring over a Talisman in the bottom pick.
+		OpeningRampByMana: true,
 		// #6666: a one-shot permanent's cast keeps its card.
 		PriceOneShotCasts: true,
 		// #3615: a dead extra land is discarded before a spell.
@@ -6878,6 +6889,7 @@ func BaselineConfig() Config {
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
 	c.OpeningRampCoversLand = false
+	c.OpeningRampByMana = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
