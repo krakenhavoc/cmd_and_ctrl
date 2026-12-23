@@ -3380,6 +3380,16 @@ type Config struct {
 	// two-mana removal and kept every land. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noscrysources`.
 	ScryBySources bool
+	// LandOnTopByReach prices a land a scry or a surveil leaves on top
+	// by what it brings within reach (land_on_top.go, #7331): wanted
+	// while the sources and the lands in hand are short of LandsWanted,
+	// or while it is the one land a card in hand still lacks; otherwise
+	// a late land. Before, any card in hand the sources could not cast,
+	// a ten-mana Ancient Stone Idol included, made every land on top
+	// worth half again a mana source, so a surveil kept the Swamp over
+	// the draw past it. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:LandOnTopByReach`.
+	LandOnTopByReach bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -5663,6 +5673,8 @@ func DefaultConfig() Config {
 		PriceSacrificeLoss: true,
 		// #3615: a scry reads the mana the bot will have when it draws.
 		ScryBySources: true,
+		// #7331: a land on top is priced by what it brings within reach.
+		LandOnTopByReach: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -6823,6 +6835,7 @@ func BaselineConfig() Config {
 	c.PriceSurveil = false
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
+	c.LandOnTopByReach = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceGifts = false

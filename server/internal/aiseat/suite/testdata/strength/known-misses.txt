@@ -323,7 +323,6 @@ judged-ab6922d2-1137-s1 judged (choice): Kill Cathar Commando, which threatens y
 judged-b48f7045-1194-s2 judged (attack): Malcolm can attack Elspeth at 1 loyalty and kill her unopposed, since every creature heuristic1 controls is tapped. [#7284]; chose "Pass priority"
 judged-b928f709-1130-s1 judged (target): Returning Necromantic Selection makes a free 2/2 Rogue; choosing nothing wastes the activation. [#6764]; chose "Currency Converter — put a card exiled with this artifact into its owner's graveyard: choose nothing"
 judged-ce8cc171-1023-s1 judged (choice): Kodama is summoning sick, so keeping it untapped as a 6/6 reach blocker against 8 damage a turn is worth far more than denying a 1/1 lifelink token. [#3615]; chose "Charismatic Conqueror — tap Kodama of the East Tree?: Tap it"
-judged-f26ce41e-1830-s2 judged (target): Keep Pile On on top to answer Sheoldred, which is draining you at 9 life, and bin the Swamp; Mirko gets the counter either way. [#7331]; chose "Surveil 2: keep all on top"
 judged-299253d8-920-s0 judged (target): Grow Wanderer loyalty and add an age counter to opponent's Mystic Remora, raising its upkeep cost; both benefit us. [#3615]
 judged-304f69a8-1803-s2 judged (target): Drain the lowest-life opponent, heuristic1 at 14. [#7148]
 judged-3b87c178-1365-s2 judged (block): Wurmcoil deathtouch kills Sun Titan, gains life, leaves two Wurm tokens if it dies. [#7141]
@@ -430,7 +429,6 @@ judged-544f4de2-1304-s0 judged (target): Land search takes a redundant basic ins
 judged-56f67695-1077-s3 judged (activate): Mana rock sacrificed for a card the turn it was cast, with lands still in hand. [#7276]; chose "Commander's Sphere: Sacrifice this artifact: Draw a card."
 judged-5faebc87-1510-s3 judged (target): Counter-placement targeting ignores a creature's unused once-per-turn draw-on-counter trigger. [#3615]; chose "target creature targeting Exploration Broodship"
 judged-668cd9fa-909-s0 judged (cast): Graveyard-hate spell aimed at own graveyard for a net-zero life swing, wasting all available mana. [#7420]; chose "Cast Suffer the Past for X=2 targeting heuristic0 and Cultivate and Sol Ring"
-judged-7adec31c-825-s0 judged (target): Surveil keeps a surplus land on top instead of binning it. [#7331]; chose "Surveil 2: keep all on top"
 judged-7bd6bdf4-1205-s2 judged (target): Reanimation choice takes an extra land over a creature when low on life and already flush with lands. [#3615]; chose "Winter, Cynical Opportunist — put a permanent card from among the exiled cards onto the battlefield with a finality counter on it: choose Command Tower"
 judged-7bd6bdf4-748-s0 judged (activate): Repeat goad activation sacrifices a key mana rock and taps lands in upkeep. [#7253]; chose "Laurine, the Diversion: {2}, Sacrifice an artifact or creature: Goad target creature. (sacrificing Sol Ring) targeting Zinnia, Valley's Voice"
 judged-7edd50c5-1208-s2 judged (target): Discard choice throws away a real threat instead of a card designed to be discarded. [#7242]; chose "Disinformation Campaign — discard a card: choose Coram, the Undertaker"

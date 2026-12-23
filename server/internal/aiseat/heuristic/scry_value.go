@@ -27,6 +27,9 @@ func (st *state) drawValue(cfg Config, c *protocol.CardView) float64 {
 	}
 	sources := st.manaSources()
 	if isLand(c) {
+		if cfg.LandOnTopByReach {
+			return st.landOnTopValue(cfg, sources)
+		}
 		if st.handShortOfMana(sources) {
 			return st.w.ManaSource * 1.5
 		}
