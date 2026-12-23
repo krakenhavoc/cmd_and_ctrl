@@ -267,6 +267,55 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 				consider(alt)
 			}
 		}
+		// tapaudit18 (#7423): the first plan taps a frozen source (Mana
+		// Vault, Basalt Monolith: the untap step will not untap it, #1242),
+		// so tapping it is already conceded. The costed planner still ranks
+		// it last and books every plain source before it, so its plan taps
+		// the lands as well and overshoots; leaving those lands out one at a
+		// time still taps the other. Frost Raptor {2}{U} was paid with Mana
+		// Vault and a Snow-Covered Island, floating a {C}, beside Arcum's
+		// Astrolabe, which the Vault's spare {C} funds: Vault and Astrolabe
+		// pay alone and the Island and Highland Weald stay untapped (seed
+		// 103306 r3). So one more solve leaves out every plain entry of the
+		// costed plan but the frozen ones the first plan taps; consider
+		// weighs it as it weighs the one-out plans.
+		if conceded := frozenTapped(plan, ordinary); len(conceded) > 0 {
+			ex := make(map[uuid.UUID]bool, len(excluded)+len(cplan))
+			for id, full := range excluded {
+				ex[id] = full
+			}
+			out := 0
+			for _, e := range cplan {
+				if isCosted[abilityKey{e.CardID, e.Ref}] || conceded[e.CardID] {
+					continue
+				}
+				if full, named := excluded[e.CardID]; named && !full {
+					continue
+				}
+				ex[e.CardID] = true
+				out++
+			}
+			if out > 1 {
+				if alt, aok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, filter); aok {
+					consider(alt)
+				}
+			}
+		}
 	}
 	return best, best != nil
+}
+
+// frozenTapped is the set of permanents `plan` taps whose candidate is
+// frozen (#1242: the untap step would not untap it).
+func frozenTapped(plan tapPlan, ordinary []tapSource) map[uuid.UUID]bool {
+	var out map[uuid.UUID]bool
+	for _, e := range plan {
+		if s, ok := sourceFor(ordinary, e); ok && s.Frozen {
+			if out == nil {
+				out = map[uuid.UUID]bool{}
+			}
+			out[e.CardID] = true
+		}
+	}
+	return out
 }

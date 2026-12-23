@@ -34,6 +34,7 @@ func init() {
 
 type auditMetrics struct {
 	Life, Sacs, Cards, Energy, Keep, Left int
+	Snow                                  int
 	Held                                  uint64
 	HeldN                                 int
 	Used                                  []string
@@ -96,6 +97,7 @@ func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) 
 	if card == nil {
 		return
 	}
+	auditSnow = WantedManaSourcesFor(*card)&ManaSourceSnow != 0
 	xTag := ""
 	if strings.Contains(card.ManaCost, "X") {
 		xTag = ",\"xv\":" + itoaAudit(params.XValue)
@@ -126,6 +128,26 @@ func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) 
 	chosenP = &chosen
 	if !ok {
 		auditFailed++
+		if dir := os.Getenv("TAPAUDIT_SNAPS"); dir != "" {
+			snap := g.Clone().CaptureSnapshot()
+			var board []string
+			for i := range pre.Battlefield.Cards {
+				c := &pre.Battlefield.Cards[i]
+				if c.Controller == playerID {
+					s := c.Name
+					if c.Tapped {
+						s += " (T)"
+					}
+					board = append(board, s)
+				}
+			}
+			ec := pre.Clone()
+			err := ec.CastSpell(playerID, cardID, params)
+			sb, e2 := json.Marshal(map[string]any{"snapshot": snap, "player": playerID, "card": cardID, "params": params, "fail": map[string]any{"card": card.Name, "cost": card.ManaCost, "turn": pre.Turn.Round, "seq": auditSeq, "board": board, "pool": p.ManaPool.Total(), "err": errString(err)}})
+			if e2 == nil {
+				os.WriteFile(dir+"/FAIL-"+pre.ID.String()[:8]+"-r"+itoaAudit(pre.Turn.Round)+"-"+strings.NewReplacer(" ", "_", "/", "_").Replace(card.Name)+".json", sb, 0o644)
+			}
+		}
 		return
 	}
 	auditCasts++
@@ -218,17 +240,22 @@ func auditCastHook(g *Game, playerID, cardID uuid.UUID, params CastSpellParams) 
 
 // auditDominates: a no worse than b on every axis and better on one.
 func auditDominates(a, b auditMetrics) bool {
-	if a.Life > b.Life || a.Sacs > b.Sacs || a.Cards > b.Cards || a.Energy > b.Energy || a.Keep > b.Keep || a.Left < b.Left {
+	if a.Life > b.Life || a.Sacs > b.Sacs || a.Cards > b.Cards || a.Energy > b.Energy || a.Keep > b.Keep || a.Left < b.Left || a.Snow < b.Snow {
 		return false
 	}
 	if a.Held&b.Held != b.Held {
 		return false
 	}
-	return a.Life < b.Life || a.Sacs < b.Sacs || a.Cards < b.Cards || a.Energy < b.Energy || a.Keep < b.Keep || a.Left > b.Left || a.Held != b.Held
+	return a.Life < b.Life || a.Sacs < b.Sacs || a.Cards < b.Cards || a.Energy < b.Energy || a.Keep < b.Keep || a.Left > b.Left || a.Snow > b.Snow || a.Held != b.Held
 }
 
 func auditMeasure(pre, c *Game, playerID, cardID uuid.UUID) auditMetrics {
 	var m auditMetrics
+	for k, it := range c.StackMeta {
+		if it != nil && (k == cardID || it.SourceCardID == cardID) && auditSnow {
+			m.Snow = it.Paid.Spent().CountFrom(ManaSourceSnow)
+		}
+	}
 	pp := pre.playerByIDLocked(playerID)
 	cp := c.playerByIDLocked(playerID)
 	m.Life = pp.Life - cp.Life
@@ -436,4 +463,53 @@ func AuditSourcesRaw(g *Game, playerID uuid.UUID) []string {
 		}
 	}
 	return out
+}
+
+func errString(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+var auditSnow bool
+
+var auditActBusy bool
+
+func auditActFailHook(g *Game, playerID, sourceCardID uuid.UUID, params AbilityParams) {
+	dir := os.Getenv("TAPAUDIT_ACTFAIL")
+	if dir == "" || auditActBusy {
+		return
+	}
+	auditActBusy = true
+	defer func() { auditActBusy = false }()
+	c := g.Clone()
+	err := c.ActivateAbility(playerID, sourceCardID, params)
+	if err == nil || !strings.Contains(err.Error(), "insufficient mana") {
+		return
+	}
+	snap := g.Clone().CaptureSnapshot()
+	sb, e2 := json.Marshal(map[string]any{"snapshot": snap, "player": playerID, "source": sourceCardID, "params": params, "err": err.Error()})
+	if e2 == nil {
+		os.WriteFile(dir+"/ACTFAIL-"+g.ID.String()[:8]+"-"+sourceCardID.String()[:8]+".json", sb, 0o644)
+	}
+}
+
+func auditCatFailHook(g *Game, playerID, cardID uuid.UUID, index int, params ActivateAbilityParams) {
+	dir := os.Getenv("TAPAUDIT_ACTFAIL")
+	if dir == "" || auditActBusy {
+		return
+	}
+	auditActBusy = true
+	defer func() { auditActBusy = false }()
+	c := g.Clone()
+	err := c.ActivateCatalogAbility(playerID, cardID, index, params)
+	if err == nil {
+		return
+	}
+	snap := g.Clone().CaptureSnapshot()
+	sb, e2 := json.Marshal(map[string]any{"snapshot": snap, "player": playerID, "source": cardID, "index": index, "params": params, "err": err.Error()})
+	if e2 == nil {
+		os.WriteFile(dir+"/CATFAIL-"+g.ID.String()[:8]+"-"+cardID.String()[:8]+".json", sb, 0o644)
+	}
 }
