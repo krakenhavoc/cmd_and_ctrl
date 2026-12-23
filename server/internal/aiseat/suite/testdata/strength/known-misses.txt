@@ -320,7 +320,6 @@ judged-7effab8e-569-s1 judged (target): Discarding the land to Windgrace's +2 dr
 judged-8a0076f9-1085-s3 judged (cast): Skullclamp onto a 1-toughness creature draws two cards and grows Super Shredder, and still leaves U up for Rapid Hybridization; Cloud of Faeries is the better fodder. [#7146]; chose "Pass priority"
 judged-99092fd6-837-s2 judged (target): Cloud of Faeries is the weakest card; Mana Drain and a cheap ninjutsu ninja are far more valuable, and any nonland pitch gives the counter. [#7242]; chose "Connive: discard a card: choose Mana Drain"
 judged-ab6922d2-1137-s1 judged (choice): Kill Cathar Commando, which threatens your artifacts with its sacrifice ability; Warhound is just a body. [#7316]; chose "Assign combat damage: assign combat damage — 1 to Loyal Warhound (lethal)"
-judged-b48f7045-1194-s2 judged (attack): Malcolm can attack Elspeth at 1 loyalty and kill her unopposed, since every creature heuristic1 controls is tapped. [#7284]; chose "Pass priority"
 judged-b928f709-1130-s1 judged (target): Returning Necromantic Selection makes a free 2/2 Rogue; choosing nothing wastes the activation. [#6764]; chose "Currency Converter — put a card exiled with this artifact into its owner's graveyard: choose nothing"
 judged-ce8cc171-1023-s1 judged (choice): Kodama is summoning sick, so keeping it untapped as a 6/6 reach blocker against 8 damage a turn is worth far more than denying a 1/1 lifelink token. [#3615]; chose "Charismatic Conqueror — tap Kodama of the East Tree?: Tap it"
 judged-f26ce41e-1830-s2 judged (target): Keep Pile On on top to answer Sheoldred, which is draining you at 9 life, and bin the Swamp; Mirko gets the counter either way. [#7331]; chose "Surveil 2: keep all on top"
@@ -330,10 +329,8 @@ judged-3b87c178-1365-s2 judged (block): Wurmcoil deathtouch kills Sun Titan, gai
 judged-73611313-893-s3 judged (target): Draw a card now and still play Breeding Pool as next turn's land drop; putting it in loses a card. [#6764]
 judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#3615]
 judged-6bf484b6-633-s1 judged (choice): Three lands are already in hand, so bin the Swamp and keep Arcane Signet to ramp toward the 5-6 drops. [#7331]
-judged-ff7f3bc2-1933-s3 judged (block): Facing 27 damage; chump Ur-Dragon with Skydiver saves 10 and commander damage, Daredevil can chump Jegantha too. [#6791]
 judged-1ae1fb6d-1552-s3 judged (choice): Bin Plains (Cistern drain), keep Swords to Plowshares as next draw; enough mana for Entreat already. [#7331]
 judged-e5628af8-1402-s0 judged (target): Six mana available; Siege-Gang brings four creatures, so Purphoros deals 8 to each opponent, plus blockers and a sacrifice outlet. It is the strongest Goblin to fetch. [#7317]
-judged-ea817602-1673-s2 judged (target): Damnation kills eight other creatures; Syr Konrad deals 8 to each opponent, killing heuristic0 at 7 through shroud. Plenty of mana is available. [#6610]
 judged-3654fe08-2089-s0 judged (target): Carrion Feeder costs 1 life and is a sacrifice outlet: with Dictate of Erebos and Konrad, sacrificing clears their board and pings for lethal. [#6699]
 judged-fbaba31b-1270-s1 judged (block): Unblocked, Shredder halves your life after damage. Squire's 6 power kills the 6/4 Shredder; a Lonis chump only delays it. [#7141]
 judged-8f3ddf9f-1395-s2 judged (target): Minimal four-type set that includes Demonic Covenant, the best permanent to return, and keeps delirium for Ursine and Grim Flayer. [#3615]
@@ -419,7 +416,6 @@ judged-0947c92c-565-s3 judged (target): Copying Satya (0) puts a second legendar
 judged-be2a9f7d-1415-s1 judged (target): Persistent Constrictor's -1/-1 counter belongs on Atraxa (0), the opposing commander and real threat; the Bird is goaded by your own Rendmaw and can't attack you. [#6719]; chose "up to one target creature they control targeting Bird"
 judged-69a7f8ae-611-s0 judged (target): Cactus Preserve (2) taps for any color your lands make and is an 8/8 reach manland with Yuma as commander; Dunes of the Dead only makes colorless mana. [#7343]; chose "Sand Scout — a Desert card: take Dunes of the Dead"
 judged-fe0de35c-1867-s3 judged (block): Each point of damage dealt to Dralnu makes h2 sacrifice a permanent. Adding Devils to the Dralnu block raises that from 3 sacrifices to 6, which is devastating for at most Devils [#7141]; chose "Done blocking"
-judged-ed97f330-1181-s2 judged (attack): heuristic1 is at 3 and the Bird is already swinging at them. Adding Rendmaw (menace) and Bolg stretches their three blockers and gives the best chance to finish them [#7413]; chose "Pass priority"
 # Judged positions, judged39 (#3615): 240 games on develop 3ded33523 (roll-up 45), precon tables only, seeds 7390000 + 100*t + g, judged blind, reviewed. See docs/bot-testing.md "Judged positions, judged39".
 judged-0536f2aa-2318-s3 judged (attack): Attack evaluation omits a free attack trigger when no blockers threaten and defense is ample. [#7381]; chose "Pass priority"
 judged-0c5ca041-443-s3 judged (activate): Instant-speed cycling spent in own draw step before the land drop, tapping out. [#6700]; chose "Shark Typhoon: Cycling {X}{1}{U} ({X}{1}{U}, Discard this card: Draw a card.) for X=3"

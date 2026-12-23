@@ -10092,6 +10092,30 @@ in both seatings split one each way. The change is kept because it
 removes a clearly wrong decision, and one more known miss, with no
 regression in the suite or the games.
 
+### The attack reserve yields to a certain planeswalker kill (#7284)
+
+`Config.ReserveYieldsToWalkerKill` (`attack_reserve_walker.go`; off is
+the arena's `heuristic-reserveoverwalkerkill`; see [bot.md](bot.md)) is
+for judged32's `judged-b48f7045-1194-s2`. At 11 life the bot kept
+Malcolm, Keen-Eyed Navigator, its only creature, home while Elspeth,
+Sun's Champion was on 1 loyalty behind a tapped board. The attack was
+already priced at +2.69 with the crack-back charged; the flat reserve
+skipped it first. The position passes and leaves `known-misses.txt`, and
+no other position changes: 2053 of 2502 (develop 2052, pin 750).
+`judged-61af93ae-1230-s3` (Kynaios) still passes and
+`judged-d2b2ab61-871-s1` (Shredder) is still a known miss: the general
+question is the owner's. `TestTheAttackReserveYieldsToACertainWalkerKill`
+fails with the switch off, and holds the guards: a walker the hit does not
+kill, an untapped flying blocker, and 10 life against a swing for 7.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-reserveoverwalkerkill`, three tables with planeswalkers (lcc-ahoy-mateys, jund-landfall, blc-peace-offering, mono-white-weenie; atraxa-superfriends, golgari-reanimator, jund-landfall, selesnya-tokens; otc-most-wanted, blc-family-matters, blc-squirreled-away, atraxa-superfriends), both seatings, rotated, lockstep | 1700000–1700007 | 48 | 23 / 23 and 2 draws, 50.0% (36.1–63.9), Elo +0; pairs 0 / 0 / 23 split and one drawn |
+
+Every deal is an exact mirror, so the games show no gain and no loss: the
+window is rare. The two draws are one deal, both seatings, that stalled at
+turn 9 on a Liliana, Dreadhorde General choice with no legal move.
+
 ### A rock the hand still wants is kept (#7276)
 
 `Config.SpareRockHandNeed` (`spare_rock_hand.go`) asks more of the
@@ -16312,6 +16336,102 @@ The position itself is on no branch, so the window is
 `TestAConverterWithNothingExiledIsNotTapped`, which fails with the switch
 off. `judged-0464eb34-1318-s0`, where the tap was right, still passes: its
 frozen view predates the field.
+
+
+### A tutored wipe that kills through the bot's drains (#6610, S75)
+
+`Config.TutorSeesWipeKills` (`tutor_wipe_kill.go`; off is the arena's
+`heuristic-tutorwipeblind`; see [bot.md](bot.md)) credits a wipe named out
+of a library with the seats the bot's own death drains then kill.
+`judged-ea817602-1673-s2` (Syr Konrad, the Grim and eight other creatures
+out, heuristic0 on 7) takes Damnation over Wurmcoil Engine and leaves
+`known-misses.txt`. `tutor_wipe_kill_test.go` holds the window and its
+guards: one death short, no mana for the wipe, an opponent's Konrad, an
+indestructible creature and a seat its own drain keeps alive.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-tutorwipeblind` (mono-red-aggro, simic-ramp, esper-control, mono-black-aristocrats; mono-blue-artifacts, izzet-spellslinger, orzhov-aristocrats, gruul-counters; golgari-reanimator, mono-black-aristocrats, mardu-vampires, simic-ramp), both seatings, rotated, lockstep | 6610000–6610007 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
+
+The suite is 2053 of 2502 against develop `30d304d08`'s 2052 (pin 750); no
+other position changes. The games cannot tell it from noise: every deal
+split. It is kept because it removes a clearly wrong decision with no
+regression in the games or the suite.
+
+## A spare reserve on a kill one removal can't stop (#7413, S75)
+
+`Config.RaceSpendsSpareReserve` (`race_spare_reserve.go`; see
+[bot.md](bot.md#a-spare-reserve-goes-when-a-kill-rests-on-one-attacker-7413-s75)),
+for #7413's second judged40 window, `judged-ed97f330-1181-s2`: a race of
+a goaded Bird alone at a seat on 3 kept Rendmaw and Bolg home at 33 life.
+Built on `feat/bot-r11-judged40-1` (its 13 positions and
+`Config.RaceSendsFreeExtras`), measured on develop `3ded33523` (roll-up
+45) plus the change. Decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened; the two cube tables use
+tapaudit11's `ta11c-*` decks (`work/tapaudit11-probe`), built into the
+measuring binary only. Lockstep, rotation, `BlockGrace` off, turn budget
+60, three games in flight.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-raceholdsreserve`, the curated tables | 2020100–2020115 | 96 | 48 / 96, 50.0% (40.2–59.8), Elo +0; pairs 0 / 0 / 48 split |
+| head to head, the cube tables ta11c-12-brg (Rendmaw, Bolg), -05-wb, -06-ur, -02-br and ta11c-12-brg, -03-rg, -08-wr, -18-wbr | 2020000–2020015 | 64 | 31 / 62, 50.0% (37.9–62.1), Elo +0; pairs 0 / 0 / 31 split, 1 drawn pair (two stalls, 2020004, the same on both sides) |
+| `boteval strength --seeds 8` against the pin, develop `3ded33523` | 2020200–2020207 | 48 | 29 / 48, 60.4% (46.3–73.0), Elo +73; pairs 8 / 3 / 13 |
+| the same, the change | 2020200–2020207 | 48 | 29 / 48, 60.4% (46.3–73.0), Elo +73; pairs 8 / 3 / 13, all 48 games the same winner, two won sooner (2020201 A turn 10 → 7, 2020202 B 11 → 10) |
+
+The first version had no punisher check, and it gave 28 / 48 against the
+pin. Curated 2020204 B flipped to the pin, one game at a time as well as
+in the run. On turn 11 the race chose a bigger swing whose next-turn kill
+was robust (22 now + 14 next, against 10 now + 18), and the third
+attacker set off the opponent's Aurelia, the Law Above.
+`attackPunisherGate` kept that attacker home, so the race went out half
+declared. `swingPunished` now counts such a swing as fragile, and the
+deal is back to develop's result. The curated head to head had 1 pair
+to the switch-off side before that fix and none after.
+
+**Suite.** `judged-ed97f330-1181-s2` passes (the bot adds Rendmaw: "2
+now + 3 next turn ≥ their 3 life"). It leaves `known-misses.txt`, and
+`TestRaceSpendsTheSpareReserveAtASeatOnThree` pins it with the switch
+off as the failing side. The suite is 1779 / 2118 against judged40-1's
+1778 (the pin 669 on both), with no new miss and no other position
+changed. `judged-dc8e04b7-1840-s2` (#6724,
+Drana) still agrees. With `FirstStrikeHitCounters` off it now also
+agrees, because the race goes at the judge's seat, so its test turns
+this switch off too. judged40-1's `TestRaceStillKeepsABlockableExtraHome`
+keeps its guard on `RaceSendsFreeExtras` with this switch off.
+
+Carried forward onto develop `30d304d08` and measured again:
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head, `heuristic` vs `heuristic-raceholdsreserve`: dsc-death-toll (Rendmaw), mono-red-aggro, gruul-counters, mono-white-weenie; mardu-vampires, mono-green-stompy, boros-voltron, dsc-death-toll; and the first curated table | 7413000–7413007 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
+
+The two seatings of 23 of the 24 deals end on the same turn. The suite is
+2053 / 2502 against develop's 2052 (the pin 750), with no new miss and no
+other position changed.
+
+
+## The block counts death triggers, and chumps now (#6791, S75)
+
+Two block switches, each head to head against its own arena variant:
+`boteval strength --no-suite --seeds 8 --seed 6791000`, both seatings,
+rotated, lockstep, no stalls, on three tables with death payoffs
+(mardu-vampires, lcc-blood-rites, orzhov-aristocrats, selesnya-tokens;
+mono-black-aristocrats, mardu-vampires, gruul-counters, selesnya-tokens;
+lcc-blood-rites, orzhov-aristocrats, simic-ramp, mono-white-weenie).
+
+| switch (variant) | seeds | games | today's heuristic won | deals won both seatings |
+|---|---|---:|---|---|
+| `BlockDeathTriggers` (`heuristic-deathtriggerblind`) | 6791000–6791007 | 48 | 23, 47.9% (34.5–61.7), Elo -14 | 0 / 1, 23 split |
+| `BlockChumpNow` (`heuristic-chumpnextturn`) | 6791000–6791007 | 48 | 24, 50.0% (36.4–63.6), Elo +0 | 0 / 0, 24 split |
+
+Neither shows a difference. The suite is 2052 of 2502 with
+`BlockDeathTriggers` alone, as on develop, and 2053 with both:
+`judged-ff7f3bc2-1933-s3` passes and leaves `known-misses.txt`, and no
+other position changes. `BlockDeathTriggers` also keeps the bot chumping at
+Dn-9027 (`judged-422b22be-2040-s3`) with `BlockNextAttack` off
+(`TestDn9027SeesTheDeathTriggers`).
+
 ### Five lands and nothing by turn four (#7480)
 
 `Config.KeepFloodNeedsCast` (`mulligan.go`): on the free mulligan, a hand

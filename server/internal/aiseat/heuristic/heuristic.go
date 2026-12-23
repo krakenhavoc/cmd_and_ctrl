@@ -636,6 +636,18 @@ type Config struct {
 	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-lostkeepscards`.
 	BlockDeadEitherWay bool
+	// BlockDeathTriggers counts, before a block calls a combat survivable,
+	// the life the combat's own deaths cost the bot through the opposing
+	// seats' declared death triggers: drains, life gained into life-gain
+	// drains, and counters a first-strike death puts on attackers still to
+	// hit (block_death_triggers.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-deathtriggerblind`.
+	BlockDeathTriggers bool
+	// BlockChumpNow lets a creature card chump, with one opponent left, when
+	// it would have to chump that opponent's next swing anyway and saves more
+	// life now (block_next_attack.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-chumpnextturn`.
+	BlockChumpNow bool
 	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
 	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
 	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
@@ -678,6 +690,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-tutorflat`.
 	TutorReadsBoard bool
+	// TutorSeesWipeKills (#6610, tutor_wipe_kill.go) credits a wipe named out
+	// of a library look or search with each seat its deaths kill through the
+	// bot's own death drains, once the bot can pay for it. It needs
+	// TutorReadsBoard. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-tutorwipeblind`.
+	TutorSeesWipeKills bool
 	// TutorIdleRemovalShare, TutorSpareRampShare and TutorLethalShare are
 	// TutorReadsBoard's shares: of an idle removal's price, of a spare mana
 	// source's price, and of LethalBonus per seat a tutored drain kills.
@@ -3028,6 +3046,16 @@ type Config struct {
 	// `heuristic-reservebyattackers`) only the creatures offered an attack
 	// count.
 	ReserveCountsBlockers bool
+	// ReserveYieldsToWalkerKill lets the attack reserve's last body attack
+	// an opponent's planeswalker it certainly kills
+	// (attack_reserve_walker.go, #7284, #3615 judged32): its power is the
+	// planeswalker's whole loyalty, nothing untapped there could block it,
+	// and no opponent comes close to killing the bot without it at home.
+	// Needs AttackKeepsBlockers. At 11 life Malcolm, the bot's only
+	// creature, left Elspeth, Sun's Champion alive on 1 loyalty behind a
+	// tapped board. Off (the baseline and the arena's
+	// `heuristic-reserveoverwalkerkill`) the reserve comes first.
+	ReserveYieldsToWalkerKill bool
 	// FightRowsHarmOwn prices an activated fight row whose fight is
 	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
 	// Ulvenwald Tracker) by what it does to them, below passing, unless
@@ -4130,6 +4158,16 @@ type Config struct {
 	// kill them and live. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-racespendsfree`.
 	RaceSparesFreeKills bool
+	// RaceSpendsSpareReserve makes a committed race, when no crack-back
+	// could kill the bot with nothing at home, prefer of the swings that
+	// end the game as soon the one whose next-turn kill survives the loss
+	// of any one attacker, and count two blockers for a menace attacker
+	// (race_spare_reserve.go, #7413: Rendmaw and Bolg kept home beside a
+	// goaded Bird at a seat on 3, crack-back 6 against 33). Off, the
+	// fewest free kills and then the smaller swing decide, and one
+	// blocker stops a menace attacker. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-raceholdsreserve`.
+	RaceSpendsSpareReserve bool
 	// HoldTeamPumps keeps a team pump that grants no haste or evasion
 	// for after blockers are declared (pump_timing.go, #6598): before
 	// attackers it is worth only the kill it makes, in the declare
@@ -5621,12 +5659,14 @@ func DefaultConfig() Config {
 		// #7224: a searched fetch or bounce land is one more landfall.
 		SearchLaterLandfall:   true,
 		ReserveCountsBlockers: true,
-		FightRowsHarmOwn:      true,
-		FightRowsReadEnrage:   true,
-		OwnFlickersPriced:     true,
-		IdleKeywordGrants:     true,
-		SpareRockHandNeed:     true,
-		HandRockMatchesMana:   true,
+		// #7284: but not over a certain planeswalker kill.
+		ReserveYieldsToWalkerKill: true,
+		FightRowsHarmOwn:          true,
+		FightRowsReadEnrage:       true,
+		OwnFlickersPriced:         true,
+		IdleKeywordGrants:         true,
+		SpareRockHandNeed:         true,
+		HandRockMatchesMana:       true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -5891,6 +5931,10 @@ func DefaultConfig() Config {
 		BlockBeforeOwnSweep: true,
 		// #6791: a creature card chumps when the next swing kills either way.
 		BlockDeadEitherWay: true,
+		// #6791: the attackers' death triggers in what a combat takes.
+		BlockDeathTriggers: true,
+		// #6791: a card that must chump next turn chumps now for more.
+		BlockChumpNow: true,
 		// #6764: a declined put that draws is worth the card.
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
@@ -5907,7 +5951,9 @@ func DefaultConfig() Config {
 		// #7147: a pick into hand is priced as a card in hand.
 		LibraryPicksByHand: true,
 		// #7411: a tutor's pick reads the board.
-		TutorReadsBoard:       true,
+		TutorReadsBoard: true,
+		// #6610: and a wipe that kills through the bot's death drains.
+		TutorSeesWipeKills:    true,
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
 		TutorSpareRampShare:   tutorSpareRampShare,
 		TutorLethalShare:      tutorLethalShare,
@@ -6099,6 +6145,9 @@ func DefaultConfig() Config {
 		// #6597: of the swings that end the game as soon, the one that
 		// gives away the fewest free kills.
 		RaceSparesFreeKills: true,
+		// #7413: a spare reserve goes when a race's kill rests on one
+		// attacker.
+		RaceSpendsSpareReserve: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
@@ -6498,6 +6547,7 @@ func BaselineConfig() Config {
 	c.RaceEndsSoonest = false
 	c.RaceRefusesFreeKills = false
 	c.RaceSparesFreeKills = false
+	c.RaceSpendsSpareReserve = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
@@ -6836,6 +6886,7 @@ func BaselineConfig() Config {
 	c.SearchEntryByBoard = false
 	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
+	c.ReserveYieldsToWalkerKill = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false
@@ -6973,6 +7024,8 @@ func BaselineConfig() Config {
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
 	c.BlockDeadEitherWay = false
+	c.BlockDeathTriggers = false
+	c.BlockChumpNow = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
 	c.ClampDropsTemporary = false
@@ -6981,6 +7034,7 @@ func BaselineConfig() Config {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
+	c.TutorSeesWipeKills = false
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false

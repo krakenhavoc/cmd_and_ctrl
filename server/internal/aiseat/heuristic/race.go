@@ -245,6 +245,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 	}
 	var best *racePlan
 	var bestKey swingKey
+	var spare *bool
 	for k := first; k <= len(joinable); k++ {
 		if budget != nil {
 			if *budget <= 0 {
@@ -259,7 +260,11 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		if e.now+e.next < def.Life || e.crack >= st.myEval.Life {
 			continue
 		}
-		if p.cfg.RaceRefusesFreeKills && e.now < def.Life && p.givesFreeKill(st, def, committed, swing, blockers, e) {
+		// #7413: a free kill that buys a next-turn kill one removal
+		// can't stop is not refused while the reserve is spare
+		// (race_spare_reserve.go); the free kills still rank it.
+		if p.cfg.RaceRefusesFreeKills && e.now < def.Life && p.givesFreeKill(st, def, committed, swing, blockers, e) &&
+			!(soonest && p.spareSure(st, def, committed, swing, e, &spare)) {
 			continue
 		}
 		plan := &racePlan{
@@ -277,6 +282,11 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		key := swingKey{turns: turns, sure: e.sure()}
 		if p.cfg.RaceSparesFreeKills {
 			key.lost = p.freeLosses(st, def, swing, blockers)
+		}
+		// #7413: a next-turn kill one removal can't stop, while the
+		// reserve is spare (race_spare_reserve.go).
+		if turns == 2 && p.spareReserveOnce(st, &spare) && (st.fragileNext(def, e) || p.swingPunished(st, committed, swing)) {
+			key.fragile = 1
 		}
 		plan.key = key
 		if best == nil || key.beats(bestKey) {
@@ -316,14 +326,24 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 // Sphinx and Y'shtola at a seat on 14 behind three 2/2s, and three of
 // them died for nothing, when the Sphinx and Y'shtola raced on their
 // own (6 now + 8 next). Next turn's kill is the same either way.
+//
+// With Config.RaceSpendsSpareReserve (#7413) one more key sits between
+// turns and lost: fragile, 1 when a two-turn kill rests on a single
+// attacker of mine (fragileNext), counted only while no crack-back
+// could kill the bot with nothing home (spareReserve). Of two swings
+// that end the game as soon, the one whose next-turn kill survives the
+// loss of any one attacker is sent.
 type swingKey struct {
-	turns, lost, sure int
+	turns, fragile, lost, sure int
 }
 
 // beats reports whether k ranks strictly ahead of o.
 func (k swingKey) beats(o swingKey) bool {
 	if k.turns != o.turns {
 		return k.turns < o.turns
+	}
+	if k.fragile != o.fragile {
+		return k.fragile < o.fragile
 	}
 	if k.lost != o.lost {
 		return k.lost < o.lost
@@ -423,6 +443,8 @@ type raceEval struct {
 	// attrition search can play forward instead of d (#2474).
 	free    int
 	freeAns answer
+	// ans is the answer whose pair now and next are (#7413).
+	ans answer
 }
 
 // answer is one way the defender can meet a swing, as the race counts
@@ -476,7 +498,7 @@ func (p *Policy) raceNumbers(st *state, def *SeatEval, swing, blockers []*protoc
 			took.mineDead[a.InstanceID] = true
 		}
 	}
-	e := raceEval{now: took.through, d: d, mineDead: took.mineDead}
+	e := raceEval{now: took.through, d: d, mineDead: took.mineDead, ans: took}
 	e.next, e.crack = st.raceAfter(def, swing, took)
 
 	free := st.freeAnswer(def.ID, swing, blockers, p.freeRules())
@@ -484,7 +506,7 @@ func (p *Policy) raceNumbers(st *state, def *SeatEval, swing, blockers []*protoc
 	if free.through < def.Life {
 		next, crack := st.raceAfter(def, swing, free)
 		if free.through+next < e.now+e.next {
-			e.now, e.next = free.through, next
+			e.now, e.next, e.ans = free.through, next, free
 		}
 		e.crack = max(e.crack, crack)
 	}
@@ -817,8 +839,12 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 		blockedMine: map[string]bool{},
 		blockedBy:   map[string][]*protocol.CardView{},
 	}
+	// #7413: with Config.RaceSpendsSpareReserve a menace attacker is
+	// never stopped by one blocker (CR 702.111b): it is left out of the
+	// one-to-one matching and blocked by a pair below (menacePair).
+	pairs := p.cfg.RaceSpendsSpareReserve
 	survives := func(a, b *protocol.CardView) bool {
-		return couldBlock(st, def.ID, a, b) && !blockerDies(a, b)
+		return couldBlock(st, def.ID, a, b) && !blockerDies(a, b) && !(pairs && hasKeyword(a, "menace"))
 	}
 	_, blockerOf := matchBlocks(st.menaceBlocks, swing, blockers, survives)
 	used := make([]bool, len(blockers))
@@ -920,6 +946,9 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 				if used[bi] || !couldBlock(st, def.ID, a, b) {
 					continue
 				}
+				if pairs && hasKeyword(a, "menace") && !d.blockedMine[a.InstanceID] && menacePair(st, def.ID, a, bi, blockers, used) < 0 {
+					continue
+				}
 				save := left[ai] - overflowPast(a, b, left[ai])
 				switch {
 				case save > bestSave:
@@ -934,6 +963,21 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 			break
 		}
 		a, b := swing[bestA], blockers[bestB]
+		if pairs && hasKeyword(a, "menace") && !d.blockedMine[a.InstanceID] {
+			// The pair: b and the cheapest blocker that can join it, both
+			// dying as this bot assigns the menace attacker's damage.
+			mate := menacePair(st, def.ID, a, bestB, blockers, used)
+			block(a, bestB)
+			block(a, mate)
+			pair := d.blockedBy[a.InstanceID]
+			for _, k := range orderedKills(a, pair) {
+				d.deadDef[k.InstanceID] = true
+			}
+			over := connects(a, pair)
+			d.through -= left[bestA] - over
+			left[bestA] = over
+			continue
+		}
 		block(a, bestB)
 		// The blocker dies only when it is assigned lethal damage: all
 		// of a non-trampler's power, or its share of a trampler's —
