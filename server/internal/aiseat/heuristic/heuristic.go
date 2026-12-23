@@ -4154,6 +4154,15 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-dorksattack`.
 	AttackKeepsCastMana bool
+	// AttackKeepsSavers keeps home an untapped creature without
+	// vigilance whose {T} activation saves a creature (protection,
+	// hexproof, shroud or indestructible on a target, or a declared
+	// protect or survive answer), unless an all-in swing kills a seat
+	// that it no longer kills with that creature home
+	// (attack_keeps_savers.go, #7538). Mother of Runes swung for 1 and
+	// her protection was gone for the turn cycle. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-saversattack`.
+	AttackKeepsSavers bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -6016,6 +6025,8 @@ func DefaultConfig() Config {
 		AttackKeepsBlockers: true,
 		// #7191: a mana creature's attack costs the casts its mana pays for.
 		AttackKeepsCastMana: true,
+		// #7538: a creature whose tap saves one stays home but for a kill.
+		AttackKeepsSavers: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
@@ -6393,6 +6404,7 @@ func BaselineConfig() Config {
 	c.OwedJoinsKill = false
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
+	c.AttackKeepsSavers = false
 	c.AttackPlaneswalkers = false
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
@@ -7518,18 +7530,21 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		if d, ok := p.protectionOpensKill(st, in.Moves); ok {
 			return d, nil, nil
 		}
-		if d, ok := p.decideAttack(st, in.Moves); ok {
+		// #7538: a creature whose {T} saves one stays home unless its
+		// damage completes a kill (attack_keeps_savers.go).
+		am, back := p.keepSaversHome(st, in.Moves)
+		if d, ok := p.decideAttack(st, am); ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
-			if d2, ok := p.punisherKillPick(st, in.Moves, d); ok {
-				return d2, nil, nil
+			if d2, ok := p.punisherKillPick(st, am, d); ok {
+				return back(d2), nil, nil
 			}
 			// #6922: not the attacker that sets off an opponent's
 			// attack-count trigger for nothing (attack_punisher.go).
-			if d2, stop := p.attackPunisherGate(st, in.Moves, d); stop {
-				return d2, nil, nil
+			if d2, stop := p.attackPunisherGate(st, am, d); stop {
+				return back(d2), nil, nil
 			}
-			return d, nil, nil
+			return back(d), nil, nil
 		}
 	}
 

@@ -16692,3 +16692,30 @@ passes 2044 and this branch 2045; the pin passes 749. Only
 games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
+### A creature whose {T} saves one stays home (#7538)
+
+`Config.AttackKeepsSavers` (`attack_keeps_savers.go`; off =
+`heuristic-saversattack`). A creature without vigilance whose {T} row
+declares a save (protection, hexproof, shroud or indestructible on a
+target until end of turn, or a `protect` or `survive` answer for others)
+is offered no attack, except at a seat an all-in swing kills that it no
+longer kills with that creature home. Tests: `TestMotherOfRunesStaysHomeWithoutAKill`
+(a Bear attacking a seat at 40: Mother stays home, and swings with the
+switch off), `TestMotherOfRunesAttacksWhenTheKillNeedsHer` (the seat at 3:
+she joins the Bear; at 2 the Bear kills alone and she stays home),
+`TestAVigilantSaverAttacksAsUsual`, and the whole-engine
+`TestMotherOfRunesViewDeclaresATapSave` (the real catalog row shows the
+purpose the filter reads).
+
+Measured 2026-12-23 UTC on develop `cb44bff1a` plus the change, decks from
+the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, lockstep, `BlockGrace` off, turn budget 60, `GOMAXPROCS` fixed
+(#7387), Wilson 95% intervals:
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-saversattack`, chairs A,B,A,B then B,A,B,A on each deal; tables (mono-white-weenie, boros-voltron, selesnya-tokens, mono-green-stompy) and (boros-voltron, mono-white-weenie, esper-control, golgari-reanimator), so each policy holds one Mother of Runes deck | 538000 + 100·table + 0…15 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11; deal pairs 1 / 0 / 31 split; 0 stalls |
+| `boteval strength --seeds 8` (curated) against the pin, `GOMAXPROCS=2` | 1000–1007 | 48 | 25 / 48 on both develop and the branch; 48 games the same winner, 47 on the same turn |
+| strength suite | | 2,503 | 2,054 on both, no new miss |
+
+The change is kept for the wrong attack it removes, with no win-rate cost.
