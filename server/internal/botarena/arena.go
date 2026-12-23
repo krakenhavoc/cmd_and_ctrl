@@ -3586,6 +3586,14 @@ const VariantNoShrinkDeaths = "noshrinkdeaths"
 // NoShrinkDeathsContestant is an arena name only.
 const NoShrinkDeathsContestant = string(tiers.Heuristic) + "-" + VariantNoShrinkDeaths
 
+// VariantHasteMoveFree is today's heuristic not charging a haste
+// Equipment's move the mana its equip costs, as before #7283
+// (Config.HasteMovePaysMana false), seated as `heuristic-hastemovefree`.
+const VariantHasteMoveFree = "hastemovefree"
+
+// HasteMoveFreeContestant is an arena name only.
+const HasteMoveFreeContestant = string(tiers.Heuristic) + "-" + VariantHasteMoveFree
+
 // VariantNoCombatDoom is today's heuristic pricing a pick at an opposing
 // creature that this combat's damage already kills as removal, as before
 // #7099's combat slice (Config.PriceCombatDoom false), seated as
@@ -4551,6 +4559,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-hastestays` (#7207) is one too.
 // `heuristic-hastecommanderflat` (#7283) is one too.
 // `heuristic-noshrinkdeaths` (#7086) is one too.
+// `heuristic-hastemovefree` (#7283) is one too.
 // `heuristic-nocombatdoom` (#7099) is one too.
 // `heuristic-wholesagas` (#6719) is one too.
 // `heuristic-nopayoffengines` (#7211) and `heuristic-commandercap` (#7212) are too.
@@ -5482,6 +5491,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawsPastNextTurn}, nil
 	case HasteStaysContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHasteStays}, nil
+	case HasteMoveFreeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHasteMoveFree}, nil
 	case HasteCommanderFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHasteCommanderFlat}, nil
 	case NoShrinkDeathsContestant:
@@ -6236,7 +6247,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantRestun:
 		return true
-	case VariantHasteStays, VariantHasteCommanderFlat, VariantNoShrinkDeaths:
+	case VariantHasteStays, VariantHasteCommanderFlat, VariantNoShrinkDeaths, VariantHasteMoveFree:
 		return true
 	case VariantNoCopyRetargets:
 		return true
@@ -8167,6 +8178,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoShrinkDeaths:
 		h := heuristic.DefaultConfig()
 		h.ShrinksAreDeaths = false
+		opt.Heuristic = &h
+	case VariantHasteMoveFree:
+		h := heuristic.DefaultConfig()
+		h.HasteMovePaysMana = false
 		opt.Heuristic = &h
 	case VariantNoCombatDoom:
 		h := heuristic.DefaultConfig()

@@ -1899,6 +1899,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-hastecommanderflat`.
 	HasteMoveGuardsCommander bool
+	// HasteMovePaysMana takes the mana an equip costs off what moving a
+	// haste Equipment onto a summoning-sick creature is worth, at
+	// AttackTaxPenalty a mana (haste_equip_move.go, #7283): Swiftfoot
+	// Boots' {1} no longer leaves a 3/3 for a 2/2's attack. Read only with
+	// MoveHasteByPlan. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-hastemovefree`.
+	HasteMovePaysMana bool
 	// DeadAnywayAttacks sends every attacker with power at the last
 	// opponent when the crack-back kills the bot whatever it keeps home
 	// and the swing could kill unblocked (dead_anyway.go, #6724, #6791).
@@ -5162,6 +5169,8 @@ func DefaultConfig() Config {
 		MoveHasteByPlan: true,
 		// #7283: and does not leave the commander bare for a small attack.
 		HasteMoveGuardsCommander: true,
+		// #7283: an equip that moves haste pays for its mana.
+		HasteMovePaysMana: true,
 		// #6724, #6791: dead to the crack-back anyway, swing.
 		DeadAnywayAttacks: true,
 		// #6610: one blocker cannot stop a menace attacker.
@@ -6467,6 +6476,7 @@ func BaselineConfig() Config {
 	c.LandBeforeKill = false
 	c.MoveHasteByPlan = false
 	c.HasteMoveGuardsCommander = false
+	c.HasteMovePaysMana = false
 	c.DeadAnywayAttacks = false
 	c.MenaceBlocks = false
 	c.OwnAttackPumps = false

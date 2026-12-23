@@ -11513,6 +11513,14 @@ its worth, not 0.15: a commander removed costs {2} more to cast again
 Kynaios and Tiro for Orzhov Advokist, one power each, at the flat share.
 A non-commander host keeps the flat share, so Greaves still leave Ureni
 for Teval. `heuristic-hastecommanderflat` turns it off in the arena.
+With `Config.HasteMovePaysMana` (#7283), the mana the equip costs comes
+off the move too, at `AttackTaxPenalty` a mana, the price an attack tax
+is charged at: either way the mana buys an attack. On data28's curated
+52210 A, Swiftfoot Boots' {1} took hexproof off a 3/3 Grumgully that is
+not the commander for a 2/2 Thopter's attack, a net +0.15 with the {1}
+unread; it is now -0.15 and the Boots stay. A bigger swing still pays
+(Boots from Sai onto Wurmcoil Engine), and Lightning Greaves' {0} is
+priced as before. `heuristic-hastemovefree` turns it off in the arena.
 
 **A bot does not untap a Monolith for no net mana.** Basalt Monolith
 taps for {C}{C}{C} and untaps for {3}, and priced like any activation of

@@ -479,7 +479,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// it passes idleEquip only when the planner sends the new host.
 		hastePlanned := false
 		if !across {
-			if pays, ruled := p.hasteMoveByPlan(st, src, cp); ruled {
+			if pays, ruled := p.hasteMoveByPlan(st, src, cp, st.manaSpentBy(m)); ruled {
 				hastePlanned = pays
 			} else if hv, ok := p.equipHasteValue(st, src, cp); ok {
 				return hv, "equip haste onto a fresh attacker"

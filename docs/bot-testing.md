@@ -16427,3 +16427,31 @@ attack makes. The catalog now declares that trigger and
 declaration and was not edited. `TestSwordOfTheAnimistMakesTheKill` adds
 the declaration to a copy of the window: the Sword goes on Serene Sleuth or
 the Germ with both switches on, and on the Phoenix with either off.
+
+### A haste Equipment's move pays for its mana (#7283)
+
+#7283's two boards that were never captured were replayed from data28's
+seeds with `boteval arena --lockstep`, and both came up again on develop
+`3fbdfe47d`, at the windows data28's own commit reached:
+
+- 3-seat 56110 A, turn 6 (`shield-move-b0377e37-563-s0`): the Greaves
+  already stay. Ojutai is the azorius-counters commander, and #7207's
+  planner rule refuses the move with or without
+  `HasteMoveGuardsCommander`.
+- curated 52210 A, turn 5 (`shield-move-82b70ecd-887-s2`): the Boots
+  stayed in the game only because they had been equipped that turn. On
+  turn 6 (`shield-move-82b70ecd-1115-s2`) the bot paid {1} and moved them
+  from a 3/3 Grumgully, a copy that is not the commander, to a new 2/2
+  Thopter. Two damage and the Thopter's hexproof less Grumgully's came to
+  +0.15, and the {1} was not read.
+
+`Config.HasteMovePaysMana` (`haste_equip_move.go`) takes
+`AttackTaxPenalty` a mana off such a move, so this one is -0.15.
+`haste_move_mana_test.go` holds the windows, the switch off and the same
+board with a free equip, which still moves. Replayed with the switch,
+52210 A keeps the Boots on Grumgully on both turns.
+`judged-c442010a-1551-s2` still moves.
+
+With the three positions the suite is 2052 of 2505 (develop 2050, the pin
+753); the two that change are the Grumgully windows. No head to head was
+played for this switch.
