@@ -66,9 +66,10 @@ func init() {
 				ev.NewZoneOwner = uuid.Nil
 				return nil
 			},
-			Controller:  func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			StopsDeaths: game.DeathStop{Whose: game.DeathStopYours},
-			Label:       "Haakon, Stromgald Scourge Avatar: exile a Zombie Knight instead of putting it into your graveyard",
+			Modification: game.ModifyExileInstead(),
+			StopsDeaths:  game.DeathStop{Whose: game.DeathStopYours},
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Haakon, Stromgald Scourge Avatar: exile a Zombie Knight instead of putting it into your graveyard",
 		}},
 	})
 }

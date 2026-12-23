@@ -141,6 +141,13 @@ type GraveyardBecomesExile struct {
 // Build turns the description into the ReplacementEffect a Spec
 // declares.
 func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
+	// A plain exile is interchangeable with another card's (#7549); a
+	// counter or a link on the exiled card is not, and neither is a
+	// card's replacement of its own move.
+	var plain game.ReplacementModification
+	if !r.LinkExiled && r.ExileCounter == "" && !r.SelfOnly {
+		plain = game.ModifyExileInstead()
+	}
 	return game.ReplacementEffect{
 		// Two kinds, for the reason the CR 903.9 built-in declares two:
 		// #650 split the discard off into its own event, so "from
@@ -200,6 +207,7 @@ func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
+		Modification:    plain,
 		SelfReplacement: r.SelfOnly,
 		StopsDeaths:     r.stopsDeaths(),
 		Label:           r.Label,

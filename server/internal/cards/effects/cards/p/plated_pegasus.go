@@ -47,10 +47,11 @@ func init() {
 				}
 				return false
 			},
-			Replace:    effects.S82OldB317PreventOneOfThatDamage,
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:      "Plated Pegasus — prevent 1 damage that spell would deal",
-			RowLabel:   "If a spell would deal damage to a permanent or player, prevent 1 damage that spell would deal to that permanent or player.",
+			Replace:      effects.S82OldB317PreventOneOfThatDamage,
+			Modification: game.ModifyPrevent(1),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Plated Pegasus — prevent 1 damage that spell would deal",
+			RowLabel:     "If a spell would deal damage to a permanent or player, prevent 1 damage that spell would deal to that permanent or player.",
 		}},
 	})
 }

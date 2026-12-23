@@ -25,6 +25,7 @@ func S82SNC22CreaturesEnterTapped(label string) game.ReplacementEffect {
 			ev.EntersTapped = true
 			return nil
 		},
+		Modification: game.ModifyEntersTapped(),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
