@@ -3507,6 +3507,15 @@ type Config struct {
 	// cast (landfall_first.go, #6765). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-oldpayofforder`.
 	LandfallPayoffBySpend bool
+	// LandfallPayoffBestCast lets LandfallPayoffFirst cast the payoff
+	// before the land drop when it is the best-priced cast on offer and
+	// the land makes no hand card payable that is not payable now, even
+	// when the spend search prefers other cards (#7379): the bot casts
+	// it this turn either way, and the land's mana joins what is left.
+	// Zimone, Mystery Unraveler then manifests dread off the Island. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-landbeforebestpayoff`.
+	LandfallPayoffBestCast bool
 	// OpeningBottom prices the London mulligan's bottom pick (CR 103.5)
 	// by the hand it keeps as a whole: the lands it wants, the colours
 	// its spells need, and its ramp kept as a land drop
@@ -5464,6 +5473,8 @@ func DefaultConfig() Config {
 		LandfallPayoffFirst:      true,
 		LandfallPayoffBeforeRamp: true,
 		LandfallPayoffBySpend:    true,
+		// #7379: the best-priced cast goes before the land it pays on.
+		LandfallPayoffBestCast: true,
 		// The London mulligan's bottom keeps the opening's ramp.
 		OpeningBottom:       true,
 		OpeningBottomSpells: true,
@@ -6380,6 +6391,7 @@ func BaselineConfig() Config {
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
 	c.LandfallPayoffBySpend = false
+	c.LandfallPayoffBestCast = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
 	c.CrackOneShots = false

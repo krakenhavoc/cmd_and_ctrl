@@ -48,6 +48,7 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 	// The land triggers the board's landfall mana (Nissa, Resurgent
 	// Animist) whichever goes first.
 	total := st.myMana + gain + st.boardLandfallMana(p.cfg)
+	topCast := p.bestPricedCast(st, moves, land)
 	best, bestVal := -1, p.cfg.PassThreshold
 	for i := range moves {
 		if moves[i].Kind != legal.KindCast || st.generalVals[i] <= bestVal {
@@ -57,7 +58,9 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) || !st.landfallFiresFor(p.cfg, c, land, total-st.manaSpentBy(moves[i])) {
 			continue
 		}
-		if keeps, known := p.payoffFirstKeepsSpend(st, land, gain > 0, c); known {
+		if i == topCast {
+			// #7379: cast this turn either way.
+		} else if keeps, known := p.payoffFirstKeepsSpend(st, land, gain > 0, c); known {
 			if !keeps {
 				continue
 			}
@@ -70,6 +73,32 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 		return d, false
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("landfall payoff before the land drop (+%.2f)", bestVal)}, true
+}
+
+// bestPricedCast is Config.LandfallPayoffBestCast (#7379): the index of
+// the cast move priced highest of all the casts on offer, when the land
+// drop makes no hand card payable that is not payable now; -1 otherwise.
+// Such a cast is made this turn whichever goes first, and the land's
+// mana joins the mana left after it, so the spend search's other
+// orderings, which the bot was not going to cast over it, do not keep
+// the land first: in judged36's dsc-jump-scare turn (seed 951908, round
+// 4) Zimone, Mystery Unraveler (+6.65) waited behind Island for Fight
+// Rigging and Experimental Lab (+1.50, +2.30), and its manifest dread
+// was lost.
+func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.CardView) int {
+	if !p.cfg.LandfallPayoffBestCast || p.landUnlocksSpell(st, land) {
+		return -1
+	}
+	top := -1
+	for i := range moves {
+		if moves[i].Kind != legal.KindCast {
+			continue
+		}
+		if top < 0 || st.generalVals[i] > st.generalVals[top] {
+			top = i
+		}
+	}
+	return top
 }
 
 // payoffFirstKeepsSpend is Config.LandfallPayoffBySpend (#6765): it

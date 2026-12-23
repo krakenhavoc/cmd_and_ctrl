@@ -34,6 +34,10 @@ import (
 // 2026-10-07 amendment, #2590). With nothing to turn, no prompt is
 // asked.
 //
+// The landfall row declares one body (LandfallPayoff Tokens 1, #7379):
+// the face-down 2/2 is not a token, but it is the one creature the
+// first land drop of a turn makes, which is what the bot prices.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -41,7 +45,10 @@ func init() {
 		Name:         "Zimone, Mystery Unraveler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall(zimoneLandfallLabel, zimoneLandfall),
+			// #7379: the first land's manifest dread is a 2/2 body,
+			// declared as LandfallPayoff's one creature for the bot's
+			// price. Later lands only turn a permanent face up.
+			effects.LandfallPaying(zimoneLandfallLabel, game.LandfallPayoff{Tokens: 1}, zimoneLandfall),
 		},
 	})
 }

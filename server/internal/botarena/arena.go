@@ -2793,6 +2793,13 @@ const VariantNoLandFacts = "nolandfacts"
 // NoLandFactsContestant is an arena name only.
 const NoLandFactsContestant = string(tiers.Heuristic) + "-" + VariantNoLandFacts
 
+// VariantLandBeforeBestPayoff plays the land before a landfall payoff that is the best-priced cast on offer when the spend search prefers other cards, as before #7379 (Config.LandfallPayoffBestCast false, #7379), seated as
+// `heuristic-landbeforebestpayoff`.
+const VariantLandBeforeBestPayoff = "landbeforebestpayoff"
+
+// LandBeforeBestPayoffContestant is an arena name only.
+const LandBeforeBestPayoffContestant = string(tiers.Heuristic) + "-" + VariantLandBeforeBestPayoff
+
 // VariantNoCommanderEngine is today's heuristic pricing the commander
 // in the two-turn rock comparison like any other card, as before
 // #6655 (Config.PlanCommanderEngine 0), seated as
@@ -4965,6 +4972,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandOneTurn}, nil
 	case NoLandFactsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLandFacts}, nil
+	case LandBeforeBestPayoffContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforeBestPayoff}, nil
 	case NoCommanderEngineContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderEngine}, nil
 	case NoCountedDrawsLastContestant:
@@ -5766,6 +5775,8 @@ func knownVariant(v string) bool {
 	case VariantLandOneTurn:
 		return true
 	case VariantNoCheckLand, VariantShockFirst, VariantLandSpendOff, VariantNoLandFacts:
+		return true
+	case VariantLandBeforeBestPayoff:
 		return true
 	case VariantNoCommanderEngine, VariantNoCountedDrawsLast, VariantNoLandSpendRocks:
 		return true
@@ -7503,6 +7514,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.BattleLandEntry = false
 		h.LandSpellNeedsTarget = false
+		opt.Heuristic = &h
+	case VariantLandBeforeBestPayoff:
+		h := heuristic.DefaultConfig()
+		h.LandfallPayoffBestCast = false
 		opt.Heuristic = &h
 	case VariantNoCommanderEngine:
 		h := heuristic.DefaultConfig()

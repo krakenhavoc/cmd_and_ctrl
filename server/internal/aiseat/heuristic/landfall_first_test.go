@@ -151,7 +151,9 @@ func TestLandfallManaPayoffFirstCountsItsOwnMana(t *testing.T) {
 	two := creature(cardID(23), 0, "Two Drop", 2, 2)
 	two.TypeLine, two.ManaCost = "Creature — Bear", "{1}{R}"
 	in := payoffBeforeLand(t, 2, cobra, two)
-	off := withConfig(func(c *heuristic.Config) { c.LandfallPayoffBySpend = false })
+	// The Cobra is also the best-priced cast, which #7379's
+	// LandfallPayoffBestCast casts first on its own.
+	off := withConfig(func(c *heuristic.Config) { c.LandfallPayoffBySpend, c.LandfallPayoffBestCast = false, false })
 	if got := chose(t, in, decide(t, off, in)); got == "Cast Lotus Cobra" {
 		t.Fatalf("back-out chose %q; want the land first without the spend search", got)
 	}
