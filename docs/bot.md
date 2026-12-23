@@ -4665,6 +4665,15 @@ destroy, and its life is gained only "if a creature is destroyed this
 way". `heuristic-destroyanotherflat` turns that reading off;
 `BaselineConfig` leaves it off.
 
+With `Config.DestroyLabelSkipsCost` (`destroy_targets.go`, #3615
+judged42), the destroy-only reading above skips a row's cost, the text
+before the first ": ". A cost that sacrifices, taps or exiles is paid by
+the bot, not done to the pick, so it no longer keeps an indestructible
+pick priced as removal. Seal of Cleansing's "Sacrifice this enchantment:
+Destroy target artifact or enchantment." had gone at an indestructible
+Thassa, God of the Sea at +10.84, giving up the Seal for nothing.
+`heuristic-destroyreadscost` turns it off; `BaselineConfig` leaves it off.
+
 Omo, Queen of Vesuva's two everything-counter clauses and the shared
 partner-with tutor's "target player" (Ukkima, Cazur and every other
 "Partner with" card) are declared `Beneficial` (#7098), so the bot puts
