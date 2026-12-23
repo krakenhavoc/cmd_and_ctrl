@@ -81,7 +81,7 @@ Playwright specs against the real server and Vite dev server; details in [tests-
 
 Not listed elsewhere on this page. Each script's header has its usage.
 
-- `scripts/ci-test-shard.sh --names | <shard>` — the `server-test` CI shards and each one's `go test` arguments (#2766)
+- `scripts/ci-test-shard.sh --names | <shard>` — the `server-test` CI shards and each one's `go test` arguments (#2766); the card tests run without `-race` there and with it in the nightly's `card-race` job (#7508)
 - `scripts/curated-arena.sh OUT_DIR DECK,DECK,DECK,DECK` — 16 lockstep heuristic games on four curated decks; fails on any stall (#3347). Run from `server/` with `CMDCTRL_SCRYFALL_DUMP` set; the nightly `curated-decks` job runs it
 - `node scripts/loadtest.mjs <base-url> <token-file | env:VAR> [...]` — the capacity load test; how to run it safely is in [environments.md](environments.md) ("Capacity")
 - CD helpers, run by `.github/workflows/ci-cd.yml` and `rollback-prod.yml`, never by hand on a workstation: `set-server-env.sh` (upsert one `KEY=VALUE` into the server's env file, value on stdin), `ensure-monitoring-agent.sh` (install, configure or stand down Grafana Alloy, ADR 0123), `pin-host-key.sh` and `load-deploy-key.sh` (a deploy job's pinned host key and its SSH key, #1739, #3335), `keep-previous-release.sh`, `smoke-release.sh` and `rollback-release.sh` (keep the outgoing release, smoke-test the new one, swap back; #3339), `release-notes.sh` and `discord-post.sh` (the changelog and deploy-failure posts to Discord, #3326)
