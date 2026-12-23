@@ -5667,6 +5667,13 @@ together.
   that spares part of it. A creature of the bot's own is now priced at its
   `sacrificeLoss`, an opponent's below nothing, an indestructible one at
   nothing. `heuristic-destroyrestnone`.
+- **The legend rule's keep** (`PriceLegendKeep`, `legend_keep.go`,
+  #7594). The "keep one" prompt (CR 704.5j) had no reader, so the first
+  listed stayed: an Azlask token over Azlask the card, a tapped Omo over
+  an untapped one. Keeping one now costs the `sacrificeLoss` of every
+  other candidate, so the card stays over a token and the bigger or
+  countered copy over the smaller, with a small tiebreak for a copy that
+  is untapped and not summoning sick. `heuristic-without:PriceLegendKeep`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal
