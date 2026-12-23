@@ -660,24 +660,7 @@ func (i *Index) Load(path string) (int, error) {
 				byOracle[c.OracleID] = c
 			}
 		}
-		key := normalizeName(c.Name)
-		if existing, ok := byName[key]; !ok || preferIncoming(existing, c) {
-			byName[key] = c
-		}
-		if len(c.CardFaces) > 0 {
-			for _, face := range c.CardFaces {
-				if face.Name == "" {
-					continue
-				}
-				faceKey := normalizeName(face.Name)
-				if existing, ok := byName[faceKey]; ok && normalizeName(existing.Name) == faceKey {
-					continue
-				}
-				if existing, ok := byName[faceKey]; !ok || preferIncoming(existing, c) {
-					byName[faceKey] = c
-				}
-			}
-		}
+		indexName(byName, c)
 	}
 	// Consume the closing bracket; a decoder that swallows it would
 	// also swallow trailing junk, so we check.
@@ -1181,28 +1164,37 @@ func (i *Index) Put(c Card) {
 			i.byOracle[c.OracleID] = c
 		}
 	}
+	indexName(i.byName, c)
+}
+
+// indexName files c in byName under its full name and each face's name.
+//
+// A card's own name beats another card's face, whichever the dump lists
+// first and however new either printing is: "Reanimate" is Reanimate, not
+// "Grave Researcher // Reanimate". Only a playable card claims its name
+// that way, so a token can't take a name a playable card's face holds.
+// Between two printings filed the same way, preferIncoming decides.
+func indexName(byName map[string]Card, c Card) {
 	if key := normalizeName(c.Name); key != "" {
-		if existing, ok := i.byName[key]; !ok || preferIncoming(existing, c) {
-			i.byName[key] = c
+		existing, ok := byName[key]
+		faceOnly := ok && normalizeName(existing.Name) != key
+		if !ok || (faceOnly && isPlayablePrint(c)) || preferIncoming(existing, c) {
+			byName[key] = c
 		}
 	}
 	for _, face := range c.CardFaces {
-		if face.Name == "" {
-			continue
-		}
 		key := normalizeName(face.Name)
 		if key == "" {
 			continue
 		}
-		// See Load: face inserts don't clobber an entry whose
-		// canonical Name matches the key. Prevents art-series /
-		// same-named-both-faces records from shadowing a legitimate
-		// single-card printing.
-		if existing, ok := i.byName[key]; ok && normalizeName(existing.Name) == key {
+		existing, ok := byName[key]
+		// This also keeps art-series records, "X // X" with two
+		// identical faces, off the real X.
+		if ok && normalizeName(existing.Name) == key {
 			continue
 		}
-		if existing, ok := i.byName[key]; !ok || preferIncoming(existing, c) {
-			i.byName[key] = c
+		if !ok || preferIncoming(existing, c) {
+			byName[key] = c
 		}
 	}
 }
