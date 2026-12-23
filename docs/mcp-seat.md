@@ -352,7 +352,13 @@ What to know about how they behave:
     `smart` there, so animate in your first main phase, or use `none` for
     the call when you want to do it in that step;
   - "Sacrifice this creature" fits while an opponent's item targets that
-    creature, or it is attacking or blocking.
+    creature, or it is attacking or blocking;
+  - in your own declare blockers and first-strike damage steps, an ability
+    that only deals damage (Walking Ballista's ping) fits an opposing
+    creature in the fight, not your own attacker, a player or a creature
+    outside it (#7457). It keeps no `answers_now` at those last two while an
+    opposing creature is in the fight, its own source has been blocked, or
+    an opponent's item is on the stack.
 
   A move with no `answers_now` is classed as before, and so is every move
   when the server predates the field: a card that declares nothing (most

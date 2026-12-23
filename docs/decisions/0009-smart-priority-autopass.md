@@ -2571,8 +2571,8 @@ targets only the viewer's own unblocked attackers carries
 `answers_now: false` (`combatTargetVerdict`, `ownUnblockedAttackers`).
 Unchanged: the same move aimed at a blocked attacker of the viewer's, at
 a blocker, or at an attacker coming at the viewer; a move that declares
-nothing (Labyrinth of Skophos, Walking Ballista's ping), which keeps
-#7132's match because it could be a pump, and more damage is a play; a
+nothing (Labyrinth of Skophos; Walking Ballista's ping until #7457), which
+keeps #7132's match because it could be a pump, and more damage is a play; a
 move with a verdict of its own; every other step.
 
 **Tests.** `TestAnswersNowRemovalOnYourOwnUnblockedAttacker`
@@ -3369,3 +3369,72 @@ trigger, under the viewer's own trigger, under a threatening trigger, under a
 goad-ends trigger, a second threat on top, and an item with no `Seq`.
 Server-side only; the smart-pass agreement fixture holds no such frame and is
 unchanged.
+
+### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
+
+**Problem.** Walking Ballista's "Remove a +1/+1 counter: 1 damage to any
+target" declares `ForTargets(DamageToTarget(0, 1))` and no answer kind.
+#7132's `combatTargetVerdict` matched it at any creature in a fight that
+involves the viewer, their own attacker included, though damage only brings
+that attacker closer to dying. With that match gone the pings at a player or
+at a creature outside the fight still carried no verdict, and an activation
+with none is a response in a combat (rule 7), so the stop stayed. pass23's
+audit (72 games) found 12 stops in the viewer's own declare blockers held by
+nothing but Ballista.
+
+**Decision (2026-12-23, delegated by the owner).** In the viewer's **own**
+declare blockers and first-strike damage steps, an activated row whose
+declared target clauses only deal damage (`damageOnlyClause`: `Damage`,
+`DamageIsX`, `DamagePerTapped` or `DamageIsCastMV`, and no other field) and
+that declares nothing else carries `answers_now: false`
+
+- at the viewer's own creature in the fight, blocked or not (a cast's
+  damage-only clause too, when nothing else gave it a verdict); and
+- at a player, or at a creature outside the fight (`outsideDamageVerdict`).
+  The play is as good in the second main phase.
+
+At an opposing creature in the fight it is still `true`.
+
+**What keeps the stop.** The pings outside the fight keep no verdict, as
+before, when waiting could cost something:
+
+- the row's source is an attacker that has been blocked. Its counters go
+  with it if it dies (CR 122.2). Whether it would die is not worked out: a
+  block is enough. An unblocked source nothing threatens doesn't hold;
+- an opponent's item is on the stack. It could take the source, or save
+  what the ping would kill (a pump on a creature outside the fight);
+- an opposing creature is in the fight. Killing something outside it can
+  change it: the creature that pumps the blocker, or the player who controls
+  the blocker (CR 800.4a). The per-source cap of 12 moves can also leave the
+  ping at the blocker itself off the list. For Ballista this adds no stop,
+  since the ping at the blocker already holds;
+- the row sacrifices another permanent, which the fight could kill.
+
+Unchanged: every other step, opponents' turns (a ping at the viewer's own
+blocker included), a row that declares an answer kind or nothing at all
+(Labyrinth of Skophos), and an instant aimed outside the fight.
+
+**Given up.** Pinging one's own attacker that profits from damage (Boros
+Reckoner), or a player before combat damage rather than after it. Manual
+priority and the stops grid still reach both.
+
+**Measured.** pass23's own seeds, #7173 against the same plus this change:
+tables T0 (8 games) and T1 (12), and the two single games that hold its
+other two windows. A small sample, with no Oracle text database. Every game
+had the same winner on the same turn and missed answers didn't change
+(61 → 61 on T0 and T1). Ten of the 12 windows now pass, seed 2310111 turn 2
+among them, where Ballista itself attacked unblocked. Two still stop (seed
+2310111 turn 8, seed 2310211 turn 7): an opposing creature was blocking and
+the cap had left the ping at it off the list. No window stopped because of
+a blocked source.
+
+**Tests.** `answer_window_combat_target_own_damage_test.go`
+(internal/legal): the ping at your own attacker, blocked and unblocked, at a
+player and at an outside creature, in both steps; Ballista itself attacking,
+unblocked (false) and blocked (no verdict), also once the blocker has left;
+under an opponent's Murder; on an opponent's turn and before blocks
+(unchanged). `TestSmartPassBallistaInYourOwnDeclareBlockers` reads the whole
+window as the MCP seat does: it passes with Ballista the only possible
+response, and stops when Ballista is blocked. Server-side only: the browser
+and the MCP seat read `answers_now` first and hold no copy of this rule. The
+smart-pass agreement fixture holds no such frame and is unchanged.

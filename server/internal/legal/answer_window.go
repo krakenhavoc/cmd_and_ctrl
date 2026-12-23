@@ -342,6 +342,10 @@ type answerWindow struct {
 	// with no verdict of its own matches when it targets one
 	// (combatTargetVerdict). Nil in every other window.
 	seatFight map[uuid.UUID]bool
+	// ownFight is the part of seatFight the seat controls, on its own turn
+	// only (#7457): a clause that only deals damage, aimed at one of them,
+	// answers nothing.
+	ownFight map[uuid.UUID]bool
 	// forcedAttack is set at an opponent's beginning of combat while that
 	// player controls a creature that could attack (#7164): the last
 	// priority before attackers are declared (CR 507.2, 508.1), where a
@@ -1025,6 +1029,14 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		// prevent match above, so it waits on your own unblocked attack too.
 		w.combatPrevent = blocking || blocked || unblockedAtYou
 		w.seatFight = seatFight(g, seat)
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; w.active && c.Controller == seat && w.seatFight[c.InstanceID] {
+				if w.ownFight == nil {
+					w.ownFight = map[uuid.UUID]bool{}
+				}
+				w.ownFight[c.InstanceID] = true
+			}
+		}
 	}
 }
 
@@ -1082,27 +1094,91 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // removing it only takes its damage away. A move that declares nothing
 // keeps the match there, since it could be a pump, which is a play on an
 // unblocked attacker (ADR 0009's #7261 amendment).
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, removes bool, v *bool) *bool {
+//
+// On the seat's own turn, a target of its own in the fight that the row's
+// declared clause only deals damage to (damageOnlyClause) doesn't match
+// either, and a move with only such targets gets false (#7457): Walking
+// Ballista's ping at the seat's own attacker only brings it closer to
+// dying.
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}
-	ownUnblocked := false
+	ownOnly := false
 	for _, r := range targets {
 		if r.Kind != game.TargetCard || !w.seatFight[r.ID] {
 			continue
 		}
-		if removes && w.ownUnblockedAttackers[r.ID] {
-			ownUnblocked = true
+		if (removes && w.ownUnblockedAttackers[r.ID]) || (w.ownFight[r.ID] && damageOnlyClause(slots, r.Slot)) {
+			ownOnly = true
 			continue
 		}
 		yes := true
 		return &yes
 	}
-	if ownUnblocked {
+	if ownOnly {
 		no := false
 		return &no
 	}
 	return v
+}
+
+// damageOnlyClause reports whether the declared purpose of target clause
+// `slot` deals damage to its pick and does nothing else to it
+// (effects.DamageToTarget and its X, per-tapped and cast-MV forms). An
+// undeclared clause is not: it could be a pump.
+func damageOnlyClause(slots *game.TargetPurposes, slot int) bool {
+	for _, t := range slots.List() {
+		if t.Slot != slot {
+			continue
+		}
+		if t.Damage <= 0 && !t.DamageIsX && t.DamagePerTapped <= 0 && !t.DamageIsCastMV {
+			return false
+		}
+		t.Slot, t.Damage, t.DamageIsX, t.DamagePerTapped, t.DamageIsCastMV = 0, 0, false, 0, false
+		return reflect.DeepEqual(t, game.TargetPurpose{})
+	}
+	return false
+}
+
+// outsideDamageVerdict is #7457 (the owner's delegated decision of
+// 2026-12-23): in the seat's own declare blockers and first-strike damage
+// steps, an activated row that only deals damage and declares no answer
+// kind (Walking Ballista's ping) is no response when it targets nothing in
+// the fight. A ping at a player or at a creature outside the fight is as
+// good in the second main phase. `v` is combatTargetVerdict's, which has
+// already answered for a target in the fight. It keeps no verdict, and so
+// the stop, where waiting could cost something:
+//
+//   - an opposing creature is in the fight. Killing a creature outside it
+//     that pumps the blocker, or the player who controls it (CR 800.4a),
+//     changes the combat, and the per-source cap can leave the ping at the
+//     blocker itself off the list;
+//   - the row's source has been blocked, and its counters could die with
+//     it;
+//   - an opponent's item is on the stack, which could take the source or
+//     save what the ping would kill;
+//   - the row sacrifices another permanent, which the fight could kill.
+func (w *answerWindow) outsideDamageVerdict(p game.Purpose, source *game.Card, sacrifices bool, v *bool) *bool {
+	if v != nil || !w.active || len(w.seatFight) == 0 || len(w.seatFight) != len(w.ownFight) ||
+		w.oppItem || sacrifices || w.ownBlocked[source.InstanceID] || !damageOnlyRow(p) {
+		return v
+	}
+	no := false
+	return &no
+}
+
+// damageOnlyRow reports whether a row declares target clauses that only
+// deal damage and nothing else, no answer kind included.
+func damageOnlyRow(p game.Purpose) bool {
+	list := p.Targets.List()
+	for _, t := range list {
+		if !damageOnlyClause(p.Targets, t.Slot) {
+			return false
+		}
+	}
+	p.Targets = nil
+	return len(list) > 0 && reflect.DeepEqual(p, game.Purpose{})
 }
 
 // verdict is Move.AnswersNow for a move whose announcement declares
