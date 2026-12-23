@@ -4638,6 +4638,9 @@ const PinnedContestant = pinned.Name
 // `heuristic-notokentrades`, `heuristic-attritionfocus` and
 // `heuristic-noround6attacks` (#6608, #6609) are too.
 func ParseContestant(s string) (SeatSpec, error) {
+	if spec, ok, err := parseSwitchContestant(s); ok {
+		return spec, err
+	}
 	switch s {
 	case PinnedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPinned}, nil
@@ -5904,6 +5907,9 @@ func (c Config) Validate() error {
 // knownVariant reports whether v is one of the arena's heuristic
 // variants.
 func knownVariant(v string) bool {
+	if _, ok, err := switchVariant(v); ok {
+		return err == nil
+	}
 	switch v {
 	case VariantRampCurve, VariantCopyAsRemoval, VariantCommanderKillCap:
 		return true
@@ -6935,6 +6941,11 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		// reproducible and two random seats at one table are not
 		// playing the same moves.
 		Rand: rand.NewPCG(seed, uint64(pos)+1),
+	}
+	if h, ok, err := switchVariant(spec.Variant); err != nil {
+		return nil, inst, err
+	} else if ok {
+		opt.Heuristic = &h
 	}
 	switch spec.Variant {
 	case VariantPinned:

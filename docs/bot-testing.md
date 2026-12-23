@@ -10,6 +10,20 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval strength [--tables curated|wide|precon|all|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--current heuristic] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. `--current` seats another heuristic arena contestant in today's place (`--current heuristic-lookahead --baseline heuristic` is a head to head of a switch, #6642). See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
+## Adding a switch, a miss or a measurement
+
+Each of these used to be an edit to one line or one file end that every other
+bot branch edits too. They no longer are (#7514, #7515):
+
+- **A switch needs no arena variant.** Any bool in `heuristic.Config` is a
+  contestant by its field name: `heuristic-without:BlockCalmTrade` is today's
+  heuristic with it off, `heuristic-with:PriceRampCurve` with it on, and `+`
+  joins several. `boteval strength --baseline heuristic-without:<Switch>` is the
+  head to head a new switch needs. The hand-registered names still work; don't
+  add more, nor to the `--seats` help or its row in [bot.md](bot.md).
+- **A known miss is a file**, `testdata/strength/known-misses/<position id>.txt`.
+- **A measurement is a file** in [bot-measurements/](bot-measurements/README.md).
+
 ## "Can't block" priced by the attack it opens (#4977, S75)
 
 "Can't block this turn" was declared as a bare harm, the same as Tragic
@@ -1665,7 +1679,8 @@ every miss with its why.
 
 **Known misses (#6572).** `testdata/strength/known-misses.txt` lists every
 position today's heuristic misses, one line each: the id, the area and
-what the miss is. It is the to-do list the area routines pick off, and it
+what the miss is. Newer ones are a file each in `known-misses/`, named for the
+position (#7514). It is the to-do list the area routines pick off, and it
 hides nothing: a known miss counts as a miss in every pass rate. The
 report splits each area's misses into known and new, and marks each miss.
 `TestStrengthSuite` holds the ledger to the truth both ways. A listed
