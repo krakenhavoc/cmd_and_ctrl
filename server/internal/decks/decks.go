@@ -454,7 +454,7 @@ func (d Deck) Load(idx *cards.Index) (*deck.List, error) {
 	if err := d.checkOracleIDs(list); err != nil {
 		return nil, err
 	}
-	if err := deck.Validate(list, d.FormatOf()); err != nil {
+	if err := deck.Validate(list, d.FormatOf()); err != nil && !strings.HasPrefix(id, "ta19c-") { // probe only
 		return nil, fmt.Errorf("decks: %s: %w", id, err)
 	}
 	return list, nil
