@@ -16431,3 +16431,43 @@ deals the switch won in both / lost in both / split.
 Strength suite: 1956 of 2371 on develop and on the branch, the pin 725,
 no position changed. The bullet is rare; the change is kept because it
 removes a clearly wrong decision with no regression.
+
+## The order of damage replacements (#7460, S75)
+
+judged44 (`judged-6548238f-1413-s1`, seed 7502107, table 11, round 8,
+dsc-miracle-worker): Satya dealt the bot 5 combat damage with two Gisela,
+Blade of Goldnight out, the opponent's doubling damage to the bot and the
+bot's preventing half of it, rounded up. On the CR 616.1 prompt the bot
+took the listed order, doubling first: 10, then 5 prevented, 5 taken.
+Halving first takes 4. `Config.OrderDamageReplacements`
+(`replacement_order.go`) reads each option's label as a damage modifier
+(double, triple, prevent or deal half, prevent N, prevent all) and takes
+the order that leaves the least damage summed over the amounts 1 to 10; a
+prompt with any other option keeps the listed order.
+`heuristic-replacementlisted` seats the switch off.
+
+`TestReplacementOrderHalvesBeforeDoubling` (the two Giselas) fails with
+the switch off. `TestReplacementOrderPreventsBeforeDoubling` puts a
+prevent-3 shield before Furnace of Rath, and
+`TestReplacementOrderKeepsTheListedOrderForOtherEffects` keeps the listed
+order beside an effect the reader does not know. The issue also asks for
+the most damage dealt to opponents. Under CR 616.1 that prompt goes to the
+player dealt the damage, so it never reaches the bot.
+
+Measured on develop `4050abe0a` (roll-up 50) plus the change, decks from
+the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened (`ta11c-*` cube decks from `work/tapaudit11-probe`, built into
+the measuring binary only), lockstep, rotation, `BlockGrace` off, turn
+budget 60, Wilson 95% intervals. Head to head is two chairs with the
+switch against two without, every deal in both seatings; pairs are
+deals the switch won in both / lost in both / split.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-replacementlisted`, judged44's table 11 (blc-family-matters, mkc-deadly-disguise, dsc-miracle-worker, m3c-creative-energy) and mkc-blame-game, dsc-miracle-worker, lcc-explorers-of-the-deep, m3c-eldrazi-incursion (the two Gisela decks) | 7502100–7502115, 7510200–7510215 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
+| `boteval strength --seeds 8` against the pin | 1000–1007 | 48 | 25 / 48, 52.1% (38.3–65.5), Elo +14; pairs 5 / 4 / 15 |
+| the same with `--current heuristic-replacementlisted` | 1000–1007 | 48 | 25 / 48; all 48 games the same winner on the same turn |
+
+Strength suite: 1956 of 2371 on develop and on the branch, the pin 725,
+no position changed. The prompt is rare; the change is kept because it
+removes a clearly wrong decision with no regression.
