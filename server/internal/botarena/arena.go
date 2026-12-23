@@ -3329,6 +3329,15 @@ const VariantTopUncastable = "topuncastable"
 // TopUncastableContestant is an arena name only.
 const TopUncastableContestant = string(tiers.Heuristic) + "-" + VariantTopUncastable
 
+// VariantStrandPick is today's heuristic casting Dire Fleet Daredevil
+// whether or not the spell it exiles can still be paid for this turn, as
+// before #7322 (Config.CastPickNeedsMana false), seated as
+// `heuristic-strandpick`.
+const VariantStrandPick = "strandpick"
+
+// StrandPickContestant is an arena name only.
+const StrandPickContestant = string(tiers.Heuristic) + "-" + VariantStrandPick
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5451,6 +5460,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPutLandShare}, nil
 	case TopUncastableContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTopUncastable}, nil
+	case StrandPickContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStrandPick}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6443,7 +6454,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLowLifePickBlind:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
@@ -9059,6 +9070,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPayUntapped:
 		h := heuristic.DefaultConfig()
 		h.IdleUntapPayments = false
+		opt.Heuristic = &h
+	case VariantStrandPick:
+		h := heuristic.DefaultConfig()
+		h.CastPickNeedsMana = false
 		opt.Heuristic = &h
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()

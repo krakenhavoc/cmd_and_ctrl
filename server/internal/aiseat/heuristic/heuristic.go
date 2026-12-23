@@ -1185,6 +1185,14 @@ type Config struct {
 	// (opponent_cards.go, #7270). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blindtheircards`.
 	CastSeesOpponentCards bool
+	// CastPickNeedsMana holds a permanent whose triggered row lets the
+	// bot cast an opponent's instant or sorcery card this turn
+	// (TargetPurpose.CastsThisTurn: Dire Fleet Daredevil) while the best
+	// such spell would be stranded: payable on a turn the bot casts the
+	// permanent with its whole mana, not with what is left now
+	// (cast_pick.go, #7322). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-strandpick`.
+	CastPickNeedsMana bool
 	// PriceGraveyardExile prices a graveyard target a row or spell
 	// declares it exiles (TargetPurpose.Exiles, #4559, mana_sink.go) by
 	// what the exile takes away, plus the +1/+1 counter ExileGrows puts on
@@ -6122,6 +6130,8 @@ func DefaultConfig() Config {
 		ReanimateLeavesWithOwner: true,
 		// #7071: an opponent's graveyard card coming to the bot's hand.
 		PriceGraveyardToHand: true,
+		// #7322: Dire Fleet Daredevil waits for the mana for its spell.
+		CastPickNeedsMana: true,
 		// #7204: a held card's fuel price reads its alternative costs.
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
@@ -6278,6 +6288,7 @@ func BaselineConfig() Config {
 	c.ReanimateLeavesWithOwner = false
 	c.PriceGraveyardToHand = false
 	c.CastSeesOpponentCards = false
+	c.CastPickNeedsMana = false
 	c.DamageByLethality = false
 	c.DamageChip = 0
 	// #2679: removal net of what its target's controller gets back.

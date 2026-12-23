@@ -1243,6 +1243,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.holdsFlashSacrifice(st, card, cp) {
 		return flashSacrificeDeclined, "cast declined: sacrificed at cleanup, held for the main phase (#3712)"
 	}
+	// #7322: Dire Fleet Daredevil held while the spell it exiles would
+	// be stranded (cast_pick.go).
+	if p.strandsCastPick(st, card, m, cp) {
+		return castPickDeclined, "cast declined: the spell it exiles could not be paid for this turn, held for a turn with the mana (#7322)"
+	}
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
