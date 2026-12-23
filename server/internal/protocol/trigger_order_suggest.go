@@ -1572,6 +1572,13 @@ var triggerOrderRules = []triggerOrderRule{
 			// them (CR 508.4).
 			return 0
 		}
+		if b.DoublesCounters && !a.MakesCounters {
+			// #7414: Kalonian Hydra's "double the number of +1/+1
+			// counters on each creature you control" doubles only the
+			// counters already there: Threefold Thunderhulk's new Gnomes
+			// have none (seed 830509, turn 11).
+			return 0
+		}
 		if b.CountsTapped && !a.MakesTapped {
 			// #7404: an untapped Spirit is not one of Throne of the
 			// God-Pharaoh's tapped creatures.

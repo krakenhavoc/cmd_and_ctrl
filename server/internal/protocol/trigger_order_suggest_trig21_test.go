@@ -58,3 +58,37 @@ func TestSuggestTriggerOrderCountOfYourCreaturesBeforeYourOwnSacrifice(t *testin
 		t.Errorf("Vile Redeemer and Stenchskipper: order %v (sorted %v), want the sacrifice first", got, sorted)
 	}
 }
+
+// #7414: Kalonian Hydra's doubling of the +1/+1 counters on each
+// creature you control before Threefold Thunderhulk's "Gnomes equal to
+// its power" (mixed table M5, seed 830509, turn 11). The Thunderhulk
+// enters with three +1/+1 counters and counts its power as it resolves
+// (CR 608.2h), so the doubling first makes six Gnomes, not three; the
+// new Gnomes have no counters for the doubling to double.
+func TestSuggestTriggerOrderDoublingBeforeAReadOfPowerOverNewTokens(t *testing.T) {
+	hydra := [2]string{"Kalonian Hydra — double the +1/+1 counters on each creature you control",
+		"Whenever this creature attacks, double the number of +1/+1 counters on each creature you control."}
+	hulk := [2]string{"Threefold Thunderhulk — Gnomes equal to its power",
+		"Whenever this creature enters or attacks, create a number of 1/1 colorless Gnome artifact creature tokens equal to its power."}
+	got, sorted := suggestFor(23, hulk, hydra)
+	if !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Fatalf("order %v (sorted %v), want the Hydra (1) first; traits %+v / %+v", got, sorted, traitsOf(hulk), traitsOf(hydra))
+	}
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{traitsOf(hydra), traitsOf(hulk)}, 23); !strings.Contains(why, "counters before what reads power") {
+		t.Errorf("why %q", why)
+	}
+	// Already in that order: kept.
+	if got, _ := suggestFor(23, hydra, hulk); !reflect.DeepEqual(got, []int{0, 1}) {
+		t.Errorf("Hydra first: order %v", got)
+	}
+	// A token maker still goes before a count of the board that is no
+	// doubling: Avenger of Zendikar's Plants before "a +1/+1 counter on
+	// each creature you control".
+	plants := [2]string{"Avenger of Zendikar — a Plant for each land you control",
+		"When this creature enters, create a 0/1 green Plant creature token for each land you control."}
+	each := [2]string{"Gourmand's Talent — put a +1/+1 counter on each creature you control",
+		"Whenever you gain life for the first time each turn, put a +1/+1 counter on each creature you control."}
+	if got, sorted := suggestFor(23, each, plants); !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("Plants and a counter on each creature: order %v (sorted %v), want the Plants first", got, sorted)
+	}
+}
