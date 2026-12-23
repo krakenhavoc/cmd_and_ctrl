@@ -97,7 +97,7 @@ func tidalFlatsIn(t *testing.T, step string, active int, extra ...protocol.CardV
 	f := protocol.CardView{InstanceID: cardID(1), Name: "Tidal Flats", Owner: seatID(0).String(), Controller: seatID(0).String(),
 		TypeLine: "Enchantment", ManaCost: "{U}", KnownByYou: true,
 		ActivatedAbilities: []protocol.ActivatedAbilityView{{Index: 0, Label: tidalFlatsRow, ManaCost: "{U}{U}",
-			Purpose: &protocol.PurposeView{Answers: &[]string{"combat_grant"}}}}}
+			Purpose: &protocol.PurposeView{Answers: &[]string{"combat_grant"}, NeedsAttackers: true}}}}
 	lands := manaLands(2, 0, 100)
 	for i := range lands {
 		lands[i].ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{U}"}}

@@ -3286,11 +3286,12 @@ type Config struct {
 	// IdleCombatRows holds, with nothing of an opponent's on the stack,
 	// a self pump of power alone or a self grant of combat or evasion
 	// keywords (landwalk included) in a postcombat main or end step of
-	// any turn, and an untargeted combat grant over attacking or blocking
-	// creatures while none is in combat (Tidal Flats), for the stack, as
-	// IdleKeywordGrants does (idle_combat_rows.go, #7573). Off (the
-	// baseline and `heuristic-without:IdleCombatRows`) they keep the flat
-	// ActivateBase there: Immolating Souleater paid 26 life after combat.
+	// any turn, and a row that declares it reads only the attacking
+	// creatures (NeedsAttackers, Tidal Flats) while none is in combat, for
+	// the stack, as IdleKeywordGrants does (idle_combat_rows.go, #7573).
+	// Off (the baseline and `heuristic-without:IdleCombatRows`) they keep
+	// the flat ActivateBase there: Immolating Souleater paid 26 life after
+	// combat.
 	IdleCombatRows bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its

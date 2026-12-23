@@ -5898,9 +5898,9 @@ for the stack too. A self pump of power alone (Immolating Souleater's
 "{R/P}: +1/+0", which paid 26 life after combat in seed 7710005) or a self
 grant of combat or evasion keywords only, landwalk included (Shore Snapper's
 islandwalk), waits in a postcombat main or end step of any turn, the
-opponents' included. An untargeted row whose text speaks of attacking or
-blocking creatures and declares nothing but a combat grant (Tidal Flats)
-waits while no creature is in combat. Toughness pumps stay `idle_pump.go`'s,
+opponents' included. A row that declares it reads only the creatures
+attacking as it resolves (`needs_attackers`, Tidal Flats) waits while no
+creature is in combat. Toughness pumps stay `idle_pump.go`'s,
 and keywords that save or work outside combat (indestructible, hexproof,
 protection, lifelink, deathtouch) keep their price.
 `heuristic-without:IdleCombatRows` turns it off; `BaselineConfig` leaves it

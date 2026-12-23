@@ -192,6 +192,12 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// NeedsAttackers is set on an activated row whose effect reads only
+	// the creatures attacking as it resolves, and does nothing while none
+	// is (#7573): Tidal Flats' "For each attacking creature without
+	// flying, its controller may pay {1}". A reader holds it outside
+	// combat; the row's Answers say what it does under an attack.
+	NeedsAttackers bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
