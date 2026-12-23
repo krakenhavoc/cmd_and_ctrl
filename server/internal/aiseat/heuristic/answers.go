@@ -555,6 +555,11 @@ func (p *Policy) valueWaits(st *state, src *protocol.CardView, row *protocol.Act
 	if row.SacrificeSelf && p.dyingAnyway(st, src) > 0 {
 		return false
 	}
+	// #7303 (doomed_tap.go): a row that taps a source the stack is
+	// about to destroy has nothing to wait for.
+	if p.doomedTapRow(st, src, row) {
+		return false
+	}
 	for _, ids := range [][]string{cp.SacrificeIDs, cp.ExilePermanentIDs} {
 		for _, id := range ids {
 			if p.dyingAnyway(st, st.bf[id]) > 0 {

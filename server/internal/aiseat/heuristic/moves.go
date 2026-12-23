@@ -579,6 +579,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		var tapV float64
 		if p.cfg.PriceTapPicks && !across && src != nil {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && tapOnlyLabel(row.Label) {
+				// #7319 (tap_stops.go): a tap of the bot's own permanent
+				// stops nothing.
+				if p.cfg.TapStopsAttackers && st.tapsOwn(cp.Targets) {
+					return emptyActivation, "activate: the tap only taps my own permanent"
+				}
 				var picks []*protocol.CardView
 				rowTargets, picks = st.splitTapPicks(rowTargets)
 				tapV = p.tapPicksValue(st, picks)
@@ -596,6 +601,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
+		// judged32: "becomes an artifact creature with power and toughness
+		// each equal to its mana value" kills only a 0 (mv_animate.go).
+		var animV float64
+		if p.cfg.PriceManaValueAnimate && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && manaValueAnimateLabel(row.Label) {
+				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets)
+			}
+		}
 		if !across && src != nil {
 			st.grantPay = grantPayOf(src, activatedRow(src, cp.AbilityIndex), cp.XValue)
 		}
@@ -607,7 +620,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
 		st.grantPay = nil
-		targetV += benefitV + tapV + pmV
+		targetV += benefitV + tapV + pmV + animV
 		if pmPriced {
 			targetsPriced = true
 		}
@@ -1046,7 +1059,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			for _, c := range taps {
 				charged += p.tapCreatureCost(st, c)
 			}
-			if extra := p.tapKeepExtra(st, taps, charged); extra > 0 {
+			if extra := p.tapKeepExtra(st, taps, charged, p.tapStopsSkip(st, src, cp)); extra > 0 {
 				v -= extra
 				reason += " (taps blockers it needs at home)"
 			}
