@@ -974,6 +974,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && (row.ReturnSelf || row.BottomSelf) {
 				v -= st.selfReturnCost(src)
 			}
+			// #3615 judged44: a row that exiles its own source from the
+			// battlefield gives it up as a sacrifice does
+			// (exile_self_cost.go).
+			if row := rowAt(src, cp.AbilityIndex); p.exileSelfCharged(st, src, row) {
+				v -= p.selfSacrificeCost(st, src)
+			}
 			// #4000: a row that exiles the permanent granting it (The
 			// Dominion Bracelet) gives that permanent up, priced as an
 			// exiled permanent is below.

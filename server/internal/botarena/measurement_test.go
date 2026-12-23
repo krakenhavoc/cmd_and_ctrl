@@ -509,6 +509,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-destroyreadscost":        {Tier: tiers.Heuristic, Variant: botarena.VariantDestroyReadsCost},
 		"heuristic-freecreaturesac":         {Tier: tiers.Heuristic, Variant: botarena.VariantFreeCreatureSac},
 		"heuristic-preventshieldharm":       {Tier: tiers.Heuristic, Variant: botarena.VariantPreventShieldHarm},
+		"heuristic-freeexileself":           {Tier: tiers.Heuristic, Variant: botarena.VariantFreeExileSelf},
 		"heuristic-counterbulletflat":       {Tier: tiers.Heuristic, Variant: botarena.VariantCounterBulletFlat},
 		"heuristic-clamptokenbody":          {Tier: tiers.Heuristic, Variant: botarena.VariantClampTokenBody},
 		"heuristic-playerbulletdamage":      {Tier: tiers.Heuristic, Variant: botarena.VariantPlayerBulletDamage},
