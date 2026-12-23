@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "5cd064b9-1277-4edc-bf2c-82eb5e62f9d7",
 		Name:         "Primal Bellow",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump),
+		Purpose:      effects.WithNeedsLandTypes(effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerPump), "Forest"),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.Old496PumpTargetPerForest,
 	})

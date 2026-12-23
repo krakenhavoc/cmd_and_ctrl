@@ -94,6 +94,10 @@ type Hub struct {
 	// package-level state.
 	upgrader websocket.Upgrader
 
+	// deflate offers permessage-deflate (deflate.go). Set by
+	// SetDeflate before the hub serves.
+	deflate bool
+
 	// allowedOrigins is a case-insensitive set of hostnames that
 	// CheckOrigin will honour in addition to same-origin. Empty by
 	// default (same-origin only). Protected by originsMu.
@@ -479,7 +483,7 @@ func (h *Hub) connectionsFull() bool {
 func (h *Hub) refuseFull(w http.ResponseWriter, r *http.Request) {
 	metrics.WSUpgradeRejected(metrics.RejectCapacity)
 	metrics.CapacityRefused(metrics.RefuseWSConnections)
-	conn, err := h.upgrader.Upgrade(w, r, nil)
+	conn, err := h.upgrade(w, r)
 	if err != nil {
 		h.log.Warn("ws upgrade failed while refusing at the connection cap", "err", err, "remote", clientip.FromRequest(r))
 		return
@@ -584,7 +588,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	conn, err := h.upgrader.Upgrade(w, r, nil)
+	conn, err := h.upgrade(w, r)
 	if err != nil {
 		metrics.WSUpgradeRejected(metrics.RejectUpgradeFailed)
 		h.log.Error("ws upgrade failed", "err", err, "remote", clientip.FromRequest(r))
@@ -593,7 +597,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 	client := &Client{
 		hub:      h,
 		conn:     conn,
-		send:     make(chan []byte, 16),
+		send:     make(chan outFrame, 16),
 		log:      h.log.With("remote", clientip.FromRequest(r), "game", gameID.String(), "player", playerID.String()),
 		gameID:   gameID,
 		playerID: playerID,
@@ -894,7 +898,7 @@ func (h *Hub) broadcastToRoom(gameID uuid.UUID, seq uint64, generation uint64, v
 	h.mu.RLock()
 	defer h.mu.RUnlock()
 	type built struct {
-		raw []byte
+		out outFrame
 		err error
 	}
 	frames := make(map[string]built, 4)
@@ -905,14 +909,16 @@ func (h *Hub) broadcastToRoom(gameID uuid.UUID, seq uint64, generation uint64, v
 		viewer := viewerIDForFilter(c.playerID, c.admin)
 		f, ok := frames[viewer]
 		if !ok {
-			f.raw, f.err = marshalSnapshotFrame(seq, generation, protocol.FilterViewFor(view, viewer))
+			var raw []byte
+			raw, f.err = marshalSnapshotFrame(seq, generation, protocol.FilterViewFor(view, viewer))
+			f.out = h.sharedFrame(raw)
 			frames[viewer] = f
 		}
 		if f.err != nil {
 			c.log.Error("marshal broadcast snapshot failed", "err", f.err)
 			continue
 		}
-		c.sendRaw(protocol.KindSnapshot, f.raw)
+		c.sendOut(protocol.KindSnapshot, f.out)
 	}
 }
 
@@ -924,11 +930,12 @@ func (h *Hub) broadcastToRoom(gameID uuid.UUID, seq uint64, generation uint64, v
 func (h *Hub) broadcastChat(gameID uuid.UUID, frame []byte) {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
+	out := h.sharedFrame(frame)
 	for c := range h.clients {
 		if c.gameID != gameID {
 			continue
 		}
-		c.sendRaw(protocol.KindChat, frame)
+		c.sendOut(protocol.KindChat, out)
 	}
 }
 
@@ -957,7 +964,7 @@ func marshalSnapshotFrame(seq uint64, generation uint64, view protocol.GameView)
 type Client struct {
 	hub  *Hub
 	conn *websocket.Conn
-	send chan []byte
+	send chan outFrame
 	log  *slog.Logger
 
 	// gameID is the room this client is bound to for the lifetime of
@@ -1080,7 +1087,7 @@ func (c *Client) readPump() {
 	})
 
 	for {
-		_, raw, err := c.conn.ReadMessage()
+		raw, err := readMessage(c.conn)
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				c.log.Warn("ws read error", "err", err)
@@ -2018,10 +2025,16 @@ func (c *Client) sendFrame(f protocol.Frame) {
 // kind is what cmdctrl_ws_frames_total counts a queued frame under,
 // and cmdctrl_ws_sent_bytes_total its length (ADR 0205).
 func (c *Client) sendRaw(kind protocol.Kind, raw []byte) {
+	c.sendOut(kind, outFrame{raw: raw})
+}
+
+// sendOut is sendRaw for a frame that may be shared with other
+// connections (Hub.sharedFrame).
+func (c *Client) sendOut(kind protocol.Kind, f outFrame) {
 	select {
-	case c.send <- raw:
+	case c.send <- f:
 		metrics.WSFrame(metrics.FrameOut, string(kind))
-		metrics.WSSentBytes(string(kind), len(raw))
+		metrics.WSSentBytes(string(kind), len(f.raw))
 	default:
 		c.log.Warn("ws send buffer full, disconnecting client")
 		_ = c.conn.Close()
@@ -2073,7 +2086,7 @@ func (c *Client) writePump() {
 				return
 			}
 			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
-			if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+			if err := msg.writeTo(c.conn); err != nil {
 				c.log.Warn("ws write error", "err", err)
 				return
 			}

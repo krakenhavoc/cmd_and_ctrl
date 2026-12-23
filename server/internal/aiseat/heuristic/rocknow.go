@@ -261,6 +261,9 @@ func (p *Policy) nextTurnBest(ctx context.Context, st *state, moves []legal.Move
 	// eligibleCasts made fresh candidates, so annotating them leaves
 	// this turn's plan alone.
 	cands := p.rankCandidates(st, pool)
+	for _, c := range cands {
+		c.refund = c.refund.afterUntapStep()
+	}
 	var want []rampWant
 	for _, w := range st.rampWants() {
 		if !gone[w.id] {
@@ -296,7 +299,7 @@ func (st *state) nextTurnMana(mm manaModel, now []*planCandidate) []manaUnit {
 			continue
 		}
 		if src, ok := manaSourceOf(c, mm); ok {
-			srcs = append(srcs, src)
+			srcs = append(srcs, mm.tagLand(c, src))
 		}
 	}
 	if st.seat != nil {

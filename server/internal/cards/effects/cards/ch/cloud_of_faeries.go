@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "adc1f3b4-cce7-42c9-a208-dbab1d1924f5",
 		Name:         "Cloud of Faeries",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{RefundsLands: 2},
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Cloud of Faeries — untap up to two lands", func(g *game.Game, item *game.StackItem) error {

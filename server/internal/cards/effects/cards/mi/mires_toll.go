@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "3e0756d8-c2bd-40f1-a281-0828c5a2da03",
 		Name:         "Mire's Toll",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{NeedsLandTypes: "Swamp"},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target := effects.TargetedPlayer(ctx)
