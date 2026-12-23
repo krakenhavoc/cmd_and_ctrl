@@ -3835,6 +3835,14 @@ type Config struct {
 	// extort spends mana the plan does not budget), so it ships off and
 	// the arena's `heuristic-triggermana` turns it on (docs/bot-testing.md).
 	PlanTriggerMana bool
+	// PlanPhyrexianLife lets the plan pay a cast's Phyrexian symbols with
+	// life when the mana that saves casts another member this turn, the
+	// life charged and never below phyrexianLifeFloor (plan_phyrexian.go,
+	// #7495): Gitaxian Probe for 2 life and the one-drop with the only
+	// Island. Off (BaselineConfig and the arena's
+	// `heuristic-phyrexianmana`) the life is paid only when mana cannot
+	// pay.
+	PlanPhyrexianLife bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -5076,6 +5084,8 @@ func DefaultConfig() Config {
 		PlanLandDropsAsRamp: true,
 		PlanFilterLands:     true,
 		PlanRestrictedMana:  true,
+		// #7495: Phyrexian life when the mana it saves casts another.
+		PlanPhyrexianLife: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -6436,6 +6446,7 @@ func BaselineConfig() Config {
 	c.PlanLandDropsAsRamp = false
 	c.PlanFilterLands = false
 	c.PlanRestrictedMana = false
+	c.PlanPhyrexianLife = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
 	c.PlanRockTwoTurns = false

@@ -284,6 +284,8 @@ func castTapsPermanents(c *protocol.CardView, branch *int) bool {
 // It is a floor on PAYING life, not a reason to prefer it: above the
 // floor the all-mana payment still wins wherever the enumerator
 // offers one, because Phyrexian life gets no payoff proxy (costValue).
+// Only the turn plan prefers it, when the mana that saves casts another
+// spell (plan_phyrexian.go, #7495).
 const phyrexianLifeFloor = 10
 
 // phyrexianLifeDeclined is what a Phyrexian life payment under

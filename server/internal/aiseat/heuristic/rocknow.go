@@ -173,6 +173,11 @@ func commanderValue(cs []*planCandidate) float64 {
 // candidateFor is the index in cands of the card move idx casts, -1
 // when the move is not a plan candidate.
 func (p *Policy) candidateFor(st *state, cands []*planCandidate, moves []legal.Move, idx int) int {
+	for k, c := range cands {
+		if idx >= 0 && c.index == idx {
+			return k
+		}
+	}
 	if idx < 0 || idx >= len(moves) || !p.planEligibleIn(st, moves[idx]) {
 		return -1
 	}
