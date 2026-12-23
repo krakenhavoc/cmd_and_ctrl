@@ -411,3 +411,29 @@ is the price of never declining for a player who could have paid.
 **Tests.** `game/auto_answer_cant_pay_test.go` (each case above that is declined or asked),
 `TestAutoAnswerRhysticStudyUnpayableIsDeclined` with the real card, and `TestRoomDeclinesAPromptThatCantBePaid` for the
 commit and the undo.
+
+## Amendment 2026-12-23 — an energy payment the player can't make is not asked (#7486) · Accepted · S75
+
+Issue [#7486](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7486).
+
+### What was wrong
+
+The #6804 amendment's point 4 still asked "a payment that isn't mana", energy included. ADR 0129 §3 already offers a
+player short of energy only **Don't pay**, so "pay {E}{E}?" with one {E} had one answer and was still asked. In 32 audit
+games (seeds 7565000–7565307), 26 of 65 energy payments were asked that way: Aurora Shifter, Satya, Overclocked
+Electromancer, Blaster Hulk and Filigree Racer.
+
+### Decision
+
+1. **An energy payment is declined like a mana one**, under the #6804 owner decision. Energy is a count the player has
+   or hasn't, and no mana ability adds it, so being short is certain (CR 118.3). The room declines it with the same
+   `cant_pay` answer: "Bob couldn't pay {E}{E} for Aurora Shifter (automatic)". A may-pay does nothing, and an unless
+   runs its consequence (Satya's sacrifice, CR 118.12a). An undo asks it by hand.
+2. **Still asked:** an energy payment the player can make, a payment that also charges life, a tap, or mana, any other
+   non-mana payment (sacrifice, discard, exile, counters), and each case point 4 lists for a bot, a controlled seat or
+   the loop notice.
+
+**Snapshot and wire.** No new field. `cant_pay`'s `label` is the energy cost (`{E}{E}`).
+
+**Tests.** `game/auto_answer_cant_pay_test.go`: `TestAnUnpayableEnergyPaymentIsDeclinedAndLogged` (none, one short and
+an unless are declined, enough is asked) and `TestAnUnpayableEnergyPaymentOfABotIsLeftToIt`.

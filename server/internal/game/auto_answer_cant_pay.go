@@ -42,13 +42,23 @@ func (g *Game) cantPayPromptLocked(c *PendingChoice) bool {
 		return false
 	}
 	f := payUnlessFrameOf(c)
-	if f == nil || f.action != nil || !f.tap.Empty() {
+	if f == nil || !f.tap.Empty() {
+		return false
+	}
+	if f.action != nil && f.action.Kind != PayActionEnergy {
 		return false
 	}
 	for _, o := range g.PendingChoices {
 		if o != nil && o.Chooser == p.ID && o.Kind != PendingChoicePayUnless && o.Kind != PendingChoiceConfirm {
 			return false
 		}
+	}
+	if f.action != nil {
+		// #7486: energy is a count the player has or hasn't. No mana
+		// ability adds it, so "pay {E}{E}?" with one {E} has one answer
+		// (CR 118.3), as ADR 0129 §3's prompt already shows by offering
+		// only the decline.
+		return c.LifeCost == 0 && !g.energyPaymentPayableLocked(p.ID, f.action)
 	}
 	return g.provablyShortOfManaLocked(p, f.cost)
 }

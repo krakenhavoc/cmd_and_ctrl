@@ -212,3 +212,76 @@ func TestAnUndoneCantPayIsAskedByHand(t *testing.T) {
 		t.Error("a prompt asked by hand was declined")
 	}
 }
+
+// #7486: "pay {E}{E}?" asked of a player with one {E} has one answer. It
+// is declined for them and logged as can't pay, its decline branch runs,
+// and a player with the energy is still asked.
+func TestAnUnpayableEnergyPaymentIsDeclinedAndLogged(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		energy  int
+		mayPay  bool
+		decline bool
+	}{
+		{"none, you may pay", 0, true, true},
+		{"one short, you may pay", 1, true, true},
+		{"none, unless you pay", 0, false, true},
+		{"enough, you may pay", 2, true, false},
+		{"enough, unless you pay", 3, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, payer := cantPayTable(t)
+			setEnergyForTest(t, g, payer, tc.energy)
+			paid, declined := 0, 0
+			id := queueEnergyPayment(t, g, EnergyPayment{
+				Chooser: payer.ID, Source: uuid.New(), N: 2, Question: "Test Shifter — pay {E}{E}?", MayPay: tc.mayPay,
+				Then: testPayUnlessHook, Carry: payUnlessHookCarry(
+					func(*Game) error { paid++; return nil },
+					func(*Game) error { declined++; return nil }),
+			})
+			got, chooser, ok := g.NextAutoAnswer()
+			if !tc.decline {
+				if ok {
+					t.Fatalf("a payment the player can make was answered for them (%v)", got)
+				}
+				return
+			}
+			if !ok || got != id || chooser != payer.ID {
+				t.Fatalf("NextAutoAnswer = %v %v %v, want the energy payment", got, chooser, ok)
+			}
+			seq, err := g.AutoAnswer(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if choiceByID(g, id) != nil {
+				t.Fatal("the payment is still open")
+			}
+			if paid != 0 {
+				t.Errorf("the pay branch ran %d times", paid)
+			}
+			if declined != 1 {
+				t.Errorf("the decline branch ran %d times, want 1", declined)
+			}
+			var ev *Event
+			for i := range g.Events {
+				if g.Events[i].Seq == seq {
+					ev = &g.Events[i]
+				}
+			}
+			if ev == nil || ev.Call != AutoAnswerCallCantPay || ev.Label != "{E}{E}" || ev.AnswerKey != "" {
+				t.Errorf("event = %+v, want cant_pay for {E}{E} with no key", ev)
+			}
+		})
+	}
+}
+
+// A bot is not answered for: it sees the decline alone, as before.
+func TestAnUnpayableEnergyPaymentOfABotIsLeftToIt(t *testing.T) {
+	g, payer := cantPayTable(t)
+	payer.IsBot = true
+	queueEnergyPayment(t, g, EnergyPayment{Chooser: payer.ID, Source: uuid.New(), N: 1, Question: "pay {E}?", MayPay: true,
+		Then: testPayUnlessHook, Carry: payUnlessHookCarry(func(*Game) error { return nil }, func(*Game) error { return nil })})
+	if _, _, ok := g.NextAutoAnswer(); ok {
+		t.Error("a bot's energy payment was answered for it")
+	}
+}

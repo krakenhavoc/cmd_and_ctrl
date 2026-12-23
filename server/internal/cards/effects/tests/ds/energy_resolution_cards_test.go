@@ -263,3 +263,42 @@ func TestGreenbeltRampager(t *testing.T) {
 		}
 	}
 }
+
+// #7486: with no energy, Lathnu Hellion's "sacrifice it unless you pay
+// {E}{E}" has one answer. The room declines it for a human seat and logs
+// it as can't pay, and the Hellion is sacrificed; with the energy the
+// player is still asked.
+func TestLathnuHellionUnpayableIsDeclinedForYou(t *testing.T) {
+	for _, energy := range []int{0, 2} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		hellion := effectstest.PushDiesCreatureForTest(g, me.ID, "Lathnu Hellion", effectstest.ErLathnuHellion, "Creature — Hellion", 4, 4)
+		effectstest.SetEnergy(t, g, me, energy)
+		effectstest.AdvanceTo(t, g, game.StepEnd)
+		effectstest.PassPriorityAroundTable(t, g)
+		if effectstest.EnergyPrompt(g, me.ID) == nil {
+			t.Fatalf("energy %d: no prompt at the end step", energy)
+		}
+		n := effectstest.AutoAnswerAll(t, g)
+		if energy > 0 {
+			if n != 0 || effectstest.EnergyPrompt(g, me.ID) == nil {
+				t.Errorf("energy %d: answered %d for a player who can pay", energy, n)
+			}
+			continue
+		}
+		if n != 1 || effectstest.EnergyPrompt(g, me.ID) != nil {
+			t.Fatalf("energy 0: answered %d, want the payment declined", n)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if effectstest.FindBattlefieldCardByID(g, hellion) != nil {
+			t.Error("energy 0: the Hellion is still on the battlefield")
+		}
+		logged := false
+		for _, ev := range g.Events {
+			logged = logged || ev.Kind == game.EventAutoAnswer && ev.Call == game.AutoAnswerCallCantPay && ev.Actor == me.ID && ev.Label == "{E}{E}"
+		}
+		if !logged {
+			t.Error("energy 0: no cant_pay {E}{E} in the log")
+		}
+	}
+}
