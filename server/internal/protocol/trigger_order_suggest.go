@@ -420,6 +420,16 @@ type TriggerTraits struct {
 	PowerFloorAny   bool
 	PowerFloorTotal bool
 	TokenPower      int
+	// TokensForEntering is a maker whose tokens go to the controller of
+	// the nontoken creature whose entering triggered it (#7394): Genesis
+	// Chamber's "that creature's controller creates a Myr", Isle of
+	// Vesuva's "its controller creates a token that's a copy". It is read
+	// as TokensForOthers until the batch shows whose creature entered:
+	// EntersSelf is a creature's own enters trigger ("when this creature
+	// enters", exploit), and every trigger in a batch is its chooser's
+	// (CR 603.3b), so with one beside it the creature was theirs.
+	TokensForEntering bool
+	EntersSelf        bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -829,6 +839,16 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	t.SacrificesChosen = sacrificesChosen(withoutReminder(text))
 	t.TokensForOthers = t.MakesTokens && othersCreature.MatchString(text)
+	t.TokensForEntering = t.TokensForOthers && tokensForEntering(item)
+	// #7394: exploit's only text is its reminder, "When this creature
+	// enters, you may sacrifice a creature" (CR 702.110a), which
+	// withoutReminder drops, and its label is "<card> — exploit".
+	if exploitTrigger(item) {
+		t.SacrificesChosen, t.EntersSelf = true, true
+	}
+	if entersSelf.MatchString(strings.ToLower(strings.TrimSpace(item.AbilityText))) {
+		t.EntersSelf = true
+	}
 	if t.MakesCreatures {
 		if m := tokenPower.FindStringSubmatch(t.Creates); m != nil {
 			t.TokenPower = atoiSafe(m[1])
@@ -955,6 +975,60 @@ func createsCreatureType(text string) bool {
 // "<source> — +1/+1 until end of turn …", "<source> — ferocious: +2/+2
 // until end of turn" (#7336): its power and toughness raises.
 var labelPump = regexp.MustCompile(`^[^—]+ — (?:[a-z ]+: )?\+(\d+|x)/\+(\d+|x) until end of turn\b`)
+
+// enteringCreatureMaker matches a maker for the controller of the
+// nontoken creature that entered (#7394), "whenever a nontoken creature
+// enters, if this artifact is untapped, that creature's controller
+// creates …"; enteringCreatureLabel is its stack label alone.
+var (
+	enteringCreatureMaker = regexp.MustCompile(`^whenever (?:a|another) nontoken creature enters\b[^.]*?\b(?:that creature's|its) controller creates\b`)
+	enteringCreatureLabel = regexp.MustCompile(`— that creature's controller creates\b`)
+	// entersSelf is a creature's own enters trigger, "When this creature
+	// enters, …" (#7394).
+	entersSelf = regexp.MustCompile(`^when this creature enters\b`)
+)
+
+func tokensForEntering(item *StackItemView) bool {
+	if strings.TrimSpace(item.AbilityText) == "" {
+		return enteringCreatureLabel.MatchString(strings.ToLower(item.Label))
+	}
+	return enteringCreatureMaker.MatchString(strings.ToLower(strings.TrimSpace(item.AbilityText)))
+}
+
+// exploitTrigger reports exploit's own trigger (CR 702.110a): its label
+// is "<card> — exploit", its printed line "Exploit (When this creature
+// enters, …)". "Whenever a creature you control exploits a creature"
+// (Skull Skaab) is another trigger.
+func exploitTrigger(item *StackItemView) bool {
+	if strings.HasSuffix(strings.ToLower(strings.TrimSpace(item.Label)), " — exploit") {
+		return true
+	}
+	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(item.AbilityText)), "exploit")
+}
+
+// ownEnteringMakers reads the batch for #7394: when it holds one maker
+// for the entering creature's controller and a creature's own enters
+// trigger, the creature that entered was the chooser's, so its tokens
+// are theirs.
+func ownEnteringMakers(traits []TriggerTraits) {
+	makers, enters := 0, false
+	for _, t := range traits {
+		if t.TokensForEntering {
+			makers++
+		}
+		if t.EntersSelf {
+			enters = true
+		}
+	}
+	if makers != 1 || !enters {
+		return
+	}
+	for i := range traits {
+		if traits[i].TokensForEntering {
+			traits[i].TokensForOthers = false
+		}
+	}
+}
 
 // othersCreature matches a creature made for, or put under the control
 // of, another player: "target opponent creates", "each player creates",
@@ -2451,6 +2525,7 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
 			traits[i].Graveyard = yard
 		}
+		ownEnteringMakers(traits)
 		order, sorted := SuggestTriggerOrder(traits, life)
 		c.TriggerOrderSuggested = make([]string, n)
 		ordered := make([]TriggerTraits, n)
