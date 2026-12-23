@@ -154,3 +154,25 @@ Two questions were not put to the owner and are settled here:
 - If W1's CPU cost is too high for ADR 0148's budget, nothing is lost: the switch stays off, and the bytes metric still answers whether bandwidth was ever the problem.
 - W2 stays possible. `protocol.go` and `docs/protocol.md` already promise that a new frame kind can be added inside v0, and nothing here uses that up.
 - Choosing W2 later rules out W4: a delta stream cannot be conflated.
+
+## Amendment, 2026-12-23: finished replays are stored compressed (#7511)
+
+What a replay holds does not change (D1). How it is stored does: once a table is over, or no longer in memory, and its replay has been still for an hour, `replays/<id>.jsonl` becomes `<id>.jsonl.zst`. The owner chose zstd with a long window, which makes `github.com/klauspost/compress` (pure Go) a direct dependency.
+
+One four-bot game, 1,589 lines, 286.6 MB, on the development container (one core, one run each):
+
+| format | size | time |
+|---|---:|---:|
+| gzip, default level | 48.7 MB | 2.55 s |
+| zstd fastest, 8 MB window | 0.94 MB | 0.25 s |
+| zstd better, 4 MB window | 0.20 MB | 0.50 s |
+| **zstd better, 8 MB window (chosen)** | **0.20 MB** | **0.66 s** |
+
+Each line nearly repeats the one before, so what matters is a window longer than a line; gzip's is 32 KB. 8 MB leaves room for boards much larger than this one.
+
+- **Why not at the moment the table ends.** An ended table can still commit (an undo, a deleted account's seat), and during a deploy the outgoing process may still write. An hourly sweep (`ws/replay_compress.go`) takes only quiet files, one at a time. It also takes the replays that existed before this change.
+- **Writing again.** A commit to a compressed replay puts the plain file back first, so lines are only ever appended to plain JSONL.
+- **Crashes.** The compressed file is on disk before the plain one is removed. If both exist, the plain one is read: it holds every line the other does.
+- **Every reader goes through `internal/replayfile`**: the download, the stats, `statsbackfill`, the bug-report pin, the ADR 0149 scrub and table deletion. The scrub rewrites a compressed replay in place.
+- **Retention is unchanged.** A replay is still kept until an admin deletes the table.
+- **Rolling back** to a release before this one hides compressed replays until it rolls forward ([environments.md](../environments.md)).

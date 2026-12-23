@@ -2889,7 +2889,8 @@ card doesn't exist.
 ### Replay log (S11)
 
 Every successful `Apply` on a Room appends one JSONL line to
-`$CMDCTRL_DATA_DIR/replays/<game-id>.jsonl`. Each line is a full
+`$CMDCTRL_DATA_DIR/replays/<game-id>.jsonl` (stored as `.jsonl.zst` once
+a finished table has been quiet for an hour, #7511). Each line is a full
 `SnapshotPayload` (the same shape broadcast over WS after an action),
 in the order the server produced them. Consumers can stream the file
 and re-derive the game timeline.

@@ -1046,6 +1046,9 @@ func main() {
 	// tick puts the holds back on the restored tables; it needs the
 	// Config for the bots and the last setup.
 	go l.RunSchedule(ctx, lobbyCfg)
+	// Finished replays are compressed in the background (#7511). After the
+	// restore, so a table that came back is known to be in play.
+	go mgr.CompressReplays(ctx)
 	// ADR 0215 §4: each scheduled table mirrored as a Discord Scheduled
 	// Event. It needs the plans (a database), the bot token and the
 	// public origin the event links to; its boot pass lists the guild's
