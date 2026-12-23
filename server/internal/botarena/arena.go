@@ -3107,6 +3107,13 @@ const VariantDestroyReadsCost = "destroyreadscost"
 // DestroyReadsCostContestant is an arena name only.
 const DestroyReadsCostContestant = string(tiers.Heuristic) + "-" + VariantDestroyReadsCost
 
+// VariantFreeCreatureSac is today's heuristic leaving a nontoken creature's own undeclared self-sacrifice row uncharged for the creature, as before #3615 judged42
+// (Config.ChargeCreatureSelfSacrifice false), seated as `heuristic-freecreaturesac`.
+const VariantFreeCreatureSac = "freecreaturesac"
+
+// FreeCreatureSacContestant is an arena name only.
+const FreeCreatureSacContestant = string(tiers.Heuristic) + "-" + VariantFreeCreatureSac
+
 // VariantCounterBulletFlat is today's heuristic pricing a modal +1/+1 counter bullet's pick of an opponent's creature as removal, as before #7347
 // (Config.CounterBulletIsGift false, #7347), seated as `heuristic-counterbulletflat`.
 const VariantCounterBulletFlat = "counterbulletflat"
@@ -5233,6 +5240,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
 	case DestroyReadsCostContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDestroyReadsCost}, nil
+	case FreeCreatureSacContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeCreatureSac}, nil
 	case CounterBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case ClampTokenBodyContestant:
@@ -6231,7 +6240,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
-	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
+	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
 	case VariantCounterBulletFlat, VariantPayUntapped:
 		return true
@@ -8721,6 +8730,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDestroyReadsCost:
 		h := heuristic.DefaultConfig()
 		h.DestroyLabelSkipsCost = false
+		opt.Heuristic = &h
+	case VariantFreeCreatureSac:
+		h := heuristic.DefaultConfig()
+		h.ChargeCreatureSelfSacrifice = false
 		opt.Heuristic = &h
 	case VariantCounterBulletFlat:
 		h := heuristic.DefaultConfig()

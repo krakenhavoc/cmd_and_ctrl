@@ -909,8 +909,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #4318: purely defensive rows pay this cost in response too;
 			// other untargeted rows without a priced purpose retain their proxy.
 			// #7079: a granted row that sacrifices a nontoken source pays
-			// for it as well (granted_sacrifice.go).
-			if row != nil && row.SacrificeSelf && (purposed || len(cp.Targets) > 0 || answerOnly || rider > 0 || p.grantedSacrificeCharged(src, row)) {
+			// for it as well (granted_sacrifice.go), and so does a
+			// nontoken creature's own (creature_self_sacrifice.go).
+			if row != nil && row.SacrificeSelf && (purposed || len(cp.Targets) > 0 || answerOnly || rider > 0 || p.grantedSacrificeCharged(src, row) || p.ownCreatureSacrificeCharged(src, row)) {
 				v -= p.selfSacrificeCost(st, src)
 			}
 			// #7421 (mode_player_pick.go): a chosen undeclared bullet
