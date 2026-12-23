@@ -568,7 +568,17 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	// Vile Redeemer's "for each nontoken creature that died under your
 	// control this turn" counts deaths too (#7337).
-	if has("died this turn") || diedThisTurn.MatchString(text) {
+	// #7402: Morbid's "if a creature died this turn" is an intervening
+	// "if" (CR 603.4), already true when the trigger triggered and never
+	// made false by a later death: Muster the Departed's populate is no
+	// count of deaths, so Mobilize's sacrifice of the Warriors does not go
+	// first (seed 770502, turn 16). An "if" in the effect ("draw a card if
+	// a creature died this turn") is read as it resolves and still counts.
+	deathText := text
+	if cond := interveningDeathCheck(item.AbilityText); cond != "" {
+		deathText = strings.Replace(deathText, cond, "", 1)
+	}
+	if strings.Contains(deathText, "died this turn") || diedThisTurn.MatchString(deathText) {
 		t.CountsDeaths = true
 	}
 	if has("copy all") && has("triggered abilities you control") {
@@ -791,6 +801,24 @@ func sacrificesChosen(text string) bool {
 }
 
 var diedThisTurn = regexp.MustCompile(`\bdied\b[^.;]*?\bthis turn\b`)
+
+// interveningDied matches an intervening "if" on a death this turn right
+// after a trigger condition (CR 603.4): "At the beginning of your end
+// step, if a creature died this turn, populate", with or without an
+// ability word ("Morbid — ") in front. Group 1 is the "if" clause.
+var interveningDied = regexp.MustCompile(`^(?:[^—.]*— )?(?:at the beginning of|whenever|when)\b[^,.]*, (if [^,.;]*\bdied\b[^,.;]*\bthis turn,)`)
+
+// interveningDeathCheck is the intervening "if … died … this turn,"
+// clause of a printed trigger, lower-cased, or "" when it has none. A
+// negative condition ("if no creatures died this turn") is not one: a
+// death resolving first can make it false.
+func interveningDeathCheck(abilityText string) string {
+	m := interveningDied.FindStringSubmatch(strings.ToLower(abilityText))
+	if m == nil || strings.Contains(m[1], " no ") || strings.Contains(m[1], "n't") || strings.Contains(m[1], " not ") {
+		return ""
+	}
+	return m[1]
+}
 
 var othersSacrifice = regexp.MustCompile(`\b(?:opponents?|players?|they|controller)\b`)
 
