@@ -218,6 +218,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-flattokens":              {Tier: tiers.Heuristic, Variant: botarena.VariantFlatTokens},
 		"heuristic-modepumpflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantModePumpFlat},
 		"heuristic-dorksattack":             {Tier: tiers.Heuristic, Variant: botarena.VariantDorksAttack},
+		"heuristic-flatattachhosts":         {Tier: tiers.Heuristic, Variant: botarena.VariantFlatAttachHosts},
+		"heuristic-noselfattacktokens":      {Tier: tiers.Heuristic, Variant: botarena.VariantNoSelfAttackTokens},
 		"heuristic-noengines7":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoEngines7},
 		"heuristic-noengines8":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoEngines8},
 		"heuristic-noengines9":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoEngines9},

@@ -1843,6 +1843,24 @@ const VariantDorksAttack = "dorksattack"
 // DorksAttackContestant is an arena name only.
 const DorksAttackContestant = string(tiers.Heuristic) + "-" + VariantDorksAttack
 
+// VariantFlatAttachHosts is today's heuristic pricing the first equip of
+// an Equipment flat on every host and a buff Aura by its host's worth
+// alone, as before #7205 (Config.PriceAttachHosts false), seated as
+// `heuristic-flatattachhosts`.
+const VariantFlatAttachHosts = "flatattachhosts"
+
+// FlatAttachHostsContestant is an arena name only.
+const FlatAttachHostsContestant = string(tiers.Heuristic) + "-" + VariantFlatAttachHosts
+
+// VariantNoSelfAttackTokens is today's heuristic leaving the tokens a
+// creature's own attack makes attacking each opponent out of the kill
+// check, as before #7205 (Config.SelfAttackTokensInKill false), seated as
+// `heuristic-noselfattacktokens`.
+const VariantNoSelfAttackTokens = "noselfattacktokens"
+
+// NoSelfAttackTokensContestant is an arena name only.
+const NoSelfAttackTokensContestant = string(tiers.Heuristic) + "-" + VariantNoSelfAttackTokens
+
 // VariantNoEngines7 is today's heuristic pricing a sorcery-speed +1/+1
 // counter row of a creature's own (outlast, #6665) and a return of the
 // lands in its graveyard (Aftermath Analyst, #6809) at the flat
@@ -4490,6 +4508,8 @@ const PinnedContestant = pinned.Name
 // `heuristic-flattokens` (#7011) is one too.
 // `heuristic-modepumpflat` (#7155) is one too.
 // `heuristic-dorksattack` (#7191) is one too.
+// `heuristic-flatattachhosts` (#7205) is one too.
+// `heuristic-noselfattacktokens` (#7205) is one too.
 // `heuristic-holdland` (#6787) is one too.
 // `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-castbeforefetch` (#6903) is one too.
@@ -5088,6 +5108,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePumpFlat}, nil
 	case DorksAttackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDorksAttack}, nil
+	case FlatAttachHostsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFlatAttachHosts}, nil
+	case NoSelfAttackTokensContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSelfAttackTokens}, nil
 	case NoEngines7Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines7}, nil
 	case NoEngines8Contestant:
@@ -6069,6 +6093,10 @@ func knownVariant(v string) bool {
 	case VariantModePumpFlat:
 		return true
 	case VariantDorksAttack:
+		return true
+	case VariantFlatAttachHosts:
+		return true
+	case VariantNoSelfAttackTokens:
 		return true
 	case VariantNoEngines7:
 		return true
@@ -7739,6 +7767,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDorksAttack:
 		h := heuristic.DefaultConfig()
 		h.AttackKeepsCastMana = false
+		opt.Heuristic = &h
+	case VariantFlatAttachHosts:
+		h := heuristic.DefaultConfig()
+		h.PriceAttachHosts = false
+		opt.Heuristic = &h
+	case VariantNoSelfAttackTokens:
+		h := heuristic.DefaultConfig()
+		h.SelfAttackTokensInKill = false
 		opt.Heuristic = &h
 	case VariantNoEngines7:
 		h := heuristic.DefaultConfig()
