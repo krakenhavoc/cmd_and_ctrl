@@ -482,6 +482,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nosweepplan":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepPlan},
 		"heuristic-rampbeforesweep":         {Tier: tiers.Heuristic, Variant: botarena.VariantRampBeforeSweep},
 		"heuristic-singletargets":           {Tier: tiers.Heuristic, Variant: botarena.VariantSingleTargets},
+		"heuristic-heldcounterblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantHeldCounterBlind},
 		"heuristic-nosweepdrains":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepDrains},
 		"heuristic-nosweepcounts":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepCounts},
 		"heuristic-noattackpumps":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoAttackPumps},

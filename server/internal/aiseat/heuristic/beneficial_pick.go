@@ -134,6 +134,11 @@ func (st *state) beneficialPickValueText(cfg Config, targets []targetRef, repeat
 				// better. Still above every opponent's.
 				tie = -cfg.OwnPermanentTarget / 8
 			}
+			if cfg.BeneficialSkipsHeldCounters && heldCounterPick(text, c) {
+				// #7536: it already has what the counter grants.
+				v += cfg.OwnPermanentTarget / 4
+				continue
+			}
 			if repeats[t.ID] >= beneficialRepeatLimit {
 				// Fed enough this turn: below every other of its own.
 				v += cfg.OwnPermanentTarget / 4

@@ -3560,6 +3560,13 @@ const VariantSingleTargets = "singletargets"
 // SingleTargetsContestant is an arena name only.
 const SingleTargetsContestant = string(tiers.Heuristic) + "-" + VariantSingleTargets
 
+// VariantHeldCounterBlind is today's heuristic giving a beneficial pick's counter to a permanent that already has what it grants, Omo's second everything counter on the same land, as before #7536
+// (Config.BeneficialSkipsHeldCounters false), seated as `heuristic-heldcounterblind`.
+const VariantHeldCounterBlind = "heldcounterblind"
+
+// HeldCounterBlindContestant is an arena name only.
+const HeldCounterBlindContestant = string(tiers.Heuristic) + "-" + VariantHeldCounterBlind
+
 // NoSweepPlanContestant is an arena name only.
 const NoSweepPlanContestant = string(tiers.Heuristic) + "-" + VariantNoSweepPlan
 
@@ -5748,6 +5755,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRampBeforeSweep}, nil
 	case SingleTargetsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSingleTargets}, nil
+	case HeldCounterBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHeldCounterBlind}, nil
 	case FreeXLifeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeXLife}, nil
 	case FreeLifeContestant:
@@ -6742,6 +6751,8 @@ func knownVariant(v string) bool {
 	case VariantRampBeforeSweep:
 		return true
 	case VariantSingleTargets:
+		return true
+	case VariantHeldCounterBlind:
 		return true
 	case VariantNoSweepDrains:
 		return true
@@ -9316,6 +9327,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSingleTargets:
 		h := heuristic.DefaultConfig()
 		h.FullestTargetSets = false
+		opt.Heuristic = &h
+	case VariantHeldCounterBlind:
+		h := heuristic.DefaultConfig()
+		h.BeneficialSkipsHeldCounters = false
 		opt.Heuristic = &h
 	case VariantNoSweepDrains:
 		h := heuristic.DefaultConfig()

@@ -2711,6 +2711,14 @@ type Config struct {
 	// a creature land's creature value breaks the tie in its favour, as
 	// before. On in DefaultConfig; off in BaselineConfig.
 	BeneficialLandsSkipCreatures bool
+	// BeneficialSkipsHeldCounters ranks the bot's own permanent that
+	// already has what a beneficial pick's counter grants (an everything
+	// counter, or the keyword of a keyword counter, ADR 0101) below its
+	// other permanents (held_counter_pick.go, #7536): Omo, Queen of
+	// Vesuva's second everything counter on the same land adds nothing.
+	// Off (the baseline and the arena's `heuristic-heldcounterblind`) the
+	// first land offered wins the tie, marked or not.
+	BeneficialSkipsHeldCounters bool
 	// StunSkipsStunned prices a trigger of the bot's own that taps or
 	// stuns its pick (Fear of Sleep Paralysis) at nothing on an opposing
 	// creature already tapped with a stun counter (stun_picks.go,
@@ -5609,6 +5617,8 @@ func DefaultConfig() Config {
 		PriceUndeclaredCounterPicks: true,
 		// #7098: a land pick goes to a land that is not also a creature.
 		BeneficialLandsSkipCreatures: true,
+		// #7536: a second everything counter goes to an unmarked land.
+		BeneficialSkipsHeldCounters: true,
 		// #7099: no second stun on a creature already stunned.
 		StunSkipsStunned: true,
 		// #7099: a copy's new target by what the copy does.
@@ -6894,6 +6904,7 @@ func BaselineConfig() Config {
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialLandsSkipCreatures = false
+	c.BeneficialSkipsHeldCounters = false
 	c.StunSkipsStunned = false
 	c.PriceCopyRetargets = false
 	c.PriceCombatDoom = false
