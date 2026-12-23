@@ -76,6 +76,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	if k == nil {
 		return nil
 	}
+	p.keepForcedAttackMana(st, k)
 	return func(cast legal.ManaKeepCast, c legal.TargetCandidate) float64 {
 		return k.price(cast.Spell.String(), cast.Mana, c.ID.String())
 	}

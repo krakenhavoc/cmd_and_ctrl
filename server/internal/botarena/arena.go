@@ -350,6 +350,15 @@ const VariantNoForcedAttacks = "noforcedattacks"
 // NoForcedAttacksContestant is an arena name only.
 const NoForcedAttacksContestant = string(tiers.Heuristic) + "-" + VariantNoForcedAttacks
 
+// VariantNoForcedHold spends the mana of a forced attack (Bident of
+// Thassa) on the bot's own turn, as before #7164
+// (Config.HoldForcedAttackMana false), seated as
+// `heuristic-noforcedhold`.
+const VariantNoForcedHold = "noforcedhold"
+
+// NoForcedHoldContestant is an arena name only.
+const NoForcedHoldContestant = string(tiers.Heuristic) + "-" + VariantNoForcedHold
+
 // VariantRiderLifeProxy pays the LifePayoff proxy on a row whose only
 // declared payoff is a rider, as before #7187 (Config.RiderRowsPayLife
 // false), seated as `heuristic-riderlifeproxy`.
@@ -4839,6 +4848,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoPopulate}, nil
 	case NoForcedAttacksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForcedAttacks}, nil
+	case NoForcedHoldContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoForcedHold}, nil
 	case RiderLifeProxyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRiderLifeProxy}, nil
 	case NoMassGoadContestant:
@@ -6118,7 +6129,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantConvertFlat:
 		return true
-	case VariantNoStackShrinks, VariantNoPopulate, VariantNoForcedAttacks, VariantRiderLifeProxy, VariantNoMassGoad:
+	case VariantNoStackShrinks, VariantNoPopulate, VariantNoForcedAttacks, VariantNoForcedHold, VariantRiderLifeProxy, VariantNoMassGoad:
 		return true
 	case VariantNoFlickers:
 		return true
@@ -7282,6 +7293,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoForcedAttacks:
 		h := heuristic.DefaultConfig()
 		h.PriceForcedAttacks = false
+		opt.Heuristic = &h
+	case VariantNoForcedHold:
+		h := heuristic.DefaultConfig()
+		h.HoldForcedAttackMana = false
 		opt.Heuristic = &h
 	case VariantRiderLifeProxy:
 		h := heuristic.DefaultConfig()

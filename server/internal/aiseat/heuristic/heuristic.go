@@ -3213,6 +3213,16 @@ type Config struct {
 	// `heuristic-noforcedattacks`, the row keeps the flat ActivateBase. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceForcedAttacks bool
+	// HoldForcedAttackMana makes such a row a hold card for HoldUpMana
+	// (forced_attack_hold.go, #7164): the bot keeps its mana open through
+	// its own turn when the first opponent's forced attack worth making
+	// before it untaps is worth more than what the mana develops. It also
+	// adds to that price what the attack does to the bot: the attackers
+	// its blockers kill, less the life the unblocked ones take. Needs
+	// PriceForcedAttacks. Off, the arena's `heuristic-noforcedhold`, the
+	// mana is spent on the bot's own turn. On in DefaultConfig; off in
+	// BaselineConfig.
+	HoldForcedAttackMana bool
 	// PriceMassGoad prices a spell that goads every opposing creature
 	// (Purpose.GoadsOpponents: Disrupt Decorum, Fast Forward, Taunt from
 	// the Rampart; #7154, mass_goad.go) by the attacks it turns away:
@@ -5638,6 +5648,8 @@ func DefaultConfig() Config {
 		WholeLandAuraBenefit: true,
 		// #7041: Bident of Thassa's forced attack.
 		PriceForcedAttacks: true,
+		// #7164: and its mana kept for an opponent's turn.
+		HoldForcedAttackMana: true,
 		// #7154 (mass_goad.go).
 		PriceMassGoad: true,
 		// #6969: no instant held into the cleanup's discard.
@@ -6828,6 +6840,7 @@ func BaselineConfig() Config {
 	c.PriceTapPicks = false
 	c.WholeLandAuraBenefit = false
 	c.PriceForcedAttacks = false
+	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
