@@ -8,7 +8,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-// cant_pay_energy_7486_test.go — #7486: Aurora Shifter's "you may pay
+// rules_cant_pay_energy_7486_test.go — #7486: Aurora Shifter's "you may pay
 // {E}{E}" asked of a player with one energy has one answer, so the room
 // declines it for them (#6804's machinery) and logs why; with two it is
 // still asked.
