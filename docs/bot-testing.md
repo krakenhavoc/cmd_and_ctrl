@@ -12574,6 +12574,27 @@ Orchid's trigger counts though its condition fails, and in
 Legion Sergeant (4.10), because a drain counts the same against a seat
 at 3 life as at 40.
 
+### What the return does besides the card (#6699, S75)
+
+`Config.DrainGainsLife`, `Config.PriceReturnLifeLoss` and
+`Config.KeepReanimationTarget` ([bot.md](bot.md#a-graveyard-card-by-what-it-does-when-it-comes-back-6699-s75)),
+with the bot decks' own graveyard returns and enters removals now
+declared. Five known misses are picked right once their frozen views carry
+the fields a live view does: `judged-665e2286-3243-s3` (which develop
+already gets right that way), `judged-f249941e-1682-s3`,
+`judged-8cd73ef5-1598-s3`, `judged-ffa4b9db-1628-s1` and
+`judged-fa1470af-983-s1`. The frozen files are unchanged, so all five stay
+in `known-misses.txt`. `return_aftermath_test.go` pins each switch and its
+nearest unchanged case.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-noreturnaftermath` (the three switches off) on two tables of reanimation decks (mono-black-aristocrats, golgari-reanimator, orzhov-aristocrats, mono-green-stompy; lcc-ahoy-mateys, lcc-blood-rites, golgari-reanimator, mono-black-aristocrats) | 7669900–7669907 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| head to head against `heuristic-noreturnedcards`, same tables | 7669950–7669957 | 32 | 17 / 32, 53.1% (36.4–69.1), Elo +22; pairs 1 / 0 / 15 split |
+
+Both are noise. Both sides of each read the new declarations, so neither
+run measures those alone.
+
 **What it costs on the wire.** The seat view without its legal moves, as
 compact JSON, over the 1,518 frozen strength positions with the fields
 added to each graveyard card:

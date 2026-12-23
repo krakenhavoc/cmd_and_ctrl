@@ -2987,6 +2987,27 @@ the bot counts its own permanents. A row that declares no destination
 keeps the old price. `BaselineConfig()` turns it off;
 `heuristic-noreturnedcards` seats today's heuristic without it.
 
+What the return does besides the card is priced too
+(`return_aftermath.go`):
+
+- `Config.DrainGainsLife`: a devotion drain (`devotion_drain`, Gray
+  Merchant) gives the bot the life its opponents lose, priced over the
+  bot's own life, on a cast and on a return. At 3 life that is worth more
+  than a 5/3. `heuristic-nodraingain` counts only the opponents' loss.
+- `Config.PriceReturnLifeLoss`: a trigger that declares
+  `loses_life_target_mana_value` (Phyrexian Delver, Queen's Bay Paladin)
+  is charged the pick's mana value in life, and a pick that would take the
+  bot below `LifeFloor` is refused. `heuristic-freereturnlife` leaves the
+  life free.
+- `Config.KeepReanimationTarget`: a creature card returned to hand is
+  charged what it was worth to a reanimation spell the bot already holds,
+  if that spell can target it and the bot can pay for it after one more
+  land. With Zombify in hand the bot takes Titania and leaves Sheoldred.
+  `heuristic-takesreanimationtarget` ignores the spell.
+
+`BaselineConfig()` turns all three off, and `heuristic-noreturnaftermath`
+seats today's heuristic without any of them.
+
 ### A creature's enters removal (#7040, S75)
 
 `Config.PriceEnterRemoval` (`enter_removal.go`). Ravenous Chupacabra's and
