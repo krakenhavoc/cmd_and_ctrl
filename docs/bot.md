@@ -1586,6 +1586,14 @@ would crack a Treasure, a Gold or a Lotus Petal to pay it; it keeps the
 normal threshold. The bot had cracked three Treasures for Tocasia's Dig
 Site's surveil 1 in the end step before its turn.
 `heuristic-leftovertreasures` turns it off; `BaselineConfig` leaves it off.
+With `LeftoverTreasureBuysMana` (#7360) a cast that makes at least the
+mana its Treasures pay every turn after (a mana rock or dork by its
+repeatable mana, a spell by the lands its purpose puts onto the
+battlefield) is leftover again: the Treasure becomes a mana every turn,
+so nothing that keeps is lost. Roll-up 38 had held Arcane Signet,
+Perception Bobblehead and Rampant Growth in hand beside a Treasure.
+`heuristic-treasurekeptfromramp` turns it off; `BaselineConfig` leaves it
+off.
 
 ### Extra and skipped turns (#3566)
 

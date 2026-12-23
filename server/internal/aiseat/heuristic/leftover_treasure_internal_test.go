@@ -42,3 +42,38 @@ func TestLeftoverManaKeepsTheTreasures(t *testing.T) {
 		t.Errorf("lands untapped: chose %q, want the Dig Site's leftover surveil", got)
 	}
 }
+
+// TestLeftoverTreasureBuysARampCast pins #3615 data34's three boards:
+// Arcane Signet, Perception Bobblehead and Rampant Growth castable in
+// the bot's own main phase only by cracking a Treasure. Each cast makes
+// a mana every turn, so it replaces the Treasure and is leftover again.
+// With the switch off the bot keeps the Treasure and passes, as roll-up
+// 38 did. TestLeftoverManaKeepsTheTreasures is the guard: the Dig Site's
+// surveil makes no mana, so it still keeps the Treasures.
+func TestLeftoverTreasureBuysARampCast(t *testing.T) {
+	for _, tc := range []struct{ id, want string }{
+		{"leftover-ramp-89b9cd28-1040-s2", "Cast Arcane Signet"},
+		{"leftover-ramp-7a4a2dea-1391-s0", "Cast Perception Bobblehead"},
+		{"leftover-ramp-8bbb50ce-757-s2", "Cast Rampant Growth"},
+	} {
+		t.Run(tc.id, func(t *testing.T) {
+			in := loadStrengthPosition(t, tc.id)
+			chose := func(cfg Config) string {
+				t.Helper()
+				d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return in.Moves[d.Index].Label
+			}
+			if got := chose(DefaultConfig()); got != tc.want {
+				t.Errorf("chose %q, want %q: the cast replaces the Treasure it cracks", got, tc.want)
+			}
+			off := DefaultConfig()
+			off.LeftoverTreasureBuysMana = false
+			if got := chose(off); got != "Pass priority" {
+				t.Errorf("switch off: chose %q, want Pass priority (the Treasure kept)", got)
+			}
+		})
+	}
+}

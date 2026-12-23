@@ -2950,6 +2950,16 @@ type Config struct {
 	// and dies (copy_pick.go, #7286). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-copyzerobody`.
 	CopyPickSeesToughness bool
+	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
+	// move crack a Treasure when the move is a cast that makes at least
+	// that much mana every turn after: a mana rock (Arcane Signet,
+	// Perception Bobblehead) or a spell that puts lands onto the
+	// battlefield (Rampant Growth). The one-shot mana becomes a
+	// repeatable source, so nothing keeps to the next turn that the cast
+	// does not replace (leftover_treasure.go, #7360). Off (the
+	// baseline and the arena's `heuristic-treasurekeptfromramp`) every
+	// move that cracks a Treasure keeps the normal threshold.
+	LeftoverTreasureBuysMana bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -5034,10 +5044,11 @@ func DefaultConfig() Config {
 		// #6764: Oblivion Sower's lands from an opponent's exile.
 		PriceForeignExilePuts: true,
 		// #6764: Currency Converter's pick by the token it makes.
-		PriceConvertPicks:      true,
-		PriceTokenCopyPicks:    true,
-		SacrificePickPayoffs:   true,
-		LeftoverKeepsTreasures: true,
+		PriceConvertPicks:        true,
+		PriceTokenCopyPicks:      true,
+		SacrificePickPayoffs:     true,
+		LeftoverKeepsTreasures:   true,
+		LeftoverTreasureBuysMana: true,
 		// #7184: and reads where the search puts the land.
 		SearchReadsDest: true,
 		// #7184: and counts next turn's land drop from the hand.
@@ -6126,6 +6137,7 @@ func BaselineConfig() Config {
 	c.LandGiveUpColors = false
 	c.SacrificePickPayoffs = false
 	c.LeftoverKeepsTreasures = false
+	c.LeftoverTreasureBuysMana = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
 	c.PaymentKeepsTarget = false
