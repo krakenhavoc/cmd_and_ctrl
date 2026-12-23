@@ -244,6 +244,9 @@ type GameView struct {
 	// every client sees what its viewer is legally allowed to).
 	// Drained by resolve_choice actions. Added in S14 sub-PR 5.
 	PendingChoices []PendingChoiceView `json:"pending_choices,omitempty"`
+	// TriggerTurns is whose triggered abilities are being announced now
+	// and whose wait for them (#7468, CR 101.4b). Only while someone waits.
+	TriggerTurns *TriggerTurnsView `json:"trigger_turns,omitempty"`
 	// PlayerControls is who is making whose decisions right now (CR
 	// 723, ADR 0166): Word of Command's controller while its forced play
 	// happens and while the spell it forced resolves. FilterViewFor
@@ -7428,6 +7431,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 			GraveyardTargetBans:   graveyardTargetBanLines(g),
 			DiscardPending:        viewOfDiscardPending(g.DiscardPending),
 			PendingChoices:        viewOfPendingChoices(g),
+			TriggerTurns:          viewOfTriggerTurns(g),
 			PlayerControls:        viewOfPlayerControls(g),
 			LoopNotice:            viewOfLoopNotice(g.LoopNotice),
 			LoopRecording:         viewOfLoopRecording(g),
@@ -14377,6 +14381,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		GraveyardTargetBans:   v.GraveyardTargetBans,
 		DiscardPending:        v.DiscardPending,
 		PendingChoices:        filterPendingChoices(v.PendingChoices, isKnower, viewerID),
+		TriggerTurns:          v.TriggerTurns,
 		LegalMoves:            legalMovesFor(v.legalBySeat, viewerID),
 		// ADR 0122 §6.1: the flag for the same list, under the same rule.
 		LegalMovesTruncated: legalTruncatedFor(v.legalTruncatedBySeat, viewerID),

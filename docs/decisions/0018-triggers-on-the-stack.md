@@ -5357,10 +5357,13 @@ Later players wait.
 
 **Rejected:** a `waiting_for` field on the prompt, stored and on the wire. Every client and bot reads a
 `pending_choices` entry of its own as an answer it owes, so each would need to learn that some aren't. The waiting
-player already sees the earlier player's prompt open, as for any other table-blocking choice.
+player is told by `trigger_turns` instead (point 5).
+
+5. **The table is told.** `trigger_turns` names whose abilities are being announced and whose wait, in turn order. The
+   dock's status line reads "choosing for Alice's triggers, then Bob's" for everyone without a prompt of their own.
 
 **Consequence.** A table with triggers for several players answers them one player at a time, which is slower than all at
-once. The waiting player isn't told that they will have something to choose until it is their turn.
+once.
 
 ### Tests
 

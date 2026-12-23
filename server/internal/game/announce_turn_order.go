@@ -50,34 +50,42 @@ func (c *PendingChoice) triggerAnnouncer() (uuid.UUID, bool) {
 	return source, true
 }
 
+// TriggerAnnouncers is the players who still have a triggered ability to
+// announce, in APNAP order from the active player. The first is asked now
+// and the rest wait. Caller must hold g.mu.
+func (g *Game) TriggerAnnouncers() []uuid.UUID {
+	open := map[uuid.UUID]bool{}
+	for _, c := range g.PendingChoices {
+		if who, ok := c.triggerAnnouncer(); ok {
+			open[who] = true
+		}
+	}
+	if len(open) == 0 {
+		return nil
+	}
+	var out []uuid.UUID
+	for _, seat := range g.apnapSeatsExceptLocked(uuid.Nil) {
+		if open[seat] {
+			out = append(out, seat)
+		}
+	}
+	return out
+}
+
 // ChoiceWaitsFor is the player c waits for before it is asked: the first
-// in APNAP order from the active player who still has a triggered ability
-// to announce, when c announces one for a player after them. uuid.Nil
-// when c is asked now, which is every prompt that announces no trigger.
-// Caller must hold g.mu.
+// of TriggerAnnouncers, when c announces an ability of a player after
+// them. uuid.Nil when c is asked now, which is every prompt that announces
+// no trigger. Caller must hold g.mu.
 func (g *Game) ChoiceWaitsFor(c *PendingChoice) uuid.UUID {
 	mine, ok := c.triggerAnnouncer()
 	if !ok {
 		return uuid.Nil
 	}
-	open := map[uuid.UUID]bool{}
-	for _, o := range g.PendingChoices {
-		if who, ok := o.triggerAnnouncer(); ok {
-			open[who] = true
-		}
-	}
-	if len(open) < 2 {
+	order := g.TriggerAnnouncers()
+	if len(order) == 0 || order[0] == mine {
 		return uuid.Nil
 	}
-	for _, seat := range g.apnapSeatsExceptLocked(uuid.Nil) {
-		if seat == mine {
-			return uuid.Nil
-		}
-		if open[seat] {
-			return seat
-		}
-	}
-	return uuid.Nil
+	return order[0]
 }
 
 // refuseWaitingChoiceLocked is ErrEarlierPlayerChoosing when c waits.
