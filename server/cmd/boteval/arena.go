@@ -147,6 +147,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	for _, v := range []string{
 		"heuristic-copyasremoval (today's heuristic pricing a pick a token copies among other players' permanents as removal)",
 		"heuristic-commanderkillcap (today's heuristic pricing a commander its combat damage kills at a removal target's cap)",
+		"heuristic-tutorwipeblind (today's heuristic pricing a tutored wipe without the seats its deaths kill through the bot's death drains, as before #6610)",
 	} {
 		fs.Lookup("seats").Usage += ", " + v
 	}

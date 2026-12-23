@@ -803,6 +803,21 @@ half of `LethalBonus` per seat. So Diabolic Tutor takes Exsanguinate over
 Utter End against empty boards. `heuristic-tutorflat` seats today's
 heuristic without it.
 
+**A tutored wipe counts the seats its deaths kill** (#6610,
+`TutorSeesWipeKills`, `tutor_wipe_kill.go`). A declared sweep named out of
+a library earns the same half of `LethalBonus` for each live opponent the
+bot's own death drains then kill. The deaths and drains are the ones
+[a cast wipe is charged for](#a-wipe-that-sets-off-the-opponents-death-drains-6712-s75)
+when the drains are an opponent's, read for the bot's side. It earns
+nothing unless the bot can pay the card's printed cost with the mana open
+now, in its own main phase, or with next turn's. A creature an opponent
+can save for free is not counted, nor is a seat whose own drains gain it
+life, nor a wipe whose deaths would kill the bot. So with Syr Konrad, the
+Grim and eight other creatures out, Demonic Tutor takes Damnation over
+Wurmcoil Engine against a seat on 7. Only the pick changes: the cast is
+priced by what the sweep removes, as before. `heuristic-tutorwipeblind`
+seats today's heuristic without it.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

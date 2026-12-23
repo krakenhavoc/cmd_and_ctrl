@@ -678,6 +678,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-tutorflat`.
 	TutorReadsBoard bool
+	// TutorSeesWipeKills (#6610, tutor_wipe_kill.go) credits a wipe named out
+	// of a library look or search with each seat its deaths kill through the
+	// bot's own death drains, once the bot can pay for it. It needs
+	// TutorReadsBoard. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-tutorwipeblind`.
+	TutorSeesWipeKills bool
 	// TutorIdleRemovalShare, TutorSpareRampShare and TutorLethalShare are
 	// TutorReadsBoard's shares: of an idle removal's price, of a spare mana
 	// source's price, and of LethalBonus per seat a tutored drain kills.
@@ -5712,7 +5718,9 @@ func DefaultConfig() Config {
 		// #7147: a pick into hand is priced as a card in hand.
 		LibraryPicksByHand: true,
 		// #7411: a tutor's pick reads the board.
-		TutorReadsBoard:       true,
+		TutorReadsBoard: true,
+		// #6610: and a wipe that kills through the bot's death drains.
+		TutorSeesWipeKills:    true,
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
 		TutorSpareRampShare:   tutorSpareRampShare,
 		TutorLethalShare:      tutorLethalShare,
@@ -6738,6 +6746,7 @@ func BaselineConfig() Config {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
+	c.TutorSeesWipeKills = false
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false

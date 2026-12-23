@@ -334,7 +334,6 @@ judged-6bf484b6-633-s1 judged (choice): Three lands are already in hand, so bin 
 judged-ff7f3bc2-1933-s3 judged (block): Facing 27 damage; chump Ur-Dragon with Skydiver saves 10 and commander damage, Daredevil can chump Jegantha too. [#6791]
 judged-1ae1fb6d-1552-s3 judged (choice): Bin Plains (Cistern drain), keep Swords to Plowshares as next draw; enough mana for Entreat already. [#7331]
 judged-e5628af8-1402-s0 judged (target): Six mana available; Siege-Gang brings four creatures, so Purphoros deals 8 to each opponent, plus blockers and a sacrifice outlet. It is the strongest Goblin to fetch. [#7317]
-judged-ea817602-1673-s2 judged (target): Damnation kills eight other creatures; Syr Konrad deals 8 to each opponent, killing heuristic0 at 7 through shroud. Plenty of mana is available. [#6610]
 judged-3654fe08-2089-s0 judged (target): Carrion Feeder costs 1 life and is a sacrifice outlet: with Dictate of Erebos and Konrad, sacrificing clears their board and pings for lethal. [#6699]
 judged-fbaba31b-1270-s1 judged (block): Unblocked, Shredder halves your life after damage. Squire's 6 power kills the 6/4 Shredder; a Lonis chump only delays it. [#7141]
 judged-8f3ddf9f-1395-s2 judged (target): Minimal four-type set that includes Demonic Covenant, the best permanent to return, and keeps delirium for Ursine and Grim Flayer. [#3615]
