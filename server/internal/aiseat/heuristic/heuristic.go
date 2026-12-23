@@ -1729,6 +1729,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nopings`.
 	PingKills bool
+	// PingsKeepTheBody holds a ping at a player paid with the +1/+1
+	// counters of the bot's own creature unless it is part of a kill
+	// (PingKills' pingFinish) or the creature is dying anyway
+	// (DoomedCounters): Walking Ballista's seven counters are not fired
+	// at a seat on 8 (ping_body.go, #7362). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-pingsspendbody`.
+	PingsKeepTheBody bool
 	// LifelinkBlocks counts, in every check that asks whether a swing
 	// kills a seat, the life that seat's untapped lifelink creatures
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
@@ -4772,6 +4779,8 @@ func DefaultConfig() Config {
 		// #7121: the swing at a taxed seat is what the mana pays for.
 		KillPaysAttackTax: true,
 		PingKills:         true,
+		// #7362: no counter pings at a player short of a kill.
+		PingsKeepTheBody: true,
 		// #6762: a locked life total and protection from everything.
 		ReadLockedLife: true,
 		// #6727: a lifelink blocker's gain counts against a kill.
@@ -6004,6 +6013,7 @@ func BaselineConfig() Config {
 	c.SearchLethal = false
 	c.KillPaysAttackTax = false
 	c.PingKills = false
+	c.PingsKeepTheBody = false
 	c.LifelinkBlocks = false
 	c.DamageAmplifiers = false
 	c.CantBlockSpells = false

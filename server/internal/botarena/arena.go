@@ -4057,6 +4057,14 @@ const VariantFilterLandsNone = "filterlandsnone"
 // FilterLandsNoneContestant is an arena name only.
 const FilterLandsNoneContestant = string(tiers.Heuristic) + "-" + VariantFilterLandsNone
 
+// VariantPingsSpendBody fires a creature's +1/+1 counters at a player
+// short of a kill, as the heuristic did before data37
+// (Config.PingsKeepTheBody false), seated as `heuristic-pingsspendbody`.
+const VariantPingsSpendBody = "pingsspendbody"
+
+// PingsSpendBodyContestant is an arena name only.
+const PingsSpendBodyContestant = string(tiers.Heuristic) + "-" + VariantPingsSpendBody
+
 // VariantPinned seats the heuristic FROZEN at pinned.Commit
 // (internal/aiseat/pinned, scripts/pin-heuristic.sh): not a Config of
 // today's code but a copy of the code itself, so a change to the
@@ -5244,6 +5252,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHasteTap}, nil
 	case FilterLandsNoneContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFilterLandsNone}, nil
+	case PingsSpendBodyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPingsSpendBody}, nil
 	}
 	t, err := tiers.Parse(s)
 	if err != nil {
@@ -5477,6 +5487,8 @@ func knownVariant(v string) bool {
 	case VariantNoHasteTap:
 		return true
 	case VariantFilterLandsNone:
+		return true
+	case VariantPingsSpendBody:
 		return true
 	case VariantNoStackDoom, VariantNoIdlePumps:
 		return true
@@ -6559,6 +6571,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFilterLandsNone:
 		h := heuristic.DefaultConfig()
 		h.KeepCountsFilterLands = false
+		opt.Heuristic = &h
+	case VariantPingsSpendBody:
+		h := heuristic.DefaultConfig()
+		h.PingsKeepTheBody = false
 		opt.Heuristic = &h
 	case VariantNoStackDoom:
 		h := heuristic.DefaultConfig()

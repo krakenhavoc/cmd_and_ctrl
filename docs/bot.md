@@ -7045,6 +7045,16 @@ Mystic Confluence's bounce mode now declares that it answers a creature
 loss it is: returning its own Sun Titan three times was the mode proxy,
 3.00, above drawing three (2.40), outside any kill line.
 
+Outside a kill, each counter was still priced on its own: the damage at
+the player against one counter's power and toughness. Close to death a
+seat's life is dear, so a 7/7 Ballista fired all seven counters at a
+seat on 8 and left it on 1, with no creature left (#7362). With
+`Config.PingsKeepTheBody` (on, `ping_body.go`), a ping at a player paid
+with the +1/+1 counters of the bot's own creature is held unless it is
+the `ping kill` above or the creature is dying anyway (#6682's
+`DoomedCounters`). A ping at a creature or a planeswalker keeps its
+price. Off is the arena's `heuristic-pingsspendbody`.
+
 `BaselineConfig()` turns the pings off; `heuristic-nopings` seats today's
 heuristic without them. The measurement is in
 [bot-testing.md](bot-testing.md#pings-toward-a-kill-6610-s75).

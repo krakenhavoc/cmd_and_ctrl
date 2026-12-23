@@ -496,6 +496,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if p.cfg.RefuseEmptyActivations && !across && zeroXGivesUpSource(src, rowAt(src, cp.AbilityIndex)) {
 			return emptyActivation, "activate: X is 0, so it only gives up its source"
 		}
+		// #7362: a counter ping at a player that kills no one, from a
+		// creature that is not dying (ping_body.go).
+		if !across && p.pingKeepsBody(st, src, cp.AbilityIndex, cp.Targets) {
+			return valueInResponse, "ping: a counter at a player that kills no one keeps the body"
+		}
 		// #7134: a row that untaps target lands is worth the mana it nets
 		// (untap_lands.go), not its picks as removal.
 		if !across {
