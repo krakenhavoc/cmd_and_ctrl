@@ -4132,6 +4132,13 @@ type Config struct {
 	// reads its own +1/+1 counter. Off (BaselineConfig and the arena's
 	// `heuristic-nocounteddrawslast`) orders the plan as before.
 	PlanCountedDrawsLast bool
+	// PlanEnterPayoffsFirst orders, in the turn plan, a permanent with a
+	// declared creature-enter payoff (Impact Tremors, Purphoros) before
+	// the creatures and creature tokens it pays on (plan_enter_payoff.go,
+	// #7589: Goblin Rabblemaster went before Impact Tremors). On in
+	// DefaultConfig; off in BaselineConfig
+	// (`heuristic-without:PlanEnterPayoffsFirst`).
+	PlanEnterPayoffsFirst bool
 	// IdleLateRocks casts a mana source with no open deficit in the
 	// turn's last main-phase window when nothing else on offer is priced
 	// above LeftoverThreshold, so its mana is not left unused (ADR 0126
@@ -5577,7 +5584,9 @@ func DefaultConfig() Config {
 		PlanNextTurnDiscount: 0.75,
 		PlanCommanderEngine:  0.50,
 		PlanCountedDrawsLast: true,
-		IdleLateRocks:        true,
+		// #7589: Impact Tremors before the Goblins it pays on.
+		PlanEnterPayoffsFirst: true,
+		IdleLateRocks:         true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
 		// #7023: a token sacrificed under Bloodroot Apothecary costs 2 poison.
@@ -7065,6 +7074,7 @@ func BaselineConfig() Config {
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
+	c.PlanEnterPayoffsFirst = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false
