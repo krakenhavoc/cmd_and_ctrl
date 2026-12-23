@@ -615,7 +615,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.CountersOnNewToken = t.MakesCounters && countersOnNewToken(text)
 	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
 		has("total power") || has("power among") || has("with power"))
-	t.CountsAttacking = t.CountsCreatures && has("each attacking creature") && !has("each creature you control") &&
+	t.CountsAttacking = t.CountsCreatures && (has("each attacking creature") || has("each other attacking creature") ||
+		has("number of attacking creatures you control")) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
@@ -1051,6 +1052,12 @@ var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of 
 // to destroy.
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
+		// #7363: Kinscaer Sentry's "where X is the number of attacking
+		// creatures you control" and Rampaging Classmate's "for each
+		// other attacking creature". Lightmine Field's "equal to the
+		// number of attacking creatures" damages them, and is not read.
+		strings.Contains(text, "number of attacking creatures you control") ||
+		strings.Contains(text, "for each other attacking creature") ||
 		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
 		// "A +1/+1 counter on each Vampire you control" (#6766).
 		strings.Contains(text, "+1/+1 counter on each")

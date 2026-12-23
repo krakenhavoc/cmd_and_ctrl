@@ -1322,3 +1322,55 @@ func TestSuggestTriggerOrderNonAttackingTokensMissAnAttackerCount(t *testing.T) 
 		t.Errorf("order %v (sorted %v): the manifest is counted by 'each creature you control', want it first", got, sorted)
 	}
 }
+
+// #7363, trigaudit11's table Y7 (seed 530706, turn 12): Kinscaer
+// Sentry's X is "the number of attacking creatures you control", counted
+// as it resolves (CR 608.2h), and Adeline's Humans enter attacking (CR
+// 508.4), so Adeline goes first. Rampaging Classmate's "for each other
+// attacking creature" counts the same way. Lightmine Field's damage
+// equal to the number of attacking creatures hurts its controller's
+// attackers, so a token maker is not moved ahead of it.
+func TestSuggestTriggerOrderAttackingTokensBeforeACountOfAttackers(t *testing.T) {
+	mariner := [2]string{"Elvish Mariner — scry 1", "Whenever Elvish Mariner attacks, scry 1."}
+	sentry := [2]string{"Kinscaer Sentry — put a creature card with mana value X or less onto the battlefield tapped and attacking",
+		"Whenever Kinscaer Sentry attacks, you may put a creature card with mana value X or less from your hand onto the battlefield tapped and attacking, where X is the number of attacking creatures you control."}
+	herald := [2]string{"Herald of War — put a +1/+1 counter on it", "Whenever Herald of War attacks, put a +1/+1 counter on it."}
+	adeline := [2]string{"Adeline — a tapped and attacking Human for each opponent",
+		"Whenever you attack, for each opponent, create a 1/1 white Human creature token that's tapped and attacking that player or a planeswalker they control."}
+	got, sorted := suggestFor(20, mariner, sentry, herald, adeline)
+	if !sorted {
+		t.Fatalf("order %v: the batch was left as it is, want Adeline before Kinscaer Sentry", got)
+	}
+	pos := map[int]int{}
+	for i, x := range got {
+		pos[x] = i
+	}
+	if pos[3] > pos[1] {
+		t.Errorf("order %v: Adeline's attacking Humans must come before Kinscaer Sentry counts the attackers", got)
+	}
+	batch := [][2]string{mariner, sentry, herald, adeline}
+	inOrder := make([]TriggerTraits, len(got))
+	for i, x := range got {
+		inOrder[i] = traitsOf(batch[x])
+	}
+	if why := TriggerOrderSuggestedWhy(inOrder, 20); !strings.Contains(why, "tokens before what counts them") {
+		t.Errorf("why %q does not name the token-count rule", why)
+	}
+
+	classmate := [2]string{"Rampaging Classmate — +1/+0 for each other attacking creature",
+		"Whenever this creature attacks, it gets +1/+0 until end of turn for each other attacking creature."}
+	if got, sorted := suggestFor(20, classmate, adeline); !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("order %v (sorted %v): Adeline's Humans are other attacking creatures, want them first", got, sorted)
+	}
+	// A Treasure is no attacking creature.
+	curse := [2]string{"Curse of Opulence — create a Gold token", "Whenever enchanted player is attacked, create a Gold token. (It's an artifact with \"Sacrifice this token: Add one mana of any color.\")"}
+	if got, sorted := suggestFor(20, sentry, curse); sorted {
+		t.Errorf("order %v: a Gold token moved ahead of a count of attacking creatures", got)
+	}
+
+	lightmine := [2]string{"Lightmine Field — damage to each attacking creature equal to the number of attacking creatures",
+		"Whenever one or more creatures attack, Lightmine Field deals damage to each of those creatures equal to the number of attacking creatures."}
+	if got, sorted := suggestFor(20, lightmine, adeline); sorted {
+		t.Errorf("order %v: Adeline was moved ahead of Lightmine Field's damage to its own attackers", got)
+	}
+}
