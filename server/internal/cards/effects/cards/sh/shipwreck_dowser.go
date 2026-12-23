@@ -21,9 +21,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "dc3073fc-dc23-426e-b867-fee5dd99fe25",
-		Name:            "Shipwreck Dowser",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "dc3073fc-dc23-426e-b867-fee5dd99fe25",
+		Name:         "Shipwreck Dowser",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		PrintedKeywords: []string{game.KeywordProwess},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Shipwreck Dowser — return target instant or sorcery card from your graveyard to your hand",

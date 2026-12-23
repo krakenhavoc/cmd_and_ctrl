@@ -26,6 +26,8 @@ func init() {
 		OracleID:     "439bf6d1-bd65-474b-a70c-7fdd446de4bb",
 		Name:         "Honest Rutstein",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature"},
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Creature spells you cast cost {1} less to cast.", effects.YourSpell(), effects.CreatureSpell()),
 		},

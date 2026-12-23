@@ -24,6 +24,8 @@ func init() {
 		OracleID:     "d4a61685-7149-4d14-bc17-85b060945687",
 		Name:         "Mausoleum Turnkey",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Mausoleum Turnkey — return a creature card of an opponent's choice from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {

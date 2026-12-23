@@ -4198,6 +4198,21 @@ damage to the player it picks (Cerebral Vortex) keeps its price.
 `heuristic-drawpickharm` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+**An enters trigger with nothing to return** (`Config.ChargeIdleReturns`,
+`idle_return.go`, #6655). Eternal Witness's "return target card from your
+graveyard to your hand" was priced as a live row with an empty graveyard,
+so the bot cast it for a 2/1 body over Three Visits. Such a card declares
+what its trigger returns (`enters_returns_to_hand`: `"card"`,
+`"creature"`, `"instant,sorcery"`). With no card of that kind in the
+bot's graveyard the trigger is removed from the stack (CR 603.3d), and
+the cast is charged the row's own value and the card the trigger would
+return on a later turn, discounted one turn. A body worth playing is
+still cast when nothing better is on offer, and a commander is never
+charged. A clause narrower than its card types (Leonin Squire's mana
+value, Barrow Witches' Knights) declares nothing and keeps its price.
+`heuristic-idlereturns` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 **A Food's life after the next swing** (`Config.FoodReadsThreat`,
 `food_treasure.go`, #7475). #6901's `FoodByLife` priced Tireless
 Provisioner's Food at the 3 life it gains at the bot's life now, so above

@@ -267,6 +267,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-clampequipped":           {Tier: tiers.Heuristic, Variant: botarena.VariantClampEquipped},
 		"heuristic-playerpickharm":          {Tier: tiers.Heuristic, Variant: botarena.VariantPlayerPickHarm},
 		"heuristic-drawpickharm":            {Tier: tiers.Heuristic, Variant: botarena.VariantDrawPickHarm},
+		"heuristic-idlereturns":             {Tier: tiers.Heuristic, Variant: botarena.VariantIdleReturns},
 		"heuristic-foodlifenow":             {Tier: tiers.Heuristic, Variant: botarena.VariantFoodLifeNow},
 		"heuristic-stealsdoomed":            {Tier: tiers.Heuristic, Variant: botarena.VariantStealsDoomed},
 		"heuristic-owncastlifefree":         {Tier: tiers.Heuristic, Variant: botarena.VariantOwnCastLifeFree},

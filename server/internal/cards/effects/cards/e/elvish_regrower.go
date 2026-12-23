@@ -24,6 +24,8 @@ func init() {
 		OracleID:     "adac526d-1a85-431a-a302-0a4b8f4a0c44",
 		Name:         "Elvish Regrower",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "permanent"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Elvish Regrower — return target permanent card from your graveyard to your hand",
 				effects.ReturnTargetGraveyardCardToHand),

@@ -1390,6 +1390,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6595: an engine is also worth what its declared rows and
 		// counter statics yield over the next turns (engine_yield.go).
 		v += p.engineYieldValue(st, card)
+		// #6655: an enters trigger with nothing in the graveyard to
+		// return (idle_return.go).
+		v -= p.idleReturnCost(st, card)
 		// #6638: an amplifier is worth the damage it adds to the bot's
 		// sources (damage_bonus.go).
 		v += p.amplifierYield(st, card)

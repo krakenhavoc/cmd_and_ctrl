@@ -196,6 +196,15 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best opposing creatures it would remove.
 	EntersRemovesCreature int
+	// EntersReturnsToHand is set on a permanent card whose "When this
+	// enters" trigger does nothing but return target cards from its
+	// controller's graveyard to their hand (#6655): the card types it can
+	// return, comma-separated and lower case ("creature",
+	// "instant,sorcery"), "permanent" for any permanent card or "card"
+	// for any card. A clause narrower than its types (a mana value, a
+	// subtype, a kicker) declares nothing. The trigger is not the cast's
+	// own effect, and is removed with no target (CR 603.3d).
+	EntersReturnsToHand string
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -2035,6 +2044,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
+		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

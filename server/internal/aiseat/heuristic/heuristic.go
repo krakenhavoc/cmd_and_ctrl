@@ -529,6 +529,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawpickharm`.
 	PricePlayerDrawPicks bool
+	// ChargeIdleReturns charges a permanent's cast for its enters trigger
+	// that returns a card from the bot's graveyard when no card there is
+	// of its kind: Eternal Witness with an empty graveyard
+	// (idle_return.go, #6655). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-idlereturns`.
+	ChargeIdleReturns bool
 	// StealLeavesWithOwner prices a steal of a permanent whose owner the
 	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -5726,6 +5732,8 @@ func DefaultConfig() Config {
 		PricePlayerPickGains: true,
 		// #7472: a "target player draws" pick is our own draw.
 		PricePlayerDrawPicks: true,
+		// #6655: an enters trigger with nothing to return.
+		ChargeIdleReturns: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
 		// #7061: its own Teval's life is part of a cast's price.
@@ -6793,6 +6801,7 @@ func BaselineConfig() Config {
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
+	c.ChargeIdleReturns = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false

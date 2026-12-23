@@ -21,6 +21,8 @@ func init() {
 		OracleID:     "1edd4f50-05ee-43e0-a288-c26666910c8b",
 		Name:         "Ardent Elementalist",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Ardent Elementalist — return target instant or sorcery card from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {

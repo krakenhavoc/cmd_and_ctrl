@@ -111,6 +111,10 @@ type PurposeView struct {
 	// enters trigger destroys or exiles, on the card and on a graveyard
 	// row that returns it (#7040, Ravenous Chupacabra 1).
 	EntersRemovesCreature int `json:"enters_removes_creature,omitempty"`
+	// EntersReturnsToHand: the card types its enters trigger returns from
+	// its controller's graveyard to their hand, comma-separated,
+	// "permanent" or "card" (#6655, Eternal Witness "card").
+	EntersReturnsToHand string `json:"enters_returns_to_hand,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -611,6 +615,8 @@ func (p *PurposeView) Priced() bool {
 	q.DamagesController = 0
 	// And an enters trigger's removal (#7040, enter_removal.go).
 	q.EntersRemovesCreature = 0
+	// And an enters trigger's return to hand (#6655, idle_return.go).
+	q.EntersReturnsToHand = ""
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -1044,6 +1050,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature,
+		EntersReturnsToHand:         p.EntersReturnsToHand,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,

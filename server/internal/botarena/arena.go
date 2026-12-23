@@ -2472,6 +2472,15 @@ const VariantDrawPickHarm = "drawpickharm"
 // DrawPickHarmContestant is an arena name only.
 const DrawPickHarmContestant = string(tiers.Heuristic) + "-" + VariantDrawPickHarm
 
+// VariantIdleReturns is today's heuristic pricing an enters trigger that
+// returns a graveyard card as live with nothing there to return, as
+// before #6655's change (Config.ChargeIdleReturns false), seated as
+// `heuristic-idlereturns`.
+const VariantIdleReturns = "idlereturns"
+
+// IdleReturnsContestant is an arena name only.
+const IdleReturnsContestant = string(tiers.Heuristic) + "-" + VariantIdleReturns
+
 // VariantFoodLifeNow is today's heuristic pricing a Food's life at the
 // bot's life now, whatever the opposing boards, as before #7475
 // (Config.FoodReadsThreat false), seated as `heuristic-foodlifenow`.
@@ -5226,6 +5235,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPlayerPickHarm}, nil
 	case DrawPickHarmContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawPickHarm}, nil
+	case IdleReturnsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleReturns}, nil
 	case FoodLifeNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeNow}, nil
 	case StealsDoomedContestant:
@@ -6352,7 +6363,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantIdleReturns:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -8750,6 +8761,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDrawPickHarm:
 		h := heuristic.DefaultConfig()
 		h.PricePlayerDrawPicks = false
+		opt.Heuristic = &h
+	case VariantIdleReturns:
+		h := heuristic.DefaultConfig()
+		h.ChargeIdleReturns = false
 		opt.Heuristic = &h
 	case VariantFoodLifeNow:
 		h := heuristic.DefaultConfig()

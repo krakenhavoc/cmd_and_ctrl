@@ -35,6 +35,8 @@ func init() {
 		OracleID:     "f4437cb3-85f7-49b5-bb41-6a948549d987",
 		Name:         "Along the Crooked Way",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Along the Crooked Way — return target creature card from your graveyard to your hand",

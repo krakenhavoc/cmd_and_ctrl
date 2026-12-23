@@ -24,9 +24,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "bbea8ade-a641-4132-b306-f39fe2f14311",
-		Name:            "Vampire Soulcaller",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "bbea8ade-a641-4132-b306-f39fe2f14311",
+		Name:         "Vampire Soulcaller",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "creature"},
 		PrintedKeywords: []string{"flying"},
 		Static:          []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{
