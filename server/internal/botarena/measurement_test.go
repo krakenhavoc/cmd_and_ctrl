@@ -301,6 +301,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-nolandfacts":             {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandFacts},
 		"heuristic-powerunlockflat":         {Tier: tiers.Heuristic, Variant: botarena.VariantPowerUnlockFlat},
 		"heuristic-landbeforebestpayoff":    {Tier: tiers.Heuristic, Variant: botarena.VariantLandBeforeBestPayoff},
+		"heuristic-attacktokensflat":        {Tier: tiers.Heuristic, Variant: botarena.VariantAttackTokensFlat},
 		"heuristic-nocommanderengine":       {Tier: tiers.Heuristic, Variant: botarena.VariantNoCommanderEngine},
 		"heuristic-nocounteddrawslast":      {Tier: tiers.Heuristic, Variant: botarena.VariantNoCountedDrawsLast},
 		"heuristic-nolandspendrocks":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandSpendRocks},

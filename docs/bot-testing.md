@@ -14737,3 +14737,15 @@ Two of judged36's dsc-jump-scare windows (seed 951908), now in the suite. Measur
 | strength suite | | 1848 positions | 1579 on the branch against develop's 1577 on the same positions less the two new windows, the pin 604, no new miss |
 
 The games cannot tell either change from noise. Both are kept because each removes a clearly wrong decision with no regression in the suite or the games.
+## Jacked Rabbit attacks for its Rabbits (#7381, S75)
+
+`Config.AttackCountedTokens` (`attack_bounce_off.go`; off = `heuristic-attacktokensflat`). Jacked Rabbit's attack row declares `{fires: self_attacks, tokens_counted: source_power}` with 1/1 tokens, and the catalog check now takes `TokensCounted` on a self_attacks row. judged36's `judged-0dae6b33-650-s0` is in the suite as `judged-20d9b08a-650-s0` (blc-peace-offering, round 4; seed 951706 is its table's game 6, so blc-peace-offering is in chair 1). The 2/3 Rabbit attacks a seat whose blockers can't kill it. Its view carries the declared row. `TestJackedRabbitAttacksForItsRabbits` fails with the switch off. Neither the attack reserve (#7284) nor the crack-back kept the Rabbit home: its trigger was unpriced. Measured on develop `fcc5eb278` (roll-up 41) plus the change, lockstep, rotation, `BlockGrace` off, turn budget 60, decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened. The window was recaptured by replaying its judged36 seed with decision logs (`boteval arena --decision-log`, then `boteval suite harvest`). The game id differs from judged36's, but the window is move for move the same.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-attacktokensflat`, judged36's table 17 (lcc-blood-rites, mkc-revenant-recon, blc-peace-offering, selesnya-tokens) | 953000–953015 | 32 | 16 / 16, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 954000–954007 | 48 | 28 / 20 → 29 / 19, 60.4% (46.3–73.0), Elo +73; 47 games the same winner on the same turn, 1 flip to today's bot |
+| the same on table 17 | 955000–955007 | 16 | 12 / 4 both; all 16 the same winner on the same turn |
+| strength suite | | 1847 positions | 1578 on the branch against develop's 1577 (the new window), the pin 605, no new miss |
+
+The games cannot tell it from noise. It is kept because it removes a clearly wrong decision with no regression in the suite or the games.

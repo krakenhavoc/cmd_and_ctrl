@@ -31,7 +31,9 @@ func init() {
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.Self(ev, source, lki, g) && source.CastX() >= 5
 			}, "Jacked Rabbit — ravenous: X was 5 or more, draw a card", effects.Do(effects.DrawCards{N: 1})),
-			effects.WheneverThisAttacks("Jacked Rabbit — create a number of 1/1 white Rabbit tokens equal to its power",
+			// #7381: declared, so the bot prices the Rabbits its attack
+			// makes, one per point of power.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Jacked Rabbit — create a number of 1/1 white Rabbit tokens equal to its power",
 				func(g *game.Game, item *game.StackItem) error {
 					n := effects.B17LastKnownPowerOffBattlefield(g, item.SourceCardID)
 					if effects.OnBattlefield(g, item.SourceCardID) {
@@ -43,7 +45,7 @@ func init() {
 						return nil
 					}
 					return effects.CreateToken{Template: effects.TokenCard("1/1 white Rabbit"), N: n}.Apply(effects.NewContext(g, item))
-				}),
+				}), game.Purpose{Fires: game.FiresSelfAttacks, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

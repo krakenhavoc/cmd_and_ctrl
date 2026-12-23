@@ -10296,6 +10296,18 @@ With `Config.AttackBounceOff` (on, `attack_bounce_off.go`):
 - Like an attack at an open seat, the best bounce-off attack above zero
   with no downside is sent when no attack clears `PassThreshold`.
 
+A row that counts its tokens off its source as it fires
+(`tokens_counted`, as Elenda's dies trigger does, #6917) is priced with
+`Config.AttackCountedTokens` (#7381, on; off in `BaselineConfig` and the
+arena's `heuristic-attacktokensflat`). Jacked Rabbit's attack trigger
+now declares `{fires: self_attacks, tokens_counted: source_power}` with
+1/1 tokens: a 2/3 Rabbit's attack makes two 1/1 Rabbits. On
+blc-peace-offering's round 4 (`judged-20d9b08a-650-s0`, judged36's seed
+951706) the Rabbit stayed home with two seats whose blockers could not
+kill it, where the pin attacked. With the tokens priced it attacks one
+of them. Neither the attack reserve (#7284) nor the crack-back kept it
+home: the trigger was unpriced.
+
 The keep-home price is unchanged (#6652). `BaselineConfig()` turns it
 off; `heuristic-nobounceoff` seats today's heuristic with it off. The
 measurement is in

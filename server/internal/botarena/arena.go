@@ -2807,6 +2807,13 @@ const VariantLandBeforeBestPayoff = "landbeforebestpayoff"
 // LandBeforeBestPayoffContestant is an arena name only.
 const LandBeforeBestPayoffContestant = string(tiers.Heuristic) + "-" + VariantLandBeforeBestPayoff
 
+// VariantAttackTokensFlat leaves out of an attack's trigger price the creature tokens a row counts off its source, as before #7381 (Config.AttackCountedTokens false, #7381), seated as
+// `heuristic-attacktokensflat`.
+const VariantAttackTokensFlat = "attacktokensflat"
+
+// AttackTokensFlatContestant is an arena name only.
+const AttackTokensFlatContestant = string(tiers.Heuristic) + "-" + VariantAttackTokensFlat
+
 // VariantNoCommanderEngine is today's heuristic pricing the commander
 // in the two-turn rock comparison like any other card, as before
 // #6655 (Config.PlanCommanderEngine 0), seated as
@@ -4983,6 +4990,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPowerUnlockFlat}, nil
 	case LandBeforeBestPayoffContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforeBestPayoff}, nil
+	case AttackTokensFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackTokensFlat}, nil
 	case NoCommanderEngineContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoCommanderEngine}, nil
 	case NoCountedDrawsLastContestant:
@@ -5788,6 +5797,8 @@ func knownVariant(v string) bool {
 	case VariantPowerUnlockFlat:
 		return true
 	case VariantLandBeforeBestPayoff:
+		return true
+	case VariantAttackTokensFlat:
 		return true
 	case VariantNoCommanderEngine, VariantNoCountedDrawsLast, VariantNoLandSpendRocks:
 		return true
@@ -7533,6 +7544,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandBeforeBestPayoff:
 		h := heuristic.DefaultConfig()
 		h.LandfallPayoffBestCast = false
+		opt.Heuristic = &h
+	case VariantAttackTokensFlat:
+		h := heuristic.DefaultConfig()
+		h.AttackCountedTokens = false
 		opt.Heuristic = &h
 	case VariantNoCommanderEngine:
 		h := heuristic.DefaultConfig()

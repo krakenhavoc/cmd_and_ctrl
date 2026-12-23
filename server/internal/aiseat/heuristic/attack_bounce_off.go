@@ -170,6 +170,11 @@ func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView) float64 {
 				continue
 			}
 			once := st.firingValue(p.cfg, pp) + st.declaredTokenBodies(p.cfg, pp)
+			// #7381: tokens counted off the source as it fires (Jacked
+			// Rabbit's, one per point of power).
+			if p.cfg.AttackCountedTokens && pp.TokensCounted != "" {
+				once += st.countedTokensValue(c, pp)
+			}
 			if pp.PerOpponent {
 				once *= float64(len(st.opps))
 			}

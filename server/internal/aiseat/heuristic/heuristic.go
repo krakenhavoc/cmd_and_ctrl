@@ -4042,6 +4042,14 @@ type Config struct {
 	// 2026-12-21). Off (the baseline and the arena's
 	// `heuristic-nobounceoff`) AttackFreeBlocks prices it at nothing.
 	AttackBounceOff bool
+	// AttackCountedTokens adds to AttackBounceOff's attack triggers the
+	// creature tokens a row counts off its source as it fires
+	// (Purpose.TokensCounted on a self_attacks row, #7381): Jacked
+	// Rabbit's 1/1 Rabbits, one per point of its power, make its attack
+	// at a seat whose blockers can't kill it worth sending. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-attacktokensflat`.
+	AttackCountedTokens bool
 	// AttackForCrown prices an attack at the opponent holding the
 	// monarch or the initiative that is expected to connect (no
 	// blocker can take it, or the attackers outnumber the blockers) by
@@ -5604,6 +5612,8 @@ func DefaultConfig() Config {
 		// #6795: a vigilant attack that bounces off a blocker, or one
 		// whose attack triggers pay, is not passed.
 		AttackBounceOff: true,
+		// #7381: the tokens an attack trigger counts off its source.
+		AttackCountedTokens: true,
 		// #7225: an attack that connects on the monarch takes the crown.
 		AttackForCrown: true,
 		CrownCards:     2,
@@ -5916,6 +5926,7 @@ func BaselineConfig() Config {
 	c.AttackWide = false
 	c.AttackOpenFree = false
 	c.AttackBounceOff = false
+	c.AttackCountedTokens = false
 	c.AttackForCrown = false
 	c.PriceSaddleAttacks = false
 	c.AttackFreeBlocks = false
