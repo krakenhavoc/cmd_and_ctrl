@@ -21,6 +21,9 @@ the decision before. The suite is unchanged, 2052 of 2502 on and off.
 
 The games can't tell the switch from noise: every pair split. It is kept
 because it removes a clearly wrong answer, Portent's order shuffled away.
-Ponder keeps few orders here because its `look_at_top` prompt was still
-unpriced (#7494): the bot left a Mountain on top of Angrath's Marauders,
-then shuffled both away. The shuffle is right for the top it was given.
+In those logged games Ponder kept few orders because its `look_at_top`
+prompt was still unpriced (#7494): the bot left a Mountain on top of
+Angrath's Marauders, then shuffled both away. The shuffle was right for the
+top it was given. With #7494 merged, the same ten seeds asked the question
+nine times: 3 of 3 Portent orders kept, and 3 of 6 Ponder orders. The games
+play out differently, so the counts are not paired.
