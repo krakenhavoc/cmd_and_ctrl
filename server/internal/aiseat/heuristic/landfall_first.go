@@ -58,7 +58,7 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 			continue
 		}
 		if keeps, known := p.payoffFirstKeepsSpend(st, land, gain > 0, c); known {
-			if !keeps {
+			if !keeps && !(p.cfg.LandfallPayoffCastAnyway && st.topCastOnOffer(moves, i)) {
 				continue
 			}
 		} else if left := total - st.manaSpentBy(moves[i]); left < st.biggestOtherCastWithin(total, c.InstanceID) {
@@ -280,4 +280,22 @@ func withAnyMana(units []manaUnit, n int) []manaUnit {
 		out = append(out, manaAnyColor)
 	}
 	return out
+}
+
+// topCastOnOffer is Config.LandfallPayoffCastAnyway (#7379, judged36,
+// judged-ee4b6db0-520-s0): moves[i] is the best-priced cast on offer, so
+// the bot casts it this turn whether the land goes first or not, and
+// casting it first spends no less: the land's mana joins the same rest.
+// payoffFirstKeepsSpend compared the payoff-first spend with the turn's
+// biggest spend by mana value alone, which Zimone, Mystery Unraveler at
+// four lost to Fight Rigging and Experimental Lab at five, cards the bot
+// was not going to cast over Zimone; the Island went first and Zimone's
+// landfall was lost.
+func (st *state) topCastOnOffer(moves []legal.Move, i int) bool {
+	for j := range moves {
+		if j != i && moves[j].Kind == legal.KindCast && st.generalVals[j] > st.generalVals[i] {
+			return false
+		}
+	}
+	return true
 }

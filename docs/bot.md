@@ -6176,6 +6176,17 @@ Benthic Druid behind Rejuvenating Springs, and the bot then cast Tatyova
 and Courser of Kruphix, which Tatyova first also pays for. A payoff the
 search cannot price (X, an additional cost) keeps the old condition.
 
+With `LandfallPayoffCastAnyway` (#7379, judged36) a payoff that is the
+best-priced cast on offer goes first even when the search finds a bigger
+turn without it: the bot casts it this turn either way, and the land's
+mana joins the same rest. The search counts mana value alone, so Zimone,
+Mystery Unraveler at four lost to Fight Rigging and Experimental Lab at
+five, cards the bot was not going to cast over Zimone, and Island went
+down first (`judged-ee4b6db0-520-s0`). Zimone's landfall row now
+declares its manifested body (`LandfallPayoff.Tokens: 1`); the frozen
+position predates that declaration and stays a known miss. Off is the
+arena's `heuristic-landfallspendonly`.
+
 **A landfall payoff is cast before a land spell** (#6765,
 `LandfallPayoffBeforeRamp`, `landfall_first.go`). The turn plan cast
 Three Visits and then Tatyova, so Three Visits' Forest drew nothing

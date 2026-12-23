@@ -2785,6 +2785,15 @@ const VariantShockPaysBlind = "shockpaysblind"
 // ShockPaysBlindContestant is an arena name only.
 const ShockPaysBlindContestant = string(tiers.Heuristic) + "-" + VariantShockPaysBlind
 
+// VariantLandfallSpendOnly keeps a landfall payoff the turn casts anyway
+// behind the land drop when the turn's biggest spend by mana value is
+// larger without it, as before #7379's
+// Config.LandfallPayoffCastAnyway, seated as `heuristic-landfallspendonly`.
+const VariantLandfallSpendOnly = "landfallspendonly"
+
+// LandfallSpendOnlyContestant is an arena name only.
+const LandfallSpendOnlyContestant = string(tiers.Heuristic) + "-" + VariantLandfallSpendOnly
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4678,6 +4687,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFuelPrintedOnly}, nil
 	case ShockPaysBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockPaysBlind}, nil
+	case LandfallSpendOnlyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandfallSpendOnly}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5600,7 +5611,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantShockPaysBlind:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantShockPaysBlind, VariantLandfallSpendOnly:
 		return true
 	case VariantNoAttackPumps, VariantNoCrackBackTrample, VariantNoNextKill, VariantRaceFocusFirst, VariantBlindGoad:
 		return true
@@ -7902,6 +7913,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantShockPaysBlind:
 		h := heuristic.DefaultConfig()
 		h.ShockPayNeedsTarget = false
+		opt.Heuristic = &h
+	case VariantLandfallSpendOnly:
+		h := heuristic.DefaultConfig()
+		h.LandfallPayoffCastAnyway = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

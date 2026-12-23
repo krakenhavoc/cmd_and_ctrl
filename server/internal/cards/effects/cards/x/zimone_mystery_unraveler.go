@@ -35,13 +35,20 @@ import (
 // asked.
 //
 // No simplification.
+//
+// The landfall row declares one body (LandfallPayoff.Tokens: the manifested
+// 2/2 is priced as a creature token would be), so the bot casts Zimone
+// before the turn's land drop when it can (#7379, judged36,
+// judged-ee4b6db0-520-s0: Island first, then Zimone, and the trigger was
+// lost).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "75bf0f27-9df1-4ab4-97a8-94bb3223bdf9",
 		Name:         "Zimone, Mystery Unraveler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall(zimoneLandfallLabel, zimoneLandfall),
+			effects.TriggerWithPurpose(effects.Landfall(zimoneLandfallLabel, zimoneLandfall),
+				game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1}}),
 		},
 	})
 }

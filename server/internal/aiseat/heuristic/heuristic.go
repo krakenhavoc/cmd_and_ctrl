@@ -4307,6 +4307,14 @@ type Config struct {
 	// (fuel.go, #7204). Off (the baseline and the arena's
 	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
 	FuelReadsAltCosts bool
+	// LandfallPayoffCastAnyway lets LandfallPayoffFirst cast a landfall
+	// payoff before the land drop when it is the best-priced cast on offer,
+	// though the turn's biggest spend by mana value would be larger without
+	// it (landfall_first.go's topCastOnOffer, #7379): Island went
+	// down before Zimone, Mystery Unraveler, and its landfall was lost. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-landfallspendonly`.
+	LandfallPayoffCastAnyway bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
 	// enters untapped?" a hand card whose spell needs a target it has none
 	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
@@ -5409,6 +5417,8 @@ func DefaultConfig() Config {
 		CastSeesOpponentCards: true,
 		// judged36: a shockland's life buys only a spell that can be cast.
 		ShockPayNeedsTarget: true,
+		// judged36: a landfall payoff the turn casts anyway goes first.
+		LandfallPayoffCastAnyway: true,
 	}
 }
 
@@ -6055,6 +6065,7 @@ func BaselineConfig() Config {
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
 	c.ShockPayNeedsTarget = false
+	c.LandfallPayoffCastAnyway = false
 	return c
 }
 
