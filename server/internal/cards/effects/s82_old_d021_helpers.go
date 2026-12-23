@@ -39,9 +39,10 @@ func OldD021PreventTwoFromColorToYou(color, colorName, sphere string) game.Repla
 			}
 			return nil
 		},
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      sphere + " — prevent 2 of that damage",
-		RowLabel:   "If a " + colorName + " source would deal damage to you, prevent 2 of that damage.",
+		Modification: game.ModifyPrevent(2),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        sphere + " — prevent 2 of that damage",
+		RowLabel:     "If a " + colorName + " source would deal damage to you, prevent 2 of that damage.",
 	}
 }
 

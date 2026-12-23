@@ -62,9 +62,10 @@ func init() {
 				AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 					return b39IsCombatDamage(ev) && src.IsAttachedTo(ev.DamageSource)
 				},
-				Replace:    B39DoubleTheDamage,
-				Controller: B39SourceController,
-				Label:      "Inquisitor's Flail: double the equipped creature's combat damage",
+				Replace:      B39DoubleTheDamage,
+				Modification: game.ModifyMultiply(2),
+				Controller:   B39SourceController,
+				Label:        "Inquisitor's Flail: double the equipped creature's combat damage",
 			},
 			{
 				Watches: []game.EventKind{game.EventDealDamage},
@@ -87,9 +88,10 @@ func init() {
 					ch, ok := DamageSourceCharacteristics(ev, g)
 					return ok && HasFold(ch.Types, "Creature")
 				},
-				Replace:    B39DoubleTheDamage,
-				Controller: B39SourceController,
-				Label:      "Inquisitor's Flail: double the combat damage dealt to the equipped creature",
+				Replace:      B39DoubleTheDamage,
+				Modification: game.ModifyMultiply(2),
+				Controller:   B39SourceController,
+				Label:        "Inquisitor's Flail: double the combat damage dealt to the equipped creature",
 			},
 		},
 		Activated: []ActivatedAbility{

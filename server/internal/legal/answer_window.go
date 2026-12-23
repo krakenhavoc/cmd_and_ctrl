@@ -230,6 +230,10 @@ type answerWindow struct {
 	// target (#7416): a second Spellskite activation at the spell the
 	// first is already moving adds nothing.
 	ownAims map[uuid.UUID]bool
+	// ownItems holds the stack ids of the seat's own spells and abilities
+	// (#7467): a counter aimed only at one of them answers nothing an
+	// opponent put on the stack.
+	ownItems map[uuid.UUID]bool
 	// combatStep is set in declare attackers, declare blockers and the
 	// first-strike damage step: where owner answer 4's blocking creature
 	// can still be saved, and more power on a fighting creature counts.
@@ -694,6 +698,47 @@ func (w *answerWindow) redirectVerdict(g *game.Game, targets []game.TargetRef, p
 	return &now
 }
 
+// ownStackOnlyVerdict is #7467: with an opponent's item on the stack, a
+// cast or activation whose every target is a spell or ability the seat
+// controls answers nothing that opponent did. Negate's only legal target
+// under an opponent's Consecrated Sphinx trigger is the seat's own
+// Divination below it; countering it is no response to the trigger, and
+// with the seat's own items alone on the stack the client already passes
+// (#4186). It is false, whatever the move declares (a counter declares
+// remove, which otherwise keeps no verdict, Q1), as #7299 made a removal
+// aimed only at the seat's own unblocked attacker false.
+//
+// A target an opponent's item targets keeps `v`: Remand or a copy of the
+// seat's spell under an opponent's Counterspell saves it. So does a slot
+// that copies or redirects its pick (#6999's copy clause, #7416's
+// redirects), and a move with any other target. #6523's own-trigger
+// clauses are laid over this one, so Stifling the seat's own trigger on
+// top keeps its match.
+func (w *answerWindow) ownStackOnlyVerdict(targets []game.TargetRef, purposes *game.TargetPurposes, v *bool) *bool {
+	if !w.oppItem || len(targets) == 0 {
+		return v
+	}
+	for _, r := range targets {
+		if r.Kind != game.TargetCard || !w.ownItems[r.ID] || w.targetedByOpp[r.ID] ||
+			slotCopies(purposes, r.Slot) || slotRedirects(purposes, r.Slot) {
+			return v
+		}
+	}
+	no := false
+	return &no
+}
+
+// slotRedirects reports whether target slot `slot` is declared to
+// redirect its pick (TargetPurpose.Redirects).
+func slotRedirects(purposes *game.TargetPurposes, slot int) bool {
+	for _, t := range purposes.List() {
+		if t.Slot == slot && t.Redirects {
+			return true
+		}
+	}
+	return false
+}
+
 // slotCopies reports whether target slot `slot` is declared to copy its
 // pick (TargetPurpose.Copies).
 func slotCopies(purposes *game.TargetPurposes, slot int) bool {
@@ -797,6 +842,10 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 	for _, e := range entries {
 		if e.controller == seat {
 			w.ownItem = true
+			if w.ownItems == nil {
+				w.ownItems = map[uuid.UUID]bool{}
+			}
+			w.ownItems[e.id] = true
 			if e.item != nil {
 				for _, r := range e.item.Targets {
 					if r.Kind == game.TargetCard {

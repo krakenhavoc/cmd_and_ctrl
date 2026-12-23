@@ -2401,6 +2401,13 @@ export interface PendingChoiceView {
   // follows ("scry before draws"), absent when none moved a trigger.
   trigger_order_suggested?: string[];
   trigger_order_suggested_why?: string;
+  // #7556: for kind "replacement_order", every replacement_options ID in
+  // the order the game suggests applying them: the best result for the
+  // chooser. The list starts from it; display only. Absent when the game
+  // can't tell. replacement_order_suggested_why says what it gets ("least
+  // damage: 4 instead of 5").
+  replacement_order_suggested?: string[];
+  replacement_order_suggested_why?: string;
   // S20 sub-PR 2: populated for kind "pick_target" — a targeted
   // trigger's controller chooses its target. The client enters the
   // board-click targeting flow with this legal set (no modal) and

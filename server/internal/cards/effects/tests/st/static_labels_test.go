@@ -65,7 +65,7 @@ func TestFamilyConstructorLabels(t *testing.T) {
 		{"FirstStrikeDuringYourTurn", effects.FirstStrikeDuringYourTurn().Label, "Has first strike during your turn."},
 		{"ThisHasDuringYourTurn", effects.ThisHasDuringYourTurn("hexproof").Label, "Has hexproof during your turn."},
 		{"GoadAttached", effects.GoadAttached().Label, "Attached creature is goaded."},
-		{"B07TripleDamageFromYourSources", effects.B07TripleDamageFromYourSources().RowLabel, "If a source you control would deal damage to a permanent or player, it deals triple that damage instead."},
+		{"B07TripleDamageFromYourSources", effects.B07TripleDamageFromYourSources("City on Fire").RowLabel, "If a source you control would deal damage to a permanent or player, it deals triple that damage instead."},
 		{"CantAttackUnlessDefendingPlayerControls", effects.CantAttackUnlessDefendingPlayerControls(effects.QuerySubtype("Island")).Label, "Can't attack unless defending player controls an Island."},
 		{"CantAttackIfDefendingPlayerControls", effects.CantAttackIfDefendingPlayerControls(game.PermanentQuery{Types: []string{"creature"}, Untapped: true}.WithPowerAtMost(2)).Label, "Can't attack if defending player controls an untapped creature with power 2 or less."},
 		{"CantAttackUnlessDefendingPlayerIsPoisoned", effects.CantAttackUnlessDefendingPlayerIsPoisoned().Label, "Can't attack unless defending player is poisoned."},
