@@ -1766,7 +1766,8 @@ var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of 
 // "For each creature card in your graveyard" counts cards, not the
 // board, and "for each creature destroyed this way" counts what the
 // trigger itself did: a token made first is only one more thing for it
-// to destroy.
+// to destroy. Nor is "flip a coin for each creature" a count (#7659):
+// Rakdos, the Showstopper destroys the ones that come up tails.
 func boardCount(text string) (counts, creaturesOnly bool) {
 	creatures := strings.Contains(text, "for each attacking creature") || strings.Contains(text, "number of creatures") ||
 		strings.Contains(text, "creatures you control get") || strings.Contains(text, "each creature you control") ||
@@ -1786,7 +1787,7 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		strings.Contains(text, "number of tapped creatures") ||
 		strings.Contains(text, "for each other attacking creature")
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
-	if !strings.Contains(text, " this way") {
+	if !strings.Contains(text, " this way") && !strings.Contains(text, "flip a coin for each creature") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}

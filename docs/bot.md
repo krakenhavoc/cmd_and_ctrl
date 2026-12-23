@@ -2814,7 +2814,9 @@ keeps its place (#7376). A check that its controller has N or less life
 (Second Chance, Convalescent Care) and a life total set to a new number
 (Form of the Dragon, Elderscale Wurm, Soulgorger Orgg's "lose all but 1
 life") go before that player's life gain, which would fail the check or be
-wasted; "N or more life" still gets the gain first (#7658).
+wasted; "N or more life" still gets the gain first (#7658). Rakdos, the
+Showstopper's "flip a coin for each creature" is no count: he destroys the
+ones that come up tails (#7659).
 The
 expert check behind these is
 in [Trigger prompts a player

@@ -110,3 +110,31 @@ func TestSuggestTriggerOrderLifeGainStillBeforeAHighLifeCheck(t *testing.T) {
 		t.Errorf("Disciple of Perdition: LowLifeCeiling %d, want 0", tr.LowLifeCeiling)
 	}
 }
+
+var (
+	audit15Rakdos = [2]string{"Rakdos, the Showstopper — flip a coin for each creature that isn't a Demon, Devil, or Imp; destroy each creature whose coin comes up tails",
+		"When Rakdos enters, flip a coin for each creature that isn't a Demon, Devil, or Imp. Destroy each creature whose coin comes up tails."}
+	audit15Sanctuary = [2]string{"Blessed Sanctuary — create a 2/2 white Unicorn",
+		"Whenever a nontoken creature you control enters, create a 2/2 white Unicorn creature token."}
+)
+
+// #7659: Rakdos flips a coin for each creature to destroy it, so nothing
+// that adds creatures is moved ahead of him.
+func TestSuggestTriggerOrderACoinFlipForEachCreatureIsNoCount(t *testing.T) {
+	if tr := traitsOf(audit15Rakdos); tr.CountsBoard || tr.CountsCreatures {
+		t.Errorf("Rakdos read as a board count: %+v", tr)
+	}
+	for _, feeder := range [][2]string{
+		audit15Sanctuary,
+		{"Curator Beastie — manifest dread",
+			"Whenever this creature or another nontoken creature you control dies, manifest dread."},
+		artisanOfKozilek,
+	} {
+		if got, _ := suggestFor(30, audit15Rakdos, feeder); !reflect.DeepEqual(got, []int{0, 1}) {
+			t.Errorf("%q moved ahead of Rakdos: order %v", feeder[0], got)
+		}
+	}
+	// A plain count still gets the token first.
+	wantFirst(t, 30, audit15Sanctuary, [2]string{"Tishana — draw a card for each creature you control",
+		"When Tishana enters, draw a card for each creature you control."}, "tokens before what counts them")
+}
