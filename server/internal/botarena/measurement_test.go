@@ -471,6 +471,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noshroudwindow":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoShroudWindow},
 		"heuristic-equipleavesfresh":        {Tier: tiers.Heuristic, Variant: botarena.VariantEquipLeavesFresh},
 		"heuristic-ninjaholdopen":           {Tier: tiers.Heuristic, Variant: botarena.VariantNinjaHoldOpen},
+		"heuristic-freeexileself":           {Tier: tiers.Heuristic, Variant: botarena.VariantFreeExileSelf},
 		"heuristic-counterbulletflat":       {Tier: tiers.Heuristic, Variant: botarena.VariantCounterBulletFlat},
 		"heuristic-clamptokenbody":          {Tier: tiers.Heuristic, Variant: botarena.VariantClampTokenBody},
 		"heuristic-tapxflat":                {Tier: tiers.Heuristic, Variant: botarena.VariantTapXFlat},

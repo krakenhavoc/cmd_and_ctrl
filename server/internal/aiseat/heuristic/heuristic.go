@@ -4596,6 +4596,14 @@ type Config struct {
 	// `heuristic-ninjaholdopen`) only an unblockable attacker holds the
 	// Ninja.
 	HoldNinjasPastBlockers bool
+	// ChargeExileSelf charges a row of the bot's own that exiles its
+	// source from the battlefield as a cost for that source, as a
+	// sacrifice of it is charged (exile_self_cost.go, #3615 judged44). Off
+	// (the baseline and the arena's `heuristic-freeexileself`) an
+	// undeclared exile-self row keeps the flat activation price with its
+	// source free, and Enhanced Surveillance was exiled to shuffle three
+	// cards back into a 72-card library.
+	ChargeExileSelf bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -5795,6 +5803,8 @@ func DefaultConfig() Config {
 		EquipKeepsFreshHaste: true,
 		// #7352: a Ninja waits for an attacker no blocker can profit from.
 		HoldNinjasPastBlockers: true,
+		// judged44: a row that exiles its own source pays for it.
+		ChargeExileSelf: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -6488,6 +6498,7 @@ func BaselineConfig() Config {
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
+	c.ChargeExileSelf = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PriceTapXHits = false

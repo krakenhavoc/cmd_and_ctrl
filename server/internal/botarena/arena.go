@@ -3024,6 +3024,13 @@ const VariantNinjaHoldOpen = "ninjaholdopen"
 // NinjaHoldOpenContestant is an arena name only.
 const NinjaHoldOpenContestant = string(tiers.Heuristic) + "-" + VariantNinjaHoldOpen
 
+// VariantFreeExileSelf is today's heuristic leaving a row that exiles its own source from the battlefield uncharged for that source, as before #3615 judged44
+// (Config.ChargeExileSelf false, #3615 judged44), seated as `heuristic-freeexileself`.
+const VariantFreeExileSelf = "freeexileself"
+
+// FreeExileSelfContestant is an arena name only.
+const FreeExileSelfContestant = string(tiers.Heuristic) + "-" + VariantFreeExileSelf
+
 // VariantCounterBulletFlat is today's heuristic pricing a modal +1/+1 counter bullet's pick of an opponent's creature as removal, as before #7347
 // (Config.CounterBulletIsGift false, #7347), seated as `heuristic-counterbulletflat`.
 const VariantCounterBulletFlat = "counterbulletflat"
@@ -5077,6 +5084,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NinjaHoldOpenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
+	case FreeExileSelfContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeExileSelf}, nil
 	case CounterBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case ClampTokenBodyContestant:
@@ -6056,6 +6065,8 @@ func knownVariant(v string) bool {
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
 	case VariantNinjaHoldOpen:
+		return true
+	case VariantFreeExileSelf:
 		return true
 	case VariantCounterBulletFlat:
 		return true
@@ -8499,6 +8510,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNinjaHoldOpen:
 		h := heuristic.DefaultConfig()
 		h.HoldNinjasPastBlockers = false
+		opt.Heuristic = &h
+	case VariantFreeExileSelf:
+		h := heuristic.DefaultConfig()
+		h.ChargeExileSelf = false
 		opt.Heuristic = &h
 	case VariantCounterBulletFlat:
 		h := heuristic.DefaultConfig()
