@@ -34,9 +34,8 @@ import (
 // with a drain or ping kill in reach is left to it as well. A move whose
 // mana the swing can spare is made as before.
 //
-// What it does not do is the owner question on #7210: weighing a taxed
-// attack that does not kill this turn (heads-up or not) against the
-// precombat spend it gives up.
+// A taxed attack that does not kill this turn is weighed against the
+// spend only at the last opponent left: taxed_swing_hold.go.
 func (p *Policy) holdTaxedKillMana(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
 	if !p.cfg.HoldTaxedKillMana || !p.cfg.KillPaysAttackTax || st.view == nil || !st.myTurn || !st.sorcerySpeed ||
 		st.step != "precombat_main" || d.Index < 0 || d.Index >= len(moves) {

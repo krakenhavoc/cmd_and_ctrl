@@ -46,7 +46,7 @@ func init() {
 			{
 				Label:   "{2}, {T}, Sacrifice this Equipment: You gain 3 life.",
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
-				Purpose: game.Purpose{Answers: game.AnswerValue}, // ADR 0142
+				Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3}, // ADR 0142
 				Effect:  effects.B36GainLife(3),
 			},
 			effects.EquipAbility("{2}"),

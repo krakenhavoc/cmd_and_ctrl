@@ -179,7 +179,7 @@ func printedFoodToken() TokenTemplate {
 				SacrificeSelf: true,
 				Mana:          "{2}",
 			},
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return GainLife{Player: item.Controller, Amount: 3}.Apply(NewContext(g, item))
 			},

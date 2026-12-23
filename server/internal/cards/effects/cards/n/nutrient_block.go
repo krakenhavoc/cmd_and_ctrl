@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"indestructible"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Sacrifice this artifact: You gain 3 life.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 			Effect:  effects.Do(effects.GainLife{Amount: 3}),
 		}},

@@ -27,7 +27,7 @@ func SamiFoodLifeAbility() ActivatedAbility {
 	return ActivatedAbility{
 		Label:   "{2}, {T}, Sacrifice this artifact: You gain 3 life",
 		Cost:    Plus(ManaCost("{2}"), TapCost(), SacrificeThis()),
-		Purpose: game.Purpose{Answers: game.AnswerValue}, // ADR 0142
+		Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3}, // ADR 0142
 		Effect:  B36GainLife(3),
 	}
 }

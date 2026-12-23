@@ -138,6 +138,9 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 		// #6595: the life the bot's death drains gain (death_drain.go).
 		de, dl := st.deathLifeGain(cfg, c)
 		events, life = events+de, life+dl
+		// #7080: the Foods it can eat (food_life.go).
+		fe, fl := st.foodLifeGain(cfg)
+		events, life = events+fe, life+fl
 		// #7080: "for the first time each turn" fires once a turn at
 		// most (class_level.go).
 		if pp.OncePerTurn && events > engineTurns {

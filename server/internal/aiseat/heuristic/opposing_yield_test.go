@@ -66,3 +66,34 @@ func TestOpposingYieldIsNotOurOwn(t *testing.T) {
 		t.Errorf("chose %q, its own Sheoldred", got)
 	}
 }
+
+// A "whenever you attack" payoff yields only when its controller has a
+// creature to attack with, not when somebody else does. Both targets are
+// one seat's: the draw at each upkeep is the better pick until that seat
+// has a creature, then the bigger draw on attacks is.
+func TestOpposingYieldCountsAttacksOnlyBesideItsControllersCreature(t *testing.T) {
+	kill := spell(cardID(1), 0, "Vindicate", "{1}{W}{B}")
+	engine := func(id, name, fires string, draws int) protocol.CardView {
+		return enchantment(id, 1, name, "{3}", func(c *protocol.CardView) {
+			c.AbilityRows = []protocol.AbilityRowView{{
+				Kind: "triggered", Label: name,
+				Purpose: &protocol.PurposeView{Fires: fires, Draws: draws},
+			}}
+		})
+	}
+	for _, tc := range []struct {
+		creatureOf int
+		want       string
+	}{{2, "Cast Vindicate at Upkeep"}, {1, "Cast Vindicate at Attack"}} {
+		bf := append(lands(3), engine(cardID(40), "Upkeep", "your_upkeep", 1), engine(cardID(41), "Attack", "you_attack", 4),
+			creature(cardID(42), tc.creatureOf, "Squire", 1, 1))
+		v := newView([]protocol.PlayerView{newSeat(0, withHand(kill)), newSeat(1), newSeat(2)},
+			withBattlefield(bf...), withTurn(9, 0, "precombat_main"))
+		in := input(0, v, passMove(0),
+			castMove(t, 0, kill.InstanceID, "Cast Vindicate at Upkeep", cardTarget(cardID(40))),
+			castMove(t, 0, kill.InstanceID, "Cast Vindicate at Attack", cardTarget(cardID(41))))
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
+			t.Errorf("creature at seat %d: chose %q, want %q", tc.creatureOf, got, tc.want)
+		}
+	}
+}

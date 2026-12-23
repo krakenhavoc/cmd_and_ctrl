@@ -94,6 +94,18 @@ func (p *Policy) developAfterKill(st *state, moves []legal.Move, d aiseat.Decisi
 // because the swing kills dead, with the best land drop on offer, or
 // with passing to combat.
 func (p *Policy) swingFirst(st *state, moves []legal.Move, d aiseat.Decision, dead *SeatEval, card *protocol.CardView) (aiseat.Decision, bool) {
+	name := dead.ID
+	for _, s := range st.view.Seats {
+		if s.ID == dead.ID {
+			name = s.Name
+		}
+	}
+	return p.landOrCombat(st, moves, d, fmt.Sprintf("the swing kills %s: %s waits for the second main phase", name, card.Name))
+}
+
+// landOrCombat replaces d with the best land drop on offer, or with
+// passing to combat, for the reason why.
+func (p *Policy) landOrCombat(st *state, moves []legal.Move, d aiseat.Decision, why string) (aiseat.Decision, bool) {
 	pass, best, bestVal := -1, -1, p.cfg.PassThreshold
 	for i := range moves {
 		switch moves[i].Kind {
@@ -107,13 +119,6 @@ func (p *Policy) swingFirst(st *state, moves []legal.Move, d aiseat.Decision, de
 			}
 		}
 	}
-	name := dead.ID
-	for _, s := range st.view.Seats {
-		if s.ID == dead.ID {
-			name = s.Name
-		}
-	}
-	why := fmt.Sprintf("the swing kills %s: %s waits for the second main phase", name, card.Name)
 	if best >= 0 {
 		return aiseat.Decision{Index: best, Reason: fmt.Sprintf("land drop (+%.2f); %s", bestVal, why)}, true
 	}

@@ -12641,8 +12641,8 @@ line's own cast, and a board with a drain or ping kill in reach, are left
 as they were. `TestTheBotKeepsTheManaATaxedKillNeeds` (a {4} activation
 before a Propaganda kill: held with eight Forests, made with twelve) and
 `TestATaxedKillHoldsACastDevelopAfterKillLetsThrough` fail with it off.
-A taxed attack that does not kill this turn is not weighed against the
-spend; that is the owner question on #7210.
+A taxed attack that does not kill this turn is weighed only at the last
+opponent ("Heads-up, a taxed attack is weighed against the spend", below).
 
 Measured on develop `38a03a4e0` plus the change, decks from the
 `work/s82-cards` dump with its 35 `reversible_card` printings flattened,
@@ -16033,3 +16033,125 @@ because it removes a clearly wrong pick, a fight that loses the bot's
 creature and kills nothing priced as removal, with no regression in games
 or the suite. A whole-spell fight (Prey Upon) is not read: its two clauses
 look like those of a bite that does not declare `bites`.
+### A counter saves an engine's yield (#7204)
+
+`Config.CounterReadsYield` (`counter_threat.go`, `yieldFor` in
+`opposing_yield.go`; see [bot.md](bot.md) and
+[ADR 0243](decisions/0243-what-an-opponents-draw-pays.md)) adds what a
+permanent's declared firing rows will yield to what countering a spell at it
+is worth, and Consecrated Sphinx declares `{fires: opponent_draw, draws: 2}`.
+Off, as the arena's `heuristic-counterbodyonly`, the just-cast Sphinx is a
+4/6 flier and Doom Blade takes it with a free Force of Negation in hand
+(170015 A, turn 5). `TestForceOfNegationSavesConsecratedSphinx` rebuilds that
+window and pins it with the switch on and off, and for the same body without
+the row. The strength suite keeps its known misses, no more and no fewer.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-counterbodyonly`, two tables with esper-control's Sphinx: esper-control, simic-ramp, mono-black-aristocrats, izzet-spellslinger; esper-control, gruul-counters, boros-voltron, mono-black-aristocrats; both seatings, rotated | 1500000–1500005 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+
+The declaration is on both sides of that run. The games cannot tell the
+switch from noise: no deal reached a different winner. It is kept because it
+fixes a clearly wrong pass with no regression in games or the suite.
+
+These games, #7080's below and the 16 against the pin ran before a slip in
+the same change was fixed: `yieldFor` counted a "whenever you attack" payoff
+for a seat with no creature when any seat had one. Both sides of each head to
+head had it. `TestOpposingYieldCountsAttacksOnlyBesideItsControllersCreature`
+pins the fix; the games were not replayed.
+
+### Foods feed a life-gain payoff (#7080)
+
+`Config.FoodFeedsLifePayoffs` (`food_life.go`; see [bot.md](bot.md)) counts
+the bot's Foods as life-gain events and prices eating one by what the event
+pays. Off, as the arena's `heuristic-foodlifeblind`, Gourmand's Talent's
+level 2 with two Foods and no other life gain is the flat 0.50.
+`TestGourmandsLevelTwoCountsFoods` pins the level's price and
+`TestEatingAFoodIsPricedByItsPayoff` the Food's: unchanged with nothing to
+feed, dearer when it makes a Raccoon, and kept once this turn's Raccoon is
+made or before level 2 is gained. The strength suite does not change.
+
+Ten logged games of one policy in all four chairs (blc-peace-offering,
+blc-animated-army, blc-squirreled-away, blc-family-matters, seeds
+1520000–1520009), before and after:
+
+| | switch off | switch on |
+|---|---:|---:|
+| windows offering Gourmand's Talent's level 2 | 52 | 48 |
+| of those, with a Food-shaped token on the bot's board | 10 | 7 |
+| level 2 taken | 1, at 0.50 | 2, at 8.70 and 4.35 |
+| Foods eaten for a Raccoon | 0 | 2 |
+| Foods eaten at the flat 0.50 | 7 | 7 |
+
+The tokens eaten for a Raccoon were Landers the Talent had made Foods. One of
+the ten games had another winner. The Foods eaten at the flat price were
+eaten by both policies, with no life-gain payoff on the board; in two of
+those games it also held Savvy Hunter, whose "Sacrifice two Foods: Draw a card" would
+rather have kept them.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-foodlifeblind`: the table above; blc-peace-offering, blc-squirreled-away, mono-red-aggro, esper-control; both seatings, rotated | 1510000–1510005 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| the same, the first table alone | 1540000–1540011 | 24 | 13 / 11, 54.2% (35.1–72.1), Elo +29; pairs 1 / 0 / 11 split |
+| against the pin, with #7204's switch too: esper-control, simic-ramp, mono-black-aristocrats, izzet-spellslinger; the first table | 1530000–1530003 | 16 | 9 / 7, 56.2% (33.2–76.9), Elo +44; pairs 2 / 1 / 5 split |
+| the same deals on develop `377680745` | 1530000–1530003 | 16 | 9 / 7, Elo +44: the same winner in all 16 |
+## Heads-up, a taxed attack is weighed against the spend (#7210, S75)
+
+**`Config.HoldTaxedSwingMana`** (`taxed_swing_hold.go`;
+`heuristic-spendsbeforeswing` turns it off) is the owner's decision of
+2026-12-23 on #7210: the bot holds its precombat spend for a taxed attack
+that does not kill only when the taxed seat is the last opponent. It
+compares spending first with attacking first and casting from what is left
+(see [bot.md](bot.md)). `TestHeadsUpATaxedAttackKeepsItsMana` fails with
+the switch off. The other tests in `taxed_swing_hold_test.go` pin what is
+not held: a spend that fits beside the tax or is worth more than the
+attack, any spend with two opponents left, a big hasty creature, an
+anthem, removal of the tax, and a body that untaps its lands.
+
+In 24 logged two-seat games against group-hug (seeds 730100–730405) it
+held a spend in 5 turns. In each, the attackers the dry run counted were
+the ones declared, and in 4 the bot cast from the leftover mana in its
+second main phase.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| two-seat head to head against `heuristic-spendsbeforeswing`: group-hug against each of otc-most-wanted, mono-green-stompy, simic-ramp and gruul-counters, both seatings | 731000–731015 | 128 | 67 / 61, 52.3% (43.7–60.8), Elo +16; pairs 5 / 2 / 57 split |
+| four-seat head to head, two tables: group-hug, simic-ramp, otc-most-wanted, mono-blue-artifacts; blc-peace-offering, dimir-ninjas, mono-red-aggro, gruul-counters | 732000–732005 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| strength suite, switch on and off | | 2,305 positions | 1908 on both; no position's move changes |
+
+The games do not show a gain beyond noise. `judged-4fbb9698-2310-s2`
+stays a known miss: it has one opponent left, but Sphere of Safety asks
+{3} a creature and the bot has two mana, so there is no attack to hold
+for.
+
+## A searched land's second landfall (#7224, S75)
+
+`Config.SearchLaterLandfall` (`search_landfall.go`; off is the arena's
+`heuristic-searchlandfallblind`; see [bot.md](bot.md)) counts, for a
+searched land, the landfall it brings after its own: a fetch land's when it
+is cracked, and a bounce land's when the land it returns is the turn's land
+drop. A search's options carry no ability rows, so the fetch half needed
+`fetches_lands` and `fetch_life` on the card's purpose. They were added to
+the fetch options of the six frozen positions that hold one, as a live view
+of the same window now sends them; nothing else in those views changed.
+
+`judged-9d6ee84c-1321-s2`, `judged-8013af6d-1224-s2` and #6764's
+`judged-a50cd815-1692-s1` pass and leave `known-misses.txt`; no other
+position changes. Counting the fetch alone lost `judged-f5a4e379-1944-s0`
+(Fabled Passage over Simic Growth Chamber, whose landfall is this turn),
+which is why the bounce land is counted too.
+`TestASearchCountsAFetchsLaterLandfall` fails with the switch off, and
+`TestASearchCountsTheBouncedLandsLandfall` without the bounce half.
+
+Two tables: simic-ramp, selesnya-tokens, mkc-deadly-disguise,
+lcc-ahoy-mateys; and simic-ramp, jund-landfall, gruul-counters,
+mono-blue-artifacts. Both seatings, rotated.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-searchlandfallblind` | 1600000–1600005 | 24 | 12 / 12, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| against the pin | 1601000–1601003 | 16 | 12 / 4, 75.0% (50.5–89.8), Elo +191; pairs 4 / 0 / 4 split |
+| the same deals with the switch off | 1601000–1601003 | 16 | 12 / 4, Elo +191; pairs 4 / 0 / 4 split |
+
+The games cannot tell the switch from noise. It is kept because it fixes
+three judged wrong picks with no regression in games or the suite.

@@ -118,7 +118,7 @@ func printedGingerbruteToken() TokenTemplate {
 			{
 				Label:   "{2}, {T}, Sacrifice this token: You gain 3 life.",
 				Cost:    game.AbilityCost{Mana: "{2}", Tap: true, SacrificeSelf: true},
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return GainLife{Player: item.Controller, Amount: 3}.Apply(NewContext(g, item))
 				},

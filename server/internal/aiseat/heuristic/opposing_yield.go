@@ -46,7 +46,18 @@ const opposingYieldShare = 0.5
 // its declared firing rows. Zero for the bot's own permanents, with the
 // switch off, and for a permanent that declares none.
 func (st *state) opposingYield(cfg Config, c *protocol.CardView) float64 {
-	if !cfg.PriceOpposingYield || c == nil || c.Controller == st.me || c.Unimplemented || st.view == nil {
+	if !cfg.PriceOpposingYield || c == nil || c.Controller == st.me {
+		return 0
+	}
+	return st.yieldFor(cfg, c, c.Controller)
+}
+
+// yieldFor is what permanent c's declared firing rows will yield seat,
+// its controller, over engineTurns turns, times opposingYieldShare. The
+// firings are counted from seat's side, so it prices an opponent's engine
+// and the bot's own (counterThreatOf, #7204) alike.
+func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64 {
+	if c == nil || c.Unimplemented || st.view == nil {
 		return 0
 	}
 	var v float64
@@ -64,7 +75,7 @@ func (st *state) opposingYield(cfg Config, c *protocol.CardView) float64 {
 		}
 		once := st.firingValue(cfg, pp)
 		if pp.PerOpponent {
-			once *= float64(st.liveOpponentsOf(c.Controller))
+			once *= float64(st.liveOpponentsOf(seat))
 		}
 		if pp.Fires == "creature_enters" && pp.DrawsAtPower > 0 {
 			// #6719 (draw_engines.go): Elemental Bond's big-creature draw.
@@ -77,14 +88,14 @@ func (st *state) opposingYield(cfg Config, c *protocol.CardView) float64 {
 		case "your_upkeep":
 			v += once * engineTurns
 		case "opponent_draw":
-			v += once * float64(st.liveOpponentsOf(c.Controller)*engineTurns)
+			v += once * float64(st.liveOpponentsOf(seat)*engineTurns)
 		case "creature_enters":
 			v += once * float64(engineCreatureCastsPerTurn*engineTurns)
 		case "opponent_cast":
 			// #6719 (draw_engines.go): Rhystic Study.
-			v += st.opponentCastYield(cfg, once, st.liveOpponentsOf(c.Controller))
+			v += st.opponentCastYield(cfg, once, st.liveOpponentsOf(seat))
 		case "combat_damage_to_player", "you_attack":
-			if isCreature(c) || st.seatControlsCreature(c.Controller) {
+			if isCreature(c) || st.seatControlsCreature(seat) {
 				v += once * engineTurns * engineCombatShare
 			}
 		}

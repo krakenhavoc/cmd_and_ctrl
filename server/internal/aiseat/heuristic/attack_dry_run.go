@@ -38,6 +38,13 @@ const dryRunMaxAttackers = 16
 // plannedAttack is the set of the bot's creatures decideAttack sends
 // from view (a modified copy of st.view), each with the seat it goes at.
 func (p *Policy) plannedAttack(st *state, view protocol.GameView) map[string]string {
+	return p.dryRunAttack(st, view, p.spareMana(st), nil)
+}
+
+// dryRunAttack is plannedAttack with spare mana for the attack taxes.
+// each, when it is not nil, is called with every pick before it is
+// declared: the scratch policy, its state and the moves it chose from.
+func (p *Policy) dryRunAttack(st *state, view protocol.GameView, spare int, each func(q *Policy, qs *state, moves []legal.Move, ap attackParams)) map[string]string {
 	me, err := uuid.Parse(st.me)
 	if err != nil || len(st.opps) == 0 {
 		return nil
@@ -53,7 +60,6 @@ func (p *Policy) plannedAttack(st *state, view protocol.GameView) map[string]str
 	v.Battlefield.Cards = append([]protocol.CardView(nil), view.Battlefield.Cards...)
 	v.Turn.Step = "declare_attackers"
 	v.Turn.AttackTargets = nil
-	spare := p.spareMana(st)
 	sent := map[string]string{}
 	for range dryRunMaxAttackers {
 		moves := []legal.Move{{Type: legal.TypePassPriority, Player: me, Kind: legal.KindPass, Label: "Pass"}}
@@ -93,6 +99,9 @@ func (p *Policy) plannedAttack(st *state, view protocol.GameView) map[string]str
 			break
 		}
 		ap := decode[attackParams](moves[d.Index].Params)
+		if each != nil {
+			each(q, qs, moves, ap)
+		}
 		for i := range v.Battlefield.Cards {
 			if c := &v.Battlefield.Cards[i]; c.InstanceID == ap.Attacker {
 				c.AttackingTarget = ap.Target

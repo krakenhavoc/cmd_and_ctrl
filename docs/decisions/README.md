@@ -245,6 +245,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0239 | [Windows that pause for a choice](0239-windows-that-pause-for-a-choice.md) | Proposed |
 | 0241 | [How often a trigger fires](0241-how-often-a-trigger-fires.md) | Accepted |
 | 0242 | [What a lord's anthem reaches](0242-what-a-lords-anthem-reaches.md) | Accepted |
+| 0243 | [What an opponent's draw pays](0243-what-an-opponents-draw-pays.md) | Accepted |
 
 ## Picking a number
 

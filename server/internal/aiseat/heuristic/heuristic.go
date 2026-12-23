@@ -1356,6 +1356,13 @@ type Config struct {
 	// arena's `heuristic-searchentryraw`) reads the land's own land_entry
 	// only, so such a land is priced as if it entered untapped.
 	SearchEntryByBoard bool
+	// SearchLaterLandfall (#7224, search_landfall.go) adds to a searched
+	// land what the bot's landfall payoffs will pay for a land it brings
+	// after itself: the one a fetch land fetches, less the life that
+	// costs, or the one a bounce land returns for this turn's land drop.
+	// Off (the baseline and the arena's `heuristic-searchlandfallblind`)
+	// neither landfall is counted, and a fetch is a colourless land.
+	SearchLaterLandfall bool
 	// DiscardByDistance prices a card the bot discards from its own
 	// hand by how far it is from castable (#2691, card_choices.go
 	// handKeepValue): DistanceDiscount per mana it is short, counting
@@ -1841,6 +1848,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-spendsbeforetax`.
 	HoldTaxedKillMana bool
+	// HoldTaxedSwingMana keeps, in the bot's precombat main phase, a cast
+	// or activation whose mana pays the attack tax of the last opponent
+	// left, when attacking first and casting with what is left is worth
+	// more than spending first, though the swing does not kill
+	// (taxed_swing_hold.go, #7210). Needs KillPaysAttackTax. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-spendsbeforeswing`.
+	HoldTaxedSwingMana bool
 	// LandBeforeKill plays the turn's untapped land drop before a kill
 	// line's cast (develop_after_kill.go, #6724): the line made its
 	// first move before any land-drop rule ran. On in DefaultConfig; off
@@ -4842,6 +4857,22 @@ type Config struct {
 	// flat own-permanent price and the other pick is priced as removed,
 	// whatever the powers.
 	PriceFightBullets bool
+	// CounterReadsYield adds, to what countering a spell is worth, what
+	// the declared rows (ADR 0241's `fires`, ADR 0243) of the permanent at
+	// stake will yield its controller: the bot's own engine a removal
+	// spell is aimed at, or the engine an opponent is casting
+	// (counter_threat.go, opposing_yield.go's yieldFor, #7204). Off (the
+	// baseline and the arena's `heuristic-counterbodyonly`) each is its
+	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
+	// a pitched Force of Negation.
+	CounterReadsYield bool
+	// FoodFeedsLifePayoffs counts each Food the bot controls as a
+	// life-gain event it can make, one a turn, for a level or a permanent
+	// that pays off life gain (Gourmand's Talent's level 2), and prices
+	// eating one by what that event pays now (food_life.go, #7080). Off
+	// (the baseline and the arena's `heuristic-foodlifeblind`) a Food
+	// feeds nothing and eating it is the flat ActivateBase.
+	FoodFeedsLifePayoffs bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5078,6 +5109,9 @@ func DefaultConfig() Config {
 		DevelopAfterKill: true,
 		// #7210: and so does a spend that leaves the attack tax unpaid.
 		HoldTaxedKillMana: true,
+		// #7210: heads-up, though the swing does not kill, when it is
+		// worth more than the spend.
+		HoldTaxedSwingMana: true,
 		// #6724: and the land drop goes before a kill line's cast.
 		LandBeforeKill: true,
 		// #7207: Greaves follows the creature the planner would send.
@@ -5373,7 +5407,9 @@ func DefaultConfig() Config {
 		RemovalRowsHarmOwn: true,
 		CastReadsWard:      true,
 		// #7266: and reads a conditional land's entry off the board.
-		SearchEntryByBoard:    true,
+		SearchEntryByBoard: true,
+		// #7224: a searched fetch or bounce land is one more landfall.
+		SearchLaterLandfall:   true,
 		ReserveCountsBlockers: true,
 		FightRowsHarmOwn:      true,
 		FightRowsReadEnrage:   true,
@@ -6058,6 +6094,10 @@ func DefaultConfig() Config {
 		IdleUntapPayments: true,
 		// #7456: a modal fight bullet is priced by who survives.
 		PriceFightBullets: true,
+		// #7204: a counter saves an engine's yield, not its body alone.
+		CounterReadsYield: true,
+		// #7080: a Food is a life-gain event for what pays one off.
+		FoodFeedsLifePayoffs: true,
 	}
 }
 
@@ -6369,6 +6409,7 @@ func BaselineConfig() Config {
 	c.KillWipeLast = false
 	c.DevelopAfterKill = false
 	c.HoldTaxedKillMana = false
+	c.HoldTaxedSwingMana = false
 	c.LandBeforeKill = false
 	c.MoveHasteByPlan = false
 	c.HasteMoveGuardsCommander = false
@@ -6531,6 +6572,7 @@ func BaselineConfig() Config {
 	c.RemovalRowsHarmOwn = false
 	c.CastReadsWard = false
 	c.SearchEntryByBoard = false
+	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
@@ -6769,6 +6811,8 @@ func BaselineConfig() Config {
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
 	c.PriceFightBullets = false
+	c.CounterReadsYield = false
+	c.FoodFeedsLifePayoffs = false
 	return c
 }
 
@@ -7378,6 +7422,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.holdTaxedKillMana(st, in.Moves, d); ok {
 		// #7210 (taxed_kill_hold.go): and before a spend that leaves the
 		// killing swing's attack tax unpaid.
+		d, plan = d2, nil
+	} else if d2, ok := p.holdTaxedSwingMana(ctx, st, in.Moves, d, plan); ok {
+		// #7210 (taxed_swing_hold.go): or, heads-up, one worth less than
+		// the taxed attack it prevents.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {

@@ -121,6 +121,8 @@ func (st *state) levelFirings(cfg Config, c *protocol.CardView, pp *protocol.Pur
 		events, _ = st.expectedLifeGain(c)
 		de, _ := st.deathLifeGain(cfg, c)
 		events += de
+		fe, _ := st.foodLifeGain(cfg)
+		events += fe
 	}
 	if pp.OncePerTurn && events > engineTurns {
 		events = engineTurns

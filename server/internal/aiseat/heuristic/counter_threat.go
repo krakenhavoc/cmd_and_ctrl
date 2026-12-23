@@ -27,10 +27,11 @@ import (
 //     table's leader more than the bot is worth nothing or less to
 //     counter: that is politics, letting it resolve;
 //   - a spell aimed at the bot's own permanents: what it removes
-//     (permanentValue of each), and CounterValue for one at a spell of
+//     (permanentValue of each, and with Config.CounterReadsYield what
+//     its declared rows will yield, #7204), and CounterValue for one at a spell of
 //     the bot's on the stack (a counter war) or at the bot itself;
 //   - a permanent spell: the body it puts on the table, as the board
-//     prices it, times leaderBoost for the table's leader;
+//     prices it, and its yield, times leaderBoost for the table's leader;
 //   - anything else (a draw, a ramp spell, a token maker): SpellPerMana
 //     a mana of its mana value, X included, times counterSpellShare.
 //
@@ -102,6 +103,11 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 					continue
 				}
 				v += st.permanentValue(bc)
+				if cfg.CounterReadsYield {
+					// #7204: Doom Blade at the bot's Consecrated Sphinx
+					// takes the cards it would draw, not only a 4/6.
+					v += st.yieldFor(cfg, bc, st.me)
+				}
 			}
 			continue
 		}
@@ -119,6 +125,10 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 			// #6696 (edict_engine.go): Grave Pact by the creatures its
 			// edicts take from the bot.
 			body += st.edictEngineCost(c, item.Controller)
+		}
+		if cfg.CounterReadsYield {
+			// #7204: and what its declared rows will yield the caster.
+			body += st.yieldFor(cfg, c, item.Controller)
 		}
 		v = body * st.leaderBoost(cfg, item.Controller)
 		if cfg.PriceCounterSaves && st.lateRock(cfg, c, item.Controller) {

@@ -38,7 +38,7 @@ func init() {
 			Key: ragostFoodGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{2}, {T}, Sacrifice this artifact: You gain 3 life.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), game.AbilityCost{Tap: true, SacrificeSelf: true}),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.GainLife{Player: item.Controller, Amount: 3}.Apply(effects.NewContext(g, item))

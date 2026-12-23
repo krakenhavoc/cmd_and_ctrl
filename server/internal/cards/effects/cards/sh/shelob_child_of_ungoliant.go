@@ -51,7 +51,7 @@ func init() {
 			Text: "{2}, {T}, Sacrifice this token: You gain 3 life.",
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{2}, {T}, Sacrifice this token: You gain 3 life.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 				Effect:  effects.B36GainLife(3),
 			}},

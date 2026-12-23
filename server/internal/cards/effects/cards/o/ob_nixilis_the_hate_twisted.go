@@ -56,6 +56,8 @@ func init() {
 			Watches:   []game.EventKind{game.EventDrawCard},
 			AppliesTo: effects.ByAnOpponent,
 			Key:       "Ob Nixilis — 1 damage to that player",
+			// ADR 0243: 1 to the opponent who drew, for each card.
+			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DealDamage{
 					Source: item.SourceCardID,

@@ -53,6 +53,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #7140: the damage a clamped blocker's draws take.
 		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
+		// #7204, ADR 0243: what each card an opponent draws pays.
+		{"311a449d-dc74-46e6-9a47-6a597931f736", "Consecrated Sphinx", []game.Purpose{{Fires: game.FiresOpponentDraw, Draws: 2}}},
+		{"88cd12e5-ca89-4176-96fd-320fe2ccd087", "Ob Nixilis, the Hate-Twisted", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
+		{"a78f981a-bf8a-42a4-b171-d655cc2cc1a2", "Razorkin Needlehead", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		// #6724: the drain a forced draw (Folio of Fancies) sets off.
 		{"1d60c80d-9a95-4051-bbf7-02ca51ee1be2", "Scrawling Crawler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		// #6659: a Human for each opponent, each time its controller attacks.

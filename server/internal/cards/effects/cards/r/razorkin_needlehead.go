@@ -37,6 +37,8 @@ func init() {
 				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 			},
 			Key: "Razorkin Needlehead — 1 damage to the player who drew",
+			// ADR 0243: 1 to the opponent who drew, for each card.
+			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Razorkin Needlehead — 1 damage to the player who drew")
 				item.Params.Player = ev.Actor

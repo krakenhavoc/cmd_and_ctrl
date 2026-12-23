@@ -65,6 +65,13 @@ type Purpose struct {
 	// lands): N, with LandEntry left empty. The reader counts its
 	// controller's basic lands: at least N, it enters untapped.
 	LandEntryBasicsAtLeast int
+	// FetchesLands is projected from a land's own activated row that
+	// sacrifices the land and declares Lands (a fetch land, #7224): how
+	// many lands the row puts onto the battlefield. FetchLife is the
+	// life that row costs. A search's options carry no ability rows, so
+	// this is how a searcher sees that a land is a fetch.
+	FetchesLands int
+	FetchLife    int
 	// CreatureAtDevotion is projected from a God's own devotion gate
 	// (#6659): "as long as your devotion to <colours> is less than N,
 	// this isn't a creature". Nil for every other card. The reader
@@ -1962,6 +1969,12 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			// Its only own replacement is "you may pay N life; if you
 			// don't, it enters tapped" (the shocklands, #6625).
 			p.LandEntry = "pay_life"
+		}
+		for i := range d.Activated {
+			// #7224: a fetch land's own row.
+			if a := &d.Activated[i]; a.Cost.SacrificeSelf && a.Purpose.Lands > p.FetchesLands {
+				p.FetchesLands, p.FetchLife = a.Purpose.Lands, a.Cost.Life
+			}
 		}
 	}
 	return p

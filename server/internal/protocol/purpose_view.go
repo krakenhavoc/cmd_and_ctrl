@@ -47,6 +47,10 @@ type PurposeView struct {
 	// LandEntryBasicsAtLeast: a battle land's "enters tapped unless you
 	// control two or more basic lands", N; land_entry is then empty.
 	LandEntryBasicsAtLeast int `json:"land_entry_basics_at_least,omitempty"`
+	// FetchesLands: a fetch land's own row sacrifices it to put N lands
+	// onto the battlefield, N (#7224). FetchLife is the life that costs.
+	FetchesLands int `json:"fetches_lands,omitempty"`
+	FetchLife    int `json:"fetch_life,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -1012,6 +1016,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryUnlessLandTypes:    p.LandEntryUnlessLandTypes,
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
 		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
+		FetchesLands:                p.FetchesLands,
+		FetchLife:                   p.FetchLife,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),

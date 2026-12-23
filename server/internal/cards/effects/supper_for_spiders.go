@@ -51,7 +51,7 @@ func init() {
 			Key: SupperForSpidersFood,
 			Activated: []ActivatedAbility{{
 				Label:   "{2}, {T}, Sacrifice this artifact: You gain 3 life.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, LifeGain: 3},
 				Cost:    Plus(ManaCost("{2}"), TapCost(), SacrificeThis()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return GainLife{Player: item.Controller, Amount: 3}.Apply(NewContext(g, item))

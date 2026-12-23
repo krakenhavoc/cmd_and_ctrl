@@ -1,6 +1,12 @@
 package protocol
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 func TestLandEntryFactsComeFromCatalogShapes(t *testing.T) {
 	g := buildActiveGame(t)
@@ -139,6 +145,45 @@ func TestBattleLandEntryCrossesAsItsBasicCount(t *testing.T) {
 		}
 		if entry != "" || atLeast != tc.atLeast {
 			t.Errorf("%s: land_entry %q, basics at least %d; want \"\" and %d", tc.name, entry, atLeast, tc.atLeast)
+		}
+	}
+}
+
+// #7224: a fetch land crosses as the lands its own row fetches and the
+// life that costs, on a search's options too, which carry no rows.
+func TestFetchLandCrossesAsTheLandsItFetches(t *testing.T) {
+	g := buildActiveGame(t)
+	me := g.Seats[0]
+	var ids []uuid.UUID
+	cases := []struct {
+		name, oracle string
+		lands, life  int
+	}{
+		{"Prismatic Vista", "032b8a0d-491a-4a12-ab9f-689010054d5b", 1, 1},
+		{"Fabled Passage", "0c85b8f7-0bd0-4680-9ec5-d4b110460a54", 1, 0},
+		{"Myriad Landscape", "2549bc57-9ffb-4053-9f10-f2a5f792b845", 2, 0},
+		{"Prairie Stream", "5330e24a-8568-446e-840a-594cd08bd1bc", 0, 0},
+	}
+	for _, tc := range cases {
+		c := rowsFixtureCard(tc.name, "Land", tc.oracle, me.ID)
+		c.AddKnower(me.ID)
+		g.WithWriteLock(func() { me.Library.PushTop(c) })
+		ids = append(ids, c.InstanceID)
+	}
+	g.WithWriteLock(func() {
+		g.PendingChoices = append(g.PendingChoices, &game.PendingChoice{
+			ID: uuid.New(), Kind: game.PendingChoiceSearchLibrary, Chooser: me.ID, SearchCards: ids,
+		})
+	})
+	g.BumpLayerVersionForTest()
+	v := ViewOfGameFor(g, me.ID.String())
+	if len(v.PendingChoices) != 1 || len(v.PendingChoices[0].Options) != len(cases) {
+		t.Fatalf("want one search with %d options, got %+v", len(cases), v.PendingChoices)
+	}
+	for i, tc := range cases {
+		o := v.PendingChoices[0].Options[i]
+		if o.Purpose == nil || o.Purpose.FetchesLands != tc.lands || o.Purpose.FetchLife != tc.life {
+			t.Errorf("%s: purpose %+v, want fetches_lands %d, fetch_life %d", tc.name, o.Purpose, tc.lands, tc.life)
 		}
 	}
 }

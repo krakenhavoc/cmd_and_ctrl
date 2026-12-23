@@ -2120,6 +2120,15 @@ const VariantSearchEntryRaw = "searchentryraw"
 // SearchEntryRawContestant is an arena name only.
 const SearchEntryRawContestant = string(tiers.Heuristic) + "-" + VariantSearchEntryRaw
 
+// VariantSearchLandfallBlind is today's heuristic not counting the later
+// landfall of a searched fetch or bounce land, as before #7224
+// (Config.SearchLaterLandfall false), seated as
+// `heuristic-searchlandfallblind`.
+const VariantSearchLandfallBlind = "searchlandfallblind"
+
+// SearchLandfallBlindContestant is an arena name only.
+const SearchLandfallBlindContestant = string(tiers.Heuristic) + "-" + VariantSearchLandfallBlind
+
 // VariantNoWide is today's heuristic pricing attackers one at a time only, without a swing wider than the defender's blockers, as before #6640 (Config.AttackWide false), seated as `heuristic-nowide`.
 const VariantNoWide = "nowide"
 
@@ -3022,6 +3031,22 @@ const VariantFuelPrintedOnly = "fuelprintedonly"
 // FuelPrintedOnlyContestant is an arena name only.
 const FuelPrintedOnlyContestant = string(tiers.Heuristic) + "-" + VariantFuelPrintedOnly
 
+// VariantCounterBodyOnly prices the permanent a counter saves or stops by
+// its board value alone, as before #7204's Config.CounterReadsYield,
+// seated as `heuristic-counterbodyonly`.
+const VariantCounterBodyOnly = "counterbodyonly"
+
+// CounterBodyOnlyContestant is an arena name only.
+const CounterBodyOnlyContestant = string(tiers.Heuristic) + "-" + VariantCounterBodyOnly
+
+// VariantFoodLifeBlind leaves Foods out of the life gain a payoff counts
+// and eats them at the flat activation price, as before #7080's
+// Config.FoodFeedsLifePayoffs, seated as `heuristic-foodlifeblind`.
+const VariantFoodLifeBlind = "foodlifeblind"
+
+// FoodLifeBlindContestant is an arena name only.
+const FoodLifeBlindContestant = string(tiers.Heuristic) + "-" + VariantFoodLifeBlind
+
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
 // seated as `heuristic-overkilluncapped`.
@@ -3469,6 +3494,16 @@ const VariantSpendsBeforeTax = "spendsbeforetax"
 
 // SpendsBeforeTaxContestant is an arena name only.
 const SpendsBeforeTaxContestant = string(tiers.Heuristic) + "-" + VariantSpendsBeforeTax
+
+// VariantSpendsBeforeSwing is today's heuristic spending, heads-up, the
+// mana of a taxed attack that does not kill before combat whatever the
+// attack is worth, as before #7210's second half
+// (Config.HoldTaxedSwingMana false), seated as
+// `heuristic-spendsbeforeswing`.
+const VariantSpendsBeforeSwing = "spendsbeforeswing"
+
+// SpendsBeforeSwingContestant is an arena name only.
+const SpendsBeforeSwingContestant = string(tiers.Heuristic) + "-" + VariantSpendsBeforeSwing
 
 // VariantSweepsFreeSaves is today's heuristic pricing a destroy or damage
 // sweep it casts as if an opponent's free save (Selfless Spirit) kept
@@ -4996,6 +5031,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantComputedManaBlind}, nil
 	case LandGiveUpFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandGiveUpFlat}, nil
+	case SearchLandfallBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchLandfallBlind}, nil
 	case SearchEntryRawContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchEntryRaw}, nil
 	case PaysUpkeepContestant:
@@ -5256,6 +5293,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantReshield}, nil
 	case FuelPrintedOnlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFuelPrintedOnly}, nil
+	case CounterBodyOnlyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBodyOnly}, nil
+	case FoodLifeBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeBlind}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -5378,6 +5419,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKillFreeTax}, nil
 	case SpendsBeforeTaxContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpendsBeforeTax}, nil
+	case SpendsBeforeSwingContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpendsBeforeSwing}, nil
 	case SweepsFreeSavesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSweepsFreeSaves}, nil
 	case DrawsPastNextTurnContestant:
@@ -5966,7 +6009,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLandGiveUpFlat:
 		return true
-	case VariantSearchEntryRaw:
+	case VariantSearchEntryRaw, VariantSearchLandfallBlind:
 		return true
 	case VariantPaysUpkeep:
 		return true
@@ -6136,6 +6179,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoCopyRetargets:
 		return true
+	case VariantSpendsBeforeSwing:
+		return true
 	case VariantKillFreeTax, VariantSweepsFreeSaves, VariantDrawsPastNextTurn, VariantNoCombatDoom, VariantWholeSagas, VariantDrawsPastHorizon, VariantKillWipeFirst, VariantKrasisBody, VariantLandUntapsAsRemoval, VariantSpendsBeforeTax:
 		return true
 	case VariantExilePlaysFlat:
@@ -6282,7 +6327,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
@@ -7586,6 +7631,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.LandGiveUpColors = false
 		opt.Heuristic = &h
+	case VariantSearchLandfallBlind:
+		h := heuristic.DefaultConfig()
+		h.SearchLaterLandfall = false
+		opt.Heuristic = &h
 	case VariantSearchEntryRaw:
 		h := heuristic.DefaultConfig()
 		h.SearchEntryByBoard = false
@@ -8025,6 +8074,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSpendsBeforeTax:
 		h := heuristic.DefaultConfig()
 		h.HoldTaxedKillMana = false
+		opt.Heuristic = &h
+	case VariantSpendsBeforeSwing:
+		h := heuristic.DefaultConfig()
+		h.HoldTaxedSwingMana = false
 		opt.Heuristic = &h
 	case VariantSweepsFreeSaves:
 		h := heuristic.DefaultConfig()
@@ -8752,6 +8805,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFuelPrintedOnly:
 		h := heuristic.DefaultConfig()
 		h.FuelReadsAltCosts = false
+		opt.Heuristic = &h
+	case VariantCounterBodyOnly:
+		h := heuristic.DefaultConfig()
+		h.CounterReadsYield = false
+		opt.Heuristic = &h
+	case VariantFoodLifeBlind:
+		h := heuristic.DefaultConfig()
+		h.FoodFeedsLifePayoffs = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()

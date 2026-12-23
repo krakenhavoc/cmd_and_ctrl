@@ -17,7 +17,8 @@ import (
 // are the controller's and never re-trigger it (no loop).
 // OptionalPrompt puts the "you may" in the controller's hands;
 // "Yes" puts the trigger on the stack and the draw happens on
-// resolution.
+// resolution. The row declares what one opposing card pays (ADR 0243):
+// two cards, on each opponent's draw.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "311a449d-dc74-46e6-9a47-6a597931f736",
@@ -25,7 +26,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.WheneverAnOpponentDraws("Consecrated Sphinx — draw two cards", effects.Do(effects.DrawCards{N: 2})), "Consecrated Sphinx — draw two cards?", 2),
+			effects.TriggerWithPurpose(
+				effects.OptionalDraw(effects.WheneverAnOpponentDraws("Consecrated Sphinx — draw two cards", effects.Do(effects.DrawCards{N: 2})), "Consecrated Sphinx — draw two cards?", 2),
+				game.Purpose{Fires: game.FiresOpponentDraw, Draws: 2}),
 		},
 	})
 }

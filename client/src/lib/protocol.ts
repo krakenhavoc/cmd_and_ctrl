@@ -5266,6 +5266,10 @@ export interface PurposeView {
   // #6654: a fastland's "enters tapped unless you control N or fewer other
   // lands": N, with land_entry absent (the board decides).
   land_entry_other_lands_at_most?: number;
+  // A fetch land's own row sacrifices it to put N lands onto the
+  // battlefield: N, and the life the row costs (#7224).
+  fetches_lands?: number;
+  fetch_life?: number;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;
