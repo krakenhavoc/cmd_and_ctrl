@@ -493,6 +493,15 @@ const VariantSwingBeforeDrain = "swingbeforedrain"
 // SwingBeforeDrainContestant is an arena name only.
 const SwingBeforeDrainContestant = string(tiers.Heuristic) + "-" + VariantSwingBeforeDrain
 
+// VariantNoDrainWin starts a drain kill only in an empty-stack main phase
+// and counts only the creatures on the battlefield, as before #6610's
+// Elenda windows (Config.DrainWinsNow false), seated as
+// `heuristic-nodrainwin`.
+const VariantNoDrainWin = "nodrainwin"
+
+// NoDrainWinContestant is an arena name only.
+const NoDrainWinContestant = string(tiers.Heuristic) + "-" + VariantNoDrainWin
+
 // VariantBlindSacrificeGain counts a drain kill without what an
 // opponent gains back for each sacrifice (Carmen, Cruel Skymarcher) and
 // never sacrifices an outlet to another, as before #6724's judged21
@@ -4850,6 +4859,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoOthersOnly}, nil
 	case SwingBeforeDrainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSwingBeforeDrain}, nil
+	case NoDrainWinContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrainWin}, nil
 	case BlindSacrificeGainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlindSacrificeGain}, nil
 	case NoDestroyIndestructibleContestant:
@@ -6071,7 +6082,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoDiscardSources:
 		return true
-	case VariantNoOthersOnly, VariantSwingBeforeDrain, VariantBlindSacrificeGain:
+	case VariantNoOthersOnly, VariantSwingBeforeDrain, VariantNoDrainWin, VariantBlindSacrificeGain:
 		return true
 	case VariantPinned:
 		return true
@@ -7321,6 +7332,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSwingBeforeDrain:
 		h := heuristic.DefaultConfig()
 		h.DrainBeforeSwing = false
+		opt.Heuristic = &h
+	case VariantNoDrainWin:
+		h := heuristic.DefaultConfig()
+		h.DrainWinsNow = false
 		opt.Heuristic = &h
 	case VariantBlindSacrificeGain:
 		h := heuristic.DefaultConfig()

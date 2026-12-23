@@ -2655,6 +2655,13 @@ type Config struct {
 	// fodderDrainKill, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-swingbeforedrain`.
 	DrainBeforeSwing bool
+	// DrainWinsNow sacrifices to a free outlet at any priority window,
+	// not only in the bot's empty-stack main phase, when the deaths
+	// drain out every opponent left, counting the creature tokens those
+	// deaths make and the counters they add (Elenda, the Dusk Rose:
+	// drain_win.go, #6610). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nodrainwin`.
+	DrainWinsNow bool
 	// DrainCountsSacrificeGain makes the drain kill count what each
 	// opponent gains back for each sacrifice (an opponent_sacrifice row's
 	// LifeGain: Carmen, Cruel Skymarcher), and lets a creature outlet die
@@ -5450,6 +5457,8 @@ func DefaultConfig() Config {
 		DrainOthersOnly: true,
 		// #6724: a fodder drain kill comes before the swing.
 		DrainBeforeSwing: true,
+		// #6610: a drain that wins the game starts at any window.
+		DrainWinsNow: true,
 		// #6724: Carmen's gain per sacrifice is in the drain count.
 		DrainCountsSacrificeGain: true,
 		// #6895: and to the creature it helps most.
@@ -6699,6 +6708,7 @@ func BaselineConfig() Config {
 	c.StopTargetLoops = false
 	c.DrainOthersOnly = false
 	c.DrainBeforeSwing = false
+	c.DrainWinsNow = false
 	c.DrainCountsSacrificeGain = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
@@ -7088,6 +7098,9 @@ type Policy struct {
 	// controlled when the policy first saw the item
 	// (Config.DoomedAtFirstSight, doomed_first_sight.go).
 	doomWitness map[string]map[string]bool
+	// drainWinLast is the last sacrifice the policy made for a drain win
+	// (Config.DrainWinsNow, drain_win.go).
+	drainWinLast *drainWinMemo
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -7122,6 +7135,7 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.loopPicksThisTurn = nil
+	p.drainWinLast = nil
 	p.orderedTop = nil
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
@@ -7552,6 +7566,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		p.noteMayYes(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
 		p.noteOrderedTop(st, in.Moves, d)
+		return d, nil, nil
+	}
+
+	// #6610: sacrifices whose drains end the game go before anything,
+	// combat too (drain_win.go).
+	if d, ok := p.drainWin(st, in.Moves); ok {
 		return d, nil, nil
 	}
 

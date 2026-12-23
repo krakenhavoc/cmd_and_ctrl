@@ -7800,6 +7800,33 @@ casts the Feeder ("lethal line: Carrion Feeder kills heuristic1") and
 sacrifices it before Teysa. `BaselineConfig()` turns it off;
 `heuristic-blindsacgain` seats today's heuristic without it.
 
+**A drain that wins the game, at any window (#6610).** The drain kill
+above starts only in the bot's main phase with an empty stack, and counts
+the creatures on the battlefield. With `Config.DrainWinsNow` (on,
+`drain_win.go`), whenever the bot has priority and a free outlet's
+sacrifice is on offer, it plays the sacrifices through once: fodder
+(tokens first), then each creature whose `self_dies` row makes creature
+tokens and those tokens, the ones that grow with each death
+(`source_counters`: Elenda, the Dusk Rose) last, then the payoffs, then
+the doublers and the commander. When every opponent left is dead before
+the bodies run out it makes the first sacrifice, with the reason `drain
+win: …`. It spends the whole board, so a kill that leaves an opponent is
+not one; that stays with the drain kill.
+
+The count errs toward "not a win". Triggers on the stack count nothing,
+one death's targeted drains all go to one opponent, what the opponents
+gain per sacrifice, death or entering creature comes first, and the
+outlet's life, the opponents' drains and the bot's own death draws must
+leave it alive with a library. A payoff with no declared amount and an
+outlet's ping count nothing. No wire field says that deaths set nothing
+off (Rest in Peace, Hushbringer), so after a sacrifice that left no drain
+on the stack and no opponent lower the bot makes no other that turn: such
+a board costs it one creature. The count is one pass of at most 200
+deaths, not a search. `BaselineConfig()` turns it off;
+`heuristic-nodrainwin` seats today's heuristic without it. The
+measurement is in
+[bot-testing.md](bot-testing.md#a-drain-that-wins-the-game-6610-s75).
+
 ### Every creature's death, and a counter doubling (#6595, S75)
 
 Blood Artist, Falkenrath Noble and Syr Konrad fire on every creature's
