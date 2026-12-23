@@ -1410,11 +1410,15 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// #7132: and a move with no verdict that
 									// targets a creature in the seat's fight,
 									// once blockers are declared.
+									// #7391: and "target creature can't be
+									// blocked" only at the seat's attacker,
+									// before blocks.
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 										e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
 											e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Answers.Has(game.AnswerRemove),
-												e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
-													selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))),
+												e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
+													e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
+														selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,

@@ -2290,10 +2290,13 @@ func (e *enumerator) castMoveEmitter(
 			// empty end step answers the cleanup discard.
 			// #7132: and a cast with no verdict that targets a creature
 			// in the seat's fight, once blockers are declared.
+			// #7391: and "target creature can't be blocked" only at the
+			// seat's attacker, before blocks.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().handSizeVerdict(card.InstanceID,
 					e.answerWindow().combatTargetVerdict(targets, answers.Has(game.AnswerRemove),
-						e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid)))),
+						e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
+							e.answerWindow().castAnswersNow(g, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), sacs, exileIDs, returnIDs, altPaid))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{
