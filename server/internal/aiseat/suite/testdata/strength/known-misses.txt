@@ -450,4 +450,3 @@ judged-a260daac-447-s3 judged (cast): Flexible instant fired at sorcery speed fo
 judged-b99ff3f4-1464-s2 judged (target): Hideaway picks a symmetric board wipe while far ahead on board. [#7411]; chose "Evercoat Ursine — exile one of them face down: choose Oversimplify"
 judged-d5120688-2031-s0 judged (target): Land-sacrifice choice ignores the commander's own Desert-to-graveyard token trigger. [#3615]; chose "Yuma, Proud Protector — sacrifice a land to draw a card?: choose Canopy Vista"
 judged-d5724ea9-1251-s2 judged (target): Land search ignores the Urza's Tron completion bonus. [#3615]; chose "Ulvenwald Hydra — a land card, onto the battlefield tapped: take Simic Growth Chamber"
-judged-fb7e8856-1889-s2 judged (activate): Activates a tap ability with no effect (untapping an already untapped permanent), wasting a creature that could block. [#7419]; chose "Kiora's Follower: {T}: Untap another target permanent. targeting Chasm Skulker"

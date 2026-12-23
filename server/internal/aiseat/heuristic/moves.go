@@ -517,6 +517,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if v, why, ok := p.landUntapValue(st, cp); ok {
 				return v, why
 			}
+			// judged39: a row that untaps a permanent already untapped
+			// (untap_permanents.go).
+			if p.idleUntapPicks(st, cp) {
+				return idleEquipMove, "untap a permanent that is already untapped"
+			}
 			// #7274: a fight between two of the bot's own creatures
 			// (own_fight_row.go).
 			if v, why, ok := p.ownFightRowValue(st, cp); ok {
