@@ -36,6 +36,32 @@ import (
 // this turn saves: more than any development it could make instead.
 const shieldLethalSave = 20.0
 
+// blockerShieldSpell reports whether card is a Fog that makes blockers
+// (#6770): no permanent, no target, and declared answers that are
+// `prevent` and `makes_blocker` and nothing else (Arachnogenesis,
+// Druid's Deliverance, Inkshield, Galadhrim Ambush). Its tokens come with
+// the prevention, so as a shield it is priced at no more than it saves:
+// the blockers are left out of its price, never charged. Without it the
+// blocker answer failed defensiveAnswerOnly, so Arachnogenesis was no
+// hold card: at 2 life, facing a board that kills it through two attack
+// taxes, the bot tapped its mana for Temple Bell
+// (judged-caadad97-3019-s3).
+func blockerShieldSpell(card *protocol.CardView, cp castParams) bool {
+	if card == nil || isPermanentSpell(card) || len(spellTargets(card, cp)) > 0 {
+		return false
+	}
+	pv := card.Purpose
+	if pv == nil || pv.Priced() || pv.Answers == nil || !pv.Declares("prevent") {
+		return false
+	}
+	for _, a := range *pv.Answers {
+		if a != "prevent" && a != "makes_blocker" {
+			return false
+		}
+	}
+	return true
+}
+
 // isShieldSpell reports whether card is a spell that shields its
 // controller's side: no permanent, no target, and a purpose that declares
 // only defensive answers, at least one of them `survive`, `protect` or
@@ -65,10 +91,13 @@ func fullShieldSpell(card *protocol.CardView, cp castParams) bool {
 	return pv != nil && pv.ShieldsController && pv.Declares("prevent")
 }
 
-// shieldSpell is isShieldSpell, and with Config.ShieldsWithExtras a
-// fullShieldSpell too.
+// shieldSpell is isShieldSpell, with Config.ShieldsWithExtras a
+// fullShieldSpell too, and with Config.ShieldsMakeBlockers a
+// blockerShieldSpell too.
 func (p *Policy) shieldSpell(card *protocol.CardView, cp castParams) bool {
-	return isShieldSpell(card, cp) || (p.cfg.ShieldsWithExtras && fullShieldSpell(card, cp))
+	return isShieldSpell(card, cp) ||
+		(p.cfg.ShieldsWithExtras && fullShieldSpell(card, cp)) ||
+		(p.cfg.ShieldsMakeBlockers && blockerShieldSpell(card, cp))
 }
 
 // shieldSave is what a shield spell saves in this window (#6596), and

@@ -178,12 +178,25 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// a source left too, funded from the others, as the payment
 		// itself would fund it (autotap_costed.go). The floating pool is
 		// the payment's, so it pays nothing here.
-		if p := j.g.playerByIDLocked(j.controller); p != nil {
-			j.solves++
-			_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource)
-			return ok
+		p := j.g.playerByIDLocked(j.controller)
+		if p == nil {
+			return false
 		}
-		return false
+		j.solves++
+		if _, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), cheapSource); ok {
+			return true
+		}
+		// tap16 (#7292): the payment's own costed fallback
+		// (autoTapCostedLocked) takes every candidate, so a filter
+		// land's chain beside City of Brass pays there. The judge asks
+		// the same, after the cheap candidates and only when a dear one
+		// is left to widen to.
+		if !j.dearLeft(out) {
+			return false
+		}
+		j.solves++
+		_, ok := j.g.autoTapCostedPooledLocked(p, nil, c, 0, out, j.solveWish(), nil)
+		return ok
 	}
 	if solve(h.cost) {
 		return true
@@ -194,6 +207,20 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		}
 		for _, c := range lessEachColoredSymbol(h.cost, made) {
 			if solve(c) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// dearLeft reports whether a dear candidate (dearSource), ordinary or
+// costed, is among the sources not in `out`: the widened costed solve of
+// payable (#7292) can find nothing the cheap one did not otherwise.
+func (j *heldJudge) dearLeft(out map[uuid.UUID]bool) bool {
+	for _, costed := range []bool{false, true} {
+		for _, s := range gatherSources(j.g, j.controller, out, j.solveWish(), costed) {
+			if dearSource(s) {
 				return true
 			}
 		}
@@ -247,6 +274,7 @@ type heldScore struct {
 	keep     int // Keep sources tapped (fewer is better)
 	left     int // mana the untapped sources can still make (#6933)
 	coverage int // untapped sources of a colour a held card needs
+	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -259,7 +287,10 @@ func (a heldScore) better(b heldScore) bool {
 	if a.left != b.left {
 		return a.left > b.left
 	}
-	return a.coverage > b.coverage
+	if a.coverage != b.coverage {
+		return a.coverage > b.coverage
+	}
+	return a.colours > b.colours
 }
 
 // heldThrift is what a plan spends besides its taps, for rule 2 above.

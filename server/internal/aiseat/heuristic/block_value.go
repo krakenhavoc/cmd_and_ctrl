@@ -37,6 +37,11 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 	if p.cfg.BlockTradesByCard {
 		v = max(v, st.permanentValue(atk))
 	}
+	if p.cfg.BlockKillsYield {
+		// #7141: and what its engine rows would keep yielding its
+		// controller, as a removal target counts (opposing_yield.go).
+		v += st.opposingYield(p.cfg, atk)
+	}
 	return v
 }
 

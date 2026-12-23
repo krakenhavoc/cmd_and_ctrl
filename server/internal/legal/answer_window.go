@@ -1,6 +1,8 @@
 package legal
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -117,7 +119,10 @@ import (
 // an edict or an attack before blockers (CR 704.5f, 704.5g). When the
 // pump is of its own creature alone (firebreathing, selfCreaturePump,
 // #7194), that creature has to be the one attacking, blocking or
-// targeted (powerCounts). A row whose only pump is +1/+1 counters on its
+// targeted (powerCounts). A self pump of its own creature that adds only
+// power and keywords that change nothing but combat damage (selfFightPump,
+// #7280: Fault Riders' "+2/+0 and first strike") matches the same way. A
+// row whose only pump is +1/+1 counters on its
 // own creature (selfCountersPump, #7227: adapt, monstrosity) matches the
 // same way, or while an opponent's item could sweep that creature
 // (sweepReach), since toughness keeps it alive through damage.
@@ -189,9 +194,13 @@ type answerWindow struct {
 	// a move that targets the stack answers it.
 	oppItem bool
 	// combatStep is set in declare attackers, declare blockers and the
-	// first-strike damage step: where owner answer 4's attacking or
-	// blocking creature can still be saved.
+	// first-strike damage step: where owner answer 4's blocking creature
+	// can still be saved, and more power on a fighting creature counts.
 	combatStep bool
+	// ownBlocked holds the seat's blocked attackers in the declare
+	// blockers and first-strike damage steps: owner answer 4's attacking
+	// creature waits for the block (#7300).
+	ownBlocked map[uuid.UUID]bool
 	// targetedByOpp holds every card an opponent's item on the stack
 	// targets: owner answer 4's threatened creature.
 	targetedByOpp map[uuid.UUID]bool
@@ -259,6 +268,10 @@ type answerWindow struct {
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
 	// amendment of 2026-12-18, #6941).
 	ownUnblocked bool
+	// ownUnblockedAttackers is the seat's unblocked attackers in those
+	// two steps: a removal aimed only at them answers nothing there
+	// (combatTargetVerdict).
+	ownUnblockedAttackers map[uuid.UUID]bool
 	// seatFight is set in the declare blockers and first-strike damage
 	// steps (#7132): every attacking or blocking creature in a fight
 	// that involves the seat, which is a creature of the seat's attacking
@@ -707,8 +720,16 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 				attacking = true
 				if g.BlockedAttackerForEffect(c.InstanceID) {
 					blocked = true
+					if w.ownBlocked == nil {
+						w.ownBlocked = map[uuid.UUID]bool{}
+					}
+					w.ownBlocked[c.InstanceID] = true
 				} else if g.UnblockedAttackerForEffect(c.InstanceID) {
 					w.ownUnblocked = true
+					if w.ownUnblockedAttackers == nil {
+						w.ownUnblockedAttackers = map[uuid.UUID]bool{}
+					}
+					w.ownUnblockedAttackers[c.InstanceID] = true
 				}
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
@@ -783,15 +804,32 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // window before regular combat damage (CR 510.4), and nothing else there
 // holds a move that carries no match. A move with a verdict keeps it: a
 // row that declares its kinds is judged by them (Q2).
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, v *bool) *bool {
+//
+// A move that declares remove and targets only the seat's own unblocked
+// attackers gets false (passaudit10): an unblocked attacker is dealt no
+// combat damage (CR 510.1a), so there is nothing to save it from, and
+// removing it only takes its damage away. A move that declares nothing
+// keeps the match there, since it could be a pump, which is a play on an
+// unblocked attacker (ADR 0009's #7261 amendment).
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, removes bool, v *bool) *bool {
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}
+	ownUnblocked := false
 	for _, r := range targets {
-		if r.Kind == game.TargetCard && w.seatFight[r.ID] {
-			yes := true
-			return &yes
+		if r.Kind != game.TargetCard || !w.seatFight[r.ID] {
+			continue
 		}
+		if removes && w.ownUnblockedAttackers[r.ID] {
+			ownUnblocked = true
+			continue
+		}
+		yes := true
+		return &yes
+	}
+	if ownUnblocked {
+		no := false
+		return &no
 	}
 	return v
 }
@@ -821,15 +859,19 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // #7164) matches `combat_grant` only at an opponent's beginning of
 // combat while that player has a creature that could attack
 // (forcedAttack): on its controller's own turn, and once attackers are
-// declared, the requirement does nothing. A power-only pump of its own creature (selfCreaturePump,
-// #7194) matches only while that creature fights (powerCounts). A row
+// declared, the requirement does nothing. A grant of fight keywords to
+// its own creature (selfFightGrant, #7278) matches `combat_grant` only
+// while that creature is attacking or blocking. A power-only pump of its own creature (selfCreaturePump,
+// #7194) matches only while that creature fights (powerCounts), and so
+// does a self pump that adds only power and fight keywords
+// (selfFightPump, #7280). A row
 // whose only pump is +1/+1 counters on its own creature (selfCountersPump:
 // adapt, monstrosity) matches only while that creature fights, or while
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly)
-	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
+	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
 			matched |= game.AnswerPump
@@ -846,6 +888,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		if w.beforeBlocks && source != nil && source.AttackingTarget != uuid.Nil {
 			matched |= game.AnswerCombatGrant
 		}
+	}
+	if p.Answers.Has(game.AnswerCombatGrant) && selfFightGrant(p, source) && !inFight(source) {
+		matched &^= game.AnswerCombatGrant
 	}
 	if p.Answers.Has(game.AnswerCombatGrant) && p.ForcesOpponentsAttack {
 		matched &^= game.AnswerCombatGrant
@@ -938,6 +983,51 @@ func (w *answerWindow) powerCounts(c *game.Card) bool {
 	return w.combatStep && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil)
 }
 
+// selfFightGrant reports whether a row's declared grant is one or more
+// keywords for its own creature that change only a fight that creature
+// is in (#7278): "{G}: This creature gains banding", trample, fear,
+// first strike. A self grant (no team pump, no targeted pump) on a
+// creature, with no power, toughness, counters or blocking clause, whose
+// keywords are all outside fightGrantKeepers. Such a grant decides
+// nothing for a creature that is neither attacking nor blocking: a
+// potential blocker can take it once blockers are declared, and an
+// evasion keyword is checked only against its own attack (CR 509.1b).
+func selfFightGrant(p game.Purpose, source *game.Card) bool {
+	if !selfCreaturePump(p, source) || len(p.Pump.Keywords) == 0 {
+		return false
+	}
+	if p.Pump.Power != 0 || p.Pump.Toughness != 0 || p.Pump.CantBeBlocked || p.Pump.CantBlock {
+		return false
+	}
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	for _, k := range p.Pump.Keywords {
+		if fightGrantKeepers[k] || strings.HasPrefix(k, "protection") || strings.HasPrefix(k, "ward") {
+			return false
+		}
+	}
+	return true
+}
+
+// fightGrantKeepers are the keywords selfFightGrant leaves alone: flying
+// and reach let a creature at home block an attacker it couldn't (CR
+// 509.1b), and the protective ones save it from what isn't combat.
+var fightGrantKeepers = map[string]bool{
+	"flying": true, "reach": true, "protection": true, "hexproof": true,
+	"shroud": true, "indestructible": true, "ward": true,
+}
+
+// inFight reports whether the creature is attacking or blocking.
+func inFight(c *game.Card) bool {
+	return c != nil && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil)
+}
+
 // evasionOnlyGrant reports whether a row's declared grant is "this
 // creature can't be blocked" and nothing else (Ghostly Pilferer, #7109):
 // a pump of its own source with CantBeBlocked and no power, toughness,
@@ -961,6 +1051,48 @@ func evasionOnlyGrant(p game.Purpose) bool {
 		}
 	}
 	return true
+}
+
+// selfFightPump reports whether a row's declared pump is of its own
+// creature (selfCreaturePump) and adds only power and keywords that
+// change nothing but combat damage (fightDamageKeywords, #7280): Fault
+// Riders' "+2/+0 and gains first strike", Slaughter-Priest of Mogis'
+// "gains first strike". No toughness, evasion, counters or targeted pump
+// beside it. Such keywords on a creature at home change no combat and
+// save it from no wipe or edict, as +N/+0 doesn't, so the row matches
+// only while its creature fights or is targeted (powerCounts). A pump
+// with any other keyword (flying, reach, haste, vigilance, protection,
+// hexproof) keeps every window.
+func selfFightPump(p game.Purpose, source *game.Card) bool {
+	if !selfCreaturePump(p, source) || len(p.Pump.Keywords) == 0 {
+		return false
+	}
+	if p.Pump.Toughness > 0 || p.Pump.CantBeBlocked || p.Pump.CantBlock {
+		return false
+	}
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	for _, k := range p.Pump.Keywords {
+		if !fightDamageKeywords[k] {
+			return false
+		}
+	}
+	return true
+}
+
+// fightDamageKeywords are the keywords selfFightPump reads as changing
+// only combat damage or the damage of a fight: first strike and double
+// strike (CR 702.7b, 702.4b), trample (CR 702.19b), menace (CR 702.111b),
+// deathtouch (CR 702.2b) and lifelink (CR 702.15b).
+var fightDamageKeywords = map[string]bool{
+	"first strike": true, "double strike": true, "trample": true,
+	"menace": true, "deathtouch": true, "lifelink": true,
 }
 
 // powerOnlyPump reports whether a row's declared pump raises power and
@@ -1007,7 +1139,11 @@ func (w *answerWindow) verdictMatching(matched, answers game.Answers, targetsSta
 
 // selfSacrificeMatches is owner answer 4 (ADR 0142): the creature a
 // "Sacrifice this creature: …" move gives up is a target of an
-// opponent's item, or is attacking or blocking where combat counts.
+// opponent's item, is blocking where combat counts, or is attacking and
+// blocked. An attacker nobody has blocked is dealt no combat damage (CR
+// 510.1b), so before blocks and once unblocked it has nothing to be saved
+// from (#7300, the owner's decision of 2026-12-22), as #7111 and #7261
+// read the saving kinds.
 func (w *answerWindow) selfSacrificeMatches(self *game.Card) bool {
 	if self == nil {
 		return false
@@ -1015,7 +1151,7 @@ func (w *answerWindow) selfSacrificeMatches(self *game.Card) bool {
 	if w.targetedByOpp[self.InstanceID] {
 		return true
 	}
-	return w.combatStep && (self.AttackingTarget != uuid.Nil || self.BlockingTarget != uuid.Nil)
+	return w.ownBlocked[self.InstanceID] || (w.combatStep && self.BlockingTarget != uuid.Nil)
 }
 
 // selfSacrificed is owner answer 4's creature for a move: its source,

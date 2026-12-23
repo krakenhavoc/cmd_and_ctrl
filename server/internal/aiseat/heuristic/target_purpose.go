@@ -545,8 +545,11 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 		if mine {
 			return -share * value, true
 		}
-		if share >= 1 {
+		if share >= 1 && !p.cfg.DamageKillsWalker {
 			// #2679: a commander comes back from the command zone.
+			// #7296 (Config.DamageKillsWalker): not a planeswalker, which
+			// comes back only by a recast and loses the activations it
+			// would make meanwhile, so a kill is worth the whole walker.
 			value = st.commanderRemovalValue(p.cfg, c, value)
 		}
 		return share * value * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c), true

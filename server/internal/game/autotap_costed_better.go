@@ -1,6 +1,8 @@
 package game
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 )
 
@@ -62,6 +64,14 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 		if !leansOnBigDear(c, all) {
 			sc.left = manaLeftAfter(c, ordinary, costed)
 		}
+		// follow4 (#7248): last, the plan that leaves the plain sources
+		// making more colours, as the generic recruit's order does
+		// (#2278). Funding Darkwater Catacombs in a plain source's place
+		// left the Island and tapped Watery Grave (seed 49506 r11), and
+		// funding Shadowblood Ridge left a Swamp and tapped Steam Vents
+		// (49807 r9): each leaves one mana to make, so the climb kept
+		// whichever plan it met first.
+		sc.colours = coloursLeftAfter(c, ordinary)
 		return sc, th
 	}
 	best := plan
@@ -905,4 +915,33 @@ func unplannedCostedBeside(plan tapPlan, costed []tapSource, excluded map[uuid.U
 		}
 	}
 	return false
+}
+
+// coloursLeftAfter is how many of the five colours the plain sources
+// `plan` leaves untapped can make between them for a tap alone (follow4,
+// #7248). A permanent the plan taps, or one the cast sacrifices, makes
+// none, and a dear candidate (a painland's coloured half, City of Brass,
+// a Treasure: dearSource) counts for nothing, so a painland left beside a
+// basic is worth its {C} only (Archwing Dragon, #7222).
+func coloursLeftAfter(plan tapPlan, ordinary []tapSource) int {
+	var had [5]bool
+	for _, s := range ordinary {
+		if s.Doomed || dearSource(s) || plan.hasCard(s.CardID) {
+			continue
+		}
+		for _, slot := range s.Slots {
+			for _, opt := range slot.Options {
+				if k := strings.Index("WUBRG", opt); k >= 0 && len(opt) == 1 {
+					had[k] = true
+				}
+			}
+		}
+	}
+	n := 0
+	for _, ok := range had {
+		if ok {
+			n++
+		}
+	}
+	return n
 }

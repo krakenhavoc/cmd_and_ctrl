@@ -27,8 +27,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
-			Label:     label,
-			Purpose:   game.Purpose{Answers: game.AnswerPump},
+			Label: label,
+			// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+			// raises only this creature's power (#7194).
+			Purpose:   game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 			Cost:      effects.ManaCost("{B}"),
 			Condition: effects.AtMostNActivationsPerTurn(label, 2),
 			Effect:    effects.ThisGetsUntilEndOfTurn(1, 0, "Phyrexian Battleflies — +1/+0 until end of turn"),

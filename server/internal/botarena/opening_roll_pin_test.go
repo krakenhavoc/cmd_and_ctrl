@@ -219,6 +219,21 @@ import (
 // `heuristic-notieboost` seats, which give the old digest, and with the
 // reasons stripped the two logs are identical.
 //
+// #7186 (DuelFaceBurnReach): with one opponent left, burn at a face out
+// of reach keeps none of its pick's price. In seed 31 seat 0's Lightning
+// Bolt at seat 1 on 40 life (move 38, "leftover mana (+0.15)") is no
+// longer cast, and the game runs 370 moves to the same turn 9 instead of
+// 347. Checked by diffing the move logs with the arena's
+// `heuristic-earlyfaceburn` seats: the first 37 lines are identical.
+// Seeds 1503 and 107 have four seats and are unchanged. On develop after
+// #7142's BlockSpareKill (roll-up 27) the game runs 372 moves: the first
+// 267 are the 370-move game's, then at move 268 seat 0 adds its Bear
+// (#21) to its Ogre's block of seat 1's Ogre ("gang block, a kill with
+// damage to spare (+0.72)") where it was done blocking, and seat 1
+// assigns all 4 to the Ogre. Checked by diffing the move logs with the
+// arena's `heuristic-blockexactkills` seats, which still play the
+// 370-move game line for line once the seat names are read the same.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -260,7 +275,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 347, turns: 9, winner: -1, digest: "2fe45c88b2b33de082d21fdbf218742437eb7880824ffc4952d0aa8dbcec3c9a",
+			moves: 372, turns: 9, winner: -1, digest: "44b6cdb8131b294c47fcb9bdea80f9251a584df39074c70b42116d90f5476be0",
 		},
 		{
 			name: "four heuristic seats to a winner",

@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -77,5 +79,58 @@ func TestCopyPickCountAndBody(t *testing.T) {
 	b := copyBody(grown)
 	if b.Power != 2 || b.Toughness != 2 || b.Tapped || len(b.Counters) != 0 {
 		t.Fatalf("copy body %d/%d tapped=%v counters=%v, want an untapped 2/2 with no counters", b.Power, b.Toughness, b.Tapped, b.Counters)
+	}
+}
+
+// TestCopyOfAZeroBodyIsWorthNothing pins #7286 (data28, mixed 55601 A
+// T5): Satya's copy went to Walking Ballista, whose 1/1 is one +1/+1
+// counter, so the copy enters as a 0/0 and dies (CR 704.5f). The
+// judged22 Satya board stands in, with Ledger Shredder made a Ballista.
+func TestCopyOfAZeroBodyIsWorthNothing(t *testing.T) {
+	value := func(cfg Config) (ballista, wurmcoil float64) {
+		in := loadStrengthPosition(t, "judged-727b229f-1458-s3")
+		p := NewWithConfig(cfg)
+		st := p.newState(in)
+		for i := range in.Moves {
+			m := in.Moves[i]
+			switch {
+			case strings.Contains(m.Label, "Ledger Shredder"):
+				var cp choiceParams
+				if err := json.Unmarshal(m.Params, &cp); err != nil {
+					t.Fatal(err)
+				}
+				tgs := cp.Targets
+				if cp.Target != nil {
+					tgs = append(tgs, *cp.Target)
+				}
+				if len(tgs) == 0 {
+					t.Fatal("the Ledger Shredder move names no target")
+				}
+				for _, tg := range tgs {
+					if c := st.bf[tg.ID]; c != nil {
+						c.Name, c.Power, c.Toughness = "Walking Ballista", 1, 1
+						c.Counters = map[string]int{"+1/+1": 1}
+						c.Abilities = nil
+					}
+				}
+				ballista, _ = p.valueOfChoice(st, m)
+			case strings.Contains(m.Label, "Wurmcoil Engine"):
+				wurmcoil, _ = p.valueOfChoice(st, m)
+			}
+		}
+		return ballista, wurmcoil
+	}
+	on := DefaultConfig()
+	b, w := value(on)
+	if b != on.OwnPermanentTarget {
+		t.Errorf("on: the 0/0 copy is worth %.3f, want the flat %.3f", b, on.OwnPermanentTarget)
+	}
+	if w <= b {
+		t.Errorf("on: Wurmcoil's copy %.3f is not above the 0/0's %.3f", w, b)
+	}
+	off := DefaultConfig()
+	off.CopyPickSeesToughness = false
+	if b, _ := value(off); b <= off.OwnPermanentTarget {
+		t.Errorf("off: the 0/0 copy is worth %.3f, want a body above %.3f", b, off.OwnPermanentTarget)
 	}
 }

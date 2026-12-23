@@ -468,16 +468,22 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 		}
 		// #7150: a haste Equipment moved onto a summoning-sick creature
-		// is worth the attack it makes this turn (equip_haste.go).
+		// is worth the attack it makes this turn (equip_haste.go); with
+		// #7207's MoveHasteByPlan a move off one of the bot's creatures
+		// is the attack planner's to judge instead (haste_equip_move.go):
+		// it passes idleEquip only when the planner sends the new host.
+		hastePlanned := false
 		if !across {
-			if hv, ok := p.equipHasteValue(st, src, cp); ok {
+			if pays, ruled := p.hasteMoveByPlan(st, src, cp); ruled {
+				hastePlanned = pays
+			} else if hv, ok := p.equipHasteValue(st, src, cp); ok {
 				return hv, "equip haste onto a fresh attacker"
 			}
 		}
 		if !across && p.clampOntoFodder(st, src, cp) {
 			return clampFodderValue, "equip onto the creature a sacrifice takes next"
 		}
-		if !across && src != nil && st.idleEquip(p.cfg, src, cp) {
+		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
 		// #2500: an untap of its own source that costs as much mana as
@@ -1212,6 +1218,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
+	// #7186 (duel_burn.go): burn at a duel opponent's face it does not
+	// bring into reach keeps none of its picks' price.
+	if targetV > 0 && p.faceBurnOutOfReach(st, card, targets, castEntry) {
+		targetV = 0
+	}
 	// #3615: an indestructible permanent, or one picked twice, is not
 	// removed by the pick (wasted_targets.go).
 	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)

@@ -38,8 +38,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{
-				Label:   text,
-				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Label: text,
+				// passaudit9 (#7277): the body, so smart auto-pass reads a pump that
+				// raises only this creature's power (#7194).
+				Purpose: game.Purpose{Answers: game.AnswerPump, Pump: &game.Pump{Power: 1}},
 				Cost:    effects.ManaCost("{2}"),
 				Effect:  effects.ThisGetsUntilEndOfTurn(1, 0, "Kusari-Gama — +1/+0 until end of turn"),
 			}},
