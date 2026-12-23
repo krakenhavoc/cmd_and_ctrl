@@ -4714,6 +4714,14 @@ type Config struct {
 	// or enchantment." was aimed at an indestructible Thassa, God of the
 	// Sea at +10.84.
 	DestroyLabelSkipsCost bool
+	// ChargeCreatureSelfSacrifice charges an unpriced, untargeted row of a
+	// nontoken creature's own that sacrifices it for the creature, scaled by
+	// the chance it is dying anyway (creature_self_sacrifice.go, #3615
+	// judged42). Off (the baseline and the arena's
+	// `heuristic-freecreaturesac`) such a row keeps the flat activation price
+	// with the creature free, and Whisperwood Elemental was sacrificed with
+	// no sweep in sight.
+	ChargeCreatureSelfSacrifice bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -5986,6 +5994,8 @@ func DefaultConfig() Config {
 		HoldNinjasPastBlockers: true,
 		// judged42: a destroy row's cost is not what it does to its pick.
 		DestroyLabelSkipsCost: true,
+		// judged42: a creature's own undeclared sacrifice row pays for it.
+		ChargeCreatureSelfSacrifice: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -6704,6 +6714,7 @@ func BaselineConfig() Config {
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
 	c.DestroyLabelSkipsCost = false
+	c.ChargeCreatureSelfSacrifice = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PriceTapXHits = false
