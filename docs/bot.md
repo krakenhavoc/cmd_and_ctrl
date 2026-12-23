@@ -2369,7 +2369,11 @@ Battle's counter on Carmen, goes first; another creature's Melee keeps its
 place (#7393). Morbid's "if a creature died this turn" right after the
 trigger condition is an intervening "if", already true when it triggered,
 so it is no count of deaths: Mobilize's sacrifice of the Warriors no longer
-goes before Muster the Departed's populate (#7402). A +1/+1 counter put on
+goes before Muster the Departed's populate (#7402). A return of your exiled
+cards to the battlefield (Ghostway's "return the exiled creatures", Gisa,
+Glorious Resurrector's put) resolves before a sacrifice of your choice
+(Birthing Ritual, Demonic Taskmaster), which can then choose among them; a
+return to a hand or under an owner's control keeps its place (#7403). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
