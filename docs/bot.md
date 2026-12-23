@@ -5604,6 +5604,14 @@ together.
   that stay, what its landfall rows pay over the lands it expects, and its
   declared yield, so The Eldest Reborn takes the Thopter token over
   Stridehangar Automaton, which pumps it. `heuristic-sacengineflat`.
+- **Destroy the rest** (`DestroyRestKeepsBest`, `destroy_rest.go`, #7485).
+  Duneblast's "choose up to one creature; destroy the rest" is an
+  own_permanents pick of zero or one over every creature on the
+  battlefield, and no reader priced it, so "choose nothing" won and the
+  caster destroyed its whole board, though the cast was priced as a sweep
+  that spares part of it. A creature of the bot's own is now priced at its
+  `sacrificeLoss`, an opponent's below nothing, an indestructible one at
+  nothing. `heuristic-destroyrestnone`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal

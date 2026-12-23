@@ -16719,3 +16719,36 @@ seat it.
 The suite is 1982 of 2404 on both (pin 732), with no new miss. The card
 is rare, so the games cannot tell the fix from noise; it is kept because
 it removes a clearly wrong answer with no regression.
+
+### Duneblast keeps the bot's best creature (#7485)
+
+`Config.DestroyRestKeepsBest` (`destroy_rest.go`) prices the bot's own
+"choose up to one creature; destroy the rest" by what each answer spares
+(see [bot.md](bot.md)). Off, as the arena's `heuristic-destroyrestnone`,
+every answer is unrecognised and "choose nothing" wins: on data51's seed
+7540203, seating B, turn 14, the caster destroyed its own Ironsoul
+Enforcer, Scuttling Doom Engine and ten other creatures with the rest.
+`TestDuneblastKeepsTheBotsBestCreature` pins that board with the switch on
+(Ironsoul Enforcer or Scuttling Doom Engine kept) and off (nothing kept),
+and `TestDuneblastNeverSparesAnOpponentsCreature` keeps nothing when only
+an opponent's creature and an indestructible one of the bot's own are on
+offer.
+
+Only `ta11k-07-wubrg` (tapaudit11's audit deck, built into the measuring
+binary only) holds Duneblast, so the tables below seat it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-destroyrestnone`, four tables holding `ta11k-07-wubrg`, both seatings, rotated | 7547000 + 100·table, 16 deals | 128 | 62 / 66, 48.4% (40.0–57.0), Elo −11; pairs 0 / 2 / 62 |
+| data51's pin table holding `ta11k-07-wubrg`, develop then the branch | 7540200–7540215 | 32 | identical: 17 / 32, every game the same winner |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | identical: 25 / 48, 52.1% (38.3–65.5), Elo +14; all 48 games the same winner on the same turn |
+
+The two pairs won both ways by the switch-off side (7547203 and 7547213,
+table 2) replay one game at a time, and both first differ at Duneblast:
+the switch keeps the caster's commander, Azlask, the Swelling Scourge
+(+7.9, every other answer lower), where the switch-off side keeps nothing.
+Both picks with the switch are sound, and both games are lost later. The
+suite is 1982 of 2404 on both (pin 732), with no new miss. The card is
+rare, so the games cannot tell the fix from noise; it is kept because it
+removes a clearly wrong answer, a sweep that kills its caster's whole
+board, with no regression.
