@@ -12934,3 +12934,37 @@ lockstep, rotation, `BlockGrace` off, turn budget 60, Wilson 95% intervals:
 
 Strength suite: 1297 of 1514 on both, the pin 538, no new miss. The games
 can't tell the two apart; the change is kept for the decision it fixes.
+
+## An attacker's hit triggers at a player (#7351, S75)
+
+judged34 (`judged-02a5dffd-1664-s1`, seed 841409, turn 34): with no
+untapped creature on either opponent's side, dimir-ninjas' Yuriko, the
+Tiger's Shadow (1/3) attacked Nissa, Who Shakes the World for 1 of her 8
+loyalty rather than a player on 22 or one on 9, and gave up her reveal,
+its drain on each opponent and the commander damage. `attackValueOf`
+priced an attack at a player by its damage alone, and combat damage to a
+planeswalker fires no "deals combat damage to a player" trigger
+(CR 120.3c). `Config.AttackPricesHitTriggers` (`attack_hit_trigger.go`)
+adds the attacker's own hit triggers to an attack at a player that
+connects: a row declaring `fires: combat_damage_to_player` at one firing
+(`firingValue`), a Ninja's other triggered rows at a card each
+(`hitTriggers`). `heuristic-hitflat` seats the switch off.
+
+`TestYurikoAttacksAPlayerOverOneLoyalty` (the window's board, cut down)
+fails with the switch off; `TestAVanillaAttackerStillAttacksThePlaneswalker`
+is the guard. judged34's position is not on any branch yet, so it is not
+in the suite here.
+
+Measured on develop `80a1b7bfc` plus the change, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened
+and its art-series rows dropped, lockstep, rotation, `BlockGrace` off,
+turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-hitflat`, dimir-ninjas with lcc-blood-rites, mono-black-aristocrats and atraxa-superfriends (judged34's table 14), and with atraxa-superfriends, esper-control and wubrg-dragons, both seatings | 914000–914015, 914100–914115 | 64 | 34 / 30, 53.1% (41.1–64.8), Elo +22; pairs 6 / 4 / 22 split |
+| `boteval strength --seeds 8`, against the pin | 1000–1007 | 48 | 29 / 19, 60.4% (46.3–73.0), Elo +73; pairs 7 / 2 / 15 |
+| the same with `--current heuristic-hitflat` | 1000–1007 | 48 | 29 / 19; all 48 games the same winner on the same turn |
+
+Strength suite: 1483 of 1706 on both, the pin 582, no new miss. The games
+can't tell the two apart; the change is kept for the decision it fixes.
