@@ -1419,14 +1419,19 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// #7467: and not when its every target
 									// is the seat's own spell or ability,
 									// under an opponent's item.
+									// #7543: and an activation from an
+									// over-size hand at the seat's own empty
+									// end step that discards or exiles its
+									// own card (cycling, channel).
 									AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 										e.answerWindow().ownStackOnlyVerdict(targets, ab.Purpose.Targets,
-											e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
-												e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Answers.Has(game.AnswerRemove),
-													e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
-														e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
-															e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
-																selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))))))),
+											e.answerWindow().handSizeActivationVerdict(source, zone, ab.Cost,
+												e.answerWindow().ninjutsuVerdict(ab.Ninjutsu,
+													e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Answers.Has(game.AnswerRemove),
+														e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
+															e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
+																e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source,
+																	selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
