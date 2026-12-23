@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "4b977117-741c-4157-8fcf-719e475a8a4c",
 		Name:         "Battle Hymn",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, ManaOnly: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := len(effects.MatchingBattlefield(ctx, effects.And(effects.Creature(), effects.YouControl())))
 			return effects.AddMana{Amount: effects.ManaN(n, "R")}.Apply(ctx)

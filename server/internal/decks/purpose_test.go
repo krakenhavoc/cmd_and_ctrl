@@ -536,6 +536,29 @@ func TestFullShieldsDeclareShieldsController(t *testing.T) {
 	}
 }
 
+// TestRitualsDeclareManaOnly pins which spells declare ManaOnly (#7417):
+// the ones that do nothing but add mana this turn, so smart auto-pass
+// doesn't stop for them where the mana would be lost. A spell that draws
+// (Manamorphose), gains life (Spoils of Evil) or does anything else must
+// not be here.
+func TestRitualsDeclareManaOnly(t *testing.T) {
+	want := []string{
+		"Battle Hymn", "Brightstone Ritual", "Cabal Ritual", "Dark Ritual", "Desperate Ritual",
+		"Divergent Growth", "Guild Pact", "High Tide", "Mana Flair", "Pyretic Ritual",
+		"Rain of Filth", "Seething Song", "Seething Song", "Songs of the Damned",
+	}
+	var got []string
+	for _, spec := range effects.All() {
+		if spec.Purpose.ManaOnly {
+			got = append(got, spec.Name)
+		}
+	}
+	sort.Strings(got)
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("cards declaring ManaOnly:\n got %q\nwant %q", got, want)
+	}
+}
+
 // TestCombatOnlyFogsDeclarePreventsCombatDamageOnly pins which rows
 // declare PreventsCombatDamageOnly (#7251): the catalog's fogs, whose
 // every prevention is of combat damage, so smart auto-pass matches their

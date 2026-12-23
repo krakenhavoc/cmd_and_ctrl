@@ -35,7 +35,7 @@ func init() {
 		OracleID:     "64bf8929-f5f2-4d50-8667-13b1d007bcfc",
 		Name:         "Seething Song",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, ManaOnly: true},
 		OnResolve:    effects.SeethingSongResolve,
 	})
 }

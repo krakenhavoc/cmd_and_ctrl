@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "dc671205-f2fa-454f-9957-921a6069ad53",
 		Name:         "High Tide",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, ManaOnly: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TurnManaTrigger{
 				Label:   "High Tide — add an additional {U}",

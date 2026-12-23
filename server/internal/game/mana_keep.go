@@ -194,6 +194,18 @@ func (g *Game) manaPoolRulesLocked(p *Player, endOfTurn bool) manaPoolRules {
 	return r
 }
 
+// KeepsUnspentMana reports whether anything stops p's unspent mana from
+// being lost as this step ends (Upwelling, Omnath, Kruphix): some colour
+// is kept, or lost mana becomes another. Caller must hold g.mu.
+func (g *Game) KeepsUnspentMana(player uuid.UUID) bool {
+	p := g.playerByIDLocked(player)
+	if p == nil {
+		return false
+	}
+	r := g.manaPoolRulesLocked(p, false)
+	return r.keepAll || len(r.keepColors) > 0 || r.convertTo != ""
+}
+
 // GrantKeepManaForEffect is "until <duration>, you don't lose unspent
 // <colours> mana as steps and phases end" (The Last Agni Kai). Caller
 // must hold g.mu (write). Empty colours is a no-op.

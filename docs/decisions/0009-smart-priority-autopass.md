@@ -3208,3 +3208,43 @@ true under the viewer's own trigger aimed at that attacker. The two
 `TestAnswersNowByKind` cases above fail without the change. Server-side
 only; the smart-pass agreement fixture holds no such frame and is
 unchanged.
+
+### Amendment of 2026-12-23 (#7417): a ritual doesn't stop you where its mana is lost
+
+**Problem.** #2877 kept the stop for a value instant at every combat step
+and end step with an empty stack, because casting Opt at end of turn is a
+real play. A ritual (Dark Ritual, Desperate Ritual, High Tide) declares
+`value` too, and its mana empties as the step ends (CR 106.4). pass19
+counted 201 stops in 72 games where rituals were the only response on
+offer and the bot did nothing.
+
+**Owner decision (2026-12-23).** Smart auto-pass doesn't stop for them
+there.
+
+**Decision.** A spell whose whole effect is mana for its controller this
+turn declares `Purpose.ManaOnly` beside exactly `value`
+(`TestRitualsDeclareManaOnly` lists them). Its cast carries
+`answers_now: false` with nothing on the stack, outside the seat's own
+main phases (`manaIdle`). It keeps no verdict, as before:
+
+- in the seat's own main phases;
+- with anything on the stack, where #2877's `value_only` already covers
+  an opponent's item;
+- while something keeps the seat's unspent mana (Upwelling, Omnath,
+  Kruphix).
+
+A spell that does anything else (Manamorphose draws, Spoils of Evil gains
+life) and a ritual that sacrifices a creature (Culling the Weak, which is
+an outlet) are unchanged.
+
+**Consequence.** Smart auto-pass can now pass a window where the ritual
+would have paid for something the seat can't afford without it: a flash
+creature at an opponent's end step, or a firebreathing row in combat. The
+second spell isn't a legal move until the mana is there, so the server
+offers nothing that would hold the window. A player planning that turns
+smart auto-pass off first. The same goes for casting a ritual only to
+trigger something ("whenever you cast an instant").
+
+**Tests.** `TestAnswersNowARitualWhereItsManaIsLost` (internal/legal)
+fails without the change and pins Opt beside it. No client change: the
+browser already reads `answers_now: false` as no response.
