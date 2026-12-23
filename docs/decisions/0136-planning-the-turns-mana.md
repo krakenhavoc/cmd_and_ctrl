@@ -810,6 +810,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap21_twins_test.go`. Dropping the call fails `TestAutoTapFundsFerrousLakeFromCinderGladeBesideTwoIslands`; `TestAutoTapPaysWithTwoIslandsBesideFerrousLakeWithNothingHeld` is the guard.
 
+### Amendment 2026-12-23: the costed retry sets a held card's own payment aside ([#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247))
+
+**Why.** Drogskol Reaver {5}{W}{U} (seed 7522502 r12) was paid with the Mountain and the Plains beside an untapped Desolate Mire and Rakdos Signet, so a held Faeburrow Elder {1}{G}{W} couldn't be cast from Fellwar Stone's {G}. The Mire and the Signet pay in the two lands' place with the same seven taps. `heldThrift` doesn't refuse that plan (neither plan taps a Talisman for its coloured mana, so neither pays life). It was never tried. Every alternative `unstrandCostedLocked` weighs changes the costed plan in one place, and here two lands have to stay at once: with either one left out, the planner booked Fellwar Stone for the gap. Eon Hub {5} (70609 r5), Azlask (70703 r7) and Gruul Signet {2} (71302 r9) from tapaudit13's rows, and Ultimo, Civilization's End (7523400 r8), which spent Command Tower where Overflowing Basin and Sunken Hollow pay, have the same cause.
+
+**What changes.** While the best plan `unstrandCostedLocked` has found still leaves a held card unpayable, `reservedCostedPlansLocked` (`autotap_stranded_reserve.go`) asks the question from the other end. It finds a payment for the held card (the printed cost, or that cost less what one land drop pays, the same costs the judge asks about), leaves those sources out, and asks the costed planner to pay from the rest. When none of those plans helps, the held card's payment is looked for among the sources the plan leaves and one of the plan's own at a time: Experiment Kraj (70501 r9) could not spare Selesnya Sanctuary for a held {1}{W}, but Command Tower and the Fetid Heath it left pay that too, and Rakdos Signet pays in the Tower's place. `consider` weighs every plan. A held card that costs more than the board could make beyond the payment itself is skipped.
+
+**Never weaker or stronger.** Ordering only, under `consider`'s bounds: the same cost from a subset of the same candidates, as many held cards payable, no more Keep sources, nothing dearer and no more permanents tapped. A caller's locks and exclusions are kept, the affordability probe skips it, and the plan is carried out on a clone first. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

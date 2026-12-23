@@ -336,6 +336,24 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 			}
 		}
 	}
+	// #7247: every alternative above changes the costed plan in one place.
+	// While the best of them still leaves a held card unpayable, ask with
+	// one held card's own payment set aside (autotap_stranded_reserve.go).
+	for _, second := range []bool{false, true} {
+		cur, payable := plan, was.payable
+		if best != nil {
+			cur, payable = best, bestScore.payable
+		}
+		if payable == len(j.held) {
+			break
+		}
+		for _, alt := range g.reservedCostedPlansLocked(p, j, cur, cost, xValue, excluded, wish, all, filter, second) {
+			consider(alt)
+		}
+		if best != nil && bestScore.payable > payable {
+			break
+		}
+	}
 	return best, best != nil
 }
 
