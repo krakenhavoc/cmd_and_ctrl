@@ -4620,10 +4620,18 @@ func (g *Game) ResolvePickTargetsDivided(choiceID, chooserID uuid.UUID, targets 
 		}
 		return g.resolveOpponentTargetsLocked(idx, choice, of, chooserID, targets)
 	}
+	return g.answerPickTargetsLocked(idx, choice, chooserID, targets, dist, false)
+}
+
+// answerPickTargetsLocked is ResolvePickTargetsDivided's body for a
+// trigger's target walk, shared with the automatic pick of an only target
+// (#7492): `auto` takes the prompt out of the queue without counting it as
+// a player decision. Caller must hold g.mu.
+func (g *Game) answerPickTargetsLocked(idx int, choice *PendingChoice, chooserID uuid.UUID, targets []TargetRef, dist map[uuid.UUID]int, auto bool) error {
 	frame := choice.pickTargetResume
 	step := frame.currentClause()
 	if frame == nil || !frame.ability.builds() || step == nil {
-		g.dequeueChoiceLocked(idx)
+		g.answerChoiceLocked(idx, auto)
 		// #1529: the batch this trigger belonged to was held for it.
 		g.runStateChecksLocked()
 		return nil
@@ -4682,7 +4690,7 @@ func (g *Game) ResolvePickTargetsDivided(choiceID, chooserID uuid.UUID, targets 
 		}
 		frame.dist[id] = v
 	}
-	g.dequeueChoiceLocked(idx)
+	g.answerChoiceLocked(idx, auto)
 	frame.picked = append(frame.picked, stamped...)
 	frame.step++
 	g.queuePickTargetStepLocked(frame)
