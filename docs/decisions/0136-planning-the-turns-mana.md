@@ -728,6 +728,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap19_test.go`. Dropping the call fails `TestAutoTapLeavesModelOfUnityOutWhenScorchedRuinsCoversIt`; `TestAutoTapStillTapsASmallSourceScorchedRuinsDoesNotCover` ({5}{R}) is the guard.
 
+### Amendment 2026-12-23: the neighbour try leaves the untapped dear sources out too ([#7370](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7370))
+
+**Why.** tap19's audit found David and Carol Marcus {2}{G} (seed 93101 r6) paid with Canopy Vista, a Forest enchanted with Gift of Paradise (for its own {G}) and a Plains, two Treasures untapped, where the Forest's two and the Plains pay and Canopy Vista stays. `fullerPlanLocked`'s neighbour try (tapaudit7, #7029) left Canopy Vista out, but the coloured pass then booked the Forest's {G} and the greedy recruit cracked a Treasure for the mana still owed: #6778's sibling retry runs only when the recruit fails. The plan spent a Treasure, so `heldThrift` dropped it. Hippo-Cows {4}{G} beside a Forest under Weirding Wood (seed 93711 r8) is the same.
+
+**What changes.** Each neighbour try is also made with every dear source (`dearSource`) the plan leaves untapped left out, except one the spell asks for (`Wanted`) and one a caller named. With the Treasures out of the solve the recruit fails, the sibling retry reaches the Forest's two, and the held cards' judge weighs that plan as before.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from a subset of the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions kept, and the plan carried out on a clone first. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap19_dear_test.go`. Dropping the extra try fails `TestAutoTapPaysAnEnchantedLandsTwoBesideUntappedTreasures`; `TestAutoTapStillCracksTreasuresTheLandsCannotCover` ({5}{G}) is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
