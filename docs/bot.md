@@ -12059,7 +12059,7 @@ read "0 of mine for 0 of theirs", and died to it. Two switches close it:
   bot's commander when the blocker is worth less (`CombatValue`, against the
   commander's `CombatValue` plus `CommanderTax`). The trade is left out for an
   ordinary blocker or an attacker that is not the commander, whose pinned race
-  lines (#2310, #6597, #7283) leave that choice to the defender.
+  lines (#2310, #2400, #6597, #7207) leave that choice to the defender.
 - `Config.AttritionKeepsCommander` (`attrition_commander_trade.go`): an
   attrition exchange in which a commander of the bot's dies, cast again or
   not, is refused when the defender's creatures that die with it are worth
