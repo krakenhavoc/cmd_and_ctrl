@@ -17008,3 +17008,31 @@ Bright-Palm, Soul Awakener and Mirror-Style Master.
 The games cannot tell it from noise: a backup creature is two cards in
 twenty decks. It is kept because it removes a clearly wrong decision
 with no regression in the games or the suite.
+
+### A prevention shield is not given to an opponent (#7448)
+
+`Config.PreventShieldsHelpPick` (bot.md [A prevention shield helps what
+it picks](bot.md#a-prevention-shield-helps-what-it-picks-7448-s75); off
+= `heuristic-preventshieldharm`). judged43's choice window
+`judged-17b51a55-1398-s1` is Vein Ripper's ward, asked after the bot had
+already aimed Elvish Healer's shield at the Ripper, so its frozen board
+keeps the shield on the stack and the window stays a known miss. The
+activation one step earlier is a new position from the same decision
+log, `judged-17b51a55-1393-s1` (tagged `activate`, `prevent-gift`): pass,
+shield the bot's own creature, or kill Rakdos Ickspitter with Hagra
+Sharpshooter's −1/−1 are accepted, and every shield on an opponent or an
+opponent's creature is rejected. Develop and the pin shield the Vein
+Ripper; with the switch the bot does not. `TestPreventShieldIsNotGivenToAnOpponent`
+pins it with the switch on and off, and `TestPreventShieldLabel` the
+wording it reads.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-preventshieldharm` on two tables with Elvish Healer's ta11c-05-wb (ta11c-05-wb, ta11c-08-wr, ta11c-12-brg, ta11c-15-wbg; judged43's T12), both seatings, rotated, lockstep | 7494200–7494215 | 64 | 34 / 64, 53.1% (41.1–64.8), Elo +22; pairs 2 / 0 / 30 split |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 7494400–7494407 | 48 | 33 / 48 on both, 68.8% (54.7–80.1), Elo +137; all 48 games the same winner on the same turn |
+| strength suite | | 2230 positions | 1858 on the branch against develop's 1857 (the new window), the pin 694, no new miss |
+
+The games cannot tell it from noise: one deck holds the card. It is kept
+because it removes a clearly wrong decision, a shield and a sacrificed
+creature handed to an opponent, with no regression in the games or the
+suite.
