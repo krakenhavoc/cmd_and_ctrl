@@ -2455,6 +2455,11 @@ deaths or its controller's graveyard, which the sacrifice can raise
 "create an Eldrazi Spawn") is a creature, so it comes before a count of
 creatures; Sanctuary Warden's "remove a counter from a creature" needs a
 counter there, so it keeps its place against a counter maker (#7338).
+Kinscaer Sentry's "X is the number of attacking creatures you control"
+and Rampaging Classmate's "for each other attacking creature" count
+attackers, so Adeline's tapped and attacking Humans go first; Lightmine
+Field's damage "equal to the number of attacking creatures" keeps its
+place, since more attackers is more damage to them (#7363).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
