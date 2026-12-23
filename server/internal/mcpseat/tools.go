@@ -900,9 +900,13 @@ func (s *Seat) Act(ctx context.Context, in ActInput) (Result, error) {
 		s.mu.Unlock()
 		return errorResult("three moves were refused in this window; only an always-legal move is accepted now: %s", strings.Join(safe, ", ")), nil
 	}
+	aimless := w.aimless(in.Move, in.Targets)
 	s.mu.Unlock()
 
 	params, err := applyValue(m, in.Value)
+	if err == nil {
+		err = aimless
+	}
 	if err != nil {
 		return errorResult("%v", err), nil
 	}

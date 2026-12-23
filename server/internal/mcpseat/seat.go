@@ -100,6 +100,9 @@ type window struct {
 	kind       string
 	// me is the seat's own player id, so a move line can say "you".
 	me string
+	// folded is the moves the agent last saw only as part of a row that
+	// names no target (foldtargets.go).
+	folded map[int]bool
 }
 
 // reply is a frame answering one of the seat's own frames, by id, or the
