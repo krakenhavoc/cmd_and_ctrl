@@ -2402,7 +2402,13 @@ board as it resolves, so a token maker of that kind goes before it under
 "Then if it has three or more +1/+1 counters on it" (the Ordeals,
 Hadana's Climb) reads the counters as it resolves, so another counter
 maker goes before it; other kinds of counter keep their place, since
-Cursed Recording's seventh time counter hurts its controller (#7429). A +1/+1 counter put on
+Cursed Recording's seventh time counter hurts its controller (#7429). A
+maker of a creature token with at least such a floor's power goes before
+it ("a token big enough for a power check before it"): Gut, True-Soul
+Zealot's 4/1 Skeleton before the Summoner's power 4, and any creature token
+before a total power. It is weighed above "tokens before a sacrifice of
+your choice", since the wrong order there loses the whole token; a floor
+on one creature ("if Cloud has power 7") keeps its place (#7433). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1

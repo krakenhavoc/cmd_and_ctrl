@@ -405,6 +405,21 @@ type TriggerTraits struct {
 	MakesTapped        bool
 	CountsOwnCreatures bool
 	SacrificesOwn      bool
+	// PowerAtLeast is the N of an effect-side power floor read as
+	// ReadsPowerAtLeast (#7433): Scalestorm Summoner's "if you control
+	// a creature with power 4 or greater", Finneas, Ace Archer's "then
+	// if creatures you control have total power 10 or greater".
+	// PowerFloorAny is a floor any creature its controller controls can
+	// meet ("a creature with power N or greater"), and PowerFloorTotal
+	// one every creature they control adds to ("creatures you control
+	// have total power N or greater"). A floor on one creature ("if Cloud
+	// has power 7 or greater") is neither. TokenPower is the printed
+	// power of the creature token a maker creates ("create a 4/1 black
+	// Skeleton"), 0 when it prints none or an X.
+	PowerAtLeast    int
+	PowerFloorAny   bool
+	PowerFloorTotal bool
+	TokenPower      int
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -707,8 +722,14 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// control a creature with power 4 or greater" follows its effect, so
 	// it is no intervening "if" (CR 603.4) and is checked as the trigger
 	// resolves (CR 608.2h): a pump or a counter first can make it true.
-	if controlsPowerFloor(item) {
+	if m := powerFloorMatch(item); m != "" {
 		t.ReadsPowerAtLeast = true
+		// #7433: the floor's number and whose power reaches it.
+		if f := powerFloorNumber.FindStringSubmatch(m); f != nil {
+			t.PowerAtLeast = atoiSafe(f[1])
+		}
+		t.PowerFloorAny = anyCreatureFloor.MatchString(m)
+		t.PowerFloorTotal = strings.HasPrefix(m, "if creatures you control have total power")
 	}
 	if has("land card") && (has("onto the battlefield") || has("to the battlefield")) {
 		t.PutsLands = true
@@ -808,6 +829,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
 	t.SacrificesChosen = sacrificesChosen(withoutReminder(text))
 	t.TokensForOthers = t.MakesTokens && othersCreature.MatchString(text)
+	if t.MakesCreatures {
+		if m := tokenPower.FindStringSubmatch(t.Creates); m != nil {
+			t.TokenPower = atoiSafe(m[1])
+		}
+	}
 	t.ReturnsExiled = returnsExiled(withoutReminder(text))
 	// #7338: Sanctuary Warden's "you may remove a counter from a creature
 	// or planeswalker you control; if you do, …" needs a counter already
@@ -1245,25 +1271,41 @@ func counterThreshold(item *StackItemView) bool {
 // Eshki) is the card's on the stack, which no pump reaches.
 var controlsPowerFloorCheck = regexp.MustCompile(`\bif (?:you control (?:a|an|another|two or more|three or more) [a-z ]*?with power|(?:creatures you control|those creatures) have total power|[a-z][a-z ,'-]*? has power|(?:its|her|his|[a-z][a-z ,'-]*?'s) power is) \d+ or greater\b`)
 
-// controlsPowerFloor reports an effect-side controlsPowerFloorCheck
-// (Scalestorm Summoner). One that opens the effect, right after the
-// trigger condition (Ferocious), is an intervening "if" (CR 603.4):
-// it was already true when the ability triggered, and a pump can't
-// make it so.
-func controlsPowerFloor(item *StackItemView) bool {
+// powerFloorMatch is the text of an effect-side controlsPowerFloorCheck
+// (Scalestorm Summoner's "if you control a creature with power 4 or
+// greater"), or "" for none. One that opens the effect, right after the
+// trigger condition (Ferocious), is an intervening "if" (CR 603.4): it
+// was already true when the ability triggered, and a pump can't make it
+// so.
+func powerFloorMatch(item *StackItemView) string {
 	if item.AbilityText == "" {
-		return controlsPowerFloorCheck.MatchString(strings.ToLower(item.Label))
+		return controlsPowerFloorCheck.FindString(strings.ToLower(item.Label))
 	}
 	eff := effectClause(item.AbilityText)
 	if strings.HasPrefix(eff, "if ") {
-		return false
+		return ""
 	}
 	m := controlsPowerFloorCheck.FindString(eff)
 	// Tribute to the World Tree's "draw a card if its power is 3 or
 	// greater. Otherwise, put two +1/+1 counters on it" pays either
 	// way, and a pump first trades the counters for the card.
-	return m != "" && !strings.Contains(m, "spell's power") && !strings.Contains(eff, "otherwise")
+	if strings.Contains(m, "spell's power") || strings.Contains(eff, "otherwise") {
+		return ""
+	}
+	return m
 }
+
+// anyCreatureFloor is a power floor one creature its controller controls
+// meets, whichever it is: "if you control a creature with power 4 or
+// greater", "… another creature with power …".
+var anyCreatureFloor = regexp.MustCompile(`^if you control (?:a|an|another) (?:[a-z]+ )?creature with power\b`)
+
+// powerFloorNumber is the N of a power floor, "… 4 or greater".
+var powerFloorNumber = regexp.MustCompile(`(\d+) or greater$`)
+
+// tokenPower is the printed power of a created creature token, "create
+// a 4/1 black Skeleton", "create two 3/3 …" (#7433).
+var tokenPower = regexp.MustCompile(`^create (?:a|an|one|two|three|four|five|\d+) (?:tapped )?(\d+)/\d+ `)
 
 // effectClause is a printed trigger's effect, lower-cased, without its
 // quoted abilities, its trigger condition or an ability word before
@@ -1991,6 +2033,23 @@ var triggerOrderRules = []triggerOrderRule{
 		// so first it can only fail the comparison. A boost from another
 		// source reaches both, and keeps its place.
 		return b2f(a.EvolvesFor != "" && b.BoostsOthers && b.SourceName == a.EvolvesFor)
+	}},
+	{"a token big enough for a power check before it", func(a, b TriggerTraits, _ int) float64 {
+		// #7433: Gut, True-Soul Zealot's 4/1 Skeleton before Scalestorm
+		// Summoner's "create a 3/1 red Dinosaur if you control a creature
+		// with power 4 or greater" (trig22 audit, seed 850001, turn 4).
+		// The floor is checked as the Summoner resolves (CR 608.2h). With
+		// no other creature that big, the Summoner first makes nothing and
+		// Gut first makes both. The pre-sort cannot see whether the floor
+		// is already met, so the rule is weighed above "tokens before a
+		// sacrifice of your choice": the wrong order here loses a whole
+		// token, the other at most a choice of what to sacrifice. Any
+		// creature adds to a total; a floor on one creature ("if Cloud
+		// has power 7 or greater") no token meets.
+		if !b.ReadsPowerAtLeast || !a.MakesOwnCreature || a.TokenPower <= 0 {
+			return 0
+		}
+		return 2 * b2f(b.PowerFloorTotal || b.PowerFloorAny && a.TokenPower >= b.PowerAtLeast)
 	}},
 	{"tokens before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
 		// #7337: Mycoloth's Saprolings before Chitterspitter's "you may
