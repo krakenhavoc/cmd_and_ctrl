@@ -404,7 +404,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			targets = st.dropUnpaidWard(targets, p.cfg.FaceDownWard)
 			// A suspect or goad by the whole body it turns away.
 			if ch != nil && ch.PickTarget != nil && !ch.PickTarget.Beneficial && goadsPick(st.ownPickText(ch)) {
-				return st.goadTargetsValue(p.cfg, targets, goadOnlyPick(st.ownPickText(ch))), "pick target: goad the biggest body"
+				return st.goadTargetsValue(p.cfg, targets, goadOnlyPick(st.ownPickText(ch)), suspectsPick(st.ownPickText(ch))), "pick target: goad the biggest body"
 			}
 		}
 		// #7380: a counter that takes its pick to the power the same

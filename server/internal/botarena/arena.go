@@ -2549,6 +2549,23 @@ const VariantCopyPaysBlind = "copypaysblind"
 // CopyPaysBlindContestant is an arena name only.
 const CopyPaysBlindContestant = string(tiers.Heuristic) + "-" + VariantCopyPaysBlind
 
+// VariantWardKeywordOnly is today's heuristic reading a bare "ward"
+// keyword as a ward with no cost, so every ward counts as payable, as
+// before #7534 (Config.WardCostReadsRow false), seated as
+// `heuristic-wardkeywordonly`.
+const VariantWardKeywordOnly = "wardkeywordonly"
+
+// WardKeywordOnlyContestant is an arena name only.
+const WardKeywordOnlyContestant = string(tiers.Heuristic) + "-" + VariantWardKeywordOnly
+
+// VariantResuspects is today's heuristic pricing a suspect pick at a
+// creature already suspected by its body, as before #7534
+// (Config.SuspectSkipsSuspected false), seated as `heuristic-resuspects`.
+const VariantResuspects = "resuspects"
+
+// ResuspectsContestant is an arena name only.
+const ResuspectsContestant = string(tiers.Heuristic) + "-" + VariantResuspects
+
 // VariantStealsDoomed is today's heuristic stealing from the opponent it
 // kills this turn, as before #7022 (Config.StealLeavesWithOwner false),
 // seated as `heuristic-stealsdoomed`.
@@ -5436,6 +5453,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeNow}, nil
 	case CopyPaysBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyPaysBlind}, nil
+	case WardKeywordOnlyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantWardKeywordOnly}, nil
+	case ResuspectsContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantResuspects}, nil
 	case StealsDoomedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStealsDoomed}, nil
 	case OwnCastLifeFreeContestant:
@@ -6601,7 +6622,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantCopyPaysBlind:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantCopyPaysBlind, VariantWardKeywordOnly, VariantResuspects:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -9062,6 +9083,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCopyPaysBlind:
 		h := heuristic.DefaultConfig()
 		h.CopyPaymentReadsTargets = false
+		opt.Heuristic = &h
+	case VariantWardKeywordOnly:
+		h := heuristic.DefaultConfig()
+		h.WardCostReadsRow = false
+		opt.Heuristic = &h
+	case VariantResuspects:
+		h := heuristic.DefaultConfig()
+		h.SuspectSkipsSuspected = false
 		opt.Heuristic = &h
 	case VariantStealsDoomed:
 		h := heuristic.DefaultConfig()
