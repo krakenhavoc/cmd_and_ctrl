@@ -57,7 +57,42 @@ func (st *state) oneShotSource(c *protocol.CardView) bool {
 // crackedFree reports whether giving up src to its own row costs nothing
 // here: a one-shot source in a leftover window (Config.CrackOneShots).
 func (p *Policy) crackedFree(st *state, src *protocol.CardView) bool {
+	if p.cfg.OneShotAnswersWait && st.oneShotAnswer(src) {
+		// #6719: an answer kept on the battlefield waits for its threat.
+		return false
+	}
 	return p.cfg.CrackOneShots && st.leftover && st.oneShotSource(src)
+}
+
+// oneShotAnswer reports whether c's sacrifice-itself row is an answer: it
+// targets a permanent an opponent controls, and declares no benefit for
+// its pick (Config.OneShotAnswersWait, #6719). Seal of Cleansing is the
+// case: "Sacrifice this enchantment: Destroy target artifact or
+// enchantment." The Bauble's land and a Clue's card are the same whenever
+// the row is made, so the mana a leftover window would waste is all that
+// waiting buys, and cracking it there is free. An answer's worth is its
+// target, and a later window may offer a better one; the Seal kept is the
+// option to answer that threat. Cracked as free in the bot's turn-2 main
+// phase, the Seal went at an opponent's Talisman of Curiosity
+// (judged-c5463711-258-s0, the pin held it). So such a row pays its
+// source's board value (selfSacrificeCost) in every window, as any
+// targeted row does, and is taken only when its pick is worth more.
+func (st *state) oneShotAnswer(c *protocol.CardView) bool {
+	if c == nil {
+		return false
+	}
+	for i := range c.ActivatedAbilities {
+		r := &c.ActivatedAbilities[i]
+		if !r.SacrificeSelf || r.LegalTargets == nil || r.LegalTargets.Beneficial {
+			continue
+		}
+		for _, id := range r.LegalTargets.Cards {
+			if t := st.bf[id]; t != nil && t.Controller != st.me {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // oneShotCrack reports whether m is a one-shot source's row made where it

@@ -666,6 +666,32 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_follow4_test.go`. Dropping the tie-break fails `TestAutoTapLeavesWateryGraveNotAnIslandBesideFundedCatacombs` and `TestAutoTapLeavesSteamVentsNotASwampBesideAFundedRidge`; `TestAutoTapLeavesTheSwampAHeldCardNeedsOverSteamVents` (a held {B} keeps a Swamp) is the guard.
 
+---
+
+### Amendment 2026-12-22: the held-card judge widens its costed solve to every candidate ([#7292](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7292))
+
+**Why.** tapaudit13 found the held-card judge (`heldJudge.payable`, [#6857 and #6858](#amendment-2026-12-18-the-payment-is-weighed-whole-against-the-held-cards-6857-6858)) reading a card unpayable that the payment itself pays. Seed 70107 r7: Etrata, the Silencer was paid and left Mana Confluence, a Forest, Talisman of Hierarchy and Darkwater Catacombs untapped. Held Aether Storm {3}{U} is payable from them: the Talisman's {C} funds the Catacombs, and its {U}{B}, the Forest and Mana Confluence pay. The judge asks the ordinary planner, which may use every candidate but funds no costed source, and the costed planner over the cheap candidates only (`cheapSource`), so a payment that needs both a filter land's chain and a dear source read unpayable. The payment's own costed fallback (`autoTapCostedLocked`) takes every candidate and pays it. Every climb that counts payable held cards scored such a plan as if it stranded the card.
+
+**What changes.** When the cheap costed solve finds no plan and a dear candidate is among the sources left (`heldJudge.dearLeft`), the judge asks the costed planner once more over every candidate, as the costed fallback does. With no dear candidate left the widened solve could find nothing new, so it is skipped, and the solve count still caps the judge.
+
+**Never weaker or stronger.** The judge decides only which of the plans paying the same cost is carried out; it pays nothing. A held card now reads payable exactly when a payment from those sources would pay it. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap16_test.go`. Dropping the widened solve fails `TestHeldJudgeReadsAFilterChainBesideCityOfBrassPayable`; `TestHeldJudgeStillReadsTooLittleManaUnpayable` is the guard ({3}{U} from three mana, {4}{U} from four with City of Brass).
+
+---
+
+### Amendment 2026-12-22: #7030's plan weighed for the held cards and the overshoot ([#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293))
+
+**Why.** tapaudit13 found Unexpected Windfall {2}{R}{R} (seed 72206 r7) paid with City of Brass, Golgari Rot Farm, Rakdos Signet and a Swamp beside Karplusan Forest. The Swamp funded the Signet and the Rot Farm's spare {G} floated, where the Rot Farm's {B} funds the Signet and three permanents pay with one point of life. One dear source is unavoidable there, so #6779's cheap costed retry finds nothing and [#7030's](#amendment-2026-12-19-a-neighbour-left-out-for-a-fuller-ability-a-signet-spares-a-second-dear-source-7029-7030) `lessDearCostedLocked` finds the plan. That plan was carried out as the costed planner first built it: the cheap costed plan just above it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), and this one never did.
+
+**What changes.** `lessDearCostedLocked`'s plan gets `betterCostedLocked` before it is returned, as #6779's costed plan and the costed fallback's do.
+
+**Never weaker or stronger.** Ordering only, under `betterCostedLocked`'s bounds: the same cost from the same candidates, nothing dearer by `heldThrift`, a caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap16_dear_test.go`. Dropping the check fails `TestAutoTapFundsASignetFromABounceLandBesideCityOfBrass`; `TestAutoTapPaysNoLifeBesideTheRotFarmWithAMountain` is the guard (with a Mountain in City of Brass's place no life is paid and the Rot Farm stays untapped). The test needs the [held-card judge's widened solve](#amendment-2026-12-22-the-held-card-judge-widens-its-costed-solve-to-every-candidate-7292): without it the climb scores every plan here as leaving nothing payable and keeps the first.
+
+---
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

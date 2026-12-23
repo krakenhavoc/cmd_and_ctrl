@@ -437,6 +437,14 @@ type Config struct {
 	// library holds (self_mill.go, #7175). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-millsfree`.
 	MillsKeepLibrary bool
+	// DuelFaceBurnReach prices a burn spell that could hit a creature at
+	// nothing for its picks when they are all the one live opponent's face
+	// and the damage neither kills nor brings that opponent within the
+	// bot's board's combat power. Off, the face is priced at
+	// DamageToOpponent a point however far from dead it is (duel_burn.go,
+	// #7186). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-earlyfaceburn`.
+	DuelFaceBurnReach bool
 	// DeclaredRowsPayLife charges the life an activated row costs when the
 	// row's purpose already prices what it does, at the life the opposing
 	// board leaves. Off, the LifePayoff proxy is added on top of a declared
@@ -553,6 +561,22 @@ type Config struct {
 	// #7139). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-walkershareonly`.
 	BlockKeepsWalkerAlive bool
+	// ImpulsePickPlayable prices the card a "you may play it this turn"
+	// pick exiles (Florian, Voldaren Scion) by whether the bot can play it
+	// before the turn ends (impulse_pick.go, #7294). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-impulsepickraw`.
+	ImpulsePickPlayable bool
+	// PriceSwitchPicks prices a power and toughness switch's targets by
+	// what the switch does to each (switch_pick.go, #7295). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-switchpickflat`.
+	PriceSwitchPicks bool
+	// DamageKillsWalker prices damage that kills an opponent's
+	// planeswalker at the whole walker, a commander's included, rather
+	// than at what a commander's return leaves (target_purpose.go's
+	// damageCardValue, #7296). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-walkerkillnet`.
+	DamageKillsWalker bool
 	// BlockPricesDeathTokens takes the creature tokens an attacker's own dies
 	// trigger makes off what a block gains by killing it (Wurmcoil Engine's
 	// two 3/3 Wurms) (block_kill_tokens.go, #7140). On in DefaultConfig; off
@@ -2845,6 +2869,27 @@ type Config struct {
 	// and three four-drops in hand. Off (the baseline and the arena's
 	// `heuristic-sparerockdearest`) only the dearest card is counted.
 	SpareRockHandNeed bool
+	// OneShotAnswersWait keeps a one-shot permanent whose
+	// sacrifice-itself row targets an opponent's permanent (Seal of
+	// Cleansing) at its board value in a leftover window, instead of
+	// cracking it free as a Wayfarer's Bauble is (one_shot.go, #6719).
+	// Off (the baseline and the arena's `heuristic-crackanswers`) the
+	// Seal went at a Talisman on turn 2.
+	OneShotAnswersWait bool
+	// ShieldsMakeBlockers reads a spell whose declared answers are
+	// `prevent` with `makes_blocker` (Arachnogenesis, Druid's
+	// Deliverance, Inkshield, Galadhrim Ambush) as a shield, so it is
+	// held up and priced by what it saves like a plain Fog
+	// (shield_save.go, #6770). Off (the baseline and the arena's
+	// `heuristic-noblockershields`) the blocker answer kept it out of
+	// the shields, and Temple Bell tapped the Arachnogenesis mana at 2
+	// life facing a lethal board.
+	ShieldsMakeBlockers bool
+	// CopyPickSeesToughness prices a copy of a creature whose toughness
+	// is all counters (Walking Ballista) at nothing: it enters as a 0/0
+	// and dies (copy_pick.go, #7286). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-copyzerobody`.
+	CopyPickSeesToughness bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -4846,6 +4891,12 @@ func DefaultConfig() Config {
 		OwnFlickersPriced:     true,
 		IdleKeywordGrants:     true,
 		SpareRockHandNeed:     true,
+		// #6719: Seal of Cleansing waits for a threat.
+		OneShotAnswersWait: true,
+		// #6770: Arachnogenesis is a shield.
+		ShieldsMakeBlockers: true,
+		// #7286: a copy that enters as a 0/0 adds nothing.
+		CopyPickSeesToughness: true,
 		// #6923: Living Death by whose creatures come back.
 		PriceMassReturns:     true,
 		RememberEnterPayoffs: true,
@@ -5036,6 +5087,8 @@ func DefaultConfig() Config {
 		HoldCommanderShields: true,
 		// #7175: an optional self-mill keeps the library's floor.
 		MillsKeepLibrary: true,
+		// #7186: a duel's face burn waits for reach.
+		DuelFaceBurnReach: true,
 		// #7117: a declared row's life is a cost, not a second payoff.
 		DeclaredRowsPayLife: true,
 		// #7187: so is a rider row's.
@@ -5074,6 +5127,12 @@ func DefaultConfig() Config {
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
+		// #7294: an impulse pick takes a card the bot can play this turn.
+		ImpulsePickPlayable: true,
+		// #7295: a switch is priced by what it does to each creature.
+		PriceSwitchPicks: true,
+		// #7296: damage that kills an opposing walker is worth the walker.
+		DamageKillsWalker: true,
 		// #7140: an attacker that dies into tokens is worth less to kill.
 		BlockPricesDeathTokens: true,
 		// #7140: a clamped blocker's death draws, into the opponents' punishers.
@@ -5887,6 +5946,9 @@ func BaselineConfig() Config {
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false
+	c.OneShotAnswersWait = false
+	c.ShieldsMakeBlockers = false
+	c.CopyPickSeesToughness = false
 	c.PriceMassReturns = false
 	c.RememberEnterPayoffs = false
 	c.PriceTargetOutcomes = false
@@ -5981,6 +6043,7 @@ func BaselineConfig() Config {
 	c.HoldUpChargesSpecials = false
 	c.HoldCommanderShields = false
 	c.MillsKeepLibrary = false
+	c.DuelFaceBurnReach = false
 	c.DeclaredRowsPayLife = false
 	c.RiderRowsPayLife = false
 	c.PriceThreatens = false
@@ -5999,6 +6062,9 @@ func BaselineConfig() Config {
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
 	c.BlockKeepsWalkerAlive = false
+	c.ImpulsePickPlayable = false
+	c.PriceSwitchPicks = false
+	c.DamageKillsWalker = false
 	c.BlockPricesDeathTokens = false
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
@@ -6381,6 +6447,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
 		// #6638 (damage_bonus.go).
 		damageAmps: p.cfg.DamageAmplifiers,
+		// #6770 (shield_save.go).
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
 		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,

@@ -119,7 +119,10 @@ import (
 // an edict or an attack before blockers (CR 704.5f, 704.5g). When the
 // pump is of its own creature alone (firebreathing, selfCreaturePump,
 // #7194), that creature has to be the one attacking, blocking or
-// targeted (powerCounts). A row whose only pump is +1/+1 counters on its
+// targeted (powerCounts). A self pump of its own creature that adds only
+// power and keywords that change nothing but combat damage (selfFightPump,
+// #7280: Fault Riders' "+2/+0 and first strike") matches the same way. A
+// row whose only pump is +1/+1 counters on its
 // own creature (selfCountersPump, #7227: adapt, monstrosity) matches the
 // same way, or while an opponent's item could sweep that creature
 // (sweepReach), since toughness keeps it alive through damage.
@@ -261,6 +264,10 @@ type answerWindow struct {
 	// ninjutsu activation exists for (ninjutsuVerdict, ADR 0009's
 	// amendment of 2026-12-18, #6941).
 	ownUnblocked bool
+	// ownUnblockedAttackers is the seat's unblocked attackers in those
+	// two steps: a removal aimed only at them answers nothing there
+	// (combatTargetVerdict).
+	ownUnblockedAttackers map[uuid.UUID]bool
 	// seatFight is set in the declare blockers and first-strike damage
 	// steps (#7132): every attacking or blocking creature in a fight
 	// that involves the seat, which is a creature of the seat's attacking
@@ -711,6 +718,10 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 					blocked = true
 				} else if g.UnblockedAttackerForEffect(c.InstanceID) {
 					w.ownUnblocked = true
+					if w.ownUnblockedAttackers == nil {
+						w.ownUnblockedAttackers = map[uuid.UUID]bool{}
+					}
+					w.ownUnblockedAttackers[c.InstanceID] = true
 				}
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
@@ -785,15 +796,32 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // window before regular combat damage (CR 510.4), and nothing else there
 // holds a move that carries no match. A move with a verdict keeps it: a
 // row that declares its kinds is judged by them (Q2).
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, v *bool) *bool {
+//
+// A move that declares remove and targets only the seat's own unblocked
+// attackers gets false (passaudit10): an unblocked attacker is dealt no
+// combat damage (CR 510.1a), so there is nothing to save it from, and
+// removing it only takes its damage away. A move that declares nothing
+// keeps the match there, since it could be a pump, which is a play on an
+// unblocked attacker (ADR 0009's #7261 amendment).
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, removes bool, v *bool) *bool {
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}
+	ownUnblocked := false
 	for _, r := range targets {
-		if r.Kind == game.TargetCard && w.seatFight[r.ID] {
-			yes := true
-			return &yes
+		if r.Kind != game.TargetCard || !w.seatFight[r.ID] {
+			continue
 		}
+		if removes && w.ownUnblockedAttackers[r.ID] {
+			ownUnblocked = true
+			continue
+		}
+		yes := true
+		return &yes
+	}
+	if ownUnblocked {
+		no := false
+		return &no
 	}
 	return v
 }
@@ -826,14 +854,16 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // declared, the requirement does nothing. A grant of fight keywords to
 // its own creature (selfFightGrant, #7278) matches `combat_grant` only
 // while that creature is attacking or blocking. A power-only pump of its own creature (selfCreaturePump,
-// #7194) matches only while that creature fights (powerCounts). A row
+// #7194) matches only while that creature fights (powerCounts), and so
+// does a self pump that adds only power and fight keywords
+// (selfFightPump, #7280). A row
 // whose only pump is +1/+1 counters on its own creature (selfCountersPump:
 // adapt, monstrosity) matches only while that creature fights, or while
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
 	matched := w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly)
-	if p.Answers.Has(game.AnswerPump) && powerOnlyPump(p) {
+	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
 			matched |= game.AnswerPump
@@ -1013,6 +1043,48 @@ func evasionOnlyGrant(p game.Purpose) bool {
 		}
 	}
 	return true
+}
+
+// selfFightPump reports whether a row's declared pump is of its own
+// creature (selfCreaturePump) and adds only power and keywords that
+// change nothing but combat damage (fightDamageKeywords, #7280): Fault
+// Riders' "+2/+0 and gains first strike", Slaughter-Priest of Mogis'
+// "gains first strike". No toughness, evasion, counters or targeted pump
+// beside it. Such keywords on a creature at home change no combat and
+// save it from no wipe or edict, as +N/+0 doesn't, so the row matches
+// only while its creature fights or is targeted (powerCounts). A pump
+// with any other keyword (flying, reach, haste, vigilance, protection,
+// hexproof) keeps every window.
+func selfFightPump(p game.Purpose, source *game.Card) bool {
+	if !selfCreaturePump(p, source) || len(p.Pump.Keywords) == 0 {
+		return false
+	}
+	if p.Pump.Toughness > 0 || p.Pump.CantBeBlocked || p.Pump.CantBlock {
+		return false
+	}
+	if p.TeamCounters != 0 || p.SourceCounters != 0 || p.EnteringCounters != 0 {
+		return false
+	}
+	for _, t := range p.Targets.List() {
+		if t.Pump != nil || t.PumpPowerIsX || t.PumpToughnessIsX {
+			return false
+		}
+	}
+	for _, k := range p.Pump.Keywords {
+		if !fightDamageKeywords[k] {
+			return false
+		}
+	}
+	return true
+}
+
+// fightDamageKeywords are the keywords selfFightPump reads as changing
+// only combat damage or the damage of a fight: first strike and double
+// strike (CR 702.7b, 702.4b), trample (CR 702.19b), menace (CR 702.111b),
+// deathtouch (CR 702.2b) and lifelink (CR 702.15b).
+var fightDamageKeywords = map[string]bool{
+	"first strike": true, "double strike": true, "trample": true,
+	"menace": true, "deathtouch": true, "lifelink": true,
 }
 
 // powerOnlyPump reports whether a row's declared pump raises power and
