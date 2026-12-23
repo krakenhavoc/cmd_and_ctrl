@@ -3345,6 +3345,13 @@ const VariantPayUntapped = "payuntapped"
 // PayUntappedContestant is an arena name only.
 const PayUntappedContestant = string(tiers.Heuristic) + "-" + VariantPayUntapped
 
+// VariantHandSwapBlind is today's heuristic saying yes to every "exile your hand and draw N?", Wheel of Potential's six cards for three, as before #7530
+// (Config.PriceHandSwaps false), seated as `heuristic-handswapblind`.
+const VariantHandSwapBlind = "handswapblind"
+
+// HandSwapBlindContestant is an arena name only.
+const HandSwapBlindContestant = string(tiers.Heuristic) + "-" + VariantHandSwapBlind
+
 // VariantFightBulletFlat prices a modal fight bullet's picks as before
 // #7456's Config.PriceFightBullets: the bot's fighter at the flat
 // own-permanent price and the other creature as removed, whatever the
@@ -5501,6 +5508,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePickDamage}, nil
 	case PayUntappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPayUntapped}, nil
+	case HandSwapBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHandSwapBlind}, nil
 	case FightBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
 	case SpecialOverRampContestant:
@@ -6519,6 +6528,8 @@ func knownVariant(v string) bool {
 	case VariantCounterBulletFlat, VariantPayUntapped:
 		return true
 	case VariantSpecialOverRamp:
+		return true
+	case VariantHandSwapBlind:
 		return true
 	case VariantCountPickFlat:
 		return true
@@ -9153,6 +9164,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPayUntapped:
 		h := heuristic.DefaultConfig()
 		h.IdleUntapPayments = false
+		opt.Heuristic = &h
+	case VariantHandSwapBlind:
+		h := heuristic.DefaultConfig()
+		h.PriceHandSwaps = false
 		opt.Heuristic = &h
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()

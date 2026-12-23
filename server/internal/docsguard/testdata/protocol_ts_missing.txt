@@ -59,6 +59,7 @@ ModeBoundsView
 OutsidePlayView
 PaperPaymentSlot
 PendingChoiceView.accept_draws
+PendingChoiceView.accept_exiles_hand
 PendingChoiceView.accept_keeps_card
 PendingChoiceView.accept_mills
 PendingChoiceView.mode_bullets
