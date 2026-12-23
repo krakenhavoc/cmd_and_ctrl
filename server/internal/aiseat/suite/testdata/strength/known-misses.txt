@@ -396,5 +396,4 @@ judged-a55be65c-2266-s3 judged (target): Charnel Serenade's surveil 3 came befor
 judged-ee4b6db0-520-s0 judged (land): The bot played Island first and then cast Zimone, so Zimone's landfall never triggered. [#7379]
 judged-ee4b6db0-987-s0 judged (target): The bot put Fight Rigging's counter on Zimone (4/4 to 5/5), which turns on nothing. [#7380]
 judged-f2fb51b7-1440-s0 judged (target): Benthic Anomaly's token gets the summed 14/15 stats whichever creature it copies; the bot copied Rampaging Baloths (no haste, empty hand for landfall) instead of Aurelia, whose flying, vigilance and haste would have let a 14-power flier attack this turn and still defend. [#7315]
-judged-f3b96acc-115-s0 judged (choice): On turn 1 with no one-mana play (Path to Exile has no target, Kwain needs two lands), the bot paid 2 life to have Hallowed Fountain enter untapped and then used none of the mana; entering tapped was free. [#7378]
 judged-f4d2233b-1161-s1 judged (attack): The bot sent Merfolk Sovereign (2/2) at heuristic0, who had an untapped Kynaios and Tiro (2/8) that blocked and killed it for free. [#3615]

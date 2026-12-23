@@ -2998,6 +2998,14 @@ const VariantTapXFlat = "tapxflat"
 // TapXFlatContestant is an arena name only.
 const TapXFlatContestant = string(tiers.Heuristic) + "-" + VariantTapXFlat
 
+// VariantShockPaysBlind pays a shockland's life for a hand card whose spell
+// has no target, as before #3615 judged36's Config.ShockPayNeedsTarget,
+// seated as `heuristic-shockpaysblind`.
+const VariantShockPaysBlind = "shockpaysblind"
+
+// ShockPaysBlindContestant is an arena name only.
+const ShockPaysBlindContestant = string(tiers.Heuristic) + "-" + VariantShockPaysBlind
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -4998,6 +5006,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantClampTokenBody}, nil
 	case TapXFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTapXFlat}, nil
+	case ShockPaysBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockPaysBlind}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -5950,7 +5960,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8388,6 +8398,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTapXFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceTapXHits = false
+		opt.Heuristic = &h
+	case VariantShockPaysBlind:
+		h := heuristic.DefaultConfig()
+		h.ShockPayNeedsTarget = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

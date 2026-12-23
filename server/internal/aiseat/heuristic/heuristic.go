@@ -4569,6 +4569,15 @@ type Config struct {
 	// the arena's `heuristic-tapxflat`) every answer is the flat 0.50 and
 	// the bot taps none.
 	PriceTapXHits bool
+	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
+	// enters untapped?" a hand card whose spell needs a target it has none
+	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
+	// drop, #6625) (replacement.go's untappedManaBuysSomething, #3615
+	// judged36): on turn 1 Hallowed Fountain paid 2 life for Path to Exile
+	// with no creature on the table, and the mana went unused. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-shockpaysblind`.
+	ShockPayNeedsTarget bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5719,6 +5728,8 @@ func DefaultConfig() Config {
 		ClampCapsTokens: true,
 		// #7365: Myr Battlesphere taps its Myr for the damage.
 		PriceTapXHits: true,
+		// judged36: a shockland's life buys only a spell that can be cast.
+		ShockPayNeedsTarget: true,
 	}
 }
 
@@ -6397,6 +6408,7 @@ func BaselineConfig() Config {
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PriceTapXHits = false
+	c.ShockPayNeedsTarget = false
 	return c
 }
 
