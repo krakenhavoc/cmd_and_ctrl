@@ -9796,6 +9796,19 @@ attacked and its walker is not. `BaselineConfig()` turns it off;
 measurement is in
 [bot-testing.md](bot-testing.md#attacks-at-a-planeswalker-6633-s75).
 
+With `Config.AttackPricesHitTriggers` (on, `attack_hit_trigger.go`,
+#7351) an attack at a player that connects (undefended, outnumbering the
+blockers, or past blockers that can't profit) also adds what the
+attacker's own "deals combat damage to a player" triggers are worth. A
+row that declares `fires: combat_damage_to_player` is priced as one
+firing (`firingValue`); a Ninja's other triggered rows, which are its hit
+triggers card for card (`hitTriggers`), are a card each. Combat damage to
+a planeswalker is not damage to a player (CR 120.3c), so an attack there
+fires none of them. On a board cut down from `judged-02a5dffd-1664-s1`,
+Yuriko, the Tiger's Shadow now attacks a player rather than take 1 of
+Nissa's 8 loyalty.
+`heuristic-hitflat` seats the switch off.
+
 ### A commander trade on the horizon (#2474)
 
 The full seed-1409 Wurm mirror used to stop on its last board: the

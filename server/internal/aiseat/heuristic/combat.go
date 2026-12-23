@@ -908,10 +908,12 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		if declaredPower+combatPower(atk) >= def.Life && !(p.cfg.ReadLockedLife && def.CantLoseLife) {
 			return damage + p.cfg.LethalBonus, "lethal, unblockable"
 		}
+		// #7351: the attacker's hit triggers (attack_hit_trigger.go).
+		hit := p.hitTriggerValue(st, atk)
 		if len(blockers) == 0 {
-			return damage, "undefended"
+			return damage + hit, "undefended"
 		}
-		return damage, "outnumbers their blockers"
+		return damage + hit, "outnumbers their blockers"
 	}
 
 	// What the defender gains by killing the attacker.
@@ -960,7 +962,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	}
 	if worst <= 0 {
 		// Nothing they can do about it profitably.
-		return damage, "blockers can't profit"
+		return damage + p.hitTriggerValue(st, atk), "blockers can't profit"
 	}
 	return damage - worst, reason
 }

@@ -4238,6 +4238,13 @@ type Config struct {
 	// (fuel.go, #7204). Off (the baseline and the arena's
 	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
 	FuelReadsAltCosts bool
+	// AttackPricesHitTriggers adds, to an attack at a player that no
+	// blocker can profitably stop, what the attacker's own "deals combat
+	// damage to a player" triggers are worth (attack_hit_trigger.go,
+	// #7351). An attack at a planeswalker fires none of them. Off (the
+	// baseline and the arena's `heuristic-hitflat`) the attack is priced
+	// by its damage alone.
+	AttackPricesHitTriggers bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5317,6 +5324,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
+		// #7351: a connecting attack at a player adds its hit triggers.
+		AttackPricesHitTriggers: true,
 	}
 }
 
@@ -5953,6 +5962,7 @@ func BaselineConfig() Config {
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
 	c.FuelReadsAltCosts = false
+	c.AttackPricesHitTriggers = false
 	return c
 }
 
