@@ -418,3 +418,22 @@ func AuditHeldAfterTapping(g *Game, playerID, cardID uuid.UUID, names []string) 
 }
 
 var auditOldJudge = os.Getenv("TAPAUDIT_OLDJUDGE") != ""
+
+// AuditSourcesRaw lists every candidate with its card id and ability ref (probe only).
+func AuditSourcesRaw(g *Game, playerID uuid.UUID) []string {
+	var out []string
+	for _, s := range gatherTapSources(g, playerID, nil, 0) {
+		out = append(out, s.CardID.String()[:8]+" "+g.sourceNameLocked(s.CardID)+" ref="+s.Ref+" one="+s.OneColor+" "+jsonAudit(s.Slots))
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == playerID && (c.Name == "Forest" || c.Name == "Gift of Paradise" || c.Name == "Plains") {
+			out = append(out, "BF "+c.InstanceID.String()[:8]+" "+c.Name+" tapped="+jsonAudit(c.Tapped)+" att="+jsonAudit(c.AttachedTo))
+			abs, origins := ManaAbilitiesWithOrigins(*c)
+			for i := range abs {
+				out = append(out, "   AB "+abs[i].Label+" prod="+abs[i].Produced+" ref="+origins.At(i).Ref+" accepts="+jsonAudit(g.autoTapAbilityAcceptsGatedFor(playerID, *c, abs[i], nil, nil)))
+			}
+		}
+	}
+	return out
+}
