@@ -1,9 +1,12 @@
 package heuristic
 
 import (
+	"bytes"
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -356,7 +359,32 @@ type SeatEval struct {
 
 // isType reports whether a card's effective type line names t.
 func isType(c *protocol.CardView, t string) bool {
-	return strings.Contains(strings.ToLower(c.TypeLine), t)
+	return containsLowered(c.TypeLine, t)
+}
+
+// containsLowered is strings.Contains(strings.ToLower(s), sub) without
+// building the lowered string on the heap (#3615, perf9): s is lowered
+// as strings.ToLower lowers it (ASCII by byte, any other rune with
+// unicode.ToLower, an invalid byte to U+FFFD) into a stack buffer that a
+// type line fits. isCreature and isLand ran this for every card of every state the
+// policy builds, and the lowered copies were 2% of a big board's CPU.
+func containsLowered(s, sub string) bool {
+	var buf [128]byte
+	b := buf[:0]
+	for i := 0; i < len(s); {
+		if c := s[i]; c < utf8.RuneSelf {
+			if 'A' <= c && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			b = append(b, c)
+			i++
+			continue
+		}
+		r, w := utf8.DecodeRuneInString(s[i:])
+		b = utf8.AppendRune(b, unicode.ToLower(r))
+		i += w
+	}
+	return bytes.Contains(b, []byte(sub))
 }
 
 func isCreature(c *protocol.CardView) bool { return isType(c, "creature") }

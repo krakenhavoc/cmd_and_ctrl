@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"slices"
+	"sync"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -21,8 +22,14 @@ import (
 // and on the pending choices' options, the two places the server stamps
 // it. The view is copied only where a row changes; a board with no
 // computed row comes back as it is.
-func withComputedMana(v protocol.GameView) protocol.GameView {
-	if cards, ok := cardsWithComputedMana(v.Battlefield.Cards); ok {
+//
+// The battlefield copy comes from m (perf9, #3615): the runner hands one
+// view to every hook of a window (the decision, the concession check,
+// the target and discard orders, the mana keep…), and each built its
+// own copy of the whole board. A GameView is read-only once built
+// (protocol.ViewOfGameSince), so one copy per view is the same board.
+func withComputedMana(v protocol.GameView, m *computedManaMemo) protocol.GameView {
+	if cards, ok := m.battlefield(v.Battlefield.Cards); ok {
 		v.Battlefield.Cards = cards
 	}
 	var choices []protocol.PendingChoiceView
@@ -93,4 +100,37 @@ func (p *Policy) searchComputedMana(st *state, c *protocol.CardView) float64 {
 		return 0
 	}
 	return float64(best-1) * st.w.ManaSource
+}
+
+// computedManaMemo keeps the last battlefield cardsWithComputedMana
+// read and its answer. Its key is the slice's identity (first element
+// and length): views are built fresh and never written (#3615), and the
+// memo holds the slice, so its array cannot be reused while it is kept.
+// The copy is capacity-clipped, so an append by one state cannot write
+// into another's board. Safe for concurrent use (deficitPolicy is
+// shared by every seat).
+type computedManaMemo struct {
+	mu  sync.Mutex
+	in  []protocol.CardView
+	out []protocol.CardView
+	ok  bool
+}
+
+func (m *computedManaMemo) battlefield(cards []protocol.CardView) ([]protocol.CardView, bool) {
+	if len(cards) == 0 {
+		return cardsWithComputedMana(cards)
+	}
+	m.mu.Lock()
+	if len(m.in) == len(cards) && &m.in[0] == &cards[0] {
+		out, ok := m.out, m.ok
+		m.mu.Unlock()
+		return out, ok
+	}
+	m.mu.Unlock()
+	out, ok := cardsWithComputedMana(cards)
+	out = slices.Clip(out)
+	m.mu.Lock()
+	m.in, m.out, m.ok = cards, out, ok
+	m.mu.Unlock()
+	return out, ok
 }

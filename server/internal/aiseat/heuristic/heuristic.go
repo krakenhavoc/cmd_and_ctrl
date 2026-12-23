@@ -6467,6 +6467,10 @@ func BaselineConfig() Config {
 type Policy struct {
 	cfg Config
 
+	// computedMana is withComputedMana's battlefield copy of the last
+	// view (perf9, computed_mana.go).
+	computedMana computedManaMemo
+
 	mu sync.Mutex
 	// agg is the aggression rotation (threat.go).
 	agg aggression
@@ -6745,7 +6749,7 @@ type state struct {
 func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
-		in.View = withComputedMana(in.View)
+		in.View = withComputedMana(in.View, &p.computedMana)
 	}
 	v := &in.View
 	st := &state{
