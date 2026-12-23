@@ -10978,6 +10978,17 @@ the wide swing, the dead-anyway swing, the lookahead and the race's
 `raceAfter`. `heuristic-blindgoad` turns it off; `BaselineConfig()`
 turns it off.
 
+**No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
+(on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
+already goaded is worth nothing. Goad lasts until the goading player's
+next turn, so the second goad ends with the first and adds
+no attack. A goad-only row ("Goad target creature.", Laurine, the
+Diversion) drops such a pick, and a goad trigger prices it at nothing. A
+creature goaded only by another seat keeps its price: the bot's goad adds
+the bot to the seats it must not attack. Without it Laurine paid {2} and
+a sacrifice to goad Nelly Borca again. `heuristic-regoad` turns it off;
+`BaselineConfig()` leaves it off.
+
 **The focus bonus by the attacker's damage.** `FocusBonus` (1.00) is
 the pressure the rotation puts on one seat. Flat, a 1/1 Goblin's poke at
 the focus seat earned three times its own damage. With

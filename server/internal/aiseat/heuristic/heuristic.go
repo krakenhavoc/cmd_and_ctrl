@@ -4253,6 +4253,13 @@ type Config struct {
 	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindgoad`.
 	CrackBackReadsGoad bool
+	// GoadSkipsGoaded prices a goad at a creature the bot has already
+	// goaded at nothing: the second goad ends when the first does and
+	// adds no attack (goad_regoad.go, #7253, #3615 judged25). Laurine
+	// paid {2} and a sacrifice to goad Nelly Borca again. Off (the
+	// baseline and the arena's `heuristic-regoad`) the pick keeps its
+	// body price.
+	GoadSkipsGoaded bool
 	// BlockTradesByCard prices a block by what its cards are worth
 	// (block_value.go, #6611): the attacker it kills at the larger of
 	// its body and its board value, a nontoken blocker lost the same
@@ -5872,6 +5879,8 @@ func DefaultConfig() Config {
 		CrackBackTrample:     true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
+		// #7253: no second goad by the bot on one creature.
+		GoadSkipsGoaded: true,
 		// #6609: damage that sets up next turn's kill.
 		AttackTowardKill: true,
 		NextKillBonus:    3.0,
@@ -6204,6 +6213,7 @@ func BaselineConfig() Config {
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
+	c.GoadSkipsGoaded = false
 	c.AttackTowardKill = false
 	c.RaceBestSeat = false
 	c.BlockTradesByCard = false
