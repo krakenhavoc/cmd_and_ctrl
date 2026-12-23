@@ -12,10 +12,10 @@ import (
 // turn if able") is a hold for HoldUpMana (holdup.go).
 //
 // PriceForcedAttacks (forced_attack.go) prices the row before an
-// opponent's attack and the answer window stops the seat there, but in
-// 24 logged games the bot never had the row's mana left on an opponent's
-// turn: holdCards read the hand alone, so nothing weighed the row
-// against what the bot's own turn spent the mana on.
+// opponent's attack and the answer window stops the seat there, but only
+// mana the bot's own turn happened to leave paid for it (6 uses in 48
+// logged games): holdCards read the hand alone, so nothing weighed the
+// row against what that turn spent the mana on.
 //
 // With the switch on, an untapped permanent of the bot's with such a row,
 // read from its declared purpose, is a reactive hold card: its mana, what
@@ -49,9 +49,9 @@ import (
 // creatures or cast blockers of its own to stay behind first.
 const forcedAttackChance = 0.75
 
-// reactiveHolds are the hold kinds cast only at their chance, as opposed
+// chanceKinds are the hold kinds cast only at their chance, as opposed
 // to holdSure.
-var reactiveHolds = []holdKind{holdCounter, holdShield, holdForced}
+var chanceKinds = []holdKind{holdCounter, holdShield, holdForced}
 
 // forcedAttackRow is c's activated row that forces the opponents' attack
 // and costs mana and a tap at most, or nil.

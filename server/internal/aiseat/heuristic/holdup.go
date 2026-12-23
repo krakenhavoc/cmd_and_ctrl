@@ -365,7 +365,7 @@ func holdAnchors(holds []holdCard) []holdAnchor {
 	if sure == nil {
 		return out
 	}
-	for _, kind := range reactiveHolds {
+	for _, kind := range chanceKinds {
 		var best *holdCard
 		for i := range holds {
 			if h := &holds[i]; h.kind == kind && (best == nil || h.chance*h.value > best.chance*best.value) {
@@ -402,7 +402,7 @@ func holdValue(anchor holdAnchor, holds []holdCard) float64 {
 		v = sure.value
 	}
 	chance := 0.0
-	for _, kind := range reactiveHolds {
+	for _, kind := range chanceKinds {
 		var best *holdCard
 		var bestGain float64
 		for i := range holds {

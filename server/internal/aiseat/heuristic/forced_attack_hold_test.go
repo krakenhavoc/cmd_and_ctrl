@@ -182,3 +182,17 @@ func TestBidentsColourIsKeptWhenACastIsPaid(t *testing.T) {
 		t.Errorf("the Island is worth %.2f kept, %.2f with the switch off; want it reserved for Bident", on, off)
 	}
 }
+
+// TestNoActivationWaitsForBidentsMana: ActivationsKeepAnswer (#6770)
+// keeps a counterspell's or a shield's mana from an activation, not the
+// forced attack's.
+func TestNoActivationWaitsForBidentsMana(t *testing.T) {
+	in := reclamationTable(t, 3, 1, "precombat_main")
+	in.View.Seats[0].Hand = protocol.ZoneView{Kind: "hand", Owner: in.View.Seats[0].ID}
+	in.View.Battlefield.Cards = append(in.View.Battlefield.Cards, forcer(cardID(1)),
+		creature(cardID(7), 2, "Troll", 4, 4), creature(cardID(8), 2, "Ogre", 4, 4))
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != reclaim {
+		t.Errorf("chose %q (%q), want the activation: Bident's mana is no answer", got, d.Reason)
+	}
+}

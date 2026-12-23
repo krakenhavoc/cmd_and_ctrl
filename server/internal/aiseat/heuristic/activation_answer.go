@@ -42,8 +42,10 @@ import (
 // free to spend, and nothing waits for an answer that stays payable.
 
 // reactiveHolds are the counterspells and shields in hand worth keeping
-// mana open for (holdCards' reactive kinds), and nil when no activation
-// is charged for them in this window.
+// mana open for, and nil when no activation is charged for them in this
+// window. A forced attack's mana (holdForced) is not an answer: the
+// attack is worth forcing on its own turn or not at all, and no
+// activation waits for it.
 func (p *Policy) reactiveHolds(st *state, moves []legal.Move) []holdCard {
 	if !p.cfg.ActivationsKeepAnswer || !p.cfg.HoldUpMana || st.beforeMyUntap {
 		return nil
@@ -58,7 +60,7 @@ func (p *Policy) reactiveHolds(st *state, moves []legal.Move) []holdCard {
 	var out []holdCard
 	// Only a sure hold reads the moves' prices, and those are left out.
 	for _, h := range p.holdCards(st, moves, make([]float64, len(moves))) {
-		if h.kind != holdSure {
+		if h.kind == holdCounter || h.kind == holdShield {
 			out = append(out, h)
 		}
 	}
