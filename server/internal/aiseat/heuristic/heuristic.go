@@ -3021,6 +3021,16 @@ type Config struct {
 	// `heuristic-reservebyattackers`) only the creatures offered an attack
 	// count.
 	ReserveCountsBlockers bool
+	// ReserveYieldsToWalkerKill lets the attack reserve's last body attack
+	// an opponent's planeswalker it certainly kills
+	// (attack_reserve_walker.go, #7284, #3615 judged32): its power is the
+	// planeswalker's whole loyalty, nothing untapped there could block it,
+	// and no opponent comes close to killing the bot without it at home.
+	// Needs AttackKeepsBlockers. At 11 life Malcolm, the bot's only
+	// creature, left Elspeth, Sun's Champion alive on 1 loyalty behind a
+	// tapped board. Off (the baseline and the arena's
+	// `heuristic-reserveoverwalkerkill`) the reserve comes first.
+	ReserveYieldsToWalkerKill bool
 	// FightRowsHarmOwn prices an activated fight row whose fight is
 	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
 	// Ulvenwald Tracker) by what it does to them, below passing, unless
@@ -5444,12 +5454,14 @@ func DefaultConfig() Config {
 		// #7224: a searched fetch or bounce land is one more landfall.
 		SearchLaterLandfall:   true,
 		ReserveCountsBlockers: true,
-		FightRowsHarmOwn:      true,
-		FightRowsReadEnrage:   true,
-		OwnFlickersPriced:     true,
-		IdleKeywordGrants:     true,
-		SpareRockHandNeed:     true,
-		HandRockMatchesMana:   true,
+		// #7284: but not over a certain planeswalker kill.
+		ReserveYieldsToWalkerKill: true,
+		FightRowsHarmOwn:          true,
+		FightRowsReadEnrage:       true,
+		OwnFlickersPriced:         true,
+		IdleKeywordGrants:         true,
+		SpareRockHandNeed:         true,
+		HandRockMatchesMana:       true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -6616,6 +6628,7 @@ func BaselineConfig() Config {
 	c.SearchEntryByBoard = false
 	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
+	c.ReserveYieldsToWalkerKill = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false

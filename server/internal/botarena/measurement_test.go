@@ -407,6 +407,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-targetloops":             {Tier: tiers.Heuristic, Variant: botarena.VariantTargetLoops},
 		"heuristic-sparerockcapped":         {Tier: tiers.Heuristic, Variant: botarena.VariantSpareRockCapped},
 		"heuristic-reservebyattackers":      {Tier: tiers.Heuristic, Variant: botarena.VariantReserveByAttackers},
+		"heuristic-reserveoverwalkerkill":   {Tier: tiers.Heuristic, Variant: botarena.VariantReserveOverWalkerKill},
 		"heuristic-restackgrants":           {Tier: tiers.Heuristic, Variant: botarena.VariantReStackGrants},
 		"heuristic-paysfromtarget":          {Tier: tiers.Heuristic, Variant: botarena.VariantPaysFromTarget},
 		"heuristic-ownremovalflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantOwnRemovalFlat},

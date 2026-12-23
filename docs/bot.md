@@ -11099,6 +11099,16 @@ Olivia, Opulent Outlaw was the only creature offered an attack, so she
 stayed home though no opponent had an untapped flyer.
 `heuristic-reservebyattackers` turns it off.
 
+With `Config.ReserveYieldsToWalkerKill` (on, `attack_reserve_walker.go`,
+#7284) the reserve lets one attack through: at an opponent's planeswalker
+whose whole loyalty the attacker's power covers, with nothing untapped
+there that could block it (an uncrewed Vehicle counts as a blocker), when
+no opponent could kill the bot alone without the attacker at home, even
+with half again the damage its board shows. The attack still pays its
+`keepValue`. `heuristic-reserveoverwalkerkill` turns it off. Whether the
+reserve should yield to the priced crack-back in general is still the
+owner's decision on #7284.
+
 `BaselineConfig()` turns both off.
 
 **The crack-back reads goad (#7170).** With `Config.CrackBackReadsGoad`
