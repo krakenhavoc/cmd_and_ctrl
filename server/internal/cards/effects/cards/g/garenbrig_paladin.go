@@ -24,6 +24,7 @@ func init() {
 		Completeness:               effects.CompletenessFull,
 		ReadsManaSpent:             game.ReadsOwnPayment,
 		WantsColors:                []string{"G"},
+		WantsColorCount:            3,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.OldB140CountersIfAdamantSpent(game.CounterPlusOne, "G")},
 		BlockRules: []game.BlockRule{
 			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),

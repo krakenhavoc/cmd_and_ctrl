@@ -2157,6 +2157,15 @@ type Spec struct {
 	// puts on X first (game.ManaSpendContext.favoredOnX).
 	WantsColors []string
 
+	// WantsColorCount is how many mana of each WantsColors colour the
+	// text asks for (#7330): leave it 0 for "if {R} was spent" (one is
+	// enough), 3 for adamant, 7 for Sundering Stroke, and
+	// game.WantsEveryColoredMana for a card that counts all of it (Soul
+	// Burn). The auto-tapper then lets a held card or an exact payment
+	// have a coloured source beyond that number, and every one of them
+	// when the plan falls short of it. An ordering hint like WantsColors.
+	WantsColorCount int
+
 	// AdditionalLandPlays declares the printed static "you may play
 	// an additional land on each of your turns" — 1 for Exploration,
 	// 2 for Azusa, Lost but Seeking. Counted while the permanent is

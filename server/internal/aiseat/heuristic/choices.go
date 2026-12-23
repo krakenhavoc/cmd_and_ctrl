@@ -712,6 +712,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.openingBottomValue(st, ch, cp.CardIDs); ok {
 			return v, "bottom what the opening needs least"
 		}
+		// #7302: Sylvan Library's pick puts a card back or buys it, not a
+		// discard (sylvan_pick.go).
+		if v, ok := p.sylvanPickValue(st, ch, cp.CardIDs); ok {
+			return v, "name what is cheapest to put back or pay for"
+		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
 			// #7074: a rummage's draws (rummage.go).
 			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
@@ -911,6 +916,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				if kv, ok := p.lifeBuysKeep(st, ch, *m.Cost, c); ok {
 					return kv, "confirm: keep a card the hand has no room for"
 				}
+				// #7302 (sylvan_pick.go): nor is a land bought that the
+				// bot cannot play this turn.
+				if kv, ok := p.sylvanSpareLand(st, ch, *m.Cost, c); ok {
+					return kv, "confirm: a land past this turn's land drops"
+				}
 				return 1 + c, "confirm: take the offer"
 			}
 			return 1, "confirm: take the offer"
@@ -948,6 +958,10 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// boxes with (Deadpool, Trading Card).
 		if ch != nil && ch.ExchangesText {
 			return st.textExchangeValue(cp.CardIDs, lookup)
+		}
+		// #7260: among lands, the one worth most to the bot.
+		if v, reason, ok := p.copyLandValue(st, ch, cp.CardIDs, lookup); ok {
+			return v, reason
 		}
 		// #2390: "enter as a copy of" — the best permanent on offer.
 		return st.copyTargetValue(cp.CardIDs, lookup)

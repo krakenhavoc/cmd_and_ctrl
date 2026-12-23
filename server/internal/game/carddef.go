@@ -1064,6 +1064,11 @@ type CardDef struct {
 	// CatalogWantsColors; an ORDERING HINT for the auto-tapper and the
 	// pool's spend order, never a filter (autotap_wish.go).
 	WantsColors []string
+	// WantsColorCount is how many mana of each WantsColors colour the text
+	// asks for (#7330): 0 reads as one, 3 is adamant, and
+	// WantsEveryColoredMana counts them all. Read through
+	// CatalogWantsColorCount, by the auto-tapper's held-cards judge alone.
+	WantsColorCount int
 
 	// AdditionalLandPlays is how many EXTRA lands per turn this
 	// permanent lets its controller play while it is on the
@@ -2063,6 +2068,12 @@ func init() {
 			return d.WantsColors
 		}
 		return nil
+	}
+	CatalogWantsColorCount = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.WantsColorCount
+		}
+		return 0
 	}
 	CatalogReadsManaSpent = func(key string) ManaSpentReads {
 		if d := catalogDef(key); d != nil {

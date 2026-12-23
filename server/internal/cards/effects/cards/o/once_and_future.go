@@ -23,12 +23,13 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "f666c38d-e601-4aa9-b140-4b6607bb12dd",
-		Name:           "Once and Future",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"G"},
-		Purpose:        game.Purpose{Answers: game.AnswerValue},
+		OracleID:        "f666c38d-e601-4aa9-b140-4b6607bb12dd",
+		Name:            "Once and Future",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"G"},
+		WantsColorCount: 3,
+		Purpose:         game.Purpose{Answers: game.AnswerValue},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("target card in your graveyard", effects.YouOwn()),
 			effects.Distinct(effects.TargetCardInGraveyard("up to one other target card in your graveyard", effects.YouOwn()).WithCount(0, 1)),

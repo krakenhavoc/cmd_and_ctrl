@@ -20,11 +20,12 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "185d84f4-6095-46ef-917f-3d662a86aa81",
-		Name:           "Outmuscle",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"G"},
+		OracleID:        "185d84f4-6095-46ef-917f-3d662a86aa81",
+		Name:            "Outmuscle",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"G"},
+		WantsColorCount: 3,
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature you don't control", effects.OpponentControls())),

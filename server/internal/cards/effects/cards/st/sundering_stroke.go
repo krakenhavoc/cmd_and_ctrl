@@ -16,12 +16,13 @@ import (
 // spent (Slaying Fire's adamant read) every legal target takes the full 7.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:       "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72",
-		Name:           "Sundering Stroke",
-		Completeness:   effects.CompletenessFull,
-		ReadsManaSpent: game.ReadsOwnPayment,
-		WantsColors:    []string{"R"},
-		Targets:        effects.TargetAny().WithCount(1, 3).Dividing(effects.Divide(7)),
+		OracleID:        "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72",
+		Name:            "Sundering Stroke",
+		Completeness:    effects.CompletenessFull,
+		ReadsManaSpent:  game.ReadsOwnPayment,
+		WantsColors:     []string{"R"},
+		WantsColorCount: 7,
+		Targets:         effects.TargetAny().WithCount(1, 3).Dividing(effects.Divide(7)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if !effects.AdamantSpent(ctx, "R", 7) {
 				return effects.DealDividedDamage(ctx)
