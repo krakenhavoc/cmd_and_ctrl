@@ -2023,7 +2023,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	// that puts a card back where we can use it.
 	if c := st.graveyard[id]; c != nil {
 		if c.Owner == st.me {
-			return st.cardValue(cfg, c)
+			// #7579 (castable_regrowth.go): a card it can already cast
+			// from there gains less.
+			return st.regrowthGain(cfg, c, st.cardValue(cfg, c))
 		}
 		return cfg.OwnPermanentTarget
 	}

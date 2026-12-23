@@ -145,7 +145,8 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 	if short := manaValue(c.ManaCost, 0) - (st.manaSources() + 1); short > 0 {
 		v *= math.Pow(handTurnDiscount, float64(short))
 	}
-	return v
+	// #7579 (castable_regrowth.go): less what it is worth where it is.
+	return st.regrowthGain(p.cfg, c, v)
 }
 
 // castFromGraveyardValue is c cast as the ability resolves or this turn.
