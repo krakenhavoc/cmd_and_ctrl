@@ -5181,23 +5181,6 @@ type Config struct {
 	// stays, and Malcolm (2/2) is cast into the bot's own Raptor over a
 	// Pitiless Plunderer (1/4).
 	DoomedCastBodies bool
-	// RaceDefenderTrades lets the race's model of a defender
-	// (blockToSurvive) trade a deathtoucher for the bot's commander: a
-	// spare deathtouch blocker worth less than the commander (CombatValue
-	// plus CommanderTax) blocks it, though the blocker dies (race.go,
-	// #7544). Off (the baseline and the arena's `heuristic-racenotrades`,
-	// which turns AttritionKeepsCommander off too) the defender blocks
-	// only where its blocker lives, to survive, or to join a block to
-	// kill, so an attrition line sends Olivia, Opulent Outlaw into an
-	// untapped 1/1 reach deathtoucher as "0 of mine for 0 of theirs".
-	RaceDefenderTrades bool
-	// AttritionKeepsCommander refuses an attrition exchange in which a
-	// commander of the bot's dies, cast again or not, for defending
-	// creatures worth less than it: CombatValue each, plus CommanderTax
-	// for a commander (attrition_commander_trade.go, #7544). Off (the
-	// baseline and the arena's `heuristic-commandertradedown`) the
-	// exchange counts creatures alone, and a recast commander not at all.
-	AttritionKeepsCommander bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6505,11 +6488,6 @@ func DefaultConfig() Config {
 		RaceSendsForcingExtras: true,
 		// judged44: a creature its own Raptor kills as it enters keeps no body.
 		DoomedCastBodies: true,
-		// #7544: the race counts a defender's cheap killer trading with
-		// the attacker, so the commander stays out of a deathtoucher.
-		RaceDefenderTrades: true,
-		// #7544: and an attrition line keeps it out of a trade down.
-		AttritionKeepsCommander: true,
 	}
 }
 
@@ -7267,8 +7245,6 @@ func BaselineConfig() Config {
 	c.PlanRockFundsSet = false
 	c.RaceSendsForcingExtras = false
 	c.DoomedCastBodies = false
-	c.RaceDefenderTrades = false
-	c.AttritionKeepsCommander = false
 	return c
 }
 
