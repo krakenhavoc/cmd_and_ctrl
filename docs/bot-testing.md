@@ -15950,3 +15950,18 @@ passes and leaves `known-misses.txt`, and no other position changes: 1807
 of 2175. `TestSealOfCleansingSparesIndestructibleThassa` pins the window
 with the switch on and off; `TestDestroyOnlyLabelSkipsTheCost` holds the
 label reading.
+
+### A creature's own undeclared sacrifice row pays for it (#7438)
+
+`Config.ChargeCreatureSelfSacrifice` (`creature_self_sacrifice.go`)
+charges an untargeted row with no priced purpose that sacrifices its own
+nontoken creature for the creature, scaled by `dyingAnyway`, as #7079
+charges a granted row. Off, as the arena's `heuristic-freecreaturesac`,
+Whisperwood Elemental was sacrificed at the flat +0.50 in its own second
+main with no sweep in sight (`judged-0373f8f3-1810-s2`) and in answer to a
+stun (`judged-5a261eed-1970-s1`). With it both windows pass and leave
+`known-misses.txt`, and no other position changes: 1809 of 2175.
+`TestWhisperwoodWindowsKeepTheElemental` pins both windows with the switch
+on and off; `TestWhisperwoodIsSacrificedOnlyIntoASweep` keeps the
+sacrifice into a Wrath, and `TestATokensOwnSacrificeRowKeepsTheProxy`
+leaves a token at the flat price.

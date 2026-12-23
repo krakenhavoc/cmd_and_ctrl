@@ -5593,7 +5593,13 @@ arena.
   is on, so the bot no longer trades Sol Ring or Lightning Greaves for 3
   life, and a Treasure or Food token still cracks it at the flat price.
   Off in `BaselineConfig` and the arena's
-  `heuristic-freegrantedsacrifice`. Mind Stone declares its draw amount and
+  `heuristic-freegrantedsacrifice`. Under `ChargeCreatureSelfSacrifice`
+  (#7438, `creature_self_sacrifice.go`) a nontoken creature's own such
+  row pays for the creature too, at the dying-anyway price: Whisperwood
+  Elemental's "Sacrifice this creature: …" had been taken at the flat
+  +0.50 with nothing threatening it, and into a Wrath it dies to it
+  still is. Off in `BaselineConfig` and the arena's
+  `heuristic-freecreaturesac`. Mind Stone declares its draw amount and
   is priced by that amount less the source it spends. Each clears
   `LeftoverThreshold` when that is all it costs besides mana and taps. So a targeted Elder is sacrificed
   for its land in response, and an untargeted one is not.
