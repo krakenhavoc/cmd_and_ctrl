@@ -3100,6 +3100,13 @@ const VariantNinjaHoldOpen = "ninjaholdopen"
 // NinjaHoldOpenContestant is an arena name only.
 const NinjaHoldOpenContestant = string(tiers.Heuristic) + "-" + VariantNinjaHoldOpen
 
+// VariantDestroyReadsCost is today's heuristic reading a destroy row's cost as something it does to its pick, so a sacrifice cost keeps an indestructible pick priced, as before #3615 judged42
+// (Config.DestroyLabelSkipsCost false), seated as `heuristic-destroyreadscost`.
+const VariantDestroyReadsCost = "destroyreadscost"
+
+// DestroyReadsCostContestant is an arena name only.
+const DestroyReadsCostContestant = string(tiers.Heuristic) + "-" + VariantDestroyReadsCost
+
 // VariantCounterBulletFlat is today's heuristic pricing a modal +1/+1 counter bullet's pick of an opponent's creature as removal, as before #7347
 // (Config.CounterBulletIsGift false, #7347), seated as `heuristic-counterbulletflat`.
 const VariantCounterBulletFlat = "counterbulletflat"
@@ -5228,6 +5235,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NinjaHoldOpenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
+	case DestroyReadsCostContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDestroyReadsCost}, nil
 	case CounterBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case ClampTokenBodyContestant:
@@ -6226,7 +6235,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
-	case VariantNinjaHoldOpen, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
+	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
 	case VariantCounterBulletFlat, VariantPayUntapped:
 		return true
@@ -8720,6 +8729,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNinjaHoldOpen:
 		h := heuristic.DefaultConfig()
 		h.HoldNinjasPastBlockers = false
+		opt.Heuristic = &h
+	case VariantDestroyReadsCost:
+		h := heuristic.DefaultConfig()
+		h.DestroyLabelSkipsCost = false
 		opt.Heuristic = &h
 	case VariantCounterBulletFlat:
 		h := heuristic.DefaultConfig()
