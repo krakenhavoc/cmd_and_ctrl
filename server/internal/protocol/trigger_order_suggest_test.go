@@ -187,7 +187,8 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := TriggerTraitsOf(&StackItemView{Label: tc.label, AbilityText: tc.text}, nil)
-			got.Creates = "" // what a maker creates, read for #6766
+			got.Creates = ""    // what a maker creates, read for #6766
+			got.SourceName = "" // the label's source name, read for #7376
 			if got != tc.want {
 				t.Errorf("traits = %+v, want %+v", got, tc.want)
 			}

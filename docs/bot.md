@@ -2459,7 +2459,12 @@ Kinscaer Sentry's "X is the number of attacking creatures you control"
 and Rampaging Classmate's "for each other attacking creature" count
 attackers, so Adeline's tapped and attacking Humans go first; Lightmine
 Field's damage "equal to the number of attacking creatures" keeps its
-place, since more attackers is more damage to them (#7363).
+place, since more attackers is more damage to them (#7363). Evolve goes
+before the creature that entered's own boost of the others (End-Raze
+Forerunners' "other creatures you control get +2/+2", Ridgescale Tusker's
+counters): evolve compares the two creatures as it resolves, and the boost
+raises only the evolving one. A boost from another source reaches both and
+keeps its place (#7376).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player

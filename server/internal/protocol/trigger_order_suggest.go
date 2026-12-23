@@ -262,6 +262,17 @@ type TriggerTraits struct {
 	Source        string
 	BoostsSelf    bool
 	ReadsOwnPower bool
+	// SourceName is the source's name as the label begins with it
+	// ("End-Raze Forerunners — …"), lower-cased. EvolvesFor is the
+	// creature an evolve trigger compares its source with ("Evolve —
+	// End-Raze Forerunners entered"), and BoostsOthers a pump or +1/+1
+	// counters on each other creature its controller controls, sparing
+	// its source ("other creatures you control get +2/+2"). Such a boost
+	// from the creature that entered raises the evolving creature but not
+	// the one it is compared with (#7376).
+	SourceName   string
+	EvolvesFor   string
+	BoostsOthers bool
 	// Surveils is a surveil's N, MillsSelf a trigger's "mill N cards"
 	// of its controller's own library, and GraveyardAtLeast a check of
 	// "N or more cards in your graveyard" (#6964: Aminatou's surveil 2
@@ -634,6 +645,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if strings.HasPrefix(text, "evolve") {
 		t.BoostsSelf = true
 	}
+	if name, _, ok := strings.Cut(item.Label, " — "); ok {
+		t.SourceName = strings.ToLower(strings.TrimSpace(name))
+	}
+	if m := evolveFor.FindStringSubmatch(strings.ToLower(item.Label)); m != nil {
+		t.EvolvesFor = m[1]
+	}
+	t.BoostsOthers = othersBoost.MatchString(withoutReminder(text))
 	// #7335: "target creature you control with power 2 or less gets
 	// +1/+0" (Slimy Dualleech) is a ceiling, read by CountsPowerAtMost;
 	// only "with power N or greater" (Goreclaw) is a floor.
@@ -937,6 +955,16 @@ var ownCounterSite = regexp.MustCompile(`\+1/\+1 counters? on (?:each|target|ano
 
 // ownEntering matches a trigger condition on a creature its controller
 // controls entering, "whenever another creature you control enters".
+// evolveFor matches an evolve trigger's label, "Evolve — <the creature
+// that entered> entered" (#7376).
+var evolveFor = regexp.MustCompile(`^evolve — (.+) entered$`)
+
+// othersBoost matches a pump or +1/+1 counters on each other creature its
+// controller controls, which spare the trigger's source: "other creatures
+// you control get +2/+2", "each other creature you control gets +1/+1",
+// "a +1/+1 counter on each other creature you control" (#7376).
+var othersBoost = regexp.MustCompile(`(?:\bother creatures you control get|each other creature you control gets) \+\d+/\+\d+|\+1/\+1 counters? on each other creature you control`)
+
 var ownEntering = regexp.MustCompile(`whenever (?:a|an|another|one or more) [^,.;]*?\byou control enters?\b`)
 
 // countersOnOwn reports whether every +1/+1 counter a counter maker puts
@@ -1658,6 +1686,16 @@ var triggerOrderRules = []triggerOrderRule{
 		ownFeeder := b.FeedsGraveyard && !b.FeedsOthersGraveyard
 		counts := a.CountsOwnGraveyard && (!a.TakesFromOwnGraveyard || a.ChecksOwnGraveyardSize)
 		return b2f(counts && b.TakesFromOwnGraveyard && !ownFeeder)
+	}},
+	{"evolve before a boost of the others by the creature it compares", func(a, b TriggerTraits, _ int) float64 {
+		// #7376: Pollywog Prodigy's evolve for End-Raze Forerunners
+		// before End-Raze's "other creatures you control get +2/+2"
+		// (seed 601012, turn 11). Evolve compares the two creatures as it
+		// resolves (CR 702.100a, an intervening "if", CR 603.4); the boost
+		// raises the evolving creature but spares the one that entered,
+		// so first it can only fail the comparison. A boost from another
+		// source reaches both, and keeps its place.
+		return b2f(a.EvolvesFor != "" && b.BoostsOthers && b.SourceName == a.EvolvesFor)
 	}},
 	{"tokens before a sacrifice of your choice", func(a, b TriggerTraits, _ int) float64 {
 		// #7337: Mycoloth's Saprolings before Chitterspitter's "you may
