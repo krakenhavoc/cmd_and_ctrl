@@ -423,6 +423,10 @@ func (p *Policy) dyingAnywayEligible(st *state, m legal.Move) bool {
 			return false
 		}
 	}
+	// #7372 (doomed_first_sight.go): not a token made in response.
+	if !p.doomedAtFirstSight(st, ids) {
+		return false
+	}
 	// #6700 (early_death_growth.go): a blocker that dies before damage
 	// grows the attackers still to hit the bot.
 	return p.earlyDeathGrowth(st, ids) == 0

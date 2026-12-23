@@ -840,6 +840,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nodoomedlife`.
 	DoomedLifeOutlets bool
+	// DoomedAtFirstSight gives SacrificeDyingAnyway's bar only to a
+	// permanent the bot already controlled when the opponent's item that
+	// dooms it was first seen on the stack (doomed_first_sight.go,
+	// #7372). A token made in response is not one the bot was
+	// about to lose: Chatterfang's Squirrel from each Pitiless Plunderer
+	// Treasure fed Woe Strider 118 times under Calamity of Cinders, and
+	// the table ran out its wall clock. Off (BaselineConfig and the
+	// arena's `heuristic-doomedreborn`) every doomed permanent takes the
+	// bar.
+	DoomedAtFirstSight bool
 	// DoomedCounters charges counters a cost removes from a permanent
 	// the bot is about to lose only for the share it would keep, and
 	// gives such a move the dying-anyway bar (doomed_counters.go, #6682):
@@ -5524,8 +5534,10 @@ func DefaultConfig() Config {
 		SacrificeDyingAnyway: true,
 		// The mixed-table study (#3615): Warren Soultrader's 1 life.
 		DoomedLifeOutlets: true,
-		DoomedCounters:    true,
-		DoomedCounterBar:  -1.00,
+		// #7372: no dying-anyway bar for a token made in response.
+		DoomedAtFirstSight: true,
+		DoomedCounters:     true,
+		DoomedCounterBar:   -1.00,
 		// #6850: and certainly when an exile is taking it.
 		SacrificeExiledAnyway: true,
 		// #6850: Oblivion Ring's trigger too.
@@ -5837,6 +5849,7 @@ func BaselineConfig() Config {
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
 	c.DoomedLifeOutlets = false
+	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
 	c.SacrificeExiledAnyway = false
 	c.SacrificeExiledTriggers = false
@@ -6468,6 +6481,10 @@ type Policy struct {
 	// a state built from it may outlive the lock.
 	enterSeen map[string]int
 	enterGame string
+	// doomWitness is, per seat and stack item, the permanents the seat
+	// controlled when the policy first saw the item
+	// (Config.DoomedAtFirstSight, doomed_first_sight.go).
+	doomWitness map[string]map[string]bool
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -6503,6 +6520,7 @@ func (p *Policy) Reset() {
 	p.benefitsThisTurn = nil
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
+	p.doomWitness = nil
 }
 
 // state is everything one decision needs, computed once. Building it
@@ -6909,6 +6927,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	defer p.mu.Unlock()
 
 	st := p.newState(in)
+	p.noteDoomWitness(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.

@@ -202,6 +202,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-paysupkeep":              {Tier: tiers.Heuristic, Variant: botarena.VariantPaysUpkeep},
 		"heuristic-emptyactivations":        {Tier: tiers.Heuristic, Variant: botarena.VariantEmptyActivations},
 		"heuristic-keepdoomedcounters":      {Tier: tiers.Heuristic, Variant: botarena.VariantKeepDoomedCounters},
+		"heuristic-doomedreborn":            {Tier: tiers.Heuristic, Variant: botarena.VariantDoomedReborn},
 		"heuristic-keepwipes":               {Tier: tiers.Heuristic, Variant: botarena.VariantKeepWipes},
 		"heuristic-nowalkerattacks":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoWalkerAttacks},
 		"heuristic-hitblind":                {Tier: tiers.Heuristic, Variant: botarena.VariantHitBlind},

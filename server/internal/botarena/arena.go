@@ -1973,6 +1973,15 @@ const VariantKeepDoomedCounters = "keepdoomedcounters"
 // KeepDoomedCountersContestant is an arena name only.
 const KeepDoomedCountersContestant = string(tiers.Heuristic) + "-" + VariantKeepDoomedCounters
 
+// VariantDoomedReborn is today's heuristic giving the dying-anyway bar
+// to a permanent made after the item that dooms it, as before #7372
+// (Config.DoomedAtFirstSight false), seated as
+// `heuristic-doomedreborn`.
+const VariantDoomedReborn = "doomedreborn"
+
+// DoomedRebornContestant is an arena name only.
+const DoomedRebornContestant = string(tiers.Heuristic) + "-" + VariantDoomedReborn
+
 // VariantPaysUpkeep is today's heuristic paying every upkeep cost of its own it can, as before #6635 (Config.PriceOwnUpkeep false), seated as `heuristic-paysupkeep`.
 const VariantPaysUpkeep = "paysupkeep"
 
@@ -4748,6 +4757,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyActivations}, nil
 	case KeepDoomedCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDoomedCounters}, nil
+	case DoomedRebornContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDoomedReborn}, nil
 	case KeepWipesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepWipes}, nil
 	case NoWalkerAttacksContestant:
@@ -5667,6 +5678,8 @@ func knownVariant(v string) bool {
 	case VariantEmptyActivations:
 		return true
 	case VariantKeepDoomedCounters:
+		return true
+	case VariantDoomedReborn:
 		return true
 	case VariantKeepWipes:
 		return true
@@ -7195,6 +7208,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantKeepDoomedCounters:
 		h := heuristic.DefaultConfig()
 		h.DoomedCounters = false
+		opt.Heuristic = &h
+	case VariantDoomedReborn:
+		h := heuristic.DefaultConfig()
+		h.DoomedAtFirstSight = false
 		opt.Heuristic = &h
 	case VariantPaysUpkeep:
 		h := heuristic.DefaultConfig()
