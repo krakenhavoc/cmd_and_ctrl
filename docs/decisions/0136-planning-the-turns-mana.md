@@ -840,6 +840,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap24_abilities_test.go`. Making `heldAbilitiesFor` return nothing fails `TestAutoTapLeavesManaPrismForIcatianPriestsSecondWhite` and `TestAutoTapLeavesBothSwampsForKnightOfDusk`. `TestAutoTapPaysAWhiteTwoBesideManaPrismWithNoAbilityAsBefore` is the guard, and `TestHeldAbilitiesSkipATappedSourceAndExcludeItsOwnTap` pins the {T} rule.
 
+### Amendment 2026-12-23: an activation's own permanent pays last ([#7559](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7559))
+
+**Why.** tap24's whole-turn audit found Restless Vinestalk's {3}{G}{U} (seed 7621705 r16) paid partly with Vinestalk's own mana. The 5/5 it became was then tapped, so it could neither attack nor block. Lumbering Falls, another manland and so the same `Keep` tier, paid the same. Between two equal `Keep` sources, the planner took the one it met first.
+
+**What changes.** When the payment is an activation's (the wish's spend context is `SpendPurposeActivate`, and its `Object` is the source, as `ManaSpendForAbility` sets it), `stampActivating` (`autotap_keep.go`) gives that permanent a `Keep` rank above every other, `keepActivating`. It runs in both gather paths, before `stampDoomed`. The auto-tap preview's `?ability=` branch builds its spend context with the same function, so it shows the same plan.
+
+**Never weaker or stronger.** Ordering only, as #6690's `Keep` is: the source is still a candidate, and a cost nothing else pays still taps it (`withoutKeep`'s fallback is unchanged). A source whose cost taps or sacrifices it was already excluded. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap24_manland_test.go`. Dropping the stamp fails `TestAutoTapPaysAManlandsAnimationWithTheOtherManland` with Vinestalk listed first. `TestAutoTapStillTapsTheManlandWhenNothingElsePays` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
