@@ -4336,6 +4336,10 @@ export interface AlternativeCostView {
   // instance IDs in `tap_options`: the creature's power and the mana the
   // cast pays with it tapped, from the server's pricer.
   tap_prices?: Record<string, AltCostTapPriceView>;
+  // #7585: on a face-down offer (morph, megamorph, disguise), what the
+  // card's "when this is turned face up" trigger could target now, as
+  // instance IDs. Not a target of the cast; read by the bots.
+  turned_up_targets?: string[];
   // CR 107.3b (#831): the card prints an {X} in its mana cost and
   // this offer does not, so claiming it fixes X at 0 — the cast flow
   // skips the X picker and sends nothing. Absent for nearly every

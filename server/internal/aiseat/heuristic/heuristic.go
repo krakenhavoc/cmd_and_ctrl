@@ -4940,6 +4940,14 @@ type Config struct {
 	// priced below no pick (mv_animate.go, judged32). Off (the baseline and
 	// the arena's `heuristic-mvanimateflat`) it is priced as removal.
 	PriceManaValueAnimate bool
+	// FaceDownKeepsFlip adds a small premium to a face-down cast whose
+	// offer lists something of an opponent's for the card's turned-face-up
+	// trigger to target (AlternativeCostView.TurnedUpTargets), since the
+	// face-up cast gives that trigger up (face_down_flip.go, #7585,
+	// judged50: Ainok Survivalist face up for {1}{G} with three lands
+	// open). Off (the baseline and `heuristic-without:FaceDownKeepsFlip`)
+	// the two casts price alike and the cheaper, listed first, wins.
+	FaceDownKeepsFlip bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -6488,6 +6496,8 @@ func DefaultConfig() Config {
 		ShockPayNeedsTarget: true,
 		// #7460: damage replacements in the order that leaves the least.
 		OrderDamageReplacements: true,
+		// #7585: a face-down cast keeps the turned-face-up trigger.
+		FaceDownKeepsFlip: true,
 		// judged37: a keep-one-of-each sweep takes all but the kept set.
 		PriceKeepOneOfEach: true,
 		// judged37: an animated Equipment's equip does nothing.
@@ -7281,6 +7291,7 @@ func BaselineConfig() Config {
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
 	c.OrderDamageReplacements = false
+	c.FaceDownKeepsFlip = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
 	c.RaceSendsFreeExtras = false

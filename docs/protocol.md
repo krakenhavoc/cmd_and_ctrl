@@ -3396,6 +3396,14 @@ opponent's or non-creature permanent, or two creatures, is refused as
 it would leave the stack. An effect that grants harmonize (Songcrafter
 Mage) stamps the same offer, priced at the card's mana cost.
 
+**What a flip could hit (#7585, CR 708.8).** A face-down offer (morph,
+megamorph, disguise) carries `turned_up_targets`: the instance IDs the
+card's own "when this is turned face up" trigger could target now. They are
+not targets of the cast. The field is absent for a card with no such trigger
+and for one with nothing to target, and is stripped from a public pile with
+`legal_targets`. The bots read it to weigh the face-down cast against the
+face-up one.
+
 ## Optional additional costs and the cast gate (S42, ADR 0073)
 
 Two additive fields on `CardView` and one on `cast_spell`, both
