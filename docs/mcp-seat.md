@@ -460,7 +460,9 @@ What to know about how they behave:
   until it is taken, and `get_state` carries it as the seat's
   `companion`. In your main phase with an empty stack and {3} to spend,
   the list offers `Pay {3}: put <name> into your hand (companion)`, once
-  per game. No new tool.
+  per game. Its heading reads like any card's, `Jegantha, the
+  Wellspring {4}{R/G} (companion, outside the game) [<id>]`, and `card`
+  reads the card (#7600). No new tool.
 - **A sideboard is on the board and answerable.** The cards your deck owns
   outside the game ([ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md))
   show as `your sideboard (outside the game): <names>`, an opponent's as a
