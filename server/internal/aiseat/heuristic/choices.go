@@ -601,7 +601,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			} else {
 				// The bot's own card: what keeping it is worth
 				// (card_choices.go, #2691).
-				v -= st.handKeepValue(p.cfg, c)
+				v -= st.keepFromDiscard(p.cfg, c)
 			}
 			if sign < 0 {
 				// A discard the bot's own payoffs pay for
@@ -1441,6 +1441,10 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 			// Named is discarded: what the bot's own discard payoffs
 			// pay for it (discard_payoff.go) is kept too.
 			kept += st.discardPayoff(cfg, c) + st.forcedDiscardCredit(cfg, c, forced)
+			continue
+		}
+		if !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard") {
+			kept += st.keepFromDiscard(cfg, c)
 			continue
 		}
 		kept += st.handKeepValue(cfg, c)

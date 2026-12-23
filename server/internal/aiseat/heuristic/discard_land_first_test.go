@@ -100,3 +100,36 @@ func TestReplayableLandIsDiscardedBeforeTheDrop(t *testing.T) {
 		t.Error("an opponent's Explorer made the land drop wait")
 	}
 }
+
+// The +2's own prompt names the same card. Six sources short of
+// RampWantCap, a Mystic is the cheaper discard, unless the land can be
+// played from the graveyard; seen in a game at seed 6765000's table, where
+// the bot threw Elvish Mystic with Icetill Explorer out.
+func TestTheDiscardPromptNamesTheReplayableLand(t *testing.T) {
+	forest := land(cardID(30), 0)
+	mystic := creature(cardID(31), 0, "Elvish Mystic", 1, 1, withCost("{G}"))
+	hand := []protocol.CardView{forest, mystic}
+	prompt := func(explorer bool) aiseat.Input {
+		bf := manaLands(5, 0, 100)
+		if explorer {
+			c := creature(cardID(2), 0, "Icetill Explorer", 2, 4)
+			c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Play a land from your graveyard"}}
+			bf = append(bf, c)
+		}
+		v := newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1)},
+			withBattlefield(bf...), withTurn(5, 0, "precombat_main"),
+			withChoice(protocol.PendingChoiceView{
+				ID: "lw", Kind: "choose_cards", Chooser: seatID(0).String(), FromPlayer: seatID(0).String(),
+				Reason: "Lord Windgrace — discard a card, then draw a card", Options: hand, ChooseMax: 1,
+			}))
+		return input(0, v,
+			choiceMove(t, 0, "lw", "the land", map[string]any{"card_ids": []string{forest.InstanceID}}),
+			choiceMove(t, 0, "lw", "the Mystic", map[string]any{"card_ids": []string{mystic.InstanceID}}))
+	}
+	for explorer, want := range map[bool]string{true: "the land", false: "the Mystic"} {
+		in := prompt(explorer)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != want {
+			t.Errorf("Explorer out %v: discarded %s, want %s", explorer, got, want)
+		}
+	}
+}

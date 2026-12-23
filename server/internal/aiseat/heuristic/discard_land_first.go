@@ -71,6 +71,16 @@ func (p *Policy) discardLandBeforeDrop(st *state, moves []legal.Move, d aiseat.D
 // the permission leaves first.
 const replayedLandKeep = 0.05
 
+// keepFromDiscard is what keeping hand card c is worth against a
+// discard: handKeepValue, but replayedLandKeep for a land the bot may
+// play from its graveyard.
+func (st *state) keepFromDiscard(cfg Config, c *protocol.CardView) float64 {
+	if cfg.DiscardLandBeforeDrop && c != nil && isLand(c) && st.replaysLand(c) {
+		return replayedLandKeep
+	}
+	return st.handKeepValue(cfg, c)
+}
+
 // likelyDiscard is the hand card the bot would discard to an effect: the
 // one discardKeepPrice prices lowest. Nil with an empty hand.
 func (st *state) likelyDiscard(cfg Config) *protocol.CardView {
