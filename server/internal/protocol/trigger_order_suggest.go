@@ -462,7 +462,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		has("equal to its toughness") ||
 		// #7336: Pathbreaker Ibex's "+X/+X …, where X is the greatest
 		// power among creatures you control", read as it resolves.
-		has("is the greatest power among") {
+		has("is the greatest power among") ||
+		// #7393: Sage-Eye Avengers' "if its power is less than this
+		// creature's power" and Carmen, Cruel Skymarcher's "mana value
+		// less than or equal to Carmen's power" compare with their
+		// source's power as they resolve (CR 608.2b).
+		powerComparison.MatchString(text) {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -1041,6 +1046,11 @@ func countersOnNewToken(text string) bool {
 // card, lose 1 life".
 var drawAndLose = regexp.MustCompile(`(?:\byou [^.;]*?\band|— draw [^.;]*?,) lose (\d+|x) life`)
 
+// powerComparison matches a comparison with a creature's power named by
+// its owner, "if its power is less than this creature's power", "mana
+// value less than or equal to Carmen's power" (#7393).
+var powerComparison = regexp.MustCompile(`\bless than (?:or equal to )?[a-z][a-z ,'-]*?'s power\b`)
+
 // dyingCardExile matches a dies trigger's plain exile of the dying card,
 // "dies, exile it and …" or "dies, exile it." (#7100), and "dies, exile
 // it, then return two creature cards at random …" (Moldgraf
@@ -1201,7 +1211,9 @@ func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn b
 			owner = "its"
 		}
 		for _, p := range []string{s + " deals damage equal to its power", s + " fights target creature you don't control",
-			s + " fights up to one target creature you don't control", "equal to " + owner + " power"} {
+			s + " fights up to one target creature you don't control", "equal to " + owner + " power",
+			// #7393: the target's power is not its controller's to raise.
+			"its power is less than " + owner + " power", "less than or equal to " + owner + " power"} {
 			reads += strings.Count(rest, p)
 			rest = strings.ReplaceAll(rest, p, "")
 		}

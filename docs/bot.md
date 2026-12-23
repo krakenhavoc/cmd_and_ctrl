@@ -2361,7 +2361,12 @@ whose counters do not depend on the exile (#7100). Nightmare Shepherd's
 "pay 2 life and exile it", Timothar's "pay {1}") is the same kind of take,
 so it resolves before Moldgraf Monstrosity's "exile it, then return two
 creature cards", whose return happens whether or not its exile found the
-card, and before Murderous Rider's move (#7390). A +1/+1 counter put on
+card, and before Murderous Rider's move (#7390). Sage-Eye Avengers' "if
+its power is less than this creature's power" and Carmen, Cruel
+Skymarcher's "mana value less than or equal to Carmen's power" read their
+source's power as they resolve, so the Avengers' own Melee, or Gleam of
+Battle's counter on Carmen, goes first; another creature's Melee keeps its
+place (#7393). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1

@@ -61,3 +61,44 @@ func TestSuggestTriggerOrderShepherdTakesTheDyingCardBeforeItsOwnExile(t *testin
 		t.Errorf("Nightmare Shepherd: TakesDyingCard %v ExilesDyingCard %v, want true false", tr.TakesDyingCard, tr.ExilesDyingCard)
 	}
 }
+
+// #7393: Sage-Eye Avengers' "you may return target creature to its
+// owner's hand if its power is less than this creature's power" resolved
+// before the Avengers' own Melee (seed 720003, turn 8, cube table C0).
+// The comparison is made as the trigger resolves, so the Avengers' +1/+1
+// first can only let it return a bigger creature. Carmen, Cruel
+// Skymarcher's "mana value less than or equal to Carmen's power" reads
+// her power the same way, so Gleam of Battle's counter on her goes first. A Melee on another creature (the Klingon
+// Warriors') does not reach the Avengers and keeps its place.
+func TestSuggestTriggerOrderOwnPumpBeforeAComparisonWithThisCreaturesPower(t *testing.T) {
+	melee := "Melee — +1/+1 until end of turn for each opponent attacked"
+	avengers := [3]string{"Sage-Eye Avengers — return target creature to its owner's hand if its power is less than this creature's power",
+		"Whenever this creature attacks, you may return target creature to its owner's hand if its power is less than this creature's power.", "avengers"}
+	batch := [][3]string{avengers, {melee, "", "klingon1"}, {melee, "", "klingon2"}, {melee, "", "avengers"}, {melee, "", "toothy"}}
+	got, sorted, traits := suggestForSources(13, batch...)
+	if !sorted || position(got, 3) > position(got, 0) {
+		t.Fatalf("the audit's batch: got %v (sorted %v), want the Avengers' Melee (3) before its return (0); traits %+v / %+v",
+			got, sorted, traits[0], traits[3])
+	}
+	// The other Melees keep their order among themselves: only the
+	// return moves, past the Avengers' own Melee.
+	if !(position(got, 1) < position(got, 2) && position(got, 2) < position(got, 3) && position(got, 3) < position(got, 4)) {
+		t.Errorf("the audit's batch: got %v, the Melees were reordered among themselves", got)
+	}
+	ordered := []TriggerTraits{traits[3], traits[0]}
+	if why := TriggerOrderSuggestedWhy(ordered, 13); !strings.Contains(why, "pumps before what reads power") {
+		t.Errorf("the audit's batch: reason %q", why)
+	}
+
+	carmen := [3]string{"Carmen, Cruel Skymarcher — return a permanent card to the battlefield",
+		"Whenever Carmen attacks, return up to one target permanent card with mana value less than or equal to Carmen's power from your graveyard to the battlefield.", "carmen"}
+	gleam := [3]string{"Gleam of Battle — put a +1/+1 counter on it",
+		"Whenever a creature you control attacks, put a +1/+1 counter on it.", "gleam"}
+	if got, sorted, _ := suggestForSources(20, carmen, gleam); !sorted || !reflect.DeepEqual(got, []int{1, 0}) {
+		t.Errorf("Carmen and Gleam of Battle's counter on her: got %v (sorted %v), want the counter first", got, sorted)
+	}
+	// Only a Melee on another creature: no reorder.
+	if got, sorted, _ := suggestForSources(13, avengers, [3]string{melee, "", "klingon1"}); sorted {
+		t.Errorf("the Avengers and a Klingon Warrior's Melee: reordered to %v", got)
+	}
+}
