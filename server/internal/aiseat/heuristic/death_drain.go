@@ -129,7 +129,10 @@ type drainBody struct {
 	// death makes (Config.SacrificeKills, sac_kill.go).
 	pays  bool
 	grows int
-	makes []deathMakes
+	// stopped is a creature whose death would drain nothing: it is not
+	// counted and not sacrificed (deathStopped, sac_kill.go).
+	stopped bool
+	makes   []deathMakes
 }
 
 // deathRank orders the deaths: fodder, then payoffs, then doublers, the
@@ -426,7 +429,7 @@ func (p *Policy) drainVictim(st *state, moves []legal.Move, bodies []drainBody, 
 		d := byID[c.InstanceID]
 		// #6918: the last body that drains is never sacrificed for a
 		// drain its death no longer makes.
-		if d == nil || !drainsWithout(bodies, d.id) || (fodderOnly && d.deathRank() != 0) {
+		if d == nil || d.stopped || !drainsWithout(bodies, d.id) || (fodderOnly && d.deathRank() != 0) {
 			continue
 		}
 		if first == nil || d.diesBefore(first) {

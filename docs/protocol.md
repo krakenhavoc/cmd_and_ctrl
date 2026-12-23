@@ -4925,6 +4925,19 @@ row whose whole cost is sacrificing one creature, perhaps with life
 ("Sacrifice a creature:", Carrion Feeder). The server reads it off the
 cost; it is bot data a client may ignore.
 
+**`ability_rows[i].stops_deaths`**
+([ADR 0241](decisions/0241-how-often-a-trigger-fires.md), amendment of
+2026-12-23) is on a static row that sends creatures elsewhere when they
+would die, or keeps their deaths from triggering anything:
+`{ "whose": "all" | "opponents" | "yours", "nontoken_only"?: true }`.
+`whose` is relative to the row's controller: Rest in Peace and
+Hushbringer are `all`, Leyline of the Void and Kalitas `opponents`,
+Forbidden Crypt `yours`. With `nontoken_only`, tokens still die. It is an
+upper bound: a narrower clause ("black or red") is only in the label. A
+row that acts on its own card alone does not carry it. This turn's effects
+are `exile_if_creatures_die` and `exiled_if_it_dies` instead. Additive, `v`
+unmoved, no snapshot change; a client may ignore it.
+
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
 

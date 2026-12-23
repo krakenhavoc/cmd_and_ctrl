@@ -2,7 +2,7 @@ package heuristic
 
 import (
 	"fmt"
-	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -37,9 +37,10 @@ import (
 //     removing the payoff in response saves nobody. It lets them resolve
 //     before it sacrifices the creature they grow, before a second seat
 //     needs its own targeted drains, and once they are enough alone.
-//   - Any drain sacrifice is refused when a permanent exiles creatures
-//     that would die or stops their triggers (Rest in Peace,
-//     Hushbringer), and leaves out of the count a seat that damage
+//   - A creature that would be exiled instead of dying, or whose death
+//     triggers nothing, is not counted and not sacrificed (Rest in Peace,
+//     Hushbringer; under Leyline of the Void tokens still die). The count
+//     leaves out a seat that damage
 //     can't hurt, one whose own Blood Artist gains it life on each death,
 //     and, unless the each-opponent drains are enough, one with hexproof.
 //   - It is refused when the deaths it takes would kill the bot first:
@@ -139,52 +140,41 @@ func (d *drainBody) diesBefore(o *drainBody) bool {
 	return d.value < o.value
 }
 
-// deathsStoppedRe is a static row that keeps the bot's creatures from
-// dying or their deaths from triggering: "Exile instead of a graveyard"
-// (Rest in Peace), "Exile instead of an opponent's graveyard" (Leyline
-// of the Void), "Some creatures dying don't cause abilities to trigger"
-// (Hushbringer).
-var deathsStoppedRe = regexp.MustCompile(`(?i)^exile\b.*\binstead\b.*graveyard|creatures dying don't cause`)
-
-// seatShieldedRe is a static row that keeps the bot from targeting its
-// controller.
-var seatShieldedRe = regexp.MustCompile(`(?i)\byou have (?:hexproof|shroud|protection from each)`)
-
-// deathsStopped reports whether a sacrificed creature would not die, or
-// its death would trigger nothing.
-func (st *state) deathsStopped() bool {
-	if len(st.view.ExileIfCreaturesDie) > 0 {
+// deathStopped reports whether creature c would not die if the bot
+// sacrificed it, or its death would trigger nothing: an effect on it or on
+// every creature this turn, or a static row that says whose creatures it
+// stops (AbilityRowView.StopsDeaths: Rest in Peace, Kalitas, Hushbringer).
+// The graveyard is its owner's and "a creature an opponent controls" its
+// controller's, so either one counts.
+func (st *state) deathStopped(c *protocol.CardView) bool {
+	if len(st.view.ExileIfCreaturesDie) > 0 || len(c.ExiledIfItDies) > 0 {
 		return true
 	}
-	for _, c := range st.bf {
-		for i := range c.AbilityRows {
-			r := &c.AbilityRows[i]
-			if r.Kind != "static" || !deathsStoppedRe.MatchString(strings.TrimSpace(r.Label)) {
+	for _, src := range st.bf {
+		for i := range src.AbilityRows {
+			s := src.AbilityRows[i].StopsDeaths
+			if s == nil || (s.NontokenOnly && c.IsToken) {
 				continue
 			}
-			// "An opponent's graveyard" is the bot's only on an opponent's
-			// permanent, and "your graveyard" only on its own.
-			label, mine := strings.ToLower(r.Label), c.Controller == st.me
-			if (mine && strings.Contains(label, "an opponent's graveyard")) || (!mine && strings.Contains(label, "your graveyard")) {
-				continue
+			yours := c.Owner == src.Controller || c.Controller == src.Controller
+			theirs := c.Owner != src.Controller || c.Controller != src.Controller
+			if s.Whose == "all" || (s.Whose == "yours" && yours) || (s.Whose == "opponents" && theirs) {
+				return true
 			}
-			return true
 		}
 	}
 	return false
 }
 
 // seatShielded reports whether seat id can't be the target of the bot's
-// drains.
+// drains: PlayerView.Keywords, the abilities the player has now from any
+// source. A protection or hexproof narrower than every source counts too.
 func (st *state) seatShielded(id string) bool {
-	for _, c := range st.bf {
-		if c.Controller != id {
-			continue
-		}
-		for i := range c.AbilityRows {
-			if r := &c.AbilityRows[i]; r.Kind == "static" && seatShieldedRe.MatchString(r.Label) {
-				return true
-			}
+	for i := range st.view.Seats {
+		if s := &st.view.Seats[i]; s.ID == id {
+			return slices.ContainsFunc(s.Keywords, func(k string) bool {
+				return k == "shroud" || strings.HasPrefix(k, "hexproof") || strings.HasPrefix(k, "protection from ")
+			})
 		}
 	}
 	return false
@@ -217,12 +207,10 @@ type sacLine struct {
 
 // sacLineOf is the drain line that sacrifices bodies in death order until
 // it has killed the most seats it can, with pending the life each seat
-// already loses to the drains on the stack. False when it kills none, when
-// deaths don't trigger, or when the deaths would kill the bot first.
+// already loses to the drains on the stack. False when it kills none, or
+// when the deaths would kill the bot first. A creature whose death would
+// be stopped is not a body (drainBody.stopped).
 func (p *Policy) sacLineOf(st *state, moves []legal.Move, b lethalBoard, bodies []drainBody, pending map[string]int) (sacLine, bool) {
-	if st.deathsStopped() {
-		return sacLine{}, false
-	}
 	var opps []*SeatEval
 	shielded := map[string]bool{}
 	for _, o := range b.opps {

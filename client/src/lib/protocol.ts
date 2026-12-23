@@ -6946,6 +6946,19 @@ export interface AbilityRowView {
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;
+  // ADR 0241 (amendment of 2026-12-23): on a static row that exiles
+  // creatures instead of letting them die, or keeps their deaths from
+  // triggering anything (Rest in Peace, Hushbringer). Bot data.
+  stops_deaths?: DeathStopView;
+}
+
+// Whose creatures an AbilityRowView.stops_deaths row reaches, relative to
+// the row's controller. An upper bound: a narrower clause is only in the
+// label.
+export interface DeathStopView {
+  whose: "all" | "opponents" | "yours";
+  // Tokens still die as usual ("a card", "a nontoken creature").
+  nontoken_only?: true;
 }
 
 // #3898: one entry of CardView.block_refusals, an attacker this creature

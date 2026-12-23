@@ -37,6 +37,28 @@ type AbilityRowView struct {
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
 	// "Sacrifice a creature:". Absent on every other row.
 	SacrificeOutlet bool `json:"sacrifice_outlet,omitempty"`
+	// StopsDeaths is on a static row that exiles creatures instead of
+	// letting them die, or keeps their deaths from triggering anything
+	// (game.AbilityRow.StopsDeaths, ADR 0241's amendment of 2026-12-23):
+	// Rest in Peace, Kalitas, Hushbringer. Absent on every other row.
+	StopsDeaths *DeathStopView `json:"stops_deaths,omitempty"`
+}
+
+// DeathStopView is game.DeathStop on the wire: whose creatures the row
+// reaches, relative to the row's own controller. It is an upper bound; a
+// narrower clause is only in the label.
+type DeathStopView struct {
+	// Whose is "all", "opponents" or "yours".
+	Whose string `json:"whose"`
+	// NontokenOnly is true when tokens still die as usual.
+	NontokenOnly bool `json:"nontoken_only,omitempty"`
+}
+
+func viewOfDeathStop(d game.DeathStop) *DeathStopView {
+	if d.Whose == "" {
+		return nil
+	}
+	return &DeathStopView{Whose: string(d.Whose), NontokenOnly: d.NontokenOnly}
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
@@ -64,7 +86,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths)}
 	}
 	return out
 }

@@ -18461,6 +18461,11 @@ ctx.SourcePermanent()                                                           
   one discard prompt for X cards, then a +1/+1 counter per nonland card discarded.
   `ConniveEach` is the one-at-a-time form for several creatures. Raffine counts the
   attacking creatures when the ability resolves.
+- **A replacement that stops creatures dying** says whose with `StopsDeaths` (ADR 0241's
+  amendment of 2026-12-23). `GraveyardBecomesExile` and `SuppressesDying` set it. A card that
+  builds its own ("if a creature an opponent controls would die, exile it instead") adds
+  `StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents}`, with `NontokenOnly` for a
+  nontoken creature.
 - **"Instead exile it with a <kind> counter on it"** is `GraveyardBecomesExile{ExileCounter: "void"}`;
   the counter lands with the card (`ReplacementEvent.ExileCounter`, ADR 0013 amendment
   2026-10-13). Read it back with `c.Counters["void"]` on a card in `g.Exile`. Dauthi

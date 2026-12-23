@@ -7889,9 +7889,10 @@ already out. With `Config.SacrificeKills` (on, `sac_kill.go`):
   opponent who removes the payoff in response is too late. It passes to let
   them resolve before it sacrifices the creature they grow, when two seats
   need targeted drains, and once they are enough alone;
-- a drain sacrifice in any window is refused while creatures are exiled
-  instead of dying or their deaths trigger nothing (Rest in Peace, Leyline
-  of the Void, Hushbringer, read off the permanents' static rows). A seat is
+- in any window, a creature that would be exiled instead of dying, or whose
+  death triggers nothing, is neither counted nor sacrificed (Rest in Peace,
+  Kalitas, Hushbringer, read off the rows' `stops_deaths`). Leyline of the
+  Void exiles cards only, so tokens still count. A seat is
   left out of the count when it can't lose life or be damaged, when its own
   Blood Artist gains it life on each death, or when it has hexproof and the
   each-opponent drains alone don't kill it;

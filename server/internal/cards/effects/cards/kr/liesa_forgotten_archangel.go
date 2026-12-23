@@ -65,8 +65,9 @@ func init() {
 			},
 		}},
 		Replacements: []game.ReplacementEffect{{
-			Watches:   []game.EventKind{game.EventZoneMove},
-			AppliesTo: effects.RfOpponentCreatureWouldDie,
+			Watches:     []game.EventKind{game.EventZoneMove},
+			AppliesTo:   effects.RfOpponentCreatureWouldDie,
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

@@ -41,11 +41,11 @@ func elenda(p int) protocol.CardView {
 	return c
 }
 
-// staticCard is seat controller's enchantment with one static row.
-func staticCard(n, controller int, name, label string) protocol.CardView {
+// staticCard is seat controller's enchantment with one static row that stops deaths.
+func staticCard(n, controller int, name, whose string, nontoken bool) protocol.CardView {
 	c := creature(cardID(n), controller, name, 0, 0)
 	c.TypeLine = "Enchantment"
-	c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: label}}
+	c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "a static", StopsDeaths: &protocol.DeathStopView{Whose: whose, NontokenOnly: nontoken}}}
 	return c
 }
 
@@ -113,25 +113,38 @@ func TestATableDrainKillIsMadeOnAnOpponentsTurn(t *testing.T) {
 	checkSac(t, "Platinum Angel", sacWindow{board: board, seats: []protocol.PlayerView{newSeat(0), angel}}, passes)
 
 	for name, c := range map[string]protocol.CardView{
-		"Rest in Peace":        staticCard(50, 1, "Rest in Peace", "Exile instead of a graveyard"),
-		"Leyline of the Void":  staticCard(50, 1, "Leyline of the Void", "Exile instead of an opponent's graveyard"),
-		"Hushbringer":          staticCard(50, 1, "Hushbringer", "Some creatures dying don't cause abilities to trigger."),
+		"Rest in Peace":        staticCard(50, 1, "Rest in Peace", "all", false),
+		"Leyline of the Void":  staticCard(50, 1, "Leyline of the Void", "opponents", true),
+		"Hushbringer":          staticCard(50, 1, "Hushbringer", "all", false),
 		"opposing BloodArtist": anyCreature(drainer(cardID(50), 1, "Blood Artist", 0, 1)),
 	} {
 		checkSac(t, name, sacWindow{board: append([]protocol.CardView{c}, board...)}, passes)
 	}
 	// Neither of these exiles the bot's own creatures.
 	for name, c := range map[string]protocol.CardView{
-		"its own Leyline of the Void":     staticCard(50, 0, "Leyline of the Void", "Exile instead of an opponent's graveyard"),
-		"an opponent's Yawgmoth's Agenda": staticCard(50, 1, "Yawgmoth's Agenda", "Exile instead of your graveyard"),
+		"its own Leyline of the Void":     staticCard(50, 0, "Leyline of the Void", "opponents", true),
+		"an opponent's Yawgmoth's Agenda": staticCard(50, 1, "Yawgmoth's Agenda", "yours", false),
 	} {
 		checkSac(t, name, sacWindow{board: append([]protocol.CardView{c}, board...)}, "sacrifice Spirit")
 	}
-	mine := staticCard(50, 0, "Yawgmoth's Agenda", "Exile instead of your graveyard")
+	mine := staticCard(50, 0, "Yawgmoth's Agenda", "yours", false)
 	checkSac(t, "its own Yawgmoth's Agenda", sacWindow{board: append([]protocol.CardView{mine}, board...)}, passes)
 	// Leyline of Sanctity stops no drain that doesn't target.
-	leyline := staticCard(50, 1, "Leyline of Sanctity", "You have hexproof.")
-	checkSac(t, "each opponent past hexproof", sacWindow{board: append([]protocol.CardView{leyline}, board...)}, "sacrifice Spirit")
+	checkSac(t, "each opponent past hexproof", sacWindow{board: board, seats: []protocol.PlayerView{newSeat(0), newSeat(1, withLife(6), withKeywords("hexproof"))}}, "sacrifice Spirit")
+
+	// A Leyline or Kalitas across the table exiles cards, not tokens: a
+	// third Spirit makes up for the Cutthroat, whose own death no longer
+	// drains and who is never sacrificed.
+	tokens := append([]protocol.CardView{staticCard(50, 1, "Leyline of the Void", "opponents", true), spirit(cardID(7))}, board...)
+	checkSac(t, "three tokens under Leyline of the Void", sacWindow{board: tokens}, "sacrifice Spirit")
+	checkSac(t, "three tokens one short", sacWindow{board: tokens, seats: table(7)}, passes)
+	marked := append([]protocol.CardView{}, board...)
+	marked[2].ExiledIfItDies = []string{"Lava Coil"}
+	checkSac(t, "a Spirit marked by Lava Coil", sacWindow{board: marked}, passes)
+}
+
+func withKeywords(ks ...string) seatOpt {
+	return func(p *protocol.PlayerView) { p.Keywords = ks }
 }
 
 func anyCreature(c protocol.CardView) protocol.CardView {
@@ -144,8 +157,9 @@ func TestATargetedDrainNeedsATarget(t *testing.T) {
 	artist := anyCreature(drainer(cardID(1), 0, "Blood Artist", 0, 1))
 	board := []protocol.CardView{teysa(cardID(30)), artist, spirit(cardID(5)), spirit(cardID(6))}
 	checkSac(t, "open", sacWindow{board: board}, "sacrifice Spirit")
-	leyline := staticCard(50, 1, "Leyline of Sanctity", "You have hexproof.")
-	checkSac(t, "hexproof", sacWindow{board: append([]protocol.CardView{leyline}, board...)}, passes)
+	for _, k := range []string{"hexproof", "shroud", "protection from everything", "protection from each of your opponents"} {
+		checkSac(t, k, sacWindow{board: board, seats: []protocol.PlayerView{newSeat(0), newSeat(1, withLife(6), withKeywords(k))}}, passes)
+	}
 	// Doubled drains of 2 go to one seat each: three deaths can't split 6
 	// into 3 and 3.
 	checkSac(t, "3 and 3", sacWindow{board: board, seats: table(3, 3)}, passes)
@@ -234,6 +248,6 @@ func TestAMainPhaseDrainKillReadsRestInPeace(t *testing.T) {
 	board := []protocol.CardView{teysa(cardID(30)), zul, spirit(cardID(5)), spirit(cardID(6))}
 	mine := []viewOpt{withTurn(9, 0, "postcombat_main")}
 	checkSac(t, "main phase", sacWindow{board: board, seats: table(6, 30), opts: mine}, "sacrifice Spirit")
-	rip := staticCard(50, 1, "Rest in Peace", "Exile instead of a graveyard")
+	rip := staticCard(50, 1, "Rest in Peace", "all", false)
 	checkSac(t, "Rest in Peace", sacWindow{board: append([]protocol.CardView{rip}, board...), seats: table(6, 30), opts: mine}, passes)
 }

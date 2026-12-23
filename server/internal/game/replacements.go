@@ -1705,6 +1705,11 @@ type ReplacementEffect struct {
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount
+	// StopsDeaths is printed metadata for "if a creature would die, exile
+	// it instead" and its wider forms: whose creatures (death_stops.go).
+	// Set by GraveyardBecomesExile, and by a card that builds its own.
+	// Read by the ability rows; never used to execute the replacement.
+	StopsDeaths DeathStop
 
 	// ActiveWhen is ADR 0071's designation gate: the replacement exists
 	// only while the gate is satisfied by the permanent it is printed
