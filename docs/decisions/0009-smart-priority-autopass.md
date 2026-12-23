@@ -2609,6 +2609,33 @@ reads them.
 without the bodies, Cobalt Golem's 3 after-blocks cases still fail.
 Server-side only.
 
+### Amendment of 2026-12-23 (#7373): a redirect matches your own trigger only when it has a target to move
+
+**Problem.** #6523's clause matches any move whose target is the
+viewer's own triggered ability on top of the stack. That is right for a
+copy (Strionic Resonator) or a counter of your own, which change what
+resolves. A redirect whose only slot declares `Redirects` (#6764:
+Deflecting Swat, Misdirection, Divert, Bolt Bend) can also target any
+trigger, but changing the targets of an item that has none does nothing
+(CR 115.7). In passaudit13's 108 four-player games (develop
+`a9711da6d`), Deflecting Swat was the only matched move in 78 idle stops
+on a stack of the viewer's own items: its own Ragavan, Reckless
+Fireweaver, Psychosis Crawler and Sword of the Animist triggers, none of
+which targets.
+
+**The rule.** A move aimed at the viewer's own top trigger matches
+through #6523 unless that target slot only redirects and the trigger has
+no target. A trigger with a target (Terror of the Peaks' damage) still
+matches a redirect. Copies, counters, the source clause (#7052), the
+Stella Lee clause and the copying-trigger clause (#6999) are unchanged.
+The move otherwise keeps its own verdict: Deflecting Swat declares
+`remove`, so it carries none and the own-stack carve-out (#323) passes.
+
+**Tests.** `TestAnswersNowRedirectAtOwnUntargetedTriggerKeepsItsVerdict`
+(internal/legal) fails without the change;
+`TestAnswersNowRedirectAtOwnTargetedTriggerAnswersIt` and the #6523 and
+#6999 tests pass. Server-side only, no fixture change.
+
 ## Context
 
 S13 shipped the per-step "stops" grid and a global `autoPassPriority`
