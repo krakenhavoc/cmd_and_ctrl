@@ -4049,6 +4049,20 @@ type Config struct {
 	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-drawfitflat`.
 	DrawFitsMana bool
+	// DrawKeepsInstants has that price give an instant the bot can cast at
+	// least a card (Weights.Hand), as a card picked into hand has
+	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
+	// 0.6, less than an unknown card, and a surveil binned it. Needs
+	// ScryBySources. On in DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:DrawKeepsInstants`.
+	DrawKeepsInstants bool
+	// BinnedCardsReturn credits a creature card a surveil or explore puts
+	// into the graveyard with its body on the battlefield when a free
+	// return the bot already has brings it back: an end-step row (Mirko,
+	// Meren) or the surveilling spell's own next clause (Charnel
+	// Serenade) (binned_returns.go, #7331). On in DefaultConfig; off in
+	// BaselineConfig and as `heuristic-without:BinnedCardsReturn`.
+	BinnedCardsReturn bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -7020,6 +7034,10 @@ func DefaultConfig() Config {
 		ScryBySources: true,
 		// #7331: the next draw reads the lands in hand and the reach.
 		DrawFitsMana: true,
+		// #7331: an instant it can cast is worth a card.
+		DrawKeepsInstants: true,
+		// #7331: a creature a free return brings back is not lost.
+		BinnedCardsReturn: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -8476,6 +8494,8 @@ func BaselineConfig() Config {
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
 	c.DrawFitsMana = false
+	c.DrawKeepsInstants = false
+	c.BinnedCardsReturn = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceDrawTax = false

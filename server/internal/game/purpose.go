@@ -532,6 +532,11 @@ type Purpose struct {
 	// Fate's artifacts and enchantments), so it does nothing when that
 	// graveyard holds none. On the card only.
 	ReturnsOwnGraveyard SweepMatch
+	// SurveilsThenReturnsCreature: the spell surveils, then returns a
+	// creature card its controller picks from their own graveyard to the
+	// battlefield (#7331: Charnel Serenade, Concoct). What the surveil
+	// bins is among the cards it can return. Refused off the card.
+	SurveilsThenReturnsCreature bool
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -1294,6 +1299,10 @@ const (
 	// are what one firing puts on its controller's creatures of
 	// TeamSubtype; the bot prices a copy of the trigger by them.
 	FiresYourCombat TriggerFrequency = "your_combat"
+	// FiresYourEndStep: once at the beginning of each of its controller's
+	// end steps (#7331; Mirko, Obsessive Theorist's return). A creature
+	// card a surveil bins is what the next firing can return.
+	FiresYourEndStep TriggerFrequency = "your_end_step"
 	// FiresOpponentSacrifice: once for each permanent an opponent of its
 	// controller sacrifices (#7023; Bloodroot Apothecary's "whenever an
 	// opponent sacrifices a noncreature token, that player gets two
@@ -1339,7 +1348,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
 		return true
 	}
 	return false
@@ -1476,6 +1485,10 @@ type TargetPurpose struct {
 	// graveyard (#3161): Reanimate, Animate Dead, Zombify. The bot prices
 	// the pick as the permanent it becomes, not as a card it would cast.
 	Reanimates bool
+	// LesserPower is set beside Reanimates when the picked creature card's
+	// power must be less than the row's source's (#7331): Mirko, Obsessive
+	// Theorist.
+	LesserPower bool
 	// Exiles is set when the spell or ability exiles the picked card from
 	// its graveyard (#4559): Lion Sash and Scavenging Ooze. The bot prices
 	// the pick by what the exile takes away, not as a card it could use:
@@ -2477,6 +2490,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
+		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature || o.SurveilsThenReturnsCreature,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,

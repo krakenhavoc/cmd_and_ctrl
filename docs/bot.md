@@ -6689,6 +6689,24 @@ together.
   rock is worth 1.2, just over an unknown card. Scry, surveil, explore
   and the card left on top of the bot's library all read it.
   `heuristic-drawfitflat`.
+- **An instant as the next draw** (`DrawKeepsInstants`, `scry_value.go`,
+  #7331). `drawValue` priced a spell by its mana value, so a one-mana
+  Swords to Plowshares was worth 0.6, less than an unknown card, and a
+  surveil binned it. An instant the bot can cast is now worth at least a
+  card (`Weights.Hand`), as a look that puts it into hand already had it
+  (`libraryPickValue`). `heuristic-without:DrawKeepsInstants`.
+- **A binned creature a free return brings back** (`BinnedCardsReturn`,
+  `binned_returns.go`, #7331). A surveil and an explore priced the
+  graveyard as the bottom of the library. A creature card they put there
+  is now also worth its body on the battlefield, less the best creature
+  already there, when a return the bot has will bring it back for no card
+  and no mana: a row on its battlefield with `fires: your_end_step` that
+  reanimates, within the row's limit (Mirko's `lesser_power`, Meren's
+  experience), or the surveilling spell's own next clause
+  (`surveils_then_returns_creature`: Charnel Serenade, Concoct). Other
+  end-step returns with a limit the wire can't say (Battle of Hoover Dam,
+  Celestine) declare nothing yet, and a reanimation spell in hand isn't
+  counted: it costs its card. `heuristic-without:BinnedCardsReturn`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the

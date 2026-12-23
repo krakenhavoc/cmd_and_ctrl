@@ -284,6 +284,11 @@ type PurposeView struct {
 	// class ("artifacts_and_enchantments") from its controller's
 	// graveyard to the battlefield (#7709: Redress Fate).
 	ReturnsOwnGraveyard string `json:"returns_own_graveyard,omitempty"`
+	// SurveilsThenReturnsCreature: the spell surveils, then returns a
+	// creature card its controller picks from their own graveyard to the
+	// battlefield (#7331: Charnel Serenade, Concoct). Not priced: only the
+	// surveil's own answer reads it.
+	SurveilsThenReturnsCreature bool `json:"surveils_then_returns_creature,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -320,7 +325,8 @@ type PurposeView struct {
 	// "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
-	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
+	// (#6851), "player_attacks" (#6922), "your_combat" (#6809),
+	// "your_end_step" (#7331),
 	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
 	// CastSpells' kind its controller casts), "you_draw" (#7080) or
 	// "opponent_artifact_dies" (#7080), once per event. The row's other
@@ -698,6 +704,9 @@ func (p *PurposeView) Priced() bool {
 	// Lands a spell untaps are mana for the turn plan alone (#6767,
 	// plan_land_refunds.go).
 	q.RefundsLands = 0
+	// Nor does what a spell returns after its surveil (#7331,
+	// binned_returns.go): the cast keeps its proxy.
+	q.SurveilsThenReturnsCreature = false
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills = 0
 	// Nor is an opponent's, or when a row does nothing (#7613).
@@ -824,6 +833,9 @@ type TargetPurposeView struct {
 	// Reanimates: the spell puts the picked graveyard card onto the
 	// battlefield under its caster's control (#3161).
 	Reanimates bool `json:"reanimates,omitempty"`
+	// LesserPower: the picked creature card's power must be less than the
+	// row's source's (#7331, Mirko). Only beside Reanimates.
+	LesserPower bool `json:"lesser_power,omitempty"`
 	// Exiles: the effect exiles the picked graveyard card (#4559).
 	Exiles bool `json:"exiles,omitempty"`
 	// PhasesOut: the clause phases the picked permanent out until its
@@ -1275,6 +1287,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         string(p.ReturnsOwnGraveyard),
+		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
@@ -1424,7 +1437,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
-				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates,
+				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,

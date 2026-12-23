@@ -710,7 +710,17 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615: a surveil is a scry whose bottom is the graveyard
 		// (surveil.go).
 		if p.cfg.PriceSurveil {
-			return st.surveilValue(p.cfg, cp.Graveyard, lookup), "surveil"
+			v := st.surveilValue(p.cfg, cp.Graveyard, lookup)
+			if ch != nil {
+				// #7331: and a creature a free return brings back
+				// (binned_returns.go).
+				binned := make([]*protocol.CardView, len(cp.Graveyard))
+				for i, id := range cp.Graveyard {
+					binned[i] = lookup(id)
+				}
+				v += p.binnedReturnValue(st, ch.Source, binned)
+			}
+			return v, "surveil"
 		}
 
 	case choiceScry:

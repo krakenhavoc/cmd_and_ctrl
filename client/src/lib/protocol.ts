@@ -5430,6 +5430,9 @@ export interface PurposeView {
   // controller's graveyard to the battlefield (Redress Fate:
   // "artifacts_and_enchantments").
   returns_own_graveyard?: string;
+  // #7331: the spell surveils, then returns a creature card its controller
+  // picks from their own graveyard to the battlefield (Charnel Serenade).
+  surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact" | "graveyard_creature";
@@ -5603,6 +5606,8 @@ export interface TargetPurposeView {
   damage_kicked?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
+  // #7331: that card's power must be less than the row's source's (Mirko).
+  lesser_power?: boolean;
   // #6699: the picked graveyard card returns to the battlefield if its mana
   // value is within its controller's experience counters, else to hand.
   returns_within_experience?: boolean;

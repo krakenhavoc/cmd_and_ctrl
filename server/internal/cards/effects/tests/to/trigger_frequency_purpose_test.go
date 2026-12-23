@@ -112,6 +112,19 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		got[0].CounterAnthem.Pump.Power != 5 || got[0].CounterAnthem.Pump.Toughness != 5 {
 		t.Errorf("Beastmaster Ascension declares %+v, want one creature_attacks row with a quest anthem of +5/+5 at 7", got)
 	}
+	// #7331: a free return at each of its controller's end steps.
+	for _, c := range []struct {
+		oracle, name string
+		want         game.TargetPurpose
+	}{
+		{"1692f19e-4906-4808-965f-5f0284004f55", "Mirko, Obsessive Theorist", game.TargetPurpose{Reanimates: true, LesserPower: true}},
+		{"0310dfdb-0498-488d-9f1a-279f8239e024", "Meren of Clan Nel Toth", game.TargetPurpose{ReturnsWithinExperience: true}},
+	} {
+		got := rows(c.oracle, c.name)
+		if len(got) != 1 || got[0].Fires != game.FiresYourEndStep || len(got[0].Targets.List()) != 1 || got[0].Targets.List()[0] != c.want {
+			t.Errorf("%s declares %+v, want one your_end_step row with %+v", c.name, got, c.want)
+		}
+	}
 	for _, c := range []struct {
 		oracle, name string
 		want         game.Purpose
@@ -154,6 +167,8 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: 2}, ""},
 		{"entering damage on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringDamage: 2}, "does not fire on a creature entering"},
 		{"entering damage without fires", effects.PurposeOnTriggered, game.Purpose{EnteringDamage: 2}, "without Fires"},
+		{"an end-step return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Targets: game.ForTargets(effects.ReanimatesLesserPower(0))}, ""},
+		{"a surveil that returns off the card", effects.PurposeOnTriggered, game.Purpose{SurveilsThenReturnsCreature: true}, "off the card"},
 		{"negative entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: -1}, "negative"},
 		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "DrawsAtPower without Draws"},
 		{"that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}, ""},

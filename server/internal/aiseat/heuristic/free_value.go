@@ -78,7 +78,9 @@ func (p *Policy) exploreBinValue(st *state, ch *protocol.PendingChoiceView, acce
 	if !accept {
 		return 0, true
 	}
-	return p.cfg.ScryKeep - st.drawValue(p.cfg, c), true
+	// #7331: a creature a free return brings back is not lost
+	// (binned_returns.go).
+	return p.cfg.ScryKeep - st.drawValue(p.cfg, c) + p.binnedReturnValue(st, "", []*protocol.CardView{c}), true
 }
 
 // revealedCard is the latest reveal with this name, as a CardView the
