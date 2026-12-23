@@ -696,6 +696,13 @@ type Config struct {
 	// TutorReadsBoard. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-tutorwipeblind`.
 	TutorSeesWipeKills bool
+	// SacrificeKills (#6610, sac_kill.go) makes death_drain.go's drain kill
+	// at instant speed too when it kills every opponent left, counts the
+	// creature tokens its deaths make (Elenda, the Dusk Rose), and refuses it
+	// where the drains don't reach a seat or the deaths would kill the bot. It
+	// needs SearchLethal and DeathDrains. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nosacrificekills`.
+	SacrificeKills bool
 	// TutorIdleRemovalShare, TutorSpareRampShare and TutorLethalShare are
 	// TutorReadsBoard's shares: of an idle removal's price, of a spare mana
 	// source's price, and of LethalBonus per seat a tutored drain kills.
@@ -5936,6 +5943,7 @@ func DefaultConfig() Config {
 		TutorReadsBoard: true,
 		// #6610: and a wipe that kills through the bot's death drains.
 		TutorSeesWipeKills:    true,
+		SacrificeKills:        true,
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
 		TutorSpareRampShare:   tutorSpareRampShare,
 		TutorLethalShare:      tutorLethalShare,
@@ -7013,6 +7021,7 @@ func BaselineConfig() Config {
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
 	c.TutorSeesWipeKills = false
+	c.SacrificeKills = false
 	c.PriceGraveyardSearch = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
@@ -7656,6 +7665,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
+		return d, nil, nil
+	}
+
+	// #6610: sacrifices whose drains kill every opponent left win the
+	// game in any window (sac_kill.go).
+	if d, ok := p.tableDrainKill(st, in.Moves); ok {
 		return d, nil, nil
 	}
 
