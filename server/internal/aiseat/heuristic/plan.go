@@ -231,17 +231,6 @@ func planEligible(m legal.Move) bool {
 	return !paramsSet(m.Params, nonManaCastKeys)
 }
 
-// planEligibleBesidesLife is planEligible for a cast that also pays its
-// Phyrexian symbols with life, its Cost given without that life
-// (plan_phyrexian.go).
-func planEligibleBesidesLife(m legal.Move) bool {
-	if paramsSet(m.Params, nonManaCastKeysBesidesLife) {
-		return false
-	}
-	m.Params = nil
-	return planEligible(m)
-}
-
 // planTurn searches the sets of plan-eligible casts on offer for the
 // one worth most (§3). vals holds valueOf for each move, already
 // priced by decideGeneral. It returns false when no set of two or more
@@ -249,35 +238,23 @@ func planEligibleBesidesLife(m legal.Move) bool {
 // the two-turn comparison (rocknow.go).
 func (p *Policy) planTurn(ctx context.Context, st *state, moves []legal.Move, vals []float64) (turnPlan, bool) {
 	cands := p.planCandidates(st, moves, vals)
+	out := turnPlan{cands: cands}
 	if len(cands) < 2 {
-		return turnPlan{cands: cands}, false
+		return out, false
 	}
-	out, ok := p.searchPlan(ctx, p.planSearch(st, cands))
-	// #7495 (plan_phyrexian.go): or with a Phyrexian symbol paid in life.
-	return p.planWithLife(ctx, st, moves, out, ok)
-}
-
-// planSearch is this turn's search over cands (§3).
-func (p *Policy) planSearch(st *state, cands []*planCandidate) setSearch {
-	return setSearch{
+	mask, value, order, held, ok := p.bestSet(ctx, setSearch{
 		cands:   cands,
 		base:    st.manaAvailable(p.manaModel(st)),
 		want:    st.rampWants(),
 		sources: st.manaSourcesTotal(),
 		minSize: 2,
 		hold:    p.cfg.PlanHoldInstants,
-	}
-}
-
-// searchPlan is the plan s finds. The candidates come back either way.
-func (p *Policy) searchPlan(ctx context.Context, s setSearch) (turnPlan, bool) {
-	out := turnPlan{cands: s.cands}
-	mask, value, order, held, ok := p.bestSet(ctx, s)
+	})
 	if !ok {
 		return out, false
 	}
 	out.value, out.mask, out.held = value, mask, held
-	out.members = membersOf(s.cands, order, mask, held)
+	out.members = membersOf(cands, order, mask, held)
 	return out, true
 }
 

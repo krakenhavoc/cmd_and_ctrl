@@ -8064,7 +8064,6 @@ and off in `BaselineConfig()`:
 | `PlanLandDropsAsRamp` | on | Extra land drops order with the mana (§4, 2026-10-08). |
 | `PlanFilterLands` | on | Filter lands modelled as filters (§2). |
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
-| `PlanPhyrexianLife` | on | A member's Phyrexian symbols paid in life when the mana saved casts another member (#7495, `plan_phyrexian.go`). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
@@ -11926,21 +11925,11 @@ twice: in `life`, with the rest of what the move charges, and in
 That second field is how the heuristic gets it right. Other life costs
 earn a small payoff (`LifePayoff`), because what a card charges is the
 only evidence of what it does. Phyrexian life gets no payoff: it buys
-the same spell the mana would. So one spell at a time, wherever the seat
-can pay mana, the mana payment scores higher. The heuristic also never
-pays Phyrexian life that would leave it below 10 (`phyrexianLifeFloor`,
-the default `DangerLife`). The random tier picks among the legal moves
-like any other.
-
-The [turn plan](#how-the-heuristic-plans-a-turn) is where the life
-buys something: the mana it saves. With `Config.PlanPhyrexianLife` (on,
-`plan_phyrexian.go`, #7495) the plan is searched again with a Phyrexian
-cast at its life payment, and that plan is taken when it is worth more
-than the best line paid in mana by `PassThreshold`, the life charged. At
-40 life with one Island, Gitaxian Probe costs 2 life and the Island casts
-Ascendant Spirit; with no other spell to cast, the Island pays for the
-Probe. Several such payments in one plan share the floor of 10.
-`heuristic-phyrexianmana` seats today's heuristic without it.
+the same spell the mana would. So wherever the seat can pay mana, the
+mana payment scores higher. The heuristic also never pays Phyrexian
+life that would leave it below 10 (`phyrexianLifeFloor`, the default
+`DangerLife`). The random tier picks among the legal moves like any
+other.
 
 The same payment is offered for a `{B}` under K'rrik, Son of Yawgmoth
 ([ADR 0131](decisions/0131-krrik-pay-life-for-black-mana.md)), and for

@@ -156,18 +156,6 @@ var nonManaCastKeysBesidesSacrifice = func() []string {
 	return out
 }()
 
-// nonManaCastKeysBesidesLife is nonManaCastKeys without the Phyrexian life,
-// for the turn plan's life payment (#7495).
-var nonManaCastKeysBesidesLife = func() []string {
-	var out []string
-	for _, k := range nonManaCastKeys {
-		if k != "phyrexian_life" {
-			out = append(out, k)
-		}
-	}
-	return out
-}()
-
 // nonManaCastKeysBesidesDiscard is nonManaCastKeys without the discard,
 // for a cast whose only other cost is a discard (#6756).
 var nonManaCastKeysBesidesDiscard = func() []string {

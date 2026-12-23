@@ -16304,32 +16304,6 @@ pin misses, and one agreement per kind. The suite is 2430 positions: on
 develop `e08b568af` (roll-up 51) plus the positions, today's heuristic
 passes 2001 and the pin 739.
 
-### Phyrexian life for the mana it saves (#7495)
-
-`Config.PlanPhyrexianLife` (`plan_phyrexian.go`): the turn plan may pay a
-cast's Phyrexian symbols with life when the mana that saves casts another
-member. The bot never did: at 40 life Gitaxian Probe took the only Island
-over a held Ascendant Spirit. `phyrexian-life-a4907c67-14-s0` is that
-board from an arena game, passes, and is missed with the switch off
-(`issue7495_test.go`); the pin misses it. `plan_phyrexian_test.go` holds
-the one-drop, nothing else to cast, a card the saved mana cannot cast, the
-life floor for one payment and for two together, two payments needed at
-once, and two Dismembers at one creature.
-
-The curated decks play no card this changes, so the head to head is on
-four 60-card test decks built around Phyrexian mana (Gitaxian Probe,
-Vault Skirge, Spined Thopter, Porcelain Legionnaire, Act of Aggression,
-Dismember; not committed).
-
-| measurement | seeds | games | result |
-|---|---|---:|---|
-| head to head against `heuristic-phyrexianmana` on the four test decks, both seatings, rotated, lockstep | 7495100–7495115 | 32 | 16 / 32, 50.0% (33.6–66.4); pairs 2 / 2 / 12 split; 13 of 16 deals play out differently |
-| `boteval strength --seeds 8` against the pin, with the switch on and off | 1000–1007 | 48 | 26 / 48 on both, 54.2% (40.3–67.4), Elo +29, pairs 5 / 3 / 16; all 48 games the same winner on the same turn |
-
-No other suite position changes. The games are too few to tell it from
-noise. It is kept because it casts two spells where the bot cast one, with
-no regression in the games or the suite.
-
 ### A "target player draws" pick is the bot's own draw (#7472)
 
 `Config.PricePlayerDrawPicks` (`draw_pick.go`): an undeclared "target

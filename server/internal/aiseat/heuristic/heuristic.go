@@ -3892,14 +3892,6 @@ type Config struct {
 	// extort spends mana the plan does not budget), so it ships off and
 	// the arena's `heuristic-triggermana` turns it on (docs/bot-testing.md).
 	PlanTriggerMana bool
-	// PlanPhyrexianLife lets the plan pay a cast's Phyrexian symbols with
-	// life when the mana that saves casts another member this turn, the
-	// life charged and never below phyrexianLifeFloor (plan_phyrexian.go,
-	// #7495): Gitaxian Probe for 2 life and the one-drop with the only
-	// Island. Off (BaselineConfig and the arena's
-	// `heuristic-phyrexianmana`) the life is paid only when mana cannot
-	// pay.
-	PlanPhyrexianLife bool
 	// PlanLandRefunds counts the lands a spell untaps as it resolves
 	// ("untap up to three lands", Frantic Search's refunds_lands) as mana
 	// back for the plan's members after it, limited by the lands that are
@@ -5229,8 +5221,6 @@ func DefaultConfig() Config {
 		PlanLandDropsAsRamp: true,
 		PlanFilterLands:     true,
 		PlanRestrictedMana:  true,
-		// #7495: Phyrexian life when the mana it saves casts another.
-		PlanPhyrexianLife: true,
 		// #6767: Frantic Search's three lands pay for the next spell.
 		PlanLandRefunds: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
@@ -6629,7 +6619,6 @@ func BaselineConfig() Config {
 	c.PlanLandDropsAsRamp = false
 	c.PlanFilterLands = false
 	c.PlanRestrictedMana = false
-	c.PlanPhyrexianLife = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
 	c.PlanLandRefunds = false
