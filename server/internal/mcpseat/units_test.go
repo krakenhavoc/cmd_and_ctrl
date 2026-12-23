@@ -263,7 +263,7 @@ func TestTheCompactBoardHoldsItsBudgetAndTheMovesAreNeverCut(t *testing.T) {
 		logLines = append(logLines, untrusted(fmt.Sprintf("Player 1 cast a very long spell name number %d at Player 2", i), maxLogLen))
 		chat = append(chat, chatLine(protocol.ChatPayload{AuthorName: "Bob", Text: strings.Repeat("blah ", 50)}))
 	}
-	board := compactBoard(v, me, nil, sinceLog{lines: logLines, weights: ones(len(logLines))}, chat)
+	board := compactBoard(v, me, nil, sinceLog{lines: logLines, weights: ones(len(logLines)), ranks: make([]logRank, len(logLines))}, chat)
 	if len(board) > budgetCompact {
 		t.Fatalf("compact board is %d bytes, budget %d", len(board), budgetCompact)
 	}

@@ -12,7 +12,8 @@ import (
 // up to three other seats' turns, which is more than a hundred entries, and
 // a cut to the newest thirty kept step changes and trigger chains and lost
 // the spell that swept the board (#3615). So steps shrink to one line a
-// turn, repeats to one copy, and what is still cut is the routine first.
+// turn, repeats to one copy, and what is still cut is what matters least
+// first.
 
 // maxLogCycle is the longest repeating run of lines collapseLog folds. Two
 // permanents feeding each other write six lines a time round.
@@ -22,20 +23,34 @@ const maxLogCycle = 12
 const maxPendingLog = 2000
 
 // sinceLog is the public log since the last decision as an answer shows it:
-// the lines, how many entries each stands for (weights), which are routine
-// (minor, may be shorter than lines), and how many entries were cut
-// (dropped), which the answer says rather than hiding (#2791).
+// the lines, how many entries each stands for (weights), how much each
+// matters (ranks) and how many entries were cut (dropped), which the answer
+// says rather than hiding (#2791).
 type sinceLog struct {
 	lines   []string
 	weights []int
-	minor   []bool
+	ranks   []logRank
 	dropped int
 }
 
-func (l *sinceLog) add(line string, weight int, minor bool) {
+// logRank is how much a line matters when the log has to be cut.
+type logRank uint8
+
+const (
+	// rankRoutine: the board shows the result, or the cause has a line of
+	// its own.
+	rankRoutine logRank = iota
+	rankOrdinary
+	// rankKey: what a player did and what it did to the seat. A long turn
+	// can hold more bounces and token lines than an answer shows, and
+	// without its casts none of them make sense.
+	rankKey
+)
+
+func (l *sinceLog) add(line string, weight int, rank logRank) {
 	l.lines = append(l.lines, line)
 	l.weights = append(l.weights, weight)
-	l.minor = append(l.minor, minor)
+	l.ranks = append(l.ranks, rank)
 }
 
 // keepLast cuts the log to n lines, counting what it cut.
@@ -45,29 +60,38 @@ func (l *sinceLog) keepLast(n int) {
 	}
 }
 
-// dropOne cuts the oldest routine line, or the oldest line when none is
-// left. It copies: a caller may hold the same log.
+// dropOne cuts the oldest of the lines that matter least. It copies: a
+// caller may hold the same log.
 func (l *sinceLog) dropOne() {
-	i := max(slices.Index(l.minor, true), 0)
+	i := slices.Index(l.ranks, slices.Min(l.ranks))
 	l.dropped += l.weights[i]
 	l.lines = slices.Delete(slices.Clone(l.lines), i, i+1)
 	l.weights = slices.Delete(slices.Clone(l.weights), i, i+1)
-	if i < len(l.minor) {
-		l.minor = slices.Delete(slices.Clone(l.minor), i, i+1)
-	}
+	l.ranks = slices.Delete(slices.Clone(l.ranks), i, i+1)
 }
 
-// routineEntry reports an entry whose result the board shows or whose
-// cause has a line of its own. What happens to the seat's own life never
-// is.
-func routineEntry(e protocol.LogEvent, mySeat int) bool {
+// entryRank is an entry's rank. The seat's own life is always key.
+func entryRank(e protocol.LogEvent, mySeat int) logRank {
 	switch e.Kind {
 	case protocol.LogLife:
-		return e.Seat != mySeat
-	case protocol.LogDraw, protocol.LogResolve, protocol.LogTrigger, protocol.LogNoBlocks:
-		return true
+		if e.Seat == mySeat {
+			return rankKey
+		}
+		return rankRoutine
+	case protocol.LogDraw, protocol.LogResolve, protocol.LogTrigger, protocol.LogNoBlocks,
+		protocol.LogTriggersOrdered, protocol.LogAutoAnswer:
+		return rankRoutine
+	case protocol.LogZone:
+		if e.NewZone == "" {
+			// A token or a spell copy ceasing to exist: the line before
+			// says where it went.
+			return rankRoutine
+		}
+	case protocol.LogStep, protocol.LogCast, protocol.LogCounter, protocol.LogAttack,
+		protocol.LogEliminated, protocol.LogGameOver:
+		return rankKey
 	}
-	return false
+	return rankOrdinary
 }
 
 // tidyLog turns entries into lines. Step entries become one line where a
@@ -85,7 +109,7 @@ func tidyLog(entries []protocol.LogEvent, turn, mySeat int, nw nameWrapper) sinc
 				e.Text = e.Text[:i]
 			}
 		}
-		raw.add(logLine(e, nw), 1, routineEntry(e, mySeat))
+		raw.add(logLine(e, nw), 1, entryRank(e, mySeat))
 	}
 	return foldCycles(foldRuns(raw))
 }
@@ -94,7 +118,7 @@ func tidyLog(entries []protocol.LogEvent, turn, mySeat int, nw nameWrapper) sinc
 func collapseLog(lines []string) sinceLog {
 	var raw sinceLog
 	for _, line := range lines {
-		raw.add(line, 1, false)
+		raw.add(line, 1, rankOrdinary)
 	}
 	return foldCycles(foldRuns(raw))
 }
@@ -104,24 +128,24 @@ func collapseLog(lines []string) sinceLog {
 func foldRuns(in sinceLog) sinceLog {
 	var out sinceLog
 	for i := 0; i < len(in.lines); {
-		j, weight, minor := i, 0, true
+		j, weight, rank := i, 0, rankRoutine
 		for ; j < len(in.lines) && in.lines[j] == in.lines[i]; j++ {
 			weight += in.weights[j]
-			minor = minor && in.minor[j]
+			rank = max(rank, in.ranks[j])
 		}
 		line := in.lines[i]
 		if j-i > 1 {
 			line += fmt.Sprintf(" (x%d)", j-i)
 		}
-		out.add(line, weight, minor)
+		out.add(line, weight, rank)
 		i = j
 	}
 	return out
 }
 
 // foldCycles shows a repeating run of several lines once and says how often
-// it happened. The count sits on the run's last line, which is never
-// routine, so a cut can't take it first.
+// it happened. The count sits on the run's last line, which ranks with the
+// run's highest, so a cut never keeps the run and loses the count.
 func foldCycles(in sinceLog) sinceLog {
 	var out sinceLog
 	for i := 0; i < len(in.lines); {
@@ -136,15 +160,15 @@ func foldCycles(in sinceLog) sinceLog {
 			}
 		}
 		for k := range size {
-			line, weight, minor := in.lines[i+k], 0, in.minor[i+k]
+			line, weight, rank := in.lines[i+k], 0, in.ranks[i+k]
 			for n := range times {
 				weight += in.weights[i+n*size+k]
 			}
 			if times > 1 && k == size-1 {
 				line += fmt.Sprintf(" [these %d lines happened %d times in a row]", size, times)
-				minor = false
+				rank = max(rankOrdinary, slices.Max(in.ranks[i:i+size]))
 			}
-			out.add(line, weight, minor)
+			out.add(line, weight, rank)
 		}
 		i += size * times
 	}

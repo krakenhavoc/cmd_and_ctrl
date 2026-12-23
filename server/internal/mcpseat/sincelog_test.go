@@ -67,6 +67,31 @@ func TestACutTakesRoutineLinesBeforeTheSpellThatMattered(t *testing.T) {
 	}
 }
 
+// One long turn of bounces and spell copies, as a Hullbreaker Horror deck
+// plays it, holds more than an answer shows without a routine line in it.
+func TestACutKeepsWhoCastWhatThroughALongTurn(t *testing.T) {
+	es := []protocol.LogEvent{step(5, "Bob", "upkeep")}
+	for i := range 20 {
+		es = append(es,
+			protocol.LogEvent{Kind: protocol.LogCast, Text: fmt.Sprintf("Bob cast Spell %d", i), Seat: 1},
+			protocol.LogEvent{Kind: protocol.LogZone, Text: fmt.Sprintf("Pest %d was returned to hand", i), OldZone: "battlefield", NewZone: "hand"},
+			protocol.LogEvent{Kind: protocol.LogZone, Text: fmt.Sprintf("Pest %d ceased to exist", i), OldZone: "hand"},
+			protocol.LogEvent{Kind: protocol.LogTriggersOrdered, Text: fmt.Sprintf("%d triggers in order", i)})
+	}
+	got := tidyLog(es, 4, 0, nameWrapper{})
+	got.keepLast(sinceLogLines)
+	s := strings.Join(got.lines, "\n")
+	if n := strings.Count(s, "Bob cast Spell"); n != 20 {
+		t.Errorf("kept %d of 20 casts:\n%s", n, s)
+	}
+	if n := strings.Count(s, "returned to hand"); n != 9 || strings.Contains(s, "ceased to exist") || strings.Contains(s, "triggers in order") {
+		t.Errorf("kept %d bounces, want the last 9 and no routine line:\n%s", n, s)
+	}
+	if !strings.HasPrefix(s, "«Turn 5") || got.dropped != 51 {
+		t.Errorf("dropped %d, want 51 and the turn's line kept:\n%s", got.dropped, s)
+	}
+}
+
 // The wire's log holds the newest entries only. What scrolled out of it
 // between two decisions still reaches the next one, once.
 func TestEntriesThatLeftTheWiresLogAreStillShown(t *testing.T) {

@@ -667,8 +667,9 @@ other turns and over a hundred entries. To fit it in 30 lines the seat:
 - shows one line where a turn starts, and none for its steps;
 - shows a run of identical lines once, as `(xN)`, and a repeating chain (two
   permanents that trigger each other) once, with how often it happened;
-- cuts routine lines first: draws, triggers, resolutions and other players'
-  life changes. Casts, attacks and the seat's own life go last;
+- cuts routine lines first: draws, triggers, resolutions, other players' life
+  changes, and tokens or spell copies ceasing to exist. Turn starts, casts,
+  counters, attacks, eliminations and the seat's own life go last;
 - says how many entries it left out.
 
 The server's log holds its newest 200 entries. The seat keeps the ones it
