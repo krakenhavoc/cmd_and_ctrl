@@ -27,3 +27,19 @@ func TestPurposeViewCarriesLandsUntapped(t *testing.T) {
 		t.Errorf("Rampant Growth's wire = %s, want no lands_untapped", got)
 	}
 }
+
+// #6767: a spell's "untap up to N lands" rides the purpose as
+// `refunds_lands`, and alone it is no payoff the cast is priced by.
+func TestPurposeViewCarriesRefundsLands(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{RefundsLands: 3})
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(b); got != `{"refunds_lands":3}` {
+		t.Errorf("wire = %s", got)
+	}
+	if v.Priced() {
+		t.Error("refunds_lands alone is priced")
+	}
+}

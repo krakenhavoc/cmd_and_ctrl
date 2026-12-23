@@ -810,6 +810,17 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap21_filters_test.go`. Dropping the call fails `TestAutoTapLeavesTheMountainForSunscorchedDivideBesideMossfire`; `TestAutoTapPaysBishopWithNothingHeldAsBefore` is the guard.
 
+### Amendment 2026-12-23: the lands a spell untaps are mana back ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767))
+
+**Why.** §2's members add mana as rocks, hasty dorks and untapped ramp lands. Frantic Search untaps up to three lands, which nothing on the wire said, so the plan paid its three mana and never found the four-drop its lands pay for (`judged-baaf2a72-962-s3`).
+
+**What changes.** `Config.PlanLandRefunds` (on by default, off in `BaselineConfig`), `plan_land_refunds.go`:
+
+1. **The purpose names the N.** `refunds_lands` is additive on the wire and declared for a spell's resolution or a permanent's enters trigger, as `lands_untapped` is. Nothing prices it.
+2. **Only tapped lands count, at a floor.** The lands are the bot's own that are tapped now, or that the plan taps up to that member, and each gives at most one mana. N or fewer come back as themselves. Of more than N, a colour counts only as often as the worst choice of N leaves it, because the untap pick does not weigh colours.
+3. **Lands pay for it.** A rock that paid would stay tapped. `ManaKeep` prices every nonland source above any reserve for such a cast, as one group, so the enumerator locks them out where the lands and the pool can pay. The walk pays the same way. Where they cannot, it assumes the rocks paid first.
+4. **Order.** Free is not urgent. A set payable without the untap keeps its §4 order and its §5 holds, so the switch only adds sets. In a set only the untap pays for, the member goes as late as the set is still payable: before the four-drop that needs its lands, but after a Lightning Bolt and a Primal Amulet the mana already pays for (`judged-f5ae1ab5-1982-s2`). Where the floor of item 2 cannot show a later place is payable, it still goes first, with one exception: a member that also discards never goes ahead of a sweep the mana pays for without the untap, because the sweep may be what it discards (`judged-2d9fb3ec-1804-s0`).
+
 ### Amendment 2026-12-23: the costed retry leaves a land out with its twins ([#7493](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7493))
 
 **Why.** tap21's second audit batch found Star Compass {2} (seed 7523302 r6) paid with two Islands beside Cinder Glade and Ferrous Lake ({1}: {U}{R}), so a held Illusionary Terrain {U}{U} couldn't be cast. The costed plan funded the Lake from an Island. Its one-out retry left that Island out, and the planner booked the other Island in its place, so the plan where the Glade funds the Lake was never weighed.

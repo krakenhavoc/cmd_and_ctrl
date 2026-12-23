@@ -81,7 +81,7 @@ func holdsFor(base []manaUnit, cands []*planCandidate, order []int, mask uint, s
 		}
 		next := -1
 		for _, i := range order {
-			if held&(1<<i) != 0 && len(cands[i].adds) > 0 {
+			if held&(1<<i) != 0 && (len(cands[i].adds) > 0 || cands[i].refund != nil) {
 				next = i
 				break
 			}
@@ -166,7 +166,7 @@ func (p *Policy) holdRemainder(st *state, moves []legal.Move, vals []float64, i 
 		return false
 	}
 	cands := p.rankCandidates(st, []*planCandidate{{index: i, move: m, card: card, value: vals[i], cost: cost}})
-	held, _ := holdsFor(st.manaAvailable(p.manaModel(st)), cands, []int{0}, 1, nil)
+	held, _ := holdsFor(st.manaAvailable(p.manaModel(st)), withoutRefunds(cands), []int{0}, 1, nil)
 	return held&1 != 0
 }
 

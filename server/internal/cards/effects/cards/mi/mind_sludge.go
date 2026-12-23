@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "86e64a29-6ed1-451b-a114-f74341322eeb",
 		Name:         "Mind Sludge",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{NeedsLandTypes: "Swamp"},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {

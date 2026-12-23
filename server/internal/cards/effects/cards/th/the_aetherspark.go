@@ -133,9 +133,10 @@ func init() {
 				Effect:  theAethersparkPlusOne,
 			},
 			{
-				Label:  "−5: Draw two cards.",
-				Cost:   effects.LoyaltyCost(-5),
-				Effect: effects.Do(effects.DrawCards{N: 2}),
+				Label:   "−5: Draw two cards.",
+				Cost:    effects.LoyaltyCost(-5),
+				Purpose: game.Purpose{Draws: 2},
+				Effect:  effects.Do(effects.DrawCards{N: 2}),
 			},
 			{
 				Label:  "−10: Add ten mana of any one color.",

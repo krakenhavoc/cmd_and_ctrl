@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "c43ce30a-0346-479d-8dbc-56c3872ff82a",
 		Name:         "Great Whale",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{RefundsLands: 7},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Great Whale — untap up to seven lands", effects.Do(effects.UntapUpToLands{
 				N:        7,
