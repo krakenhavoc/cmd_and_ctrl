@@ -3106,6 +3106,15 @@ type Config struct {
 	// baseline and the arena's `heuristic-treasurekeptfromramp`) every
 	// move that cracks a Treasure keeps the normal threshold.
 	LeftoverTreasureBuysMana bool
+	// LeftoverRampSparesCreatures narrows LeftoverTreasureBuysMana: the
+	// mana past the bot's repeatable sources must come from one-shot
+	// sources that are not creatures (a Treasure, a Gold, Lotus Petal).
+	// A cast that would sacrifice an Eldrazi Scion or Spawn, a body and
+	// a sacrifice outlet's fuel, keeps the normal threshold
+	// (leftover_treasure.go, #7443, #3615 data47). Off (the baseline and
+	// the arena's `heuristic-rampsacscreatures`) any self-sacrificing
+	// source pays.
+	LeftoverRampSparesCreatures bool
 	// PriceMassReturns prices a spell that returns every player's
 	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
 	// each seat's returned board and the damage the opponents' declared
@@ -5572,6 +5581,8 @@ func DefaultConfig() Config {
 		LeftoverTreasureBuysMana: true,
 		// #7401: a keep pick and an engine's sacrifice.
 		SacrificeKeepsEngines: true,
+		// #7443: not by sacrificing an Eldrazi Scion.
+		LeftoverRampSparesCreatures: true,
 		// #7184: and reads where the search puts the land.
 		SearchReadsDest: true,
 		// #7184: and counts next turn's land drop from the hand.
@@ -6783,6 +6794,7 @@ func BaselineConfig() Config {
 	c.SacrificeKeepsEngines = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
+	c.LeftoverRampSparesCreatures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
 	c.PaymentKeepsTarget = false

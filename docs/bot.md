@@ -1695,6 +1695,14 @@ so nothing that keeps is lost. Roll-up 38 had held Arcane Signet,
 Perception Bobblehead and Rampant Growth in hand beside a Treasure.
 `heuristic-treasurekeptfromramp` turns it off; `BaselineConfig` leaves it
 off.
+With `LeftoverRampSparesCreatures` (#7443) that mana must come from
+one-shot sources that are not creatures: a Treasure, a Gold or Lotus Petal
+pays, and an Eldrazi Scion or Spawn does not. A Scion is a body and a
+sacrifice outlet's fuel, so a rock it would pay for keeps the normal
+threshold. data47 found roll-up 45 sacrificing a Scion for Thought Vessel
+and two Scions beside Drowner of Hope for Conversion Apparatus, both at the
+leftover bar. `heuristic-rampsacscreatures` turns it off; `BaselineConfig`
+leaves it off.
 
 ### Extra and skipped turns (#3566)
 
