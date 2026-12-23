@@ -206,6 +206,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-computedmanablind":       {Tier: tiers.Heuristic, Variant: botarena.VariantComputedManaBlind},
 		"heuristic-landgiveupflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantLandGiveUpFlat},
 		"heuristic-searchlandfallblind":     {Tier: tiers.Heuristic, Variant: botarena.VariantSearchLandfallBlind},
+		"heuristic-controltaxpaid":          {Tier: tiers.Heuristic, Variant: botarena.VariantControlTaxPaid},
 		"heuristic-searchentryraw":          {Tier: tiers.Heuristic, Variant: botarena.VariantSearchEntryRaw},
 		"heuristic-paysupkeep":              {Tier: tiers.Heuristic, Variant: botarena.VariantPaysUpkeep},
 		"heuristic-emptyactivations":        {Tier: tiers.Heuristic, Variant: botarena.VariantEmptyActivations},

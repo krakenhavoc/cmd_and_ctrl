@@ -1357,6 +1357,12 @@ type Config struct {
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
 	// is priced alike and the first offered goes.
 	LandGiveUpColors bool
+	// PriceControlTax (#7496, control_tax.go) weighs "an opponent gains
+	// control of this creature unless you sacrifice a land" (Custody
+	// Battle): the creature against the land and the next upkeep's. Off
+	// (the baseline and the arena's `heuristic-controltaxpaid`) a land
+	// goes every upkeep.
+	PriceControlTax bool
 	// SearchEntryByBoard (#7266, search_entry_board.go) reads a searched
 	// land's entry with landEntry, the land drop's resolver, so a battle
 	// land with fewer than two basics out, a check land without its type
@@ -5475,6 +5481,8 @@ func DefaultConfig() Config {
 		ReadComputedMana: true,
 		// #7258: a land given up by the colours it makes.
 		LandGiveUpColors: true,
+		// #7496: a creature an opponent takes unless a land goes.
+		PriceControlTax: true,
 		// #6764: Oblivion Sower's lands from an opponent's exile.
 		PriceForeignExilePuts: true,
 		// #6764: Currency Converter's pick by the token it makes.
@@ -6670,6 +6678,7 @@ func BaselineConfig() Config {
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false
+	c.PriceControlTax = false
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
 	c.LeftoverKeepsTreasures = false

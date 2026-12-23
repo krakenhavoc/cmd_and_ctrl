@@ -2149,6 +2149,14 @@ const VariantLandGiveUpFlat = "landgiveupflat"
 // LandGiveUpFlatContestant is an arena name only.
 const LandGiveUpFlatContestant = string(tiers.Heuristic) + "-" + VariantLandGiveUpFlat
 
+// VariantControlTaxPaid is today's heuristic sacrificing a land every
+// upkeep to Custody Battle, whatever creature it keeps, as before #7496
+// (Config.PriceControlTax false), seated as `heuristic-controltaxpaid`.
+const VariantControlTaxPaid = "controltaxpaid"
+
+// ControlTaxPaidContestant is an arena name only.
+const ControlTaxPaidContestant = string(tiers.Heuristic) + "-" + VariantControlTaxPaid
+
 // VariantSearchEntryRaw is today's heuristic reading a searched land's entry from its own land_entry only, so a battle land with no basics out is priced as if it entered untapped, as before #7266 (Config.SearchEntryByBoard false), seated as `heuristic-searchentryraw`.
 const VariantSearchEntryRaw = "searchentryraw"
 
@@ -5135,6 +5143,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandGiveUpFlat}, nil
 	case SearchLandfallBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchLandfallBlind}, nil
+	case ControlTaxPaidContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantControlTaxPaid}, nil
 	case SearchEntryRawContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchEntryRaw}, nil
 	case PaysUpkeepContestant:
@@ -6128,6 +6138,8 @@ func knownVariant(v string) bool {
 	case VariantComputedManaBlind:
 		return true
 	case VariantLandGiveUpFlat:
+		return true
+	case VariantControlTaxPaid:
 		return true
 	case VariantSearchEntryRaw, VariantSearchLandfallBlind:
 		return true
@@ -7776,6 +7788,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSearchLandfallBlind:
 		h := heuristic.DefaultConfig()
 		h.SearchLaterLandfall = false
+		opt.Heuristic = &h
+	case VariantControlTaxPaid:
+		h := heuristic.DefaultConfig()
+		h.PriceControlTax = false
 		opt.Heuristic = &h
 	case VariantSearchEntryRaw:
 		h := heuristic.DefaultConfig()

@@ -317,6 +317,20 @@ that many cards in hand, and never an option that costs its last life
 (`heuristic/villainous_choice.go`). A prompt whose options carry no harm
 keeps the enumerator's first answer.
 
+**Sacrifice, or hand the creature over (`option_pick` again, #7496).**
+Custody Battle asks its host's controller every upkeep: sacrifice a land,
+or an opponent gains control of the creature. The options say what each
+gives up (`pick_options[].sacrifices`, `pick_options[].gives_source_to`),
+and with `Config.PriceControlTax` (on, `heuristic/control_tax.go`) the
+heuristic takes the cheaper loss: the creature at what losing it for good
+costs, against its cheapest permanent of the named type, dearer while it
+has fewer than `LandsWanted` mana sources and counted twice in its own
+upkeep, because the question comes back. So a seat on three lands with
+spells to cast gives up Knight of Glory 2/1 and keeps the land, and pays
+for a 5/5 flier or out of nine lands. An option pick without the two
+fields keeps the enumerator's first answer.
+`heuristic-controltaxpaid` seats today's heuristic without it.
+
 **A venture's next room (`option_pick` again, ADR 0203, #4096, CR
 701.49b).** When two arrows lead on from the bot's room, the enumerator
 offers both and each option names its room (`pick_options[].room`). The

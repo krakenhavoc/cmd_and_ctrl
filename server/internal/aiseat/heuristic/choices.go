@@ -222,6 +222,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.villainousValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7496: "sacrifice a land, or an opponent gains control of this
+		// creature" (control_tax.go).
+		if v, why, ok := p.controlTaxValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// ADR 0206: "choose left or right" (attack_direction.go).
 		if v, why, ok := st.attackDirectionValue(ch, cp.OptionIndex); ok {
 			return v, why
