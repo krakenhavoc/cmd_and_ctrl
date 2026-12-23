@@ -892,6 +892,15 @@ const VariantTreasureKeptFromRamp = "treasurekeptfromramp"
 // TreasureKeptFromRampContestant is an arena name only.
 const TreasureKeptFromRampContestant = string(tiers.Heuristic) + "-" + VariantTreasureKeptFromRamp
 
+// VariantRampSacsCreatures lets a leftover rock or ramp cast sacrifice an
+// Eldrazi Scion or Spawn for its mana, as before #7443's
+// Config.LeftoverRampSparesCreatures, seated as
+// `heuristic-rampsacscreatures`.
+const VariantRampSacsCreatures = "rampsacscreatures"
+
+// RampSacsCreaturesContestant is an arena name only.
+const RampSacsCreaturesContestant = string(tiers.Heuristic) + "-" + VariantRampSacsCreatures
+
 // VariantNoTaxRelief prices the removal of an opponent's attack tax as
 // any permanent's, as before #6767's Config.PriceAttackTaxRelief, seated
 // as `heuristic-notaxrelief`.
@@ -4694,6 +4703,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyZeroBody}, nil
 	case TreasureKeptFromRampContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTreasureKeptFromRamp}, nil
+	case RampSacsCreaturesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRampSacsCreatures}, nil
 	case NoEnteredCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEnteredCounters}, nil
 	case NoAttackPunishersContestant:
@@ -5726,7 +5737,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantHandRockAnyCast, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantHandRockAnyCast, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantRampSacsCreatures, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -8366,6 +8377,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantTreasureKeptFromRamp:
 		h := heuristic.DefaultConfig()
 		h.LeftoverTreasureBuysMana = false
+		opt.Heuristic = &h
+	case VariantRampSacsCreatures:
+		h := heuristic.DefaultConfig()
+		h.LeftoverRampSparesCreatures = false
 		opt.Heuristic = &h
 	case VariantFlatGraveyard:
 		h := heuristic.DefaultConfig()
