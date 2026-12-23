@@ -31,7 +31,8 @@ func Cmdr2S47ExileThenCopyTrigger(label, question, tailKey string, except func(*
 		except(&tmpl)
 		return CreateTokenCopies(ctx, ctx.Controller(), tmpl, 1)
 	})
-	return Optional(On(game.EventLTB, HofriGhostforgeAnotherNontokenCreatureDied, label,
+	// #7487: the prompt shows the creature that died.
+	return OptionalAboutIt(On(game.EventLTB, HofriGhostforgeAnotherNontokenCreatureDied, label,
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			dead := item.Trigger.Event.CardID

@@ -176,6 +176,17 @@ func Optional(t game.TriggeredAbility, question string) game.TriggeredAbility {
 	return t
 }
 
+// OptionalAboutIt is Optional for a "you may" about the object the
+// triggering event names: "you may exile that card" after a discard or a
+// death. The prompt shows that card (ShowSubject, #4877), so several at
+// once can be told apart (#7487). Use it only where the question's "that
+// card" or "it" is the event's card, or the item's Params.Object.
+func OptionalAboutIt(t game.TriggeredAbility, question string) game.TriggeredAbility {
+	t = Optional(t, question)
+	t.OptionalPrompt.ShowSubject = true
+	return t
+}
+
 // OptionalDraw is Optional for a "you may draw N cards": the "yes" is a
 // choice to draw n cards, so a player a draw limit stops drawing that
 // many isn't asked and the ability does nothing (CR 121.2b, CR 121.3,

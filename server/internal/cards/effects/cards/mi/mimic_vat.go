@@ -79,7 +79,8 @@ func cmdr2S47VatImprint() game.TriggeredAbility {
 		}
 		return nil
 	})
-	return effects.Optional(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+	// #7487: the prompt shows the card that died.
+	return effects.OptionalAboutIt(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 		dead, ok := effects.DiedCreature(ev, g)
 		return ok && !dead.IsToken()
 	}, "Mimic Vat — exile that card; if you do, return each other card exiled with this artifact to its owner's graveyard",
