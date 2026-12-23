@@ -820,6 +820,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap20_keep_second_test.go`. Dropping the call fails `TestAutoTapFundsASignetFromAUtilityLandWhereOneKeepIsUnavoidable`. The guards `TestAutoTapStillPaysWithAPlainsAndASwampBesideAUtilityLand` (the plain lands still pay and the Signet stays untapped) and `TestAutoTapFundsASignetFromAPlainsWhereOneUtilityLandIsUnavoidable` pass both ways.
 
+### Amendment 2026-12-23: #6931's overshoot retry may tap one more permanent ([#7446](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7446))
+
+**Why.** tap20's audit found Accursed Duneyard's {2} (seed 113201 r10) paid with Thran Dynamo alone, floating a {C}, where an Island funds Izzet Signet exactly and the Dynamo stays untapped. Intet, the Dreamer's "pay {2}{U}" in the same game tapped Gaea's Cradle and an Island and floated two. Each first plan overshoots beside a costed source, so `unstrandCostedLocked`'s overshoot trigger (tapaudit12) finds the Signet plan. Its thrift check (`heldThrift.taps`) then refused it, because a Signet and the land that funds it are two taps where the big source is one. `fullerPlanLocked`'s overshoot tries already allow that trade ([#7031](#amendment-2026-12-21-plainer-lands-for-a-source-that-floats-fewer-sources-beside-a-dear-one-7031-7032-7033)).
+
+**What changes.** When the first plan overshoots, `unstrandCostedLocked` lets an alternative tap more permanents if it leaves more mana to make (`manaLeftAfter`). From the same sources for the same cost, that means it floats less. Every other part of the check stands: no fewer held cards payable, no more Keep sources, and nothing else dearer by `heldThrift`.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, a caller's locks and exclusions kept, the affordability probe skips it, and the plan is carried out on a clone first (`planFundsLocked`). Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap20_dynamo_test.go`. Dropping the allowance fails `TestAutoTapFundsASignetFromAnIslandBesideThranDynamo`. The guards are `TestAutoTapStillPaysWithThranDynamoAloneBesideAnUnfundedSignet`, `TestAutoTapPaysWithTwoIslandsBesideThranDynamoAndASignet` (#6933's exact plain plan stands) and `TestAutoTapFundsASignetFromAForestForARedPipBesideThranDynamo`. The same game's Spitfire Handler {R} board (113201 r11, Thran Dynamo funding Izzet Signet) comes from another path and is not changed here.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
