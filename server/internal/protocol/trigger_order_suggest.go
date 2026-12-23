@@ -146,10 +146,24 @@ type TriggerTraits struct {
 	ReadsCounters bool
 	Draws         bool
 	Discards      bool
-	LandFromHand  bool
-	Filters       bool
-	GainsLife     int
-	LosesLife     int
+	// DiscardsHand is a discard of its controller's whole hand: "discard
+	// your hand" (Manabond, Ox of Agonas, Smellerbee), "discard all the
+	// cards in your hand" (Book Devourer), "each player discards their
+	// hand" (Sire of Insanity). A card drawn before it is discarded with
+	// the rest, and a discard of one chosen card before it takes a card
+	// that was going anyway (#7453). A discard that counts what it
+	// discarded ("for each card discarded this way", Malfegor) is not
+	// one: a draw first is a bigger count. Nor is one that draws "that
+	// many" back (Book Devourer, Forgotten Creation). RefillsHand is
+	// such a refill ("draw that many cards", Mindmoil's "put your hand
+	// on the bottom … then draw that many"): a hand discarded before it
+	// is refilled just the same, so it keeps its place.
+	DiscardsHand bool
+	RefillsHand  bool
+	LandFromHand bool
+	Filters      bool
+	GainsLife    int
+	LosesLife    int
 	// LosesLifeShare is the denominator of a share of its controller's
 	// life total the trigger takes, "each player loses a third of their
 	// life, rounded up" (3), "you lose half your life, rounded up" (2),
@@ -543,6 +557,11 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("discard") && !has("opponent discards") && !has("player discards") && !has("each opponent") {
 		t.Discards = true
 	}
+	if (has("discard your hand") || has("discard all the cards in your hand") || has("discard all cards in your hand") ||
+		has("each player discards their hand")) && !has("discarded this way") && !has("that many") {
+		t.DiscardsHand = true
+	}
+	t.RefillsHand = has("draw that many") || has("draws that many")
 	if has("land", "from your hand") {
 		t.LandFromHand = true
 	}
@@ -1860,7 +1879,24 @@ var triggerOrderRules = []triggerOrderRule{
 		return b2f(a.Proliferates && !a.DoublesCounters && b.DoublesCounters)
 	}},
 	{"draws before discards", func(a, b TriggerTraits, _ int) float64 {
+		if a.DiscardsHand || b.DiscardsHand {
+			// #7453: April O'Neil's cards would go with the rest of the
+			// hand Manabond discards, and Smellerbee's new cards are what
+			// Wolf of Devil's Breach would discard after it.
+			return 0
+		}
 		return b2f(a.Draws && (b.Discards || b.LandFromHand))
+	}},
+	{"your hand discarded before you draw", func(a, b TriggerTraits, _ int) float64 {
+		// #7453: Manabond's "discard your hand" before April O'Neil's
+		// draw (seed 880507, turn 11), and before a loot's draw.
+		return b2f(a.DiscardsHand && b.Draws && !b.DiscardsHand && !b.RefillsHand)
+	}},
+	{"a chosen discard before your hand is discarded", func(a, b TriggerTraits, _ int) float64 {
+		// #7453: Wolf of Devil's Breach discards one of the cards
+		// Smellerbee's "discard your hand" takes anyway (seed 880305,
+		// turn 6). A loot draws first, so it waits for the hand to go.
+		return b2f(a.Discards && !a.Draws && !a.DiscardsHand && b.DiscardsHand)
 	}},
 	{"scry before draws", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Filters && b.Draws && !a.Draws)

@@ -2547,7 +2547,16 @@ it ("a token big enough for a power check before it"): Gut, True-Soul
 Zealot's 4/1 Skeleton before the Summoner's power 4, and any creature token
 before a total power. It is weighed above "tokens before a sacrifice of
 your choice", since the wrong order there loses the whole token; a floor
-on one creature ("if Cloud has power 7") keeps its place (#7433). A +1/+1 counter put on
+on one creature ("if Cloud has power 7") keeps its place (#7433). A
+discard of its controller's whole hand ("discard your hand": Manabond,
+Smellerbee, Ox of Agonas; "each player discards their hand") goes
+before that player's draws, a loot's included, since a card drawn first
+is discarded with the rest ("your hand discarded before you draw"), and
+after a discard of one chosen card that draws nothing (Wolf of Devil's
+Breach), which takes a card that was going anyway. One that counts what
+it discarded (Malfegor's "for each card discarded this way") or draws
+"that many" back (Book Devourer) keeps "draws before discards", and a
+refill of "that many" (Mindmoil) is no draw it can waste (#7453). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
