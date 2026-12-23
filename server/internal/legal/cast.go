@@ -2234,7 +2234,7 @@ func (e *enumerator) castMoveEmitter(
 		// different modes are told apart (Prismari Command's [0,1] and
 		// [0,2] at the same two targets).
 		label += modesLabel(modeSpec, modes)
-		label += targetLabel(g, targets)
+		label += targetLabel(g, targets, e.seat)
 		targetsStack := targetsStackObject(g, targets)
 		answers := castAnswersOf(ownAnswers, modeSpec, modes, offer)
 		// #6677, #6678: the sources the policy would rather keep, kept

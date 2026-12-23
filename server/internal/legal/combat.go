@@ -371,7 +371,7 @@ func (e *enumerator) combatMoves() {
 					Type:   TypeDeclareBlocker,
 					Player: e.seat,
 					Kind:   KindBlock,
-					Label:  "Block " + atk.Name + " with " + blk.Name + blockTaxLabel(taxMana, taxLife),
+					Label:  "Block " + visibleName(g, atk, e.seat) + " with " + blk.Name + blockTaxLabel(taxMana, taxLife),
 					Source: blk.InstanceID,
 					Cost:   blockTaxCost(taxMana, taxLife),
 					Params: mustJSON(blockParams{Blocker: blk.InstanceID.String(), Attacker: atk.InstanceID.String()}),
@@ -400,7 +400,7 @@ func (e *enumerator) combatMoves() {
 				Type:   TypeDeclareBlockers,
 				Player: e.seat,
 				Kind:   KindBlock,
-				Label:  "Block " + atk.Name + " with " + joinNames(names) + blockTaxLabel(taxMana, taxLife),
+				Label:  "Block " + visibleName(g, atk, e.seat) + " with " + joinNames(names) + blockTaxLabel(taxMana, taxLife),
 				Source: opt.Blocks[0].Blocker,
 				Cost:   blockTaxCost(taxMana, taxLife),
 				Params: mustJSON(set),
@@ -584,10 +584,10 @@ func requiredBlockMove(g *game.Game, seat uuid.UUID, opt game.BlockOption) Move 
 	for _, d := range opt.Blocks {
 		name, atkName := "a creature", "an attacker"
 		if b := cardByID(g, d.Blocker); b != nil {
-			name = b.Name
+			name = visibleName(g, b, seat)
 		}
 		if a := cardByID(g, d.Attacker); a != nil {
-			atkName = a.Name
+			atkName = visibleName(g, a, seat)
 		}
 		parts = append(parts, atkName+" with "+name)
 		set.Blocks = append(set.Blocks, blockParams{Blocker: d.Blocker.String(), Attacker: d.Attacker.String()})

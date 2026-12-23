@@ -1299,7 +1299,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								label += handDiscardLabel(ab.Cost.DiscardCards, handN)
 								label += cc.label(g)
 								label += modesLabel(ab.Modes, ann.modes)
-								label += targetLabel(g, targets)
+								label += targetLabel(g, targets, e.seat)
 								label += unattachLabel(g, unattach)
 								label += blightLabel(g, blight)
 								// #74: the life on the Move is what the

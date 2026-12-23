@@ -693,7 +693,7 @@ func (e *enumerator) choiceMoves() bool {
 					p := base()
 					tw := targetWire{Kind: string(t.Kind), ID: t.ID.String()}
 					p.Target = &tw
-					e.addChoice(c, reason+targetLabel(g, []game.TargetRef{t}), p)
+					e.addChoice(c, reason+targetLabel(g, []game.TargetRef{t}, e.seat), p)
 				}
 				continue
 			}
@@ -709,7 +709,7 @@ func (e *enumerator) choiceMoves() bool {
 				}
 				dist = lethalFirstDistribution(g, e.seat, set, dist)
 				p.Distribution = distributionWire(dist)
-				e.addChoice(c, reason+targetLabel(g, set), p)
+				e.addChoice(c, reason+targetLabel(g, set, e.seat), p)
 			}
 
 		// #1196 CR 115.7: "choose the new target for …". One slot of
@@ -740,7 +740,7 @@ func (e *enumerator) choiceMoves() bool {
 			for _, t := range cands {
 				p := base()
 				p.Targets = wireTargets([]game.TargetRef{t})
-				e.addChoice(c, reason+targetLabel(g, []game.TargetRef{t}), p)
+				e.addChoice(c, reason+targetLabel(g, []game.TargetRef{t}, e.seat), p)
 			}
 
 		// #764 CR 603.3c: a modal trigger's mode, chosen as the
@@ -2569,6 +2569,9 @@ type splitPlan struct {
 	value   []int
 	covers  bool
 	trample bool
+	// chooser is the seat the split's labels are written for: a
+	// face-down blocker it may not look at is not named (#7407).
+	chooser uuid.UUID
 }
 
 func planDamage(g *game.Game, c *game.PendingChoice) (splitPlan, bool) {
@@ -2578,7 +2581,7 @@ func planDamage(g *game.Game, c *game.PendingChoice) (splitPlan, bool) {
 	f := c.DamageAssignment
 	n := len(f.BlockerIDs)
 	attacker := findBattlefield(g, f.AttackerID)
-	pl := splitPlan{g: g, f: f, cost: make([]int, n), value: make([]int, n)}
+	pl := splitPlan{g: g, f: f, cost: make([]int, n), value: make([]int, n), chooser: c.Chooser}
 	need := 0
 	for i, id := range f.BlockerIDs {
 		pl.cost[i] = 1
@@ -2870,7 +2873,7 @@ func (pl splitPlan) label(s DamageSplit) string {
 		}
 		name := "a blocker"
 		if b := findBattlefield(pl.g, a.BlockerID); b != nil {
-			name = b.Name
+			name = visibleName(pl.g, b, pl.chooser)
 		}
 		part := fmt.Sprintf("%d to %s", a.Amount, name)
 		if i, ok := idx[a.BlockerID]; ok && a.Amount >= pl.cost[i] && pl.value[i] > 0 {
