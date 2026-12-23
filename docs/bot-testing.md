@@ -15684,3 +15684,24 @@ over heuristic3's Island and Hallowed Fountain
 The games cannot tell the switch from noise: the window is a rare
 trigger on one deck. It is kept because it removes a clearly wrong
 decision with no regression in the games or the suite.
+
+### Love Song of Night and Day's counters on the bot's own creatures (#7431)
+
+Chapter III ("put a +1/+1 counter on each of up to two target
+creatures") declared its clause neither Beneficial nor Harmful, and its
+summary label ("— III: a +1/+1 counter on each of up to two creatures")
+is not #6563's undeclared-counter wording, which wants "on target
+creature". So the pick was priced as removal, and the counter went on
+heuristic2's Hydra Omnivore 8/8 with Gravewaker 5/5 flying at home and
+the last opponent on 11 (`judged-7ad67a21-1842-s0`). The clause is now
+`effects.Beneficial` (#6572), read by the existing
+`Config.PriceBeneficialPicks` (off in the arena's
+`heuristic-nobeneficialpicks`), so there is no new Config field.
+`TestLoveSongChapterThreeIsBeneficial` pins the declaration.
+
+The judged view was frozen without the flag, so it stays a known miss.
+`beneficial-pick-7ad67a21-1842-s0` is the same board with today's view
+of the card (`pick_target.beneficial`); it passes and the pin misses it.
+The suite is 1793 of 2138 (pin 670), no other position changes. The
+games are the table above: the curated strength run is identical game
+for game, and the two cube tables against the pin are within noise.
