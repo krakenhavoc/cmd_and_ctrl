@@ -2556,7 +2556,15 @@ after a discard of one chosen card that draws nothing (Wolf of Devil's
 Breach), which takes a card that was going anyway. One that counts what
 it discarded (Malfegor's "for each card discarded this way") or draws
 "that many" back (Book Devourer) keeps "draws before discards", and a
-refill of "that many" (Mindmoil) is no draw it can waste (#7453). A +1/+1 counter put on
+refill of "that many" (Mindmoil) is no draw it can waste (#7453). A
+team grant of an ability until end of turn ("creatures you control gain
+trample", "attacking creatures you control gain flying", "Warrior
+creatures you control gain menace") is given to the creatures there as
+it resolves (CR 611.2c), so it is counted like a team pump: Rite of
+Ascension's tapped and attacking Warriors go before Thunderhawk
+Gunship's flying. A grant to targets (K't'inga-Class Battle Cruiser) or
+to a narrower set ("legendary creatures", "attacking modified
+creatures") keeps its place (#7454). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1

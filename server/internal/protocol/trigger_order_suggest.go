@@ -4,6 +4,7 @@ import (
 	"math"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -512,6 +513,19 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if kind, ok := pumpedKind(text); ok && !t.CountsBoard {
 		t.CountsBoard, t.CountsCreatures, t.CountsSubtype = true, true, kind
 	}
+	// #7454: a team grant of a keyword until end of turn, "attacking
+	// creatures you control gain flying" (Thunderhawk Gunship), is given
+	// to the creatures there as it resolves (CR 611.2c), like a team
+	// pump.
+	// The printed text is read first, then the label alone: the two
+	// joined make no clause.
+	kind, ok := teamGrantKind(strings.ToLower(withoutQuotedAbilities(triggerEffectText(item.AbilityText))))
+	if !ok {
+		kind, ok = teamGrantKind(strings.ToLower(item.Label))
+	}
+	if ok && !t.CountsBoard {
+		t.CountsBoard, t.CountsCreatures, t.CountsSubtype = true, true, kind
+	}
 	if i := strings.Index(text, "create"); i >= 0 && t.MakesTokens {
 		t.Creates = text[i:]
 	}
@@ -803,7 +817,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
 		has("total power") || has("power among") || has("with power"))
 	t.CountsAttacking = t.CountsCreatures && (has("each attacking creature") || has("each other attacking creature") ||
-		has("number of attacking creatures you control")) && !has("each creature you control") &&
+		has("number of attacking creatures you control") || has("attacking creatures you control gain ")) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
@@ -1750,6 +1764,72 @@ func pumpedKind(text string) (kind string, ok bool) {
 		return "", false
 	}
 	return "", false
+}
+
+// teamGrantKind reads a team grant of an ability, "creatures you
+// control gain trample", "other creatures you control gain double
+// strike", "attacking creatures you control gain flying", as "" (every
+// creature), and "Warrior creatures you control gain menace" or "other
+// Villains you control gain flying" as the type ("warrior", "villain"),
+// #7454. ok is false for a text with no such grant, a grant to targets
+// chosen as it goes on the stack ("one or two target Klingons … you
+// control gain"), and one narrowed by a quality a new token rarely has
+// ("legendary creatures", "attacking modified creatures").
+func teamGrantKind(text string) (kind string, ok bool) {
+	for _, verb := range []string{" you control gain ", " you control each gain "} {
+		i := strings.Index(text, verb)
+		if i < 0 {
+			continue
+		}
+		head := text[:i]
+		if strings.Contains(afterLastOf(head, ".;:—"), "target") {
+			return "", false
+		}
+		words := strings.Fields(afterLastOf(head, ".;:—,"))
+		if len(words) == 0 {
+			return "", false
+		}
+		last, prev := words[len(words)-1], ""
+		if len(words) > 1 {
+			prev = words[len(words)-2]
+		}
+		if last == "creatures" {
+			switch prev {
+			case "", "other", "attacking", "all", "have", "and", "then":
+				return "", true
+			case "legendary", "modified", "tapped", "untapped", "nontoken", "token", "your":
+				return "", false
+			}
+			return prev, true
+		}
+		switch last {
+		case "artifacts", "lands", "enchantments", "permanents", "tokens", "planeswalkers", "you":
+			return "", false
+		}
+		switch {
+		case last == "allies":
+			return "ally", true
+		case strings.HasSuffix(last, "ves"): // elves, wolves
+			return strings.TrimSuffix(last, "ves") + "f", true
+		case strings.HasSuffix(last, "oes"): // heroes
+			return strings.TrimSuffix(last, "es"), true
+		case strings.HasSuffix(last, "s"):
+			return strings.TrimSuffix(last, "s"), true
+		}
+		return "", false
+	}
+	return "", false
+}
+
+// afterLastOf is s after the last rune of s found in chars, or all of
+// s when there is none.
+func afterLastOf(s, chars string) string {
+	j := strings.LastIndexAny(s, chars)
+	if j < 0 {
+		return s
+	}
+	_, n := utf8.DecodeRuneInString(s[j:])
+	return s[j+n:]
 }
 
 // countedSubtype is the creature type a "+1/+1 counter on each <type>"
