@@ -427,6 +427,11 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
+	// judged37 (keep_one.go): what a keep-one-of-each sweep leaves.
+	var kept map[string]bool
+	if cfg.PriceKeepOneOfEach && anyKeepsOneOfEach(sweeps) {
+		kept = st.keptOneOfEach()
+	}
 	for i := range cards {
 		c := &cards[i]
 		if spares[c.InstanceID] {
@@ -434,7 +439,12 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		}
 		var s float64
 		for j := range sweeps {
-			t := st.sweepShare(c, &sweeps[j], x)
+			var t float64
+			if kept != nil && sweeps[j].KeepsOneOfEachType {
+				t = st.keepOneShare(c, &sweeps[j], kept)
+			} else {
+				t = st.sweepShare(c, &sweeps[j], x)
+			}
 			if t > 0 {
 				// #7123: an opponent's free save (sweep_saves.go).
 				t *= st.freeSaveShare(cfg, c, &sweeps[j])

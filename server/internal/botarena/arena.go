@@ -3053,6 +3053,15 @@ const VariantShockPaysBlind = "shockpaysblind"
 // ShockPaysBlindContestant is an arena name only.
 const ShockPaysBlindContestant = string(tiers.Heuristic) + "-" + VariantShockPaysBlind
 
+// VariantKeepOneFlat prices a keep-one-of-each sweep (Liliana,
+// Dreadhorde General's −9) as any partial sweep, half of every
+// permanent, as before #3615 judged37's Config.PriceKeepOneOfEach,
+// seated as `heuristic-keeponeflat`.
+const VariantKeepOneFlat = "keeponeflat"
+
+// KeepOneFlatContestant is an arena name only.
+const KeepOneFlatContestant = string(tiers.Heuristic) + "-" + VariantKeepOneFlat
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5067,6 +5076,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTapXFlat}, nil
 	case ShockPaysBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShockPaysBlind}, nil
+	case KeepOneFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneFlat}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6027,7 +6038,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoSweepCounts:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh:
 		return true
 	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
 		return true
@@ -8493,6 +8504,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantShockPaysBlind:
 		h := heuristic.DefaultConfig()
 		h.ShockPayNeedsTarget = false
+		opt.Heuristic = &h
+	case VariantKeepOneFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceKeepOneOfEach = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

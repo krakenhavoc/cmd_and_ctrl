@@ -856,6 +856,11 @@ func checkSweep(s game.Sweep, fail func(string)) {
 	if (s.AmountCounted == game.SweepCountSubtypeYouControl) != (s.CountSubtype != "") {
 		fail("sets CountSubtype without AmountCounted subtype_you_control, or that count without a subtype (#6703)")
 	}
+	// judged37: a keep-one-of-each sweep is a sacrifice of everything
+	// but the kept set, declared as its upper bound.
+	if s.KeepsOneOfEachType && (s.How != game.SweepSacrifice || s.Matches != game.SweepAllPermanents || !s.Partial) {
+		fail("sets KeepsOneOfEachType without How sacrifice, Matches all_permanents and Partial — the kept set is the condition Partial names")
+	}
 }
 
 // checkModePurposes checks every bullet of a mode clause. A bullet is

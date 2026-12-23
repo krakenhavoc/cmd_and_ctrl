@@ -985,6 +985,10 @@ type SweepView struct {
 	// Partial: some permanents of the class are spared by a condition
 	// the view does not name, so Matches is an upper bound.
 	Partial bool `json:"partial,omitempty"`
+	// KeepsOneOfEachType: each affected player keeps a permanent of
+	// each permanent type they control and sacrifices the rest
+	// (Liliana, Dreadhorde General's −9).
+	KeepsOneOfEachType bool `json:"keeps_one_of_each_type,omitempty"`
 }
 
 // EntryCounterView is one reliable own-entry counter amount.
@@ -1254,6 +1258,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			SparesTarget:  s.SparesTarget,
 			OpponentsOnly: s.OpponentsOnly,
 			Partial:       s.Partial,
+
+			KeepsOneOfEachType: s.KeepsOneOfEachType,
 		}
 	}
 	return v
