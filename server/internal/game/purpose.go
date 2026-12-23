@@ -180,7 +180,8 @@ type Purpose struct {
 	// LosesLifeTargetManaValue is set on a spell whose controller loses
 	// life equal to its target's mana value on resolution (#6713): Feed
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
-	// from the target the move names.
+	// from the target the move names. A triggered row that returns its
+	// target declares it too (#6699): Phyrexian Delver.
 	LosesLifeTargetManaValue bool
 	// DamagesController is set on a spell that deals this much damage
 	// to its controller, or makes them lose this much life, on
@@ -621,7 +622,8 @@ type Purpose struct {
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the
-	// permanent itself on the battlefield (#6724): Gray Merchant of
+	// permanent itself on the battlefield (#6724), and gives its
+	// controller the life lost that way (#6699): Gray Merchant of
 	// Asphodel "B". The amount is no printed number, so it names what
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.

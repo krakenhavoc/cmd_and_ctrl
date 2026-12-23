@@ -38,10 +38,11 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"swampwalk"},
 		Triggered: []game.TriggeredAbility{
-			Targeting(
+			TriggerWithPurpose(Targeting(
 				AtYourUpkeep("Sheoldred, Whispering One — return a creature card from your graveyard to the battlefield",
 					SheoldredReanimate),
 				TargetCardInGraveyard("target creature card in your graveyard", YouOwn(), Creature())),
+				ForTargets(Reanimates(0))), // #6699
 			On(game.EventBeginUpkeep, ByAnOpponent,
 				"Sheoldred, Whispering One — that player sacrifices a creature",
 				sheoldredEdict),

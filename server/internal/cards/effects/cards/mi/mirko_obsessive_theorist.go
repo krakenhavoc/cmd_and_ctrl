@@ -34,11 +34,12 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Cmdr2B27WheneverYouSurveil("Mirko, Obsessive Theorist — put a +1/+1 counter on Mirko",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			effects.Optional(effects.Targeting(
+			effects.Optional(effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtYourEndStep("Mirko, Obsessive Theorist — you may return target creature card with power less than Mirko's from your graveyard to the battlefield with a finality counter on it",
 					cmdr2B27MirkoReturn),
 				effects.RelativeToSource(effects.TargetCardInGraveyard("target creature card with power less than Mirko's power from your graveyard",
 					effects.Creature(), effects.YouOwn()), effects.LesserPower())),
+				effects.ForTargets(effects.Reanimates(0))), // #6699
 				"Return a creature card from your graveyard to the battlefield with a finality counter on it?"),
 		},
 	})

@@ -102,7 +102,8 @@ type PurposeView struct {
 	// of turn (#7112, Shadowspear).
 	StripsProtection bool `json:"strips_protection,omitempty"`
 	// LosesLifeTargetManaValue: its controller loses life equal to its
-	// target's mana value (#6713, Feed the Swarm).
+	// target's mana value (#6713, Feed the Swarm; on a triggered row,
+	// #6699, Phyrexian Delver).
 	LosesLifeTargetManaValue bool `json:"loses_life_target_mana_value,omitempty"`
 	// DamagesController: the damage it deals to its controller, or the
 	// life its controller loses, on resolution (#7056, Ashes to Ashes 5).

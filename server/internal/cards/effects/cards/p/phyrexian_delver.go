@@ -48,7 +48,8 @@ func init() {
 		Name:         "Phyrexian Delver",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Phyrexian Delver — reanimate, then lose life equal to its mana value",
+			// #6699: the card comes back, and its mana value is paid in life.
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Phyrexian Delver — reanimate, then lose life equal to its mana value",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					card, ok := effects.ReanimateSingleTarget(ctx, item.Controller)
@@ -61,6 +62,7 @@ func init() {
 					}
 					return g.ChangePlayerLifeForEffect(ctx.Source(), item.Controller, -mv)
 				}), effects.TargetCreatureInYourGraveyard()),
+				game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), LosesLifeTargetManaValue: true}),
 		},
 	})
 }

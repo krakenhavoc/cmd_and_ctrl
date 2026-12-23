@@ -42,6 +42,7 @@ func init() {
 			Label:        "{1}{B}{G}, {T}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield.",
 			Cost:         effects.Plus(effects.ManaCost("{1}{B}{G}"), effects.TapCost(), effects.SacrificeACreature()),
 			Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
+			Purpose:      effects.ForTargets(effects.Reanimates(0)), // #6699
 			SorcerySpeed: true,
 			Effect:       effects.ReturnFirstLegalGraveyardTargetToBattlefield,
 		}},
