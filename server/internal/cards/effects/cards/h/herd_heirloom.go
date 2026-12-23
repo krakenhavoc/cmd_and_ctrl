@@ -52,8 +52,10 @@ func init() {
 			Text: "Whenever this creature deals combat damage to a player, draw a card.",
 		}},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{T}: Until end of turn, target creature you control with power 4 or greater gains trample and \"Whenever this creature deals combat damage to a player, draw a card.\"",
-			Cost:    effects.TapCost(),
+			Label: "{T}: Until end of turn, target creature you control with power 4 or greater gains trample and \"Whenever this creature deals combat damage to a player, draw a card.\"",
+			Cost:  effects.TapCost(),
+			// #7418: trample and a combat-damage draw, a combat grant.
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit})},
 			Targets: effects.TargetCreature("target creature you control with power 4 or greater", effects.YouControl(), effects.PowerGE(4)),
 			Effect:  herdHeirloomGrant,
 		}},
