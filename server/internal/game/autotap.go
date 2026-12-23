@@ -3075,6 +3075,7 @@ func recruitGeneric(
 	} else {
 		candidateOrder = orderUnusedByGenericPreference(sources, used)
 	}
+	var swappedIn []int // the picks #3604's fit swapped in (dropCoveredRecruits)
 	eligible := func(i int) bool {
 		// #779: same exclusion the coloured pass makes — a colour
 		// candidate whose permanent is already tapped by this plan is
@@ -3108,13 +3109,14 @@ func recruitGeneric(
 		// beside it pays exactly. The first candidate that fits replaces
 		// the first candidate overall, so with no overshoot the pick is
 		// the one the order already named.
+		fitted := false
 		if len(sources[pick].Slots) > deficit {
 			for _, i := range candidateOrder {
 				if i == pick || !eligible(i) || len(sources[i].Slots) > deficit {
 					continue
 				}
 				if sameGenericGroup(sources[pick], sources[i]) {
-					pick = i
+					pick, fitted = i, true
 					break
 				}
 			}
@@ -3132,9 +3134,53 @@ func recruitGeneric(
 		entry := sources[pick].plannedEntry()
 		entry.Prefer = spread.colorFor(sources[pick])
 		*plan = append(*plan, entry)
+		if fitted {
+			swappedIn = append(swappedIn, pick)
+		}
 		deficit -= len(sources[pick].Slots)
 	}
+	dropCoveredRecruits(sources, used, plan, swappedIn, -deficit, pain)
 	return true
+}
+
+// dropCoveredRecruits leaves out again a source #3604's overshoot fit
+// swapped in when a later recruit covers its mana (tap19, #7361). The fit
+// swaps a pick that overshoots for one that fits, so for {3} it took
+// Model of Unity's one in Scorched Ruins' four's place, and then took
+// Scorched Ruins anyway for the two still owed: Model of Unity's mana
+// floated beside the Ruins' spare. `fitted` holds only the picks the fit
+// changed, in pick order; a pick the order named itself stays, so the
+// plan is the one the order (and the held-card climbs after it) chose.
+// `over` is how much the recruit made beyond the need. The latest fitted
+// pick goes first, and only while what is left still covers the need.
+//
+// A source the spell reads (Wanted, ReadsColor), one whose rider fires
+// (RiderRank < 0) or one the converge spread booked a colour on stays.
+// Ordering only: the plan taps a subset of what it tapped before and
+// pays the same cost.
+func dropCoveredRecruits(sources []tapSource, used []bool, plan *tapPlan, fitted []int, over int, pain *spendBudget) {
+	for r := len(fitted) - 1; r >= 0 && over > 0; r-- {
+		i := fitted[r]
+		s := sources[i]
+		n := len(s.Slots)
+		if n > over || s.Wanted || s.ReadsColor || s.RiderRank < 0 {
+			continue
+		}
+		at := -1
+		for p := range *plan {
+			if (*plan)[p].CardID == s.CardID && (*plan)[p].Ref == s.Ref {
+				at = p
+				break
+			}
+		}
+		if at < 0 || (*plan)[at].Prefer != "" {
+			continue
+		}
+		*plan = append((*plan)[:at], (*plan)[at+1:]...)
+		used[i] = false
+		pain.refund(s)
+		over -= n
+	}
 }
 
 // swapBookedForFullerSiblings moves the coloured pass's bookings off a

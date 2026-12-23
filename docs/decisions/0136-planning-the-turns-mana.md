@@ -718,6 +718,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap17_test.go`. Dropping both order keys fails `TestAutoTapTapsHeartOfRamosForAGenericBesideThreeLands`; dropping them and the `manaLeftAfter` count fails `TestAutoTapTapsARamosArtifactBeforeALandItCouldSpare`. `TestAutoTapNeverSacrificesARamosArtifactWhereItsTapPays` is the guard.
 
+### Amendment 2026-12-23: a generic recruit a later recruit covers is left out again ([#7361](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7361))
+
+**Why.** tap18's audit found Coal Stoker {3}{R} (seed 88705 r12) paid with a Mountain, Scorched Ruins ({C}{C}{C}{C}) and Model of Unity, floating two, where the Mountain and Scorched Ruins pay it and float one. #3604's overshoot fit in `recruitGeneric` swapped Scorched Ruins (4 for a deficit of 3) for Model of Unity (1), and the recruit then took Scorched Ruins anyway for the two still owed. Nothing took Model of Unity back out, so its mana floated beside the Ruins' spare.
+
+**What changes.** The recruit notes each pick the overshoot fit swapped in. When it has met the deficit, `dropCoveredRecruits` walks those picks, latest first, and leaves out each one whose mana the overshoot still covers. A pick the order named itself stays, so the climbs after the recruit see the plan they saw before (tap17's Ancient Ziggurat board keeps its Forest). A source the spell reads (`Wanted`, `ReadsColor`), one whose rider fires (`RiderRank < 0`) and one the converge spread booked a colour on (`Prefer`) stay.
+
+**Never weaker or stronger.** Ordering only: the plan taps a subset of what it tapped before and pays the same cost, and the pain budget is refunded for each source left out. A caller's locks and exclusions are untouched, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap19_test.go`. Dropping the call fails `TestAutoTapLeavesModelOfUnityOutWhenScorchedRuinsCoversIt`; `TestAutoTapStillTapsASmallSourceScorchedRuinsDoesNotCover` ({5}{R}) is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
