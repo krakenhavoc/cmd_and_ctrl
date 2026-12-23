@@ -2483,8 +2483,17 @@ place (#7415). An effect-side "if creatures you control have total power
 N or greater" (Finneas, Ace Archer; Ultra Magnus, Armored Carrier) and
 "then if Cloud has power 7 or greater" (Viv Vision's "if her power is 4
 or greater") are read the same way, so a pump goes before them, though
-not a spell's power on the stack (Eshki); Formidable's and Owlbear Shepherd's, which open the
-effect, keep their place (#7428). A +1/+1 counter put on
+not a spell's power on the stack (Eshki); Formidable's and Owlbear
+Shepherd's, which open the effect, keep their place (#7428). An
+effect-side "if you control N or more <kind>" of creatures, a creature
+type or attacking creatures (Docent of Perfection's Wizards, Stormbeacon
+Blade's attackers, Rabble Rousing's ten creatures) is a count of the
+board as it resolves, so a token maker of that kind goes before it under
+"tokens before what counts them"; an intervening one keeps its place.
+"Then if it has three or more +1/+1 counters on it" (the Ordeals,
+Hadana's Climb) reads the counters as it resolves, so another counter
+maker goes before it; other kinds of counter keep their place, since
+Cursed Recording's seventh time counter hurts its controller (#7429). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
