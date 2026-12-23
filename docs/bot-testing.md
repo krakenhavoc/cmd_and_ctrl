@@ -15739,7 +15739,7 @@ control", and nothing else in the view named the copy, so
 `own_pick_gain.go` ranked the biggest body first: the bot copied Satya,
 Aetherflux Genius, its legendary commander (`judged-0dce49f8-1253-s3`).
 The reason is now "another target creature you control for this creature
-to become a copy of" ([bot.md](bot.md#a-becomes-a-copy-of-pick-by-the-body-it-copies)),
+to become a copy of" ([bot.md](bot.md), the `PriceBecomeCopyPicks` paragraph),
 read under the existing switches, so there is no new Config field. The
 frozen window predates the wording and stays a known miss;
 `TestAuroraShifterDoesNotCopyItsLegendaryCommanderPosition` plays a copy
