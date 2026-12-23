@@ -20,11 +20,14 @@ func init() {
 		Name:         "Malakir Cullblade",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #7477: a counter for each opposing creature that dies, which a
+			// block reads before regular damage when first strike kills it.
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
 			}, "Malakir Cullblade — put a +1/+1 counter on Malakir Cullblade",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}),
 		},
 	})
 }

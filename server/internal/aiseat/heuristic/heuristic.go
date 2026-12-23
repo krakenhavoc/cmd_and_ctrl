@@ -4575,6 +4575,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockignoresselfsave`.
 	BlockSelfSaves bool
+	// BlockEarlyGrowth prices a block against an attacker with the +1/+1
+	// counters that the deaths in the first-strike damage step put on it
+	// before regular damage (#7477, block_early_growth.go): Yahenni,
+	// Undying Partisan grows when the Saproling chumping a first striker
+	// dies. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blocknoearlygrowth`.
+	BlockEarlyGrowth bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -6151,6 +6158,7 @@ func DefaultConfig() Config {
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
 		BlockSelfSaves:    true,
+		BlockEarlyGrowth:  true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -6481,6 +6489,7 @@ func BaselineConfig() Config {
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
 	c.BlockSelfSaves = false
+	c.BlockEarlyGrowth = false
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
@@ -7247,6 +7256,10 @@ type state struct {
 	// copy of the board changed (block_own_amps.go, #7141). Nil
 	// elsewhere.
 	blockBase map[string]*protocol.CardView
+	// ungrown is, inside decideBlock under Config.BlockEarlyGrowth, each
+	// attacker the first-strike step grows as it is before that step's
+	// counters (beforeGrowth).
+	ungrown map[string]*protocol.CardView
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool

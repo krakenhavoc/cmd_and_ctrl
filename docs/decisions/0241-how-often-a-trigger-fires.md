@@ -171,3 +171,13 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 4. **Existing payoffs.** Cleric Class's level 2 is a `life_gain_payoff` and Cool but Rude's level 2 a `discard_payoff`, so once the level is reached the readers of those payoffs see them too.
 5. **The heuristic** (`Config.PriceClassLevelBoard`, `aiseat/heuristic/class_level_board.go`; arena `heuristic-noclassboard`) prices them, each frequency at its low end ([bot.md](../bot.md)).
 6. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: an opponent's creature dying
+
+**Context.** Yahenni, Undying Partisan's "whenever a creature an opponent controls dies, put a +1/+1 counter on Yahenni" declared nothing. In the bot27 audit (seed 7550107, round 10, seat 3, #7477) a Saproling chumped Edgar Markov, whose first strike killed it. The counter made Yahenni 7/7 before regular damage (CR 510.4, 510.3a), so it survived the 6 damage of a double block and killed both blockers. `death_payoff` would be untrue: it says that the controller's own creatures fire the row, and `death_payoff_any_creature` only widens it.
+
+**Decisions.**
+
+1. **A new frequency, `opponent_creature_dies`** (`game.FiresOpponentCreatureDies`): once for each creature an opponent of its controller controls that dies. **`SourceCounters`** is allowed on such a row, as on a `death_payoff` trigger (#7141). Yahenni, Malakir Cullblade, Slaughter Specialist, Legolas, Counter of Kills and Sephiroth, Planet's Heir declare `{fires: opponent_creature_dies, source_counters: 1}`, Istvan, Butcher of Eln `source_counters: 2`, and Grandmother Ravi Sengir also `life_gain: 1`. The Underworld Fantasy Queen's row, which fires in summer only, declares none.
+2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-blocknoearlygrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
+3. As decision 7: nothing here is game state.

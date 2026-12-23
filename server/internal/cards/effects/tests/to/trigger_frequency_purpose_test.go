@@ -30,6 +30,14 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		oracle, name string
 		want         []game.Purpose
 	}{
+		// #7477: a counter on its source for each opposing creature that dies.
+		{"fdba89eb-1cf5-46e6-9d09-1adb9bc40fcd", "Yahenni, Undying Partisan", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"4fbaf052-a8c3-4395-8f40-0cb3a10d5ccd", "Malakir Cullblade", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"ab431f93-73bb-49d9-9321-a0712f096ed7", "Slaughter Specialist", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"ddc12487-f577-4def-acdb-491f7ba6dc51", "Legolas, Counter of Kills", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"6af71c5a-2c1b-4120-b3c9-c3c70d94a5c9", "Sephiroth, Planet's Heir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"5e277de5-793a-4364-923a-a55b53c0fa85", "Istvan, Butcher of Eln", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}}},
+		{"f1acb469-9d02-44e6-8c09-8b4157551b2c#1", "Grandmother Ravi Sengir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}}},
 		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
 		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
 			{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1},

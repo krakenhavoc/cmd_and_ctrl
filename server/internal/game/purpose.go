@@ -857,8 +857,10 @@ type Purpose struct {
 	// not here, and neither is a pump that ends with the turn (Pump).
 	// On a DeathPayoff trigger it is the counters one death puts on the
 	// row's own source (#7141): Elenda, the Dusk Rose's "Whenever another
-	// creature dies, put a +1/+1 counter on Elenda." 1. Refused off an
-	// activated row of its controller's own or a DeathPayoff trigger: an
+	// creature dies, put a +1/+1 counter on Elenda." 1. On a
+	// FiresOpponentCreatureDies trigger it is what one such death puts
+	// there (#7477): Yahenni, Undying Partisan 1. Refused off an
+	// activated row of its controller's own or one of those triggers: an
 	// any-player row grows whoever controls the source, not the
 	// activator.
 	SourceCounters int
@@ -1134,12 +1136,20 @@ const (
 	// its controller controls that is put into a graveyard from the
 	// battlefield (#7080; Party Dude's level 2).
 	FiresOpponentArtifactDies TriggerFrequency = "opponent_artifact_dies"
+	// FiresOpponentCreatureDies: once for each creature an opponent of
+	// its controller controls that dies (#7477; Yahenni, Undying
+	// Partisan's "whenever a creature an opponent controls dies, put a
+	// +1/+1 counter on Yahenni"). Not a DeathPayoff, which its
+	// controller's own creatures fire. The row's SourceCounters are what
+	// one death puts on its source; the bot counts an attacker's from
+	// the first-strike damage step before regular damage.
+	FiresOpponentCreatureDies TriggerFrequency = "opponent_creature_dies"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
 		return true
 	}
 	return false

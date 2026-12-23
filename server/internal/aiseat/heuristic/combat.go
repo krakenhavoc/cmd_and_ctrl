@@ -1174,6 +1174,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// #7141 (Config.BlockOwnDamageBonus): the bot's own damage bonus
 	// and halving in who dies (block_own_amps.go).
 	st = p.blockAmpState(st)
+	// #7477 (Config.BlockEarlyGrowth): the counters the first-strike
+	// step's deaths put on an attacker (block_early_growth.go).
+	st = p.earlyGrowthState(st)
 	// Everything currently pointed at this seat, with whatever already
 	// blocks it (#1706: a creature blocking several attackers is in
 	// front of each).
@@ -1276,6 +1279,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// the Wurm's damage still kills only one of them.
 			have := blockersOn(st, atk.InstanceID)
 			gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
+			atk = st.beforeGrowth(atk, gang)
 			v := 0.0
 			walker := false
 			calmed, chump := 0.0, false

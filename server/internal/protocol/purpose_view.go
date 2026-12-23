@@ -405,7 +405,8 @@ type PurposeView struct {
 	// controller's own puts on its own source, to stay (#5083):
 	// Hangarback Walker's {1}, {T} row 1. On a death_payoff row, the
 	// counters one death puts on the row's source (#7141): Elenda, the
-	// Dusk Rose's 1.
+	// Dusk Rose's 1. On an opponent_creature_dies row, the same for one
+	// such death (#7477): Yahenni, Undying Partisan's 1.
 	SourceCounters int `json:"source_counters,omitempty"`
 	// DoublesTeamCounters: an activated row of the controller's own
 	// doubles the +1/+1 counters on each creature its controller

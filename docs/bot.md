@@ -9955,6 +9955,19 @@ Soldier token whose death put two counters on Elenda under Teysa, when it
 could have killed the 1/1 Elenda and lived. Now it kills her.
 `heuristic-nosourcegrowth` seats today's heuristic without it.
 
+`Config.BlockEarlyGrowth` (#7477, on, `block_early_growth.go`) reads such
+counters when they come before regular damage. With a first striker in the
+combat there are two damage steps (CR 510.4), and what the first one's
+deaths trigger resolves before the second. A block is priced against each
+attacker without first strike as it will be then: with the counters that
+the creatures the declared blocks kill in the first step put on it, from
+an `opponent_creature_dies` row (Yahenni, Undying Partisan), a
+`death_payoff` row's `source_counters` (Elenda) or its `team_counters`
+(Cordial Vampire). First strikers that kill the attacker in the first step
+still do. Not read: an attacker with first or double strike, and a new
+chump that would feed an attacker the bot has already blocked.
+`heuristic-blocknoearlygrowth` seats today's heuristic without it.
+
 ### A block keeps the planeswalker alive (#7139, S75)
 
 `Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices a block in
