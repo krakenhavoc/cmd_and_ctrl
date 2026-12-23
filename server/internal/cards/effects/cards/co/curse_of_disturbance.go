@@ -25,6 +25,7 @@ func init() {
 		Targets:      effects.EnchantPlayer(),
 		Triggered: effects.C17CurseWhenAttacked("Curse of Disturbance — create a 2/2 black Zombie",
 			"Curse of Disturbance — the attacking opponent creates a 2/2 black Zombie",
-			effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1})),
+			effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}),
+			effects.Do(effects.ForTheTriggeringPlayer{Step: effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}})),
 	})
 }

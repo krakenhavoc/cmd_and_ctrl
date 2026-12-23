@@ -55,6 +55,11 @@ type conformanceCase struct {
 	// amount is the item's Params.Amount, as a row's Build freezes it
 	// (Gap8DrainItemAmount).
 	amount int
+	// actor gives the item a triggering event whose Actor is an
+	// opponent, the player a ForTheTriggeringPlayer step is done for
+	// (#7466: a Curse's "each opponent attacking that player does the
+	// same").
+	actor bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -180,6 +185,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 		Name:  "creature",
 		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
 	}},
+	// #7466: the step is the triggering player's, an opponent here.
+	"ForTheTriggeringPlayer:gain-life": {step: effects.ForTheTriggeringPlayer{Step: effects.GainLife{Amount: 2}}, actor: true},
+	"ForTheTriggeringPlayer:draw":      {step: effects.ForTheTriggeringPlayer{Step: effects.DrawCards{N: 1}}, actor: true},
+	"ForTheTriggeringPlayer:token":     {step: effects.ForTheTriggeringPlayer{Step: effects.CreateToken{Template: effects.GoldToken(), N: 1}}, actor: true},
 	"If:nested": {step: effects.If{Cond: effects.CondNoSpellsCast{}, Then: []effects.Applier{
 		effects.GainLife{Amount: 1},
 		effects.If{Cond: effects.CondMonarch{}, Then: []effects.Applier{effects.DrawCards{N: 1}}},
@@ -423,6 +432,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event:  game.Event{Kind: game.EventETB, CardID: subject, Actor: me.ID},
 					Object: &game.ObjectSnapshot{ID: subject, Epoch: epoch},
 				}
+			}
+			if c.actor {
+				item.Trigger = &game.TriggerContext{Event: game.Event{Kind: game.EventAttack, Actor: opp.ID, Target: me.ID}}
 			}
 			steps, ok := effects.StepFootprints(c.step)
 			if !ok {

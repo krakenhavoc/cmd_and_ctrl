@@ -31,21 +31,28 @@ func init() {
 // prints: "Whenever enchanted player is attacked, you <do X>. Each opponent
 // attacking that player does the same." The first is Curse of Verbosity's
 // own trigger, batched so one declaration is one "is attacked" (CR 506.3);
-// the second is eachAttackingOpponentDoesTheSame, the attacking opponent's
-// copy of the effect under their control. Curse of Bounty, Curse of
-// Disturbance and Curse of Vitality.
-func C17CurseWhenAttacked(mine, theirs string, effect Effect) []game.TriggeredAbility {
-	you := OncePerBatch(On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+// the second is eachAttackingOpponentDoesTheSame, the same effect done for
+// the attacking opponent, the ability still the Curse controller's (#7466):
+// you is the effect for the Curse's controller, attacker the same effect
+// for the attacking opponent. Curse of Bounty, Curse of Disturbance and
+// Curse of Vitality.
+func C17CurseWhenAttacked(mine, theirs string, you, attacker Effect) []game.TriggeredAbility {
+	first := OncePerBatch(On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 		return source.AttachedTo.Kind == game.TargetPlayer && source.AttachedTo.ID == ev.Target
-	}, mine, effect))
-	return []game.TriggeredAbility{you, EachAttackingOpponentDoesTheSame(theirs, effect)}
+	}, mine, you))
+	return []game.TriggeredAbility{first, EachAttackingOpponentDoesTheSame(theirs, attacker)}
 }
 
-// c17UntapAllNonlandYouControl is "untap all nonland permanents you
-// control" for the item's controller, who is the attacking opponent on
-// Curse of Bounty's second ability.
+// C17UntapAllNonlandYouControl is "untap all nonland permanents you
+// control" for the Curse's controller, Curse of Bounty's first ability.
 func C17UntapAllNonlandYouControl(g *game.Game, item *game.StackItem) error {
 	return B16UntapAllYouControlMatching(NewContext(g, item), item.Controller, func(c game.Card) bool { return !c.IsLand() })
+}
+
+// C17AttackerUntapsAllNonland is the same for the attacking opponent,
+// Curse of Bounty's second ability (#7466).
+func C17AttackerUntapsAllNonland(g *game.Game, item *game.StackItem) error {
+	return B16UntapAllYouControlMatching(NewContext(g, item), CurseAttacker(item), func(c game.Card) bool { return !c.IsLand() })
 }
 
 // c17ARatDied is Hungry Lynx's "Whenever a Rat dies": any player's creature

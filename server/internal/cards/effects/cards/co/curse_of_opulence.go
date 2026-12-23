@@ -37,8 +37,9 @@ import (
 // that player" is never more than one player per batch; the second
 // ability below fires for THAT attacker (excluding the Curse's own
 // controller, since the clause says "opponent") and hands the token
-// to them rather than to the Curse's controller, using the same
-// item.Controller override WhenYouLoseControlOfThis uses. Two
+// to them rather than to the Curse's controller (ForTheTriggeringPlayer).
+// The Curse's controller still controls that ability (CR 603.3a, #7466),
+// so it goes on the stack with their own triggers. Two
 // creatures from the same attacking player still mint that player
 // exactly one Gold (OncePerBatch, keyed by the attacker's controller
 // via BatchKey), matching the "IS ATTACKED" batching above.
@@ -63,9 +64,10 @@ func init() {
 
 // curseOfOpulenceEachAttackingOpponent is "each opponent attacking
 // that player does the same": a Gold token for the ATTACKING player, not
-// the Curse's controller (eachAttackingOpponentDoesTheSame batches it per
-// attacker, so a multi-creature swing still mints one Gold).
+// the Curse's controller, who still controls the ability (#7466;
+// eachAttackingOpponentDoesTheSame batches it per attacker, so a
+// multi-creature swing still mints one Gold).
 func curseOfOpulenceEachAttackingOpponent() game.TriggeredAbility {
 	return effects.EachAttackingOpponentDoesTheSame("Curse of Opulence — the attacking opponent creates a Gold token",
-		effects.Do(effects.CreateToken{Template: effects.GoldToken(), N: 1}))
+		effects.Do(effects.ForTheTriggeringPlayer{Step: effects.CreateToken{Template: effects.GoldToken(), N: 1}}))
 }

@@ -124,11 +124,21 @@ func NemEachPlayerLoses(n int) Effect {
 // Bore's and Rejoinder's prompt. A target that left is illegal (CR
 // 608.2b), and nothing is asked.
 func NemMayTapOrUntapTheTarget(name string) Effect {
+	return NemMayTapOrUntapTheTargetFor(name, nil)
+}
+
+// NemMayTapOrUntapTheTargetFor is NemMayTapOrUntapTheTarget asked of the
+// player chooser names, nil meaning the item's controller: Curse of
+// Inertia's "that attacking player may tap or untap" (#7466).
+func NemMayTapOrUntapTheTargetFor(name string, chooser func(*game.StackItem) uuid.UUID) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
 		id, ok := B16FirstLegalTargetCard(ctx)
 		if !ok {
 			return nil
+		}
+		if chooser != nil {
+			return socB23MayTapOrUntapFor(ctx, chooser(item), name, id)
 		}
 		return SocB23MayTapOrUntap(ctx, name, id)
 	}

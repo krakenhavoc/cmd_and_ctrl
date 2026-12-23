@@ -25,7 +25,14 @@ func SocB23DifferentlyNamedLands(ctx *Context) int {
 // spell resolves: the caster picks tap it, untap it or leave it, and the
 // answer is applied to the target carried on the prompt.
 func SocB23MayTapOrUntap(ctx *Context, cardName string, target uuid.UUID) error {
+	return socB23MayTapOrUntapFor(ctx, uuid.Nil, cardName, target)
+}
+
+// socB23MayTapOrUntapFor is SocB23MayTapOrUntap asked of player (uuid.Nil:
+// the item's controller).
+func socB23MayTapOrUntapFor(ctx *Context, player uuid.UUID, cardName string, target uuid.UUID) error {
 	return PickOption{
+		Player:   player,
 		Question: cardName + " — you may tap or untap " + CardNameFor(ctx.Game, target),
 		Options: []game.ChoiceOption{
 			{Label: "Tap it", Cards: []uuid.UUID{target}},

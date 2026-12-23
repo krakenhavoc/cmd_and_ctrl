@@ -65,10 +65,15 @@ var demandingDragonAnswer = OptionPickThen("option-pick/demanding-dragon-answer"
 // eachAttackingOpponentDoesTheSame is the second half of a Curse that
 // reads "Whenever enchanted player is attacked, you <do X>. Each opponent
 // attacking that player does the same": a trigger for the ATTACKING
-// opponent (never the Curse's controller), who becomes the item's
-// controller so the effect is theirs. One declaration is one "is attacked"
-// (CR 506.3), so it is batched per attacker: two creatures from the same
-// player still earn one. Curse of Opulence and Curse of Verbosity.
+// opponent (never the Curse's controller), whose effect is done for that
+// opponent. The ability is still the Curse controller's (CR 603.3a), so it
+// joins that player's APNAP batch (CR 603.3b); only the Gold, card, untap,
+// life or token is the attacker's (#7466). The attacker is the triggering
+// event's Actor: effect reads it with ForTheTriggeringPlayer (which keeps
+// the row's footprint) or CurseAttacker. One declaration is one "is
+// attacked" (CR 506.3), so it is batched per attacker: two creatures from
+// the same player still earn one. Curse of Opulence and Curse of
+// Verbosity.
 func EachAttackingOpponentDoesTheSame(label string, effect Effect) game.TriggeredAbility {
 	t := game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventAttack},
@@ -79,13 +84,6 @@ func EachAttackingOpponentDoesTheSame(label string, effect Effect) game.Triggere
 			}
 			return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 		},
-		// A fill-in Build (ADR 0041 P9): the attacking opponent becomes
-		// the item's controller, a fact of the moment the trigger fired.
-		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-			item := game.NewTriggeredItem(source, label)
-			item.Controller, item.Owner = ev.Actor, ev.Actor
-			return item
-		},
 		Effect: effect,
 	}
 	t.OncePerBatch = true
@@ -93,6 +91,23 @@ func EachAttackingOpponentDoesTheSame(label string, effect Effect) game.Triggere
 		return ev.Actor.String()
 	}
 	return t
+}
+
+// CurseAttacker is the attacking player a Curse's attack trigger pays
+// ("the attacking player", "each opponent attacking that player", "its
+// controller"): the triggering event's Actor (#7466). The ability itself
+// stays the Curse controller's (CR 603.3a). An item restored from a
+// snapshot taken before #7466 carries the attacker as its controller and
+// the same Actor, so it resolves as before; one with no event falls back to
+// its controller.
+func CurseAttacker(item *game.StackItem) uuid.UUID {
+	if a := TriggeringActor(item); a != uuid.Nil {
+		return a
+	}
+	if item == nil {
+		return uuid.Nil
+	}
+	return item.Controller
 }
 
 // curseOfVerbosityTriggers is the Curse's two abilities, batched per
@@ -103,6 +118,7 @@ func CurseOfVerbosityTriggers() []game.TriggeredAbility {
 	}, "Curse of Verbosity — you draw a card", Do(DrawCards{N: 1})))
 	return []game.TriggeredAbility{
 		mine,
-		EachAttackingOpponentDoesTheSame("Curse of Verbosity — the attacking opponent draws a card", Do(DrawCards{N: 1})),
+		EachAttackingOpponentDoesTheSame("Curse of Verbosity — the attacking opponent draws a card",
+			Do(ForTheTriggeringPlayer{Step: DrawCards{N: 1}})),
 	}
 }

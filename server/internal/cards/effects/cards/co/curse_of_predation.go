@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
-			effects.OldB383WheneverACreatureAttacksEnchantedPlayer("Curse of Predation — put a +1/+1 counter on the attacking creature", false,
+			effects.OldB383WheneverACreatureAttacksEnchantedPlayer("Curse of Predation — put a +1/+1 counter on the attacking creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					info, ok := ctx.TriggeringPermanent()

@@ -23,6 +23,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
 		Triggered: effects.C17CurseWhenAttacked("Curse of Vitality — you gain 2 life",
-			"Curse of Vitality — the attacking opponent gains 2 life", effects.Do(effects.GainLife{Amount: 2})),
+			"Curse of Vitality — the attacking opponent gains 2 life",
+			effects.Do(effects.GainLife{Amount: 2}),
+			effects.Do(effects.ForTheTriggeringPlayer{Step: effects.GainLife{Amount: 2}})),
 	})
 }

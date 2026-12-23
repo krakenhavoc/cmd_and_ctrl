@@ -19,21 +19,19 @@ func oldB383AttacksEnchantedPlayer(ev game.Event, source *game.Card, _ game.Char
 // OldB383WhenAPlayerAttacksEnchantedPlayer is "Whenever a player attacks
 // enchanted player with one or more creatures, that attacking player <does
 // X>": one trigger per declaration per attacking player (CR 506.3), so two
-// creatures from the same player earn one. The attacking player, whoever they
-// are (the Curse's controller included), controls the ability, so any "may"
-// and any target are theirs (CR 603.3a-b), Curse of Chaos, Inertia and
+// creatures from the same player earn one. The Curse's controller controls
+// the ability (CR 603.3a), so it is put on the stack with that player's
+// triggers (CR 603.3b, #7466). The attacking player, whoever they are (the
+// Curse's controller included), makes its choices: the "may" and any
+// target are theirs. The effect reads them with CurseAttacker, and a
+// target clause with OfThatPlayersChoice. Curse of Chaos, Inertia and
 // Shallow Graves.
 func OldB383WhenAPlayerAttacksEnchantedPlayer(label string, effect Effect) game.TriggeredAbility {
 	t := game.TriggeredAbility{
 		Watches:   []game.EventKind{game.EventAttack},
 		Key:       label,
 		AppliesTo: oldB383AttacksEnchantedPlayer,
-		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-			item := game.NewTriggeredItem(source, label)
-			item.Controller, item.Owner = ev.Actor, ev.Actor
-			return item
-		},
-		Effect: effect,
+		Effect:    effect,
 	}
 	t.OncePerBatch = true
 	t.BatchKey = func(ev game.Event, _ *game.Card, _ *game.Game) string {
@@ -44,22 +42,15 @@ func OldB383WhenAPlayerAttacksEnchantedPlayer(label string, effect Effect) game.
 
 // OldB383WheneverACreatureAttacksEnchantedPlayer is "Whenever a creature
 // attacks enchanted player, <effect>": one trigger per attacking creature.
-// The effect is the Curse's controller's, unless attackerControls is set, in
-// which case the attacking creature's controller controls the ability
-// ("its controller gains 1 life", Curse of the Forsaken).
-func OldB383WheneverACreatureAttacksEnchantedPlayer(label string, attackerControls bool, effect Effect) game.TriggeredAbility {
+// The Curse's controller controls the ability (CR 603.3a). An effect that
+// pays the attacking creature's controller ("its controller gains 1 life",
+// Curse of the Forsaken) reads them with CurseAttacker (#7466).
+func OldB383WheneverACreatureAttacksEnchantedPlayer(label string, effect Effect) game.TriggeredAbility {
 	return game.TriggeredAbility{
 		Watches:   []game.EventKind{game.EventAttack},
 		Key:       label,
 		AppliesTo: oldB383AttacksEnchantedPlayer,
-		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-			item := game.NewTriggeredItem(source, label)
-			if attackerControls {
-				item.Controller, item.Owner = ev.Actor, ev.Actor
-			}
-			return item
-		},
-		Effect: effect,
+		Effect:    effect,
 	}
 }
 

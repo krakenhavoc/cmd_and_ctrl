@@ -367,14 +367,25 @@ func DiscardACardIfYouDoDraw(g *game.Game, item *game.StackItem) error {
 }
 
 func B39MayDiscardThenDraw(n int, exact bool, question string, draw discardDraw) func(*Context) error {
+	return B39MayDiscardThenDrawFor(uuid.Nil, n, exact, question, draw)
+}
+
+// B39MayDiscardThenDrawFor is B39MayDiscardThenDraw asked of player, who
+// discards and draws; uuid.Nil means the item's controller. Curse of Chaos's
+// "that attacking player may discard a card" (#7466).
+func B39MayDiscardThenDrawFor(player uuid.UUID, n int, exact bool, question string, draw discardDraw) func(*Context) error {
 	return func(ctx *Context) error {
+		who := player
+		if who == uuid.Nil {
+			who = ctx.Controller()
+		}
 		if exact != (draw.Then.Key() == DrawThreeIfDiscardedTwo.Then.Key()) {
 			// The "exactly N or none" set rule travels with the key, so a
 			// caller that wants it names the rule that has it.
 			return fmt.Errorf("%w: b39MayDiscardThenDraw exact=%v with the wrong draw rule", game.ErrInvalidParam, exact)
 		}
 		return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
-			Player:   ctx.Controller(),
+			Player:   who,
 			Source:   ctx.Source(),
 			N:        n,
 			UpTo:     true,

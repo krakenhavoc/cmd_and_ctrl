@@ -25,7 +25,8 @@ import (
 //
 // Adding a primitive here needs the argument the amendment makes for
 // the ones there: every object and player it touches is the item's
-// controller, the item's source or the item's chosen target, its other
+// controller (or, inside ForTheTriggeringPlayer, the triggering event's
+// player, #7466), the item's source or the item's chosen target, its other
 // fields are constants, and the game kind it declares says exactly what
 // it reads and writes.
 
@@ -100,6 +101,56 @@ func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
 
 func (ExileChosenTarget) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintExileTargets}, true
+}
+
+// ForTheTriggeringPlayer is a Do step done for the player the triggering
+// event names as its Actor instead of for the item's controller: "each
+// opponent attacking that player does the same" on a Curse whose ability
+// its controller still controls (#7466, CR 603.3a). Step is a GainLife,
+// DrawCards, CreateToken or CreateTokenAdvanced with no player of its
+// own. An item whose event names no player falls back to its controller,
+// which is also what an item restored from before #7466 carries (it was
+// built with the attacker as its controller).
+type ForTheTriggeringPlayer struct {
+	Step Applier
+}
+
+func (w ForTheTriggeringPlayer) Apply(ctx *Context) error {
+	who := TriggeringActor(ctx.Item)
+	if who == uuid.Nil {
+		who = ctx.Controller()
+	}
+	switch s := w.Step.(type) {
+	case GainLife:
+		s.Player = who
+		return s.Apply(ctx)
+	case DrawCards:
+		s.Player = who
+		return s.Apply(ctx)
+	case CreateToken:
+		s.Controller = who
+		return s.Apply(ctx)
+	case CreateTokenAdvanced:
+		s.Controller = who
+		return s.Apply(ctx)
+	}
+	return fmt.Errorf("%w: ForTheTriggeringPlayer cannot redirect a %T", game.ErrInvalidParam, w.Step)
+}
+
+// Footprint is the wrapped step's, done for the triggering player.
+func (w ForTheTriggeringPlayer) Footprint() (game.FootprintStep, bool) {
+	switch w.Step.(type) {
+	case GainLife, DrawCards, CreateToken, CreateTokenAdvanced:
+	default:
+		return game.FootprintStep{}, false
+	}
+	f, ok := w.Step.(footprinter)
+	if !ok {
+		return game.FootprintStep{}, false
+	}
+	step, ok := f.Footprint()
+	step.ForTriggerActor = true
+	return step, ok
 }
 
 // footprintOfRow is a row's declared footprint, or nil when the row is

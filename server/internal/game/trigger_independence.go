@@ -299,6 +299,14 @@ type FootprintStep struct {
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
+	// ForTriggerActor marks a step done for the player the triggering
+	// event names as its Actor, not for the item's controller: a Curse's
+	// "each opponent attacking that player does the same" (#7466,
+	// effects.ForTheTriggeringPlayer). "You" in the step is that player.
+	// Only a FootprintGainLife, FootprintDraw or FootprintCreateToken
+	// step may carry it, and an item whose event names no player has no
+	// footprint.
+	ForTriggerActor bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1264,6 +1272,19 @@ func builtItemIsPlain(t *StackItem, row TriggeredAbility) bool {
 // addFootprintStepLocked adds one step's reads, writes and events.
 func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s FootprintStep, targets []uuid.UUID) bool {
 	you := t.Controller
+	if s.ForTriggerActor {
+		// #7466: the step is the triggering player's; the item stays the
+		// controller's (CR 603.3a).
+		switch s.Kind {
+		case FootprintGainLife, FootprintDraw, FootprintCreateToken:
+		default:
+			return false
+		}
+		if s.AmountFromSubject || t.Trigger == nil || t.Trigger.Event.Actor == uuid.Nil {
+			return false
+		}
+		you = t.Trigger.Event.Actor
+	}
 	switch s.Kind {
 	case FootprintGainLife:
 		if s.AmountFromSubject {
@@ -1372,8 +1393,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.tokenWatches[k] = true
 		}
 		// A token enters under the control of the player who created
-		// it (CR 111.2), the item's controller: no token step declares
-		// another.
+		// it (CR 111.2): the item's controller, or the triggering player
+		// for a ForTriggerActor step (#7466).
 		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland})
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		if s.Kind == FootprintInvestigate {

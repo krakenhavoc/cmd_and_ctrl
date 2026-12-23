@@ -14,9 +14,10 @@ import (
 //	 that attacking player may tap or untap target permanent of their
 //	 choice."
 //
-// One trigger per attack declaration per attacking player, controlled by that
-// player (Curse of Opulence's batching), so the target and the "may" are
-// theirs. The target is judged again as the ability resolves (CR 608.2b); the
+// One trigger per attack declaration per attacking player (Curse of
+// Opulence's batching). The Curse's controller controls it (CR 603.3a,
+// #7466), but the target (OfThatPlayersChoice) and the "may" are the
+// attacking player's. The target is judged again as the ability resolves (CR 608.2b); the
 // tap or untap is the shared "may tap or untap" prompt.
 //
 // No simplification.
@@ -29,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.OldB383WhenAPlayerAttacksEnchantedPlayer("Curse of Inertia — the attacking player may tap or untap target permanent",
-					effects.NemMayTapOrUntapTheTarget("Curse of Inertia")),
+					effects.NemMayTapOrUntapTheTargetFor("Curse of Inertia", effects.CurseAttacker)),
 				effects.OfThatPlayersChoice(effects.TargetPermanent("target permanent of their choice"))),
 		},
 	})

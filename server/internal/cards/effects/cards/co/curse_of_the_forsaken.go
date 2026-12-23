@@ -13,8 +13,8 @@ import (
 //	 Whenever a creature attacks enchanted player, its controller gains 1
 //	 life."
 //
-// One trigger per attacking creature (not batched), controlled by that
-// creature's controller, who gains the life.
+// One trigger per attacking creature (not batched). The Curse's controller
+// controls it (CR 603.3a, #7466); the creature's controller gains the life.
 //
 // No simplification.
 func init() {
@@ -24,8 +24,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
-			effects.OldB383WheneverACreatureAttacksEnchantedPlayer("Curse of the Forsaken — the attacking creature's controller gains 1 life", true,
-				effects.Do(effects.GainLife{Amount: 1})),
+			effects.OldB383WheneverACreatureAttacksEnchantedPlayer("Curse of the Forsaken — the attacking creature's controller gains 1 life",
+				effects.Do(effects.ForTheTriggeringPlayer{Step: effects.GainLife{Amount: 1}})),
 		},
 	})
 }

@@ -14,8 +14,9 @@ import (
 //	 that attacking player may discard a card. If the player does, they draw
 //	 a card."
 //
-// One trigger per declaration per attacking player, controlled by that
-// player. The discard is chosen as it resolves and the draw happens only if
+// One trigger per declaration per attacking player. The Curse's controller
+// controls it (CR 603.3a, #7466); the attacking player is asked and
+// discards and draws. The discard is chosen as it resolves and the draw happens only if
 // a card was discarded (Bitter Reunion's may-discard-then-draw).
 //
 // No simplification.
@@ -28,7 +29,7 @@ func init() {
 		Targets:      effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
 			effects.OldB383WhenAPlayerAttacksEnchantedPlayer(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.B39MayDiscardThenDraw(1, false, "Curse of Chaos — discard a card? If you do, draw a card.", effects.DrawOneIfDiscarded)(effects.NewContext(g, item))
+				return effects.B39MayDiscardThenDrawFor(effects.CurseAttacker(item), 1, false, "Curse of Chaos — discard a card? If you do, draw a card.", effects.DrawOneIfDiscarded)(effects.NewContext(g, item))
 			}),
 		},
 	})

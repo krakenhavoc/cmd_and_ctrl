@@ -13,9 +13,9 @@ import (
 //	 permanents they control."
 //
 // Curse of Verbosity's shape (c17CurseWhenAttacked) with Unstoppable Plan's
-// untap: one declaration is one "is attacked", and the attacking opponent's
-// ability untaps the nonland permanents THEY control, since they control
-// it.
+// untap: one declaration is one "is attacked", and the second ability
+// untaps the nonland permanents the attacking opponent controls. The Curse's
+// controller controls both abilities (CR 603.3a, #7466).
 //
 // No simplification.
 func init() {
@@ -26,6 +26,6 @@ func init() {
 		Targets:      effects.EnchantPlayer(),
 		Triggered: effects.C17CurseWhenAttacked("Curse of Bounty — untap all nonland permanents you control",
 			"Curse of Bounty — the attacking opponent untaps all nonland permanents they control",
-			effects.C17UntapAllNonlandYouControl),
+			effects.C17UntapAllNonlandYouControl, effects.C17AttackerUntapsAllNonland),
 	})
 }

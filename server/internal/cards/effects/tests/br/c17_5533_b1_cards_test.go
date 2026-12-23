@@ -122,6 +122,9 @@ func (tb c17CurseTable) Attack(t *testing.T) {
 		}
 	}
 	effectstest.LockInAttacks(t, g)
+	// #7466: both abilities are the Curse controller's, so a pair the
+	// order check cannot read (Bounty's two untaps) asks them for an order.
+	settleTriggerOrder(t, g)
 	effectstest.PassPriorityAroundTable(t, g)
 }
 

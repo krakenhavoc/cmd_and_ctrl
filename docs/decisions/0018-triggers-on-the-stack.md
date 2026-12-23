@@ -5324,3 +5324,35 @@ No closure route is added.
   seat keeps the old path, and a given order is placed and logged with no key.
   `trigger_order_memory_test.go`: `never` still leaves a remembered order unused.
   `trigger_order_logged_test.go`: a `never` seat's skipped batch is still logged as its choice.
+
+## Amendment 2026-12-23 — a footprint step done for the triggering player (#7466) · Accepted · S75
+
+### What was wrong
+
+Eight Curses ("each opponent attacking that player does the same", "that attacking player may …", "its controller
+gains 1 life") gave the attacking player control of the triggered ability, so it joined the attacker's batch.
+CR 603.3a gives it to the player who controlled its source, the Curse's controller, and CR 603.3b then puts it on
+the stack with that player's other triggers. Only the Gold, card, untap, life or token is the attacker's.
+
+### Decision
+
+1. The Curse's controller controls both abilities. The second one's effect reads the attacking player from the
+   triggering event's Actor (`effects.ForTheTriggeringPlayer`, `effects.CurseAttacker`). Curse of Chaos, Inertia
+   and Shallow Graves still ask the attacking player their "may" and their target (`OfThatPlayersChoice`, as
+   before).
+2. **Footprint.** The #2884 vocabulary gains `FootprintStep.ForTriggerActor`: a `FootprintGainLife`, `FootprintDraw`
+   or `FootprintCreateToken` step done for the event's Actor, which is "you" in that step. An item whose event
+   names no player has no footprint. A Curse of Opulence, Verbosity, Disturbance or Vitality controller's own row
+   and the attacker's row are then two footprinted items in one batch, and the #2884 check keeps skipping the
+   order prompt it never asked before. (Curse of Bounty's two untaps declare no footprint, so its controller is
+   now asked to order them. CR 603.3b makes that their order to choose.)
+3. **Snapshots.** No new field. An item saved before the change was built with the attacker as its controller.
+   Its Actor is the same player, so it resolves as before.
+
+### Tests
+
+`effects/tests/br/c17_curse_attacker_control_test.go`: with battle cry in the same drain, both Curse of Opulence items
+are the Curse controller's and are placed above the active player's trigger. Neither seat is asked for an order.
+Each player gets one Gold, and an item still controlled by the attacker resolves as before. These tests fail
+without the change. `tests/ex/footprint_conformance_test.go` probes the new step for a life gain, a draw and a
+token.
