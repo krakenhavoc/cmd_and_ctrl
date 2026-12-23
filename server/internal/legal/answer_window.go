@@ -364,6 +364,14 @@ type answerWindow struct {
 	// seat, or a combat that involves it. A row's Saves class is not read
 	// against the targets then.
 	surviveWide bool
+	// protectOnlyYou is set when `protect` matches only because an
+	// opponent's item targets the seat itself and harms it (#7334's
+	// targetOnYouKinds), and nothing else on the stack or in combat
+	// matches it (#7540). Only protection, hexproof or shroud on the
+	// player stops such an item; a row that protects only permanents
+	// (Heroic Intervention) does nothing for it
+	// (playerProtectNarrow).
+	protectOnlyYou bool
 	// manaIdle is set when mana the seat adds now is lost before its next
 	// main phase (#7417): nothing is on the stack, it isn't the seat's own
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
@@ -391,6 +399,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	w.readCombat(g, seat)
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
+	}
+	if w.matched.Has(game.AnswerProtect) {
+		w.protectOnlyYou = false
 	}
 	w.matched |= fromStack
 	if g.Turn.Step == game.StepUpkeep && !active {
@@ -731,6 +742,13 @@ func stackEntries(g *game.Game) []stackEntry {
 // readStack reads what the opponents' items on the stack let each kind
 // answer.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
+	// onYou is what the items aimed at the seat itself match, kept apart
+	// so protectOnlyYou can tell it from every other match (#7540).
+	var onYou game.Answers
+	defer func() {
+		w.protectOnlyYou = onYou.Has(game.AnswerProtect) && !w.matched.Has(game.AnswerProtect)
+		w.matched |= onYou
+	}()
 	for _, e := range stackEntries(g) {
 		if e.controller == seat {
 			w.ownItem = true
@@ -769,7 +787,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 			case game.TargetPlayer:
 				targeted = true
 				if r.ID == seat {
-					w.matched |= targetOnYouKinds(g, e)
+					onYou |= targetOnYouKinds(g, e)
 					yours = true
 				}
 			case game.TargetCard:
@@ -1105,7 +1123,7 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
-	matched := w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly)
+	matched := w.playerProtectNarrow(w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly), source)
 	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
@@ -1527,7 +1545,8 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 	return source
 }
 
-// castAnswersNow is a cast announcement's AnswersNow. A cast whose costs
+// castAnswersNow is a cast announcement's AnswersNow. card is the
+// spell's card (playerProtectNarrow reads its text). A cast whose costs
 // give up a creature is a sacrifice outlet beside whatever it declares
 // (castValueOnly's rule, ADR 0142 owner answer 4); one that declares
 // nothing, or exactly `value`, keeps today's class.
@@ -1542,7 +1561,7 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // manaOnly is whether the announcement does nothing but add mana
 // (castManaOnly, #7417): false where that mana is lost unused (manaIdle),
 // the one verdict a `value` cast gets.
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, combatOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false
 		return &now
@@ -1562,5 +1581,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, target
 		now := true
 		return &now
 	}
-	return w.verdictMatching(w.combatOnlyPrevent(w.matched, combatOnly), answers, targetsStack, nil)
+	return w.verdictMatching(w.playerProtectNarrow(w.combatOnlyPrevent(w.matched, combatOnly), card), answers, targetsStack, nil)
 }

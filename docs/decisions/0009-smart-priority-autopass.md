@@ -3248,3 +3248,39 @@ trigger something ("whenever you cast an instant").
 **Tests.** `TestAnswersNowARitualWhereItsManaIsLost` (internal/legal)
 fails without the change and pins Opt beside it. No client change: the
 browser already reads `answers_now: false` as no response.
+
+### Amendment of 2026-12-23 (#7540): a spell aimed at you matches only a protect row that covers you
+
+**Problem.** #7334 matches `protect` and `prevent` for an opponent's
+item that targets the seat itself and harms it (Lightning Bolt at the
+player). Every move that declares `protect` then answered now, including
+rows whose protection reaches only permanents: Heroic Intervention
+("Permanents you control gain hexproof and indestructible") and the
+"target creature you control gains hexproof" rows. None of them stops a
+spell aimed at the player; only protection, hexproof or shroud on the
+player does. Dawn's Truce ("You and permanents you control gain
+hexproof") and Teferi's Protection do, and keep their stop. pass27's 72
+audit games had no window where such a row alone held a stop, so this
+removes a wrong match rather than a measured cluster.
+
+**Decision.** `readStack` keeps what the items aimed at the seat itself
+match apart from every other match. When that player target is the only
+thing `protect` matches (`protectOnlyYou`: no permanent or spell of the
+seat's targeted, no sweep or edict that reaches it, no combat that
+matches protect), a cast or activated row keeps `protect` only if its
+card's Oracle text gives a player protection, hexproof or shroud
+(`playerProtection`: "you gain protection from everything", "You gain
+hexproof", "You and permanents you control gain hexproof", "Players gain
+hexproof", "target player gains shroud"). No catalog field says whether a
+protect row covers the player, so the text is read, as #7334 reads the
+item's. A row whose text can't be read (no card database, no oracle ID,
+a face-down card) keeps the match. `prevent` and `sac_outlet` are
+unchanged: Riot Control still answers Grapeshot at you.
+
+**Tests.** `player_protect_test.go` (internal/legal): under a Bolt at
+the player, Heroic Intervention is false (it fails without the change)
+and Dawn's Truce, Teferi's Protection and Blossoming Calm are true; under
+a Bolt at the seat's creature, and with one beside the Bolt at the
+player, all are true; an unreadable row stays true.
+`player_protect_internal_test.go` pins the clause reading. Server-side
+only; the smart-pass agreement fixture is unchanged.
