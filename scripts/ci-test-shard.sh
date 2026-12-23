@@ -41,9 +41,14 @@ set -euo pipefail
 MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
 
 # name, then the packages it runs, relative to the module.
+# suite is pinned for its memory, not its time: under -race it holds every
+# strength position at once and peaks at about 6 GiB. In `rest`, beside
+# other packages that each load the card catalog, that ran the 16 GB runner
+# out of memory ("received a shutdown signal", exit 143).
 PINNED=(
   "effects internal/cards/effects/..."
   "lobby internal/lobby internal/botarena"
+  "suite internal/aiseat/suite"
 )
 
 # package, the regular expression, the -skip shard, the -run shard.

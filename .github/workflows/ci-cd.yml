@@ -404,7 +404,7 @@ jobs:
       # Every shard reports, so one failure does not hide another.
       fail-fast: false
       matrix:
-        shard: [game-1, game-2, effects, lobby, rest]
+        shard: [game-1, game-2, effects, lobby, suite, rest]
     # Explicit rather than relying on the workflow-level default above,
     # so it stays true if that default ever changes. Discussion #1231
     # review point 2 (Luke, 2026-09-23): the `contents: write` this job
