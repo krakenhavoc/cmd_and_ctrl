@@ -1264,6 +1264,8 @@ func (g *Game) ceaseToExistLocked(cardID uuid.UUID) {
 	if g.Stack == nil {
 		return
 	}
+	// #7596: read before the copy goes, as a token's is.
+	names := g.spellCopyNamesLocked(cardID)
 	if _, err := g.Stack.Remove(cardID); err != nil {
 		// Already gone — a copy that was countered and cleaned up by
 		// some other path. Nothing to do, and not an error: "it no
@@ -1271,9 +1273,10 @@ func (g *Game) ceaseToExistLocked(cardID uuid.UUID) {
 		return
 	}
 	g.EmitEvent(Event{
-		Kind:    EventZoneMove,
-		CardID:  cardID,
-		OldZone: ZoneStack,
+		Kind:        EventZoneMove,
+		CardID:      cardID,
+		OldZone:     ZoneStack,
+		PublicNames: names,
 	})
 }
 
@@ -1328,6 +1331,7 @@ func (g *Game) spellCopyLeavesStackLocked(cardID uuid.UUID, r zoneRoute) {
 	if g.Stack == nil {
 		return
 	}
+	names := g.spellCopyNamesLocked(cardID)
 	if _, err := g.Stack.Remove(cardID); err != nil {
 		return
 	}
@@ -1347,7 +1351,11 @@ func (g *Game) spellCopyLeavesStackLocked(cardID uuid.UUID, r zoneRoute) {
 			OldZone: ZoneStack,
 		}
 	}
+	out.PublicNames = names
 	r.Cause.stampCause(&out)
+	if r.Countered {
+		g.stampCounterSourceLocked(&out, r.Cause.Item)
+	}
 	g.EmitEvent(out)
 	// The two prunes every landed exit runs: a prompt that still offers
 	// the copy as a candidate, or asks about another move of it, is

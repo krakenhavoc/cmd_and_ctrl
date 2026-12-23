@@ -2345,6 +2345,10 @@ type Event struct {
 	// and CauseAbility is nil (#4427): equal to CardID when a permanent
 	// was sacrificed for its own ability (a fetch land, a Treasure).
 	// NotPutByThisAbility reads EventETB alone, so it never sees one.
+	//
+	// On an EventCounterSpell, CauseSource is the card that countered
+	// (#7596): the countering spell, or the source of the countering
+	// ability. The log names it. Nil for a sandbox counter.
 	CauseSource  *ObjectRef  `json:"cause_source,omitempty"`
 	CauseAbility *AbilityRef `json:"cause_ability,omitempty"`
 
@@ -2372,8 +2376,9 @@ type Event struct {
 
 	// PublicNames maps a referenced token's ID to its name, captured
 	// when the event was emitted so the log can still name a token that
-	// has since ceased to exist (#3609, public_names.go). Only tokens
-	// every seat could see; never a hidden or face-down card.
+	// has since ceased to exist (#3609, public_names.go), and likewise a
+	// copy of a spell (#7596). Only ones every seat could see; never a
+	// hidden or face-down card.
 	PublicNames map[uuid.UUID]string `json:"public_names,omitempty"`
 
 	// ErrorMsg carries the failure reason on EventEffectError.
