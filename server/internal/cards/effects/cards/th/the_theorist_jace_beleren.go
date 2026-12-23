@@ -66,8 +66,9 @@ func init() {
 				},
 			},
 			{
-				Label: "−6: Draw three cards. Then put X +1/+1 counters on each creature you control, where X is the number of cards in your hand.",
-				Cost:  effects.LoyaltyCost(-6),
+				Label:   "−6: Draw three cards. Then put X +1/+1 counters on each creature you control, where X is the number of cards in your hand.",
+				Cost:    effects.LoyaltyCost(-6),
+				Purpose: game.Purpose{Draws: 3},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return g.DrawNThenForEffect(item.Controller, 3, game.DrawThen{
 						Ref: theoristCountersFromHand, Player: item.Controller, Source: item.SourceCardID,

@@ -3890,6 +3890,15 @@ left out: declared creature tokens are priced at the flat `TokenWeight`,
 which knows no power or toughness, so three 2/2 Spiders priced below the
 2/2 Doll they replace.
 
+A loyalty ability that always draws its controller a fixed number of
+cards declares them. Twelve did not (#6665), The Aetherspark's −5 and
+Ugin, the Spirit Dragon's −10 among them, and were worth the flat
+activation price less their loyalty. No price changed with them: each
+loyalty counter is still `Weights.Loyalty` (0.40) however many the
+planeswalker has, so The Aetherspark's −5 is 0.40 and its +1 at a
+creature 1.30, and at 31 loyalty the bot still takes the +1
+(`judged-cb835e6b-1380-s3`, a known miss).
+
 Marshland Bloodcaster's "{1}{B}, {T}: Rather than pay the mana cost of
 the next spell you cast this turn, you may pay life equal to that
 spell's mana value" declares `next_spell_for_life` (#6665). Under
