@@ -48,7 +48,7 @@ func init() {
 			{
 				Label:   "{2}{B}: Put a creature card exiled with Sisters of Stone Death onto the battlefield under your control.",
 				Cost:    effects.ManaCost("{2}{B}"),
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, NeedsExiledCard: true},
 				Effect:  sistersOfStoneDeathReturn,
 			},
 		},

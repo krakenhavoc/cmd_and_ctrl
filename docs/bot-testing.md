@@ -12310,10 +12310,12 @@ the Mystic's 1 damage kills the 2/1 Skydiver, so the existing
 The owner agreed on 2026-12-23, so that position's label accepts the
 attack as well as staying home.
 
-`judged-a89f0504-652-s2` itself still misses. Its hand also holds
+`judged-a89f0504-652-s2` itself still attacks. Its hand also holds
 Rampant Growth, which Forest and Birds pay for without the Elves, so the
 attack costs the Lantern's cast but not the turn's mana. With Rampant
 Growth taken out of the hand the bot stays home.
+The owner agreed on 2026-12-23 that this one is arguable too, so its label
+accepts the attack as well as staying home, and it left `known-misses.txt`.
 
 ## Long games: counter offers that bar attacks, and attack grants with no attack (#7208, #7209, S75)
 
@@ -16481,3 +16483,21 @@ board with a free equip, which still moves. Replayed with the switch,
 With the three positions the suite is 2052 of 2505 (develop 2050, the pin
 753); the two that change are the Grumgully windows. No head to head was
 played for this switch.
+
+## Nothing exiled with it: Currency Converter (#7459, S75)
+
+judged44's `judged-36d18f18-797-s0` tapped Currency Converter to put away
+a card exiled with it when none was. Two things were missing. The
+Converter's exile didn't stamp `Card.ExiledWith`, so the view never showed
+the link; now it does, and so does Bag of Holding's. And nothing said the
+row is empty without one: `Purpose.NeedsExiledCard` (wire
+`needs_exiled_card`) now does, on Currency Converter, Cold Storage,
+Endless Sands, Northampton Farm, Sisters of Stone Death and Synod
+Sanctum. `Config.RefuseEmptyCopyRows` reads it, so there is no new switch.
+A row over cards its controller may not look at doesn't declare it,
+because the view hides their link.
+
+The position itself is on no branch, so the window is
+`TestAConverterWithNothingExiledIsNotTapped`, which fails with the switch
+off. `judged-0464eb34-1318-s0`, where the tap was right, still passes: its
+frozen view predates the field.

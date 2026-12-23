@@ -5270,6 +5270,9 @@ export interface PurposeView {
   // battlefield: N, and the life the row costs (#7224).
   fetches_lands?: number;
   fetch_life?: number;
+  // An activated row that only moves cards exiled with its source, and
+  // does nothing while none is (#7459).
+  needs_exiled_card?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;

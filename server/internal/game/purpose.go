@@ -151,6 +151,24 @@ type Purpose struct {
 	// non-combat damage (Selfless Squire, a Circle of Protection) does
 	// not declare it. Only beside AnswerPrevent.
 	PreventsCombatDamageOnly bool
+	// ManaOnly is set on a spell whose whole effect is mana for its
+	// controller this turn (#7417): Dark Ritual, Battle Hymn, High Tide's
+	// extra {U}, Rain of Filth's grant to lands. Unspent mana empties as
+	// the step ends (CR 106.4), so with nothing on the stack outside its
+	// controller's main phases internal/legal reads the cast as no play
+	// (answer_window.go). Only on the card, beside exactly AnswerValue. A
+	// spell that does anything else (Manamorphose draws, Spoils of Evil
+	// gains life) does not declare it.
+	ManaOnly bool
+	// NeedsExiledCard is set on an activated row that only moves cards
+	// exiled with its source (Card.ExiledWith, CR 607.2a) and so does
+	// nothing while none is (#7459): Currency Converter's "{T}: Put a card
+	// exiled with this artifact into its owner's graveyard", Synod
+	// Sanctum's return. Only for a row that reads the stamp: the bot reads
+	// the same link off the view (`exiled_with`), which a card exiled face
+	// down hides from a seat that may not look at it, so a row over those
+	// does not declare it.
+	NeedsExiledCard bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -2002,6 +2020,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
 			(p.PreventsCombatDamageOnly || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsCombatDamageOnly || !o.Answers.Has(AnswerPrevent)),
+		ManaOnly:                    p.ManaOnly && o.ManaOnly,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,

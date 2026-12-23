@@ -45,6 +45,9 @@ import (
 //     activated row, or a Pump that gives nothing (ADR 0130's
 //     amendment of 2026-10-07);
 //   - PreventsCombatDamageOnly without AnswerPrevent (#7251);
+//   - NeedsExiledCard off an activated row (#7459);
+//   - ManaOnly anywhere but the card, or without exactly AnswerValue
+//     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
@@ -370,6 +373,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
+	}
+	if p.NeedsExiledCard && slot != PurposeOnActivated {
+		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
+	}
+	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
+		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)

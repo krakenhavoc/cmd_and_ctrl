@@ -32,7 +32,7 @@ import (
 //     announcement). Since slice 7 of ADR 0009's #4734 amendment (owner
 //     answer Q2 (a)) such a row may declare what it answers, optionally
 //     and with no ratchet, and answer_window.go matches it by its kind
-//     for Move.AnswersNow. But a `value` verdict is never sent (#2877's
+//     for Move.AnswersNow. But a `value` verdict is never sent on a row (#2877's
 //     value_only is a cast's), so its move would still stop smart
 //     autopass through has_targets: a `value` there would say something
 //     no reader acts on;

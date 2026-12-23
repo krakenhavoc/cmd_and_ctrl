@@ -53,7 +53,7 @@ func init() {
 			{
 				Label:   "{2}, {T}, Sacrifice this land: Return a creature card exiled with this land to the battlefield under your control. Return each other card exiled with this land to its owner's hand.",
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, NeedsExiledCard: true},
 				Effect:  northamptonFarmReturn,
 			},
 		},

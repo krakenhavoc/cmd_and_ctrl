@@ -129,6 +129,11 @@ func (e *enumerator) choiceMoves() bool {
 		if c == nil || c.Chooser != e.seat {
 			continue
 		}
+		// #7468: not asked until the players before this one in turn
+		// order have announced their triggers (CR 101.4b).
+		if g.ChoiceWaitsFor(c) != uuid.Nil {
+			continue
+		}
 		owed = true
 		// ADR 0122 §6.2: the prompt a cut is filed against, and what a
 		// Choice (or Source, for a prompt a card raised) filter asks

@@ -131,6 +131,13 @@ func castPreventsCombatOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []i
 	return declared
 }
 
+// castManaOnly reports whether one cast announcement does nothing but add
+// mana (Purpose.ManaOnly, #7417): the card says so, and the alternative
+// cost doesn't make it another spell.
+func castManaOnly(own game.Purpose, offer *game.AlternativeCost) bool {
+	return own.ManaOnly && (offer == nil || !offerChangesTheSpell(offer))
+}
+
 // purposeDraws is whether a declared purpose draws its controller cards.
 func purposeDraws(p game.Purpose) bool {
 	return p.Draws > 0 || p.DrawsIsX || p.DrawsCounted != "" || p.EachPlayerDrawsX

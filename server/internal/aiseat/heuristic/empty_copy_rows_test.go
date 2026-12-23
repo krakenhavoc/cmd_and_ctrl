@@ -82,3 +82,35 @@ func TestACopyRowWhoseCostExilesKeepsItsPrice(t *testing.T) {
 		t.Errorf("chose %q, want the copy its cost pays for", got)
 	}
 }
+
+// #7459, judged-36d18f18-797-s0: Currency Converter tapped with no card
+// exiled with it did nothing. One exiled with it keeps the row's price.
+func TestAConverterWithNothingExiledIsNotTapped(t *testing.T) {
+	const row = "{T}: Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token."
+	converter := artifact(cardID(1), 0, "Currency Converter")
+	converter.ManaAbilities = nil
+	converter.ActivatedAbilities = []protocol.ActivatedAbilityView{{
+		Index: 1, Ref: "own:1", Label: row, TapCost: true,
+		Purpose: &protocol.PurposeView{Answers: &[]string{"makes_blocker"}, NeedsExiledCard: true},
+	}}
+	board := func(exiled ...protocol.CardView) protocol.GameView {
+		return newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+			withBattlefield(converter), withExile(exiled...), withTurn(1, 0, "precombat_main"))
+	}
+	move := activate(t, 0, cardID(1), "Currency Converter: "+row, map[string]any{"ability_index": 1})
+	in := input(0, board(), passMove(0), move)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != passMove(0).Label {
+		t.Errorf("chose %q: nothing is exiled with the Converter", got)
+	}
+	off := heuristic.DefaultConfig()
+	off.RefuseEmptyCopyRows = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != move.Label {
+		t.Errorf("RefuseEmptyCopyRows off chose %q, want the tap", got)
+	}
+	pitched := creature(cardID(20), 0, "Big Wurm", 6, 6)
+	pitched.ExiledWith = cardID(1)
+	in = input(0, board(pitched), passMove(0), move)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != move.Label {
+		t.Errorf("chose %q, want the tap: a card is exiled with it", got)
+	}
+}

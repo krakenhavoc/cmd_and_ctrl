@@ -8,12 +8,13 @@ import (
 	cardsco "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/co"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 func TestCurrencyConverterExilesADiscardedCardWhenYouSayYes(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
-	effectstest.SeedPermanentWithOracle(g, me.ID, "Currency Converter", "Artifact", cardsco.CurrencyConverterOracle)
+	converter := effectstest.SeedPermanentWithOracle(g, me.ID, "Currency Converter", "Artifact", cardsco.CurrencyConverterOracle)
 	effectstest.EmptyHandToLibrary(g, me)
 	pitched := effectstest.HandCardFull(me, "Big Wurm", "Creature — Wurm", "{5}{G}", "", nil)
 
@@ -26,6 +27,12 @@ func TestCurrencyConverterExilesADiscardedCardWhenYouSayYes(t *testing.T) {
 	}
 	if me.Graveyard.Contains(pitched) {
 		t.Error("the discarded card should not stay in the graveyard")
+	}
+	// #7459: the table and the bot see what is exiled with it.
+	for _, c := range protocol.ViewOfGame(g).Exile.Cards {
+		if c.Name == "Big Wurm" && c.ExiledWith != converter.String() {
+			t.Errorf("exiled_with = %q, want the Converter %s", c.ExiledWith, converter)
+		}
 	}
 }
 

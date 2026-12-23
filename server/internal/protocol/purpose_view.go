@@ -51,6 +51,9 @@ type PurposeView struct {
 	// onto the battlefield, N (#7224). FetchLife is the life that costs.
 	FetchesLands int `json:"fetches_lands,omitempty"`
 	FetchLife    int `json:"fetch_life,omitempty"`
+	// NeedsExiledCard: the row only moves cards exiled with its source,
+	// and does nothing while none is (#7459).
+	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -1018,6 +1021,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
+		NeedsExiledCard:             p.NeedsExiledCard,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),

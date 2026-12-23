@@ -364,6 +364,11 @@ type answerWindow struct {
 	// seat, or a combat that involves it. A row's Saves class is not read
 	// against the targets then.
 	surviveWide bool
+	// manaIdle is set when mana the seat adds now is lost before its next
+	// main phase (#7417): nothing is on the stack, it isn't the seat's own
+	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
+	// spell that only adds mana (Purpose.ManaOnly) is no play there.
+	manaIdle bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -397,6 +402,8 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	if active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0 {
 		w.ownEndOverHand = overSizeHand(g, seat)
 	}
+	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
+	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
 	w.readOwnTop(g, seat)
 	return w
 }
@@ -1531,7 +1538,15 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 //
 // combatOnly is whether every prevention the announcement declares is of
 // combat damage alone (castPreventsCombatOnly, #7251).
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly bool, costIDs ...[]uuid.UUID) *bool {
+//
+// manaOnly is whether the announcement does nothing but add mana
+// (castManaOnly, #7417): false where that mana is lost unused (manaIdle),
+// the one verdict a `value` cast gets.
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
+		now := false
+		return &now
+	}
 	if answers != 0 && answers != game.AnswerValue && givesUpCreature(g, costIDs...) {
 		answers |= game.AnswerSacOutlet
 	}

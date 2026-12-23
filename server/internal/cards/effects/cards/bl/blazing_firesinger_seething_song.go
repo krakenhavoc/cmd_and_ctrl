@@ -31,7 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     id + "#1",
 		Name:         "Seething Song",
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, ManaOnly: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.SeethingSongResolve,
 	})

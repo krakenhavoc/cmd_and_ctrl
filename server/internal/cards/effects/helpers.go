@@ -304,12 +304,14 @@ func DiscardedByYou(ev game.Event, source *game.Card) bool {
 // Converter's share this body verbatim (#1218); the linked-exile
 // identity each reads back afterward is b27ExiledWith, keyed on the
 // caller's own (source, label) pair, not on anything this function
-// does.
+// does. The exile also stamps Card.ExiledWith (#7459), so the table and
+// the bot can see what is exiled with it; the readers keep the log's
+// record, which a game saved before the stamp still has.
 func ExileFromGraveyardIfStillThere(g *game.Game, item *game.StackItem, cardID uuid.UUID) error {
 	if !DiscardedCardStillInGraveyard(g, item, cardID) {
 		return nil
 	}
-	return ExileTarget{Target: cardID}.Apply(NewContext(g, item))
+	return ExileTarget{Target: cardID, Linked: true}.Apply(NewContext(g, item))
 }
 
 // discardedCardStillInGraveyard reports whether the card a discard

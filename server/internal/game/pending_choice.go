@@ -4602,6 +4602,9 @@ func (g *Game) ResolvePickTargetsDivided(choiceID, chooserID uuid.UUID, targets 
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
+	if err := g.refuseWaitingChoiceLocked(choice); err != nil {
+		return err
+	}
 	// S30: the same prompt kind serves the CR 707.10 spell-copy
 	// re-target. Handled before the trigger frame because the two
 	// are mutually exclusive and the copy path builds something
@@ -4729,6 +4732,9 @@ func (g *Game) ResolveTriggerPrompt(choiceID, chooserID uuid.UUID, apply bool) e
 	}
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
+	}
+	if err := g.refuseWaitingChoiceLocked(choice); err != nil {
+		return err
 	}
 	g.answerTriggerPromptLocked(idx, choice, apply, false)
 	return nil

@@ -12357,6 +12357,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c == nil {
 			continue
 		}
+		// #7468: a trigger's announcement is not asked until the players
+		// before its controller in turn order have made theirs.
+		if g.ChoiceWaitsFor(c) != uuid.Nil {
+			continue
+		}
 		// ADR 0166: the prompt is shown to whoever answers it now.
 		answerer := g.ControllerOfPlayerLocked(c.Chooser)
 		v := PendingChoiceView{
