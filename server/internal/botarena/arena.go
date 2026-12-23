@@ -3130,6 +3130,14 @@ const VariantEquipAsCreature = "equipascreature"
 // EquipAsCreatureContestant is an arena name only.
 const EquipAsCreatureContestant = string(tiers.Heuristic) + "-" + VariantEquipAsCreature
 
+// VariantRaceKeepsExtras keeps every creature outside a committed race's
+// swing home, as before #3615 judged40's Config.RaceSendsFreeExtras,
+// seated as `heuristic-racekeepsextras`.
+const VariantRaceKeepsExtras = "racekeepsextras"
+
+// RaceKeepsExtrasContestant is an arena name only.
+const RaceKeepsExtrasContestant = string(tiers.Heuristic) + "-" + VariantRaceKeepsExtras
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5171,6 +5179,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneFlat}, nil
 	case EquipAsCreatureContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipAsCreature}, nil
+	case RaceKeepsExtrasContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceKeepsExtras}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6143,7 +6153,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
-	case VariantNinjaHoldOpen:
+	case VariantNinjaHoldOpen, VariantRaceKeepsExtras:
 		return true
 	case VariantCounterBulletFlat:
 		return true
@@ -8643,6 +8653,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantEquipAsCreature:
 		h := heuristic.DefaultConfig()
 		h.IdleEquipWhileCreature = false
+		opt.Heuristic = &h
+	case VariantRaceKeepsExtras:
+		h := heuristic.DefaultConfig()
+		h.RaceSendsFreeExtras = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()
