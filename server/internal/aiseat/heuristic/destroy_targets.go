@@ -30,6 +30,9 @@ import (
 // destroyed this way", so an indestructible pick gives nothing at all.
 func destroyOnlyLabel(cfg Config, label string) bool {
 	l := strings.ToLower(label)
+	if cfg.DestroyLabelSkipsCost {
+		l = destroyEffectText(l)
+	}
 	if !strings.Contains(l, "destroy target") && !strings.Contains(l, "destroy up to one target") &&
 		!(cfg.DestroyAnotherOnly && strings.Contains(l, "destroy another target")) {
 		return false
@@ -40,6 +43,21 @@ func destroyOnlyLabel(cfg Config, label string) bool {
 		}
 	}
 	return true
+}
+
+// destroyEffectText is a row label without its cost: the text after the
+// first ": " (an activated ability is written "[Cost]: [Effect.]").
+// With Config.DestroyLabelSkipsCost (#3615 judged42) the cost's own
+// words do not count as what the row does: Seal of Cleansing's
+// "Sacrifice this enchantment: Destroy target artifact or enchantment."
+// sacrifices the Seal, not the pick, so an indestructible Thassa, God of
+// the Sea is still a pick it does nothing to. A label with no ": " is
+// kept whole.
+func destroyEffectText(l string) string {
+	if i := strings.Index(l, ": "); i >= 0 {
+		return l[i+2:]
+	}
+	return l
 }
 
 // sharedKeyLabel is the ability label inside a pick_target's

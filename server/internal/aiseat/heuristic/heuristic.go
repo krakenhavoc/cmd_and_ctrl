@@ -4689,6 +4689,15 @@ type Config struct {
 	// `heuristic-ninjaholdopen`) only an unblockable attacker holds the
 	// Ninja.
 	HoldNinjasPastBlockers bool
+	// DestroyLabelSkipsCost reads a row's "destroy target" text for
+	// PriceDestroyIndestructible without its cost, the words before the
+	// first ": " (destroy_targets.go, #3615 judged42). Off (the baseline
+	// and the arena's `heuristic-destroyreadscost`) a cost that sacrifices,
+	// taps or exiles counts as something the row does to its pick, so Seal
+	// of Cleansing's "Sacrifice this enchantment: Destroy target artifact
+	// or enchantment." was aimed at an indestructible Thassa, God of the
+	// Sea at +10.84.
+	DestroyLabelSkipsCost bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -5955,6 +5964,8 @@ func DefaultConfig() Config {
 		EquipKeepsFreshHaste: true,
 		// #7352: a Ninja waits for an attacker no blocker can profit from.
 		HoldNinjasPastBlockers: true,
+		// judged42: a destroy row's cost is not what it does to its pick.
+		DestroyLabelSkipsCost: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -6670,6 +6681,7 @@ func BaselineConfig() Config {
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
 	c.HoldNinjasPastBlockers = false
+	c.DestroyLabelSkipsCost = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PriceTapXHits = false
