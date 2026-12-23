@@ -703,6 +703,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("you control with power") && (has("gets +") || has("get +")) && !powerAtMost.MatchString(text) {
 		t.ReadsPowerAtLeast = true
 	}
+	// #7415: Scalestorm Summoner's "create a 3/1 red Dinosaur … if you
+	// control a creature with power 4 or greater" follows its effect, so
+	// it is no intervening "if" (CR 603.4) and is checked as the trigger
+	// resolves (CR 608.2h): a pump or a counter first can make it true.
+	if controlsPowerFloor(item) {
+		t.ReadsPowerAtLeast = true
+	}
 	if has("land card") && (has("onto the battlefield") || has("to the battlefield")) {
 		t.PutsLands = true
 	}
@@ -1155,6 +1162,41 @@ func countersOnNewToken(text string) bool {
 // card, lose 1 life".
 var drawAndLose = regexp.MustCompile(`(?:\byou [^.;]*?\band|— draw [^.;]*?,) lose (\d+|x) life`)
 
+// controlsPowerFloorCheck matches a check that its controller controls
+// a creature with at least some power, "if you control a creature with
+// power 4 or greater" (#7415).
+var controlsPowerFloorCheck = regexp.MustCompile(`\bif you control (?:a|an|another|two or more|three or more) [a-z ]*?with power \d+ or greater\b`)
+
+// controlsPowerFloor reports an effect-side controlsPowerFloorCheck
+// (Scalestorm Summoner). One that opens the effect, right after the
+// trigger condition (Ferocious), is an intervening "if" (CR 603.4):
+// it was already true when the ability triggered, and a pump can't
+// make it so.
+func controlsPowerFloor(item *StackItemView) bool {
+	if item.AbilityText == "" {
+		return controlsPowerFloorCheck.MatchString(strings.ToLower(item.Label))
+	}
+	eff := effectClause(item.AbilityText)
+	if strings.HasPrefix(eff, "if ") {
+		return false
+	}
+	return controlsPowerFloorCheck.MatchString(eff)
+}
+
+// effectClause is a printed trigger's effect, lower-cased, without its
+// quoted abilities, its trigger condition or an ability word before
+// it: "Ferocious — At the beginning of combat on your turn, if you
+// control …" is "if you control …".
+func effectClause(abilityText string) string {
+	s := abilityText
+	if lead, rest, ok := strings.Cut(s, " — "); ok && !strings.ContainsAny(lead, ".,") {
+		if l := strings.ToLower(rest); strings.HasPrefix(l, "when") || strings.HasPrefix(l, "at ") {
+			s = rest
+		}
+	}
+	return strings.ToLower(withoutQuotedAbilities(triggerEffectText(s)))
+}
+
 // powerComparison matches a comparison with a creature's power named by
 // its owner, "if its power is less than this creature's power", "mana
 // value less than or equal to Carmen's power" (#7393).
@@ -1577,6 +1619,13 @@ var triggerOrderRules = []triggerOrderRule{
 			// counters on each creature you control" doubles only the
 			// counters already there: Threefold Thunderhulk's new Gnomes
 			// have none (seed 830509, turn 11).
+			return 0
+		}
+		if a.ReadsPowerAtLeast && b.Pumps && !b.ReadsPower {
+			// #7415: Scalestorm Summoner's Dinosaur waits on "if you
+			// control a creature with power 4 or greater", which
+			// Kolaghan's +1/+0 first can make true. The Dinosaur isn't
+			// attacking, so the +1/+0 gives it nothing this combat.
 			return 0
 		}
 		if b.CountsTapped && !a.MakesTapped {
