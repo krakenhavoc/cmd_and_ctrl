@@ -4721,6 +4721,13 @@ type Config struct {
 	// `heuristic-racekeepsextras`) every creature outside the swing stays
 	// home.
 	RaceSendsFreeExtras bool
+	// ZeroXDamageIsEmpty prices an activated row of the bot's own that
+	// only deals X damage, with X paid by removing counters its source
+	// holds none of, as an empty activation (empty_activations.go,
+	// #3615 judged40: Arcbound Javelineer with no counter left). Off (the
+	// baseline and the arena's `heuristic-zeroxdamage`) it is priced as
+	// its targets, as before.
+	ZeroXDamageIsEmpty bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5904,6 +5911,8 @@ func DefaultConfig() Config {
 		IdleEquipWhileCreature: true,
 		// judged40: a race still sends a free attacker that is no reserve.
 		RaceSendsFreeExtras: true,
+		// judged40: an X-damage row with no counters to pay X deals 0.
+		ZeroXDamageIsEmpty: true,
 	}
 }
 
@@ -6600,6 +6609,7 @@ func BaselineConfig() Config {
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
 	c.RaceSendsFreeExtras = false
+	c.ZeroXDamageIsEmpty = false
 	return c
 }
 
