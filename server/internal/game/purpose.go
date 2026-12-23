@@ -1583,6 +1583,10 @@ type SacrificePayoff struct {
 	// AnthemSubtype is the lowercase creature subtype that anthem
 	// reaches. Set with SubtypeAnthemCounters, and only then.
 	AnthemSubtype string
+	// ReturnsTarget: the row's own target, a permanent card in its
+	// controller's graveyard, returns to the battlefield (Spirit-Sister's
+	// Call, data50).
+	ReturnsTarget bool
 }
 
 // LandfallPayoff is what a landfall row pays its controller for each

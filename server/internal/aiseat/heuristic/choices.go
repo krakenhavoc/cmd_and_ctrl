@@ -199,6 +199,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	case choiceEntryCounterKind:
 		return entryCounterKindValue(ch, cp.OptionIndex)
 	case choiceOptionPick:
+		// data51: a clash's "top or bottom" (clash_value.go).
+		if v, why, ok := p.clashKeepValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: the pick of a pile (piles.go).
 		if v, why, ok := st.pilePickValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
@@ -513,6 +517,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// #3615: what giving it up for good costs
 				// (sacrifice_loss.go).
 				v -= st.sacrificeLoss(p.cfg, c)
+				// #7496: and a land's colours, as a karoo's return
+				// prices them (land_give_up.go).
+				v -= p.landGiveUpColors(st, c)
 			}
 		}
 		// #7401: what an engine makes goes with it (sacrifice_engine.go).
@@ -679,6 +686,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		return v, "order the library"
 
+	case choiceLookAtTop:
+		// #3615 data52: the best next draw on top (look_at_top.go).
+		if v, ok := p.lookAtTopValue(st, cp.TopOrder, lookup); ok {
+			return v, "order the top: the best draw first"
+		}
+
 	case choiceChooseCards:
 		// The chained-choice card-set pick, and the one kind whose
 		// candidates say what naming them costs.
@@ -731,7 +744,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			var v float64
 			for _, id := range cp.CardIDs {
 				if c := lookup(id); c != nil {
-					v -= st.sacrificeLoss(p.cfg, c)
+					v -= st.sacrificeLoss(p.cfg, c) + p.landGiveUpColors(st, c)
 				}
 			}
 			// #7498: and what it gives the creatures that stay
@@ -1353,6 +1366,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.chosenCopyValue(st, ch, cp.CardIDs); ok {
 			return v, "copy the best"
 		}
+		// data51: Duneblast's "choose up to one creature; destroy the
+		// rest" keeps the bot's best (destroy_rest.go).
+		if v, ok := p.destroyRestKeepValue(st, ch, cp.CardIDs); ok {
+			return v, "keep our best; destroy the rest"
+		}
 		// #7401: "choose a creature to keep; sacrifice the rest" names
 		// what stays (sacrifice_engine.go).
 		if v, ok := p.keepPickValue(st, ch, cp.CardIDs); ok {
@@ -1371,8 +1389,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		return 0.5, "declared order"
 	case choiceReplacementOrder:
-		// Either canonical order is as good as the other at this
-		// level; take the declared one.
+		// #7460: damage modifiers in the order that leaves the least
+		// damage (replacement_order.go).
+		if v, why, ok := p.replacementOrderValue(ch, cp.Order); ok {
+			return v, why
+		}
+		// Otherwise either canonical order is as good as the other at
+		// this level; take the declared one.
 		return 0.5, "declared order"
 	}
 	return 0, "unrecognised choice"

@@ -18,6 +18,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // counted among the sources, so the last source of a colour the bot
 // needs is worth the most to keep and a fifth Forest the least. It is
 // added to the land's keep value where the bot names a land to give up.
+//
+// #7496 (data52): the sacrifice_choice kind, and an edict's choose_cards
+// pick, read it too. A "sacrifice a land" or "sacrifice a permanent" an
+// effect asks (Custody Battle's upkeep, Fade Away) priced every land
+// alike, so in data52's seed 7560102 A, turn 4, the bot gave up
+// Brushland, its one green source on the battlefield, with two Plains
+// out and Prosperous Innkeeper {G} in hand.
 
 // landGiveUpColors is the colour price of losing land c from the
 // battlefield. Zero with the switch off, for a nonland and with

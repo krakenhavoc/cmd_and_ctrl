@@ -23,7 +23,7 @@ import {
   type GameMeta,
 } from "./lobby-api";
 import { SERVER_ORIGIN, SERVER_WS_ORIGIN } from "./env";
-import { makeS19CasterDeck, makeS19OpponentDeck } from "./s19-deck-fixture";
+import { CARDS, makeS19CasterDeck, makeS19OpponentDeck } from "./s19-deck-fixture";
 import { DOCK_PRIMARY } from "./dock-primary";
 
 // --- Snapshot view types --------------------------------------
@@ -656,6 +656,29 @@ export async function adminMoveByName(
     dst.owner = ownerID;
   }
   return await moveOwnCard(admin, ownerID, card.instance_id, src, dst, name);
+}
+
+// giveUntappedLands puts `n` of ownerID's Forests onto the battlefield,
+// one move each. A player who can't pay a "pay {2}?" is not asked: the
+// server declines it for them (#6804), so a test of the prompt needs a
+// payer who could pay.
+export async function giveUntappedLands(
+  admin: AdminClient,
+  ownerID: string,
+  n: number,
+): Promise<void> {
+  const forests = (v: SnapshotView) =>
+    v.battlefield.cards.filter(
+      (c) => c.name === CARDS.Forest && c.controller === ownerID,
+    ).length;
+  const before = forests(admin.snapshot());
+  for (let i = 1; i <= n; i++) {
+    await adminMoveByName(admin, ownerID, CARDS.Forest, "library", "battlefield");
+    await admin.waitFor(
+      (v) => forests(v) === before + i,
+      `${before + i} Forests on ${ownerID.slice(0, 8)}'s battlefield`,
+    );
+  }
 }
 
 // returnToLibrary moves up to `n` cards named `name` from ownerID's

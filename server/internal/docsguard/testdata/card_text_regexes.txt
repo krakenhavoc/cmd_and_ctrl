@@ -1,0 +1,58 @@
+# Regular expressions compiled per file in the packages that read card text
+# (#7519, TestCardTextRegexesOnlyFall). A count may only fall: declare a new
+# fact on the card (`Purpose`, ADR 0126) instead of adding a pattern.
+# A line ending in "pending" waits for a pull request opened before this test.
+aiseat/heuristic/activation_wait.go 2
+aiseat/heuristic/adapt.go 1
+aiseat/heuristic/attach_host.go 3 pending
+aiseat/heuristic/attach_pick.go 1 pending
+aiseat/heuristic/attack_bounce_off.go 2
+aiseat/heuristic/attack_tax_relief.go 1
+aiseat/heuristic/aura_grant.go 1
+aiseat/heuristic/cast_own_stack.go 2
+aiseat/heuristic/clamp_draws.go 2
+aiseat/heuristic/clamp_equipment.go 3
+aiseat/heuristic/clamp_loss.go 1
+aiseat/heuristic/combat_picks.go 1
+aiseat/heuristic/copy_land.go 1
+aiseat/heuristic/copy_opposing_pick.go 1
+aiseat/heuristic/counted_pick.go 1
+aiseat/heuristic/counter_bullets.go 1
+aiseat/heuristic/counter_offer_bar.go 1
+aiseat/heuristic/counter_picks.go 3
+aiseat/heuristic/damage_kills.go 1
+aiseat/heuristic/delve_saves.go 1
+aiseat/heuristic/draw_pick.go 3
+aiseat/heuristic/edict_bullets.go 1
+aiseat/heuristic/entered_counters.go 1
+aiseat/heuristic/fight_bullets.go 1
+aiseat/heuristic/fight_prompt.go 1
+aiseat/heuristic/free_value.go 1
+aiseat/heuristic/goad_regoad.go 1
+aiseat/heuristic/haste_equip_move.go 2
+aiseat/heuristic/idle_keyword_grant.go 1
+aiseat/heuristic/kill_tax.go 2
+aiseat/heuristic/land_text.go 1
+aiseat/heuristic/low_life_picks.go 1
+aiseat/heuristic/mode_bullet_text.go 5
+aiseat/heuristic/opponent_gifts.go 4
+aiseat/heuristic/own_fight_row.go 4
+aiseat/heuristic/player_bullets.go 1 pending
+aiseat/heuristic/player_picks.go 3
+aiseat/heuristic/plus_minus_x.go 1
+aiseat/heuristic/pump_sign.go 1
+aiseat/heuristic/replacement_order.go 1 pending
+aiseat/heuristic/rummage.go 1
+aiseat/heuristic/sacrifice_dies.go 1
+aiseat/heuristic/shrink_picks.go 1
+aiseat/heuristic/tap_targets.go 1
+aiseat/heuristic/tap_x_hit.go 1
+aiseat/heuristic/target_outcomes.go 2
+aiseat/heuristic/tax.go 1
+aiseat/heuristic/untap_lands.go 1
+aiseat/heuristic/untap_permanents.go 1
+aiseat/heuristic/ward_targets.go 1
+legal/survive_target.go 2
+legal/target_on_permanent.go 9
+legal/target_on_you.go 7
+protocol/trigger_order_suggest.go 53

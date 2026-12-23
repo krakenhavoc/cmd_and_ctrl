@@ -71,10 +71,25 @@ keep the hosted jobs free:
 Keep `CI_RUNNER` to a standard label. Larger-runner labels are billed
 even on public repositories.
 
-Promotion is a `develop` → `main` PR, merged with a **merge commit** —
+Promotion is a PR into `main` from a `promote/<date>` branch, or from
+`develop` itself, merged with a **merge commit** —
 the only method `main` allows. A squash would give `main` a commit
 `develop` does not have, and the two drift further apart with every
 promotion.
+
+**Cut a `promote/<date>` branch from a green develop commit** (#7517).
+With `develop` as the head, every merge into it restarts the promotion's
+checks; a cut branch stays where it is:
+
+```bash
+git fetch origin && git push origin <develop commit>:refs/heads/promote/$(date +%F)
+```
+
+Pick a commit whose `cmdctrl-ci` is green, then open the PR from that
+branch into `main`. `promotion-guard` refuses it if the branch holds a
+commit `develop` does not have, so never commit to one: a fix goes to
+`develop`, and a new branch is cut (add `-2` for a second one that day).
+GitHub deletes the branch after the merge.
 
 Hotfixes may PR straight into `main` from a `hotfix/*` branch. Then
 open a `main` → `develop` PR so `develop` never falls behind.
@@ -84,7 +99,7 @@ open a `main` → `develop` PR so `develop` never falls behind.
 | PR | Method | Enforced |
 |---|---|---|
 | `feat/*`, `fix/*`, … → `develop` | squash | convention |
-| `develop` → `main` (promotion) | merge commit | ruleset |
+| `promote/*` or `develop` → `main` (promotion) | merge commit | ruleset |
 | `hotfix/*` → `main` | merge commit | ruleset |
 | `main` → `develop` (hotfix back-merge) | merge commit | convention |
 
@@ -105,7 +120,8 @@ is not squash-only for exactly this reason: that would force the
 back-merge to squash.
 
 The rulesets enforce this. `main` requires `promotion-guard`, which
-fails any PR whose head is not `develop` or `hotfix/*`. If it fires on
+fails any PR whose head is not `develop`, `hotfix/*`, or a `promote/*`
+branch holding only commits of `develop`. If it fires on
 yours, retarget it: `gh pr edit <n> --base develop`. Dependabot's PRs
 are moved for you; see [Dependabot PRs](#dependabot-prs). Neither
 branch accepts direct pushes.
