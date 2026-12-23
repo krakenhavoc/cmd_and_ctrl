@@ -15729,3 +15729,29 @@ and off; `TestAnUndeclaredRowKeepsItsPlayerPickPrice` is its guard.
 The games cannot tell the fix from noise: the Med Kit is in one deck and
 is used once a game at most. It is kept because it removes a clearly
 wrong decision with no regression in the suite or the games.
+
+### Aurora Shifter's copy pick names the copy (#7422)
+
+Aurora Shifter's reflexive "becomes a copy of another target creature you
+control" asked its pick with the reason "another target creature you
+control", and nothing else in the view named the copy, so
+`PriceBecomeCopyPicks` (`copy_pick.go`) never read it and
+`own_pick_gain.go` ranked the biggest body first: the bot copied Satya,
+Aetherflux Genius, its legendary commander (`judged-0dce49f8-1253-s3`).
+The reason is now "another target creature you control for this creature
+to become a copy of" ([bot.md](bot.md#a-becomes-a-copy-of-pick-by-the-body-it-copies)),
+read under the existing switches, so there is no new Config field. The
+frozen window predates the wording and stays a known miss;
+`TestAuroraShifterDoesNotCopyItsLegendaryCommanderPosition` plays a copy
+of it with the new reason, which takes a creature that is not legendary,
+while the frozen view still copies Satya. Aurora Shifter is the only
+reflexive "becomes a copy of" trigger in the catalog.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| `boteval strength` against the pin on two tables with m3c-creative-energy (the only precon or curated deck with Aurora Shifter): m3c-creative-energy, lcc-explorers-of-the-deep, mkc-revenant-recon, otc-quick-draw; and m3c-creative-energy, blc-family-matters, dsc-death-toll, mkc-blame-game | 7422000–7422007 | 32 | 19 / 13, 59.4% (42.3–74.5), Elo +66; pairs 5 / 2 / 9. judged39-1 on the same deals: the same totals, 31 games identical and one with the same winner a turn later |
+| `boteval strength --tables precon --seeds 4` against the pin | 7394000–7394003 | 48 | 30 / 18, 62.5% (48.4–74.8), Elo +89; identical to judged39-1 game for game |
+
+The suite is 1799 of 2156 on both (pin 672). The change is a card's
+wording, so it cannot be seated against itself; it is kept because it
+removes a clearly wrong decision with no regression.
