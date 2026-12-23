@@ -2777,6 +2777,17 @@ export interface PendingChoiceView {
 // combat ("last_combat"), for one object's ability.
 export type ModeNotChosen = "this_turn" | "ever" | "last_combat";
 
+/**
+ * One "can't be blocked by" rule (#7550): `power_at_most`, `power_at_least`,
+ * `power_greater_than_own` or `power_less_than_own`. A reader ignores a kind
+ * it doesn't know.
+ */
+export interface BlockerBarView {
+  kind: string;
+  /** The bound, with the first two kinds only; 0 is sent. */
+  amount?: number;
+}
+
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
 // a decimal-string ReplacementEffectID; label is the prompt copy
@@ -6328,6 +6339,10 @@ export interface CardView extends CastSurfaceView {
   // of turn", Navigator's Compass's "in addition to its other types".
   // The type line already shows the result. Public; battlefield only.
   land_type_effects?: LandTypeEffect[];
+  // #7550: the "can't be blocked by creatures with power 2 or less" rules
+  // that bind this creature now. Comparisons of power only; for a bot's
+  // attack pricing. Public; battlefield only.
+  cant_be_blocked_by?: BlockerBarView[];
   // S13.5 visual face-down flag (CR 708 — morph / manifest /
   // mutate-bottom, Necropotence's exile). Distinct from known_by_you:
   // a viewer who doesn't know a face-down card gets it redacted to
