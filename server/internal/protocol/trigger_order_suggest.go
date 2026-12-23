@@ -763,6 +763,21 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
 	t.MakesTapped = t.MakesAttackers || t.MakesCreatures && strings.Contains(t.Creates, "tapped")
 	t.CountsOwnCreatures = ownCreatureCount.MatchString(text)
+	// #7429: Docent of Perfection's "then if you control three or more
+	// Wizards" and Stormbeacon Blade's "draw a card if you control three
+	// or more attacking creatures" follow their effects, so they are
+	// counted as the trigger resolves (CR 608.2h): a token of that kind
+	// made first can only help them reach the number.
+	if kind, attacking, ok := creatureThreshold(item); ok && !t.CountsBoard {
+		t.CountsBoard, t.CountsCreatures, t.CountsSubtype, t.CountsAttacking = true, true, kind, attacking
+	}
+	// The Ordeals' "then if it has three or more +1/+1 counters on it,
+	// sacrifice this Aura" and Hadana's Climb's transform read the
+	// counters as they resolve, so another counter first can only help
+	// them (#7429).
+	if counterThreshold(item) {
+		t.ReadsCounters = true
+	}
 	t.SacrificesOwn = sacrificesOwn(withoutReminder(text))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
 		t.DamagesEachCreature, t.SparesSource = true, m[1] != ""
@@ -1161,6 +1176,63 @@ func countersOnNewToken(text string) bool {
 // "you draw a card and lose 1 life" (#7102), and its label, "draw a
 // card, lose 1 life".
 var drawAndLose = regexp.MustCompile(`(?:\byou [^.;]*?\band|— draw [^.;]*?,) lose (\d+|x) life`)
+
+// creatureThresholdCheck matches "if you control three or more
+// Wizards", "… five or more creatures", "… three or more attacking
+// creatures" (#7429).
+var creatureThresholdCheck = regexp.MustCompile(`\bif you control (?:two|three|four|five|six|seven|eight|nine|ten|\d+) or more (attacking )?([a-z]+)\b( with\b)?`)
+
+// creatureThreshold reports an effect-side creatureThresholdCheck of
+// creatures or of one creature type: kind is that type ("" for any
+// creature), attacking a count of attacking creatures. One that opens
+// the effect, right after the trigger condition, is an intervening "if"
+// (CR 603.4), already true when the ability triggered. Lands,
+// artifacts and enchantments are not counted here, nor creatures "with"
+// some quality (Leinore's "three or more creatures with different
+// powers").
+func creatureThreshold(item *StackItemView) (kind string, attacking, ok bool) {
+	eff := strings.ToLower(item.Label)
+	if item.AbilityText != "" {
+		eff = effectClause(item.AbilityText)
+		if strings.HasPrefix(eff, "if ") {
+			return "", false, false
+		}
+	}
+	m := creatureThresholdCheck.FindStringSubmatch(eff)
+	if m == nil || m[3] != "" {
+		return "", false, false
+	}
+	attacking = m[1] != ""
+	if m[2] == "creatures" {
+		return "", attacking, true
+	}
+	if attacking {
+		return "", false, false
+	}
+	for _, one := range []string{strings.TrimSuffix(m[2], "s"), strings.TrimSuffix(m[2], "ves") + "f"} {
+		if one != m[2] && game.IsCreatureType(one) {
+			return one, false, true
+		}
+	}
+	return "", false, false
+}
+
+// counterThresholdCheck matches "if it has three or more +1/+1
+// counters on it" (#7429). Other kinds of counters are left out: Cursed
+// Recording's seventh time counter deals 20 damage to its controller.
+var counterThresholdCheck = regexp.MustCompile(`\bif [a-z][a-z ,'-]*? has (?:two|three|four|five|six|seven|eight|nine|ten|\d+) or more \+1/\+1 counters on it\b`)
+
+// counterThreshold reports an effect-side counterThresholdCheck; an
+// intervening one (CR 603.4) was already true when it triggered.
+func counterThreshold(item *StackItemView) bool {
+	eff := strings.ToLower(item.Label)
+	if item.AbilityText != "" {
+		if eff = effectClause(item.AbilityText); strings.HasPrefix(eff, "if ") {
+			return false
+		}
+	}
+	return counterThresholdCheck.MatchString(eff)
+}
 
 // controlsPowerFloorCheck matches a check that its controller controls
 // a creature with at least some power, "if you control a creature with
