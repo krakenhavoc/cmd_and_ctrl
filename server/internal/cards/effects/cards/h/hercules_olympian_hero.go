@@ -48,7 +48,8 @@ func init() {
 					}.Apply(effects.NewContext(g, item))
 				}),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:       []game.EventKind{game.EventDealDamage},
+				DamagedPayoff: true,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B35SelfWasDealtDamage(ev, source) && !effects.B11TriggeredThisTurn(g, source.InstanceID, damageLabel)
 				},

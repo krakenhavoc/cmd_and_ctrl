@@ -25,7 +25,6 @@
 </script>
 
 <Page
-  eyebrow="Funding"
   title={FUNDING_TITLE}
   lede="CMD & CTRL is free to play, and playing never requires paying. This page says what it costs to keep running and how you can help if you want to."
   width="prose"

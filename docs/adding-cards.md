@@ -3401,6 +3401,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   is X or counted at resolution is not declared.
 - **`DeathPayoff`** goes on the triggered row that pays out when a
   creature its controller controls dies (Blood Artist, Grave Pact).
+- **`TriggeredAbility.DamagedPayoff`** (not a purpose field) marks a
+  "whenever this creature is dealt damage" row that pays its controller
+  (#7099). `Cmdr2B08EnrageTrigger` sets it; wrap a row that costs its
+  controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
+  another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
+  damage or a minimum.
+- **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
+  creature you control deals damage equal to its power to …"), when nothing
+  grows the biter first (#6700).
 - **`LandfallPayoff`** goes on a landfall row: what it pays its
   controller for each land that enters under their control
   ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)).

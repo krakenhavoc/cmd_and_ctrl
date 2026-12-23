@@ -165,7 +165,7 @@
 
 <svelte:window onhashchange={onHashChange} />
 
-<Page eyebrow="Cards" title="What the engine plays, and what’s next" width="wide">
+<Page title="What the engine plays, and what’s next" width="wide">
   {#snippet lede()}
     Every keyword, mechanic and engine gap the rules engine knows about.
     <strong class="t-implemented">Implemented</strong> means it resolves on its own.

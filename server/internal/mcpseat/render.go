@@ -19,11 +19,17 @@ import (
 const (
 	// budgetCompact holds the board in wait_for_decision and
 	// get_state(compact), log and chat lines included.
-	budgetCompact = 6000
+	// It was 6,000 until Options.Detail; the thousand is what the new lines
+	// cost, so they take no room from the board.
+	budgetCompact = 7000
 	// budgetFull holds get_state(full).
 	budgetFull = 24000
 	// budgetCard holds one `card` answer.
 	budgetCard = 2000
+	// budgetCards holds a `card` answer that names several.
+	budgetCards = 10000
+	// budgetDeck holds one `deck` answer.
+	budgetDeck = 8000
 	// compactZoneCards is the zone cap the bot uses too.
 	compactZoneCards = 24
 	// trimmedBattlefield is how many of an opponent's permanent GROUPS
@@ -207,74 +213,41 @@ func graveyardsToCounts(v *protocol.GameView) {
 
 // boardOptions are the renderer's knobs for this reader: the bot's zone
 // cap, the unimplemented note spelled out (§5), and each owed choice's id
-// for legal_moves(choice) (#2794).
+// for legal_moves(choice) (#2794), and the public facts of the table the
+// bot's prompt leaves out (Options.Detail, #3615).
 func boardOptions(maxZone int) boardtext.Options {
-	return boardtext.Options{MaxZoneCards: maxZone, NoteUnimplemented: true, ChoiceIDs: true,
+	return boardtext.Options{MaxZoneCards: maxZone, NoteUnimplemented: true, ChoiceIDs: true, Detail: true,
 		MoreHint: " (call get_state(detail: \"full\"))"}
 }
 
-// sinceLog is the public log since the last decision as the window shows
-// it: runs of one repeated line collapsed to one line each (lines), how
-// many entries each stands for (weights), and how many older entries were
-// cut (dropped), which the window says rather than hiding (#2791).
-type sinceLog struct {
-	lines   []string
-	weights []int
-	dropped int
-}
-
-// collapseLog folds each run of identical consecutive lines into one,
-// marked "(xN)": a mass counter or token effect writes one line per
-// object, and thirty of them pushed everything that resolved before them
-// out of the window (#2791).
-func collapseLog(lines []string) sinceLog {
-	var out sinceLog
-	for i := 0; i < len(lines); {
-		j := i + 1
-		for j < len(lines) && lines[j] == lines[i] {
-			j++
-		}
-		line := lines[i]
-		if n := j - i; n > 1 {
-			line += fmt.Sprintf(" (x%d)", n)
-		}
-		out.lines = append(out.lines, line)
-		out.weights = append(out.weights, j-i)
-		i = j
-	}
-	return out
-}
-
-// keepLast cuts all but the newest n lines, counting what it cut.
-func (l *sinceLog) keepLast(n int) {
-	for len(l.lines) > n {
-		l.dropOldest()
-	}
-}
-
-func (l *sinceLog) dropOldest() {
-	l.dropped += l.weights[0]
-	l.lines, l.weights = l.lines[1:], l.weights[1:]
+// knownBoardOptions is boardOptions with the commanders the seat has seen,
+// for one that is in no zone it can see now.
+func knownBoardOptions(known map[string]protocol.CardView, maxZone int) boardtext.Options {
+	o := boardOptions(maxZone)
+	o.KnownCommanders = known
+	return o
 }
 
 // compactBoard is the board in wait_for_decision and get_state(compact),
 // with the public log and chat lines since the last decision, held to
 // budgetCompact. Over the cap it degrades in §5's order: graveyards to
-// counts, then opponents' battlefields to 12 groups each (boardtext's cut), then log and chat lines from the oldest. A cut log says how
-// many entries it left out.
-func compactBoard(v *protocol.GameView, me string, log sinceLog, chatLines []string) string {
+// counts, then opponents' battlefields to 12 groups each (boardtext's cut), then log and chat lines (the
+// oldest routine ones first), then opponents to fewer groups still. A cut log says how many entries it left out. The stack, the
+// combat and the owed choices lead the board (Options.Detail), so the last
+// resort, a cut from the end, never reaches them.
+func compactBoard(v *protocol.GameView, me string, known map[string]protocol.CardView, log sinceLog, chatLines []string) string {
 	sv := safeView(v)
-	board := boardtext.Render(sv, me, boardOptions(compactZoneCards))
+	board := boardtext.Render(sv, me, knownBoardOptions(known, compactZoneCards))
 	text := joinBoard(board, compactLogBlock(log), chatLines)
 	if len(text) <= budgetCompact {
 		return text
 	}
 	graveyardsToCounts(sv)
-	board = boardtext.Render(sv, me, boardOptions(compactZoneCards))
+	board = boardtext.Render(sv, me, knownBoardOptions(known, compactZoneCards))
 	if text = joinBoard(board, compactLogBlock(log), chatLines); len(text) <= budgetCompact {
 		return text
 	}
-	opts := boardOptions(compactZoneCards)
+	opts := knownBoardOptions(known, compactZoneCards)
 	opts.OpponentMaxZoneCards = trimmedBattlefield
 	board = boardtext.Render(sv, me, opts)
 	for len(log.lines)+len(chatLines) > 0 {
@@ -285,12 +258,19 @@ func compactBoard(v *protocol.GameView, me string, log sinceLog, chatLines []str
 		// compare, log goes first because the board already shows its
 		// result.
 		if len(log.lines) > 0 {
-			log.dropOldest()
+			log.dropOne()
 		} else {
 			chatLines = chatLines[1:]
 		}
 	}
-	return hardCut(joinBoard(board, compactLogBlock(sinceLog{dropped: log.dropped}), nil), budgetCompact)
+	dropped := compactLogBlock(sinceLog{dropped: log.dropped})
+	for _, opts.OpponentMaxZoneCards = range []int{trimmedBattlefield, 8, 5, 3} {
+		board = boardtext.Render(sv, me, opts)
+		if text = joinBoard(board, dropped, nil); len(text) <= budgetCompact {
+			return text
+		}
+	}
+	return hardCut(text, budgetCompact)
 }
 
 // compactLogBlock is the SINCE YOUR LAST DECISION section of the compact
@@ -327,20 +307,6 @@ func fullLogBlock(lines []string, cut int) string {
 		b.WriteString("  " + l + "\n")
 	}
 	return b.String()
-}
-
-// unshownLog is the public log entries newer than seq after, collapsed and
-// cut to the window's size the way a decision answer shows them.
-func unshownLog(v *protocol.GameView, after uint64, nw nameWrapper) sinceLog {
-	var lines []string
-	for _, e := range v.Log {
-		if e.Seq > after {
-			lines = append(lines, logLine(e, nw))
-		}
-	}
-	since := collapseLog(lines)
-	since.keepLast(sinceLogLines)
-	return since
 }
 
 // joinBoard puts the untrusted-text note, the log block (compactLogBlock
@@ -389,10 +355,12 @@ func hardCut(s string, max int) string {
 
 // fullBoard is get_state(full): no zone caps, the last 24 log lines and
 // every revealed card, held to budgetFull.
-func fullBoard(v *protocol.GameView, me string) string {
+func fullBoard(v *protocol.GameView, me string, known map[string]protocol.CardView) string {
 	sv := safeView(v)
 	nw := newViewerNameWrapper(v, me)
-	board := boardtext.Render(sv, me, boardOptions(1<<20))
+	opts := knownBoardOptions(known, 1<<20)
+	opts.Exile = true
+	board := boardtext.Render(sv, me, opts)
 	var logLines []string
 	start := len(v.Log) - fullLogLines
 	if start < 0 {

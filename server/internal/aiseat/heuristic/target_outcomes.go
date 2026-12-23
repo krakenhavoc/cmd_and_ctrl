@@ -139,6 +139,9 @@ func (p *Policy) fightValue(st *state, src *protocol.CardView, targets []targetR
 			v -= dv
 			// #6917 (victim_dies.go): and what its own death makes.
 			v -= p.victimDiesValue(st, []targetRef{t})
+		} else if kill < 0 {
+			// #7099 (damaged_payoff.go): the damage only feeds it.
+			v += kill
 		}
 		if damageKills(c, src, max(c.Power, 0)) {
 			v -= st.w.CreatureValue(src)

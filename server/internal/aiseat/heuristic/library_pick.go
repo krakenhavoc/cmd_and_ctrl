@@ -70,7 +70,7 @@ func (st *state) libraryPickValue(cfg Config, c *protocol.CardView) float64 {
 		return min(st.nonlandKeepValue(cfg, c), st.w.ManaSource*0.3*float64(repeatableMana(c)))
 	}
 	v := st.nonlandKeepValue(cfg, c)
-	short := st.manaShort(c, sources, "")
+	short := st.manaShort(cfg, c, sources, "")
 	if cfg.DiscardByDistance && short > 1 {
 		// A card taken is kept until it can be cast, so distance costs it
 		// one step of DistanceDiscount, as cardValue has it, not one a mana.

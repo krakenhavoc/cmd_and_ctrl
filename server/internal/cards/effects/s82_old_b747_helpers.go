@@ -102,5 +102,7 @@ func ThisIsDealtDamageReflected(key string, combatOnly bool) game.TriggeredAbili
 		Key:        key,
 		AtBatchEnd: ThatMuchDamage(),
 		Effect:     DamagedCreatureReflectsChosenAmount,
+		// Any damage pays, not only combat damage (#7099).
+		DamagedPayoff: !combatOnly,
 	}
 }

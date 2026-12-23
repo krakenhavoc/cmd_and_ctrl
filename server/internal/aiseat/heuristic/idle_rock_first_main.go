@@ -38,7 +38,11 @@ func (p *Policy) idleRockFirstMain(st *state) bool {
 func (p *Policy) rockLeavesInstants(st *state, moves []legal.Move, m legal.Move) bool {
 	keep := st.heldInstantMana()
 	row := 0
-	for _, mv := range moves {
+	for i, mv := range moves {
+		if i < len(st.generalVals) && p.feedsTheTable(st, mv, st.generalVals[i]) {
+			// #7276 (hand_rock_next.go): no use in combat.
+			continue
+		}
 		if mv.Kind == legal.KindActivate && p.instantSpeed(st, mv) && p.costsOnlyManaAndTaps(st, mv) {
 			row = max(row, st.moveManaCost(mv))
 		}

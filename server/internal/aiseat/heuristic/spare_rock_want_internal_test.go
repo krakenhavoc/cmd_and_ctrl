@@ -31,6 +31,9 @@ func TestASpareRockCountsTheDearestCard(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.SpareRockFullWant = false
+	// #7276: Thought Vessel in hand holds the draw on its own switch
+	// (hand_rock_next_internal_test.go).
+	off.HandRockNextTurn = false
 	if got := chose(off); got != sphere {
 		t.Errorf("switch off: chose %q, want the old Sphere draw", got)
 	}

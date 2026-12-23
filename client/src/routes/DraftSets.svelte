@@ -65,7 +65,6 @@
 {/snippet}
 
 <Page
-  eyebrow="Draft"
   title={DRAFT_SETS_TITLE}
   lede="A set can be drafted once every card its packs can contain is fully built, so a draft never hands you a card that doesn’t work. This page shows which sets are ready, and which cards the others are waiting on."
   width="prose"

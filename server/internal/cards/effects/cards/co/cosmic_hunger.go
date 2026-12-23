@@ -26,7 +26,7 @@ func init() {
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.Distinct(effects.S82MomB12CreaturePlaneswalkerOrBattle("another target creature, planeswalker, or battle")),
 		),
-		Purpose: game.Purpose{Answers: game.AnswerRemove},
+		Purpose: effects.BitePurpose(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			biter, ok := ctx.ClauseTarget(0)
 			if !ok || biter.Kind != game.TargetCard {

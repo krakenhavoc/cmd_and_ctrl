@@ -23,9 +23,10 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{G}")},
 		Triggered: []game.TriggeredAbility{effects.Optional(game.TriggeredAbility{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Key:        label,
-			AtBatchEnd: effects.ThatMuchDamage(),
+			Watches:       []game.EventKind{game.EventDealDamage},
+			Key:           label,
+			AtBatchEnd:    effects.ThatMuchDamage(),
+			DamagedPayoff: true,
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B35SelfWasDealtDamage(ev, source)
 			},

@@ -1466,6 +1466,11 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if !p.freeBlockSkipsTrick(st, atk, have, adding, gang) {
 				v -= p.trickRisk(st, atk, gang, adding, desperate)
 			}
+			// #7235 (block_salvage.go): a lost blocker's worth the bot can
+			// keep, and the hit triggers the block stops.
+			sv, why := p.blockSalvage(st, atk, have, gang, adding, kept, desperate)
+			v += sv
+			reason += why
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
 			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {

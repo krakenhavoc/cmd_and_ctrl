@@ -29,7 +29,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Mentor("Truefire Captain — mentor"),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:       []game.EventKind{game.EventDealDamage},
+				DamagedPayoff: true,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B35SelfWasDealtDamage(ev, source)
 				},
