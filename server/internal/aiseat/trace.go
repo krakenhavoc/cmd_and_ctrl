@@ -133,6 +133,11 @@ type Trace struct {
 	// thinking run it is tens of kilobytes a window (#2196). Zero with
 	// thinking off.
 	ReasoningChars int `json:"reasoning_chars,omitempty"`
+	// StopReason is why the provider says the reply ended, in its own
+	// word ("stop", "length", "end_turn", "max_tokens", …). It tells a
+	// reply cut off at the budget from one that was simply malformed.
+	// Empty when no reply came or the server gave none.
+	StopReason string `json:"stop_reason,omitempty"`
 	// Plan is the turn plan Layer B chose in this window (ADR 0136 §7):
 	// the casts it means to make with this turn's mana, in the order it
 	// will make them, first move first. Empty when no plan of two or

@@ -327,6 +327,11 @@ func (c Config) WithMaxTokens(n int) Config {
 // default applies.
 const EnvBotTemperature = "CMDCTRL_BOT_TEMPERATURE"
 
+// maxStopReason bounds the stop reason a record keeps, in bytes. The
+// real ones are one word; the text is the server's, so it is not
+// trusted to be.
+const maxStopReason = 40
+
 // maxTemperature is the top of the OpenAI-compatible range.
 const maxTemperature = 2
 
@@ -698,6 +703,8 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	rec.ReasoningChars = len(resp.Reasoning)
 	tr.ModelLatency, tr.Usage, tr.Reply = rec.ModelLatency, traceUsage(resp.Usage), resp.Text
 	tr.ReasoningChars = rec.ReasoningChars
+	rec.StopReason = Truncate(OneLine(resp.StopReason), maxStopReason)
+	tr.StopReason = rec.StopReason
 	if cerr != nil {
 		rec.Fallback = FallbackError
 		// A deadline miss is a different operational problem from an

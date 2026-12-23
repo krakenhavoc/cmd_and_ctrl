@@ -110,6 +110,11 @@ type DecisionRecord struct {
 	// reply carried apart from its answer (Response.Reasoning). Zero
 	// with thinking off, which is the default (#2196).
 	ReasoningChars int
+	// StopReason is why the provider says the reply ended, in its own
+	// word: "stop" or "end_turn" for a whole reply, "length" or
+	// "max_tokens" for one that reached the budget. Empty when no reply
+	// came or the server gave none. Telemetry: no decision reads it.
+	StopReason string
 	// Pick is how the model's reply mapped onto the move list — one
 	// of the Pick* constants — when Layer C's answer was used; empty
 	// otherwise.

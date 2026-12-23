@@ -9714,7 +9714,9 @@ decision window per bot seat. A line records the turn and step, which
 seat, which layer of the funnel answered, the Layer A rule or the
 heuristic's whole ranking, the exact prompt the model was shown and
 its raw reply, the index and label parsed out of it and the move they
-resolved to (`parsed_index`, `parsed_move`, `model_index`, `pick`), the runner's own fallback
+resolved to (`parsed_index`, `parsed_move`, `model_index`, `pick`), why the server
+says the reply ended (`stop_reason`; `length` is a reply cut off at the
+budget), the runner's own fallback
 cause when it overruled the policy, whether the engine accepted the
 move, and how long the decision took. A window in which the heuristic
 chose a turn plan of two or more casts ([ADR 0136](decisions/0136-planning-the-turns-mana.md)
