@@ -438,8 +438,16 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// nothing (stun_picks.go).
 		if st.pickStunsOnly(p.cfg, ch) {
 			targets = st.dropStunned(targets)
+			// data55: a stun on the bot's own creature is a loss.
+			var ownLoss float64
+			if p.cfg.StunSparesOwn {
+				targets, ownLoss = st.splitOwnStuns(targets)
+			}
 			if st.ownStunLock() {
-				return st.lockedStunValue(p.cfg, targets), "pick target: lock it under the stun lock"
+				return st.lockedStunValue(p.cfg, targets) - ownLoss, "pick target: lock it under the stun lock"
+			}
+			if ownLoss > 0 {
+				return st.targetsValue(p.cfg, targets) - ownLoss, "pick target: a stun on our own"
 			}
 		}
 		// #6968: a tap is worth what it stops (tap_targets.go).

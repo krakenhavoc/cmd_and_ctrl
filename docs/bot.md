@@ -4926,6 +4926,14 @@ row), a stun keeps its pick tapped for good, so an opposing creature is
 priced at its removal price with no commander discount: a locked
 commander stays on the battlefield instead of going home.
 `heuristic-restun` turns it off; `BaselineConfig` leaves it off.
+With `Config.StunSparesOwn` (#7592), a stun on the bot's own creature
+is a loss of half its value: it is tapped and misses its next untap, and
+the lock never keeps it there. "Up to one target" offers the bot no empty
+answer, so with every opposing creature already stunned the pick is one
+of those, where the stun does nothing; before, the own creature took
+the plain target price, +0.40, and data55's 7700200 stunned its own
+commander. `heuristic-without:StunSparesOwn` turns it off;
+`BaselineConfig` leaves it off.
 
 With `Config.FaceDownWard` (`ward_targets.go`, #7099), the unpaid-ward
 test of `Config.PriceUnpaidWard` (#6896) reads the ward {2} a face-down
