@@ -1220,6 +1220,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
+	// #7639 (Config.BlockReadsDeathDrains): an opponent's death drain
+	// already on the battlefield (block_death_drains.go).
+	life -= p.drainedToChump(st, life, through)
 	desperate := life-through <= st.lifeBar(p.cfg.BlockChumpLife) && !fogCovers
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.

@@ -637,6 +637,16 @@ type Config struct {
 	// the attacker it kills (block_own_sweep.go, #7140). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-blocksweepblind`.
 	BlockBeforeOwnSweep bool
+	// BlockSweepPaysDeaths discounts what a blocker's death pays the bot by
+	// the same share when that sweeper kills it anyway
+	// (block_sweep_deaths.go, #7639). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockSweepPaysDeaths bool
+	// BlockReadsDeathDrains calls a combat desperate when one death on the
+	// board of the opponent with the biggest death drain would take what it
+	// leaves to BlockChumpLife (block_death_drains.go, #7639). On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockReadsDeathDrains bool
 	// BlockDeadEitherWay lets a creature card chump, not only a token, when
 	// the attacking player's next swing kills the bot whether it chumps now or
 	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
@@ -6061,6 +6071,10 @@ func DefaultConfig() Config {
 		BlockReadsClampDeaths: true,
 		// #7140: bodies my sweeper takes next turn are nearly spent already.
 		BlockBeforeOwnSweep: true,
+		// #7639: that sweeper pays my death payoffs too.
+		BlockSweepPaysDeaths: true,
+		// #7639: an opponent's death drains are life I don't have to spend.
+		BlockReadsDeathDrains: true,
 		// #6791: a creature card chumps when the next swing kills either way.
 		BlockDeadEitherWay: true,
 		// #6764: a declined put that draws is worth the card.
@@ -7175,6 +7189,8 @@ func BaselineConfig() Config {
 	c.BlockPricesDeathTokens = false
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
+	c.BlockSweepPaysDeaths = false
+	c.BlockReadsDeathDrains = false
 	c.BlockDeadEitherWay = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false

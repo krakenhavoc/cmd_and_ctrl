@@ -83,7 +83,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		}
 		// #6796 (Config.BlockDeathCredits): what my death payoffs pay
 		// for it.
-		v += max(l-p.ownDeathCredit(st, blk), 0)
+		v += max(l-p.sweptDeathCredit(st, blk, p.ownDeathCredit(st, blk)), 0)
 	}
 	return v
 }

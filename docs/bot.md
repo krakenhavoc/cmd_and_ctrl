@@ -10296,11 +10296,31 @@ Three facts the block price left out, each its own switch, all on:
   a creature the sweep takes counts for a quarter of itself, as the
   blocker lost and as the attacker killed. With Supreme Verdict in hand
   the bot's Rabbit now stops a 4/4 and not a 1/1. Not at a desperate
-  total, or when the next attack is lethal.
+  total, or when the next attack is lethal. A sweep that kills also pays
+  the bot's death payoffs then, so what a swept blocker's death earns is
+  cut to the same quarter (`Config.BlockSweepPaysDeaths`, #7639,
+  `block_sweep_deaths.go`). At full price, Blood Artist's drain made losing
+  a Vampire token free, and it tied with Pawn of Ulamog, which kills the
+  same 1/1 and lives. An exiling or bouncing sweep pays nothing, and the
+  credit stays whole.
 
-`BaselineConfig()` turns all three off. `heuristic-deathtokensfree`,
+`BaselineConfig()` turns them all off. `heuristic-deathtokensfree`,
 `heuristic-clampdeathblind` and `heuristic-blocksweepblind` seat today's
 heuristic without each.
+
+### A block counts the drain already on the board (#7639, S75)
+
+`Config.BlockReadsDeathDrains` (on, `block_death_drains.go`). A combat was
+desperate only by its own damage. At 13 facing 3 the bot spent its
+second blocker on a gang kill and went to 10, and Bastion of Remembrance and Zulaport Cutthroat,
+doubled by Teysa Karlov, drained the 10 on the next turn. With the switch
+on, when the combat leaves more than `BlockChumpLife` but one creature
+death on the board of the opponent with the biggest declared death drain
+would not, that drain comes off the bot's life before blocks are priced, so
+the combat is desperate. One death is counted, whatever the board holds. A
+block that keeps a planeswalker keeps its own price.
+
+`BaselineConfig()` turns it off.
 
 ### Picks that read what the pick does (#7294, #7295, S75)
 
