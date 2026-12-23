@@ -144,5 +144,9 @@ func (p *Policy) fightValueAgainst(st *state, fighter *protocol.CardView, t *tar
 	if damageKills(victim, fighter, max(victim.Power, 0)) {
 		v -= st.w.CreatureValue(fighter)
 	}
+	if p.cfg.PriceFightChains {
+		// #6763 (fight_chain.go): the enrage and death triggers.
+		v += p.fightChain(st, fighter, victim, map[string]bool{t.ID: true}, fightChainDepth)
+	}
 	return v, true
 }

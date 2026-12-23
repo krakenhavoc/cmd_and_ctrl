@@ -4887,6 +4887,12 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-foodlifeblind`) a Food
 	// feeds nothing and eating it is the flat ActivateBase.
 	FoodFeedsLifePayoffs bool
+	// PriceFightChains adds to a fight with an opposing creature what its
+	// damage and deaths set off: each creature's enrage and dies rows, and
+	// the next fights of an "Enrage: it fights" (fight_chain.go, #6763).
+	// Off (the baseline and the arena's `heuristic-fightchainflat`) a
+	// fight is worth only who dies in it.
+	PriceFightChains bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6116,6 +6122,8 @@ func DefaultConfig() Config {
 		CounterReadsYield: true,
 		// #7080: a Food is a life-gain event for what pays one off.
 		FoodFeedsLifePayoffs: true,
+		// #6763: a fight counts the enrage and death triggers it sets off.
+		PriceFightChains: true,
 	}
 }
 
@@ -6833,6 +6841,7 @@ func BaselineConfig() Config {
 	c.PriceFightBullets = false
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
+	c.PriceFightChains = false
 	return c
 }
 

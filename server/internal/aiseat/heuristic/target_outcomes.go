@@ -121,30 +121,47 @@ func (p *Policy) fightValue(st *state, src *protocol.CardView, targets []targetR
 		if t.Kind == "player" || c == nil || !isCreature(c) {
 			return 0, false
 		}
-		kill, _ := p.damageCardValue(st, t.ID, max(src.Power, 0), src)
-		if c.Controller == st.me {
-			// A fight with its own creature: whatever it costs.
-			v += kill
-		} else if damageKills(src, c, max(src.Power, 0)) {
-			v += kill
-			if p.cfg.KillPricesManaCreatures && kill > 0 {
-				// #6763 (kill_mana_creature.go): its mana goes with it.
-				v += st.w.killedManaValue(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
-			}
-			// #6917 (kill_drains.go): less what its death drains.
-			dv, refuse := p.killDrainCost(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
-			if refuse {
-				return suicideValue, true
-			}
-			v -= dv
-			// #6917 (victim_dies.go): and what its own death makes.
-			v -= p.victimDiesValue(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
+		x := p.fightExchange(st, src, t, c)
+		if x == suicideValue {
+			return suicideValue, true
 		}
-		if damageKills(c, src, max(c.Power, 0)) {
-			v -= st.w.CreatureValue(src)
+		v += x
+		if p.cfg.PriceFightChains && c.Controller != st.me {
+			// #6763 (fight_chain.go): the enrage and death triggers.
+			v += p.fightChain(st, src, c, map[string]bool{t.ID: true}, fightChainDepth)
 		}
 	}
 	return v, true
+}
+
+// fightExchange is one fight's deaths, src against pick t, creature c:
+// fightValue without what the fight sets off. suicideValue when the
+// victim's death would drain the bot to death.
+func (p *Policy) fightExchange(st *state, src *protocol.CardView, t targetRef, c *protocol.CardView) float64 {
+	var v float64
+	kill, _ := p.damageCardValue(st, t.ID, max(src.Power, 0), src)
+	if c.Controller == st.me {
+		// A fight with its own creature: whatever it costs.
+		v += kill
+	} else if damageKills(src, c, max(src.Power, 0)) {
+		v += kill
+		if p.cfg.KillPricesManaCreatures && kill > 0 {
+			// #6763 (kill_mana_creature.go): its mana goes with it.
+			v += st.w.killedManaValue(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
+		}
+		// #6917 (kill_drains.go): less what its death drains.
+		dv, refuse := p.killDrainCost(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
+		if refuse {
+			return suicideValue
+		}
+		v -= dv
+		// #6917 (victim_dies.go): and what its own death makes.
+		v -= p.victimDiesValue(st, []targetRef{t}, func(targetRef, *protocol.CardView) bool { return true })
+	}
+	if damageKills(c, src, max(c.Power, 0)) {
+		v -= st.w.CreatureValue(src)
+	}
+	return v
 }
 
 // elephantToken is the 3/3 Terastodon gives a destroyed permanent's
