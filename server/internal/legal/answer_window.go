@@ -67,7 +67,11 @@ import (
 //     (CR 608.2b). Not an opponent's upkeep, and not an opponent's
 //     ability that targets nothing in a graveyard;
 //   - a counter (targets_stack, read from the announcement, not a kind):
-//     an opponent's item on the stack;
+//     an opponent's item on the stack. A redirect (every stack target in
+//     a slot declared Redirects, no `remove`: Spellskite, Bolt Bend) is
+//     no counter: only an opponent's item that targets you, a permanent
+//     you control, or a spell or ability you control (redirectVerdict,
+//     #7416);
 //   - combat_grant, animate, makes_blocker: a combat that involves you,
 //     in the steps where they can still change it (Q1). A CAST that
 //     declares makes_blocker (a flash creature, an instant-speed token
@@ -308,6 +312,14 @@ type answerWindow struct {
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
 	active bool
+	// onStack holds the ID of every item on the stack, the seat's own
+	// included: the picks a redirect move can make (redirectVerdict).
+	onStack map[uuid.UUID]bool
+	// redirectWorth holds every opponent's item on the stack that
+	// targets the seat, a permanent the seat controls, or a spell or
+	// ability the seat controls (#7416): the only items whose targets a
+	// redirect (Spellskite, Bolt Bend) moves off something of the seat's.
+	redirectWorth map[uuid.UUID]bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -516,6 +528,58 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 	return v
 }
 
+// markRedirectWorth records an opponent's item that targets the seat or
+// something of the seat's (redirectWorth).
+func (w *answerWindow) markRedirectWorth(id uuid.UUID) {
+	if w.redirectWorth == nil {
+		w.redirectWorth = map[uuid.UUID]bool{}
+	}
+	w.redirectWorth[id] = true
+}
+
+// redirectVerdict is #7416's match (ADR 0009's amendment of 2026-12-23),
+// laid over a move's whole verdict: a move that declares no `remove` and
+// whose every target is an item on the stack in a slot it declares
+// Redirects (Spellskite's "change a target of target spell or ability to
+// this creature", Bolt Bend) is no counter. Moving a target of an item
+// that has none changes nothing (CR 115.7), and moving one off another
+// opponent's permanent, or off nothing of the seat's, protects nobody the
+// seat cares about. Its verdict is whether the item it picks is an
+// opponent's that targets the seat, a permanent the seat controls, or a
+// spell or ability the seat controls (redirectWorth); the seat's own
+// items, its own redirect already on the stack included, never are,
+// except the seat's own top trigger when it has a target, which #7373
+// matches (ownTriggerVerdict). A move that copies, counters, or declares
+// `remove` (Deflecting Swat, Misdirection: the owner's Q1) keeps `v`.
+func (w *answerWindow) redirectVerdict(targets []game.TargetRef, p game.Purpose, v *bool) *bool {
+	if p.Answers.Has(game.AnswerRemove) {
+		return v
+	}
+	picked := false
+	worth := false
+	for _, r := range targets {
+		if r.Kind != game.TargetCard || !w.onStack[r.ID] {
+			return v
+		}
+		if !slotOnlyRedirects(p.Targets, r.Slot) {
+			return v
+		}
+		// #7373: a redirect at the seat's own top trigger that has a
+		// target to move is ownTriggerVerdict's to judge.
+		if r.ID == w.ownTopTrigger && !w.ownTopUntargeted {
+			return v
+		}
+		picked = true
+		if w.redirectWorth[r.ID] {
+			worth = true
+		}
+	}
+	if !picked {
+		return v
+	}
+	return &worth
+}
+
 // slotOnlyRedirects reports whether target slot `slot` is declared to
 // change the targets of its pick and nothing else (TargetPurpose.Redirects
 // with no copy): Deflecting Swat, Bolt Bend.
@@ -545,6 +609,18 @@ type stackEntry struct {
 	item       *game.StackItem
 	card       *game.Card
 	controller uuid.UUID
+}
+
+// id is the entry's stack-item identity: the spell card's instance ID
+// (which a spell's metadata shares), else the ability's own.
+func (s stackEntry) id() uuid.UUID {
+	if s.card != nil {
+		return s.card.InstanceID
+	}
+	if s.item != nil {
+		return s.item.ID
+	}
+	return uuid.Nil
 }
 
 // spell reports whether the entry is a spell (a copy included).
@@ -585,6 +661,11 @@ func stackEntries(g *game.Game) []stackEntry {
 // answer.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	for _, e := range stackEntries(g) {
+		id := e.id()
+		if w.onStack == nil {
+			w.onStack = map[uuid.UUID]bool{}
+		}
+		w.onStack[id] = true
 		if e.controller == seat {
 			continue
 		}
@@ -608,6 +689,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				targeted = true
 				if r.ID == seat {
 					w.matched |= targetOnYouKinds(g, e)
+					w.markRedirectWorth(id)
 				}
 			case game.TargetCard:
 				targeted = true
@@ -618,12 +700,14 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 				if c := battlefieldCardByID(g, r.ID); c != nil {
 					if c.Controller == seat {
 						w.matched |= savingAnswers
+						w.markRedirectWorth(id)
 						if c.IsCreature() {
 							w.powerPump = true
 						}
 					}
 				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
 					w.matched |= game.AnswerProtect
+					w.markRedirectWorth(id)
 				} else if inAGraveyard(g, r.ID) {
 					w.matched |= game.AnswerGraveyard
 				}

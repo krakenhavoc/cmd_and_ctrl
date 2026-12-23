@@ -2946,3 +2946,37 @@ row declares an extra combat).
 **Tests.** `TestAnswersNowExtraCombatGrantMatchesOnlyTheSeatsOwnCombat`
 and `TestAnswersNowNajeelaInAnOpponentsCombat` (internal/legal) fail
 without the change. Server-side only.
+
+### Amendment of 2026-12-23 (#7416): a redirect answers only an item aimed at you or yours
+
+**Problem.** Spellskite's "{U/P}: Change a target of target spell or
+ability to this creature." declared nothing, and a move that targets a
+stack item is read as a counter (`targets_stack`), which matches any
+opponent's item on the stack. So the row stopped the viewer under every
+item: an opponent's untargeted draw trigger, another opponent's removal
+at a third player's creature, and, with the seat's own item on top, the
+viewer's own Spellskite activation already on the stack. pass19 counted
+242 idle stops in 72 games. Changing a target of an item with no
+targets changes nothing (CR 115.7, and the card's 2020-08-07 ruling).
+
+**The rule.** Spellskite's row declares its slot a redirect
+(`RedirectsTarget(0)`) and `protect`, as Bolt Bend does. A cast or
+activation that declares no `remove`, and whose every target is an item
+on the stack in a slot it declares a redirect, is no counter: it answers
+now exactly when the item it picks is an opponent's that targets the
+viewer, a permanent the viewer controls, or a spell or ability the viewer
+controls. The viewer's own items never qualify, with one exception kept
+from #7373: the viewer's own trigger on top of the stack that has a
+target still matches through #6523 (its target can be moved somewhere
+better). An untargeted one does not, as #7373 already has it.
+
+**Given up.** Pulling an opponent's spell off another opponent's
+permanent onto Spellskite: it protects nothing of the viewer's, and a
+player who wants it still has the move, with a manual stop. Copies,
+counters and redirects that declare `remove` (Deflecting Swat,
+Misdirection: the owner's Q1) are unchanged.
+
+**Tests.** `TestAnswersNowSpellskiteRedirect` and
+`TestAnswersNowBoltBendRedirect` (internal/legal) fail
+without the change; `TestAnswersNowRedirectKeepsCountersAndRemove` pins
+what stays. Server-side only.

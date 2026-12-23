@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -52,6 +54,12 @@ import (
 // asks WHICH instance changes -- one option per slot, labelled with the
 // clause it answers -- and the choice is the controller's, as the
 // 2020-08-07 ruling has it. See game.finishPinnedRetargetLocked.
+//
+// The row declares its slot a redirect and `protect` (#7416, ADR 0009's
+// amendment of 2026-12-23), as Bolt Bend does: smart auto-pass stops for
+// it only under an opponent's item that targets you, a permanent you
+// control, or a spell or ability you control, not under every item on
+// the stack as a counter would.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e0aa6ce0-ca31-433b-ac6c-32b8675cdb71",
@@ -60,6 +68,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U/P}: Change a target of target spell or ability to this creature.",
 			Cost:    effects.ManaCost("{U/P}"),
+			Purpose: game.Purpose{Answers: game.AnswerProtect, Targets: game.ForTargets(effects.RedirectsTarget(0))}, // #7416: a redirect, not a counter
 			Targets: effects.TargetSpellOrAbility("target spell or ability"),
 			Effect:  effects.ChangeATargetToThisCreature("Spellskite — choose the target to change to Spellskite", false),
 		}},
