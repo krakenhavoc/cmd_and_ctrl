@@ -2,8 +2,10 @@ package game
 
 import "github.com/google/uuid"
 
-// autotap_stranded_colour.go — tap21 (#7473): the colours a costed
-// source owes, for manaLeftAfter and strandsCosted (autotap_stranded.go).
+// autotap_stranded_colour.go — tap21: the colours a costed source owes
+// (#7473), for manaLeftAfter and strandsCosted, and the costed plans with
+// a first-found filter left out (#7247), for unstrandCostedLocked
+// (autotap_stranded.go).
 
 // colourFundable reports whether the sources a plan leaves untapped
 // (every candidate not in `in`) could make the colours costed source
@@ -81,6 +83,62 @@ func colourFundable(s tapSource, in map[uuid.UUID]bool, ordinary, costed []tapSo
 func meetsPip(makes map[string]bool, r ColorRequirement) bool {
 	for _, o := range r.Options {
 		if makes[o] {
+			return true
+		}
+	}
+	return false
+}
+
+// otherCostedPlansLocked is the costed planner's plans for `cost` with
+// one costed source `cplan` books left out, once per such permanent,
+// when another costed source `cplan` does not tap is left to stand in.
+// A caller's named source is never left out. At most heldSearchCap.
+//
+// Caller must hold g.mu.
+func (g *Game) otherCostedPlansLocked(p *Player, cplan tapPlan, costed []tapSource, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish, filter func(tapSource) bool) []tapPlan {
+	in := make(map[uuid.UUID]bool, len(cplan))
+	for _, e := range cplan {
+		in[e.CardID] = true
+	}
+	booked := map[uuid.UUID]bool{}
+	other := false
+	for _, s := range costed {
+		switch {
+		case !in[s.CardID]:
+			other = other || !s.Doomed
+		case cplan.books(s):
+			booked[s.CardID] = true
+		}
+	}
+	if !other {
+		return nil
+	}
+	var out []tapPlan
+	done := map[uuid.UUID]bool{}
+	for _, e := range cplan {
+		if !booked[e.CardID] || done[e.CardID] || len(done) >= heldSearchCap {
+			continue
+		}
+		if _, named := excluded[e.CardID]; named {
+			continue
+		}
+		done[e.CardID] = true
+		ex := make(map[uuid.UUID]bool, len(excluded)+1)
+		for id, full := range excluded {
+			ex[id] = full
+		}
+		ex[e.CardID] = true
+		if alt, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, ex, wish, filter); ok {
+			out = append(out, alt)
+		}
+	}
+	return out
+}
+
+// books reports whether `plan` books costed source `s`'s ability.
+func (plan tapPlan) books(s tapSource) bool {
+	for _, e := range plan {
+		if e.CardID == s.CardID && e.Ref == s.Ref {
 			return true
 		}
 	}

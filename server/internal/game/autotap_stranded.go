@@ -259,6 +259,19 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 		for _, s := range costed {
 			isCosted[abilityKey{s.CardID, s.Ref}] = true
 		}
+		// tap21 (#7247): the costed plan's filter is the planner's first
+		// find as well. Bishop of Rebirth {3}{W}{W} funded Sunscorched
+		// Divide ({R}{W}) from the Mountain and left Mossfire Valley
+		// ({R}{G}) beside Fellwar Stone and Temple Garden: a {W} short of
+		// a held Dauntless Veteran {1}{W}{W}. With the Divide left out,
+		// the Forest funds Mossfire, and the Mountain is left to fund the
+		// Divide for the Veteran (seed 7520200 r17). Tried only while a
+		// held card is left unpayable.
+		if cnow.payable < len(j.held) {
+			for _, alt := range g.otherCostedPlansLocked(p, cplan, costed, cost, xValue, excluded, wish, filter) {
+				consider(alt)
+			}
+		}
 		tries := 0
 		for _, e := range cplan {
 			if isCosted[abilityKey{e.CardID, e.Ref}] || tries >= heldSearchCap {

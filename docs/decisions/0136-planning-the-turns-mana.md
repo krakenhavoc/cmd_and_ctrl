@@ -790,6 +790,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap21_colour_test.go`. Dropping the colour match fails `TestAutoTapLeavesAnIslandForApprenticeWizardsBluePip`; `TestAutoTapPaysSarkhanWithNoWizardAsBefore` is the guard.
 
+### Amendment 2026-12-23: the costed plan is also tried with its filter left out ([#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247))
+
+**Why.** tap21's colour-fixing audit found Bishop of Rebirth {3}{W}{W} (seed 7520200 r17) paid with a Plains, Temple Garden, Plaza of Harmony, a Mountain and a Forest, leaving Fellwar Stone, Sunscorched Divide ({1}: {R}{W}) and Mossfire Valley ({1}: {R}{G}). Only one {W} could be made from those, so the held Dauntless Veteran {1}{W}{W} couldn't be cast. The costed plan `unstrandCostedLocked` weighs funded the Divide from the Mountain, and its one-out alternatives leave out only plain entries, so the planner's first choice of filter was never questioned. With the Divide left out, the Forest funds Mossfire Valley. The Mountain, the Divide and Fellwar Stone are left, and they pay the Veteran.
+
+**What changes.** While the costed plan leaves a held card unpayable and another costed source is left untapped, `otherCostedPlansLocked` asks the costed planner again with each costed source the plan books left out, once per permanent and never one a caller named. `consider` weighs each of those plans as it weighs the one-out plans.
+
+**Never weaker or stronger.** Ordering only, under `consider`'s bounds: the same cost from a subset of the same candidates, as many held cards payable, no more Keep sources and nothing dearer. A caller's locks and exclusions are kept, and the plan is carried out on a clone first. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap21_filters_test.go`. Dropping the call fails `TestAutoTapLeavesTheMountainForSunscorchedDivideBesideMossfire`; `TestAutoTapPaysBishopWithNothingHeldAsBefore` is the guard.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
