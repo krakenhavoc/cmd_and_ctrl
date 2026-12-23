@@ -987,3 +987,15 @@ Each question lists the recommended option first. The recommendation is the most
     - (b) Narrow `cantrip-with-leftover-mana` itself to Night's Whisper. Its frozen view has no purpose on Night's Whisper (+0.10), so the plan picks Exquisite Blood there, and it passes only with Q5 (b)'s premium.
 
    **Answered: (a), as recommended (owner answer 10).**
+
+---
+
+### Amendment 2026-12-23: the neighbour try leaves the idle dear sources out too ([#7370](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7370))
+
+**Why.** tap19 found David and Carol Marcus, Creators {2}{G} (seed 93101 r6) paid with a Forest enchanted with Gift of Paradise for its own {G}, Canopy Vista and a Plains, where the Forest's two and one land pay and a land stays untapped. `fullerPlanLocked` saw the Forest tapped for less than it makes and left each neighbour out in turn (tapaudit7, #7029). With Canopy Vista out, the coloured pass booked the Forest's {G}, and the greedy recruit cracked one of two untapped Treasures for the mana still owed before #6778's sibling retry tried the Forest's two. That plan spends a Treasure, so `heldThrift` dropped it. Without the Treasures the same board already paid with the Forest's two.
+
+**What changes.** The neighbour try also runs with every dear source the plan leaves untapped left out (a Treasure, a painland, City of Brass), with the Keep sources and without them. The ordinary plan spent none of those, so a plan without them spends nothing it did not; the held cards' judge still decides.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, the caller's locks and a cast's sacrifices stay as named, and the payer carries the plan out on a clone first. Where the lands can't pay alone ({5}{G} on that board), the try finds no plan and the Treasures are cracked as before. Manual tapping is untouched.
+
+**Back-outs.** `autotap_tap20_test.go`: without the extra try `TestAutoTapPaysWithAGiftOfParadiseForestsTwoBesideTreasures` fails; the no-Treasure board and the {5}{G} guard pass both ways.
