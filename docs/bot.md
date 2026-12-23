@@ -4502,6 +4502,18 @@ it, because each iteration is a new source and an answered prompt
 prompt's words. After 25 (the engine's `DefaultLoopThreshold`) it
 declines that prompt until the turn ends. `BaselineConfig` leaves it off.
 
+With `Config.StopTargetLoops` (`target_loop.go`, #7392), the bot also
+ends a loop that runs through a mandatory trigger's target pick. A token
+copy of an opponent's Venser, Fervent Forger (Stolen Identity, Sakashima
+the Impostor) has Venser's enter trigger, and its "create two tokens that
+are copies of target permanent an opponent controls" offers that same
+opposing Venser again. Each pick makes two more triggers, and the cube
+deal 1042215 ran out the 10-minute wall in both seatings. There is no
+"yes" here for `StopOptionalLoops` to count. So the policy counts its own
+picks of each target this turn by the prompt's words and the target's ID.
+After 25 picks, that target is priced below every other target the prompt
+offers. `heuristic-targetloops` turns it off; `BaselineConfig` leaves it off.
+
 With `Config.PriceDestroyIndestructible` (`destroy_targets.go`, #6699), a
 `pick_target` of the bot's own trigger, or an activated row's target,
 whose label only destroys (`destroy target …`, with no exile, return,

@@ -2569,6 +2569,15 @@ type Config struct {
 	// (#7049: Ulalek, Fused Atrocity's copies double the stack with
 	// each payment). On in DefaultConfig; off in BaselineConfig.
 	StopOptionalLoops bool
+	// StopTargetLoops prices a target pick of the bot's own below every
+	// other once the bot has picked that target for the same prompt
+	// optionalLoopCap times this turn, read by the prompt's words
+	// (target_loop.go). A token copy of an opponent's Venser, Fervent
+	// Forger copies that Venser again with each enter trigger, and the
+	// trigger is not a "you may", so StopOptionalLoops never sees it
+	// (data42, cube deal 1042215). Off, the arena's
+	// `heuristic-targetloops`. On in DefaultConfig; off in BaselineConfig.
+	StopTargetLoops bool
 	// DrainOthersOnly reads a death_payoff row declared
 	// death_payoff_others_only ("whenever another creature dies": Syr
 	// Konrad, #6918) as not seeing its own source's death: the drain
@@ -5060,6 +5069,9 @@ func DefaultConfig() Config {
 		PriceBeneficialPicks: true,
 		// A "you may" loop of its own is stopped (optional_loop.go).
 		StopOptionalLoops: true,
+		// A loop of its own through a target pick is stopped
+		// (target_loop.go).
+		StopTargetLoops: true,
 		// #6918: Syr Konrad does not see his own death.
 		DrainOthersOnly: true,
 		// #6724: a fodder drain kill comes before the swing.
@@ -6214,6 +6226,7 @@ func BaselineConfig() Config {
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.StopOptionalLoops = false
+	c.StopTargetLoops = false
 	c.DrainOthersOnly = false
 	c.DrainBeforeSwing = false
 	c.DrainCountsSacrificeGain = false
@@ -6547,6 +6560,10 @@ type Policy struct {
 	// mayYesThisTurn is how often the policy answered yes to each "you
 	// may" trigger prompt this turn, by its words (optional_loop.go).
 	mayYesThisTurn *turnPickCounts
+	// loopPicksThisTurn is how often the policy picked each target of
+	// each pick_target prompt of its own this turn, by the prompt's words
+	// (target_loop.go).
+	loopPicksThisTurn *turnPickCounts
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -6594,6 +6611,7 @@ func (p *Policy) Reset() {
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
+	p.loopPicksThisTurn = nil
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
@@ -7014,6 +7032,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d := p.decideChoice(ctx, st, in.Moves)
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
+		p.noteLoopPick(st, in.Moves, d)
 		return d, nil, nil
 	}
 
