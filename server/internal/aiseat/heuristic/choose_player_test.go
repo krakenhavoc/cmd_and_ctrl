@@ -97,3 +97,38 @@ func TestABenefitGoesToTheWeakestWhereverItIsListed(t *testing.T) {
 		t.Errorf("chose %q, want seat 1, the opponent with no board", got)
 	}
 }
+
+// TestSawhornNemesisNeverNamesItself is #7471 (data50: the pin named
+// itself in 2 of 7 Sawhorn Nemesis prompts). The as-enters prompt lists
+// the seats by life, so the bot, leading at 40, is the first option. It
+// now declares harm, and the bot names the opponent closest to winning
+// (seat 2, three creatures), not itself. With PricePlayerChoices off
+// (the arena's heuristic-noplayerchoices) it takes the first seat again.
+func TestSawhornNemesisNeverNamesItself(t *testing.T) {
+	opts := []protocol.PickOptionView{
+		{Label: "seat 0", Player: seatID(0).String()},
+		{Label: "seat 3", Player: seatID(3).String()},
+		{Label: "seat 1", Player: seatID(1).String()},
+		{Label: "seat 2", Player: seatID(2).String()},
+	}
+	v := newView([]protocol.PlayerView{newSeat(0, withLife(40)), newSeat(1, withLife(30)), newSeat(2, withLife(28)), newSeat(3, withLife(35))},
+		withBattlefield(
+			creature(cardID(1), 2, "Dragon", 5, 5),
+			creature(cardID(2), 2, "Ogre", 4, 4),
+			creature(cardID(3), 2, "Troll", 3, 3),
+			creature(cardID(4), 3, "Bear", 2, 2),
+			creature(cardID(5), 0, "Sawhorn Nemesis", 2, 4),
+		),
+		withChoice(protocol.PendingChoiceView{
+			ID: choosePlayerChoiceID, Kind: "option_pick",
+			Chooser: seatID(0).String(), FromPlayer: seatID(0).String(), Count: 1, Source: cardID(5),
+			Reason: "Sawhorn Nemesis — choose a player", PickOptions: opts, ControlPurpose: "harm",
+		}))
+	in := input(0, v, choosePlayerMoves(t, v)...)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose seat 2" {
+		t.Errorf("the heuristic chose %q, want seat 2, the opponent closest to winning", got)
+	}
+	if got := chose(t, in, decide(t, withoutPlayerChoices(), in)); got != "choose seat 0" {
+		t.Errorf("with PricePlayerChoices off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}

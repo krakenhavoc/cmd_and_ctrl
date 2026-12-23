@@ -5503,6 +5503,14 @@ chosen (`choose_player.go`, the prompt's `control_purpose`, set from
   Offerings, Stadium Vendors) goes to the bot when the card lets it
   choose itself, otherwise to the opponent furthest from winning.
 
+An as-enters "choose a player" (CR 614.12) declares a purpose through
+`effects.ChoosePlayerToHarmAsEnters` (#7471): Sawhorn Nemesis, True-Name
+Nemesis, Saskia the Unyielding and Stuffy Doll name the player they
+hurt. Their pool includes the controller and the seats are listed by
+life, so before the declaration a bot leading on life named itself
+(data50: 2 of 7 Sawhorn Nemesis prompts). Sewer Nemesis, whose size is
+the chosen player's graveyard, declares nothing.
+
 Before it, every seat scored the same and the bot took the enumerator's
 first, the opponent with the most life, whoever was winning. A prompt
 with no purpose (an opponent who separates piles), a ballot (`vote.go`)

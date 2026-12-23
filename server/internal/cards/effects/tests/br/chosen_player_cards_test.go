@@ -233,3 +233,28 @@ func TestSawhornNemesisDoublesNothingBeforeItIsAnswered(t *testing.T) {
 		t.Errorf("lost %d, want 3 — nobody has been chosen yet", got)
 	}
 }
+
+// TestAsEntersHarmChoicesDeclareTheirPurpose is #7471: Sawhorn Nemesis
+// and True-Name Nemesis name the player they hurt, so their as-enters
+// prompt declares ControlForHarm (`control_purpose`) for a bot to read.
+// Before, it declared nothing and a bot took the first seat listed, the
+// one with the most life, which could be its own.
+func TestAsEntersHarmChoicesDeclareTheirPurpose(t *testing.T) {
+	for _, tc := range []struct{ name, oracle string }{
+		{"Sawhorn Nemesis", sawhornNemesisOracle},
+		{"True-Name Nemesis", trueNameNemesisOracle},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			effectstest.CastCatalogSpell(t, g, tc.name, "Creature — Test", tc.oracle, nil)
+			effectstest.PassPriorityAroundTable(t, g)
+			c := effectstest.PendingOfKind(g, game.PendingChoiceOptionPick)
+			if c == nil {
+				t.Fatalf("no as-enters prompt: %+v", g.PendingChoices)
+			}
+			if c.ControlPurpose != game.ControlForHarm {
+				t.Errorf("control purpose %q, want %q", c.ControlPurpose, game.ControlForHarm)
+			}
+		})
+	}
+}

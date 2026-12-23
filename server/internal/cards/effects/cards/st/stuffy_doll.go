@@ -45,7 +45,7 @@ func init() {
 		Name:            "Stuffy Doll",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"indestructible"},
-		AsEnters:        effects.ChoosePlayerAsEnters("Stuffy Doll", effects.Players),
+		AsEnters:        effects.ChoosePlayerToHarmAsEnters("Stuffy Doll", effects.Players),
 		Triggered:       []game.TriggeredAbility{trigger},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: This creature deals 1 damage to itself.",

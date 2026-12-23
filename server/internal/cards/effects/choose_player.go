@@ -227,6 +227,25 @@ func ChoosePlayerAsEnters(label string, among PlayerPool) func(*game.Card, *Cont
 	}
 }
 
+// ChoosePlayerToHarmAsEnters is ChoosePlayerAsEnters for a card whose
+// chosen player is the one it hurts (#7471): Sawhorn Nemesis doubles the
+// damage dealt to them, Stuffy Doll deals its damage to them. The prompt
+// declares ControlForHarm, so a bot names the opponent it most wants to
+// slow rather than the seat listed first, which with a Players pool can
+// be itself. Nothing about the answer's effect changes.
+func ChoosePlayerToHarmAsEnters(label string, among PlayerPool) func(*game.Card, *Context) error {
+	return func(card *game.Card, ctx *Context) error {
+		ctx.Game.QueueChoosePlayerAsEntersForPurpose(
+			card.Controller,
+			card.InstanceID,
+			label+" — choose a player",
+			among.Seats(ctx, card.Controller),
+			game.ControlForHarm,
+		)
+		return nil
+	}
+}
+
 // ChoosePlayersAsEnters is "As this enters, choose two players" (CR
 // 614.12), Sower of Discord (#3389): two prompts in a row, the second
 // leaving out the first, stored on game.Card.ChosenPlayer and

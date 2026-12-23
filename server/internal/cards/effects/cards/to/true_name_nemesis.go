@@ -54,7 +54,7 @@ func init() {
 		OracleID:     "112322ad-8f66-4cd4-98a1-f425d61a69ce",
 		Name:         "True-Name Nemesis",
 		Completeness: effects.CompletenessFull,
-		AsEnters:     effects.ChoosePlayerAsEnters("True-Name Nemesis", effects.Players),
+		AsEnters:     effects.ChoosePlayerToHarmAsEnters("True-Name Nemesis", effects.Players),
 		PrintedKeywords: []string{
 			game.ProtectionFromChosenPlayer,
 		},

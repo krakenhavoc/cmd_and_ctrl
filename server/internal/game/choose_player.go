@@ -207,6 +207,18 @@ const EventPlayerChosen EventKind = "player_chosen"
 //
 // Caller must hold g.mu (an AsEnters hook does).
 func (g *Game) QueueChoosePlayerAsEntersForEffect(chooser, source uuid.UUID, question string, among []uuid.UUID) uuid.UUID {
+	return g.QueueChoosePlayerAsEntersForPurpose(chooser, source, question, among, "")
+}
+
+// QueueChoosePlayerAsEntersForPurpose is QueueChoosePlayerAsEntersForEffect
+// with what the choice does to the player named, as ChoosePlayerPrompt's
+// Purpose is (#7471): Sawhorn Nemesis doubles the damage dealt to them,
+// so it is a harm. Projected as `control_purpose`; a policy reads it to
+// pick the seat. Empty is the card giving none. It changes nothing the
+// engine does with the answer.
+//
+// Caller must hold g.mu (an AsEnters hook does).
+func (g *Game) QueueChoosePlayerAsEntersForPurpose(chooser, source uuid.UUID, question string, among []uuid.UUID, purpose ControlPurpose) uuid.UUID {
 	eligible := g.eligibleChosenPlayersLocked(among)
 	if len(eligible) == 0 {
 		return uuid.Nil
@@ -218,6 +230,7 @@ func (g *Game) QueueChoosePlayerAsEntersForEffect(chooser, source uuid.UUID, que
 		Source:   source,
 		Question: question,
 		Options:  g.seatChoiceOptionsLocked(eligible),
+		Purpose:  purpose,
 		ThenKey:  choosePlayerAsEntersThen,
 		Carry:    []uuid.UUID{source},
 	})
