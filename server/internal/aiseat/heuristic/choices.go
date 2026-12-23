@@ -1123,6 +1123,14 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			}
 			return 1, "may pay: decline, stop the loop"
 		}
+		// #7425: "pay … to untap it?" while it is untapped
+		// (untap_payment.go).
+		if kind == choicePayUnless && p.idleUntapPayment(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may pay: it is already untapped"
+			}
+			return 1, "may pay: decline, it is already untapped"
+		}
 		if kind == choicePayUnless {
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
