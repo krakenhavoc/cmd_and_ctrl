@@ -2793,8 +2793,12 @@ all-life and full delve payments are. With `Config.OfferXLifeSteps` (on,
 `xlife_offer.go`) the heuristic names each distinct toughness of a
 creature on the battlefield, the X that removes every creature that
 tough or less, and the move price (the sweep less the life) picks the
-smallest X that removes what the sweep is worth casting for. On the
-judged window `judged-cb617918-1012-s2` (34 life, toughnesses 3, 4 and
+smallest X that removes what the sweep is worth casting for. The card is
+looked up wherever a cast can come from (#7548): the hook read only the
+bot's hand and command zone, so a free cast out of exile (cascade,
+discover), a graveyard (Diluvian Primordial) or an opponent's hand
+(Extract Brain) still had only the largest X, and the bot paid 20 of 36
+life against a largest toughness of 6. On the judged window `judged-cb617918-1012-s2` (34 life, toughnesses 3, 4 and
 6) a live enumeration would offer X=3, 4 and 6 beside 20, and the bot
 casts X=6; the judge preferred Austere Command for mana alone, so the
 position stays a known miss (its frozen move list has only X=20).
