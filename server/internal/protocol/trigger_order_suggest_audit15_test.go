@@ -179,3 +179,52 @@ func TestSuggestTriggerOrderADrawThatNeedsAnEmptyHandFirst(t *testing.T) {
 		t.Error("Captain James T. Kirk read as a draw that needs an empty hand")
 	}
 }
+
+// #7662: whose tokens they are is read from the subject of "create", not
+// from a player the text names earlier.
+func TestSuggestTriggerOrderReadsWhoCreatesTheTokens(t *testing.T) {
+	taskmaster := [2]string{"Demonic Taskmaster — sacrifice a creature other than this creature",
+		"At the beginning of your upkeep, sacrifice a creature other than this creature."}
+	for _, own := range [][2]string{
+		{"Wolfcaller's Howl — create a 2/2 green Wolf for each opponent with four or more cards in hand",
+			"At the beginning of your upkeep, create X 2/2 green Wolf creature tokens, where X is the number of your opponents with four or more cards in hand."},
+		{"Goblin Goliath — create a Goblin for each opponent",
+			"When this creature enters, create a number of 1/1 red Goblin creature tokens equal to the number of opponents you have."},
+		{"Liliana's Reaver — that player discards a card and you create a tapped 2/2 black Zombie token",
+			"Whenever this creature deals combat damage to a player, that player discards a card and you create a tapped 2/2 black Zombie creature token."},
+		{"Lictor — create a 3/3 green Tyranid Warrior creature token with trample",
+			"Pheromone Trail — When this creature enters, if a creature entered the battlefield under an opponent's control this turn, create a 3/3 green Tyranid Warrior creature token with trample."},
+		{"Generous Plunderer — create a Treasure",
+			"At the beginning of your upkeep, you may create a Treasure token. When you do, target opponent creates a tapped Treasure token."},
+		{"Bloodroot Apothecary — you and target opponent each create a Treasure",
+			"When this creature enters, you and target opponent each create a Treasure token."},
+		{"Infernal Genesis — that player mills a card, then creates X 1/1 black Minion tokens, where X is the milled card's mana value",
+			"At the beginning of each player's upkeep, that player mills a card. Then they create X 1/1 black Minion creature tokens, where X is the milled card's mana value."},
+	} {
+		if traitsOf(own).TokensForOthers {
+			t.Errorf("%q read as another player's tokens", own[0])
+		}
+		wantFirst(t, 30, own, taskmaster, "tokens before a sacrifice of your choice")
+	}
+	for _, others := range [][2]string{
+		{"Baffling End — target opponent creates a 3/3 green Dinosaur creature token with trample",
+			"When this enchantment leaves the battlefield, target opponent creates a 3/3 green Dinosaur creature token with trample."},
+		{"Akroan Horse — each opponent creates a 1/1 white Soldier creature token",
+			"At the beginning of your upkeep, each opponent creates a 1/1 white Soldier creature token."},
+		{"The Phasing of Zhalfir — III: destroy all creatures; a 2/2 Phyrexian for each",
+			"III — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token."},
+		{"Brood Sliver — its controller may create a 1/1 colorless Sliver creature token",
+			"Whenever a Sliver deals combat damage to a player, its controller may create a 1/1 colorless Sliver creature token."},
+		{"Curse of Disturbance — the attacking opponent creates a 2/2 black Zombie",
+			"Whenever enchanted player is attacked, create a 2/2 black Zombie creature token. Each opponent attacking that player does the same."},
+		{"Vraska, the Cutting Glare — destroy target permanent an opponent controls; they create a Treasure",
+			"When Vraska enters, if you control six or more lands, destroy target permanent an opponent controls. They create a Treasure token."},
+		{"Gunk Slug — create three Gunk token cards and shuffle them into target opponent's library",
+			"When Gunk Slug enters, create three Gunk token cards and shuffle them into target opponent's library."},
+	} {
+		if tr := traitsOf(others); !tr.TokensForOthers || tr.MakesOwnCreature {
+			t.Errorf("%q read as its controller's own: %+v", others[0], tr)
+		}
+		wantUnsorted(t, 30, others, taskmaster)
+	}
+}

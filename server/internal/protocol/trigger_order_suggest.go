@@ -3,6 +3,7 @@ package protocol
 import (
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -889,7 +890,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.PumpsOwnToughness = t.Pumps && pumpsOwnToughness(withoutReminder(text), t)
 	t.TakesFromOwnGraveyard = t.TakesFromOwnGraveyard || ownGraveyardTake.MatchString(withoutReminder(text))
 	t.ChecksOwnGraveyardSize = graveyardThreshold.MatchString(text)
-	t.MakesOwnCreature = t.MakesCreatures && ownCreatureMaker(text)
+	effect := strings.ToLower(withoutQuotedAbilities(triggerEffectText(item.AbilityText)))
+	ownTokens, othersTokens := tokenMakers(strings.ToLower(item.Label), effect)
+	t.MakesOwnCreature = t.MakesCreatures && !othersTokens && ownCreatureMaker(text)
 	t.CountsPowerAtMost = powerAtMost.MatchString(text)
 	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
 	// #7298: Prowess, Exalted and Melee reach the view with their
@@ -911,7 +914,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.PumpsOwnToughness = m[2] != "0"
 	}
 	t.SacrificesChosen = sacrificesChosen(withoutReminder(text))
-	t.TokensForOthers = t.MakesTokens && othersCreature.MatchString(text)
+	t.TokensForOthers = t.MakesTokens && othersTokens && !ownTokens
 	if t.MakesCreatures {
 		if m := tokenPower.FindStringSubmatch(t.Creates); m != nil {
 			t.TokenPower = atoiSafe(m[1])
@@ -1089,10 +1092,79 @@ func ownEntererInBatch(v *GameView, owner string, items []*StackItemView) bool {
 	return false
 }
 
-// othersCreature matches a creature made for, or put under the control
-// of, another player: "target opponent creates", "each player creates",
-// "under target opponent's control" (#7159).
-var othersCreature = regexp.MustCompile(`\b(?:opponents?|players?|controllers?)\b[^.;,]*?\bcreates?\b|\bopponent's control\b`)
+// tokenMakers reports who creates the tokens a trigger makes (#7662): own
+// when its controller does ("create X … Wolf creature tokens, where X is
+// the number of your opponents …", "that player discards a card and you
+// create"), others when another player does ("its controller creates",
+// "each opponent creates", and "each player creates", as before). "You and
+// target opponent each create" is both. The label says what its own row
+// does, so it is read first and the printed effect only when the label
+// creates nothing or leaves out who does ("destroy all creatures; a 2/2
+// Phyrexian for each").
+func tokenMakers(label, effect string) (own, others bool) {
+	own, others = clauseMakers(label)
+	textOwn, textOthers := clauseMakers(effect)
+	if !own && !others || own && !others && textOthers && !textOwn {
+		return textOwn, textOthers
+	}
+	return own, others
+}
+
+// clauseMakers is tokenMakers of one lower-cased text. The maker of each
+// "create" is the subject of its own clause, not a player named earlier.
+func clauseMakers(text string) (own, others bool) {
+	for i := 0; ; {
+		j := strings.Index(text[i:], "create")
+		if j < 0 {
+			return own, others
+		}
+		i += j
+		read, verb := text[:i], text[i:]
+		before := afterLastOf(read, ".;:,—•(")
+		i += len("create")
+		if strings.HasPrefix(verb, "creature") || strings.HasPrefix(verb, "created") {
+			continue
+		}
+		object, _, _ := strings.Cut(verb, ".")
+		words := strings.Fields(before)
+		for len(words) > 0 && slices.Contains([]string{"may", "each", "would"}, words[len(words)-1]) {
+			words = words[:len(words)-1]
+		}
+		subject := ""
+		if len(words) > 0 {
+			subject = words[len(words)-1]
+		}
+		named := strings.Contains(before, "opponent") || strings.Contains(before, "player") || strings.Contains(before, "controller")
+		switch {
+		case strings.Contains(object, "token card"):
+			// "Create three Gunk token cards and shuffle them into target
+			// opponent's library" puts no token onto the battlefield.
+			others = true
+		case subject == "they":
+			// "They create" is another player when the text named an
+			// opponent or a permanent's controller, not Infernal Genesis's
+			// "that player" at each player's upkeep.
+			if named || strings.Contains(read, "opponent") || strings.Contains(read, "controller") {
+				others = true
+			} else {
+				own = true
+			}
+		case strings.HasPrefix(verb, "creates"):
+			// "Its owner creates" (Yes Man) and "the winner creates" may be
+			// the controller, so they count as theirs.
+			if named || strings.Contains(before, "card's owner") {
+				others = true
+			} else {
+				own = true
+			}
+		case slices.Contains([]string{"opponent", "opponents", "player", "players", "controller"}, subject):
+			others = true
+			own = own || strings.Contains(before, "you and ")
+		default:
+			own = true
+		}
+	}
+}
 
 // ownCreatureMaker reports whether a creature maker's new creature enters
 // under its controller's control (#7159). It answers false whenever it
@@ -1125,7 +1197,8 @@ func returnsExiled(text string) bool {
 }
 
 func ownCreatureMaker(text string) bool {
-	if strings.Contains(text, "copy of") || strings.Contains(text, "copies of") || othersCreature.MatchString(text) {
+	if strings.Contains(text, "copy of") || strings.Contains(text, "copies of") ||
+		strings.Contains(strings.ReplaceAll(text, "opponent's control this turn", ""), "opponent's control") {
 		return false
 	}
 	return !(strings.Contains(text, "from a graveyard") && strings.Contains(text, "owner's control"))

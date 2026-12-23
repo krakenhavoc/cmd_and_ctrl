@@ -189,3 +189,28 @@ func TestPresortPlaysFlubsByTheHand(t *testing.T) {
 		}},
 	})
 }
+
+func TestPresortPlaysWolfcallersHowlBeforeASacrifice(t *testing.T) {
+	const (
+		howlOracle       = "e4383685-04e2-4516-b089-863c8d309250"
+		taskmasterOracle = "162e45f5-edb8-4a13-acdc-8980ce5ba8ac"
+	)
+	playPresortCases(t, []presortCase{
+		{"Wolfcaller's Howl with Demonic Taskmaster", func(t *testing.T, g *game.Game) *game.Player {
+			me := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			presortPermanent(t, g, me, "Wolfcaller's Howl", "Enchantment", howlOracle, 0, 0)
+			presortPermanent(t, g, me, "Demonic Taskmaster", "Creature — Demon", taskmasterOracle, 4, 3)
+			presortPermanent(t, g, me, "Hill Giant", "Creature — Giant", "", 3, 3)
+			effectstest.ToNextUpkeep(t, g)
+			return me
+		}, "Wolfcaller's Howl", func(t *testing.T, g *game.Game, me *game.Player) {
+			wolves := controlsNamed(g, me, "Wolf")
+			if wolves == 0 || len(g.PendingChoices) != 1 || g.PendingChoices[0].Kind != game.PendingChoiceSacrifice {
+				t.Fatalf("%d Wolves, prompts %+v; want Wolves and one sacrifice prompt", wolves, g.PendingChoices)
+			}
+			if n := len(g.PendingChoices[0].SacrificeOptions); n != wolves+1 {
+				t.Errorf("%d creatures offered to the sacrifice, want the Giant and %d Wolves", n, wolves)
+			}
+		}},
+	})
+}

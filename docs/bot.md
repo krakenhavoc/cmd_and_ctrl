@@ -2820,7 +2820,11 @@ ones that come up tails (#7659). With no cards in hand, "draw a card if
 you have no cards in hand, otherwise discard a card" (Flubs, the Fool)
 goes before the controller's other draws; with a card in hand the draw
 goes first, as before any discard. The hand size is read from the view,
-as the graveyard's is (#7661).
+as the graveyard's is (#7661). Whose tokens a maker makes is read from
+the subject of its "create": Wolfcaller's Howl's Wolves "for each
+opponent" are its controller's own and go before Demonic Taskmaster's
+sacrifice, while "its controller creates" and "each opponent creates" are
+another player's (#7662).
 The
 expert check behind these is
 in [Trigger prompts a player
