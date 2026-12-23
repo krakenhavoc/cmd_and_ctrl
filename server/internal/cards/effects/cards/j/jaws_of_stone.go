@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "af6a8149-a849-4e6a-bf9d-e6b4bb9b1a04",
 		Name:         "Jaws of Stone",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{NeedsLandTypes: "Mountain"},
 		Targets:      effects.TargetAny().WithCount(0, 0).Dividing(effects.DivideBy(effects.OldB530DivideMountains)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DealDividedDamage(ctx)

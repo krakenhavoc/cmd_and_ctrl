@@ -59,6 +59,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noflickers":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoFlickers},
 		"heuristic-noremovalpicks":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoRemovalPicks},
 		"heuristic-loyaltyaftercast":        {Tier: tiers.Heuristic, Variant: botarena.VariantLoyaltyAfterCast},
+		"heuristic-loyaltyflat":             {Tier: tiers.Heuristic, Variant: botarena.VariantLoyaltyFlat},
 		"heuristic-noforeignpicks":          {Tier: tiers.Heuristic, Variant: botarena.VariantNoForeignPicks},
 		"heuristic-noactivatedsweepdrains":  {Tier: tiers.Heuristic, Variant: botarena.VariantNoActivatedSweepDrains},
 		"heuristic-nosweepaftermath":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoSweepAftermath},
@@ -430,6 +431,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-noblockershields":        {Tier: tiers.Heuristic, Variant: botarena.VariantNoBlockerShields},
 		"heuristic-attackbouncelethal":      {Tier: tiers.Heuristic, Variant: botarena.VariantAttackBounceLethal},
 		"heuristic-copyzerobody":            {Tier: tiers.Heuristic, Variant: botarena.VariantCopyZeroBody},
+		"heuristic-landlesscasts":           {Tier: tiers.Heuristic, Variant: botarena.VariantLandlessCasts},
 		"heuristic-treasurekeptfromramp":    {Tier: tiers.Heuristic, Variant: botarena.VariantTreasureKeptFromRamp},
 		"heuristic-flatprecons3":            {Tier: tiers.Heuristic, Variant: botarena.VariantFlatPrecons3},
 		"heuristic-freegrantedsacrifice":    {Tier: tiers.Heuristic, Variant: botarena.VariantFreeGrantedSacrifice},
@@ -461,6 +463,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-castmvflat":              {Tier: tiers.Heuristic, Variant: botarena.VariantCastMVFlat},
 		"heuristic-notieboost":              {Tier: tiers.Heuristic, Variant: botarena.VariantNoTieBoost},
 		"heuristic-landuntapsasremoval":     {Tier: tiers.Heuristic, Variant: botarena.VariantLandUntapsAsRemoval},
+		"heuristic-nolandrefunds":           {Tier: tiers.Heuristic, Variant: botarena.VariantNoLandRefunds},
 		"heuristic-nopayoffengines":         {Tier: tiers.Heuristic, Variant: botarena.VariantNoPayoffEngines},
 		"heuristic-commandercap":            {Tier: tiers.Heuristic, Variant: botarena.VariantCommanderCap},
 		"heuristic-counteroffersfree":       {Tier: tiers.Heuristic, Variant: botarena.VariantCounterOffersFree},
@@ -500,6 +503,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-lowlifepickblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantLowLifePickBlind},
 		"heuristic-overkilluncapped":        {Tier: tiers.Heuristic, Variant: botarena.VariantOverkillUncapped},
 		"heuristic-opptopflat":              {Tier: tiers.Heuristic, Variant: botarena.VariantOppTopFlat},
+		"heuristic-lookattopflat":           {Tier: tiers.Heuristic, Variant: botarena.VariantLookAtTopFlat},
 		"heuristic-countersummaryblind":     {Tier: tiers.Heuristic, Variant: botarena.VariantCounterSummaryBlind},
 		"heuristic-countereachblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantCounterEachBlind},
 		"heuristic-becomecopyflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantBecomeCopyFlat},
@@ -526,6 +530,10 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-payuntapped":             {Tier: tiers.Heuristic, Variant: botarena.VariantPayUntapped},
 		"heuristic-fightbulletflat":         {Tier: tiers.Heuristic, Variant: botarena.VariantFightBulletFlat},
 		"heuristic-specialoverramp":         {Tier: tiers.Heuristic, Variant: botarena.VariantSpecialOverRamp},
+		"heuristic-clashtop":                {Tier: tiers.Heuristic, Variant: botarena.VariantClashTop},
+		"heuristic-destroyrestnone":         {Tier: tiers.Heuristic, Variant: botarena.VariantDestroyRestNone},
+		"heuristic-rockfundsnothing":        {Tier: tiers.Heuristic, Variant: botarena.VariantRockFundsNothing},
+		"heuristic-racekeepsforcers":        {Tier: tiers.Heuristic, Variant: botarena.VariantRaceKeepsForcers},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

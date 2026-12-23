@@ -89,8 +89,9 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+2: You gain 3 life and draw a card.",
-				Cost:  effects.LoyaltyCost(2),
+				Label:   "+2: You gain 3 life and draw a card.",
+				Cost:    effects.LoyaltyCost(2),
+				Purpose: game.Purpose{Draws: 1, LifeGain: 3},
 				Effect: effects.Do(
 					// The draw waits for a prompt the life gain asks (CR 608.2c, #4155).
 					effects.GainLife{Amount: 3},

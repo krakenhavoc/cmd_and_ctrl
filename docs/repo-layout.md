@@ -82,6 +82,7 @@ cmd_and_ctrl/
 │   │   ├── shoplinks/   # the operator's shop link templates, one environment variable per retailer (ADR 0179)
 │   │   ├── supportlinks/ # the operator's optional Ko-fi and Patreon links, served on GET /config (#3558)
 │   │   ├── gamestats/   # a finished game's statistics record (ADR 0165): Compute from the final view + the whole log (protocol.FullLogOf), and the store behind migration 0023's three tables
+│   │   ├── replayfile/  # a replay log on disk: plain JSONL while a table can write it, zstd after (#7511); every reader opens it here
 │   │   ├── usersettings/ # a signed-in person's synced settings: one JSON object, 32 KiB cap, If-Match revision (ADR 0110 §4, migration 0008)
 │   │   ├── tablesetups/  # the last setup each person started a table with: settings, bots, tablemates (ADR 0110 §5, migration 0008)
 │   │   ├── moderation/  # the name and chat filter: a hand-kept denylist (denylist.txt) with normalisation, masking for chat, refusal for names, and the folded key a guest block uses; a test holds it clear of every card name (#2984, ADR 0075 §2.6)
@@ -122,7 +123,7 @@ cmd_and_ctrl/
 │   ├── tsconfig.json
 │   ├── eslint.config.js
 │   └── package.json
-├── scripts/             # go-docker.sh (Go without a local toolchain), scryfall-refresh.sh (weekly), backup-offsite.sh and restore-rehearsal.sh (backup timers), the CD and release helpers, ci-test-shard.sh (which packages each `server-test` shard runs, #2766) + one-off tools; each is in docs/commands.md
+├── scripts/             # go-docker.sh (Go without a local toolchain), scryfall-refresh.sh (weekly), backup-offsite.sh and restore-rehearsal.sh (backup timers), the CD and release helpers, nightly-tracker.sh (an issue per red nightly job), ci-test-shard.sh (which packages each `server-test` shard runs, #2766) + one-off tools; each is in docs/commands.md
 │   ├── cost/            # the project cost tracker behind `make cost-*` (Python)
 │   └── split-effects/   # the Go tool behind split-effects.sh that splits the card catalog and places new files (ADR 0225)
 ├── tests-e2e/           # Playwright end-to-end specs (see its README.md)

@@ -3,6 +3,7 @@ import { L } from "../../client/src/lib/labels";
 import { CARDS } from "./s19-deck-fixture";
 import {
   adminMoveByName,
+  giveUntappedLands,
   findCardOnBattlefield,
   resolveStack,
   setupS19Game,
@@ -68,6 +69,8 @@ test.describe("ADR 0127 automatic answers", () => {
       (v) => findCardOnBattlefield(v, CARDS.SmotheringTithe) !== null,
       "Smothering Tithe on battlefield",
     );
+
+    await giveUntappedLands(admin, caster.playerID, 2);
 
     const drawIntoTheTax = async (n: number) => {
       await admin.sendActionAsPlayer(caster.playerID, "draw_card", {});

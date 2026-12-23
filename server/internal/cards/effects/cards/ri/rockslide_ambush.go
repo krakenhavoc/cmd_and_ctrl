@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "13958d6f-25f9-4a6c-a16c-e7a20e1b9117",
 		Name:         "Rockslide Ambush",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, NeedsLandTypes: "Mountain"},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

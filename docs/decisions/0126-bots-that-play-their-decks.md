@@ -3248,3 +3248,26 @@ A loyalty ability is priced once its walker is on the battlefield, from its lega
 2. **The catalog declares it.** A loyalty row still declares no `answers` (ADR 0142). It declares `RemovesByExile`, a target's `Damage`, or the new `DestroysTarget`.
 3. **The price is the best one, once.** The best opposing target's removal price less the loyalty spent is added to the body. It is not a sum over abilities, since one loyalty ability is activated a turn (CR 606.3).
 4. **Left out:** a bounce (the card is not lost), a steal, a sweep, and a -X ability, whose price depends on the X. Each keeps the body's price.
+
+## Amendment 2026-12-23 (#7442): a spell that needs a land of a type says so
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `CastNeedsLandTypes`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-landlesscasts` is `DefaultConfig()` with it off.
+**Issue:** [#7442](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7442). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §6 (a declared purpose).
+
+### The problem
+
+March from Velis Vel makes a copy of each land its caster controls of a chosen nonbasic land type. The type is chosen as the spell resolves, so the cast is legal with no such land, and the view carries no oracle text for a card in hand. The bot cast it with two Islands and a Forest, priced as a plain `value` spell.
+
+### Decision
+
+1. **The catalog declares the types.** `Purpose.NeedsLandTypes` (`needs_land_types` on the wire) is the land types, space separated as `land_entry_unless_land_types` is, one of which a land its controller controls must have for the spell to do anything. `effects.Register` refuses it off the card and refuses a word that is no land type. It is not a price: `Priced` ignores it.
+2. **Declared only when nothing is left without the land.** March declares every nonbasic land type. Eighteen spells that only count one type of their caster's lands declare that type (Corrupt "Swamp", Gates Ablaze "Gate").
+3. **The cast is declined below passing** (`aiseat/heuristic/cast_land_types.go`) while the bot controls no land with a listed type, read off each land's type line. With one, the price is unchanged.
+
+### Not declared
+
+- A spell that still does something without the land: Desert's Due, Flow of Knowledge (its discard), Gather the White Lotus (its scry), Beacon of Creation (it shuffles itself in), Lay Down Arms (a mana value of 0), Calamitous Cave-In (it counts the graveyard too).
+- Mutilate, whose sweep already counts its Swamps (`amount_counted`).
+- An Arcane spell, onto which another card can be spliced (Horobi's Whisper, the sweep spells of Saviors of Kamigawa).
+- The domain spells, which need any basic land type. They fit the field and can be declared later.

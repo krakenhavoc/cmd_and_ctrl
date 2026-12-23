@@ -661,7 +661,7 @@ func (i *Index) Load(path string) (int, error) {
 			}
 		}
 		key := normalizeName(c.Name)
-		if existing, ok := byName[key]; !ok || preferIncoming(existing, c) {
+		if existing, ok := byName[key]; !ok || takesOwnName(existing, c, key) {
 			byName[key] = c
 		}
 		if len(c.CardFaces) > 0 {
@@ -893,6 +893,19 @@ func (i *Index) Search(q string, limit int) []Card {
 		}
 	}
 	return out
+}
+
+// takesOwnName reports whether incoming, whose full name is key, should
+// replace existing under it. A playable card always takes its own name
+// from a card that only has a face called that (#7509): "Grave Researcher
+// // Reanimate" is newer than any printing of Reanimate, so by rank alone
+// it kept the name when it loaded first, and a decklist's Reanimate
+// became the wrong card.
+func takesOwnName(existing, incoming Card, key string) bool {
+	if isPlayablePrint(incoming) && normalizeName(existing.Name) != key {
+		return true
+	}
+	return preferIncoming(existing, incoming)
 }
 
 // preferIncoming reports whether `incoming` should replace `existing`
@@ -1182,7 +1195,7 @@ func (i *Index) Put(c Card) {
 		}
 	}
 	if key := normalizeName(c.Name); key != "" {
-		if existing, ok := i.byName[key]; !ok || preferIncoming(existing, c) {
+		if existing, ok := i.byName[key]; !ok || takesOwnName(existing, c, key) {
 			i.byName[key] = c
 		}
 	}

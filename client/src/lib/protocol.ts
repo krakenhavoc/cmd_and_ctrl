@@ -573,6 +573,12 @@ export interface AttackDirectionView {
   nearest?: Record<string, string>;
 }
 
+/** Whose triggered abilities are being announced, and who waits (#7468). */
+export interface TriggerTurnsView {
+  choosing: string;
+  waiting: string[];
+}
+
 export interface GameView {
   id: string;
   state: "lobby" | "active" | "ended";
@@ -737,7 +743,7 @@ export interface GameView {
   // #7468: whose triggered abilities are being announced now, and the
   // seats whose prompts wait for them, in turn order (CR 101.4b). Absent
   // when nobody waits.
-  trigger_turns?: { choosing: string; waiting: string[] };
+  trigger_turns?: TriggerTurnsView;
   // ADR 0166 (CR 723): who is making whose decisions right now. A
   // prompt the controlled player owes arrives with `chooser` set to the
   // controller and `on_behalf_of` to the controlled player.
@@ -5303,6 +5309,8 @@ export interface PurposeView {
   // ADR 0136 §2: how many of `lands` enter untapped (Harrow 2, Nature's
   // Lore 1). Never more than `lands`; absent when they enter tapped.
   lands_untapped?: number;
+  // #6767: the N of "untap up to N lands" (Frantic Search 3).
+  refunds_lands?: number;
   tutors?: number;
   self_mill_tutor?: number;
   tokens?: number;
@@ -5338,6 +5346,9 @@ export interface PurposeView {
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact";
+  // #7442: the spell does nothing unless its controller controls a land
+  // with one of these land types, space separated (Corrupt "Swamp").
+  needs_land_types?: string;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered

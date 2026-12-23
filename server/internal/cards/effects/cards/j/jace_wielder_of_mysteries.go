@@ -33,6 +33,7 @@ func init() {
 			{
 				Label:   "+1: Target player mills two cards. Draw a card.",
 				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Draws: 1},
 				Targets: effects.TargetPlayer("target player"),
 				Effect: effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error { return effects.JacePerfectedMindMill(ctx, 2) }),

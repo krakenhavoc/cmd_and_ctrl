@@ -71,10 +71,25 @@ keep the hosted jobs free:
 Keep `CI_RUNNER` to a standard label. Larger-runner labels are billed
 even on public repositories.
 
-Promotion is a `develop` → `main` PR, merged with a **merge commit** —
+Promotion is a PR into `main` from a `promote/<date>` branch, or from
+`develop` itself, merged with a **merge commit** —
 the only method `main` allows. A squash would give `main` a commit
 `develop` does not have, and the two drift further apart with every
 promotion.
+
+**Cut a `promote/<date>` branch from a green develop commit** (#7517).
+With `develop` as the head, every merge into it restarts the promotion's
+checks; a cut branch stays where it is:
+
+```bash
+git fetch origin && git push origin <develop commit>:refs/heads/promote/$(date +%F)
+```
+
+Pick a commit whose `cmdctrl-ci` is green, then open the PR from that
+branch into `main`. `promotion-guard` refuses it if the branch holds a
+commit `develop` does not have, so never commit to one: a fix goes to
+`develop`, and a new branch is cut (add `-2` for a second one that day).
+GitHub deletes the branch after the merge.
 
 Hotfixes may PR straight into `main` from a `hotfix/*` branch. Then
 open a `main` → `develop` PR so `develop` never falls behind.
@@ -84,7 +99,7 @@ open a `main` → `develop` PR so `develop` never falls behind.
 | PR | Method | Enforced |
 |---|---|---|
 | `feat/*`, `fix/*`, … → `develop` | squash | convention |
-| `develop` → `main` (promotion) | merge commit | ruleset |
+| `promote/*` or `develop` → `main` (promotion) | merge commit | ruleset |
 | `hotfix/*` → `main` | merge commit | ruleset |
 | `main` → `develop` (hotfix back-merge) | merge commit | convention |
 
@@ -105,7 +120,8 @@ is not squash-only for exactly this reason: that would force the
 back-merge to squash.
 
 The rulesets enforce this. `main` requires `promotion-guard`, which
-fails any PR whose head is not `develop` or `hotfix/*`. If it fires on
+fails any PR whose head is not `develop`, `hotfix/*`, or a `promote/*`
+branch holding only commits of `develop`. If it fires on
 yours, retarget it: `gh pr edit <n> --base develop`. Dependabot's PRs
 are moved for you; see [Dependabot PRs](#dependabot-prs). Neither
 branch accepts direct pushes.
@@ -1030,6 +1046,10 @@ request every deploy now makes after its restart. No build, no CI.
   the older binary may refuse to start, and the smoke request then fails.
   Follow "Rolling back past ..." below for that migration (stop the
   service, run its steps, start it), then re-run the smoke by hand.
+- **Compressed replays need the newer binary.** A release from before #7511
+  finds no `.jsonl.zst`, so finished games look as if they had no replay. The
+  files are intact and read again after rolling forward; to use them on the
+  old release, run `zstd -d --rm replays/*.zst` in the data directory.
 - **Nothing kept yet?** On a host that has not deployed since #3339 landed
   there is no `.prev` and the job fails saying so. The first deploy
   after it writes one.
@@ -1747,7 +1767,7 @@ Relative to `/var/lib/cmd_and_ctrl/data`, whichever of these exist:
 | `db/cmdctrl.backup.sqlite` | the user database, as the server's hourly `VACUUM INTO` copy (`CMDCTRL_DB_BACKUP_INTERVAL`). **Not** the live `cmdctrl.sqlite` or its `-wal`/`-shm`: a file copy of a live WAL database is not a consistent database |
 | `restore/`, `games/` | in-flight game state and snapshots |
 | `lobby/` | game metadata and invite tokens |
-| `replays/` | replay logs |
+| `replays/` | replay logs: `<id>.jsonl`, and `<id>.jsonl.zst` once a finished table has been quiet for an hour (`zstd -d` reads it) |
 | `bugreports/` | reporter screenshots and pinned replays |
 | `playmats/` | uploaded playmat images (ADR 0128). The database only holds the pointer, so without this directory a restore leaves every uploaded mat a dead link (#3340) |
 | `deletions/` | the account-deletion ledger (ADR 0149, #3340): one line per deleted account, ids only. A restore re-applies it ([below](#restore-rehearsal)) |

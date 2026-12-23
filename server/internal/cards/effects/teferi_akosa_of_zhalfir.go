@@ -112,9 +112,10 @@ func init() {
 		},
 		Activated: []ActivatedAbility{
 			{
-				Label:  "+1: Draw two cards. Then discard two cards unless you discard a creature card.",
-				Cost:   LoyaltyCost(1),
-				Effect: teferiAkosaDrawThenDiscard,
+				Label:   "+1: Draw two cards. Then discard two cards unless you discard a creature card.",
+				Cost:    LoyaltyCost(1),
+				Purpose: game.Purpose{Draws: 2},
+				Effect:  teferiAkosaDrawThenDiscard,
 			},
 			{
 				Label: "−2: You get an emblem with \"Knights you control get +1/+0 and have ward {1}.\"",

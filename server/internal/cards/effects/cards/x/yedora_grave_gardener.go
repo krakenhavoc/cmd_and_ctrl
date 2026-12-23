@@ -46,7 +46,7 @@ func init() {
 		Name:         "Yedora, Grave Gardener",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(game.TriggeredAbility{
+			effects.OptionalAboutIt(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventLTB},
 				Key:     "Yedora, Grave Gardener — return it face down as a Forest land",
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
