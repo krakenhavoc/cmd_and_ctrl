@@ -727,6 +727,16 @@ type PendingChoiceView struct {
 	// ("scry before draws; life gain before life loss"), or is absent
 	// when no rule moved a trigger.
 	TriggerOrderSuggestedWhy string `json:"trigger_order_suggested_why,omitempty"`
+	// ReplacementOrderSuggested is, on a "replacement_order" prompt, every
+	// ReplacementOptions ID once, in the order the game suggests applying
+	// them (#7556): the best result for the chooser, the player the event
+	// affects, worked out on the event's own amount. The client starts the
+	// list from it. Display only, and public, like the options. Absent when
+	// the game doesn't know every effect or which result is better.
+	ReplacementOrderSuggested []string `json:"replacement_order_suggested,omitempty"`
+	// ReplacementOrderSuggestedWhy says what that order gets: "least
+	// damage: 4 instead of 5". Present whenever the suggestion is.
+	ReplacementOrderSuggestedWhy string `json:"replacement_order_suggested_why,omitempty"`
 
 	// PickTarget populates the S20 "pick_target" kind: the legal
 	// players / cards a targeted trigger's controller may choose
@@ -13154,6 +13164,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				}
 				v.ReplacementOptions = append(v.ReplacementOptions, opt)
 			}
+			suggested, why := c.ReplacementOrderSuggestion()
+			for _, id := range suggested {
+				v.ReplacementOrderSuggested = append(v.ReplacementOrderSuggested, game.ReplacementEffectIDToString(id))
+			}
+			v.ReplacementOrderSuggestedWhy = why
 		}
 		// PendingChoicePickTarget — S20 sub-PR 2: the frozen legal set.
 		// S27: the legend rule asks the same question shape — pick one

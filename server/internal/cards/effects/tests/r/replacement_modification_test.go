@@ -87,6 +87,14 @@ func modificationEvents(watch game.EventKind) []*game.ReplacementEvent {
 	return out
 }
 
+// noDamageLeft writes the two ways a Replace leaves no damage (a canceled
+// event, an amount of 0) as one: both deal none.
+func noDamageLeft(ev *game.ReplacementEvent) {
+	if ev.Kind == game.RepEventDamage && (ev.Canceled || ev.DamageAmount <= 0) {
+		ev.Canceled, ev.DamageAmount = true, 0
+	}
+}
+
 // modificationProblems is what is wrong with r's declaration, or nothing.
 func modificationProblems(r game.ReplacementEffect) (problems []string) {
 	defer func() {
@@ -94,7 +102,15 @@ func modificationProblems(r game.ReplacementEffect) (problems []string) {
 			problems = append(problems, fmt.Sprintf("Replace reads the game: %v", p))
 		}
 	}()
-	if r.Replace == nil || r.Optional || r.SelfReplacement || r.EntryOnly || r.Prevention ||
+	// A redirection's recipient is found on the board, so it can't be tried
+	// here; replacement_order_suggest_test.go plays Palisade Giant's.
+	if r.Modification.Redirects() {
+		if !r.RedirectsDamage {
+			return []string{"it declares a redirection and not RedirectsDamage"}
+		}
+		return nil
+	}
+	if r.Replace == nil || r.Optional || r.SelfReplacement || r.EntryOnly ||
 		r.RedirectsDamage || r.ActsOnItsSource || r.ThenInstead || r.Then.Key() != "" {
 		return []string{"it is declared beside a question, a rider or the card's own move"}
 	}
@@ -120,6 +136,8 @@ func modificationProblems(r game.ReplacementEffect) (problems []string) {
 				if err := r.Replace(got[i], nil, src); err != nil {
 					return append(problems, fmt.Sprintf("Replace: %v", err))
 				}
+				noDamageLeft(got[i])
+				noDamageLeft(want[i])
 				if !reflect.DeepEqual(got[i], want[i]) {
 					return append(problems, fmt.Sprintf("Replace is not the modification\n got %+v\nwant %+v", *got[i], *want[i]))
 				}

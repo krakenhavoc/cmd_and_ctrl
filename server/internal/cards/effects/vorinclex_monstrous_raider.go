@@ -78,8 +78,9 @@ func init() {
 					ev.CounterDelta /= 2
 					return nil
 				},
-				Controller: VorinclexController,
-				Label:      "Vorinclex: halve opponents' counters",
+				Modification: game.ModifyHalve(),
+				Controller:   VorinclexController,
+				Label:        "Vorinclex: halve opponents' counters",
 			},
 		},
 	})

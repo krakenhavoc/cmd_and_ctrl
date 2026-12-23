@@ -64,7 +64,8 @@ func init() {
 					ev.DamageAmount /= 2 // half rounded up is prevented
 					return nil
 				},
-				Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+				Modification: game.ModifyHalve(),
+				Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
 			},
 		},
 	})

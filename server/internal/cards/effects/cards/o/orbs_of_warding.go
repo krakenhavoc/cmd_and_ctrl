@@ -37,9 +37,10 @@ func init() {
 				ch, ok := effects.DamageSourceCharacteristics(ev, g)
 				return ok && slices.Contains(ch.Types, "Creature")
 			},
-			Replace:    effects.S82OldB317PreventOneOfThatDamage,
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-			Label:      "Orbs of Warding — prevent 1 of that damage",
+			Replace:      effects.S82OldB317PreventOneOfThatDamage,
+			Modification: game.ModifyPrevent(1),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Label:        "Orbs of Warding — prevent 1 of that damage",
 		}},
 	})
 }

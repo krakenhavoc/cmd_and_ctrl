@@ -36,6 +36,14 @@ const (
 	modificationAdd
 	// modificationMultiply multiplies the event's amount by N.
 	modificationMultiply
+	// modificationHalve halves the event's amount, rounding down what is
+	// left.
+	modificationHalve
+	// modificationPrevent takes N off the damage, down to none.
+	modificationPrevent
+	// modificationRedirect deals the whole damage to another recipient,
+	// the one Replace finds, and changes nothing else.
+	modificationRedirect
 )
 
 // ReplacementModification is the ONE change a replacement effect makes to
@@ -72,13 +80,41 @@ func ModifyMultiply(n int) ReplacementModification {
 	return ReplacementModification{op: modificationMultiply, n: n}
 }
 
+// ModifyHalve declares "half that much, rounded down" (Ghosts of the
+// Innocent) and "prevent half that damage, rounded up" (Gisela, Blade of
+// Goldnight): what is left is the same.
+func ModifyHalve() ReplacementModification {
+	return ReplacementModification{op: modificationHalve}
+}
+
+// ModifyPrevent declares "prevent N of that damage" (Orbs of Warding), for
+// a printed N.
+func ModifyPrevent(n int) ReplacementModification {
+	return ReplacementModification{op: modificationPrevent, n: n}
+}
+
+// ModifyRedirect declares a static redirection of the whole damage
+// (effects.StaticRedirection). It says what Replace changes, the recipient,
+// and not which one: Apply can't make it, and two of them are never the
+// same modification in play (interchangeable).
+func ModifyRedirect() ReplacementModification {
+	return ReplacementModification{op: modificationRedirect}
+}
+
+// Redirects reports whether m is a redirection of the whole damage.
+func (m ReplacementModification) Redirects() bool { return m.op == modificationRedirect }
+
 // Declared reports whether m says anything.
 func (m ReplacementModification) Declared() bool { return m.op != modificationNone }
 
 // changesAmount reports whether m is arithmetic on the event's amount, as
 // opposed to a change that applying twice leaves as it was.
 func (m ReplacementModification) changesAmount() bool {
-	return m.op == modificationAdd || m.op == modificationMultiply
+	switch m.op {
+	case modificationAdd, modificationMultiply, modificationHalve, modificationPrevent:
+		return true
+	}
+	return false
 }
 
 // Apply makes the declared change to ev, and reports whether ev is an
@@ -103,13 +139,17 @@ func (m ReplacementModification) Apply(ev *ReplacementEvent) bool {
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil
 		return true
-	case modificationAdd, modificationMultiply:
+	}
+	if m.changesAmount() {
 		return m.applyAmount(ev)
 	}
 	return false
 }
 
 func (m ReplacementModification) applyAmount(ev *ReplacementEvent) bool {
+	if m.op == modificationPrevent && ev.Kind != RepEventDamage {
+		return false
+	}
 	switch ev.Kind {
 	case RepEventCounter:
 		ev.CounterDelta = m.amount(ev.CounterDelta)
@@ -134,6 +174,10 @@ func (m ReplacementModification) amount(x int) int {
 		return x + m.n
 	case modificationMultiply:
 		return x * m.n
+	case modificationHalve:
+		return x / 2
+	case modificationPrevent:
+		return max(x-m.n, 0)
 	}
 	return x
 }
@@ -143,6 +187,11 @@ func (m ReplacementModification) amount(x int) int {
 func (ev *ReplacementEvent) modificationProbe() *ReplacementEvent {
 	probe := *ev
 	probe.TokenGroups = append([]TokenGroup(nil), ev.TokenGroups...)
+	if ev.damageTail != nil {
+		// A redirection writes the new recipient's kind through it.
+		tail := *ev.damageTail
+		probe.damageTail = &tail
+	}
 	return &probe
 }
 
@@ -193,6 +242,9 @@ func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable [
 	for range len(applicable) - 1 {
 		if !want.Apply(probe) {
 			return false
+		}
+		if probe.CounterDelta == 0 && probe.DamageAmount == 0 && probe.Kind != RepEventCreateTokens {
+			return true // halved to nothing: what is left of the order changes nothing
 		}
 		for _, a := range applicable {
 			if a.effect.AppliesTo != nil && !a.effect.AppliesTo(probe, g, a.source) {
