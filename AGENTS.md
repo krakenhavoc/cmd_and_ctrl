@@ -175,10 +175,11 @@ merged PR unsupervised (1 < 2 < 3). Tier by the hardest part; pick higher when u
 | `tier:2-standard` | Several files, but it follows an existing ADR or pattern: a bug that has a repro, a small extension to an existing seam, a client feature built from existing components, a heuristic tweak with an arena or suite measurement. A mid-tier model or above. |
 | `tier:3-design` | Needs an ADR or an owner decision not yet recorded, a new engine seam, CR edge cases (layers, replacement ordering, copies, loops), cross-cutting engine + protocol + client work, a snapshot-schema change, bot strategy design, a diagnosis with no repro, or an epic. The strongest model only. |
 
-An agent told to stay at or below a tier lists candidates with
-`gh issue list --label tier:1-mechanical` (plus `tier:2-standard` when allowed),
-skipping `in-progress` and `question`. If the work is harder than its label, it
-stops, comments why, and relabels. Re-tier an issue when its scope changes.
+An agent held to a tier picks by label, skipping `question`. If the work is
+harder than its label, it stops, comments why, and relabels.
+
+**Claim before you code:** set `in-progress` and comment your branch; if it is
+already set, stop. Stale claims, branch cleanup: [lanes.md](docs/lanes.md).
 
 ---
 

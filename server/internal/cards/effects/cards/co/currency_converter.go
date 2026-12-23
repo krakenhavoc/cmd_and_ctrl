@@ -62,7 +62,7 @@ func init() {
 		Name:         "Currency Converter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(game.TriggeredAbility{
+			effects.OptionalAboutIt(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventDiscardCard},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.DiscardedByYou(ev, source)

@@ -89,3 +89,38 @@ func TestYumaGivesUpAForestNotTheRedSource(t *testing.T) {
 		t.Errorf("LandGiveUpColors off chose %q, want the Crag (the audit window's pick)", got)
 	}
 }
+
+// #7496 (data52, seed 7560102 A, turn 4): Custody Battle's "sacrifice a
+// land" is a sacrifice_choice. Brushland is the one green source on the
+// battlefield, Prosperous Innkeeper {G} is in hand, and the two Plains
+// make a colour nothing needs. Brushland is offered first, and with the
+// switch off it went.
+func TestASacrificedLandIsAPlainsNotTheGreenSource(t *testing.T) {
+	const choiceID = "choice-custody-battle"
+	brushland := land(cardID(1), 0, tapped())
+	brushland.Name, brushland.TypeLine = "Brushland", "Land"
+	brushland.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{G|W}"}}
+	plains1 := giveUpBasic(cardID(2), "Plains", "{W}")
+	plains2 := giveUpBasic(cardID(3), "Plains", "{W}")
+	innkeeper := spell(cardID(9), 0, "Prosperous Innkeeper", "{G}")
+	innkeeper.TypeLine = "Creature — Halfling Citizen"
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(innkeeper)), newSeat(1)},
+		withBattlefield(brushland, plains1, plains2),
+		withTurn(4, 0, "upkeep"),
+		withChoice(protocol.PendingChoiceView{
+			ID: choiceID, Kind: "sacrifice_choice", Chooser: seatID(0).String(), Reason: "Custody Battle — sacrifice a land",
+		}))
+	in := input(0, v,
+		choiceMove(t, 0, choiceID, "choose Brushland", map[string]any{"card_ids": []string{cardID(1)}}),
+		choiceMove(t, 0, choiceID, "choose Plains", map[string]any{"card_ids": []string{cardID(2)}}),
+		choiceMove(t, 0, choiceID, "choose the other Plains", map[string]any{"card_ids": []string{cardID(3)}}),
+	)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose Plains" {
+		t.Errorf("chose %q, want a Plains: Brushland is the green Prosperous Innkeeper needs", got)
+	}
+	off := heuristic.DefaultConfig()
+	off.LandGiveUpColors = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "choose Brushland" {
+		t.Errorf("LandGiveUpColors off chose %q, want Brushland (the replay's pick)", got)
+	}
+}
