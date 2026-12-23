@@ -11844,6 +11844,24 @@ refused when it would be the bot's life or its library can't cover it. A
 land that a card in hand still needs (`rampFor`) is put as before. `BaselineConfig()`
 turns it off; `heuristic-declinedrawsfree` seats today's heuristic without it.
 
+Which land it is counts too. With `Config.PutSeesLandSubtype`
+(`put_landfall.go`) a landfall row that pays only for a land subtype pays in
+full for a land with it and nothing for one without, where every land offered
+used to earn the row's average over the bot's lands. Hazezon, Shaper of Sand
+now declares its two Sand Warriors for a Desert, so beside it a Desert is put
+and a Mountain is kept for the card. `BaselineConfig()` turns it off;
+`heuristic-putlandshare` seats today's heuristic without it.
+
+## The next draw is a land drop, not a card the bot can't cast (#6764, S75)
+
+Ordering its own library's top (Brainstorm's put-back, Ponder), the bot put
+the better card first whether or not it could cast it. With
+`Config.LandOnTopOfUncastable` (`top_order.go`) a top card whose mana value is
+more than the bot's mana sources is worth nothing there when a land lies under
+it and the hand holds no other land, so the land is drawn first.
+`BaselineConfig()` turns it off; `heuristic-topuncastable` seats today's
+heuristic without it.
+
 ## A planeswalker's cast counts the removal it lands with (#6715, S75)
 
 Owner decision, 2026-12-22 (ADR 0126's amendment of that date). A walker's

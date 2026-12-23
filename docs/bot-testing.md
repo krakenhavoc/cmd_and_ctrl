@@ -16394,3 +16394,29 @@ each alone.
 No curated deck holds Vein Ripper. One suite position changes its answer
 and still agrees: `judged-32017786-1549-s2` picks Valgavoth, Harrower of
 Souls over Kynaios and Tiro of Meletis.
+## A put land's own subtype, and a land drawn before an uncastable card (#6764, S75)
+
+`Config.PutSeesLandSubtype` (`put_landfall.go`) and
+`Config.LandOnTopOfUncastable` (`top_order.go`) are described in
+[bot.md](bot.md). `judged-ea93e63b-810-s3` (Brainstorm's Ugin, the Spirit
+Dragon over the only land in hand) passes with the second and leaves
+`known-misses.txt`.
+
+Ten more of #6764's windows stay known misses only because their frozen views
+are older than what the wire now declares: six land-or-draw offers without
+`decline_draws`, two Currency Converter picks without `graveyard_for_token`,
+Oblivion Sower's land without `battlefield`, and
+`judged-a747fe19-2654-s1`, whose Hazezon, Shaper of Sand did not declare its
+Desert payoff. `TestOldFreeValueWindowsPassOnTodaysWire` sets those
+declarations on a copy of each and the bot answers all ten as the judge did.
+The first nine passed that way before this change.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-putlandshare`: otc-desert-bloom, group-hug, m3c-tricky-terrain, mono-red-aggro; and dsc-jump-scare, otc-desert-bloom, lcc-explorers-of-the-deep, group-hug | 7640000–7640007 | 32 | 16 / 16, 50.0% (33.6–66.4), all 16 pairs split |
+| head to head against `heuristic-topuncastable`: atraxa-superfriends, dimir-ninjas, otc-quick-draw, azorius-counters; and m3c-creative-energy, otc-grand-larceny, atraxa-superfriends, mono-red-aggro | 7641000–7641007 | 32 | 16 / 16, 50.0% (33.6–66.4), all 16 pairs split |
+| strength suite | | 2502 positions | 2050 (pin 750), one more than develop, no new miss |
+
+The games show no measurable difference. The switches are kept for the
+decisions they correct. Hazezon's declaration was on for both sides, so the
+games do not measure it.
