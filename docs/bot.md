@@ -2372,7 +2372,11 @@ decision). Evolve's counter is on its own source, the evolving creature,
 so it misses another source's own fight (#7130). Evolve's own comparison
 reads the creature that entered as it resolves, so a graft onto that
 creature goes before it, and graft's reminder ("enters with a +1/+1
-counter") is no read of the counters already there (#7157). Counters
+counter") is no read of the counters already there (#7157). Evolve
+also goes before the entering creature's own pump or +1/+1 counters on
+"other creatures you control" (End-Raze Forerunners' +2/+2), which grow
+only the evolving creature and can stop the counter; a boost from any
+other source reaches both creatures and keeps its place (#7376). Counters
 on a token the trigger creates (Printlifter Ooze's "the token enters
 with X +1/+1 counters") miss a fight or another read of creatures set
 before it resolves, so they aren't put before Temur War Shaman's fight

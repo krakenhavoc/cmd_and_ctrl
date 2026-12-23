@@ -87,6 +87,10 @@ import (
 //     what reads that creature's toughness or power as it resolves
 //     (#7101: Pantlaza, Sun-Favored's discover X, Trostani), and
 //     evolve's comparison of that creature with its own (#7157);
+//   - evolve before the entering creature's own pump or +1/+1 counters
+//     on "other creatures you control" (#7376: Pollywog Prodigy's evolve
+//     before End-Raze Forerunners' +2/+2), which grow only the evolving
+//     creature;
 //   - a permanent card put onto the battlefield, or a token copy of one,
 //     before what counts its controller's devotion (#7096: Metamorphosis
 //     Fanatic's reanimation before Gray Merchant of Asphodel's drain).
@@ -349,6 +353,15 @@ type TriggerTraits struct {
 	// copy reads the creatures a sweep may kill first) are not one. It
 	// goes after damage dealt to each creature (#7159).
 	MakesOwnCreature bool
+	// SourceName is the name its stack label begins with ("End-Raze
+	// Forerunners — …"), EvolveEntered the creature an evolve trigger's
+	// label names ("Evolve — End-Raze Forerunners entered"), and
+	// BoostsOthersOnly a pump or +1/+1 counters on "other creatures you
+	// control" or "each other creature you control", which spares its
+	// source (#7376).
+	SourceName       string
+	EvolveEntered    string
+	BoostsOthersOnly bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -430,6 +443,19 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// a graft onto that creature first can only help it.
 		strings.HasPrefix(text, "evolve")
 	t.CountersOnEntering = countersOnEntering(item)
+	// #7376: for evolve, who entered; for a boost of the others, who it
+	// is from.
+	t.BoostsOthersOnly = (has("other creatures you control get +") && has("until end of turn")) ||
+		has("+1/+1 counter on each other creature you control")
+	label := strings.ToLower(item.Label)
+	if i := strings.Index(label, " — "); i > 0 {
+		switch name := label[:i]; {
+		case name == "evolve":
+			t.EvolveEntered = strings.TrimSuffix(label[i+len(" — "):], " entered")
+		case t.BoostsOthersOnly:
+			t.SourceName = name
+		}
+	}
 	// #6963: each creature in a fight deals damage equal to its power
 	// (CR 701.14a), so a fight reads it.
 	if has("fight") {
@@ -1380,6 +1406,18 @@ var triggerOrderRules = []triggerOrderRule{
 		// target is chosen as it goes on the stack (CR 603.3d), and its
 		// "up to one" may return nothing, so first is never worse.
 		return b2f(a.PutsPermanentCard && !a.ReadsDevotion && b.ReadsDevotion)
+	}},
+	{"evolve before the entering creature's boost of the others", func(a, b TriggerTraits, _ int) float64 {
+		// #7376: Pollywog Prodigy's evolve before End-Raze Forerunners'
+		// "other creatures you control get +2/+2" (seed 601012, turn
+		// 11). Evolve compares the creature that entered with its own
+		// as it resolves (CR 702.100a, CR 603.4), and that creature's
+		// pump spares it, so first it can only stop the counter; it
+		// lands after evolve either way. A boost from any other source
+		// reaches both creatures and keeps its place, and "a creature
+		// entered" names nobody.
+		return b2f(a.EvolveEntered != "" && a.EvolveEntered != "a creature" &&
+			b.BoostsOthersOnly && b.SourceName == a.EvolveEntered && (a.Source == "" || a.Source != b.Source))
 	}},
 	{"counters on your creatures before damage to each creature", func(a, b TriggerTraits, _ int) float64 {
 		// #7103, owner decision (2026-12-21): evolve before Raging
