@@ -31,6 +31,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/moderation"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/util/clientip"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/util/ratelimit"
 )
 
 // Timing constants mirror the canonical gorilla/websocket chat example
@@ -99,9 +100,14 @@ type Hub struct {
 	originsMu      sync.RWMutex
 	allowedOrigins map[string]struct{}
 
-	// clock is what the legal_moves_request limit reads the time from
+	// clock is what the frame limits read the time from
 	// (ADR 0122 §6.1). Nil is time.Now; a test sets it before serving.
 	clock func() time.Time
+
+	// actionLimit and chatLimit bound each seat's actions and chat
+	// (frame_limits.go).
+	actionLimit *ratelimit.Limiter
+	chatLimit   *ratelimit.Limiter
 
 	// maxConns is the live-connection ceiling (ADR 0148, #2977). 0 is
 	// no cap. Read on every upgrade, so it is an atomic.
@@ -190,6 +196,8 @@ func NewHub(log *slog.Logger) *Hub {
 		log:            log,
 		allowedOrigins: make(map[string]struct{}),
 	}
+	h.actionLimit = newActionLimiter(h.now)
+	h.chatLimit = newChatLimiter(h.now)
 	h.upgrader = baseUpgrader
 	h.upgrader.CheckOrigin = h.checkOrigin
 	return h
@@ -1153,6 +1161,9 @@ func (c *Client) handleChat(frame protocol.Frame) {
 		c.sendError(frame.ID, protocol.CodeBadRequest, "chat text exceeds maximum length")
 		return
 	}
+	if !c.allowChat(frame) {
+		return
+	}
 
 	// Resolve author identity from server state, ignoring whatever the
 	// client sent. A spectator (playerID == uuid.Nil) chats under a
@@ -1234,6 +1245,9 @@ func (c *Client) handleAction(frame protocol.Frame) {
 	// they tried to send.
 	if c.readOnly {
 		c.sendError(frame.ID, protocol.CodeBadRequest, "spectator connections are read-only")
+		return
+	}
+	if !c.paceAction(frame) {
 		return
 	}
 

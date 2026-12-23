@@ -153,8 +153,9 @@ const (
 	// after a snapshot that gives the seat a decision.
 	CodeNoDecision = "no_decision"
 	// CodeRateLimited — a legal_moves_request past the per-connection
-	// limit of LegalMovesRequestsPerSecond (ADR 0122 §6.1). Nothing was
-	// enumerated; wait and ask again.
+	// limit of LegalMovesRequestsPerSecond (ADR 0122 §6.1), or a chat line
+	// or an action past its seat's (ws/frame_limits.go). Nothing was done;
+	// wait and ask again.
 	CodeRateLimited = "rate_limited"
 	// CodeStandIn — an action from a seat a bot is playing because its
 	// player was away (ADR 0177 §6). Nothing was applied. The player

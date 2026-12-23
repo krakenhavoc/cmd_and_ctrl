@@ -454,6 +454,12 @@ produced.
 | `payload.player` | string (UUID) | conditional | See the per-action `player required` column in the catalog below. Required for most "a specific player does X" actions; omitted for actions that operate on a specific card by instance ID (`tap`, `untap`, `move_card`, `add_counter`, `set_commander_damage`) and for game-wide actions (`pass_priority`, `pass_turn`). |
 | `payload.params` | object | conditional | Action-specific parameters, shape depends on `type`. See the table. |
 
+**Pace:** a seat may send 240 actions at once and 5 a second after that,
+counted per seat and not per connection. Past it the server holds each action
+until the budget allows it, in order, and refuses nothing; only a seat sending
+over several sockets at once can get `rate_limited`. The server admin is not
+limited.
+
 #### Action types (v0)
 
 All are accepted at face value — there is no rules enforcement at S03.
@@ -1764,6 +1770,11 @@ text. The frame is otherwise unchanged: no error, no field says a line was
 masked. The server also keeps the last 20 lines of each table in memory, only
 so a player report can attach them; reconnecting clients still receive no
 chat history. Server-originated bot lines are not filtered.
+
+**Rate limit:** a seat (or a spectator) may send 10 lines at once and one a
+second after that, counted per person at the table and not per connection. A
+line past it is refused with `rate_limited` and not sent. The server admin is
+not limited.
 
 **Server → client:** broadcast to every client bound to the same game
 (including the originator, so the local UI surfaces the canonical
