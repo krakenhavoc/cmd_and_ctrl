@@ -403,6 +403,12 @@ type Config struct {
 	// the bar, as #4559 did. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-sinkonstack`.
 	SinkWaitsForStack bool
+	// PriceCountedLifeLoss prices a target's life loss counted from the
+	// bot's board (TargetPurpose.LifeLossPerControlled, Ishkanah's 1 for
+	// each Spider) as that much life (counted_life_loss.go, #7584). Off, the pick
+	// keeps the generic target price. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceCountedLifeLoss bool
 	// SinkKeepsHeldMana leaves a mana sink unpaid when its mana is what a
 	// card held for a later window still needs: instant removal held for
 	// an opponent's turn, a draw held for the end step before the bot's
@@ -6117,6 +6123,8 @@ func DefaultConfig() Config {
 		HoldFlashCreatures: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
+		// #7584: a drain counted from the board is worth what it takes.
+		PriceCountedLifeLoss: true,
 		// #6770: a sink does not spend a held answer's mana.
 		SinkKeepsHeldMana: true,
 		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
@@ -7301,6 +7309,7 @@ func BaselineConfig() Config {
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.SinkWaitsForStack = false
+	c.PriceCountedLifeLoss = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false

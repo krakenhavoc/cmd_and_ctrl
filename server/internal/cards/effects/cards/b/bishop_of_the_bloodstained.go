@@ -26,6 +26,7 @@ func init() {
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.B06SelfETB,
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
+			Purpose:   effects.ForTargets(game.TargetPurpose{Slot: 0, LifeLossPerControlled: "vampire"}), // #7584
 			Key:       "Bishop of the Bloodstained — target opponent loses 1 life for each Vampire you control",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				vampire := g.TextReaderForEffect(item).TextSubtype("Vampire")

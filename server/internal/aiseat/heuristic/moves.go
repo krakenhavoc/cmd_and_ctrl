@@ -686,7 +686,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// exile row's pick of the bot's own permanent.
 			return rowHarmful(src, cp.AbilityIndex, t) || p.removalRowHarmsOwn(src, cp.AbilityIndex, t)
 		}, func(t targetRef) *protocol.TargetPurposeView {
-			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
+			return p.countedLossEntry(st, entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps))
 		}, nil, src)
 		st.grantPay = nil
 		targetV += benefitV + tapV + pmV + animV

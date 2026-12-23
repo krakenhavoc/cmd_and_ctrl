@@ -755,7 +755,11 @@ type TargetPurposeView struct {
 	Tokens     int `json:"tokens,omitempty"`
 	LifeGain   int `json:"life_gain,omitempty"`
 	LifeLoss   int `json:"life_loss,omitempty"`
-	Damage     int `json:"damage,omitempty"`
+	// LifeLossPerControlled: the player loses 1 life for each permanent of
+	// this lowercase subtype the row's controller controls (#7584,
+	// Ishkanah, Grafwidow's "spider"); LifeLoss is then absent.
+	LifeLossPerControlled string `json:"life_loss_per_controlled,omitempty"`
+	Damage                int    `json:"damage,omitempty"`
 	// DamageIsX: the damage is the spell's or ability's X (#1944);
 	// Damage is then absent.
 	DamageIsX bool `json:"damage_is_x,omitempty"`
@@ -1333,6 +1337,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Redirects: t.Redirects, // #6764
 				// #7213
 				DamageIsCastMV: t.DamageIsCastMV,
+				// #7584
+				LifeLossPerControlled: t.LifeLossPerControlled,
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

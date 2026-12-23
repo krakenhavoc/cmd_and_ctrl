@@ -4986,6 +4986,7 @@ opponent.
 | `tokens` | tokens the target player creates | Prismari Command's Treasure 1 |
 | `life_gain` | life the target player gains | |
 | `life_loss` | life the target player loses (not damage) | Sign in Blood 2 |
+| `life_loss_per_controlled` | the target player loses 1 life for each permanent of this lowercase subtype the row's controller controls, counted as it resolves ([#7584](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7584)); `life_loss` is then absent | Ishkanah, Grafwidow `"spider"` |
 | `damage` | damage dealt to the target, player or permanent | Lightning Bolt 3 |
 | `damage_is_x` | the damage dealt to the target is the announced X (#1944); `damage` is then absent | Chandra, Awakened Inferno's −X |
 | `damage_per_tapped` | the damage dealt to the target is this many times the number of permanents the cast's "tap any number" cost taps, the length of its `teamwork_ids` (#3961); `damage` is then absent | Burn at the Stake 3 |

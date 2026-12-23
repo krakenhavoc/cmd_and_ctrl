@@ -1293,6 +1293,12 @@ type TargetPurpose struct {
 	// LifeLoss is the life the target player loses: Sign in Blood 2.
 	// Damage is not here; it is Damage.
 	LifeLoss int
+	// LifeLossPerControlled makes the life the target player loses an
+	// amount counted at resolution (#7584): 1 for each permanent of this
+	// lowercase subtype its controller controls ("spider" on Ishkanah,
+	// Grafwidow). LifeLoss is then zero, and a reader counts from the view,
+	// as it does for Purpose.TokensPerControlled.
+	LifeLossPerControlled string
 	// Damage is the damage dealt to the target: Lightning Bolt 3.
 	Damage int
 	// DamageIsX is set when the damage dealt to the target is the
@@ -1598,7 +1604,7 @@ func (t TargetPurpose) IsZero() bool {
 // HasPlayerAmount reports whether the entry names an amount only a
 // player can be given: a draw, a discard, a token or a life change.
 func (t TargetPurpose) HasPlayerAmount() bool {
-	return t.Draws != 0 || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.ExtraTurns != 0
+	return t.Draws != 0 || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
 }
 
 // ForTargets is the Purpose.Targets of these entries, nil for none.

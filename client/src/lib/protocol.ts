@@ -5535,6 +5535,9 @@ export interface TargetPurposeView {
   tokens?: number;
   life_gain?: number;
   life_loss?: number;
+  // #7584: 1 life for each permanent of this lowercase subtype the row's
+  // controller controls (Ishkanah's "spider"); `life_loss` is then absent.
+  life_loss_per_controlled?: string;
   damage?: number;
   // #1944: the damage is the announced X; `damage` is then absent.
   damage_is_x?: boolean;

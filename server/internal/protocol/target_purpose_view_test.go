@@ -47,6 +47,11 @@ func TestViewOfPurposeProjectsTargetEntries(t *testing.T) {
 	if v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Damage: 3})}); v == nil {
 		t.Error("a purpose with only target entries projected to nil")
 	}
+	// #7584: a counted life loss sends its subtype and no amount.
+	raw, _ = json.Marshal(viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{LifeLossPerControlled: "spider"})}))
+	if want := `{"targets":[{"slot":0,"life_loss_per_controlled":"spider"}]}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
 	// And one without any sends no key.
 	raw, _ = json.Marshal(viewOfPurpose(game.Purpose{Draws: 2}))
 	if strings.Contains(string(raw), "targets") {

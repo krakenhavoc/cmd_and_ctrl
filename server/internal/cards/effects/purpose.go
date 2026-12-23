@@ -1171,6 +1171,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.HasPlayerAmount() && !clause.Players {
 			fail(fmt.Sprintf("gives a player amount to slot %d, whose clause %q cannot target a player", e.Slot, clause.Label))
 		}
+		if sub := e.LifeLossPerControlled; sub != "" {
+			if e.LifeLoss != 0 {
+				fail(fmt.Sprintf("sets both LifeLoss and LifeLossPerControlled on slot %d (#7584)", e.Slot))
+			}
+			if sub != strings.ToLower(sub) || strings.ContainsAny(sub, " \t—") {
+				fail(fmt.Sprintf("names a LifeLossPerControlled subtype on slot %d that is not one lowercase word (#7584)", e.Slot))
+			}
+		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
 		}
