@@ -1756,6 +1756,18 @@ putting an Ornithopter on top in place of the draw, both in the bot's own
 upkeep. An activation that costs no mana is not held.
 `heuristic-upkeepactivations` seats today's heuristic without it.
 
+The gate read instant speed off the card, and an activation off the
+battlefield, so two plays from hand slipped past it (#6700). With
+`Config.WaitForMainFromHand` (`waitmain_hand.go`) a cast from hand that
+costs mana waits whatever gives it instant speed (Kianne, Corrupted Memory
+gave Thelonite Hermit flash, and four of six mana went in the upkeep), and
+so does an ability that discards its own card, cycling and channel (Shark
+Typhoon for X=3 in the draw step). Three plays the main phase offers too
+late, or not at all, are not held: a miracle cast (CR 702.94a), an
+activation labelled "only during your upkeep", and in the upkeep a channel
+at a permanent that punishes the bot's draw. `heuristic-upkeephandplays`
+seats today's heuristic without it.
+
 A stack that holds only triggered abilities that target nothing is held
 the same way (`Config.WaitPastTriggers`, #6719). In round 11's
 `judged-aa4f5409-1047-s2` two opponents' triggers that made the bot draw

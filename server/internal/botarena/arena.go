@@ -4330,6 +4330,13 @@ const VariantUpkeepActivations = "upkeepactivations"
 // UpkeepActivationsContestant is an arena name only.
 const UpkeepActivationsContestant = string(tiers.Heuristic) + "-" + VariantUpkeepActivations
 
+// VariantUpkeepHandPlays is today's heuristic cycling, and casting what another permanent gives flash, in its own upkeep or draw step, as before #6700
+// (Config.WaitForMainFromHand false), seated as `heuristic-upkeephandplays`.
+const VariantUpkeepHandPlays = "upkeephandplays"
+
+// UpkeepHandPlaysContestant is an arena name only.
+const UpkeepHandPlaysContestant = string(tiers.Heuristic) + "-" + VariantUpkeepHandPlays
+
 // VariantAnswersTriggers is today's heuristic casting in its own upkeep or
 // draw step in response to triggered abilities that target nothing, as
 // before #6719 (Config.WaitPastTriggers false), seated as
@@ -5600,6 +5607,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoProtectionEvasion}, nil
 	case NoLibraryClockContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoLibraryClock}, nil
+	case UpkeepHandPlaysContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepHandPlays}, nil
 	case UpkeepActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantUpkeepActivations}, nil
 	case AnswersTriggersContestant:
@@ -6378,6 +6387,8 @@ func knownVariant(v string) bool {
 	case VariantNoLibraryClock:
 		return true
 	case VariantUpkeepActivations:
+		return true
+	case VariantUpkeepHandPlays:
 		return true
 	case VariantAnswersTriggers:
 		return true
@@ -8281,6 +8292,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoLibraryClock:
 		h := heuristic.DefaultConfig()
 		h.PriceLibraryClock = false
+		opt.Heuristic = &h
+	case VariantUpkeepHandPlays:
+		h := heuristic.DefaultConfig()
+		h.WaitForMainFromHand = false
 		opt.Heuristic = &h
 	case VariantUpkeepActivations:
 		h := heuristic.DefaultConfig()

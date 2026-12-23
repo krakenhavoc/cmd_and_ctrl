@@ -199,6 +199,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-upkeepactivations`.
 	ActivationsWaitForMain bool
+	// WaitForMainFromHand extends WaitForMain to the plays from hand that
+	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
+	// another permanent lets the bot make at instant speed, and cycling
+	// or channel. It also lets go of a miracle cast and an upkeep-only
+	// activation, which the main phase would not offer. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-upkeephandplays`.
+	WaitForMainFromHand bool
 	// WaitPastTriggers holds WaitForMain's casts and activations in the
 	// bot's own upkeep and draw step when the stack holds only triggered
 	// abilities that target nothing, as with an empty stack (waitmain.go,
@@ -5898,6 +5906,8 @@ func DefaultConfig() Config {
 		CastWaitsForOwnLandSearch: true,
 		// #6700: an activation that costs mana waits for the main phase.
 		ActivationsWaitForMain: true,
+		// #6700: so do cycling and a cast another permanent gives flash.
+		WaitForMainFromHand: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
 		// #6615: a crew that can neither attack nor block is not taken.
@@ -6936,6 +6946,7 @@ func BaselineConfig() Config {
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false
+	c.WaitForMainFromHand = false
 	c.WaitPastTriggers = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
