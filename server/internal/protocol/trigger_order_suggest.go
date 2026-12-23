@@ -1164,8 +1164,14 @@ var drawAndLose = regexp.MustCompile(`(?:\byou [^.;]*?\band|— draw [^.;]*?,) l
 
 // controlsPowerFloorCheck matches a check that its controller controls
 // a creature with at least some power, "if you control a creature with
-// power 4 or greater" (#7415).
-var controlsPowerFloorCheck = regexp.MustCompile(`\bif you control (?:a|an|another|two or more|three or more) [a-z ]*?with power \d+ or greater\b`)
+// power 4 or greater" (#7415), that their creatures have a total power
+// ("if creatures you control have total power 10 or greater", Finneas,
+// Ace Archer; Ultra Magnus's "if those creatures have total power 8 or
+// greater"), or that one creature has it ("then if Cloud has power 7 or
+// greater", Viv Vision's "draw a card if her power is 4 or greater"),
+// #7428. A spell's power ("if that spell's power is 4 or greater",
+// Eshki) is the card's on the stack, which no pump reaches.
+var controlsPowerFloorCheck = regexp.MustCompile(`\bif (?:you control (?:a|an|another|two or more|three or more) [a-z ]*?with power|(?:creatures you control|those creatures) have total power|[a-z][a-z ,'-]*? has power|(?:its|her|his|[a-z][a-z ,'-]*?'s) power is) \d+ or greater\b`)
 
 // controlsPowerFloor reports an effect-side controlsPowerFloorCheck
 // (Scalestorm Summoner). One that opens the effect, right after the
@@ -1180,7 +1186,11 @@ func controlsPowerFloor(item *StackItemView) bool {
 	if strings.HasPrefix(eff, "if ") {
 		return false
 	}
-	return controlsPowerFloorCheck.MatchString(eff)
+	m := controlsPowerFloorCheck.FindString(eff)
+	// Tribute to the World Tree's "draw a card if its power is 3 or
+	// greater. Otherwise, put two +1/+1 counters on it" pays either
+	// way, and a pump first trades the counters for the card.
+	return m != "" && !strings.Contains(m, "spell's power") && !strings.Contains(eff, "otherwise")
 }
 
 // effectClause is a printed trigger's effect, lower-cased, without its
@@ -1360,11 +1370,18 @@ func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn b
 		owner := s + "'s"
 		if s == "it" {
 			owner = "its"
+			for _, p := range []string{"if her power is", "if his power is"} {
+				reads += strings.Count(rest, p)
+				rest = strings.ReplaceAll(rest, p, "")
+			}
 		}
 		for _, p := range []string{s + " deals damage equal to its power", s + " fights target creature you don't control",
 			s + " fights up to one target creature you don't control", "equal to " + owner + " power",
 			// #7393: the target's power is not its controller's to raise.
-			"its power is less than " + owner + " power", "less than or equal to " + owner + " power"} {
+			"its power is less than " + owner + " power", "less than or equal to " + owner + " power",
+			// #7428: Viv Vision's "draw a card if her power is 4 or
+			// greater", Cloud's "then if Cloud has power 7 or greater".
+			"if " + owner + " power is", "if " + s + " has power"} {
 			reads += strings.Count(rest, p)
 			rest = strings.ReplaceAll(rest, p, "")
 		}

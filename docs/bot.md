@@ -2479,7 +2479,12 @@ cast) is checked as the trigger resolves, so a pump or a counter (Kolaghan,
 the Storm's Fury's +1/+0) goes before it and its token no longer goes
 first under "tokens before what counts them"; the same check right after
 the trigger condition (Ferocious) is an intervening "if" and keeps its
-place (#7415). A +1/+1 counter put on
+place (#7415). An effect-side "if creatures you control have total power
+N or greater" (Finneas, Ace Archer; Ultra Magnus, Armored Carrier) and
+"then if Cloud has power 7 or greater" (Viv Vision's "if her power is 4
+or greater") are read the same way, so a pump goes before them, though
+not a spell's power on the stack (Eshki); Formidable's and Owlbear Shepherd's, which open the
+effect, keep their place (#7428). A +1/+1 counter put on
 the creature that entered (Llanowar Reborn's graft, The Great Henge)
 resolves before what reads that creature's toughness or power (Pantlaza,
 Sun-Favored's discover X, Trostani), #7101. "You draw a card and lose 1
