@@ -4057,6 +4057,17 @@ type Config struct {
 	// attack at a planeswalker. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nowalkerattacks`.
 	AttackPlaneswalkers bool
+	// AttackWalkerGangs prices attackers at one opposing planeswalker
+	// together against the blockers its controller has to spare: the
+	// defender blocks the hardest hitters, and the power left over that
+	// reaches the loyalty kills it, so an attacker that completes such a
+	// kill, or starts one other offered attackers can finish, is priced
+	// at its share, and such a gang goes before an attrition plan
+	// (attack_walker_gang.go, #7332: two attackers at Elspeth, Storm
+	// Slayer on 3 behind one Atraxa). Needs AttackPlaneswalkers. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-walkersolo`.
+	AttackWalkerGangs bool
 	// AttackPricesHitTriggers adds, to an attack at a player that
 	// connects (no blocker can profit from it), what the attacker's own
 	// "deals combat damage to a player" triggers are worth: a row that
@@ -5690,6 +5701,8 @@ func DefaultConfig() Config {
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
+		// #7332: attackers at a planeswalker past its blockers.
+		AttackWalkerGangs: true,
 		// #6640: a swing wider than the defender's blockers.
 		AttackWide: true,
 		// #6795: free damage at a seat that cannot block is not passed.
@@ -6013,6 +6026,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackPlaneswalkers = false
+	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
 	c.AttackWide = false
 	c.AttackOpenFree = false

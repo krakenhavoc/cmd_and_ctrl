@@ -385,6 +385,12 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			d, ok := p.raceAttack(st, moves, plan)
 			return p.redirectToUltimate(st, moves, d), ok
 		}
+		// #7332: a gang that kills an opposing planeswalker past its
+		// blockers before an attrition plan, which prices only seats
+		// (attack_walker_gang.go).
+		if d, ok := p.walkerGangAttack(st, moves, walkerHome, keepHome, bodies); ok {
+			return d, true
+		}
 		// #1548: no race inside two turns, but maybe one after a few
 		// even trades that keep the edge (attrition.go). The plan is
 		// sent exactly as a race is, reserve and all.
