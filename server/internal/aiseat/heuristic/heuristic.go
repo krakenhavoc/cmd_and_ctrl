@@ -2879,7 +2879,8 @@ type Config struct {
 	RefuseEmptyActivations bool
 	// RefuseEmptyCopyRows prices below the pass a row that copies a card
 	// exiled with its source while none is (empty_copy_rows.go, #7439):
-	// Mimic Vat with nothing imprinted makes no token. Off (the baseline
+	// Mimic Vat with nothing imprinted makes no token. So does a row that
+	// declares it only moves such cards (Currency Converter, #7459). Off (the baseline
 	// and the arena's `heuristic-copyemptyvat`) it keeps the price of
 	// what it declares.
 	RefuseEmptyCopyRows bool

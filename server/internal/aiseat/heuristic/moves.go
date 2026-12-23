@@ -504,7 +504,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7439: a copy of a card exiled with the source, and none is
 		// (empty_copy_rows.go).
 		if p.cfg.RefuseEmptyCopyRows && !across && st.copiesNothingExiled(src, rowAt(src, cp.AbilityIndex)) {
-			return emptyActivation, "activate: nothing is exiled with it to copy"
+			return emptyActivation, "activate: nothing is exiled with it"
 		}
 		// #7362: a counter ping at a player that kills no one, from a
 		// creature that is not dying (ping_body.go).

@@ -23,11 +23,20 @@ import (
 // Soul Foundry, Prototype Portal, Reflection Net and Dermotaxi all link
 // the card they copy, which is what ExiledWith shows.
 
+// #7459: and a row that declares it only moves cards exiled with its
+// source (PurposeView.NeedsExiledCard) is the same case. Currency
+// Converter's "{T}: Put a card exiled with this artifact into its owner's
+// graveyard" was tapped with none, for nothing.
+
 // copiesNothingExiled reports that row, an activated row of the bot's own
-// src, copies a card exiled with src and none is.
+// src, copies a card exiled with src, or only moves such cards, and none
+// is.
 func (st *state) copiesNothingExiled(src *protocol.CardView, row *protocol.ActivatedAbilityView) bool {
 	if src == nil || row == nil || src.Controller != st.me || st.view == nil {
 		return false
+	}
+	if row.Purpose != nil && row.Purpose.NeedsExiledCard {
+		return !st.hasExiledWith(src)
 	}
 	cost, effect, ok := strings.Cut(strings.ToLower(row.Label), ": ")
 	if !ok || strings.Contains(cost, "exile") || !strings.Contains(effect, "copy of") {
@@ -38,10 +47,15 @@ func (st *state) copiesNothingExiled(src *protocol.CardView, row *protocol.Activ
 		(name == "" || !strings.Contains(effect, "exiled with "+name)) {
 		return false
 	}
+	return !st.hasExiledWith(src)
+}
+
+// hasExiledWith reports whether a card in exile is exiled with src.
+func (st *state) hasExiledWith(src *protocol.CardView) bool {
 	for i := range st.view.Exile.Cards {
 		if st.view.Exile.Cards[i].ExiledWith == src.InstanceID {
-			return false
+			return true
 		}
 	}
-	return true
+	return false
 }

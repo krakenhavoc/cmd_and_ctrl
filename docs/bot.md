@@ -3676,6 +3676,9 @@ exiled with this", "a card exiled with" its own name or "the exiled card",
 and whose cost exiles nothing, is priced below the pass while no card in
 exile has `exiled_with` naming its source. A cost that exiles a card
 (Dollhouse of Horrors) brings its own card and keeps its price.
+#7459: so is a row that declares it only moves cards exiled with its
+source (`needs_exiled_card`: Currency Converter's Treasure-or-Rogue tap,
+Synod Sanctum's return).
 `BaselineConfig()` turns it off; `heuristic-copyemptyvat` seats today's
 heuristic without it.
 

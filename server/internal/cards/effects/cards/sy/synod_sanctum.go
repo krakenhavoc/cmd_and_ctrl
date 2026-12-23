@@ -31,7 +31,7 @@ func init() {
 			},
 			{
 				Label:   "{2}, Sacrifice this artifact: Return all cards exiled with this artifact to the battlefield under your control.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, NeedsExiledCard: true},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.SacrificeThis()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

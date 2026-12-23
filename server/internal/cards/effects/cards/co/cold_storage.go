@@ -42,7 +42,7 @@ func init() {
 			},
 			{
 				Label:   "Sacrifice this artifact: Return each creature card exiled with this artifact to the battlefield under your control.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, NeedsExiledCard: true},
 				Cost:    effects.SacrificeThis(),
 				Effect:  effects.S82OldB761ReturnExiledCreaturesUnderYourControl,
 			},
