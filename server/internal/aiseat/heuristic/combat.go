@@ -193,7 +193,7 @@ func (st *state) blockMove(m legal.Move) (*protocol.CardView, []*protocol.CardVi
 		}
 		blockers = append(blockers, blk)
 	}
-	return atk, blockers
+	return atk, st.flanked(atk, blockers)
 }
 
 // losses is the blockers the attacker's damage kills. The attacker's
@@ -220,6 +220,9 @@ func (st *state) losses(atk *protocol.CardView, blockers []*protocol.CardView) [
 // lossesBy is losses with the attacker's controller killing the most of
 // val rather than of combat value (#7140, Config.BlockSpendsCheapest).
 func (st *state) lossesBy(atk *protocol.CardView, blockers []*protocol.CardView, val func(*protocol.CardView) float64) []*protocol.CardView {
+	if gone, rest := st.splitFlanked(blockers); len(gone) > 0 {
+		return append(gone, st.lossesBy(atk, rest, val)...)
+	}
 	power := assignable(atk, blockers)
 	if power <= 0 || len(blockers) == 0 {
 		return nil
@@ -1174,6 +1177,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// #7141 (Config.BlockOwnDamageBonus): the bot's own damage bonus
 	// and halving in who dies (block_own_amps.go).
 	st = p.blockAmpState(st)
+	// #7141 (Config.BlockReadsFlanking): blockers at -1/-1 in front of a
+	// flanking attacker (block_flanking.go).
+	st = p.blockFlankState(st)
 	// Everything currently pointed at this seat, with whatever already
 	// blocks it (#1706: a creature blocking several attackers is in
 	// front of each).

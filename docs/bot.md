@@ -9874,6 +9874,20 @@ Soldier token whose death put two counters on Elenda under Teysa, when it
 could have killed the 1/1 Elenda and lived. Now it kills her.
 `heuristic-nosourcegrowth` seats today's heuristic without it.
 
+**Flanking** (`Config.BlockReadsFlanking`, on, `block_flanking.go`). A
+creature without flanking that blocks a flanking attacker gets -1/-1 per
+instance before damage (CR 702.25a, 702.25b), but `decideBlock` read it at
+its printed size: a 2/4 "killed" Gustcloak Cavalier (2/2), and two 1/1s
+were a double block to kill it. With the switch on, `decideBlock` reads
+every group in front of a flanking attacker shrunk by it, and a blocker
+at 0 toughness deals no damage and is lost whatever the attacker's power.
+It has still blocked, so a chump that keeps the bot alive is unchanged,
+and what a blocker is worth is still priced off the card as it is. The
+bot's own flanking attackers, and an attacker that may leave combat when
+it becomes blocked (the Gustcloak creatures), are not read.
+`heuristic-blockflankblind` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 ### A block keeps the planeswalker alive (#7139, S75)
 
 `Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices a block in

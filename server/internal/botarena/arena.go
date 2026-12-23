@@ -2489,6 +2489,15 @@ const VariantFoodLifeNow = "foodlifenow"
 // FoodLifeNowContestant is an arena name only.
 const FoodLifeNowContestant = string(tiers.Heuristic) + "-" + VariantFoodLifeNow
 
+// VariantBlockFlankBlind is today's heuristic blocking a flanking
+// attacker as if its blockers kept their size, as before #7141's
+// flanking read (Config.BlockReadsFlanking false), seated as
+// `heuristic-blockflankblind`.
+const VariantBlockFlankBlind = "blockflankblind"
+
+// BlockFlankBlindContestant is an arena name only.
+const BlockFlankBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockFlankBlind
+
 // VariantStealsDoomed is today's heuristic stealing from the opponent it
 // kills this turn, as before #7022 (Config.StealLeavesWithOwner false),
 // seated as `heuristic-stealsdoomed`.
@@ -5239,6 +5248,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleReturns}, nil
 	case FoodLifeNowContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFoodLifeNow}, nil
+	case BlockFlankBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockFlankBlind}, nil
 	case StealsDoomedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStealsDoomed}, nil
 	case OwnCastLifeFreeContestant:
@@ -6363,7 +6374,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlindSwap:
 		return true
-	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantIdleReturns:
+	case VariantIdleFree, VariantNoClampDraws, VariantTappedRockSac, VariantClampAnyHost, VariantPlayerPickHarm, VariantDrawPickHarm, VariantFoodLifeNow, VariantBlockFlankBlind, VariantIdleReturns:
 		return true
 	case VariantClampEquipped:
 		return true
@@ -8769,6 +8780,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFoodLifeNow:
 		h := heuristic.DefaultConfig()
 		h.FoodReadsThreat = false
+		opt.Heuristic = &h
+	case VariantBlockFlankBlind:
+		h := heuristic.DefaultConfig()
+		h.BlockReadsFlanking = false
 		opt.Heuristic = &h
 	case VariantStealsDoomed:
 		h := heuristic.DefaultConfig()

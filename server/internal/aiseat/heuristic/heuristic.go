@@ -2786,6 +2786,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-foodlifenow`.
 	FoodReadsThreat bool
+	// BlockReadsFlanking reads each blocker of a flanking attacker at the
+	// -1/-1 flanking gives it: what it kills, whether it lives, and that
+	// a 1/1 dies before damage (block_flanking.go, #7141). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-blockflankblind`.
+	BlockReadsFlanking bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5427,6 +5433,8 @@ func DefaultConfig() Config {
 		FoodByLife:            true,
 		// #7475: the Food's life after the next swing.
 		FoodReadsThreat: true,
+		// #7141: flanking shrinks the bot's blockers.
+		BlockReadsFlanking: true,
 		// #6699: no destroy at an indestructible permanent.
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
@@ -6640,6 +6648,7 @@ func BaselineConfig() Config {
 	c.CommanderPickByRecast = false
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
+	c.BlockReadsFlanking = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
@@ -7168,6 +7177,10 @@ type state struct {
 	// copy of the board changed (block_own_amps.go, #7141). Nil
 	// elsewhere.
 	blockBase map[string]*protocol.CardView
+	// blockFlanks is, inside decideBlock under Config.BlockReadsFlanking,
+	// set while a flanking creature attacks: groups in front of it are
+	// read shrunk (block_flanking.go, #7141).
+	blockFlanks bool
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
