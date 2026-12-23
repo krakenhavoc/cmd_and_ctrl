@@ -93,6 +93,7 @@ export const ErrorCode = {
   // ADR 0122 §6.1: answers to a legal_moves_request, which the browser
   // never sends — a seat that owes no decision, and a connection past
   // four requests a second. Listed so this table stays the server's.
+  // rate_limited also answers a chat line or an action sent too fast.
   NoDecision: "no_decision",
   RateLimited: "rate_limited",
   // ADR 0177 §6: an action from a seat a bot is playing while its

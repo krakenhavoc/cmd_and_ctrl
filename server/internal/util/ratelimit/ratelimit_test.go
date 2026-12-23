@@ -129,3 +129,23 @@ func TestSweepDropsStaleBuckets(t *testing.T) {
 		t.Error("recently-used bucket was swept")
 	}
 }
+
+func TestReserveWaitsThenRefusesPastMaxWait(t *testing.T) {
+	now := time.Unix(0, 0)
+	l := NewWithClock(2, 1, func() time.Time { return now })
+	for i, want := range []time.Duration{0, 500 * time.Millisecond, time.Second} {
+		if wait, ok := l.Reserve("k", time.Second); !ok || wait != want {
+			t.Errorf("call %d: wait %v ok %v, want %v true", i, wait, ok, want)
+		}
+	}
+	// A refusal takes nothing, so the next slot is still 1.5 s away.
+	for range 2 {
+		if _, ok := l.Reserve("k", time.Second); ok {
+			t.Error("a wait past maxWait was granted")
+		}
+	}
+	now = now.Add(500 * time.Millisecond)
+	if wait, ok := l.Reserve("k", time.Second); !ok || wait != time.Second {
+		t.Errorf("after 500 ms: wait %v ok %v, want 1s true", wait, ok)
+	}
+}

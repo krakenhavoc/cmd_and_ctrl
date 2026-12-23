@@ -68,6 +68,39 @@ func NewWithClock(rate, burst float64, now func() time.Time) *Limiter {
 func (l *Limiter) Allow(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	b := l.refillLocked(key)
+	if b.tokens < 1 {
+		return false
+	}
+	b.tokens--
+	return true
+}
+
+// Reserve takes a token for key and returns how long the caller must
+// wait before acting on it: zero when one was available. It is for a
+// caller that slows a sender down instead of refusing it, so the bucket
+// may go into debt, which later calls wait out in turn. When the wait
+// would pass maxWait nothing is taken and ok is false.
+func (l *Limiter) Reserve(key string, maxWait time.Duration) (wait time.Duration, ok bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	b := l.refillLocked(key)
+	if b.tokens < 1 {
+		if l.Rate <= 0 {
+			return 0, false
+		}
+		wait = time.Duration((1 - b.tokens) / l.Rate * float64(time.Second))
+		if wait > maxWait {
+			return 0, false
+		}
+	}
+	b.tokens--
+	return wait, true
+}
+
+// refillLocked returns key's bucket, created full if it is new and
+// refilled up to now. Caller must hold l.mu.
+func (l *Limiter) refillLocked(key string) *bucket {
 	now := l.now()
 	l.sweepLocked(now)
 	b, ok := l.buckets[key]
@@ -79,11 +112,7 @@ func (l *Limiter) Allow(key string) bool {
 	elapsed := now.Sub(b.last).Seconds()
 	b.tokens = minf(l.Burst, b.tokens+elapsed*l.Rate)
 	b.last = now
-	if b.tokens < 1 {
-		return false
-	}
-	b.tokens--
-	return true
+	return b
 }
 
 // sweepLocked drops buckets that have been idle long enough to have
@@ -98,7 +127,7 @@ func (l *Limiter) sweepLocked(now time.Time) {
 	}
 	l.lastSweep = now
 	for k, b := range l.buckets {
-		if now.Sub(b.last).Seconds()*l.Rate >= l.Burst {
+		if minf(b.tokens, 0)+now.Sub(b.last).Seconds()*l.Rate >= l.Burst { // debt (Reserve) is repaid first
 			delete(l.buckets, k)
 		}
 	}
