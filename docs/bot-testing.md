@@ -15965,3 +15965,41 @@ stun (`judged-5a261eed-1970-s1`). With it both windows pass and leave
 on and off; `TestWhisperwoodIsSacrificedOnlyIntoASweep` keeps the
 sacrifice into a Wrath, and `TestATokensOwnSacrificeRowKeepsTheProxy`
 leaves a token at the flat price.
+
+## A modal fight bullet priced as removal (#7456, S75)
+
+data48 (table 13, seed 7481302 swapped, turn 6, `ta11c-14-wug`): a modal
+spell's "Target creature you control fights target creature you don't
+control." bullet declares no purpose, so its other pick was priced as
+removed whatever the powers. Dromoka's Command's sacrifice plus Wingmate
+Roc (3/4), Tireless Provisioner (3/2) or Prosperous Innkeeper (1/1)
+fighting a 5/5 Steelbane Hydra all priced +8.07; the Roc died and the
+Hydra lived. `Config.FightBulletIsFight` (`fight_bullets.go`) prices the
+bullet's two picks with `fightValue` (CR 701.14a), growing a pick by a
++1/+1 counter bullet printed earlier (CR 608.2c).
+`heuristic-fightbulletflat` seats the switch off.
+
+`TestFightBulletPricesTheLosingFightBelowTheCounter` (the turn-6 board)
+fails with the switch off: each losing fight then outprices the sacrifice
+with a counter on the Roc, and one is cast. `TestFightBulletKeepsAWinningFight`
+(the Roc into a 2/2) stays positive, and
+`TestFightBulletGrowsTheFighterByAnEarlierCounter` (a 3/2 with a counter
+into a 4/4) prices the counter-and-fight above the bare fight.
+
+Measured on develop `4050abe0a` (roll-up 50) plus the change, decks from
+the `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened (`ta11c-*` cube decks from `work/tapaudit11-probe`, built into
+the measuring binary only), lockstep, rotation, `BlockGrace` off, turn
+budget 60, Wilson 95% intervals. Head to head is two chairs with the
+switch against two without, every deal in both seatings; pairs are
+deals the switch won in both / lost in both / split.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-fightbulletflat`, data48's table 13 (lcc-explorers-of-the-deep, m3c-eldrazi-incursion, ta11c-13-wrg, ta11c-14-wug, Dromoka's Command) and data49's table (blc-squirreled-away, lcc-explorers-of-the-deep, mkc-deep-clue-sea, dsc-jump-scare, Inscription of Abundance's fight) | 7481300–7481315, 7490300–7490315 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 1 / 1 / 30 split |
+| `boteval strength --seeds 8` against the pin | 1000–1007 | 48 | 25 / 48, 52.1% (38.3–65.5), Elo +14; pairs 5 / 4 / 15 |
+| the same with `--current heuristic-fightbulletflat` | 1000–1007 | 48 | 25 / 48; all 48 games the same winner on the same turn |
+
+Strength suite: 1956 of 2371 on develop and on the branch, the pin 725,
+no position changed. The bullet is rare; the change is kept because it
+removes a clearly wrong decision with no regression.

@@ -4542,6 +4542,20 @@ Twinblade Assassins had priced as removing the Assassins (+9.35 with the
 sacrifice against +2.20 on the bot's own Undercover Crocodelf); it now
 goes on the Crocodelf. `heuristic-counterbulletflat` seats the switch off.
 
+A modal fight bullet is priced as the fight (#7456). With
+`Config.FightBulletIsFight` (`fight_bullets.go`) a chosen mode whose
+bullet reads "Target creature you control fights target creature you
+don't control" (or "an opponent controls", "another target creature")
+prices its two picks with `fightValue` (CR 701.14a): the kill when the
+bot's fighter's power kills the other creature, less the fighter when the
+other's power kills it back, and nothing for a fight that kills neither.
+The bullets resolve in printed order (CR 608.2c), so a +1/+1 counter
+bullet printed before the fight grows its pick first. Dromoka's Command
+had sent a 3/4 Wingmate Roc into a 5/5 Steelbane Hydra at +8.07, the same
+as a 1/1; the losing fights now price below the sacrifice with a counter
+on the Roc. A whole-spell fight (Prey Upon) is not read: its clauses look
+like a bite's. `heuristic-fightbulletflat` seats the switch off.
+
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an
