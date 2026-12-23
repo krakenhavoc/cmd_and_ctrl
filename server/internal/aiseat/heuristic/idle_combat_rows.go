@@ -1,10 +1,6 @@
 package heuristic
 
-import (
-	"regexp"
-
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
-)
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // idle_combat_rows.go is Config.IdleCombatRows (#7573, #3615 data56):
 // rows of the bot's own whose only effect is on a combat that is over or
@@ -34,9 +30,9 @@ import (
 //     combat or evasion keywords only, waits for the stack in a
 //     postcombat main or end step of any turn, once the turn's combat is
 //     over (idleAfterCombatGrant);
-//   - an untargeted row whose text speaks of attacking or blocking
-//     creatures, and declares nothing but a combat grant, waits while no
-//     creature is attacking or blocking (idleNoCombatRow).
+//   - a row that declares it reads only the attacking creatures
+//     (NeedsAttackers, Tidal Flats) waits while no creature is attacking
+//     or blocking (idleNoCombatRow).
 //
 // A toughness pump stays idle_pump.go's, and keywords that save or
 // matter outside combat (indestructible, hexproof, protection, lifelink,
@@ -102,18 +98,10 @@ func (st *state) idleAfterCombatGrant(src *protocol.CardView, row *protocol.Acti
 	return !st.opponentOnStack()
 }
 
-// combatCreaturesText matches a row that speaks of attacking or blocking
-// creatures.
-var combatCreaturesText = regexp.MustCompile(`(?i)\b(?:attacking|blocking) creatures?\b`)
-
-// idleNoCombatRow reports whether row on src is a combat grant over
-// attacking or blocking creatures with none in combat.
+// idleNoCombatRow reports whether row on src declares that it does
+// nothing while no creature attacks (NeedsAttackers), with none in combat.
 func (st *state) idleNoCombatRow(src *protocol.CardView, row *protocol.ActivatedAbilityView) bool {
-	if src == nil || row == nil || src.Controller != st.me || !combatCreaturesText.MatchString(row.Label) {
-		return false
-	}
-	pv := row.Purpose
-	if pv == nil || pv.Priced() || pv.Answers == nil || len(*pv.Answers) == 0 || !combatOnlyAnswers(pv) {
+	if src == nil || row == nil || src.Controller != st.me || row.Purpose == nil || !row.Purpose.NeedsAttackers {
 		return false
 	}
 	for _, c := range st.bf {

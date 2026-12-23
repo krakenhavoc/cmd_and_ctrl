@@ -46,6 +46,7 @@ import (
 //     amendment of 2026-10-07);
 //   - PreventsCombatDamageOnly without AnswerPrevent (#7251);
 //   - NeedsExiledCard off an activated row (#7459);
+//   - NeedsAttackers off an activated row (#7573);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -386,6 +387,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
+	}
+	if p.NeedsAttackers && slot != PurposeOnActivated {
+		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")

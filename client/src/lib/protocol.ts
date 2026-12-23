@@ -5284,6 +5284,9 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // An activated row that reads only the creatures attacking as it
+  // resolves, and does nothing while none is (#7573).
+  needs_attackers?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;

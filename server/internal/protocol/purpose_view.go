@@ -54,6 +54,9 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// NeedsAttackers: the row reads only the creatures attacking as it
+	// resolves, and does nothing while none is (#7573).
+	NeedsAttackers bool `json:"needs_attackers,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -580,6 +583,8 @@ func (p *PurposeView) Priced() bool {
 	q.EnteringDamage = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
+	// Nor when the row does something (#7573, idle_combat_rows.go).
+	q.NeedsAttackers = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -1042,6 +1047,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		NeedsAttackers:              p.NeedsAttackers,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
