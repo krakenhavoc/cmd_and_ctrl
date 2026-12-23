@@ -367,7 +367,6 @@ judged-bc998c43-1873-s3 judged (activate): Passed with {R} open instead of unear
 judged-bfd727c2-2471-s3 judged (activate): At 11 life against heuristic2's lethal board (12 Soldiers, Storm-Kiln Artist 16/2, Niv-Mizzet and more), the bot used Garruk's +1 for one 3/3 Beast that cannot stop the swarm. [#3615]
 judged-e21b873b-1020-s3 judged (activate): With an empty hand and one open mana, the bot equipped Skullclamp to Zimone (3/3 to 4/2, nothing gained). [#7364]
 judged-e722502e-419-s3 judged (cast): The bot sacrificed Skullclamp itself to Deadly Dispute and drew two. [#3615]
-judged-ea93e63b-810-s3 judged (choice): Ordering Brainstorm's two cards, the bot put Ugin, the Spirit Dragon on top of its only land, the Island. [#6764]
 judged-eef18a84-1481-s2 judged (cast): In main 2 the bot passed with 9 untapped lands (3 Swamps) and Swarmyard Massacre in hand. [#3615]
 judged-0dae6b33-650-s0 judged (attack): The bot skipped attacking with Jacked Rabbit (2/3), whose attack trigger makes two 1/1 Rabbit tokens for free. [#7381]
 judged-474f904e-1058-s2 judged (pass): The bot passed at begin combat instead of tapping Mikaeus to put +1/+1 on each other creature; with ~16 attackers that makes about 34 power against heuristic1 at 22 with only three small blockers and no untapped mana, a game-winning swing, whereas the unpumped attack dealt only 16. [#7150]

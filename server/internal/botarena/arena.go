@@ -3313,6 +3313,22 @@ const VariantFightBulletFlat = "fightbulletflat"
 // FightBulletFlatContestant is an arena name only.
 const FightBulletFlatContestant = string(tiers.Heuristic) + "-" + VariantFightBulletFlat
 
+// VariantPutLandShare prices a land put from hand by the average its
+// landfall rows pay over the bot's lands, as before #6764's
+// Config.PutSeesLandSubtype. Seated as `heuristic-putlandshare`.
+const VariantPutLandShare = "putlandshare"
+
+// PutLandShareContestant is an arena name only.
+const PutLandShareContestant = string(tiers.Heuristic) + "-" + VariantPutLandShare
+
+// VariantTopUncastable orders the bot's own library top by the better card
+// alone, castable or not, as before #6764's Config.LandOnTopOfUncastable.
+// Seated as `heuristic-topuncastable`.
+const VariantTopUncastable = "topuncastable"
+
+// TopUncastableContestant is an arena name only.
+const TopUncastableContestant = string(tiers.Heuristic) + "-" + VariantTopUncastable
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5431,6 +5447,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPayUntapped}, nil
 	case FightBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
+	case PutLandShareContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPutLandShare}, nil
+	case TopUncastableContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTopUncastable}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6428,6 +6448,8 @@ func knownVariant(v string) bool {
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
+		return true
+	case VariantPutLandShare, VariantTopUncastable:
 		return true
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
@@ -9041,6 +9063,14 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceFightBullets = false
+		opt.Heuristic = &h
+	case VariantPutLandShare:
+		h := heuristic.DefaultConfig()
+		h.PutSeesLandSubtype = false
+		opt.Heuristic = &h
+	case VariantTopUncastable:
+		h := heuristic.DefaultConfig()
+		h.LandOnTopOfUncastable = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

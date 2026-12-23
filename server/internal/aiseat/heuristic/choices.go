@@ -650,8 +650,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			if c := lookup(cp.TopOrder[0]); c != nil && c.Owner == st.me {
 				if p.cfg.PriceFreeChoiceValue {
 					// #6764: priced as the next draw, as a scry's top
-					// card is (free_value.go).
-					v += 0.1 * st.drawValue(p.cfg, c)
+					// card is (free_value.go), and at nothing when the
+					// bot can't cast it and a land it needs is under it
+					// (top_order.go).
+					if !p.topStrandsLand(st, cp.TopOrder, lookup) {
+						v += 0.1 * st.drawValue(p.cfg, c)
+					}
 				} else {
 					v += 0.1 * st.cardValue(p.cfg, c)
 				}

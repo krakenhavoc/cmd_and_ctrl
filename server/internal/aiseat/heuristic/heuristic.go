@@ -4933,6 +4933,18 @@ type Config struct {
 	// `heuristic-lowlifepickblind`) the pick reads the target's body
 	// alone.
 	LowLifePicks bool
+	// PutSeesLandSubtype prices a land put from hand by the landfall rows
+	// that land triggers: a row that pays only for a land subtype pays in
+	// full for a land with it and nothing for one without (put_landfall.go,
+	// #6764). Off (the baseline and the arena's `heuristic-putlandshare`)
+	// every land offered earns the row's average over the bot's lands.
+	PutSeesLandSubtype bool
+	// LandOnTopOfUncastable puts a land over a card the bot's mana can't
+	// cast yet when it orders its own library's top and holds no other
+	// land (top_order.go, #6764). Off (the baseline and the arena's
+	// `heuristic-topuncastable`) the better card goes on top whether or
+	// not it can be cast.
+	LandOnTopOfUncastable bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6177,6 +6189,10 @@ func DefaultConfig() Config {
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
+		// #6764: a put land by the subtype payoffs it triggers.
+		PutSeesLandSubtype: true,
+		// #6764: the next draw is a land drop over a card it can't cast.
+		LandOnTopOfUncastable: true,
 	}
 }
 
@@ -6901,6 +6917,8 @@ func BaselineConfig() Config {
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
+	c.PutSeesLandSubtype = false
+	c.LandOnTopOfUncastable = false
 	return c
 }
 
