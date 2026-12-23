@@ -3384,6 +3384,15 @@ const VariantRockFundsNothing = "rockfundsnothing"
 // RockFundsNothingContestant is an arena name only.
 const RockFundsNothingContestant = string(tiers.Heuristic) + "-" + VariantRockFundsNothing
 
+// VariantRaceKeepsForcers keeps an attacker outside a committed race's
+// swing home even when it would force a block it survives at the race's
+// seat, as before judged47's Config.RaceSendsForcingExtras (#7413).
+// Seated as `heuristic-racekeepsforcers`.
+const VariantRaceKeepsForcers = "racekeepsforcers"
+
+// RaceKeepsForcersContestant is an arena name only.
+const RaceKeepsForcersContestant = string(tiers.Heuristic) + "-" + VariantRaceKeepsForcers
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5531,6 +5540,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDestroyRestNone}, nil
 	case RockFundsNothingContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRockFundsNothing}, nil
+	case RaceKeepsForcersContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceKeepsForcers}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6527,7 +6538,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLowLifePickBlind:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantRaceKeepsForcers, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
@@ -9195,6 +9206,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRockFundsNothing:
 		h := heuristic.DefaultConfig()
 		h.PlanRockFundsSet = false
+		opt.Heuristic = &h
+	case VariantRaceKeepsForcers:
+		h := heuristic.DefaultConfig()
+		h.RaceSendsForcingExtras = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

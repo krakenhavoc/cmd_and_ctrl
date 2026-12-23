@@ -5008,6 +5008,17 @@ type Config struct {
 	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
 	// (+3.95) and the Signet was stranded with one Swamp left.
 	PlanRockFundsSet bool
+	// RaceSendsForcingExtras lets a committed race or attrition plan, once
+	// its swing is declared, also send an attacker at the plan's seat when
+	// the swing's damage plus that attacker's kills the seat unless it
+	// blocks the attacker, and no creature there can kill it in a block
+	// (race_forcing_extra.go, #7413, judged47). The bot's life must stay
+	// above the plan's crack-back plus the biggest opposing creature's
+	// power, the block the attacker no longer makes at home. Off (the
+	// baseline and the arena's `heuristic-racekeepsforcers`) Fire-Field
+	// Ogre (4/2 first strike) stayed home while Seacoast Drake raced a
+	// seat on 2 whose only blocker was Ancient Hydra 5/1.
+	RaceSendsForcingExtras bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6271,6 +6282,8 @@ func DefaultConfig() Config {
 		DestroyRestKeepsBest: true,
 		// #7484: a late rock whose mana pays this turn's other cast.
 		PlanRockFundsSet: true,
+		// judged47: a race sends an attacker that forces a block it survives.
+		RaceSendsForcingExtras: true,
 	}
 }
 
@@ -7005,6 +7018,7 @@ func BaselineConfig() Config {
 	c.PriceClashKeep = false
 	c.DestroyRestKeepsBest = false
 	c.PlanRockFundsSet = false
+	c.RaceSendsForcingExtras = false
 	return c
 }
 
