@@ -17604,33 +17604,6 @@ too.
 | `boteval strength --tables precon --seeds 4 --seed 7587000 --parallel 2` (`GOMAXPROCS=2`), develop `cb44bff1a` then this branch | 48 | 34 / 48 on both, 70.8% (56.8–81.8), Elo +154, pairs 11 / 1 / 12; the same winner in all 48 games, two of them a turn or two sooner |
 | suite | 2527 | 2078 against judged48-1's 2076 (pin 761): `judged-5b706434-1062-s0` and `judged-97344243-1421-s2`; no other position changes |
 
-### The commander out of a cheaper killer (#7544)
-
-`Config.RaceDefenderTrades` (`race.go`) and `Config.AttritionKeepsCommander`
-(`attrition_commander_trade.go`), from the bot34 commander audit: 72
-four-heuristic precon games (six tables, seeds 7610000–7610011, decision
-logs), in which a commander died attacking 30 times in 713 commander
-attacks, 8 of them on attrition lines that said "0 of mine". Two windows are
-strength-suite positions: `bad-attack-5fd178dd-1353-s0` (Olivia, Opulent
-Outlaw into a Tower Winder, 1/1 reach deathtouch) and
-`bad-attack-da6277cd-1736-s0` (Olivia into a Dragon Elemental, taken as
-"1 of mine (1 cast again) for 1 of theirs"). Both pass with the switches and
-miss with them off (`TestCommanderStaysOutOfACheaperKiller`). Trading any
-cheaper killer, not only a deathtoucher, broke four pinned race lines and
-`judged-b21546e3-2424-s2`, so the trade is a deathtoucher's in front of the
-commander.
-
-| measurement | seeds | games | result |
-|---|---|---:|---|
-| head to head against `heuristic-racenotrades`, the six precon tables, both seatings, rotated, lockstep | 7610100–7610107 | 96 | 49 / 47, 51.0% (41.2–60.8); pairs 1 / 0 / 47 split |
-| head to head against `heuristic-racenotrades`, the three curated tables, both seatings, rotated, lockstep | 7610300–7610311 | 72 | 36 / 36, 50.0% (38.7–61.3); pairs 1 / 1 / 34 split |
-| both | | 168 | 85 / 83, 50.6% (43.1–58.1) |
-| `boteval strength --seeds 8` against the pin, branch and develop `cb44bff1a` | 7610200–7610207 | 48 each | 30 / 48 on both, 62.5% (48.4–74.8), Elo +89 |
-
-Strength suite 2079 of 2530 against develop `ee4624c37`'s 2076: the two new positions
-and `judged-d7e96574-2344-s0` (its commander, Aminatou, Veil Piercer, now stays home), which
-leaves `known-misses.txt`. No position is lost.
-
 ### An effects.SacrificeChoice pick gives up the least (#7551)
 
 `Config.PriceEdictPicks` (`choices.go`'s edict branch, #3664): since the
