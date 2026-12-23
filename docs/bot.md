@@ -7873,6 +7873,37 @@ casts the Feeder ("lethal line: Carrion Feeder kills heuristic1") and
 sacrifices it before Teysa. `BaselineConfig()` turns it off;
 `heuristic-blindsacgain` seats today's heuristic without it.
 
+**A drain kill in any window (#6610).** The drain kill looked only in the
+bot's own main phase with an empty stack, and counted only the creatures
+already out. With `Config.SacrificeKills` (on, `sac_kill.go`):
+
+- a creature whose own death makes creature tokens (Elenda, the Dusk Rose,
+  Hangarback Walker) leaves them as fodder. The counters the other deaths
+  put on Elenda are added first, so she is sacrificed last of the fodder,
+  once they are on her. A body whose own death row pays (Pitiless
+  Plunderer) goes after the plain ones. At most 100 tokens are counted;
+- in every other window, another player's turn included, the line starts
+  only when it kills **every** opponent left, with the reason `drain kill:
+  N sacrifices …`. The bot's own death triggers on the stack count for what
+  they drain, so it goes on without waiting for each to resolve, and an
+  opponent who removes the payoff in response is too late. It passes to let
+  them resolve before it sacrifices the creature they grow, when two seats
+  need targeted drains, and once they are enough alone;
+- a drain sacrifice in any window is refused while creatures are exiled
+  instead of dying or their deaths trigger nothing (Rest in Peace, Leyline
+  of the Void, Hushbringer, read off the permanents' static rows). A seat is
+  left out of the count when it can't lose life or be damaged, when its own
+  Blood Artist gains it life on each death, or when it has hexproof and the
+  each-opponent drains alone don't kill it;
+- it is refused, too, when the deaths would kill the bot first: the
+  outlet's life cost, an opposing Syr Konrad, or a payoff of its own that
+  must draw (each draw is counted as a life too, for Midnight Reaper).
+
+An opponent's possible response is not weighed. `BaselineConfig()` turns it
+off; `heuristic-nosacrificekills` seats today's heuristic without it. The
+measurement is in
+[bot-testing.md](bot-testing.md#a-drain-kill-in-any-window-6610-s75).
+
 ### Every creature's death, and a counter doubling (#6595, S75)
 
 Blood Artist, Falkenrath Noble and Syr Konrad fire on every creature's
