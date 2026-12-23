@@ -249,6 +249,9 @@ func (g *Game) ResolveModePick(choiceID, chooserID uuid.UUID, modes []int) error
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
+	if err := g.refuseWaitingChoiceLocked(choice); err != nil {
+		return err
+	}
 	if err := validateModePick(choice, modes); err != nil {
 		return err
 	}

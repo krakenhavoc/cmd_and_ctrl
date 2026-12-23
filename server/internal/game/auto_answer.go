@@ -374,6 +374,10 @@ func (g *Game) NextAutoAnswer() (choiceID, chooser uuid.UUID, ok bool) {
 // hand. Two answers need no rule: a "never" seat's trigger order (#6721)
 // and a pay-unless its chooser can't pay (#6804). Caller must hold g.mu.
 func (g *Game) autoAnswerRuleLocked(c *PendingChoice) (AutoAnswer, bool) {
+	// #7468: a prompt that waits for an earlier player isn't asked yet.
+	if g.ChoiceWaitsFor(c) != uuid.Nil {
+		return "", false
+	}
 	if g.triggerOrderSuggestedLocked(c) {
 		return autoAnswerSuggested, true
 	}

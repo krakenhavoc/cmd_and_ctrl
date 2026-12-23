@@ -502,6 +502,9 @@ func (g *Game) resolveCardSetPick(kind PendingChoiceKind, choiceID, chooserID uu
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
+	if err := g.refuseWaitingChoiceLocked(choice); err != nil {
+		return err
+	}
 	if err := g.checkChooseCardsPicksLocked(choice, picks); err != nil {
 		return err
 	}

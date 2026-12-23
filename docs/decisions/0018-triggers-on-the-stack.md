@@ -11,6 +11,7 @@
 **Amendment:** 2026-10-13 (second) · **Accepted** · [The six remaining villainous-choice cards](#amendment-2026-10-13-second--the-six-remaining-villainous-choice-cards-3143--accepted--backlog) · [#3143](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3143)
 **Amendment:** 2026-10-15 · **Accepted** · [A became-target event says what kind of object targeted](#amendment-2026-10-15-seventh--a-became-target-event-says-what-kind-of-object-targeted-3779--accepted) · [#3779](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3779)
 **Amendment:** 2026-11-12 · **Accepted** · [A became-target event names the keyword ability that targeted](#amendment-2026-11-12--a-became-target-event-names-the-keyword-ability-that-targeted-5651--accepted) · [#5651](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5651)
+**Amendment:** 2026-12-23 · **Accepted** · [A later player's announcement waits for the earlier players'](#amendment-2026-12-23--a-later-players-announcement-waits-for-the-earlier-players-7468--accepted--s75) · [#7468](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7468)
 
 ## Context
 
@@ -5324,3 +5325,45 @@ No closure route is added.
   seat keeps the old path, and a given order is placed and logged with no key.
   `trigger_order_memory_test.go`: `never` still leaves a remembered order unused.
   `trigger_order_logged_test.go`: a `never` seat's skipped batch is still logged as its choice.
+
+## Amendment 2026-12-23 — a later player's announcement waits for the earlier players' (#7468) · Accepted · S75
+
+Issue [#7468](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7468).
+
+### What was wrong
+
+When one event triggered abilities with something to announce for several players, the harvest opened every player's
+prompt at once. The #1529 hold placed the batch in APNAP order, but the choices could come in any order, so a
+non-active player could lock in targets before the active player had chosen theirs. CR 603.3b has each player, in
+APNAP order, put their abilities on the stack, choosing modes and targets as they do (CR 603.3c, 603.3d), and CR 101.4b
+says "a player knows the choices made by the previous players when making their choice."
+
+### Owner decision (2026-12-23)
+
+Later players wait.
+
+### Decision
+
+1. **A prompt waits while an earlier player is still announcing** (`Game.ChoiceWaitsFor`, `game/announce_turn_order.go`).
+   It covers the prompts the #1529 hold covers: a trigger's "you may", modes, targets, and a doubler's additional taps.
+   Earlier is by the ability's controller, not by who answers: a target an opponent chooses is part of its
+   controller's turn to announce. One player's own prompts never wait for each other.
+2. **A waiting prompt isn't asked.** It is left out of `pending_choices` and of the legal moves, no standing answer
+   (ADR 0127) is given for it, and an answer is refused with `ErrEarlierPlayerChoosing`.
+3. **Nothing is stored.** The wait is read off the open prompts each time. So a restored or undone game waits the same
+   way with no snapshot field, a player who leaves stops holding the others, and a choice that opens a new
+   announcement for an earlier player makes the later ones wait again (CR 101.4d).
+4. **Placement is unchanged**: still APNAP, once every announcement is answered.
+
+**Rejected:** a `waiting_for` field on the prompt, stored and on the wire. Every client and bot reads a
+`pending_choices` entry of its own as an answer it owes, so each would need to learn that some aren't. The waiting
+player already sees the earlier player's prompt open, as for any other table-blocking choice.
+
+**Consequence.** A table with triggers for several players answers them one player at a time, which is slower than all at
+once. The waiting player isn't told that they will have something to choose until it is their turn.
+
+### Tests
+
+- `game/announce_turn_order_test.go`: both battlefield orders, the refused early answer, a copy of the game, APNAP
+  placement, and the wait ending when the earlier player leaves.
+- `legal/announce_turn_order_test.go`: the waiting prompt is on neither the wire nor the move list until its turn.
