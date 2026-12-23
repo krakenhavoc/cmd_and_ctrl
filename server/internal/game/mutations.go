@@ -3603,6 +3603,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}
 	}
 	auditPaymentHook(g, p, len(params.LockedSources) > 0, "cast", card.InstanceID, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
+	xmaxHook(g, p, len(params.LockedSources) > 0, "cast", card.InstanceID, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
 	g.materializePlanInLocked(p, plan, short, spendCtx)
 	return nil
 }
@@ -9465,6 +9466,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			}
 			manaPlan, manaShort = plan, short
 			auditPaymentHook(g, p, false, "mana", cardID, manaCost, params.XValue, spendCtx, ManaActivationAutoTapExclusions(cardID, params), 0)
+			xmaxHook(g, p, false, "mana", cardID, manaCost, params.XValue, spendCtx, ManaActivationAutoTapExclusions(cardID, params), 0)
 		}
 	}
 
