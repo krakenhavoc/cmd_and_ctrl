@@ -2880,6 +2880,16 @@ type Config struct {
 	// baseline and the arena's `heuristic-sacpickflat`) a pick is
 	// sacrificeLoss alone.
 	SacrificePickPayoffs bool
+	// SacrificeKeepsEngines prices a keep pick ("choose a creature you
+	// control to keep; you sacrifice the rest", Promise of Loyalty) by
+	// what it sacrifices, and adds to a sacrifice of the bot's own
+	// permanent what its declared anthems, landfall rows and yield make
+	// (sacrifice_engine.go, #7401, #3615 judged37): it kept a Bird token
+	// over Emeria Angel and gave The Eldest Reborn its Stridehangar
+	// Automaton over the Thopter it pumps. Off (the baseline and the
+	// arena's `heuristic-sacengineflat`) a keep pick is priced as a
+	// give-up and a sacrifice by sacrificeLoss alone.
+	SacrificeKeepsEngines bool
 	// LeftoverKeepsTreasures keeps a move out of the leftover window when
 	// its mana is more than the bot's untapped repeatable sources make,
 	// so paying it cracks a Treasure, a Gold or a Lotus Petal that would
@@ -5162,6 +5172,8 @@ func DefaultConfig() Config {
 		SacrificePickPayoffs:     true,
 		LeftoverKeepsTreasures:   true,
 		LeftoverTreasureBuysMana: true,
+		// #7401: a keep pick and an engine's sacrifice.
+		SacrificeKeepsEngines: true,
 		// #7184: and reads where the search puts the land.
 		SearchReadsDest: true,
 		// #7184: and counts next turn's land drop from the hand.
@@ -6275,6 +6287,7 @@ func BaselineConfig() Config {
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false
 	c.SacrificePickPayoffs = false
+	c.SacrificeKeepsEngines = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.SearchReadsDest = false
