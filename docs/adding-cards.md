@@ -3107,6 +3107,15 @@ recipients are other permanents (Hazel's Brewmaster's Foods, Steward of
 the Harvest's creatures) is `GrantActivatedAbilitiesOf(appliesTo,
 borrow)`, and its not-automated lenders show on each recipient.
 
+A row that exiles its lenders from a graveyard says so for the bot
+([#7588](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7588)):
+`Purpose: ForTargets(ExilesAndLends(0, "", game.ExileLends{Cards:
+"creature", To: game.ExileLendsToFoods, New: 1}))` is Hazel's Brewmaster,
+whose trigger also makes one more Food. `Cards` is the type a pick must have
+to lend, or empty for any; `To` is which of your permanents gain the
+abilities. `TestExileLendsIsDeclaredByEveryCardThatLends`
+(`internal/cards/coverage`) fails on a card that leaves it out.
+
 A whole text box ("has the text box of each card exiled with this creature
 in addition to its own", Do-It-Yourself Seraph) is not a borrow row: it is
 a layer-6 grant of the card's merged part plus its keywords,

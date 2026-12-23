@@ -678,6 +678,25 @@ clause (#7420): before, its picks of the bot's own graveyard were read as
 recursion, and judged39 saw it cast for X=2 at the bot's own Cultivate
 and Sol Ring for a net-zero drain.
 
+**An exile that lends abilities is priced by what the bot gains** (#7588,
+`PriceExileLends`, `exile_lends.go`). Hazel's Brewmaster gives every Food the
+exiled creature card's activated abilities, but its pick was undeclared, so
+it was read as recursion and the bot exiled its own Kopala, Warden of Waves,
+over an opponent's Walking Ballista. Six cards now declare `exiles` and
+`exile_lends` (the Brewmaster, Agatha's Soul Cauldron, Myr Welder, Patchwork
+Crawler, Rex, Steward of the Harvest). On top of the graveyard price above,
+the pick's best activated ability is worth `Power + Toughness`, each other
+one a quarter of its share, and each permanent after the first that gains
+them, up to four, a quarter more. An ability that declares no effect counts
+half and mana 0.35. One that only changes its own body (a pump, a counter, a
+keyword, a shield) counts nothing when no creature gains it. Nothing is
+added when no permanent gains the abilities now or by the same effect, when
+the source has left, or when a card of that name already lends. The bot's
+best creature card is charged what a reanimation spell in its hand would
+return, so "up to one" is declined rather than spend that. The view shows a
+graveyard card's rows without their costs, so an ability the bot can't pay
+for is priced like one it can.
+
 **A repeatable mana sink is spent last** (#4559, `SinkManaLast`,
 `mana_sink.go`). A sink is an activation of the bot's own permanent whose
 only cost is mana: no `{T}`, nothing sacrificed, discarded or exiled, no
