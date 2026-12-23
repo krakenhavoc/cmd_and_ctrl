@@ -3173,6 +3173,18 @@ the switch off; `heuristic-nolibraryclock` seats today's heuristic
 without it. Not yet seen: an opponent's mill. (A trigger's exile per
 land drop, Valakut Exploration's, is the land drop's, below.)
 
+An attack trigger's draws are the same clock (#7563,
+`Config.AttackDrawsCheckLibrary`, `attack_deck_out.go`). Ambling
+Stormshell's "whenever this creature attacks, … draw three cards" declared
+nothing, so the race plan sent it from a library of two and the bot lost to
+the empty draw before combat damage, at 16 and at 32 life (judged49). The
+row now declares `fires: self_attacks` and `draws: 3`, and an attacker whose
+own mandatory attack triggers draw more cards than the library holds is not
+declared: the bot picks again without it, or stops attacking. A "you may"
+row is left alone. `BaselineConfig()` turns it off;
+`heuristic-without:AttackDrawsCheckLibrary` seats today's heuristic without
+it. Other attack triggers that draw and declare nothing are not read yet.
+
 A land drop is priced the same way (#6696,
 `Config.LandfallKeepsLibrary`, `landfall_library.go`): when the bot's own
 declared landfall draws and mills for one land (`landfall_payoff`'s
