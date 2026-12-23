@@ -707,6 +707,26 @@ come from the bot's own mana model. A counterspell at a wipe still goes.
 `judged-2375e93c-1835-s0` is the window. `BaselineConfig()` turns it off;
 `heuristic-instantshrinksx` seats today's heuristic without it.
 
+**An activation leaves a held answer's mana** (#6770
+`ActivationsKeepAnswer`, `activation_answer.go`). Outside the bot's own
+main phase a counterspell's or shield's mana was kept from a mana sink and
+held removal's from every move, so an activation above `InstantThreshold`
+was never weighed against a counterspell: Phyrexian Reclamation at +4.61,
+twice in one opponent's main phase, left Counterpoint dead for the next
+opponent's turn. An activation whose mana leaves a counterspell or shield
+uncastable that is payable now waits when the hold (holdUp's value times
+its chance) is worth more than it (a mana sink stays with the guard
+above). It also waits, whatever its price, when
+the end step before the bot's turn makes the same activation: an
+instant-speed row that only scries, surveils or draws, or returns a card
+from the bot's own graveyard to its hand, for mana, taps and life. The mana
+does not come back before the bot's untap step, so that wait costs
+nothing. In the bot's own main phase holdUp still does the weighing, and
+only the second kind waits, when it would spend the last of the mana with
+no land drop left. Nothing waits in the end step before the bot's turn, or
+for an answer that stays payable. `BaselineConfig()` turns it off;
+`heuristic-activationsspendanswer` seats today's heuristic without it.
+
 **A clamped creature is not charged for what it doesn't lose** (#7243
 `ClampKeepsEquipment`, `clamp_equipment.go`, and `ClampDropsTemporary`,
 `clamp_loss.go`). Skullclamp's equip onto a creature it kills is two cards

@@ -438,6 +438,13 @@ type Config struct {
 	// (held_xdraw.go, #6770). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantshrinksx`.
 	InstantKeepsHeldX bool
+	// ActivationsKeepAnswer makes an activated ability wait when its mana
+	// is what a held counterspell or shield still needs and that hold is
+	// worth more, or when the end step before the bot's turn makes the same
+	// activation at no loss (activation_answer.go, #6770). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-activationsspendanswer`.
+	ActivationsKeepAnswer bool
 	// HoldUpChargesSpecials charges a CR 116.2 special action (foretell, turn
 	// face up) its mana in holdUp's line and against held removal. Off, a
 	// special action taps out under a held answer (hold_specials.go, #7115).
@@ -5791,6 +5798,8 @@ func DefaultConfig() Config {
 		InstantKeepsHeldMana: true,
 		// #6770: an instant-speed spend keeps a held X draw's X.
 		InstantKeepsHeldX: true,
+		// #6770: an activation leaves a held counterspell's mana.
+		ActivationsKeepAnswer: true,
 		// #7115: a special action does not spend a held answer's mana.
 		HoldUpChargesSpecials: true,
 		// #7116: a shield is held against commander damage, and may be a flash
@@ -6899,6 +6908,7 @@ func BaselineConfig() Config {
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
 	c.InstantKeepsHeldX = false
+	c.ActivationsKeepAnswer = false
 	c.HoldUpChargesSpecials = false
 	c.HoldCommanderShields = false
 	c.MillsKeepLibrary = false
@@ -7745,6 +7755,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldAct is the best free activation waiting for a later window
 	// (activation_wait.go).
 	heldAct, heldActVal := -1, 0.0
+	// waitAct is the best activation the end step before the bot's turn
+	// makes instead, for a counterspell or shield in answers
+	// (activation_answer.go).
+	waitAct, waitActVal := -1, 0.0
+	answers := p.reactiveHolds(st, moves)
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -7830,6 +7845,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// that gives nothing usable this turn waits.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
+			}
+			continue
+		}
+		if waits, free := p.activationWaits(st, moves, i, v, answers); waits {
+			// #6770 (activation_answer.go): its mana is a held
+			// counterspell's or shield's.
+			if v > threshold && (heldAct < 0 || v > heldActVal) {
+				heldAct, heldActVal = i, v
+			}
+			if free && v > threshold && (waitAct < 0 || v > waitActVal) {
+				waitAct, waitActVal = i, v
 			}
 			continue
 		}
@@ -8002,6 +8028,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if p.takeSpendsHeld(st, moves, take, takeVal, heldIdx, heldVals) {
 		// #7084 (held_spend.go): at instant speed the take waits while
 		// it would leave a held card worth more uncastable.
+		take = -1
+	}
+	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
+		// #6770 (activation_answer.go): the take is worth less than the
+		// activation whose mana it spends.
 		take = -1
 	}
 	xNote := ""

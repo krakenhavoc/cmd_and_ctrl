@@ -2355,6 +2355,15 @@ const VariantSinkSpendsHeld = "sinkspendsheld"
 // SinkSpendsHeldContestant is an arena name only.
 const SinkSpendsHeldContestant = string(tiers.Heuristic) + "-" + VariantSinkSpendsHeld
 
+// VariantActivationsSpendAnswer is today's heuristic letting an activated
+// ability spend the mana a held counterspell or shield needs, as before
+// #6770 (Config.ActivationsKeepAnswer false), seated as
+// `heuristic-activationsspendanswer`.
+const VariantActivationsSpendAnswer = "activationsspendanswer"
+
+// ActivationsSpendAnswerContestant is an arena name only.
+const ActivationsSpendAnswerContestant = string(tiers.Heuristic) + "-" + VariantActivationsSpendAnswer
+
 // VariantFreeRowSinks is today's heuristic reading an activation with no
 // stamped cost as free in holdUp's line, and letting a mana sink spend a
 // held shield's or counterspell's mana, as before #7083
@@ -5304,6 +5313,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkOnStack}, nil
 	case SinkSpendsHeldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSinkSpendsHeld}, nil
+	case ActivationsSpendAnswerContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantActivationsSpendAnswer}, nil
 	case FreeRowSinksContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeRowSinks}, nil
 	case InstantSpendsHeldContestant:
@@ -6543,7 +6554,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantSylvanFlat:
 		return true
-	case VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
+	case VariantActivationsSpendAnswer, VariantFreeRowSinks, VariantInstantSpendsHeld, VariantNoAttackerSave, VariantNoFogSave, VariantNoLifeSave, VariantNoStackLifeSave, VariantNoEvasiveSave:
 		return true
 	case VariantInstantShrinksX:
 		return true
@@ -8852,6 +8863,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantSinkSpendsHeld:
 		h := heuristic.DefaultConfig()
 		h.SinkKeepsHeldMana = false
+		opt.Heuristic = &h
+	case VariantActivationsSpendAnswer:
+		h := heuristic.DefaultConfig()
+		h.ActivationsKeepAnswer = false
 		opt.Heuristic = &h
 	case VariantFreeRowSinks:
 		h := heuristic.DefaultConfig()
