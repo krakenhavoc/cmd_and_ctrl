@@ -535,6 +535,13 @@ func (g *Game) autoTapTopUpMemoLocked(
 					}
 					return cplan, cost, true
 				}
+				// tap20: one Keep source is unavoidable, and a Signet may
+				// still spare a second (autotap_keep_second.go).
+				if !probe && !spends.dear {
+					if cplan, cok := g.fewerKeepCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+						return cplan, cost, true
+					}
+				}
 			}
 			// #6779: the plan spends a Treasure, life or the like, and
 			// the costed planner is asked only when no plan exists, so a
