@@ -448,3 +448,12 @@ judged-a260daac-447-s3 judged (cast): Flexible instant fired at sorcery speed fo
 judged-b99ff3f4-1464-s2 judged (target): Hideaway picks a symmetric board wipe while far ahead on board. [#7411]; chose "Evercoat Ursine — exile one of them face down: choose Oversimplify"
 judged-d5120688-2031-s0 judged (target): Land-sacrifice choice ignores the commander's own Desert-to-graveyard token trigger. [#3615]; chose "Yuma, Proud Protector — sacrifice a land to draw a card?: choose Canopy Vista"
 judged-d5724ea9-1251-s2 judged (target): Land search ignores the Urza's Tron completion bonus. [#3615]; chose "Ulvenwald Hydra — a land card, onto the battlefield tapped: take Simic Growth Chamber"
+judged-17b51a55-1398-s1 judged (choice): The sacrifice only keeps a 1-damage prevention shield on an opponent's Vein Ripper: let it be countered. [#7448]
+judged-53f50caf-1389-s3 judged (target): Foray of Orcs deals 2 (the Army's power): Xorn 3/2 is the best creature it kills; Aurora Phoenix 5/3 survives. [#7449]
+judged-1bc0890e-652-s1 judged (target): Foray of Orcs deals 2 (the Army's power): Audacious Infiltrator 3/1 dies; Goldspan Dragon 4/4 survives. [#7449]
+judged-1c9d2e24-1607-s1 judged (attack): Glamer Spinners attacking alone gets double strike from Squall: 4 in the air kills heuristic0 at 3. [#7450]
+judged-0a82d23b-266-s3 judged (cast): Dockside Extortionist on turn 2 makes three Treasures from Sol Ring, Torment and Mind Stone. [#6655]
+judged-e22ef33b-1532-s1 judged (block): The 1/1 Human dies to any of these blockers and cannot kill one: a free block. [#7235]
+judged-051f7e10-2480-s1 judged (block): At 40 life, chumping a 5/9 with Gyre Engineer loses a creature for 5 life that does not matter. [#7141]
+judged-cd78457d-2571-s1 judged (block): Vizier and Blistercoil Weird beside Yargle put 6 damage on the 6/6 B'Elanna Torres, which dies. [#7141]
+judged-c7e5ce9f-969-s0 judged (attack): Indestructible Purphoros with Torbran deals 8: Adeline either dies blocking or heuristic3 takes 8. [#3615]
