@@ -369,6 +369,12 @@ type answerWindow struct {
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
 	// spell that only adds mana (Purpose.ManaOnly) is no play there.
 	manaIdle bool
+	// drawPunishers holds, in the seat's own upkeep, the permanents its
+	// opponents control with a triggered row declared to fire on each
+	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
+	// Sheoldred, the Apocalypse, Smothering Tithe. Nil in every other
+	// window.
+	drawPunishers map[uuid.UUID]bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -404,6 +410,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
+	if active && g.Turn.Step == game.StepUpkeep {
+		w.drawPunishers = opposingDrawPunishers(g, seat)
+	}
 	w.readOwnTop(g, seat)
 	return w
 }
@@ -1041,6 +1050,11 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // keeps the match there, since it could be a pump, which is a play on an
 // unblocked attacker (ADR 0009's #7261 amendment).
 func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, removes bool, v *bool) *bool {
+	// #7590: the same reading of a move with no verdict, in the seat's
+	// own upkeep, at an opponent's draw punisher.
+	if pv := w.drawPunisherVerdict(targets, v); pv != v {
+		return pv
+	}
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}

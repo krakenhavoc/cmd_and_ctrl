@@ -594,6 +594,22 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{bolt: {nil, "the trigger does nothing to its source, so a bolt aimed at it is the same play after it resolves: classed as before (#7052)"}},
 			false, "an own-stack window passes: the top is the seat's trigger, and nothing is matched (#323, #7052)"))
 	}
+	// #7590: the seat's own empty upkeep with an opponent's Sheoldred, the
+	// Apocalypse on the battlefield. Its row fires on the seat's draw in
+	// the next step (CR 504.1), so Swords to Plowshares aimed at it, which
+	// declares remove and carries no verdict anywhere else, matches.
+	{
+		tb := newTable3376(t, "Claude")
+		g, me := tb.g, tb.claude
+		battlefieldCard(g, tb.by["krakenhavoc"], sheoldredAW())
+		lands(g, me, "Plains", "Plains", 1)
+		swords := handCard(me, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_upkeep_removal_at_draw_punisher",
+			"the seat's own upkeep, stack empty; an opponent controls Sheoldred, the Apocalypse; the seat holds Swords to Plowshares and a Plains",
+			declared{swords: {verdict(true), "removal aimed at an opponent's permanent whose row fires on the seat's draw, in the seat's own upkeep (#7590)"}},
+			true, "a matched answer with the stack empty holds in any window (rule 7)"))
+	}
 	return out
 }
 
