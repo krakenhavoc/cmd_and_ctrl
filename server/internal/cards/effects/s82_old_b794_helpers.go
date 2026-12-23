@@ -117,8 +117,9 @@ func OldB794DamageMinusOneFromSpells(name string) game.ReplacementEffect {
 			_, onBattlefield := g.LookupCardForEffect(ev.DamageTarget)
 			return onBattlefield && g.Battlefield.Contains(ev.DamageTarget)
 		},
-		Replace:    S82OldB317PreventOneOfThatDamage,
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      name + " — damage from a spell is reduced by 1",
+		Replace:      S82OldB317PreventOneOfThatDamage,
+		Modification: game.ModifyPrevent(1),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        name + " — damage from a spell is reduced by 1",
 	}
 }

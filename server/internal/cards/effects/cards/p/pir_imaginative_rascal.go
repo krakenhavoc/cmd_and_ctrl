@@ -57,8 +57,9 @@ func init() {
 					ev.CounterDelta++
 					return nil
 				},
-				Controller: effects.VorinclexController,
-				Label:      "Pir: one more counter",
+				Modification: game.ModifyAdd(1),
+				Controller:   effects.VorinclexController,
+				Label:        "Pir: one more counter",
 			},
 		},
 	})

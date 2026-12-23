@@ -25,10 +25,12 @@ func LibTop(p *game.Player, c game.Card) uuid.UUID {
 	return c.InstanceID
 }
 
-// tokenOrderBoard puts a Doubling Season and a Parallel Lives under `me`:
-// every token creation then asks for the CR 616 order.
-func TokenOrderBoard(g *game.Game, me uuid.UUID) (ds, pl uuid.UUID) {
+// TokenOrderBoard puts a Doubling Season and a second token doubler that
+// doesn't declare its modification under `me`: every token creation then
+// asks for the CR 616 order. (Doubling Season beside Parallel Lives applies
+// without asking since #7549.)
+func TokenOrderBoard(g *game.Game, me uuid.UUID) (ds, other uuid.UUID) {
 	ds = PushTokenReplacementCard(g, DoublingSeasonOracle, "Doubling Season", "Enchantment", me)
-	pl = PushTokenReplacementCard(g, ParallelLivesOracle, "Parallel Lives", "Enchantment", me)
-	return ds, pl
+	other = PushTokenReplacementCard(g, undeclaredTokenDoublerOracle, "Undeclared Token Doubler", "Enchantment", me)
+	return ds, other
 }

@@ -94,7 +94,10 @@ func (p *Policy) dryRunAttack(st *state, view protocol.GameView, spare int, each
 			break
 		}
 		qs := q.newState(aiseat.Input{View: v, Seat: me, Moves: moves})
-		d, ok := q.decideAttack(qs, moves)
+		// #7538: the savers stay home here too (attack_keeps_savers.go).
+		km, back := q.keepSaversHome(qs, moves)
+		d, ok := q.decideAttack(qs, km)
+		d = back(d)
 		if !ok || d.Index <= 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindAttack {
 			break
 		}

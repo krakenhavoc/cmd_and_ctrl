@@ -247,6 +247,7 @@ func B28OtherCreaturesYouControlGetAnExtraCounter(label string) game.Replacement
 			ev.CounterDelta++
 			return nil
 		},
+		Modification: game.ModifyAdd(1),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
@@ -319,6 +320,7 @@ func B28DoubleDamageFromCounteredCreaturesYouControl(label string) game.Replacem
 			ev.DamageAmount *= 2
 			return nil
 		},
+		Modification: game.ModifyMultiply(2),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

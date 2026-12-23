@@ -41,7 +41,8 @@ func init() {
 				ev.DamageAmount /= 2
 				return nil
 			},
-			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+			Modification: game.ModifyHalve(),
+			Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
 		}},
 	})
 }
