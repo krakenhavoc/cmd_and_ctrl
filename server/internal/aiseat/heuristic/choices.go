@@ -484,6 +484,16 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 				v -= st.sacrificeLoss(p.cfg, c)
 			}
 		}
+		// #7401: what an engine makes goes with it (sacrifice_engine.go).
+		if p.cfg.SacrificeKeepsEngines {
+			gone := make(map[string]bool, len(cp.CardIDs))
+			for _, id := range cp.CardIDs {
+				gone[id] = true
+			}
+			for _, id := range cp.CardIDs {
+				v -= p.engineLoss(st, lookup(id), gone)
+			}
+		}
 		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 		v += p.sacrificePickPayoffs(st, cp.CardIDs)
 		return v, "sacrifice the least"
@@ -1294,6 +1304,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// copy" copies the best (foreign_picks.go).
 		if v, ok := p.chosenCopyValue(st, ch, cp.CardIDs); ok {
 			return v, "copy the best"
+		}
+		// #7401: "choose a creature to keep; sacrifice the rest" names
+		// what stays (sacrifice_engine.go).
+		if v, ok := p.keepPickValue(st, ch, cp.CardIDs); ok {
+			return v, "keep the most; sacrifice the rest"
 		}
 		// #2680: a karoo's return, Lotus Field's sacrifice — give up
 		// the permanent worth least (puts.go).

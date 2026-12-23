@@ -44,6 +44,8 @@ func TestASacrificePickKeepsTheDeathPayoff(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.SacrificePickPayoffs = false
+	// #7401's engine term prices the Vampire's death drain too.
+	off.SacrificeKeepsEngines = false
 	for _, kind := range []string{"choose_cards", "sacrifice_choice"} {
 		if got := pick(heuristic.DefaultConfig(), kind); got != "sacrifice the Marauder" {
 			t.Errorf("%s: chose %q, want the spent Marauder", kind, got)

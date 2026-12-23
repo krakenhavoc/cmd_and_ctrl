@@ -9783,6 +9783,40 @@ head-to-head deal was won by the same deck in both seatings. The change
 is kept because it removes a clearly wrong decision with no regression in
 the suite or the games.
 
+### Keep picks and an engine's sacrifice (#7401)
+
+`Config.SacrificeKeepsEngines` (`sacrifice_engine.go`) fixes two picks
+from #3615 judged37, both reviewed a second time. Promise of Loyalty asks
+"choose a creature you control to keep; you sacrifice the rest" as a
+one-of-N own_permanents pick, which `ownPermanentsValue` priced as a
+give-up: the bot kept a 1/1 Bird token and sacrificed Emeria Angel
+(`judged-38b22dfb-1723-s1`, seed 975507, T5). A question carrying
+`KeepPickMarker` is now priced by the candidates it does not name. The
+Eldest Reborn's chapter I priced Stridehangar Automaton at its 1/4 body
+and took it over the 2/2 Thopter it pumps (`judged-cda17709-1743-s2`,
+seed 975605, T6); a sacrifice of the bot's own permanent now also costs
+`engineLoss`: what its declared anthems give the creatures that stay,
+what its landfall rows pay over the lands it expects, and its declared
+yield. Off, as the arena's `heuristic-sacengineflat`, both picks are as
+before. `TestAKeepPickKeepsEmeriaAngel` and
+`TestASacrificeKeepsTheAnthemOverItsThopter` pin both with the switch on
+and off; `TestPromiseOfLoyaltyQuestionCarriesTheKeepMarker` (`aiseat/`)
+resolves the real card and fails if its question loses the marker. The
+two judged positions were frozen from a bot that had already chosen, so
+they are pinned by the unit tests rather than the suite.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-sacengineflat`: blc-family-matters, mono-blue-artifacts, mono-white-weenie, orzhov-aristocrats; mono-black-aristocrats, blc-peace-offering, dsc-death-toll, group-hug; both seatings, rotated | 7401000–7401015 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
+| `boteval strength --tables curated` against the pin, with the change | 7401500–7401507 | 48 | 32 / 16, 66.7% (52.5–78.3), Elo +120; pairs 9 / 1 / 14 split |
+| the same deals without it (`--current heuristic-sacengineflat`) | 7401500–7401507 | 48 | identical: every game the same winner on the same turn |
+| strength suite | | | 1318 of 1622 judged, every other area full, on the branch and on develop; no new miss |
+
+The games cannot tell the fix from noise: a keep pick or an edict with an
+engine beside a token is rare, and every head-to-head deal was won by the
+same deck in both seatings. The change is kept because it removes two
+clearly wrong decisions with no regression in the suite or the games.
+
 ### A Treasure is not leftover mana (#7244)
 
 `Config.LeftoverKeepsTreasures` (`leftover_treasure.go`) keeps a move out

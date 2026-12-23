@@ -5214,6 +5214,17 @@ together.
   Vampire and Syr Konrad would both have paid for. A pick of the bot's
   own creatures is now credited `DeathPayoff` per creature for each row
   that stays. `heuristic-sacpickflat`.
+- **Keep picks and engines** (`SacrificeKeepsEngines`,
+  `sacrifice_engine.go`, #7401). Promise of Loyalty's "choose a creature
+  you control to keep; you sacrifice the rest" is an own_permanents pick,
+  which the policy priced as what it gives up, so the bot kept a 1/1 Bird
+  token and sacrificed Emeria Angel. A question carrying `KeepPickMarker`
+  (" to keep; ": Promise of Loyalty, Cataclysm, Cataclysmic Gearhulk) is
+  now priced by the candidates it does not name. A sacrifice of the bot's
+  own permanent also costs what its declared anthems give the creatures
+  that stay, what its landfall rows pay over the lands it expects, and its
+  declared yield, so The Eldest Reborn takes the Thopter token over
+  Stridehangar Automaton, which pumps it. `heuristic-sacengineflat`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal
