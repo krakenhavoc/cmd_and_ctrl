@@ -518,6 +518,8 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-fightbulletflat":         {Tier: tiers.Heuristic, Variant: botarena.VariantFightBulletFlat},
 		"heuristic-putlandshare":            {Tier: tiers.Heuristic, Variant: botarena.VariantPutLandShare},
 		"heuristic-topuncastable":           {Tier: tiers.Heuristic, Variant: botarena.VariantTopUncastable},
+		"heuristic-landbeforediscard":       {Tier: tiers.Heuristic, Variant: botarena.VariantLandBeforeDiscard},
+		"heuristic-oldlandchoice":           {Tier: tiers.Heuristic, Variant: botarena.VariantOldLandChoice},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

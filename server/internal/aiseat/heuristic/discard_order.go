@@ -43,5 +43,9 @@ func (p *Policy) DiscardPrice(in aiseat.Input) legal.DiscardOrder {
 // a subset as minus the sum of these, so the two cannot disagree.
 func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	c := st.mine[id]
+	if cfg.DiscardLandBeforeDrop && c != nil && isLand(c) && st.replaysLand(c) {
+		// #6765 (discard_land_first.go): playable from the graveyard.
+		return replayedLandKeep - st.discardPayoff(cfg, c)
+	}
 	return st.handKeepValue(cfg, c) - st.discardPayoff(cfg, c)
 }

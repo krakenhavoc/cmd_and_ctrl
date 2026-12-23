@@ -4976,6 +4976,36 @@ type Config struct {
 	// each counter costs Weights.Energy, and Stone Idol Generator's 6/12
 	// stayed unmade.
 	IdleEnergyFree bool
+	// DiscardLandBeforeDrop makes a free loyalty ability that discards a
+	// card and draws before the land drop, when the land is the discard
+	// and the drop is worth less than the card: the bot plays lands from
+	// its graveyard, or the row draws one more for a land and the bot is
+	// past the mana it wants (discard_land_first.go, #6765: Lord
+	// Windgrace's +2). It also prices such a replayable land as the
+	// discard. Off in BaselineConfig and the arena's
+	// `heuristic-landbeforediscard`.
+	DiscardLandBeforeDrop bool
+	// LandDropXSinks counts one more mana for an X ability on offer as a
+	// play an untapped land buys (land_choice.go, #6765). This switch and
+	// the five after it are off in BaselineConfig and the arena's
+	// `heuristic-oldlandchoice`.
+	LandDropXSinks bool
+	// LandDropUnlockFirst plays an untapped land that buys a play before
+	// an untapped land that buys none (land_choice.go, #6765).
+	LandDropUnlockFirst bool
+	// LandDropSubtypePays adds to a land drop what a landfall row that
+	// asks for the land's subtype pays (land_choice.go, #6765).
+	LandDropSubtypePays bool
+	// IdleBounceLand plays a bounce land that can return a tapped land on
+	// a turn no other land buys a play (land_choice.go, #6765).
+	IdleBounceLand bool
+	// LandDropSpareAbility prefers a land with an activated ability once
+	// the bot has the mana it wants (land_choice.go, #6765).
+	LandDropSpareAbility bool
+	// LandTwoTurnsMore lets LandDropTwoTurns play the tapped land now when
+	// that order spends more over the two turns, not only as much, and
+	// casts the commander a turn earlier (land_two_turns.go, #6765).
+	LandTwoTurnsMore bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6230,6 +6260,15 @@ func DefaultConfig() Config {
 		IdleManaNow:      true,
 		CopyIdleTriggers: true,
 		IdleEnergyFree:   true,
+		// #6765: a spare land is discarded to Lord Windgrace, not played.
+		DiscardLandBeforeDrop: true,
+		// #6765: which land (land_choice.go).
+		LandDropXSinks:       true,
+		LandDropUnlockFirst:  true,
+		LandDropSubtypePays:  true,
+		IdleBounceLand:       true,
+		LandDropSpareAbility: true,
+		LandTwoTurnsMore:     true,
 	}
 }
 
@@ -6960,6 +6999,13 @@ func BaselineConfig() Config {
 	c.IdleManaNow = false
 	c.CopyIdleTriggers = false
 	c.IdleEnergyFree = false
+	c.DiscardLandBeforeDrop = false
+	c.LandDropXSinks = false
+	c.LandDropUnlockFirst = false
+	c.LandDropSubtypePays = false
+	c.IdleBounceLand = false
+	c.LandDropSpareAbility = false
+	c.LandTwoTurnsMore = false
 	return c
 }
 
@@ -7592,6 +7638,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landfallPayoffBeforeRamp(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): so does a land spell's land.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.discardLandBeforeDrop(st, in.Moves, d); ok {
+		// #6765 (discard_land_first.go): the land is worth more discarded.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {

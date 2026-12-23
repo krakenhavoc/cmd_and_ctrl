@@ -3346,6 +3346,25 @@ const VariantIdleCostsKept = "idlecostskept"
 // IdleCostsKeptContestant is an arena name only.
 const IdleCostsKeptContestant = string(tiers.Heuristic) + "-" + VariantIdleCostsKept
 
+// VariantLandBeforeDiscard is today's heuristic playing the land drop
+// before a free ability that would discard the land for cards, as before
+// #6765 (Config.DiscardLandBeforeDrop false), seated as
+// `heuristic-landbeforediscard`.
+const VariantLandBeforeDiscard = "landbeforediscard"
+
+// LandBeforeDiscardContestant is an arena name only.
+const LandBeforeDiscardContestant = string(tiers.Heuristic) + "-" + VariantLandBeforeDiscard
+
+// VariantOldLandChoice is today's heuristic without #6765's which-land
+// rules (land_choice.go and LandTwoTurnsMore: Config.LandDropXSinks,
+// LandDropUnlockFirst, LandDropSubtypePays, IdleBounceLand,
+// LandDropSpareAbility and LandTwoTurnsMore false), seated as
+// `heuristic-oldlandchoice`.
+const VariantOldLandChoice = "oldlandchoice"
+
+// OldLandChoiceContestant is an arena name only.
+const OldLandChoiceContestant = string(tiers.Heuristic) + "-" + VariantOldLandChoice
+
 // VariantNoSweepDrains is today's heuristic pricing a sweep without the opponents' death drains it sets off, as before #6712
 // (Config.PriceSweepDrains false), seated as `heuristic-nosweepdrains`.
 const VariantNoSweepDrains = "nosweepdrains"
@@ -5472,6 +5491,10 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStrandPick}, nil
 	case IdleCostsKeptContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleCostsKept}, nil
+	case LandBeforeDiscardContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforeDiscard}, nil
+	case OldLandChoiceContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldLandChoice}, nil
 	case NoSweepDrainsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSweepDrains}, nil
 	case NoSweepPlanContestant:
@@ -6464,7 +6487,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLowLifePickBlind:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick, VariantIdleCostsKept:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick, VariantIdleCostsKept, VariantLandBeforeDiscard, VariantOldLandChoice:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
@@ -9102,6 +9125,19 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h.IdleManaNow = false
 		h.CopyIdleTriggers = false
 		h.IdleEnergyFree = false
+		opt.Heuristic = &h
+	case VariantLandBeforeDiscard:
+		h := heuristic.DefaultConfig()
+		h.DiscardLandBeforeDrop = false
+		opt.Heuristic = &h
+	case VariantOldLandChoice:
+		h := heuristic.DefaultConfig()
+		h.LandDropXSinks = false
+		h.LandDropUnlockFirst = false
+		h.LandDropSubtypePays = false
+		h.IdleBounceLand = false
+		h.LandDropSpareAbility = false
+		h.LandTwoTurnsMore = false
 		opt.Heuristic = &h
 	case VariantNoAttackPumps:
 		h := heuristic.DefaultConfig()

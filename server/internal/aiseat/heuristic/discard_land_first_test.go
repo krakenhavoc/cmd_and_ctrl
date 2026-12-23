@@ -1,0 +1,102 @@
+package heuristic_test
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+const (
+	lootLabel     = "+2: Discard a card, then draw a card."
+	landLootLabel = lootLabel + " If a land card is discarded this way, draw an additional card."
+)
+
+// lootOrLand is seat 0's precombat main with n lands out, a Mountain and
+// `extra` in hand, and a planeswalker whose free +2 is `label` on offer
+// beside the land drop, with `board` on its side.
+func lootOrLand(t *testing.T, n int, label string, extra, board []protocol.CardView) aiseat.Input {
+	t.Helper()
+	walker := protocol.CardView{
+		InstanceID: cardID(1), Name: "Looting Walker", Owner: seatID(0).String(), Controller: seatID(0).String(),
+		TypeLine: "Legendary Planeswalker — Test", ManaCost: "{2}{R}", KnownByYou: true,
+		Counters: map[string]int{"loyalty": 4}, StartingLoyalty: 4,
+		ActivatedAbilities: []protocol.ActivatedAbilityView{{
+			Index: 0, Ref: "own:0", Label: label, SorcerySpeed: true, LoyaltyCost: loyaltyp(2),
+			Purpose: &protocol.PurposeView{Draws: 1, Discards: 1},
+		}},
+	}
+	mountain := land(cardID(30), 0)
+	bf := append([]protocol.CardView{walker}, board...)
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withHand(append([]protocol.CardView{mountain}, extra...)...)), newSeat(1)},
+		withBattlefield(append(bf, manaLands(n, 0, 100)...)...),
+		withTurn(9, 0, "precombat_main"),
+	)
+	plus := legal.Move{
+		Type: legal.TypeActivateAbility, Player: seatID(0), Kind: legal.KindActivate, Label: label,
+		Source: uuid.MustParse(walker.InstanceID),
+		Params: mustJSON(t, map[string]any{"source_card_id": walker.InstanceID, "ability_index": 0}),
+		Cost:   &legal.MoveCost{Loyalty: 2},
+	}
+	return input(0, v, passMove(0), landMove(t, 0, mountain.InstanceID), plus)
+}
+
+func playsLand(t *testing.T, cfg heuristic.Config, in aiseat.Input) bool {
+	t.Helper()
+	d := decide(t, heuristic.NewWithConfig(cfg), in)
+	return in.Moves[d.Index].Kind == legal.KindLand
+}
+
+// judged-17abae7f-2057-s0 in small: eight lands and only a Mountain in
+// hand. Discarded it draws two cards; as a ninth land it does nothing.
+func TestSpareLandIsDiscardedBeforeTheDrop(t *testing.T) {
+	in := lootOrLand(t, 8, landLootLabel, nil, nil)
+	if playsLand(t, heuristic.DefaultConfig(), in) {
+		t.Error("played the spare land; want the +2 first")
+	}
+	off := heuristic.DefaultConfig()
+	off.DiscardLandBeforeDrop = false
+	if !playsLand(t, off, in) {
+		t.Error("with the switch off the land no longer goes first; the test shows no difference")
+	}
+}
+
+// Every nearer case still makes its land drop first.
+func TestALandTheBotWantsIsPlayedNotDiscarded(t *testing.T) {
+	big := creature(cardID(31), 0, "Nine-Drop", 9, 9, withCost("{8}{R}"))
+	second := land(cardID(32), 0)
+	for name, in := range map[string]aiseat.Input{
+		"short of mana":                lootOrLand(t, 4, landLootLabel, nil, nil),
+		"the hand needs one more":      lootOrLand(t, 8, landLootLabel, []protocol.CardView{big}, nil),
+		"another land in hand":         lootOrLand(t, 8, landLootLabel, []protocol.CardView{second}, nil),
+		"no extra card for a land":     lootOrLand(t, 8, lootLabel, nil, nil),
+		"a landfall payoff is waiting": lootOrLand(t, 8, landLootLabel, nil, []protocol.CardView{courser(cardID(2), 0)}),
+	} {
+		if !playsLand(t, heuristic.DefaultConfig(), in) {
+			t.Errorf("%s: the land drop waited", name)
+		}
+	}
+}
+
+// With a permanent that plays lands from the graveyard the land drop is
+// kept, so the +2 goes first at any land count, and the land is what the
+// bot discards. An opponent's permanent gives no such permission.
+func TestReplayableLandIsDiscardedBeforeTheDrop(t *testing.T) {
+	explorer := func(seat int) []protocol.CardView {
+		c := creature(cardID(2), seat, "Icetill Explorer", 2, 4)
+		c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Play a land from your graveyard"}}
+		return []protocol.CardView{c}
+	}
+	hand := []protocol.CardView{creature(cardID(31), 0, "Big Bear", 4, 4, withCost("{5}{R}"))}
+	if playsLand(t, heuristic.DefaultConfig(), lootOrLand(t, 4, lootLabel, hand, explorer(0))) {
+		t.Error("played the land; want the +2 first, the land is played from the graveyard after")
+	}
+	if !playsLand(t, heuristic.DefaultConfig(), lootOrLand(t, 4, lootLabel, hand, explorer(1))) {
+		t.Error("an opponent's Explorer made the land drop wait")
+	}
+}

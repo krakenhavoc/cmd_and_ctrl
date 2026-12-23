@@ -31,6 +31,8 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			if p.fastlandWhileUntapped(st, c) {
 				v += fastlandFirst
 			}
+			// #6765 (land_choice.go): a landfall subtype, a spare ability.
+			v += p.landDropExtras(st, c)
 		}
 	}
 	return v, why
@@ -63,6 +65,9 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 			return p.cfg.PassThreshold + bounceAfterCasts, "land drop: bounce land after the casts its returned land would pay for"
 		}
 	}
+	if p.idleBounceLand(st, m, c) {
+		return v + 0.25, "land drop: this turn's mana goes unused, the bounce land now"
+	}
 	if p.cfg.LandDropByTurnMana && p.idleTapland(st, m, c) {
 		if p.cfg.IdleTaplandBeforeShock && p.landEntry(st, c) != "pay_life" {
 			// Before an idle shockland too, whatever the colours.
@@ -71,7 +76,7 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 		return v + 0.25, "land drop: this turn's mana goes unused, the tapped land now"
 	}
 	if p.cfg.LandDropByTurnMana && p.cfg.LandDropBySpend && p.landEntersUntapped(st, c) && p.landBuysPlay(st, c) {
-		if p.slowLandOnOffer(st, m) && !p.taplandWaitsForThis(st, m, c) {
+		if (p.slowLandOnOffer(st, m) || p.lazyLandOnOffer(st, m)) && !p.taplandWaitsForThis(st, m, c) {
 			return v + 0.25, "land drop: unlocks a spell's mana cost"
 		}
 		return v, "land drop"
