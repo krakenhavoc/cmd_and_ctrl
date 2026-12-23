@@ -636,6 +636,13 @@ type Config struct {
 	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-lostkeepscards`.
 	BlockDeadEitherWay bool
+	// BlockDeathTriggers counts, before a block calls a combat survivable,
+	// the life the combat's own deaths cost the bot through the opposing
+	// seats' declared death triggers: drains, life gained into life-gain
+	// drains, and counters a first-strike death puts on attackers still to
+	// hit (block_death_triggers.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-deathtriggerblind`.
+	BlockDeathTriggers bool
 	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
 	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
 	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
@@ -5724,6 +5731,8 @@ func DefaultConfig() Config {
 		BlockBeforeOwnSweep: true,
 		// #6791: a creature card chumps when the next swing kills either way.
 		BlockDeadEitherWay: true,
+		// #6791: the attackers' death triggers in what a combat takes.
+		BlockDeathTriggers: true,
 		// #6764: a declined put that draws is worth the card.
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
@@ -6765,6 +6774,7 @@ func BaselineConfig() Config {
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
 	c.BlockDeadEitherWay = false
+	c.BlockDeathTriggers = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
 	c.ClampDropsTemporary = false
