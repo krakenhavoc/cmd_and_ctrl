@@ -3531,6 +3531,24 @@ exiled from a graveyard or a hand pays nothing here.
 `BaselineConfig()` turns it off, and `heuristic-freeexileself` seats
 today's heuristic without it.
 
+### A creature cast into the bot's own entering damage (#7461, S75)
+
+#7183 taught `tokensValue` that a creature token whose declared toughness
+the bot's own entering damage reaches dies as it enters (Marauding
+Raptor's `entering_damage` 2). A creature spell's body was still priced as
+if it stayed. In judged44 the bot cast Malcolm, Keen-Eyed Navigator (2/2)
+and then Benthic Biomancer (1/1) into its own Raptor, over a castable
+Pitiless Plunderer (1/4) (`judged-d1c33589-1332-s3`). With
+`Config.PriceDoomedCasts` (on, `doomed_cast.go`), a nontoken creature cast
+whose printed toughness that damage reaches, and which is not
+indestructible, gives back what `resolvedValueFor` counted for its lasting
+body (its permanent value at the `SickCreature` share), as
+`temporaryBodyDelta` does for an evoked creature. Its enter and dies
+payoffs keep their price. A creature with no printed toughness (an X/X
+that enters with counters) and an evoke, dash, blitz or warp cast are left
+alone. `BaselineConfig()` turns it off, and `heuristic-doomedcastskept`
+seats today's heuristic without it.
+
 ### One more loyalty activation (#4191)
 
 The Chain Veil's "{4}, {T}: For each planeswalker you control, you may

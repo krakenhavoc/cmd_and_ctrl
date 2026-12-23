@@ -15143,3 +15143,21 @@ Elo +11, pairs 2 / 1 / 29 split. Against the pin, `boteval strength
 --tables precon --seeds 4`, seeds 7507000–7507003, 48 games: 28 / 48,
 58.3% (44.3–71.2), Elo +58, pairs 7 / 3 / 14, identical game for game to
 develop.
+
+### A creature cast into the bot's own Marauding Raptor (#7461)
+
+`Config.PriceDoomedCasts` (`doomed_cast.go`, [bot.md](bot.md)) prices a
+nontoken creature cast without its lasting body when the bot's own
+entering damage reaches its printed toughness. Off, as the arena's
+`heuristic-doomedcastskept`, the bot cast Malcolm, Keen-Eyed Navigator
+into its own Marauding Raptor (`judged-d1c33589-1332-s3`). With it that
+window passes and leaves `known-misses.txt`, and no other position
+changes: 1902 of 2293 (pin 706). `TestRaptorKeepsItsOwnCastsAlive` pins
+the window (it fails with the switch off) and
+`TestDoomedCastDeltaReadsToughness` the reading. Head to head on T5 and
+T12 (lcc-ahoy-mateys and lcc-veloci-ramp-tor, the Raptor decks), both
+seatings, rotated, lockstep, seeds 7506000–7506015 and 7506100–7506115,
+64 games: 32 / 64, 50.0% (38.1–61.9), Elo +0, pairs 0 / 0 / 32 split.
+Against the pin, seeds 7507000–7507003, 48 games: 28 / 48, 58.3%
+(44.3–71.2), Elo +58, pairs 7 / 3 / 14, identical game for game to
+develop.
