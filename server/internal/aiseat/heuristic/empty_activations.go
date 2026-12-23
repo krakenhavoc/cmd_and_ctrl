@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // empty_activations.go — #7183: an activation whose only result on this
 // board is a loss (Config.RefuseEmptyActivations).
@@ -77,4 +81,40 @@ func (st *state) doomedTokenBody(cfg Config, body *protocol.CardView) bool {
 	}
 	d := st.enteringDamage()
 	return d > 0 && d >= body.Toughness
+}
+
+// #7439 (Config.RefuseEmptyImprintCopies): judged42's
+// judged-ea036c30-2047-s1 paid {3} and tapped Mimic Vat with no card
+// exiled with it, over a castable Arcane Signet. The row declares a
+// creature token, but "create a token that's a copy of a card exiled
+// with this artifact" makes nothing while the Vat holds no card.
+
+// imprintCopyWording is the row text that copies a card exiled with its
+// source: Mimic Vat's "a token that's a copy of a card exiled with this
+// artifact".
+var imprintCopyWording = []string{"copy of a card exiled with", "copy of the card exiled with"}
+
+// emptyImprintCopy reports that row, an activated row of src, copies a
+// card exiled with src while no card in exile is marked as exiled with
+// it. The live view marks every such card (`exiled_with`, #7119), so an
+// unmarked creature card in exile, Wildsear in the judged window, is not
+// the Vat's.
+func (st *state) emptyImprintCopy(src *protocol.CardView, row *protocol.ActivatedAbilityView) bool {
+	if src == nil || row == nil {
+		return false
+	}
+	label := strings.ToLower(row.Label)
+	copies := false
+	for _, w := range imprintCopyWording {
+		copies = copies || strings.Contains(label, w)
+	}
+	if !copies {
+		return false
+	}
+	for i := range st.view.Exile.Cards {
+		if st.view.Exile.Cards[i].ExiledWith == src.InstanceID {
+			return false
+		}
+	}
+	return true
 }

@@ -496,6 +496,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if p.cfg.RefuseEmptyActivations && !across && zeroXGivesUpSource(src, rowAt(src, cp.AbilityIndex)) {
 			return emptyActivation, "activate: X is 0, so it only gives up its source"
 		}
+		// #7439: a copy of a card exiled with the source, and none is.
+		if p.cfg.RefuseEmptyImprintCopies && !across && st.emptyImprintCopy(src, rowAt(src, cp.AbilityIndex)) {
+			return emptyActivation, "activate: nothing is exiled with it to copy"
+		}
 		// #7134: a row that untaps target lands is worth the mana it nets
 		// (untap_lands.go), not its picks as removal.
 		if !across {

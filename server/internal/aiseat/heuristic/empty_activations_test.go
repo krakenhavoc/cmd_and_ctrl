@@ -105,3 +105,55 @@ func TestNoTokenIsMadeIntoTheBotsOwnRaptor(t *testing.T) {
 		t.Errorf("without the Raptor chose %q, want the token", got)
 	}
 }
+
+const vatRow = "{3}, {T}: Create a token that's a copy of a card exiled with this artifact. It gains haste. Exile it at the beginning of the next end step."
+
+// mimicVat is Mimic Vat as the wire sends it: the row declared as the
+// catalog declares it, a hasty creature token.
+func mimicVat(id string) protocol.CardView {
+	c := artifact(id, 0, "Mimic Vat")
+	c.ManaAbilities = nil
+	c.ActivatedAbilities = []protocol.ActivatedAbilityView{{
+		Index: 0, Ref: "own:0", Label: vatRow, TapCost: true, ManaCost: "{3}",
+		Purpose: &protocol.PurposeView{Tokens: 1, CreatureTokens: 1, Answers: &[]string{"makes_blocker"}},
+	}}
+	return c
+}
+
+func emptyVatCopiesOff() *heuristic.Policy {
+	off := heuristic.DefaultConfig()
+	off.RefuseEmptyImprintCopies = false
+	return heuristic.NewWithConfig(off)
+}
+
+// judged-ea036c30-2047-s1 (#7439): the bot paid {3} and tapped Mimic Vat
+// with no card exiled with it, and the row made nothing. The exile held
+// one creature card not exiled with the Vat (Wildsear, Scouring Maw).
+func TestAnEmptyMimicVatIsNotActivated(t *testing.T) {
+	wildsear := creature(cardID(21), 1, "Wildsear, Scouring Maw", 3, 3)
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withBattlefield(mimicVat(cardID(1)), land(cardID(10), 0), land(cardID(11), 0), land(cardID(12), 0)),
+		withExile(wildsear), withTurn(1, 0, "precombat_main"))
+	move := activate(t, 0, cardID(1), "Mimic Vat: "+vatRow, nil)
+	in := input(0, v, passMove(0), move)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != passMove(0).Label {
+		t.Errorf("chose %q: nothing is exiled with the Vat, so the row makes nothing", got)
+	}
+	if got := chose(t, in, decide(t, emptyVatCopiesOff(), in)); got != move.Label {
+		t.Errorf("RefuseEmptyImprintCopies off chose %q, want the activation as played", got)
+	}
+}
+
+// With a creature card exiled with it the Vat keeps its price.
+func TestAnImprintedMimicVatIsActivated(t *testing.T) {
+	imprint := creature(cardID(20), 1, "Craterhoof Behemoth", 5, 5)
+	imprint.ExiledWith = cardID(1)
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+		withBattlefield(mimicVat(cardID(1)), land(cardID(10), 0), land(cardID(11), 0), land(cardID(12), 0)),
+		withExile(imprint), withTurn(1, 0, "precombat_main"))
+	move := activate(t, 0, cardID(1), "Mimic Vat: "+vatRow, nil)
+	in := input(0, v, passMove(0), move)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != move.Label {
+		t.Errorf("chose %q, want the Vat's copy of the imprinted creature", got)
+	}
+}

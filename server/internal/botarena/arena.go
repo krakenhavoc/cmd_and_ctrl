@@ -1985,6 +1985,12 @@ const VariantEmptyActivations = "emptyactivations"
 // EmptyActivationsContestant is an arena name only.
 const EmptyActivationsContestant = string(tiers.Heuristic) + "-" + VariantEmptyActivations
 
+// VariantEmptyVatCopies is today's heuristic activating a "copy of a card exiled with this" row while nothing is exiled with its source, Mimic Vat with nothing imprinted, as before #7439 (Config.RefuseEmptyImprintCopies false), seated as `heuristic-emptyvatcopies`.
+const VariantEmptyVatCopies = "emptyvatcopies"
+
+// EmptyVatCopiesContestant is an arena name only.
+const EmptyVatCopiesContestant = string(tiers.Heuristic) + "-" + VariantEmptyVatCopies
+
 // VariantTappedFetch is today's heuristic pricing a searched land that enters tapped like one that does not, as before #6634 (Config.SearchUntappedLands false), seated as `heuristic-tappedfetch`.
 const VariantTappedFetch = "tappedfetch"
 
@@ -4716,6 +4722,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPaysUpkeep}, nil
 	case EmptyActivationsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyActivations}, nil
+	case EmptyVatCopiesContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEmptyVatCopies}, nil
 	case KeepDoomedCountersContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepDoomedCounters}, nil
 	case KeepWipesContestant:
@@ -5624,7 +5632,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPaysUpkeep:
 		return true
-	case VariantEmptyActivations:
+	case VariantEmptyActivations, VariantEmptyVatCopies:
 		return true
 	case VariantKeepDoomedCounters:
 		return true
@@ -7159,6 +7167,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantEmptyActivations:
 		h := heuristic.DefaultConfig()
 		h.RefuseEmptyActivations = false
+		opt.Heuristic = &h
+	case VariantEmptyVatCopies:
+		h := heuristic.DefaultConfig()
+		h.RefuseEmptyImprintCopies = false
 		opt.Heuristic = &h
 	case VariantTappedFetch:
 		h := heuristic.DefaultConfig()

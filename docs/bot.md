@@ -3450,6 +3450,17 @@ damage reaches (summed over its permanents) is worth nothing in
 `BaselineConfig()` turns it off; `heuristic-emptyactivations` seats
 today's heuristic without it.
 
+**A Mimic Vat with nothing imprinted** (#7439, `RefuseEmptyImprintCopies`,
+`empty_activations.go`). Mimic Vat's "{3}, {T}: Create a token that's a copy
+of a card exiled with this artifact" declares a hasty creature token, so the
+bot paid {3} and tapped an empty Vat over a castable Arcane Signet
+(judged42's `judged-ea036c30-2047-s1`), and the row made nothing. A row whose
+text copies "a card exiled with" its source is priced below the pass while
+no card in exile is marked `exiled_with` that source. The live view marks
+every such card (#7119), so an unmarked creature card in exile is not the
+Vat's. `BaselineConfig()` turns it off; `heuristic-emptyvatcopies` seats
+today's heuristic without it.
+
 ### One more loyalty activation (#4191)
 
 The Chain Veil's "{4}, {T}: For each planeswalker you control, you may

@@ -14436,3 +14436,40 @@ turn budget 60, Wilson 95% intervals:
 
 Strength suite: 1483 of 1706 on both, the pin 582, no new miss. The bullet
 is rare; the change is kept for the decision it fixes.
+
+## A Mimic Vat with nothing imprinted (#7439, S75)
+
+judged42 (seed 7481707, table otc-quick-draw, blc-animated-army,
+lcc-veloci-ramp-tor and m3c-eldrazi-incursion, round 10, window
+`judged-ea036c30-2047-s1`): the bot paid {3} and tapped Mimic Vat with no
+card exiled with it, over a castable Arcane Signet. Mimic Vat's row declares a hasty creature token, so it
+was priced "activate (declared purpose)" whatever the Vat held.
+`Config.RefuseEmptyImprintCopies` (`empty_activations.go`) prices a row
+that copies "a card exiled with" its source below the pass while no card
+in exile is marked `exiled_with` that source. The exile held one creature
+card (Wildsear, Scouring Maw), exiled by something else and unmarked. The
+live view marks every card exiled with a permanent (#7119), so the check
+does not keep `imprintOf`'s fallback for older recorded views (the only
+unmarked creature card in exile). `heuristic-emptyvatcopies` seats the
+switch off.
+
+`TestAnEmptyMimicVatIsNotActivated` (the window's exile: Wildsear,
+unmarked) passes, and with the switch off it activates the Vat as played.
+`TestAnImprintedMimicVatIsActivated` (a creature exiled with the Vat)
+keeps the activation. Replaying the judged game (`boteval arena --rotate
+--lockstep --seed 7481700 --games 8`, all-heuristic, game 8): on turn 10
+the bot now casts Raging Swordtooth and Arcane Signet, and it uses the Vat
+on turn 11, once a card is imprinted. The judged position itself is
+judged42's and not yet in the suite.
+
+Measured on develop `2bdd60e58` plus the change, decks from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened,
+lockstep, `--block-grace 0`, turn budget 60, Wilson 95% intervals:
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-emptyvatcopies`, rotated, both seatings; the window's table, and lcc-veloci-ramp-tor with mkc-deadly-disguise, dsc-death-toll and otc-grand-larceny | 2250000–2250015, 2260000–2260015 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split; 1 of 32 deals plays differently |
+| `boteval strength --seeds 8`, against the pin | 1000–1007 | 48 | identical to develop: 25 / 48, 52.1% (38.3–65.5), Elo +14; pairs 5 / 4 / 15; all 48 games the same winner on the same turn |
+
+Strength suite: 1768 of 2105 on both (pin 663), no new miss. An empty Vat
+is rare. The change is kept for the decision it fixes.
