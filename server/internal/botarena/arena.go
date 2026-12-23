@@ -1301,6 +1301,15 @@ const VariantRaceSpendsFree = "racespendsfree"
 // RaceSpendsFreeContestant is an arena name only.
 const RaceSpendsFreeContestant = string(tiers.Heuristic) + "-" + VariantRaceSpendsFree
 
+// VariantRaceHoldsReserve is today's heuristic keeping every creature
+// outside a committed race's swing home even when no crack-back could
+// kill it with nothing home (#7413, Config.RaceSpendsSpareReserve
+// false), seated as `heuristic-raceholdsreserve`.
+const VariantRaceHoldsReserve = "raceholdsreserve"
+
+// RaceHoldsReserveContestant is an arena name only.
+const RaceHoldsReserveContestant = string(tiers.Heuristic) + "-" + VariantRaceHoldsReserve
+
 // VariantPumpsEarly is today's heuristic pricing a team pump before
 // blocks as #4320 did (Config.HoldTeamPumps false) (#6598), seated as
 // `heuristic-pumpsearly`.
@@ -4569,6 +4578,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceFreeKills}, nil
 	case RaceSpendsFreeContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceSpendsFree}, nil
+	case RaceHoldsReserveContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRaceHoldsReserve}, nil
 	case PumpsEarlyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPumpsEarly}, nil
 	case BlockBodiesContestant:
@@ -5576,6 +5587,8 @@ func knownVariant(v string) bool {
 	case VariantRaceFreeKills:
 		return true
 	case VariantRaceSpendsFree:
+		return true
+	case VariantRaceHoldsReserve:
 		return true
 	case VariantPumpsEarly:
 		return true
@@ -6928,6 +6941,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRaceSpendsFree:
 		h := heuristic.DefaultConfig()
 		h.RaceSparesFreeKills = false
+		opt.Heuristic = &h
+	case VariantRaceHoldsReserve:
+		h := heuristic.DefaultConfig()
+		h.RaceSpendsSpareReserve = false
 		opt.Heuristic = &h
 	case VariantPumpsEarly:
 		h := heuristic.DefaultConfig()

@@ -3927,6 +3927,15 @@ type Config struct {
 	// kill them and live. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-racespendsfree`.
 	RaceSparesFreeKills bool
+	// RaceSpendsSpareReserve lets the creatures outside a committed race
+	// or attrition swing attack on their own price once the swing is
+	// declared, when no crack-back could kill the bot with nothing at
+	// home (race_spare_reserve.go, #7413: Rendmaw and Bolg kept home
+	// beside a goaded Bird at a seat on 3, crack-back 6 against 33). Off,
+	// everything outside the swing stays home as the reserve. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-raceholdsreserve`.
+	RaceSpendsSpareReserve bool
 	// HoldTeamPumps keeps a team pump that grants no haste or evasion
 	// for after blockers are declared (pump_timing.go, #6598): before
 	// attackers it is worth only the kill it makes, in the declare
@@ -5523,6 +5532,8 @@ func DefaultConfig() Config {
 		// #6597: of the swings that end the game as soon, the one that
 		// gives away the fewest free kills.
 		RaceSparesFreeKills: true,
+		// #7413: a reserve no crack-back needs is priced, not held.
+		RaceSpendsSpareReserve: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
@@ -5837,6 +5848,7 @@ func BaselineConfig() Config {
 	c.RaceEndsSoonest = false
 	c.RaceRefusesFreeKills = false
 	c.RaceSparesFreeKills = false
+	c.RaceSpendsSpareReserve = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
