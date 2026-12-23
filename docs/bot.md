@@ -4151,6 +4151,17 @@ damage to the player it picks (Cerebral Vortex) keeps its price.
 `heuristic-drawpickharm` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+**A Food's life after the next swing** (`Config.FoodReadsThreat`,
+`food_treasure.go`, #7475). #6901's `FoodByLife` priced Tireless
+Provisioner's Food at the 3 life it gains at the bot's life now, so above
+the danger line a spare Treasure won whatever sat across the table: at 12
+life against a 28-power board the bot took one it had nothing to spend
+on. The Food's life is now priced at the life the bot would be on after
+the biggest opposing board's next swing (every creature an opponent still
+in the game controls with power above 0 and no defender), never below 1.
+`heuristic-foodlifenow` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 **Gifts to a chosen opponent** (`Config.PriceOpponentGifts`,
 `opponent_gifts.go`, #7148). A "target opponent" pick of the bot's own
 trigger that gives that opponent cards, tokens or life (Ms. Bumbleflower,

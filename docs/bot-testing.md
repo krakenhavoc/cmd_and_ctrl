@@ -16126,3 +16126,24 @@ The suite is 2002 of 2430 (develop 2001, pin 739). The games cannot tell
 it from noise: Dire Undercurrents is one card in twenty decks. It is
 kept because it removes a clearly wrong decision with no regression in
 the games or the suite.
+
+### A Food's life after the next swing (#7475)
+
+`Config.FoodReadsThreat` (`food_treasure.go`): #6901's Food is priced at
+the life the bot would be on after the biggest opposing board's next
+swing, not at its life now. In judged45's games the bot took a Treasure
+in each of its 20 Provisioner picks at 10 to 15 life, whatever the
+boards. `judged-2eadc212-1765-s2` (12 life, nothing to cast, heuristic1
+on 28 power) passes and leaves `known-misses.txt`; the pin takes the
+Treasure. `food_threat_test.go` holds the window, a healthy life against
+a small board, and a board of defenders.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-foodlifenow` on two tables with Tireless Provisioner (judged45's T6: ta11c-14-wug, ta11c-10-wub, ta11c-06-ur, ta11c-09-ug; simic-ramp, ta11c-17-ubg, jund-landfall, ta11c-04-wg), both seatings, rotated, lockstep | 7513200–7513215, 7513300–7513315 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 1 / 1 / 30 split |
+| `boteval strength --seeds 8` against the pin, develop `e08b568af` then this branch (both judged45 changes) | 7514000–7514007 | 48 | 29 / 48 on both, 60.4% (46.3–73.0), Elo +73, pairs 9 / 4 / 11; all 48 games the same winner on the same turn |
+
+The suite is 2003 of 2430 against judged45-1's 2002 (pin 739); no other
+position changes. The games cannot tell it from noise. It is kept because
+it removes a clearly wrong decision with no regression in the games or
+the suite.
