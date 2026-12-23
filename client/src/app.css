@@ -311,10 +311,15 @@
   --ready-ink: #000;
 }
 
-/* Respect the user's reduce-motion preference. */
+/* Respect the user's reduce-motion preference. A transition's duration is
+   0s, not 0.01ms: every element's default is `transition: all 0s`, so any
+   longer duration animates every property of every element, and a style set
+   and measured in the same frame (rowFit.ts) reads the old value back. The
+   land strip then took its overlapped width for its spread one and hid
+   half the lands. An animation keeps 0.01ms so it still ends. */
 :root[data-reduce-motion="1"] * {
   animation-duration: 0.01ms !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
 }
 
 /* The OS preference holds from first paint, before the settings load and
@@ -325,7 +330,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }

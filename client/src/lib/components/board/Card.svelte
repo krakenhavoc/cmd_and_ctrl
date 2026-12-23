@@ -668,6 +668,15 @@
   const isPlaneswalker = $derived(/\bPlaneswalker\b/.test(typeLine));
   const loyaltyValue = $derived(card.counters?.loyalty ?? 0);
   const showPT = $derived(!showBack && (isCreature || isPlaneswalker));
+  // How many characters the badge in the bottom-right corner prints, so the
+  // keyword row wraps before it instead of running under it.
+  const badgeCornerChars = $derived(
+    showPT && isCreature
+      ? `${card.power ?? 0}/${card.toughness ?? 0}`.length
+      : showPT && isPlaneswalker
+        ? 5
+        : 0,
+  );
   const showNoUntap = $derived(noUntapAppliesToController(card));
 
   // ADR 0071 — the designation badge. A Class's level (CR 716.2) and
@@ -1221,7 +1230,7 @@
         CAN'T ATTACK {cantAttack.label}
       </span>
     {/if}
-    {#if card.auto}
+    {#if card.auto && !artTile}
       <span
         class="badge auto"
         title="auto-resolving card — effect fires on resolve"
@@ -1254,6 +1263,7 @@
       protection={card.protection}
       riotHaste={card.riot_haste}
       abilityRows={artTile ? card.ability_rows : null}
+      cornerChars={badgeCornerChars}
     />
     {#if damage}
       <span
@@ -1460,6 +1470,7 @@
       storedDice={card.stored_dice}
       protection={card.protection}
       riotHaste={card.riot_haste}
+      cornerChars={badgeCornerChars}
     />
     {#if damage}
       <span
@@ -2329,6 +2340,8 @@
     border-color: rgba(255, 122, 122, 0.5);
     letter-spacing: 0.02em;
   }
+  /* Not on an art tile: most permanents are automated, so on the table it
+     marked nearly every card and covered its keyword and ability chips. */
   .badge.auto {
     /* Bottom-left so the AUTO pip sits opposite the damage badge
        (bottom-right) and below the CMD / GOAD badges (top). */
