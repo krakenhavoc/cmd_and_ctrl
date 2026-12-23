@@ -7033,7 +7033,8 @@ type ManaAbilityView struct {
 	// them (#7249). On a library search's option it is what the row
 	// would add once the card entered under the searcher's control, and
 	// it is sent there only for a row whose computation reads the board
-	// alone (the catalog's ProducedReadsBoard). Absent for a fixed
+	// alone (the catalog's ProducedReadsBoard, or a row that asks other
+	// permanents what they could produce: Reflecting Pool, #7612). Absent for a fixed
 	// output, which Produced already says, and for a row that adds
 	// nothing now (AddsNoMana). Describes the board as it is now.
 	// Stamped by stampManaIdentity, the pass with a game handle.
@@ -11773,8 +11774,9 @@ func stampManaIdentity(g *game.Game, card *game.Card, controller uuid.UUID, view
 
 // stampManaIfEntered sets ManaAbilityView.ProducesNow on a card that is
 // not on the battlefield (a library search's option, #7249): what each
-// row whose computation reads only the controller's board would add if
-// the card entered under `controller` now. Rows that read the source
+// row whose computation reads only the board would add if the card
+// entered under `controller` now, and ConditionUnmet for a row with an
+// activation condition (#7612). Rows that read the source
 // itself are left alone, since off the battlefield it has no power,
 // counters or chosen colour yet. Caller must hold g's read lock.
 func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, views []ManaAbilityView) {
@@ -11784,7 +11786,16 @@ func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, vie
 	raw := game.ManaAbilitiesOf(card)
 	for i := range views {
 		r := views[i].Index
-		if r < 0 || r >= len(raw) || !raw[r].ProducedReadsBoard || views[i].Produced != "" {
+		if r < 0 || r >= len(raw) {
+			continue
+		}
+		// #7612: Shrine of the Forsaken Gods' seven lands. The card
+		// itself is not counted yet, so the answer errs to "unmet".
+		if raw[r].Condition != nil {
+			views[i].ConditionUnmet = !raw[r].Condition(g, controller, card.InstanceID)
+		}
+		// #7612: a Reflecting Pool's row reads other permanents too.
+		if !raw[r].ProducedReadsBoard && !raw[r].DerivesFromOtherSources || views[i].Produced != "" {
 			continue
 		}
 		views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[r])

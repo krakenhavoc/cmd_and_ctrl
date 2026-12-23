@@ -65,6 +65,12 @@ type Purpose struct {
 	// lands): N, with LandEntry left empty. The reader counts its
 	// controller's basic lands: at least N, it enters untapped.
 	LandEntryBasicsAtLeast int
+	// LandEntryRevealsLandTypes is projected from a land's own "you may
+	// reveal an A or B card from your hand; if you don't, it enters
+	// tapped" (the reveal lands, #7612): the land types it names ("Swamp
+	// Mountain"), with LandEntry left empty. The reader looks at its
+	// controller's hand.
+	LandEntryRevealsLandTypes string
 	// FetchesLands is projected from a land's own activated row that
 	// sacrifices the land and declares Lands (a fetch land, #7224): how
 	// many lands the row puts onto the battlefield. FetchLife is the
@@ -2006,6 +2012,8 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntryOtherLandsAtLeast = d.Replacements[0].SelfUntappedWithOtherLandsAtLeast
 			// A battle land's only replacement.
 			p.LandEntryBasicsAtLeast = d.Replacements[0].SelfUntappedWithBasicsAtLeast
+			// A reveal land's only replacement.
+			p.LandEntryRevealsLandTypes = d.Replacements[0].SelfUntappedRevealingLandTypes
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {

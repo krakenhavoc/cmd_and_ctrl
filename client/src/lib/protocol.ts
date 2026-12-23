@@ -5302,6 +5302,10 @@ export interface PurposeView {
   // #6654: a fastland's "enters tapped unless you control N or fewer other
   // lands": N, with land_entry absent (the board decides).
   land_entry_other_lands_at_most?: number;
+  // #7612: a reveal land's "you may reveal a Swamp or Mountain card from
+  // your hand; if you don't, it enters tapped": the land types it names,
+  // space-separated, with land_entry absent (the hand decides).
+  land_entry_reveals_land_types?: string;
   // A fetch land's own row sacrifices it to put N lands onto the
   // battlefield: N, and the life the row costs (#7224).
   fetches_lands?: number;

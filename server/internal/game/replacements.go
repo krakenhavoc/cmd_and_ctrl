@@ -1702,6 +1702,12 @@ type ReplacementEffect struct {
 	// battle lands): N, set by the shared constructor. Read by the
 	// card-purpose projection; never used to execute the replacement.
 	SelfUntappedWithBasicsAtLeast int
+	// SelfUntappedRevealingLandTypes is printed metadata for a land's "you
+	// may reveal an A or B card from your hand; if you don't, it enters
+	// tapped" (the reveal lands): the land types it names, capitalised and
+	// space-separated ("Swamp Mountain"). Read by the card-purpose
+	// projection; never used to execute the replacement.
+	SelfUntappedRevealingLandTypes string
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount
