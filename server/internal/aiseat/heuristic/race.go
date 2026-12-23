@@ -862,7 +862,9 @@ func combatDamage(c *protocol.CardView) int {
 // that turns it into one cheaply enough (gangJoin), soaking up a
 // trampler's overflow as they do. With Config.RaceDefenderTrades (#7544)
 // it then trades a cheaper spare blocker for a commander nothing blocks
-// (tradeUp, race_trade.go).
+// (tradeUp, race_trade.go). With Config.RaceFindsGangKill (#7545) the
+// blocks are made round a gang that kills the attacker worth the most,
+// when the defender is better off for it (gangTheBest, race_gang.go).
 //
 // It is an estimate of a player trying to lose as little as possible,
 // and to kill what it can for free, not a proof: where the greedy
@@ -872,6 +874,17 @@ func combatDamage(c *protocol.CardView) int {
 // pessimistic one: the defender loses nothing and every attacker is
 // blocked (guessed).
 func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*protocol.CardView) defence {
+	d := p.blockWith(st, def, swing, blockers, -1, nil)
+	if p.cfg.RaceFindsGangKill && !st.noTrades {
+		d = p.gangTheBest(st, def, swing, blockers, d)
+	}
+	return d
+}
+
+// blockWith is blockToSurvive with one block made before the others:
+// the blockers at gang, by index, on attacker swing[first]. first is -1
+// for none.
+func (p *Policy) blockWith(st *state, def *SeatEval, swing, blockers []*protocol.CardView, first int, gang []int) defence {
 	d := defence{
 		deadDef:     map[string]bool{},
 		blockedMine: map[string]bool{},
@@ -884,8 +897,18 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 	survives := func(a, b *protocol.CardView) bool {
 		return couldBlock(st, def.ID, a, b) && !blockerDies(a, b) && !(pairs && hasKeyword(a, "menace"))
 	}
-	_, blockerOf := matchBlocks(st.menaceBlocks, swing, blockers, survives)
 	used := make([]bool, len(blockers))
+	if first >= 0 {
+		taken := map[string]bool{swing[first].InstanceID: true}
+		for _, bi := range gang {
+			taken[blockers[bi].InstanceID] = true
+		}
+		free := survives
+		survives = func(a, b *protocol.CardView) bool {
+			return !taken[a.InstanceID] && !taken[b.InstanceID] && free(a, b)
+		}
+	}
+	_, blockerOf := matchBlocks(st.menaceBlocks, swing, blockers, survives)
 	block := func(a *protocol.CardView, bi int) {
 		used[bi] = true
 		d.blockedMine[a.InstanceID] = true
@@ -912,6 +935,15 @@ func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*pro
 		if bi := blockerOf[ai]; bi >= 0 {
 			block(a, bi)
 			left[ai] = overflowPast(a, blockers[bi], left[ai])
+		}
+		if ai == first {
+			for _, bi := range gang {
+				block(a, bi)
+			}
+			for _, b := range orderedKills(a, d.blockedBy[a.InstanceID]) {
+				d.deadDef[b.InstanceID] = true
+			}
+			left[ai] = connects(a, d.blockedBy[a.InstanceID])
 		}
 		d.through += left[ai]
 	}

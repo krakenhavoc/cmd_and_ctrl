@@ -306,6 +306,12 @@ func (st *state) lossValue(atk *protocol.CardView, blockers []*protocol.CardView
 // exactly: a gang of four is rare, and the biggest-first fallback still
 // finds one.
 func (st *state) gangJoin(a *protocol.CardView, have, cands []*protocol.CardView) (join []int, ok bool) {
+	return st.gangJoinUnder(a, have, cands, st.w.CombatValue(a))
+}
+
+// gangJoinUnder is gangJoin with what killing a is worth given: a join
+// that costs worth or more is not made.
+func (st *state) gangJoinUnder(a *protocol.CardView, have, cands []*protocol.CardView, worth float64) (join []int, ok bool) {
 	if len(cands) == 0 || !mightKill(a, have, cands) || gangKills(a, have) {
 		return nil, false
 	}
@@ -364,7 +370,7 @@ func (st *state) gangJoin(a *protocol.CardView, have, cands []*protocol.CardView
 			}
 		}
 	}
-	if !ok || cost >= st.w.CombatValue(a) {
+	if !ok || cost >= worth {
 		return nil, false
 	}
 	return join, true

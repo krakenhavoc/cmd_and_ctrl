@@ -4198,6 +4198,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attritionfreecommander`.
 	AttritionPricesCommander bool
+	// RaceFindsGangKill has the race's and the attrition search's model
+	// of the defender (blockToSurvive) look for a gang that kills the
+	// attacker worth the most, its commander tax included, before it
+	// spends its blockers elsewhere (race_gang.go, #7545: Tarmogoyf and a
+	// 1/1 Human on Satya). Off, blockers go first where they live, and a
+	// gang only joins a block already made. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-racegangblind`.
+	RaceFindsGangKill bool
 	// HoldTeamPumps keeps a team pump that grants no haste or evasion
 	// for after blockers are declared (pump_timing.go, #6598): before
 	// attackers it is worth only the kill it makes, in the declare
@@ -6158,6 +6166,8 @@ func DefaultConfig() Config {
 		// exchange counts its death.
 		RaceDefenderTrades:       true,
 		AttritionPricesCommander: true,
+		// #7545: and gangs up on the attacker worth the most.
+		RaceFindsGangKill: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
@@ -6556,6 +6566,7 @@ func BaselineConfig() Config {
 	c.RaceSpendsSpareReserve = false
 	c.RaceDefenderTrades = false
 	c.AttritionPricesCommander = false
+	c.RaceFindsGangKill = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
