@@ -5339,6 +5339,12 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// PriceExileLends adds to a graveyard exile that declares ExileLends
+	// what the pick's activated abilities are worth on the bot's permanents
+	// that gain them (exile_lends.go, #7588: Hazel's Brewmaster's Foods).
+	// Off, the pick is graveyard hate alone. Needs PriceGraveyardExile. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceExileLends bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6041,6 +6047,8 @@ func DefaultConfig() Config {
 		// #6763: a fight prompt and Summoner's Sending's counter.
 		PriceFightPrompts:      true,
 		PriceExileTokenCounter: true,
+		// #7588: what an exiled card lends the bot's permanents.
+		PriceExileLends: true,
 		// #6696: a search for lands that decks the bot.
 		SearchKeepsLibrary: true,
 		// #6700: a blocker sacrificed before damage pumps the attackers.
@@ -7258,6 +7266,7 @@ func BaselineConfig() Config {
 	c.HorizonKeepsPlayableExile = false
 	c.PriceFightPrompts = false
 	c.PriceExileTokenCounter = false
+	c.PriceExileLends = false
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false
