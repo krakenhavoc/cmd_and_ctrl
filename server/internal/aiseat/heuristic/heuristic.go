@@ -4634,6 +4634,15 @@ type Config struct {
 	// can cast (#6702's third bullet). Off is the default: see
 	// docs/bot-testing.md for the measurement.
 	KeepTwoLandsNeedRamp bool
+	// KeepCountsFastMana counts, once a mulligan costs a card, a one-land
+	// hand's Sol Ring (a rock of mana value one or less that nets two)
+	// as its second land when the hand also holds a second mana source
+	// those two cast by turn two (mulligan_fast_mana.go, #3615 bot28):
+	// seeds 7557000, 7560000 and 7556009 shipped Forest, Sol Ring and
+	// Arcane Signet and kept six or five cards. The free mulligan is
+	// unchanged. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-shipfastmana`.
+	KeepCountsFastMana bool
 	// MaxMulligans caps how far the bot will dig. London mulligans
 	// cost a card each; three is already a losing hand.
 	MaxMulligans int
@@ -6130,6 +6139,8 @@ func DefaultConfig() Config {
 		MulliganNoLandTo:      5,
 		// #6702: a one-land six is mulliganed to five.
 		MulliganOneLandTo: 5,
+		// bot28: one land, Sol Ring and a Signet is a keep at six.
+		KeepCountsFastMana: true,
 
 		BlockChumpLife: 8,
 		// #7192 (start_life.go).
@@ -6920,6 +6931,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFilterLands = false
 	c.MulliganNoLandTo = 0
 	c.MulliganOneLandTo = 0
+	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
 	c.CounterPickReadsSummary = false
@@ -7994,6 +8006,12 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 	size := len(st.seat.Hand.Cards)
 	lands, manaLands := p.handLands(st.seat.Hand.Cards)
 	next := decode[mulliganParams](moves[mull].Params).HandSize
+	// #3615 bot28: once the mulligan costs a card, one land with Sol
+	// Ring and a second mana source counts the rock as a second land.
+	fast := p.cfg.KeepCountsFastMana && next < size-min(st.seat.MulliganBottom, size) && fastManaLand(st.seat.Hand.Cards, manaLands)
+	if fast {
+		manaLands = 2
+	}
 	// #6702: a hand with no land that makes mana casts nothing at all;
 	// it digs past the stops below while the next hand is big enough.
 	if manaLands == 0 && size > 0 && p.cfg.MulliganNoLandTo > 0 && next >= p.cfg.MulliganNoLandTo {
@@ -8064,6 +8082,9 @@ func (p *Policy) decideMulligan(st *state, moves []legal.Move) aiseat.Decision {
 			Index:  mull,
 			Reason: fmt.Sprintf("mulligan: %d lands in %d and no ramp, free", manaLands, size),
 		}
+	}
+	if fast {
+		return aiseat.Decision{Index: keep, Reason: fmt.Sprintf("keep: one land that makes mana, Sol Ring and a second mana source in %d", size)}
 	}
 	return aiseat.Decision{Index: keep, Reason: fmt.Sprintf("keep: %d lands in %d", lands, size)}
 }

@@ -2021,6 +2021,15 @@ const VariantRampFlatFloor = "rampflatfloor"
 // RampFlatFloorContestant is an arena name only.
 const RampFlatFloorContestant = string(tiers.Heuristic) + "-" + VariantRampFlatFloor
 
+// VariantShipFastMana is today's heuristic counting only lands for a
+// one-land hand's floor once the mulligan costs a card, so one land, Sol
+// Ring and Arcane Signet goes back, as before #3615 bot28's
+// Config.KeepCountsFastMana, seated as `heuristic-shipfastmana`.
+const VariantShipFastMana = "shipfastmana"
+
+// ShipFastManaContestant is an arena name only.
+const ShipFastManaContestant = string(tiers.Heuristic) + "-" + VariantShipFastMana
+
 // VariantCastBeforeFetch is today's heuristic casting before it cracks a
 // fetch land whose land enters untapped, as before #6903
 // (Config.FetchBeforeCasts false), seated as `heuristic-castbeforefetch`.
@@ -5212,6 +5221,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRampNoCover}, nil
 	case RampFlatFloorContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRampFlatFloor}, nil
+	case ShipFastManaContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantShipFastMana}, nil
 	case KeepOneShotsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantKeepOneShots}, nil
 	case NoHoldUpContestant:
@@ -6190,7 +6201,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoEngines10:
 		return true
-	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms, VariantFloodBottoms, VariantRampNoCover, VariantRampFlatFloor:
+	case VariantHoldLand, VariantXBeforeLand, VariantNoRampFirst, VariantLandBeforePayoff, VariantOldPayoffOrder, VariantOldBottoms, VariantFloodBottoms, VariantRampNoCover, VariantRampFlatFloor, VariantShipFastMana:
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
@@ -7945,6 +7956,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantRampFlatFloor:
 		h := heuristic.DefaultConfig()
 		h.OpeningRampByMana = false
+		opt.Heuristic = &h
+	case VariantShipFastMana:
+		h := heuristic.DefaultConfig()
+		h.KeepCountsFastMana = false
 		opt.Heuristic = &h
 	case VariantKeepOneShots:
 		h := heuristic.DefaultConfig()
