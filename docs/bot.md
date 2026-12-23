@@ -922,6 +922,19 @@ creature") is now read too, so the pick is priced by what the counter adds,
 and a non-creature permanent gains nothing. `BaselineConfig()` turns it off;
 `heuristic-countersummaryblind` seats today's heuristic without it.
 
+**A +1/+1 counter on each of up to two target creatures** (#7431,
+`CounterPickReadsEachOf`, `counter_picks.go`). Rishkar, Peema Renegade,
+Weftblade Enhancer and Miles Morales enter with "put a +1/+1 counter on each
+of up to two target creatures", a clause the catalog declares neither
+Beneficial nor Harmful. #7098's reader knew only "on (up to one) target
+creature", so the pick was priced as removal and a counter went on an
+opponent's biggest creature. The "each of up to N" form is now read too.
+`BaselineConfig()` turns it off; `heuristic-countereachblind` seats today's
+heuristic without it. Love Song of Night and Day's chapter III, the same
+clause behind a summary with no "target" in it, is declared `Beneficial` in
+the catalog instead (judged41's `judged-7ad67a21-1842-s0`: the counter went
+on an opponent's Hydra Omnivore), so `PriceBeneficialPicks` prices it.
+
 **A "becomes a copy of" pick by the body it copies** (#7315,
 `PriceBecomeCopyPicks`, `copy_pick.go`). #7286's token-copy pick reads
 "token … copy of" only, and `own_pick_gain.go` leaves any "copy" wording
