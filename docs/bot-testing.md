@@ -10,6 +10,20 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval strength [--tables curated|wide|precon|all|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--current heuristic] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. `--current` seats another heuristic arena contestant in today's place (`--current heuristic-lookahead --baseline heuristic` is a head to head of a switch, #6642). See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
+## Adding a switch, a miss or a measurement
+
+Each of these used to be an edit to one line or one file end that every other
+bot branch edits too. They no longer are (#7514, #7515):
+
+- **A switch needs no arena variant.** Any bool in `heuristic.Config` is a
+  contestant by its field name: `heuristic-without:BlockCalmTrade` is today's
+  heuristic with it off, `heuristic-with:PriceRampCurve` with it on, and `+`
+  joins several. `boteval strength --baseline heuristic-without:<Switch>` is the
+  head to head a new switch needs. The hand-registered names still work; don't
+  add more, nor to the `--seats` help or its row in [bot.md](bot.md).
+- **A known miss is a file**, `testdata/strength/known-misses/<position id>.txt`.
+- **A measurement is a file** in [bot-measurements/](bot-measurements/README.md).
+
 ## "Can't block" priced by the attack it opens (#4977, S75)
 
 "Can't block this turn" was declared as a bare harm, the same as Tragic
@@ -1665,7 +1679,8 @@ every miss with its why.
 
 **Known misses (#6572).** `testdata/strength/known-misses.txt` lists every
 position today's heuristic misses, one line each: the id, the area and
-what the miss is. It is the to-do list the area routines pick off, and it
+what the miss is. Newer ones are a file each in `known-misses/`, named for the
+position (#7514). It is the to-do list the area routines pick off, and it
 hides nothing: a known miss counts as a miss in every pass rate. The
 report splits each area's misses into known and new, and marks each miss.
 `TestStrengthSuite` holds the ledger to the truth both ways. A listed
@@ -16787,3 +16802,198 @@ passes 2044 and this branch 2045; the pin passes 749. Only
 games cannot tell the fix from noise. It is kept because it removes a
 clearly wrong decision, with no regression in the head-to-head games or
 the suite.
+
+### A clash's top or bottom (#7481)
+
+`Config.PriceClashKeep` (`clash_value.go`) answers the bot's own clash
+question as a scry of the revealed card
+([bot.md](bot.md#a-clashs-top-or-bottom-7481-s75)). Off, as the arena's
+`heuristic-clashtop`, every answer is unrecognised and the card stays on
+top: data51's logged replays answered all 12 clash questions "top", Sunken
+Ruins on a ten-land board with seven cards in hand among them (seed
+7543050, turn 14). `TestClashBottomsALandTheBotDoesNotNeed` pins that board
+with the switch on and off, and `TestClashKeepsACardWorthDrawing` keeps a
+card worth drawing on top when the question also reports the other
+clasher's choice.
+
+Only `ta11k-08-wubrg` (tapaudit11's audit deck, built into the measuring
+binary only) holds a clash card, Revive the Fallen, so the tables below
+seat it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-clashtop`, four tables holding `ta11k-08-wubrg`, both seatings, rotated | 7546000 + 100·table, 16 deals | 128 | 64 / 64, 50.0% (41.5–58.5), Elo +0; pairs 1 / 1 / 62 |
+| data51's two pin tables holding `ta11k-08-wubrg`, develop then the branch | 7540100, 7540300 (16 deals each) | 64 | 39 / 64 → 40 / 64; 63 games the same winner, one flip toward today's bot (7540304 B) |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | identical: 25 / 48, 52.1% (38.3–65.5), Elo +14; all 48 games the same winner on the same turn |
+
+The suite is 1982 of 2404 on both (pin 732), with no new miss. The card
+is rare, so the games cannot tell the fix from noise; it is kept because
+it removes a clearly wrong answer with no regression.
+
+### Duneblast keeps the bot's best creature (#7485)
+
+`Config.DestroyRestKeepsBest` (`destroy_rest.go`) prices the bot's own
+"choose up to one creature; destroy the rest" by what each answer spares
+(see [bot.md](bot.md)). Off, as the arena's `heuristic-destroyrestnone`,
+every answer is unrecognised and "choose nothing" wins: on data51's seed
+7540203, seating B, turn 14, the caster destroyed its own Ironsoul
+Enforcer, Scuttling Doom Engine and ten other creatures with the rest.
+`TestDuneblastKeepsTheBotsBestCreature` pins that board with the switch on
+(Ironsoul Enforcer or Scuttling Doom Engine kept) and off (nothing kept),
+and `TestDuneblastNeverSparesAnOpponentsCreature` keeps nothing when only
+an opponent's creature and an indestructible one of the bot's own are on
+offer.
+
+Only `ta11k-07-wubrg` (tapaudit11's audit deck, built into the measuring
+binary only) holds Duneblast, so the tables below seat it.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-destroyrestnone`, four tables holding `ta11k-07-wubrg`, both seatings, rotated | 7547000 + 100·table, 16 deals | 128 | 62 / 66, 48.4% (40.0–57.0), Elo −11; pairs 0 / 2 / 62 |
+| data51's pin table holding `ta11k-07-wubrg`, develop then the branch | 7540200–7540215 | 32 | identical: 17 / 32, every game the same winner |
+| `boteval strength --seeds 8` against the pin, develop then the branch | 1000–1007 | 48 | identical: 25 / 48, 52.1% (38.3–65.5), Elo +14; all 48 games the same winner on the same turn |
+
+The two pairs won both ways by the switch-off side (7547203 and 7547213,
+table 2) replay one game at a time, and both first differ at Duneblast:
+the switch keeps the caster's commander, Azlask, the Swelling Scourge
+(+7.9, every other answer lower), where the switch-off side keeps nothing.
+Both picks with the switch are sound, and both games are lost later. The
+suite is 1982 of 2404 on both (pin 732), with no new miss. The card is
+rare, so the games cannot tell the fix from noise; it is kept because it
+removes a clearly wrong answer, a sweep that kills its caster's whole
+board, with no regression.
+
+### A late rock that pays for this turn's other cast goes first (#7484)
+
+`Config.PlanRockFundsSet` (`plan_rock_funds.go`) counts a late mana rock
+(priced below zero, no open deficit) at 0.10 in a turn-plan pair the bot
+can pay for only with the rock first (see [bot.md](bot.md)). Off, as the
+arena's `heuristic-rockfundsnothing`, judged46's `judged-1f906a25-1648-s3`
+(seed 7545100, otc-most-wanted, round 8) cast Vihaan, Goldwaker (+4.15)
+over Arcane Signet then Vihaan (+3.95) with two Swamps, a Mountain and
+Commander's Sphere open, and the Signet was stranded. The lift is held to a
+pair whose other cast adds no mana, is not a declared sweep and is not an
+instant the plan may hold: with longer sets, or a sweep, five judged and
+counted positions (Sai, Treasure Cruise, The Great Henge, Damn, Olivia's
+Wrath) lost their main cast to a rock, and the gated
+`harrow-sacrifices-the-tapped-land` cast Talisman of Curiosity before Harrow.
+`TestRockThatPaysForTheOtherCastGoesFirst` pins the Vihaan board with the
+switch on and off; `TestRockWhoseManaGoesUnspentStaysOut` and
+`TestRockFundsOnlyAPair` are the guards.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-rockfundsnothing`, judged46's T1 (mkc-blame-game, blc-squirreled-away, m3c-tricky-terrain, otc-most-wanted) and T6 (otc-quick-draw, dsc-death-toll, m3c-eldrazi-incursion, mkc-revenant-recon), both seatings, rotated, lockstep, `--block-grace 0` | 7548000–7548015, 7548100–7548115 | 64 | 33 / 31, 51.6% (39.6–63.4), Elo +11; pairs 3 / 2 / 27 split |
+| `boteval strength --tables precon --seeds 4` against the pin, switch on and off | 7549000–7549003 | 48 | on 25 / 48, 52.1% (38.3–65.5), Elo +14; off 26 / 48, 54.2% (40.3–67.4), Elo +29; 4 games differ, 1 changed winner |
+| strength suite on develop `3fbdfe47d`, switch on and off | | 2502 | 2050 against 2049 (pin 750): `judged-29098c95-687-s2` (Arcane Signet before Sanguinary Priest) passes and leaves `known-misses.txt`; no new miss |
+
+On develop `ce1af8167` with judged46's 25 positions (`feat/bot-r11-judged46-1`)
+added, the suite is 2050 of 2501 and `judged-1f906a25-1648-s3` passes. The games cannot tell the fix
+from noise. It is kept because it removes a clearly wrong decision, a rock
+stranded by the cast it would have paid for, with no regression in the
+games or the suite.
+
+## Judged positions, judged47 (#3615, S75)
+
+judged45's method on develop `ce1af8167` (roll-up 53), on cube and
+combat tables. 128 all-heuristic four-seat games on 16 new lineups drawn
+with Python's `random.Random(7565000)`: twelve of four of tapaudit11's
+40-card `ta11c-*` cube decks and four of two cube decks beside two combat
+curated decks (mono-red-aggro, gruul-counters, mono-white-weenie,
+boros-voltron, wubrg-dragons). Table *t* (1–16) played 8 games at seeds
+7565000 + 100·*t* + *g*, *g* = 0–7 (`--rotate --lockstep --block-grace
+0`, turn budget 60, `--decision-log-mode all`, `GOMAXPROCS=1` per game
+for #7387, decks from the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened and its art-series rows dropped;
+the cube decks were built into the measuring binary only). No earlier
+round used these seeds. 0 stalls, 0 draws.
+
+The sample is judged45's (two or more distinct non-mana moves, no two
+sharing a label; ×4 for a seat that lost, ×3 for rounds 4–10, ×1.5 for
+three or more non-mana moves; at most one window per game and kind;
+mulligans, trigger orders, combat damage assignment and mana picks left
+out), with the combat quota per table: 4 attack, 4 block, 2 target, 1
+cast, 1 activate, 1 choice (`random.Random(7565022 + t)`). 208 windows.
+Eight blind passes judged them (two tables each), with the oracle text
+of every card in view. A second review re-derived the 16 clear windows
+the bot got wrong, with its move, its reason and the rest of the round
+shown: 10 kept, 1 arguable (Defiler of Instinct cast a turn early for 3
+life) and 5 where the judge was wrong. In one of those the judge read
+Frontier Warmonger's menace onto a lethal swing, but Tishana's
+Tidebinder had taken the Warmonger's abilities. In another the bot made
+the judge's Ickspitter ping one step later. In two more the bot's block
+was half of a double block that kills the attacker, and in the fifth
+Jewel Thief already had damage marked. `suite run` reproduced the
+in-game pick on all 208 windows.
+
+| kind | judged (arguable, trivial) | heuristic agrees | misses | pin agrees |
+|---|---:|---|---:|---:|
+| attack | 64 (40, 2) | 18 of 22 (82%, 61–93) | 4 | 16 |
+| block | 64 (29, 9) | 24 of 26 (92%, 76–98) | 2 | 24 |
+| target | 32 (12, 1) | 18 of 19 (95%, 75–99) | 1 | 15 |
+| cast | 16 (10, 0) | 6 of 6 (100%, 61–100) | 0 | 6 |
+| activate | 16 (8, 2) | 5 of 6 (83%, 44–97) | 1 | 5 |
+| choice | 16 (6, 0) | 8 of 10 (80%, 49–94) | 2 | 9 |
+| **all** | **208 (105, 14)** | **79 of 89 (89%, 81–94)** | **10 (4.8%, 3–9)** | **75** |
+
+Over all 208 windows the miss rate is 4.8% (3–9), inside judged45's
+3.4% (2–7) and judged43's 4.9% (3–9). Over the clear windows it is 10 of
+89, 11.2% (6–19), against judged45's 6.2% (3–12) and judged43's 9.7%
+(5–17). Attacks carry the most (4 of 22 clear). The pin misses 14 of the
+89 clear windows, 8 of the 10 misses among them. Five causes are new:
+#7498 (a sacrifice pick gives up Ainok Bond-Kin, Treebeard's first
+strike), #7499 (Scalding Salamander's attack-trigger sweep not read in
+its target), #7500 (a stun at 2 life pays Vein Ripper's ward with a
+sacrifice whose death drains the bot), #7501 (Smothering Tithe declined
+for a cast the bot then doesn't make) and #7502 (a chump of a 5/5 over an
+even trade at 12 life). The Fire-Field Ogre window is #7413's and is
+fixed below. The others are evidence on open issues: #7150 (B'Elanna's
+{2} left unused postcombat), #6610 (Phyrexian Souleater's pumps paid in
+life reach a seat on 15), #7235 (Aurelia 7/7 lifelink skips a free
+block of a 1/1 token) and #3615 (at 1 life under Havoc Festival, dead
+before its next turn, no all-in attack).
+
+| window | kind | seed, table, round | cause | issue |
+|---|---|---|---|---|
+| `judged-228645fa-1549-s2` | attack | 7565204, T2, round 10 | dead before its next turn under Havoc Festival, no all-in for Raph & Leo's second combat | #3615 |
+| `judged-2cef1910-1484-s1` | activate | 7565505, T5, round 9 | B'Elanna's {2} left unused with Ionize still payable | #7150 |
+| `judged-539f16f6-1304-s3` | choice | 7565500, T5, round 8 | Kaya's Guile takes Ainok Bond-Kin over a vanilla 2/2 | #7498 |
+| `judged-9fa3cab9-1337-s1` | attack | 7565607, T6, round 7 | Shaman and Souleater kept home where Phyrexian pumps reach a seat on 15 | #6610 |
+| `judged-eb7fca4d-1025-s3` | attack | 7565601, T6, round 6 | Scalding Salamander at a seat its trigger can't clear | #7499 |
+| `judged-76e76d36-1566-s3` | target | 7565800, T8, round 8 | stun on Vein Ripper at 2 life, its ward's sacrifice drains the bot | #7500 |
+| `judged-b0b81a40-684-s1` | choice | 7565904, T9, round 4 | Smothering Tithe declined for Seize the Spoils, then nothing cast | #7501 |
+| `judged-cb763da2-1393-s0` | block | 7566105, T11, round 7 | The Third Doctor chumps a 5/5 over trading with a 3/2 at 12 life | #7502 |
+| `judged-0bdd883b-895-s3` | attack | 7566300, T13, round 5 | Fire-Field Ogre kept home by a race at a seat on 2 | #7413 |
+| `judged-5fd531cc-1117-s0` | block | 7566503, T15, round 7 | no free Aurelia block of a 1/1 token | #7235 |
+
+**In the suite.** 22 more `judged` positions, tagged by kind with a
+third tag `miss`, `pin-miss` or `agree`: the 10 misses, with the bot's
+move as a reject (each but `judged-0bdd883b-895-s3` has a
+`known-misses.txt` line naming its issue), the 6 clear windows only the
+pin misses, and one agreement per kind. The suite is 2498 positions: on
+develop `ce1af8167` plus the positions, today's heuristic passes 2039
+and the pin 750.
+
+### A race sends an attacker that forces a block it survives (#7413)
+
+`Config.RaceSendsForcingExtras` (`race_forcing_extra.go`): once a
+committed race or attrition plan has declared its swing, an attacker
+outside it attacks the plan's seat when the swing's damage plus its own
+kills the seat unless it is blocked, no blocker there kills it
+(first strike read) and the bot's life stays above the plan's crack-back
+plus the biggest opposing power (see
+[bot.md](bot.md#a-race-sends-an-attacker-that-forces-a-block-it-survives-7413-s75)).
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-racekeepsforcers` on judged47's T13 (mono-red-aggro, gruul-counters, ta11c-06-ur, ta11c-11-ubr) and T16 (ta11c-02-br, ta11c-18-wbr, mono-white-weenie, mono-red-aggro), both seatings, rotated, lockstep | 7567000–7567015, 7567100–7567115 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split (an exact mirror) |
+| `boteval strength --seeds 8` against the pin, develop `ce1af8167` then the branch | 7568000–7568007 | 48 | 31 / 48 on both, 64.6% (50.4–76.6), Elo +104; the same wins on every table and every deck |
+
+`judged-0bdd883b-895-s3` passes and has no known-misses line (2040 /
+2498, develop 2039, pin 750); no other position changes.
+`TestRaceSendsAnOgreThatForcesABlockItSurvives` fails with the switch
+off; `TestRaceKeepsAnOgreAFirstStrikeBlockerKills` (the Hydra given first
+strike) and judged40's `TestRaceStillKeepsABlockableExtraHome` are the
+guards. The games cannot tell it from noise. It is kept because it
+removes a clearly wrong decision with no regression in the games or the
+suite.
