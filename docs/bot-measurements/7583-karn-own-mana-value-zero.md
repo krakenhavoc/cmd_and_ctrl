@@ -103,8 +103,9 @@ the 52, 10 of the 11 misses among them, so today's lead over the pin is
 kind with a third tag of `miss`, `pin-miss` or `agree`: the 11 misses,
 with the bot's move as a reject and a `known-misses/` file for each
 unfixed one; the 11 clear windows that only the pin misses; and one
-agreement per kind (8). On develop with the positions, today's heuristic
-passes 2111 of 2579 and the pin 776.
+agreement per kind (8). On develop `a5a6f1cf6` with the positions, today's
+heuristic passes 2111 of 2579 and the pin 776; on develop `cb951e9f5`, which
+this branch is rebased on, 2120 of 2584 and the pin 779.
 
 ## The fix: Config.ManaValueAnimateSparesOwn (`mv_animate_own.go`)
 
@@ -127,9 +128,10 @@ guard.
 |---|---|---:|---|
 | head to head against `heuristic-without:ManaValueAnimateSparesOwn`, two seats each, both seatings, rotated, lockstep, `--block-grace 0`, `GOMAXPROCS=1` per process (#7387), on judged50's T3 (the Karn table: mkc-blame-game, blc-family-matters, dsc-jump-scare, m3c-tricky-terrain) and the blc precon table (blc-animated-army, blc-family-matters, blc-peace-offering, blc-squirreled-away) | 7721000–7721015, 7721100–7721115 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split, an exact mirror; 0 stalls |
 | `boteval strength --tables precon --seeds 4` against the pin, one process per table at `GOMAXPROCS=1`, develop then this branch | 7724000–7724003 | 48 | identical, game for game: 31 / 48, 64.6% (50.4–76.6), Elo +104; pairs 10 / 3 / 11 split |
-| strength suite, develop plus judged50's positions, then this branch | | 2579 | 2111 → 2112 (pin 776); only `judged-d21cdc1a-1190-s3` changes, and its known-misses file goes |
+| strength suite, develop plus judged50's positions, then this branch | | 2579 / 2584 | on `a5a6f1cf6` 2111 → 2112 (pin 776), on `cb951e9f5` 2120 → 2121 (pin 779); only `judged-d21cdc1a-1190-s3` changes, and its known-misses file goes |
 
-The games cannot tell the fix from noise: the window is rare, and the
+The games were played on `a5a6f1cf6`, before the rebase. They cannot tell
+the fix from noise: the window is rare, and the
 head to head played the same 64 games with and without it. It is kept
 because it removes a clearly wrong decision, with no regression in the
 games or the suite.
