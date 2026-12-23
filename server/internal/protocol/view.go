@@ -14157,7 +14157,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		if p.ID == "" || p.ID != viewerID {
 			out.Library = applyCastStampsFor(redactZone(libraryTopOnly(p.Library), isKnower), viewerID, playingFor...)
 		} else {
-			out.Library = applyCastStampsFor(redactZone(p.Library, isKnower), viewerID, playingFor...)
+			out.Library = applyCastStampsFor(redactOwnLibrary(p.Library, isKnower), viewerID, playingFor...)
 		}
 		// S82 GAP12: the owner's library cards with rows of their own.
 		out.LibraryAbilities = libraryAbilitiesFor(p.LibraryAbilities, p.ID, viewerID, playingFor)
@@ -14816,6 +14816,42 @@ func redactZone(z ZoneView, isKnower func(CardView) bool) ZoneView {
 	}
 	for i, c := range z.Cards {
 		out.Cards[i] = redactCardForViewer(c, isKnower(c))
+	}
+	return out
+}
+
+// redactOwnLibrary is redactZone for the viewer's own library, whose
+// order they may not know (CR 401.2). A card keeps its instance ID
+// through a shuffle, so placeholders sent in library order let the owner
+// find every card they had already seen (a mulliganed hand, a tucked
+// card) by its ID alone.
+//
+// A card the viewer knows keeps its real position: a scryed top card is
+// still the last element. The unknown ones fill the other positions in
+// instance-ID order, which says which cards are in the library and not
+// where they are.
+func redactOwnLibrary(z ZoneView, isKnower func(CardView) bool) ZoneView {
+	out := ZoneView{
+		Kind:  z.Kind,
+		Owner: z.Owner,
+		Count: z.Count,
+		Cards: make([]CardView, len(z.Cards)),
+	}
+	// Indices, not cards: a CardView is several kilobytes to swap.
+	slots := make([]int, 0, len(z.Cards))
+	for i := range z.Cards {
+		if isKnower(z.Cards[i]) {
+			out.Cards[i] = redactCardForViewer(z.Cards[i], true)
+			continue
+		}
+		slots = append(slots, i)
+	}
+	byID := slices.Clone(slots)
+	slices.SortFunc(byID, func(a, b int) int {
+		return cmp.Compare(z.Cards[a].InstanceID, z.Cards[b].InstanceID)
+	})
+	for n, slot := range slots {
+		out.Cards[slot] = redactCardForViewer(z.Cards[byID[n]], false)
 	}
 	return out
 }
