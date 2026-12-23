@@ -4158,6 +4158,14 @@ type Config struct {
 	// land swap that nets lands (Harrow) be a plan member. Off (the zero
 	// value) casts instants like sorceries, as PR 4 shipped.
 	PlanHoldInstants bool
+	// PlanPhyrexianLife lets the turn plan take a Phyrexian card's
+	// all-life cast in place of its mana one (plan_phyrexian.go, #7495):
+	// the plan searches again with it, and keeps the set when the spell
+	// the saved mana casts is worth more than the life. Only while the
+	// life leaves the seat at or above phyrexianLifeFloor. Off (the
+	// baseline and `heuristic-without:PlanPhyrexianLife`) a cast that
+	// pays life is never a plan member, and mana pays whenever it can.
+	PlanPhyrexianLife bool
 
 	// FuelFloor is what a LAND in a graveyard or in exile is worth to
 	// its owner (#1013, fuel.go). The bottom of the scale: a land card
@@ -5569,6 +5577,8 @@ func DefaultConfig() Config {
 		PriceSacrificePunishers: true,
 		PlanWeighTaxes:          true,
 		PlanHoldInstants:        true,
+		// #7495: a Phyrexian symbol's life against what its mana casts.
+		PlanPhyrexianLife: true,
 		// #6713: a card for an opponent is not worth Mystic Remora's {4},
 		// and Ripples of Undeath's 3 life is read from its question.
 		TaxManaPerCard: taxManaPerCard,
@@ -7053,6 +7063,7 @@ func BaselineConfig() Config {
 	c.TaxManaPerCard = 0
 	c.ReadPromptLife = false
 	c.PlanHoldInstants = false
+	c.PlanPhyrexianLife = false
 	c.PriceDrawPunishers = false
 	c.PriceSacrificePunishers = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra

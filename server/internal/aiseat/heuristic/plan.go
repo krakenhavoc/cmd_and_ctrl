@@ -237,7 +237,14 @@ func planEligible(m legal.Move) bool {
 // members is feasible. The plan carries its candidates either way, for
 // the two-turn comparison (rocknow.go).
 func (p *Policy) planTurn(ctx context.Context, st *state, moves []legal.Move, vals []float64) (turnPlan, bool) {
-	cands := p.planCandidates(st, moves, vals)
+	out, ok := p.searchPlan(ctx, st, p.planCandidates(st, moves, vals))
+	// #7495: and with a Phyrexian card's all-life cast in place of its
+	// mana one (plan_phyrexian.go).
+	return p.phyrexianPlan(ctx, st, moves, vals, out, ok)
+}
+
+// searchPlan is planTurn's search over one list of ranked candidates.
+func (p *Policy) searchPlan(ctx context.Context, st *state, cands []*planCandidate) (turnPlan, bool) {
 	out := turnPlan{cands: cands}
 	if len(cands) < 2 {
 		return out, false
