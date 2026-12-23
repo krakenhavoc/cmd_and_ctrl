@@ -686,7 +686,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.CountersOnNewToken = t.MakesCounters && countersOnNewToken(text)
 	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
 		has("total power") || has("power among") || has("with power"))
-	t.CountsAttacking = t.CountsCreatures && has("each attacking creature") && !has("each creature you control") &&
+	t.CountsAttacking = t.CountsCreatures && (has("each attacking creature") || has("each other attacking creature") ||
+		has("number of attacking creatures you control")) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	if m := eachCreatureDamage.FindStringSubmatch(text); m != nil && !damageSparesOwn.MatchString(strings.SplitN(m[2], " and ", 2)[0]) {
@@ -1266,7 +1267,14 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		// plural, "+1/+1 counters on each other creature you control"
 		// (Canopy Gargantuan, #7307). "On each of up to two target
 		// creatures" picks its creatures as it goes on the stack.
-		strings.Contains(text, "+1/+1 counter on each") || pluralCountersOnEach(text)
+		strings.Contains(text, "+1/+1 counter on each") || pluralCountersOnEach(text) ||
+		// Kinscaer Sentry's "where X is the number of attacking
+		// creatures you control" and Rampaging Classmate's "for each
+		// other attacking creature" (#7363). Lightmine Field's "equal to
+		// the number of attacking creatures" damages the attackers, so
+		// "you control" is required: a token first is more damage.
+		strings.Contains(text, "number of attacking creatures you control") ||
+		strings.Contains(text, "for each other attacking creature")
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")

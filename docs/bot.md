@@ -2498,6 +2498,11 @@ A count of creatures "with power 2 or less" (Arabella, Abandoned Doll)
 resolves before a +1/+1 counter, a pump of +1 or more power or a
 doubling of power, which can only take a creature out of it; Haazda
 Vigilante's target with that ceiling goes first the same way (#7291).
+Kinscaer Sentry's "X is the number of attacking creatures you control"
+and Rampaging Classmate's "for each other attacking creature" count
+attackers, so Adeline's tapped and attacking Humans go first; Lightmine
+Field's damage "equal to the number of attacking creatures" keeps its
+place, since more attackers is more damage to them (#7363).
 The
 expert check behind these is
 in bot-testing.md, [Trigger prompts a player
