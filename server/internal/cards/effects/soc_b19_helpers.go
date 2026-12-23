@@ -36,7 +36,8 @@ const incrementLabel = "Increment — put a +1/+1 counter on this creature"
 // left and came back (CR 400.7). Two instances trigger separately
 // (CR 702.191b), each its own row.
 func Increment() game.TriggeredAbility {
-	t := On(game.EventCast, incrementTriggers, incrementLabel, incrementResolve)
+	t := On(game.EventCast, incrementTriggers, incrementLabel,
+		Do(If{Cond: CondManaSpentExceedsThis{}, Then: []Applier{CounterOnThis{Kind: game.CounterPlusOne, N: 1}}}))
 	t.Keyword = KeywordIncrement
 	t.Build = func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 		item := game.NewTriggeredItem(source, incrementLabel)
@@ -63,19 +64,6 @@ func incrementTriggers(ev game.Event, source *game.Card, _ game.Characteristic, 
 		return false
 	}
 	return incrementExceeds(self, g.StackItemPaidForEffect(ev.CardID).Spent().Total())
-}
-
-// incrementResolve re-checks the condition (CR 603.4) and puts the
-// counter on this creature.
-func incrementResolve(g *game.Game, item *game.StackItem) error {
-	if !SourceIsStillThisPermanent(g, item) {
-		return nil
-	}
-	self, ok := g.LookupCardForEffect(item.SourceCardID)
-	if !ok || !incrementExceeds(self, item.Params.Amount) {
-		return nil
-	}
-	return AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: 1}.Apply(NewContext(g, item))
 }
 
 // socB19FractalWithTheDeadsCounters is "create a 0/0 green and blue
