@@ -16487,3 +16487,32 @@ These games show little either way. In all 48 deals the same chair won in both
 seatings, and only one (7150210) ended on a different turn, so the switches
 rarely changed a game. They are kept for the positions, not for a measured
 gain in strength.
+
+### A land worth more discarded, and which land to play (#6765)
+
+`Config.DiscardLandBeforeDrop` (`discard_land_first.go`; off =
+`heuristic-landbeforediscard`) makes Lord Windgrace's +2 before the land
+drop when the land is spare or can be played from the graveyard. Six
+which-land switches (`land_choice.go` and `LandTwoTurnsMore`; all off =
+`heuristic-oldlandchoice`) are described in [bot.md](bot.md). Felidar
+Retreat, Retreat to Emeria and Ob Nixilis, the Fallen now declare a
+landfall payoff, so `LandfallPayoffFirst` casts them before the land.
+`discard_land_first_test.go` and `suite/issue6765_declared_test.go` hold
+each switch on and off, and the hands whose land drop must not wait.
+
+Measured on develop `3fbdfe47d` plus the change: lockstep, rotation,
+`BlockGrace` off, turn budget 60, both seatings of 16 deals a table.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| against `heuristic-landbeforediscard`: jund-landfall, simic-ramp, selesnya-tokens, otc-desert-bloom | 6765000–6765015 | 32 | 16 / 16; the same chair won all 16 deals |
+| against `heuristic-oldlandchoice`: azorius-counters, lcc-ahoy-mateys, gruul-counters, lcc-blood-rites | 6765100–6765115 | 32 | 16 / 16; the same chair won 15 of 16 deals |
+| strength suite | | 2502 positions | 14 known misses pass (ten of #6765's 16), no new miss |
+
+The games are too few to show a gain, only no harm. The discard rule fired
+five times, and the land drop was still made that turn each time. On the
+second table no seat of either policy with a land on offer ended its turn
+without playing one. On the first, all such turns were simic-ramp's, at
+about the same count with the switch on (10) and off (11). Eight of that
+table's 32 games hit the decision log's size cap, so their late turns are
+not in those counts.

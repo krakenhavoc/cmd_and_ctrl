@@ -10324,6 +10324,49 @@ commander the untapped land still goes first, so
 `judged-1109f082-418-s1`'s Mountain still casts Storm-Kiln Artist and
 Chain Lightning.
 
+With `Config.LandTwoTurnsMore` (#6765) the tapped land may also spend more
+over the two turns, when it still spends mana this turn: in
+`judged-8a4c6df8-560-s1` Temple of Enlightenment now leaves three open and
+casts Dragonlord Ojutai next turn.
+
+**Which land, continued** (#6765, `land_choice.go`; off in
+`BaselineConfig`, and with `LandTwoTurnsMore` in the arena's
+`heuristic-oldlandchoice`):
+
+- `LandDropXSinks`: a mana that raises the X of an X ability on offer,
+  priced above passing, is a play the untapped land buys. Hydra
+  Broodmaster's {X}{X}{G} at four mana is X=1, and at five X=2.
+- `LandDropUnlockFirst`: with only untapped lands from hand on offer, one
+  that buys a play goes before one that buys none. With a tapland, a
+  shockland or a land from another zone on offer, the tempo rules decide.
+- `LandDropSubtypePays`: a land with the subtype a landfall row on the
+  bot's battlefield asks for adds that row's payout and 0.25, so Titania,
+  Nature's Force's Forest goes before an idle tapland.
+- `IdleBounceLand`: a bounce land that can return a tapped land goes now
+  (+0.25) when no untapped land on offer buys a play.
+- `LandDropSpareAbility`: from `RampWantCap` sources, with nothing in hand
+  short of mana, a land with an activated ability gets 0.025. That beats
+  another basic of a covered colour, not a dual.
+
+**A land discarded instead of played** (#6765,
+`Config.DiscardLandBeforeDrop`, `discard_land_first.go`; off in
+`BaselineConfig` and `heuristic-landbeforediscard`). The land drop
+outranks every loyalty ability, so Lord Windgrace's +2 came after the last
+land had left the hand. When the decision is the land drop, a loyalty
+ability that adds loyalty, costs no mana, discards one card and draws goes
+first if the card the bot would discard is a land and either:
+
+- a permanent of the bot's plays that land from the graveyard (Icetill
+  Explorer; for Titania, a Forest), so the drop is kept. Such a land is
+  also priced as the cheapest discard (`replayedLandKeep`), or the bot
+  would throw a spell away; or
+- the row draws one more for a land, and the drop is spare: the only land
+  in hand, `RampWantCap` sources or more, no card in hand or command zone
+  that needs more, no play it buys this turn, and no landfall payoff out.
+
+In every other hand the land is played first
+(`TestALandTheBotWantsIsPlayedNotDiscarded`).
+
 ### Removal kept for a real threat (#6626, S75)
 
 `Config.KeepAnswers` (`keep_answers.go`, on; off in `BaselineConfig`
