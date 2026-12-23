@@ -4137,6 +4137,20 @@ permanents or commander read its graveyard and its library keeps 30
 cards past the mill. `heuristic-playerpickharm` turns it off in the
 arena; `BaselineConfig` leaves it off.
 
+**A "target player draws" pick is the bot's own draw**
+(`Config.PricePlayerDrawPicks`, `draw_pick.go`, #7472). Dire
+Undercurrents' "you may have target player draw a card" declares no
+Beneficial, so its pick was priced as harm and the card went to the
+opponent the bot feared most (9 of 9 picks in judged45's games). An
+undeclared "target player draws N cards" pick is now worth a card each
+at the bot itself, less the life the clause costs it (Bloodgift Demon),
+and a little below nothing at an opponent. An opponent the draw decks or
+the clause's life loss kills is the pick (CR 704.5b, 704.5a), and the bot
+never draws itself out or loses its last life. A clause that also deals
+damage to the player it picks (Cerebral Vortex) keeps its price.
+`heuristic-drawpickharm` turns it off in the arena; `BaselineConfig`
+leaves it off.
+
 **Gifts to a chosen opponent** (`Config.PriceOpponentGifts`,
 `opponent_gifts.go`, #7148). A "target opponent" pick of the bot's own
 trigger that gives that opponent cards, tokens or life (Ms. Bumbleflower,
