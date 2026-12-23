@@ -153,9 +153,10 @@ func tsInterfaces(src string) map[string]tsInterface {
 		for i := m[1]; i < len(src); i++ {
 			switch c := src[i]; {
 			case quote != 0:
-				if c == '\\' {
+				switch c {
+				case '\\':
 					i++
-				} else if c == quote {
+				case quote:
 					quote = 0
 				}
 			case c == '"' || c == '\'' || c == '`':
