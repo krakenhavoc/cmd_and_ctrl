@@ -139,6 +139,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			}
 		}
 	}
+	holds = p.withoutLandDraws(st, moves, line, holds)
 	lineCands, lineVal, ok := p.lineCandidates(st, moves, vals, line)
 	if !ok {
 		return d, false

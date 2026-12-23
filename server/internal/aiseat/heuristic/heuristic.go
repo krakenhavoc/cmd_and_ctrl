@@ -289,6 +289,12 @@ type Config struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// DrawFindsLandDrop casts a draw instant in the bot's own first main
+	// phase while the land drop is open with no land in hand: it goes
+	// before another cast worth no more, and HoldUpMana does not hold it
+	// instead, unless it is an answer too (land_draw.go, #7598). On in
+	// DefaultConfig; off in BaselineConfig.
+	DrawFindsLandDrop bool
 	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
 	// from Tomorrow) weigh each X it could be held at beside the best
 	// development the rest of the mana casts, and develop first when
@@ -5852,6 +5858,8 @@ func DefaultConfig() Config {
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
+		// #7598: unless it may find this turn's land drop.
+		DrawFindsLandDrop: true,
 		// #6770: the held draw's X leaves room for development.
 		EndStepDrawLadder: true,
 		// #6593: the end step's cast of a held draw is worth more than
@@ -6998,6 +7006,7 @@ func BaselineConfig() Config {
 	c.ShieldsWithExtras = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.DrawFindsLandDrop = false
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldAttackBounce = false
@@ -7760,6 +7769,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// line the decision starts, so that line casts a removal card at
 		// its best pick first (held_pick.go), as it will below.
 		d, plan = p.atBestPick(st, in.Moves, d, plan)
+	}
+	if d2, ok := p.drawForLand(st, in.Moves, d, plan); ok {
+		// #7598 (land_draw.go): the draw that may find this turn's land
+		// before a cast worth no more. The holds below weigh it.
+		d, plan = d2, nil
 	}
 	if d2, ok := p.holdUp(ctx, st, in.Moves, d, plan); ok {
 		// #6596 (holdup.go): the mana is kept open for an instant worth
