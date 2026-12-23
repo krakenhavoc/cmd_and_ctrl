@@ -5618,6 +5618,22 @@ each time round has a new token as its source and two answered prompts in it
 `target_mode_label`, since its `reason` is only the target clause.
 `heuristic-copyasremoval` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.CastCopiesReadLegends` (`copy_held_legend.go`, #7575), a cast
+that makes a token copy of its target reads the legend rule the same way
+(`copiesKept`, CR 704.5j). Stolen Identity and the other spells that make a
+plain token copy of their target declare it (`makes_token_copy`), and a cipher
+copy is a cast, so it is priced alike. A pick that is a legend the bot already
+controls is worth only what is left when one of the two has gone: how much
+better the new copy is than the bot's own (shrunk, restricted or frozen), the
+copy's declared enters effect and the bot's creature-enter payoffs, and the
+death of the one that goes. That is usually nothing, and the cast then has no
+mana-value proxy either, so the card is kept when no other target is on offer.
+Before it Stolen Identity's cipher copied an opponent's Black Widow twice while
+the bot had a Black Widow token. Every other pick keeps its price, as do copies
+that aren't legendary, copies with another exception or that leave at the end
+step, a modal card's mode and a trigger's pick. `heuristic-without:CastCopiesReadLegends`
+turns it off; `BaselineConfig` leaves it off.
+
 With `Config.CommanderKillByRecast` (`commander_kill.go`, #7316), an
 opposing commander that a division of the bot's combat damage kills counts
 at what the death costs its owner: the mana of its next cast (its mana
