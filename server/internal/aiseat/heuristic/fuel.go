@@ -240,6 +240,10 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		if isCreature(c) {
 			pv *= st.w.SickCreature
 		}
+		if ps.doomedBody && !spent {
+			// #7461: it dies as it enters (doomed_cast_body.go).
+			pv = 0
+		}
 		v = pv
 		if p.purposePriced(ps) {
 			// Its enters effect: Wood Elves' land, Mulldrifter's two
