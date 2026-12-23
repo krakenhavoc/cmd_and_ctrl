@@ -9810,7 +9810,7 @@ they are pinned by the unit tests rather than the suite.
 | head to head against `heuristic-sacengineflat`: blc-family-matters, mono-blue-artifacts, mono-white-weenie, orzhov-aristocrats; mono-black-aristocrats, blc-peace-offering, dsc-death-toll, group-hug; both seatings, rotated | 7401000–7401015 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
 | `boteval strength --tables curated` against the pin, with the change | 7401500–7401507 | 48 | 32 / 16, 66.7% (52.5–78.3), Elo +120; pairs 9 / 1 / 14 split |
 | the same deals without it (`--current heuristic-sacengineflat`) | 7401500–7401507 | 48 | identical: every game the same winner on the same turn |
-| strength suite | | | 1318 of 1622 judged, every other area full, on the branch and on develop; no new miss |
+| strength suite | | | 1396 of 1733 judged, every other area full, on the branch and on develop `3ded33523`, position by position; no new miss |
 
 The games cannot tell the fix from noise: a keep pick or an edict with an
 engine beside a token is rare, and every head-to-head deal was won by the
