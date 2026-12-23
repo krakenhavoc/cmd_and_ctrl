@@ -66,7 +66,10 @@ var auroraShifterPaid = effects.EnergyPaid("pay-unless/aurora-shifter-copy",
 var auroraShifterCopyBody = game.ReflexiveBody("aurora-shifter/copy",
 	effects.SimpleBody(auroraShifterBecomeCopy),
 	effects.ConstTargets(func() *game.TargetSpec {
-		return effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))
+		// The prompt names what the pick is for (#7422): the copy, so a
+		// seat reading it sees that a legendary pick is lost to the
+		// legend rule (CR 704.5j).
+		return effects.Another(effects.TargetCreature("another target creature you control for this creature to become a copy of", effects.YouControl()))
 	}))
 
 func auroraShifterBecomeCopy(g *game.Game, item *game.StackItem) error {

@@ -933,6 +933,13 @@ source becomes a copy of it is now priced as the token copy is: by the
 picked body without its counters, and nothing for a legendary one (CR
 704.5j). `BaselineConfig()` turns it off; `heuristic-becomecopyflat` seats
 today's heuristic without it.
+A reflexive "when you do" trigger has no catalog row the view can show, so
+its prompt's reason has to say it: Aurora Shifter's copy pick asked only
+"another target creature you control", and the bot copied its own
+legendary commander, Satya, as the biggest body (#7422, judged39's
+`judged-0dce49f8-1253-s3`). Its reason is now "another target creature you
+control for this creature to become a copy of"; it is the only reflexive
+"becomes a copy of" trigger in the catalog.
 
 **A threaten is worth its attack** (#7025, #7118, `PriceThreatens`,
 `threaten.go`). "Gain control of target creature until end of turn. Untap it.
