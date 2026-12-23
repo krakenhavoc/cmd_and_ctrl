@@ -87,6 +87,7 @@
     anyPlayerWhose,
     isAnyPlayerEachLeg,
     ballotNote,
+    optionOwnerNote,
     choiceRequest,
     inlineRefusal,
     isInlineChoice,
@@ -3619,9 +3620,12 @@
       </p>
       <ul class="pick-options">
         {#each pickOptions as opt, i (i)}
+          {@const whose = active
+            ? optionOwnerNote(active, i, viewerID, snap.seats, snap.battlefield?.cards)
+            : undefined}
           <li>
             <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
-              <span class="pick-label">{opt.label}</span>
+              <span class="pick-label">{opt.label}{whose ? ` (${whose})` : ""}</span>
               {#if active && ballotNote(active, i) !== undefined}
                 <!-- ADR 0146: a ballot shows each option's votes so far. -->
                 <span class="pick-votes">{ballotNote(active, i)} votes</span>

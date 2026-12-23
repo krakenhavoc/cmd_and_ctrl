@@ -292,6 +292,10 @@ contract: an effect builds its option list out of what this seat can
 actually do (CR 608.2), and the branch it puts first is one that never
 fails ("lose 3 life", which needs no permanent and no card in hand).
 A policy with nothing better to say takes it, which terminates.
+When two options read the same and each names one card (Council's
+Judgment over two Sol Rings, #7591), the move's label adds whose
+permanent it is and its ID, `(controlled by Bob (seat 2), [id])` or
+`(yours, [id])`; a card in a graveyard gets the ID alone.
 
 **An option pick whose options cost mana (`option_pick`, #2854).**
 Winter's Chill's "its controller may pay {1} or {2}" and Lim-Dûl's
