@@ -4515,6 +4515,14 @@ type Config struct {
 	// comparison alone decides, and with #7150's haste rule the bot
 	// could move the Equipment back and forth.
 	EquipKeepsFreshHaste bool
+	// HoldNinjasPastBlockers widens HoldNinjas' attacker that gets
+	// through (ninja_hold.go, #7352): an attacker every one of some
+	// opponent's untapped creatures able to block it would die blocking,
+	// without killing it, counts as well as one that opponent cannot
+	// block at all. Off (the baseline and the arena's
+	// `heuristic-ninjaholdopen`) only an unblockable attacker holds the
+	// Ninja.
+	HoldNinjasPastBlockers bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5653,6 +5661,8 @@ func DefaultConfig() Config {
 		RemovalBeforeShroud: true,
 		// judged33: a haste Equipment stays on the fresh creature it hastes.
 		EquipKeepsFreshHaste: true,
+		// #7352: a Ninja waits for an attacker no blocker can profit from.
+		HoldNinjasPastBlockers: true,
 	}
 }
 
@@ -6324,6 +6334,7 @@ func BaselineConfig() Config {
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
+	c.HoldNinjasPastBlockers = false
 	return c
 }
 

@@ -5406,6 +5406,15 @@ phase is never held. Off (`BaselineConfig` and the arena's
 `heuristic-castninjas`) the Ninja is cast whenever it clears the bar, as
 before.
 
+With `HoldNinjasPastBlockers` (#7352) the attacker that gets through may
+also be one that every untapped creature of some live opponent able to
+block it would die blocking alone, without killing it (strike order
+read): no block profits the defender. judged34's dimir-ninjas hard-cast
+Ingenious Infiltrator for {2}{U}{B} beside Yuriko, Solemn Simulacrum and
+Ink-Eyes, where ninjutsu {U}{B} off an unblocked attacker would have left
+{1}{U} for Sakashima's Student or Negate. A gang block is not read.
+`heuristic-ninjaholdopen` seats the switch off.
+
 With `NinjutsuPassBar` (#6879, `ninjutsu.go`), a ninjutsu in the
 declare-blockers step clears `PassThreshold`, not `InstantThreshold`: the
 swap is offered once, before combat damage, so the instant bar's premium
