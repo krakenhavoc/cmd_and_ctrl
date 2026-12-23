@@ -1752,6 +1752,15 @@ type Sweep struct {
 	// nonwhite, nontoken, without flying, power 4 or greater, with no
 	// counters, of a chosen type. Matches is then an upper bound.
 	Partial bool
+	// KeepsOneOfEachType is set when each affected player chooses a
+	// permanent they control of each permanent type and sacrifices the
+	// rest (#3615 judged37: Liliana, Dreadhorde General's −9). It is
+	// declared with How sacrifice, Matches all_permanents and Partial:
+	// a reader that does not know it prices an upper bound, and one
+	// that does keeps each player's best permanent of each type they
+	// control (CR 110.4: artifact, battle, creature, enchantment, land,
+	// planeswalker).
+	KeepsOneOfEachType bool
 }
 
 // IsZero reports whether the sweep is unset ("not a wipe").

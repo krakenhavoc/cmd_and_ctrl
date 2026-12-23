@@ -4625,6 +4625,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-shockpaysblind`.
 	ShockPayNeedsTarget bool
+	// PriceKeepOneOfEach prices a sweep that leaves each affected player
+	// one permanent of each type (Liliana, Dreadhorde General's −9,
+	// game.Sweep.KeepsOneOfEachType) by what it takes: every permanent
+	// but each player's best of each type they control (keep_one.go,
+	// #3615 judged37). Off (the baseline and the arena's
+	// `heuristic-keeponeflat`) it is priced as any partial sweep, half
+	// of every permanent its class holds.
+	PriceKeepOneOfEach bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5787,6 +5795,8 @@ func DefaultConfig() Config {
 		PriceTapXHits: true,
 		// judged36: a shockland's life buys only a spell that can be cast.
 		ShockPayNeedsTarget: true,
+		// judged37: a keep-one-of-each sweep takes all but the kept set.
+		PriceKeepOneOfEach: true,
 	}
 }
 
@@ -6472,6 +6482,7 @@ func BaselineConfig() Config {
 	c.ClampCapsTokens = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
+	c.PriceKeepOneOfEach = false
 	return c
 }
 

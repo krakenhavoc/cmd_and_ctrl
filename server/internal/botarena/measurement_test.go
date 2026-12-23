@@ -475,6 +475,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-clamptokenbody":          {Tier: tiers.Heuristic, Variant: botarena.VariantClampTokenBody},
 		"heuristic-tapxflat":                {Tier: tiers.Heuristic, Variant: botarena.VariantTapXFlat},
 		"heuristic-shockpaysblind":          {Tier: tiers.Heuristic, Variant: botarena.VariantShockPaysBlind},
+		"heuristic-keeponeflat":             {Tier: tiers.Heuristic, Variant: botarena.VariantKeepOneFlat},
 	} {
 		got, err := botarena.ParseContestant(in)
 		if err != nil {

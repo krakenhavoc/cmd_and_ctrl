@@ -59,8 +59,13 @@ func init() {
 				Effect: lilianaEachPlayerSacrificesTwo,
 			},
 			{
-				Label:  "−9: Each opponent chooses a permanent they control of each permanent type and sacrifices the rest.",
-				Cost:   LoyaltyCost(-9),
+				Label: "−9: Each opponent chooses a permanent they control of each permanent type and sacrifices the rest.",
+				Cost:  LoyaltyCost(-9),
+				// judged37: an opponents-only sacrifice of all but one
+				// permanent of each type, as Liliana of the Veil's −6
+				// declares its pile split.
+				Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepSacrifice,
+					OpponentsOnly: true, Partial: true, KeepsOneOfEachType: true}},
 				Effect: lilianaOpponentsKeepOneOfEachType,
 			},
 		},
