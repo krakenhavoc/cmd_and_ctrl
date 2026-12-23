@@ -15,7 +15,6 @@ judged-4da4b9e3-908-s0 judged (response): Use Teferi's +1 loot on an opponent's 
 judged-59819270-885-s3 judged (choice): Keep Person of Interest, which puts two creatures in with Purphoros out; Big Score is the weaker card here; chose "Charming Scoundrel — discard a card: choose Person of Interest"
 judged-c592e9ab-1878-s1 judged (cast): With an empty hand, Geier Reach just mills our draw and loots for opponent; pump is useless; chose "Geier Reach Sanitarium: {2}, {T}: Each player draws a card, then discards a card."
 judged-d9191e48-369-s0 judged (targeting): Put the -1/-1 counters on Undead Butler: it dies, which drains via Plague Belcher and returns a creature card from the graveyard; chose "target creature you control targeting Viscera Seer"
-judged-e073b258-1246-s1 judged (choice): h0 is mono-green with open Forests: protection from green stops green blockers and removal; chose "Mother of Runes — choose a color: blue"
 judged-e073b258-240-s1 judged (cast): Develop Mother of Runes with the one open mana rather than equip; chose "Bonesplitter: Equip {1} targeting Usher of the Fallen"
 
 # Judged positions, round 5 (#3615): 42 more games on develop 45c7c1bab, judged blind.
@@ -309,7 +308,6 @@ judged-7b5279b7-1257-s0 judged (activate): Clamping the 1/1 Cloud of Faeries kil
 judged-7effab8e-569-s1 judged (target): Discarding the land to Windgrace's +2 draws two cards, and Windgrace's -3 can return it later. [#7242]; chose "Lord Windgrace — discard a card, then draw a card: choose Mind Stone"
 judged-8a0076f9-1085-s3 judged (cast): Skullclamp onto a 1-toughness creature draws two cards and grows Super Shredder, and still leaves U up for Rapid Hybridization; Cloud of Faeries is the better fodder. [#7146]; chose "Pass priority"
 judged-99092fd6-837-s2 judged (target): Cloud of Faeries is the weakest card; Mana Drain and a cheap ninjutsu ninja are far more valuable, and any nonland pitch gives the counter. [#7242]; chose "Connive: discard a card: choose Mana Drain"
-judged-ab6922d2-1137-s1 judged (choice): Kill Cathar Commando, which threatens your artifacts with its sacrifice ability; Warhound is just a body. [#7316]; chose "Assign combat damage: assign combat damage — 1 to Loyal Warhound (lethal)"
 judged-b48f7045-1194-s2 judged (attack): Malcolm can attack Elspeth at 1 loyalty and kill her unopposed, since every creature heuristic1 controls is tapped. [#7284]; chose "Pass priority"
 judged-b928f709-1130-s1 judged (target): Returning Necromantic Selection makes a free 2/2 Rogue; choosing nothing wastes the activation. [#6764]; chose "Currency Converter — put a card exiled with this artifact into its owner's graveyard: choose nothing"
 judged-ce8cc171-1023-s1 judged (choice): Kodama is summoning sick, so keeping it untapped as a 6/6 reach blocker against 8 damage a turn is worth far more than denying a 1/1 lifelink token. [#3615]; chose "Charismatic Conqueror — tap Kodama of the East Tree?: Tap it"

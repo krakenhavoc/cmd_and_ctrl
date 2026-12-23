@@ -309,6 +309,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return v, "protect from " + cp.Color + " for the kill"
 			}
 		}
+		if purpose == colorForProtection {
+			// #7641: the opponent the protected creature is fighting
+			// (protection_combat_color.go).
+			if v, ok := st.protectionCombatColor(p.cfg, ch, cp.Color); ok {
+				return v, "protect from " + cp.Color + " in combat"
+			}
+		}
 		return st.colorChoiceValue(p.cfg, purpose, cp.Color)
 
 	case choiceChooseSource:

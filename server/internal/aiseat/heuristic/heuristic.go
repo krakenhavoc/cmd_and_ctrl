@@ -2874,6 +2874,17 @@ type Config struct {
 	// `heuristic-commanderkillcap`) it keeps the cap a removal spell's
 	// target has, its tax and a turn, and two small blockers outrank it.
 	CommanderKillByRecast bool
+	// KillReadsAbilityThreat adds, to a blocker a division of the bot's
+	// combat damage kills, part of the best permanent of the bot's its own
+	// activated ability could destroy (kill_ability_threat.go, #7641). Off
+	// (the baseline) Cathar Commando is worth no more than another 3/1.
+	KillReadsAbilityThreat bool
+	// ProtectionReadsCombat names a protection colour for the bot's
+	// creature in combat by the opponent it is fighting: what is aimed at
+	// it, that seat's blockers or attacker, and the open mana
+	// (protection_combat_color.go, #7641). Off (the baseline) the biggest
+	// opposing permanent on the table names it.
+	ProtectionReadsCombat bool
 	// LandTypePickCountsOwn (land_type_pick.go, #7442) answers an own
 	// "choose a nonbasic land type" option pick (March from Velis Vel) by
 	// the type the most of the bot's lands have. Off (the baseline and the
@@ -5717,7 +5728,10 @@ func DefaultConfig() Config {
 		DamageByKills:       true,
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
-		FoodByLife:            true,
+		// #7641: combat choices read the opposing board.
+		KillReadsAbilityThreat: true,
+		ProtectionReadsCombat:  true,
+		FoodByLife:             true,
 		// #7475: the Food's life after the next swing.
 		FoodReadsThreat: true,
 		// #7442: March from Velis Vel names the type of the most lands.
@@ -7001,6 +7015,8 @@ func BaselineConfig() Config {
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
 	c.CommanderKillByRecast = false
+	c.KillReadsAbilityThreat = false
+	c.ProtectionReadsCombat = false
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.LandTypePickCountsOwn = false

@@ -1510,7 +1510,7 @@ per-card branches anywhere in it.
 | `benefit` | Heraldic Banner, Selective Obliteration | the same, with the colour it has most of on its **own board** breaking ties. Selective Obliteration's chosen colour is the one that *survives*, so "name what you want to keep" is the same question the anthem asks |
 | `harm` | Wash Out | the colour that costs the **opposition** most net of what it costs the bot, priced with the same `permanentValue` the board evaluation uses |
 | `filter` | Oona, Queen of the Fae | the colour most common among the opponents' **known** cards — their battlefield, their graveyards and the stack. Libraries and hands are counts on the wire and stay that way ([ADR 0033 §3](decisions/0033-ai-bot-seat.md)), so this is a proxy, and on a board that has shown nothing every colour ties and the enumerator's order decides |
-| `protect` | Mother of Runes (Story Circle and the Circles of Protection are unwritten) | the colour of an opponent's spell or ability on the stack that targets one of the bot's permanents, first (#4312: what the grant is answering); then the **biggest threat** pointed this way: a declared attacker first (doubled, because protection is bought a beat before it is needed), then any creature, then any other permanent, then a spell on the stack |
+| `protect` | Mother of Runes (Story Circle and the Circles of Protection are unwritten) | the colour of an opponent's spell or ability on the stack that targets one of the bot's permanents, first (#4312: what the grant is answering); then the **biggest threat** pointed this way: a declared attacker first (doubled, because protection is bought a beat before it is needed), then any creature, then any other permanent, then a spell on the stack. A creature in combat reads the opponent it is fighting instead (#7641, [below](#protection-is-evasion-6723-s75)) |
 
 **An undeclared prompt keeps the old rule.** The purpose is a string,
 its zero value is "nothing was said", and the default arm is the
@@ -3202,6 +3202,20 @@ makes as she attacks grow her (`grownByAttackTokens`). In
 the all-green seat she has dealt 8 commander damage to, and her 14 power
 is lethal. `BaselineConfig()` turns it off;
 `heuristic-noprotectionevasion` seats today's heuristic without it.
+
+`Config.ProtectionReadsCombat` (`protection_combat_color.go`, #7641) names
+the colour when no colour opens a kill and the protected creature is
+attacking or blocking. It reads the opponent being fought: an item on the
+stack aimed at that creature or combat damage that would kill it, then the
+creatures that could still block it (or that it is in combat with), then
+the open mana that could pay for removal, another opponent's at half and
+an empty hand's at almost nothing. The colours that seat has shown break a
+tie. Before it the biggest opposing permanent anywhere named the colour:
+Mother of Runes on Adeline, attacking a mono-green seat with Forests open,
+named blue for another player's tapped 6/6 (`judged-e073b258-1246-s1`). A
+creature out of combat, and Story Circle, keep that rule.
+`heuristic-without:ProtectionReadsCombat` turns it off; `BaselineConfig()`
+leaves it off.
 
 Edgar Markov's attack trigger now declares a self-attack `team_pump`
 {+1/+1} with `team_pump_subtype` `Vampire` (#6723), which
@@ -5524,6 +5538,18 @@ over a Meren of Clan Nel Toth due to cost ten mana (#3615's judged31).
 Removal spells keep the cap. A blocker's own death trigger (Scrap Trawler)
 is still not read. `heuristic-commanderkillcap` turns it off;
 `BaselineConfig` leaves it off.
+
+With `Config.KillReadsAbilityThreat` (`kill_ability_threat.go`, #7641), a
+blocker the same division kills also counts half of the best permanent of
+the bot's that the blocker's own activated ability could destroy (Cathar
+Commando's "Destroy target artifact or enchantment"), at
+`RemovalConfidence`. It adds nothing when the bot has nothing the row can
+target, when only indestructible permanents are, when the blocker is
+indestructible, or when its controller has too few mana sources to pay.
+Before it Omo's one damage killed Loyal Warhound 3/1 and left the Commando
+facing the bot's Seer's Sundial (`judged-ab6922d2-1137-s1`).
+`heuristic-without:KillReadsAbilityThreat` turns it off; `BaselineConfig`
+leaves it off.
 
 With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
 activation that costs no mana and works at instant speed waits in the
