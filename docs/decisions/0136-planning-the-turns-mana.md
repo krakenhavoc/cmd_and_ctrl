@@ -780,6 +780,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tapaudit19_twins_test.go`. Dropping the try fails `TestAutoTapPaysExactlyBesideABigManaCreatureWithTwinLands`. `TestAutoTapStillTapsTwoForestsBesideABigManaCreatureForNine` is the guard: {6}{R}{R}{G} still taps both Forests.
 
+### Amendment 2026-12-23: a big source that funds a Signet is left out with its peers ([#7446](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7446))
+
+**Why.** tap20's audit found Spitfire Handler's {R} (seed 113201 r11) paid with Thran Dynamo funding Izzet Signet, three mana floating, where a Forest funds it and only the Signet's {U} floats. No plain source makes {R}, so the costed fallback pays and `betterCostedLocked` weighs its plan. That climb leaves out one planned permanent at a time. With Thran Dynamo out, the costed planner funded the Signet from Gaea's Cradle (four creatures), which floats more, so the climb stopped before it reached the Forest. With only one of the two big sources on the board, the Forest already paid. Gruul Signet and the Islands play no part.
+
+**What changes.** When the plan floats mana, the climb also tries each planned ordinary source of more than one mana left out together with every untapped ordinary source that makes as much or more (`unplannedAsBig`). A smaller big source it lands on is stepped down from in turn.
+
+**Never weaker or stronger.** Ordering only, under the climb's bounds: the same cost from the same candidates, no fewer held cards payable, nothing dearer by `heldThrift` (so no life and no extra tap), and a better `heldScore`. This try also never taps one more Keep source, not even to keep a held card payable. The try counts against `heldSearchCap`. A caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-out** is in `autotap_tap7446_big_funder_test.go`. Dropping the try fails `TestAutoTapFundsASignetFromAForestBesideTwoBigSources`, `TestAutoTapSpitfireHandlerBoardLeavesBothBigSources` and `TestAutoTapFundsASignetFromTheSmallestBigSource`. `TestAutoTapThranDynamoStillPaysWhereNoPlainLandFundsTheSignet` is the guard: Thran Dynamo still pays where the only other land costs life or is a utility land.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
