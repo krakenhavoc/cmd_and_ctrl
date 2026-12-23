@@ -3115,6 +3115,11 @@ type StackItemView struct {
 	// the counter verbs cannot disagree. Public: it is a fact about an
 	// object everyone can see. Added in #1553.
 	CantBeCountered bool `json:"cant_be_countered,omitempty"`
+	// EndsOnlyExpiredGoads marks a legacy "goad — the goad ends" delayed
+	// trigger (#7535, game.StackItem.EndsOnlyExpiredGoads): it does
+	// nothing, and the cards in `targets` are the goaded creatures it
+	// lists, not targets (CR 115.1). Public: `label` says as much.
+	EndsOnlyExpiredGoads bool `json:"ends_only_expired_goads,omitempty"`
 	// DamageCantBePrevented is true for a spell whose own text says
 	// its damage can't be prevented, under its condition as it stands
 	// now (Combust; Banefire with X of 5 or more; ADR 0107 §5
@@ -13431,6 +13436,8 @@ func viewOfStackItem(it *game.StackItem) StackItemView {
 		SplitSecond:  it.SplitSecond,
 		AltCost:      it.AltCost,
 		IsCopy:       it.IsCopy,
+		// #7535: the cards it lists are no target.
+		EndsOnlyExpiredGoads: it.EndsOnlyExpiredGoads(),
 		// #761: what paid for it. Mana is spent face up, so this is
 		// public, and a responder to a converge spell needs it.
 		ManaSpent:        it.Paid.ManaSpentCount(),

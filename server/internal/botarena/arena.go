@@ -2256,6 +2256,15 @@ const VariantBenefitThreats = "benefitthreats"
 // BenefitThreatsContestant is an arena name only.
 const BenefitThreatsContestant = string(tiers.Heuristic) + "-" + VariantBenefitThreats
 
+// VariantGoadEndThreat is today's heuristic reading an opponent's legacy
+// "goad — the goad ends" trigger as removal aimed at the creatures it
+// lists, as before #7535 (Config.GoadEndNoThreat false), seated as
+// `heuristic-goadendthreat`.
+const VariantGoadEndThreat = "goadendthreat"
+
+// GoadEndThreatContestant is an arena name only.
+const GoadEndThreatContestant = string(tiers.Heuristic) + "-" + VariantGoadEndThreat
+
 // VariantNoBites is today's heuristic pricing a bite (Bite Down) as a
 // removal of both picks, blind to the biter's power and the recipient's
 // protection, as before #6700 (Config.PriceBites false), seated as
@@ -5237,6 +5246,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLeftoverAnswers}, nil
 	case BenefitThreatsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBenefitThreats}, nil
+	case GoadEndThreatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantGoadEndThreat}, nil
 	case NoBitesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBites}, nil
 	case LandfallDecksContestant:
@@ -6269,6 +6280,8 @@ func knownVariant(v string) bool {
 	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantOpensOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks, VariantEarlyDeaths:
+		return true
+	case VariantGoadEndThreat:
 		return true
 	case VariantSinkOnStack:
 		return true
@@ -7998,6 +8011,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBenefitThreats:
 		h := heuristic.DefaultConfig()
 		h.BenefitsNoThreat = false
+		opt.Heuristic = &h
+	case VariantGoadEndThreat:
+		h := heuristic.DefaultConfig()
+		h.GoadEndNoThreat = false
 		opt.Heuristic = &h
 	case VariantNoBites:
 		h := heuristic.DefaultConfig()

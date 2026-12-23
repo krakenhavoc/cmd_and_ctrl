@@ -6988,6 +6988,27 @@ dying-anyway bar at `LeftoverThreshold`, which the ping's own price
 that comment's "a doomed source's own activation needs a floor" asked
 for.
 
+## A goad that has already ended is no removal (#7535, S75)
+
+`GoadEndNoThreat` (`goad_end.go`): the bot reads no target in an
+opponent's legacy "goad — the goad ends" trigger, which the wire now marks
+(`ends_only_expired_goads`). `goad_end_test.go` holds the Ballista at one
+and three counters under one trigger and two, and a Murder or another
+targeting ability beside it, which still count.
+
+Table: judged48's T1 (m3c-creative-energy, mkc-deadly-disguise,
+lcc-explorers-of-the-deep, otc-desert-bloom; Agitator Ant is in the
+second, Walking Ballista in the other three), both seatings, rotated,
+lockstep.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| decision logs, seed 7585101's round-5 window | 7585100–7585103 | 8 | the seat with the switch off fires all three counters (seqs 749–751, as judged48 saw); with it on it passes all 4 windows |
+| head to head against `heuristic-goadendthreat` | 7585100–7585115 | 32 | 16 / 32, 50.0% (33.6–66.4); pairs 0 / 0 / 16 split |
+
+The games cannot tell it from noise. It is kept because it removes a
+clearly wrong decision with no regression in the games or the suite.
+
 ## Vito's team lifelink (#6919, S75)
 
 #3615 round 13's lost games found Vito, Thorn of the Dusk Rose's team

@@ -3010,6 +3010,10 @@ export interface StackItemView {
   // (Spider-Punk). Read from the engine's one counter gate; absent when
   // false.
   cant_be_countered?: boolean;
+  // #7535: a legacy "goad — the goad ends" delayed trigger. It does
+  // nothing, and `targets` lists the goaded creatures, which are not
+  // targets (CR 115.1). Absent when false.
+  ends_only_expired_goads?: boolean;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.

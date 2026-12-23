@@ -3493,6 +3493,12 @@ type Config struct {
 	// had Mortivore regenerate in answer. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-benefitthreats`.
 	BenefitsNoThreat bool
+	// GoadEndNoThreat reads no target in an opponent's legacy "goad —
+	// the goad ends" trigger (goad_end.go, #7535): it does nothing to the
+	// creatures it lists, but Walking Ballista fired its last counter as
+	// if removal were coming. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-goadendthreat`.
+	GoadEndNoThreat bool
 	// PriceBites prices a cast whose target entry declares a biter
 	// (bites.go, #6700): the other pick takes damage equal to the
 	// biter's power from the biter, so a recipient with protection from
@@ -5740,6 +5746,8 @@ func DefaultConfig() Config {
 		ShieldsStand: true,
 		// #6757: a benefit aimed at the bot's creature is no threat.
 		BenefitsNoThreat: true,
+		// #7535: nor is a trigger that only ends goads already over.
+		GoadEndNoThreat: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
@@ -6894,6 +6902,7 @@ func BaselineConfig() Config {
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
+	c.GoadEndNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
@@ -7390,6 +7399,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
+	}
+	if p.cfg.GoadEndNoThreat {
+		// #7535 (goad_end.go).
+		in.View = withoutGoadEndTargets(in.View)
 	}
 	v := &in.View
 	st := &state{

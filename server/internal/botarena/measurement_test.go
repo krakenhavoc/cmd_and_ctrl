@@ -193,6 +193,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-chipopenings":            {Tier: tiers.Heuristic, Variant: botarena.VariantChipOpenings},
 		"heuristic-leftoveranswers":         {Tier: tiers.Heuristic, Variant: botarena.VariantLeftoverAnswers},
 		"heuristic-benefitthreats":          {Tier: tiers.Heuristic, Variant: botarena.VariantBenefitThreats},
+		"heuristic-goadendthreat":           {Tier: tiers.Heuristic, Variant: botarena.VariantGoadEndThreat},
 		"heuristic-nobites":                 {Tier: tiers.Heuristic, Variant: botarena.VariantNoBites},
 		"heuristic-landfalldecks":           {Tier: tiers.Heuristic, Variant: botarena.VariantLandfallDecks},
 		"heuristic-searchdecks":             {Tier: tiers.Heuristic, Variant: botarena.VariantSearchDecks},
