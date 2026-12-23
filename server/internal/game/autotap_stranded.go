@@ -100,6 +100,9 @@ func manaLeftSplit(plan tapPlan, ordinary, costed []tapSource) (int, int) {
 			continue
 		}
 		owe := s.Cost.Generic + len(s.Cost.Required)
+		if !colourFundable(s, in, ordinary, costed) {
+			continue
+		}
 		g := gain{owe: owe, net: len(s.Slots) - owe}
 		if old, seen := gains[s.CardID]; !seen || g.net > old.net {
 			gains[s.CardID] = g
@@ -135,7 +138,7 @@ func strandsCosted(plan tapPlan, ordinary, costed []tapSource) bool {
 		if in[s.CardID] {
 			continue
 		}
-		if s.Doomed || left < s.Cost.Generic+len(s.Cost.Required) {
+		if s.Doomed || left < s.Cost.Generic+len(s.Cost.Required) || !colourFundable(s, in, ordinary, costed) {
 			return true
 		}
 	}
@@ -243,8 +246,15 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 	// Swamp and floated a mana, which against the whole cost read as exact,
 	// so the plan with the Swamp left out (the pool's {R} funds the Signet)
 	// was never tried (seed 64407 r7).
+	//
+	// tap21: and when the costed plan itself leaves a costed source whose
+	// coloured pip no source left can make (colourFundable). Sarkhan the
+	// Mad's costed plan funded Dimir Signet from one Island and spent the
+	// other, so the Swamp was left beside Apprentice Wizard's {U}; with
+	// an Island left out, the Swamp pays and the Island stays (seed
+	// 7520705 r6).
 	cnow, _ := j.judge(cplan, all)
-	if (!stranded && was.payable < len(j.held)) || ((stranded || over) && (cnow.payable < len(j.held) || costedOvershoots(cplan, all, short, 0))) {
+	if (!stranded && was.payable < len(j.held)) || ((stranded || over) && (cnow.payable < len(j.held) || costedOvershoots(cplan, all, short, 0) || strandsCosted(cplan, ordinary, costed))) {
 		// tap10 (#7108): only an entry that books a costed ability is
 		// skipped. A filter land (Rugged Prairie) has a costed ability and
 		// a plain one, and tapped for its {C} it is an ordinary source
@@ -257,6 +267,19 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 		isCosted := make(map[abilityKey]bool, len(costed))
 		for _, s := range costed {
 			isCosted[abilityKey{s.CardID, s.Ref}] = true
+		}
+		// tap21 (#7247): the costed plan's filter is the planner's first
+		// find as well. Bishop of Rebirth {3}{W}{W} funded Sunscorched
+		// Divide ({R}{W}) from the Mountain and left Mossfire Valley
+		// ({R}{G}) beside Fellwar Stone and Temple Garden: a {W} short of
+		// a held Dauntless Veteran {1}{W}{W}. With the Divide left out,
+		// the Forest funds Mossfire, and the Mountain is left to fund the
+		// Divide for the Veteran (seed 7520200 r17). Tried only while a
+		// held card is left unpayable.
+		if cnow.payable < len(j.held) {
+			for _, alt := range g.otherCostedPlansLocked(p, cplan, costed, cost, xValue, excluded, wish, filter) {
+				consider(alt)
+			}
 		}
 		tries := 0
 		for _, e := range cplan {
