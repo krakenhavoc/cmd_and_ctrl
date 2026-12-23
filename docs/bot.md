@@ -7628,6 +7628,22 @@ deferred (`do-not-sacrifice-the-commander`: Night's Whisper before
 Viscera Seer drains the seat at 3). `judged-1e740b5f-1581-s0` (Alexios
 into a seat at 1, Faithless Looting's flashback first) passes with it.
 
+**A kill piece on offer still goes first (#7576).** `developAfterKill`
+judges only the window's own pick, so once that cast was deferred every
+other cast waited with it: on seed 7740207 Disrupt Decorum was deferred,
+and Thundermaw Hellkite (haste) was cast after combat with a second seat
+on 12 open to its 5 flying damage. With `Config.DeferCastsKillPiece` (on,
+`kill_piece_first.go`), the bot makes the best other cast on offer above
+the bar that `killPieceOf` reads as a piece of a kill line (a haste body,
+burn, a pump, blocker removal), when the deferred card can still be paid
+for after it; otherwise it plays the land or goes to combat as before.
+With `Config.KillCountsEnterTokens` (on), a cast's creature tokens count
+the bot's creature-enter damage payoffs in the kill search, one trigger
+per token as a creature cast's body counts one, and such a cast is a
+kill piece: Krenko's Command under Purphoros is 4 damage to each
+opponent, not development (seed 7740607). `heuristic-without:DeferCastsKillPiece`
+and `heuristic-without:KillCountsEnterTokens` turn them off.
+
 **Nor does a spend that leaves the attack tax unpaid (#7210).** In seed
 211001 otc-most-wanted went four turns heads-up against group hug behind
 Sphere of Safety with 24 to 60 power and no attack: every first main
