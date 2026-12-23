@@ -877,6 +877,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_tap24_manland_test.go`. Dropping the stamp fails `TestAutoTapPaysAManlandsAnimationWithTheOtherManland` with Vinestalk listed first. `TestAutoTapStillTapsTheManlandWhenNothingElsePays` is the guard.
 
+### Amendment 2026-12-23: the smaller mana creature taps first ([#7558](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7558))
+
+**Why.** tap23's audit of creature and artifact mana found Myriad Landscape's {2} (seed 7615204 r9) paid with Chameleon Colossus (4/4) and a Forest, with Gemhide Sliver (1/1) untapped beside it: both make any colour through the Sliver's grant. #6690's Keep rank puts every mana creature in one rank, and no key below it tells two creatures apart, so the stable sort fell back to battlefield order. A Werebear that entered before a Llanowar Elves paid the {G}.
+
+**What changes.** `tapSource.Fight` (`autoTapFightRank`) is a creature's body as it is now: its power, then its toughness, and zero on a source that is not a creature. It is the last key of both comparators, `sortTapSources` and `cmpGenericBelow`, so between two candidates equal on every other key the smaller creature taps first.
+
+**Never weaker or stronger.** Ordering only: no candidate is added or dropped, and every key above it still decides first. Birds of Paradise (any colour) is still kept over a 4/4 that makes only {G}, and Llanowar Tribe still pays {G}{G}{G} alone over three Elves. Manual tapping and locks are untouched.
+
+**Back-outs** are in `autotap_tap23_fight_test.go`. Dropping the key fails `TestAutoTapTapsTheElvesNotTheWerebearForAGreen` and `TestAutoTapPaysAGenericWithTheSmallerManaCreature`. `TestAutoTapBodyIsBelowColoursAndSlotCount` is the guard and passes both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
