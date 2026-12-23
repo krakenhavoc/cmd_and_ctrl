@@ -148,9 +148,8 @@ the Mountain goes on top and the window passes; no other position changes: 1806 
 develop's 1804 (1725 and 1723 of 2051 on roll-up 44).
 `TestPortentLeavesTheOpponentsWeakestCardOnTop` pins the window with the
 switch on and off, and `TestOpponentTopCostReadsTheOwnersLands` pins the
-land reading. The issue stays open for its other half: Portent's "have
-that player shuffle their library?" that follows declares nothing, so the
-bot still takes it and the order it set is lost to the shuffle.
+land reading. The shuffle that follows is measured in
+[7410-shuffle-after-an-order.md](7410-shuffle-after-an-order.md).
 
 | measurement | seeds | games | result |
 |---|---|---:|---|

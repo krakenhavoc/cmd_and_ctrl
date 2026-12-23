@@ -127,6 +127,38 @@ func TestAutoAnswerRhysticStudyUnpayableIsDeclined(t *testing.T) {
 	}
 }
 
+// #7492: Ravenous Chupacabra with one creature to destroy is aimed at it
+// for its controller, and with two it asks.
+func TestAutoAnswerChupacabraPicksItsOnlyTarget(t *testing.T) {
+	for _, victims := range []int{1, 2} {
+		g := effectstest.NewCatalogGame(t)
+		opp := g.Seats[1]
+		var bear uuid.UUID
+		for range victims {
+			bear = effectstest.PushCreatureToBattlefieldForTest(g, opp.ID, "Bear")
+		}
+		effectstest.CastCatalogSpell(t, g, "Ravenous Chupacabra", "Creature — Beast Horror", effectstest.RavenousChupacabraOracle, nil)
+		effectstest.PassPriorityAroundTable(t, g)
+		if prompt := effectstest.LatestChoiceOfKind(g, game.PendingChoicePickTarget); prompt == nil {
+			t.Fatal("no target prompt")
+		}
+		n := effectstest.AutoAnswerAll(t, g)
+		if victims == 2 {
+			if n != 0 {
+				t.Error("picked one of two legal targets")
+			}
+			continue
+		}
+		if n != 1 || len(g.PendingChoices) != 0 {
+			t.Fatalf("answered %d, left %d open; want the one pick made", n, len(g.PendingChoices))
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if opp.Graveyard.Size() != 1 || opp.Graveyard.Cards[0].InstanceID != bear {
+			t.Error("the bear was not destroyed")
+		}
+	}
+}
+
 func TestAutoAnswerRhysticStudyAlwaysPayShortOfManaAsks(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	caster := g.Seats[0]

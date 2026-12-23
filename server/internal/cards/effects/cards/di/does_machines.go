@@ -43,12 +43,13 @@ func init() {
 				effects.Do(effects.MillCards{N: 2}, effects.Instruction(func(ctx *effects.Context) error {
 					return effects.DrawThenDiscard(ctx.Game, ctx.Controller(), ctx.Source(), 2, 2, "")
 				}))),
-			effects.Targeting(
+			// #7080: up to two artifacts back to hand.
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.BecomesLevel(2, "Does Machines — level 2: return up to two target artifact cards from your graveyard to your hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.ReturnLegalGraveyardTargetsToHand(effects.NewContext(g, item))
 					}),
-				effects.TargetCardInGraveyard("up to two target artifact cards from your graveyard", effects.Artifact(), effects.YouOwn()).WithCount(0, 2)),
+				effects.TargetCardInGraveyard("up to two target artifact cards from your graveyard", effects.Artifact(), effects.YouOwn()).WithCount(0, 2)), game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsArtifact, Cards: 2, ToHand: true}}),
 			effects.AtLevel(3, effects.Targeting(
 				effects.AtBeginningOfYourCombat("Does Machines — put three +1/+1 counters on target artifact you control",
 					effects.TmtB8RobotCountersOnFirstTarget("Does Machines — becomes a 0/0 Robot creature")),

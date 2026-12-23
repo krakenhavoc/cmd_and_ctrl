@@ -964,6 +964,12 @@ type PendingChoiceView struct {
 	// Library's "pay 4 life to keep it"). A hint: a bot prices the keep
 	// by the room left in its hand. The client may ignore it.
 	AcceptKeepsCard bool `json:"accept_keeps_card,omitempty"`
+	// AcceptShufflesOrderedTop marks a "confirm" whose accept shuffles a
+	// library whose top cards the chooser has just put in order (#7410,
+	// Ponder's "You may shuffle", Portent's "You may have that player
+	// shuffle"). A hint: a bot declines while the order it set beats a
+	// random top. The client may ignore it.
+	AcceptShufflesOrderedTop bool `json:"accept_shuffles_ordered_top,omitempty"`
 	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
 	// "you may draw" confirm or trigger_prompt (#6920: Rhystic Study's
 	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
@@ -6615,6 +6621,11 @@ type ActivatedAbilityView struct {
 	// every other row and when the level's abilities declare nothing.
 	// Public with the row.
 	LevelAdds []PurposeView `json:"level_adds,omitempty"`
+	// LevelAnthems is, on the same row, each declared anthem level N turns
+	// on, with the creatures it would reach now (game.ClassLevelAnthems,
+	// #7080): Paladin Class's level 2. Absent when it has none, and off
+	// the battlefield. Public with the row.
+	LevelAnthems []AnthemView `json:"level_anthems,omitempty"`
 }
 
 // CounterCostView describes the counter components of an ability's
@@ -12772,6 +12783,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// #7175: a "you may mill" says how many it mills.
 		if c.Kind == game.PendingChoiceConfirm {
 			v.AcceptMills = c.AcceptMills
+			// #7410: a "may shuffle" says it undoes the order just set.
+			v.AcceptShufflesOrderedTop = c.AcceptShufflesOrderedTop
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,
@@ -16649,6 +16662,9 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 				if pv := viewOfPurpose(lp); pv != nil {
 					v.LevelAdds = append(v.LevelAdds, *pv)
 				}
+			}
+			if zone == game.ZoneBattlefield {
+				v.LevelAnthems = anthemViews(g.ClassLevelAnthems(&c, a.ClassLevelTo))
 			}
 		}
 		// #1594: a computed life component (War Room's "pay life

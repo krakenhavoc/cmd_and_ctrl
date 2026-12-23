@@ -65,6 +65,8 @@ var PonderAskShuffle = effects.CardTail("ponder/ask-shuffle", func(ctx *effects.
 		YesLabel: "Shuffle",
 		NoLabel:  "Keep that order",
 		Then:     PonderShuffle,
+
+		AcceptShufflesOrderedTop: true,
 	}.Apply(ctx)
 })
 

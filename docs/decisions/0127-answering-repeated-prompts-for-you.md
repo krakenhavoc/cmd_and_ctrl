@@ -418,3 +418,51 @@ is the price of never declining for a player who could have paid.
 **Tests.** `game/auto_answer_cant_pay_test.go` (each case above that is declined or asked),
 `TestAutoAnswerRhysticStudyUnpayableIsDeclined` with the real card, and `TestRoomDeclinesAPromptThatCantBePaid` for the
 commit and the undo.
+
+## Amendment 2026-12-23 — a trigger's only legal target is picked (#7492) · Accepted · S75
+
+Issue [#7492](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7492).
+
+### What was wrong
+
+A triggered ability's target prompt was asked when one target was legal and one was needed: 52 of 346 target prompts in 32
+precon games. The client already answered most of them (#3264), so a table waited on a player whose browser was closed, and
+nothing in the log said that the pick was not a choice.
+
+### Owner decision (2026-12-23)
+
+The game makes the pick for a human player, logs it as automatic, and gives a free undo that then asks by hand. An "up to"
+clause, a divided amount and a pick another player makes are still asked.
+
+### Decision
+
+1. **The room makes the pick** through §4's machinery: a commit of its own, stamped with the chooser, with a free undo. It
+   needs no standing answer and no `auto_answer_key`. §1 still covers no pick that is a choice.
+2. **When** (`onlyTargetLocked`, `game/auto_answer_only_target.go`): the prompt is a trigger's `pick_target`, the ability
+   has one target clause with a minimum of one, and one object or player is legal, both as the prompt offers it and on the
+   board now. The pick passes the same check a clicked answer does.
+3. **Still asked:**
+   - an "up to" clause, a clause that needs two or more, and a divided amount;
+   - a pick made for another player's ability, a copy's new targets, and a target chosen during a cast or an activation;
+   - every clause of an ability with more than one, the later ones included, because an earlier pick can change what a
+     later clause may name. This is wider than it has to be: a click is cheaper than a lost choice;
+   - a target in a hand or a library, which the log line would announce;
+   - a bot, a seat another player controls, and any prompt while the loop notice is up (§7).
+4. **Not yet:** a prompt that waits for an earlier player (#7468, ADR 0018) is not picked until it is asked. Nor is any
+   while another kind of prompt is open: the ability goes on the stack after that is answered (CR 603.3), and by then other
+   targets may be legal. Neither is marked, so both are looked at again after the next commit.
+5. **The log says what was picked**: "Bob chose Grizzly Bears as the target for Ravenous Chupacabra (automatic)", an
+   `auto_answer` entry with call `target`. A viewer who may not identify the target reads "Bob chose the only legal target
+   for Ravenous Chupacabra (automatic)". It has no key, so the dock shows no notice.
+6. **The client leaves an undone pick alone.** #3264's lone pick and #3265's shared target don't answer a prompt marked
+   `asked_by_hand: "undone"`; without that, the undo would be answered again at once. #3264 is otherwise unchanged, so the
+   client still fills in a lone target the server leaves to the player when the clause takes exactly one.
+
+**Consequence.** The pick is not a player decision, so it does not restart the CR 732 loop run (§7).
+
+**Snapshot and wire.** No new field. `call` on an `auto_answer` log entry gains the value `target`, with the pick in
+`target` or `target_seat`.
+
+**Tests.** `game/auto_answer_only_target_test.go` (each case above that is picked or asked, and the turn-order wait),
+`TestRoomPicksATriggersOnlyTarget` for the commit and the undo, `TestAutoAnswerTargetLine` for the line and its redaction,
+and `loneAbilityClick.render.test.ts` for the client.

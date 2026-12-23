@@ -122,6 +122,17 @@ func LevelUp(level int, cost game.AbilityCost) ActivatedAbility {
 	}
 }
 
+// LevelUpWithStatic is LevelUp for a level that turns on a static the
+// catalog cannot read what it does from, which p says (#7080): Alchemist's
+// Talent's level 2. An anthem gated at the level is read from its own
+// Anthem, and a land play from AdditionalLandPlaysAtLevel, so neither
+// needs it.
+func LevelUpWithStatic(level int, cost game.AbilityCost, p game.Purpose) ActivatedAbility {
+	a := LevelUp(level, cost)
+	a.LevelStatic = p
+	return a
+}
+
 // BecomesLevel is the "When this Class becomes level N, …" trigger
 // (Wizard Class, Caretaker's Talent). It watches the level event the
 // level-up ability emits, and it is gated at level N like every other

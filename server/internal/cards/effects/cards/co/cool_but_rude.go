@@ -66,11 +66,12 @@ func init() {
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, coolButRudeAttackLabel, coolButRudeRummage)),
-			effects.AtLevel(2, effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			// #7080: 2 to each opponent for each discard.
+			effects.TriggerWithPurpose(effects.AtLevel(2, effects.On(game.EventDiscardCard, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.DiscardedByYou(ev, source)
 			}, "Cool but Rude — 2 damage to each opponent", func(g *game.Game, item *game.StackItem) error {
 				return effects.DamageToEachOpponent(g, item, 2)
-			})),
+			})), game.Purpose{DiscardPayoff: &game.DiscardPayoff{Any: true, DamageEachOpponent: 2}}),
 			// #7080: a tutor, priced on the level-up row.
 			effects.TriggerWithPurpose(effects.BecomesLevel(3, "Cool but Rude — level 3: search your library for a card", coolButRudeTutor),
 				game.Purpose{Fires: game.FiresBecomesLevel, Tutors: 1}),

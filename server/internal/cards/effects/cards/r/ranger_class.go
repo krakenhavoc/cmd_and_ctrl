@@ -50,12 +50,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Ranger Class — create a 2/2 green Wolf creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1})),
-			effects.AtLevel(2, effects.OncePerBatch(effects.Targeting(
+			// #7080: a counter each time its controller attacks.
+			effects.TriggerWithPurpose(effects.AtLevel(2, effects.OncePerBatch(effects.Targeting(
 				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.AttackDeclaredByYou(ev, source.Controller)
 				}, "Ranger Class — put a +1/+1 counter on target attacking creature",
 					effects.PutPlusOneCounterOnEachLegalTarget),
-				effects.TargetCreature("target attacking creature", effects.AttackingCreature())))),
+				effects.TargetCreature("target attacking creature", effects.AttackingCreature())))), game.Purpose{Fires: game.FiresYouAttack, TargetCounters: 1}),
 		},
 	})
 }

@@ -28,7 +28,9 @@ import (
 //   - canPayCostLocked, the read-only "could Always pay pay this?"
 //     (§5);
 //   - the decline of a pay-unless its chooser can't pay, which needs no
-//     rule (#6804, auto_answer_cant_pay.go).
+//     rule (#6804, auto_answer_cant_pay.go);
+//   - the pick of a trigger's only legal target, which needs none either
+//     (#7492, auto_answer_only_target.go).
 //
 // An automatic answer is not a player decision: it does not restart
 // the CR 732 loop run (§7, loop_breaker.go), and while a loop notice
@@ -371,8 +373,9 @@ func (g *Game) NextAutoAnswer() (choiceID, chooser uuid.UUID, ok bool) {
 // autoAnswerRuleLocked is the chooser's standing answer to c, and
 // whether one applies at all: c has a key, its chooser is a human seat
 // still in the game with a rule for that key, and it is not asked by
-// hand. Two answers need no rule: a "never" seat's trigger order (#6721)
-// and a pay-unless its chooser can't pay (#6804). Caller must hold g.mu.
+// hand. Three answers need no rule: a "never" seat's trigger order (#6721),
+// a pay-unless its chooser can't pay (#6804) and a trigger's only legal
+// target (#7492). Caller must hold g.mu in write mode.
 func (g *Game) autoAnswerRuleLocked(c *PendingChoice) (AutoAnswer, bool) {
 	// #7468: a prompt that waits for an earlier player isn't asked yet.
 	if g.ChoiceWaitsFor(c) != uuid.Nil {
@@ -386,6 +389,9 @@ func (g *Game) autoAnswerRuleLocked(c *PendingChoice) (AutoAnswer, bool) {
 	// and an Always has nothing to ask about.
 	if g.cantPayPromptLocked(c) && !g.declinedByRuleLocked(c) {
 		return autoAnswerCantPay, true
+	}
+	if _, ok := g.onlyTargetLocked(c); ok {
+		return autoAnswerOnlyTarget, true
 	}
 	if c == nil || c.AutoAnswerKey == "" || c.AskedByHand != "" {
 		return "", false
@@ -466,9 +472,11 @@ func (g *Game) MarkAskedByHand(choiceID uuid.UUID, reason AskedByHand) {
 	defer g.mu.Unlock()
 	// #6721: a "never" seat's trigger order has no key, and is marked
 	// so an undo of its automatic answer asks the player by hand. #6804:
-	// so is a pay-unless declined because it couldn't be paid.
+	// so is a pay-unless declined because it couldn't be paid. #7492: and
+	// a trigger's target picked because it was the only one.
 	if _, c := g.findChoiceLocked(choiceID); c != nil &&
-		(c.AutoAnswerKey != "" || c.Kind == PendingChoiceTriggerOrder || c.Kind == PendingChoicePayUnless) {
+		(c.AutoAnswerKey != "" || c.Kind == PendingChoiceTriggerOrder || c.Kind == PendingChoicePayUnless ||
+			c.Kind == PendingChoicePickTarget) {
 		c.AskedByHand = reason
 	}
 }
@@ -510,6 +518,16 @@ func (g *Game) AutoAnswerTriggerOrder(choiceID uuid.UUID, order []uuid.UUID) (ui
 	yes := answer == AutoAnswerAlways
 	ev := Event{Kind: EventAutoAnswer, Actor: c.Chooser, Source: c.Source, AnswerKey: c.AutoAnswerKey}
 	switch c.Kind {
+	case PendingChoicePickTarget:
+		// #7492: the only legal target. No rule answered, so no key.
+		pick, ok := g.onlyTargetLocked(c)
+		if !ok {
+			return 0, ErrNotAutoAnswerable
+		}
+		ev.Call, ev.Target = AutoAnswerCallTarget, pick.ID
+		g.EmitEvent(ev)
+		seq := g.eventSeq
+		return seq, g.answerPickTargetsLocked(idx, c, c.Chooser, []TargetRef{pick}, nil, true)
 	case PendingChoicePayUnless:
 		ev.Call = AutoAnswerCallDontPay
 		if yes {
@@ -588,7 +606,7 @@ func (g *Game) AutoAnswerTriggerOrder(choiceID uuid.UUID, order []uuid.UUID) (ui
 }
 
 // The four answers an EventAutoAnswer records, in Event.Call, beside
-// AutoAnswerCallOrder and AutoAnswerCallCantPay.
+// AutoAnswerCallOrder, AutoAnswerCallCantPay and AutoAnswerCallTarget.
 const (
 	AutoAnswerCallPay     = "pay"
 	AutoAnswerCallDontPay = "dont_pay"
@@ -634,7 +652,8 @@ func (g *Game) canPayCostLocked(p *Player, cost ParsedCost, source uuid.UUID) bo
 // chooser's standing answer (ADR 0127 §6). Actor is the chooser, Source
 // the card that asked, Call the answer (AutoAnswerCall*), and Label the
 // cost paid ("{1}") on a pay, or the trigger's stack label on an
-// optional trigger. Projected to the public log as LogAutoAnswer,
+// optional trigger. Target is the target picked, on an
+// AutoAnswerCallTarget. Projected to the public log as LogAutoAnswer,
 // marked "(automatic)": CR 732.1a asks that the table understand each
 // player's shortcut.
 const EventAutoAnswer EventKind = "auto_answer"

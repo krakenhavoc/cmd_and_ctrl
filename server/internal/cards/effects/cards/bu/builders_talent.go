@@ -46,10 +46,11 @@ func init() {
 					"Builder's Talent — put a +1/+1 counter on target creature you control",
 					effects.Do(effects.Instruction(effects.CounterOnFirstCreatureTarget))),
 				effects.TargetCreature("target creature you control", effects.YouControl())))),
-			effects.Targeting(effects.BecomesLevel(3, "Builder's Talent — return target noncreature, nonland permanent card from your graveyard to the battlefield",
+			// #7080: one permanent back from the graveyard.
+			effects.TriggerWithPurpose(effects.Targeting(effects.BecomesLevel(3, "Builder's Talent — return target noncreature, nonland permanent card from your graveyard to the battlefield",
 				effects.ReturnFirstLegalGraveyardTargetToBattlefield),
 				effects.TargetCardInGraveyard("target noncreature, nonland permanent card from your graveyard",
-					effects.YouOwn(), effects.Permanent(), effects.Noncreature(), effects.Nonland())),
+					effects.YouOwn(), effects.Permanent(), effects.Noncreature(), effects.Nonland())), game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsNoncreaturePermanent, Cards: 1}}),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.LevelUp(2, effects.ManaCost("{W}")),

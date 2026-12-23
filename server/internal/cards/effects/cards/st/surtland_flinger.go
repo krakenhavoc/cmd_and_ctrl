@@ -32,10 +32,12 @@ func init() {
 		Name:         "Surtland Flinger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Surtland Flinger — you may sacrifice another creature",
+			// #7482: DamageAtPower, the Giant's doubling not counted (never
+			// priced above printed).
+			effects.WithSacrificePayoff(effects.WheneverThisAttacks("Surtland Flinger — you may sacrifice another creature",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Surtland Flinger — sacrifice another creature to deal damage equal to its power to any target?", effects.Creature(), true, surtlandFlingerSacrificed)
-				}),
+				}), game.SacrificePayoff{DamageAtPower: true}),
 		},
 	})
 }
