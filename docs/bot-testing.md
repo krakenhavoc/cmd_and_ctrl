@@ -15398,3 +15398,20 @@ attacks too (see
 (1778 / 2118); no other position changes. `TestRaceSendsAFreeAttackerThatCantBlock`
 fails with the switch off; `TestRaceStillKeepsABlockableExtraHome` is the
 guard (#7413's second window stays open).
+
+### An X-damage row with no counters to pay X (#7099)
+
+`Config.ZeroXDamageIsEmpty` (`empty_activations.go`): a row of the bot's
+own that only deals X damage, with X paid by removing counters its source
+holds none of, is an empty activation (see
+[bot.md](bot.md#an-x-damage-row-with-no-counters-to-pay-x-7099-s75)).
+
+| run | games | result |
+|---|---:|---|
+| head to head against `heuristic-zeroxdamage`: the two judged40 tables with Arcbound Javelineer's ta11c-10-wub (ta11c-11-ubr, ta11c-02-br, ta11c-17-ubg, ta11c-10-wub; ta11c-10-wub, ta11c-08-wr, ta11c-05-wb, ta11c-06-ur), both seatings, seeds 7402100–7402115 | 64 | 32 / 32, 50.0% (38.1–61.9), Elo +0; deal pairs 0 / 0 / 32 split |
+| against the pin, `boteval strength --tables precon --seeds 4`, seeds 7402200–7402203, with both judged40 switches | 48 | 26 / 48, 54.2% (40.3–67.4), Elo +29; pairs 5 / 3 / 16. Develop on the same deals: identical game for game |
+
+`judged-24e92ca6-1324-s0` passes and leaves `known-misses.txt`
+(1779 / 2118, against judged40-1's 1778); no other position changes.
+`TestZeroXDamageWithNoCountersPasses` fails with the switch off;
+`TestZeroXDamageOnlyReadsTheCounters` is the guard.
