@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -14,7 +16,8 @@ import (
 //	 that attacking player may discard a card. If the player does, they draw
 //	 a card."
 //
-// One trigger per declaration per attacking player, controlled by that
+// One trigger per declaration per attacking player, controlled by the
+// Curse's controller (CR 603.3a, #7466) and answered by the attacking
 // player. The discard is chosen as it resolves and the draw happens only if
 // a card was discarded (Bitter Reunion's may-discard-then-draw).
 //
@@ -27,8 +30,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
 		Triggered: []game.TriggeredAbility{
-			effects.OldB383WhenAPlayerAttacksEnchantedPlayer(label, func(g *game.Game, item *game.StackItem) error {
-				return effects.B39MayDiscardThenDraw(1, false, "Curse of Chaos — discard a card? If you do, draw a card.", effects.DrawOneIfDiscarded)(effects.NewContext(g, item))
+			effects.OldB383WhenAPlayerAttacksEnchantedPlayer(label, func(ctx *effects.Context, player uuid.UUID) error {
+				return effects.B39MayDiscardThenDrawFor(player, 1, false, "Curse of Chaos — discard a card? If you do, draw a card.", effects.DrawOneIfDiscarded)(ctx)
 			}),
 		},
 	})

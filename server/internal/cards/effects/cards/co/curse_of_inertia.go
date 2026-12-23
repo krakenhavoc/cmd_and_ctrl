@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -14,9 +16,10 @@ import (
 //	 that attacking player may tap or untap target permanent of their
 //	 choice."
 //
-// One trigger per attack declaration per attacking player, controlled by that
-// player (Curse of Opulence's batching), so the target and the "may" are
-// theirs. The target is judged again as the ability resolves (CR 608.2b); the
+// One trigger per attack declaration per attacking player (Curse of
+// Opulence's batching), controlled by the Curse's controller (CR 603.3a,
+// #7466). The target is of the attacking player's choice
+// (OfThatPlayersChoice), and the "may" is theirs. The target is judged again as the ability resolves (CR 608.2b); the
 // tap or untap is the shared "may tap or untap" prompt.
 //
 // No simplification.
@@ -29,7 +32,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.OldB383WhenAPlayerAttacksEnchantedPlayer("Curse of Inertia — the attacking player may tap or untap target permanent",
-					effects.NemMayTapOrUntapTheTarget("Curse of Inertia")),
+					func(ctx *effects.Context, player uuid.UUID) error {
+						id, ok := effects.B16FirstLegalTargetCard(ctx)
+						if !ok {
+							return nil
+						}
+						return effects.SocB23MayTapOrUntapFor(ctx, player, "Curse of Inertia", id)
+					}),
 				effects.OfThatPlayersChoice(effects.TargetPermanent("target permanent of their choice"))),
 		},
 	})

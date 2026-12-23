@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,8 +25,11 @@ func init() {
 		Name:         "Curse of Disturbance",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantPlayer(),
-		Triggered: effects.C17CurseWhenAttacked("Curse of Disturbance — create a 2/2 black Zombie",
+		Triggered: effects.C17CurseWhenAttacked("Curse of Disturbance — create a 2/2 black Zombie; the attacking opponent does the same",
+			"Curse of Disturbance — create a 2/2 black Zombie",
 			"Curse of Disturbance — the attacking opponent creates a 2/2 black Zombie",
-			effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1})),
+			func(ctx *effects.Context, player uuid.UUID) error {
+				return effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1, Controller: player}.Apply(ctx)
+			}),
 	})
 }

@@ -62,47 +62,81 @@ var demandingDragonAnswer = OptionPickThen("option-pick/demanding-dragon-answer"
 	return demandingDragonDamage(ctx, victim)
 })
 
-// eachAttackingOpponentDoesTheSame is the second half of a Curse that
-// reads "Whenever enchanted player is attacked, you <do X>. Each opponent
-// attacking that player does the same": a trigger for the ATTACKING
-// opponent (never the Curse's controller), who becomes the item's
-// controller so the effect is theirs. One declaration is one "is attacked"
-// (CR 506.3), so it is batched per attacker: two creatures from the same
-// player still earn one. Curse of Opulence and Curse of Verbosity.
-func EachAttackingOpponentDoesTheSame(label string, effect Effect) game.TriggeredAbility {
-	t := game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventAttack},
-		Key:     label,
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			if source.AttachedTo.Kind != game.TargetPlayer || source.AttachedTo.ID != ev.Target {
-				return false
-			}
-			return ev.Actor != uuid.Nil && ev.Actor != source.Controller
-		},
-		// A fill-in Build (ADR 0041 P9): the attacking opponent becomes
-		// the item's controller, a fact of the moment the trigger fired.
-		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-			item := game.NewTriggeredItem(source, label)
-			item.Controller, item.Owner = ev.Actor, ev.Actor
-			return item
-		},
-		Effect: effect,
+// CurseYouAndEachAttackingOpponent is a Curse's "Whenever enchanted player
+// is attacked, you <do X>. Each opponent attacking that player does the
+// same." It is ONE ability, controlled by the Curse's controller like every
+// ability of their Curse (CR 603.3a), so it goes on the stack with their
+// other triggers in APNAP order (CR 603.3b, #7466). As it resolves, effect
+// runs for the Curse's controller and then for the attacking player, unless
+// that is the Curse's controller. One declaration is one "is attacked"
+// (CR 506.3), so two creatures from the same player trigger it once, and
+// only the active player declares attackers (CR 508.1), so there is at most
+// one attacking opponent. Curse of Opulence, Verbosity, Bounty, Disturbance
+// and Vitality.
+//
+// Until #7466 the two halves were two rows, and the attacking player
+// controlled the second. Both are kept, retired (they never trigger), so an
+// item restored from before #7466 still resolves as it was put on the stack:
+// retiredMine for the Curse's controller, retiredTheirs for the attacking
+// player who controls it.
+func CurseYouAndEachAttackingOpponent(label, retiredMine, retiredTheirs string, effect func(ctx *Context, player uuid.UUID) error) []game.TriggeredAbility {
+	attacked := func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+		return source.AttachedTo.Kind == game.TargetPlayer && source.AttachedTo.ID == ev.Target
 	}
-	t.OncePerBatch = true
-	t.BatchKey = func(ev game.Event, _ *game.Card, _ *game.Game) string {
-		return ev.Actor.String()
+	never := func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return false }
+	return []game.TriggeredAbility{
+		OncePerBatch(On(game.EventAttack, attacked, label, Do(curseStep{effect: effect}, curseStep{effect: effect, attacker: true}))),
+		On(game.EventAttack, never, retiredMine, func(g *game.Game, item *game.StackItem) error {
+			ctx := NewContext(g, item)
+			return effect(ctx, ctx.Controller())
+		}),
+		On(game.EventAttack, never, retiredTheirs, func(g *game.Game, item *game.StackItem) error {
+			ctx := NewContext(g, item)
+			return effect(ctx, TheAttackingPlayer(ctx))
+		}),
 	}
-	return t
 }
 
-// curseOfVerbosityTriggers is the Curse's two abilities, batched per
-// declaration exactly as Curse of Opulence's are.
-func CurseOfVerbosityTriggers() []game.TriggeredAbility {
-	mine := OncePerBatch(On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-		return source.AttachedTo.Kind == game.TargetPlayer && source.AttachedTo.ID == ev.Target
-	}, "Curse of Verbosity — you draw a card", Do(DrawCards{N: 1})))
-	return []game.TriggeredAbility{
-		mine,
-		EachAttackingOpponentDoesTheSame("Curse of Verbosity — the attacking opponent draws a card", Do(DrawCards{N: 1})),
+// curseStep is one player's half of CurseYouAndEachAttackingOpponent: the
+// Curse's controller's, or with attacker set the attacking opponent's. It is
+// a Do step, so a prompt the first half asks holds the second (CR 608.2c).
+type curseStep struct {
+	effect   func(ctx *Context, player uuid.UUID) error
+	attacker bool
+}
+
+func (c curseStep) Apply(ctx *Context) error {
+	if !c.attacker {
+		return c.effect(ctx, ctx.Controller())
 	}
+	p := TheAttackingPlayer(ctx)
+	if p == ctx.Controller() {
+		// The Curse's controller attacking is no opponent attacking.
+		return nil
+	}
+	if pl := ctx.Game.PlayerByIDForEffect(p); pl == nil || pl.Eliminated {
+		return nil
+	}
+	return c.effect(ctx, p)
+}
+
+// TheAttackingPlayer is "that attacking player" of a Curse's attack
+// trigger: the player whose declaration triggered it (the attack event's
+// actor). An item restored from before #7466, which that player controlled,
+// may carry no trigger record; its controller is that player.
+func TheAttackingPlayer(ctx *Context) uuid.UUID {
+	if p := ctx.Trigger().Event.Actor; p != uuid.Nil {
+		return p
+	}
+	return ctx.Controller()
+}
+
+// CurseOfVerbosityTriggers is the Curse's one ability (and its two retired
+// rows), CurseYouAndEachAttackingOpponent's draw.
+func CurseOfVerbosityTriggers() []game.TriggeredAbility {
+	return CurseYouAndEachAttackingOpponent("Curse of Verbosity — you draw a card; the attacking opponent does the same",
+		"Curse of Verbosity — you draw a card", "Curse of Verbosity — the attacking opponent draws a card",
+		func(ctx *Context, player uuid.UUID) error {
+			return DrawCards{N: 1, Player: player}.Apply(ctx)
+		})
 }
