@@ -822,6 +822,15 @@ const VariantNoBlockerShields = "noblockershields"
 // NoBlockerShieldsContestant is an arena name only.
 const NoBlockerShieldsContestant = string(tiers.Heuristic) + "-" + VariantNoBlockerShields
 
+// VariantAttackBounceLethal holds an attackers-only sweep (Aetherize)
+// against a lethal attack only, not for the board it returns, as before
+// #6770's Config.AttackBounceSweepsBoard, seated as
+// `heuristic-attackbouncelethal`.
+const VariantAttackBounceLethal = "attackbouncelethal"
+
+// AttackBounceLethalContestant is an arena name only.
+const AttackBounceLethalContestant = string(tiers.Heuristic) + "-" + VariantAttackBounceLethal
+
 // VariantCopyZeroBody prices a token copy of a creature whose toughness
 // is all counters, Walking Ballista's 0/0, as a body, as before #7286's
 // Config.CopyPickSeesToughness, seated as `heuristic-copyzerobody`.
@@ -4540,6 +4549,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCrackAnswers}, nil
 	case NoBlockerShieldsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoBlockerShields}, nil
+	case AttackBounceLethalContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBounceLethal}, nil
 	case CopyZeroBodyContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCopyZeroBody}, nil
 	case TreasureKeptFromRampContestant:
@@ -5560,7 +5571,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantForeignExileFlat:
 		return true
-	case VariantCrackAnswers, VariantNoBlockerShields:
+	case VariantCrackAnswers, VariantNoBlockerShields, VariantAttackBounceLethal:
 		return true
 	case VariantConvertFlat:
 		return true
@@ -8142,6 +8153,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoBlockerShields:
 		h := heuristic.DefaultConfig()
 		h.ShieldsMakeBlockers = false
+		opt.Heuristic = &h
+	case VariantAttackBounceLethal:
+		h := heuristic.DefaultConfig()
+		h.AttackBounceSweepsBoard = false
 		opt.Heuristic = &h
 	case VariantCopyZeroBody:
 		h := heuristic.DefaultConfig()

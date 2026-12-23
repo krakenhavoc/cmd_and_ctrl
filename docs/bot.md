@@ -6417,7 +6417,13 @@ over Read the Bones and Mana Drain (`judged-0dcc07de-1350-s3`).
 `Config.HoldAttackBounce` makes an attackers-only sweep (Aetherize) a hold
 card while an opponent can attack for the bot's life, at the shield's
 lethal chance. `heuristic-noeotdrawroom` and `heuristic-noattackbouncehold`
-turn them off. `Config.CounterGuardsKill` (`kill_guard.go`) holds a
+turn them off. `Config.AttackBounceSweepsBoard` also holds it, with no
+lethal attack, for the creature tokens of one opponent that can attack in
+its next turn, priced as a bounce sweep takes them (a returned token is
+gone, whoever the attack was at), at a 0.5 chance that opponent attacks:
+Aetherize kept up over a sorcery-speed Fact or Fiction against twenty
+tokens (`judged-ff35719f-804-s2`). A nontoken creature comes back from the
+hand, so it is not counted. `heuristic-attackbouncelethal` turns it off. `Config.CounterGuardsKill` (`kill_guard.go`) holds a
 counterspell at `KillGuardValue` (8.0), at the chance an opponent facing
 its death casts an answer (0.7 per live opponent with cards), while the
 bot's next swing already kills the one opponent left: Swan Song kept up

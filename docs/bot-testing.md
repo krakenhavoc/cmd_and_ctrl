@@ -14788,3 +14788,39 @@ The games cannot tell either change from noise. Both are kept because each remov
 | strength suite | | 1847 positions | 1578 on the branch against develop's 1577 (the new window), the pin 605, no new miss |
 
 The games cannot tell it from noise. It is kept because it removes a clearly wrong decision with no regression in the suite or the games.
+
+### Aetherize held for a token board, not only a lethal one (#6770)
+
+`Config.AttackBounceSweepsBoard` (`attack_bounce_hold.go`'s
+`attackBounceBoardValue`). `Config.HoldAttackBounce` made an
+attackers-only sweep a hold card only while an opponent could attack for
+the bot's life. Aetherize names no defender, so it returns the attack
+whoever it is at, and a returned token is gone (CR 111.7, CR 704.5d). In
+`judged-ff35719f-804-s2` (judged31) the bot cast Fact or Fiction at
+sorcery speed at 39 life with Aetherize in hand, against heuristic1's
+twenty-odd creatures, most of them tokens. With the switch it holds:
+"hold up: 4 mana for Fact or Fiction (+12.92) over cast spell (declared
+purpose) (+1.80)", and the draw waits for the end step. The board is the
+creature tokens of one opponent that can attack in its next turn (some
+power, no defender), priced as `sweepValue` prices a bounce sweep, less
+the card, at a 0.5 chance that opponent attacks. Nontoken creatures are
+left out: they come back from the hand. A first version counted them at
+`bounceShare` and leaned the wrong way (30 / 64 on the same tables, pairs
+0 / 2 / 30), so it was narrowed to tokens. The arena seats the switch off
+as `heuristic-attackbouncelethal`. `TestAetherizeIsHeldAgainstAWideTokenBoard`
+(twelve 1/1 tokens at 30 life) and the suite's
+`TestAetherizeIsHeldOverFactOrFiction` fail with the switch off;
+`TestAetherizeIsNoHoldWithoutALethalAttack` (three nontoken 4/4s at 30
+life) still casts the 4/4.
+
+| measurement | seeds | games | result |
+|---|---|---:|---|
+| head to head against `heuristic-attackbouncelethal`, mono-blue-artifacts, selesnya-tokens, izzet-spellslinger, mono-white-weenie, both seatings, rotated | 300000–300015 | 32 | 16 / 16; pairs 0 / 0 / 16 split |
+| the same, esper-control, selesnya-tokens, mono-blue-artifacts, mono-black-aristocrats | 301000–301015 | 32 | 15 / 17; pairs 0 / 1 / 15 split |
+| **both tables** | | 64 | **31 / 33, 48.4% (36.6–60.4); pairs 0 / 1 / 31 split** |
+| `boteval strength` (curated) against the pin | 304000–304003 | 24 | 13 / 24, 54.2% (35.1–72.1), Elo +29; game for game the same as with the switch off |
+
+Aetherize was held (for a lethal attack or a board) in 13 of the first
+table's 32 games. The games cannot tell it from noise; the change is kept
+because it removes a clearly wrong decision with no regression in the
+suite or the games.

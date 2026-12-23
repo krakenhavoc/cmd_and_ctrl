@@ -529,7 +529,13 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			c := &st.seat.Hand.Cards[i]
 			if p.cfg.HoldAttackBounce && c.ManaCost != "" && isAttackBounce(c) {
 				// #6770: Aetherize (attack_bounce_hold.go).
-				if v, chance := p.attackBounceHoldValue(st); v > 0 {
+				v, chance := p.attackBounceHoldValue(st)
+				if bv, bc := p.attackBounceBoardValue(st); bv*bc > v*chance {
+					// #6770: or the board it returns, whoever that
+					// board attacks.
+					v, chance = bv, bc
+				}
+				if v > 0 {
 					cost := parseManaCost(c.ManaCost, 0)
 					cost.admits = st.castAdmits(c, "hand", 0, 0)
 					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
