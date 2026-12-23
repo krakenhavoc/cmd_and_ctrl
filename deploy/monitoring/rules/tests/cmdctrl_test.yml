@@ -538,6 +538,60 @@ tests:
         alertname: RestoreDeferredGames
         exp_alerts: []
 
+  # --------------------------------------------------- RestoreQuarantinedGames
+  - name: RestoreQuarantinedGames, a table left on disk after repeated crashes; quiet once released
+    interval: 1m
+    input_series:
+      - series: 'cmdctrl_boot_restore_quarantined_games{job="cmdctrl-server", env="prod", host="cmd-and-ctrl", instance="127.0.0.1:9464"}'
+        values: "1x9 0x20"
+      - series: 'cmdctrl_boot_restore_quarantined_games{job="cmdctrl-server", env="dev", host="cmd-and-ctrl-dev", instance="127.0.0.1:9464"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: RestoreQuarantinedGames
+        exp_alerts:
+          - exp_labels:
+              alertname: RestoreQuarantinedGames
+              severity: warning
+              job: cmdctrl-server
+              env: prod
+              host: cmd-and-ctrl
+              instance: 127.0.0.1:9464
+            exp_annotations:
+              summary: "prod: 1 table(s) on cmd-and-ctrl are quarantined after repeated crashes"
+              description: "1 table(s) on cmd-and-ctrl (prod) were busy when the server crashed in two of its last three crashes, so they were not restored. Their files are kept. Fix the crash, then POST /admin/games/{id}/release-quarantine."
+      - eval_time: 15m
+        alertname: RestoreQuarantinedGames
+        exp_alerts: []
+
+  # ------------------------------------------------------------ PanicRecovered
+  - name: PanicRecovered, one panic is enough; quiet without one and once it is 15 minutes old
+    interval: 1m
+    input_series:
+      - series: 'cmdctrl_panics_recovered_total{job="cmdctrl-server", env="prod", host="cmd-and-ctrl", instance="127.0.0.1:9464", where="commit"}'
+        values: "0x9 1x50"
+      - series: 'cmdctrl_panics_recovered_total{job="cmdctrl-server", env="prod", host="cmd-and-ctrl", instance="127.0.0.1:9464", where="bot"}'
+        values: "0x60"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: PanicRecovered
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: PanicRecovered
+        exp_alerts:
+          - exp_labels:
+              alertname: PanicRecovered
+              severity: warning
+              env: prod
+              host: cmd-and-ctrl
+              where: commit
+            exp_annotations:
+              summary: "prod: the server on cmd-and-ctrl recovered from a panic (commit)"
+              description: "A panic was contained on cmd-and-ctrl (prod), in commit. The ERROR line \"panic recovered\" has the stack and the table. A table that could not be put back was closed, with its files kept."
+      - eval_time: 40m
+        alertname: PanicRecovered
+        exp_alerts: []
+
   # --------------------------------------------------------- PlayerReportFiled
   - name: PlayerReportFiled, any new stored report within 15 minutes on prod; dev is ignored
     interval: 1m

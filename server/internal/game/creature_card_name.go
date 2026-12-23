@@ -82,16 +82,7 @@ const creatureCardNameSearchCap = 20
 //
 // Caller must NOT hold g.mu.
 func (g *Game) SearchCreatureCardNames(choiceID, player uuid.UUID, q string, limit int) ([]string, error) {
-	g.mu.RLock()
-	open := false
-	for _, c := range g.PendingChoices {
-		if c != nil && c.ID == choiceID && c.Kind == PendingChoiceCardName && c.CreatureCardName && c.Chooser == player {
-			open = true
-			break
-		}
-	}
-	g.mu.RUnlock()
-	if !open {
+	if !g.creatureCardNamePickOpen(choiceID, player) {
 		return nil, ErrNotACreatureCardNamePick
 	}
 	src := CreatureCardNames
@@ -152,4 +143,17 @@ func vocabularyName(vocabulary []string, name string) (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// creatureCardNamePickOpen reports whether player has the creature-card
+// name pick choiceID open.
+func (g *Game) creatureCardNamePickOpen(choiceID, player uuid.UUID) bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	for _, c := range g.PendingChoices {
+		if c != nil && c.ID == choiceID && c.Kind == PendingChoiceCardName && c.CreatureCardName && c.Chooser == player {
+			return true
+		}
+	}
+	return false
 }

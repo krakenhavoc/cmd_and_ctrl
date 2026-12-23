@@ -20,6 +20,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 )
 
 // ShutdownGameReport is one room's answer to "what would a restart
@@ -75,10 +76,22 @@ type ShutdownGameReport struct {
 // takes r.mu (the same lock Apply holds across mutate → capture →
 // dump) and, inside that, CaptureSnapshot's read lock on the game —
 // the same nesting order every other Room method already uses.
+//
+// A table whose report panics is reported by its id alone: the shutdown
+// must go on (ADR 0244).
 func (r *Room) ShutdownReport() ShutdownGameReport {
+	rep, err := r.shutdownReport()
+	if err != nil {
+		return ShutdownGameReport{GameID: r.id}
+	}
+	return rep
+}
+
+func (r *Room) shutdownReport() (_ ShutdownGameReport, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.shutdownReportLocked()
+	defer r.containLocked(metrics.PanicRead, &rollbackPoint{read: true}, &err)
+	return r.shutdownReportLocked(), nil
 }
 
 // shutdownReportLocked is the unlocked variant. Caller must hold r.mu.

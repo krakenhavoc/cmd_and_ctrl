@@ -958,7 +958,7 @@ one step per deploy.
 | How long until the server could serve? | `cmdctrl_boot_ready_seconds`: process start until the listener is bound | *Last boot: ready after*, *Boot to ready, by deploy* |
 | Where did that time go? | `cmdctrl_boot_phase_seconds{phase}`: `database`, `card_index`, `restore`. The rest is package init and wiring | *Last boot: phases* |
 | How long did nothing answer? | `cmdctrl_boot_downtime_seconds`: the previous process's shutdown record to this process starting. NaN if it left none | *Last boot: time down* |
-| How many tables came back, ended or were lost? | `cmdctrl_boot_restore_games{outcome}`: `restored`, `ended`, `abandoned` (existing); `cmdctrl_boot_restore_deferred_games` for the load cap | *Last boot: restored* and its neighbours |
+| How many tables came back, ended or were lost? | `cmdctrl_boot_restore_games{outcome}`: `restored`, `ended`, `abandoned` (existing); `cmdctrl_boot_restore_deferred_games` for the load cap; `cmdctrl_boot_restore_quarantined_games` for tables busy in recent crashes ([ADR 0244](decisions/0244-a-panic-costs-one-table.md)) | *Last boot: restored* and its neighbours |
 | How many were rewound? | `cmdctrl_boot_rewound_games` | *Last boot: tables rewound* |
 | By how much? | `cmdctrl_boot_rewind_actions` and `cmdctrl_boot_rewind_seconds`: one observation per restored table, 0 for a table that came back where it stood. The `le="0"` bucket is the tables that did not rewind; `_sum` is the total | *Actions rewound per restored table*, *Play rewound per restored table* |
 | How long did a table wait for its first frame? | `cmdctrl_boot_first_frame_seconds`: process start until the first snapshot frame went to any client of a restored table | *First frame after boot* |

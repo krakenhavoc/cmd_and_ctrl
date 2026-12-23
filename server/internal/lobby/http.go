@@ -1279,6 +1279,9 @@ func Handler(c Config) http.Handler {
 	// Brings back the tables the boot left on disk because the load cap
 	// was full, as load frees up (ADR 0148, #3103; restore_deferred.go).
 	mux.Handle("POST /admin/capacity/restore-deferred", requireAdmin(c, handlerFunc(c, adminRestoreDeferred)))
+	// Lets a table back that the boot set aside because it was busy in
+	// recent crashes (ADR 0244, #7507; panic.go).
+	mux.Handle("POST /admin/games/{id}/release-quarantine", requireAdmin(c, handlerFunc(c, adminReleaseQuarantine)))
 
 	return mux
 }

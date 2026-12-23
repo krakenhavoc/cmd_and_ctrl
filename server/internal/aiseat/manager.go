@@ -8,6 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
 
@@ -350,7 +352,7 @@ func (m *Manager) StartBots(room *ws.Room, seats []SeatSpec) {
 		for _, r := range bg.runners {
 			<-r.Done()
 		}
-		bg.finish(log)
+		contain.Do(log, metrics.PanicBot, func() { bg.finish(log) }, "game_id", bg.game)
 	}(bg, m.log)
 	m.log.Info("bot runners started", "game", gameID.String(), "seats", len(bg.runners))
 }
@@ -390,7 +392,7 @@ func (m *Manager) StartStandIn(room *ws.Room, seat SeatSpec) {
 	m.mu.Unlock()
 	go func(bg *botGame, log *slog.Logger) {
 		<-r.Done()
-		bg.finish(log)
+		contain.Do(log, metrics.PanicBot, func() { bg.finish(log) }, "game_id", bg.game)
 	}(bg, m.log)
 	m.log.Info("stand-in runner started",
 		"game", gameID.String(), "seat", seat.PlayerID.String(), "tier", seat.Tier, "policy", policy.Name())
