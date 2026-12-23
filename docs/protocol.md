@@ -4774,6 +4774,11 @@ into another card from its owner's hand.
 - `partial`: some permanents of the class are spared by a condition
   `matches` does not name (nonwhite, without flying, power 4 or
   greater), so `matches` is an upper bound.
+- `keeps_one_of_each_type` (2026-12-23, #7399): each affected player
+  keeps one permanent of each permanent type they control and sacrifices
+  the rest (Liliana, Dreadhorde General's −9). It comes with `how`
+  `sacrifice`, `matches` `all_permanents` and `partial`, so a reader that
+  does not know it still reads an upper bound.
 
 `answers` ([ADR 0142](decisions/0142-declared-answers-on-catalog-abilities.md))
 lists what an activated row can do in response, in this order. Each

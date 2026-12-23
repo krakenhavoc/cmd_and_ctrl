@@ -2191,6 +2191,13 @@ bot's own winning board is worth less than nothing.
 - A sweep marked `partial` takes half of each permanent it matches,
   because the view does not say which ones it spares.
 - `opponents_only` spares the bot's own permanents.
+- `keeps_one_of_each_type` (#7399, #3615 judged37: Liliana, Dreadhorde
+  General's −9) is a sacrifice of all permanents, declared `partial`, in
+  which each affected player keeps one permanent of each type. With
+  `Config.PriceKeepOneOfEach` (`keep_one.go`) it takes every permanent but
+  each player's most valuable artifact, battle, creature, enchantment,
+  land and planeswalker, instead of half of each. `BaselineConfig()` turns
+  it off; `heuristic-keeponeflat` seats today's heuristic without it.
 - A counted amount (`amount_counted`, #6703) is counted on today's board
   with `CountSweeps` on (`sweep_count.go`): the bot's permanents of
   `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its
