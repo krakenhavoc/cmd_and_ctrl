@@ -621,6 +621,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
+		// #7448: a prevention shield's pick of an opponent's permanent, or
+		// of an opponent, helps that opponent (prevent_shield_pick.go).
+		if p.cfg.PreventShieldsHelpPick && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil && preventShieldLabel(row.Label) {
+				var opposing []targetRef
+				rowTargets, opposing = st.splitHelpsOpponent(rowTargets)
+				benefitV += st.beneficialPickValue(p.cfg, opposing, nil)
+			}
+		}
 		// judged32: "becomes an artifact creature with power and toughness
 		// each equal to its mana value" kills only a 0 (mv_animate.go).
 		var animV float64

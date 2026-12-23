@@ -3091,6 +3091,13 @@ const VariantNinjaHoldOpen = "ninjaholdopen"
 // NinjaHoldOpenContestant is an arena name only.
 const NinjaHoldOpenContestant = string(tiers.Heuristic) + "-" + VariantNinjaHoldOpen
 
+// VariantPreventShieldHarm is today's heuristic pricing a prevention shield's pick of an opponent's permanent as harm, as before #7448
+// (Config.PreventShieldsHelpPick false, #7448), seated as `heuristic-preventshieldharm`.
+const VariantPreventShieldHarm = "preventshieldharm"
+
+// PreventShieldHarmContestant is an arena name only.
+const PreventShieldHarmContestant = string(tiers.Heuristic) + "-" + VariantPreventShieldHarm
+
 // VariantCounterBulletFlat is today's heuristic pricing a modal +1/+1 counter bullet's pick of an opponent's creature as removal, as before #7347
 // (Config.CounterBulletIsGift false, #7347), seated as `heuristic-counterbulletflat`.
 const VariantCounterBulletFlat = "counterbulletflat"
@@ -5196,6 +5203,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEquipLeavesFresh}, nil
 	case NinjaHoldOpenContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNinjaHoldOpen}, nil
+	case PreventShieldHarmContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPreventShieldHarm}, nil
 	case CounterBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterBulletFlat}, nil
 	case ClampTokenBodyContestant:
@@ -6189,6 +6198,8 @@ func knownVariant(v string) bool {
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
 	case VariantNinjaHoldOpen, VariantUntapUntapped, VariantRaceKeepsExtras, VariantZeroXDamage:
+		return true
+	case VariantPreventShieldHarm:
 		return true
 	case VariantCounterBulletFlat:
 		return true
@@ -8676,6 +8687,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNinjaHoldOpen:
 		h := heuristic.DefaultConfig()
 		h.HoldNinjasPastBlockers = false
+		opt.Heuristic = &h
+	case VariantPreventShieldHarm:
+		h := heuristic.DefaultConfig()
+		h.PreventShieldsHelpPick = false
 		opt.Heuristic = &h
 	case VariantCounterBulletFlat:
 		h := heuristic.DefaultConfig()
