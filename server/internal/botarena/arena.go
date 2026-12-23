@@ -1870,6 +1870,15 @@ const VariantDorksAttack = "dorksattack"
 // DorksAttackContestant is an arena name only.
 const DorksAttackContestant = string(tiers.Heuristic) + "-" + VariantDorksAttack
 
+// VariantSaversAttack is today's heuristic attacking with a creature
+// whose {T} activation saves a creature (Mother of Runes) as with any
+// other, as before #7538 (Config.AttackKeepsSavers false), seated as
+// `heuristic-saversattack`.
+const VariantSaversAttack = "saversattack"
+
+// SaversAttackContestant is an arena name only.
+const SaversAttackContestant = string(tiers.Heuristic) + "-" + VariantSaversAttack
+
 // VariantNoEngines7 is today's heuristic pricing a sorcery-speed +1/+1
 // counter row of a creature's own (outlast, #6665) and a return of the
 // lands in its graveyard (Aftermath Analyst, #6809) at the flat
@@ -4672,6 +4681,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-flattokens` (#7011) is one too.
 // `heuristic-modepumpflat` (#7155) is one too.
 // `heuristic-dorksattack` (#7191) is one too.
+// `heuristic-saversattack` (#7538) is one too.
 // `heuristic-holdland` (#6787) is one too.
 // `heuristic-xbeforeland` (#6902) is one too.
 // `heuristic-castbeforefetch` (#6903) is one too.
@@ -5279,6 +5289,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantModePumpFlat}, nil
 	case DorksAttackContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDorksAttack}, nil
+	case SaversAttackContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSaversAttack}, nil
 	case NoEngines7Contestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEngines7}, nil
 	case NoEngines8Contestant:
@@ -6305,6 +6317,8 @@ func knownVariant(v string) bool {
 	case VariantModePumpFlat:
 		return true
 	case VariantDorksAttack:
+		return true
+	case VariantSaversAttack:
 		return true
 	case VariantNoEngines7:
 		return true
@@ -8014,6 +8028,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantDorksAttack:
 		h := heuristic.DefaultConfig()
 		h.AttackKeepsCastMana = false
+		opt.Heuristic = &h
+	case VariantSaversAttack:
+		h := heuristic.DefaultConfig()
+		h.AttackKeepsSavers = false
 		opt.Heuristic = &h
 	case VariantNoEngines7:
 		h := heuristic.DefaultConfig()

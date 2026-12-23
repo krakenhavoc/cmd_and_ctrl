@@ -11257,6 +11257,20 @@ attack nothing. The single attack, the wide swing (`wideValue`) and the
 attack at a planeswalker carry it; the race and the all-in kill do not.
 `heuristic-dorksattack` seats today's heuristic with it off.
 
+A creature whose {T} saves a creature stays home (#7538,
+`Config.AttackKeepsSavers`, `attack_keeps_savers.go`). Ian and Luke watched
+the bot swing Mother of Runes for 1, which left her tapped and her
+protection gone for the turn cycle. A saver is read off the activation's
+declared purpose, not its name: a {T} row that doesn't sacrifice its
+source and grants a target protection, hexproof, shroud or indestructible
+until end of turn, or declares a `protect` or `survive` answer for a
+target or for its controller's other permanents (Mother of Runes, Giver
+of Runes, Samite Elder). Without vigilance it is offered no attack, except
+at a seat an all-in swing kills (`lethalPush`) that the swing no longer
+kills with the saver home. The filter sits in front of `decideAttack`, and
+the attack dry run uses it too. `heuristic-saversattack` seats today's
+heuristic with it off.
+
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
 the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but
