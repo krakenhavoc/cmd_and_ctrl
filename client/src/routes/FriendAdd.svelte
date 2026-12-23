@@ -73,7 +73,7 @@
   }
 </script>
 
-<Page eyebrow="Friends" title="Add a friend" width="prose">
+<Page title="Add a friend" width="prose">
   {#if !isPerson}
     <div class="card note">
       <p>Sign in with Discord to add a friend.</p>

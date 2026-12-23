@@ -1,8 +1,6 @@
 package cardssy
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -20,7 +18,7 @@ func init() {
 		OracleID:     "69c51904-f758-4853-a86c-317c04462ea2",
 		Name:         "Tail Slash",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),

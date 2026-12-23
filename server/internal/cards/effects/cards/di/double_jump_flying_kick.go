@@ -52,7 +52,7 @@ func init() {
 		OracleID:     "cb3072c7-393c-43d9-a2c9-f918bd0fd7be#1",
 		Name:         "Flying Kick",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),

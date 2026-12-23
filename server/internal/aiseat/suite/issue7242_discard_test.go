@@ -1,0 +1,106 @@
+package suite
+
+import (
+	"context"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// stampHand returns pos with set applied to a copy of the deciding seat's
+// hand card `name`; the frozen position is left alone.
+func stampHand(t *testing.T, pos Position, name string, set func(*protocol.CardView)) Position {
+	t.Helper()
+	found := false
+	seats := append([]protocol.PlayerView(nil), pos.Input.View.Seats...)
+	for i := range seats {
+		if seats[i].ID != pos.Input.Seat.String() {
+			continue
+		}
+		hand := append([]protocol.CardView(nil), seats[i].Hand.Cards...)
+		for j := range hand {
+			if hand[j].Name == name {
+				set(&hand[j])
+				found = true
+			}
+		}
+		seats[i].Hand.Cards = hand
+	}
+	if !found {
+		t.Fatalf("%s: no %s in hand", pos.ID, name)
+	}
+	pos.Input.View.Seats = seats
+	return pos
+}
+
+// TestDiscardSeesTheGraveyardOnItsWindows pins #7242's
+// Config.DiscardSeesGraveyard on the two judged24 windows it was written
+// for. Both frozen views predate the field the price reads
+// (flashback_life, Anguished Unmaking's damages_controller), so both stay
+// known misses; with the field a live view now carries, today's heuristic
+// makes the judge's discard, and with the switch off it does not.
+func TestDiscardSeesTheGraveyardOnItsWindows(t *testing.T) {
+	stamps := map[string]func(Position) Position{
+		"judged-50945cb6-1177-s1": func(p Position) Position {
+			return stampHand(t, p, "Deep Analysis", func(c *protocol.CardView) {
+				c.FlashbackCost, c.FlashbackLife = "{1}{U}", 3
+			})
+		},
+		"judged-719f0c8c-1807-s2": func(p Position) Position {
+			return stampHand(t, p, "Anguished Unmaking", func(c *protocol.CardView) {
+				var ps protocol.PurposeView
+				if c.Purpose != nil {
+					ps = *c.Purpose
+				}
+				ps.DamagesController = 3
+				c.Purpose = &ps
+			})
+		},
+	}
+	off := heuristic.DefaultConfig()
+	off.DiscardSeesGraveyard = false
+	seen := 0
+	for _, p := range loadStrength(t) {
+		stamp, ok := stamps[p.ID]
+		if !ok {
+			continue
+		}
+		seen++
+		live := []Position{stamp(p)}
+		if r := Run(context.Background(), live, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s with the live field: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		if r := Run(context.Background(), live, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees with DiscardSeesGraveyard off too; the switch is not what fixes it", r.ID)
+		}
+	}
+	if seen != len(stamps) {
+		t.Fatalf("found %d of %d #7242 positions in %s", seen, len(stamps), strengthDir)
+	}
+}
+
+// TestDiscardSeesUncastableOnItsWindows: the two windows
+// Config.DiscardSeesUncastable fixes miss again with it off (the strength
+// suite itself holds them with it on).
+func TestDiscardSeesUncastableOnItsWindows(t *testing.T) {
+	off := heuristic.DefaultConfig()
+	off.DiscardSeesUncastable = false
+	seen := 0
+	for _, p := range loadStrength(t) {
+		if p.ID != "judged-520d49c6-507-s1" && p.ID != "judged-e772f1dc-2289-s3" {
+			continue
+		}
+		seen++
+		one := []Position{p}
+		if r := Run(context.Background(), one, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		if r := Run(context.Background(), one, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees with DiscardSeesUncastable off too; the switch is not what fixes it", r.ID)
+		}
+	}
+	if seen != 2 {
+		t.Fatalf("found %d of 2 positions in %s", seen, strengthDir)
+	}
+}

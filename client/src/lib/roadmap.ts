@@ -63,8 +63,8 @@ export interface RoadmapCounts {
 
 export interface RoadmapResponse {
   counts: RoadmapCounts;
-  /** "Up next" slugs, in order. */
-  next: string[];
+  /** "Up next" slugs, in order; null when nothing is queued (a nil Go slice). */
+  next: string[] | null;
   items: RoadmapItem[];
 }
 
@@ -183,7 +183,7 @@ export function groupByStatus(items: RoadmapItem[]): Record<RoadmapStatus, Roadm
  */
 export function nextItems(res: Pick<RoadmapResponse, "next" | "items">): RoadmapItem[] {
   const bySlug = new Map(res.items.map((it) => [it.slug, it]));
-  return res.next.flatMap((slug) => {
+  return (res.next ?? []).flatMap((slug) => {
     const it = bySlug.get(slug);
     return it ? [it] : [];
   });

@@ -1,8 +1,6 @@
 package cardsa
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +20,7 @@ func init() {
 		OracleID:     "d1c8f14b-7977-488a-8bd9-cefd6687f017",
 		Name:         "Aggressive Instinct",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),

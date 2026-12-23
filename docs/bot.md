@@ -2439,6 +2439,18 @@ not credited to a hand cast either. Bloodghast's landfall return is not
 read (an owner decision on #7242). `heuristic-discardmissesgraveyard` turns
 it off.
 
+`Config.DiscardSeesUncastable` (on, #7242, `discard_uncastable.go`) reads two
+more ways a card in hand can't be cast to any use, both already on the view.
+A `{C}` pip can be paid only with colourless mana (CR 107.4c), so it counts
+as a gap like a colour's when the bot's sources and the lands in its hand
+make none: on Islands and Swamps, Eldrazi Confluence goes before the only
+land (`judged-520d49c6-507-s1`). An instant or sorcery whose declared draw is
+more cards than the library holds would lose the game (CR 704.5b) and keeps
+nothing: Shamanic Revelation goes before Counterspell
+(`judged-e772f1dc-2289-s3`). The `{C}` gap is also read by a look at the
+library and the opening hand's bottom. `heuristic-without:DiscardSeesUncastable`
+turns it off.
+
 ### The order of its own triggers (#6676, S75)
 
 When several of the bot's triggers wait at once, the engine asks it to
@@ -4320,6 +4332,28 @@ never cast the Sphere, so it drew a turn late and a land drop short. A
 Talisman or Thought Vessel against Mind Stone or a Sphere still comes
 first. `heuristic-handrockanycast` turns it off.
 
+Three more switches (#7276, on by default) cover the windows those left:
+
+- `HandRockNextTurn` (`hand_rock_next.go`): a rock in hand that the other
+  sources could cast next turn holds the draw too, since most of these
+  windows come after the turn's mana is spent. Commander's Sphere was cashed
+  in with Mind Stone and two lands in hand. The rock the draw waits for is
+  also cast: `idleRock` no longer keeps mana from it for a row that gives
+  every player cards and prices below passing (Folio of Fancies).
+  `heuristic-without:HandRockNextTurn` turns it off.
+- `SpareRockHoldsInstants` (`spare_rock_instants.go`): an untapped rock is
+  not spare while the open mana pays for the hand's instants together only
+  with it. At 7 life Mind Stone was cashed in with Heroic Intervention, Fog
+  and exactly three open mana. The end step before the bot's turn is read as
+  before. `heuristic-without:SpareRockHoldsInstants` turns it off.
+- `LandfallTeamCounters` (`landfall_team.go`): the bot's own landfall row
+  that puts +1/+1 counters on a team (Avenger of Zendikar's Plants) pays a
+  counter per creature it reaches, so Rampant Growth beats Swiftfoot Boots.
+  `heuristic-without:LandfallTeamCounters` turns it off.
+
+A hand the other sources cover, with no rock in it and no instant that needs
+this one's mana, still gives the rock up for a card.
+
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
 it has been tapped for mana this turn: being tapped is a discount for
@@ -6135,7 +6169,8 @@ still presumed removal. Off (`BaselineConfig` and the arena's
 
 With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
 declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
-#6700; Bite Down and the other `effects.BitingSpell` cards) is priced by
+#6700; Bite Down and every other one-sided bite that declares
+`effects.BitePurpose`, #7099) is priced by
 the biter's damage. The biter's own pick costs nothing, and the other
 pick is priced as damage equal to the biter's power from the biter:
 removal if it kills, a chip if it does not, and nothing when the
@@ -6143,8 +6178,20 @@ recipient has protection from the biter (CR 702.16e). In #3615's round 9
 the bot cast Bite Down with Elvish Mystic at Aurelia, the Law Above, who
 has protection from creatures (`judged-a8d07aa9-807-s2`). Off
 (`BaselineConfig` and the arena's `heuristic-nobites`) both picks keep the
-removal price. Not covered: two-sided fights cast as spells, a bite that
-deals twice its power, and a bite inside a mode, which declare nothing.
+removal price. A copied bite's own creature is picked by its power. Not
+covered: two-sided fights cast as spells, a bite that grows its creature
+first or deals twice its power, and a bite inside a mode, which declare
+no biter.
+
+With `DamageFeedsPayoffs` on (#7099, `damaged_payoff.go`), declared damage
+that does not kill an opposing creature costs 0.6, one payoff, when that
+creature has a row marked `damaged_payoff` (Boros Reckoner, an enrage
+creature: its controller is paid whenever it is dealt damage). It covers a
+trigger's or a spell's damage, a bite and a fight. Damage that kills, or
+that protection prevents, is priced as before. A payoff on another
+permanent (Wrathful Raptors) and a copied or divided damage spell are not
+read. Off (`BaselineConfig` and the arena's `heuristic-without:DamageFeedsPayoffs`)
+such damage is worth nothing.
 
 Not covered: a combat grant (the combat planner's business), a `sac_outlet`
 whose sacrifice is chosen at resolution (no catalog row has one), and
@@ -10082,6 +10129,28 @@ trick risk unless the attacker has prowess (`block_free.go`). A blocker
 needed elsewhere is still charged that (`neededElsewhere`).
 `BaselineConfig()` turns it off; `heuristic-blocktrickanyway` seats
 today's heuristic without it.
+
+### A lost blocker the bot can still use, and the hit a block stops (#7235)
+
+Two more reads of a block, both in `block_salvage.go`:
+
+- **`Config.BlockSpendsSaves`.** A lone new blocker the block loses is
+  not charged what the bot keeps of it. A blocker with a free "sacrifice
+  this" row that pays (Sakura-Tribe Elder) is priced as a creature whose
+  death pays is: its body less a card, and no card traded. That holds
+  only without trample and when the block does not kill the attacker,
+  which is when `losingCombat` has the bot sacrifice it. And in a block
+  that kills the attacker, an instant in hand that saves the blocker and
+  can be paid for now (Divine Resilience) costs that card, not the
+  blocker.
+- **`Config.BlockStopsHits`.** A block that stops the attacker's "deals
+  combat damage to a player" triggers is worth what `hitTriggerValue`
+  pays for the bot's own: a Ninja's row is a card (Orochi Soul-Reaver).
+  Only a block that kills the attacker or loses nothing counts it, so it
+  never pays for a chump.
+
+`BaselineConfig()` turns both off; `heuristic-without:BlockSpendsSaves+BlockStopsHits` seats
+today's heuristic without them.
 
 ### A block reads what cards do beyond their bodies (#7141, blocks3, S75)
 

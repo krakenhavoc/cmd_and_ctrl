@@ -970,7 +970,7 @@ describe("the pick screen", () => {
     expect(page().classList.contains("wide")).toBe(false);
     // The Page's own rule: "full" has no max-width, the gutters stay.
     const css = readFileSync(join(__dirname, "../lib/components/Page.svelte"), "utf8");
-    expect(css).toMatch(/\.site-page \{[^}]*padding: 40px var\(--page-gutter\) 56px;/);
+    expect(css).toMatch(/\.site-page \{[^}]*padding: 32px var\(--page-gutter\) 64px;/);
     expect(css).not.toMatch(/\.site-page\.full \{[^}]*max-width/);
   });
 
