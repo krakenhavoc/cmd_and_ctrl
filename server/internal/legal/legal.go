@@ -1405,6 +1405,40 @@ func cardNameFor(g *game.Game, id, seat uuid.UUID) string {
 	return cardName(g, id)
 }
 
+// faceDownUnseenLabel is what a move label calls a face-down card the
+// seat may not look at (#7407): the public object the view shows, never
+// the card under it (CR 708.2, CR 708.5).
+func faceDownUnseenLabel(g *game.Game, c *game.Card) string {
+	if findBattlefield(g, c.InstanceID) != nil {
+		if c.IsCreature() {
+			return "a face-down creature"
+		}
+		return "a face-down permanent"
+	}
+	return "a face-down card"
+}
+
+// visibleName is how a move label offered to seat names this card: its
+// name, unless it is face down and the seat may not look at it (#7407).
+// Being a knower of a face-down object is being allowed to look at it
+// (ADR 0069 decision 6), so this agrees with the view's redaction: the
+// controller keeps the name, every other seat gets the public object.
+// A face-up card is named as before.
+func visibleName(g *game.Game, c *game.Card, seat uuid.UUID) string {
+	if c.FaceDown && !c.IsKnownTo(seat) {
+		return faceDownUnseenLabel(g, c)
+	}
+	return c.Name
+}
+
+// visibleCardName is cardName with visibleName's rule applied.
+func visibleCardName(g *game.Game, id, seat uuid.UUID) string {
+	if c := findCardAnywhere(g, id); c != nil && c.FaceDown && !c.IsKnownTo(seat) {
+		return faceDownUnseenLabel(g, c)
+	}
+	return cardName(g, id)
+}
+
 // findCardAnywhere returns the card with this instance ID from any
 // zone, or nil. Same search order as cardName.
 func findCardAnywhere(g *game.Game, id uuid.UUID) *game.Card {
@@ -1497,7 +1531,10 @@ func modesLabel(ms *game.ModeSpec, modes []int) string {
 	return " (" + strings.Join(parts, "; ") + ")"
 }
 
-func targetLabel(g *game.Game, refs []game.TargetRef) string {
+// targetLabel names the move's targets as seat may see them: a
+// face-down permanent it may not look at is named by visibleCardName
+// (#7407).
+func targetLabel(g *game.Game, refs []game.TargetRef, seat uuid.UUID) string {
 	if len(refs) == 0 {
 		return ""
 	}
@@ -1510,7 +1547,7 @@ func targetLabel(g *game.Game, refs []game.TargetRef) string {
 		case game.TargetPlayer:
 			s += playerName(g, r.ID)
 		default:
-			s += cardName(g, r.ID)
+			s += visibleCardName(g, r.ID, seat)
 		}
 	}
 	return s
