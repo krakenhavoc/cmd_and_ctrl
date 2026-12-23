@@ -2865,6 +2865,15 @@ type Config struct {
 	// removal of the creature, as before. On in DefaultConfig; off in
 	// BaselineConfig.
 	StunSkipsStunned bool
+	// StunSparesOwn prices a stun-only pick of the bot's own trigger
+	// (Fear of Sleep Paralysis) at the bot's own creature as a loss: the
+	// creature is tapped and misses its next untap (CR 122.1d), and the
+	// bot's own stun lock does not keep it locked. Off, the arena's
+	// `heuristic-without:StunSparesOwn`, the own creature fell through to
+	// the plain target price, +0.40, above an opposing creature already
+	// stunned (data55, 7700200 T10: Aminatou stunned under its own Fear).
+	// On in DefaultConfig; off in BaselineConfig.
+	StunSparesOwn bool
 	// PriceCopyRetargets prices the bot's new target for a copy of a
 	// spell that harms its pick (copy_retarget.go, #7099): its own
 	// permanent at what losing it costs, and an opposing creature or
@@ -5934,6 +5943,8 @@ func DefaultConfig() Config {
 		BeneficialSkipsHeldCounters: true,
 		// #7099: no second stun on a creature already stunned.
 		StunSkipsStunned: true,
+		// data55: and no stun on the bot's own creature.
+		StunSparesOwn: true,
 		// #7099: a copy's new target by what the copy does.
 		PriceCopyRetargets: true,
 		// #7099: and no pick at what this combat already kills.
@@ -7287,6 +7298,7 @@ func BaselineConfig() Config {
 	c.BeneficialLandsSkipCreatures = false
 	c.BeneficialSkipsHeldCounters = false
 	c.StunSkipsStunned = false
+	c.StunSparesOwn = false
 	c.PriceCopyRetargets = false
 	c.PriceCombatDoom = false
 	c.CombatDoomFreesAttackers = false
