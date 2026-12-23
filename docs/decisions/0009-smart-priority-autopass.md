@@ -3309,3 +3309,63 @@ stays: the attacker's trigger aimed at the viewer's creature, a Murder on
 it, an untargeted instant and an edict trigger. `smart_pass_agreement.json`
 was regenerated for the Smaug frame, which now passes. Server-side only:
 the browser and the MCP seat read `answers_now`.
+
+### Amendment of 2026-12-23 (#7173): a threat waits until no harmless opponent's item sits above it
+
+**Problem.** The stack reading reads every opponent's item, not only the
+top one, so a threat anywhere in the stack matched the saving kinds. A
+spell cast into a table of "whenever a player casts" triggers (Veyran,
+Young Pyromancer, Ms. Bumbleflower, prowess) has those triggers above it,
+and they resolve one at a time. Each resolution gave the viewer priority
+again with the same threat underneath, so smart auto-pass stopped once per
+trigger for the same sacrifice outlet or shield. In passaudit6's 216 games
+129 such idle stops formed 65 chains, so 64 were repeats (Pongify under ten
+Dragon Elemental and Veyran triggers with Riot Control held: 18 stops in
+one chain).
+
+**Decision (owner, 2026-12-22, option 2).** An opponent's item matches
+through what it threatens only while no opponent's item that threatens
+nothing sits above it, by `StackItem.Seq` (`readStack`). Cast triggers go on
+the stack above the spell before anyone gets priority (CR 117.5, 603.3), so
+the viewer first stops for the threat once the harmless items above it have
+resolved and it is on top. A threatening item above it matches as its own
+item, so it still stops the viewer. The viewer's own items bury nothing.
+
+An item threatens nothing when it matches no saving kind: an untargeted
+trigger that declares no sweep or edict, a permanent spell, an item aimed at
+another player's things, and what #7334, #7357 and #7375 read as harmless (a
+draw, a goad, an opponent's own Flawless Maneuver). The legacy "goad ends"
+trigger (#7228) is read as nothing, so it buries nothing either.
+
+What waits is everything the threat matched: the saving kinds, owner answer
+4 on the creature it targets, a self pump whose creature it targets or could
+sweep (#7194, #7227), the targets `survive` reads (#7396), and a redirect
+that would move it (Spellskite, #7416), which answers the threat rather than
+the stack. Unchanged: `restrict` and `graveyard`, a counterspell's "an
+opponent's item on the stack", the combat's own matches, and an item with no
+`Seq` (a snapshot older than the field), which keeps the old reading.
+
+**Given up.** Answering before the triggers above the threat resolve, for
+example before a prowess pump lands on the creature a Pongify targets. The
+play is not lost: every player gets priority again before the threat itself
+resolves (CR 117.4), and passaudit6's replay offered every one of those moves
+at a later stop. Option 3 (stop once per threat) needs state across windows,
+which the per-enumeration reading does not keep.
+
+**Measured.** `boteval arena --autopass`, 12 four-player all-heuristic
+games on one precon table (lcc-blood-rites, blc-family-matters,
+otc-quick-draw, mkc-blame-game; seeds 7229000–7229011, lockstep, rotation,
+no Oracle text database): a small sample. Every game had the same winner on
+the same turn. Develop, then with #7229, then with this change too: stops
+2,518 → 2,462 → 2,457; false stops 571 → 515 → 510; missed answers 12 → 12
+→ 12. This change's five were all on an opponent's ability.
+
+**Tests.** `answer_window_buried_threat_test.go` (internal/legal): Murder,
+Wrath of God and Lightning Bolt under one or three harmless triggers, under
+a goad and under a Flawless Maneuver; a threatening trigger under a harmless
+one; the self-sacrifice, self-pump and Spellskite rows. Those fail without
+the change. The same file pins what still matches: the threat alone, over a
+trigger, under the viewer's own trigger, under a threatening trigger, under a
+goad-ends trigger, a second threat on top, and an item with no `Seq`.
+Server-side only; the smart-pass agreement fixture holds no such frame and is
+unchanged.

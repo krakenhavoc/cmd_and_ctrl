@@ -334,7 +334,9 @@ What to know about how they behave:
     yours attacking or blocking in the step where it can still matter.
     Before blockers are declared, the combat fits only `pump`; the other
     four wait for the blocks (#7111, #7229). It does not fit a combat
-    between other players or an empty end step;
+    between other players or an empty end step. A threat under an
+    opponent's harmless trigger waits until that trigger has resolved
+    (#7173);
   - `restrict` (Ranger-Captain of Eos's "your opponents can't cast
     noncreature spells this turn") fits an opponent's upkeep and an
     opponent's spell on the stack, not an opponent's ability;

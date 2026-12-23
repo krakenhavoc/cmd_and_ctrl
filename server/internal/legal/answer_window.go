@@ -62,7 +62,9 @@ import (
 //     its own (CR 603.3). Your own items never threaten you. An item that
 //     targets a permanent you control matches survive only when it could
 //     destroy it, and a survive row that declares Saves only when one
-//     such target is in its class (#7396, survive_target.go);
+//     such target is in its class (#7396, survive_target.go). A threat
+//     under an opponent's item that threatens nothing matches only once
+//     that item has resolved (#7173, readStack);
 //   - restrict: an opponent's upkeep (the first step anyone gets
 //     priority in, CR 502.4 and 503.1), or an opponent's spell on the
 //     stack, a copy included (CR 707.10). Never an opponent's ability;
@@ -237,7 +239,8 @@ type answerWindow struct {
 	// creature waits for the block (#7300).
 	ownBlocked map[uuid.UUID]bool
 	// targetedByOpp holds every card an opponent's item on the stack
-	// targets: owner answer 4's threatened creature.
+	// targets, unless a harmless one sits above it (#7173): owner answer
+	// 4's threatened creature.
 	targetedByOpp map[uuid.UUID]bool
 	// ownBeginCombat is set at the seat's own beginning of combat with no
 	// opponent's item on the stack: where an unmatched animate or
@@ -731,8 +734,49 @@ func stackEntries(g *game.Game) []stackEntry {
 
 // readStack reads what the opponents' items on the stack let each kind
 // answer.
+//
+// A threat under an opponent's item that threatens nothing is no threat
+// yet (#7173, the owner's option 2 of 2026-12-22): a spell cast into a
+// table of "whenever a player casts" triggers has them above it before
+// anyone gets priority (CR 117.5, 603.3), and each resolves in turn with
+// the same threat underneath. The seat stops once they have resolved and
+// the threat is on top. A threatening item above it matches as its own
+// item, and the seat's own items bury nothing. Only what the item
+// threatens waits: restrict, graveyard and oppItem read it wherever it
+// sits. An item with no Seq (a snapshot older than the field) neither
+// buries nor is buried.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
-	for _, e := range stackEntries(g) {
+	entries := stackEntries(g)
+	// topHarmless is the Seq of the highest opponent's item that threatens
+	// nothing (CR 405.2).
+	var topHarmless uint64
+	for _, e := range entries {
+		if e.item == nil || e.controller == seat || e.item.EndsOnlyExpiredGoads() {
+			continue
+		}
+		var alone answerWindow
+		alone.readStackEntries(g, seat, []stackEntry{e})
+		if !alone.matched.HasAny(savingAnswers) {
+			topHarmless = max(topHarmless, e.item.Seq)
+		}
+	}
+	read := entries[:0:0]
+	for _, e := range entries {
+		if e.controller != seat && e.item != nil && e.item.Seq != 0 && e.item.Seq < topHarmless {
+			var buried answerWindow
+			buried.readStackEntries(g, seat, []stackEntry{e})
+			w.matched |= buried.matched &^ savingAnswers
+			w.oppItem = w.oppItem || buried.oppItem
+			continue
+		}
+		read = append(read, e)
+	}
+	w.readStackEntries(g, seat, read)
+}
+
+// readStackEntries is readStack for the items whose threat counts now.
+func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []stackEntry) {
+	for _, e := range entries {
 		if e.controller == seat {
 			w.ownItem = true
 			if e.item != nil {
