@@ -189,7 +189,7 @@ func TestRowsThatAlreadyFoldTheirTargetKeepTheirCreature(t *testing.T) {
 			w.moves = append(w.moves, blockMove(f, b.InstanceID, a.InstanceID, "Block Bear with Pest"))
 		}
 	}
-	n, text := foldedRows(&v, w, "Block Bear with Pest [and 1 more like it, each naming another identical permanent: move ")
+	n, text := foldedRows(&v, w, "[and 1 more like it, each naming another identical permanent: move ")
 	if n != 3 {
 		t.Errorf("%d rows that name their own creature, want 3:\n%s", n, text)
 	}

@@ -631,6 +631,8 @@ func moveLine(i int, m legal.Move, v *protocol.GameView, me string, nw nameWrapp
 	if t := targetNote(v, me, m); t != "" {
 		notes = append(notes, t)
 	}
+	label, combat := combatLabel(v, m)
+	notes = append(notes, combat...)
 	if m.Cost != nil {
 		if m.Cost.Life > 0 {
 			notes = append(notes, fmt.Sprintf("costs %d life", m.Cost.Life))
@@ -705,7 +707,7 @@ func moveLine(i int, m legal.Move, v *protocol.GameView, me string, nw nameWrapp
 	if a := boardtext.AnswersNote(v, m); a != "" {
 		notes = append(notes, a)
 	}
-	line := fmt.Sprintf("  %d: %s", i, nw.apply(m.Label))
+	line := fmt.Sprintf("  %d: %s", i, nw.apply(label))
 	if len(notes) > 0 {
 		line += " (" + strings.Join(notes, "; ") + ")"
 	}

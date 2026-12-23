@@ -21,8 +21,8 @@ import (
 // entry, "Treasure x296". Listing each would put one window past any
 // context budget and tell the agent nothing it can use: the board gives it
 // no way to tell those Treasures apart. So the list folds them by the same
-// label the board groups permanents under (boardtext.GroupLabel), plus the
-// controller, the owner and whether it is a token, and the line says how
+// label the board groups permanents under (boardtext.GroupLabel), plus
+// everything else the view says of each (sameKey), and the line says how
 // many more there are and which numbers they have. Each is still a numbered
 // move of the window that act takes, and legal_moves(match: …), which never
 // folds, lists them one by one.
@@ -52,16 +52,39 @@ type folder struct {
 
 func newFolder(v *protocol.GameView, me string, nw nameWrapper) *folder {
 	f := &folder{v: v, me: me, nw: nw, same: map[string]string{}, creatures: map[string]string{}}
-	opts := boardOptions(compactZoneCards)
+	classes := map[string]string{}
 	for i := range v.Battlefield.Cards {
 		c := &v.Battlefield.Cards[i]
 		if c.InstanceID == "" || (c.FaceDown && !c.FaceVisible) {
 			continue
 		}
-		f.same[c.InstanceID] = "\x01" + c.Controller + "|" + c.Owner + "|" + strconv.FormatBool(c.IsToken) +
-			"|" + boardtext.GroupLabel(v, c, opts) + "\x01"
+		k := f.sameKey(c)
+		if classes[k] == "" {
+			classes[k] = "\x01" + strconv.Itoa(len(classes)) + "\x01"
+		}
+		f.same[c.InstanceID] = classes[k]
 	}
 	return f
+}
+
+// sameKey is equal for two permanents the seat has no way to tell apart.
+// The board's label alone is not enough: it leaves out a goad, a
+// regeneration shield, an aura on it, and who blocks it (#7599). So the
+// whole view of the card and what else in the view points at it count too.
+// Its id, its art and where it lies on the table do not, nor which cards
+// its abilities could pick: a "sacrifice another creature" leaves out its
+// own permanent, so those lists always differ.
+func (f *folder) sameKey(c *protocol.CardView) string {
+	cp := *c
+	cp.ScryfallID, cp.PrintingOverride, cp.BattleX, cp.BattleY = "", nil, nil, nil
+	cp.ActivatedAbilities, cp.ManaAbilities = nil, nil
+	abilities := asSelf([]any{c.ActivatedAbilities, c.ManaAbilities}, c.InstanceID)
+	parts := []string{
+		boardtext.GroupLabel(f.v, c, boardOptions(compactZoneCards)),
+		asSelf(cp, c.InstanceID),
+		uuidPattern.ReplaceAllString(strings.ReplaceAll(abilities, `"self"`, `""`), ""),
+	}
+	return strings.Join(append(parts, f.linksTo(c.InstanceID)...), "\x00")
 }
 
 // key is what a move has in common with every move it folds with: its
@@ -137,22 +160,17 @@ func (f *folder) foldCreatures(w *window, lines [][]int, under []map[int][]int) 
 	return joined
 }
 
-// creatureToken is what a permanent has in common with every permanent it
-// is interchangeable with in this window, or "" for one that never folds.
-// It is stricter than same, because the board's label leaves things out (a
-// goad, a regeneration shield, an aura on it): the whole view of the card,
-// what else in the view points at it, and every move it has must be equal.
-// The card's id, its art and where it lies on the table are not compared.
+// creatureToken is what a creature has in common with every creature whose
+// moves it can share a row with, or "" for one that never does. Beside
+// being the same permanent to the seat (sameKey), each has the same moves
+// in this window, so the same defenders.
 func (f *folder) creatureToken(w *window, id string) string {
 	if tok, ok := f.creatures[id]; ok {
 		return tok
 	}
 	tok := ""
 	if c, _ := findCard(f.v, id); c != nil && f.same[id] != "" && !c.FaceDown && len(cutsBySource(w.cuts)[id]) == 0 {
-		cp := *c
-		cp.ScryfallID, cp.PrintingOverride, cp.BattleX, cp.BattleY = "", nil, nil, nil
-		parts := []string{f.same[id], asSelf(cp, id)}
-		parts = append(parts, f.linksTo(id)...)
+		parts := []string{f.same[id]}
 		for _, m := range w.moves {
 			if m.Source.String() == id {
 				parts = append(parts, asSelf(m, id))
