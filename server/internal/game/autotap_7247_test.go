@@ -194,3 +194,29 @@ func TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay(t *testing.T) {
 		t.Errorf("tapped %d permanents, want 7", n)
 	}
 }
+
+// 49105 r7: Shambling Shell {1}{B}{G} was paid with Golgari Rot Farm and
+// the Mountain, which strands Mossfire Valley. The issue doesn't list the
+// rest of the board Deathbloom Ritualist {3}{B}{G} would have been cast
+// from, so the three permanents it does list stand alone here, with a
+// held card only the Mountain can pay for.
+func TestAutoTapFundsMossfireValleyBesideRotFarm(t *testing.T) {
+	g, p, ids := board7247(t, "Golgari Rot Farm,Mountain,Mossfire Valley")
+	pushTypedCardToHandWithCost(p, "Held", "Creature", "{R}")
+	pay7247(t, g, p, "{1}{B}{G}")
+	keepCostedTapped(t, g, map[string]uuid.UUID{"Golgari Rot Farm": ids["Golgari Rot Farm"][0], "Mossfire Valley": ids["Mossfire Valley"][0]},
+		map[string]uuid.UUID{"Mountain": ids["Mountain"][0]})
+}
+
+// 49011 r13: Sludge Monster {3}{U}{U} with Academy Loremaster {U}{U}
+// held. Two Plains pay, not the Islands, and the Loremaster stays
+// castable.
+func TestAutoTapLeavesTheIslandsForAcademyLoremaster(t *testing.T) {
+	g, p, ids := board7247(t, "Cascade Bluffs,Island,Plains,Rugged Prairie,Shivan Reef,Island,Plains")
+	pushTypedCardToHandWithCost(p, "Academy Loremaster", "Creature", "{U}{U}")
+	if n := pay7247(t, g, p, "{3}{U}{U}"); n != 5 {
+		t.Errorf("tapped %d permanents, want 5", n)
+	}
+	keepCostedTapped(t, g, map[string]uuid.UUID{"a Plains": ids["Plains"][0], "the other Plains": ids["Plains"][1]}, nil)
+	wantStillPays7247(t, g, p, "{U}{U}")
+}
