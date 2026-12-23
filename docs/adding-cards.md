@@ -13167,7 +13167,9 @@ puts the names exiled so far in `Word` (one per line) and the card just exiled i
 `Carry`; Sylvan Library carries the chosen cards still to settle; Tempt with
 Discovery carries the opponents still to ask. The answer reads them back and,
 for the next round, asks again with the shorter list. `MayChoice{DeclineEndsLoop}`
-is the bot's hint (Channel Harm). An engine confirm that is not a card's "you
+is the bot's hint (Channel Harm), and `MayChoice{AcceptShufflesOrderedTop}` is
+declared on a "may shuffle" right after the same player ordered that library's
+top (Ponder, Portent). An engine confirm that is not a card's "you
 may" uses the same door: `game.RegisterConfirmThen` and `QueueConfirmKeyedForEffect`
 (the opening-hand offer, explore's graveyard question, The Creation of Avacyn's
 third chapter). A prompt whose words name a card in a hidden zone sets

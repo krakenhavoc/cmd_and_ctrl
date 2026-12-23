@@ -954,6 +954,12 @@ type PendingChoiceView struct {
 	// Library's "pay 4 life to keep it"). A hint: a bot prices the keep
 	// by the room left in its hand. The client may ignore it.
 	AcceptKeepsCard bool `json:"accept_keeps_card,omitempty"`
+	// AcceptShufflesOrderedTop marks a "confirm" whose accept shuffles a
+	// library whose top cards the chooser has just put in order (#7410,
+	// Ponder's "You may shuffle", Portent's "You may have that player
+	// shuffle"). A hint: a bot declines while the order it set beats a
+	// random top. The client may ignore it.
+	AcceptShufflesOrderedTop bool `json:"accept_shuffles_ordered_top,omitempty"`
 	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
 	// "you may draw" confirm or trigger_prompt (#6920: Rhystic Study's
 	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
@@ -12744,6 +12750,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// #7175: a "you may mill" says how many it mills.
 		if c.Kind == game.PendingChoiceConfirm {
 			v.AcceptMills = c.AcceptMills
+			// #7410: a "may shuffle" says it undoes the order just set.
+			v.AcceptShufflesOrderedTop = c.AcceptShufflesOrderedTop
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

@@ -4739,6 +4739,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-opptopflat`.
 	OpponentTopWorst bool
+	// KeepOrderedTop answers a "may shuffle" that follows an order the bot
+	// has just set on a library's top (Portent, Ponder) by the card it left
+	// there: kept when that beats a random card of the library, shuffled
+	// away when it is worse (ordered_top_shuffle.go, #7410). Off, the offer
+	// is always taken and the order is lost. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-ordershuffled`.
+	KeepOrderedTop bool
 	// CounterPickReadsSummary reads #7098's undeclared +1/+1 counter pick
 	// from a trigger summary that names the counter without "put"
 	// (Heliod, Sun-Crowned's "— a +1/+1 counter on target creature or
@@ -6175,6 +6182,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
 		OpponentTopWorst: true,
+		// #7410: a good order is not shuffled away.
+		KeepOrderedTop: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
 		CastSeesOpponentCards: true,
 		// #3615 judged31: a counter pick named by its trigger summary.
@@ -6943,6 +6952,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
+	c.KeepOrderedTop = false
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
@@ -7032,6 +7042,9 @@ type Policy struct {
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
 	loopPicksThisTurn *turnPickCounts
+	// orderedTop is the card the policy last left on top of a library it
+	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
+	orderedTop *orderedTopMemo
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -7080,6 +7093,7 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.loopPicksThisTurn = nil
+	p.orderedTop = nil
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
@@ -7501,6 +7515,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
+		p.noteOrderedTop(st, in.Moves, d)
 		return d, nil, nil
 	}
 

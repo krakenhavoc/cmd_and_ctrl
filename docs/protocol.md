@@ -577,6 +577,14 @@ that the decline puts elsewhere: Sylvan Library's "pay 4 life to keep it". A
 bot prices the keep by the room left in its hand. The field is omitted when
 false.
 
+**Ordered-top hint (#7410):** a `confirm` pending choice may carry
+`accept_shuffles_ordered_top: true` when its accept shuffles a library whose
+top cards the chooser has just put in order: "You may shuffle" on Ponder, Omen
+and Pondering Mage, "You may have that player shuffle" on Portent and Natural
+Selection. A bot declines while the order it set beats a random top. A look
+with no reordering (Visions) and a mandatory shuffle don't carry it. The field
+is omitted when false.
+
 **Draw hint (#6920):** a `confirm` or `trigger_prompt` pending choice may carry
 `accept_draws: N` when its "yes" draws N cards for the chooser: Rhystic
 Study's "draw a card?", Solemn Simulacrum's death trigger, Moon-Circuit

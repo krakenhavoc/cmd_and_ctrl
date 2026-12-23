@@ -1267,6 +1267,13 @@ type PendingChoice struct {
 	// hand, since a card kept past the hand size is discarded at cleanup.
 	AcceptKeepsCard bool
 
+	// AcceptShufflesOrderedTop marks a confirm whose ACCEPT shuffles a
+	// library whose top cards its chooser has just put in order (#7410):
+	// "You may shuffle" after Ponder's look, "You may have that player
+	// shuffle" after Portent's. A hint on the wire, like AcceptKeepsCard: a
+	// policy declines while the order it set beats a random top.
+	AcceptShufflesOrderedTop bool
+
 	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
 	// "you may draw" confirm (MayChoice.Draws: Rhystic Study's offer) or
 	// an optional trigger whose row declares its yes a draw

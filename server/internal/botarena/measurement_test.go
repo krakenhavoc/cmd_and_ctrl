@@ -495,6 +495,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-lowlifepickblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantLowLifePickBlind},
 		"heuristic-overkilluncapped":        {Tier: tiers.Heuristic, Variant: botarena.VariantOverkillUncapped},
 		"heuristic-opptopflat":              {Tier: tiers.Heuristic, Variant: botarena.VariantOppTopFlat},
+		"heuristic-ordershuffled":           {Tier: tiers.Heuristic, Variant: botarena.VariantOrderShuffled},
 		"heuristic-countersummaryblind":     {Tier: tiers.Heuristic, Variant: botarena.VariantCounterSummaryBlind},
 		"heuristic-countereachblind":        {Tier: tiers.Heuristic, Variant: botarena.VariantCounterEachBlind},
 		"heuristic-becomecopyflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantBecomeCopyFlat},

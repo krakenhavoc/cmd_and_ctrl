@@ -5486,9 +5486,21 @@ together.
   library over a Mountain. Now the card an answer leaves on top of an
   opponent's library is charged a tenth of its `cardValue` to that
   player, a land read against that player's own lands (worth a draw
-  below `LandsWanted`, little after). Portent's "have that player
-  shuffle?" that follows declares nothing and is still taken.
+  below `LandsWanted`, little after). The "have that player
+  shuffle?" that follows is `KeepOrderedTop`'s, next.
   `heuristic-opptopflat`.
+- **The shuffle after an order** (`KeepOrderedTop`,
+  `ordered_top_shuffle.go`, #7410). "You may shuffle" after Ponder,
+  Omen or Pondering Mage, and "you may have that player shuffle" after
+  Portent or Natural Selection, was taken like any other offer, so the
+  order just set was lost. The prompt now carries
+  `accept_shuffles_ordered_top`, and the bot compares the card it left on
+  top (remembered from the order prompt, where it was shown it) with a
+  random card of that library: the mean of the cards already seen out of
+  it, shrunk toward `ScryKeep` (`libraryMean`, `Policy.drawValue`'s
+  estimate for any seat). Its own top is kept when it is worth at least
+  that, an opponent's when it is worth no more than that to them. No
+  library card is read. `heuristic-ordershuffled`.
 - **Untap picks** (`PriceUntapPicks`, `untap_pick.go`). "Untap up to
   five lands" (Peregrine Drake, Frantic Search, Time Spiral, Finale of
   Revelation, Teferi, Hero of Dominaria) is a choose_cards prompt over

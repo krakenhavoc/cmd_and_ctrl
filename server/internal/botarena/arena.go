@@ -3158,6 +3158,14 @@ const VariantOppTopFlat = "opptopflat"
 // OppTopFlatContestant is an arena name only.
 const OppTopFlatContestant = string(tiers.Heuristic) + "-" + VariantOppTopFlat
 
+// VariantOrderShuffled takes every "may shuffle" that follows an order the
+// bot set on a library's top (Portent, Ponder), as before #7410's
+// Config.KeepOrderedTop, seated as `heuristic-ordershuffled`.
+const VariantOrderShuffled = "ordershuffled"
+
+// OrderShuffledContestant is an arena name only.
+const OrderShuffledContestant = string(tiers.Heuristic) + "-" + VariantOrderShuffled
+
 // VariantCounterSummaryBlind reads an undeclared +1/+1 counter pick from
 // its "put" wording only, as before Config.CounterPickReadsSummary (#3615
 // judged31: Heliod, Sun-Crowned's counter on itself while it is not a
@@ -5453,6 +5461,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOppTopFlat}, nil
+	case OrderShuffledContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOrderShuffled}, nil
 	case CounterSummaryBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterSummaryBlind}, nil
 	case CounterEachBlindContestant:
@@ -6505,6 +6515,8 @@ func knownVariant(v string) bool {
 	case VariantLowLifePickBlind:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
+		return true
+	case VariantOrderShuffled:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
@@ -9057,6 +9069,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantOppTopFlat:
 		h := heuristic.DefaultConfig()
 		h.OpponentTopWorst = false
+		opt.Heuristic = &h
+	case VariantOrderShuffled:
+		h := heuristic.DefaultConfig()
+		h.KeepOrderedTop = false
 		opt.Heuristic = &h
 	case VariantCounterSummaryBlind:
 		h := heuristic.DefaultConfig()
