@@ -4856,6 +4856,14 @@ type Config struct {
 	// flat own-permanent price and the other pick is priced as removed,
 	// whatever the powers.
 	PriceFightBullets bool
+	// PriceSparedPicks prices the bot's own "choose up to one creature;
+	// destroy the rest" pick (Duneblast, spared_pick.go, #7485): its own
+	// creature at what losing it costs (sacrificeLoss), an opponent's
+	// below nothing, an indestructible one at nothing, "choose nothing"
+	// at 0. Off (the baseline and the arena's `heuristic-sparenothing`)
+	// every answer is unrecognised and "choose nothing" wins, so the
+	// caster destroys its whole board.
+	PriceSparedPicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6076,6 +6084,8 @@ func DefaultConfig() Config {
 		IdleUntapPayments: true,
 		// #7456: a modal fight bullet is priced by who survives.
 		PriceFightBullets: true,
+		// #7485: Duneblast spares the bot's best creature.
+		PriceSparedPicks: true,
 	}
 }
 
@@ -6789,6 +6799,7 @@ func BaselineConfig() Config {
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
 	c.PriceFightBullets = false
+	c.PriceSparedPicks = false
 	return c
 }
 

@@ -5407,7 +5407,12 @@ together.
   reach `RampWantCap` and nothing it holds needs more mana, so Yuma trades
   an eighth basic for a card and keeps a land it needs. A land with an
   ability row (a Desert) or one making more than one mana keeps its full
-  price.
+  price. #7482 declares the same payoffs on seven more cards: Ruthless
+  Lawbringer's `destroys_nonland` (Skyfisher Spider's text), Heart-Piercer
+  Manticore's and Surtland Flinger's `damage_at_power` (the Flinger's
+  doubling for a Giant is not counted), and `draws: 1` on Benthic
+  Criminologists, Buzzard-Wasp Colony, Swarm Culler and Wilhelt, the
+  Rotcleaver.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents
@@ -5464,6 +5469,16 @@ together.
   that stay, what its landfall rows pay over the lands it expects, and its
   declared yield, so The Eldest Reborn takes the Thopter token over
   Stridehangar Automaton, which pumps it. `heuristic-sacengineflat`.
+- **Spared picks** (`PriceSparedPicks`, `spared_pick.go`, #7485).
+  Duneblast's "choose up to one creature; destroy the rest" asks its
+  caster an own_permanents pick of zero or one over every creature, which
+  no reader priced, so "choose nothing" won and the caster destroyed its
+  whole board (data51's seed 7540203 B, T14, twelve creatures). A question
+  ending in `SparedPickMarker` ("; destroy the rest") is now priced by what
+  each named creature saves: the bot's own at `sacrificeLoss`, an
+  opponent's below nothing, an indestructible one at nothing. Mount
+  Doom's "up to two" is a choose_cards prompt and is not read.
+  `heuristic-sparenothing`.
 - **Scry by sources** (`ScryBySources`, `scry_value.go`). `cardValue`
   discounts a card by the bot's untapped mana, and a scry mostly comes
   after the bot has tapped its lands, so it bottomed two-mana removal
