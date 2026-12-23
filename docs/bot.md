@@ -693,7 +693,9 @@ keyword, a shield) counts nothing when no creature gains it. Nothing is
 added when no permanent gains the abilities now or by the same effect, when
 the source has left, or when a card of that name already lends. The bot's
 best creature card is charged what a reanimation spell in its hand would
-return, so "up to one" is declined rather than spend that. The view shows a
+return. A pick that only hurts scores below no pick, but the enumerator
+offers no empty answer to a trigger's one-target "up to one" prompt, so
+today the bot then takes the pick that hurts least. The view shows a
 graveyard card's rows without their costs, so an ability the bot can't pay
 for is priced like one it can.
 

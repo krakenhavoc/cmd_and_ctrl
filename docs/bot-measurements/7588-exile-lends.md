@@ -28,8 +28,14 @@ games show no harm and cannot show a gain. Both sides read the new
 declaration, so they do not measure it either. How often a Brewmaster
 trigger came up was not counted.
 
-The strength suite passes 2,135 of 2,549 positions with no new miss. No count
-was taken before the change. The judged position itself is on no branch, so it is
-not in the suite; `heuristic/exile_lends_test.go` holds its board by hand and
-`aiseat/exile_lends_bot_test.go` plays it with the real cards. The frozen
-positions that show a Brewmaster were not refreshed with the declaration.
+Fifteen frozen positions show a Brewmaster with its ability rows. They now
+carry the declaration, as a live view sends it (additive, no other field
+touched). The strength suite passes 2,135 of 2,549 positions both before and
+after that refresh, with no new miss.
+
+The judged position is on judged50's branch and joins the suite with it. With
+its view refreshed the same way, the bot exiles the Ballista (1.90, against
+0.30 for each opposing instant and -0.30 for its own Kopala). It does so with
+the switch off too, on a tie at 0.30 that the first listed wins, so the
+position does not hold the switch; `heuristic/exile_lends_test.go` does, and
+`aiseat/exile_lends_bot_test.go` plays the window with the real cards.
