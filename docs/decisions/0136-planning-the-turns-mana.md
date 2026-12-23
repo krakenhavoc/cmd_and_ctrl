@@ -738,6 +738,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap19_dear_test.go`. Dropping the extra try fails `TestAutoTapPaysAnEnchantedLandsTwoBesideUntappedTreasures`; `TestAutoTapStillCracksTreasuresTheLandsCannotCover` ({5}{G}) is the guard.
 
+---
+
+### Amendment 2026-12-23: a frozen source the first plan taps is conceded in the costed retry ([#7423](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7423))
+
+**Why.** tapaudit18 (5,930 auto-tapped payments on snow decks) found Frost Raptor {2}{U} paid with Mana Vault and a Snow-Covered Island, floating a {C}, beside an untapped Arcum's Astrolabe (seed 103306 r3). The Vault's spare {C} funds the Astrolabe, and the two pay alone, so the Island and Highland Weald stay untapped. The lands alone can't pay, so the frozen Vault (#1242) is tapped either way. The ordinary plan overshoots, so `unstrandCostedLocked` runs. The costed planner books every plain source before a frozen one, so its plan taps both lands, and the one-out retries still tap one of them.
+
+**What changes.** When the first plan taps a frozen source, `unstrandCostedLocked` makes one more costed solve. That solve leaves out every plain entry of the costed plan except the frozen sources the first plan taps (`frozenTapped`). The result is weighed by `consider` like the one-out plans: no fewer held cards payable, no more utility sources, nothing dearer by `heldThrift`, and more mana left.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, a caller's locks and exclusions stay excluded, and a changed plan is carried out on a clone first (`planFundsLocked`). A frozen source the first plan leaves untapped is never conceded. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tapaudit18_test.go`. Dropping the solve fails `TestAutoTapFundsArcumsAstrolabeFromAFrozenManaVaultsSpare`. `TestAutoTapFundsArcumsAstrolabeFromAnUntappingRock` and `TestAutoTapLeavesAFrozenManaVaultWhenTheLandsPay` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
