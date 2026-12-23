@@ -37,6 +37,10 @@ var (
 	twoPickFight = regexp.MustCompile(`(?i)\btarget creature you control fights (?:another )?target creature\b`)
 	selfFight    = regexp.MustCompile(`(?i)\b(?:this creature|it) fights (?:another )?target creature\b`)
 	enrageRow    = regexp.MustCompile(`(?i)\b(?:is|are|was) dealt damage\b`)
+	// enrageKeyword is a row the view labels by its ability word alone
+	// ("Enrage: draw a card", Ripjaw Raptor; "Enrage — +X/+0 until end of
+	// turn"), not "Enraged …" (a card name).
+	enrageKeyword = regexp.MustCompile(`(?i)^\s*enrage\b`)
 )
 
 // ownFightRowValue prices an activation of the bot's fight row whose
@@ -70,26 +74,48 @@ func (p *Policy) ownFightRowValue(st *state, cp activateParams) (float64, string
 	if fighter == nil || victim == nil || !isCreature(fighter) || !isCreature(victim) {
 		return 0, "", false
 	}
-	if fighter.Controller != st.me || victim.Controller != st.me || st.ownDamagePayoff() {
+	if fighter.Controller != st.me || victim.Controller != st.me {
+		return 0, "", false
+	}
+	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	if payoff && !p.cfg.FightRowsReadEnrage {
 		return 0, "", false
 	}
 	v, ok := p.fightValue(st, fighter, []targetRef{{Kind: "card", ID: victim.InstanceID}})
 	if !ok {
 		return 0, "", false
 	}
+	if payoff {
+		// #3615 data41: the damage pays (Ripjaw Raptor draws, twice
+		// under Wayta), so a fight that kills none of the bot's own
+		// creatures keeps the row's price, and one that kills a creature
+		// is charged it: Wayta fights Ripjaw rather than Pantlaza.
+		if v >= 0 {
+			return 0, "", false
+		}
+		return p.cfg.ActivateBase + v, "fight between its own creatures for the enrage payoff, less the creature it kills", true
+	}
 	return idleEquipMove + min(v, 0), "fight between its own creatures, with no payoff for the damage", true
 }
 
 // ownDamagePayoff reports whether a permanent of the bot's has a
 // triggered row that fires when a creature is dealt damage (enrage).
-func (st *state) ownDamagePayoff() bool {
+// keyword also reads a row labelled by the ability word alone
+// (Config.FightRowsReadEnrage).
+func (st *state) ownDamagePayoff(keyword bool) bool {
 	for _, c := range st.bf {
 		if c.Controller != st.me {
 			continue
 		}
 		for i := range c.AbilityRows {
 			r := &c.AbilityRows[i]
-			if r.Kind == "triggered" && enrageRow.MatchString(r.Label) && !strings.Contains(strings.ToLower(r.Label), "combat damage to a player") {
+			if r.Kind != "triggered" {
+				continue
+			}
+			if enrageRow.MatchString(r.Label) && !strings.Contains(strings.ToLower(r.Label), "combat damage to a player") {
+				return true
+			}
+			if keyword && enrageKeyword.MatchString(r.Label) {
 				return true
 			}
 		}

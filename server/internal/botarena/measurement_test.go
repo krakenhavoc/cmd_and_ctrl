@@ -400,6 +400,7 @@ func TestParseContestant(t *testing.T) {
 		"heuristic-ownremovalflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantOwnRemovalFlat},
 		"heuristic-castignoresward":         {Tier: tiers.Heuristic, Variant: botarena.VariantCastIgnoresWard},
 		"heuristic-ownfightflat":            {Tier: tiers.Heuristic, Variant: botarena.VariantOwnFightFlat},
+		"heuristic-enrageunread":            {Tier: tiers.Heuristic, Variant: botarena.VariantEnrageUnread},
 		"heuristic-ownflickerflat":          {Tier: tiers.Heuristic, Variant: botarena.VariantOwnFlickerFlat},
 		"heuristic-idlekeywordgrant":        {Tier: tiers.Heuristic, Variant: botarena.VariantIdleKeywordGrant},
 		"heuristic-sparerockdearest":        {Tier: tiers.Heuristic, Variant: botarena.VariantSpareRockDearest},

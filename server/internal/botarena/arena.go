@@ -799,6 +799,15 @@ const VariantOwnFightFlat = "ownfightflat"
 // OwnFightFlatContestant is an arena name only.
 const OwnFightFlatContestant = string(tiers.Heuristic) + "-" + VariantOwnFightFlat
 
+// VariantEnrageUnread reads only an "is dealt damage" row as a fight's
+// payoff and keeps the flat price for every fight under one, as before
+// #3615 data41's Config.FightRowsReadEnrage, seated as
+// `heuristic-enrageunread`.
+const VariantEnrageUnread = "enrageunread"
+
+// EnrageUnreadContestant is an arena name only.
+const EnrageUnreadContestant = string(tiers.Heuristic) + "-" + VariantEnrageUnread
+
 // VariantOwnFlickerFlat prices a flicker of the bot's own permanent at the flat own-permanent price, as before #7274's Config.OwnFlickersPriced, seated as
 // `heuristic-ownflickerflat`.
 const VariantOwnFlickerFlat = "ownflickerflat"
@@ -4585,6 +4594,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastIgnoresWard}, nil
 	case OwnFightFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnFightFlat}, nil
+	case EnrageUnreadContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantEnrageUnread}, nil
 	case OwnFlickerFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOwnFlickerFlat}, nil
 	case IdleKeywordGrantContestant:
@@ -5617,7 +5628,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantPinned:
 		return true
-	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
+	case VariantNoFreeFaceUp, VariantFlatRedirects, VariantNoPlayFree, VariantHideawaySearch, VariantExilePutFlat, VariantFreeFights, VariantIdleFreeValue, VariantCopyPickFlat, VariantWalkerKillNet, VariantSwitchPickFlat, VariantImpulsePickRaw, VariantOwnRemovalFlat, VariantCastIgnoresWard, VariantSpareRockDearest, VariantOwnFightFlat, VariantEnrageUnread, VariantOwnFlickerFlat, VariantIdleKeywordGrant, VariantDestroyAnotherFlat, VariantSacPickFlat, VariantSacEngineFlat, VariantLeftoverTreasures, VariantTargetLoops, VariantTreasureKeptFromRamp, VariantPaysFromTarget, VariantSpareRockCapped, VariantReserveByAttackers, VariantActivateNow, VariantTapKeepsAttacker, VariantModeBulletsBlind, VariantCopyZeroBody, VariantReStackGrants:
 		return true
 	case VariantNoExileIndestructible, VariantNoBounceIndestructible, VariantNoBounceModes:
 		return true
@@ -8197,6 +8208,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantOwnFightFlat:
 		h := heuristic.DefaultConfig()
 		h.FightRowsHarmOwn = false
+		opt.Heuristic = &h
+	case VariantEnrageUnread:
+		h := heuristic.DefaultConfig()
+		h.FightRowsReadEnrage = false
 		opt.Heuristic = &h
 	case VariantOwnFlickerFlat:
 		h := heuristic.DefaultConfig()

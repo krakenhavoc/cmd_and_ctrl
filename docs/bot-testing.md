@@ -15073,3 +15073,21 @@ same loop. On the pin table, 1042215 B now ends on turn 16. The games
 cannot tell the switch apart, because the window is rare. It is kept
 because it removes a stall. `TestAVenserTokenStopsCopyingTheSameVenser`
 fails with the switch off.
+**`Config.FightRowsReadEnrage`** (`own_fight_row.go`, #7406;
+`heuristic-enrageunread` turns it off, on `feat/bot-r11-data41-1`).
+Found by data41 (#3615): #7274's `FightRowsHarmOwn` read no payoff in
+Ripjaw Raptor's "Enrage: draw a card", so Wayta, Trainer Prodigy passed
+every fight beside it (LCC 1041020 B, turn 4). Decks come from the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened.
+Lockstep, rotation, `BlockGrace` off, turn budget 60, measured on
+develop `e9c640130`.
+
+| measurement | seeds | games | result | deals won both seatings |
+|---|---|---:|---|---|
+| head to head against `heuristic-enrageunread`: the LCC precon table, and lcc-veloci-ramp-tor, m3c-graveyard-overdrive, mkc-blame-game, dsc-death-toll | 1042000–1042023 | 96 | 48 / 96, 50.0% (40.2–59.8), Elo +0 | 0 / 0, 48 split |
+| data41's LCC table against the pin, same deals | 1041000–1041031 | 64 | 33 / 64 with the change, 32 / 64 on develop; 63 games have the same winner, and 1041020 B moves to today's bot | |
+| `boteval strength --seeds 8` against the pin | 1000–1007 | 48 | 28 / 48, 58.3% (44.3–71.2), Elo +58, on develop and with the change, game for game | 7 / 3, 14 split |
+| strength suite | | | 1586 / 1846 on develop and with the change (pin 604); no new miss | |
+
+The window is rare; the switch is kept for the clearly wrong pass it
+removes. `TestWaytaFightsRipjawRaptorForItsEnrage` fails with it off.
