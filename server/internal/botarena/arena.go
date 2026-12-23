@@ -3041,6 +3041,15 @@ const VariantCounterSummaryBlind = "countersummaryblind"
 // CounterSummaryBlindContestant is an arena name only.
 const CounterSummaryBlindContestant = string(tiers.Heuristic) + "-" + VariantCounterSummaryBlind
 
+// VariantCounterEachBlind leaves an undeclared "+1/+1 counter on each of
+// up to two target creatures" pick unread, as before
+// Config.CounterPickReadsEachOf (#7431: Rishkar, Peema Renegade, Weftblade
+// Enhancer, Miles Morales), seated as `heuristic-countereachblind`.
+const VariantCounterEachBlind = "countereachblind"
+
+// CounterEachBlindContestant is an arena name only.
+const CounterEachBlindContestant = string(tiers.Heuristic) + "-" + VariantCounterEachBlind
+
 // VariantBecomeCopyFlat prices a "becomes a copy of" pick among the bot's
 // own permanents flat, as before #7315's Config.PriceBecomeCopyPicks
 // (Sunfrill Imitator copying the first Dinosaur offered), seated as
@@ -5201,6 +5210,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOppTopFlat}, nil
 	case CounterSummaryBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterSummaryBlind}, nil
+	case CounterEachBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCounterEachBlind}, nil
 	case BecomeCopyFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBecomeCopyFlat}, nil
 	case MVAnimateFlatContestant:
@@ -6207,7 +6218,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat:
 		return true
-	case VariantCounterSummaryBlind, VariantBecomeCopyFlat:
+	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
 		return true
@@ -8669,6 +8680,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantCounterSummaryBlind:
 		h := heuristic.DefaultConfig()
 		h.CounterPickReadsSummary = false
+		opt.Heuristic = &h
+	case VariantCounterEachBlind:
+		h := heuristic.DefaultConfig()
+		h.CounterPickReadsEachOf = false
 		opt.Heuristic = &h
 	case VariantBecomeCopyFlat:
 		h := heuristic.DefaultConfig()

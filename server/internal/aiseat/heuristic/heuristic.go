@@ -4633,6 +4633,14 @@ type Config struct {
 	// `heuristic-countersummaryblind`) only the "put" wording is read, and
 	// Heliod's counter went on Heliod while it was not a creature.
 	CounterPickReadsSummary bool
+	// CounterPickReadsEachOf reads #7098's undeclared +1/+1 counter pick
+	// in its "each of up to N" form too: Rishkar, Peema Renegade's,
+	// Weftblade Enhancer's and Miles Morales' "put a +1/+1 counter on
+	// each of up to two target creatures" (counter_picks.go, #7431). Off
+	// (the baseline and the arena's `heuristic-countereachblind`) that
+	// wording is not read, and the pick is priced as removal: a counter
+	// goes on an opponent's biggest creature.
+	CounterPickReadsEachOf bool
 	// PriceBecomeCopyPicks prices a pick among the bot's own permanents
 	// whose source becomes a copy of the pick (Sunfrill Imitator's "becomes
 	// a copy of another target Dinosaur you control") as
@@ -5933,6 +5941,8 @@ func DefaultConfig() Config {
 		CastSeesOpponentCards: true,
 		// #3615 judged31: a counter pick named by its trigger summary.
 		CounterPickReadsSummary: true,
+		// #7431: a counter pick on "each of up to two target creatures".
+		CounterPickReadsEachOf: true,
 		// #7315: a "becomes a copy of" pick by the body it copies.
 		PriceBecomeCopyPicks: true,
 		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
@@ -6653,6 +6663,7 @@ func BaselineConfig() Config {
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
 	c.CounterPickReadsSummary = false
+	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
 	c.PriceManaValueAnimate = false
 	c.PutSeesZeroBody = false
