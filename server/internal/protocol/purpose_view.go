@@ -410,7 +410,9 @@ type PurposeView struct {
 	// CastSpells' kind its controller casts), "you_draw" (#7080),
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
-	// +1/+1 counters put on its source), "opponent_upkeep" or
+	// +1/+1 counters put on its source), "your_nontoken_creature_dies"
+	// (#7952, a nontoken creature its controller controls),
+	// "opponent_upkeep" or
 	// "each_upkeep" (#7617), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
@@ -468,6 +470,10 @@ type PurposeView struct {
 	// controller controls no other permanent whose type line has all these
 	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
 	SacrificedWithout string `json:"sacrificed_without,omitempty"`
+	// OwnReturnDraws: one firing lets its controller return one nonland
+	// permanent they own to their hand, and they draw this many cards only
+	// if they do (#7952). Priced ignores it: named_option.go reads it.
+	OwnReturnDraws int `json:"own_return_draws,omitempty"`
 	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
 	// sacrificed this many poison counters (#7023).
 	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
@@ -817,6 +823,7 @@ func (p *PurposeView) Priced() bool {
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
 	// What only a Class level's price reads (#7080, class_level_board.go).
+	q.OwnReturnDraws = 0
 	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
@@ -1726,6 +1733,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PlayerSacrifices:            p.PlayerSacrifices,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
+		OwnReturnDraws:              p.OwnReturnDraws,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
 		DamageEachOpponentCastMV:    p.DamageEachOpponentCastMV,

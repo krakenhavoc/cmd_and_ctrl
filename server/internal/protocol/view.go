@@ -1443,6 +1443,14 @@ type PickOptionView struct {
 	// GrantsStays: the keyword stays rather than ending with the turn,
 	// a keyword counter (CR 122.1b, #7834).
 	GrantsStays bool `json:"grants_stays,omitempty"`
+	// AbilityRows is, on an "as this enters, choose A or B" prompt whose
+	// words gate the permanent's own abilities (the Sieges, #7952, ADR
+	// 0245), the abilities it will have with this word and does not have
+	// without it, as its own ability_rows would list them. Read off the
+	// gates, so a card declares nothing. Public: the permanent is face up
+	// on the battlefield and prints them. Absent on every other option,
+	// and on a word that only gates keywords or nothing.
+	AbilityRows []AbilityRowView `json:"ability_rows,omitempty"`
 }
 
 // LegalTargetsView is the wire shape of game.LegalTargets: player
@@ -13149,8 +13157,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryReadAhead || c.Kind == game.PendingChoiceEntryAttackTarget ||
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
-			for _, opt := range c.PickOptions {
+			gated := g.AsEntersOptionRows(c)
+			for i, opt := range c.PickOptions {
 				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room, Grants: opt.Grants, GrantsStays: opt.GrantsStays}
+				if i < len(gated) {
+					out.AbilityRows = viewOfAbilityRowList(gated[i])
+				}
 				if opt.GivesSourceTo != uuid.Nil {
 					out.GivesSourceTo = opt.GivesSourceTo.String()
 				}

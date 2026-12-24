@@ -3585,6 +3585,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   target" trigger declares `EntryPowerDamage` without `Fires`: Terror of the
   Peaks is `game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Others:
   true}}` ([#7381](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7381)).
+  A trigger on "whenever a nontoken creature you control dies" fires
+  `game.FiresYourNontokenCreatureDies`, never `DeathPayoff`, which a token's
+  death fires too. A line behind an anchor word (`WhenChosen`) declares its
+  purpose like any other trigger, and the "choose A or B" prompt then carries
+  it ([ADR 0245](decisions/0245-what-a-named-option-turns-on.md)); a bot
+  prices the word only when every line of both words declares one.
   A permanent whose static abilities pump its controller's team with no
   condition declares `StandingGrant` on the card: Echoing Assault is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:

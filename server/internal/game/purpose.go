@@ -860,6 +860,13 @@ type Purpose struct {
 	// "island" (Dandân), "snow land" (Ronom Serpent). It is no frequency
 	// and needs no Fires. Refused off a triggered row.
 	SacrificedWithout string
+	// OwnReturnDraws is what an optional return of its controller's own
+	// pays (#7952): one firing lets its controller return one nonland
+	// permanent they own to their hand, and they draw this many cards only
+	// if they do. Phenomenon Investigators' Doubt 1. Never in Draws, which
+	// a reader counts as drawn for nothing. Refused off a triggered row and
+	// without Fires.
+	OwnReturnDraws int
 	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
 	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
 	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
@@ -1677,12 +1684,18 @@ const (
 	// counters are put on this creature"). The row's amounts are what one
 	// firing does; the bot adds them to a counter it places there.
 	FiresCountersOnSelf TriggerFrequency = "counters_on_self"
+	// FiresYourNontokenCreatureDies: once for each nontoken creature its
+	// controller controls that dies, its source included (#7952; Phenomenon
+	// Investigators' Believe). Not a DeathPayoff, which a token's death
+	// fires too: every reader of one would count the tokens. The row's
+	// amounts are what one firing does.
+	FiresYourNontokenCreatureDies TriggerFrequency = "your_nontoken_creature_dies"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -3156,6 +3169,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
 	out.TargetCounters = p.TargetCounters + o.TargetCounters
+	out.OwnReturnDraws = p.OwnReturnDraws + o.OwnReturnDraws
 	out.CopiesToken = p.CopiesToken || o.CopiesToken
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)

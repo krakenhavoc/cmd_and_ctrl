@@ -790,6 +790,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
 		}
+		if p.OwnReturnDraws != 0 {
+			fail("sets OwnReturnDraws without Fires — it is what one firing's optional return pays (#7952)")
+		}
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
@@ -855,7 +858,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
 	}
-	if p.TargetCounters < 0 {
+	if p.TargetCounters < 0 || p.OwnReturnDraws < 0 {
 		fail("has a negative amount")
 	}
 	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {

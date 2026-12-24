@@ -2886,6 +2886,12 @@ export interface PickOptionView {
   grants_to?: string[];
   /** The keyword stays rather than ending with the turn: a keyword counter (#7834). */
   grants_stays?: boolean;
+  /**
+   * ADR 0245 (#7952): on "as this enters, choose A or B", the abilities the
+   * permanent has with this word and not without it. For a bot's pricing;
+   * the client shows the label.
+   */
+  ability_rows?: AbilityRowView[];
 }
 
 export interface ReplacementOptionView {
@@ -5372,6 +5378,11 @@ export interface GraveyardLeavePayoffView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
+  /**
+   * #7952: one firing lets its controller return one nonland permanent they
+   * own to their hand, and they draw this many cards only if they do.
+   */
+  own_return_draws?: number;
   /** #7764: each player draws this many cards, a printed number. */
   each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
