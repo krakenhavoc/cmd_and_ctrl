@@ -1346,6 +1346,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if !targetsPriced && len(targets) == 0 && p.declaresCantBlock(castEntryFor(card, cp, targetRef{})) {
 		targetsPriced = true
 	}
+	// judged52: a pump or a shield at another player's creature is a
+	// gift, not removal (helpful_cast_pick.go).
+	helpfulDelta, giftOnly := p.helpfulCastDelta(st, card, cp, targets, castEntry)
+	targetV += helpfulDelta
 	// ADR 0141: a bestowed cast's target is the creature it pumps, not
 	// a creature it removes (bestow.go).
 	if p.isBestowCast(cp) {
@@ -1403,7 +1407,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if mv, ok := p.modeTeamPumpCastValue(st, card, cp); ok {
 			v += mv
 			reason = "cast team pump"
-		} else {
+		} else if !giftOnly {
+			// judged52: a spell that only helps another player's
+			// permanents keeps none of its own value (helpful_cast_pick.go).
 			v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
 		}
 		// #6594: a team pump on the card is worth the attack it makes

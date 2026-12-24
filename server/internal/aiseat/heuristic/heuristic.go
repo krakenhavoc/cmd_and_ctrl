@@ -5406,6 +5406,17 @@ type Config struct {
 	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
 	// first creature listed is named.
 	PriceCopyPicks bool
+	// HelpfulCastSparesOpponents prices a spell's pick of another
+	// player's creature through a statement that only helps it (a pump
+	// or a survive shield, no remove) as a gift rather than removal, and
+	// credits a cast whose every pick is another player's permanent,
+	// that way or through a buff Aura, none of the card's own value
+	// (helpful_cast_pick.go, #7713, judged52: Presumed Dead at an
+	// opponent's creature in 24 of 24 casts, Gigantiform on an
+	// opponent's Delighted Halfling). Off (the baseline and the arena's
+	// `heuristic-without:HelpfulCastSparesOpponents`) Presumed Dead is
+	// priced as removal at its pick.
+	HelpfulCastSparesOpponents bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6770,6 +6781,9 @@ func DefaultConfig() Config {
 		CastPickCountsLandDrop: true,
 		// #6764: each player's leg of a copy pick names its best.
 		PriceCopyPicks: true,
+		// judged52: a pump or a buff Aura is not cast at an opponent's
+		// creature.
+		HelpfulCastSparesOpponents: true,
 	}
 }
 
@@ -7561,6 +7575,7 @@ func BaselineConfig() Config {
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
+	c.HelpfulCastSparesOpponents = false
 	return c
 }
 
