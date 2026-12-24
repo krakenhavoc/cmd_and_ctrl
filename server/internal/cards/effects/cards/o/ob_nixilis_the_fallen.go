@@ -35,7 +35,6 @@ func init() {
 			},
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Ob Nixilis, the Fallen — have target player lose 3 life? (He gets three +1/+1 counters.)"},
 			Targets:        effects.TargetPlayer("target player"),
-			Purpose:        game.Purpose{LandfallPayoff: &game.LandfallPayoff{Counters: 3}},
 			Key:            "Ob Nixilis, the Fallen — target player loses 3 life, three +1/+1 counters",
 			// One player's life loss has no field, so only the counters are
 			// declared (#7632).
