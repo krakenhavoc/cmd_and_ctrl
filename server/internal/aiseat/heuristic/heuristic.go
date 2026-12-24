@@ -6983,6 +6983,14 @@ type Config struct {
 	// stays, and Malcolm (2/2) is cast into the bot's own Raptor over a
 	// Pitiless Plunderer (1/4).
 	DoomedCastBodies bool
+	// DuplicateLegendCasts prices a legendary permanent spell whose name
+	// a legendary permanent the bot controls already has without a
+	// lasting body, as DoomedCastBodies does, since the legend rule takes
+	// one of the two (legend_duplicate_cast.go, #7936): a second Krenko,
+	// Mob Boss cast beside an untapped one for 4 mana. Off (BaselineConfig
+	// and the arena's `heuristic-without:DuplicateLegendCasts`) it is
+	// priced as the only one.
+	DuplicateLegendCasts bool
 	// PriceEntryAttacks prices "what does it attack?" for a creature put
 	// onto the battlefield attacking as the attack it is, blockers, kills
 	// and planeswalkers included (entry_attack.go, #7552: Arthur,
@@ -8993,6 +9001,8 @@ func DefaultConfig() Config {
 		CombatReadsPrevention: true,
 		// judged44: a creature its own Raptor kills as it enters keeps no body.
 		DoomedCastBodies: true,
+		// #7936: a second copy of a legend it controls keeps no body.
+		DuplicateLegendCasts: true,
 		// #7552: a creature put in attacking goes where its attack is
 		// worth the most.
 		PriceEntryAttacks: true,
@@ -10098,6 +10108,7 @@ func BaselineConfig() Config {
 	c.ReadBlockerBars = false
 	c.CombatReadsPrevention = false
 	c.DoomedCastBodies = false
+	c.DuplicateLegendCasts = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
 	c.CreditLandLoot = false

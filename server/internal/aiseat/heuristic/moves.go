@@ -1552,6 +1552,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// lands (doomed_creatures.go).
 		unsupported := p.unsupportedCast(st, card)
 		ps.doomedBody = unsupported || p.doomedCastBody(st, card, cp)
+		// #7936: the legend rule takes one of two legends of a name
+		// (legend_duplicate_cast.go).
+		dupLegend := p.duplicateLegendCast(st, card)
+		ps.doomedBody = ps.doomedBody || dupLegend
 		for _, t := range targets {
 			// #7575: a token the card declares (Echo Storm) is the copy
 			// the pick priced.
@@ -1727,6 +1731,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		if unsupported {
 			reason += " (sacrificed as it lands: nothing it needs to stay)"
+		} else if dupLegend {
+			reason += " (a second copy of a legend it controls)"
 		} else if ps.doomedBody {
 			reason += " (dies to its own entering damage)"
 		}
