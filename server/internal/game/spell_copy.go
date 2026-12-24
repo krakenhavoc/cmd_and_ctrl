@@ -962,6 +962,15 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// is a restore point whether or not the control changed.
 	controlRecords := g.spellControlRecordsLocked(top.InstanceID, top.ObjectEpoch)
 	controlBase := item.BaseController
+	// #7650, CR 614.12: a token that would have no abilities has no
+	// "enters with X counters" of its own. Asked while the copy is still
+	// on the stack for the look-ahead to find.
+	castCounters := spellCopyCastEntryCounters(top, item)
+	if len(castCounters) > 0 && g.entryLookAheadLocked(&ReplacementEvent{
+		Kind: RepEventMove, CardID: top.InstanceID, NewZone: ZoneBattlefield, Actor: item.Controller,
+	}).ownRemoved {
+		castCounters = nil
+	}
 	g.ceaseToExistLocked(top.InstanceID)
 	tmpl := tokenCopyOfSpell(top)
 	// CR 707.10b / CR 400.7d: the optional additional costs the copy
@@ -1015,7 +1024,7 @@ func (g *Game) resolvePermanentSpellCopyLocked(top Card, item *StackItem) error 
 	// branch counts them (applyCastEntryCountersLocked). A token's entry
 	// has no stack item to read, so the counters ride the group as data
 	// and go through the same CR 614 counter window (Doubling Season).
-	entry.Counters = spellCopyCastEntryCounters(top, item)
+	entry.Counters = castCounters
 	// CR 707.10, CR 702.190b: a copy of a sneaked permanent spell copied
 	// the sneak cost, so its token enters tapped and attacking the
 	// original's defender (sneak.go). Data on the group, so a creation
@@ -1264,6 +1273,8 @@ func (g *Game) ceaseToExistLocked(cardID uuid.UUID) {
 	if g.Stack == nil {
 		return
 	}
+	// #7596: read before the copy goes, as a token's is.
+	names := g.spellCopyNamesLocked(cardID)
 	if _, err := g.Stack.Remove(cardID); err != nil {
 		// Already gone — a copy that was countered and cleaned up by
 		// some other path. Nothing to do, and not an error: "it no
@@ -1271,9 +1282,10 @@ func (g *Game) ceaseToExistLocked(cardID uuid.UUID) {
 		return
 	}
 	g.EmitEvent(Event{
-		Kind:    EventZoneMove,
-		CardID:  cardID,
-		OldZone: ZoneStack,
+		Kind:        EventZoneMove,
+		CardID:      cardID,
+		OldZone:     ZoneStack,
+		PublicNames: names,
 	})
 }
 
@@ -1328,6 +1340,7 @@ func (g *Game) spellCopyLeavesStackLocked(cardID uuid.UUID, r zoneRoute) {
 	if g.Stack == nil {
 		return
 	}
+	names := g.spellCopyNamesLocked(cardID)
 	if _, err := g.Stack.Remove(cardID); err != nil {
 		return
 	}
@@ -1347,7 +1360,11 @@ func (g *Game) spellCopyLeavesStackLocked(cardID uuid.UUID, r zoneRoute) {
 			OldZone: ZoneStack,
 		}
 	}
+	out.PublicNames = names
 	r.Cause.stampCause(&out)
+	if r.Countered {
+		g.stampCounterSourceLocked(&out, r.Cause.Item)
+	}
 	g.EmitEvent(out)
 	// The two prunes every landed exit runs: a prompt that still offers
 	// the copy as a candidate, or asks about another move of it, is

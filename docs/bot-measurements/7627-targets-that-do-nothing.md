@@ -1,12 +1,11 @@
 # #7627: targets that do little or nothing
 
-**What changed.** The bot charges a target for ward paid in life, a card or a
-creature; prices a modal trigger's stun as a stun; skips a target whose owner is
-dying in this combat; takes the hexproof Equipment off an attacker it can then
+**What changed.** The bot prices a modal trigger's stun as a stun; skips a target
+whose owner is dying in this combat; takes the hexproof Equipment off an attacker it can then
 answer; prices a goad by the attack and block it stops, not as removal; and casts
 removal while its attacking target makes it cheaper.
 
-**Switches.** `ChargeWardCost`, `StunReadsModeBullet`, `PickSkipsLeavingOwner`,
+**Switches.** `StunReadsModeBullet`, `PickSkipsLeavingOwner`,
 `StripAttackerShield`, `PriceGoadRows`, `DiscountReleasesRemoval`; off with
 `heuristic-without:<Switch>`, joined by `+`.
 
@@ -18,7 +17,7 @@ otc-most-wanted, mkc-deadly-disguise.
 | current side | against | games | wins | share (95% Wilson) |
 |---|---|---:|---:|---|
 | with the change | `PriceGoadRows` off | 48 | 26 | 54.2% (40.3% to 67.4%) |
-| with the change | the other five off | 48 | 24 | 50.0% (36.4% to 63.6%) |
+| with the change | the other four and `ChargeWardCost` off | 48 | 24 | 50.0% (36.4% to 63.6%) |
 
 The whole batch against `heuristic-pinned`, `boteval strength --seeds 8` (curated, seeds 1000 to 1007): 32 of 48, 66.7% (52.5% to 78.3%). That is all of develop's lead over the pin, not the gain of this change.
 
@@ -29,6 +28,12 @@ judged-ce272312-546-s3, judged-7bd6bdf4-748-s0 and judged-e2e0dba4-706-s3.
 **Why it is kept.** Five judged positions, and nothing measured got worse. Goad was
 measured alone because it changes the most play.
 
+**Dropped: `ChargeWardCost`.** It charged a target for a ward paid in life, a card
+or a creature, and was on in every game above. It fixed no judged position, and on
+develop `49d9f4dbb0` it cost one: judged-727d890c-1866-s1, where 2 life at 30 life
+moved the removal from Valgavoth (6.23) to Yawgmoth (6.24). The games were not
+replayed without it.
+
 **What the games cannot show.** A gain. With goad, one side won both seatings of 2
-deals, both times the changed side; without it none did. `PickSkipsLeavingOwner` and
-`ChargeWardCost` fix no listed position alone.
+deals, both times the changed side; without it none did. `PickSkipsLeavingOwner`
+fixes no listed position alone.

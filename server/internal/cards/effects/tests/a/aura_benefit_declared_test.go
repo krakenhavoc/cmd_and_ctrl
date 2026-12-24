@@ -53,7 +53,8 @@ func staticHelpsHost(label string) bool {
 func TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit(t *testing.T) {
 	var missing []string
 	scoped := 0
-	for id, spec := range effects.Registry {
+	for id, packed := range effects.Registry {
+		spec := packed.Spec()
 		// A declared harm is a reading of the card (Errantry's "can only
 		// attack alone"), not an omission.
 		if spec.Targets == nil || !strings.EqualFold(spec.Targets.Label, "enchant creature") || len(spec.Static) == 0 || spec.Purpose.Aura == game.AuraHarm {
@@ -99,7 +100,8 @@ func TestAurasThatOnlyHelpTheirHostDeclareAuraBenefit(t *testing.T) {
 func TestLandAurasThatAddManaDeclareAuraBenefit(t *testing.T) {
 	var missing []string
 	scoped := 0
-	for id, spec := range effects.Registry {
+	for id, packed := range effects.Registry {
+		spec := packed.Spec()
 		if spec.Targets == nil || !strings.HasPrefix(strings.ToLower(spec.Targets.Label), "enchant ") || len(spec.ManaTriggers) == 0 || spec.Purpose.Aura == game.AuraHarm {
 			continue
 		}
@@ -136,7 +138,8 @@ var landAuraGrantsNotABenefit = map[string]bool{
 func TestLandAurasThatGrantAnAbilityDeclareAuraBenefit(t *testing.T) {
 	var missing []string
 	scoped := 0
-	for id, spec := range effects.Registry {
+	for id, packed := range effects.Registry {
+		spec := packed.Spec()
 		if spec.Targets == nil || !strings.EqualFold(spec.Targets.Label, "enchant land") || len(spec.Grants) == 0 || spec.Purpose.Aura == game.AuraHarm || landAuraGrantsNotABenefit[spec.Name] {
 			continue
 		}

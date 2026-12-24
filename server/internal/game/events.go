@@ -2345,6 +2345,10 @@ type Event struct {
 	// and CauseAbility is nil (#4427): equal to CardID when a permanent
 	// was sacrificed for its own ability (a fetch land, a Treasure).
 	// NotPutByThisAbility reads EventETB alone, so it never sees one.
+	//
+	// On an EventCounterSpell, CauseSource is the card that countered
+	// (#7596): the countering spell, or the source of the countering
+	// ability. The log names it. Nil for a sandbox counter.
 	CauseSource  *ObjectRef  `json:"cause_source,omitempty"`
 	CauseAbility *AbilityRef `json:"cause_ability,omitempty"`
 
@@ -2372,9 +2376,16 @@ type Event struct {
 
 	// PublicNames maps a referenced token's ID to its name, captured
 	// when the event was emitted so the log can still name a token that
-	// has since ceased to exist (#3609, public_names.go). Only tokens
-	// every seat could see; never a hidden or face-down card.
+	// has since ceased to exist (#3609, public_names.go), and likewise a
+	// copy of a spell (#7596). Only ones every seat could see; never a
+	// hidden or face-down card.
 	PublicNames map[uuid.UUID]string `json:"public_names,omitempty"`
+
+	// NamesThen maps a referenced card's ID to the name it had when the
+	// event was emitted, for a card whose name can change afterwards
+	// (#7646, public_names.go), so its log lines keep it. Never a hidden
+	// or face-down card. Additive within the snapshot version.
+	NamesThen map[uuid.UUID]string `json:"names_then,omitempty"`
 
 	// ErrorMsg carries the failure reason on EventEffectError.
 	ErrorMsg string `json:"error_msg,omitempty"`
@@ -2502,7 +2513,8 @@ type Event struct {
 	// the ability's cost is plainly knowable. Additive within schema v9.
 	TapCost bool `json:"tap_cost,omitempty"`
 
-	// ActivatedFrom is, on an EventActivateAbility, the zone the ability's
+	// ActivatedFrom is, on an EventActivateAbility and an
+	// EventManaAbilityActivated (#7665), the zone the ability's
 	// source was in as it was activated (CR 602.2): the graveyard for an
 	// unearth or a graveyard ability, the hand for cycling, the battlefield
 	// for nearly every other. "Whenever you ... activate an ability of a

@@ -170,11 +170,11 @@ func (p PunisherRepeat) options(ctx *Context, victim uuid.UUID) []game.ChoiceOpt
 		Label:    "Lose " + strconv.Itoa(p.Life) + " life",
 		LifeCost: p.Life,
 	}}
-	if len(p.sacrificeCandidates(ctx.Game, victim)) > 0 {
-		options = append(options, game.ChoiceOption{Label: p.sacrificeLabel()})
+	if candidates := p.sacrificeCandidates(ctx.Game, victim); len(candidates) > 0 {
+		options = append(options, game.ChoiceOption{Label: p.sacrificeLabel(), Harm: SacrificeHarm(ctx.Game, candidates, 1)})
 	}
 	if pl := ctx.Game.PlayerByIDForEffect(victim); pl != nil && pl.Hand != nil && pl.Hand.Size() > 0 {
-		options = append(options, game.ChoiceOption{Label: punisherDiscardLabel})
+		options = append(options, game.ChoiceOption{Label: punisherDiscardLabel, Harm: HarmCard})
 	}
 	return options
 }

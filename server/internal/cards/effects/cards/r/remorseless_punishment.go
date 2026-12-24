@@ -99,11 +99,11 @@ func remorselessPunishmentStep(ctx *effects.Context, remaining []uuid.UUID) erro
 			continue
 		}
 		options := []game.ChoiceOption{{Label: "Lose 5 life", LifeCost: remorselessPunishmentLife}}
-		if len(remorselessPunishmentCandidates(ctx.Game, victim)) > 0 {
-			options = append(options, game.ChoiceOption{Label: remorselessPunishmentSacLabel})
+		if candidates := remorselessPunishmentCandidates(ctx.Game, victim); len(candidates) > 0 {
+			options = append(options, game.ChoiceOption{Label: remorselessPunishmentSacLabel, Harm: effects.SacrificeHarm(ctx.Game, candidates, 1)})
 		}
 		if pl.Hand != nil && pl.Hand.Size() >= 2 {
-			options = append(options, game.ChoiceOption{Label: remorselessPunishmentDiscardLabel})
+			options = append(options, game.ChoiceOption{Label: remorselessPunishmentDiscardLabel, Harm: 2 * effects.HarmCard})
 		}
 		return effects.PickOption{
 			Player:   victim,

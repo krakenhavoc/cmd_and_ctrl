@@ -34,9 +34,11 @@ func init() {
 	enters.Targets = effects.TargetCardInGraveyard("target artifact or creature card in your graveyard",
 		effects.YouOwn(), effects.Or(effects.Artifact(), effects.Creature()))
 	effects.Register(effects.Spec{
-		OracleID:        "ded2b1b7-8c12-4f6f-a3be-a8f7b62b0819",
-		Name:            "Interceptor Mechan",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "ded2b1b7-8c12-4f6f-a3be-a8f7b62b0819",
+		Name:         "Interceptor Mechan",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "artifact,creature"},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			enters,

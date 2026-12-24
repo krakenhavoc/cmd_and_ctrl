@@ -594,6 +594,38 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{bolt: {nil, "the trigger does nothing to its source, so a bolt aimed at it is the same play after it resolves: classed as before (#7052)"}},
 			false, "an own-stack window passes: the top is the seat's trigger, and nothing is matched (#323, #7052)"))
 	}
+	// #7543: #7048's window with a cycler in the over-size hand. Cycling
+	// discards the card itself, so the card the cleanup discard could take
+	// becomes a new one; the activation matches.
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Island", "Island", 1)
+		advanceTo(t, s.g, game.StepEnd)
+		cycler := handCard(s.seat, game.Card{Name: "Hand Size Cycler", TypeLine: "Instant", ManaCost: "{2}{U}", OracleID: oracleHandSizeCycler})
+		padHand(s.seat, 8)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_end_step_over_hand_size_cycling",
+			"the seat's own end step, stack empty; the seat holds a card with cycling {1} and seven Islands (eight cards, maximum seven) and an Island",
+			declared{cycler: {verdict(true), "an ability activated from a hand over the maximum hand size at the seat's own empty end step that discards its own card answers the cleanup discard (#7543)"}},
+			true, "a matched answer with the stack empty holds in any window (rule 7)"))
+	}
+	// #7590: the seat's own empty upkeep with an opponent's Sheoldred, the
+	// Apocalypse on the battlefield. Its row fires on the seat's draw in
+	// the next step (CR 504.1), so Swords to Plowshares aimed at it, which
+	// declares remove and carries no verdict anywhere else, matches.
+	{
+		tb := newTable3376(t, "Claude")
+		g, me := tb.g, tb.claude
+		battlefieldCard(g, tb.by["krakenhavoc"], sheoldredAW())
+		lands(g, me, "Plains", "Plains", 1)
+		swords := handCard(me, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_upkeep_removal_at_draw_punisher",
+			"the seat's own upkeep, stack empty; an opponent controls Sheoldred, the Apocalypse; the seat holds Swords to Plowshares and a Plains",
+			declared{swords: {verdict(true), "removal aimed at an opponent's permanent whose row fires on the seat's draw, in the seat's own upkeep (#7590)"}},
+			true, "a matched answer with the stack empty holds in any window (rule 7)"))
+	}
 	return out
 }
 

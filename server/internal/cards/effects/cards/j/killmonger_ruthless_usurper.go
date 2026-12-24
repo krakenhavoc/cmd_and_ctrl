@@ -48,7 +48,7 @@ func init() {
 						Target: item.SourceCardID, Power: n, Label: "Killmonger — +1/+0 for each artifact",
 					}.Apply(effects.NewContext(g, item))
 				}),
-			effects.WheneverThisDealsCombatDamageToAPlayer("Killmonger — that player sacrifices an artifact and you create a Treasure token",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer("Killmonger — that player sacrifices an artifact and you create a Treasure token",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
@@ -71,7 +71,7 @@ func init() {
 						}
 					}
 					return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

@@ -33,7 +33,7 @@ import {
 } from "./choiceDock";
 import { dockKeyAction } from "./dock";
 import { L } from "./labels";
-import type { PendingChoiceView } from "./protocol";
+import type { CardView, PendingChoiceView } from "./protocol";
 
 const choice = (over: Partial<PendingChoiceView>): PendingChoiceView =>
   ({
@@ -490,6 +490,47 @@ describe("voteRequest and gameOverRequest", () => {
       ["Decline", "0", true],
     ]);
     expect(councilVoteRequest(ballot, "b", seats)).toBeNull();
+  });
+
+  it("a vote over permanents that share a name says whose each is to the seats watching (#7591)", () => {
+    const ring = (id: string) => ({ instance_id: id, name: "Sol Ring" }) as CardView;
+    const ballot = choice({
+      kind: "option_pick",
+      chooser: "b",
+      reason: "Council's Judgment",
+      // The first option's permanent has left, so the ballot starts at 1.
+      pick_options: [
+        { label: "Sol Ring", cards: [ring("r1")] },
+        { label: "Sol Ring", cards: [ring("r2")] },
+      ],
+      council_vote: {
+        controller: "a",
+        voter: "b",
+        options: ["Mox Opal", "Sol Ring", "Sol Ring"],
+        tally: [0, 0, 1],
+        offered: [1, 2],
+      },
+    });
+    const seats = [
+      { id: "a", name: "Ann" },
+      { id: "b", name: "Bob" },
+    ];
+    const board = [
+      { instance_id: "r1", controller: "a" },
+      { instance_id: "r2", controller: "b" },
+    ];
+    const labels = (r: ReturnType<typeof councilVoteRequest>) => r?.row?.map((a) => a.label);
+    expect(labels(councilVoteRequest(ballot, "a", seats, board))).toEqual([
+      "Mox Opal",
+      "Sol Ring (yours)",
+      "Sol Ring (Bob's)",
+    ]);
+    // A permanent this viewer cannot see on the board gets no note.
+    expect(labels(councilVoteRequest(ballot, "a", seats))).toEqual([
+      "Mox Opal",
+      "Sol Ring",
+      "Sol Ring",
+    ]);
   });
 
   it("a secret vote (ADR 0180) shows who has voted, the viewer's own vote, and no counts", () => {

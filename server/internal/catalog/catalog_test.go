@@ -51,7 +51,7 @@ func TestUnsetCompletenessPublishesAsUnreviewed(t *testing.T) {
 		ID: printA, OracleID: oracleA, Name: "Silent Card",
 		TypeLine: "Artifact", Layout: "normal",
 	})
-	got := build([]effects.Spec{{OracleID: oracleA.String(), Name: "Silent Card"}}, idx)
+	got := buildList([]effects.Spec{{OracleID: oracleA.String(), Name: "Silent Card"}}, idx)
 
 	e := entryByName(t, got, "Silent Card")
 	if e.Completeness != "unreviewed" {
@@ -70,7 +70,7 @@ func TestFullAndCaveatsAreReportedSeparately(t *testing.T) {
 		cards.Card{ID: printA, OracleID: oracleA, Name: "Whole Card", TypeLine: "Instant", Layout: "normal"},
 		cards.Card{ID: printB, OracleID: oracleB, Name: "Partial Card", TypeLine: "Sorcery", Layout: "normal"},
 	)
-	got := build([]effects.Spec{
+	got := buildList([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Whole Card", Completeness: effects.CompletenessFull},
 		{
 			OracleID: oracleB.String(), Name: "Partial Card",
@@ -97,7 +97,7 @@ func TestAFullCardPublishesItsReading(t *testing.T) {
 	idx := testIndex(t,
 		cards.Card{ID: printA, OracleID: oracleA, Name: "Read Card", TypeLine: "Instant", Layout: "normal"},
 	)
-	got := build([]effects.Spec{{
+	got := buildList([]effects.Spec{{
 		OracleID: oracleA.String(), Name: "Read Card",
 		Completeness: effects.CompletenessFull, CaveatIsReading: true,
 		Caveats: []string{"Read as this game only."},
@@ -118,7 +118,7 @@ func TestBuildSortsByName(t *testing.T) {
 		cards.Card{ID: printA, OracleID: oracleA, Name: "Zombie Master", TypeLine: "Creature", Layout: "normal"},
 		cards.Card{ID: printB, OracleID: oracleB, Name: "abrade", TypeLine: "Instant", Layout: "normal"},
 	)
-	got := build([]effects.Spec{
+	got := buildList([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Zombie Master"},
 		{OracleID: oracleB.String(), Name: "abrade"},
 	}, idx)
@@ -140,7 +140,7 @@ func TestFaceOnlyRegistrationBecomesOneCardWithACaveat(t *testing.T) {
 			{Name: "Akoum Teeth", TypeLine: "Land"},
 		},
 	})
-	got := build([]effects.Spec{{
+	got := buildList([]effects.Spec{{
 		OracleID:     oracleA.String() + "#1",
 		Name:         "Akoum Teeth",
 		Completeness: effects.CompletenessFull,
@@ -174,7 +174,7 @@ func TestCompletenessMergesPessimistically(t *testing.T) {
 		ID: printA, OracleID: oracleA, Layout: "transform", Name: "Front // Back",
 		CardFaces: []cards.CardFace{{Name: "Front"}, {Name: "Back"}},
 	})
-	got := build([]effects.Spec{
+	got := buildList([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Front", Completeness: effects.CompletenessFull},
 		{OracleID: oracleA.String() + "#1", Name: "Back"},
 	}, idx)
@@ -187,7 +187,7 @@ func TestCompletenessMergesPessimistically(t *testing.T) {
 // engine really does automate it — but is flagged rather than hidden,
 // because a non-zero count means the dump is stale.
 func TestMissingPrintingIsPublishedAndCounted(t *testing.T) {
-	got := build([]effects.Spec{
+	got := buildList([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Unprinted Card", Completeness: effects.CompletenessFull},
 	}, testIndex(t))
 
@@ -204,7 +204,7 @@ func TestMissingPrintingIsPublishedAndCounted(t *testing.T) {
 }
 
 func TestBuildWithNilIndexStillPublishesNames(t *testing.T) {
-	got := build([]effects.Spec{{OracleID: oracleA.String(), Name: "Sol Ring"}}, nil)
+	got := buildList([]effects.Spec{{OracleID: oracleA.String(), Name: "Sol Ring"}}, nil)
 	if len(got.Cards) != 1 || got.Cards[0].Name != "Sol Ring" {
 		t.Fatalf("entries = %+v", got.Cards)
 	}

@@ -1,6 +1,7 @@
 package testsl
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/google/uuid"
@@ -8,6 +9,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
 
 // liliana_dreadhorde_minus_nine_test.go pins Liliana, Dreadhorde General's
@@ -296,5 +298,50 @@ func TestLilianaMinusNineLaterOpponentsSeeEarlierChoicesThenSacrificeTogether(t 
 	}
 	if len(batches) != 1 {
 		t.Errorf("the sacrifices happened in %d batches, want 1 simultaneous", len(batches))
+	}
+}
+
+// #7521: an opponent with a wide board whose only artifact and enchantment
+// come after the creatures and lands is offered legal keep-sets. It used to
+// be offered nothing, and a table with that seat played by a bot stopped.
+func TestLilianaMinusNineOffersAWideBoardAnAnswer(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	active := g.Turn.ActiveSeat
+	me := g.Seats[active]
+	opp := g.Seats[(active+1)%len(g.Seats)]
+	liliana := effectstest.PushWalkerForTest(g, me.ID, "Liliana, Dreadhorde General", effectstest.WrLilianaDGOracle, 9)
+	for range 14 {
+		effectstest.PushCatalogPermanent(g, opp.ID, "Saproling", "Creature — Saproling", "", false)
+	}
+	for range 10 {
+		effectstest.PushCatalogPermanent(g, opp.ID, "Forest", "Basic Land — Forest", "", false)
+	}
+	effectstest.PushCatalogPermanent(g, opp.ID, "Ring", "Artifact", "", false)
+	effectstest.PushCatalogPermanent(g, opp.ID, "Aura", "Enchantment", "", false)
+
+	effectstest.AdvanceToMainOf(t, g, active)
+	effectstest.B16Activate(t, g, me.ID, liliana, 2, game.ActivateAbilityParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+
+	prompt := effectstest.LatestChooseCardsFor(g, opp.ID)
+	if prompt == nil {
+		t.Fatal("the opponent was not asked")
+	}
+	moves := legal.EnumerateFor(g, opp.ID)
+	if len(moves) == 0 {
+		t.Fatal("the opponent is offered no set to keep")
+	}
+	for _, m := range moves {
+		var p struct {
+			CardIDs []uuid.UUID `json:"card_ids"`
+		}
+		if err := json.Unmarshal(m.Params, &p); err != nil {
+			t.Fatal(err)
+		}
+		var ok bool
+		g.ReadSnapshot(func() { ok = g.ChooseCardsPickLegalLocked(prompt, p.CardIDs) })
+		if !ok {
+			t.Errorf("offered %q, which the engine refuses", m.Label)
+		}
 	}
 }

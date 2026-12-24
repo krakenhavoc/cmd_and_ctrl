@@ -273,7 +273,7 @@ func blockersOn(st *state, atkID string) []*protocol.CardView {
 			}
 		}
 	}
-	return out
+	return st.flanked(st.bf[atkID], out)
 }
 
 // lossValue is what the defender loses when these blockers take atk:

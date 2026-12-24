@@ -74,12 +74,6 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		v -= bc
 		reason += " (its payment sacrifices a creature)"
 	}
-	// #7627 (ward_charge.go): a target's ward paid in life, a card or a
-	// permanent.
-	if wc := p.moveWardCharge(st, m); wc > 0 {
-		v -= wc
-		reason += " (less its ward)"
-	}
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
@@ -661,7 +655,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				bsrc = st.graveyard[cp.SourceCardID]
 			}
 			var opposing []targetRef
-			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
+			rowTargets, opposing = st.splitBeneficialOpposing(p.cfg, bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
 		// #7448: a prevention shield's pick of an opponent's permanent, or
@@ -678,7 +672,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		var animV float64
 		if p.cfg.PriceManaValueAnimate && !across && src != nil {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && manaValueAnimateLabel(row.Label) {
-				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets)
+				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn)
 			}
 		}
 		// #7421 (mode_player_pick.go): an undeclared bullet's pick of
@@ -754,6 +748,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// combat (idle_keyword_grant.go).
 			if p.cfg.IdleKeywordGrants && len(cp.Targets) == 0 && st.idleKeywordGrant(src, row, p.cfg.RemovalConfidence) {
 				return valueInResponse, "combat keyword: no combat left this turn"
+			}
+			// #7573: a power pump or an evasion grant after the turn's
+			// combat, or a combat grant with no creature in combat
+			// (idle_combat_rows.go).
+			if p.cfg.IdleCombatRows && len(cp.Targets) == 0 {
+				if st.idleAfterCombatGrant(src, row) {
+					return valueInResponse, "combat grant: the turn's combat is over"
+				}
+				if st.idleNoCombatRow(src, row) {
+					return valueInResponse, "combat grant: no creature is in combat"
+				}
 			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
@@ -1467,6 +1472,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// sources (damage_bonus.go).
 			v += p.amplifierYield(st, card)
 		}
+		// #6655: an enters trigger with nothing in the graveyard to
+		// return (idle_return.go).
+		v -= p.idleReturnCost(st, card)
 		// #7317: a creature spell fires the bot's own enter triggers
 		// (cast_enter_payoff.go); a bestowed one enters as an Aura. They
 		// fire for a body that dies as it enters too (CR 603.6a).
@@ -2096,7 +2104,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	// that puts a card back where we can use it.
 	if c := st.graveyard[id]; c != nil {
 		if c.Owner == st.me {
-			return st.cardValue(cfg, c)
+			// #7579 (castable_regrowth.go): a card it can already cast
+			// from there gains less.
+			return st.regrowthGain(cfg, c, st.cardValue(cfg, c))
 		}
 		return cfg.OwnPermanentTarget
 	}

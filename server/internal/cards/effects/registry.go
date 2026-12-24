@@ -15,7 +15,8 @@ import (
 // serialises writes before any reader touches the map. Post-init
 // mutation is disallowed — tests that need to inject specs call
 // registerForTest, which is only visible within the test binary.
-var Registry = map[string]Spec{}
+// Each entry holds only the fields its card sets (packed_spec.go).
+var Registry = map[string]PackedSpec{}
 
 // Register adds a catalog entry. Called once per card at init()
 // time. Panics on duplicate OracleID — a collision means a card
@@ -32,7 +33,7 @@ func Register(spec Spec) {
 	}
 	if existing, ok := Registry[spec.OracleID]; ok {
 		panic(fmt.Sprintf("effects.Register: duplicate OracleID %s (existing %q, new %q)",
-			spec.OracleID, existing.Name, spec.Name))
+			spec.OracleID, existing.Spec().Name, spec.Name))
 	}
 	// S10-01: a card's own conditional characteristics in every zone; the
 	// battlefield half is its statics on itself (all_zones_self.go).
@@ -1168,7 +1169,7 @@ func Register(spec Spec) {
 	}
 	CheckEmblemSpec(spec.Name, spec.Emblem)
 	CheckGrants(spec.Name, spec.Grants)
-	Registry[spec.OracleID] = spec
+	Registry[spec.OracleID] = PackSpec(spec)
 	def := BuildDef(spec)
 	FileDef(spec.OracleID, def)
 	// #925 + #659: the index has to see the triggers the ENGINE will
@@ -2251,19 +2252,23 @@ func checkOffering(spec Spec) {
 // nothing rather than triggering the manual fallback correctly.
 func Lookup(oracleID string) (Spec, bool) {
 	requireCompleteCatalog("Lookup")
-	s, ok := Registry[oracleID]
-	return s, ok
+	p, ok := Registry[oracleID]
+	if !ok {
+		return Spec{}, false
+	}
+	return p.Spec(), true
 }
 
 // All returns a snapshot slice of every registered Spec. Order is
 // undefined (map iteration). Used by the "auto"-bit serialiser on
 // CardView (sub-PR 3) and by tests that want to iterate the whole
 // catalog. The returned slice is freshly allocated — callers can
-// mutate it freely without leaking into the registry.
+// mutate it freely without leaking into the registry. It is also over
+// 150 MB: server code that only walks the catalog uses Each.
 func All() []Spec {
 	requireCompleteCatalog("All")
 	out := make([]Spec, 0, len(Registry))
-	for _, s := range Registry {
+	for s := range Each() {
 		out = append(out, s)
 	}
 	return out

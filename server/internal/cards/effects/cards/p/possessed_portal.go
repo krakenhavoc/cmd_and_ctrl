@@ -41,8 +41,8 @@ func init() {
 			Label:      "Possessed Portal: skip that draw",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginEndStep, effects.AnyPlayer,
-				"Possessed Portal — each player sacrifices a permanent of their choice unless they discard a card", possessedPortalEndStep),
+			effects.TriggerEdict(effects.On(game.EventBeginEndStep, effects.AnyPlayer,
+				"Possessed Portal — each player sacrifices a permanent of their choice unless they discard a card", possessedPortalEndStep)),
 		},
 	})
 }

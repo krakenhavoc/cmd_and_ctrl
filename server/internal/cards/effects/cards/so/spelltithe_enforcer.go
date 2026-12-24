@@ -23,7 +23,7 @@ func init() {
 		Name:         "Spelltithe Enforcer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.ByAnOpponent,
+			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventCast, effects.ByAnOpponent,
 				"Spelltithe Enforcer — that player sacrifices a permanent unless they pay {1}",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.PayUnless{
@@ -32,7 +32,7 @@ func init() {
 						Question: "Spelltithe Enforcer — pay {1}? (Otherwise sacrifice a permanent)",
 						Else:     spelltitheEnforcerDecline,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

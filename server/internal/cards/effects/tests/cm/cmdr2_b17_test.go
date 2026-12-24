@@ -148,6 +148,11 @@ func TestCmdr2B17RootcastApprenticeshipEveryModeAndTheSacrificeIsTheOpponentsPic
 		})
 	effectstest.PassPriorityAroundTable(t, g)
 	if p := effectstest.LatestChooseCardsFor(g, opp.ID); p != nil {
+		// #7551: the pick is tagged as a sacrifice, so the client
+		// confirms it with "Sacrifice" and a bot prices what it gives up.
+		if p.ChooseDestination != game.ChooseSacrifice {
+			t.Errorf("sacrifice pick's destination %q, want %q", p.ChooseDestination, game.ChooseSacrifice)
+		}
 		if err := g.ResolveChooseCards(p.ID, opp.ID, []uuid.UUID{keep}); err != nil {
 			t.Fatalf("sacrifice pick: %v", err)
 		}

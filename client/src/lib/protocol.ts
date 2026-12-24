@@ -5319,9 +5319,15 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // An activated row that reads only the creatures attacking as it
+  // resolves, and does nothing while none is (#7573).
+  needs_attackers?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;
+  // An optional trigger's yes makes its chooser's spells cost this much
+  // more generic mana this turn (#7574).
+  yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
   // #3712: the card may be cast as though it had flash and is sacrificed
@@ -5371,6 +5377,9 @@ export interface PurposeView {
   // #6918: the death_payoff row does not fire on its own source's
   // death ("another creature": Syr Konrad, Pitiless Plunderer).
   death_payoff_others_only?: boolean;
+  // #7566: the death_payoff row also fires on a creature card put into a
+  // graveyard from anywhere but the battlefield (Syr Konrad).
+  death_payoff_creature_cards?: boolean;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;
@@ -5450,6 +5459,9 @@ export interface PurposeView {
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;
+  // #6764: a spell that returns up to this many land cards from its
+  // controller's graveyard to their hand (Life from the Loam 3).
+  returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
   // "encore".
@@ -6800,6 +6812,9 @@ export interface CardView extends CastSurfaceView {
   // #7147 (bot data) — a search_library option its owner may cast from the
   // graveyard by its own text (flashback, escape).
   casts_from_graveyard?: boolean;
+  // #7566 (bot data) — what that option does in the graveyard besides a
+  // cast: abilities that function there (unearth, a self-return) and dredge.
+  graveyard_uses?: number;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.
@@ -6954,6 +6969,9 @@ export interface AbilityRowView {
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;
+  // #6696: true on the static row "your opponents can't cast spells
+  // during your turn" (Dragonlord Dromoka). Bot data.
+  locks_opponents_on_your_turn?: true;
 }
 
 // #3898: one entry of CardView.block_refusals, an attacker this creature

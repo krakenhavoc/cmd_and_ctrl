@@ -1001,6 +1001,7 @@ func (e *enumerator) choiceMoves() bool {
 				if label == "" {
 					label = "option " + strconv.Itoa(i+1)
 				}
+				label += sameNameOptionNote(g, c.PickOptions, i, e.seat)
 				if i == 0 {
 					e.addAlwaysLegalChoice(c, reason+": "+label, p)
 					continue
@@ -1123,6 +1124,13 @@ func (e *enumerator) choiceMoves() bool {
 			// TestChooseCardsReachesValidPairsPastTheBudget).
 			sets := e.filteredCombos(e.cardSetPickPool(c), c.ChooseMin, c.ChooseMax, e.opts.MaxExpansionPerSource,
 				func(set []uuid.UUID) bool { return g.ChooseCardsPickLegalLocked(c, set) })
+			if c.ChooseMin > 0 && len(sets) == 0 {
+				// #7521: the walk ran out of budget before it met a set
+				// the rule accepts. With no empty answer either, that is
+				// a seat with no move at all, so look again in an order
+				// that meets different kinds of card first.
+				sets = e.coveringCombos(c)
+			}
 			// #826: untap_choice shares every line of this branch —
 			// the same payload, the same bounds and the same
 			// engine-side acceptance check, which is where the cap
@@ -2176,6 +2184,113 @@ func allowedSubsetsWalk(pool []uuid.UUID, k, limit int, allow func([]uuid.UUID) 
 			out = out[:limit]
 		} else if !finished {
 			w.untested = true
+		}
+	}
+	return out
+}
+
+// coveringScanBudget is how many sets, of every size together,
+// coveringCombos tests in one pool order before it gives up. It is above
+// subsetScanBudget's share because the walk runs only when the seat would
+// otherwise have no move; 8192 is every set of up to six out of 14 cards.
+const coveringScanBudget = 8192
+
+// coveringCombos is the second look for a prompt with a floor above zero
+// whose ordinary walk found no acceptable set (#7521). The rules that
+// starve that walk ask for one card of each of several kinds: Liliana,
+// Dreadhorde General's "a permanent of each permanent type" over 25
+// creatures and one artifact, where every set in the first few thousand is
+// all creatures.
+//
+// The rule is opaque here, so the pool is reordered instead: one card of
+// each kind first, then a second of each, and so on, and every set within
+// the first m cards is tested before any set that uses card m+1. A kind is
+// first the card types, which is what most such rules read, then the power
+// (Celestial Judgment's "for each different power"), and then the types,
+// subtypes and colours together (Global Ruin's basic land types, Noxious
+// Vapors' colours). Each set is still the engine's to accept.
+func (e *enumerator) coveringCombos(c *game.PendingChoice) [][]uuid.UUID {
+	allow := func(set []uuid.UUID) bool { return e.g.ChooseCardsPickLegalLocked(c, set) }
+	pool := e.cardSetPickPool(c)
+	for _, kind := range []func(game.Card) string{
+		func(card game.Card) string { return kindKey(card.Effective().Types) },
+		func(card game.Card) string { return strconv.Itoa(card.CurrentPower()) },
+		func(card game.Card) string {
+			ch := card.Effective()
+			return kindKey(ch.Types, ch.Subtypes, ch.Colors)
+		},
+	} {
+		order := oneOfEachKindFirst(pool, func(id uuid.UUID) string {
+			card, ok := e.g.LookupCardForEffect(id)
+			if !ok {
+				card, ok = e.g.LookupOutsideCardForEffect(id)
+			}
+			if !ok {
+				return ""
+			}
+			return kind(card)
+		})
+		if sets := prefixSubsets(order, c.ChooseMin, c.ChooseMax, e.opts.MaxExpansionPerSource, coveringScanBudget, allow); len(sets) > 0 {
+			return sets
+		}
+	}
+	return nil
+}
+
+// kindKey is the word lists as one key, whatever order each is in.
+func kindKey(lists ...[]string) string {
+	var b strings.Builder
+	for _, words := range lists {
+		words = slices.Clone(words)
+		slices.Sort(words)
+		b.WriteString(strings.Join(words, ","))
+		b.WriteByte('|')
+	}
+	return b.String()
+}
+
+// oneOfEachKindFirst reorders pool so that the first card of every kind
+// comes before the second card of any. Ties keep pool order.
+func oneOfEachKindFirst(pool []uuid.UUID, kind func(uuid.UUID) string) []uuid.UUID {
+	seen := make(map[string]int)
+	rank := make(map[uuid.UUID]int, len(pool))
+	for _, id := range pool {
+		k := kind(id)
+		rank[id] = seen[k]
+		seen[k]++
+	}
+	out := slices.Clone(pool)
+	slices.SortStableFunc(out, func(a, b uuid.UUID) int { return rank[a] - rank[b] })
+	return out
+}
+
+// prefixSubsets returns up to `limit` subsets of size lo..hi that `allow`
+// accepts, testing every subset of the pool's first m cards before any that
+// uses card m+1, and at most `budget` subsets in all.
+func prefixSubsets(pool []uuid.UUID, lo, hi, limit, budget int, allow func([]uuid.UUID) bool) [][]uuid.UUID {
+	var out [][]uuid.UUID
+	scanned := 0
+	done := func() bool { return len(out) >= limit || scanned >= budget }
+	// rec fills cur[:k] from pool[:m]; cur[k:] is already chosen.
+	var rec func(m, k int, cur []uuid.UUID)
+	rec = func(m, k int, cur []uuid.UUID) {
+		if k == 0 {
+			scanned++
+			if allow(cur) {
+				out = append(out, slices.Clone(cur))
+			}
+			return
+		}
+		for i := k - 1; i < m && !done(); i++ {
+			cur[k-1] = pool[i]
+			rec(i, k-1, cur)
+		}
+	}
+	for m := range pool {
+		for k := max(lo, 1); k <= min(hi, m+1) && !done(); k++ {
+			cur := make([]uuid.UUID, k)
+			cur[k-1] = pool[m]
+			rec(m, k-1, cur)
 		}
 	}
 	return out

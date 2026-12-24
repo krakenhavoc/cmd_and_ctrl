@@ -42,9 +42,9 @@ func init() {
 				AtYourUpkeep("Sheoldred, Whispering One — return a creature card from your graveyard to the battlefield",
 					SheoldredReanimate),
 				TargetCardInGraveyard("target creature card in your graveyard", YouOwn(), Creature())),
-			On(game.EventBeginUpkeep, ByAnOpponent,
+			TriggerEdictOf(game.EdictEventActor, On(game.EventBeginUpkeep, ByAnOpponent,
 				"Sheoldred, Whispering One — that player sacrifices a creature",
-				sheoldredEdict),
+				sheoldredEdict)),
 		},
 	})
 }

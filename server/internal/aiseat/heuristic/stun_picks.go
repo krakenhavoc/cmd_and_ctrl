@@ -25,6 +25,17 @@ import (
 // stun is priced as removal without #2679's commander discount, and the
 // bot locks Yuriko rather than a summoning-sick Morbid Opportunist.
 
+// A stun on the bot's own creature (Config.StunSparesOwn, data55) taps it
+// and costs it its next untap (CR 122.1d); the lock's "your opponents
+// control" never keeps it there. "Up to one target" offers the bot no
+// empty answer, so with every opposing creature already stunned the
+// least bad pick is one of those, where a stun does nothing, and not the
+// bot's own Aminatou (7700200 T10). The loss is what tapping the creature
+// stops, ownStunShare of its value, so a bigger creature is the worse pick.
+
+// ownStunShare is the share of an own creature's value a stun on it costs.
+const ownStunShare = 2 * tapAttackShare
+
 // stunPickLabel reports whether a trigger label's effect is a tap or a
 // stun of its target and nothing that removes or damages it.
 func stunPickLabel(label string) bool {
@@ -100,4 +111,19 @@ func (st *state) lockedStunValue(cfg Config, targets []targetRef) float64 {
 		v += base * cfg.RemovalConfidence * st.removalBoost(cfg, c)
 	}
 	return v + st.targetsValue(cfg, rest)
+}
+
+// splitOwnStuns removes the bot's own creatures from a stun pick and
+// returns what stunning them loses.
+func (st *state) splitOwnStuns(targets []targetRef) (rest []targetRef, loss float64) {
+	for _, t := range targets {
+		if c := st.bf[t.ID]; t.Kind != "player" && c != nil && c.Controller == st.me && isCreature(c) {
+			if !c.Tapped || c.Counters["stun"] == 0 {
+				loss += ownStunShare * st.w.CreatureValue(c)
+			}
+			continue
+		}
+		rest = append(rest, t)
+	}
+	return rest, loss
 }

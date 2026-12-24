@@ -1,6 +1,8 @@
 package game
 
 import (
+	"slices"
+
 	"github.com/google/uuid"
 )
 
@@ -37,8 +39,11 @@ import (
 // zones (ADR 0094).
 //
 // It reads keywords, counting instances (CR 702.136b), and through them
-// ability removal, and — for read ahead — the final chapter number, and
-// nothing else. A face-down entry has no abilities
+// ability removal, and — for read ahead — the final chapter number; and
+// which of its own abilities it would have lost (#7650), so the rows and
+// hooks a card's own text gives its entry are read as Blood Moon's ruling
+// says: a land that would enter with no abilities has no "enters tapped"
+// to apply. Nothing else. A face-down entry has no abilities
 // (CR 708.2a) and is never looked at.
 
 // entryLookAheadNamespace seeds the ID the dry permanent runs under.
@@ -64,6 +69,19 @@ type entryLookAhead struct {
 	modular []int
 	// devour is the N of each granted devour instance (devour_keyword.go).
 	devour []int
+	// ownRemoved: the permanent would have none of its own abilities
+	// (Blood Moon, Dress Down). removedRows are the single rows it would
+	// have lost, and keptGrants the granted bundles it would still have.
+	ownRemoved  bool
+	removedRows []OwnAbilityRemoval
+	keptGrants  []GrantedAbility
+}
+
+// losesReplacementRow reports whether the permanent would lack the single
+// replacement row at index `row` of its definition's list. ownRemoved is
+// the caller's own question: it changes the whole key.
+func (la entryLookAhead) losesReplacementRow(row int) bool {
+	return !la.ownRemoved && slices.Contains(la.removedRows, OwnAbilityRemoval{Slot: AbilitySlotReplacement, Row: row})
 }
 
 // entryLookAheadCache is one entry event's memo of its look-ahead,
@@ -122,12 +140,36 @@ func (g *Game) entryLookAheadLocked(ev *ReplacementEvent) entryLookAhead {
 				}
 			}
 		}
+		result.ownRemoved = perm.lostAllAbilities()
+		result.removedRows = perm.effective.RemovedOwnAbilities
+		result.keptGrants = perm.effective.GrantedAbilities
 		if result.readAhead && IsSaga(perm) {
 			result.finalChapter = SagaFinalChapter(perm)
 		}
 	}
 	ev.lookAhead = &entryLookAheadCache{version: version, actor: ev.Actor, copyOf: ev.EntersAsCopyOf, result: result}
 	return result
+}
+
+// entryLostOwnAbilitiesLocked reports whether the permanent `ev` has just
+// put onto the battlefield as `entered` did so with none of its own
+// abilities, so its "as this enters" clause is not there to run (#7650).
+//
+// It is the answer the entry window settled on, not the board's now: a
+// Blood Moon entering in the same batch as a Cavern of Souls is on the
+// battlefield by the time the hooks run, and CR 614.12 looks only at
+// effects that already existed. A landing with no window behind it (the
+// sandbox, a spawn, an event restored from a snapshot) has no record and
+// is judged as it stands.
+//
+// Caller must hold g.mu (write).
+func (g *Game) entryLostOwnAbilitiesLocked(ev *ReplacementEvent, entered uuid.UUID) bool {
+	if ev != nil && ev.lookAhead != nil {
+		return ev.lookAhead.result.ownRemoved
+	}
+	g.RecomputeLayersIfStaleLocked()
+	c := findBattlefieldCard(g, entered)
+	return c != nil && c.lostAllAbilities()
 }
 
 // entryCharacteristicsLocked is the dry run itself: the entering

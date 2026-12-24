@@ -350,6 +350,17 @@ func TestDmuB13LoremasterTaxOutlivesTheLoremaster(t *testing.T) {
 	}
 }
 
+// #7574: the trigger declares the {2} its yes takes on, for a reader.
+func TestDmuB13LoremasterDeclaresItsYesSpellTax(t *testing.T) {
+	spec, ok := effects.Lookup(dmuB13Loremaster)
+	if !ok || len(spec.Triggered) != 1 {
+		t.Fatalf("Academy Loremaster: registered %v with %d triggered rows, want one", ok, len(spec.Triggered))
+	}
+	if got := spec.Triggered[0].Purpose.YesSpellTax; got != 2 {
+		t.Errorf("YesSpellTax = %d, want 2", got)
+	}
+}
+
 // --- Tyrannical Pitlord ---
 
 func TestDmuB13PitlordPumpsTheChosenCreatureAndSacrificesItWhenItLeaves(t *testing.T) {

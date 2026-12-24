@@ -23,6 +23,8 @@ func init() {
 		OracleID:     "1f47ff5a-dd93-46de-a1ca-b412631218bf",
 		Name:         "Monk Idealist",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "enchantment"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Monk Idealist — return target enchantment card from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {

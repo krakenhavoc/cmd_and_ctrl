@@ -165,7 +165,7 @@ func (st *state) threatsTo(c *protocol.CardView, conf float64) (threats, bool) {
 		if src == nil {
 			src = st.bf[it.SourceCardID]
 		}
-		if it.Controller != st.me {
+		if st.opposingThreat(it) {
 			for _, ref := range it.Targets {
 				if ref.ID != c.InstanceID {
 					continue

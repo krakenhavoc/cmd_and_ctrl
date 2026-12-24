@@ -27,7 +27,12 @@ func TestAbilitiesOnStackPassesOnACardItAlreadyExiles(t *testing.T) {
 	withStackItems(sashOnStack(cardID(30)))(&v)
 	titan := sashMove(t, cardID(1), cardID(30), "Opposing Titan")
 	in := input(0, v, passMove(0), titan)
-	old := withConfig(func(c *heuristic.Config) { c.AbilitiesOnStack = false })
+	old := withConfig(func(c *heuristic.Config) {
+		c.AbilitiesOnStack = false
+		// #7584's SinkWaitsOnOwnStack would hold the sink behind the
+		// bot's own item before this switch is asked.
+		c.SinkWaitsOnOwnStack = false
+	})
 	if got := chose(t, in, decide(t, old, in)); got != titan.Label {
 		t.Fatalf("back-out chose %q; want it to reproduce the stacked exile", got)
 	}
@@ -108,7 +113,12 @@ func TestAbilitiesOnStackDoesNotRepeatADestroy(t *testing.T) {
 		ID: "item-z", Kind: "activated", Controller: seatID(0).String(), SourceCardID: cardID(1), Label: row,
 		Targets: []protocol.TargetRefView{{Kind: "card", ID: cardID(40)}},
 	})(&v)
-	old := withConfig(func(c *heuristic.Config) { c.AbilitiesOnStack = false })
+	old := withConfig(func(c *heuristic.Config) {
+		c.AbilitiesOnStack = false
+		// #7584's SinkWaitsOnOwnStack would hold the sink behind the
+		// bot's own item before this switch is asked.
+		c.SinkWaitsOnOwnStack = false
+	})
 	if i, _ := decideOn(t, old, v, moves...); i != 1 {
 		t.Fatalf("back-out chose %q; want it to reproduce the second destroy", moves[i].Label)
 	}

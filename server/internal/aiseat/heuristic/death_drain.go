@@ -187,7 +187,11 @@ func (st *state) bodyOf(c *protocol.CardView) drainBody {
 // count for their own death, but an "another creature" row does not
 // (#6918: Syr Konrad).
 func drainOut(bodies []drainBody) (each, target int) {
-	order := deathOrder(bodies)
+	return drainInOrder(bodies, deathOrder(bodies))
+}
+
+// drainInOrder is drainOut for the deaths in order, indexes into bodies.
+func drainInOrder(bodies []drainBody, order []int) (each, target int) {
 	// #6610: an outlet that pings deals its target its ping for each
 	// creature sacrificed to it.
 	ping := 0

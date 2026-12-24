@@ -31,8 +31,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Cataclysmic Gearhulk — each player chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then sacrifices the rest",
-				cataclysmicGearhulkEffect),
+			effects.TriggerEdict(effects.WhenThisEnters("Cataclysmic Gearhulk — each player chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then sacrifices the rest",
+				cataclysmicGearhulkEffect)),
 		},
 	})
 }
