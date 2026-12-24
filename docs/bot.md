@@ -12778,6 +12778,17 @@ is then worth nothing and the life is the resource. Only with one opponent
 left, since with more the next swing may go elsewhere. `BaselineConfig()`
 turns it off; `heuristic-lostkeepscards` seats today's heuristic without it.
 
+**A body that can't block a flier does not stop one (#6791).** The count
+above lets each of the bot's creatures stop any one attacker, so eight
+Squirrels "held" a swing of fliers and the only flier stayed home. With
+`Config.BlockEvasiveSwing` (`block_evasive_swing.go`) a creature card also
+chumps when, kept home, it would not save the bot: the last opponent's next
+swing, with each of the bot's creatures stopping only what it can block,
+kills at the life this combat leaves. A creature the bot's own next attack
+needs for the kill stays home. It does nothing with `BlockDeadEitherWay`
+off. `BaselineConfig()` turns it off;
+`heuristic-without:BlockEvasiveSwing` seats today's heuristic without it.
+
 ## A block counts what the combat's deaths cost (#6791, S75)
 
 `Config.BlockDeathTriggers` (`block_death_triggers.go`) reads the opposing

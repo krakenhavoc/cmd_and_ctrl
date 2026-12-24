@@ -1353,6 +1353,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && allSpareTokens(adding):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
+				case nextLethal && p.evasiveSwingKills(st, atk, adding, life, through):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump: kept home it does not stop the next attack"
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump: the next attack kills either way"

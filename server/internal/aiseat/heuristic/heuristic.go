@@ -681,6 +681,11 @@ type Config struct {
 	// life now (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-chumpnextturn`.
 	BlockChumpNow bool
+	// BlockEvasiveSwing reads the next swing's evasion before a creature card
+	// is kept home from a chump: a body that can't block a flier does not stop
+	// one (block_evasive_swing.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockEvasiveSwing bool
 	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
 	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
 	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
@@ -6345,6 +6350,8 @@ func DefaultConfig() Config {
 		BlockDeathTriggers: true,
 		// #6791: a card that must chump next turn chumps now for more.
 		BlockChumpNow: true,
+		// #6791: ground bodies do not stop the next swing's fliers.
+		BlockEvasiveSwing: true,
 		// #6764: a declined put that draws is worth the card.
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
@@ -7511,6 +7518,7 @@ func BaselineConfig() Config {
 	c.BlockDeadEitherWay = false
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
+	c.BlockEvasiveSwing = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
 	c.ClampDropsTemporary = false
