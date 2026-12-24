@@ -1162,6 +1162,15 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if g.optionalStandingDeclineLocked(t) {
 		return newTriggerAccess(t.Controller), true
 	}
+	// #7710: the legacy "goad — the goad ends" delayed trigger (#7228)
+	// ends nothing in this binary: every goad it lists ended as its
+	// goader's turn began, and the sweep it runs again ends only goads
+	// whose turn has begun, which nothing in a batch can change. So it
+	// touches nothing, and a batch of it alone, or beside triggers the
+	// check can describe, is not asked about.
+	if t.EndsOnlyExpiredGoads() {
+		return newTriggerAccess(t.Controller), true
+	}
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
