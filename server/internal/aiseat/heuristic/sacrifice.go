@@ -161,11 +161,18 @@ func (st *state) targetedByAnOpponent(id string) bool {
 // read, from the slot its stack item names: the alternative cost it was
 // cast for (an overloaded Cyclonic Rift), the modes it chose (Austere
 // Command), or else the card. An ability's item does not say which row
-// it came from, so a planeswalker's or a saga's sweep is not seen here.
+// it came from, so a planeswalker's sweep is not seen here; a triggered
+// item's is, with Config.StackTriggerSweeps (trigger_sweep.go, #7803).
 func (st *state) stackSweepShare(c *protocol.CardView) float64 {
 	best := 0.0
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
+		if sw := st.triggerSweep(it); sw != nil {
+			if s := st.sweepRemoves(c, sw, it.Controller, it.XValue); s > best {
+				best = s
+			}
+			continue
+		}
 		if it.Kind != "spell" {
 			continue
 		}
