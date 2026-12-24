@@ -235,6 +235,10 @@ type PurposeView struct {
 	// battlefield rather than into the hand (#6665): Kuldotha
 	// Forgemaster 1.
 	TutorsOntoBattlefield int `json:"tutors_onto_battlefield,omitempty"`
+	// TutorsLandToHand is how many of Tutors can find nothing but a land
+	// card, put into the hand (#7632): Sylvan Scrying 1. Never more than
+	// Tutors.
+	TutorsLandToHand int `json:"tutors_land_to_hand,omitempty"`
 	// LandsFromHand: those lands come from its controller's hand (#7081).
 	LandsFromHand bool `json:"lands_from_hand,omitempty"`
 	// Tutors is the cards it searches out to hand or to the top of the
@@ -1312,6 +1316,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsUntapped:               p.LandsUntapped,
 		RefundsLands:                p.RefundsLands,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield,
+		TutorsLandToHand:            p.TutorsLandToHand,
 		Tutors:                      p.Tutors,
 		SelfMillTutor:               p.SelfMillTutor,
 		Tokens:                      p.Tokens,

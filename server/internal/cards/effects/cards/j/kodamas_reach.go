@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1593ea18-2f2f-4ab4-83fb-6ccc0bec8a90",
 		Name:         "Kodama's Reach",
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Lands: 1, Tutors: 1, TutorsLandToHand: 1, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.CultivateSearch(ctx, "Kodama's Reach")

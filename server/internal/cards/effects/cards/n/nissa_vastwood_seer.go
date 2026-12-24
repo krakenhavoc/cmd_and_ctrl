@@ -43,7 +43,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Nissa, Vastwood Seer",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Nissa, Vastwood Seer — you may search your library for a basic Forest card, reveal it, put it into your hand, then shuffle",
 				func(g *game.Game, item *game.StackItem) error {

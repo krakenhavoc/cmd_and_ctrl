@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Sacrifice this artifact: Search your library for up to two basic land cards and/or Gate cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle.",
-			Purpose: game.Purpose{Lands: 1, Tutors: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Lands: 1, Tutors: 1, TutorsLandToHand: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.TwoLandSearch(effects.NewContext(g, item), "Navigation Orb", "basic land or Gate card", navigationOrbLand, navigationOrbHand)

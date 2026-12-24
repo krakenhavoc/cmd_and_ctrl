@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "29a90fda-541e-4923-b3ed-e2b35d02c74b",
 		Name:         "Sylvan Ranger",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Sylvan Ranger — search for a basic land card", effects.MayFetchABasicLandToHand("Sylvan Ranger")),

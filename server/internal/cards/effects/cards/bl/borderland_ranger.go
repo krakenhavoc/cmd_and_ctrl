@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "ffe25048-0bd4-49b5-aecb-2b1b57fb8d8b",
 		Name:         "Borderland Ranger",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Borderland Ranger — search for a basic land card", effects.MayFetchABasicLandToHand("Borderland Ranger")),
 		},

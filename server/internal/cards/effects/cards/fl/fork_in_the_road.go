@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "3bc12623-3852-42f0-b458-5c67fe1b7a07",
 		Name:         "Fork in the Road",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB284ForkInTheRoad(ctx)
 		},

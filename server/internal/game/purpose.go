@@ -460,6 +460,15 @@ type Purpose struct {
 	// Forgemaster's "Search your library for an artifact card, put it
 	// onto the battlefield" 1. Never more than Tutors.
 	TutorsOntoBattlefield int
+	// TutorsLandToHand is how many of those Tutors can find nothing but
+	// a land card, which goes to its controller's hand as this resolves
+	// (#7632): Sylvan Scrying 1, Cultivate's second land 1, a landcycling
+	// row 1. Zero for a search that can also find another kind of card
+	// ("a creature or land card"), that puts the land on top of the
+	// library or onto the battlefield, or that the cast itself may not
+	// make (Elfhame Sanctuary's upkeep). With TutorsOntoBattlefield,
+	// never more than Tutors.
+	TutorsLandToHand int
 	// SelfMillTutor is how many cards it searches out into its
 	// controller's graveyard: Entomb 1, Buried Alive 3.
 	SelfMillTutor int
@@ -2571,6 +2580,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,
+		TutorsLandToHand:            p.TutorsLandToHand + o.TutorsLandToHand,
 		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
 		Tokens:                      p.Tokens + o.Tokens,
 		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,

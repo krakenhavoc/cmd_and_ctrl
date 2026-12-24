@@ -29,7 +29,7 @@ func init() {
 		OracleID:         "2e338e09-5758-4cc2-9143-21f050a28677",
 		Name:             "Viewpoint Synchronization",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Lands: 3, Tutors: 1},
+		Purpose:          game.Purpose{Lands: 3, Tutors: 1, TutorsLandToHand: 1},
 		AlternativeCosts: []game.AlternativeCost{effects.Freerunning("{2}{G}", "Assassin")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

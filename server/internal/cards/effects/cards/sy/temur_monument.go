@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "5464d5ae-5be5-4e52-b9d0-ddce48fd93b3",
 		Name:         "Temur Monument",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Temur Monument — search for a basic Forest, Island, or Mountain card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

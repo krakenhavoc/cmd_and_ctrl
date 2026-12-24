@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "c5a61e61-d5fe-41ef-afd6-ba5e0399b986",
 		Name:         "Gaea's Bounty",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{Tutors: 2, TutorsLandToHand: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "f38e43b6-9a8c-4f6a-bd1c-d5c4913a28a1",
 		Name:         "Open the Gates",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    item.Controller,

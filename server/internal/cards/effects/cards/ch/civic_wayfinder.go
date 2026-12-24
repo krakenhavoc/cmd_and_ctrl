@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b9e53414-c21f-4479-b8c1-8b36c3e6e006",
 		Name:         "Civic Wayfinder",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Civic Wayfinder — search for a basic land card", effects.MayFetchABasicLandToHand("Civic Wayfinder")),

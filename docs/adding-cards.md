@@ -3341,7 +3341,7 @@ Declare it in the slot that does the thing, in the printed amounts:
 
 ```go
 Purpose: game.Purpose{Draws: 2},                         // Night's Whisper, on the Spec
-Purpose: game.Purpose{Lands: 1, Tutors: 1},              // Cultivate: one land to play, one to hand
+Purpose: game.Purpose{Lands: 1, Tutors: 1, TutorsLandToHand: 1}, // Cultivate: one land to play, one to hand
 Purpose: game.Purpose{Sweep: game.Sweep{                 // Wrath of God
 	Matches: game.SweepCreatures, How: game.SweepDestroy}},
 ModeWithPurpose(Mode("Exile all creatures."), game.Purpose{Sweep: ...})        // a modal bullet
@@ -3381,6 +3381,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   permanent's enters effect (Mulldrifter's `{Draws: 2}`, Wood Elves'
   `{Lands: 1}`). A modal spell declares per bullet, an overload on its
   offer, a split card on each half's Spec.
+- **A search for nothing but lands into the hand also declares
+  `TutorsLandToHand`** (#7632), equal to its `Tutors`: Sylvan Scrying,
+  Borderland Ranger, Cultivate's second land. "A creature or land card",
+  a land put on top of the library and a search the resolution may skip
+  leave it out. `TestLandTutorsMatchThePrintedCard` reads the oracle text
+  and fails a card that declares it wrongly, or that prints such a search,
+  declares `Tutors` and neither declares the field nor says why in
+  `landTutorsLeftOut`. `Typecycling` sets it from its keyword.
 - **An Aura that may enchant any creature declares `Aura`** when it
   only helps or only hurts its host: `game.Purpose{Aura:
   game.AuraBenefit}` for a pump, a keyword, a granted ability or a

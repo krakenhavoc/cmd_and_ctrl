@@ -35,7 +35,7 @@ func init() {
 		OracleID:      "49d189dd-9ce7-434f-931b-7110cd5255e7",
 		Name:          "Brave the Wilds",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tutors: 1},
+		Purpose:       game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		OptionalCosts: []game.AdditionalCost{effects.WhenPaid(effects.G2Bargain(), effects.AwakenLandTargets())},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

@@ -4789,6 +4789,7 @@ Every field is omitted when zero.
 | `lands_from_hand` | those `lands` are put from its controller's own hand, so they need a land card there ([#7081](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7081)). Never without `lands` | Growth Spiral, Walking Atlas |
 | `tutors` | cards it searches out to hand or to the top of the library | Demonic Tutor 1 |
 | `tutors_onto_battlefield` | how many of those `tutors` it puts onto the battlefield rather than into the hand ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)). Never more than `tutors` | Kuldotha Forgemaster's row 1 |
+| `tutors_land_to_hand` | how many of those `tutors` can find nothing but a land card and put it into the hand ([#7632](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7632)). Absent for a search that can also find another kind of card, that puts the land on top of the library or onto the battlefield, or that the cast itself may not make. With `tutors_onto_battlefield`, never more than `tutors` | Sylvan Scrying 1, Cultivate 1, a landcycling row 1 |
 | `self_mill_tutor` | cards it searches out into the graveyard | Entomb 1 |
 | `tokens` | tokens it creates for its controller | Big Score 2 |
 | `creature_tokens` | how many of `tokens` are creature tokens, which trigger "whenever a creature enters" rows ([#3165](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3165)) | Dragon Fodder 2 |
