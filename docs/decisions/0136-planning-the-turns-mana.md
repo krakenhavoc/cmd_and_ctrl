@@ -907,6 +907,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
 
+### Amendment 2026-12-24: a converge recruit that adds no colour is left out ([#7703](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7703))
+
+**Why.** Wildgrowth Archaic {2/G}{2/G} beside Sol Ring and three Mountains tapped all four and floated {R}; Sol Ring and two Mountains pay it with the same one colour. Beside Sol Ring, two Mountains and an Island it also tapped all four, where Sol Ring, a Mountain and the Island pay with the same two colours. The card declares `WantsDistinctColors`, so every coloured source is stamped `ReadsColor` and the generic recruit takes them before Sol Ring. Only the first Mountain books a colour (`colorSpread.colorFor`); the later ones add none, and Sol Ring then overshoots the one still owed. #3604's `dropCoveredRecruits` only undoes picks its overshoot fit swapped in, and keeps every `ReadsColor` source.
+
+**What changes.** After the recruit, `dropReadsAddingNoColor` (`autotap_wish.go`, called from `solveTapPlanPassLocked`) leaves out the recruit's own entries that are `ReadsColor` and booked no colour (`Prefer` empty), latest first, while the plan's spare slots still cover the generic it owes.
+
+**Never weaker or stronger.** Ordering only: the plan taps a subset of what it tapped before and pays the same cost. The colours spent are the same, because an entry with no booking offers only colours the cost's pips, a booked source or an earlier recruit's booking already make, and none of those is dropped. A source the spell wants by name (`Wanted`) or whose rider fires (`RiderRank < 0`) stays, and so does one the coloured pass booked a slot on. A spell that reads no colours has no `ReadsColor` source, so its payments are unchanged. Manual tapping is untouched.
+
+**Back-out** is in `server/internal/cards/effects/tests/u/wildgrowth_archaic_autotap_test.go`. Dropping the call fails the Sol Ring and three Mountains and the Sol Ring, two Mountains and an Island cases of `TestWildgrowthArchaicAutoPayTapsNoLandThatAddsNoColour`. Its Sol Ring, Forest and Mountain case, which still taps all three for a second colour, is the guard and passes both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
