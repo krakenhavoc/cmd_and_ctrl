@@ -1636,3 +1636,28 @@ no colour for anyone else; nothing on the wire changes.
 **Cards.** Victory Chimes and Valleymaker (Full). Tests: `game/mana_chosen_player_fixed_test.go` (the chosen
 opponent's pool, choosing yourself, refusals before payment, never auto-tapped) and the two cards' tests under
 `cards/effects/tests/u/`.
+
+## Amendment 2026-12-22 — the overshoot fit keeps restricted mana (#7358)
+
+**The gap.** The #3604 overshoot fit in the generic recruit swaps a pick that makes more mana than the cost needs for one
+that fits, but only among candidates `sameGenericGroup` calls interchangeable. That group compared every ranking key
+above the colour tier except `Restricted` (#3874, §4's "restricted mana first"). So a board of Mishra's Workshop
+(`{C}{C}{C}`, artifact spells only) and Sol Ring, paying a {2} artifact, ranked the Workshop first, and the fit then
+swapped it for Sol Ring. Sol Ring's two mana, usable for any spell, was spent instead of the Workshop's
+artifact-only mana, which the cast could have paid with a spare {C} left floating for the step.
+
+**The decision.** `sameGenericGroup` also compares `Restricted`. Restricted mana the cast may spend is never swapped for
+mana any spell could use, and the reverse is never swapped in either. The fit still applies within a group: a non-
+restricted {1} beside an Island still taps the Island (#3604), and a non-artifact {2} still taps Sol Ring and leaves the
+Workshop, because the Workshop is not a candidate for a spell it does not admit. `sameSiblingGroup` and `fullerSibling`
+read the same predicate, so a sibling of one permanent with a different restriction is no longer moved onto or swapped
+in the first pass either. That closes a path where a restricted booking could be moved onto unrestricted mana.
+
+**What it does not cover.** The full #7358 board also holds a card in the command zone (Anzrag, {2}{R}{G}). The
+held-cards climb then counts the Workshop's artifact-only mana as mana left for a spell it cannot pay, and puts Sol Ring
+back on develop. That is #7325's fix (`stampScarceDemand`), a separate change. This amendment is the ordering part only.
+
+**Snapshot and wire impact.** None. No `SnapshotSchemaVersion` bump, no closure, no protocol change.
+
+Tests: `game/autotap_overshoot_test.go`, `TestAutoTapOvershootFitKeepsRestrictedWorkshop` (the Workshop pays a {2}
+artifact alone and Sol Ring stays up; a non-artifact {2} still taps Sol Ring).

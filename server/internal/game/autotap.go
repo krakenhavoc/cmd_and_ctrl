@@ -3393,13 +3393,15 @@ func fullerSibling(sources []tapSource, order []int, eligible func(int) bool, pi
 
 // sameGenericGroup reports whether two candidates differ in nothing the
 // generic recruit ranks above the colour-count tier and the slot count:
-// the wish, the last-resort tiers, the cost tiers, frozen, and the
-// colours the hand still wants (#3604). Inside one group the recruit may
-// swap a source for a better-fitting one; across groups the order stands,
-// so no fit preference can reach for a Treasure to save a Sol Ring's
-// spare mana.
+// the wish, the last-resort tiers, the cost tiers, frozen, restricted
+// mana (Restricted, #3874), and the colours the hand still wants (#3604).
+// Inside one group the recruit may swap a source for a better-fitting
+// one; across groups the order stands, so no fit preference can reach for
+// a Treasure to save a Sol Ring's spare mana, or for Sol Ring to save a
+// Mishra's Workshop's artifact-only mana (ADR 0040 amendment, #7358).
 func sameGenericGroup(a, b tapSource) bool {
 	return a.Wanted == b.Wanted &&
+		a.Restricted == b.Restricted &&
 		a.FreeOncePerTurn == b.FreeOncePerTurn &&
 		a.LeavesHand == b.LeavesHand &&
 		a.lastResort() == b.lastResort() &&
