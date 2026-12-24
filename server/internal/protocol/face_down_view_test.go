@@ -387,6 +387,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		TemporaryKeywords: []string{"trample"},
 		// #7147: a search option castable from the graveyard.
 		CastsFromGraveyard: true,
+		// #7566: and what it does there besides.
+		GraveyardUses:      1,
 		GrantedAbilities:   []GrantedAbilityView{{Text: "{T}: Add one mana of any color.", SourceID: "grantor", SourceName: "Cryptolith Rite"}},
 		UnautomatedLenders: []GrantedByView{{ID: "lender", Name: "Uncatalogued Elf"}},
 		TextBoxFrom:        "Grizzly Bears",

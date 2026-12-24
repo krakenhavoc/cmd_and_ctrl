@@ -4314,8 +4314,10 @@
               ? ", and you choose their order next"
               : ""}. The rest are your opening hand.
           {:else if active.choose_destination === "sacrifice"}
-            <!-- #3664: an "each player sacrifices" edict (CR 101.4). -->
-            The permanents you pick are sacrificed once every player has chosen, all at the same time.
+            <!-- #3664: an "each player sacrifices" edict (CR 101.4); #7551: also one
+                 player's "sacrifices a … of their choice". -->
+            The permanents you pick are sacrificed. If other players are choosing too, everyone's go at
+            the same time, once every player has chosen.
           {:else if active.choose_destination === "cast_free_outside"}
             <!-- #3955: Spawnsire of Ulamog's {20}. -->
             These are the cards you own outside the game: your sideboard. Each one you pick can be cast

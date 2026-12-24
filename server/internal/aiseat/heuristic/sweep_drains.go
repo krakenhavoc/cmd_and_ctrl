@@ -37,73 +37,62 @@ func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, othersOnly b
 	if len(sweeps) == 0 || st.view == nil {
 		return 0
 	}
-	bf := st.view.Battlefield.Cards
-	dies := map[string]int{}
-	killed := map[int]bool{}
-	total := 0
-	for i := range bf {
-		c := &bf[i]
-		if !isCreature(c) {
-			continue
-		}
-		for k := range sweeps {
-			s := &sweeps[k]
-			switch s.How {
-			case "destroy", "damage", "minus", "sacrifice":
-			default:
-				continue
-			}
-			if st.sweepRemoves(c, s, st.me, x) >= 1 {
-				killed[i] = true
-				dies[c.Controller]++
-				total++
-				break
-			}
-		}
-	}
-	if total == 0 {
+	return st.deathDrainsOn(st.me, "", st.sweepDeaths(sweeps, x, nil), othersOnly)
+}
+
+// deathDrainsOn is the life the declared death drains take from seat
+// loser when the creatures in dead (by instance ID) die together: those
+// of every other seat, or of seat source alone when it is not "".
+func (st *state) deathDrainsOn(loser, source string, dead map[string]bool, othersOnly bool) int {
+	if len(dead) == 0 {
 		return 0
 	}
-	extra := map[string]int{}
-	for i := range bf {
-		if bf[i].Controller != st.me {
-			extra[bf[i].Controller] += deathExtraTriggers(&bf[i])
+	counts := func(c *protocol.CardView) bool {
+		return c.Controller != loser && (source == "" || c.Controller == source)
+	}
+	dies, extra := map[string]int{}, map[string]int{}
+	for _, c := range st.bf {
+		if dead[c.InstanceID] {
+			dies[c.Controller]++
+		}
+		if counts(c) {
+			extra[c.Controller] += deathExtraTriggers(c)
 		}
 	}
 	loss := 0
-	for i := range bf {
-		c := &bf[i]
-		if c.Controller == st.me {
+	for _, c := range st.bf {
+		if !counts(c) {
 			continue
 		}
+		killed := dead[c.InstanceID]
 		for _, r := range deathDrainRows(c) {
 			n := dies[c.Controller]
 			if r.any {
-				n = total
+				n = len(dead)
 			}
 			// #6918: an "another creature" row does not see its own
 			// source's death.
-			if othersOnly && r.othersOnly && killed[i] {
+			if othersOnly && r.othersOnly && killed {
 				n--
 			}
 			per := r.each
-			if r.target > 0 && st.closestToDeadFor(c.Controller) {
+			if r.target > 0 && st.closestToDeadFor(c.Controller, loser) {
 				per += r.target
 			}
 			loss += per * n * (1 + extra[c.Controller])
 		}
-		if killed[i] {
-			loss += st.selfDiesDrain(c) * (1 + extra[c.Controller])
+		if killed {
+			loss += st.selfDiesDrain(c, loser) * (1 + extra[c.Controller])
 		}
 	}
 	return loss
 }
 
 // selfDiesDrain is what c's own "when this dies" rows (Fires self_dies,
-// #6712: Kokusho, the Evening Star) drain from the bot when c dies: the
-// each-opponent loss and damage, and a target's when the bot is the
+// #6712: Kokusho, the Evening Star) drain from seat loser when c dies: the
+// each-opponent loss and damage, and a target's when loser is the
 // opponent closest to dead.
-func (st *state) selfDiesDrain(c *protocol.CardView) int {
+func (st *state) selfDiesDrain(c *protocol.CardView, loser string) int {
 	if c.Unimplemented {
 		return 0
 	}
@@ -115,22 +104,22 @@ func (st *state) selfDiesDrain(c *protocol.CardView) int {
 			continue
 		}
 		n += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
-		if e := entryAt(pp, 0); e != nil && st.closestToDeadFor(c.Controller) {
+		if e := entryAt(pp, 0); e != nil && st.closestToDeadFor(c.Controller, loser) {
 			n += e.LifeLoss + e.Damage
 		}
 	}
 	return n
 }
 
-// closestToDeadFor reports whether the bot is the lowest-life opponent
+// closestToDeadFor reports whether seat loser is the lowest-life opponent
 // of seat id, the seat a drain trigger of id's aims at.
-func (st *state) closestToDeadFor(id string) bool {
-	me := st.myLife()
+func (st *state) closestToDeadFor(id, loser string) bool {
+	l := st.evals[loser]
+	if l == nil {
+		return false
+	}
 	for _, e := range st.evals {
-		if e == nil || e.Eliminated || e.ID == id || e.ID == st.me {
-			continue
-		}
-		if e.Life < me {
+		if e != nil && !e.Eliminated && e.ID != id && e.ID != loser && e.Life < l.Life {
 			return false
 		}
 	}
