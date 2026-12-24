@@ -15877,3 +15877,24 @@ blockers skip it, and `lethalCombatWith` doubles what connects with the
 defending player after blocks and trample are read. The defending seat's
 own block still reads no opponent's amplifier but Uncivil Unrest's (see
 above). `heuristic-without:OwnTurnLifeDoublers` in the arena.
+
+"As this enters, choose Believe or Doubt" was answered with the first word
+every time, because the options were bare words (#7952). The prompt now carries
+the abilities each word turns on
+([ADR 0245](decisions/0245-what-a-named-option-turns-on.md)), and
+`Config.PriceNamedOptions` (`named_option.go`) takes the word whose rows yield
+more over the bot's next turns. Believe is a 2/2 for each nontoken creature
+expected to die, one death a turn, a token's share of them left out. Doubt is
+the best return the board offers now, once each end step. Palace Siege's Khans
+is the best creature cards of the graveyard back in hand, and its Dragons the
+drain on each opponent. A prompt with a word that has a line the bot can't
+price keeps the first word: every other card with named options today.
+
+The same switch answers Doubt's own prompt, "you may return a nonland
+permanent you own to your hand; if you do, draw a card". Every answer scored 0
+there, so the bot returned nothing. Each answer is now the card drawn, less
+the replay: the mana it takes from other spells, the turn the permanent is
+gone, and the +1/+1 counters and Auras it loses. A token is lost, and a
+permanent the bot can't cast next turn costs its whole worth less the card.
+`BaselineConfig()` turns it off; `heuristic-without:PriceNamedOptions` in the
+arena. It is not measured in games yet.

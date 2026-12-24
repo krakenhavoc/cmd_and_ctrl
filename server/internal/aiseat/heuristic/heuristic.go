@@ -4298,6 +4298,14 @@ type Config struct {
 	// baseline and `heuristic-keywordchoiceflat`) the row keeps the flat
 	// ActivateBase and the first keyword is taken.
 	PriceKeywordChoices bool
+	// PriceNamedOptions answers "as this enters, choose Believe or Doubt"
+	// with the word whose declared abilities are worth more on the board,
+	// and returns a permanent of the bot's to its hand for a card when the
+	// card is worth more than replaying it (named_option.go, #7952). A
+	// prompt with a word it can't price keeps the first. Off (the baseline
+	// and `heuristic-without:PriceNamedOptions`) the first word is always
+	// taken and nothing is returned.
+	PriceNamedOptions bool
 	// PriceKeywordCounters answers "put your choice of a first strike,
 	// vigilance, or lifelink counter on it" (The Night of the Doctor,
 	// Aragorn, Company Leader) by the keyword that stays: never one the
@@ -8298,6 +8306,7 @@ func DefaultConfig() Config {
 		CombatGrantWindows:       true,
 		PriceKeywordChoices:      true,
 		PriceKeywordCounters:     true,
+		PriceNamedOptions:        true,
 		SpareRockHandNeed:        true,
 		HandRockMatchesMana:      true,
 		HandRockNextTurn:         true,
@@ -10125,6 +10134,7 @@ func BaselineConfig() Config {
 	c.CombatGrantWindows = false
 	c.PriceKeywordChoices = false
 	c.PriceKeywordCounters = false
+	c.PriceNamedOptions = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
