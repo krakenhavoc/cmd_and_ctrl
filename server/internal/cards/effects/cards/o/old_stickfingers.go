@@ -36,6 +36,7 @@ func init() {
 		Name:         "Old Stickfingers",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsGraveyardCreatures}, // #7730
 		Static: []game.StaticAbility{{
 			Layer:     game.Layer7PT,
 			SubLayer:  game.SubLayer7A_CDA,

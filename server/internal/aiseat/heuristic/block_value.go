@@ -47,7 +47,7 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 
 // blockerLoss is what the bot loses when its blocker c dies.
 func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
-	c = p.spentEntersDropped(st.baseCard(c))
+	c = p.grownBody(p.spentEntersDropped(st.baseCard(c))) // #7730 (size_growth.go)
 	v := st.w.CombatValue(c)
 	if !p.cfg.BlockTradesByCard {
 		return st.sweptNextTurn(c, v)
@@ -74,8 +74,11 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 	if !p.cfg.BlockTradesByCard {
 		return st.lossValue(atk, blockers)
 	}
-	v := 0.0
-	for _, blk := range p.blockLosses(st, atk, blockers) {
+	lost := p.blockLosses(st, atk, blockers)
+	// #7726 (size_growth.go): the counters a wither or infect attacker
+	// leaves on a blocker that lives.
+	v := p.witherCost(st, atk, blockers, lost, kept)
+	for _, blk := range lost {
 		if containsCard(kept, blk) {
 			continue
 		}

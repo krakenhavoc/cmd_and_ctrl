@@ -5426,7 +5426,7 @@ export interface PurposeView {
   returns_own_graveyard?: string;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact";
+  size_counts?: "land" | "artifact" | "graveyard_creature";
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;

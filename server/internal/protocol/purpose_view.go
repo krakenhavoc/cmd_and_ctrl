@@ -154,7 +154,9 @@ type PurposeView struct {
 	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
 	// SizeCounts ("land" or "artifact"): a creature whose power and
 	// toughness are each the number of such permanents its controller
-	// controls (#6699: Lumra, Master of Etherium). Off the battlefield its
+	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
+	// the number of creature cards in its controller's graveyard (#7730:
+	// Old Stickfingers). Off the battlefield its
 	// `power` and `toughness` are absent.
 	SizeCounts string `json:"size_counts,omitempty"`
 	// NeedsLandTypes: the spell does nothing unless its controller controls

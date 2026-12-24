@@ -5986,6 +5986,19 @@ type Config struct {
 	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
 	// (the baseline) the row is the flat ActivateBase.
 	PriceExiledCardTokens bool
+	// BlockPricesSizeGrowth charges a blocker the bot loses whose size is a
+	// count (Purpose.SizeCounts: Old Stickfingers' creature cards in its
+	// graveyard, Lumra's lands) as the body it grows to over the next
+	// sizeGrowthTurns turns, one more of what it counts each turn
+	// (size_growth.go, #7730). Off (the baseline) it is charged at
+	// today's size, so a 1/1 Stickfingers is spent before a vanilla 2/2.
+	BlockPricesSizeGrowth bool
+	// BlockChargesWither charges a blocker the bot keeps what the -1/-1
+	// counters cost it that a wither or infect attacker's damage leaves on
+	// it (CR 702.80a, 702.90b; size_growth.go, #7726). Off (the baseline)
+	// a blocker that survives costs nothing, and Valgavoth (8/6) blocks a
+	// 5/5 wither attacker and is a 3/1 for good.
+	BlockChargesWither bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7510,6 +7523,10 @@ func DefaultConfig() Config {
 		LandBeforeXPricesX: true,
 		// #6665: a card exiled with its source, traded for a token.
 		PriceExiledCardTokens: true,
+		// #7730: a blocker whose size is a count is charged its growth.
+		BlockPricesSizeGrowth: true,
+		// #7726: and a surviving blocker its wither and infect counters.
+		BlockChargesWither: true,
 	}
 }
 
@@ -8389,6 +8406,8 @@ func BaselineConfig() Config {
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
 	c.PriceExiledCardTokens = false
+	c.BlockPricesSizeGrowth = false
+	c.BlockChargesWither = false
 	return c
 }
 
