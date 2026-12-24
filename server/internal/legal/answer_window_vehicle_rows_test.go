@@ -62,20 +62,23 @@ func TestAnswersNowVehicleOwnRowsMatchOnlyTheirOwnFight(t *testing.T) {
 		name                   string
 		build                  func(t *testing.T) (*kindBoard, rows)
 		harvester, mech, dread *bool
+		// dreadGivesUp, when set, is the permanent whose sacrifice is
+		// Dreadmobile's only answer (#7925).
+		dreadGivesUp func(b *kindBoard) uuid.UUID
 	}{
 		{"your attack, the Vehicles uncrewed at home", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, verdict(false), verdict(false), verdict(false)},
+		}, verdict(false), verdict(false), verdict(false), nil},
 		{"your attack, after blocks, the Vehicles uncrewed at home", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.otherBear: b.bear}, b.other)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, verdict(false), verdict(false), verdict(true)},
+		}, verdict(false), verdict(false), verdict(true), nil},
 		{"your attack, the Vehicles crewed and attacking", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 0, true)
 			b.attack(t, r.harvester, b.other.ID)
@@ -86,7 +89,7 @@ func TestAnswersNowVehicleOwnRowsMatchOnlyTheirOwnFight(t *testing.T) {
 			}
 			givePriority(b.g, b.seat)
 			return b, r
-		}, verdict(true), verdict(true), verdict(true)},
+		}, verdict(true), verdict(true), verdict(true), nil},
 		{"an opponent's Murder at your creature", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1, false)
 			advanceTo(t, b.g, game.StepPrecombatMain)
@@ -94,14 +97,18 @@ func TestAnswersNowVehicleOwnRowsMatchOnlyTheirOwnFight(t *testing.T) {
 				game.TargetRef{Kind: game.TargetCard, ID: b.bear})
 			givePriority(b.g, b.seat)
 			return b, r
-		}, verdict(false), verdict(false), verdict(true)},
+		}, verdict(false), verdict(false), verdict(true), func(b *kindBoard) uuid.UUID { return b.bear }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b, r := tc.build(t)
 			moves := legal.EnumerateFor(b.g, b.seat.ID)
 			wantVehicleRowVerdict(t, moves, aethersphereHarvester.Name, r.harvester, "lifelink", tc.harvester)
 			wantVehicleRowVerdict(t, moves, vibraniumMiningMech.Name, r.mech, "+1/+0", tc.mech)
-			wantVehicleRowVerdict(t, moves, dreadmobile.Name, r.dread, "counter", tc.dread)
+			if tc.dreadGivesUp != nil {
+				wantVerdictByPayment(t, moves, dreadmobile.Name, r.dread, "counter", tc.dreadGivesUp(b))
+			} else {
+				wantVehicleRowVerdict(t, moves, dreadmobile.Name, r.dread, "counter", tc.dread)
+			}
 		})
 	}
 }

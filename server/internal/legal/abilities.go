@@ -1438,7 +1438,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
 																		e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
-																			selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))))))))),
+																			selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
+																			// #7925: a payment that gives up none of
+																			// the targeted permanents answers no
+																			// target-only sac_outlet.
+																			sacs, rets, perms, selfPayment(source, ab.Cost.SacrificeSelf && zone == game.ZoneBattlefield))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
@@ -3170,8 +3174,12 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 							Interacts: manaMoveInteracts(g, e.seat, source, zone, ab),
 							// #4734: a declared or read sacrifice outlet,
 							// matched to the window.
+							// #7925: a payment that gives up none of the
+							// targeted permanents answers no target-only
+							// sac_outlet.
 							AnswersNow: e.answerWindow().ownTopHold(e.answerWindow().verdict(manaAnswersOf(ab), false,
-								selfSacrificed(source, zone, ab.SacrificeCost))),
+								selfSacrificed(source, zone, ab.SacrificeCost),
+								sacs, exiles, selfPayment(source, ab.SacrificeCost && zone == game.ZoneBattlefield))),
 							Params: mustJSON(manaParams{
 								CardID:            source.InstanceID.String(),
 								AbilityIndex:      idx,
