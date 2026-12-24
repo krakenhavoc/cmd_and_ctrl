@@ -20,7 +20,8 @@ func init() {
 		Name:         "Ruby Medallion",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Red spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("R")),
+			effects.DeclaresDiscount(effects.CostsLess(1, "Red spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("R")),
+				game.SpellDiscount{Amount: 1, Color: "R"}),
 		},
 	})
 }

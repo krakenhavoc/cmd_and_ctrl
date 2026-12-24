@@ -48,7 +48,7 @@ func init() {
 			},
 			{
 				Label:   "Food Crew 2 (Tap two Foods you control: This Vehicle becomes an artifact creature until end of turn.)",
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Cost: game.AbilityCost{TapOthers: &game.TapOthersCost{
 					Count:  2,
 					Filter: effects.TargetPermanent("two untapped Foods you control", effects.Subtype("Food")),

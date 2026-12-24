@@ -45,6 +45,7 @@ func init() {
 		OracleID:     "274b999f-f193-48fd-9a4a-0fdaf535e6c3",
 		Name:         "Bruvac the Grandiloquent",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Replacements: []game.ReplacementEffect{
 			effects.OpponentsMillTwice("Bruvac the Grandiloquent — mill twice that many"),
 		},

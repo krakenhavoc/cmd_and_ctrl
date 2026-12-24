@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "f4a96881-586d-44ad-b427-5cdf8988f9a1",
 		Name:         "Memory Erosion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventCast},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

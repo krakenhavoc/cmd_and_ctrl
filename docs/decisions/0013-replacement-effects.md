@@ -5771,6 +5771,8 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 
 **Left out.** Life, draw and mill multipliers are not declared: the issue's families don't include them, and they keep prompting.
 
+**Changes to an entry that commute (#7745, 2026-12-24).** `ModifyEntersWithCounters(kind, n)` declares "enters with N additional counters of that kind" (Bramblewood Paragon, Metallic Mimic, Grumgully, Tayam's vigilance counter). Entering tapped and adding counters to an entry don't affect each other, so a window that holds only those two changes, in any mix, gives one entry in every order. Authority of the Consuls beside Bramblewood Paragon is the case. `commutingEntryModificationsLocked` is a fourth skip, with the same limits as the third: every effect is declared and `interchangeable`, and none is a card's own entry effect. Because an effect can stop applying once another has changed the entry (CR 616.1f), every order of at most six effects is played on a copy of the event, with each `AppliesTo` asked as that order reaches it. If one would be skipped in some order, the prompt is asked. A card's own "enters with counters" is left undeclared and keeps its row.
+
 **Snapshot impact.** None. The declaration is catalog data. A table saved at a prompt that would no longer open restores with it open, and the answer applies as before (the `amass_army_order_cast_batch` fixture).
 
 ## Amendment 2026-12-23 (S75, #7556): the prompt suggests an order

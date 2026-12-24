@@ -41,7 +41,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{R}: Until end of turn, this land becomes a 3/2 red Goblin creature with \"Whenever this creature attacks, create a 1/1 red Goblin creature token that's tapped and attacking.\" It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{3}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.AfrB17Manland(g, item, "Den of the Bugbear", "Goblin", "R", 3, 2, nil, denOfTheBugbearAttackToken)

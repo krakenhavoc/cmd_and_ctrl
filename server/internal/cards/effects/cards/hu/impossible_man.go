@@ -27,6 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U}: Impossible Man becomes a copy of another target permanent until end of turn, except his name is Impossible Man.",
+			Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 			Cost:    effects.ManaCost("{2}{U}"),
 			Targets: effects.Another(effects.TargetPermanent("another target permanent")),
 			Effect: effects.SelfBecomesCopyOfTargetExcept("Impossible Man — becomes a copy until end of turn", func(v *game.PrintedValues) {

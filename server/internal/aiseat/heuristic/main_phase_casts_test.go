@@ -12,10 +12,10 @@ import (
 
 // main_phase_casts_test.go is #7616's five switches (main_phase_casts.go).
 
-var mainPhaseSwitches = []string{"BodyBeforeFlash", "HoldOnLastingMana", "RemovalPastCounter", "FreeCastFirst", "DelveIsLeftover"}
+var mainPhaseSwitches = []string{"HoldOnLastingMana", "RemovalPastCounter", "FreeCastFirst", "DelveIsLeftover"}
 
 // without is today's heuristic with one switch off.
-func without(t *testing.T, name string) *heuristic.Policy {
+func withoutCastSwitch(t *testing.T, name string) *heuristic.Policy {
 	t.Helper()
 	c := heuristic.DefaultConfig()
 	reflect.ValueOf(&c).Elem().FieldByName(name).SetBool(false)
@@ -43,50 +43,6 @@ func floatRed(in *aiseat.Input, n int) {
 	in.View.Seats[0].ManaPool = []protocol.ManaPoolRun{{Color: "R", Count: n}}
 }
 
-// --- BodyBeforeFlash
-
-// bodyTable is flashTable with a second creature, sorcery speed, that the
-// three Mountains can't also pay for.
-func bodyTable(t *testing.T, power, tough int) aiseat.Input {
-	t.Helper()
-	in := flashTable(t, commando(cardID(20)), 0, "precombat_main")
-	addCast(t, &in, creature(cardID(21), 0, "Bear", power, tough))
-	return in
-}
-
-func TestCreatureIsCastBeforeAFlashCreatureIsHeld(t *testing.T) {
-	in := bodyTable(t, 3, 1)
-	flash, body := rankValue(t, heuristic.New(), in, "Cast Cathar Commando"), rankValue(t, heuristic.New(), in, "Cast Bear")
-	if body > flash || body < flash-0.25 {
-		t.Fatalf("Bear %+.2f, Commando %+.2f: the Bear must be worth about as much for the test to show anything", body, flash)
-	}
-	wantChoice(t, without(t, "BodyBeforeFlash"), in, "Pass priority", "the switch is off")
-	wantChoice(t, heuristic.New(), in, "Cast Bear", "it blocks through the opponents' turns")
-}
-
-// A creature worth clearly less doesn't take the held creature's mana.
-func TestFlashCreatureIsHeldOverAWeakerBody(t *testing.T) {
-	wantChoice(t, heuristic.New(), bodyTable(t, 2, 2), "Pass priority", "the flash creature is worth more")
-}
-
-// The creature is still weighed against a counterspell that guards the
-// bot's life.
-func TestBodyBeforeFlashKeepsACounterspellHeld(t *testing.T) {
-	in := lifeGuardTable(t, 1, 3)
-	seat := &in.View.Seats[0]
-	seat.LandDropsPerTurn, seat.LandsPlayedThisTurn = 1, 1
-	flash := commando(cardID(20))
-	flash.ManaCost = "{2}{R}{R}"
-	flash.Power, flash.Toughness = 4, 4
-	addCast(t, &in, flash)
-	d := decide(t, heuristic.New(), in)
-	if got := chose(t, in, d); got != "Pass priority" {
-		t.Errorf("chose %q (%q), want Counterspell's mana held", got, d.Reason)
-	}
-	seat.Life = 30
-	wantChoice(t, heuristic.New(), in, "Cast Ogre", "with nothing to guard, the creature is cast")
-}
-
 // --- HoldOnLastingMana
 
 // The pool pays for the flash creature now and is empty in the end step.
@@ -97,14 +53,14 @@ func TestFlashCreatureIsNotHeldOnFloatingMana(t *testing.T) {
 	for i := range in.View.Battlefield.Cards {
 		in.View.Battlefield.Cards[i].Tapped = true
 	}
-	wantChoice(t, without(t, "HoldOnLastingMana"), in, "Pass priority", "the switch is off")
+	wantChoice(t, withoutCastSwitch(t, "HoldOnLastingMana"), in, "Pass priority", "the switch is off")
 	wantChoice(t, heuristic.New(), in, "Cast Cathar Commando", "the pool empties before the hold is cast")
 }
 
 func TestDrawInstantIsNotHeldOnFloatingMana(t *testing.T) {
 	in := eotTable(t, 2, 0, "postcombat_main", landPlayed(1))
 	floatRed(&in, 2)
-	wantChoice(t, without(t, "HoldOnLastingMana"), in, "Pass priority", "the switch is off")
+	wantChoice(t, withoutCastSwitch(t, "HoldOnLastingMana"), in, "Pass priority", "the switch is off")
 	wantChoice(t, heuristic.New(), in, "Cast Fact or Fiction", "two lands don't pay for it later")
 	lands := eotTable(t, 4, 0, "postcombat_main", landPlayed(1))
 	wantChoice(t, heuristic.New(), lands, "Pass priority", "four lands do")
@@ -123,7 +79,7 @@ func TestCounterspellIsHeldUpOnLandsOnly(t *testing.T) {
 		}
 	}
 	floatRed(&in, 3)
-	wantChoice(t, without(t, "HoldOnLastingMana"), in, "Pass priority", "the switch is off")
+	wantChoice(t, withoutCastSwitch(t, "HoldOnLastingMana"), in, "Pass priority", "the switch is off")
 	wantChoice(t, heuristic.New(), in, "Cast Ogre", "one land can't pay for Counterspell")
 }
 
@@ -137,7 +93,7 @@ func TestLandIsPlayedBeforeAHoldEmptiesThePool(t *testing.T) {
 	in.View.Seats[0].Hand.Count++
 	in.Moves = append(in.Moves, landMove(t, 0, mtn.InstanceID))
 	play := in.Moves[len(in.Moves)-1].Label
-	base := chose(t, in, decide(t, without(t, "HoldOnLastingMana"), in))
+	base := chose(t, in, decide(t, withoutCastSwitch(t, "HoldOnLastingMana"), in))
 	wantChoice(t, heuristic.New(), in, base, "nothing floats")
 	floatRed(&in, 1)
 	wantChoice(t, heuristic.New(), in, play, "the land's mana goes with the pool's")
@@ -165,7 +121,7 @@ func onBattlefield(cards ...protocol.CardView) func(*protocol.GameView) {
 
 func TestHeldRemovalIsCastWhileItsCounterCannotBePaid(t *testing.T) {
 	in, label := holdTable(t, 0, "precombat_main", onBattlefield(stormtamer(1), land(cardID(41), 1, tapped())))
-	wantChoice(t, without(t, "RemovalPastCounter"), in, "Pass priority", "the switch is off")
+	wantChoice(t, withoutCastSwitch(t, "RemovalPastCounter"), in, "Pass priority", "the switch is off")
 	wantChoice(t, heuristic.New(), in, label, "Stormtamer counters it once its controller untaps")
 }
 
@@ -201,7 +157,7 @@ func TestFreeCreatureIsCastInTheFirstMainPhase(t *testing.T) {
 	if v := rankValue(t, heuristic.New(), in, "Cast Memnite"); v <= 0 || v > 0.25 {
 		t.Fatalf("Memnite prices %+.2f: the test shows nothing", v)
 	}
-	wantChoice(t, without(t, "FreeCastFirst"), in, "Pass priority", "the switch is off")
+	wantChoice(t, withoutCastSwitch(t, "FreeCastFirst"), in, "Pass priority", "the switch is off")
 	wantChoice(t, heuristic.New(), in, "Cast Memnite", "it spends no mana")
 }
 
@@ -247,7 +203,7 @@ func TestDelveIsNoReasonToKeepLeftoverMana(t *testing.T) {
 	if v := rankValue(t, heuristic.New(), last, last.Moves[1].Label); v <= 0 || v >= 1.5 {
 		t.Fatalf("Dig Through Time prices %+.2f, want it above zero and under the instant bar", v)
 	}
-	wantChoice(t, without(t, "DelveIsLeftover"), last, "Pass priority", "the switch is off")
+	wantChoice(t, withoutCastSwitch(t, "DelveIsLeftover"), last, "Pass priority", "the switch is off")
 	wantChoice(t, heuristic.New(), last, last.Moves[1].Label, "its mana untaps next")
 	wantChoice(t, heuristic.New(), dearDelve(t, 1), "Pass priority", "another opponent's turn is to come")
 }

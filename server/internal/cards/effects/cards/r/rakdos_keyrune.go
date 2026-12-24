@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{R}: This artifact becomes a 3/1 black and red Devil artifact creature with first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{B}{R}"),
 			Effect: effects.GtcKeyruneAnimate("Rakdos Keyrune — a 3/1 black and red Devil artifact creature with first strike until end of turn",
 				3, 1, "Devil", []string{"B", "R"}, "first strike"),

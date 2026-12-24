@@ -14,10 +14,6 @@ import (
 // although waiting gained nothing. Each hold rule stands on a premise, and
 // each switch here is a case where that premise is false:
 //
-//   - Config.BodyBeforeFlash: a flash creature is held because its mana
-//     has no other use this turn. A creature without flash, worth about as
-//     much, is that use: it blocks through the opponents' turns, and the
-//     flash card can still be held on a later turn.
 //   - Config.HoldOnLastingMana: held mana is still there in the end step
 //     before the bot's turn (CR 502.3). Mana in the pool is not (CR 500.5).
 //   - Config.RemovalPastCounter: held removal loses nothing by waiting. It
@@ -30,46 +26,13 @@ import (
 //     keeps the normal bar in the leftover window. Delve's exiles are
 //     already in the price (fuelValue).
 
-// mainPhaseCast replaces the decision d, a cast or a pass that a hold rule
-// turns into a pass, with a cast that hold has no reason to stop. It runs
+// mainPhaseCast replaces the decision d, a pass that a hold rule makes, with a cast that hold has no reason to stop. It runs
 // before holdUp, which still weighs the cast against a held answer.
-func (p *Policy) mainPhaseCast(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
+func (p *Policy) mainPhaseCast(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
 	if !st.sorcerySpeed || len(st.generalVals) != len(moves) || d.Index < 0 || d.Index >= len(moves) {
 		return d, false
 	}
-	if d2, ok := p.removalPastCounter(st, moves, d); ok {
-		return d2, true
-	}
-	return p.bodyBeforeFlash(st, moves, d, plan)
-}
-
-// bodyBeforeFlash is Config.BodyBeforeFlash: when flashToEndStep would
-// hold the decision d, the line's only cast, the creature cast to make in
-// its place, at most PassThreshold cheaper.
-func (p *Policy) bodyBeforeFlash(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
-	if !p.cfg.BodyBeforeFlash {
-		return d, false
-	}
-	if _, held := p.flashToEndStep(st, moves, d, plan); !held {
-		return d, false
-	}
-	vals := st.generalVals
-	best := -1
-	for i, m := range moves {
-		if vals[i] <= p.cfg.PassThreshold || vals[i] < vals[d.Index]-p.cfg.PassThreshold ||
-			best >= 0 && vals[i] <= vals[best] || !planEligible(m) || p.instantSpeed(st, m) || p.holdsNinja(st, m) {
-			continue
-		}
-		cp := decode[castParams](m.Params)
-		if c := castFaceOf(st.castSource(cp.InstanceID), cp.Face); c != nil && isCreature(c) {
-			best = i
-		}
-	}
-	if best < 0 {
-		return d, false
-	}
-	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("a creature now (+%.2f), the flash card later: %s (%s)",
-		vals[best], moves[d.Index].Label, d.Reason)}, true
+	return p.removalPastCounter(st, moves, d)
 }
 
 // removalPastCounter is Config.RemovalPastCounter: when d passes only

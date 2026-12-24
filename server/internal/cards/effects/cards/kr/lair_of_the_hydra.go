@@ -28,7 +28,7 @@ func init() {
 		ManaAbilities: effects.AfrB17TapForMana("G"),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{G}: Until end of turn, this land becomes an X/X green Hydra creature. It's still a land. X can't be 0.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.Plus(effects.ManaCost("{X}{G}"), effects.MinX(1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				x := max(item.XValue, 0)

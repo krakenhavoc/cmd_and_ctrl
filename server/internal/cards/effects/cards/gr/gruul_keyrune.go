@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}{G}: This artifact becomes a 3/2 red and green Beast artifact creature with trample until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{R}{G}"),
 			Effect: effects.GtcKeyruneAnimate("Gruul Keyrune — a 3/2 red and green Beast artifact creature with trample until end of turn",
 				3, 2, "Beast", []string{"R", "G"}, "trample"),

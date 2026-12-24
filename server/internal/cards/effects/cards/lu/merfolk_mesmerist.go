@@ -2,6 +2,7 @@ package cardslu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Merfolk Mesmerist — Creature — Merfolk Wizard {1}{U}, 1/2 (Magic 2012,
@@ -20,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}: Target player mills two cards.",
+			Purpose: game.Purpose{TargetMills: 2},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.B31MillChosenPlayer(2),

@@ -21,7 +21,7 @@ func init() {
 		Name:         "Sporemound",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Sporemound — create a 1/1 green Saproling", game.LandfallPayoff{Tokens: 1}, effects.B34CreateTokens(effects.B11GreenSaprolingToken, 1)),
+			effects.LandfallPaying("Sporemound — create a 1/1 green Saproling", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1}, effects.B34CreateTokens(effects.B11GreenSaprolingToken, 1)),
 		},
 	})
 }

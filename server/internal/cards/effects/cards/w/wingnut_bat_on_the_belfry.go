@@ -36,6 +36,7 @@ func init() {
 					return effects.PickOption{
 						Question: "Wingnut gains which until end of turn?",
 						Options:  []game.ChoiceOption{{Label: "Flying"}, {Label: "Menace"}, {Label: "Haste"}},
+						Grants:   wingnutKeywords,
 						ThenKey:  wingnutKeywordChosen,
 					}.Apply(effects.NewContext(g, item))
 				}),

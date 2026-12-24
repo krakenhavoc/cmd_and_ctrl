@@ -223,7 +223,12 @@ func (p *Policy) searchDestEntryValue(st *state, c *protocol.CardView, ch *proto
 			return 0, false
 		}
 		if c.Purpose != nil {
-			switch c.Purpose.LandEntry {
+			entry := c.Purpose.LandEntry
+			if p.cfg.PriceLandWorth {
+				// #7612: next turn's entry, by the board and the hand.
+				entry = p.searchedLandEntry(st, c)
+			}
+			switch entry {
 			case "tapped":
 				return -(st.w.ManaSource - st.w.TappedManaSource) + next, true
 			case "pay_life":

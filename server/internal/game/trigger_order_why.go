@@ -115,7 +115,7 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 		return "You've set your triggers to ask every time."
 	case TriggerOrderReasonUndescribed:
 		if w.card != "" {
-			return possessive(w.card) + " trigger is handled by the players, so the game can't tell whether the order matters."
+			return "The game can't yet compare " + possessive(w.card) + " trigger with the others, so it can't tell whether the order matters."
 		}
 		return "The game can't tell whether the order of these triggers matters."
 	case TriggerOrderReasonBoardOpaque:

@@ -52,7 +52,7 @@ func init() {
 			},
 			{
 				Label:   "{1}, {T}, Sacrifice an artifact: Draw a card",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(postCost, effects.B10SacrificeAnArtifact()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))

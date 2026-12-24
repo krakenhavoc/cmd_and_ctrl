@@ -107,19 +107,15 @@ func (p *Policy) neededBlockCost(st *state, c *protocol.CardView) float64 {
 	return p.cfg.CrackBackDeath * float64(max(more, 0)) / float64(len(st.opps))
 }
 
-// returnsItself reports whether c comes back to the battlefield after it
+// returnsAfterDeath reports whether c comes back to the battlefield after it
 // dies by an ability of its own: undying, persist, or a triggered row that
-// declares returns_source (Bloodghast).
-func returnsItself(c *protocol.CardView) bool {
+// declares returns_source (returnsByItself, block_returns.go: Bloodghast).
+func returnsAfterDeath(c *protocol.CardView) bool {
 	if c.IsToken {
 		return false
 	}
-	if hasKeyword(c, "undying") && c.Counters["+1/+1"] == 0 || hasKeyword(c, "persist") && c.Counters["-1/-1"] == 0 {
-		return true
-	}
-	return slices.ContainsFunc(c.AbilityRows, func(r protocol.AbilityRowView) bool {
-		return r.Kind == "triggered" && r.Purpose != nil && r.Purpose.ReturnsSource == "battlefield"
-	})
+	return hasKeyword(c, "undying") && c.Counters["+1/+1"] == 0 ||
+		hasKeyword(c, "persist") && c.Counters["-1/-1"] == 0 || returnsByItself(c)
 }
 
 // clampHostValue prices an equip of the clamp src onto one of the bot's

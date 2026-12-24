@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // sacrifice_board.go is #7615's Config.SacrificePicksReadBoard (#3615): an
 // edict's pick ("each player sacrifices a creature", a choose_cards prompt
@@ -32,7 +36,7 @@ func (p *Policy) edictPickLoss(st *state, ids []string, lookup func(string) *pro
 	board := p.cfg.SacrificePicksReadBoard
 	read := func(id string) *protocol.CardView {
 		if c := st.bf[id]; board && c != nil {
-			return c
+			return withLastingRows(c)
 		}
 		return lookup(id)
 	}
@@ -51,4 +55,21 @@ func (p *Policy) edictPickLoss(st *state, ids []string, lookup func(string) *pro
 	// #7498: and what it gives the creatures that stay
 	// (sacrifice_grant.go).
 	return v + p.edictGrantLoss(st, ids, read)
+}
+
+// withLastingRows is c without the rows that may have nothing left to do:
+// "enters with …", and a triggered row that declares nothing, which may be
+// a cast or an enters trigger that is spent. Counted, Genesis Hydra as a
+// 1/1 cost more than Llanowar Elves (judged-bdeb1f2f-556-s0).
+func withLastingRows(c *protocol.CardView) *protocol.CardView {
+	out := *c
+	out.AbilityRows = nil
+	for _, r := range c.AbilityRows {
+		spent := r.Enters || strings.HasPrefix(strings.ToLower(r.Label), "enters with ") ||
+			r.Kind == "triggered" && r.Purpose == nil && !r.Dies
+		if !spent {
+			out.AbilityRows = append(out.AbilityRows, r)
+		}
+	}
+	return &out
 }

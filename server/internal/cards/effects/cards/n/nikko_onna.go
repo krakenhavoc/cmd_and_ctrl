@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "f5cf3f74-e497-46d0-acfb-3b57ee27a314",
 		Name:         "Nikko-Onna",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Nikko-Onna — destroy target enchantment", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target enchantment", effects.Enchantment())),

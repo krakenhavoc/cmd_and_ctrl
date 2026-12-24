@@ -48,6 +48,10 @@ func init() {
 				return effects.CardDied(ev, source)
 			},
 			Key: "Nested Shambler — a tapped Squirrel for each point of its power",
+			// #7636: the bot prices its death as paying out, a 1/1 Squirrel
+			// per point of its power.
+			Dies:    true,
+			Purpose: game.Purpose{Fires: game.FiresSelfDies, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 			Build: func(_ game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, "Nested Shambler — a tapped Squirrel for each point of its power")
 				item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)

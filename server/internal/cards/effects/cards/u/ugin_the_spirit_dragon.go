@@ -59,6 +59,9 @@ func init() {
 			{
 				Label: "−X: Exile each permanent with mana value X or less that's one or more colors.",
 				Cost:  effects.LoyaltyMinusX(),
+				// #7789 (judged55): the sweep, so a bot prices what each X
+				// takes from whom.
+				Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepColoredManaValueXOrLess, How: game.SweepExile}},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.ExileAllMatching{Match: effects.And(effects.Not(effects.Colorless()), effects.ManaValueLE(ctx.X()))}.Apply(ctx)

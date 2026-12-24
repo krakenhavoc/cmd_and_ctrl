@@ -150,13 +150,14 @@ func init() {
 		{"33f52df8-4b44-4422-8b0a-37fead9c894b", "Vineglimmer Snarl", "forest", "island", "G", "U"},
 	} {
 		clause, matches := revealLandClause(land.subA, land.subB)
+		entry := EntersTappedUnlessYouRevealFromHand(land.name, clause, matches)
+		// #7612: a player choosing among lands can see which it asks for.
+		entry.SelfUntappedRevealingLandTypes = revealLandTypeName(land.subA) + " " + revealLandTypeName(land.subB)
 		Register(Spec{
-			OracleID:     land.oracleID,
-			Name:         land.name,
-			Completeness: CompletenessFull,
-			Replacements: []game.ReplacementEffect{
-				EntersTappedUnlessYouRevealFromHand(land.name, clause, matches),
-			},
+			OracleID:      land.oracleID,
+			Name:          land.name,
+			Completeness:  CompletenessFull,
+			Replacements:  []game.ReplacementEffect{entry},
 			ManaAbilities: []ManaAbility{DualManaAbility(land.a, land.b)},
 		})
 	}

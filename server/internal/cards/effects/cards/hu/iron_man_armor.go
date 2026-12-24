@@ -61,7 +61,7 @@ func init() {
 			{
 				Label:   "{2}: If this Equipment isn't a creature, it becomes a 0/0 Construct Hero artifact creature with flying and \"This creature gets +1/+1 for each artifact you control\" until end of turn.",
 				Cost:    effects.ManaCost("{2}"),
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Effect:  ironManArmorAnimate,
 			},
 			effects.EquipAbility("{2}"),

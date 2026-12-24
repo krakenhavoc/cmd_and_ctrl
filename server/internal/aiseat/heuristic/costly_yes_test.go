@@ -34,7 +34,7 @@ func declareUpkeepDraw(_ *testing.T, in *aiseat.Input) { in.View.PendingChoices[
 
 func declareSharedDraw(t *testing.T, in *aiseat.Input) {
 	t.Helper()
-	editCards(t, in, func(c *protocol.CardView) bool {
+	editCostlyCards(t, in, func(c *protocol.CardView) bool {
 		if c.Name != "Temple Bell" {
 			return false
 		}
@@ -66,7 +66,7 @@ var costlyYesCases = []struct {
 	{"tap offer, Winter", "judged-3d2d1a20-1544-s1", declareTapOffer, func(c *Config, v bool) { c.PriceTapOffers = v }, func(c Config) bool { return c.PriceTapOffers }, "They get a Vampire", "Tap it"},
 	{"upkeep draw", "judged-1863c718-730-s0", declareUpkeepDraw, func(c *Config, v bool) { c.PriceUpkeepDraws = v }, func(c Config) bool { return c.PriceUpkeepDraws }, ": decline", ": pay {2}"},
 	{"tax", "judged-85176141-1155-s1", nil, func(c *Config, v bool) { c.TaxKeepsRemoval = v }, func(c Config) bool { return c.TaxKeepsRemoval }, ": decline", ": pay {1}"},
-	{"shared draw", "judged-eb525546-2089-s0", declareSharedDraw, func(c *Config, v bool) { c.LeaderSkipsSharedDraws = v }, func(c Config) bool { return c.LeaderSkipsSharedDraws }, "Pass priority", "Temple Bell"},
+	{"shared draw", "judged-eb525546-2089-s0", declareSharedDraw, func(c *Config, v bool) { c.PriceFixedSymmetricDraws = v }, func(c Config) bool { return c.PriceFixedSymmetricDraws }, "Pass priority", "Temple Bell"},
 }
 
 func TestACostlyYesIsPriced(t *testing.T) {
@@ -88,9 +88,9 @@ func TestACostlyYesIsPriced(t *testing.T) {
 	}
 }
 
-// editCards applies f to every battlefield card and fails when it changed
+// editCostlyCards applies f to every battlefield card and fails when it changed
 // none.
-func editCards(t *testing.T, in *aiseat.Input, f func(*protocol.CardView) bool) {
+func editCostlyCards(t *testing.T, in *aiseat.Input, f func(*protocol.CardView) bool) {
 	t.Helper()
 	n := 0
 	for i := range in.View.Battlefield.Cards {
@@ -126,7 +126,7 @@ func TestOwnLossPromptGuards(t *testing.T) {
 	t.Run("an opponent's creature is destroyed", func(t *testing.T) {
 		in := loadStrengthPosition(t, id)
 		opp := opponentOf(t, in)
-		editCards(t, &in, func(c *protocol.CardView) bool {
+		editCostlyCards(t, &in, func(c *protocol.CardView) bool {
 			if c.Name != "Ghalta, Stampede Tyrant" {
 				return false
 			}
@@ -146,7 +146,7 @@ func TestTapOfferGuards(t *testing.T) {
 	t.Run("nothing to block", func(t *testing.T) {
 		in := loadDeclared(t, "judged-ce8cc171-1023-s1", declareTapOffer)
 		me := in.Seat.String()
-		editCards(t, &in, func(c *protocol.CardView) bool {
+		editCostlyCards(t, &in, func(c *protocol.CardView) bool {
 			if c.Controller == me || !isCreature(c) {
 				return false
 			}
@@ -158,7 +158,7 @@ func TestTapOfferGuards(t *testing.T) {
 	t.Run("a chump that kills nothing", func(t *testing.T) {
 		in := loadDeclared(t, "judged-ce8cc171-1023-s1", declareTapOffer)
 		me := in.Seat.String()
-		editCards(t, &in, func(c *protocol.CardView) bool {
+		editCostlyCards(t, &in, func(c *protocol.CardView) bool {
 			if c.Name == "Kodama of the East Tree" {
 				c.Power, c.Toughness = 0, 1
 				return true
@@ -190,7 +190,7 @@ func TestTaxPaidWhenRemovalStaysCastable(t *testing.T) {
 	t.Run("a third land open", func(t *testing.T) {
 		in := loadStrengthPosition(t, id)
 		me, done := in.Seat.String(), false
-		editCards(t, &in, func(c *protocol.CardView) bool {
+		editCostlyCards(t, &in, func(c *protocol.CardView) bool {
 			if done || c.Controller != me || c.Name != "Swamp" || !c.Tapped {
 				return false
 			}
@@ -213,31 +213,5 @@ func TestTaxPaidWhenRemovalStaysCastable(t *testing.T) {
 			}
 		}
 		wantLabel(t, in, ": pay {1}")
-	})
-}
-
-func TestSharedDrawTakenWhenItPays(t *testing.T) {
-	t.Run("not far ahead", func(t *testing.T) {
-		wantLabel(t, loadDeclared(t, "judged-02f803a7-1909-s1", declareSharedDraw), "Temple Bell")
-	})
-	t.Run("the bot's own draw punisher", func(t *testing.T) {
-		in := loadDeclared(t, "judged-eb525546-2089-s0", declareSharedDraw)
-		opp := opponentOf(t, in)
-		for i := range in.View.Seats {
-			if in.View.Seats[i].ID == opp {
-				in.View.Seats[i].Life = 1
-			}
-		}
-		editCards(t, &in, func(c *protocol.CardView) bool {
-			if c.Name != "Mavren Fein, Dusk Apostle" {
-				return false
-			}
-			c.AbilityRows = append(c.AbilityRows, protocol.AbilityRowView{
-				Kind: "triggered", Label: "They lose 1 life",
-				Purpose: &protocol.PurposeView{Fires: "opponent_draw", DrawerLosesLife: 1},
-			})
-			return true
-		})
-		wantLabel(t, in, "Temple Bell")
 	})
 }

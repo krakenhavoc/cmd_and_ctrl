@@ -27,7 +27,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.LandfallPaying("Eusocial Engineering — create a 2/2 colorless Robot artifact creature token (landfall)",
-				game.LandfallPayoff{Tokens: 1},
+				game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2},
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 colorless Robot artifact"), N: 1})),
 		},
 	})

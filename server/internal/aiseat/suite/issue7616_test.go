@@ -9,12 +9,13 @@ import (
 )
 
 // issue7616Positions are #7616's windows, each with the one switch that
-// answers it (heuristic/main_phase_casts.go).
+// answers it (heuristic/main_phase_casts.go; the last is #7733's,
+// heuristic/flash_hold_rest.go).
 var issue7616Positions = map[string]string{
 	"judged-09c63e31-2207-s1": "FreeCastFirst",
 	"judged-12fdc3bf-1498-s1": "HoldOnLastingMana",
 	"judged-1e5fffe2-894-s3":  "RemovalPastCounter",
-	"judged-4e55b92c-272-s1":  "BodyBeforeFlash",
+	"judged-4e55b92c-272-s1":  "FlashHoldCastsTheRest",
 }
 
 func choice(t *testing.T, p Position, off string) string {

@@ -397,6 +397,15 @@ func (g *Game) scheduleEarthbendReturnLocked(actor, source, land uuid.UUID, stam
 	})
 }
 
+// ReturnsTapped reports whether dt is an earthbend's return: when the
+// land it names dies or is exiled, the land comes back to the
+// battlefield tapped. The wire says so on the delayed
+// trigger (#7724), so a block can price an earthbent land's death as the
+// counters it loses rather than the land.
+func (dt *DelayedTrigger) ReturnsTapped() bool {
+	return dt != nil && dt.Body == earthbendReturnBody
+}
+
 // The return's condition and body, as registered keys (ADR 0041 phase
 // 3, #1497): an earthbent land is data all the way down, so it no
 // longer keeps its table off the restore path.

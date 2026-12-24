@@ -86,7 +86,7 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 	} else if p.cfg.ClampCapsTokens {
 		body = min(body, tokenReplacementCap(st))
 	}
-	if p.cfg.ClampFodderReturns && returnsItself(c) {
+	if p.cfg.ClampFodderReturns && returnsAfterDeath(c) {
 		// clamp_host.go: it comes back, rows and all.
 		return bounceShare * body
 	}

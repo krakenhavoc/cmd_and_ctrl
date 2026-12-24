@@ -37,7 +37,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}: This artifact becomes a 4/4 artifact creature until end of turn.",
 			Cost:    effects.ManaCost("{4}"),
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if effects.SourceIsNewObject(g, item) {
 					return nil

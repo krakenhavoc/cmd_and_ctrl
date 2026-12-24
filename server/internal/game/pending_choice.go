@@ -4224,6 +4224,17 @@ func (g *Game) queueTriggerPromptLocked(
 	if ability.OptionalPrompt != nil {
 		question = ability.OptionalPrompt.Question
 	}
+	// #7776: a prompt asked as the event happens (miracle's "you may
+	// reveal this card as you draw it", CR 702.94a) is about a card still
+	// in its owner's hidden hand, so its words are the chooser's alone
+	// (PrivateText, ADR 0133). A granted miracle's question names the card
+	// and the price it would be cast for.
+	private := ability.OptionalPrompt != nil && ability.OptionalPrompt.BeforeStack
+	if ability.Key == GrantedMiracleTriggerLabel {
+		if q := g.grantedMiracleQuestionLocked(&source, tc.Event); q != "" {
+			question = q
+		}
+	}
 	// Evaluate the legal-target predicate (if any) at queue time so
 	// the client can warn the chooser that "Yes" will pass without
 	// effect. nil predicate => assume the effect always does
@@ -4252,6 +4263,7 @@ func (g *Game) queueTriggerPromptLocked(
 		AutoAnswerKey:    key,
 		AutoAnswerCard:   card,
 		AutoAnswerPrompt: prompt,
+		private:          private,
 		triggerResume: &triggerResumeFrame{
 			tc:        tc,
 			source:    source,

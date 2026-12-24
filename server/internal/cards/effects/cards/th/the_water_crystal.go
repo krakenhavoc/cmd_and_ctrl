@@ -45,6 +45,7 @@ func init() {
 		OracleID:     "f8d2a94f-7be1-4b17-8556-398dde531360",
 		Name:         "The Water Crystal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Blue spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.ColoredSpell("U")),

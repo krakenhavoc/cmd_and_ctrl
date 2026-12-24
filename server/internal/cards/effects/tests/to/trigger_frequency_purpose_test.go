@@ -98,6 +98,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #6719: the draw engines an opponent's removal is priced by.
 		{"53236dd7-845a-444c-96d5-f41ed7325d8f", "Rhystic Study", []game.Purpose{{Fires: game.FiresOpponentCast, Draws: 1}}},
 		{"4f9e07ae-6341-4b46-9f77-f17ab659d266", "Guardian Project", []game.Purpose{{Fires: game.FiresCreatureEnters, Draws: 1}}},
+		// #7635: a Clue for each nontoken creature that enters.
+		{"0ee06ed0-717a-4bfa-b634-d00e013c1f16", "Lonis, Cryptozoologist", []game.Purpose{{Fires: game.FiresCreatureEnters, Tokens: 1}}},
 		{"d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd", "Elemental Bond", []game.Purpose{{Fires: game.FiresCreatureEnters, Draws: 1, DrawsAtPower: 3}}},
 	} {
 		got := rows(c.oracle, c.name)

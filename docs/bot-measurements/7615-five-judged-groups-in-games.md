@@ -26,6 +26,7 @@ at a time, so one that costs a little could hide behind another.
 **The suite.** No new miss. #7615 is worth 7 positions on its own branch, #7616 4,
 #7617 2, #7618 2 and #7619 5.
 
-**A guess.** `LeaderSkipsSharedDraws` treats twice the best opponent's strength as
-far ahead. The judged windows lie at 1.25 times or less and at 4.2 times, so any
-value between fits them.
+**Changed since.** Two switches played in these games were dropped before the
+merge, because develop had gained a rule for the same decision:
+`LeaderSkipsSharedDraws` (#7617) for #7764's `PriceFixedSymmetricDraws`, and
+`BodyBeforeFlash` (#7616) for #7733's `FlashHoldCastsTheRest`.

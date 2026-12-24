@@ -29,3 +29,6 @@ position each for the first four, and in none for `DelveIsLeftover`.
 
 The suite can't show how often the switches fire in games. Games for the batch
 this landed in are in [7615](7615-five-judged-groups-in-games.md).
+
+`BodyBeforeFlash` was dropped before the merge: #7733's `FlashHoldCastsTheRest`
+had landed on develop and casts the same creature in `judged-4e55b92c-272-s1`.

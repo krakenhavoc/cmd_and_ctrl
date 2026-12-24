@@ -29,7 +29,7 @@ func init() {
 		Name:         "Exit Specialist",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(3), "creatures with power 3 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 3),
 		},
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{1}{U}")},
 		Triggered: []game.TriggeredAbility{

@@ -43,6 +43,14 @@ func (p *Policy) spareManaSource(st *state, c *protocol.CardView, paid []string)
 		isLand(c) || isCreature(c) || repeatableMana(c) <= 0 {
 		return false
 	}
+	return p.manaIsSpare(st, c, paid)
+}
+
+// manaIsSpare reports whether the mana the bot's other sources make,
+// leaving out c and every permanent in paid, still covers what its hand
+// and commander want and Config.SpareManaKeep: spareManaSource's test,
+// for any source of the bot's (#7732 asks it of a mana creature).
+func (p *Policy) manaIsSpare(st *state, c *protocol.CardView, paid []string) bool {
 	others := 0
 	for _, o := range st.bf {
 		if o.Controller != st.me || o.InstanceID == c.InstanceID || slices.Contains(paid, o.InstanceID) {

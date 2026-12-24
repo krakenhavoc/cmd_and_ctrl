@@ -48,6 +48,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{1}{G}, {T}: Put a +1/+1 counter on target artifact or creature you control. Activate only as a sorcery.",
+			Purpose:      game.Purpose{EmptyWhen: game.EmptyOnNoncreature},
 			Cost:         effects.Plus(effects.ManaCost("{1}{G}"), effects.TapCost()),
 			SorcerySpeed: true,
 			Targets:      effects.TargetPermanent("target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()),

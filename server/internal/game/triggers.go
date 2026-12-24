@@ -485,6 +485,16 @@ type TriggeredAbility struct {
 	// TriggerWatchesFromZone in trigger_zones.go, which is also where
 	// the per-zone index and the one extra harvest live.
 	Zones []ZoneKind
+	// LeavesGraveyard marks a graveyard trigger that takes its own card
+	// out of the graveyard it was just put into: "when this is put into
+	// a graveyard from anywhere, shuffle it into its owner's library"
+	// (Worldspine Wurm, the Incarnations), "its owner shuffles their
+	// graveyard into their library" (Kozilek, Emrakul, Ulamog), "exile
+	// it" (Bone Rattler). CardGraveyardUses does not count it, and the
+	// card says so on a search or look (CardLeavesGraveyard), so a bot
+	// putting it into the graveyard on purpose knows it won't stay
+	// (#7643's audit).
+	LeavesGraveyard bool
 
 	// Key names this ability for the OncePerBatch check: the stack
 	// label it announces with. The effects constructors stamp it from
@@ -714,6 +724,14 @@ type TriggeredAbility struct {
 	// that does not kill such a creature as a loss (#7099). The engine
 	// never reads it.
 	DamagedPayoff bool
+
+	// Enters marks a row that triggers only as its own object enters
+	// ("When this creature enters, …": Gray Merchant of Asphodel). Set by
+	// effects.WhenThisEnters and nowhere else; projected onto the row's
+	// `ability_rows` entry for the bot, which does not price a permanent
+	// on the battlefield for a trigger it has used (#7637). The engine
+	// never reads it.
+	Enters bool
 }
 
 // ExertRow is TriggeredAbility.Exert: which of exert's triggers a row

@@ -44,7 +44,7 @@ func init() {
 					Filter: effects.TargetPermanent(twoTokens, effects.IsTokenPredicate()),
 					Label:  twoTokens,
 				}},
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomeCreatureUntilEOT{Label: "Tangle Tumbler — becomes an artifact creature"}.Apply(effects.NewContext(g, item))
 				},

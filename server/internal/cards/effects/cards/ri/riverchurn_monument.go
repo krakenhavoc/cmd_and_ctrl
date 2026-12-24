@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "71c714a2-baa9-4082-bc8e-ceadbea231e0",
 		Name:         "Riverchurn Monument",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, {T}: Any number of target players each mill two cards.",
