@@ -36,6 +36,7 @@ func init() {
 		OracleID:     "e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc",
 		Name:         "The Wandering Minstrel",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{UntapsTappedEntries: game.TappedEntriesLands},
 		Replacements: []game.ReplacementEffect{effects.B16LandsYouControlEnterUntapped()},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(wandersMinstrelFiveTowns{}, effects.On(game.EventStepBegan,

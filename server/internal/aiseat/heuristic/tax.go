@@ -96,9 +96,10 @@ func (p *Policy) notePlan(st *state, moves []legal.Move, plan []aiseat.PlanMembe
 			return
 		}
 		v, _ := p.valueOf(st, m)
+		ps := castPurpose(card, cp)
 		t.members = append(t.members, plannedCast{
 			id: card.InstanceID, name: card.Name, cost: cost, value: v,
-			adds: castAddsMana(card, castPurpose(card, cp), p.manaModel(st)),
+			adds: append(castAddsMana(card, ps, p.manaModel(st)), p.untappedEntryMana(st, card, ps)...),
 			held: pm.Held,
 		})
 	}

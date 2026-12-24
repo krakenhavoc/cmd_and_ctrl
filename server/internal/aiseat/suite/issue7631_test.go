@@ -112,3 +112,37 @@ func TestADeclaredGraveyardDrainGoesFirst(t *testing.T) {
 		t.Errorf("chose %q with GraveyardDrainFirst off; the test no longer shows the difference", r.Label)
 	}
 }
+
+// Cultivate's window was recorded before Amulet of Vigor declared that it
+// untaps what enters tapped. On a copy of its view with today's declaration,
+// the turn plan pays for Cultivate and Merrow Reejerey both.
+func TestADeclaredAmuletPaysForTheSecondSpell(t *testing.T) {
+	p := loadIDs(t, "judged-854d4654-624-s1")[0]
+	board := slices.Clone(p.Input.View.Battlefield.Cards)
+	declared := false
+	for i := range board {
+		if board[i].Name != "Amulet of Vigor" {
+			continue
+		}
+		rows := slices.Clone(board[i].AbilityRows)
+		for j := range rows {
+			if rows[j].Kind == "triggered" && rows[j].Purpose == nil {
+				rows[j].Purpose = &protocol.PurposeView{UntapsTappedEntries: "permanents"}
+				declared = true
+			}
+		}
+		board[i].AbilityRows = rows
+	}
+	if !declared {
+		t.Fatal("the frozen view's Amulet of Vigor already declares its untap")
+	}
+	p.Input.View.Battlefield.Cards = board
+	if r := Run(context.Background(), []Position{p}, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+		t.Errorf("chose %q, want Cultivate, then Merrow Reejerey", r.Label)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.CountUntappedEntries = false
+	if r := Run(context.Background(), []Position{p}, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+		t.Errorf("chose %q with CountUntappedEntries off; the test no longer shows the difference", r.Label)
+	}
+}

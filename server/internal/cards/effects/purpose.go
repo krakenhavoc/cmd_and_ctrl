@@ -79,6 +79,8 @@ import (
 //     AdditionalLandPlays says a different number (#2678);
 //   - LandfallExtraTriggers anywhere but the card, or on a card with
 //     no TriggerDoubler (#3146);
+//   - UntapsTappedEntries permanents off a triggered row, or lands off
+//     the card or on a card with no Replacement (#7631);
 //   - ExtraLoyaltyActivations anywhere but the card or an activated
 //     row of the controller's own (#4191);
 //   - SourceCounters anywhere but an activated row of the controller's
@@ -297,6 +299,19 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.LandfallExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets LandfallExtraTriggers off the card — a landfall doubler is the card's own static (#3146)")
+	}
+	switch p.UntapsTappedEntries {
+	case "":
+	case game.TappedEntriesPermanents:
+		if slot != PurposeOnTriggered {
+			fail("sets UntapsTappedEntries permanents off a triggered row — it is what the trigger untaps (#7631)")
+		}
+	case game.TappedEntriesLands:
+		if slot != PurposeOnCard {
+			fail("sets UntapsTappedEntries lands off the card — it is the card's own replacement (#7631)")
+		}
+	default:
+		fail(fmt.Sprintf("names an UntapsTappedEntries %q other than permanents or lands (#7631)", p.UntapsTappedEntries))
 	}
 	if p.InstantSorceryExtraTriggers != 0 && slot != PurposeOnCard {
 		fail("sets InstantSorceryExtraTriggers off the card — a cast-trigger doubler is the card's own static (#6610)")
@@ -1283,6 +1298,9 @@ func CheckSpecPurposes(spec Spec) {
 	if spec.Purpose.LandfallExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares LandfallExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#3146)", name))
 	}
+	if spec.Purpose.UntapsTappedEntries != "" && len(spec.Replacements) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares UntapsTappedEntries but has no Replacement: the purpose says what the replacement does (#7631)", name))
+	}
 	if spec.Purpose.ExtraPlusOneCounters != 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares ExtraPlusOneCounters but has no Replacement: the purpose says what the replacement does (#7736)", name))
 	}
@@ -1362,8 +1380,8 @@ func CheckConditionalPurposes(spec Spec) {
 			fail("nests Kicked or FaceUp")
 		case p.Targets != nil:
 			fail("declares Targets — a conditional purpose has no clause list of its own")
-		case p.Aura != "" || p.ExtraLandDrops != 0 || p.LandfallExtraTriggers != 0 || p.InstantSorceryExtraTriggers != 0 || p.DeathExtraTriggers != 0 || p.FlashCleanupSacrifice:
-			fail("declares Aura, ExtraLandDrops, LandfallExtraTriggers or FlashCleanupSacrifice, which are the card's own")
+		case p.Aura != "" || p.ExtraLandDrops != 0 || p.LandfallExtraTriggers != 0 || p.InstantSorceryExtraTriggers != 0 || p.DeathExtraTriggers != 0 || p.UntapsTappedEntries != "" || p.FlashCleanupSacrifice:
+			fail("declares Aura, ExtraLandDrops, LandfallExtraTriggers, UntapsTappedEntries or FlashCleanupSacrifice, which are the card's own")
 		case p.DamagesUntargetedPlayer:
 			// #7313: nothing reads it here, like the answers below.
 			fail("declares DamagesUntargetedPlayer — declare it on the card")

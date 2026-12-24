@@ -274,6 +274,13 @@ type Config struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:GraveyardDrainFirst`.
 	GraveyardDrainFirst bool
+	// CountUntappedEntries counts the mana of a land that would enter
+	// tapped while a permanent of the bot's untaps it at once
+	// (tapped_entries.go, #7631: Cultivate's land under Amulet of Vigor),
+	// in the turn plan, the land drop and the search. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:CountUntappedEntries`.
+	CountUntappedEntries bool
 	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
 	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
 	// the mana empties, the card keeps. Not while an opponent's item is on
@@ -8459,6 +8466,8 @@ func DefaultConfig() Config {
 		// #7631: the graveyard's creature cards count for this turn's hit
 		// before a cast takes one.
 		GraveyardDrainFirst: true,
+		// #7631: Amulet of Vigor's lands are mana this turn.
+		CountUntappedEntries: true,
 		// #6696: leftover mana does not spend a removal card.
 		LeftoverKeepsAnswers: true,
 		// #6691: an opponent's stack item releases it only when the item
@@ -10185,6 +10194,7 @@ func BaselineConfig() Config {
 	c.OpensAttackBarExact = false
 	c.OwnRemovalKeepsNoProxy = false
 	c.GraveyardDrainFirst = false
+	c.CountUntappedEntries = false
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
 	c.HoldThroughEquip = false

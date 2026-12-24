@@ -1103,6 +1103,16 @@ type Purpose struct {
 	// payoffs by it.
 	LandfallExtraTriggers int
 
+	// UntapsTappedEntries names what its controller would have enter
+	// tapped that is untapped at once instead, so its mana can be spent
+	// that turn (#7631). "permanents" on a triggered row that untaps each
+	// one as it enters (Amulet of Vigor); "lands" on the card of a
+	// permanent whose replacement has them enter untapped (Horizon
+	// Explorer). Not declared where it depends on a choice or a state:
+	// Tiller Engine's mode, Archelos's own tapped state, Spelunking's
+	// CR 616.1 order.
+	UntapsTappedEntries TappedEntries
+
 	// InstantSorceryExtraTriggers is how many additional times a
 	// triggered ability of a permanent its controller controls triggers
 	// when casting an instant or sorcery causes it to trigger (#6610):
@@ -1760,6 +1770,17 @@ const (
 	// ManaCountCreaturesOfSubtype counts the creatures of
 	// ManaCountSubtype on the battlefield, whoever controls them.
 	ManaCountCreaturesOfSubtype ManaCount = "creatures_of_subtype"
+)
+
+// TappedEntries is Purpose.UntapsTappedEntries: which of its controller's
+// permanents entering tapped are untapped at once (#7631).
+type TappedEntries string
+
+const (
+	// TappedEntriesPermanents is every permanent (Amulet of Vigor).
+	TappedEntriesPermanents TappedEntries = "permanents"
+	// TappedEntriesLands is lands only (Horizon Explorer).
+	TappedEntriesLands TappedEntries = "lands"
 )
 
 // LifeLossCount is Purpose.LoseLifeEachOpponentCounted: what a counted

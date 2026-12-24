@@ -15804,3 +15804,18 @@ drop or the attack takes its place. A cast that may help the attack, or that put
 the card onto the battlefield or casts it, is made as before. `BaselineConfig()`
 turns it off; `heuristic-without:GraveyardDrainFirst` seats today's heuristic
 without it. [Measurement](bot-measurements/7631-instants-spent-for-nothing.md).
+
+## A land that Amulet of Vigor untaps is mana this turn (#7631, S75)
+
+With five mana, Amulet of Vigor, Cultivate and Merrow Reejerey, the bot passed,
+because Cultivate's land enters tapped (`judged-854d4654-624-s1`). The Amulet's
+trigger now declares that it untaps what enters tapped (`untaps_tapped_entries`,
+[ADR 0241](decisions/0241-how-often-a-trigger-fires.md)), and so do four cards whose
+lands enter untapped. With `Config.CountUntappedEntries` (`tapped_entries.go`) the
+turn plan adds one mana for each land a cast puts onto the battlefield tapped, a
+tapland drop reads as one that enters untapped, and a search prefers the land that
+casts a card in hand now. It counts low: one mana a land however many Amulets there
+are, and coloured only when every basic the bot shows makes that colour, since the
+view does not say which land a spell finds. `BaselineConfig()` turns it off;
+`heuristic-without:CountUntappedEntries` seats today's heuristic without it.
+[Measurement](bot-measurements/7631-instants-spent-for-nothing.md).

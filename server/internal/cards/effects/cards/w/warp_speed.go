@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "5a824931-2b65-42b1-8653-d4313a6693d2",
 		Name:         "Warp Speed",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1, UntapsTappedEntries: game.TappedEntriesLands},
 		Replacements: []game.ReplacementEffect{effects.B16LandsYouControlEnterUntapped()},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Warp Speed — search for a basic land card or Planet card", func(g *game.Game, item *game.StackItem) error {

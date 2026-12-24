@@ -5593,6 +5593,10 @@ export interface PurposeView {
   // #3146: on the card of a landfall doubler (Ancient Greenwarden), how
   // many additional times each landfall trigger of its controller's fires.
   landfall_extra_triggers?: number;
+  // #7631: what its controller would have enter tapped that is untapped at
+  // once: every permanent on Amulet of Vigor's triggered row, lands on the
+  // card of a permanent that has them enter untapped (Horizon Explorer).
+  untaps_tapped_entries?: "permanents" | "lands";
   // #6610: on the card of a cast-trigger doubler (Veyran, Voice of
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.

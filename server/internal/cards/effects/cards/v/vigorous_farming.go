@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "4c3ff272-5b0b-40dc-a585-9d52598c1e1b",
 		Name:         "Vigorous Farming",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{UntapsTappedEntries: game.TappedEntriesLands},
 		Replacements: []game.ReplacementEffect{effects.B16LandsYouControlEnterUntapped()},
 		Grants: []effects.AbilityGrant{{
 			Key: key,

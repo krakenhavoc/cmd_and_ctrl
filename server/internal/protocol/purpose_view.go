@@ -568,6 +568,11 @@ type PurposeView struct {
 	// card of a permanent that doubles them (#3146): Ancient
 	// Greenwarden 1.
 	LandfallExtraTriggers int `json:"landfall_extra_triggers,omitempty"`
+	// UntapsTappedEntries names what its controller would have enter tapped
+	// that is untapped at once (#7631): "permanents" on Amulet of Vigor's
+	// triggered row, "lands" on the card of a permanent that has them enter
+	// untapped (Horizon Explorer).
+	UntapsTappedEntries string `json:"untaps_tapped_entries,omitempty"`
 	// InstantSorceryExtraTriggers is how many additional times a
 	// triggered ability of a permanent its controller controls
 	// triggers when an instant or sorcery cast causes it to, on the
@@ -957,6 +962,9 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's counted drain, by the casts that wait for it (#7631,
 	// graveyard_drain_first.go).
 	q.LoseLifeEachOpponentCounted = ""
+	// And what untaps a land that enters tapped, by the mana the turn plan
+	// counts (#7631, tapped_entries.go).
+	q.UntapsTappedEntries = ""
 	// Nor a target that is only copied to a token: the cast keeps its
 	// proxy unless the legend rule takes the copy (#7575,
 	// copy_held_legend.go).
@@ -1666,6 +1674,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		AwakenLand:                  p.AwakenLand,
 		ExtraLandDrops:              p.ExtraLandDrops,
 		LandfallExtraTriggers:       p.LandfallExtraTriggers,
+		UntapsTappedEntries:         string(p.UntapsTappedEntries),
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers,
 		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep,
