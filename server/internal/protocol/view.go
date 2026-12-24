@@ -3177,6 +3177,11 @@ type StackItemView struct {
 	// the counter verbs cannot disagree. Public: it is a fact about an
 	// object everyone can see. Added in #1553.
 	CantBeCountered bool `json:"cant_be_countered,omitempty"`
+	// CountersSpell is, on a triggered item whose row counters the spell
+	// whose cast triggered it ("counter that spell": Chalice of the Void,
+	// #7855), that spell's stack id. It has no target to say so. Empty
+	// on every other item.
+	CountersSpell string `json:"counters_spell,omitempty"`
 	// DamageCantBePrevented is true for a spell whose own text says
 	// its damage can't be prevented, under its condition as it stands
 	// now (Combust; Banefire with X of 5 or more; ADR 0107 §5
@@ -13572,6 +13577,9 @@ func viewOfStackItemsInStackOrder(g *game.Game) []StackItemView {
 		v := viewOfStackItem(item)
 		v.AbilityText = abilityTextOf(g, item)
 		v.CantBeCountered = g.AbilityCantBeCounteredForEffect(item.ID) // #2014
+		if id, ok := g.CounteredSpellForEffect(item); ok {
+			v.CountersSpell = id.String() // #7855
+		}
 		entries = append(entries, entry{item.Seq, v})
 	}
 	if held != nil && !seen[held.ID] && g.StackMeta[held.ID] == nil {

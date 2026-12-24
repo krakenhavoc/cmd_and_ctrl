@@ -4620,6 +4620,14 @@ type Config struct {
 	// player as "counters dying anyway". On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:GoadEndsNoThreat`.
 	GoadEndsNoThreat bool
+	// DoomSkipsCounteredSpells leaves out of the doom read (dyingAnyway,
+	// itemDooms) a spell that a pending trigger above it will counter
+	// (its counters_spell names it: Chalice of the Void, #7855), unless
+	// the spell can't be countered. Off (the baseline and
+	// `heuristic-without:DoomSkipsCounteredSpells`) Swords to Plowshares
+	// under a Chalice trigger dooms its target, and the bot sacrificed
+	// Drowner of Hope "dying anyway" to a Swords the Chalice countered.
+	DoomSkipsCounteredSpells bool
 	// PriceBites prices a cast whose target entry declares a biter
 	// (bites.go, #6700): the other pick takes damage equal to the
 	// biter's power from the biter, so a recipient with protection from
@@ -7966,6 +7974,8 @@ func DefaultConfig() Config {
 		BenefitsNoThreat: true,
 		// #7535: "the goad ends" is no threat.
 		GoadEndsNoThreat: true,
+		// #7855: a spell a Chalice trigger counters dooms nothing.
+		DoomSkipsCounteredSpells: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
@@ -9599,6 +9609,7 @@ func BaselineConfig() Config {
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
 	c.GoadEndsNoThreat = false
+	c.DoomSkipsCounteredSpells = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
@@ -10265,6 +10276,9 @@ type state struct {
 	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
 	// (goad_ends.go, #7535).
 	goadEndsNoThreat bool
+	// doomSkipsCountered is Config.DoomSkipsCounteredSpells
+	// (doom_countered.go, #7855).
+	doomSkipsCountered bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -10369,6 +10383,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
 		triggerSweeps:    p.cfg.StackTriggerSweeps,
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
+		// #7855 (doom_countered.go).
+		doomSkipsCountered: p.cfg.DoomSkipsCounteredSpells,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).

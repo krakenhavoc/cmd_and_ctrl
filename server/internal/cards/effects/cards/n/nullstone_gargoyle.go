@@ -27,8 +27,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.S82OldB582FirstNoncreatureSpellOfTheTurn,
-				"Nullstone Gargoyle — counter that spell", effects.S82OldB582CounterThatSpell),
+			effects.CountersThatSpell(effects.On(game.EventCast, effects.S82OldB582FirstNoncreatureSpellOfTheTurn,
+				"Nullstone Gargoyle — counter that spell", effects.S82OldB582CounterThatSpell)),
 		},
 	})
 }

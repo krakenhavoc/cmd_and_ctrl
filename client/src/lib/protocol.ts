@@ -3065,6 +3065,10 @@ export interface StackItemView {
   // (Spider-Punk). Read from the engine's one counter gate; absent when
   // false.
   cant_be_countered?: boolean;
+  // #7855: on a triggered item whose row counters the spell whose cast
+  // triggered it ("counter that spell": Chalice of the Void), that
+  // spell's stack id. Absent on every other item.
+  counters_spell?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
