@@ -33,7 +33,11 @@ func TestThassasKillIsNotASinkTakenLast(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.KillSinkFirst = false
-	if r := run(cfg); r.Outcome == OutcomeAgree || !strings.HasPrefix(r.Label, "Cast Genesis Hydra") {
-		t.Errorf("with KillSinkFirst off the bot chose %q (%s); want the Hydra the window recorded, so the switch is what fixes it", r.Label, r.Reason)
+	// The cast it takes instead moves with the rest of the heuristic
+	// (Genesis Hydra when the window was recorded, Purestrain Genestealer's
+	// plan on develop f4e4bc1b9); what matters is that it is a cast, not
+	// the sink.
+	if r := run(cfg); r.Outcome == OutcomeAgree || !strings.HasPrefix(r.Label, "Cast ") {
+		t.Errorf("with KillSinkFirst off the bot chose %q (%s); want a cast ahead of the sink, so the switch is what fixes it", r.Label, r.Reason)
 	}
 }
