@@ -1551,6 +1551,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-castenterflat`) a creature spell
 	// is priced by its own body and rows alone.
 	PriceCastEnterPayoffs bool
+	// SearchEnterPayoffs adds, to a card searched for, what the bot's own
+	// declared creature-enter rows pay for its entry and for the creature
+	// tokens it declares, when it comes soon (search_enter_payoff.go,
+	// #7317): Siege-Gang Commander's four bodies under Purphoros. The
+	// entry is read by PriceCastEnterPayoffs and the tokens by
+	// PriceTokenPayoffs. Off (the baseline and the arena's
+	// `heuristic-without:SearchEnterPayoffs`) the search reads neither.
+	SearchEnterPayoffs bool
 	// PriceLifeGainPayoffs adds, to a lifelink grant on the bot's
 	// creature in combat made with spare mana, what its own declared
 	// lifegain payoffs pay for the life-gain event that creature's damage
@@ -5462,6 +5470,7 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceCastEnterPayoffs:  true,
+		SearchEnterPayoffs:     true,
 		PriceLifeGainPayoffs:   true,
 		// #6922: Aurelia's five-attacker trigger.
 		AttackPunishers: true,
@@ -6915,6 +6924,7 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #7317: and on creature spells.
 	c.PriceCastEnterPayoffs = false
+	c.SearchEnterPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
 	c.AttackPunishers = false

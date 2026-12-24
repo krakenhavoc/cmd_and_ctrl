@@ -3840,11 +3840,23 @@ it). The cards are priced together by `drawsValue`, and `draws_at_power`
 reads the power the creature enters with, its declared entry counters and
 an announced X included. A trigger limited to a creature type (Coercive
 Recruiter's "another Pirate you control") declares neither form, so it is
-still not priced, nor is a creature's own enter effect firing them again
-(Siege-Gang Commander's Goblins under Purphoros), nor Marauding Raptor's
-damage to the creature cast. Off, as the arena's
-`heuristic-castenterflat`, a creature spell is priced by its own body and
-rows alone.
+still not priced, nor is Marauding Raptor's damage to the creature cast.
+A creature whose enter trigger makes creature tokens declares them on the
+card (Siege-Gang Commander's three Goblins), so each fires
+`creature_enter_payoff` through `PriceTokenPayoffs` as well. Off, as the
+arena's `heuristic-castenterflat`, a creature spell is priced by its own
+body and rows alone.
+
+A search reads the same rows. With `SearchEnterPayoffs` on
+(`search_enter_payoff.go`, #7317), a card searched for is also worth what
+its entry and its declared creature tokens fire, when it comes soon: the
+search puts it onto the battlefield, or the bot can pay its printed cost
+at its next main phase with everything untapped and a land from hand
+(sacrificed Treasures not counted). So with Purphoros out and the mana for
+it, Goblin Matron takes Siege-Gang Commander over Krenko, Mob Boss. The
+tokens' own bodies are not added, so a search with no such row on the
+board picks as before. A look that puts a card into the hand is not
+repriced. Off: `heuristic-without:SearchEnterPayoffs`.
 
 ### Landfall payoffs (#3072)
 
