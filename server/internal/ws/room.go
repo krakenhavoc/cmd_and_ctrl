@@ -244,6 +244,10 @@ type Room struct {
 	onPanicClose  func(*Room)
 	busy          busyCount
 
+	// onReopen is the manager's, set when the room is registered
+	// (reopen.go).
+	onReopen func(*Room)
+
 	// loopBudget overrides game.MaxLoopReplayDispatches for this room's
 	// loop replays (loop_replay.go); zero is the default. Set by tests.
 	loopBudget int
@@ -942,7 +946,8 @@ func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64
 	// before the caller gate, because whoever took the last action —
 	// often the loser, passing priority into an effect win — owns the
 	// entry that ended the game.
-	if caller != uuid.Nil && r.Game.CurrentState() == game.StateEnded {
+	ended := r.Game.CurrentState() == game.StateEnded
+	if caller != uuid.Nil && ended {
 		return protocol.GameView{}, 0, ErrGameOverUndo
 	}
 
@@ -982,6 +987,9 @@ func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64
 	r.Game.WithWriteLock(func() {
 		r.Game.RestoreFrom(top.pre)
 	})
+	if ended && r.Game.CurrentState() == game.StateActive {
+		r.noteReopened()
+	}
 	// ADR 0127 §6: an undone automatic answer reopens its prompt, and
 	// the player answers it by hand. Without the mark the next commit
 	// would answer it again.

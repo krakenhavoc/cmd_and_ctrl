@@ -99,7 +99,9 @@ Full request and response shapes, and every error code, are in
 `Start` launches one runner goroutine per bot seat. A runner exits on
 its own the moment the game leaves the active state, so the end of a
 game needs no explicit stop. Deleting a game and shutting the server
-down both cancel the runners and wait for them.
+down both cancel the runners and wait for them. When the admin undoes
+past the end of a game (ADR 0057) the lobby starts the bots and
+stand-ins of that table again (`lobby/reopen.go`), unless it is archived.
 
 `Start` **subscribes the seat to the room before it returns**, on the
 caller's goroutine rather than on the runner's. That is what makes

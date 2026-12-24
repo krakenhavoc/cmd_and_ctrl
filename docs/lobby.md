@@ -2796,7 +2796,8 @@ needs no explicit stop. Deleting a game and shutting the server down
 both cancel the runners and wait for them. A restart restores them:
 `is_bot` / `bot_tier` / `bot_deck` ride the engine snapshot, `bot_tier`
 is also on the game's `seats` row, and the lobby's restore path relaunches
-a runner for every bot seat in a game that came back active.
+a runner for every bot seat in a game that came back active. An admin's
+undo past the end of a game relaunches them too, stand-ins included.
 
 ### `DELETE /games/{id}/seats/bot/{player_id}` (S31)
 
