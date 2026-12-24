@@ -43,6 +43,11 @@ mono-blue-artifacts. The two switches were not measured apart.
 
 No stalls and no draws.
 
+The version merged was then played for 16 games on develop `bb5e82b69`, seeds
+6659100–6659107, same decks, against
+`heuristic-without:PlanDiscountTwoTurns+PlanLandfallTwoTurns`: 8 wins each, every
+deal split, no stalls.
+
 **What the games cannot show.** 48 games cannot tell a small gain from a small
 loss; this result is even within its noise and is not evidence that the bot wins
 more. Kept for the plays it corrects, not for the games: Goreclaw first in
