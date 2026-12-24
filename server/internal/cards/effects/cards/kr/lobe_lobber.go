@@ -32,6 +32,7 @@ func init() {
 				Label:   "{T}: This creature deals 1 damage to target player or planeswalker. Roll a six-sided die. On a 5 or higher, untap it.",
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetPlayerOrPlaneswalker(),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if legal := ctx.LegalTargets(); len(legal) > 0 {

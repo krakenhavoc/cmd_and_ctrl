@@ -181,10 +181,12 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		// #7242 (discard_graveyard.go): a card cast again from the
 		// graveyard, or one whose own life loss would kill the bot.
 		// #7242 (discard_uncastable.go): nor one whose draw would deck it.
-		if st.decksItsCaster(cfg, c) {
+		// #7242 (discard_dead_cards.go): nor one a cast punisher makes
+		// lethal, a ritual with nothing to count, or ramp past the need.
+		if st.decksItsCaster(cfg, c) || st.deadInHand(cfg, c) {
 			return 0
 		}
-		return st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c)))))
+		return st.surplusRampKeep(cfg, c, st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c))))))
 	}
 	if !cfg.DiscardByDistance {
 		return st.cardValue(cfg, c)
@@ -199,10 +201,11 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		base = st.landWantedValue(cfg, sources)
 	}
 	v := max(base, st.landKeepValue(cfg, c, sources))
-	if sources < cfg.RampWantCap && !st.landsCoverCap(cfg, c, sources) {
+	if sources < cfg.RampWantCap && !st.landsCoverCap(cfg, c, sources) && !st.spareLandDrop(cfg, c, sources) {
 		// A Commander deck wants its seventh mana: below it, a land is a
 		// future land drop whatever the hand holds now, unless the other
-		// lands in hand already reach it (surplus_land.go).
+		// lands in hand already reach it (surplus_land.go) or it waits
+		// behind the next drops with nothing to cast (discard_dead_cards.go).
 		v = max(v, cfg.DiscardLandFloor)
 	}
 	return v

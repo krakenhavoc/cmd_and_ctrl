@@ -31,6 +31,7 @@ func init() {
 				Label:   "{T}: This creature deals 1 damage to any target.",
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetAny(),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 				Effect:  effects.DealDamageToTheTarget(1),
 			}},
 			Text: "{T}: This creature deals 1 damage to any target.",

@@ -35,6 +35,14 @@ import (
 // one-drop on turn 1 (TestIdleTurnPlaysTheTaplandBeforeTheShockland)
 // would wait for a two-drop on turn 2.
 
+// Config.LandTwoTurnsOneMana (#6765): a tapped land costs one mana, so the
+// commander a turn earlier may cost this turn one mana of spells and no
+// more. In judged-f2bf9f24-564-s2 the Forest makes Omnath, Locus of Rage's
+// seven mana now and Lord Windgrace follows (7 + 5). Overgrown Tomb first
+// casts Windgrace now and Omnath next turn (5 + 7), the same total with two
+// mana of this turn's left unspent and the bigger body a turn later. Both
+// orders above give up exactly one.
+
 // spendCard is one hand or command-zone spell the spend search packs.
 type spendCard struct {
 	id        string
@@ -245,6 +253,10 @@ func (p *Policy) taplandNowOverTwoTurns(st *state, slow, fast *protocol.CardView
 	nextFast, setFast2 := maxSpendSet(withCastSources(st.nextTurnWith(fast, after).manaAvailable(mm), cards, setFast), cards, setFast, false)
 	nowSlow, setSlow := maxSpendSet(st.manaAvailable(mm), cards, 0, true)
 	nextSlow, setSlow2 := maxSpendSet(withCastSources(st.nextTurnWith(slow, fast).manaAvailable(mm), cards, setSlow), cards, setSlow, false)
+	if p.cfg.LandTwoTurnsOneMana && nowFast-nowSlow > 1 && nowFast+nextFast == nowSlow+nextSlow {
+		st.landTwoTurns[key] = false
+		return false
+	}
 	fastTotal, slowTotal := nowFast+nextFast, nowSlow+nextSlow
 	ok := slowTotal == fastTotal && commanderTurn(cards, setSlow, setSlow2) < commanderTurn(cards, setFast, setFast2)
 	st.landTwoTurns[key] = ok

@@ -57,6 +57,8 @@ import (
 //     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
+//   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
+//     match its count (#7242);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
 //   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
@@ -345,6 +347,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
 	}
+	switch p.ExilesDiscard {
+	case "":
+	case game.ExilesDiscardMay, game.ExilesDiscardAlways:
+		if slot != PurposeOnTriggered {
+			fail("sets ExilesDiscard off a triggered row — it exiles what its controller discards (#7242)")
+		}
+	default:
+		fail(fmt.Sprintf("names an ExilesDiscard %q other than may or always (#7242)", p.ExilesDiscard))
+	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
 	}
@@ -360,8 +371,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamBaseX && p.TeamPump != nil {
 		fail("sets TeamBaseX beside a TeamPump — X/X replaces base power and toughness, a TeamPump adds to them (#6693)")
 	}
-	if p.DiscardPayoff != nil && slot != PurposeOnTriggered {
-		fail("sets DiscardPayoff off a triggered row")
+	if d := p.DiscardPayoff; d != nil && slot != PurposeOnTriggered {
+		// #7242: or on an activated row that discards, for the cards that
+		// row draws on a matching discard and nothing else.
+		if slot != PurposeOnActivated || p.Discards == 0 || d.Draws == 0 || d.Tokens != 0 || d.Counters != 0 || d.DamageEachOpponent != 0 {
+			fail("sets DiscardPayoff off a triggered row, and not as the Draws of an activated row that discards")
+		}
+	} else if d != nil && d.Draws != 0 {
+		fail("sets DiscardPayoff.Draws on a triggered row — it is what an activated row that discards draws (#7242)")
 	}
 	if p.OnOpponentDiscard != nil && slot != PurposeOnTriggered {
 		fail("sets OnOpponentDiscard off a triggered row")
@@ -454,6 +471,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	switch p.ManaCounted {
+	case "", game.ManaCountCreatures, game.ManaCountCreatureCardsInYourGraveyard, game.ManaCountCreaturesOfSubtype:
+	default:
+		fail("names a ManaCounted other than creatures, creature_cards_in_your_graveyard or creatures_of_subtype (#7242)")
+	}
+	if p.ManaCounted != "" && !p.ManaOnly {
+		fail("sets ManaCounted without ManaOnly: with nothing to count, the spell must do nothing (#7242)")
+	}
+	if (p.ManaCounted == game.ManaCountCreaturesOfSubtype) != (p.ManaCountSubtype != "") {
+		fail("sets ManaCountSubtype without ManaCounted creatures_of_subtype, or that count without a subtype (#7242)")
 	}
 	if p.YesSpellTax < 0 || (p.YesSpellTax != 0 && slot != PurposeOnTriggered) {
 		fail("sets YesSpellTax off a triggered row or below zero — it is the spell tax an optional trigger's yes takes on (#7574)")
@@ -566,6 +594,12 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.UnlocksAtPower < 0 || (p.UnlocksAtPower > 0 && slot != PurposeOnTriggered) {
 		fail("sets UnlocksAtPower below 0 or off a triggered row — it is the power checked after the row's +1/+1 counter (#7380)")
+	}
+	if p.DrawerAnyPlayer && p.DrawerLosesLife == 0 {
+		fail("sets DrawerAnyPlayer without DrawerLosesLife — it widens a draw punisher to every player's draw (#6610)")
+	}
+	if p.ReflectsDamageOf != "" && (slot != PurposeOnTriggered || p.ReflectsDamageOf != strings.ToLower(p.ReflectsDamageOf)) {
+		fail("sets ReflectsDamageOf off a triggered row or not in lowercase — it is the subtype whose damage the trigger deals on (#6610)")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0 || p.ExtraPlusOneCounters != 0) && slot != PurposeOnCard {
 		fail("sets DoublesPlusOneCounters, ExtraPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595, #7736)")
@@ -848,11 +882,11 @@ func checkDiscardPayoff(d *game.DiscardPayoff, fail func(string)) {
 			fail(fmt.Sprintf("names a discard payoff type %q that is not one lowercase word", t))
 		}
 	}
-	if d.Tokens < 0 || d.Counters < 0 || d.DamageEachOpponent < 0 {
+	if d.Tokens < 0 || d.Counters < 0 || d.DamageEachOpponent < 0 || d.Draws < 0 {
 		fail("has a negative amount")
 	}
-	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 {
-		fail("is a discard payoff that pays nothing — set Tokens, Counters or DamageEachOpponent")
+	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 && d.Draws == 0 {
+		fail("is a discard payoff that pays nothing — set Tokens, Counters, DamageEachOpponent or Draws")
 	}
 }
 

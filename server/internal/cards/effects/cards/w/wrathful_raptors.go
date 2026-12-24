@@ -28,6 +28,9 @@ import (
 // The engine emits one damage event per SOURCE, so the trigger waits for
 // the damage to finish (AtBatchEnd, ThatMuchDamage) and reflects the
 // TOTAL the Dinosaur was dealt at the same time, as printed (CR 120.3, CR 510.2).
+//
+// The row declares ReflectsDamageOf (#6610), so a bot counts what its
+// blocked team deals the player anyway.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "1ba92b64-d821-4c24-aed6-fc90d0c63c10",
@@ -37,6 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:    []game.EventKind{game.EventDealDamage},
 			Key:        "Wrathful Raptors — the damaged Dinosaur deals that much damage to any non-Dinosaur target",
+			Purpose:    game.Purpose{ReflectsDamageOf: "dinosaur"},
 			AtBatchEnd: effects.ThatMuchDamage(),
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B24SubtypeYouControlDealtDamage(ev, source, g, source.TextSubtype("Dinosaur"))

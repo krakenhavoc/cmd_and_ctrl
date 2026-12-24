@@ -37,6 +37,7 @@ func init() {
 				Label:   "{1}: This creature deals 1 damage to target creature that's blocking it.",
 				Cost:    ManaCost("{1}"),
 				Targets: BlockingSource(TargetCreature("target creature that's blocking it")),
+				Purpose: ForTargets(DamageToTarget(0, 1)),
 				Effect:  ArcSpitterPing,
 			}},
 			Text: "{1}: This creature deals 1 damage to target creature that's blocking it.",

@@ -110,6 +110,18 @@ type Config struct {
 	// #6765): Myriad Landscape on turn 2 puts Adeline on curve on turn 3. Off (BaselineConfig and
 	// the arena's `heuristic-landoneturn`) prices this turn alone.
 	LandDropTwoTurns bool
+	// LandTwoTurnsOneMana keeps LandDropTwoTurns' tapped land for later
+	// when, at the same mana value over the two turns, it would cost this
+	// turn's casts more than the one mana a tapped land costs
+	// (land_two_turns.go, #6765). Off (the baseline) the commander a turn
+	// earlier outweighs any smaller spend this turn.
+	LandTwoTurnsOneMana bool
+	// PainlessLandBeforeShock plays an untapped land that buys a play this
+	// turn before a shockland on offer whose mana, its life paid, spends
+	// no more, when a tapped shockland would cost the turn more than one
+	// mana (land_shock_life.go, #6765). Off (the baseline) the two tie and
+	// the shockland's second colour decides.
+	PainlessLandBeforeShock bool
 	// LandSpendRocks counts, in the land drop's spend search
 	// (land_spend.go, land_two_turns.go), a mana permanent cast this turn
 	// as a source for the spells after it (castAddsMana: a Signet, a
@@ -479,6 +491,11 @@ type Config struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// LaterActivationsKeepAnswer makes an instant-speed mana sink, and an
+	// equip after combat, leave a held counterspell's or shield's mana in
+	// the bot's own main phase: each can be made later (later_answer.go,
+	// #6770). On in DefaultConfig; off in BaselineConfig.
+	LaterActivationsKeepAnswer bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -677,6 +694,19 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-idlefreevalue`.
 	EquipHasteToFresh bool
+	// SacrificesRecur prices a free sacrifice outlet's activation whose
+	// creature the bot's own end step returns (Meren of Clan Nel Toth,
+	// Mirko, Obsessive Theorist) by what is left once it is back
+	// (recurred_sacrifice.go, #7150: Viscera Seer kept a summoning-sick
+	// Elvish Mystic). It extends PriceFreeActivations: off, only a tapped
+	// creature given to an outlet that grows is priced so. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificesRecur bool
+	// ReturnsPayEnters adds the bot's own creature-enter payoffs to a
+	// graveyard row that returns its creature (graveyard_return.go,
+	// #7150: Molten Gatekeeper's unearth with Purphoros out). On in
+	// DefaultConfig; off in BaselineConfig.
+	ReturnsPayEnters bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -759,6 +789,16 @@ type Config struct {
 	// life now (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-chumpnextturn`.
 	BlockChumpNow bool
+	// BlockEvasiveSwing reads the next swing's evasion before a creature card
+	// is kept home from a chump: a body that can't block a flier does not stop
+	// one (block_evasive_swing.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockEvasiveSwing bool
+	// BlockSpareToken lets a spare creature token chump an attacker whose hit
+	// kills the bot in three, by life or by commander damage
+	// (block_spare_token.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockSpareToken bool
 	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
 	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
 	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
@@ -1739,6 +1779,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-castenterflat`) a creature spell
 	// is priced by its own body and rows alone.
 	PriceCastEnterPayoffs bool
+	// SearchEnterPayoffs adds, to a card searched for, what the bot's own
+	// declared creature-enter rows pay for its entry and for the creature
+	// tokens it declares, when it comes soon (search_enter_payoff.go,
+	// #7317): Siege-Gang Commander's four bodies under Purphoros. The
+	// entry is read by PriceCastEnterPayoffs and the tokens by
+	// PriceTokenPayoffs. Off (the baseline and the arena's
+	// `heuristic-without:SearchEnterPayoffs`) the search reads neither.
+	SearchEnterPayoffs bool
 	// PriceLifeGainPayoffs adds, to a lifelink grant on the bot's
 	// creature in combat made with spare mana, what its own declared
 	// lifegain payoffs pay for the life-gain event that creature's damage
@@ -1809,6 +1857,23 @@ type Config struct {
 	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
 	// value) prices {C} as generic mana and never counts the library.
 	DiscardSeesUncastable bool
+	// DiscardSeesDeadCards prices four more cards the bot has no use for
+	// (#7242, discard_dead_cards.go). A spell whose cast an opponent's
+	// punisher (TargetPurpose.DamageIsCastMV: Kaervek the Merciless) turns
+	// into lethal damage, and one that adds mana for each of something
+	// nobody has (Purpose.ManaCounted: Brightstone Ritual), keep nothing.
+	// A spell that only fetches lands is spare once the bot wants no more
+	// mana, kept just over a surplus land. A land behind the ones the bot
+	// plays by the end of its next turn loses DiscardLandFloor when those
+	// cast everything it holds. Off (the zero value) reads none of them.
+	DiscardSeesDeadCards bool
+	// DiscardSeesGains prices a discard the bot picks by what it gets
+	// (#7242, discard_gains.go): the extra card Lord Windgrace's +2 draws
+	// for a land, a land it can still play or return from its graveyard,
+	// and the creature a reanimation it can use would bring back. It also
+	// declines to exile that creature (Currency Converter). Off (the zero
+	// value) prices a discard by what the card is worth in hand.
+	DiscardSeesGains bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -2173,6 +2238,27 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-killwipefirst`.
 	KillWipeLast bool
+	// ForcedDrawKills counts, in a kill line, the life the draw punishers
+	// on the battlefield take from an opponent a cast makes draw
+	// (forced_draw_kill.go, #6610: Blood Pact at 4 life under Spiteful
+	// Visions). On in DefaultConfig; off in BaselineConfig.
+	ForcedDrawKills bool
+	// SpellKillFirst ranks, among kill lines that kill as many seats, one
+	// whose cards kill without the attack above one that needs it
+	// (forced_draw_kill.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig.
+	SpellKillFirst bool
+	// ReflectedDamageKills counts, in what the bot's swing deals, the
+	// damage its blocked creatures are dealt and deal on (Wrathful
+	// Raptors), and aims it at the seat it finishes (reflected_damage.go,
+	// #6610). On in DefaultConfig; off in BaselineConfig.
+	ReflectedDamageKills bool
+	// PunisherKillsSeat sends no attacker at a seat an attack-count
+	// trigger (Aurelia, the Law Above) kills before blocks, when the
+	// attack reaches the trigger's count without it
+	// (attack_punisher_seat.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig.
+	PunisherKillsSeat bool
 	// KillKeepsSpareInstants leaves an instant the kill does not need out
 	// of a kill line (lethal_spare.go, #7631: Boros Charm at the face of a
 	// seat Akroma's Will already kills). On in DefaultConfig; off in
@@ -4537,6 +4623,14 @@ type Config struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// CashSpareDrawLands charges a surplus land's keep value, not a whole
+	// land, for a land that sacrifices itself to draw a card (Silent
+	// Clearing) once the bot's other sources cover RampWantCap and
+	// everything it holds, in a leftover window and after every other
+	// move; and plays such a land before one like it (cash_draw_land.go,
+	// #6765). Off (the baseline) the land costs its board value and its
+	// draw is never made.
+	CashSpareDrawLands bool
 	// PriceOneShotCasts does not charge the cast of a one-shot permanent
 	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
 	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
@@ -6450,6 +6544,10 @@ func DefaultConfig() Config {
 		// #6765: the land drop priced by the plays it leaves this turn.
 		LandDropBySpend:  true,
 		LandDropTwoTurns: true,
+		// #6765: at most the one mana a tapped land costs.
+		LandTwoTurnsOneMana: true,
+		// #6765: the same turn without paying 2 life.
+		PainlessLandBeforeShock: true,
 		// #7050: a rock cast this turn pays for the spells after it.
 		LandSpendRocks: true,
 		// #6765: a battle land's entry read off the bot's basics.
@@ -6602,6 +6700,7 @@ func DefaultConfig() Config {
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceCastEnterPayoffs:  true,
+		SearchEnterPayoffs:     true,
 		PriceLifeGainPayoffs:   true,
 		// #6922: Aurelia's five-attacker trigger.
 		AttackPunishers: true,
@@ -6620,8 +6719,12 @@ func DefaultConfig() Config {
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
 		DiscardSeesUncastable: true,
-		PriceSelfEvasion:      true,
-		PriceAnimateAttacks:   true,
+		// #7242: and a dead spell, spare ramp and a land with no drop.
+		DiscardSeesDeadCards: true,
+		PriceSelfEvasion:     true,
+		PriceAnimateAttacks:  true,
+		// #7242: and what the discard gets.
+		DiscardSeesGains: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -6705,6 +6808,12 @@ func DefaultConfig() Config {
 		SweepSeesFreeSaves: true,
 		// #6610: a kill line's own wipe goes last.
 		KillWipeLast: true,
+		// #6610: a forced draw's punishers, a blocked team's reflected
+		// damage, and the seat an attack-count trigger kills.
+		ForcedDrawKills:      true,
+		SpellKillFirst:       true,
+		ReflectedDamageKills: true,
+		PunisherKillsSeat:    true,
 		// #7631: an instant past the kill stays in hand.
 		KillKeepsSpareInstants: true,
 		// #6724: so does a cast that adds nothing to it.
@@ -7358,6 +7467,8 @@ func DefaultConfig() Config {
 		SinkKeepsHeldMana: true,
 		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 		HoldUpChargesRows: true,
+		// #6770: what the bot can activate later leaves a held answer's mana.
+		LaterActivationsKeepAnswer: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
 		// #6770: an instant-speed spend keeps a held X draw's X.
@@ -7422,6 +7533,10 @@ func DefaultConfig() Config {
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
+		// #7150: a sacrifice the end step brings back, and what a returned
+		// creature's entry pays.
+		SacrificesRecur:  true,
+		ReturnsPayEnters: true,
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
@@ -7449,6 +7564,10 @@ func DefaultConfig() Config {
 		BlockDeathTriggers: true,
 		// #6791: a card that must chump next turn chumps now for more.
 		BlockChumpNow: true,
+		// #6791: ground bodies do not stop the next swing's fliers.
+		BlockEvasiveSwing: true,
+		// #6791: a spare token chumps a hit that kills in three.
+		BlockSpareToken: true,
 		// #6764: a declined put that draws is worth the card.
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
@@ -7566,6 +7685,8 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
+		// #6765: Silent Clearing's draw once its mana is spare.
+		CashSpareDrawLands: true,
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
 		// #6765: a landfall payoff before the land drop.
@@ -8101,6 +8222,8 @@ func BaselineConfig() Config {
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
 	c.LandDropTwoTurns = false
+	c.LandTwoTurnsOneMana = false
+	c.PainlessLandBeforeShock = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
@@ -8372,6 +8495,7 @@ func BaselineConfig() Config {
 	c.PriceTokenPayoffs = false
 	// #7317: and on creature spells.
 	c.PriceCastEnterPayoffs = false
+	c.SearchEnterPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
 	c.AttackPunishers = false
@@ -8383,6 +8507,8 @@ func BaselineConfig() Config {
 	c.SacrificePickReadsPayoff = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
+	c.DiscardSeesDeadCards = false
+	c.DiscardSeesGains = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false
@@ -8435,6 +8561,10 @@ func BaselineConfig() Config {
 	c.OpensCommanderTrack = false
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
+	c.ForcedDrawKills = false
+	c.SpellKillFirst = false
+	c.ReflectedDamageKills = false
+	c.PunisherKillsSeat = false
 	c.KillKeepsSpareInstants = false
 	c.DevelopAfterKill = false
 	c.DeferCastsKillPiece = false
@@ -8788,6 +8918,7 @@ func BaselineConfig() Config {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.LaterActivationsKeepAnswer = false
 	c.InstantKeepsHeldMana = false
 	c.InstantKeepsHeldX = false
 	c.ActivationsKeepAnswer = false
@@ -8819,6 +8950,8 @@ func BaselineConfig() Config {
 	c.PriceUnusedRows = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
+	c.SacrificesRecur = false
+	c.ReturnsPayEnters = false
 	c.BlockKeepsWalkerAlive = false
 	c.ImpulsePickPlayable = false
 	c.PriceSwitchPicks = false
@@ -8833,6 +8966,8 @@ func BaselineConfig() Config {
 	c.BlockDeadEitherWay = false
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
+	c.BlockEvasiveSwing = false
+	c.BlockSpareToken = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
 	c.PriceLandingSweep = false
@@ -8897,6 +9032,7 @@ func BaselineConfig() Config {
 	c.OpeningRampCoversLand = false
 	c.OpeningRampByMana = false
 	c.CrackOneShots = false
+	c.CashSpareDrawLands = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
@@ -9354,6 +9490,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// reflectedDamage is Config.ReflectedDamageKills for lethalCombatWith
+	// and unblockedPower (reflected_damage.go, #6610).
+	reflectedDamage bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -9427,6 +9566,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
+		reflectedDamage:  p.cfg.ReflectedDamageKills,
 		passingControl:   p.cfg.PricePassingControl,
 		// #6724 (counter_anthem.go).
 		counterAnthems: p.cfg.CounterAnthems,
@@ -9655,6 +9795,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// damage completes a kill (attack_keeps_savers.go).
 		am, back := p.keepSaversHome(st, in.Moves)
 		d, ok := p.decideAttack(st, am)
+		// #6610: the seat an attack-count trigger kills needs no attacker
+		// (attack_punisher_seat.go).
+		if d2, ok := p.punisherSeatPick(st, am, d, ok); ok {
+			return back(d2), nil, nil
+		}
 		if !ok {
 			// #7640: a creature the bot has only this turn (home_worth.go).
 			d, ok = p.borrowedAttack(st, am)
@@ -9863,6 +10008,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	st.generalVals = vals
 	pre := p.noteHeldPicks(st, moves)
 	p.notePunisherPicks(st, moves)
+	// laterAct is the best activation that waits for laterFor's mana
+	// (later_answer.go).
+	later := p.laterHolds(st, moves)
+	laterAct, laterActVal, laterFor := -1, 0.0, (*holdCard)(nil)
 	// #6642 (lookahead.go): the best modelled casts, re-ranked by what
 	// they leave a turn later.
 	ahead := p.lookaheadPrices(ctx, st, moves, threshold, pre)
@@ -9949,6 +10098,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			if free && v > threshold && (waitAct < 0 || v > waitActVal) {
 				waitAct, waitActVal = i, v
+			}
+			continue
+		}
+		if h := p.laterKeepsAnswer(st, moves[i], v, later); h != nil {
+			// #6770 (later_answer.go): a held answer needs its mana, and
+			// it can be made later.
+			if v > threshold && (laterAct < 0 || v > laterActVal) {
+				laterAct, laterActVal, laterFor = i, v, h
 			}
 			continue
 		}
@@ -10183,6 +10340,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)%s", moves[heldDraw].Label, heldDrawVal, xNote)}, nil
+	}
+	if passIdx >= 0 && laterAct >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold up: %d mana for %s (+%.2f) over %s (+%.2f)", laterFor.cost.total(), laterFor.card.Name, laterFor.chance*laterFor.value, moves[laterAct].Label, laterActVal)}, nil
 	}
 	if passIdx >= 0 && heldAct >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for a later window: %s (+%.2f)", moves[heldAct].Label, heldActVal)}, nil

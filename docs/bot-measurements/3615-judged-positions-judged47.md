@@ -69,7 +69,7 @@ before its next turn, no all-in attack).
 | `judged-b0b81a40-684-s1` | choice | 7565904, T9, round 4 | Smothering Tithe declined for Seize the Spoils, then nothing cast | #7501 |
 | `judged-cb763da2-1393-s0` | block | 7566105, T11, round 7 | The Third Doctor chumps a 5/5 over trading with a 3/2 at 12 life | #7502 |
 | `judged-0bdd883b-895-s3` | attack | 7566300, T13, round 5 | Fire-Field Ogre kept home by a race at a seat on 2 | #7413 |
-| `judged-5fd531cc-1117-s0` | block | 7566503, T15, round 7 | no free Aurelia block of a 1/1 token | #7235 |
+| `judged-5fd531cc-1117-s0` | block | 7566503, T15, round 7 | no free Aurelia block of a 1/1 token | #7235; dropped later, the bot already blocks that Human |
 
 **In the suite.** 22 more `judged` positions, tagged by kind with a
 third tag `miss`, `pin-miss` or `agree`: the 10 misses, with the bot's
