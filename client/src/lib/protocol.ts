@@ -5330,7 +5330,7 @@ export interface ActivatedAbilityView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
-  /** #7617: each player draws this many cards, an activated row's whole effect. */
+  /** #7764: each player draws this many cards, a printed number. */
   each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
   entry_counters?: { kind: string; amount?: number; amount_is_x?: boolean }[];

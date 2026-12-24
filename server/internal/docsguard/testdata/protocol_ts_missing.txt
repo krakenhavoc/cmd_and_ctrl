@@ -91,7 +91,6 @@ PurposeView.discard_payoff
 PurposeView.doubles_plus_one_counters
 PurposeView.drawer_loses_life
 PurposeView.draws_at_power
-PurposeView.each_player_draws
 PurposeView.each_player_draws_x
 PurposeView.entering_counters
 PurposeView.entering_damage
