@@ -50,6 +50,11 @@ const (
 	// item's controller (City of Brass, Midnight Reaper). The same damage
 	// source questions as FootprintDamageEachOpponent.
 	FootprintDamageController FootprintKind = "damage_controller"
+	// FootprintLoseLife: the item's controller loses N life (Phyrexian
+	// Arena's and Bitterblossom's upkeep cost, #7779). Life loss named to
+	// no damage source, like FootprintLoseLifeEachOpponent, so it has no
+	// lifelink, infect, wither or toxic question.
+	FootprintLoseLife FootprintKind = "lose_life"
 	// FootprintTargetPlayerLosesLife: the player the item targets loses
 	// N life (Blood Artist's and Falkenrath Noble's half of a drain).
 	// Life loss, named to no damage source, like
@@ -1473,6 +1478,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.life[p.ID] |= lifeDown
 			a.lifeLoss[p.ID] += n
 		}
+		a.emit(EventChangeLife)
+	case FootprintLoseLife:
+		// The controller's own loss: the elimination rule asks when a
+		// gain or anything else the player touches could land after it
+		// takes them to 0 (CR 704.5a).
+		a.life[you] |= lifeDown
+		a.lifeLoss[you] += s.N
 		a.emit(EventChangeLife)
 	case FootprintCounterOnSource:
 		a.reads[t.SourceCardID] = true

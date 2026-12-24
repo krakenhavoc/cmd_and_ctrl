@@ -19,14 +19,20 @@ import (
 // happen when it resolves, in the printed order: the card is drawn
 // first, then the life is lost (a draw trigger sees the pre-loss
 // life total, and a controller at 1 life still draws before the
-// state-based action ends them).
+// state-based action ends them). The body is a Do of the two steps,
+// so the row declares a footprint (a draw, then the controller's loss
+// of 1, #7779) and beside Bitterblossom or another independent upkeep
+// trigger the batch goes on with no order prompt.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ee579a32-a048-4335-b966-231ba731cdea",
 		Name:         "Phyrexian Arena",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Phyrexian Arena — draw a card, lose 1 life", effects.B36DrawAndLoseOne),
+			effects.AtYourUpkeep("Phyrexian Arena — draw a card, lose 1 life", effects.Do(
+				effects.DrawCards{N: 1},
+				effects.GainLife{Amount: -1},
+			)),
 		},
 	})
 }
