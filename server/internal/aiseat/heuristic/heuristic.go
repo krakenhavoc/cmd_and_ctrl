@@ -110,6 +110,18 @@ type Config struct {
 	// #6765): Myriad Landscape on turn 2 puts Adeline on curve on turn 3. Off (BaselineConfig and
 	// the arena's `heuristic-landoneturn`) prices this turn alone.
 	LandDropTwoTurns bool
+	// LandTwoTurnsOneMana keeps LandDropTwoTurns' tapped land for later
+	// when, at the same mana value over the two turns, it would cost this
+	// turn's casts more than the one mana a tapped land costs
+	// (land_two_turns.go, #6765). Off (the baseline) the commander a turn
+	// earlier outweighs any smaller spend this turn.
+	LandTwoTurnsOneMana bool
+	// PainlessLandBeforeShock plays an untapped land that buys a play this
+	// turn before a shockland on offer whose mana, its life paid, spends
+	// no more, when a tapped shockland would cost the turn more than one
+	// mana (land_shock_life.go, #6765). Off (the baseline) the two tie and
+	// the shockland's second colour decides.
+	PainlessLandBeforeShock bool
 	// LandSpendRocks counts, in the land drop's spend search
 	// (land_spend.go, land_two_turns.go), a mana permanent cast this turn
 	// as a source for the spells after it (castAddsMana: a Signet, a
@@ -674,6 +686,19 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-idlefreevalue`.
 	EquipHasteToFresh bool
+	// SacrificesRecur prices a free sacrifice outlet's activation whose
+	// creature the bot's own end step returns (Meren of Clan Nel Toth,
+	// Mirko, Obsessive Theorist) by what is left once it is back
+	// (recurred_sacrifice.go, #7150: Viscera Seer kept a summoning-sick
+	// Elvish Mystic). It extends PriceFreeActivations: off, only a tapped
+	// creature given to an outlet that grows is priced so. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificesRecur bool
+	// ReturnsPayEnters adds the bot's own creature-enter payoffs to a
+	// graveyard row that returns its creature (graveyard_return.go,
+	// #7150: Molten Gatekeeper's unearth with Purphoros out). On in
+	// DefaultConfig; off in BaselineConfig.
+	ReturnsPayEnters bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -756,6 +781,16 @@ type Config struct {
 	// life now (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-chumpnextturn`.
 	BlockChumpNow bool
+	// BlockEvasiveSwing reads the next swing's evasion before a creature card
+	// is kept home from a chump: a body that can't block a flier does not stop
+	// one (block_evasive_swing.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockEvasiveSwing bool
+	// BlockSpareToken lets a spare creature token chump an attacker whose hit
+	// kills the bot in three, by life or by commander damage
+	// (block_spare_token.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockSpareToken bool
 	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
 	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
 	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
@@ -4607,6 +4642,14 @@ type Config struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// CashSpareDrawLands charges a surplus land's keep value, not a whole
+	// land, for a land that sacrifices itself to draw a card (Silent
+	// Clearing) once the bot's other sources cover RampWantCap and
+	// everything it holds, in a leftover window and after every other
+	// move; and plays such a land before one like it (cash_draw_land.go,
+	// #6765). Off (the baseline) the land costs its board value and its
+	// draw is never made.
+	CashSpareDrawLands bool
 	// PriceOneShotCasts does not charge the cast of a one-shot permanent
 	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
 	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
@@ -6527,6 +6570,10 @@ func DefaultConfig() Config {
 		// #6765: the land drop priced by the plays it leaves this turn.
 		LandDropBySpend:  true,
 		LandDropTwoTurns: true,
+		// #6765: at most the one mana a tapped land costs.
+		LandTwoTurnsOneMana: true,
+		// #6765: the same turn without paying 2 life.
+		PainlessLandBeforeShock: true,
 		// #7050: a rock cast this turn pays for the spells after it.
 		LandSpendRocks: true,
 		// #6765: a battle land's entry read off the bot's basics.
@@ -7520,6 +7567,10 @@ func DefaultConfig() Config {
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
+		// #7150: a sacrifice the end step brings back, and what a returned
+		// creature's entry pays.
+		SacrificesRecur:  true,
+		ReturnsPayEnters: true,
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
@@ -7547,6 +7598,10 @@ func DefaultConfig() Config {
 		BlockDeathTriggers: true,
 		// #6791: a card that must chump next turn chumps now for more.
 		BlockChumpNow: true,
+		// #6791: ground bodies do not stop the next swing's fliers.
+		BlockEvasiveSwing: true,
+		// #6791: a spare token chumps a hit that kills in three.
+		BlockSpareToken: true,
 		// #6764: a declined put that draws is worth the card.
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
@@ -7665,6 +7720,8 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
+		// #6765: Silent Clearing's draw once its mana is spare.
+		CashSpareDrawLands: true,
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
 		// #6765: a landfall payoff before the land drop.
@@ -8201,6 +8258,8 @@ func BaselineConfig() Config {
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
 	c.LandDropTwoTurns = false
+	c.LandTwoTurnsOneMana = false
+	c.PainlessLandBeforeShock = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
@@ -8934,6 +8993,8 @@ func BaselineConfig() Config {
 	c.PriceUnusedRows = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
+	c.SacrificesRecur = false
+	c.ReturnsPayEnters = false
 	c.BlockKeepsWalkerAlive = false
 	c.ImpulsePickPlayable = false
 	c.PriceSwitchPicks = false
@@ -8948,6 +9009,8 @@ func BaselineConfig() Config {
 	c.BlockDeadEitherWay = false
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
+	c.BlockEvasiveSwing = false
+	c.BlockSpareToken = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
 	c.ClampDropsTemporary = false
@@ -9014,6 +9077,7 @@ func BaselineConfig() Config {
 	c.OpeningRampCoversLand = false
 	c.OpeningRampByMana = false
 	c.CrackOneShots = false
+	c.CashSpareDrawLands = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
