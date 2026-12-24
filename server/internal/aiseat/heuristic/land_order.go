@@ -76,6 +76,10 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 		if p.slowLandOnOffer(st, m) && !p.taplandWaitsForThis(st, m, c) {
 			return v + 0.25, "land drop: unlocks a spell's mana cost"
 		}
+		// #6765 (land_shock_life.go): the same play without the 2 life.
+		if p.shockBuysNoMore(st, m, c) && !p.taplandWaitsForThis(st, m, c) {
+			return v + 0.25, "land drop: the same mana as the shockland, no life paid"
+		}
 		return v, "land drop"
 	}
 	if p.landEntersUntapped(st, c) && (p.landUnlocksSpell(st, c) || p.cfg.LandDropByTurnMana && p.landUnlocksCommander(st, c)) {

@@ -11057,6 +11057,16 @@ the table, and the Bog cost turn 3's mana. A counterspell's
 (`target_mode: stack_spell`) empty stack is not read that way: it is
 held up for a spell to come, and a clause counted by X is not read.
 
+A shockland that buys no more than the untapped land beside it waits
+(#6765, `Config.PainlessLandBeforeShock`, `land_shock_life.go`, on; off in
+`BaselineConfig`). A shockland can enter untapped, so it was no slow land
+to go before, and its second colour won the tie: in
+`judged-f2bf9f24-564-s2` Overgrown Tomb paid 2 life for the seventh mana
+of Omnath, Locus of Rage that a Forest makes free. When the shockland's
+mana, its life paid, casts more mana value this turn, it keeps its place,
+and so it does when the other land adds only one mana value to the turn:
+tapped now, it saves the 2 life later (`judged-085b122c-46-s2`).
+
 A tapped land weighed over two turns (#6765, `Config.LandDropTwoTurns`,
 `land_two_turns.go`, on; off in `BaselineConfig` and the arena's
 `heuristic-landoneturn`). A tapped land in hand costs one mana on
@@ -11075,7 +11085,12 @@ never put off. In `judged-9148a977-243-s1`, Myriad Landscape on turn 2
 casts Mother of Runes and puts Adeline on curve on turn 3 (1 + 3), where
 the Plains casts Ajani's Pridemate and leaves Adeline a turn late (2 + 2).
 In `judged-be9d728a-548-s0`, Goldmire Bridge casts Clavileño now and
-keeps both Swamps for later turns (3 + 4, against 4 + 3). Without a
+keeps both Swamps for later turns (3 + 4, against 4 + 3). Both give up one
+mana of this turn's casts, which is all a tapped land costs, and with
+`Config.LandTwoTurnsOneMana` (on; off in `BaselineConfig`) an order that
+gives up more is refused: `judged-f2bf9f24-564-s2`'s Forest casts Omnath
+now and Lord Windgrace next turn (7 + 5), where Overgrown Tomb tapped
+casts them the other way round (5 + 7). Without a
 commander the untapped land still goes first, so
 `judged-1109f082-418-s1`'s Mountain still casts Storm-Kiln Artist and
 Chain Lightning.

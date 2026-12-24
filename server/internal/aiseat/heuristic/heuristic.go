@@ -110,6 +110,18 @@ type Config struct {
 	// #6765): Myriad Landscape on turn 2 puts Adeline on curve on turn 3. Off (BaselineConfig and
 	// the arena's `heuristic-landoneturn`) prices this turn alone.
 	LandDropTwoTurns bool
+	// LandTwoTurnsOneMana keeps LandDropTwoTurns' tapped land for later
+	// when, at the same mana value over the two turns, it would cost this
+	// turn's casts more than the one mana a tapped land costs
+	// (land_two_turns.go, #6765). Off (the baseline) the commander a turn
+	// earlier outweighs any smaller spend this turn.
+	LandTwoTurnsOneMana bool
+	// PainlessLandBeforeShock plays an untapped land that buys a play this
+	// turn before a shockland on offer whose mana, its life paid, spends
+	// no more, when a tapped shockland would cost the turn more than one
+	// mana (land_shock_life.go, #6765). Off (the baseline) the two tie and
+	// the shockland's second colour decides.
+	PainlessLandBeforeShock bool
 	// LandSpendRocks counts, in the land drop's spend search
 	// (land_spend.go, land_two_turns.go), a mana permanent cast this turn
 	// as a source for the spells after it (castAddsMana: a Signet, a
@@ -5473,6 +5485,10 @@ func DefaultConfig() Config {
 		// #6765: the land drop priced by the plays it leaves this turn.
 		LandDropBySpend:  true,
 		LandDropTwoTurns: true,
+		// #6765: at most the one mana a tapped land costs.
+		LandTwoTurnsOneMana: true,
+		// #6765: the same turn without paying 2 life.
+		PainlessLandBeforeShock: true,
 		// #7050: a rock cast this turn pays for the spells after it.
 		LandSpendRocks: true,
 		// #6765: a battle land's entry read off the bot's basics.
@@ -6861,6 +6877,8 @@ func BaselineConfig() Config {
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false
 	c.LandDropTwoTurns = false
+	c.LandTwoTurnsOneMana = false
+	c.PainlessLandBeforeShock = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
 	c.LandSpellNeedsTarget = false
