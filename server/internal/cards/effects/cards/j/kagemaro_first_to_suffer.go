@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "da3e399f-6801-4e4d-9b1d-ba15fcfb7ee4",
 		Name:         "Kagemaro, First to Suffer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		Static: []game.StaticAbility{{
 			Label: "Kagemaro's power and toughness are each equal to the number of cards in your hand.",
 			Layer: game.Layer7PT,

@@ -23,7 +23,7 @@ func init() {
 		Name:         "Skeleton Ship",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(effects.QuerySubtype("Island"), "Skeleton Ship — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(effects.QuerySubtype("Island"), "Skeleton Ship — sacrifice it"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Put a -1/-1 counter on target creature.",

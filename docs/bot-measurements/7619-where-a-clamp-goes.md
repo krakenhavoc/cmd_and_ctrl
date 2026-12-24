@@ -34,3 +34,26 @@ engine's rows and the protocol, and the frozen views would still lack it.
 With the row free the kill would be +0.20, under `PassThreshold` (0.25).
 Thrummingbird, also accepted in `judged-8a0076f9-1085-s3`, proliferates every
 time it connects, so its row is a real loss.
+
+## Follow-up: survivors and spent triggers
+
+**Survivors.** Two audits of live games on develop without this change listed
+equips onto creatures the clamp doesn't kill, each at +0.90. Rebuilt as unit
+boards (`TestClampLeavesASurvivorItAddsNothingTo`,
+`TestAClueBeatsAClampOnASurvivor`), with one land open and an empty hand:
+
+| host | with the first round | now |
+|---|---|---|
+| summoning-sick 3/3 | +0.35 | below passing |
+| 5/5 with no good attack | +0.35 | below passing |
+| moved from a 5/3 attacker to an 8/8 one | +0.90 | below passing |
+| 5/5 with an open attack | +0.90 | +0.34 |
+| a commander that attacks for one more, beside a Clue | +0.90 | under the Clue |
+| summoning-sick 2/2, left with one toughness | +0.35 | +0.35 |
+
+**Spent triggers.** A row now says when it is `spent`. Dropping the row alone
+would leave the kill at +0.20, still under `PassThreshold`, because the
+two-mana cap also paid for the trigger; the body is capped as a token's is, and
+the kill is +0.70. The frozen views lack the field, so the suite's count is
+unchanged. The head to head is in
+[the follow-up's own page](7615-giving-up-draw-payoffs-and-clamps-head-to-head.md).

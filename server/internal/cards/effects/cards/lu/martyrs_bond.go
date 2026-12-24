@@ -31,7 +31,7 @@ func init() {
 		Name:         "Martyr's Bond",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.On(game.EventLTB, martyrsBondWatches,
+			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventLTB, martyrsBondWatches,
 				"Martyr's Bond — each opponent sacrifices a permanent that shares a card type with it",
 				func(g *game.Game, item *game.StackItem) error {
 					var types []string

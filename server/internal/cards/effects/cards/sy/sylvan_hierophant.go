@@ -23,7 +23,7 @@ func init() {
 		Name:         "Sylvan Hierophant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.DiesReturningACreature(effects.Targeting(
 				effects.WhenThisDies("Sylvan Hierophant — exile it, then return another target creature card from your graveyard to your hand",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -32,7 +32,7 @@ func init() {
 						}
 						return effects.ExileTarget{Target: item.SourceCardID, ThenTail: ctx.ItemTail(sylvanHierophantExiled)}.Apply(ctx)
 					}),
-				effects.Another(effects.TargetCardInGraveyard("another target creature card from your graveyard", effects.YouOwn(), effects.Creature()))),
+				effects.Another(effects.TargetCardInGraveyard("another target creature card from your graveyard", effects.YouOwn(), effects.Creature())))),
 		},
 	})
 }

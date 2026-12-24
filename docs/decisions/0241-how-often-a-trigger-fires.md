@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
-**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809); 2026-12-21, [an anthem an attack's counters switch on](#amendment-2026-12-21-an-anthem-an-attacks-counters-switch-on) (#6724); 2026-12-21, [a hit that halves a life total](#amendment-2026-12-21-a-hit-that-halves-a-life-total) (#6791); 2026-12-21, [an opponent casting a spell](#amendment-2026-12-21-an-opponent-casting-a-spell) (#6719); 2026-12-23, [a punisher on every draw, and reflected damage](#amendment-2026-12-23-a-punisher-on-every-draw-and-reflected-damage) (#6610).
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809); 2026-12-21, [an anthem an attack's counters switch on](#amendment-2026-12-21-an-anthem-an-attacks-counters-switch-on) (#6724); 2026-12-21, [a hit that halves a life total](#amendment-2026-12-21-a-hit-that-halves-a-life-total) (#6791); 2026-12-21, [an opponent casting a spell](#amendment-2026-12-21-an-opponent-casting-a-spell) (#6719); 2026-12-23, [a punisher on every draw, and reflected damage](#amendment-2026-12-23-a-punisher-on-every-draw-and-reflected-damage) (#6610); 2026-12-24, [combat counters equal to the source's power](#amendment-2026-12-24-combat-counters-equal-to-the-sources-power) (#7692); 2026-12-24, [life for an opponent's creature dying](#amendment-2026-12-24-life-for-an-opponents-creature-dying) (#7692).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -227,3 +227,35 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **`TokensCounted` on a `your_upkeep` row.** Mycoloth's "create a Saproling for each +1/+1 counter on it" is `{fires: your_upkeep, tokens_counted: source_plus_one_counters}` with its 1/1 body.
 3. **The heuristic** (`Config.PriceCounterHosts`, `aiseat/heuristic/counter_hosts.go`) adds one firing to the price of putting a counter there, and a counted upkeep token for each of the bot's next two turns. The card's own cast is priced as before.
 4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: another player's upkeep, and what a permanent needs to stay
+
+**Context.** Three judged windows of #7617 turned on a row that said nothing. Ms. Bumbleflower's card went to the opponent with Psychosis Crawler, whose "whenever you draw a card, each opponent loses 1 life" hit the bot (`judged-5f1c08d8-1349-s3`). Scion of Calamity was cast alone into Sheoldred, Whispering One's upkeep edict (`judged-4b9dcb16-1764-s2`). Covetous Dragon was cast with no artifact out, and its own state trigger took it at once (`judged-2c89f2a3-927-s3`).
+
+**Decisions.**
+
+1. **`you_draw` rows.** Psychosis Crawler declares `{fires: you_draw, lose_life_each_opponent: 1}`, Horizon Chimera `life_gain: 1`, The Locust God its Insect with its body, and Niv-Mizzet, the Firemind and Niv-Mizzet, Parun their 1 damage to any target. A "whenever you draw" that puts counters on its source declares none, and neither does Sheoldred, the Apocalypse's "you gain 2 life" yet: the smart pass agreement fixture holds her view.
+2. **Two frequencies, `opponent_upkeep` and `each_upkeep`** (`game.FiresOpponentUpkeep`, `game.FiresEachUpkeep`), and **`PlayerSacrifices`** (`player_sacrifices`): one firing has the player whose upkeep it is sacrifice one permanent of that kind. Only `creature` is known. Sheoldred, Whispering One is `opponent_upkeep`; Woebringer Demon and Kuon's Essence are `each_upkeep` (`effects.TriggerUpkeepEdict`). An edict on a narrower class (Call to the Grave's "non-Zombie creature") declares none, since "a creature" would not be true. Refused without one of the two frequencies.
+3. **`SacrificedWithout`** (`sacrificed_without`) on a state trigger: the type-line words another permanent of its controller's must hold, or its source is sacrificed. It is no frequency and needs no `Fires`. `effects.SacrificeWhenYouControlNo` and its "no other" form set it from the query the trigger itself reads, so the 22 cards with that clause all declare it.
+4. **The heuristic** reads them in `gift_draw_payoffs.go` (`Config.GiftDrawPayoffs`) and `doomed_creatures.go` (`Config.PriceUpkeepEdicts`, `Config.UnsupportedCasts`). None adds an engine yield, and `Priced` ignores the two new fields.
+5. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: combat counters equal to the source's power
+
+**Context.** Ouroboroid's "at the beginning of combat on your turn, put X +1/+1 counters on each creature you control, where X is this creature's power" declared nothing, so the crack-back read its controller's team at the size it had before combat (#7692, `judged-1023ce24-1342-s0`).
+
+**Decisions.**
+
+1. **`TeamCountersSourcePower`** (`team_counters_source_power`) on a `your_combat` row: the counters it puts on each creature its controller controls are its source's power. `TeamCounters` is then zero, since no printed number would be true, and the two are refused together. Ouroboroid declares it. Hollowhenge Huntmaster declares `{fires: your_combat, team_counters: 2}`. A row that waits for a condition or a payment (Loyal Guardian, Nalia de'Arnise, Sentry Bot, Guiding Hydra, Overseer of Vault 76) declares neither.
+2. **The heuristic reads both in an opponent's next swing** (`Config.CrackBackCombatCounters`, `crack_back_combat.go`), through the counter doublers its controller declares. Point 3 of the 2026-12-21 amendment on `your_combat` still holds for the bot's own casts and copies: `team_counters_source_power` is not priced there.
+3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: life for an opponent's creature dying
+
+**Context.** Sangromancer's "whenever a creature an opponent controls dies, you may gain 3 life" declared nothing, so `Config.BlockDeathTriggers` did not count the life-gain event a chump hands the attacker (#7692). The Meathook Massacre's "whenever a creature an opponent controls dies, you gain 1 life" declared a `DeathPayoff`, which its controller's own creatures fire.
+
+**Decisions.**
+
+1. **`opponent_creature_dies` rows declare their `LifeGain`**: Sangromancer 3, Kamber, the Plunderer 1 (with `Tokens` 1 for its Blood), The Meathook Massacre 1 in place of its `DeathPayoff`. No new field.
+2. **`Config.BlockDeathTriggers` reads such a row** (`block_death_triggers.go`) on the death of any creature its controller doesn't control. Every other reader of death triggers asks for `DeathPayoff` or for its own frequency, and none reads these rows.
+3. As decision 7: nothing here is game state.

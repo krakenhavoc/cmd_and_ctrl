@@ -34,7 +34,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Serendib Djinn — sacrifice a land", serendibDjinnUpkeep),
-			effects.WhenYouControlNo(effects.QueryType("land"), "Serendib Djinn — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(effects.QueryType("land"), "Serendib Djinn — sacrifice it"),
 		},
 	})
 }

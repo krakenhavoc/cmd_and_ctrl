@@ -14,7 +14,8 @@ import (
 // casts" triggers puts them above it, and each resolves in turn with the
 // same threat underneath; the seat now stops once the triggers have
 // resolved and the threat is on top. A threatening item above it still
-// matches as its own item, and the seat's own items bury nothing.
+// matches as its own item. Under the seat's own trigger on top every
+// match waits (#7859, ownTopHold).
 func TestAnswersNowThreatUnderHarmlessTrigger(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
 	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
@@ -74,7 +75,8 @@ func TestAnswersNowThreatUnderHarmlessTrigger(t *testing.T) {
 			pushSpellAW(b.g, b.active, murder, onBear(b))
 			harmless(b, b.seat)
 			return b
-		}, saving | onSpell},
+			// #7859: every match waits until your own trigger has resolved.
+		}, 0},
 		{"Murder on your creature, under an opponent's trigger aimed at it", func(t *testing.T) *kindBoard {
 			b := main(t)
 			pushSpellAW(b.g, b.active, murder, onBear(b))

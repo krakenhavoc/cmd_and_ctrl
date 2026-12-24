@@ -22,12 +22,12 @@ func init() {
 		Name:         "Dutiful Attendant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.DiesReturningACreature(effects.Targeting(
 				effects.WhenThisDies("Dutiful Attendant — return another target creature card from your graveyard to your hand",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.ReturnTargetFromGraveyardToHand(item, effects.NewContext(g, item))
 					}),
-				effects.Another(effects.TargetCardInGraveyard("another target creature card from your graveyard", effects.Creature(), effects.YouOwn()))),
+				effects.Another(effects.TargetCardInGraveyard("another target creature card from your graveyard", effects.Creature(), effects.YouOwn())))),
 		},
 	})
 }

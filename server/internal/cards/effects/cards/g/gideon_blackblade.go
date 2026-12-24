@@ -46,6 +46,8 @@ func init() {
 			{
 				Label: "During your turn, this is a Human Soldier creature in addition to its other types.",
 				Layer: game.Layer4Type,
+				// #7833.
+				OnlyDuringControllersTurn: true,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 					return gideonBlackbladeIsACreature(target, g, source)
 				},

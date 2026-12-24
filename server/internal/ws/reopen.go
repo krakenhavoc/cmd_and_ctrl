@@ -27,6 +27,11 @@ func (m *RoomManager) reopened(r *Room) {
 	}
 }
 
+// Reopens is how many times the admin has undone past the game's end.
+// The lobby compares it with the count it last saw, so an ending that was
+// undone is noticed even when the game has ended again since.
+func (r *Room) Reopens() int64 { return r.reopens.Load() }
+
 // noteReopened runs the reopen handler, on a goroutine of its own: the
 // handler takes the lobby's lock and waits for bot runners, which may be
 // waiting for r.mu, and the caller holds it.

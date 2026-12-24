@@ -27,7 +27,7 @@ func init() {
 		Name:         "Only Blood Ends Your Nightmares",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenYouSetThisSchemeInMotion("Only Blood Ends Your Nightmares — each opponent sacrifices a creature; each who didn't discards two cards",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenYouSetThisSchemeInMotion("Only Blood Ends Your Nightmares — each opponent sacrifices a creature; each who didn't discards two cards",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
 						ExceptController: true,

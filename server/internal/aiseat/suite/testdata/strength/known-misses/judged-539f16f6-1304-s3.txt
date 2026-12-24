@@ -1,1 +1,1 @@
-judged (choice): Kaya's Guile's sacrifice took Ainok Bond-Kin, which gives Treebeard (6/11 with counters) first strike, over Beast Walkers or a Revivalist with nothing to return. [#7498]; chose "Sacrifice a creature: choose Ainok Bond-Kin"
+judged (choice): Kaya's Guile's sacrifice took Ainok Bond-Kin, which gives Treebeard (6/11 with counters) first strike, over Beast Walkers or a Revivalist with nothing to return. [#7498] (stale view: no keyword_grants; passes with them, TestOwnGiveUpsOnTheirWindows #7615); chose "Sacrifice a creature: choose Ainok Bond-Kin"

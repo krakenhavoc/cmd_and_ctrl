@@ -36,11 +36,18 @@ import (
 // spent or barred, and a creature with no power before the growth, which
 // the crack-back never counted as an attacker.
 
-// grownTeam is theirs, seat's attackers on its next turn, as its best
+// grownTeam is theirs, seat's attackers on its next turn, as its own
+// beginning-of-combat counters (combatGrown, #7692) and then its best
+// activated growth row (activatedGrown) leave them.
+func (st *state) grownTeam(seat string, theirs []*protocol.CardView, gone ...map[string]bool) []*protocol.CardView {
+	return st.activatedGrown(seat, st.combatGrown(seat, theirs, gone...), gone...)
+}
+
+// activatedGrown is theirs, seat's attackers on its next turn, as its best
 // activated growth row leaves them; theirs itself when no row reaches
 // them. A row on a permanent in gone is not there to activate. Copies:
 // the view is not touched.
-func (st *state) grownTeam(seat string, theirs []*protocol.CardView, gone ...map[string]bool) []*protocol.CardView {
+func (st *state) activatedGrown(seat string, theirs []*protocol.CardView, gone ...map[string]bool) []*protocol.CardView {
 	if !st.crackGrowth || len(theirs) == 0 {
 		return theirs
 	}
