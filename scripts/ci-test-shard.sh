@@ -82,12 +82,12 @@ NORACE=(
   effects
 )
 
-# package, then the shards that share it. Under -race, one process per core is
-# about 1.6 times one process on the 4-core runner, not 4 times: the garbage
-# collector already used the spare cores. So internal/game (35 minutes in one
-# process) still needs two runners; internal/lobby (15) needs one.
+# package, then the shards that share it (one -part each). One process per core
+# took internal/game from about 35 minutes of tests to 9 on the 4-core runner,
+# and internal/lobby from 15 to 9 (#7927), so one runner each is enough. To put
+# a package on two runners, give its line a second shard name.
 PARALLEL=(
-  "internal/game game-1 game-2"
+  "internal/game game"
   "internal/lobby lobby"
 )
 

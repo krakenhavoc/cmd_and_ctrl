@@ -290,6 +290,12 @@ jobs:
             exit 1
           fi
 
+      # Before lint, in the same job: vet fills the Go build cache that lint
+      # reads. In a job of its own (#7927) lint took 15.5 minutes, not 9.
+      - name: Server — vet
+        working-directory: server
+        run: go vet ./...
+
       # golangci-lint's own analysis cache (#4855). Nothing else restores
       # ~/.cache/golangci-lint: setup-go caches only the module and build
       # caches. So every hosted run linted the whole tree from nothing:
@@ -374,24 +380,6 @@ jobs:
         working-directory: server
         run: make vulncheck
 
-  # Its own job so it runs beside lint, not before it: in server-check it
-  # held lint back by about four minutes.
-  server-vet:
-    needs: changes
-    if: needs.changes.outputs.server == 'true'
-    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - *setup-go
-      - *go-mod-download
-      - *free-disk
-
-      - name: Server — vet
-        working-directory: server
-        run: go vet ./...
-
   # Sharded (#2766). One `go test ./...` lasted as long as its slowest
   # package (internal/game, ~8.5 min under -race on a 4-core runner),
   # ~14 min in all. Each shard is now its own job on its own runner,
@@ -399,7 +387,7 @@ jobs:
   # here and with it in e2e-nightly.yml's `card-race` (#7508).
   # scripts/ci-test-shard.sh decides what a shard
   # runs: the heavy packages are pinned to shards of their own by
-  # measured time, internal/game (over two shards) and internal/lobby run
+  # measured time, internal/game and internal/lobby run
   # in one process per core (scripts/go-test-parallel.sh, PARALLEL), and every other package -- including any added later
   # -- falls into `rest` from `go list ./...` at run time. The matrix
   # below must list the script's shards (`--names`) in its order;
@@ -419,7 +407,7 @@ jobs:
       # Every shard reports, so one failure does not hide another.
       fail-fast: false
       matrix:
-        shard: [game-1, game-2, lobby, effects, bots, suite, services, rest]
+        shard: [game, lobby, effects, bots, suite, services, rest]
     # Explicit rather than relying on the workflow-level default above,
     # so it stays true if that default ever changes. Discussion #1231
     # review point 2 (Luke, 2026-09-23): the `contents: write` this job
@@ -923,7 +911,7 @@ jobs:
   # when every job above passed or was skipped as not needed for this
   # PR, and fails if `changes` did not run at all (a fork PR).
   cmdctrl-ci:
-    needs: [changes, server-check, server-vet, server-test, client, build, monitoring-config]
+    needs: [changes, server-check, server-test, client, build, monitoring-config]
     if: always()
     runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
@@ -931,14 +919,13 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           SERVER_CHECK: ${{ needs.server-check.result }}
-          SERVER_VET: ${{ needs.server-vet.result }}
           SERVER_TEST: ${{ needs.server-test.result }}
           CLIENT: ${{ needs.client.result }}
           BUILD: ${{ needs.build.result }}
           MONITORING_CONFIG: ${{ needs.monitoring-config.result }}
         run: |
           failed=0
-          for pair in "changes=$CHANGES" "server-check=$SERVER_CHECK" "server-vet=$SERVER_VET" \
+          for pair in "changes=$CHANGES" "server-check=$SERVER_CHECK" \
               "server-test=$SERVER_TEST" "client=$CLIENT" "build=$BUILD" \
               "monitoring-config=$MONITORING_CONFIG"; do
             job="${pair%%=*}"
@@ -960,7 +947,7 @@ jobs:
   # permission in this workflow, and only for a push to develop
   # (#3335; it used to be develop or main) -- a same-repository
   # pull_request run of cmdctrl-ci never reaches it, because it `needs` that job to have already confirmed
-  # `server-test` passed (gofmt and lint live in `server-check`, vet in `server-vet`;
+  # `server-test` passed (gofmt, vet, lint live in `server-check`;
   # CENSUS_ENFORCE=1 lives in `server-test`) on this exact commit.
   #
   # It pushes with its own credential (a repository deploy key,
