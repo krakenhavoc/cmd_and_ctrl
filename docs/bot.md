@@ -12081,6 +12081,18 @@ target against what holding the spell is worth. Three parts:
   the draw step, so removal at one is cast in the upkeep. Sheoldred's
   opponent row declares `drawer_loses_life: 2`, which the engine yield
   also prices.
+  Since #7828 (`Config.PunisherPickAtBest`, `punisher_pick.go`) the
+  upkeep cast is weighed against the same card's other picks, which the
+  gate holds for the main phase. When one is priced more than
+  `HeldPickMargin` above the punisher pick plus what the draw step's
+  trigger would cost the bot (`LifeCostValue` of the life it loses), the
+  card is cast at that pick instead, as `KeepBestPick` does for a held
+  card: Stroke of Midnight goes at Avenger of Zendikar, not at Scrawling
+  Crawler to save 1 life at 26. Holding the card for the main phase was
+  tried first, and one of the two held cards was never cast. A draw whose
+  loss would kill the bot is still answered at the punisher. Off
+  (`BaselineConfig`, `heuristic-without:PunisherPickAtBest`), #6626's
+  rule as before.
 - **Divided damage kills or buys nothing.** A divided pick of opposing
   creatures and planeswalkers (Ureni's X damage) is priced by the move's
   `distribution`: a target counts only where its share is lethal, so
