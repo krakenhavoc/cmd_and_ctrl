@@ -50,7 +50,11 @@ func TestRegrowthTakesExhumeForTheCreatureItReturns(t *testing.T) {
 	strider := creature(cardID(7), 0, "Woe Strider", 3, 2)
 	strider.ManaCost, strider.CastableHere = "{2}{B}", true
 	ex := exhume(cardID(4))
-	off := withConfig(func(c *heuristic.Config) { c.PriceEachPlayerReanimation = false })
+	// RegrowthSkipsCastable (#7579, castable_regrowth.go) alone moves the
+	// bot40 pick off Woe Strider, so the control is without it too.
+	off := withConfig(func(c *heuristic.Config) {
+		c.PriceEachPlayerReanimation, c.RegrowthSkipsCastable = false, false
+	})
 	for _, tc := range []struct {
 		name    string
 		in      aiseat.Input
