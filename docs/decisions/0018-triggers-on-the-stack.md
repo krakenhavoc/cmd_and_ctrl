@@ -5581,3 +5581,67 @@ func (a row's Effect was a closure before and is one now).
 - `effects/tests/to/trigger_independence_7817_test.go`: the rows' footprints; a negative pump declares none; Steppe Lynx
   with Akoum Hellhound, and Tunneling Geopede with Rampaging Baloths, go on with no prompt and the right board (both fail
   on develop with the prompt).
+
+## Amendment 2026-12-24 (fifth) — a plain "you may" is described by its "yes" (#7821) · Accepted · S75
+
+### What was wrong
+
+Every row with an `OptionalPrompt` had no footprint, and `triggerAccessLocked` read every optional item as
+undescribed: a CR 603.5 "you may" is decided as the item resolves, on whatever board it resolves on. So Emeria Angel
+("you may create a 1/1 Bird") beside Rampaging Baloths asked at every land, and Coastal Piracy beside
+Reconnaissance Mission ("you may draw a card", twice) at every hit. About 875 catalog card files use
+`effects.Optional` or `effects.OptionalDraw`. In those batches the order can't change what the player can end up with,
+or what they know when they decide.
+
+### Decision
+
+1. **A plain "you may" declares the footprint of its "yes".** `effects.FootprintOfRow` derives the footprint of an
+   optional row's effect, as for any row. "Plain" means `Optional`'s shape: the controller is asked, and a "No" resolves
+   the item doing nothing. A "may" with another chooser (`Chooser`, Edric's "that player may draw"), a trade (`Trade`)
+   or one asked before the stack (`BeforeStack`, miracle) keeps no footprint. `triggerAccessLocked` reads an optional
+   item by that footprint and marks it optional. The "yes" is the most the item can do, and the "No" touches nothing,
+   so the pairwise comparison, the reactor rule and the elimination rule all read the larger of the two.
+2. **The decision is read too** (`optionalOrderShows`). The order changes what a player knows when they decide only
+   when something hidden comes to light between two items. So a batch with an optional item still asks, with the
+   `undescribed` reason as before, when:
+   - another item's footprint reveals something hidden: a draw, a mill, a scry or a surveil, any of which could resolve
+     before the "you may" is decided (Coastal Piracy beside Ohran Frostfang's draw); or
+   - the optional item reveals something itself, and another item makes a choice as it resolves: another "you may", a
+     "create one of these tokens" (CR 608.2c) pick, or a scry or surveil.
+
+   Public, fixed changes (life, counters, tokens, a pump) don't count. The player can read the board they will decide
+   on before anything resolves, whatever the order, so every set of answers reaches the same game in every order.
+   A step kind that `footprintReveals` and `footprintDecides` don't list counts as both, so a new kind keeps these
+   batches asking until it is classified.
+3. **Two identical optional draws.** Two optional items of one controller whose every step is the same draw ("you may
+   draw a card" twice) are exempt from each other. In either order they are the same two decisions: the first blind,
+   the second after one card.
+
+This reads the original #1968/#2884 exclusion of "you may" rows more narrowly. It leaves decision 3 of the #3013
+amendment ("watchers: no change for now") as it is: no watcher is set aside, and `TestTyLeeBesideSokkaStillAsks` and
+`TestTwoPingersStillAskBesideALifeWatcher` are unchanged.
+
+### What changes for players
+
+A batch of "you may" triggers that only make public changes, beside other described triggers, goes on with no prompt.
+Examples are Emeria Angel beside Rampaging Baloths, Steppe Lynx or Avenger of Zendikar's landfall, and two "you may draw
+a card" triggers off one hit. Each "you may" is still asked as its item resolves (CR 603.5), and the **Always ask**
+setting still gives the order back. A batch that skipped its prompt before is unchanged. Wire, snapshot and
+closure-field data are unchanged: `Footprint` is derived at boot and never written to a restore point.
+
+### Tests
+
+`effects/tests/to/trigger_independence_optional_test.go`:
+- Emeria Angel, Coastal Piracy and Reconnaissance Mission declare their "yes" footprints.
+- Emeria beside Baloths on one land gives no prompt, one "you may", a Bird and a Beast. Piracy beside Mission on one
+  hit gives no prompt, two "you may"s and two cards. Both fail on develop with the prompt.
+- Piracy beside Frostfang's draw still asks, and so does Emeria beside Tatyova's draw.
+
+Three older tests relied on every optional trigger asking. `TestStandingNoOptionalTriggerIsNotOrdered` now sets its
+optional draw beside a mandatory draw probe (beside a token it no longer asks). The Fable of Wolf and Owl test answers
+each "may" by its question. The Cleaver Skaab test settles its doubled batch with `TctSettle`, since Mister Fantastic's
+"you may draw" no longer stops the batch at an order prompt. `TestFootprintOfRowRefusesWhatItCannotRead` now lists the
+three "may" shapes that keep no footprint.
+
+**Back-outs.** Making `optionalOrderShows` return false fails `TestCoastalPiracyBesideFrostfangsDrawStillAsks` and
+`TestEmeriaBesideARevealStillAsks`.

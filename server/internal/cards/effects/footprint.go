@@ -122,8 +122,18 @@ func (ExileChosenTarget) Footprint() (game.FootprintStep, bool) {
 
 // footprintOfRow is a row's declared footprint, or nil when the row is
 // anything the check cannot describe.
+//
+// A plain CR 603.5 "you may" (Optional: the controller is asked as it
+// resolves, and a "No" does nothing) declares the footprint of its
+// "yes". The check reads it only when no other item in the batch could
+// change what its controller knows when deciding (ADR 0018's amendment
+// of 2026-12-24, #7821). A "may" with another chooser, a trade, or one
+// asked before the stack is still undescribed.
 func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
-	if t.OptionalPrompt != nil || t.Modes != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard {
+	if p := t.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
+		return nil
+	}
+	if t.Modes != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard {
 		return nil
 	}
 	steps, ok := DoStepsOf(t.Effect)
