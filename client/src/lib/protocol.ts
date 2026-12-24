@@ -1185,7 +1185,10 @@ export interface LegalMoveView {
   // top of the stack (Strionic Resonator copying it), whatever it
   // declares; the own-stack auto-pass holds for it. #6999: and on a move
   // that trigger would change or lose (aimed at its source, a copy of the
-  // viewer's spell below it, an activation it copies).
+  // viewer's spell below it, an activation it copies). #7542: and on an
+  // untargeted {T} activation at the end step just before the viewer's
+  // own turn, where it would be lost, one that declares only `value`
+  // included.
   answers_now?: boolean;
   // #1918: a player-facing sentence on a LEGAL cast that would do
   // nothing on the board as it stands ("Overloaded, this does nothing
@@ -6445,6 +6448,10 @@ export interface CardView extends CastSurfaceView {
   // it died now (Lava Coil's "if that creature would die this turn,
   // exile it instead"), by source name. Public; battlefield only.
   exiled_if_it_dies?: string[];
+  // The instance ID of the permanent this exiled card is "exiled with"
+  // (CR 607.2a, #7119). Per viewer: absent on a card the viewer may not
+  // look at, and once that permanent has left the battlefield.
+  exiled_with?: string;
   // ADR 0108 §2 (CR 701.19c): this permanent can't be regenerated this
   // turn (Incinerate, Whippoorwill). Public; battlefield only.
   cant_be_regenerated?: boolean;
@@ -7094,6 +7101,9 @@ export interface AbilityRowView {
   // #7637: true on a row that triggers only as its own object enters (Gray
   // Merchant of Asphodel). Bot data.
   enters?: true;
+  // #7669: the event of the equipped creature an Equipment's triggered row
+  // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
+  host_trigger?: "attacks" | "combat_damage";
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;

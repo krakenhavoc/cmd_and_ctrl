@@ -29,8 +29,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 1)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventAttack, effects.NeoB09SamuraiOrWarriorAttacksAlone,
-				name+" — you may pay {1}; when you do, attach this Equipment to it", ancestralKatanaOffer),
+			effects.NotHostTrigger(effects.On(game.EventAttack, effects.NeoB09SamuraiOrWarriorAttacksAlone,
+				name+" — you may pay {1}; when you do, attach this Equipment to it", ancestralKatanaOffer)),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

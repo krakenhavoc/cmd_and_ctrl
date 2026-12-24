@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepExile, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters(realmRazerExileLabel, effects.Do(effects.ExileAllMatching{Match: effects.Land()})),
+			effects.WhenThisEnters(realmRazerExileLabel, effects.Do(effects.ExileAllMatching{Match: effects.Land(), Linked: true})),
 			effects.On(game.EventLTB, effects.Self, "Realm Razer — return the exiled cards to the battlefield tapped under their owners' control",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ReturnFromExileTogether{

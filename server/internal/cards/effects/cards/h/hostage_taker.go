@@ -92,6 +92,7 @@ func hostageTakerExile(g *game.Game, item *game.StackItem) error {
 			ThisLeaves: true,
 			Label:      "Hostage Taker — the exiled card returns when Hostage Taker leaves the battlefield",
 			Grant:      &grant,
+			Linked:     true,
 		}.Apply(ctx)
 	}
 	return nil

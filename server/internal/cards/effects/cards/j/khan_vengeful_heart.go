@@ -31,9 +31,9 @@ func init() {
 		CastableZones:        []game.ZoneKind{game.ZoneExile},
 		CastsItselfFromExile: true,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Khan, Vengeful Heart — sacrifice another creature or artifact to draw two cards", func(g *game.Game, item *game.StackItem) error {
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Khan, Vengeful Heart — sacrifice another creature or artifact to draw two cards", func(g *game.Game, item *game.StackItem) error {
 				return effects.MaySacrificeOne(g, item, "Khan, Vengeful Heart — sacrifice another creature or artifact to draw two cards?", effects.Or(effects.Creature(), effects.Artifact()), true, effects.WitherbloomCharmDraw)
-			}),
+			}), game.SacrificePayoff{Draws: 2}),
 		},
 	})
 }

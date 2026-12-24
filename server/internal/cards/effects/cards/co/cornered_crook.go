@@ -27,11 +27,11 @@ func init() {
 		Name:         "Cornered Crook",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Cornered Crook — you may sacrifice an artifact",
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Cornered Crook — you may sacrifice an artifact",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Cornered Crook — sacrifice an artifact to deal 3 damage to any target?",
 						effects.Artifact(), false, corneredCrookSacrificed)
-				}),
+				}), game.SacrificePayoff{Damage: 3}),
 		},
 	})
 }

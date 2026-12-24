@@ -6386,7 +6386,9 @@
   }
   :global(:root[data-table-layout="row"]) .board[data-opp-count="3"] .strip,
   :global(:root[data-table-layout="focus"]) .board[data-opp-count="3"] .strip {
-    left: calc(33.333% + 190px);
+    /* The second length keeps a message (280px, Game.svelte's .att) on a
+       board too narrow for the first, such as a phone on its side. */
+    left: min(calc(33.333% + 190px), calc(100% - 288px));
     width: min(512px, calc(33.333% - 252px));
   }
   /* #4150: a phone has no spare column (the offsets above go to zero or

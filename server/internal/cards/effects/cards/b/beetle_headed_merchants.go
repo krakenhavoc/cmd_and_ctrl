@@ -26,11 +26,11 @@ func init() {
 		Name:         "Beetle-Headed Merchants",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Beetle-Headed Merchants — you may sacrifice another creature or artifact to draw a card and grow",
+			effects.WithSacrificePayoff(effects.WheneverThisAttacks("Beetle-Headed Merchants — you may sacrifice another creature or artifact to draw a card and grow",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Beetle-Headed Merchants — sacrifice another creature or artifact to draw a card and put a +1/+1 counter on this creature?",
 						effects.Or(effects.Creature(), effects.Artifact()), true, beetleHeadedMerchantsSacrificed)
-				}),
+				}), game.SacrificePayoff{Draws: 1, Counters: 1}),
 		},
 	})
 }

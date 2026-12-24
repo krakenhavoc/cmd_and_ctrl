@@ -33,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(worldgorgerDragonExileLabel, effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 				self := ctx.Source()
-				return effects.ExileAllMatching{Match: func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
+				return effects.ExileAllMatching{Linked: true, Match: func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
 					return c.Controller == caster && c.InstanceID != self
 				}}.Apply(ctx)
 			}))),
