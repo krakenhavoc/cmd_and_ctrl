@@ -2,7 +2,12 @@
 
 Five issues took 25 judged misses between them. The fixes were measured
 together, as one change of thirteen switches, all on in `DefaultConfig()` and
-off in `BaselineConfig()`. What each does is in [`../bot.md`](../bot.md).
+off in `BaselineConfig()`. Twelve are kept; what each does is in
+[`../bot.md`](../bot.md). The thirteenth, `CommanderLosesCounters`, counted the
++1/+1 counters an opposing commander loses when the bot's own trigger removes
+it. It was dropped after the games: `CommanderPickByRecast` (#6719), which
+reached develop first, counts them in the same prompt and passes
+`judged-856e1482-1591-s3` alone.
 
 | issue | switches | its positions now passing |
 |---|---|---|
@@ -10,7 +15,7 @@ off in `BaselineConfig()`. What each does is in [`../bot.md`](../bot.md).
 | #7653 creature casts | `PriceEnterEdicts`, `PriceCountedBodies`, `PriceOffspring`, `ExtraBodiesBlock`, `PriceAttackDoubling` | 5 of 5 |
 | #7654 noncreature casts and order | `PlanCastPayoffsFirst`, `DrawForLandFirst` | 2 of 6 |
 | #7655 effects on everyone | none; Chandra's Ignition declares its sweep | 0 of 4 |
-| #7656 triggers and rows | `CommanderLosesCounters`, `DeclinePutForSpareDrop`, `TokenRowsPayLife` | 3 of 5 |
+| #7656 triggers and rows | `DeclinePutForSpareDrop`, `TokenRowsPayLife` | 2 of 5 |
 
 Head to head against `heuristic-without:` all thirteen joined with `+`, on
 `abc13dc09` (this branch with develop `064990c03`), seeds 1000–1023, both
@@ -31,10 +36,10 @@ stalled.
 | mono-blue-artifacts, izzet-spellslinger, orzhov-aristocrats, gruul-counters | 48 | 26 / 22 |
 | **curated tables** | 144 | **79 / 65, 54.9% (46.7–62.8); pairs 9 / 2 / 61 split** |
 
-Strength suite, with develop `ff31426c5` merged in: 2188 of 2639 before, 2203
-after, no new miss. Four of the fifteen are outside the five issues:
-`judged-63060be7-1513-s3`, `judged-17abae7f-2057-s0`,
-`judged-54012eb0-1554-s2` and `judged-8e917e32-1261-s3`.
+Strength suite on the final branch, with develop `49d9f4dbb` merged in and the
+twelve switches: 2254 of 2692 before, 2267 after, no new miss. Three of the
+thirteen are outside the five issues: `judged-63060be7-1513-s3`,
+`judged-17abae7f-2057-s0` and `judged-54012eb0-1554-s2`.
 
 Neither run shows a difference: both intervals hold 50%. The change is kept
 because it fixes the judged positions with no new miss and no measurable loss.
@@ -48,5 +53,6 @@ What the games cannot show:
   rarely changed who won there.
 - **`ExtraBodiesBlock`'s cap of 3.00**, and `DrawForLandFirst`'s assumed share
   of lands in the library. Both are judgment, not fitted values.
-- **The merge of develop after `abc13dc09`.** #7570, #7679 and #7680 came in
-  after the games. Only the suite and the unit tests cover the two together.
+- **The branch as merged.** The games ran with `CommanderLosesCounters` and
+  without the develop commits after `064990c03`, several of which change the bot.
+  Only the suite and the unit tests cover the final combination.

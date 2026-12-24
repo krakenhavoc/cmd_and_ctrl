@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Smokestack — you may put a soot counter on this artifact", smokestackMayAddSoot),
-			effects.AtEachUpkeep("Smokestack — that player sacrifices a permanent for each soot counter", smokestackSacrifice),
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Smokestack — that player sacrifices a permanent for each soot counter", smokestackSacrifice)),
 		},
 	})
 }

@@ -21,14 +21,14 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.CumulativeUpkeepPaying("Dystopia — cumulative upkeep: pay 1 life", effects.LifePayment(1), "", ""),
-			effects.AtEachUpkeep("Dystopia — that player sacrifices a green or white permanent of their choice",
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Dystopia — that player sacrifices a green or white permanent of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					g.PlayerSacrificesForEffect(item.SourceCardID, ctx.Trigger().Event.Actor,
 						effects.SacrificeSpec("a green or white permanent", effects.Or(effects.OfColor("G"), effects.OfColor("W"))),
 						"Dystopia — sacrifice a green or white permanent")
 					return nil
-				}),
+				})),
 		},
 	})
 }

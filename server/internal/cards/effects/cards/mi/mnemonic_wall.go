@@ -17,9 +17,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "f2933616-211b-4d3f-8064-2be61c26079a",
-		Name:            "Mnemonic Wall",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "f2933616-211b-4d3f-8064-2be61c26079a",
+		Name:         "Mnemonic Wall",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(

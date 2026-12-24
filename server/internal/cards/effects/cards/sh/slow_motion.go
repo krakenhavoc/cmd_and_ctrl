@@ -26,9 +26,9 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginUpkeep, effects.UpkeepOfEnchantedCreaturesController,
+			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventBeginUpkeep, effects.UpkeepOfEnchantedCreaturesController,
 				"Slow Motion — that player sacrifices that creature unless they pay {2}",
-				effects.OldB719SacrificeTheEnchantedCreatureUnlessPay("Slow Motion", "{2}")),
+				effects.OldB719SacrificeTheEnchantedCreatureUnlessPay("Slow Motion", "{2}"))),
 			effects.WhenThisDies("Slow Motion — return it to its owner's hand", effects.ReturnThisCardFromYourGraveyardToHand),
 		},
 	})

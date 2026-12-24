@@ -25,7 +25,7 @@ func init() {
 		Name:         "Ruthless Winnower",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Ruthless Winnower — that player sacrifices a non-Elf creature of their choice", ruthlessWinnowerUpkeep),
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Ruthless Winnower — that player sacrifices a non-Elf creature of their choice", ruthlessWinnowerUpkeep)),
 		},
 	})
 }

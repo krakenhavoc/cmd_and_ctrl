@@ -3,67 +3,12 @@ package heuristic_test
 import (
 	"testing"
 
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// own_trigger_picks_test.go is #7656's three switches: CommanderLosesCounters
-// (commander_counters.go), DeclinePutForSpareDrop (put_spare_drop.go) and
-// TokenRowsPayLife (token_row_life.go).
-
-// triggerPick is the bot's own trigger, from src, picking one of targets.
-func triggerPick(t *testing.T, src protocol.CardView, label string, targets ...protocol.CardView) aiseat.Input {
-	t.Helper()
-	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
-		withBattlefield(append([]protocol.CardView{src}, targets...)...),
-		withTurn(8, 0, "precombat_main"),
-		withChoice(protocol.PendingChoiceView{
-			ID: "pick", Kind: "pick_target", Chooser: seatID(0).String(), Source: src.InstanceID,
-			Reason: "target", SharedTargetKey: "oracle|triggered|0|" + label + "|step0",
-			PickTarget: &protocol.LegalTargetsView{Min: 1, Max: 1},
-		}))
-	in := input(0, v)
-	for _, c := range targets {
-		in.Moves = append(in.Moves, choiceMove(t, 0, "pick", c.Name, map[string]any{"target": cardTarget(c.InstanceID)}))
-	}
-	return in
-}
-
-func grownCommander(counters int) protocol.CardView {
-	return creature(cardID(2), 1, "Commander", 3+counters, 3+counters, func(c *protocol.CardView) {
-		c.IsCommander = true
-		if counters > 0 {
-			c.Counters = map[string]int{"+1/+1": counters}
-		}
-	})
-}
-
-// A destroy trigger takes the commander four counters made a 7/7, not a
-// 6/6: the counters do not come back from the command zone.
-func TestADestroyTriggerCountsACommandersCounters(t *testing.T) {
-	const label = "Lamentation — destroy target creature an opponent controls. You gain 3 life"
-	src := creature(cardID(1), 0, "Lamentation", 5, 4)
-	other := creature(cardID(3), 2, "Ogre", 6, 6)
-	in := triggerPick(t, src, label, grownCommander(4), other)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Commander" {
-		t.Errorf("the heuristic chose %q, want the 7/7 commander", got)
-	}
-	off := withConfig(func(c *heuristic.Config) { c.CommanderLosesCounters = false })
-	if got := chose(t, in, decide(t, off, in)); got != "Ogre" {
-		t.Errorf("with CommanderLosesCounters off the heuristic chose %q; the test no longer shows the difference", got)
-	}
-	// Without counters it comes back whole, so #2679's cap still decides.
-	in = triggerPick(t, src, label, grownCommander(0), other)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Ogre" {
-		t.Errorf("no counters: the heuristic chose %q, want the Ogre", got)
-	}
-	// Damage is not a removal, so the counters are not counted.
-	in = triggerPick(t, src, "Pyrogoyf — that creature deals damage equal to its power to any target", grownCommander(4), other)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Ogre" {
-		t.Errorf("a damage trigger: the heuristic chose %q, want the pick unchanged", got)
-	}
-}
+// own_trigger_picks_test.go is #7656's two switches: DeclinePutForSpareDrop
+// (put_spare_drop.go) and TokenRowsPayLife (token_row_life.go).
 
 // Hakbal's "you may put a land. If you don't, draw a card", with the
 // turn's drop unused and one land in hand: the card, then the land.

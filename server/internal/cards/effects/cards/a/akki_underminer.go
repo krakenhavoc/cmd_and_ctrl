@@ -22,7 +22,7 @@ func init() {
 		Name:         "Akki Underminer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WheneverThisDealsCombatDamageToAPlayer("Akki Underminer — that player sacrifices a permanent of their choice",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer("Akki Underminer — that player sacrifices a permanent of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					victim := effects.NewContext(g, item).Trigger().Event.Target
 					if g.PlayerByIDForEffect(victim) == nil {

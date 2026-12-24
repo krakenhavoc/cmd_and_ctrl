@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"iter"
 	"sort"
 	"strings"
 
@@ -49,11 +50,11 @@ type SetSummary struct {
 // set, so they should not each pay a pass over every printing in the
 // dump.
 func BuildWithSets(idx *cards.Index) Response {
-	return buildWithSets(effects.All(), idx)
+	return buildWithSets(effects.Each(), idx)
 }
 
 // buildWithSets is BuildWithSets with the spec list injected, as build is.
-func buildWithSets(specs []effects.Spec, idx *cards.Index) Response {
+func buildWithSets(specs iter.Seq[effects.Spec], idx *cards.Index) Response {
 	resp := build(specs, idx)
 	attachSets(&resp, idx)
 	return resp

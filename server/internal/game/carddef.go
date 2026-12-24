@@ -154,7 +154,9 @@ type CardDef struct {
 	// Purpose is what the card does, declared on its Spec (ADR 0126
 	// §6): the spell's resolution or a permanent's enters effect. Read
 	// by the view alone, through CardPurposeOf; the engine never asks.
-	Purpose Purpose
+	// Nil when the card declares none, as three cards in four do: the
+	// struct is over 1 KB (#7516).
+	Purpose *Purpose
 
 	ManaAbilities []ManaAbilityShape
 	Activated     []ActivatedAbilityShape

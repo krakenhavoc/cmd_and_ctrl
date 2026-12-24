@@ -59,8 +59,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.ChapterTrigger(1, effects.SagaChapterLabel("Braska's Final Aeon", 1, "Jecht Beam — each opponent discards a card and you draw a card"), jechtBeam),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel("Braska's Final Aeon", 2, "Jecht Beam — each opponent discards a card and you draw a card"), jechtBeam),
-			effects.ChapterTrigger(3, effects.SagaChapterLabel("Braska's Final Aeon", 3, "Ultimate Jecht Shot — each opponent sacrifices two creatures of their choice"),
-				effects.FinB13EachOpponentSacrificesN(2, "Ultimate Jecht Shot — choose two creatures to sacrifice")),
+			effects.TriggerEdict(effects.ChapterTrigger(3, effects.SagaChapterLabel("Braska's Final Aeon", 3, "Ultimate Jecht Shot — each opponent sacrifices two creatures of their choice"),
+				effects.FinB13EachOpponentSacrificesN(2, "Ultimate Jecht Shot — choose two creatures to sacrifice"))),
 		},
 	})
 }

@@ -190,6 +190,10 @@ type planCandidate struct {
 	// removes from the board as it stands, so among the rest it goes
 	// before any permanent the plan adds.
 	sweep bool
+	// enterFirst is a permanent whose triggered row is a declared
+	// creature-enter payoff, put before the creatures it pays on
+	// (Config.PlanEnterPayoffsFirst, plan_enter_payoff.go, #7589).
+	enterFirst bool
 	// lands is the lands its purpose puts onto the battlefield, net of
 	// any it sacrifices (Harrow), which make mana from next turn on
 	// (rocknow.go).
@@ -237,7 +241,14 @@ func planEligible(m legal.Move) bool {
 // members is feasible. The plan carries its candidates either way, for
 // the two-turn comparison (rocknow.go).
 func (p *Policy) planTurn(ctx context.Context, st *state, moves []legal.Move, vals []float64) (turnPlan, bool) {
-	cands := p.planCandidates(st, moves, vals)
+	out, ok := p.searchPlan(ctx, st, p.planCandidates(st, moves, vals))
+	// #7495: and with a Phyrexian card's all-life cast in place of its
+	// mana one (plan_phyrexian.go).
+	return p.phyrexianPlan(ctx, st, moves, vals, out, ok)
+}
+
+// searchPlan is planTurn's search over one list of ranked candidates.
+func (p *Policy) searchPlan(ctx context.Context, st *state, cands []*planCandidate) (turnPlan, bool) {
 	out := turnPlan{cands: cands}
 	if len(cands) < 2 {
 		return out, false
@@ -409,7 +420,8 @@ func identityOrder(n int) []int {
 func altOrder(cands []*planCandidate) ([]int, uint) {
 	var amended uint
 	for i, c := range cands {
-		if c.class != c.baseClass {
+		// #7589: a payoff put first falls back to §4's order too.
+		if c.class != c.baseClass || c.enterFirst {
 			amended |= 1 << i
 		}
 	}
@@ -551,6 +563,9 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.
 	p.orderCountedDrawsLast(st, out)
+	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
+	// creatures it pays on.
+	p.orderEnterPayoffsFirst(out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out
@@ -568,11 +583,17 @@ func planBefore(a, b *planCandidate, base bool) bool {
 	if ac != bc {
 		return ac < bc
 	}
+	if !base && ac < 2 && a.enterFirst != b.enterFirst {
+		return a.enterFirst
+	}
 	if ac < 2 && a.cost.total() != b.cost.total() {
 		return a.cost.total() < b.cost.total()
 	}
 	if a.sweep != b.sweep {
 		return a.sweep
+	}
+	if !base && a.enterFirst != b.enterFirst {
+		return a.enterFirst
 	}
 	if a.value != b.value {
 		return a.value > b.value

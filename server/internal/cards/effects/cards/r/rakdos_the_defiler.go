@@ -36,13 +36,13 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return sacrificeHalfTheNonDemonPermanents(effects.NewContext(g, item), item.Controller)
 				}),
-			effects.WheneverThisDealsCombatDamageToAPlayer(name+" — that player sacrifices half the non-Demon permanents they control, rounded up",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer(name+" — that player sacrifices half the non-Demon permanents they control, rounded up",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
 					}
 					return sacrificeHalfTheNonDemonPermanents(effects.NewContext(g, item), item.Trigger.Event.Target)
-				}),
+				})),
 		},
 	})
 }

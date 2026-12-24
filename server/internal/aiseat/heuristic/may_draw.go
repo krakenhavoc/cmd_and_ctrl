@@ -33,6 +33,11 @@ func (p *Policy) mayDrawAnswer(st *state, ch *protocol.PendingChoiceView, yes bo
 	if ch == nil || ch.AcceptDraws <= 0 {
 		return 0, "", false
 	}
+	// #7574: Academy Loremaster's draw that makes this turn's spells
+	// cost more (draw_tax.go).
+	if v, why, ok := p.drawTaxAnswer(st, ch, yes); ok {
+		return v, why, true
+	}
 	n := float64(ch.AcceptDraws)
 	punish, dies := st.drawPunishCost(p.cfg, n)
 	kept, decks := p.libraryDraws(st, n)

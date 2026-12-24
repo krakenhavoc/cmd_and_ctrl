@@ -205,6 +205,15 @@ type CastRestriction struct {
 	// source, the gate skips it. False, the zero value, for every
 	// restriction nobody may switch off.
 	Ignorable bool
+
+	// LocksOpponentsOnYourTurn says as data what an opaque Forbids can't:
+	// this restriction is "your opponents can't cast spells during your
+	// turn", every spell, with no other condition (#6696, Dragonlord
+	// Dromoka). The gate never reads it; it marks the card's ability row
+	// for the bots (AbilityRow.LocksOpponentsOnYourTurn). Set by
+	// effects.OpponentsCantCastDuringYourTurn, and left false on a lock
+	// narrowed to some spells or to a condition (Conqueror's Flail).
+	LocksOpponentsOnYourTurn bool
 }
 
 // CatalogCastRestrictions is the catalog hook the effects package
