@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "134dfb35-0c32-4143-aa63-7701f406b59e",
 		Name:         "Unmarked Grave",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

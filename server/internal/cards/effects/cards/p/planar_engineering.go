@@ -31,6 +31,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dc48079a-b1c4-4c43-a989-418c78a264ec",
 		Name:         "Planar Engineering",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B33SacrificeLandsThenSearchBasicsTapped(item, ctx, 2, 4)

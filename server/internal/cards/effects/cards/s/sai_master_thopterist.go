@@ -31,7 +31,7 @@ func init() {
 		Name:         "Sai, Master Thopterist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Actor != source.Controller {
 					return false
 				}
@@ -41,6 +41,8 @@ func init() {
 				Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"),
 				N:        1,
 			})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsArtifact, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, Sacrifice two artifacts: Draw a card.",

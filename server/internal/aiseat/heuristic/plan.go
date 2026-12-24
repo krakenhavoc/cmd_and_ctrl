@@ -214,6 +214,9 @@ type planCandidate struct {
 	cuts map[string]int
 	// annotated is set once rankCandidates has filled the fields above.
 	annotated bool
+	// castEngines are its "whenever you cast" rows (#6696,
+	// cast_engines.go), nil for a card with none.
+	castEngines []castEngineRowValue
 }
 
 // turnPlan is the plan chosen in one window.
@@ -372,6 +375,9 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 		}
 		// #7484: a late rock whose mana this set's other members spend.
 		value += p.rockFundsLift(s, mask, units)
+		// #6696: what a cast engine draws off the members after it.
+		lift := castEngineLift(cands, order, mask)
+		value += lift
 		// Ties go to the smaller set (§3), then to the set found first.
 		better := bestMask == 0 || value > bestVal+planEpsilon ||
 			(value > bestVal-planEpsilon && size < bits.OnesCount(bestMask))
@@ -407,6 +413,13 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				continue
 			}
 			held = h
+			if lift > 0 {
+				// The order that pays may cast the engine later.
+				value += castEngineLift(cands, used, mask) - lift
+				if bestMask != 0 && value <= bestVal+planEpsilon {
+					continue
+				}
+			}
 		}
 		bestMask, bestVal, bestOrder, bestHeld = mask, value, used, held
 	}
@@ -597,6 +610,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
 	// creatures it pays on.
 	p.orderEnterPayoffsFirst(out)
+	// #6696 (cast_engines.go): a cast engine before what sets it off.
+	p.orderCastEnginesFirst(st, out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out

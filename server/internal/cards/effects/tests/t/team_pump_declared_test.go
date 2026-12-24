@@ -67,6 +67,11 @@ func TestTeamPumpGuard(t *testing.T) {
 			Purpose: game.Purpose{TeamPump: pump}}}}, "off an activated row"},
 		{"a shrink", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{Power: -1}})}, "takes power or toughness away"},
 		{"a pump that gives nothing", effects.Spec{Activated: row(game.Purpose{TeamPump: &game.Pump{}})}, "gives nothing"},
+		// #6724: a permanent's static team grant (Echoing Assault).
+		{"a standing grant on the card", effects.Spec{Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"menace"}}, TokensOnly: true}}}, ""},
+		{"a standing grant on a row", effects.Spec{Activated: row(game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Power: 1}}})}, "off the card"},
+		{"a standing grant of nothing", effects.Spec{Purpose: game.Purpose{StandingGrant: &game.StandingGrant{TokensOnly: true}}}, "only adds"},
+		{"a standing shrink", effects.Spec{Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Power: -1, Toughness: 1}}}}, "only adds"},
 		// #6693: Mirror Entity's team X/X.
 		{"a team X/X on an activated row", effects.Spec{Activated: row(game.Purpose{TeamBaseX: true})}, ""},
 		{"a team X/X on the card", effects.Spec{Purpose: game.Purpose{TeamBaseX: true}}, "off an activated row"},

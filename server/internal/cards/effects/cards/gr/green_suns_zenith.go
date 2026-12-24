@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0d96b60b-a060-48ee-bb83-93f1c4a10669",
 		Name:         "Green Sun's Zenith",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "b3b4c21d-f8d7-455f-be46-d5eb909d54df",
 		Name:         "Untamed Wilds",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, LandsUntapped: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

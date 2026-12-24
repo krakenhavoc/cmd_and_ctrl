@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "de3764b9-9572-4f5c-8c90-82dedec47557",
 		Name:         "Celebrate the Harvest",
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.RfCreatureCDifferentPowers(ctx.Game, ctx.Controller(), ctx.Source())

@@ -194,6 +194,18 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-without:BlockEarlyGrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
 3. As decision 7: nothing here is game state.
 
+## Amendment 2026-12-23: an opponent's search, and more kinds of spell
+
+**Context.** Two judged windows of #6696. `judged-2474832b-1063-s2`: Archivist of Oghma ("Whenever an opponent searches their library, you gain 1 life and draw a card") held in hand while an opponent's Harrow was on the stack. `judged-8aa5d3bb-658-s2`: Mulldrifter cast before Vedalken Archmage, whose draw for each artifact spell no row said.
+
+**Decisions.**
+
+1. **A new frequency, `opponent_search`** (`game.FiresOpponentSearch`): once each time an opponent of its controller searches their own library. Archivist of Oghma and Wan Shi Tong, Librarian declare it.
+2. **`SearchesLibrary`** (`searches_library`) on an instant's or sorcery's own purpose: its printed instruction is "Search your library …". `Lands` and `Tutors` do not say so. A search only a mode, a condition or an activated ability makes declares nothing. `CheckPurpose` refuses it off the card.
+3. **`CastSpells`** also takes `artifact`, `creature`, `enchantment` and `historic` (CR 700.6), and every permanent card whose whole trigger is "Whenever you cast a <kind> spell, draw a card" or "…, create a P/T creature token" declares its `you_cast` row. The coverage tests in `cards/coverage/search_cast_purpose_test.go` hold each declaration to the oracle text.
+4. **The heuristic** reads them in `Config.FlashBeforeSearch` (`flash_before_search.go`) and `Config.PriceCastEngines` (`cast_engines.go`).
+5. As decision 7: nothing here is game state.
+
 ## Amendment 2026-12-23: a punisher on every draw, and reflected damage
 
 **Context.** Two judged windows of #6610 turned on a row that said nothing. Spiteful Visions deals 1 damage to any player who draws, its controller too, so Blood Pact kills a Visions player on 4 life. Wrathful Raptors has each Dinosaur deal the damage it is dealt to any non-Dinosaur target, so a blocker as big as the Dinosaur it blocks saves its controller nothing.

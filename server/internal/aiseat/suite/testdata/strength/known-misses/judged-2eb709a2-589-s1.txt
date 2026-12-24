@@ -1,1 +1,0 @@
-judged (cast): With 3 mana the bot cast The Master of Keys at X=0, a 3/3 flyer that milled nothing, and threw away its scaling. Ancient Cellarspawn was castable and would discount every later Horror and drain on cost-reduced casts. [#6655]; chose "Cast The Master of Keys"

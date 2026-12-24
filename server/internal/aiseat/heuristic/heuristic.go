@@ -641,6 +641,17 @@ type Config struct {
 	// Reckoner). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:DamageFeedsPayoffs`.
 	DamageFeedsPayoffs bool
+	// ChargeIdleEnters charges a permanent's cast for an enters effect
+	// that does nothing now and would later: Garruk's Uprising with no
+	// creature of power 4 or greater, an {X} permanent at X=0. A mana
+	// rock on offer goes before such a cast (idle_enters.go, #6655). On
+	// in DefaultConfig; off in BaselineConfig.
+	ChargeIdleEnters bool
+	// PriceCountedTreasures prices an enters trigger that makes a
+	// Treasure for each permanent of a kind the opponents control by that
+	// count: Dockside Extortionist (counted_treasures.go, #6655). On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceCountedTreasures bool
 	// StealLeavesWithOwner prices a steal of a permanent whose owner the
 	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -3425,6 +3436,24 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-foodlifenow`.
 	FoodReadsThreat bool
+	// BlockLossPaysBack prices a blocker the bot loses less what its own
+	// death gives back: the permanent it returns as (Enduring Curiosity),
+	// or a clause that works from the graveyard (Brawn). Tokens are
+	// BlockOwnDeathTokens. #7141, block_dies_rows.go. Off in
+	// BaselineConfig.
+	BlockLossPaysBack bool
+	// BlockKillPaysBack prices an attacker a block kills less both the
+	// cards and the tokens its dies row declares (Clavileño's), and
+	// charges the life its own death drain takes (Flaming Tyrannosaurus).
+	// #7141, block_dies_rows.go. Off (the baseline) a row that does both
+	// pays for one and the drain is not read.
+	BlockKillPaysBack bool
+	// BlockSurvivorOverChump drops a chump when this combat does not kill
+	// the bot and the same creatures can stop another attacker and live,
+	// unless only the chump keeps the bot alive through an opponent's
+	// next swing. #7141, block_survivor.go. Off (the baseline) the extra
+	// damage a chump stops is priced above the creature.
+	BlockSurvivorOverChump bool
 	// BlockReadsFlanking reads each blocker of a flanking attacker at the
 	// -1/-1 flanking gives it: what it kills, whether it lives, and that
 	// a 1/1 dies before damage (block_flanking.go, #7141). On in
@@ -3468,6 +3497,18 @@ type Config struct {
 	// opponent's creature is no longer its removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	RowCounterPicksBeneficial bool
+	// FlashBeforeSearch casts a flash permanent that pays out whenever an
+	// opponent searches their library (Archivist of Oghma) in response to
+	// an opponent's search on the stack, priced with what it gives, rather
+	// than holding it (flash_before_search.go, #6696). On in DefaultConfig;
+	// off in BaselineConfig.
+	FlashBeforeSearch bool
+	// PriceCastEngines credits a cast with the bot's own "whenever you
+	// cast a <kind> spell" rows it sets off (Sai), and the turn plan casts
+	// a permanent with such a row (Vedalken Archmage) before the spells it
+	// fires on and counts what it gives for them (cast_engines.go, #6696).
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceCastEngines bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -4569,6 +4610,13 @@ type Config struct {
 	// still answered. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-norampfirst`.
 	RampFirstEarly bool
+	// RampFirstMinor widens RampFirstEarly to what is worth no more than
+	// a small creature: a Vehicle the bot has no creature to crew, and
+	// removal at a trinket (a Clue, a Food); and counts a permanent that
+	// sacrifices itself for a land (Wayfarer's Bauble) as ramp
+	// (ramp_first_minor.go, #6655). On in DefaultConfig; off in
+	// BaselineConfig.
+	RampFirstMinor bool
 	// LandfallPayoffFirst casts a permanent with a declared landfall row
 	// before the turn's land drop, when it is on offer above the bar and
 	// its mana does not crowd out the turn's biggest other cast, so the
@@ -6318,6 +6366,32 @@ type Config struct {
 	// `heuristic-without:DrainCountsOutletDeath`) the count always keeps the last outlet
 	// back, and the bot passed with exactly that kill on board.
 	DrainCountsOutletDeath bool
+	// KillCountsStandingGrants makes a permanent whose static row pumps
+	// the bot's team a piece of the kill search (standing_grants.go,
+	// #6724): Echoing Assault's "Creature tokens you control have
+	// menace", Archetype of Imagination, an anthem. Off (the baseline)
+	// only a declared team pump (Overrun, Craterhoof) is read.
+	KillCountsStandingGrants bool
+	// MenaceNeedsTwo charges the defender two blockers for each menace
+	// attacker in the kill count (menace_two.go, #6724). It refines
+	// MenaceBlocks and does nothing without it. Off (the baseline) one
+	// blocker stops a menace attacker that two could block.
+	MenaceNeedsTwo bool
+	// KillLineTracks lets the kill search count a kill by poison or
+	// commander damage (kill_line_tracks.go, #6724): Overrun on an infect
+	// creature at an open seat. Off (the baseline) only a life total
+	// brought to zero is a kill there.
+	KillLineTracks bool
+	// RaceSturdySeat sends, of two seats' races that end as soon, the one
+	// that survives the loss of the bot's biggest attacker
+	// (race_sturdy.go, #6724). Off (the baseline) a race with nothing to
+	// spare is sent when it deals more now.
+	RaceSturdySeat bool
+	// RaceBeforeUltimate sends a sturdy race at the last opponent before
+	// an attack that delays its planeswalker's ultimate, when that
+	// ultimate cannot be used on the turn between (race_sturdy.go,
+	// #6724). Off (the baseline) the planeswalker comes first.
+	RaceBeforeUltimate bool
 	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
 	// foretell, plot) just below a mana source cast on offer that the
 	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
@@ -7172,8 +7246,17 @@ func DefaultConfig() Config {
 		FoodReadsThreat: true,
 		// #7141: flanking shrinks the bot's blockers.
 		BlockReadsFlanking: true,
+		// #7141: what a death in a block pays, on either side, and a
+		// block the creature lives through before a chump.
+		BlockLossPaysBack:      true,
+		BlockKillPaysBack:      true,
+		BlockSurvivorOverChump: true,
 		// #6696: removal before a turn the bot can't cast in.
 		ActBeforeLockedTurn: true,
+		// #6696: Archivist of Oghma in response to a search.
+		FlashBeforeSearch: true,
+		// #6696: Vedalken Archmage before the artifacts it draws for.
+		PriceCastEngines: true,
 		// #7442: March from Velis Vel names the type of the most lands.
 		LandTypePickCountsOwn: true,
 		// #7532: no copy payment with nothing worth copying.
@@ -7575,6 +7658,10 @@ func DefaultConfig() Config {
 		ChargeIdleReturns: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
 		DamageFeedsPayoffs: true,
+		// #6655: an enters effect that does nothing now.
+		ChargeIdleEnters: true,
+		// #6655: Dockside Extortionist's Treasures.
+		PriceCountedTreasures: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
 		// #7782: a steal at its own permanent does nothing.
@@ -7747,6 +7834,8 @@ func DefaultConfig() Config {
 		CashSpareDrawLands: true,
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
+		// #6655: and before a crewless Vehicle or removal at a trinket.
+		RampFirstMinor: true,
 		// #6765: a landfall payoff before the land drop.
 		LandfallPayoffFirst:      true,
 		LandfallPayoffBeforeRamp: true,
@@ -8181,6 +8270,16 @@ func DefaultConfig() Config {
 		LowLifePicks: true,
 		// #6724: the outlet's own death ends a drain kill.
 		DrainCountsOutletDeath: true,
+		// #6724: an enchantment that gives the team menace makes the kill.
+		KillCountsStandingGrants: true,
+		// #6724: four blockers stop two menace attackers.
+		MenaceNeedsTwo: true,
+		// #6724: Overrun on an infect creature is a kill.
+		KillLineTracks: true,
+		// #6724: a race with 20 to spare before one with 2.
+		RaceSturdySeat: true,
+		// #6724: the last opponent dies before Tezzeret's emblem matters.
+		RaceBeforeUltimate: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
 		// data57: Selective Obliteration names the colour that keeps the most.
@@ -8793,7 +8892,12 @@ func BaselineConfig() Config {
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.BlockReadsFlanking = false
+	c.BlockLossPaysBack = false
+	c.BlockKillPaysBack = false
+	c.BlockSurvivorOverChump = false
 	c.ActBeforeLockedTurn = false
+	c.FlashBeforeSearch = false
+	c.PriceCastEngines = false
 	c.LandTypePickCountsOwn = false
 	c.CopyPaymentReadsTargets = false
 	c.WardCostReadsRow = false
@@ -9010,6 +9114,8 @@ func BaselineConfig() Config {
 	c.PricePlayerDrawPicks = false
 	c.ChargeIdleReturns = false
 	c.DamageFeedsPayoffs = false
+	c.ChargeIdleEnters = false
+	c.PriceCountedTreasures = false
 	c.StealLeavesWithOwner = false
 	c.StealOwnDeclined = false
 	c.ChargeOwnCastLife = false
@@ -9089,6 +9195,7 @@ func BaselineConfig() Config {
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
 	c.RampFirstEarly = false
+	c.RampFirstMinor = false
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
@@ -9189,6 +9296,11 @@ func BaselineConfig() Config {
 	c.SweepPicksSeat = false
 	c.LowLifePicks = false
 	c.DrainCountsOutletDeath = false
+	c.KillCountsStandingGrants = false
+	c.MenaceNeedsTwo = false
+	c.KillLineTracks = false
+	c.RaceSturdySeat = false
+	c.RaceBeforeUltimate = false
 	c.SpecialYieldsToRamp = false
 	c.PriceColorKeep = false
 	c.PriceClashKeep = false
@@ -9363,6 +9475,8 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
+	menaceTwo bool
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -9608,6 +9722,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st := &state{
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
+		menaceTwo:    p.cfg.MenaceNeedsTwo,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
 		w:            p.cfg.Weights,
 		me:           in.Seat.String(),
@@ -9958,6 +10073,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
 		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
 		// a ramp spell before a small creature on turns 2 and 3.
+		d, plan = d2, nil
+	} else if d2, ok := p.rockBeforeIdleEnters(st, in.Moves, d); ok {
+		// #6655 (idle_enters.go): a rock before an enters effect that
+		// does nothing yet.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {

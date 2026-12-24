@@ -3627,6 +3627,21 @@ The other levels keep the flat price;
 `TestEveryClassLevelSaysWhatItAddsOrWhyNot` lists each with its reason. Off
 in `heuristic-without:PriceClassLevelBoard`.
 
+### A cast engine goes down before its fuel (#6696, S75)
+
+`Config.PriceCastEngines` (`cast_engines.go`) reads the same `you_cast`
+rows on permanents: Vedalken Archmage's card for each artifact spell,
+Sai's Thopter, Beast Whisperer, the Enchantresses, Young Pyromancer. A
+cast is worth one firing of each such row already on the bot's
+battlefield that it sets off; an instant or a card with flash is not,
+since it sets the row off whenever it is cast. In the turn plan a set
+holding an engine and spells it fires on counts one firing for each of
+them cast after it, and the engine goes first when the mana allows it.
+Spells left for later turns count nothing: pricing the whole hand put
+Monastery Mentor down over better plays in the strength suite. Off in
+`heuristic-without:PriceCastEngines`;
+[the measurement](bot-measurements/6696-search-and-cast-engines.md).
+
 **A lock on the bot's life gain** (#7708, `LifeGainReadsLock`,
 `life_gain_lock.go`): while the bot's seat can't gain life
 (`PlayerView.CantGainLife`: The Lord of Pain, Erebos, Skullcrack), a
@@ -5136,6 +5151,37 @@ charged. A clause narrower than its card types (Leonin Squire's mana
 value, Barrow Witches' Knights) declares nothing and keeps its price.
 `heuristic-without:ChargeIdleReturns` turns it off in the arena; `BaselineConfig`
 leaves it off.
+
+**An enters effect that does nothing yet** (`Config.ChargeIdleEnters`,
+`idle_enters.go`, #6655). The same charge as above, for two more kinds of
+card. Garruk's Uprising declares what its "if you control ..., draw a
+card" needs (`enters_draws_with`: `"creature_power_4"` or `"artifact"`);
+without it nothing triggers (CR 603.4), and the cast is charged the row
+and a card discounted one turn. Any permanent with {X} in its cost, cast
+from hand at X=0 (The Master of Keys), is charged the row and the X next
+turn's mana would pay for. A commander is never charged, and a body worth
+playing is still cast when nothing better is on offer. A mana rock on
+offer goes before such a cast, even with no open ramp deficit: the rock
+is as good now as later, and the other card gets better by waiting.
+
+**Treasures counted on the table** (`Config.PriceCountedTreasures`,
+`counted_treasures.go`, #6655). Dockside Extortionist and Smaug, Wicked
+Worm declare what their enters trigger counts (`enters_treasures_per`).
+Each Treasure is worth `TokenWeight`; with nothing to count the trigger's
+row is worth nothing. A small creature that would make one is not put
+behind ramp on turns 2 and 3.
+
+**Ramp before what is less than a small creature**
+(`Config.RampFirstMinor`, `ramp_first_minor.go`, #6655). `RampFirstEarly`
+puts ramp ahead of a small creature, or removal at one, on turns 2 and 3.
+This applies it to two weaker plays: a Vehicle with no creature of the
+bot's to crew it, and removal at a trinket, a noncreature permanent whose
+every ability is an activated or mana ability that sacrifices it (a Clue,
+a Food). Removal at a mana rock or at a permanent with a static or
+triggered ability still goes first. Cracking a
+noncreature permanent that sacrifices itself for a land (Wayfarer's
+Bauble) now counts as a ramp cast. `BaselineConfig` leaves all three
+switches off.
 
 **A Food's life after the next swing** (`Config.FoodReadsThreat`,
 `food_treasure.go`, #7475). #6901's `FoodByLife` priced Tireless
@@ -8366,6 +8412,18 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 heuristic without it. The measurement is in
 [the measurement](bot-measurements/6680-flash-creatures-held-for-the-opponents-turns.md).
 
+**Not held against a search it would see** (#6696, `FlashBeforeSearch`,
+`flash_before_search.go`). Archivist of Oghma gains a life and draws a
+card "whenever an opponent searches their library" (`fires:
+"opponent_search"`). Cast with an opponent's search on the stack, it
+resolves first and sees it. For each stack item an opponent controls that
+searches its controller's library, the cast is worth one firing of that
+row and is not held. A spell says so with `searches_library`; an ability
+when it declares `lands` and `searchesForLand` (`cast_own_stack.go`) reads
+that it searches for them. An ability that tutors to hand is not read, so
+the card stays held against one. Off in
+`heuristic-without:FlashBeforeSearch`.
+
 **The hold's pass keeps the sorcery-speed casts** (#7733,
 `Config.FlashHoldCastsTheRest`, `flash_hold_rest.go`). The held card
 keeps, but what the pass left in hand that can only be cast at sorcery
@@ -8855,6 +8913,35 @@ casts Finale of Promise for X=5 recasting Mass Mutiny, the judge's line.
 The frozen views that hold either card carry the declaration, as a live
 view does. `BaselineConfig()` turns it off;
 `heuristic-nofacedownblocker` seats today's heuristic without it.
+
+### Standing grants, menace and poison in the kill search (#6724, S75)
+
+Three gaps in the kill search, each its own switch, on in `DefaultConfig`
+and off in `BaselineConfig()`:
+
+- `Config.KillCountsStandingGrants` (`standing_grants.go`). A team pump was
+  read only from a declared purpose (Overrun). Now a permanent whose static
+  row gives the bot's creatures or creature tokens a pump or keywords is a
+  piece too: Echoing Assault's "Creature tokens you control have menace"
+  (`judged-6f25a146-1963-s3`), Archetype of Imagination, which also takes
+  flying from the opponents' blockers (`judged-1dffd6a4-1826-s2`). The card
+  declares it as `Purpose.StandingGrant` (`standing_grant`); Garruk's
+  Uprising and Marshal's Anthem do too. A static with a condition, a count
+  or another subset of creatures declares nothing.
+- `Config.MenaceNeedsTwo` (`menace_two.go`). One blocker was counted as
+  stopping a menace attacker whenever two could block it. Each now takes two
+  (CR 702.111b), as a bound that never counts more damage than connects, and
+  only with `MenaceBlocks` on. It
+  also fixes `judged-7cf76a49-2062-s3`, an attack.
+- `Config.KillLineTracks` (`kill_line_tracks.go`). A line that makes ten
+  poison or lethal commander damage is a kill, as `KillTracksNow` has it for
+  the attack: Overrun on an infect Phyrexian Hydra
+  (`judged-3d14927d-942-s1`).
+
+Resculpt, Angelic Ascension, Ravenform, Secure the Scene and Gallows at
+Willow Hill now declare the creature token they give the target's
+controller, so none of them counts as clearing a blocker. The measurement is
+in [the measurement](bot-measurements/6724-standing-grants-menace-poison-and-sturdy-races.md).
 
 **Haste from an Equipment (#7736).** With `Config.KillEquipsHaste` (on,
 `lethal_equip_haste.go`) a haste Equipment is a piece of the kill: cast
@@ -9617,6 +9704,7 @@ and off in `BaselineConfig()`:
 | `PlanCostCuts` | true | A turn-plan set the bot can't pay for at today's prices is tried again with its cost reducers first and the later members at the price they leave (#7614, `plan_cost_cuts.go`): Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. It reads the reducer's `ability_rows[i].discounts` and the spell's `purpose.affinity_for`. A set the bot can pay for today keeps its order, and a token the reducer makes is not counted. `heuristic-without:PlanCostCuts` turns it off. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `PlanEnterPayoffsFirst` | true | A turn-plan member whose triggered row is a declared creature-enter payoff (Impact Tremors, Purphoros) goes before the creature and creature-token members it pays on, and moves up to the earliest class of such a member that adds no mana (#7589, `plan_enter_payoff.go`): Impact Tremors, then Goblin Rabblemaster, so the Tremors deal 1 to each opponent for it (seed 7740606). A set the new order can't pay for keeps §4's order. `heuristic-without:PlanEnterPayoffsFirst` turns it off. |
+| `PriceCastEngines` | true | A cast is credited with the bot's own "whenever you cast a <kind> spell" rows it sets off, and the turn plan casts a permanent with such a row before the spells it fires on (#6696, `cast_engines.go`). |
 | `LandSpendRocks` | true | The land drop's spend search (`land_spend.go`, `land_two_turns.go`) pays for a mana permanent cast this turn first and counts its mana for the spells after it (`castAddsMana`: a Signet, a Talisman, Arcane Signet), and reads a land's `trigger_adds` mana (Wolfwillow Haven), #7050. Forest, Gruul Signet and Bello off the Signet now beats Temple of Abandon on turn 3. Next turn's set in the two-turn rule still reads a rock as a spell. The arena's `heuristic-nolandspendrocks` turns it off. |
 | `IdleLateRocks` | on | The idle late rock (ADR 0126 §2). |
 | `IdleRockPastWaits` | on | A move the window does not make (an instant or an instant-speed activation, which waits for the end step) no longer vetoes the idle late rock; it keeps its mana (#6754, `idle_rock_waits.go`). |
@@ -11705,6 +11793,26 @@ still do. Not read: an attacker with first or double strike, and a new
 chump that would feed an attacker the bot has already blocked.
 `heuristic-without:BlockEarlyGrowth` seats today's heuristic without it.
 
+**What a death in a block pays** (`block_dies_rows.go`), on either side.
+`Config.BlockLossPaysBack`: a blocker the bot loses costs less what its own
+death gives back beyond the tokens `BlockOwnDeathTokens` counts: the
+permanent it comes back as (`returns_source: noncreature`, the Enduring
+cycle), or a card for a clause that works from the graveyard
+(`graveyard_team_with`, Brawn, when the bot controls the land and has no
+copy there yet). `Config.BlockKillPaysBack`: an attacker's dies row costs
+the kill its cards and its tokens together (Clavileño's grant), and the
+life its own `self_dies` drain takes (`damage_each_opponent_power`, Flaming
+Tyrannosaurus; Kokusho) is charged on the life curve at what the combat
+leaves.
+
+**A survivor before a chump** (`Config.BlockSurvivorOverChump`,
+`block_survivor.go`). `BlockCalmTrade`'s case with a creature that lives in
+place of a kill: when this combat doesn't kill the bot, a chump gives way to
+the same creatures' block of another attacker that loses none of them, if
+that is worth more on the life curve alone and no opponent's next swing
+kills the bot after it and not after the chump. At 20 life Trostani (2/5)
+holds a 4/4 rather than die to a 9/9. `BaselineConfig` leaves all three off.
+
 ### A block keeps the planeswalker alive (#7139, S75)
 
 `Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices a block in
@@ -12795,6 +12903,17 @@ away, the most damage the defender cannot avoid) and the best is sent,
 the focus first on a tie. A race with attackers already declared at
 its seat is finished, not split. `heuristic-racefocusfirst` turns it
 off. `BaselineConfig()` turns both off.
+
+**A race with something to spare (#6724).** A race counts the creatures
+the defender has now, and the defender has a turn before the second swing.
+A race is sturdy when it is still a kill without the damage of the bot's
+biggest attacker (`race_sturdy.go`). With `Config.RaceSturdySeat` (on), of
+two races that end as soon, the sturdy one is sent: The Ur-Dragon goes at
+the seat on 12, not at the open seat on 35 with 2 to spare
+(`judged-6574b032-1382-s1`). With `Config.RaceBeforeUltimate` (on), a sturdy
+race at the last opponent goes before an attack that only delays its
+planeswalker's ultimate, when that ultimate cannot be used on the turn
+between (`judged-70a39372-2341-s3`). `BaselineConfig()` turns both off.
 
 **Round 5's windows: free blocks, death triggers and the attrition
 plan's seat.** Two judged windows (#3615 round 5) still sent an

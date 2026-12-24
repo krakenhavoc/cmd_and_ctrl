@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "58dde1b0-bb01-4f72-9408-21c0404c1cfd",
 		Name:         "Eerie Procession",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			arcane := ctx.TextSubtype("Arcane")
 			return effects.SearchLibrary{

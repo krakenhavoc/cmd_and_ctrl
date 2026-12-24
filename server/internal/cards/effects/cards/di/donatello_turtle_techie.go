@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "f84850bc-6348-449e-bd82-bb39e2119bec",
 		Name:         "Donatello, Turtle Techie",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDrawsWith: game.EntersDrawsWithArtifact},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you control an artifact",

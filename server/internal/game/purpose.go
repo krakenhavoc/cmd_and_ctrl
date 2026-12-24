@@ -321,6 +321,32 @@ type Purpose struct {
 	// subtype, a kicker) declares nothing. The trigger is not the cast's
 	// own effect, and is removed with no target (CR 603.3d).
 	EntersReturnsToHand string
+	// EntersDrawsWith is set on a permanent card whose "When this enters,
+	// if you control <something>, draw a card" trigger draws only with
+	// that permanent on its controller's side (#6655), and names it:
+	// EntersDrawsWithPower4 (Garruk's Uprising) or
+	// EntersDrawsWithArtifact (Scholar of Stars). Any other condition
+	// declares nothing. The condition is an intervening if (CR 603.4), so
+	// without it nothing triggers. Declared on the card only.
+	EntersDrawsWith string
+	// EntersTreasuresPer is set on a permanent card whose "When this
+	// enters" trigger creates a Treasure for each permanent of a kind its
+	// controller's opponents control (#6655), and names the kind:
+	// EntersTreasuresPerArtifactOrEnchantment (Dockside Extortionist) or
+	// EntersTreasuresPerArtifact (Smaug, Wicked Worm). Tokens stays 0,
+	// since no printed number would be true; the reader counts from the
+	// view. Declared on the card only.
+	EntersTreasuresPer string
+	// SearchesLibrary is set on an instant or sorcery whose own printed
+	// instruction is "Search your library ..." (#6696): Harrow, Demonic
+	// Tutor, Entomb. Lands and Tutors do not say it: a land may come off
+	// the top of the library, and a Tutors card may be one looked at
+	// (Dig Through Time) or sought. A search only one mode, a condition or
+	// an activated ability of the card makes, a "library and/or graveyard"
+	// search, and another player's search declare nothing. The bot reads it
+	// off a spell on the stack, for its own "whenever an opponent searches
+	// their library" triggers. Not an amount.
+	SearchesLibrary bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -698,9 +724,12 @@ type Purpose struct {
 	// CastSpells narrows a you_cast row to the spells it fires on
 	// (#7080): CastPayoffInstantOrSorcery (Stormchaser's Talent 3,
 	// Sorcerer Class 3), CastPayoffNoncreature, CastSpellsLegendary (Bard
-	// Class 3), or "" for any spell (Leader's Talent 3). Refused unless
-	// Fires is you_cast. CastSpellsTreasurePaid (Alchemist's Talent 3) is
-	// any spell that mana from a Treasure was spent to cast.
+	// Class 3), CastSpellsArtifact (Vedalken Archmage), CastSpellsCreature
+	// (Beast Whisperer), CastSpellsEnchantment (Argothian Enchantress),
+	// CastSpellsHistoric (Jhoira, Weatherlight Captain), or "" for any
+	// spell (Leader's Talent 3). Refused unless Fires is you_cast. CastSpellsTreasurePaid
+	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
+	// spent to cast.
 	CastSpells string
 	// DamageEachOpponentCastMV: on a you_cast row, one firing deals each
 	// opponent damage equal to the mana value of the spell whose cast
@@ -771,6 +800,11 @@ type Purpose struct {
 	// Resolute Survivors' 1. (DiscardPayoff.DamageEachOpponent is the
 	// same amount PER discarded card, on a discard payoff.)
 	DamageEachOpponent int
+	// DamageEachOpponentPower: a self_dies row deals each opponent
+	// damage equal to its source's power as it died (#7141; Flaming
+	// Tyrannosaurus). The amount is the source's, so it is a flag the
+	// reader counts from the view. Refused off a self_dies trigger.
+	DamageEachOpponentPower bool
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -782,6 +816,13 @@ type Purpose struct {
 	// counters, seven for +5/+5. Refused on any other row. A reader
 	// counts the source's counters from the view.
 	CounterAnthem *CounterAnthem
+	// StandingGrant is what a permanent's static abilities give its
+	// controller's creatures for as long as it stays, with no condition
+	// (#6724): Echoing Assault's "Creature tokens you control have
+	// menace", Archetype of Imagination's flying. A static with a
+	// condition, a count or another subset of creatures declares nothing.
+	// Declared on the card only.
+	StandingGrant *StandingGrant
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's. Refused on any other row.
@@ -981,11 +1022,22 @@ type Purpose struct {
 	// Crew, for good), ReturnsSourceUnearth (with haste, exiled at the
 	// next end step) or ReturnsSourceEncore (a hasty token copy per
 	// opponent, sacrificed at the next end step). Not an amount.
+	//
+	// On a self_dies trigger (#7141) it is what the source's own death
+	// brings back: ReturnsSourceNoncreature, the card itself as a
+	// noncreature permanent (Enduring Curiosity's "return it to the
+	// battlefield. It's an enchantment").
 	// "battlefield" also on a triggered graveyard row that returns its
 	// card for no cost on an event its controller meets most turns
 	// (#7637): Bloodghast's landfall. Not on one that waits for more
 	// (Vengevine, Nether Spirit).
 	ReturnsSource string
+	// GraveyardTeamWith: the land type its controller must control for
+	// this card, while it is in their graveyard, to give creatures they
+	// control a keyword (#7141): Brawn's "Forest", in lower case. The
+	// body's death turns the clause on. Declared on the card; refused
+	// off it.
+	GraveyardTeamWith string
 	// ExilesDiscard: a triggered row exiles each card its controller
 	// discards from their graveyard (#7242), so the card is no use there:
 	// ExilesDiscardMay or ExilesDiscardAlways. Refused off a triggered
@@ -1385,12 +1437,17 @@ const (
 	// one death puts on its source; the bot counts an attacker's from
 	// the first-strike damage step before regular damage.
 	FiresOpponentCreatureDies TriggerFrequency = "opponent_creature_dies"
+	// FiresOpponentSearch: once each time an opponent of its controller
+	// searches their own library (#6696; Archivist of Oghma's "Whenever
+	// an opponent searches their library, you gain 1 life and draw a
+	// card"). The row's amounts are what one firing gives its controller.
+	FiresOpponentSearch TriggerFrequency = "opponent_search"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch:
 		return true
 	}
 	return false
@@ -1419,6 +1476,14 @@ func (c TokenCount) Known() bool {
 	}
 	return false
 }
+
+// The values of Purpose.EntersDrawsWith and Purpose.EntersTreasuresPer.
+const (
+	EntersDrawsWithPower4                   = "creature_power_4"
+	EntersDrawsWithArtifact                 = "artifact"
+	EntersTreasuresPerArtifactOrEnchantment = "artifact,enchantment"
+	EntersTreasuresPerArtifact              = "artifact"
+)
 
 type DrawCount string
 
@@ -2039,6 +2104,18 @@ type CounterAnthem struct {
 	Pump      Pump
 }
 
+// StandingGrant is Purpose.StandingGrant (#6724): what the permanent gives
+// each creature its controller controls, the permanent itself included when
+// it is a creature. Printed amounts.
+type StandingGrant struct {
+	Pump Pump
+	// TokensOnly limits it to creature tokens (Echoing Assault).
+	TokensOnly bool
+	// OpponentsLoseFlying: the opponents' creatures lose flying and can't
+	// have it (Archetype of Imagination).
+	OpponentsLoseFlying bool
+}
+
 // DevotionGate is Purpose.CreatureAtDevotion (#6659): the colour letters
 // of the devotion a God counts ("W", "BR") and the printed threshold.
 type DevotionGate struct {
@@ -2111,6 +2188,13 @@ const (
 	ReturnsArtifact             = "artifact"
 	ReturnsInstantOrSorcery     = "instant_or_sorcery"
 	ReturnsNoncreaturePermanent = "noncreature_nonland_permanent"
+	// The other kinds a you_cast row names (#6696). Purpose.CastSpells
+	// only; no CastPayoff pays on them.
+	CastSpellsArtifact    = "artifact"
+	CastSpellsCreature    = "creature"
+	CastSpellsEnchantment = "enchantment"
+	// CastSpellsHistoric is an artifact, a legendary or a Saga (CR 700.6).
+	CastSpellsHistoric = "historic"
 )
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
@@ -2561,6 +2645,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
+		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
+		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
+		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
@@ -2757,4 +2844,6 @@ const (
 	ReturnsSourceBattlefield = "battlefield"
 	ReturnsSourceUnearth     = "unearth"
 	ReturnsSourceEncore      = "encore"
+	// ReturnsSourceNoncreature is for a self_dies trigger alone (#7141).
+	ReturnsSourceNoncreature = "noncreature"
 )

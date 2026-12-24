@@ -35,9 +35,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: clavilenoDemonDies,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("Clavileño — draw a card and create a tapped 4/3 white and black Vampire Demon creature token with flying",
+				effects.TriggerWithPurpose(effects.WhenThisDies("Clavileño — draw a card and create a tapped 4/3 white and black Vampire Demon creature token with flying",
 					effects.Do(effects.DrawCards{N: 1},
 						effects.CreateTokenAdvanced{Spec: effects.Token(effects.TokenCard("4/3 white and black Vampire Demon with flying")).EntersTapped(), N: 1})),
+					game.Purpose{Fires: game.FiresSelfDies, Draws: 1, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 3, CreatureTokenKeywords: "flying"}),
 			},
 			Text: "When this creature dies, draw a card and create a tapped 4/3 white and black Vampire Demon creature token with flying.",
 		}},

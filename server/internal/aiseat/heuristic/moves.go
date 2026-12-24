@@ -1578,12 +1578,17 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7671: and a creature by the counters the bot's own combat
 			// trigger puts on it this turn (combat_counters_cast.go).
 			v += p.combatCountersCastValue(st, card)
+			// #6696: the opponents' searches it would see on the stack
+			// (flash_before_search.go).
+			v += p.flashSearchValue(st, m)
 			// #6638: an amplifier is worth the damage it adds to the bot's
 			// sources (damage_bonus.go).
 			v += p.amplifierYield(st, card)
 			// #7653: its own attack's counters (attack_doubling.go).
 			v += p.attackDoublingValue(st, card, cp.XValue)
 		}
+		// #6696: what the cast sets off on the bot's board (cast_engines.go).
+		v += st.castPayoffs(p.cfg, card)
 		// #7653: the token copy a paid offspring cost makes (offspring.go).
 		v += p.offspringValue(st, card, cp)
 		// #7653: and the extra bodies' blocks at low life (extra_blockers.go).
@@ -1597,6 +1602,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if !p.isBestowCast(cp) {
 			v += p.castEnterPayoffs(st, card, cp)
 		}
+		// #6655: nor one whose condition or X is empty (idle_enters.go),
+		// and Treasures counted on this board (counted_treasures.go).
+		v -= p.idleEntersCost(st, card, cp)
+		v += p.countedTreasuresValue(st, card)
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)

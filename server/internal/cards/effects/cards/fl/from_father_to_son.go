@@ -24,7 +24,7 @@ func init() {
 		OracleID:         "87864421-505c-4bdb-b1e3-3e44e05f2beb",
 		Name:             "From Father to Son",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tutors: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Tutors: 1},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{W}{W}{W}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -3537,6 +3537,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  A permanent whose static abilities pump its controller's team with no
+  condition declares `StandingGrant` on the card: Echoing Assault is
+  `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
+  []string{"menace"}}, TokensOnly: true}}`. One with a condition, a count or
+  another subset of creatures declares none.
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`

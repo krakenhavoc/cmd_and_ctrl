@@ -38,9 +38,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"double strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CreatureSpellCastByYou(ev, source, g)
 			}, "God-Eternal Oketra — create a 4/4 black Zombie Warrior with vigilance", effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 black Zombie Warrior with vigilance"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "vigilance"}),
 			effects.Optional(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B22SelfDiedOrWasExiledFromBattlefield(ev, source)
 			}, "God-Eternal Oketra — put it into its owner's library third from the top", effects.TuckSelfThirdFromTop), "God-Eternal Oketra — put it into its owner's library third from the top?"),

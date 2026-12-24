@@ -85,6 +85,8 @@ import (
 //     (#6918, #7566);
 //   - SizeCounts off the card or naming neither lands nor artifacts, and
 //     TargetsSpell at all, which is derived (#6699);
+//   - EntersDrawsWith or EntersTreasuresPer off the card, or naming a
+//     condition or kind that is not declared (#6655);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
@@ -108,6 +110,7 @@ import (
 //   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
+//   - SearchesLibrary anywhere but the card (#6696);
 //   - NextSpellForLife anywhere but an activated row of the
 //     controller's own (#6665);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
@@ -304,6 +307,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts and graveyard creature cards (#6699, #7730)", p.SizeCounts))
 	}
+	if w := p.EntersDrawsWith; w != "" && (slot != PurposeOnCard || (w != game.EntersDrawsWithPower4 && w != game.EntersDrawsWithArtifact)) {
+		fail(fmt.Sprintf("sets EntersDrawsWith %q off the card, or naming an unknown condition (#6655)", w))
+	}
+	if k := p.EntersTreasuresPer; k != "" && (slot != PurposeOnCard || (k != game.EntersTreasuresPerArtifactOrEnchantment && k != game.EntersTreasuresPerArtifact)) {
+		fail(fmt.Sprintf("sets EntersTreasuresPer %q off the card, or naming an unknown kind (#6655)", k))
+	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
 	}
@@ -335,6 +344,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.EachOpponentDiscards < 0 || (p.EachOpponentDiscards != 0 && slot != PurposeOnActivated) {
 		fail("sets EachOpponentDiscards off an activated row of its controller's own, or below zero — it is what the activator's opponents discard (#6665)")
 	}
+	if p.SearchesLibrary && slot != PurposeOnCard {
+		fail("sets SearchesLibrary off the card — it is an instant's or sorcery's own instruction (#6696)")
+	}
 	if p.NextSpellForLife && slot != PurposeOnActivated {
 		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")
 	}
@@ -344,8 +356,18 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.ReturnsSource == game.ReturnsSourceBattlefield) {
 			fail("sets ReturnsSource off an activated row or, for battlefield, a triggered one — it returns the row's own card from its controller's graveyard (#7009, #7637)")
 		}
+	case game.ReturnsSourceNoncreature:
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies {
+			fail("sets ReturnsSource noncreature off a self_dies trigger — it is what the source's own death brings back (#7141)")
+		}
 	default:
-		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
+		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth, encore or noncreature (#7009, #7141)", p.ReturnsSource))
+	}
+	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.DamageEachOpponent != 0) {
+		fail("sets DamageEachOpponentPower off a self_dies trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141)")
+	}
+	if l := p.GraveyardTeamWith; l != "" && (slot != PurposeOnCard || l != strings.ToLower(l) || !game.IsLandType(l)) {
+		fail(fmt.Sprintf("sets GraveyardTeamWith %q off the card, or to no lowercase land type — it is the land a card's graveyard clause needs (#7141)", l))
 	}
 	switch p.ExilesDiscard {
 	case "":
@@ -542,6 +564,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.CounterUnlessPays < 0 {
 		fail("sets CounterUnlessPays below zero — it is the generic mana the countered spell's controller pays (#6717)")
 	}
+	if sg := p.StandingGrant; sg != nil {
+		if slot != PurposeOnCard {
+			fail("sets StandingGrant off the card — it is what a permanent's static abilities give the team (#6724)")
+		}
+		if sg.Pump.Power < 0 || sg.Pump.Toughness < 0 || (sg.Pump.Power == 0 && sg.Pump.Toughness == 0 && len(sg.Pump.Keywords) == 0) {
+			fail("sets StandingGrant without a pump that only adds (#6724)")
+		}
+	}
 	if p.TeamPumpPerCreature && p.TeamPump == nil {
 		fail("sets TeamPumpPerCreature without a TeamPump — it says the TeamPump's amounts are per creature (#6594)")
 	}
@@ -677,7 +707,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
 	}
 	switch p.CastSpells {
-	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid:
+	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid,
+		game.CastSpellsArtifact, game.CastSpellsCreature, game.CastSpellsEnchantment, game.CastSpellsHistoric:
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
@@ -1837,6 +1868,12 @@ func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
 func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
 	return t
+}
+
+// DiesDamageByPower declares a "when this creature dies, it deals damage
+// equal to its power to each opponent" row (#7141).
+func DiesDamageByPower(t game.TriggeredAbility) game.TriggeredAbility {
+	return TriggerWithPurpose(t, game.Purpose{Fires: game.FiresSelfDies, DamageEachOpponentPower: true})
 }
 
 // TriggerEdict declares a triggered row an untargeted edict ("each

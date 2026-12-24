@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0ab0be8e-d6be-411b-827f-584bb5d03766",
 		Name:         "Razaketh's Rite",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.DemonicTutorOnResolve,
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{B}")},

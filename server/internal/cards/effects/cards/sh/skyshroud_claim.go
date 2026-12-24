@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "376c9d3f-21d3-4251-bb6a-026fa9e1b0e1",
 		Name:         "Skyshroud Claim",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

@@ -32,7 +32,9 @@ func init() {
 		Name:         "Hermes, Overseer of Elpis",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Hermes, Overseer of Elpis — create a 1/1 blue Bird with flying and vigilance", effects.Do(effects.CreateToken{Template: effects.B33BlueBirdVigilanceToken(), N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Noncreature(), "Hermes, Overseer of Elpis — create a 1/1 blue Bird with flying and vigilance", effects.Do(effects.CreateToken{Template: effects.B33BlueBirdVigilanceToken(), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying,vigilance"}),
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B33BirdYouControlAttacked(ev, source, g)
 			}, b33HermesScryLabel, effects.Do(effects.Scry{N: 2}))),

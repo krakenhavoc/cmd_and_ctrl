@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "422e1869-134f-463d-9fa1-86b66a998b3e",
 		Name:         "Fabricate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

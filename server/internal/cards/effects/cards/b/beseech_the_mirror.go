@@ -30,7 +30,7 @@ func init() {
 		Name:          "Beseech the Mirror",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.G2Bargain()},
-		Purpose:       game.Purpose{Tutors: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			maxMV := -1
 			if effects.G2WasBargained(ctx) {

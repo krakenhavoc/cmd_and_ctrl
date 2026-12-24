@@ -1,1 +1,1 @@
-judged (block): Double-block picks a real growing creature as the expendable blocker instead of a vanilla manifest. [#7141]; chose "Block Satya, Aetherflux Genius with Old Stickfingers and Whisperwood Elemental"
+judged (block): Double-block picks a real growing creature as the expendable blocker instead of a vanilla manifest. [#7730]; chose "Block Satya, Aetherflux Genius with Old Stickfingers and Whisperwood Elemental"

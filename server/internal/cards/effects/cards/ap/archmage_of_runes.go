@@ -27,8 +27,10 @@ func init() {
 				game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Archmage of Runes — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Draws: 1}),
 		},
 	})
 }
