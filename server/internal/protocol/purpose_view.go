@@ -156,10 +156,6 @@ type PurposeView struct {
 	// creatures its controller controls (#6723, Adeline, Resplendent
 	// Cathar), so the tokens it makes as it attacks add to its damage.
 	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
-	// DamageSacrificesPermanents: a creature whose controller sacrifices
-	// that many permanents instead of it being dealt damage (#7727:
-	// Dralnu, Lich Lord), so damage never kills it.
-	DamageSacrificesPermanents bool `json:"damage_sacrifices_permanents,omitempty"`
 	// SizeCounts ("land" or "artifact"): a creature whose power and
 	// toughness are each the number of such permanents its controller
 	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
@@ -713,9 +709,6 @@ func (p *PurposeView) Priced() bool {
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
 	q.PowerCountsCreatures = false
-	// And damage that sacrifices permanents instead (#7727,
-	// damage_sacrifices.go).
-	q.DamageSacrificesPermanents = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
 	// Nor does what a spell needs to do anything (#7442).
@@ -1211,7 +1204,6 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDestroys:              p.EntersDestroys,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
-		DamageSacrificesPermanents:  p.DamageSacrificesPermanents,
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
