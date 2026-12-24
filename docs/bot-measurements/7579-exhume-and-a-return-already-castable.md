@@ -40,5 +40,23 @@ Strength suite: 2161 of 2635 with the switches on and off, the same positions,
 no new miss; the pin 787. No position holds Exhume, and the frozen views of
 Phyrexian Reclamation were captured before its row declared `to_hand`.
 
-Not measured: games against the pin. Kept for the decisions it fixes, with no
-regression in the head to head or the suite.
+## With the rest of its batch, and against the pin
+
+Run on `7d8503d75`, develop through #7688 plus the batch of #7546, #7579, #7242
+and #7317, 2026-12-24 UTC. "Off" is
+`heuristic-without:CrackBackTeamGrowth+PriceEachPlayerReanimation+ReturnRowSkipsCastable+DiscardKeepsAnswers+DiscardSeesReturn+PriceTypedEnterTriggers`.
+`boteval strength` on its three curated tables, both seatings, no stalls. None
+of these decks plays Exhume.
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| all six on, against the pin | 1000–1003 | 24 | 17 / 24, 70.8% (50.8–85.1), Elo +154 |
+| all six off, against the pin | 1000–1003 | 24 | 19 / 24, 79.2% (59.5–90.8), Elo +232 |
+| all six on, against all six off | 1000–1023 | 144 | 71 / 144, 49.3% (41.3–57.4), Elo -5; pairs 3 / 4 / 65 split |
+
+The two pin runs differ in two games, both against the batch, so the head to head
+was run to check: it finds no difference. It could not show one smaller than
+about eight points.
+
+Kept for the decisions it fixes, with no regression in the head to heads or the
+suite.
