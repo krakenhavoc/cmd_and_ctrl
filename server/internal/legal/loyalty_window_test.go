@@ -54,6 +54,9 @@ func TestAnswersNowInstantLoyaltyWindow(t *testing.T) {
 	opt := func(b *kindBoard) {
 		pushSpellAW(b.g, b.active, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", OracleID: oracleOptVO})
 	}
+	drawTrigger := func(b *kindBoard) {
+		pushAbilityAW(b.g, b.active, b.otherBear, game.StackItemTriggered, "Other Bear — draw a card", nil)
+	}
 	for _, tc := range []struct {
 		name   string
 		offset int
@@ -67,6 +70,7 @@ func TestAnswersNowInstantLoyaltyWindow(t *testing.T) {
 		{"an opponent's upkeep", 2, game.StepUpkeep, nil, "absent"}, // turn 2's: the table starts past turn 1's
 		{"an opponent's precombat main", 1, game.StepPrecombatMain, nil, "absent"},
 		{"under an opponent's draw spell", 1, game.StepPrecombatMain, opt, "absent"},
+		{"under an opponent's untargeted draw trigger", 1, game.StepPrecombatMain, drawTrigger, "absent"},
 		{"the seat's own end step", 0, game.StepEnd, nil, "absent"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
