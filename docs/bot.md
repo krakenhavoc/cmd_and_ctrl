@@ -760,6 +760,15 @@ held, 55302 A). `BaselineConfig()` turns both off;
 `heuristic-freerowsinks` and `heuristic-instantspendsheld` seat today's
 heuristic without one.
 
+**What can be activated later leaves a held answer's mana** (#6770
+`LaterActivationsKeepAnswer`, `later_answer.go`). In the bot's own main
+phase the turn plan's hold must win by `PassThreshold`, so a counterspell's
+never outbid even a flat +0.50 activation. An instant-speed mana sink (on offer
+again in the end step before the bot's turn) now waits when its mana leaves
+a payable counterspell or shield uncastable and the hold is worth more. An
+equip after combat (on offer again next turn) waits when the hold is worth
+more than half the equip. `BaselineConfig()` turns it off.
+
 **A held X draw keeps its X** (#6770 `InstantKeepsHeldX`,
 `held_xdraw.go`). `InstantKeepsHeldMana` leaves a held draw out, because
 the end step still casts it. An X draw is different: mana spent before

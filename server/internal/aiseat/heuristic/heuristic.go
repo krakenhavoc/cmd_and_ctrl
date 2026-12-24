@@ -426,6 +426,11 @@ type Config struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// LaterActivationsKeepAnswer makes an instant-speed mana sink, and an
+	// equip after combat, leave a held counterspell's or shield's mana in
+	// the bot's own main phase: each can be made later (later_answer.go,
+	// #6770). On in DefaultConfig; off in BaselineConfig.
+	LaterActivationsKeepAnswer bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -6095,6 +6100,8 @@ func DefaultConfig() Config {
 		SinkKeepsHeldMana: true,
 		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 		HoldUpChargesRows: true,
+		// #6770: what the bot can activate later leaves a held answer's mana.
+		LaterActivationsKeepAnswer: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
 		// #6770: an instant-speed spend keeps a held X draw's X.
@@ -7265,6 +7272,7 @@ func BaselineConfig() Config {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.LaterActivationsKeepAnswer = false
 	c.InstantKeepsHeldMana = false
 	c.InstantKeepsHeldX = false
 	c.ActivationsKeepAnswer = false
@@ -8168,6 +8176,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
 	pre := p.noteHeldPicks(st, moves)
+	// laterAct is the best activation that waits for laterFor's mana
+	// (later_answer.go).
+	later := p.laterHolds(st, moves)
+	laterAct, laterActVal, laterFor := -1, 0.0, (*holdCard)(nil)
 	// #6642 (lookahead.go): the best modelled casts, re-ranked by what
 	// they leave a turn later.
 	ahead := p.lookaheadPrices(ctx, st, moves, threshold, pre)
@@ -8253,6 +8265,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			if free && v > threshold && (waitAct < 0 || v > waitActVal) {
 				waitAct, waitActVal = i, v
+			}
+			continue
+		}
+		if h := p.laterKeepsAnswer(st, moves[i], v, later); h != nil {
+			// #6770 (later_answer.go): a held answer needs its mana, and
+			// it can be made later.
+			if v > threshold && (laterAct < 0 || v > laterActVal) {
+				laterAct, laterActVal, laterFor = i, v, h
 			}
 			continue
 		}
@@ -8472,6 +8492,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if passIdx >= 0 && heldDraw >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for the end step before my turn: %s (+%.2f)%s", moves[heldDraw].Label, heldDrawVal, xNote)}, nil
+	}
+	if passIdx >= 0 && laterAct >= 0 {
+		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold up: %d mana for %s (+%.2f) over %s (+%.2f)", laterFor.cost.total(), laterFor.card.Name, laterFor.chance*laterFor.value, moves[laterAct].Label, laterActVal)}, nil
 	}
 	if passIdx >= 0 && heldAct >= 0 {
 		return aiseat.Decision{Index: passIdx, Reason: fmt.Sprintf("hold for a later window: %s (+%.2f)", moves[heldAct].Label, heldActVal)}, nil
