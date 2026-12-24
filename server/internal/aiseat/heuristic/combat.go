@@ -413,6 +413,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	wideOK := len(push) == 0 && len(secured) == 0
 	if wideOK {
 		if wp := p.planWide(st, moves, true); wp != nil {
+			// #7638: unless a member's own trigger is worth more at
+			// another seat (attack_sweep_seat.go).
+			if d, ok := p.sweepSeat(st, moves, wp); ok {
+				return d, true
+			}
 			if i, why, ok := p.wideAttack(st, moves, wp); ok {
 				return aiseat.Decision{Index: i, Reason: why}, true
 			}
@@ -888,7 +893,13 @@ func byPower(attackers []*protocol.CardView) []int {
 func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
 	// #7499 (attack_sweep.go): the creatures its own attack trigger kills.
 	defenders, swept := p.ownSweep(st, def.ID, st.attackingSeat(def.ID), []*protocol.CardView{atk})
-	v, reason := p.attackValueOf(st, atk, def, defenders, declared, declaredPower)
+	// #7638 (attack_own_pump.go): and the pump it sets off.
+	up, pumpGain := p.ownPumpedAttack(st, atk)
+	v, reason := p.attackValueOf(st, up, def, defenders, declared, declaredPower)
+	if pumpGain > 0 {
+		v += pumpGain
+		reason += ownPumpReason(pumpGain)
+	}
 	if swept > 0 {
 		v += swept
 		reason += fmt.Sprintf("%s%+.2f)", sweepNote, swept)

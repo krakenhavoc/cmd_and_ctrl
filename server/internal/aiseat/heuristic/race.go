@@ -1038,7 +1038,12 @@ func (p *Policy) raceAttack(st *state, moves []legal.Move, plan *racePlan) (aise
 		}
 		// judged47: an attacker that forces a block it survives at the
 		// race's seat (race_forcing_extra.go).
-		return p.raceForcingExtra(st, moves, plan)
+		if d, ok := p.raceForcingExtra(st, moves, plan); ok {
+			return d, true
+		}
+		// #7638: an attacker whose attack trigger pumps the team
+		// (attack_own_pump.go).
+		return p.racePumpExtra(st, moves, plan)
 	}
 	reason := plan.reason
 	if reason == "" {

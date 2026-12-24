@@ -123,10 +123,14 @@ func (p *Policy) bestWideSwing(st *state, def *SeatEval, fixed, free []*protocol
 // less the blocks' kills, plus the blockers that die, less the defence
 // the undeclared members take away.
 func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.CardView) (float64, int) {
-	swing := append(slices.Clone(fixed), members...)
-	if len(swing) == 0 {
+	unpumped := append(slices.Clone(fixed), members...)
+	if len(unpumped) == 0 {
 		return 0, 0
 	}
+	// #7638 (attack_own_pump.go): as the swing's own pumps leave it. What
+	// a member is worth when it dies, and the kill check, which adds the
+	// pumps itself, read it unpumped.
+	swing := p.ownPumpedSwing(st, unpumped)
 	// #7499 (attack_sweep.go): less what the swing's attack triggers kill.
 	blockers, swept := p.ownSweep(st, def.ID, fixed, members)
 	used := make([]bool, len(blockers))
@@ -146,7 +150,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 				blockerKills, attackerKills := st.soloExchange(a, b, p.cfg.AttackStrikeOrder)
 				g := float64(combatPower(a)) * st.w.MarginalLife(def.Life)
 				if blockerKills {
-					g += p.wideLoss(st, a)
+					g += p.wideLoss(st, unpumped[j])
 				}
 				if attackerKills {
 					g -= st.w.CombatValue(b)
@@ -161,7 +165,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 		}
 		used[bi], blocked[ai] = true, true
 		if bk {
-			v -= p.wideLoss(st, swing[ai])
+			v -= p.wideLoss(st, unpumped[ai])
 		}
 		if ak {
 			v += st.w.CombatValue(blockers[bi])
@@ -181,7 +185,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	// whatever blocks.
 	pingV, pings := p.pingPrice(st, def, members)
 	if through+pings >= def.Life {
-		least := lethalCombat(st, def.ID, swing, blockers)
+		least := lethalCombat(st, def.ID, unpumped, blockers)
 		lethal = least >= def.Life
 		through = min(through, least)
 	}

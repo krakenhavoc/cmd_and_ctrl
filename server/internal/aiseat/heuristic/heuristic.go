@@ -5175,6 +5175,22 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-attackersweepblind`)
 	// every untapped creature there may still block.
 	AttackCountsOwnSweep bool
+	// AttackPricesOwnPumps prices an attack with the team pump its own
+	// declared attack trigger gives (attack_own_pump.go, #7638): the
+	// attacker and a wide swing block and hit as pumped, an attacker
+	// already declared that nothing can block deals the extra damage, and
+	// a pumping attacker a race left home joins its swing when it is
+	// worth sending and no block kills it. Off
+	// (the baseline and the arena's `heuristic-without:AttackPricesOwnPumps`)
+	// only the kill checks count it (OwnAttackPumps).
+	AttackPricesOwnPumps bool
+	// SweepPicksSeat takes an attacker out of a wide swing under way when
+	// the creatures its own attack trigger kills at another seat make that
+	// attack worth more than the whole swing (attack_sweep_seat.go,
+	// #7638). Off (the baseline and the arena's
+	// `heuristic-without:SweepPicksSeat`) a swing under way is finished
+	// first.
+	SweepPicksSeat bool
 	// LowLifePicks makes the bot's own trigger, at Weights.DangerLife or
 	// less, charge a target whose ward is paid by sacrificing a creature
 	// for the life the opponents' death drains then take, and prefer the
@@ -6543,6 +6559,8 @@ func DefaultConfig() Config {
 		// #7499: Scalding Salamander's trigger kills the X/1s before they
 		// block.
 		AttackCountsOwnSweep: true,
+		AttackPricesOwnPumps: true,
+		SweepPicksSeat:       true,
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
@@ -7324,6 +7342,8 @@ func BaselineConfig() Config {
 	c.BlockCalmTrade = false
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
+	c.AttackPricesOwnPumps = false
+	c.SweepPicksSeat = false
 	c.LowLifePicks = false
 	c.SpecialYieldsToRamp = false
 	c.PriceClashKeep = false
