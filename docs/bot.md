@@ -5105,6 +5105,21 @@ bet is that the stack resolves: nothing on the wire says a counter is
 coming. `heuristic-nostackdoom` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+Two destroys that declare themselves outside a spell's purpose are read
+too (#7831, `Config.StackDestroyRows`, `stack_destroy_rows.go`): an
+activated item whose row declares `destroys_target` (a loyalty ability,
+Ugin, the Ineffable's −3), found among the source's activations or, once
+the planeswalker has died paying for it, among its graveyard rows; and an
+enters trigger whose source declares `enters_removes_creature` or
+`enters_destroys` (Lamentation's "destroy target creature an opponent
+controls", a row with no purpose of its own). An indestructible pick is
+not counted. In bot60's audit the bot cast Pongify at Atsushi while
+Lamentation's trigger was destroying it (seed 600062), and Terminate and
+Pongify at the picks of an Ugin −3 (seed 600044). It needs
+`PriceStackRemoval` and `AbilitiesOnStack`;
+`heuristic-without:StackDestroyRows` turns it off, and `BaselineConfig`
+leaves it off.
+
 The same read turns a salvage around (#7206, `Config.SalvageDoomedOwn`,
 `net_removal.go`). Removal with a declared return (Pongify's 3/3, Beast
 Within's, Generous Gift's) at the bot's own permanent is priced as the
