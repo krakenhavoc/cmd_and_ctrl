@@ -1066,6 +1066,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.freeTeamCountersValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team, the tap is free)", true
 			}
+			// #7150: a counter moved onto another creature
+			// (counter_move.go), in place of ActivateBase and the pick's
+			// flat price.
+			if cv, ok := p.counterMoveValue(st, src, row, cp); ok {
+				v, reason, purposed = cv, "activate (a counter moved to a better creature)", true
+				targetV = 0
+			}
 			// #6665: creature tokens its source's counters count
 			// (victim_dies.go): Twitching Doll's Spiders.
 			if tv, ok := p.countedTokensRowValue(st, src, row); ok {

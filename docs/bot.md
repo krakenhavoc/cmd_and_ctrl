@@ -1442,6 +1442,17 @@ holds no other creature card. A tapped creature that nothing returns keeps its
 whole price, because it untaps on the bot's next turn. `BaselineConfig()`
 turns it off; `heuristic-idlefree` seats today's heuristic without it.
 
+**A counter moved to where it grows** (#7150, `PriceCounterMoves`,
+`counter_move.go`). Benevolent Hydra's "{T}, Remove a +1/+1 counter from this
+creature: Put a +1/+1 counter on another target creature you control" is
+priced by the counters the target ends up with, at `Weights.Power +
+Weights.Toughness` each: the bot's "that many plus one" statics and counter
+doublers, and twice that on a creature that doubles its own counters in the
+bot's next upkeep (Primordial Hydra). The counter given up and the tap are
+charged as before. It is priced only with an empty stack, where the tap is
+free, or, onto such a doubling creature, once the bot's own combat is over.
+Off, and in `BaselineConfig()`, the row keeps `ActivateBase`.
+
 With `LookBeforeDraw` (#7647, `look_before_draw.go`), a "{T}: Scry N." or
 "{T}: Surveil N." row of a noncreature permanent that makes no mana is used in
 the bot's upkeep, before the draw it can choose, at the main phase's bar. The

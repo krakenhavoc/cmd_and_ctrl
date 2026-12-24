@@ -603,6 +603,11 @@ type Config struct {
 	// moves only to a better body. On in DefaultConfig; off in
 	// BaselineConfig.
 	EquipSplitsKill bool
+	// PriceCounterMoves prices "{T}, Remove a +1/+1 counter from this
+	// creature: Put a +1/+1 counter on another target creature you control"
+	// by the counters its target ends up with (counter_move.go, #7150). Off,
+	// the row keeps ActivateBase. On in DefaultConfig; off in BaselineConfig.
+	PriceCounterMoves bool
 	// TrimCountsLethalCombat counts the damage the declared attackers
 	// already deal a seat as the kill check does (lethalCombat: double
 	// strike twice, protection, attack triggers), so TrimLethalPush stops
@@ -8834,8 +8839,10 @@ func DefaultConfig() Config {
 		// the commander after combat.
 		ReadLifeGainLock:           true,
 		ShieldCommanderAfterCombat: true,
-		// #7150: an equip that frees an attacker from a kill.
-		EquipSplitsKill: true,
+		// #7150: an equip that frees an attacker from a kill, and a counter
+		// moved to where it grows.
+		EquipSplitsKill:   true,
+		PriceCounterMoves: true,
 		// #7150: a double striker's kill is counted when the push is trimmed.
 		TrimCountsLethalCombat: true,
 		// #7150: one colourless mana answers no kill.
@@ -10567,6 +10574,7 @@ func BaselineConfig() Config {
 	c.ReadLifeGainLock = false
 	c.ShieldCommanderAfterCombat = false
 	c.EquipSplitsKill = false
+	c.PriceCounterMoves = false
 	c.TrimCountsLethalCombat = false
 	c.MarginReadsAnswerMana = false
 	c.PriceThreatens = false
