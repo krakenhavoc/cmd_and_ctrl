@@ -3005,6 +3005,12 @@ type Config struct {
 	// never sacrifices an outlet, as before. On in DefaultConfig; off in
 	// BaselineConfig.
 	DrainCountsSacrificeGain bool
+	// DrainCountsReturns lets the drain count bring back the creature
+	// cards a dying body's leave trigger returns from the graveyard
+	// (Reveillark), each card once, after their returner dies
+	// (drain_returns.go, #7737, judged-ef0fdf40-1387-s3). On in
+	// DefaultConfig; off in BaselineConfig.
+	DrainCountsReturns bool
 	// PriceOwnPickGain prices a trigger's pick among the bot's own
 	// creatures by what the effect adds to each (own_pick_gain.go,
 	// #6895): nothing on a Saga creature past its last chapter, for a
@@ -6565,6 +6571,8 @@ func DefaultConfig() Config {
 		DrainWinsNow: true,
 		// #6724: Carmen's gain per sacrifice is in the drain count.
 		DrainCountsSacrificeGain: true,
+		// #7737: Reveillark's returns drain too.
+		DrainCountsReturns: true,
 		// #6895: and to the creature it helps most.
 		PriceOwnPickGain: true,
 		// #7098: an undeclared +1/+1 counter pick goes to its own.
@@ -8089,6 +8097,7 @@ func BaselineConfig() Config {
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
 	c.DrainCountsSacrificeGain = false
+	c.DrainCountsReturns = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialLandsSkipCreatures = false

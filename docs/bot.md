@@ -8980,6 +8980,19 @@ casts the Feeder ("lethal line: Carrion Feeder kills heuristic1") and
 sacrifices it before Teysa. `BaselineConfig()` turns it off;
 `heuristic-blindsacgain` seats today's heuristic without it.
 
+**A leave trigger's returns drain too (#7737).** Reveillark's leave
+trigger declares `fires` `self_leaves` and a `graveyard_return` of two
+creature cards with `max_power` 2. With `Config.DrainCountsReturns` (on,
+`drain_returns.go`) the death count brings the bot's graveyard creature
+cards the return can take into the count as pending bodies, each card
+once, drain payoffs first: they join when their returner dies, as many as
+its returns times its death multiplier (Teysa's extra trigger), and die
+after it. A returned body's own return is not counted, so the count ends,
+and a returner dies first of its rank. In judged-ef0fdf40-1387-s3 the bot
+now sacrifices Reveillark to Carrion Feeder under Teysa: Blood Artist,
+Cruel Celebrant and Elas il-Kor come back and drain heuristic0 out from 12.
+`BaselineConfig()` turns it off.
+
 **The outlet's own death (#6724).** Carrion Feeder's "Sacrifice a
 creature" can sacrifice the Feeder itself. The count above keeps one
 outlet back, so in judged34's `judged-298702df-1662-s0` the bot passed

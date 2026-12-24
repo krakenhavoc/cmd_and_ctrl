@@ -780,6 +780,9 @@ type GraveyardReturnView struct {
 	Kind   string `json:"kind"`
 	Cards  int    `json:"cards"`
 	ToHand bool   `json:"to_hand,omitempty"`
+	// MaxPower: the most power a returned creature card may have, when
+	// above zero (#7737: Reveillark's 2).
+	MaxPower int `json:"max_power,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
@@ -1310,7 +1313,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
 	if r := p.GraveyardReturn; r != nil {
-		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand}
+		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand, MaxPower: r.MaxPower}
 	}
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))

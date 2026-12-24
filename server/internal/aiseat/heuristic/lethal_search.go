@@ -267,6 +267,10 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 	b.amps = st.ampsOf(st.me)
 	if p.cfg.DeathDrains {
 		b.drainBodies, b.outlet = st.drainBoard()
+		if p.cfg.DrainCountsReturns {
+			// #7737: Reveillark's returns (drain_returns.go).
+			b.drainBodies = st.withReturns(b.drainBodies)
+		}
 		if !p.cfg.PingKills {
 			for i := range b.drainBodies {
 				b.drainBodies[i].ping = 0
