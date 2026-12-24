@@ -5358,6 +5358,11 @@ export interface PurposeView {
   // controller has with this type word.
   affinity_for?: string;
   returns_land_on_entry?: boolean;
+  // #7736: the mana cost of the card's own equip ability (CR 702.6a), and
+  // the extra +1/+1 counters its controller's permanents get each time
+  // (Kami of Whispered Hopes' 1). Bot data; the client does not read them.
+  equip_cost?: string;
+  extra_plus_one_counters?: number;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
   yes_spell_tax?: number;

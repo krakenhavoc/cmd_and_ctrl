@@ -86,6 +86,9 @@ type PurposeView struct {
 	// controller has with this type word (CR 702.41a, #7614).
 	AffinityFor        string `json:"affinity_for,omitempty"`
 	ReturnsLandOnEntry bool   `json:"returns_land_on_entry,omitempty"`
+	// EquipCost: the mana cost of the card's own equip ability
+	// (CR 702.6a, #7736), sent on the card wherever it is.
+	EquipCost string `json:"equip_cost,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -382,6 +385,10 @@ type PurposeView struct {
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
+	// ExtraPlusOneCounters: on a card, +1/+1 counters put on its
+	// controller's permanents are that many plus this many (#7736):
+	// Kami of Whispered Hopes' 1.
+	ExtraPlusOneCounters int `json:"extra_plus_one_counters,omitempty"`
 	// CreatureEntryCounters: on a card, the +1/+1 counters each nontoken
 	// creature its controller casts can enter with because of it
 	// (#6595): Rhythm of the Wild's riot 1, Grumgully, the Generous's
@@ -1307,6 +1314,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CopiesToken:                 p.CopiesToken,
 		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
+		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
 	if r := p.GraveyardReturn; r != nil {
@@ -1380,6 +1388,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
 	}
 	v.AffinityFor = p.AffinityFor
+	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}

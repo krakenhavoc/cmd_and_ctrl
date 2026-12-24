@@ -8490,6 +8490,19 @@ The frozen views that hold either card carry the declaration, as a live
 view does. `BaselineConfig()` turns it off;
 `heuristic-nofacedownblocker` seats today's heuristic without it.
 
+**Haste from an Equipment (#7736).** With `Config.KillEquipsHaste` (on,
+`lethal_equip_haste.go`) a haste Equipment is a piece of the kill: cast
+from hand it costs its cast and one equip (the card's `equip_cost`,
+projected from its equip ability) and hastes the biggest creature the line
+casts or the bot already has that cannot attack yet; an equip on offer onto
+such a creature is a piece too. A creature the line casts joins at the size
+its entry counters make it: the board's `creature_entry_counters`, then each
+`creature_enters` row's `entering_counters`, each placement made bigger by
+the board's new `extra_plus_one_counters` (Kami of Whispered Hopes' 1).
+Doublers are left out. In judged-bbcc57bb-1742-s3 the bot now casts Kami,
+then Swiftfoot Boots, and equips the 5/5 beside Grumgully for exactly 9.
+`BaselineConfig()` turns it off.
+
 ### The swing that kills goes before a sweep (#6724, S75)
 
 In two games the heuristic lost to the pin, its all-in swing already
