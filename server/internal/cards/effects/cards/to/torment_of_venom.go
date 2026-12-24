@@ -44,12 +44,12 @@ func init() {
 			if p := ctx.Game.PlayerByIDForEffect(victim); p == nil || p.Eliminated {
 				return nil
 			}
-			options := []game.ChoiceOption{{Label: tormentLoseLife}}
-			if len(tormentSacrificeCandidates(ctx.Game, victim, id)) > 0 {
-				options = append(options, game.ChoiceOption{Label: tormentSacrifice})
+			options := []game.ChoiceOption{{Label: tormentLoseLife, LifeCost: 3}}
+			if candidates := tormentSacrificeCandidates(ctx.Game, victim, id); len(candidates) > 0 {
+				options = append(options, game.ChoiceOption{Label: tormentSacrifice, Harm: effects.SacrificeHarm(ctx.Game, candidates, 1)})
 			}
 			if p := ctx.Game.PlayerByIDForEffect(victim); p != nil && p.Hand.Size() > 0 {
-				options = append(options, game.ChoiceOption{Label: tormentDiscard})
+				options = append(options, game.ChoiceOption{Label: tormentDiscard, Harm: effects.HarmCard})
 			}
 			return effects.PickOption{
 				Player:   victim,

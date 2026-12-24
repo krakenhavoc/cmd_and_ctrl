@@ -67,7 +67,8 @@ func BellowingMaulerStep(ctx *Context, remaining []uuid.UUID) error {
 			remaining = rest
 			continue
 		}
-		if len(bellowingMaulerCandidates(ctx.Game, victim)) == 0 {
+		candidates := bellowingMaulerCandidates(ctx.Game, victim)
+		if len(candidates) == 0 {
 			if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), victim, -bellowingMaulerLife); err != nil {
 				return err
 			}
@@ -79,7 +80,7 @@ func BellowingMaulerStep(ctx *Context, remaining []uuid.UUID) error {
 			Question: bellowingMaulerName + " — lose 4 life, or sacrifice a nontoken creature?",
 			Options: []game.ChoiceOption{
 				{Label: bellowingMaulerLoseText, LifeCost: bellowingMaulerLife},
-				{Label: bellowingMaulerSacText},
+				{Label: bellowingMaulerSacText, Harm: SacrificeHarm(ctx.Game, candidates, 1)},
 			},
 			ThenKey: bellowingMaulerAnswered,
 			Carry:   rest,

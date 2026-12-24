@@ -48,6 +48,7 @@ import (
 //     PreventsOnlyDamageToYou without it (#7313);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
+//   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
 //   - NeedsExiledCard off an activated row (#7459);
 //   - NeedsAttackers off an activated row (#7573);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
@@ -400,6 +401,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.Answers != 0 && !answersSlot(slot) && !(slot == PurposeOnTriggered && p.Answers == game.AnswerRemove) {
 		fail("declares Answers off an activated row, the card, a spell's mode or an alternative cost, other than AnswerRemove (an edict) on a triggered one — nothing reads it there (ADR 0142 §2 and its amendment of 2026-10-30, ADR 0009 #3882)")
+	}
+	switch p.EdictPlayer {
+	case "":
+	case game.EdictEventActor, game.EdictEventTarget:
+		if slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove) {
+			fail("sets EdictPlayer off a triggered row or without AnswerRemove — it says whose permanents a triggered edict takes (#7595)")
+		}
+	default:
+		fail("names an EdictPlayer this build does not know (#7595)")
 	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
@@ -1739,6 +1749,18 @@ func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbil
 //	TriggerEdict(WhenThisEnters("Fleshbag Marauder — each player sacrifices a creature", ...))
 func TriggerEdict(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose.Answers |= game.AnswerRemove
+	return t
+}
+
+// TriggerEdictOf is TriggerEdict for an edict on one player the
+// triggering event names ("at the beginning of each player's upkeep, that
+// player sacrifices a creature"), so that smart autopass reads it as a
+// threat to that player alone (#7595).
+//
+//	TriggerEdictOf(game.EdictEventActor, AtEachUpkeep("Molder Slug — that player sacrifices an artifact", ...))
+func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdict(t)
+	t.Purpose.EdictPlayer = who
 	return t
 }
 

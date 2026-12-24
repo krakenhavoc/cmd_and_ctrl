@@ -20,9 +20,9 @@ func init() {
 		Name:         "Aether Barrier",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.OldB607CastACreatureSpell,
+			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventCast, effects.OldB607CastACreatureSpell,
 				"Aether Barrier — that player sacrifices a permanent of their choice unless they pay {1}",
-				effects.OldB678SacrificeUnlessPay("Aether Barrier")),
+				effects.OldB678SacrificeUnlessPay("Aether Barrier"))),
 		},
 	})
 }

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Stoneshaker Shaman",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginEndStep, effects.AnyPlayer, "Stoneshaker Shaman — that player sacrifices an untapped land",
+			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventBeginEndStep, effects.AnyPlayer, "Stoneshaker Shaman — that player sacrifices an untapped land",
 				func(g *game.Game, item *game.StackItem) error {
 					player := effects.NewContext(g, item).Trigger().Event.Actor
 					if player == uuid.Nil {
@@ -34,7 +34,7 @@ func init() {
 					g.PlayerSacrificesForEffect(item.SourceCardID, player, effects.SacrificeSpec("an untapped land", effects.Land(), effects.Untapped()),
 						"Stoneshaker Shaman — sacrifice an untapped land")
 					return nil
-				}),
+				})),
 		},
 	})
 }

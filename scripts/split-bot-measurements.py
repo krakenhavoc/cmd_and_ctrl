@@ -135,8 +135,47 @@ def render(title, body, targets, name):
     return relink("".join(out).rstrip("\n") + "\n", targets, name)
 
 
-def pages(text):
+def blocks(body):
+    """A section's text before its first `### `, then a (heading, text) pair per `### `."""
+    parts, heading, buf, fenced = [], None, [], False
+    for line in body.splitlines(keepends=True):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if line.startswith("### ") and not fenced:
+            parts.append((heading, "".join(buf)))
+            heading, buf = line[4:].strip(), []
+        buf.append(line)
+    parts.append((heading, "".join(buf)))
+    return parts
+
+
+def rehome(sections, old):
+    """Give each `### ` part back to the section it was in on the old page.
+
+    A `## ` a branch inserted above an existing `### ` takes that part over.
+    """
+    names, home = file_names(old), {}
+    for name, (_, body) in zip(names, old):
+        for heading, _ in blocks(body)[1:]:
+            home.setdefault(heading, set()).add(name)
+    now = file_names(sections)
+    parts, moved = {name: [] for name in now}, set()
+    for name, (_, body) in zip(now, sections):
+        for heading, text in blocks(body):
+            was = home.get(heading, set()) if heading else set()
+            to = name
+            if len(was) == 1 and name not in was and next(iter(was)) in parts:
+                to = next(iter(was))
+                moved |= {name, to}
+            parts[to].append(text)
+    joined = {n: "".join(t.rstrip("\n") + "\n\n" for t in parts[n]) for n in moved}
+    return [(title, joined.get(name, body)) for name, (title, body) in zip(now, sections)]
+
+
+def pages(text, old=None):
     _, sections = split(text)
+    if old is not None:
+        sections = rehome(sections, split(old)[1])
     names = file_names(sections)
     targets = anchor_targets(sections, names)
     return {
@@ -169,8 +208,9 @@ def split_page():
 
 def split_branch(rev, develop):
     base = git("merge-base", develop, rev).strip()
-    old = pages(git("show", f"{base}:{PAGE}"))
-    new = pages(git("show", f"{rev}:{PAGE}"))
+    before = git("show", f"{base}:{PAGE}")
+    old = pages(before, before)
+    new = pages(git("show", f"{rev}:{PAGE}"), before)
     by_hand = 0
     for name, page in new.items():
         if old.get(name) == page:

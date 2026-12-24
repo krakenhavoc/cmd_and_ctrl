@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -55,7 +57,7 @@ func morgulKnifeWoundUpkeep(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.PickOption{
 		Question: "Morgul-Knife Wound — pay 2 life, or exile this creature",
-		Options:  []game.ChoiceOption{{Label: "Exile this creature"}, {Label: "Pay 2 life", LifeCost: 2}},
+		Options:  []game.ChoiceOption{{Label: "Exile this creature", Harm: effects.SacrificeHarm(g, []uuid.UUID{item.SourceCardID}, 1)}, {Label: "Pay 2 life", LifeCost: 2}},
 		ThenKey:  morgulKnifeWoundChose,
 		WithItem: true,
 	}.Apply(ctx)

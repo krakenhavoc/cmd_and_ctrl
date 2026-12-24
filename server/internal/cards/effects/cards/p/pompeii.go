@@ -43,7 +43,7 @@ func init() {
 					return pompeiiCounter(g, item)
 				},
 			},
-			effects.WheneverChaosEnsues("Pompeii — deals damage to each creature and each player equal to its eruption counters; each player sacrifices a land; then planeswalk",
+			effects.TriggerEdict(effects.WheneverChaosEnsues("Pompeii — deals damage to each creature and each player equal to its eruption counters; each player sacrifices a land; then planeswalk",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					// The plane's own counters, or those of the permanent
@@ -55,7 +55,7 @@ func init() {
 						}
 					}
 					return effects.EachPlayerSacrifices{Match: effects.Land(), Label: "a land", Keyed: pompeiiThenPlaneswalk}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

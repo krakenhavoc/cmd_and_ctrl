@@ -98,6 +98,44 @@ func TestHiddenObjectsAreNeverNamedOnAnEvent(t *testing.T) {
 	}
 }
 
+// A spell copy's own events name it, the one emitted after it has left the
+// stack included; the original, a card, is still never captured (#7596).
+func TestEventsNameACopyOfASpellButNotTheSpell(t *testing.T) {
+	g := newActiveGame(t)
+	orig, cp := copyOfSpellForTest(t, g, g.Seats[0].ID)
+	g.WithWriteLock(func() {
+		g.EmitEvent(Event{Kind: EventVoteCast, Source: cp, Target: orig})
+	})
+	ev := lastPublicNamesEvent(g, EventVoteCast)
+	if got := ev.PublicNames[cp]; got != "Lightning Bolt" {
+		t.Errorf("PublicNames[copy] = %q, want its name", got)
+	}
+	if got, ok := ev.PublicNames[orig]; ok {
+		t.Errorf("the original spell is captured as %q; the view names it", got)
+	}
+	g.WithWriteLock(func() { g.ceaseToExistLocked(cp) })
+	if got := lastPublicNamesEvent(g, EventZoneMove).PublicNames[cp]; got != "Lightning Bolt" {
+		t.Errorf("the ceasing event names the copy %q, want its name", got)
+	}
+}
+
+// The same events name nothing when the copy is face down.
+func TestEventsNeverNameAFaceDownCopyOfASpell(t *testing.T) {
+	g := newActiveGame(t)
+	_, cp := copyOfSpellForTest(t, g, g.Seats[0].ID)
+	g.WithWriteLock(func() {
+		c, _ := g.LookupCardPtrForEffect(cp)
+		c.FaceDown = true
+		g.EmitEvent(Event{Kind: EventVoteCast, Source: cp})
+		g.ceaseToExistLocked(cp)
+	})
+	for _, kind := range []EventKind{EventVoteCast, EventZoneMove} {
+		if ev := lastPublicNamesEvent(g, kind); len(ev.PublicNames) != 0 {
+			t.Errorf("%s names a face-down copy: %v", kind, ev.PublicNames)
+		}
+	}
+}
+
 // #7646: a card whose name can change is captured under the name it has
 // now, in a public zone only. An ordinary permanent is not worth the bytes.
 func TestAnEventKeepsTheNameOfACardThatCanChangeIt(t *testing.T) {

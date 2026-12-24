@@ -24,8 +24,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Defiler of Souls — that player sacrifices a monocolored creature of their choice",
-				effects.S82OldB504ActivePlayerSacrificesAMonocoloredCreature),
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Defiler of Souls — that player sacrifices a monocolored creature of their choice",
+				effects.S82OldB504ActivePlayerSacrificesAMonocoloredCreature)),
 		},
 	})
 }
