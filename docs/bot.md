@@ -973,6 +973,19 @@ them as it reads a hand card's. So Ojutai takes Swords to Plowshares, and
 Evercoat Ursine no longer hides a wipe that would exile the bot's own wide
 board. `heuristic-lookpurposeflat` seats today's heuristic without it.
 
+**A looked-at removal is worth what it would remove** (#7147,
+`LookWantsAnswer`, `look_answer.go`). A look into hand priced an instant or
+sorcery by its mana value and a creature by its body, so Dragonlord Ojutai
+took Welcoming Vampire over Stroke of Midnight with only counterspells in
+hand. The server now also stamps `legal_targets` on a look's options. A
+removal spell the bot can cast next turn is worth at least its best opposing
+target there (`cardTargetValue` times `RemovalConfidence`), less what it
+gives back, and an instant one card more (`Weights.Hand`). It is not raised
+for a permanent a removal spell in hand already answers, for damage short of
+its toughness, for an indestructible one it would destroy, or when the
+removal doesn't last (a flicker, a threaten). `BaselineConfig()` turns it
+off; `heuristic-without:LookWantsAnswer` seats today's heuristic without it.
+
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
 `attacker_save.go`). Removal at an attacker was priced by the attacker's

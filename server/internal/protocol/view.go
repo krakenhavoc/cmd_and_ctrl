@@ -12977,6 +12977,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneLibrary {
 						cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
 						cv.AbilityRows = viewOfAbilityRowsPtr(&card)
+						// #7147: and what it could target now, so a
+						// removal can be weighed by what it answers.
+						if spec := game.TargetSpecFor(game.CatalogKeyOf(&card)); spec != nil {
+							src := castSourceOf(g, c.Chooser, cv.InstanceID)
+							cv.LegalTargets = viewOfTargetClause(g, src, "", g.LegalTargetsForEffect(src, spec), spec)
+						}
 					}
 					v.Options = append(v.Options, cv)
 				}
