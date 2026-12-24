@@ -97,4 +97,3 @@ func TestRedressFateMiracleRevealDeclinedOnAnEmptyGraveyard(t *testing.T) {
 		t.Errorf("a Sol Ring to return: chose %q (%s), want yes", chose(t, in, d), d.Reason)
 	}
 }
-
