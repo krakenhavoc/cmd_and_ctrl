@@ -15925,6 +15925,7 @@ costs that, and a benefit at the bot's own keeps its price. `BaselineConfig()`
 turns both off, `heuristic-without:PriceTurnedUpCounters` and
 `heuristic-without:PriceLastingMarks` in the arena.
 [Measurement](bot-measurements/7635-turned-up-counters-and-marks.md).
+
 ## A turned-face-up regrowth or token maker is priced (#7975, S75)
 
 The `turn_face_up` special action is priced at the flat
