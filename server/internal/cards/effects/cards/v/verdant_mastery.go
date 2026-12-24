@@ -36,7 +36,7 @@ func init() {
 		OracleID:     VerdantMasteryOracleID,
 		Name:         "Verdant Mastery",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		AlternativeCosts: []game.AlternativeCost{
 			{
 				Key:      VerdantMasteryAltCost,

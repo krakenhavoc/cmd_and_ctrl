@@ -22,7 +22,7 @@ func init() {
 		Name:           "Reshape",
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
-		Purpose:        game.Purpose{Tutors: 1, Answers: game.AnswerValue},
+		Purpose:        game.Purpose{SearchesLibrary: true, Tutors: 1, Answers: game.AnswerValue},
 		AdditionalCost: effects.SacrificeCost("an artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()

@@ -35,7 +35,9 @@ func init() {
 				effects.AddsOneManaOfAnyTypeProduced()),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Creature(), "Zendikar Resurgent — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Creature(), "Zendikar Resurgent — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Draws: 1}),
 		},
 	})
 }

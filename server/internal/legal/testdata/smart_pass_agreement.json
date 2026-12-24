@@ -29382,8 +29382,8 @@
     "why": "an own-stack window passes: the top is the seat's trigger, and nothing is matched (#323, #7052)"
   },
   {
-    "name": "own_end_step_over_hand_size_cycling",
-    "note": "the seat's own end step, stack empty; the seat holds a card with cycling {1} and seven Islands (eight cards, maximum seven) and an Island",
+    "name": "own_end_step_over_hand_size_foretell",
+    "note": "the seat's own end step, stack empty; the seat holds a card with foretell it can't pay to cast and seven Islands (eight cards, maximum seven) and two Islands on the battlefield",
     "viewer": "000002fe-0000-4000-8000-000000000000",
     "view": {
       "id": "000002ff-0000-4000-8000-000000000000",
@@ -29427,7 +29427,7 @@
               },
               {
                 "instance_id": "00000303-0000-4000-8000-000000000000",
-                "name": "Hand Size Cycler",
+                "name": "Hand Size Foretell",
                 "owner": "000002fe-0000-4000-8000-000000000000",
                 "controller": "000002fe-0000-4000-8000-000000000000",
                 "type_line": "Instant",
@@ -29436,23 +29436,16 @@
                 ],
                 "known_by_you": true,
                 "auto": true,
-                "zone_abilities": [
+                "special_actions": [
                   {
-                    "index": 0,
-                    "label": "Cycling {1} ({1}, Discard this card: Draw a card.)",
-                    "ref": "own:0",
-                    "mana_cost": "{1}",
-                    "charged_mana_cost": "{1}",
-                    "discard_self": true,
-                    "purpose": {
-                      "draws": 1,
-                      "answers": [
-                        "value"
-                      ]
-                    }
+                    "kind": "foretell",
+                    "label": "Foretell {2}",
+                    "cost": "{2}",
+                    "charged_cost": "{2}",
+                    "available": true
                   }
                 ],
-                "mana_cost": "{2}{U}"
+                "mana_cost": "{4}{U}{U}"
               },
               {
                 "instance_id": "00000304-0000-4000-8000-000000000000",
@@ -29798,7 +29791,7 @@
       ],
       "battlefield": {
         "kind": "battlefield",
-        "count": 3,
+        "count": 4,
         "cards": [
           {
             "instance_id": "00000311-0000-4000-8000-000000000000",
@@ -29834,6 +29827,25 @@
           },
           {
             "instance_id": "00000313-0000-4000-8000-000000000000",
+            "name": "Island",
+            "owner": "000002fe-0000-4000-8000-000000000000",
+            "controller": "000002fe-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Island",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:U",
+                "label": "Add {U}",
+                "tap_cost": true,
+                "produced": "{U}"
+              }
+            ]
+          },
+          {
+            "instance_id": "00000314-0000-4000-8000-000000000000",
             "name": "Island",
             "owner": "000002fe-0000-4000-8000-000000000000",
             "controller": "000002fe-0000-4000-8000-000000000000",
@@ -29908,17 +29920,16 @@
           "always_legal": true
         },
         {
-          "type": "activate_ability",
+          "type": "special_action",
           "player": "000002fe-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000303-0000-4000-8000-000000000000",
-            "ability_index": 0,
-            "ref": "own:0",
+            "card_id": "00000303-0000-4000-8000-000000000000",
+            "kind": "foretell",
             "strict": true,
             "auto_tap": true
           },
-          "kind": "activate",
-          "label": "Hand Size Cycler: Cycling {1} ({1}, Discard this card: Draw a card.)",
+          "kind": "special_action",
+          "label": "Foretell {2} Hand Size Foretell",
           "source": "00000303-0000-4000-8000-000000000000",
           "answers_now": true
         },
@@ -29933,6 +29944,18 @@
           "kind": "mana",
           "label": "Island: Add {U}",
           "source": "00000313-0000-4000-8000-000000000000"
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "000002fe-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000314-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:U"
+          },
+          "kind": "mana",
+          "label": "Island: Add {U}",
+          "source": "00000314-0000-4000-8000-000000000000"
         }
       ],
       "legal_actions": {
@@ -29940,14 +29963,23 @@
         "sources": {
           "00000303-0000-4000-8000-000000000000": {
             "kinds": [
-              "activate"
+              "special_action"
             ],
             "moves": 1,
-            "abilities": [
-              "own:0"
+            "special_actions": [
+              "foretell"
             ]
           },
           "00000313-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:U"
+            ]
+          },
+          "00000314-0000-4000-8000-000000000000": {
             "kinds": [
               "mana"
             ],
@@ -30063,13 +30095,20 @@
     "moves": [
       {
         "source": "00000303-0000-4000-8000-000000000000",
-        "name": "Hand Size Cycler",
-        "kind": "activate",
+        "name": "Hand Size Foretell",
+        "kind": "special_action",
         "answers_now": true,
-        "why": "an ability activated from a hand over the maximum hand size at the seat's own empty end step that discards its own card answers the cleanup discard (#7543)"
+        "why": "foretelling a card from a hand over the maximum hand size at the seat's own empty end step answers the cleanup discard (#7547)"
       },
       {
         "source": "00000313-0000-4000-8000-000000000000",
+        "name": "Island",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      },
+      {
+        "source": "00000314-0000-4000-8000-000000000000",
         "name": "Island",
         "kind": "mana",
         "answers_now": null,
@@ -30080,101 +30119,174 @@
     "why": "a matched answer with the stack empty holds in any window (rule 7)"
   },
   {
-    "name": "own_upkeep_removal_at_draw_punisher",
-    "note": "the seat's own upkeep, stack empty; an opponent controls Sheoldred, the Apocalypse; the seat holds Swords to Plowshares and a Plains",
-    "viewer": "00000314-0000-4000-8000-000000000000",
+    "name": "own_end_step_at_hand_size_foretell",
+    "note": "the seat's own end step, stack empty; the seat holds a card with foretell it can't pay to cast and six Islands (seven cards, maximum seven) and two Islands on the battlefield",
+    "viewer": "00000315-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000315-0000-4000-8000-000000000000",
+      "id": "00000316-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000314-0000-4000-8000-000000000000",
+          "id": "00000315-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000314-0000-4000-8000-000000000000",
-            "count": 3,
+            "owner": "00000315-0000-4000-8000-000000000000",
+            "count": 2,
             "cards": [
-              {
-                "instance_id": "00000316-0000-4000-8000-000000000000",
-                "name": "",
-                "owner": "00000314-0000-4000-8000-000000000000",
-                "controller": "00000314-0000-4000-8000-000000000000"
-              },
               {
                 "instance_id": "00000317-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000314-0000-4000-8000-000000000000",
-                "controller": "00000314-0000-4000-8000-000000000000"
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000"
               },
               {
                 "instance_id": "00000318-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000314-0000-4000-8000-000000000000",
-                "controller": "00000314-0000-4000-8000-000000000000"
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000314-0000-4000-8000-000000000000",
-            "count": 1,
+            "owner": "00000315-0000-4000-8000-000000000000",
+            "count": 7,
             "cards": [
               {
                 "instance_id": "00000319-0000-4000-8000-000000000000",
-                "name": "Swords to Plowshares",
-                "owner": "00000314-0000-4000-8000-000000000000",
-                "controller": "00000314-0000-4000-8000-000000000000",
+                "name": "Filler 0-2",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "0000031a-0000-4000-8000-000000000000",
+                "name": "Hand Size Foretell",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
                 "type_line": "Instant",
                 "colors": [
-                  "W"
+                  "U"
                 ],
                 "known_by_you": true,
                 "auto": true,
-                "target_mode": "creature",
-                "legal_targets": {
-                  "cards": [
-                    "0000031a-0000-4000-8000-000000000000"
-                  ],
-                  "min": 1,
-                  "max": 1
-                },
-                "mana_cost": "{W}",
-                "purpose": {
-                  "removes_by_exile": true,
-                  "targets": [
-                    {
-                      "slot": 0,
-                      "returns": {
-                        "life_equal_to_power": true
-                      }
-                    }
-                  ],
-                  "answers": [
-                    "remove"
-                  ]
-                }
+                "special_actions": [
+                  {
+                    "kind": "foretell",
+                    "label": "Foretell {2}",
+                    "cost": "{2}",
+                    "charged_cost": "{2}",
+                    "available": true
+                  }
+                ],
+                "mana_cost": "{4}{U}{U}"
+              },
+              {
+                "instance_id": "0000031b-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "0000031c-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "0000031d-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "0000031e-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "0000031f-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
               }
             ]
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000314-0000-4000-8000-000000000000",
+            "owner": "00000315-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000314-0000-4000-8000-000000000000",
+            "owner": "00000315-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000031b-0000-4000-8000-000000000000",
+                "instance_id": "00000320-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000314-0000-4000-8000-000000000000",
-                "controller": "00000314-0000-4000-8000-000000000000",
+                "owner": "00000315-0000-4000-8000-000000000000",
+                "controller": "00000315-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -30225,38 +30337,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000031c-0000-4000-8000-000000000000",
+          "id": "00000321-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000031c-0000-4000-8000-000000000000",
+            "owner": "00000321-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000031c-0000-4000-8000-000000000000",
+            "owner": "00000321-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000031c-0000-4000-8000-000000000000",
+            "owner": "00000321-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000031c-0000-4000-8000-000000000000",
+            "owner": "00000321-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000031d-0000-4000-8000-000000000000",
+                "instance_id": "00000322-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "0000031c-0000-4000-8000-000000000000",
-                "controller": "0000031c-0000-4000-8000-000000000000",
+                "owner": "00000321-0000-4000-8000-000000000000",
+                "controller": "00000321-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -30271,38 +30383,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000031e-0000-4000-8000-000000000000",
+          "id": "00000323-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000031e-0000-4000-8000-000000000000",
+            "owner": "00000323-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000031e-0000-4000-8000-000000000000",
+            "owner": "00000323-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000031e-0000-4000-8000-000000000000",
+            "owner": "00000323-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000031e-0000-4000-8000-000000000000",
+            "owner": "00000323-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000031f-0000-4000-8000-000000000000",
+                "instance_id": "00000324-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "0000031e-0000-4000-8000-000000000000",
-                "controller": "0000031e-0000-4000-8000-000000000000",
+                "owner": "00000323-0000-4000-8000-000000000000",
+                "controller": "00000323-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -30317,38 +30429,1382 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000320-0000-4000-8000-000000000000",
+          "id": "00000325-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000320-0000-4000-8000-000000000000",
+            "owner": "00000325-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000320-0000-4000-8000-000000000000",
+            "owner": "00000325-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000320-0000-4000-8000-000000000000",
+            "owner": "00000325-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000320-0000-4000-8000-000000000000",
+            "owner": "00000325-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000321-0000-4000-8000-000000000000",
+                "instance_id": "00000326-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "00000320-0000-4000-8000-000000000000",
-                "controller": "00000320-0000-4000-8000-000000000000",
+                "owner": "00000325-0000-4000-8000-000000000000",
+                "controller": "00000325-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Bear",
+                "colors": [
+                  "G"
+                ],
+                "power": 4,
+                "toughness": 3,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 4,
+        "cards": [
+          {
+            "instance_id": "00000327-0000-4000-8000-000000000000",
+            "name": "Seat Bear",
+            "owner": "00000315-0000-4000-8000-000000000000",
+            "controller": "00000315-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000328-0000-4000-8000-000000000000",
+            "name": "Other Bear",
+            "owner": "00000325-0000-4000-8000-000000000000",
+            "controller": "00000325-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000329-0000-4000-8000-000000000000",
+            "name": "Island",
+            "owner": "00000315-0000-4000-8000-000000000000",
+            "controller": "00000315-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Island",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:U",
+                "label": "Add {U}",
+                "tap_cost": true,
+                "produced": "{U}"
+              }
+            ]
+          },
+          {
+            "instance_id": "0000032a-0000-4000-8000-000000000000",
+            "name": "Island",
+            "owner": "00000315-0000-4000-8000-000000000000",
+            "controller": "00000315-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Island",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:U",
+                "label": "Add {U}",
+                "tap_cost": true,
+                "produced": "{U}"
+              }
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 0,
+        "phase": "ending",
+        "step": "end",
+        "next_seat": 1,
+        "pass_hint": "ends_turn",
+        "phase_id": 5,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 40,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3
+      },
+      "starting_seat": 0,
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "00000315-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "special_action",
+          "player": "00000315-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "0000031a-0000-4000-8000-000000000000",
+            "kind": "foretell",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "special_action",
+          "label": "Foretell {2} Hand Size Foretell",
+          "source": "0000031a-0000-4000-8000-000000000000"
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "00000315-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000329-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:U"
+          },
+          "kind": "mana",
+          "label": "Island: Add {U}",
+          "source": "00000329-0000-4000-8000-000000000000"
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "00000315-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "0000032a-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:U"
+          },
+          "kind": "mana",
+          "label": "Island: Add {U}",
+          "source": "0000032a-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "0000031a-0000-4000-8000-000000000000": {
+            "kinds": [
+              "special_action"
+            ],
+            "moves": 1,
+            "special_actions": [
+              "foretell"
+            ]
+          },
+          "00000329-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:U"
+            ]
+          },
+          "0000032a-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:U"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · untap"
+        },
+        {
+          "seq": 2,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · upkeep"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · draw"
+        },
+        {
+          "seq": 5,
+          "kind": "draw",
+          "turn": 1,
+          "batch": 3,
+          "seat": 0,
+          "amount": 1,
+          "text": "Claude drew a card"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · precombat main"
+        },
+        {
+          "seq": 9,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "begin_combat",
+          "batch": 5,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · begin combat"
+        },
+        {
+          "seq": 10,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_attackers",
+          "batch": 6,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · declare attackers"
+        },
+        {
+          "seq": 11,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end_combat",
+          "batch": 10,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · end combat"
+        },
+        {
+          "seq": 12,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "postcombat_main",
+          "batch": 11,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · postcombat main"
+        },
+        {
+          "seq": 13,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end",
+          "batch": 12,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · end"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "0000031a-0000-4000-8000-000000000000",
+        "name": "Hand Size Foretell",
+        "kind": "special_action",
+        "answers_now": null,
+        "why": "the hand is at its maximum, so foretelling answers nothing now: classed as before (#2861)"
+      },
+      {
+        "source": "00000329-0000-4000-8000-000000000000",
+        "name": "Island",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      },
+      {
+        "source": "0000032a-0000-4000-8000-000000000000",
+        "name": "Island",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "pass",
+    "why": "the seat's own end step is not a stop at the default settings, and nothing is matched"
+  },
+  {
+    "name": "own_end_step_over_hand_size_cycling",
+    "note": "the seat's own end step, stack empty; the seat holds a card with cycling {1} and seven Islands (eight cards, maximum seven) and an Island",
+    "viewer": "0000032b-0000-4000-8000-000000000000",
+    "view": {
+      "id": "0000032c-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "0000032b-0000-4000-8000-000000000000",
+          "name": "Claude",
+          "seat": 0,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000032b-0000-4000-8000-000000000000",
+            "count": 2,
+            "cards": [
+              {
+                "instance_id": "0000032d-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "0000032e-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000032b-0000-4000-8000-000000000000",
+            "count": 8,
+            "cards": [
+              {
+                "instance_id": "0000032f-0000-4000-8000-000000000000",
+                "name": "Filler 0-2",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "known_by_you": true
+              },
+              {
+                "instance_id": "00000330-0000-4000-8000-000000000000",
+                "name": "Hand Size Cycler",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Instant",
+                "colors": [
+                  "U"
+                ],
+                "known_by_you": true,
+                "auto": true,
+                "zone_abilities": [
+                  {
+                    "index": 0,
+                    "label": "Cycling {1} ({1}, Discard this card: Draw a card.)",
+                    "ref": "own:0",
+                    "mana_cost": "{1}",
+                    "charged_mana_cost": "{1}",
+                    "discard_self": true,
+                    "purpose": {
+                      "draws": 1,
+                      "answers": [
+                        "value"
+                      ]
+                    }
+                  }
+                ],
+                "mana_cost": "{2}{U}"
+              },
+              {
+                "instance_id": "00000331-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "00000332-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "00000333-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "00000334-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "00000335-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              },
+              {
+                "instance_id": "00000336-0000-4000-8000-000000000000",
+                "name": "Island",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Basic Land — Island",
+                "known_by_you": true,
+                "mana_abilities": [
+                  {
+                    "index": 0,
+                    "ref": "land:U",
+                    "label": "Add {U}",
+                    "tap_cost": true,
+                    "produced": "{U}"
+                  }
+                ]
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000032b-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000032b-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000337-0000-4000-8000-000000000000",
+                "name": "Adeline, Resplendent Cathar",
+                "owner": "0000032b-0000-4000-8000-000000000000",
+                "controller": "0000032b-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Human Knight",
+                "colors": [
+                  "W"
+                ],
+                "power": 1,
+                "toughness": 4,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "cast_prices": [
+                  {
+                    "cost": "{1}{W}{W}",
+                    "printed": true
+                  }
+                ],
+                "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
+                "purpose": {
+                  "power_counts_creatures": true
+                },
+                "abilities": [
+                  "vigilance"
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "00000338-0000-4000-8000-000000000000",
+          "name": "krakenhavoc",
+          "seat": 1,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000338-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000338-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000338-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000338-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000339-0000-4000-8000-000000000000",
+                "name": "krakenhavoc's commander",
+                "owner": "00000338-0000-4000-8000-000000000000",
+                "controller": "00000338-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000033a-0000-4000-8000-000000000000",
+          "name": "Slysloth",
+          "seat": 2,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000033a-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000033a-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000033a-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000033a-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000033b-0000-4000-8000-000000000000",
+                "name": "Slysloth's commander",
+                "owner": "0000033a-0000-4000-8000-000000000000",
+                "controller": "0000033a-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000033c-0000-4000-8000-000000000000",
+          "name": "Bot 1",
+          "seat": 3,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000033c-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000033c-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000033c-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000033c-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000033d-0000-4000-8000-000000000000",
+                "name": "Goreclaw, Terror of Qal Sisma",
+                "owner": "0000033c-0000-4000-8000-000000000000",
+                "controller": "0000033c-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Bear",
+                "colors": [
+                  "G"
+                ],
+                "power": 4,
+                "toughness": 3,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 3,
+        "cards": [
+          {
+            "instance_id": "0000033e-0000-4000-8000-000000000000",
+            "name": "Seat Bear",
+            "owner": "0000032b-0000-4000-8000-000000000000",
+            "controller": "0000032b-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "0000033f-0000-4000-8000-000000000000",
+            "name": "Other Bear",
+            "owner": "0000033c-0000-4000-8000-000000000000",
+            "controller": "0000033c-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000340-0000-4000-8000-000000000000",
+            "name": "Island",
+            "owner": "0000032b-0000-4000-8000-000000000000",
+            "controller": "0000032b-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Island",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:U",
+                "label": "Add {U}",
+                "tap_cost": true,
+                "produced": "{U}"
+              }
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 0,
+        "phase": "ending",
+        "step": "end",
+        "next_seat": 1,
+        "pass_hint": "ends_turn",
+        "phase_id": 5,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 40,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3
+      },
+      "starting_seat": 0,
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "0000032b-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "activate_ability",
+          "player": "0000032b-0000-4000-8000-000000000000",
+          "params": {
+            "source_card_id": "00000330-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "own:0",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "activate",
+          "label": "Hand Size Cycler: Cycling {1} ({1}, Discard this card: Draw a card.)",
+          "source": "00000330-0000-4000-8000-000000000000",
+          "answers_now": true
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "0000032b-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000340-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:U"
+          },
+          "kind": "mana",
+          "label": "Island: Add {U}",
+          "source": "00000340-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "00000330-0000-4000-8000-000000000000": {
+            "kinds": [
+              "activate"
+            ],
+            "moves": 1,
+            "abilities": [
+              "own:0"
+            ]
+          },
+          "00000340-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:U"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · untap"
+        },
+        {
+          "seq": 2,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · upkeep"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · draw"
+        },
+        {
+          "seq": 5,
+          "kind": "draw",
+          "turn": 1,
+          "batch": 3,
+          "seat": 0,
+          "amount": 1,
+          "text": "Claude drew a card"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · precombat main"
+        },
+        {
+          "seq": 9,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "begin_combat",
+          "batch": 5,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · begin combat"
+        },
+        {
+          "seq": 10,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_attackers",
+          "batch": 6,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · declare attackers"
+        },
+        {
+          "seq": 11,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end_combat",
+          "batch": 10,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · end combat"
+        },
+        {
+          "seq": 12,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "postcombat_main",
+          "batch": 11,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · postcombat main"
+        },
+        {
+          "seq": 13,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "end",
+          "batch": 12,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · end"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "00000330-0000-4000-8000-000000000000",
+        "name": "Hand Size Cycler",
+        "kind": "activate",
+        "answers_now": true,
+        "why": "an ability activated from a hand over the maximum hand size at the seat's own empty end step that discards its own card answers the cleanup discard (#7543)"
+      },
+      {
+        "source": "00000340-0000-4000-8000-000000000000",
+        "name": "Island",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "stop",
+    "why": "a matched answer with the stack empty holds in any window (rule 7)"
+  },
+  {
+    "name": "own_upkeep_removal_at_draw_punisher",
+    "note": "the seat's own upkeep, stack empty; an opponent controls Sheoldred, the Apocalypse; the seat holds Swords to Plowshares and a Plains",
+    "viewer": "00000341-0000-4000-8000-000000000000",
+    "view": {
+      "id": "00000342-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "00000341-0000-4000-8000-000000000000",
+          "name": "Claude",
+          "seat": 0,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000341-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": [
+              {
+                "instance_id": "00000343-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000341-0000-4000-8000-000000000000",
+                "controller": "00000341-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000344-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000341-0000-4000-8000-000000000000",
+                "controller": "00000341-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000345-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000341-0000-4000-8000-000000000000",
+                "controller": "00000341-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000341-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000346-0000-4000-8000-000000000000",
+                "name": "Swords to Plowshares",
+                "owner": "00000341-0000-4000-8000-000000000000",
+                "controller": "00000341-0000-4000-8000-000000000000",
+                "type_line": "Instant",
+                "colors": [
+                  "W"
+                ],
+                "known_by_you": true,
+                "auto": true,
+                "target_mode": "creature",
+                "legal_targets": {
+                  "cards": [
+                    "00000347-0000-4000-8000-000000000000"
+                  ],
+                  "min": 1,
+                  "max": 1
+                },
+                "mana_cost": "{W}",
+                "purpose": {
+                  "removes_by_exile": true,
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "returns": {
+                        "life_equal_to_power": true
+                      }
+                    }
+                  ],
+                  "answers": [
+                    "remove"
+                  ]
+                }
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000341-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000341-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000348-0000-4000-8000-000000000000",
+                "name": "Adeline, Resplendent Cathar",
+                "owner": "00000341-0000-4000-8000-000000000000",
+                "controller": "00000341-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Human Knight",
+                "colors": [
+                  "W"
+                ],
+                "power": 1,
+                "toughness": 4,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "cast_prices": [
+                  {
+                    "cost": "{1}{W}{W}",
+                    "printed": true
+                  }
+                ],
+                "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
+                "purpose": {
+                  "power_counts_creatures": true
+                },
+                "abilities": [
+                  "vigilance"
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "00000349-0000-4000-8000-000000000000",
+          "name": "krakenhavoc",
+          "seat": 1,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000349-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000349-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000349-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000349-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000034a-0000-4000-8000-000000000000",
+                "name": "krakenhavoc's commander",
+                "owner": "00000349-0000-4000-8000-000000000000",
+                "controller": "00000349-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000034b-0000-4000-8000-000000000000",
+          "name": "Slysloth",
+          "seat": 2,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000034b-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000034b-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000034b-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000034b-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000034c-0000-4000-8000-000000000000",
+                "name": "Slysloth's commander",
+                "owner": "0000034b-0000-4000-8000-000000000000",
+                "controller": "0000034b-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000034d-0000-4000-8000-000000000000",
+          "name": "Bot 1",
+          "seat": 3,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000034d-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000034d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000034d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000034d-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000034e-0000-4000-8000-000000000000",
+                "name": "Goreclaw, Terror of Qal Sisma",
+                "owner": "0000034d-0000-4000-8000-000000000000",
+                "controller": "0000034d-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -30402,10 +31858,10 @@
         "count": 2,
         "cards": [
           {
-            "instance_id": "0000031a-0000-4000-8000-000000000000",
+            "instance_id": "00000347-0000-4000-8000-000000000000",
             "name": "Sheoldred, the Apocalypse",
-            "owner": "0000031c-0000-4000-8000-000000000000",
-            "controller": "0000031c-0000-4000-8000-000000000000",
+            "owner": "00000349-0000-4000-8000-000000000000",
+            "controller": "00000349-0000-4000-8000-000000000000",
             "type_line": "Legendary Creature — Phyrexian Praetor",
             "colors": [
               "B"
@@ -30436,10 +31892,10 @@
             ]
           },
           {
-            "instance_id": "00000322-0000-4000-8000-000000000000",
+            "instance_id": "0000034f-0000-4000-8000-000000000000",
             "name": "Plains",
-            "owner": "00000314-0000-4000-8000-000000000000",
-            "controller": "00000314-0000-4000-8000-000000000000",
+            "owner": "00000341-0000-4000-8000-000000000000",
+            "controller": "00000341-0000-4000-8000-000000000000",
             "type_line": "Basic Land — Plains",
             "known_by_you": true,
             "battle_x": 0,
@@ -30543,7 +31999,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000314-0000-4000-8000-000000000000",
+          "player": "00000341-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -30551,14 +32007,14 @@
         },
         {
           "type": "cast_spell",
-          "player": "00000314-0000-4000-8000-000000000000",
+          "player": "00000341-0000-4000-8000-000000000000",
           "params": {
-            "instance_id": "00000319-0000-4000-8000-000000000000",
+            "instance_id": "00000346-0000-4000-8000-000000000000",
             "from_zone": "hand",
             "targets": [
               {
                 "kind": "card",
-                "id": "0000031a-0000-4000-8000-000000000000"
+                "id": "00000347-0000-4000-8000-000000000000"
               }
             ],
             "strict": true,
@@ -30566,7 +32022,7 @@
           },
           "kind": "cast",
           "label": "Cast Swords to Plowshares targeting Sheoldred, the Apocalypse",
-          "source": "00000319-0000-4000-8000-000000000000",
+          "source": "00000346-0000-4000-8000-000000000000",
           "cost": {
             "mana": "{W}"
           },
@@ -30575,21 +32031,21 @@
         },
         {
           "type": "activate_mana_ability",
-          "player": "00000314-0000-4000-8000-000000000000",
+          "player": "00000341-0000-4000-8000-000000000000",
           "params": {
-            "card_id": "00000322-0000-4000-8000-000000000000",
+            "card_id": "0000034f-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "land:W"
           },
           "kind": "mana",
           "label": "Plains: Add {W}",
-          "source": "00000322-0000-4000-8000-000000000000"
+          "source": "0000034f-0000-4000-8000-000000000000"
         }
       ],
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000319-0000-4000-8000-000000000000": {
+          "00000346-0000-4000-8000-000000000000": {
             "kinds": [
               "cast"
             ],
@@ -30601,7 +32057,7 @@
               0
             ]
           },
-          "00000322-0000-4000-8000-000000000000": {
+          "0000034f-0000-4000-8000-000000000000": {
             "kinds": [
               "mana"
             ],
@@ -30637,14 +32093,14 @@
     },
     "moves": [
       {
-        "source": "00000319-0000-4000-8000-000000000000",
+        "source": "00000346-0000-4000-8000-000000000000",
         "name": "Swords to Plowshares",
         "kind": "cast",
         "answers_now": true,
         "why": "removal aimed at an opponent's permanent whose row fires on the seat's draw, in the seat's own upkeep (#7590)"
       },
       {
-        "source": "00000322-0000-4000-8000-000000000000",
+        "source": "0000034f-0000-4000-8000-000000000000",
         "name": "Plains",
         "kind": "mana",
         "answers_now": null,
@@ -30657,44 +32113,44 @@
   {
     "name": "opponent_removal_ability_on_your_creature",
     "note": "an opponent's Yawgmoth, Thran Physician activation aimed at yours creature; the seat holds Selfless Spirit, a row that declares survive",
-    "viewer": "00000323-0000-4000-8000-000000000000",
+    "viewer": "00000350-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000324-0000-4000-8000-000000000000",
+      "id": "00000351-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000325-0000-4000-8000-000000000000",
+          "id": "00000352-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000325-0000-4000-8000-000000000000",
+            "owner": "00000352-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000325-0000-4000-8000-000000000000",
+            "owner": "00000352-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000325-0000-4000-8000-000000000000",
+            "owner": "00000352-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000325-0000-4000-8000-000000000000",
+            "owner": "00000352-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000326-0000-4000-8000-000000000000",
+                "instance_id": "00000353-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "00000325-0000-4000-8000-000000000000",
-                "controller": "00000325-0000-4000-8000-000000000000",
+                "owner": "00000352-0000-4000-8000-000000000000",
+                "controller": "00000352-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -30709,38 +32165,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000327-0000-4000-8000-000000000000",
+          "id": "00000354-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000327-0000-4000-8000-000000000000",
+            "owner": "00000354-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000327-0000-4000-8000-000000000000",
+            "owner": "00000354-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000327-0000-4000-8000-000000000000",
+            "owner": "00000354-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000327-0000-4000-8000-000000000000",
+            "owner": "00000354-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000328-0000-4000-8000-000000000000",
+                "instance_id": "00000355-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "00000327-0000-4000-8000-000000000000",
-                "controller": "00000327-0000-4000-8000-000000000000",
+                "owner": "00000354-0000-4000-8000-000000000000",
+                "controller": "00000354-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -30755,38 +32211,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000329-0000-4000-8000-000000000000",
+          "id": "00000356-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000329-0000-4000-8000-000000000000",
+            "owner": "00000356-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000329-0000-4000-8000-000000000000",
+            "owner": "00000356-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000329-0000-4000-8000-000000000000",
+            "owner": "00000356-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000329-0000-4000-8000-000000000000",
+            "owner": "00000356-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000032a-0000-4000-8000-000000000000",
+                "instance_id": "00000357-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "00000329-0000-4000-8000-000000000000",
-                "controller": "00000329-0000-4000-8000-000000000000",
+                "owner": "00000356-0000-4000-8000-000000000000",
+                "controller": "00000356-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -30835,57 +32291,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000323-0000-4000-8000-000000000000",
+          "id": "00000350-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000323-0000-4000-8000-000000000000",
+            "owner": "00000350-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "0000032b-0000-4000-8000-000000000000",
+                "instance_id": "00000358-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000323-0000-4000-8000-000000000000",
-                "controller": "00000323-0000-4000-8000-000000000000"
+                "owner": "00000350-0000-4000-8000-000000000000",
+                "controller": "00000350-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000032c-0000-4000-8000-000000000000",
+                "instance_id": "00000359-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000323-0000-4000-8000-000000000000",
-                "controller": "00000323-0000-4000-8000-000000000000"
+                "owner": "00000350-0000-4000-8000-000000000000",
+                "controller": "00000350-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000032d-0000-4000-8000-000000000000",
+                "instance_id": "0000035a-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000323-0000-4000-8000-000000000000",
-                "controller": "00000323-0000-4000-8000-000000000000"
+                "owner": "00000350-0000-4000-8000-000000000000",
+                "controller": "00000350-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000323-0000-4000-8000-000000000000",
+            "owner": "00000350-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000323-0000-4000-8000-000000000000",
+            "owner": "00000350-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000323-0000-4000-8000-000000000000",
+            "owner": "00000350-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000032e-0000-4000-8000-000000000000",
+                "instance_id": "0000035b-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000323-0000-4000-8000-000000000000",
-                "controller": "00000323-0000-4000-8000-000000000000",
+                "owner": "00000350-0000-4000-8000-000000000000",
+                "controller": "00000350-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -30941,10 +32397,10 @@
         "count": 4,
         "cards": [
           {
-            "instance_id": "0000032f-0000-4000-8000-000000000000",
+            "instance_id": "0000035c-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000323-0000-4000-8000-000000000000",
-            "controller": "00000323-0000-4000-8000-000000000000",
+            "owner": "00000350-0000-4000-8000-000000000000",
+            "controller": "00000350-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -30957,10 +32413,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000330-0000-4000-8000-000000000000",
+            "instance_id": "0000035d-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "00000329-0000-4000-8000-000000000000",
-            "controller": "00000329-0000-4000-8000-000000000000",
+            "owner": "00000356-0000-4000-8000-000000000000",
+            "controller": "00000356-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -30973,10 +32429,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000331-0000-4000-8000-000000000000",
+            "instance_id": "0000035e-0000-4000-8000-000000000000",
             "name": "Selfless Spirit",
-            "owner": "00000323-0000-4000-8000-000000000000",
-            "controller": "00000323-0000-4000-8000-000000000000",
+            "owner": "00000350-0000-4000-8000-000000000000",
+            "controller": "00000350-0000-4000-8000-000000000000",
             "type_line": "Creature — Spirit Cleric",
             "colors": [
               "W"
@@ -31023,10 +32479,10 @@
             ]
           },
           {
-            "instance_id": "00000332-0000-4000-8000-000000000000",
+            "instance_id": "0000035f-0000-4000-8000-000000000000",
             "name": "Yawgmoth, Thran Physician",
-            "owner": "00000325-0000-4000-8000-000000000000",
-            "controller": "00000325-0000-4000-8000-000000000000",
+            "owner": "00000352-0000-4000-8000-000000000000",
+            "controller": "00000352-0000-4000-8000-000000000000",
             "type_line": "Legendary Creature — Human Cleric",
             "colors": [
               "B"
@@ -31058,9 +32514,9 @@
                 "target_mode": "creature",
                 "legal_targets": {
                   "cards": [
-                    "0000032f-0000-4000-8000-000000000000",
-                    "00000330-0000-4000-8000-000000000000",
-                    "00000331-0000-4000-8000-000000000000"
+                    "0000035c-0000-4000-8000-000000000000",
+                    "0000035d-0000-4000-8000-000000000000",
+                    "0000035e-0000-4000-8000-000000000000"
                   ],
                   "min": 0,
                   "max": 1
@@ -31194,16 +32650,16 @@
       "starting_seat": 0,
       "stack_items": [
         {
-          "id": "00000333-0000-4000-8000-000000000000",
+          "id": "00000360-0000-4000-8000-000000000000",
           "kind": "activated",
-          "controller": "00000325-0000-4000-8000-000000000000",
-          "owner": "00000325-0000-4000-8000-000000000000",
-          "source_card_id": "00000332-0000-4000-8000-000000000000",
+          "controller": "00000352-0000-4000-8000-000000000000",
+          "owner": "00000352-0000-4000-8000-000000000000",
+          "source_card_id": "0000035f-0000-4000-8000-000000000000",
           "label": "Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.",
           "targets": [
             {
               "kind": "card",
-              "id": "0000032f-0000-4000-8000-000000000000"
+              "id": "0000035c-0000-4000-8000-000000000000"
             }
           ]
         }
@@ -31211,7 +32667,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000323-0000-4000-8000-000000000000",
+          "player": "00000350-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -31219,9 +32675,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000323-0000-4000-8000-000000000000",
+          "player": "00000350-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000331-0000-4000-8000-000000000000",
+            "source_card_id": "0000035e-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -31229,7 +32685,7 @@
           },
           "kind": "activate",
           "label": "Selfless Spirit: Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
-          "source": "00000331-0000-4000-8000-000000000000",
+          "source": "0000035e-0000-4000-8000-000000000000",
           "interacts": true,
           "answers_now": true
         }
@@ -31237,7 +32693,7 @@
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000331-0000-4000-8000-000000000000": {
+          "0000035e-0000-4000-8000-000000000000": {
             "kinds": [
               "activate"
             ],
@@ -31302,7 +32758,7 @@
     },
     "moves": [
       {
-        "source": "00000331-0000-4000-8000-000000000000",
+        "source": "0000035e-0000-4000-8000-000000000000",
         "name": "Selfless Spirit",
         "kind": "activate",
         "answers_now": true,
@@ -31315,44 +32771,44 @@
   {
     "name": "opponent_removal_ability_on_other_creature",
     "note": "an opponent's Yawgmoth, Thran Physician activation aimed at another player's creature; the seat holds Selfless Spirit, a row that declares survive",
-    "viewer": "00000334-0000-4000-8000-000000000000",
+    "viewer": "00000361-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000335-0000-4000-8000-000000000000",
+      "id": "00000362-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000336-0000-4000-8000-000000000000",
+          "id": "00000363-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000336-0000-4000-8000-000000000000",
+            "owner": "00000363-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000336-0000-4000-8000-000000000000",
+            "owner": "00000363-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000336-0000-4000-8000-000000000000",
+            "owner": "00000363-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000336-0000-4000-8000-000000000000",
+            "owner": "00000363-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000337-0000-4000-8000-000000000000",
+                "instance_id": "00000364-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "00000336-0000-4000-8000-000000000000",
-                "controller": "00000336-0000-4000-8000-000000000000",
+                "owner": "00000363-0000-4000-8000-000000000000",
+                "controller": "00000363-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -31367,38 +32823,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000338-0000-4000-8000-000000000000",
+          "id": "00000365-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000338-0000-4000-8000-000000000000",
+            "owner": "00000365-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000338-0000-4000-8000-000000000000",
+            "owner": "00000365-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000338-0000-4000-8000-000000000000",
+            "owner": "00000365-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000338-0000-4000-8000-000000000000",
+            "owner": "00000365-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000339-0000-4000-8000-000000000000",
+                "instance_id": "00000366-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "00000338-0000-4000-8000-000000000000",
-                "controller": "00000338-0000-4000-8000-000000000000",
+                "owner": "00000365-0000-4000-8000-000000000000",
+                "controller": "00000365-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -31413,38 +32869,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000033a-0000-4000-8000-000000000000",
+          "id": "00000367-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000033a-0000-4000-8000-000000000000",
+            "owner": "00000367-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000033a-0000-4000-8000-000000000000",
+            "owner": "00000367-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000033a-0000-4000-8000-000000000000",
+            "owner": "00000367-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000033a-0000-4000-8000-000000000000",
+            "owner": "00000367-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000033b-0000-4000-8000-000000000000",
+                "instance_id": "00000368-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "0000033a-0000-4000-8000-000000000000",
-                "controller": "0000033a-0000-4000-8000-000000000000",
+                "owner": "00000367-0000-4000-8000-000000000000",
+                "controller": "00000367-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -31493,57 +32949,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000334-0000-4000-8000-000000000000",
+          "id": "00000361-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000334-0000-4000-8000-000000000000",
+            "owner": "00000361-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "0000033c-0000-4000-8000-000000000000",
+                "instance_id": "00000369-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000334-0000-4000-8000-000000000000",
-                "controller": "00000334-0000-4000-8000-000000000000"
+                "owner": "00000361-0000-4000-8000-000000000000",
+                "controller": "00000361-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000033d-0000-4000-8000-000000000000",
+                "instance_id": "0000036a-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000334-0000-4000-8000-000000000000",
-                "controller": "00000334-0000-4000-8000-000000000000"
+                "owner": "00000361-0000-4000-8000-000000000000",
+                "controller": "00000361-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000033e-0000-4000-8000-000000000000",
+                "instance_id": "0000036b-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000334-0000-4000-8000-000000000000",
-                "controller": "00000334-0000-4000-8000-000000000000"
+                "owner": "00000361-0000-4000-8000-000000000000",
+                "controller": "00000361-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000334-0000-4000-8000-000000000000",
+            "owner": "00000361-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000334-0000-4000-8000-000000000000",
+            "owner": "00000361-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000334-0000-4000-8000-000000000000",
+            "owner": "00000361-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000033f-0000-4000-8000-000000000000",
+                "instance_id": "0000036c-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000334-0000-4000-8000-000000000000",
-                "controller": "00000334-0000-4000-8000-000000000000",
+                "owner": "00000361-0000-4000-8000-000000000000",
+                "controller": "00000361-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -31599,10 +33055,10 @@
         "count": 4,
         "cards": [
           {
-            "instance_id": "00000340-0000-4000-8000-000000000000",
+            "instance_id": "0000036d-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000334-0000-4000-8000-000000000000",
-            "controller": "00000334-0000-4000-8000-000000000000",
+            "owner": "00000361-0000-4000-8000-000000000000",
+            "controller": "00000361-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -31615,10 +33071,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000341-0000-4000-8000-000000000000",
+            "instance_id": "0000036e-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "0000033a-0000-4000-8000-000000000000",
-            "controller": "0000033a-0000-4000-8000-000000000000",
+            "owner": "00000367-0000-4000-8000-000000000000",
+            "controller": "00000367-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -31631,10 +33087,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000342-0000-4000-8000-000000000000",
+            "instance_id": "0000036f-0000-4000-8000-000000000000",
             "name": "Selfless Spirit",
-            "owner": "00000334-0000-4000-8000-000000000000",
-            "controller": "00000334-0000-4000-8000-000000000000",
+            "owner": "00000361-0000-4000-8000-000000000000",
+            "controller": "00000361-0000-4000-8000-000000000000",
             "type_line": "Creature — Spirit Cleric",
             "colors": [
               "W"
@@ -31681,10 +33137,10 @@
             ]
           },
           {
-            "instance_id": "00000343-0000-4000-8000-000000000000",
+            "instance_id": "00000370-0000-4000-8000-000000000000",
             "name": "Yawgmoth, Thran Physician",
-            "owner": "00000336-0000-4000-8000-000000000000",
-            "controller": "00000336-0000-4000-8000-000000000000",
+            "owner": "00000363-0000-4000-8000-000000000000",
+            "controller": "00000363-0000-4000-8000-000000000000",
             "type_line": "Legendary Creature — Human Cleric",
             "colors": [
               "B"
@@ -31716,9 +33172,9 @@
                 "target_mode": "creature",
                 "legal_targets": {
                   "cards": [
-                    "00000340-0000-4000-8000-000000000000",
-                    "00000341-0000-4000-8000-000000000000",
-                    "00000342-0000-4000-8000-000000000000"
+                    "0000036d-0000-4000-8000-000000000000",
+                    "0000036e-0000-4000-8000-000000000000",
+                    "0000036f-0000-4000-8000-000000000000"
                   ],
                   "min": 0,
                   "max": 1
@@ -31852,16 +33308,16 @@
       "starting_seat": 0,
       "stack_items": [
         {
-          "id": "00000344-0000-4000-8000-000000000000",
+          "id": "00000371-0000-4000-8000-000000000000",
           "kind": "activated",
-          "controller": "00000336-0000-4000-8000-000000000000",
-          "owner": "00000336-0000-4000-8000-000000000000",
-          "source_card_id": "00000343-0000-4000-8000-000000000000",
+          "controller": "00000363-0000-4000-8000-000000000000",
+          "owner": "00000363-0000-4000-8000-000000000000",
+          "source_card_id": "00000370-0000-4000-8000-000000000000",
           "label": "Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.",
           "targets": [
             {
               "kind": "card",
-              "id": "00000341-0000-4000-8000-000000000000"
+              "id": "0000036e-0000-4000-8000-000000000000"
             }
           ]
         }
@@ -31869,7 +33325,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000334-0000-4000-8000-000000000000",
+          "player": "00000361-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -31877,9 +33333,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000334-0000-4000-8000-000000000000",
+          "player": "00000361-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000342-0000-4000-8000-000000000000",
+            "source_card_id": "0000036f-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -31887,7 +33343,7 @@
           },
           "kind": "activate",
           "label": "Selfless Spirit: Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
-          "source": "00000342-0000-4000-8000-000000000000",
+          "source": "0000036f-0000-4000-8000-000000000000",
           "combat_interacts": true,
           "answers_now": false
         }
@@ -31895,7 +33351,7 @@
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000342-0000-4000-8000-000000000000": {
+          "0000036f-0000-4000-8000-000000000000": {
             "kinds": [
               "activate"
             ],
@@ -31960,7 +33416,7 @@
     },
     "moves": [
       {
-        "source": "00000342-0000-4000-8000-000000000000",
+        "source": "0000036f-0000-4000-8000-000000000000",
         "name": "Selfless Spirit",
         "kind": "activate",
         "answers_now": false,
@@ -31973,44 +33429,44 @@
   {
     "name": "opponent_exile_sweep_survive_row",
     "note": "an opponent's Farewell exiling all creatures on the stack; the seat holds Selfless Spirit, a row that declares survive, and a creature",
-    "viewer": "00000345-0000-4000-8000-000000000000",
+    "viewer": "00000372-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000346-0000-4000-8000-000000000000",
+      "id": "00000373-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000347-0000-4000-8000-000000000000",
+          "id": "00000374-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000347-0000-4000-8000-000000000000",
+            "owner": "00000374-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000347-0000-4000-8000-000000000000",
+            "owner": "00000374-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000347-0000-4000-8000-000000000000",
+            "owner": "00000374-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000347-0000-4000-8000-000000000000",
+            "owner": "00000374-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000348-0000-4000-8000-000000000000",
+                "instance_id": "00000375-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "00000347-0000-4000-8000-000000000000",
-                "controller": "00000347-0000-4000-8000-000000000000",
+                "owner": "00000374-0000-4000-8000-000000000000",
+                "controller": "00000374-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -32025,38 +33481,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000349-0000-4000-8000-000000000000",
+          "id": "00000376-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000349-0000-4000-8000-000000000000",
+            "owner": "00000376-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000349-0000-4000-8000-000000000000",
+            "owner": "00000376-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000349-0000-4000-8000-000000000000",
+            "owner": "00000376-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000349-0000-4000-8000-000000000000",
+            "owner": "00000376-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000034a-0000-4000-8000-000000000000",
+                "instance_id": "00000377-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "00000349-0000-4000-8000-000000000000",
-                "controller": "00000349-0000-4000-8000-000000000000",
+                "owner": "00000376-0000-4000-8000-000000000000",
+                "controller": "00000376-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -32071,38 +33527,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000034b-0000-4000-8000-000000000000",
+          "id": "00000378-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000034b-0000-4000-8000-000000000000",
+            "owner": "00000378-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000034b-0000-4000-8000-000000000000",
+            "owner": "00000378-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000034b-0000-4000-8000-000000000000",
+            "owner": "00000378-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000034b-0000-4000-8000-000000000000",
+            "owner": "00000378-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000034c-0000-4000-8000-000000000000",
+                "instance_id": "00000379-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "0000034b-0000-4000-8000-000000000000",
-                "controller": "0000034b-0000-4000-8000-000000000000",
+                "owner": "00000378-0000-4000-8000-000000000000",
+                "controller": "00000378-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -32151,57 +33607,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000345-0000-4000-8000-000000000000",
+          "id": "00000372-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000345-0000-4000-8000-000000000000",
+            "owner": "00000372-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "0000034d-0000-4000-8000-000000000000",
+                "instance_id": "0000037a-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000345-0000-4000-8000-000000000000",
-                "controller": "00000345-0000-4000-8000-000000000000"
+                "owner": "00000372-0000-4000-8000-000000000000",
+                "controller": "00000372-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000034e-0000-4000-8000-000000000000",
+                "instance_id": "0000037b-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000345-0000-4000-8000-000000000000",
-                "controller": "00000345-0000-4000-8000-000000000000"
+                "owner": "00000372-0000-4000-8000-000000000000",
+                "controller": "00000372-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000034f-0000-4000-8000-000000000000",
+                "instance_id": "0000037c-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000345-0000-4000-8000-000000000000",
-                "controller": "00000345-0000-4000-8000-000000000000"
+                "owner": "00000372-0000-4000-8000-000000000000",
+                "controller": "00000372-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000345-0000-4000-8000-000000000000",
+            "owner": "00000372-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000345-0000-4000-8000-000000000000",
+            "owner": "00000372-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000345-0000-4000-8000-000000000000",
+            "owner": "00000372-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000350-0000-4000-8000-000000000000",
+                "instance_id": "0000037d-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000345-0000-4000-8000-000000000000",
-                "controller": "00000345-0000-4000-8000-000000000000",
+                "owner": "00000372-0000-4000-8000-000000000000",
+                "controller": "00000372-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -32257,10 +33713,10 @@
         "count": 3,
         "cards": [
           {
-            "instance_id": "00000351-0000-4000-8000-000000000000",
+            "instance_id": "0000037e-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000345-0000-4000-8000-000000000000",
-            "controller": "00000345-0000-4000-8000-000000000000",
+            "owner": "00000372-0000-4000-8000-000000000000",
+            "controller": "00000372-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -32273,10 +33729,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000352-0000-4000-8000-000000000000",
+            "instance_id": "0000037f-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "0000034b-0000-4000-8000-000000000000",
-            "controller": "0000034b-0000-4000-8000-000000000000",
+            "owner": "00000378-0000-4000-8000-000000000000",
+            "controller": "00000378-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -32289,10 +33745,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000353-0000-4000-8000-000000000000",
+            "instance_id": "00000380-0000-4000-8000-000000000000",
             "name": "Selfless Spirit",
-            "owner": "00000345-0000-4000-8000-000000000000",
-            "controller": "00000345-0000-4000-8000-000000000000",
+            "owner": "00000372-0000-4000-8000-000000000000",
+            "controller": "00000372-0000-4000-8000-000000000000",
             "type_line": "Creature — Spirit Cleric",
             "colors": [
               "W"
@@ -32345,10 +33801,10 @@
         "count": 1,
         "cards": [
           {
-            "instance_id": "00000354-0000-4000-8000-000000000000",
+            "instance_id": "00000381-0000-4000-8000-000000000000",
             "name": "Farewell",
-            "owner": "00000347-0000-4000-8000-000000000000",
-            "controller": "00000347-0000-4000-8000-000000000000",
+            "owner": "00000374-0000-4000-8000-000000000000",
+            "controller": "00000374-0000-4000-8000-000000000000",
             "type_line": "Sorcery",
             "colors": [
               "W"
@@ -32432,11 +33888,11 @@
       "starting_seat": 0,
       "stack_items": [
         {
-          "id": "00000354-0000-4000-8000-000000000000",
+          "id": "00000381-0000-4000-8000-000000000000",
           "kind": "spell",
-          "controller": "00000347-0000-4000-8000-000000000000",
-          "owner": "00000347-0000-4000-8000-000000000000",
-          "source_card_id": "00000354-0000-4000-8000-000000000000",
+          "controller": "00000374-0000-4000-8000-000000000000",
+          "owner": "00000374-0000-4000-8000-000000000000",
+          "source_card_id": "00000381-0000-4000-8000-000000000000",
           "label": "Farewell",
           "modes": [
             1
@@ -32446,7 +33902,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000345-0000-4000-8000-000000000000",
+          "player": "00000372-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -32454,9 +33910,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000345-0000-4000-8000-000000000000",
+          "player": "00000372-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000353-0000-4000-8000-000000000000",
+            "source_card_id": "00000380-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -32464,7 +33920,7 @@
           },
           "kind": "activate",
           "label": "Selfless Spirit: Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
-          "source": "00000353-0000-4000-8000-000000000000",
+          "source": "00000380-0000-4000-8000-000000000000",
           "interacts": true,
           "answers_now": false
         }
@@ -32472,7 +33928,7 @@
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000353-0000-4000-8000-000000000000": {
+          "00000380-0000-4000-8000-000000000000": {
             "kinds": [
               "activate"
             ],
@@ -32537,7 +33993,7 @@
     },
     "moves": [
       {
-        "source": "00000353-0000-4000-8000-000000000000",
+        "source": "00000380-0000-4000-8000-000000000000",
         "name": "Selfless Spirit",
         "kind": "activate",
         "answers_now": false,
@@ -32550,44 +34006,44 @@
   {
     "name": "opponent_destroy_sweep_survive_row",
     "note": "an opponent's Damnation on the stack; the seat holds Selfless Spirit, a row that declares survive, and a creature",
-    "viewer": "00000355-0000-4000-8000-000000000000",
+    "viewer": "00000382-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000356-0000-4000-8000-000000000000",
+      "id": "00000383-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000357-0000-4000-8000-000000000000",
+          "id": "00000384-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000357-0000-4000-8000-000000000000",
+            "owner": "00000384-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000357-0000-4000-8000-000000000000",
+            "owner": "00000384-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000357-0000-4000-8000-000000000000",
+            "owner": "00000384-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000357-0000-4000-8000-000000000000",
+            "owner": "00000384-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000358-0000-4000-8000-000000000000",
+                "instance_id": "00000385-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "00000357-0000-4000-8000-000000000000",
-                "controller": "00000357-0000-4000-8000-000000000000",
+                "owner": "00000384-0000-4000-8000-000000000000",
+                "controller": "00000384-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -32602,38 +34058,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000359-0000-4000-8000-000000000000",
+          "id": "00000386-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000359-0000-4000-8000-000000000000",
+            "owner": "00000386-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000359-0000-4000-8000-000000000000",
+            "owner": "00000386-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000359-0000-4000-8000-000000000000",
+            "owner": "00000386-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000359-0000-4000-8000-000000000000",
+            "owner": "00000386-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000035a-0000-4000-8000-000000000000",
+                "instance_id": "00000387-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "00000359-0000-4000-8000-000000000000",
-                "controller": "00000359-0000-4000-8000-000000000000",
+                "owner": "00000386-0000-4000-8000-000000000000",
+                "controller": "00000386-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -32648,38 +34104,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000035b-0000-4000-8000-000000000000",
+          "id": "00000388-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000035b-0000-4000-8000-000000000000",
+            "owner": "00000388-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000035b-0000-4000-8000-000000000000",
+            "owner": "00000388-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000035b-0000-4000-8000-000000000000",
+            "owner": "00000388-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000035b-0000-4000-8000-000000000000",
+            "owner": "00000388-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000035c-0000-4000-8000-000000000000",
+                "instance_id": "00000389-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "0000035b-0000-4000-8000-000000000000",
-                "controller": "0000035b-0000-4000-8000-000000000000",
+                "owner": "00000388-0000-4000-8000-000000000000",
+                "controller": "00000388-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -32728,57 +34184,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000355-0000-4000-8000-000000000000",
+          "id": "00000382-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000355-0000-4000-8000-000000000000",
+            "owner": "00000382-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "0000035d-0000-4000-8000-000000000000",
+                "instance_id": "0000038a-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000355-0000-4000-8000-000000000000",
-                "controller": "00000355-0000-4000-8000-000000000000"
+                "owner": "00000382-0000-4000-8000-000000000000",
+                "controller": "00000382-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000035e-0000-4000-8000-000000000000",
+                "instance_id": "0000038b-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000355-0000-4000-8000-000000000000",
-                "controller": "00000355-0000-4000-8000-000000000000"
+                "owner": "00000382-0000-4000-8000-000000000000",
+                "controller": "00000382-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000035f-0000-4000-8000-000000000000",
+                "instance_id": "0000038c-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000355-0000-4000-8000-000000000000",
-                "controller": "00000355-0000-4000-8000-000000000000"
+                "owner": "00000382-0000-4000-8000-000000000000",
+                "controller": "00000382-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000355-0000-4000-8000-000000000000",
+            "owner": "00000382-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000355-0000-4000-8000-000000000000",
+            "owner": "00000382-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000355-0000-4000-8000-000000000000",
+            "owner": "00000382-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000360-0000-4000-8000-000000000000",
+                "instance_id": "0000038d-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000355-0000-4000-8000-000000000000",
-                "controller": "00000355-0000-4000-8000-000000000000",
+                "owner": "00000382-0000-4000-8000-000000000000",
+                "controller": "00000382-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -32834,10 +34290,10 @@
         "count": 3,
         "cards": [
           {
-            "instance_id": "00000361-0000-4000-8000-000000000000",
+            "instance_id": "0000038e-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000355-0000-4000-8000-000000000000",
-            "controller": "00000355-0000-4000-8000-000000000000",
+            "owner": "00000382-0000-4000-8000-000000000000",
+            "controller": "00000382-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -32850,10 +34306,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000362-0000-4000-8000-000000000000",
+            "instance_id": "0000038f-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "0000035b-0000-4000-8000-000000000000",
-            "controller": "0000035b-0000-4000-8000-000000000000",
+            "owner": "00000388-0000-4000-8000-000000000000",
+            "controller": "00000388-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -32866,10 +34322,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000363-0000-4000-8000-000000000000",
+            "instance_id": "00000390-0000-4000-8000-000000000000",
             "name": "Selfless Spirit",
-            "owner": "00000355-0000-4000-8000-000000000000",
-            "controller": "00000355-0000-4000-8000-000000000000",
+            "owner": "00000382-0000-4000-8000-000000000000",
+            "controller": "00000382-0000-4000-8000-000000000000",
             "type_line": "Creature — Spirit Cleric",
             "colors": [
               "W"
@@ -32922,10 +34378,10 @@
         "count": 1,
         "cards": [
           {
-            "instance_id": "00000364-0000-4000-8000-000000000000",
+            "instance_id": "00000391-0000-4000-8000-000000000000",
             "name": "Damnation",
-            "owner": "00000357-0000-4000-8000-000000000000",
-            "controller": "00000357-0000-4000-8000-000000000000",
+            "owner": "00000384-0000-4000-8000-000000000000",
+            "controller": "00000384-0000-4000-8000-000000000000",
             "type_line": "Sorcery",
             "colors": [
               "B"
@@ -33015,18 +34471,18 @@
       "starting_seat": 0,
       "stack_items": [
         {
-          "id": "00000364-0000-4000-8000-000000000000",
+          "id": "00000391-0000-4000-8000-000000000000",
           "kind": "spell",
-          "controller": "00000357-0000-4000-8000-000000000000",
-          "owner": "00000357-0000-4000-8000-000000000000",
-          "source_card_id": "00000364-0000-4000-8000-000000000000",
+          "controller": "00000384-0000-4000-8000-000000000000",
+          "owner": "00000384-0000-4000-8000-000000000000",
+          "source_card_id": "00000391-0000-4000-8000-000000000000",
           "label": "Damnation"
         }
       ],
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000355-0000-4000-8000-000000000000",
+          "player": "00000382-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -33034,9 +34490,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000355-0000-4000-8000-000000000000",
+          "player": "00000382-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000363-0000-4000-8000-000000000000",
+            "source_card_id": "00000390-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -33044,7 +34500,7 @@
           },
           "kind": "activate",
           "label": "Selfless Spirit: Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
-          "source": "00000363-0000-4000-8000-000000000000",
+          "source": "00000390-0000-4000-8000-000000000000",
           "interacts": true,
           "answers_now": true
         }
@@ -33052,7 +34508,7 @@
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000363-0000-4000-8000-000000000000": {
+          "00000390-0000-4000-8000-000000000000": {
             "kinds": [
               "activate"
             ],
@@ -33117,7 +34573,7 @@
     },
     "moves": [
       {
-        "source": "00000363-0000-4000-8000-000000000000",
+        "source": "00000390-0000-4000-8000-000000000000",
         "name": "Selfless Spirit",
         "kind": "activate",
         "answers_now": true,
@@ -33130,44 +34586,44 @@
   {
     "name": "last_end_step_tap_ability",
     "note": "the end step of the player whose turn comes just before the seat's, stack empty; the seat holds an untapped Thermo-Alchemist",
-    "viewer": "00000365-0000-4000-8000-000000000000",
+    "viewer": "00000392-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000366-0000-4000-8000-000000000000",
+      "id": "00000393-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000367-0000-4000-8000-000000000000",
+          "id": "00000394-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000367-0000-4000-8000-000000000000",
+            "owner": "00000394-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000367-0000-4000-8000-000000000000",
+            "owner": "00000394-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000367-0000-4000-8000-000000000000",
+            "owner": "00000394-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000367-0000-4000-8000-000000000000",
+            "owner": "00000394-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000368-0000-4000-8000-000000000000",
+                "instance_id": "00000395-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "00000367-0000-4000-8000-000000000000",
-                "controller": "00000367-0000-4000-8000-000000000000",
+                "owner": "00000394-0000-4000-8000-000000000000",
+                "controller": "00000394-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -33216,57 +34672,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000365-0000-4000-8000-000000000000",
+          "id": "00000392-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000365-0000-4000-8000-000000000000",
+            "owner": "00000392-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "00000369-0000-4000-8000-000000000000",
+                "instance_id": "00000396-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000365-0000-4000-8000-000000000000",
-                "controller": "00000365-0000-4000-8000-000000000000"
+                "owner": "00000392-0000-4000-8000-000000000000",
+                "controller": "00000392-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000036a-0000-4000-8000-000000000000",
+                "instance_id": "00000397-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000365-0000-4000-8000-000000000000",
-                "controller": "00000365-0000-4000-8000-000000000000"
+                "owner": "00000392-0000-4000-8000-000000000000",
+                "controller": "00000392-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000036b-0000-4000-8000-000000000000",
+                "instance_id": "00000398-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000365-0000-4000-8000-000000000000",
-                "controller": "00000365-0000-4000-8000-000000000000"
+                "owner": "00000392-0000-4000-8000-000000000000",
+                "controller": "00000392-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000365-0000-4000-8000-000000000000",
+            "owner": "00000392-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000365-0000-4000-8000-000000000000",
+            "owner": "00000392-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000365-0000-4000-8000-000000000000",
+            "owner": "00000392-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000036c-0000-4000-8000-000000000000",
+                "instance_id": "00000399-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000365-0000-4000-8000-000000000000",
-                "controller": "00000365-0000-4000-8000-000000000000",
+                "owner": "00000392-0000-4000-8000-000000000000",
+                "controller": "00000392-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -33317,38 +34773,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000036d-0000-4000-8000-000000000000",
+          "id": "0000039a-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000036d-0000-4000-8000-000000000000",
+            "owner": "0000039a-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000036d-0000-4000-8000-000000000000",
+            "owner": "0000039a-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000036d-0000-4000-8000-000000000000",
+            "owner": "0000039a-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000036d-0000-4000-8000-000000000000",
+            "owner": "0000039a-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000036e-0000-4000-8000-000000000000",
+                "instance_id": "0000039b-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "0000036d-0000-4000-8000-000000000000",
-                "controller": "0000036d-0000-4000-8000-000000000000",
+                "owner": "0000039a-0000-4000-8000-000000000000",
+                "controller": "0000039a-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -33363,38 +34819,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000036f-0000-4000-8000-000000000000",
+          "id": "0000039c-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000036f-0000-4000-8000-000000000000",
+            "owner": "0000039c-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000036f-0000-4000-8000-000000000000",
+            "owner": "0000039c-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000036f-0000-4000-8000-000000000000",
+            "owner": "0000039c-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000036f-0000-4000-8000-000000000000",
+            "owner": "0000039c-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000370-0000-4000-8000-000000000000",
+                "instance_id": "0000039d-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "0000036f-0000-4000-8000-000000000000",
-                "controller": "0000036f-0000-4000-8000-000000000000",
+                "owner": "0000039c-0000-4000-8000-000000000000",
+                "controller": "0000039c-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -33414,10 +34870,10 @@
         "count": 3,
         "cards": [
           {
-            "instance_id": "00000371-0000-4000-8000-000000000000",
+            "instance_id": "0000039e-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000365-0000-4000-8000-000000000000",
-            "controller": "00000365-0000-4000-8000-000000000000",
+            "owner": "00000392-0000-4000-8000-000000000000",
+            "controller": "00000392-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -33430,10 +34886,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000372-0000-4000-8000-000000000000",
+            "instance_id": "0000039f-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "0000036d-0000-4000-8000-000000000000",
-            "controller": "0000036d-0000-4000-8000-000000000000",
+            "owner": "0000039a-0000-4000-8000-000000000000",
+            "controller": "0000039a-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -33446,10 +34902,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000373-0000-4000-8000-000000000000",
+            "instance_id": "000003a0-0000-4000-8000-000000000000",
             "name": "Thermo-Alchemist",
-            "owner": "00000365-0000-4000-8000-000000000000",
-            "controller": "00000365-0000-4000-8000-000000000000",
+            "owner": "00000392-0000-4000-8000-000000000000",
+            "controller": "00000392-0000-4000-8000-000000000000",
             "type_line": "Creature — Human Shaman",
             "colors": [
               "R"
@@ -33542,7 +34998,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000365-0000-4000-8000-000000000000",
+          "player": "00000392-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -33550,9 +35006,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000365-0000-4000-8000-000000000000",
+          "player": "00000392-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000373-0000-4000-8000-000000000000",
+            "source_card_id": "000003a0-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -33560,14 +35016,14 @@
           },
           "kind": "activate",
           "label": "Thermo-Alchemist: {T}: This creature deals 1 damage to each opponent.",
-          "source": "00000373-0000-4000-8000-000000000000",
+          "source": "000003a0-0000-4000-8000-000000000000",
           "answers_now": true
         }
       ],
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000373-0000-4000-8000-000000000000": {
+          "000003a0-0000-4000-8000-000000000000": {
             "kinds": [
               "activate"
             ],
@@ -33682,7 +35138,7 @@
     },
     "moves": [
       {
-        "source": "00000373-0000-4000-8000-000000000000",
+        "source": "000003a0-0000-4000-8000-000000000000",
         "name": "Thermo-Alchemist",
         "kind": "activate",
         "answers_now": true,
@@ -33695,44 +35151,44 @@
   {
     "name": "earlier_end_step_tap_ability",
     "note": "the end step of the player two turns before the seat's, stack empty; the seat holds an untapped Thermo-Alchemist",
-    "viewer": "00000374-0000-4000-8000-000000000000",
+    "viewer": "000003a1-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000375-0000-4000-8000-000000000000",
+      "id": "000003a2-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000376-0000-4000-8000-000000000000",
+          "id": "000003a3-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000376-0000-4000-8000-000000000000",
+            "owner": "000003a3-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000376-0000-4000-8000-000000000000",
+            "owner": "000003a3-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000376-0000-4000-8000-000000000000",
+            "owner": "000003a3-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000376-0000-4000-8000-000000000000",
+            "owner": "000003a3-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000377-0000-4000-8000-000000000000",
+                "instance_id": "000003a4-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "00000376-0000-4000-8000-000000000000",
-                "controller": "00000376-0000-4000-8000-000000000000",
+                "owner": "000003a3-0000-4000-8000-000000000000",
+                "controller": "000003a3-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -33747,38 +35203,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000378-0000-4000-8000-000000000000",
+          "id": "000003a5-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000378-0000-4000-8000-000000000000",
+            "owner": "000003a5-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000378-0000-4000-8000-000000000000",
+            "owner": "000003a5-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000378-0000-4000-8000-000000000000",
+            "owner": "000003a5-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000378-0000-4000-8000-000000000000",
+            "owner": "000003a5-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000379-0000-4000-8000-000000000000",
+                "instance_id": "000003a6-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "00000378-0000-4000-8000-000000000000",
-                "controller": "00000378-0000-4000-8000-000000000000",
+                "owner": "000003a5-0000-4000-8000-000000000000",
+                "controller": "000003a5-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -33827,57 +35283,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000374-0000-4000-8000-000000000000",
+          "id": "000003a1-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000374-0000-4000-8000-000000000000",
+            "owner": "000003a1-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "0000037a-0000-4000-8000-000000000000",
+                "instance_id": "000003a7-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000374-0000-4000-8000-000000000000",
-                "controller": "00000374-0000-4000-8000-000000000000"
+                "owner": "000003a1-0000-4000-8000-000000000000",
+                "controller": "000003a1-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000037b-0000-4000-8000-000000000000",
+                "instance_id": "000003a8-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000374-0000-4000-8000-000000000000",
-                "controller": "00000374-0000-4000-8000-000000000000"
+                "owner": "000003a1-0000-4000-8000-000000000000",
+                "controller": "000003a1-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "0000037c-0000-4000-8000-000000000000",
+                "instance_id": "000003a9-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000374-0000-4000-8000-000000000000",
-                "controller": "00000374-0000-4000-8000-000000000000"
+                "owner": "000003a1-0000-4000-8000-000000000000",
+                "controller": "000003a1-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000374-0000-4000-8000-000000000000",
+            "owner": "000003a1-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000374-0000-4000-8000-000000000000",
+            "owner": "000003a1-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000374-0000-4000-8000-000000000000",
+            "owner": "000003a1-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000037d-0000-4000-8000-000000000000",
+                "instance_id": "000003aa-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000374-0000-4000-8000-000000000000",
-                "controller": "00000374-0000-4000-8000-000000000000",
+                "owner": "000003a1-0000-4000-8000-000000000000",
+                "controller": "000003a1-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -33928,38 +35384,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000037e-0000-4000-8000-000000000000",
+          "id": "000003ab-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000037e-0000-4000-8000-000000000000",
+            "owner": "000003ab-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000037e-0000-4000-8000-000000000000",
+            "owner": "000003ab-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000037e-0000-4000-8000-000000000000",
+            "owner": "000003ab-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000037e-0000-4000-8000-000000000000",
+            "owner": "000003ab-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000037f-0000-4000-8000-000000000000",
+                "instance_id": "000003ac-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "0000037e-0000-4000-8000-000000000000",
-                "controller": "0000037e-0000-4000-8000-000000000000",
+                "owner": "000003ab-0000-4000-8000-000000000000",
+                "controller": "000003ab-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -33979,10 +35435,10 @@
         "count": 3,
         "cards": [
           {
-            "instance_id": "00000380-0000-4000-8000-000000000000",
+            "instance_id": "000003ad-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000374-0000-4000-8000-000000000000",
-            "controller": "00000374-0000-4000-8000-000000000000",
+            "owner": "000003a1-0000-4000-8000-000000000000",
+            "controller": "000003a1-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -33995,10 +35451,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000381-0000-4000-8000-000000000000",
+            "instance_id": "000003ae-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "00000378-0000-4000-8000-000000000000",
-            "controller": "00000378-0000-4000-8000-000000000000",
+            "owner": "000003a5-0000-4000-8000-000000000000",
+            "controller": "000003a5-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -34011,10 +35467,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000382-0000-4000-8000-000000000000",
+            "instance_id": "000003af-0000-4000-8000-000000000000",
             "name": "Thermo-Alchemist",
-            "owner": "00000374-0000-4000-8000-000000000000",
-            "controller": "00000374-0000-4000-8000-000000000000",
+            "owner": "000003a1-0000-4000-8000-000000000000",
+            "controller": "000003a1-0000-4000-8000-000000000000",
             "type_line": "Creature — Human Shaman",
             "colors": [
               "R"
@@ -34106,7 +35562,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000374-0000-4000-8000-000000000000",
+          "player": "000003a1-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -34114,9 +35570,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000374-0000-4000-8000-000000000000",
+          "player": "000003a1-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000382-0000-4000-8000-000000000000",
+            "source_card_id": "000003af-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -34124,13 +35580,13 @@
           },
           "kind": "activate",
           "label": "Thermo-Alchemist: {T}: This creature deals 1 damage to each opponent.",
-          "source": "00000382-0000-4000-8000-000000000000"
+          "source": "000003af-0000-4000-8000-000000000000"
         }
       ],
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000382-0000-4000-8000-000000000000": {
+          "000003af-0000-4000-8000-000000000000": {
             "kinds": [
               "activate"
             ],
@@ -34245,7 +35701,7 @@
     },
     "moves": [
       {
-        "source": "00000382-0000-4000-8000-000000000000",
+        "source": "000003af-0000-4000-8000-000000000000",
         "name": "Thermo-Alchemist",
         "kind": "activate",
         "answers_now": null,
@@ -34258,44 +35714,44 @@
   {
     "name": "last_end_step_sacrifice_ability",
     "note": "the end step of the player whose turn comes just before the seat's, stack empty; the seat holds Mind Stone and an Island",
-    "viewer": "00000383-0000-4000-8000-000000000000",
+    "viewer": "000003b0-0000-4000-8000-000000000000",
     "view": {
-      "id": "00000384-0000-4000-8000-000000000000",
+      "id": "000003b1-0000-4000-8000-000000000000",
       "state": "active",
       "seats": [
         {
-          "id": "00000385-0000-4000-8000-000000000000",
+          "id": "000003b2-0000-4000-8000-000000000000",
           "name": "Bot 1",
           "seat": 0,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000385-0000-4000-8000-000000000000",
+            "owner": "000003b2-0000-4000-8000-000000000000",
             "count": 2,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000385-0000-4000-8000-000000000000",
+            "owner": "000003b2-0000-4000-8000-000000000000",
             "count": 1,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000385-0000-4000-8000-000000000000",
+            "owner": "000003b2-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000385-0000-4000-8000-000000000000",
+            "owner": "000003b2-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "00000386-0000-4000-8000-000000000000",
+                "instance_id": "000003b3-0000-4000-8000-000000000000",
                 "name": "Goreclaw, Terror of Qal Sisma",
-                "owner": "00000385-0000-4000-8000-000000000000",
-                "controller": "00000385-0000-4000-8000-000000000000",
+                "owner": "000003b2-0000-4000-8000-000000000000",
+                "controller": "000003b2-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Bear",
                 "colors": [
                   "G"
@@ -34344,57 +35800,57 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "00000383-0000-4000-8000-000000000000",
+          "id": "000003b0-0000-4000-8000-000000000000",
           "name": "Claude",
           "seat": 1,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
             "count": 3,
             "cards": [
               {
-                "instance_id": "00000387-0000-4000-8000-000000000000",
+                "instance_id": "000003b4-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000383-0000-4000-8000-000000000000",
-                "controller": "00000383-0000-4000-8000-000000000000"
+                "owner": "000003b0-0000-4000-8000-000000000000",
+                "controller": "000003b0-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "00000388-0000-4000-8000-000000000000",
+                "instance_id": "000003b5-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000383-0000-4000-8000-000000000000",
-                "controller": "00000383-0000-4000-8000-000000000000"
+                "owner": "000003b0-0000-4000-8000-000000000000",
+                "controller": "000003b0-0000-4000-8000-000000000000"
               },
               {
-                "instance_id": "00000389-0000-4000-8000-000000000000",
+                "instance_id": "000003b6-0000-4000-8000-000000000000",
                 "name": "",
-                "owner": "00000383-0000-4000-8000-000000000000",
-                "controller": "00000383-0000-4000-8000-000000000000"
+                "owner": "000003b0-0000-4000-8000-000000000000",
+                "controller": "000003b0-0000-4000-8000-000000000000"
               }
             ]
           },
           "hand": {
             "kind": "hand",
-            "owner": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000038a-0000-4000-8000-000000000000",
+                "instance_id": "000003b7-0000-4000-8000-000000000000",
                 "name": "Adeline, Resplendent Cathar",
-                "owner": "00000383-0000-4000-8000-000000000000",
-                "controller": "00000383-0000-4000-8000-000000000000",
+                "owner": "000003b0-0000-4000-8000-000000000000",
+                "controller": "000003b0-0000-4000-8000-000000000000",
                 "type_line": "Legendary Creature — Human Knight",
                 "colors": [
                   "W"
@@ -34445,38 +35901,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000038b-0000-4000-8000-000000000000",
+          "id": "000003b8-0000-4000-8000-000000000000",
           "name": "krakenhavoc",
           "seat": 2,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000038b-0000-4000-8000-000000000000",
+            "owner": "000003b8-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000038b-0000-4000-8000-000000000000",
+            "owner": "000003b8-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000038b-0000-4000-8000-000000000000",
+            "owner": "000003b8-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000038b-0000-4000-8000-000000000000",
+            "owner": "000003b8-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000038c-0000-4000-8000-000000000000",
+                "instance_id": "000003b9-0000-4000-8000-000000000000",
                 "name": "krakenhavoc's commander",
-                "owner": "0000038b-0000-4000-8000-000000000000",
-                "controller": "0000038b-0000-4000-8000-000000000000",
+                "owner": "000003b8-0000-4000-8000-000000000000",
+                "controller": "000003b8-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -34491,38 +35947,38 @@
           "lands_played_this_turn": 0
         },
         {
-          "id": "0000038d-0000-4000-8000-000000000000",
+          "id": "000003ba-0000-4000-8000-000000000000",
           "name": "Slysloth",
           "seat": 3,
           "life": 40,
           "library": {
             "kind": "library",
-            "owner": "0000038d-0000-4000-8000-000000000000",
+            "owner": "000003ba-0000-4000-8000-000000000000",
             "count": 3,
             "cards": []
           },
           "hand": {
             "kind": "hand",
-            "owner": "0000038d-0000-4000-8000-000000000000",
+            "owner": "000003ba-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "graveyard": {
             "kind": "graveyard",
-            "owner": "0000038d-0000-4000-8000-000000000000",
+            "owner": "000003ba-0000-4000-8000-000000000000",
             "count": 0,
             "cards": []
           },
           "command": {
             "kind": "command",
-            "owner": "0000038d-0000-4000-8000-000000000000",
+            "owner": "000003ba-0000-4000-8000-000000000000",
             "count": 1,
             "cards": [
               {
-                "instance_id": "0000038e-0000-4000-8000-000000000000",
+                "instance_id": "000003bb-0000-4000-8000-000000000000",
                 "name": "Slysloth's commander",
-                "owner": "0000038d-0000-4000-8000-000000000000",
-                "controller": "0000038d-0000-4000-8000-000000000000",
+                "owner": "000003ba-0000-4000-8000-000000000000",
+                "controller": "000003ba-0000-4000-8000-000000000000",
                 "is_commander": true,
                 "known_by_you": true
               }
@@ -34542,10 +35998,10 @@
         "count": 4,
         "cards": [
           {
-            "instance_id": "0000038f-0000-4000-8000-000000000000",
+            "instance_id": "000003bc-0000-4000-8000-000000000000",
             "name": "Seat Bear",
-            "owner": "00000383-0000-4000-8000-000000000000",
-            "controller": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
+            "controller": "000003b0-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -34558,10 +36014,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000390-0000-4000-8000-000000000000",
+            "instance_id": "000003bd-0000-4000-8000-000000000000",
             "name": "Other Bear",
-            "owner": "0000038b-0000-4000-8000-000000000000",
-            "controller": "0000038b-0000-4000-8000-000000000000",
+            "owner": "000003b8-0000-4000-8000-000000000000",
+            "controller": "000003b8-0000-4000-8000-000000000000",
             "type_line": "Creature — Beast",
             "colors": [
               "G"
@@ -34574,10 +36030,10 @@
             "mana_cost": "{1}{G}"
           },
           {
-            "instance_id": "00000391-0000-4000-8000-000000000000",
+            "instance_id": "000003be-0000-4000-8000-000000000000",
             "name": "Island",
-            "owner": "00000383-0000-4000-8000-000000000000",
-            "controller": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
+            "controller": "000003b0-0000-4000-8000-000000000000",
             "type_line": "Basic Land — Island",
             "known_by_you": true,
             "battle_x": 0,
@@ -34593,10 +36049,10 @@
             ]
           },
           {
-            "instance_id": "00000392-0000-4000-8000-000000000000",
+            "instance_id": "000003bf-0000-4000-8000-000000000000",
             "name": "Mind Stone",
-            "owner": "00000383-0000-4000-8000-000000000000",
-            "controller": "00000383-0000-4000-8000-000000000000",
+            "owner": "000003b0-0000-4000-8000-000000000000",
+            "controller": "000003b0-0000-4000-8000-000000000000",
             "type_line": "Artifact",
             "known_by_you": true,
             "battle_x": 0,
@@ -34692,7 +36148,7 @@
       "legal_moves": [
         {
           "type": "pass_priority",
-          "player": "00000383-0000-4000-8000-000000000000",
+          "player": "000003b0-0000-4000-8000-000000000000",
           "kind": "pass",
           "label": "Pass priority",
           "source": "00000000-0000-0000-0000-000000000000",
@@ -34700,9 +36156,9 @@
         },
         {
           "type": "activate_ability",
-          "player": "00000383-0000-4000-8000-000000000000",
+          "player": "000003b0-0000-4000-8000-000000000000",
           "params": {
-            "source_card_id": "00000392-0000-4000-8000-000000000000",
+            "source_card_id": "000003bf-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0",
             "strict": true,
@@ -34710,37 +36166,37 @@
           },
           "kind": "activate",
           "label": "Mind Stone: {1}, {T}, Sacrifice Mind Stone: Draw a card.",
-          "source": "00000392-0000-4000-8000-000000000000"
+          "source": "000003bf-0000-4000-8000-000000000000"
         },
         {
           "type": "activate_mana_ability",
-          "player": "00000383-0000-4000-8000-000000000000",
+          "player": "000003b0-0000-4000-8000-000000000000",
           "params": {
-            "card_id": "00000391-0000-4000-8000-000000000000",
+            "card_id": "000003be-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "land:U"
           },
           "kind": "mana",
           "label": "Island: Add {U}",
-          "source": "00000391-0000-4000-8000-000000000000"
+          "source": "000003be-0000-4000-8000-000000000000"
         },
         {
           "type": "activate_mana_ability",
-          "player": "00000383-0000-4000-8000-000000000000",
+          "player": "000003b0-0000-4000-8000-000000000000",
           "params": {
-            "card_id": "00000392-0000-4000-8000-000000000000",
+            "card_id": "000003bf-0000-4000-8000-000000000000",
             "ability_index": 0,
             "ref": "own:0"
           },
           "kind": "mana",
           "label": "Mind Stone: Add {C}",
-          "source": "00000392-0000-4000-8000-000000000000"
+          "source": "000003bf-0000-4000-8000-000000000000"
         }
       ],
       "legal_actions": {
         "pass": true,
         "sources": {
-          "00000392-0000-4000-8000-000000000000": {
+          "000003bf-0000-4000-8000-000000000000": {
             "kinds": [
               "activate",
               "mana"
@@ -34753,7 +36209,7 @@
               "own:0"
             ]
           },
-          "00000391-0000-4000-8000-000000000000": {
+          "000003be-0000-4000-8000-000000000000": {
             "kinds": [
               "mana"
             ],
@@ -34868,21 +36324,21 @@
     },
     "moves": [
       {
-        "source": "00000392-0000-4000-8000-000000000000",
+        "source": "000003bf-0000-4000-8000-000000000000",
         "name": "Mind Stone",
         "kind": "activate",
         "answers_now": null,
         "why": "Mind Stone's draw sacrifices the Stone: a value ability, classed as before (#2853)"
       },
       {
-        "source": "00000391-0000-4000-8000-000000000000",
+        "source": "000003be-0000-4000-8000-000000000000",
         "name": "Island",
         "kind": "mana",
         "answers_now": null,
         "why": "declares nothing it answers, or only value: classed as before"
       },
       {
-        "source": "00000392-0000-4000-8000-000000000000",
+        "source": "000003bf-0000-4000-8000-000000000000",
         "name": "Mind Stone",
         "kind": "mana",
         "answers_now": null,

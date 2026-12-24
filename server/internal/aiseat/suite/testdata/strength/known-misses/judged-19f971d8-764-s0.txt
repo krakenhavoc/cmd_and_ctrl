@@ -1,0 +1,1 @@
+judged (attack): Missed a free attack on a low-loyalty planeswalker where every block outcome was also good for it. [#7332]; chose "Pass priority"

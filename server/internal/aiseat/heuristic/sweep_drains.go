@@ -104,6 +104,9 @@ func (st *state) selfDiesDrain(c *protocol.CardView, loser string) int {
 			continue
 		}
 		n += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
+		if pp.DamageEachOpponentPower {
+			n += max(c.Power, 0) // #7141: Flaming Tyrannosaurus
+		}
 		if e := entryAt(pp, 0); e != nil && st.closestToDeadFor(c.Controller, loser) {
 			n += e.LifeLoss + e.Damage
 		}

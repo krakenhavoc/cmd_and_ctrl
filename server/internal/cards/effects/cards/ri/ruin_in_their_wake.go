@@ -26,7 +26,7 @@ func init() {
 		Name:            "Ruin in Their Wake",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
-		Purpose:         game.Purpose{Answers: game.AnswerValue, Lands: 1},
+		Purpose:         game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue, Lands: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			wastes := len(effects.MatchingBattlefield(ctx, effects.And(effects.Land(), effects.YouControl(), func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return game.CardNameMatches(c, "Wastes") }))) > 0
 			search := effects.SearchLibrary{

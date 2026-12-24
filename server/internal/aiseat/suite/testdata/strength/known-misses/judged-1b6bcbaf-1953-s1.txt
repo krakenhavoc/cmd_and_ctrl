@@ -1,0 +1,1 @@
+judged (block): The face-down Treasure Cruise is a 2/2 that can't kill the 3/3 face-down Linvala attacker, so at 35 life the block just throws away a creature to save 3 damage. [#3615]; chose "Block Linvala, Keeper of Silence with Treasure Cruise"

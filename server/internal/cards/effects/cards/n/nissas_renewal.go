@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "6a6e0f0b-af11-40a5-b454-0aea2d1b99cf",
 		Name:         "Nissa's Renewal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, LifeGain: 7},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, LifeGain: 7},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.SearchLibrary{

@@ -38,10 +38,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B11CountersWerePlaced(ev, source.InstanceID, "+1/+1", g) &&
 					!effects.B11TriggeredThisTurn(g, source.InstanceID, b26DuskLegionDuelistDrawLabel)
-			}, b26DuskLegionDuelistDrawLabel, effects.Do(effects.DrawCards{N: 1})),
+			}, b26DuskLegionDuelistDrawLabel, effects.Do(effects.DrawCards{N: 1})), game.Purpose{Fires: game.FiresCountersOnSelf, Draws: 1, OncePerTurn: true}),
 		},
 	})
 }

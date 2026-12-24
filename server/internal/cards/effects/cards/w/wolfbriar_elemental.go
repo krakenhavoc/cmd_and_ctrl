@@ -41,6 +41,10 @@ func init() {
 		OptionalCosts: []game.AdditionalCost{
 			effects.Multikicker("{G}", 20),
 		},
+		// #7823: a 2/2 Wolf for each kick, so the bot pays them.
+		Purpose: game.Purpose{KickedEach: true, Kicked: &game.Purpose{
+			Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2,
+		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Wolfbriar Elemental — a Wolf for each time it was kicked",
 				func(g *game.Game, item *game.StackItem) error {

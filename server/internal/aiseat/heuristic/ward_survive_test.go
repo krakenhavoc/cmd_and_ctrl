@@ -75,6 +75,12 @@ func wardSurviveInput(t *testing.T, tc wardCase) aiseat.Input {
 
 func TestWardPaysToSurvive(t *testing.T) {
 	base := wardCase{life: 9, valgavoth: 9, plunderer: 1, step: "declare_attackers", removal: true, attackMe: true}
+	// These are WardPaysToSurvive's own limits, so WardPaysForRemoval
+	// (#7830), which pays a ward on any of the bot's removal for what the
+	// removal is worth, is off: with it on, every case but the last life
+	// pays (TestAWardOnItsOwnRemovalIsPaid).
+	survive := heuristic.DefaultConfig()
+	survive.WardPaysForRemoval = false
 	for _, tc := range []struct {
 		name string
 		mod  func(*wardCase)
@@ -93,13 +99,13 @@ func TestWardPaysToSurvive(t *testing.T) {
 		c := base
 		tc.mod(&c)
 		in := wardSurviveInput(t, c)
-		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
+		if got := chose(t, in, decide(t, heuristic.NewWithConfig(survive), in)); got != tc.want {
 			t.Errorf("%s: chose %q, want %q", tc.name, got, tc.want)
 		}
 	}
 	// The switch off is the arena's `heuristic-wardfloor`: the floor
 	// declines it, and the bot dies.
-	cfg := heuristic.DefaultConfig()
+	cfg := survive
 	cfg.WardPaysToSurvive = false
 	in := wardSurviveInput(t, base)
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != "Let it be countered" {

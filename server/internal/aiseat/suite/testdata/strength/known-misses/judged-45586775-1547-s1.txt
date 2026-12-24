@@ -1,0 +1,1 @@
+judged (target): Ugin's Mastery and Arcane Signet are both weak here, and binning them fuels the graveyard plan and digs deeper. [#7331: the Signet goes now; Ugin's Mastery still has the flat price of a castable four-mana permanent, since nothing on the wire says its trigger needs a colorless creature spell]; chose "Surveil 2: Arcane Signet to graveyard"

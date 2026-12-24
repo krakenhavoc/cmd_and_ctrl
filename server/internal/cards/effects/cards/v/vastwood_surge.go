@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:      "8ba2a7ad-a09b-4f52-9c76-c70510dc4feb",
 		Name:          "Vastwood Surge",
-		Purpose:       game.Purpose{Lands: 2},
+		Purpose:       game.Purpose{SearchesLibrary: true, Lands: 2},
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{4}")},
 		OnResolve: effects.ResolveSteps(

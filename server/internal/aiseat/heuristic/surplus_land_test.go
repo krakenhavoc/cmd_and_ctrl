@@ -57,7 +57,11 @@ func landFloorAll() *heuristic.Policy {
 
 func TestASurplusLandGoesBeforeRemoval(t *testing.T) {
 	v, hand := surplusLandWindow(6)
-	if got := cheapestToKeep(t, landFloorAll(), v, hand); got != "Doom Blade" {
+	// DiscardKeepsAnswers (#7242) keeps Doom Blade over Night's Whisper by
+	// itself, so the control is without it too.
+	c := heuristic.DefaultConfig()
+	c.LandFloorCountsHand, c.DiscardKeepsAnswers = false, false
+	if got := cheapestToKeep(t, heuristic.NewWithConfig(c), v, hand); got != "Doom Blade" {
 		t.Fatalf("with every land at the floor the cheapest card to keep is %s, want Doom Blade: the test shows nothing", got)
 	}
 	if got := cheapestToKeep(t, heuristic.New(), v, hand); got != "Swamp" {

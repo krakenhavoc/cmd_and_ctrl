@@ -35,6 +35,7 @@ func init() {
 			Label:   "{6}{B}: Target opponent loses 1 life for each Spider you control.",
 			Cost:    effects.ManaCost("{6}{B}"),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
+			Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, LifeLossPerControlled: "spider"}), // #7584
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				n := effects.CountControlled(g, item.Controller, func(c game.Card) bool { return c.HasSubtypeWord("Spider") })

@@ -43,8 +43,8 @@ import (
 //     plan that leaves more held cards payable may tap one source more
 //     (oneMoreTapLocked).
 //
-// "Payable" is the planner's own answer for the held card's printed cost
-// from the sources this payment leaves, a Signet funded from the others
+// "Payable" is the planner's own answer for what the held card would cost
+// now (#7677, heldCostLocked) from the sources this payment leaves, a Signet funded from the others
 // among them (#6858), the floating pool aside, with one
 // land from hand played first while the player has a land drop left. A
 // held card is a card in hand or in the command zone whose cost prints a
@@ -63,6 +63,11 @@ const heldSearchCap = 24
 
 // heldCard is one card the player holds, as the check reads it.
 type heldCard struct {
+	// card and zone say which card this is, for the restricted mana that
+	// may pay for it (#7676, restrictedWish).
+	card uuid.UUID
+	zone ZoneKind
+
 	cost   ParsedCost
 	colors [5]bool
 	// tapSelf is the permanent a held ability's cost taps (tap24): it
@@ -91,11 +96,14 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			if c.ManaCost == "" || c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
 				continue
 			}
-			parsed, err := ParseCost(c.ManaCost)
-			if err != nil {
+			if !g.heldCastableLocked(controller, &c, z.Kind) {
+				continue // #7678: not before the player's permanents untap
+			}
+			parsed, ok := g.heldCostLocked(controller, &c, z.Kind)
+			if !ok {
 				continue
 			}
-			h := heldCard{cost: parsed.unfolded()}
+			h := heldCard{card: c.InstanceID, zone: z.Kind, cost: parsed.unfolded()}
 			h.cost.XSlots = 0
 			for _, r := range h.cost.Required {
 				for _, opt := range r.Options {
@@ -234,7 +242,11 @@ type heldJudge struct {
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
 func (j *heldJudge) solveWish() *autoTapWish {
-	return &autoTapWish{sources: j.sources, tapped: j.tapped}
+	w := &autoTapWish{sources: j.sources, tapped: j.tapped}
+	if j.wish != nil {
+		w.needs = j.wish.needs
+	}
+	return w
 }
 
 // payable reports whether `h` could be paid for from the sources not in
@@ -261,6 +273,14 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		wish := j.solveWish()
 		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, wish); ok {
 			return true
+		}
+		// #7676: and a source of mana that only some spells may spend, when
+		// this card is one of them.
+		if cast := j.restrictedWish(h); cast != nil {
+			j.solves++
+			if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, cast); ok {
+				return true
+			}
 		}
 		// #6858: a Signet or another source whose ability costs mana is
 		// a source left too, funded from the others, as the payment
@@ -521,7 +541,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if len(plan) == 0 {
 		return plan
 	}
-	held := heldCardsFor(g, controller, wish.paidCard())
+	held := wish.heldCards(g, controller)
 	sources := gatherWishedSources(g, controller, excluded, wish)
 	keeps := false
 	for _, e := range plan {

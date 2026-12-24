@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "30b533a3-afc3-4500-a8f0-54e84301988f",
 		Name:            "Stolen Identity",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		PrintedKeywords: []string{game.KeywordCipher},
 		Targets:         effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve:       effects.TokenCopyOfSingleTarget,

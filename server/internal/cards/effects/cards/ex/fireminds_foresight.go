@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "bf5765e0-def0-4ddf-9cd7-083feae71660",
 		Name:         "Firemind's Foresight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Tutors: 3},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue, Tutors: 3},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return firemindsForesightSearch(ctx, 3, ctx.Tail(firemindsForesightSecond))
 		},

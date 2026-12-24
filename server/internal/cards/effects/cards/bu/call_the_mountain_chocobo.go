@@ -28,7 +28,7 @@ func init() {
 		OracleID:         "a0dd3eb4-f6f1-4bfb-935c-032dd5af3811",
 		Name:             "Call the Mountain Chocobo",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tutors: 1, Tokens: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Tutors: 1, Tokens: 1},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{R}")},
 		OnResolve: effects.ResolveSteps(

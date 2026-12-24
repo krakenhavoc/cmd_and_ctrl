@@ -33,7 +33,12 @@ import (
 // An order that spends more over the two turns is not enough on its own:
 // with no draw counted it undervalues this turn's cast, and #6776's
 // one-drop on turn 1 (TestIdleTurnPlaysTheTaplandBeforeTheShockland)
-// would wait for a two-drop on turn 2.
+// would wait for a two-drop on turn 2. With Config.LandTwoTurnsMore the
+// tapped land may spend more, not only as much, but only when it still
+// spends mana this turn: judged-8a4c6df8-560-s1 keeps three open for Mana
+// Drain beside Temple of Enlightenment and casts Dragonlord Ojutai next
+// turn, while judged-1408f749-183-s1's Temple of Abandon would have cost
+// the turn's Gruul Signet.
 
 // Config.LandTwoTurnsOneMana (#6765): a tapped land costs one mana, so the
 // commander a turn earlier may cost this turn one mana of spells and no
@@ -258,7 +263,7 @@ func (p *Policy) taplandNowOverTwoTurns(st *state, slow, fast *protocol.CardView
 		return false
 	}
 	fastTotal, slowTotal := nowFast+nextFast, nowSlow+nextSlow
-	ok := slowTotal == fastTotal && commanderTurn(cards, setSlow, setSlow2) < commanderTurn(cards, setFast, setFast2)
+	ok := (slowTotal == fastTotal || p.cfg.LandTwoTurnsMore && slowTotal > fastTotal && nowSlow > 0) && commanderTurn(cards, setSlow, setSlow2) < commanderTurn(cards, setFast, setFast2)
 	st.landTwoTurns[key] = ok
 	return ok
 }

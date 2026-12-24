@@ -20,7 +20,7 @@ func init() {
 		Name:          "Reclaim the Wastes",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}")},
-		Purpose:       game.Purpose{Tutors: 1, Lands: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1, Lands: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 1
 			if ctx.WasKicked() {

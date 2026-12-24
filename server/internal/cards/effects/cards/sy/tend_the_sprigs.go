@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "91363d71-eef0-48e8-9a68-8f363ff2790e",
 		Name:         "Tend the Sprigs",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        item.Controller,

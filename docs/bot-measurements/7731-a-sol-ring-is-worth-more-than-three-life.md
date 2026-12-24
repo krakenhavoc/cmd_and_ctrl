@@ -6,4 +6,4 @@ opposing Karn, the Great Creator stops from tapping for mana. The label wanted
 the Ring to chump Bane of Progress (3/3). That gives up a mana rock for 3 life
 at a total that isn't under threat, and the Ring makes mana again once Karn
 leaves. The label now accepts "No blocks" and rejects the chump, so the position
-leaves `known-misses.txt`. No behaviour changed.
+leaves the known misses. No behaviour changed.

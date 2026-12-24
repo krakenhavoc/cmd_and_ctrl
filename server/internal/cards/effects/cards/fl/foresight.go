@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "c9640b04-9751-46d5-b7bf-5b8a8ecf145f",
 		Name:         "Foresight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Draws: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DrawACardAtTheNextUpkeep("Foresight — draw a card").Apply(ctx); err != nil {
 				return err

@@ -26,6 +26,7 @@ func init() {
 		OracleID:       "54c3d8ba-ee7c-4f15-8ee3-e5daf860b428",
 		Name:           "Charnel Serenade",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{SurveilsThenReturnsCreature: true},
 		SpecialActions: []game.SpecialAction{effects.Suspend(3, "{2}{B}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Surveil{Player: item.Controller, N: 3, ThenTail: ctx.ItemTail(charnelSerenadeThen)}.Apply(ctx)

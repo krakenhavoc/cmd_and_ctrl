@@ -26,6 +26,7 @@ func init() {
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.PayLife(2)),
 			Targets: effects.TargetCardInGraveyard("target creature card in your graveyard", effects.Creature(), effects.YouOwn()),
 			Effect:  effects.ReturnTargetCardToHand,
+			Purpose: effects.ForTargets(effects.ToHandTarget(0)), // #7579
 		}},
 	})
 }

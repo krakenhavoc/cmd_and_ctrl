@@ -329,6 +329,9 @@ type PayUnlessKeyedPrompt struct {
 	// Tap is the waterbend clause (RegisterTapCost): the chooser may tap
 	// artifacts and creatures to pay part of Cost. Nil for a plain payment.
 	Tap *PayTapSpec
+	// AcceptDraws is PendingChoice.AcceptDraws (#7617): paying draws that
+	// many cards for the chooser and does nothing else.
+	AcceptDraws int
 }
 
 // copyPayTapSpec is a copy of a tap clause's spec, nil for nil.
@@ -419,6 +422,7 @@ func (g *Game) QueuePayUnlessPromptKeyedForEffect(p PayUnlessKeyedPrompt) error 
 		OptionObjects:   cloneObjectRefs(p.Objects),
 		PayTap:          copyPayTapSpec(p.Tap),
 		PickNumber:      p.Number,
+		AcceptDraws:     p.AcceptDraws,
 		PickThen:        p.Then.key,
 		OptionCarry:     copyUUIDs(p.Carry),
 

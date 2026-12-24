@@ -127,6 +127,21 @@ func TestBloodghastReturnsOnLandfallFromTheGraveyard(t *testing.T) {
 	}
 }
 
+// TestBloodghastDeclaresItsReturn (#7619): the row the battlefield card shows
+// says that it returns its own card, so the bot can price the death.
+func TestBloodghastDeclaresItsReturn(t *testing.T) {
+	c := game.Card{Name: "Bloodghast", TypeLine: "Creature — Vampire Spirit", OracleID: effectstest.BloodghastOracle}
+	n := 0
+	for _, r := range game.AbilityRowsOnBattlefield(c) {
+		if r.Purpose.ReturnsSource == game.ReturnsSourceBattlefield {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d rows declare the return, want 1", n)
+	}
+}
+
 // TestBloodghastIgnoresAnOpponentsLand: "a land YOU control", read
 // off the graveyard card's OWNER. An opponent's land drop is not
 // Bloodghast's landfall.

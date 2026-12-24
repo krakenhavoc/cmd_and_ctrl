@@ -1,0 +1,1 @@
+judged (block): Wurmcoil deathtouch kills Sun Titan, gains life, leaves two Wurm tokens if it dies. [#7850]

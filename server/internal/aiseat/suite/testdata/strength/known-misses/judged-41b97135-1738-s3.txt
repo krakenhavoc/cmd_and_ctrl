@@ -1,0 +1,1 @@
+judged (attack): Garruk, Cursed Huntsman on 2 loyalty is the real target and the vigilant 1/5 Ms. Bumbleflower attacks for free, so skipping combat or poking a 37-life player for 1 wastes the chance to kill the walker. [#3615; since #6795's bounce-off price the vigilant attack is sent, at the player]; chose "Attack heuristic0 with Ms. Bumbleflower"

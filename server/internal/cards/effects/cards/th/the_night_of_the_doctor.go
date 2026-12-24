@@ -34,9 +34,9 @@ func init() {
 						return effects.DestroyAllMatching{Match: effects.Creature()}.Apply(effects.NewContext(g, item))
 					}),
 				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}}),
-			effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, "return target legendary creature card from your graveyard to the battlefield; put your choice of a first strike, vigilance, or lifelink counter on it"),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, "return target legendary creature card from your graveyard to the battlefield; put your choice of a first strike, vigilance, or lifelink counter on it"),
 				effects.TargetCardInGraveyard("target legendary creature card in your graveyard", effects.Creature(), effects.Legendary(), effects.YouOwn()),
-				nightOfTheDoctorReturn),
+				nightOfTheDoctorReturn), effects.ForTargets(effects.Reanimates(0))), // #6699
 		},
 	})
 }

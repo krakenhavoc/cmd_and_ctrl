@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b3f9da94-c822-49b8-a1fc-be82189206af",
 		Name:         "Three Dreams",
-		Purpose:      game.Purpose{Tutors: 3},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 3},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

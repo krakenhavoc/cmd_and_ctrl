@@ -1,0 +1,1 @@
+judged (cast): Cast choice prefers a low-impact 2-for-1 over the ramp that enables the commander on curve. [#7711]; chose "Cast Kolaghan's Command (Target player discards a card; Destroy target artifact) targeting heuristic0 and Ransom Note"

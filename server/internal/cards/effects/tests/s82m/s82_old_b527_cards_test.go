@@ -1,6 +1,7 @@
 package testss82m
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -69,9 +70,14 @@ func TestS82OldB527FableMakesTheTokenOfEachColourOfSpellCast(t *testing.T) {
 	effectstest.AdvanceToMain(t, g)
 	// A green-blue spell triggers both abilities; each is a "may".
 	eve3Cast(t, g, me, "Gold Spell", "Instant", "", "", []string{"G", "U"}, "")
-	effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID)
-	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
-	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, false)
+	// Both make only a public token, so they are not ordered (#7821):
+	// each "may" is answered by what it makes, no to the Bird.
+	for i := 0; i < 2; i++ {
+		ask := effectstest.AwaitTriggerPrompt(t, g, me.ID)
+		if err := g.ResolveTriggerPrompt(ask.ID, me.ID, !strings.Contains(ask.Reason, "Bird")); err != nil {
+			t.Fatalf("ResolveTriggerPrompt: %v", err)
+		}
+	}
 	effectstest.PassPriorityAroundTable(t, g)
 	if w, b := eve3Count(g, me.ID, "Wolf"), eve3Count(g, me.ID, "Bird"); w != 1 || b != 0 {
 		t.Errorf("Wolves %d, Birds %d; want 1, 0 (the Bird was declined)", w, b)

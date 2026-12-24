@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "254878f0-be90-4653-a395-0c41258fceaf",
 		Name:           "Tinker",
+		Purpose:        game.Purpose{SearchesLibrary: true},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("an artifact", effects.Artifact()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

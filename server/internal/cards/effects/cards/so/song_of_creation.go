@@ -26,7 +26,9 @@ func init() {
 		AdditionalLandPlays: 1,
 		Purpose:             game.Purpose{ExtraLandDrops: 1, Draws: 2},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(nil, "Song of Creation — draw two cards", effects.Do(effects.DrawCards{N: 2})),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(nil, "Song of Creation — draw two cards", effects.Do(effects.DrawCards{N: 2})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, Draws: 2}),
 			effects.AtYourEndStep("Song of Creation — discard your hand",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					_, err := effects.DiscardWholeHand(ctx.Game, ctx.Controller())

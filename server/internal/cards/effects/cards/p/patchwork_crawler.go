@@ -35,6 +35,7 @@ func init() {
 			Label:   "{2}{U}: Exile target creature card from your graveyard and put a +1/+1 counter on this creature.",
 			Cost:    effects.ManaCost("{2}{U}"),
 			Targets: effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
+			Purpose: effects.ForTargets(effects.ExilesAndLends(0, game.ExileGrowsCreature, game.ExileLends{Cards: "creature", To: game.ExileLendsToSource})),
 			Effect:  effects.ExileLinkedTargetThenCounterOnThis,
 		}},
 	})

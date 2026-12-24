@@ -169,22 +169,25 @@ func TestNotDoomedKeepsBlockers(t *testing.T) {
 
 // Below ReserveLife the flat reserve keeps the lone Bear home. Seat 2's 4/4
 // is goaded and has seat 1 to attack, so there is nothing to keep it for.
+// (These boards come nowhere near killing the bot, so #7284's
+// ReserveYieldsToCrackBack would lift the reserve by itself: flatReserve
+// turns it off.)
 func TestReserveReadsGoad(t *testing.T) {
 	seats := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1), newSeat(2)}
 	moves := []legal.Move{attackMove(t, 0, cardID(1), 1)}
 	board := func(opts ...cardOpt) []protocol.CardView {
 		return []protocol.CardView{creature(cardID(1), 0, "Bear", 2, 2), creature(cardID(900), 2, "Ogre", 4, 4, opts...)}
 	}
-	if got, why := homeChoice(t, seats, board(goadedBy(0)), moves, nil); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, seats, board(goadedBy(0)), moves, flatReserve); !strings.Contains(got, "Attack") {
 		t.Errorf("decided %q (%s); the goaded Ogre can't attack the bot, so the Bear attacks", got, why)
 	}
-	off := func(c *heuristic.Config) { c.ReserveReadsGoad = false }
+	off := func(c *heuristic.Config) { flatReserve(c); c.ReserveReadsGoad = false }
 	if got, why := homeChoice(t, seats, board(goadedBy(0)), moves, off); !strings.Contains(got, "Pass") {
 		t.Errorf("switch off: decided %q (%s); want the old pass", got, why)
 	}
 	// One creature the bot did not goad brings the reserve back.
 	both := append(board(goadedBy(0)), creature(cardID(901), 2, "Orc", 3, 3))
-	if got, why := homeChoice(t, seats, both, moves, nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, seats, both, moves, flatReserve); !strings.Contains(got, "Pass") {
 		t.Errorf("an ungoaded Orc beside it: decided %q (%s); want the reserve", got, why)
 	}
 }

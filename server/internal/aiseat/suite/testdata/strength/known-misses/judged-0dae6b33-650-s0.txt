@@ -1,0 +1,1 @@
+judged (attack): The bot skipped attacking with Jacked Rabbit (2/3), whose attack trigger makes two 1/1 Rabbit tokens for free. [#7381]

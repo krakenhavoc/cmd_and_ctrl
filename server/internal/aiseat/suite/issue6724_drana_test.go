@@ -41,7 +41,15 @@ func TestDranasHitMakesTheAllInLethal(t *testing.T) {
 			t.Errorf("%s: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
 		}
 	}
+	// RaceSturdySeat reaches the same seat as a race, so it is held off
+	// for both halves of the comparison.
 	cfg := heuristic.DefaultConfig()
+	cfg.RaceSturdySeat = false
+	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
+		if r.Outcome != OutcomeAgree {
+			t.Errorf("%s: without the sturdy race it chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+	}
 	cfg.FirstStrikeHitCounters = false
 	cfg.RaceSpendsSpareReserve = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {

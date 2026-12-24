@@ -37,9 +37,7 @@ func (st *state) classLevelCastsValue(cfg Config, self *protocol.CardView, pp *p
 	if n == 0 {
 		return 0
 	}
-	once := st.firingValue(cfg, pp) + st.declaredTokenBodies(cfg, pp) + st.teamCountersFiring(pp)
-	once += classImpulseShare * st.w.Hand * float64(pp.Impulse)
-	return once * float64(n)
+	return st.castFiring(cfg, pp) * float64(n)
 }
 
 // expectedSpellCasts is how many spells of kind the bot expects to cast
@@ -72,6 +70,10 @@ func castKindMatches(c *protocol.CardView, kind string) bool {
 		return !isCreature(c)
 	case "legendary":
 		return isLegendaryLine(c.TypeLine)
+	case "artifact", "creature", "enchantment":
+		return isType(c, kind)
+	case "historic": // CR 700.6
+		return isType(c, "artifact") || isLegendaryLine(c.TypeLine) || isType(c, "saga")
 	}
 	return false
 }

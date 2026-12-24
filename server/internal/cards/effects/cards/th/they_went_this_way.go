@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "47951720-9584-4ca3-a73d-3d259102b2f8",
 		Name:         "They Went This Way",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.SearchLibrary{

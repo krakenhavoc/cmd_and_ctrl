@@ -103,12 +103,14 @@ func charismaticConquerorAsk(g *game.Game, item *game.StackItem, entered uuid.UU
 		name = "that permanent"
 	}
 	return effects.MayChoice{
-		Player:   c.Controller,
-		Question: "Charismatic Conqueror — tap " + name + "?",
-		YesLabel: "Tap it",
-		NoLabel:  "They get a Vampire",
-		Then:     charismaticConquerorAnswer,
-		Carry:    []uuid.UUID{entered},
+		Player:        c.Controller,
+		Question:      "Charismatic Conqueror — tap " + name + "?",
+		YesLabel:      "Tap it",
+		NoLabel:       "They get a Vampire",
+		Then:          charismaticConquerorAnswer,
+		Carry:         []uuid.UUID{entered},
+		Taps:          entered,
+		DeclineTokens: 1,
 	}.Apply(ctx)
 }
 

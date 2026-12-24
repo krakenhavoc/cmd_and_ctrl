@@ -32,8 +32,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Namor — create a 1/1 blue Merfolk creature token",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Noncreature(), "Namor — create a 1/1 blue Merfolk creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Merfolk"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.AttackDeclared(ev, source) {
 					return false
