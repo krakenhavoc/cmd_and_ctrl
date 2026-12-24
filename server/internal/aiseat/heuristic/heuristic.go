@@ -1742,6 +1742,14 @@ type Config struct {
 	// (the zero value) leaves that payoff at 0, so "choose nothing"
 	// wins, as before; the arena's `heuristic-sisterreturnfree`.
 	SacrificeReturnsTarget bool
+	// SacrificePickReadsPayoff adds, to each answer of a sacrifice_choice
+	// that the bot's own triggered row asks, the payoff that row declares
+	// (Purpose.SacrificePayoff) for the permanent named, and prices
+	// SacrificePayoff.DrawsAtPower at the sacrificed creature's power in
+	// cards (#7804, sacrifice_power_payoff.go): Altar of the Wretched gives
+	// up a 2-power creature, not a 0-power one. Off (the zero value)
+	// prices the pick as the sacrifice alone, as before.
+	SacrificePickReadsPayoff bool
 	// DiscardSeesGraveyard prices a discard the bot picks by what the
 	// card still does (#7242, discard_graveyard.go): a hand card with
 	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
@@ -2806,6 +2814,12 @@ type Config struct {
 	// so the bot spent the −3 on a board with nothing in range. On in
 	// DefaultConfig; off in BaselineConfig.
 	PricePowerSweeps bool
+	// PriceColoredSweeps prices a sweep of the colored permanents with
+	// mana value X or less (Ugin, the Spirit Dragon's −X, #7789) by what
+	// each X takes from each seat (colored_sweep.go). Off (the baseline
+	// and `heuristic-without:PriceColoredSweeps`) the class is read as no
+	// sweep, and the −X keeps the flat activate price that grows with X.
+	PriceColoredSweeps bool
 	// CastBeforeLoot charges an activation that discards on resolution
 	// (Lord Windgrace's +2) what each card it must discard is worth to
 	// keep, when the window also offers that card's cast
@@ -5322,6 +5336,14 @@ type Config struct {
 	// bot blocked nothing and took 33 at 26 life. Off (the baseline and
 	// the arena's `heuristic-fogignorescantcast`) the stamp is not read.
 	HeldFogReadsCantCast bool
+	// HeldFogPaysColors counts a held Fog for BlockHeldFog only when the
+	// bot's open mana pays its cost colour by colour (block_fog.go, #3615
+	// data66): with one untapped Clifftop Retreat and Fog ({G}) in hand,
+	// the bot declared no block at 6 life facing 8 in the air and died,
+	// where Faerie Mastermind's chump left it on 3. Off (the baseline and
+	// the arena's `heuristic-without:HeldFogPaysColors`) only the mana
+	// value is compared with the open mana.
+	HeldFogPaysColors bool
 	// BlockDoubleStrike counts a double striker's two hits in the damage
 	// a block reads as coming at the bot and as saved (block_double_strike.go,
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
@@ -6109,6 +6131,14 @@ type Config struct {
 	// `heuristic-without:ChosenTypeKeepsMost`) the first type offered,
 	// the bot's most common, is named.
 	ChosenTypeKeepsMost bool
+	// PriceVoteSweeps prices a sweep the votes decide (Mob Verdict,
+	// game.Sweep.ByVote) by the votes it expects: each opponent's chance
+	// of each number of votes, the creatures and the life that many
+	// strikes take, and the caster's draws (vote_sweep.go, #7777: 3 casts
+	// in 150 windows at the flat price). Off (the baseline and the arena's
+	// `heuristic-without:PriceVoteSweeps`) it is priced as any other
+	// Partial sweep.
+	PriceVoteSweeps bool
 	// CreditOwnDrawTriggers adds what the bot's own triggers on an
 	// opponent's draw give it (Consecrated Sphinx, Smothering Tithe) to the
 	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
@@ -6160,6 +6190,15 @@ type Config struct {
 	// delayed_triggers and pending_triggers (commander_return_owed.go,
 	// #7784). Off (the baseline) it goes home and the return is lost.
 	CommanderAwaitsReturn bool
+	// StackTriggerSweeps reads a triggered stack item's declared sweep
+	// (aiseat.TriggeredItemSweep: its row's, or its source's card-level
+	// sweep when that is its only triggered row) wherever a spell's is
+	// read: the "dying anyway" share of a sacrifice (stackSweepShare)
+	// and the doom a permanent is first seen under (itemDooms). Off (the
+	// baseline) only a spell's sweep counts, and the bot let Bane of
+	// Progress's trigger take the Forger's Foundry it could have
+	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
+	StackTriggerSweeps bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6332,6 +6371,8 @@ func DefaultConfig() Config {
 		SacrificeSurplusLands: true,
 		// data50: Spirit-Sister's Call's sacrifice buys its target back.
 		SacrificeReturnsTarget: true,
+		// #7804: Altar of the Wretched's pick reads its draw.
+		SacrificePickReadsPayoff: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
@@ -6593,6 +6634,7 @@ func DefaultConfig() Config {
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
+		PriceColoredSweeps:   true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
 		// #7009: encore, unearth and Skeleton Crew by what they return.
@@ -7496,6 +7538,8 @@ func DefaultConfig() Config {
 		BlockHeldFog: true,
 		// judged25: a Fog the table stops casting is no Fog.
 		HeldFogReadsCantCast: true,
+		// data66: a Fog the open mana's colours can't pay is no Fog.
+		HeldFogPaysColors: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
 		// #7142: toxic poison, and a kill with damage to spare.
@@ -7711,6 +7755,8 @@ func DefaultConfig() Config {
 		HelpfulCastSparesOpponents: true,
 		// judged54: Kindred Dominance names the type that keeps the most.
 		ChosenTypeKeepsMost: true,
+		// #7777: Mob Verdict is priced by the votes it expects.
+		PriceVoteSweeps: true,
 		// #7681: an opponent's draw sets off the bot's own triggers.
 		CreditOwnDrawTriggers: true,
 		// judged54: The Eternal Wanderer's keep legs keep the opponents' least.
@@ -7729,6 +7775,8 @@ func DefaultConfig() Config {
 		BlockChargesWither: true,
 		// #7784: a commander owed a return to the battlefield waits for it.
 		CommanderAwaitsReturn: true,
+		// #7803: a triggered sweep dooms what it takes.
+		StackTriggerSweeps: true,
 	}
 }
 
@@ -7946,6 +7994,7 @@ func BaselineConfig() Config {
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
 	c.HeldFogReadsCantCast = false
+	c.HeldFogPaysColors = false
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
@@ -8024,6 +8073,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.SacrificeReturnsTarget = false
+	c.SacrificePickReadsPayoff = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
 	c.PriceSelfEvasion = false
@@ -8170,6 +8220,7 @@ func BaselineConfig() Config {
 	c.DrawsKeepNextTurn = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
+	c.PriceColoredSweeps = false
 	c.CastBeforeLoot = false
 	c.DiscardKeepsHeldPick = false
 	c.VoidSelfTargetSacrifice = false
@@ -8624,6 +8675,7 @@ func BaselineConfig() Config {
 	c.PriceCopyPicks = false
 	c.HelpfulCastSparesOpponents = false
 	c.ChosenTypeKeepsMost = false
+	c.PriceVoteSweeps = false
 	c.CreditOwnDrawTriggers = false
 	c.PriceKeepLegs = false
 	c.PriceSweepReturns = false
@@ -8633,6 +8685,7 @@ func BaselineConfig() Config {
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
+	c.StackTriggerSweeps = false
 	return c
 }
 
@@ -8921,6 +8974,9 @@ type state struct {
 	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
 	// (answers.go, #6757).
 	benefitsNoThreat bool
+	// triggerSweeps is Config.StackTriggerSweeps for stackSweepShare
+	// and itemDooms (trigger_sweep.go, #7803).
+	triggerSweeps bool
 	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
 	// (goad_ends.go, #7535).
 	goadEndsNoThreat bool
@@ -9006,6 +9062,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
+		triggerSweeps:    p.cfg.StackTriggerSweeps,
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,

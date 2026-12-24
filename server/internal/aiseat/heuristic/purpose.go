@@ -351,7 +351,15 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		v += st.impulseValue(p.cfg, ps.impulse)
 	}
 	if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
-		s := p.sweepValue(st, ps.sweeps, x, ps.sweepSpares)
+		// #7777 (vote_sweep.go): a sweep the votes decide, by the votes.
+		rest, byVote := p.splitVoteSweeps(ps.sweeps)
+		var s float64
+		if len(rest) > 0 {
+			s = p.sweepValue(st, rest, x, ps.sweepSpares)
+		}
+		for _, sw := range byVote {
+			s += p.voteSweepValue(st, sw, self)
+		}
 		if clampSweep && s < 0 {
 			s = 0
 		}
@@ -441,6 +449,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	}
 	if !cfg.PricePowerSweeps {
 		sweeps = legacyPowerSweeps(sweeps)
+	}
+	if !cfg.PriceColoredSweeps {
+		sweeps = dropColoredSweeps(sweeps)
 	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
@@ -545,7 +556,11 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
 		return 0
 	}
-	if !sweepMatches(c, s.Matches) {
+	if s.Matches == coloredXSweep {
+		if !coloredUpToX(c, x) {
+			return 0
+		}
+	} else if !sweepMatches(c, s.Matches) {
 		return 0
 	}
 	// #6703: Olivia's Wrath spares the Vampires it counts.

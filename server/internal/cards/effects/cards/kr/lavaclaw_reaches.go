@@ -51,7 +51,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}{R}: Until end of turn, this land becomes a 2/2 black and red Elemental creature with \"{X}: This creature gets +X/+0 until end of turn.\" It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{1}{B}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

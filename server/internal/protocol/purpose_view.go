@@ -990,6 +990,12 @@ type SacrificePayoffView struct {
 	// ReturnsTarget: the row's own target, a permanent card in its
 	// controller's graveyard, returns to the battlefield.
 	ReturnsTarget bool `json:"returns_target,omitempty"`
+	// DrawsAtPower: its controller draws cards equal to the sacrificed
+	// creature's power (#7804).
+	DrawsAtPower bool `json:"draws_at_power,omitempty"`
+	// MillsAtPower: its controller mills cards equal to the sacrificed
+	// creature's power (#7804).
+	MillsAtPower bool `json:"mills_at_power,omitempty"`
 }
 
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
@@ -1127,6 +1133,10 @@ type SweepView struct {
 	// SparesChosenType: creatures of the type chosen as it resolves are
 	// spared (Kindred Dominance, #7756).
 	SparesChosenType bool `json:"spares_chosen_type,omitempty"`
+	// ByVote: a player vote decides whose permanents are hit, one strike
+	// of Amount for each vote an opponent received, to that player and
+	// their permanents of the class (Mob Verdict, #7777).
+	ByVote bool `json:"by_vote,omitempty"`
 	// SparesTarget: the creature it targets is spared.
 	SparesTarget bool `json:"spares_target,omitempty"`
 	// DefendingPlayer: on a self_attacks row, only what that attack's
@@ -1444,6 +1454,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
 			AnthemSubtype:                  sp.AnthemSubtype,
 			ReturnsTarget:                  sp.ReturnsTarget,
+			DrawsAtPower:                   sp.DrawsAtPower,
+			MillsAtPower:                   sp.MillsAtPower,
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {
@@ -1472,6 +1484,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
 			SparesChosenType:   s.SparesChosenType,
+			ByVote:             s.ByVote,
 		}
 		if r := s.Returns; !r.IsZero() {
 			v.Sweep.Returns = &SweepReturnView{

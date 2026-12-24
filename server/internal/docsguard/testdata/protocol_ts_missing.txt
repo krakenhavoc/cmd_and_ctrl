@@ -150,6 +150,7 @@ ResolutionManaView
 SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
+SweepView.by_vote
 SweepView.keeps_one_of_each_type
 SweepView.spares_chosen_type
 TargetMaxByPickView

@@ -2547,6 +2547,18 @@ bot's own winning board is worth less than nothing.
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
   creature it targets. Before, these sweeps read the move's X, which they
   announce none of, and removed nothing.
+- A triggered sweep on the stack (#7803, judged56) is read where a spell's
+  is, with `Config.StackTriggerSweeps` (`trigger_sweep.go`): the "dying
+  anyway" share of a sacrifice and the doom a permanent is first seen
+  under. `aiseat.TriggeredItemSweep` reads the item's row's own `sweep`
+  (a saga chapter), or else its source's card-level sweep when that
+  source has one bare triggered row and the item names it (Bane of
+  Progress, Whiptongue Hydra). Layer A's value-only rule escalates under
+  such an item. Before, Bane of Progress's enters trigger doomed nothing,
+  and the bot passed a free sacrifice outlet with its artifacts about to
+  die. `BaselineConfig()` turns it off;
+  `heuristic-without:StackTriggerSweeps` seats today's heuristic without
+  it. [Measurement](bot-measurements/7803-a-triggered-sweep-dooms-what-it-takes.md).
 
 A wipe gets no `SpellFloor`.
 
@@ -4312,7 +4324,8 @@ A row can declare the board on which it does nothing: `empty_when`
 prices such a row below the pass there:
 
 - `without_combat`: it only makes its own source a creature until end of
-  turn (Cactus Preserve, Mutavault, the Restless lands, the Keyrunes). It is
+  turn (Cactus Preserve, Mutavault, the Restless lands, Raging Ravine and
+  its cycle, the Keyrunes; #7802 added six manlands). It is
   refused when the source is tapped, when no declare-attackers step (the
   bot's turn) or declare-blockers step (an opponent's) is left, when it
   entered this turn without haste, or when it is a creature already. A
@@ -5275,6 +5288,19 @@ nothing and the +1 is taken. `Config.PricePowerSweeps` is the switch: off,
 `heuristic-nopowersweeps` seats in the arena and `BaselineConfig` keeps.
 The pinned heuristic does not know the class and reads it as no sweep.
 
+Ugin, the Spirit Dragon's −X ("Exile each permanent with mana value X or
+less that's one or more colors") declared nothing, so every X kept the
+flat activate price, which grows with X, and the bot took the largest
+(#7789, judged55, seed 7855502, round 13): X=9 at +2.30 exiled its own
+Atraxa, both Lilianas and Tyvar for a smaller opposing board. It now
+declares an exile sweep of `colored_mana_value_x_or_less`
+(`game.SweepColoredManaValueXOrLess`), which `sweepShare` reads with the
+X the move names (`colored_sweep.go`): one or more colors and mana value
+X or less, a token's being 0. `legal.sweepReaches` has no X and takes
+every colored permanent. `Config.PriceColoredSweeps` is the switch; off
+(`heuristic-without:PriceColoredSweeps`, and `BaselineConfig`) the class
+is read as no sweep.
+
 ### A loot after the cast, and a phase-out is not removal (#6788, S75)
 
 Two more planeswalker misuses from the same lost games.
@@ -5466,6 +5492,19 @@ Ninja keeps Yuriko and spares nothing else. A sweep that hits the chosen
 type (Extinction) does not declare the field and keeps the first answer
 (#7757). `heuristic-without:ChosenTypeKeepsMost` seats the switch off
 ([measurement](bot-measurements/7756-kindred-dominances-creature-type.md)).
+
+With `Config.PriceVoteSweeps` (`vote_sweep.go`, #7777) a sweep the votes
+decide (Mob Verdict: `Sweep.ByVote`, declared beside `OpponentsOnly` and
+`Partial`) is priced by the votes it expects. The caster's vote goes to any
+opponent alike, and each opponent votes for another opponent alike (with one
+opponent left, that opponent can only vote for the caster, who draws). Each
+opponent's chance of each number of votes weighs one more 2-damage strike on
+their creatures (the sweep price, up to three strikes) and the damage to the
+player at `DamageToOpponent`, with `LethalBonus` for the chance it kills.
+Before it Mob Verdict declared nothing and was cast in about 3 of 150
+windows; declared as a `Partial` sweep alone it was not cast more often.
+`heuristic-without:PriceVoteSweeps` prices it as any other `Partial` sweep
+([measurement](bot-measurements/7777-mob-verdict-votes.md)).
 
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
@@ -6503,6 +6542,16 @@ together.
   doubling for a Giant is not counted), and `draws: 1` on Benthic
   Criminologists, Buzzard-Wasp Colony, Swarm Culler and Wilhelt, the
   Rotcleaver.
+  Altar of the Wretched asks "you may sacrifice a nontoken creature" as a
+  yes/no and then which creature as a plain `sacrifice_choice`, and draws
+  and mills as many cards as that creature's power. Its row declares
+  `draws_at_power` and `mills_at_power` (#7804). With
+  `SacrificePickReadsPayoff` each answer of a `sacrifice_choice` that the
+  bot's own triggered row asks adds that row's declared payoff for the
+  creature named, and the draw is counted in cards kept under the library
+  clock (none, and a loss, when the draw and its mill would empty the
+  library). The empty-handed bot gives up a 2-power creature for two cards,
+  not its 0-power Francisco for none. Off: `heuristic-without:SacrificePickReadsPayoff`.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents
@@ -11081,6 +11130,15 @@ Control never comes. Without it the bot declared no block at 26 life
 facing 33 in the air and died, where Zinnia on the Ur-Dragon left it on
 3. `heuristic-fogignorescantcast` turns it off; `BaselineConfig()` leaves
 it off.
+
+`Config.HeldFogPaysColors` (on, `block_fog.go`, #7801, #3615 data66): a
+Fog in hand is counted only when the bot's open mana pays its cost colour
+by colour (`payMana` over `manaAvailable`), not by mana value alone. In
+seed 7970402, turn 8, group-hug held Fog ({G}) with one untapped Clifftop
+Retreat (R or W), declared no block at 6 life facing 8 in the air and
+died, where Faerie Mastermind's chump on Aetherborn Marauder left it on 3.
+`heuristic-without:HeldFogPaysColors` turns it off; `BaselineConfig()`
+leaves it off.
 
 ### A double striker's two hits in a block (#3615 blocks1, S75)
 

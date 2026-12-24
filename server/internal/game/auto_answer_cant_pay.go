@@ -170,7 +170,9 @@ func (g *Game) possibleManaLocked(p *Player) (most int, known bool) {
 	}
 	// Mana Reflection, Mana Flare, or a card the catalog hasn't automated
 	// that might be one: a source p does have may add more than it says.
-	if (most > 0 || tapsForNothing) && (foreignUnautomated || g.producesManaReplacementsExistLocked() || g.manaTriggersExistLocked()) {
+	// A replacement that only recolours mana or makes less of it
+	// (Damping Sphere, Hall of Gemstone) leaves the count exact (#7794).
+	if (most > 0 || tapsForNothing) && (foreignUnautomated || g.manaRaisingReplacementsExistLocked() || g.manaTriggersExistLocked()) {
 		return 0, false
 	}
 	return most, true

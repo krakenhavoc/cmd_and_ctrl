@@ -415,6 +415,12 @@ The game skips a pay-unless prompt the asked player can't pay, and logs it as au
    than as an unknown, and the same holds for a Gaea's Cradle with no creatures. A derived output, or one that
    turns on what is paid for it, is still an unknown, as point 4 says.
 
+8. **A replacement that never adds mana (#7794).** Point 4's "something may add to what it makes" is read off the
+   replacements that may raise an amount. One that only changes the colour or type of mana, or makes less of it, leaves
+   the count exact: Damping Sphere, Contamination, Reality Twist, Hall of Gemstone's colour for the turn, Pale Moon. A
+   catalog replacement says so with `ReplacementEffect.ManaNeverMore`; one that doesn't, and Mana Reflection, still
+   makes the prompt asked.
+
 **Consequence.** A player whose board shows no mana and who is still asked may be holding a card with a mana ability. That
 is the price of never declining for a player who could have paid.
 
@@ -422,7 +428,8 @@ is the price of never declining for a player who could have paid.
 
 **Tests.** `game/auto_answer_cant_pay_test.go` (each case above that is declined or asked),
 `TestAutoAnswerRhysticStudyUnpayableIsDeclined` with the real card, `game/auto_answer_cant_pay_counted_test.go` and
-`TestAutoAnswerRhysticStudyBesideAnEmptyChalice` for point 7, and `TestRoomDeclinesAPromptThatCantBePaid` for the
+`TestAutoAnswerRhysticStudyBesideAnEmptyChalice` for point 7, `game/auto_answer_cant_pay_recolour_test.go` and
+`TestAnUnpayableTaxBesideAManaReplacement` for point 8, and `TestRoomDeclinesAPromptThatCantBePaid` for the
 commit and the undo.
 
 ## Amendment 2026-12-23 — a trigger's only legal target is picked (#7492) · Accepted · S75
