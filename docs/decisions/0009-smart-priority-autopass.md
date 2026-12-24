@@ -3374,6 +3374,36 @@ Unsubstantiate at the Verdict and Counterspell at the Bears keep no verdict. The
 change is server-side only, and the smart-pass agreement fixture is
 unchanged.
 
+### Amendment of 2026-12-24 (#7805): a second counter at a spell your counter already targets waits
+
+`uncounterableVerdict` (#7787, above) also counts a pick as answered when
+a spell the viewer controls on the stack already targets it through a
+clause declared `Counters`, and no opponent's item targets that spell
+(`ownCounterAims`, `answer_window_own_counter.go`). So a backup counter
+held at an opponent's spell the viewer's own counter already targets is
+`answers_now: false`: An Offer You Can't Refuse and Spell Pierce no
+longer stop their holder at an opponent's Despark under the holder's own
+Dovin's Veto. Casting the backup now changes nothing. If every player
+passes, the viewer's counter resolves first. If an opponent answers it,
+their item lands on top and the viewer gets priority under it, a window
+that stops. If the counter is "unless its controller pays" and they pay,
+the spell is still on the stack afterwards, and every player gets
+priority again before it resolves (CR 117.4).
+
+These keep the verdict they had: a backup when an opponent's item
+targets the viewer's counter (a counter of it, a redirect), a counter
+beside the viewer's own Unsubstantiate (which declares no `Counters`), and every
+case #7787 keeps.
+
+**Measured.** See #7805: `boteval arena --autopass` on the same four
+tables as #7787, the same 32 games before and after.
+
+**Tests.** `answer_window_own_counter_test.go` (internal/legal): Negate at
+an opponent's Despark under the viewer's Counterspell is false, and fails
+without the change. Negate at the Despark while an opponent's
+Counterspell targets the viewer's, Negate at that opponent's
+Counterspell, and Negate beside the viewer's Unsubstantiate keep no verdict.
+
 ### Amendment of 2026-12-23 (#7543): your own end step over hand size holds cycling and channel too
 
 **Problem.** The #7048 amendment matched a cast from a hand over its

@@ -41,9 +41,10 @@ import (
 // on the stack, a modal pick, and an activation. A missed response costs
 // the player more than an extra stop.
 
-// uncounterableVerdict is the move's AnswersNow once #7787 is applied:
-// false for a cast that only counters, at targets that can't be countered;
-// m.AnswersNow otherwise.
+// uncounterableVerdict is the move's AnswersNow once #7787 and #7805
+// are applied: false for a cast that only counters, at targets that can't
+// be countered or that a counter of the seat's already targets
+// (ownCounterAims); m.AnswersNow otherwise.
 func (e *enumerator) uncounterableVerdict(m *Move) *bool {
 	if !m.TargetsStack || m.Kind != KindCast {
 		return m.AnswersNow
@@ -74,7 +75,7 @@ func (e *enumerator) uncounterableVerdict(m *Move) *bool {
 			return m.AnswersNow
 		}
 		id, err := uuid.Parse(t.ID)
-		if err != nil || !stackItemCantBeCountered(e.g, id) {
+		if err != nil || !(stackItemCantBeCountered(e.g, id) || e.ownCounterAims(id)) {
 			return m.AnswersNow
 		}
 	}

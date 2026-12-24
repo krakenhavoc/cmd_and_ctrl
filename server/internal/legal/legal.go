@@ -1245,7 +1245,8 @@ func (e *enumerator) add(m Move) {
 		return
 	}
 	// #7787: a counter whose every target can't be countered answers
-	// nothing (answer_window_uncounterable.go).
+	// nothing (answer_window_uncounterable.go), and #7805: nor does one
+	// at a spell the seat's own counter already targets.
 	m.AnswersNow = e.uncounterableVerdict(&m)
 	e.out = append(e.out, m)
 	e.added++
