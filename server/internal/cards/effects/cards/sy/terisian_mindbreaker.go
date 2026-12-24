@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "d16fcb45-7fe7-4640-a325-badb64cadd62",
 		Name:         "Terisian Mindbreaker",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventAttack},
 			AppliesTo: effects.ThisAttacked,

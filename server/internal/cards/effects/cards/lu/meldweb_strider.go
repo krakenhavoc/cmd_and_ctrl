@@ -30,7 +30,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Remove an oil counter from this Vehicle: It becomes an artifact creature until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Cost:    effects.RemoveCountersFromThis(effects.OilCounter, 1),
 				Effect:  effects.CrewEffect("Meldweb Strider"),
 			},

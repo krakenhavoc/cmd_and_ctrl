@@ -16,6 +16,7 @@ func init() {
 		OracleID:     "552f0163-a19d-4671-888f-044fc0354875",
 		Name:         "Glimpse the Unthinkable",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {

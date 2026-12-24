@@ -31,7 +31,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{U}: This artifact becomes a 2/3 green and blue Crab artifact creature with hexproof until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{G}{U}"),
 			Effect: effects.GtcKeyruneAnimate("Simic Keyrune — a 2/3 green and blue Crab artifact creature with hexproof until end of turn",
 				2, 3, "Crab", []string{"G", "U"}, "hexproof"),

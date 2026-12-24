@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "11a28f60-2456-4ed5-b1cc-03c395f55e59",
 		Name:            "Vulturous Zombie",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny(append([]game.EventKind{game.EventCounterSpell}, effects.GraveyardArrivalKinds...),

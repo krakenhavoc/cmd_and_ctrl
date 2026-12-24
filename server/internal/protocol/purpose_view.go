@@ -54,6 +54,16 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// EmptyWhen names the board on which an activated row does nothing
+	// (#7613): "without_combat", "under_own_copy", "on_noncreature" or
+	// "without_hand" (game.EmptyCase).
+	EmptyWhen string `json:"empty_when,omitempty"`
+	// TargetMills: the row's whole effect is that its target player mills
+	// that many cards (#7613): Nephalia Drownyard's 3.
+	TargetMills int `json:"target_mills,omitempty"`
+	// MillPlan: the card wants cards milled from an opponent (#7613):
+	// Bruvac the Grandiloquent, Consuming Aberration.
+	MillPlan bool `json:"mill_plan,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -612,6 +622,8 @@ func (p *PurposeView) Priced() bool {
 	q.RefundsLands = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills = 0
+	// Nor is an opponent's, or when a row does nothing (#7613).
+	q.EmptyWhen, q.TargetMills, q.MillPlan = "", 0, false
 	// A strip of the opponents' protection only opens the way (#7112).
 	q.StripsProtection = false
 	// Nor does a shield on a creature price its body (#7116).
@@ -1045,6 +1057,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		EmptyWhen:                   string(p.EmptyWhen),
+		TargetMills:                 p.TargetMills,
+		MillPlan:                    p.MillPlan,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),

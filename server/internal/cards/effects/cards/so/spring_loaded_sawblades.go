@@ -60,7 +60,7 @@ func init() {
 					ExcludeSource: true,
 					Label:         "two other untapped artifacts you control",
 				}},
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Effect:  effects.CrewEffect("Bladewheel Chariot"),
 			},
 			{

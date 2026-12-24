@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "7216f974-3c84-40ef-b904-82019900c204",
 		Name:         "Hedron Crab",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

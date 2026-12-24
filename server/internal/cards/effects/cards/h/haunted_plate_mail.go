@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:     "{0}: Until end of turn, this permanent becomes a 4/4 Spirit artifact creature that's no longer an Equipment. Activate only if you control no creatures.",
-				Purpose:   game.Purpose{Answers: game.AnswerAnimate},
+				Purpose:   game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Cost:      effects.ManaCost("{0}"),
 				Condition: effects.S82OldB357YouControlNoCreatures,
 				Effect: func(g *game.Game, item *game.StackItem) error {

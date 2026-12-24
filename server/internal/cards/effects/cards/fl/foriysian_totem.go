@@ -44,7 +44,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{R}: This artifact becomes a 4/4 red Giant artifact creature with trample until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{4}{R}"),
 			Effect:  foriysianTotemAnimate,
 		}},

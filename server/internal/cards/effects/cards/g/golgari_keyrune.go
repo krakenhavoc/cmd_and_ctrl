@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{G}: This artifact becomes a 2/2 black and green Insect artifact creature with deathtouch until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{B}{G}"),
 			Effect: effects.GtcKeyruneAnimate("Golgari Keyrune — a 2/2 black and green Insect artifact creature with deathtouch until end of turn",
 				2, 2, "Insect", []string{"B", "G"}, "deathtouch"),

@@ -26,7 +26,7 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{effects.PainlessColorless()},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Threshold — {G}{W}: This land becomes a 4/4 green and white Insect Monk creature with first strike until end of turn. It's still a land. Activate only if there are seven or more cards in your graveyard.",
-			Purpose:   game.Purpose{Answers: game.AnswerAnimate},
+			Purpose:   game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:      effects.ManaCost("{G}{W}"),
 			Condition: effects.GraveyardAtLeast(7, nil),
 			Effect: func(g *game.Game, item *game.StackItem) error {
