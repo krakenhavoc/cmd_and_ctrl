@@ -5323,6 +5323,11 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// StunReadsModeBullet prices the target of a modal trigger's stun as a
+	// stun's target, reading the chosen bullet (stun_mode_bullet.go,
+	// #7627). Off (the baseline) the target of Constable Odo's stun is
+	// priced as removal.
+	StunReadsModeBullet bool
 	// ChargeWardCost charges a target for the life, the discard or the
 	// sacrifice its ward asks of the bot (ward_charge.go, #7627). Off (the
 	// baseline) a ward the bot can pay is free.
@@ -6673,7 +6678,8 @@ func DefaultConfig() Config {
 		PriceDefensePicks: true,
 		// #7627: a stun, goad, suspect or bounce where it does
 		// something.
-		ChargeWardCost: true,
+		StunReadsModeBullet: true,
+		ChargeWardCost:      true,
 	}
 }
 
@@ -7456,6 +7462,7 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.StunReadsModeBullet = false
 	c.ChargeWardCost = false
 	return c
 }

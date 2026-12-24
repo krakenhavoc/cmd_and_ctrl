@@ -49,7 +49,8 @@ func (st *state) pickStunsOnly(cfg Config, ch *protocol.PendingChoiceView) bool 
 	if src := st.bf[ch.Source]; src == nil || src.Controller != st.me {
 		return false
 	}
-	return stunPickLabel(sharedKeyLabel(ch.SharedTargetKey))
+	// #7627 (stun_mode_bullet.go): or by its chosen bullet.
+	return stunPickLabel(sharedKeyLabel(ch.SharedTargetKey)) || modeBulletStuns(cfg, ch)
 }
 
 // dropStunned removes the opposing creatures already tapped with a stun
