@@ -39,7 +39,15 @@ func TestRacePrefersTheSeatWithDamageToSpare(t *testing.T) {
 	if got := chose(t, in, d); !strings.Contains(got, "Seat2") {
 		t.Errorf("decided %q (%s), want the race at the seat on 12", got, d.Reason)
 	}
-	off := decideWith(t, in, func(c *heuristic.Config) { c.RaceSturdySeat = false })
+	// Config.RaceSpendsSpareReserve (#7413) sends this cut-down table's
+	// race at seat 2 as well, so it is off on both sides here. The full
+	// board of judged-6574b032-1382-s1 needs RaceSturdySeat with it on.
+	alone := func(c *heuristic.Config) { c.RaceSpendsSpareReserve = false }
+	d = decideWith(t, in, alone)
+	if got := chose(t, in, d); !strings.Contains(got, "Seat2") {
+		t.Errorf("RaceSturdySeat alone: decided %q (%s), want the race at the seat on 12", got, d.Reason)
+	}
+	off := decideWith(t, in, func(c *heuristic.Config) { alone(c); c.RaceSturdySeat = false })
 	if got := chose(t, in, off); !strings.Contains(got, "Seat1") {
 		t.Errorf("switch off: decided %q (%s); the test no longer shows the judged window", got, off.Reason)
 	}
