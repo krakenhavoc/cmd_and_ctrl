@@ -5496,3 +5496,23 @@ snapshot, wire or closure-field change: the rows keep their keys and labels.
 - `effects/tests/to/trigger_independence_7754_test.go`: Hellrider with Sanctum Seeker, and with Scorch Spitter, go on
   with no prompt and the right life totals (both fail on develop with the prompt). Hellrider attacking a planeswalker
   beside Sanctum Seeker still asks.
+
+## Amendment 2026-12-24 (fourth) — a storm trigger with a count of 0 touches nothing (#7790) · Accepted · S75
+
+### What was wrong
+
+A storm spell cast as the turn's first spell beside prowess or Young Pyromancer asked for an order. Its trigger copies
+the spell once for each spell cast before it this turn (CR 702.40a), and that count is 0.
+
+### Decision
+
+The count is the storm spell's index in the turn's cast order (ADR 0086 Decision 2). It is fixed when the spell is cast,
+and a later spell is appended after it, so nothing in a batch can raise it. A storm item the row built plainly, whose
+spell is first in `TurnTally.Casts`, reads as touching nothing except its `EventStorm` announcement, which the reactor
+rule reads. This follows #7710's precedent for the goad-ends trigger. A storm with a count of 1 or more keeps the prompt,
+because its copies resolve before or after the other items.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_storm_test.go`: Empty the Warrens as the first spell beside Monastery
+  Swiftspear and Young Pyromancer gives no prompt and the right board; after another spell it still asks.

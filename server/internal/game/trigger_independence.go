@@ -1219,6 +1219,16 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if t.EndsOnlyExpiredGoads() {
 		return newTriggerAccess(t.Controller), true
 	}
+	// A storm trigger with a count of 0 copies nothing (CR 702.40a): the
+	// count is the storm spell's index in the turn's cast order, fixed
+	// when it was cast, and a spell cast later is appended after it, so
+	// nothing in the batch can raise it. Its resolution only announces
+	// the count (EventStorm), which the reactor rule reads.
+	if g.stormItemCopiesNothingLocked(t) {
+		a := newTriggerAccess(t.Controller)
+		a.emit(EventStorm)
+		return a, true
+	}
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
