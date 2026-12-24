@@ -6567,6 +6567,17 @@ and a choice made for another player's effect keep their old answers.
 `heuristic-noplayerchoices` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+A ballot over players gets the same read with `Config.VotePlayersByThreat`
+(`vote_players.go`, #7774). Mob Verdict's hints rate every opponent of
+the caster alike, and an opponent's every option except the caster, so
+the vote went to the first seat offered. Every bot at the table piled
+onto the lowest seat it could, whoever led (seed 7951204 round 11: the
+caster voted its damage onto a 32-power board beside a 52-power one).
+Now a tie between options leans towards the opponent the threat model
+reads as closest to winning. The lean is ranked and stays under half a
+hint step, so an opponent still never votes for the caster.
+`heuristic-without:VotePlayersByThreat`; `BaselineConfig` leaves it off.
+
 The as-enters form (CR 614.12, `effects.ChoosePlayerAsEnters`) asked
 with no purpose until #7471, and its seat list is in life order with the
 controller on it, so the bot named itself for Sawhorn Nemesis whenever

@@ -2498,6 +2498,11 @@ type Config struct {
 	// option with the most votes or tied for most, the bot's own counted
 	// against it (vote_result.go, #7026). On in DefaultConfig.
 	VoteByResult bool
+	// VotePlayersByThreat breaks a tie between the options of a ballot
+	// over players (Mob Verdict) towards the opponent the threat model
+	// reads as closest to winning, below any difference the card's hints
+	// make (vote_players.go, #7774). On in DefaultConfig.
+	VotePlayersByThreat bool
 	// CounterBarAtMe lets a counter whose every target is an opponent's
 	// spell aimed at the bot (a sweep that costs it, a spell at it or its
 	// permanents or spells) clear PassThreshold instead of
@@ -6221,6 +6226,8 @@ func DefaultConfig() Config {
 		PriceUncounterable: true,
 		// #7026: the last vote by the permanents its result removes.
 		VoteByResult: true,
+		// #7774: a tied player ballot at the opponent closest to winning.
+		VotePlayersByThreat: true,
 		// #6657: a counter at a spell aimed at the bot takes the pass bar.
 		CounterBarAtMe: true,
 		// #6676: producers before what reads them.
@@ -7740,6 +7747,7 @@ func BaselineConfig() Config {
 	c.PriceCounterSaves = false
 	c.PriceUncounterable = false
 	c.VoteByResult = false
+	c.VotePlayersByThreat = false
 	c.CounterBarAtMe = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
