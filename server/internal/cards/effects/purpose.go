@@ -600,6 +600,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
 	}
+	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
+		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
+	}
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}

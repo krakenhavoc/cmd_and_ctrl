@@ -54,10 +54,14 @@ func opposingDrawPunishers(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // firesOnOpponentDraw reports whether c, on the battlefield, has a
 // triggered row declared to fire on each card an opponent of its
 // controller draws: the rows the view shows (AbilityRowsOnBattlefieldPtr),
-// so a face-down permanent has none.
+// so a face-down permanent has none. A row that declares
+// SparesDrawStepDraw (Orcish Bowmasters, #7747) is left out: the draw
+// the upkeep guards is the first card of the seat's draw step, which
+// does not fire it. An extra draw-step draw from a trigger (Howling
+// Mine) leaves the seat priority with that trigger on the stack first.
 func firesOnOpponentDraw(c *game.Card) bool {
 	for _, r := range game.AbilityRowsOnBattlefieldPtr(c) {
-		if r.Kind == game.AbilityRowTriggered && r.Purpose.Fires == game.FiresOpponentDraw {
+		if r.Kind == game.AbilityRowTriggered && r.Purpose.Fires == game.FiresOpponentDraw && !r.Purpose.SparesDrawStepDraw {
 			return true
 		}
 	}
