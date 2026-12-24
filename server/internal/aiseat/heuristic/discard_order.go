@@ -43,5 +43,5 @@ func (p *Policy) DiscardPrice(in aiseat.Input) legal.DiscardOrder {
 // a subset as minus the sum of these, so the two cannot disagree.
 func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	c := st.mine[id]
-	return st.handKeepValue(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c)
+	return st.handKeepValue(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c) - st.returnCredit(cfg, c)
 }

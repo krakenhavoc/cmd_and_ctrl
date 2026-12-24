@@ -27,9 +27,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.Amplify("Ghastly Remains", 1, "Zombie")},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.AtYourUpkeep(label, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.InGraveyard(effects.AtYourUpkeep(label, func(g *game.Game, item *game.StackItem) error {
 				return effects.MayPayForGraveyardReturnToHand(g, item, "{B}{B}{B}", "Ghastly Remains — pay {B}{B}{B} to return it to your hand?")
-			})),
+			})), effects.ReturnsSelfToHand("{B}{B}{B}", 0)),
 		},
 	})
 }

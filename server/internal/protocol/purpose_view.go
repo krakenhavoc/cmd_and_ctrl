@@ -54,6 +54,9 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// SelfReturn: the row returns its own card from the graveyard, and
+	// where to and for what (#7242).
+	SelfReturn *SelfReturnView `json:"self_return,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
@@ -990,6 +993,15 @@ type CastPayoffView struct {
 // LandfallPayoffView's fields. Its life_gain is always absent.
 type LifeGainPayoffView LandfallPayoffView
 
+// SelfReturnView is game.SelfReturn on the wire (#7242): `to` is "hand" or
+// "battlefield"; `mana` and `life` are the price of one return, absent
+// for a free one.
+type SelfReturnView struct {
+	To   string `json:"to"`
+	Mana string `json:"mana,omitempty"`
+	Life int    `json:"life,omitempty"`
+}
+
 // DevotionGateView is game.DevotionGate on the wire (#6659): a God is a
 // creature only while its controller's devotion to `colors` is at least
 // `threshold`.
@@ -1269,6 +1281,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent}
+	}
+	if r := p.SelfReturn; r != nil {
+		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}
 	}
 	if dg := p.CreatureAtDevotion; dg != nil {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}

@@ -47,9 +47,9 @@ func init() {
 			effects.LifeGatedKeyword(effects.SelfWhileAnOpponentsLifeAtMost(10), "haste"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.InGraveyard(effects.Landfall(
+			effects.TriggerWithPurpose(effects.Optional(effects.InGraveyard(effects.Landfall(
 				"Bloodghast — return it from your graveyard to the battlefield",
-				effects.ReturnThisCardFromYourGraveyard)), "Bloodghast — return it to the battlefield?"),
+				effects.ReturnThisCardFromYourGraveyard)), "Bloodghast — return it to the battlefield?"), effects.ReturnsSelfToBattlefield("")),
 		},
 	})
 }

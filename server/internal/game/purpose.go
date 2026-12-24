@@ -203,6 +203,16 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// SelfReturn is set on a triggered or activated row that returns its
+	// own card from the graveyard (#7242), so a holder knows that
+	// discarding the card costs little: Bloodghast's landfall, Master of
+	// Death's upkeep, Reassembling Skeleton's "{1}{B}:". Declared, by the
+	// owner's decision of 2026-12-24, never read from the label or the
+	// row's zone. Only for a return its owner can count on: one that needs
+	// nothing but a land drop, an upkeep, or the price it names. A row that
+	// also wants a sacrifice, a discard, an exile, a die roll or a board
+	// condition does not declare it, nor does a dies trigger.
+	SelfReturn *SelfReturn
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -1746,6 +1756,17 @@ type CounterAnthem struct {
 	Kind      string
 	Threshold int
 	Pump      Pump
+}
+
+// SelfReturn is Purpose.SelfReturn (#7242): the zone a card returns itself
+// to from its owner's graveyard (ZoneHand or ZoneBattlefield), and the
+// whole price of one return: mana as a cost string, and life. Both are
+// empty for a free one. An activated row repeats its mana cost here,
+// because the view of a hand card carries no activation costs.
+type SelfReturn struct {
+	To   ZoneKind
+	Mana string
+	Life int
 }
 
 // DevotionGate is Purpose.CreatureAtDevotion (#6659): the colour letters

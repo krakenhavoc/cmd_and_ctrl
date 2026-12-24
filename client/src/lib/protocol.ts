@@ -5300,6 +5300,14 @@ export interface ActivatedAbilityView {
   purpose?: PurposeView;
 }
 
+// The price and destination of a row that returns its own card from the
+// graveyard (#7242): mana and life are absent for a free return.
+export interface SelfReturnView {
+  to: "hand" | "battlefield";
+  mana?: string;
+  life?: number;
+}
+
 // PurposeView is what a card, a mode, an alternative cost or an
 // ability does, as printed amounts the catalog declares (ADR 0126 §6;
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
@@ -5319,6 +5327,9 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // The row returns its own card from the graveyard, and the whole price
+  // of one return (#7242).
+  self_return?: SelfReturnView;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;

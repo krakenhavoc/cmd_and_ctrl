@@ -2584,8 +2584,7 @@ graveyard: connive pitches Deep Analysis over Lightning Strike
 (`damages_controller`) is at least the bot's life keeps nothing: at 1 life
 Anguished Unmaking (now declaring 3) goes before a Mountain
 (`judged-719f0c8c-1807-s2`). With it off, a flashback that pays life is
-not credited to a hand cast either. Bloodghast's landfall return is not
-read (an owner decision on #7242). `heuristic-discardmissesgraveyard` turns
+not credited to a hand cast either. `heuristic-discardmissesgraveyard` turns
 it off.
 
 `Config.DiscardSeesUncastable` (on, #7242, `discard_uncastable.go`) reads two
@@ -2606,6 +2605,23 @@ counterspell), discounted for the mana the bot is short of casting it. By
 body alone, High Priest of Penance (1/1) went to Mindlash Sliver before
 Elvish Healer (1/2) (`judged-d085e272-341-s2`).
 `heuristic-without:DiscardKeepsAnswers` turns it off.
+
+`Config.DiscardSeesReturn` (on, #7242, `discard_return.go`) credits a
+discard with `FuelRecast` (0.55) of the card's keep value when a row of the
+card declares that it returns itself from the graveyard (`self_return`) for
+mana and life the bot can pay. Bloodghast goes to Lord Windgrace before
+Aftermath Analyst (`judged-7cfe592e-755-s0`) and Abrade
+(`judged-acea2fa5-832-s0`), and Master of Death before Whispering Snitch
+(`judged-3f9daae6-1343-s3`); those frozen views now carry the declaration,
+as #6655's and #6696's refreshes did, and leave `known-misses.txt`. The owner
+decided on 2026-12-24 that the return is declared on the card, not read from
+the row's label or zone. Declared so far: the landfall and upkeep returns
+(Bloodghast, Squee, Master of Death, Pyre Zombie, Silvan Reveler, Hormagaunt
+Horde, Ghastly Remains, Akoum Firebird) and seven with a mana cost
+(Reassembling Skeleton and its kin). A return with another condition or cost
+is left out. So is Anger, which works from the graveyard without returning
+(`judged-42c4382e-1797-s0`, `judged-7edd50c5-1208-s2` stay known misses).
+`heuristic-without:DiscardSeesReturn` turns it off.
 
 ### The order of its own triggers (#6676, S75)
 

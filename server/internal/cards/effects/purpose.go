@@ -49,6 +49,9 @@ import (
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - NeedsExiledCard off an activated row (#7459);
+//   - SelfReturn off a triggered or activated row, to a zone other than
+//     hand or battlefield, or with a negative life; and on an activated
+//     row, a mana price that is not the row's own mana cost (#7242);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -411,6 +414,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
+	}
+	if r := p.SelfReturn; r != nil {
+		if slot != PurposeOnTriggered && slot != PurposeOnActivated {
+			fail("sets SelfReturn off a triggered or activated row — it says that row returns its own card from the graveyard (#7242)")
+		}
+		if r.To != game.ZoneHand && r.To != game.ZoneBattlefield || r.Life < 0 {
+			fail("sets a SelfReturn that goes to neither hand nor battlefield, or costs negative life (#7242)")
+		}
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
@@ -1080,6 +1091,9 @@ func checkActivatedPurpose(name, where string, a ActivatedAbility, instantLoyalt
 	}
 	CheckPurpose(name, where, slot, a.Purpose)
 	CheckActivatedAnswers(name, where, ActivatedShapeOf(a), instantLoyalty)
+	if r := a.Purpose.SelfReturn; r != nil && r.Mana != a.Cost.Mana {
+		panic(fmt.Sprintf("effects: %s: %s declares a SelfReturn for %q, but the row costs %q (#7242)", name, where, r.Mana, a.Cost.Mana))
+	}
 	checkTargetPurposes(name, where, a.Purpose, a.Targets, true)
 	checkModePurposes(name, where, PurposeOnMode, a.Modes)
 }
@@ -1629,6 +1643,19 @@ func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
 func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
 	return t
+}
+
+// ReturnsSelfToHand is the purpose of a row that returns its own card from
+// the graveyard to its owner's hand for that much mana and life
+// (Purpose.SelfReturn, #7242).
+func ReturnsSelfToHand(mana string, life int) game.Purpose {
+	return game.Purpose{SelfReturn: &game.SelfReturn{To: game.ZoneHand, Mana: mana, Life: life}}
+}
+
+// ReturnsSelfToBattlefield is ReturnsSelfToHand for a row that puts the
+// card onto the battlefield.
+func ReturnsSelfToBattlefield(mana string) game.Purpose {
+	return game.Purpose{SelfReturn: &game.SelfReturn{To: game.ZoneBattlefield, Mana: mana}}
 }
 
 // TriggerEdict declares a triggered row an untargeted edict ("each

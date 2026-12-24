@@ -1659,6 +1659,12 @@ type Config struct {
 	// discard_answers.go), discounted for the mana the bot is short of it.
 	// Off (the zero value) prices it by mana value or body alone.
 	DiscardKeepsAnswers bool
+	// DiscardSeesReturn credits FuelRecast of a card's keep value to its
+	// discard when it declares that it returns itself from the graveyard
+	// (Purpose.SelfReturn) for a price the bot can pay (#7242,
+	// discard_return.go): Bloodghast, Master of Death. Off (the zero
+	// value) charges the whole card.
+	DiscardSeesReturn bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -5590,6 +5596,8 @@ func DefaultConfig() Config {
 		DiscardSeesUncastable: true,
 		// #7242: and removal or a counter is worth more than its size.
 		DiscardKeepsAnswers: true,
+		// #7242: and a card that returns itself costs little.
+		DiscardSeesReturn:   true,
 		PriceSelfEvasion:    true,
 		PriceAnimateAttacks: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
@@ -7068,6 +7076,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
+	c.DiscardSeesReturn = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false

@@ -23,10 +23,10 @@ func init() {
 		EntersWithCountersFromCast: effects.RavenousEntry(),
 		Triggered: []game.TriggeredAbility{
 			effects.RavenousDraw("Hormagaunt Horde"),
-			effects.InGraveyard(effects.Landfall("Hormagaunt Horde — you may pay {2}{G} to return it to your hand",
+			effects.TriggerWithPurpose(effects.InGraveyard(effects.Landfall("Hormagaunt Horde — you may pay {2}{G} to return it to your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPayForGraveyardReturnToHand(g, item, "{2}{G}", "Hormagaunt Horde — pay {2}{G} to return it to your hand?")
-				})),
+				})), effects.ReturnsSelfToHand("{2}{G}", 0)),
 		},
 	})
 }
