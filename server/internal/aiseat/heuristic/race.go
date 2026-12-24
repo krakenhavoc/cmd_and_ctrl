@@ -387,6 +387,15 @@ func (p *Policy) freeLosses(st *state, def *SeatEval, swing, blockers []*protoco
 // the defender's 3/3 eats is the price of the commander getting past it.
 // A swing that kills now is the all-in, which may spend what it likes.
 func (p *Policy) givesFreeKill(st *state, def *SeatEval, committed, swing, blockers []*protocol.CardView, e raceEval) bool {
+	if e.d.sparesTraded && !st.noSpareTrades {
+		// Nor is a trade for an ordinary attacker (race_trade_spare.go):
+		// what was a free kill without it still is.
+		other := *st
+		other.noSpareTrades = true
+		if p.givesFreeKill(&other, def, committed, swing, blockers, p.raceNumbers(&other, def, swing, blockers)) {
+			return true
+		}
+	}
 	if e.d.turned {
 		// #7544: a trade the defender could make is not what makes a free
 		// kill dear; it may take the kill instead.
@@ -514,6 +523,9 @@ func (p *Policy) raceNumbers(st *state, def *SeatEval, swing, blockers []*protoc
 		// blocker for my next attack, so the race has to beat that answer
 		// too.
 		p.plainAnswer(st, def, swing, blockers, &e)
+	}
+	if p.cfg.RaceDefenderTradesSpares && (d.sparesTraded || d.ganged) {
+		p.otherAnswers(st, def, swing, blockers, d, &e)
 	}
 
 	free := st.freeAnswer(def.ID, swing, blockers, p.freeRules())
@@ -785,6 +797,11 @@ type defence struct {
 	// turned marks an answer that spends a blocker for a better attacker
 	// (#7544), which the defender may also decline.
 	turned bool
+	// sparesTraded marks one that trades a spare blocker for an ordinary
+	// attacker (Config.RaceDefenderTradesSpares).
+	sparesTraded bool
+	// ganged marks one built round a gang (gangTheBest).
+	ganged bool
 }
 
 // survives reports whether my blocked attacker a lives through the
@@ -880,7 +897,7 @@ func combatDamage(c *protocol.CardView) int {
 // blocked (guessed).
 func (p *Policy) blockToSurvive(st *state, def *SeatEval, swing, blockers []*protocol.CardView) defence {
 	d := p.blockWith(st, def, swing, blockers, -1, nil)
-	if p.cfg.RaceFindsGangKill && !st.noTrades {
+	if p.cfg.RaceFindsGangKill && !st.noTrades && !st.noGang {
 		d = p.gangTheBest(st, def, swing, blockers, d)
 	}
 	return d
@@ -1003,20 +1020,15 @@ func (p *Policy) blockWith(st *state, def *SeatEval, swing, blockers []*protocol
 	}
 	// #7544: with Config.RaceDefenderTrades a commander of the bot's still
 	// unblocked is traded for a cheaper spare blocker that kills it alone
-	// (tradeUp, race_trade.go).
+	// (tradeUp, race_trade.go), and with Config.RaceDefenderTradesSpares
+	// any other attacker is, as decideBlock would (spareTrade,
+	// race_trade_spare.go).
 	trade := func() {
-		if !p.cfg.RaceDefenderTrades || st.noTrades {
+		if st.noTrades {
 			return
 		}
-		for _, ai := range st.byWorth(swing) {
+		take := func(ai, bi int) {
 			a := swing[ai]
-			if !a.IsCommander || a.Owner != st.me || d.blockedMine[a.InstanceID] {
-				continue
-			}
-			bi := p.tradeUp(st, def, a, blockers, used)
-			if bi < 0 {
-				continue
-			}
 			block(a, bi)
 			d.turned = true
 			for _, b := range orderedKills(a, d.blockedBy[a.InstanceID]) {
@@ -1025,6 +1037,31 @@ func (p *Policy) blockWith(st *state, def *SeatEval, swing, blockers []*protocol
 			over := connects(a, d.blockedBy[a.InstanceID])
 			d.through -= left[ai] - over
 			left[ai] = over
+		}
+		worth := st.byWorth(swing)
+		if p.cfg.RaceDefenderTrades {
+			for _, ai := range worth {
+				a := swing[ai]
+				if !a.IsCommander || a.Owner != st.me || d.blockedMine[a.InstanceID] {
+					continue
+				}
+				if bi := p.tradeUp(st, def, a, blockers, used); bi >= 0 {
+					take(ai, bi)
+				}
+			}
+		}
+		if !p.cfg.RaceDefenderTradesSpares || st.noSpareTrades {
+			return
+		}
+		for _, ai := range worth {
+			a := swing[ai]
+			if (a.IsCommander && a.Owner == st.me) || d.blockedMine[a.InstanceID] {
+				continue
+			}
+			if bi := p.spareTrade(st, def, a, blockers, used, d.through, left[ai]); bi >= 0 {
+				take(ai, bi)
+				d.sparesTraded = true
+			}
 		}
 	}
 	if d.through < def.Life {
