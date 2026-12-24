@@ -1491,7 +1491,9 @@ const (
 	// +1/+1 counter on Yahenni"). Not a DeathPayoff, which its
 	// controller's own creatures fire. The row's SourceCounters are what
 	// one death puts on its source; the bot counts an attacker's from
-	// the first-strike damage step before regular damage.
+	// the first-strike damage step before regular damage. Its LifeGain is
+	// what its controller gains for one (#7692; Sangromancer 3), a
+	// life-gain event a block's price counts.
 	FiresOpponentCreatureDies TriggerFrequency = "opponent_creature_dies"
 	// FiresOpponentSearch: once each time an opponent of its controller
 	// searches their own library (#6696; Archivist of Oghma's "Whenever

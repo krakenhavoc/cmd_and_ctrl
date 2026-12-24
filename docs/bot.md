@@ -13806,7 +13806,10 @@ are free and fire once, so nothing is paid. On the opponent's own turn they
 count until they have resolved, and not from there to combat damage.
 `CrackBackTeamGrowth` reads activated rows only, so no row counts in both; what
 a seat could activate before combat to raise Ouroboroid's number is not
-counted. It applies wherever the team growth does. A row with a condition or a
+counted. It applies wherever the team growth does. The bot's own rows are
+read elsewhere: `PriceCombatCounterCasts` (#7671) prices a creature cast before
+its combat by the same declared `team_counters`, but not yet by
+`team_counters_source_power`. A row with a condition or a
 cost (Loyal Guardian, Sentry Bot) declares nothing. `BaselineConfig()` turns it
 off; `heuristic-without:CrackBackCombatCounters` seats today's heuristic
 without it.
@@ -14705,8 +14708,14 @@ the row's counters on the attackers still to hit (Cordial Vampire). A
 chump's own death is taken off the damage it saves, so the bot chumps a
 regular attacker before a first striker that would grow the rest. The
 survivable-set search reads the same loss. When finishing would kill, a
-block that saves damage is still made. A row with no declared purpose
-(Sangromancer) is not counted. `BaselineConfig()` turns it off;
+block that saves damage is still made. A row that `fires` on
+`opponent_creature_dies` counts too (#7692), for the creatures its controller
+doesn't control: Sangromancer's 3 life for each chump, which costs the bot
+something only beside a `life_gain` drain of the same seat. No judged position
+shows it, and no measured game was looked at for it; the unit tests in
+`block_opposing_deaths_test.go` are the evidence. A drain of the dead
+creature's own controller (Massacre Wurm, Archfiend of the Dross) has no
+declared amount yet and is not counted. `BaselineConfig()` turns it off;
 `heuristic-deathtriggerblind` seats today's heuristic without it.
 
 ## A card that must chump next turn chumps now (#6791, S75)
