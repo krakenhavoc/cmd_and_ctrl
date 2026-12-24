@@ -51,7 +51,17 @@ import (
 // atk is not attacking a planeswalker the bot controls, or the switch
 // is off.
 func (p *Policy) walkerSaved(st *state, atk *protocol.CardView, have, gang []*protocol.CardView) (float64, bool) {
-	if !p.cfg.BlockSavesWalkers || atk == nil || atk.AttackingTarget == "" || atk.AttackingTarget == st.me {
+	if !p.cfg.BlockSavesWalkers || atk == nil {
+		return 0, false
+	}
+	return p.walkerKept(st, atk, connects(atk, have), connects(atk, gang))
+}
+
+// walkerKept is what the bot's planeswalker atk attacks is worth more to
+// the bot when atk deals it after instead of before damage. ok is false
+// when atk is not attacking a planeswalker the bot controls.
+func (p *Policy) walkerKept(st *state, atk *protocol.CardView, before, after int) (float64, bool) {
+	if atk.AttackingTarget == "" || atk.AttackingTarget == st.me {
 		return 0, false
 	}
 	var w *protocol.CardView
@@ -77,12 +87,12 @@ func (p *Policy) walkerSaved(st *state, atk *protocol.CardView, have, gang []*pr
 	share := func(dmg int) float64 {
 		return min(float64(others+dmg)/float64(loyalty), 1)
 	}
-	kept := share(connects(atk, have)) - share(connects(atk, gang))
+	kept := share(before) - share(after)
 	if kept <= 0 {
 		return 0, true
 	}
 	v := kept * st.permanentValue(w)
-	if left := loyalty - others - connects(atk, gang); p.cfg.BlockKeepsWalkerAlive && left > 0 && share(connects(atk, have)) >= 1 {
+	if left := loyalty - others - after; p.cfg.BlockKeepsWalkerAlive && left > 0 && share(before) >= 1 {
 		alive := *w
 		alive.Counters = maps.Clone(w.Counters)
 		alive.Counters["loyalty"] = left

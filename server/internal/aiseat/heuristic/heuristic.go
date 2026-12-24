@@ -2642,6 +2642,12 @@ type Config struct {
 	// a blocker is always answered. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockerpick`.
 	BestPickBlockers bool
+	// BestPickAtWalkers extends BestPickInCombat to a pick released because
+	// it attacks the bot's planeswalker: the attacker is priced with what
+	// the planeswalker loses to it (held_pick.go, #6767). Off, such an
+	// attacker is always answered. On in DefaultConfig; off in
+	// BaselineConfig.
+	BestPickAtWalkers bool
 	// RemovalByThreat prices a removal pick by the threat its controller
 	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
 	// goes to the table threat model's leader, and an opposing commander
@@ -7407,6 +7413,8 @@ func DefaultConfig() Config {
 		HoldThroughChip: true,
 		// #6767: so is a blocker's.
 		BestPickBlockers: true,
+		// #6767: and an attacker's at the bot's planeswalker.
+		BestPickAtWalkers: true,
 		// #6719, #6660: removal priced by the threat to the bot.
 		RemovalByThreat:  true,
 		LethalClockFloor: lethalClockFloor,
@@ -9266,6 +9274,7 @@ func BaselineConfig() Config {
 	c.BestPickInCombat = false
 	c.HoldThroughChip = false
 	c.BestPickBlockers = false
+	c.BestPickAtWalkers = false
 	c.RemovalByThreat = false
 	c.GradeLeaderBoost = false
 	c.PriceLordAnthems = false

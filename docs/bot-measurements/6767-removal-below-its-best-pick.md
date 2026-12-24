@@ -1,6 +1,6 @@
 # Removal cast below its best pick (#6767, S75)
 
-Four switches, all on by default and off in `BaselineConfig()`:
+Five switches, all on by default and off in `BaselineConfig()`:
 
 - `ExilesSetOffNoDeaths` (`kill_drains.go`): a spell declared to remove by
   exile is charged no death drain.
@@ -12,6 +12,10 @@ Four switches, all on by default and off in `BaselineConfig()`:
 - `PunisherKeepsBestPick` (`waitmain.go`): removal is not spent on a draw
   punisher in the upkeep while the same card's better pick waits for the main
   phase.
+- `BestPickAtWalkers` (`held_pick.go`): an attacker at the bot's planeswalker
+  is weighed against the card's best pick, as one at the bot already was. It
+  was added last and has unit tests only: no arena games, and no suite
+  position holds the window.
 
 Strength suite: 2142 before, 2143 after. `judged-b172030a-1662-s1` is the gain,
 and `ExilesSetOffNoDeaths` is what fixes it.

@@ -8260,9 +8260,13 @@ attacking the bot is weighed too: its price plus what its combat damage
 costs the bot (the life curve at everything attacking the bot, or its
 commander-damage track when that costs more). The card moves to its best
 held pick only when that pick is worth more than `HeldPickMargin` above
-that sum and at least `InCombatPickRatio` (2) times it. A lethal attack, a
-blocker and an attacker at one of the bot's permanents are answered as
-before. `heuristic-attackerpick` turns it off. Position:
+that sum and at least `InCombatPickRatio` (2) times it. A lethal attack and
+a blocker are answered as before. An attacker at the bot's planeswalker is
+weighed the same way with `Config.BestPickAtWalkers` (on,
+`walkerAttackerSaved`), its price plus the planeswalker it would kill or the
+share of loyalty it would take, unless it is already blocked: bot60 cast
+Pongify at Yuma (+3.12), attacking a Jace on 2, with Avenger of Zendikar held
+(+81.61). `heuristic-attackerpick` turns it off. Position:
 `held-pick-7902cea1-883-s0`. The measurement is in
 [the measurement](bot-measurements/3615-lost-games-on-the-standard-tables.md).
 
