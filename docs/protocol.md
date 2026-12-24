@@ -2846,6 +2846,7 @@ would fail.
 | `face` | no | The printed face being cast (ADR 0034). A modal DFC's back face has its own mana cost. Defaults to 0, the front. |
 | `x` | no | Caller-supplied X value for spells with `{X}` in their cost. Defaults to 0. |
 | `x_best` | no | #7578 — `1` asks for `x_best` in the response: the largest X the auto-tapper can pay for from the pool and the untapped sources (`game.AutoTapLargestX`, the same planner as `plan`), under `x_max`, scanning up from 0 to at most 64. The X picker asks once per prompt for its opening number, since it plans the payment once per X. Works on the `ability` branch too. Anything but a boolean is a 400. |
+| `optional_best` | no | #7760 — `1` asks for `optional_best` in the response: for each optional cost with a mana part, how many times the auto-tapper can pay it (`game.AutoTapLargestOptionalPayments`, the same pricer and planner as `plan`). The cost picker asks for it while it is open. Cast branch only. Anything but a boolean is a 400. |
 | `ability` | no | Price the card's CR 602 activated ability at this index instead of its cast cost. Every cast-shaped param above is ignored on this branch — an ability is not a cast — except `tap_ids`, which here names the permanents tapped for a TapOthers cost (#1422). #1405: priced by `Game.PriceActivation`, the function `ActivateCatalogAbility` charges, so board activation modifiers (Boom Scholar) and the ability's own cost clause (the channel lands, Dragonfire Blade) are in the plan and the `missing` list. No commander tax. |
 | `targets` | no | #1405, with `ability` only — the targets the activation announces, as comma-separated `card:<uuid>` / `player:<uuid>` entries. A price that reads the target (Dragonfire Blade's "{1} less for each color of the creature it targets") is previewed at that target's price. Omitted, the no-target price, which is what the activation charges when it names no target and what the X and Phyrexian pickers want, since they open before targeting. Any other kind, or a malformed UUID, is a 400. Slot and mode are not carried; no cost reads them. |
 | `sacrifice_ids` / `discard_ids` | no | #1242 — the permanents and cards the cast names to its additional cost's sacrifice and discard. They do not change the price — except a per-sacrifice discount, which reads the sacrifice count (ADR 0100 §3: Torgaar, Famine Incarnate previews at `{B}{B}` with three `sacrifice_ids`); the plan must not ALSO spend them on mana (an Eldrazi Spawn offered to Village Rites, a Spirit Guide offered to Thrill of Possibility), exactly as `CastSpell`'s auto-tap will not. The same holds for `tap_ids`, which the plan now excludes too. ADR 0135 §4 (owner decision 3): a permanent named to a SACRIFICE may still be tapped for mana first (CR 601.2g before 601.2h), so a Llanowar Elves offered to Village Rites can pay part of the cost; no mana ability that sacrifices it is planned. |
@@ -2877,6 +2878,18 @@ even X = 0 cannot be paid. The X picker opens at it until the player types
 an X; it replaced a client-side count of untapped sources minus one, which
 ignored the cost's pips, its `{X}` slots and sources that make more than
 one mana.
+
+**#7760:** `optional_best`, sent only when the request has
+`optional_best=1`, is a list of `{"index": <i>, "best": <n>}`, one per
+optional cost (ADR 0073) whose cost has a mana part, in index order. `best`
+is the largest number of payments of cost `i`, up to its `max_times`, at
+which the auto-tapper can fund the cast. The other announced choices
+(`optional_costs`, `alternative_cost`, `x`, `phyrexian` and so on) are
+held as given, except that costs in `i`'s exclusive group are dropped and
+`i`'s own count is scanned from 0. A cost is left out when the cast can't be
+funded even without it. The cost picker shows it as a hint and blocks
+nothing: before this, a kicker the mana couldn't pay looked the same as one
+it could, and a multikicker stepper climbed to its printed cap.
 
 **ADR 0100:** `delve_budget` is how many graveyard cards the
 announcement may exile to delve — `CastPrice.DelveBudget`, the same

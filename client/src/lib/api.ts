@@ -1688,6 +1688,12 @@ export interface AutoTapPreview {
   // number. Sent only when the request asks (`xBest`), and absent when
   // even X = 0 cannot be paid.
   x_best?: number;
+  // #7760: for each optional cost (ADR 0073) with a mana part, the
+  // largest number of payments of it the auto-tapper can fund with the
+  // other announced choices held. Sent only when the request asks
+  // (`optionalBest`); a cost is left out when the cast can't be funded
+  // even without it.
+  optional_best?: { index: number; best: number }[];
 }
 
 // AutoTapPreviewSource is one planned source: where it is and what
@@ -1745,6 +1751,9 @@ export async function fetchAutoTapPreview(
     // #7578: also ask for `x_best`, the largest X the auto-tapper can
     // pay for. The X picker asks once, for its opening number.
     xBest?: boolean;
+    // #7760: also ask for `optional_best`, how many times each optional
+    // cost can be paid. The cost picker asks while it is open.
+    optionalBest?: boolean;
   } = {},
 ): Promise<AutoTapPreview> {
   const params = new URLSearchParams({ card: cardID });
@@ -1752,6 +1761,7 @@ export async function fetchAutoTapPreview(
     params.set("x", String(opts.xValue));
   }
   if (opts.xBest) params.set("x_best", "1");
+  if (opts.optionalBest) params.set("optional_best", "1");
   const cast = opts.cast;
   if (cast) {
     if (cast.fromZone) params.set("from_zone", cast.fromZone);
