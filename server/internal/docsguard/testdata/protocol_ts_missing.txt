@@ -50,6 +50,7 @@ LandfallPayoffView.cost
 LandfallPayoffView.doubles_counters
 LandfallPayoffView.land_subtype
 LandfallPayoffView.mills_playable
+LandfallPayoffView.target_counters
 LandfallPayoffView.team_counters
 LandfallPayoffView.team_subtype
 LegalMovesPayload

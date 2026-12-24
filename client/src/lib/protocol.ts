@@ -2982,7 +2982,9 @@ export interface DamageSplitView {
 // are the instance IDs the effect acts on. `on` (#663) is the event
 // condition of a "when you next cast …" trigger, which is owed on the
 // next matching event rather than at a step — such a trigger carries
-// `on` and an empty `at`. Added in S22.
+// `on` and an empty `at`. Added in S22. `returns` (#7724) is
+// "battlefield_tapped" on an earthbend's return: a card in `cards` that
+// dies or is exiled comes back tapped.
 export interface DelayedTriggerView {
   id: string;
   controller: string;
@@ -2992,6 +2994,7 @@ export interface DelayedTriggerView {
   created_seq?: number;
   cards?: string[];
   on?: string[];
+  returns?: string;
 }
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
