@@ -7028,8 +7028,10 @@ calls at once run one after the other.
 - `quarantined`: tables left alone because they were busy in recent
   crashes ([below](#post-admingamesidrelease-quarantine-admin-only)).
 - `failed`: restore points that could not be rebuilt (a newer schema, an
-  unreadable file, a table with no usable rows). They are logged as at
-  boot and are not counted as deferred.
+  unreadable file, a table with no rows, or one whose rows the database
+  could not read just then). They are logged as at boot and are not counted
+  as deferred. In the last case the restore point stays on disk, so calling
+  this again brings the table back.
 - `load`, `load_limit`: the table load after the call, against the cap
   (`0` is no cap, and then every deferred table comes back).
 
