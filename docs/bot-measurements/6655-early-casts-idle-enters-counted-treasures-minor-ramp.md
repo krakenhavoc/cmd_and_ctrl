@@ -37,9 +37,9 @@ because each removes a clearly wrong decision with no regression.
 `smallCreature` (`ramp_first.go`) also stops adding +1/+1 counters to a power
 that already includes them, which changes no position.
 
-Three windows stay known misses. `judged-1a87e343-417-s2` (Kolaghan's Command
+One window stays a known miss (#7711). `judged-1a87e343-417-s2` (Kolaghan's Command
 at Ransom Note, a Clue): the Clue's spent enters trigger is on the wire as a
-plain triggered row, so it reads as an engine and not a trinket. The other two
-are `judged-b1ff2c1d-1616-s3` (Y'shtola costs eight
+plain triggered row, so it reads as an engine and not a trinket. Two more
+missed on their labels: `judged-b1ff2c1d-1616-s3` (Y'shtola costs eight
 with her tax, not four) and `judged-9f161a02-159-s3` (Tannuk with no land in
-hand, against ramp first). In those two the label looks wrong rather than the bot.
+hand, against ramp first). The owner now accepts the bot's play there as well as the judge's.
