@@ -67,18 +67,36 @@ const Cmdr2B23GrowthCounter = "growth"
 // cmdr2B23DoubleThisPower is "double this creature's power until end of
 // turn" (CR 701.10b): +X/+0 where X is the source's power as the ability
 // resolves, read unclamped (Casey Jones, Asphalt Hooligan). Nothing when
-// the source is gone or is a new object (CR 400.7).
+// the source is gone or is a new object (CR 400.7). It is a Do of
+// DoubleThisPower, so the row declares a footprint (#7836).
 func Cmdr2B23DoubleThisPower(label string) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		if !SourceIsStillThisPermanent(g, item) {
-			return nil
-		}
-		c, ok := g.LookupCardForEffect(item.SourceCardID)
-		if !ok {
-			return nil
-		}
-		return BoostUntilEOT{Target: item.SourceCardID, Power: c.PowerForComparison(), Label: label}.Apply(NewContext(g, item))
+	return Do(DoubleThisPower{Label: label})
+}
+
+// DoubleThisPower is "double this creature's power until end of turn"
+// (CR 701.10b) as a Do step: the item's source gets +X/+0 until end of
+// turn, X its power as the step runs, read through the layers. Nothing
+// when the source has left the battlefield or is a new object (CR
+// 400.7). Label is the boost's record label.
+type DoubleThisPower struct {
+	Label string
+}
+
+func (s DoubleThisPower) Apply(ctx *Context) error {
+	g, item := ctx.Game, ctx.Item
+	if !SourceIsStillThisPermanent(g, item) {
+		return nil
 	}
+	c, ok := g.LookupCardForEffect(item.SourceCardID)
+	if !ok {
+		return nil
+	}
+	return BoostUntilEOT{Target: item.SourceCardID, Power: c.PowerForComparison(), Label: s.Label}.Apply(ctx)
+}
+
+// Footprint declares game.FootprintDoubleSourcePower (#7836).
+func (DoubleThisPower) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDoubleSourcePower}, true
 }
 
 // cmdr2B23ShuffleTheRestTail is "then shuffle the rest into your

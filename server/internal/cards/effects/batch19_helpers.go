@@ -81,7 +81,9 @@ func B19AnotherNontokenCreatureYouControlDied(ev game.Event, source *game.Card, 
 // Zombie that hit the graveyard in response is counted, as printed.
 func B19EntersWithCountersCounted(kind string, count func(g *game.Game, src *game.Card) int, label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches: []game.EventKind{game.EventZoneMove},
+		// It applies only to its own object's entry (#7836).
+		EntryOnly: true,
+		Watches:   []game.EventKind{game.EventZoneMove},
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return ev.Kind == game.RepEventMove && ev.NewZone == game.ZoneBattlefield &&
 				src != nil && ev.CardID == src.InstanceID
