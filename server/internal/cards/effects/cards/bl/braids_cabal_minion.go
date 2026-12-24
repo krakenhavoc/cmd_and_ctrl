@@ -24,7 +24,7 @@ func init() {
 		Name:         "Braids, Cabal Minion",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Braids, Cabal Minion — that player sacrifices an artifact, creature, or land of their choice", braidsCabalMinionUpkeep),
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Braids, Cabal Minion — that player sacrifices an artifact, creature, or land of their choice", braidsCabalMinionUpkeep)),
 		},
 	})
 }

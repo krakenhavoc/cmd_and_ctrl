@@ -38,3 +38,9 @@ check the declarations beyond the four stamped views, all 130 views that
 hold one of the cards were stamped in a scratch copy: 2178, and no new miss
 there either. The rules are kept because each removes a clearly wrong
 decision with no regression.
+
+**Merged with #7636.** `Config.BlockOwnDeathTokens` landed on `develop` while
+this was measured and prices the same tokens at `TokenLossShare`, so this
+branch's own token price was dropped and `BlockLossPaysBack` keeps the other
+two cases. `judged-3b87c178-1365-s2` needs the full price and is a known miss
+again (#7850). `judged-02de36a7-1645-s1` passes on #7636's rule.

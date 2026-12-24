@@ -11,17 +11,13 @@ import (
 // Config.BlockKillPaysBack for the attacker it kills.
 //
 // blockerLoss took one card (Weights.Hand) off a blocker with a dies row,
-// whatever the row does, and nothing off one whose death turns a clause
-// on without a trigger. At 29 life the bot would not block Sun Titan with
-// Wurmcoil Engine, whose death leaves two 3/3s (judged-3b87c178-1365-s2);
-// at 27, not a 4/4 token with Enduring Curiosity, which comes back as an
-// enchantment (judged-62ad45d8-1003-s0); at 38 under 28 power, not a
+// or the tokens it makes (block_own_death.go, #7636), and nothing off one
+// whose death turns a clause on without a trigger. At 27 life the bot
+// would not block a 4/4 token with Enduring Curiosity, which comes back as
+// an enchantment (judged-62ad45d8-1003-s0); at 38 under 28 power, not a
 // Steelbane Hydra with Brawn, whose text works from the graveyard
 // (judged-65bef702-1104-s3). With BlockLossPaysBack on:
 //
-//   - a dies row pays the larger of a card and the creature tokens it
-//     declares (selfDiesTokens), each times one plus the bot's
-//     death_extra_triggers, as deathPayback reads an attacker's;
 //   - a row that puts its own card back as a noncreature permanent
 //     (ReturnsSource "noncreature") pays at least that permanent's worth,
 //     once: the body is lost and the rest is not. A token does not come
@@ -41,21 +37,14 @@ import (
 // times its controller's death_extra_triggers) from what the combat
 // leaves.
 
-// ownDiesRowPays is diesRowCredit with BlockLossPaysBack on: what c's own
-// dies rows pay the bot.
-func (p *Policy) ownDiesRowPays(st *state, c *protocol.CardView, card float64) float64 {
-	if !p.cfg.BlockLossPaysBack {
-		return card
+// ownDiesRowPays is what c's own dies rows pay the bot: row, the card or
+// tokens diesRowCredit counts, or the noncreature permanent c comes back
+// as when that is worth more.
+func (p *Policy) ownDiesRowPays(st *state, c *protocol.CardView, row float64) float64 {
+	if !p.cfg.BlockLossPaysBack || c.IsToken || !returnsAsNoncreature(c) {
+		return row
 	}
-	mult := 1
-	if p.cfg.BlockDeathCredits {
-		mult += st.deathExtraOf(c.Controller)
-	}
-	v := max(card, st.selfDiesTokens(c)*float64(mult))
-	if !c.IsToken && returnsAsNoncreature(c) {
-		v = max(v, st.w.utilityPermanentValue(c))
-	}
-	return v
+	return max(row, st.w.utilityPermanentValue(c))
 }
 
 // returnsAsNoncreature reports whether c has a self_dies row that puts it

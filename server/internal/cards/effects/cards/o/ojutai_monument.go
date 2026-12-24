@@ -32,7 +32,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{W}{U}: This artifact becomes a 4/4 white and blue Dragon artifact creature with flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{4}{W}{U}"),
 			Effect: effects.GtcKeyruneAnimate("Ojutai Monument — a 4/4 white and blue Dragon artifact creature with flying until end of turn",
 				4, 4, "Dragon", []string{"W", "U"}, "flying"),

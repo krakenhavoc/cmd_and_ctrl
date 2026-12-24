@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "92ac307e-6531-4465-8870-07988458f5d4",
 		Name:         "Hatut Zeraze Strike Force",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Hatut Zeraze Strike Force — copy this spell for each time you've cast your commander from the command zone",
 				func(g *game.Game, item *game.StackItem) error {

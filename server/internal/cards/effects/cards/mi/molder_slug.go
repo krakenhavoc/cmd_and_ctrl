@@ -23,13 +23,13 @@ func init() {
 		Name:         "Molder Slug",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Molder Slug — that player sacrifices an artifact of their choice",
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Molder Slug — that player sacrifices an artifact of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					g.PlayerSacrificesForEffect(item.SourceCardID, ctx.Trigger().Event.Actor,
 						effects.SacrificeSpec("an artifact", effects.Artifact()), "Molder Slug — sacrifice an artifact")
 					return nil
-				}),
+				})),
 		},
 	})
 }

@@ -22,8 +22,9 @@ func init() {
 		Name:         "Archmage of Runes",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.InstantOrSorcerySpell()),
+				game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"}),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),

@@ -56,6 +56,7 @@ func init() {
 				ev.AddCounterAtETB(game.CounterCharge, 2)
 				return nil
 			},
+			Modification: game.ModifyEntersWithCounters(game.CounterCharge, 2),
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},

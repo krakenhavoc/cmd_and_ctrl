@@ -48,7 +48,8 @@ func init() {
 					return nil
 				},
 			},
-			effects.InterveningIfYou("you have no cards in hand",
+			effects.InterveningIfPlayers("you have no cards in hand",
+				effects.PlayerReads{effects.HandAtMost(game.FootprintYou)},
 				func(g *game.Game, you uuid.UUID) bool { return effects.R35YouHaveNoCardsInHand(g, you, uuid.Nil) },
 				effects.WheneverThisDealsCombatDamageToAPlayer("Jagged Poppet — Hellbent: that player discards cards equal to the damage",
 					effects.OldD072DamagedPlayerDiscardsThatMany)),

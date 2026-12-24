@@ -41,6 +41,7 @@ const mizziumTransreliquatGrant = "mizzium-transreliquat/this-ability"
 
 var mizziumTransreliquatKeepAbility = effects.ActivatedAbility{
 	Label:   "{1}{U}{R}: This artifact becomes a copy of target artifact, except it has this ability.",
+	Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 	Cost:    effects.ManaCost("{1}{U}{R}"),
 	Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 	Effect: func(g *game.Game, item *game.StackItem) error {
@@ -73,6 +74,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{3}: This artifact becomes a copy of target artifact until end of turn.",
+				Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 				Cost:    effects.ManaCost("{3}"),
 				Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 				Effect:  effects.SelfBecomesCopyOfTarget("Mizzium Transreliquat — becomes a copy until end of turn"),

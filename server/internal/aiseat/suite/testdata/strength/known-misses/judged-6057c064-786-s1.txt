@@ -1,0 +1,1 @@
+judged (cast): The bot had 6 mana. Prosperous Innkeeper ({1}{G}) first makes a Treasure, which leaves exactly {3}{B}{G} for Twinblade Assassins. Casting Twinblade first left 1 mana and stranded the Innkeeper, so the bot lost a creature and a Treasure that turn. [#7622]; chose "Cast Twinblade Assassins"

@@ -49,8 +49,10 @@ func steelSeraphGrant(g *game.Game, item *game.StackItem) error {
 		Options: []game.ChoiceOption{
 			{Label: "Flying"}, {Label: "Vigilance"}, {Label: "Lifelink"},
 		},
-		ThenKey: steelSeraphAnswer,
-		Carry:   []uuid.UUID{target.ID},
+		Grants:   steelSeraphKeywords,
+		GrantsTo: []uuid.UUID{target.ID},
+		ThenKey:  steelSeraphAnswer,
+		Carry:    []uuid.UUID{target.ID},
 	}.Apply(ctx)
 }
 

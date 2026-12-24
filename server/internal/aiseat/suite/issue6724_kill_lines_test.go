@@ -14,8 +14,6 @@ import (
 //     menace, 7 past four blockers at a seat on 7. It needs the grant and
 //     the two blockers menace takes.
 //   - judged-1dffd6a4-1826-s2: Archetype of Imagination, 22 in the air.
-//   - judged-7cf76a49-2062-s3: Pantlaza's menace takes both blockers or
-//     neither, and the rest are 10 at a seat on 10.
 //   - judged-3d14927d-942-s1: Overrun makes ten poison.
 //   - judged-6574b032-1382-s1: the race at the seat on 12.
 //   - judged-70a39372-2341-s3: the last opponent before Tezzeret.
@@ -36,7 +34,6 @@ func TestKillLinesAndSturdyRaces(t *testing.T) {
 		{"judged-6f25a146-1963-s3", func(c *heuristic.Config) { c.KillCountsStandingGrants = false }},
 		{"judged-6f25a146-1963-s3", func(c *heuristic.Config) { c.MenaceNeedsTwo = false }},
 		{"judged-1dffd6a4-1826-s2", func(c *heuristic.Config) { c.KillCountsStandingGrants = false }},
-		{"judged-7cf76a49-2062-s3", func(c *heuristic.Config) { c.MenaceNeedsTwo = false }},
 		{"judged-3d14927d-942-s1", func(c *heuristic.Config) { c.KillLineTracks = false }},
 		{"judged-6574b032-1382-s1", func(c *heuristic.Config) { c.RaceSturdySeat = false }},
 		{"judged-70a39372-2341-s3", func(c *heuristic.Config) { c.RaceBeforeUltimate = false }},

@@ -189,12 +189,23 @@ func stackThreatens(g *game.Game, seat uuid.UUID) bool {
 // permanent spell tells nothing about this, and an ability has no card
 // type, so it reads what the catalog row declares: Purpose.Sweep, else
 // AnswerRemove (an edict or a sweep with no class named). A sweep whose
-// class holds nothing the seat controls does not reach it. An ability
+// class holds nothing the seat controls does not reach it, nor does an
+// edict on another player the trigger's event names (edictReaches). An ability
 // with no declared row (a sandbox activation, a trigger built as an
 // unkeyed closure) is not read.
 //
 // Annihilator (CR 702.86a) is an edict of the defending player with no
 // catalog row, so its item is read directly (#7229).
+//
+// A row that declares `remove` and no Sweep reaches the seat only when
+// the item targets no permanent and no player (#7701): with a target, the
+// removal is aimed at what it targets (CR 115.1), and every reader judges
+// a target of the seat's on its own (a permanent by what the item does to
+// it, the seat by targetOnYouKinds). Yawgmoth, Thran Physician's -1/-1
+// counter on another player's creature, or Oblivion Ring's enters trigger
+// aimed at someone else's permanent, takes nothing of the seat's. An item
+// that chose no target for an "up to one" slot still reads as an edict,
+// as ownTriggerThreatens reads the seat's own trigger.
 func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 	if item.AnnihilatorSacrificeOf(seat) {
 		return true
@@ -204,9 +215,38 @@ func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 		return false
 	}
 	if p.Sweep.IsZero() {
-		return p.Answers.Has(game.AnswerRemove)
+		return p.Answers.Has(game.AnswerRemove) && !targetsPermanentOrPlayer(item) && edictReaches(seat, item, p.EdictPlayer)
 	}
 	return sweepReaches(g, seat, p.Sweep.Matches)
+}
+
+// edictReaches reports whether a triggered edict takes from `seat`: the
+// player its triggering event names (Braids, Cabal Minion's upkeep player,
+// #7595), or anyone when the row names nobody. An item that carries no
+// such player says yes: a stop over a missed window (ADR 0009 §3).
+func edictReaches(seat uuid.UUID, item *game.StackItem, who game.EdictPlayer) bool {
+	if item.Trigger == nil {
+		return true
+	}
+	victim := uuid.Nil
+	switch who {
+	case game.EdictEventActor:
+		victim = item.Trigger.Event.Actor
+	case game.EdictEventTarget:
+		victim = item.Trigger.Event.Target
+	}
+	return victim == uuid.Nil || victim == seat
+}
+
+// targetsPermanentOrPlayer reports whether the item has a card or player
+// target (#7701).
+func targetsPermanentOrPlayer(item *game.StackItem) bool {
+	for _, r := range item.Targets {
+		if r.Kind == game.TargetCard || r.Kind == game.TargetPlayer {
+			return true
+		}
+	}
+	return false
 }
 
 // sweepReaches reports whether `seat` controls a permanent of the class a
@@ -239,6 +279,9 @@ func sweepMatchesCard(c *game.Card, m game.SweepMatch) bool {
 		return c.IsCreature() && c.CurrentPower() >= 4
 	case game.SweepAttackingCreatures:
 		return c.IsCreature() && c.AttackingTarget != uuid.Nil
+	case game.SweepColoredManaValueXOrLess:
+		// No X here: every colored permanent, an upper bound.
+		return !c.IsColorless()
 	case game.SweepNonlandPermanents:
 		return !c.IsLand()
 	case game.SweepArtifacts:

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "6397c046-4c59-4f0b-9b44-2a804eb95edf",
 		Name:         "Wight of Precinct Six",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Static: []game.StaticAbility{{
 			Label:    "Gets +1/+1 for each creature card in your opponents' graveyards.",
 			Layer:    game.Layer7PT,

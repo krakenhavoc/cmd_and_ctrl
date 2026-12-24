@@ -30,7 +30,7 @@ func init() {
 		}, "trample")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}{G}: This artifact becomes a 4/4 Juggernaut artifact creature until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{1}{R}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

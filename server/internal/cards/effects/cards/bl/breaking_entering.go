@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "043370fd-9cfe-47ce-8019-e915cee1ae95",
 		Name:         "Breaking",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

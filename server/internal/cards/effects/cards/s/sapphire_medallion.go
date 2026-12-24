@@ -23,7 +23,8 @@ func init() {
 		Name:         "Sapphire Medallion",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Blue spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("U")),
+			effects.DeclaresDiscount(effects.CostsLess(1, "Blue spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("U")),
+				game.SpellDiscount{Amount: 1, Color: "U"}),
 		},
 	})
 }

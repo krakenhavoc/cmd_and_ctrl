@@ -25,7 +25,7 @@ func init() {
 		Name:         "Prehistoric Pet",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedByComparing(effects.OnSelf(), effects.GreaterPowerThanAttacker(), "creatures with greater power"),
+			effects.CantBeBlockedByGreaterPower(effects.OnSelf(), "creatures with greater power"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{1}{W}, {T}: Return another target creature you control to its owner's hand. Activate only during your turn.",

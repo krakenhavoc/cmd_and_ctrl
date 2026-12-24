@@ -19,6 +19,8 @@ func OldB839LandsProduce(label, colour string) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches:   []game.EventKind{game.EventManaAdded},
 		AppliesTo: OldB839LandTappedForMana,
+		// A colour change: never more mana (#7794).
+		ManaNeverMore: true,
 		Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			out := make([]string, len(ev.ManaColors))
 			for i := range out {
@@ -54,6 +56,8 @@ func OldB839LandTappedForMana(ev *game.ReplacementEvent, g *game.Game, _ *game.C
 func OldB839LandTypeSwap(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventManaAdded},
+		// A colour change: never more mana (#7794).
+		ManaNeverMore: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) bool {
 			if ev.Kind != game.RepEventProduceMana || !ev.ManaFromTap || len(ev.ManaColors) == 0 {
 				return false

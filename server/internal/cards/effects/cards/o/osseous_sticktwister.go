@@ -74,14 +74,15 @@ func osseousNonlandSpec() *game.TargetSpec {
 }
 
 // osseousOptions are the answers `opponent` may give now: neither is
-// always there, and the other two only when they can be done.
-func osseousOptions(g *game.Game, opponent uuid.UUID) []game.ChoiceOption {
-	opts := []game.ChoiceOption{{Label: osseousNeitherOption}}
-	if len(g.EffectSacrificeCandidatesForEffect(opponent, osseousNonlandSpec())) > 0 {
-		opts = append(opts, game.ChoiceOption{Label: osseousSacrificeOption})
+// always there, and the other two only when they can be done. `power` is
+// the damage neither would cost now.
+func osseousOptions(g *game.Game, opponent uuid.UUID, power int) []game.ChoiceOption {
+	opts := []game.ChoiceOption{{Label: osseousNeitherOption, LifeCost: max(power, 0)}}
+	if candidates := g.EffectSacrificeCandidatesForEffect(opponent, osseousNonlandSpec()); len(candidates) > 0 {
+		opts = append(opts, game.ChoiceOption{Label: osseousSacrificeOption, Harm: effects.SacrificeHarm(g, candidates, 1)})
 	}
 	if effects.B14HandSize(g, opponent) > 0 {
-		opts = append(opts, game.ChoiceOption{Label: osseousDiscardOption})
+		opts = append(opts, game.ChoiceOption{Label: osseousDiscardOption, Harm: effects.HarmCard})
 	}
 	return opts
 }
@@ -111,7 +112,7 @@ func osseousAsk(ctx *effects.Context, remaining, sacrificers, discarders, everyo
 			remaining = rest
 			continue
 		}
-		opts := osseousOptions(ctx.Game, who)
+		opts := osseousOptions(ctx.Game, who, effects.B43PowerNowOrLastKnown(ctx.Game, ctx.Source()))
 		if len(opts) == 1 {
 			// Nothing they could sacrifice and nothing to discard.
 			remaining = rest

@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "cb5de977-d420-41cc-85f0-6ffee8bbeff1",
 		Name:         "Conclave Naturalists",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Conclave Naturalists — destroy target artifact or enchantment", effects.DestroyChosenPermanent),

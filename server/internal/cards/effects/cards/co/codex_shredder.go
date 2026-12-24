@@ -2,6 +2,7 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Codex Shredder — Artifact {1} (EDHREC rank 2400):
@@ -27,6 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{T}: Target player mills a card.",
+				Purpose: game.Purpose{TargetMills: 1},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetPlayer("target player"),
 				Effect:  effects.TargetPlayerMills(1),

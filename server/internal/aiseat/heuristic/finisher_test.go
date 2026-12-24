@@ -110,7 +110,9 @@ func TestOverrunIsCastForTheKill(t *testing.T) {
 }
 
 // With no creature that can swing this turn, or after combat, Overrun
-// makes nothing and is priced as it was.
+// makes nothing and is priced as it was. #7697 (FinishersCountPayment)
+// then takes the proxy away before combat, so the bot passes: compared
+// here with that switch off, and checked on its own below.
 func TestOverrunWithNothingToSwingIsNotAFinisher(t *testing.T) {
 	over := overrunCard(cardID(1))
 	for name, tc := range map[string]struct {
@@ -124,10 +126,15 @@ func TestOverrunWithNothingToSwingIsNotAFinisher(t *testing.T) {
 			v := newView([]protocol.PlayerView{newSeat(0, withHand(over)), newSeat(1, withLife(6))},
 				withBattlefield(tc.board...), withTurn(9, 0, tc.step))
 			moves := []legal.Move{passMove(0), castMove(t, 0, cardID(1), "Cast Overrun")}
-			on := rankValue(t, heuristic.New(), input(0, v, moves...), moves[1].Label)
+			on := rankValue(t, finishersFree(), input(0, v, moves...), moves[1].Label)
 			off := rankValue(t, noFinishers(), input(0, v, moves...), moves[1].Label)
 			if on != off {
 				t.Errorf("Overrun priced %g with the finisher price, %g without; want the same", on, off)
+			}
+			if tc.step == "precombat_main" {
+				if i, why := decideOn(t, heuristic.New(), v, moves...); i != 0 {
+					t.Errorf("#7697: cast an Overrun nothing can swing with: %s", why)
+				}
 			}
 		})
 	}

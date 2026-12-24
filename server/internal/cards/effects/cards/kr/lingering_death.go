@@ -25,7 +25,7 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginEndStep, effects.EndStepOfEnchantedCreaturesControllerB829,
+			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventBeginEndStep, effects.EndStepOfEnchantedCreaturesControllerB829,
 				"Lingering Death — that player sacrifices that creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -34,7 +34,7 @@ func init() {
 						return nil
 					}
 					return effects.SacrificePermanent{Target: host}.Apply(ctx)
-				}),
+				})),
 		},
 	})
 }

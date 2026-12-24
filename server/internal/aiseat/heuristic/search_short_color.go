@@ -52,7 +52,7 @@ func (st *state) searchShortColorValue(cfg Config, c *protocol.CardView) (v floa
 	if !cfg.SearchFillsShortColor || !cfg.SearchColorsAhead || cfg.LandColorNeed == 0 || c == nil || !isLand(c) {
 		return 0, false
 	}
-	return st.searchBestColorFit(cfg, c) + st.searchShortColorFill(c) + st.searchSubtypePayoff(cfg, c), true
+	return st.searchBestColorFit(cfg, c) + st.searchShortColorFill(cfg, c) + st.searchSubtypePayoff(cfg, c), true
 }
 
 // searchBestColorFit is searchColorFit with only the land's best colour
@@ -61,9 +61,9 @@ func (st *state) searchBestColorFit(cfg Config, c *protocol.CardView) float64 {
 	if cfg.LandColorNeed == 0 {
 		return 0
 	}
-	need, have := st.searchColorNeed(), st.searchColorSources(c)
+	need, have := st.landNeed(cfg), st.landSources(cfg, c)
 	best, n := 0.0, 0
-	for k := range producedColors(c) {
+	for k := range landMakes(cfg, need, c) {
 		n++
 		f := landColorUnneeded
 		if need[k] > 0 {
@@ -80,10 +80,10 @@ func (st *state) searchBestColorFit(cfg Config, c *protocol.CardView) float64 {
 // searchShortColorFill is searchShortColorBonus for each colour c makes
 // whose sources fall short of the most pips of it on one card the bot
 // needs (searchColorPipsMax).
-func (st *state) searchShortColorFill(c *protocol.CardView) float64 {
-	most, have := st.searchColorPipsMax(), st.searchColorSources(c)
+func (st *state) searchShortColorFill(cfg Config, c *protocol.CardView) float64 {
+	most, have := st.landPipsMax(cfg), st.landSources(cfg, c)
 	var v float64
-	for k := range producedColors(c) {
+	for k := range landMakes(cfg, most, c) {
 		if have[k] < most[k] {
 			v += searchShortColorBonus
 		}

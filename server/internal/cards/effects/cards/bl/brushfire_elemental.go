@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Landfall("Brushfire Elemental — +2/+2 until end of turn (landfall)",

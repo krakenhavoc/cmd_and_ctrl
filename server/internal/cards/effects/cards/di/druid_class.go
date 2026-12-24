@@ -62,7 +62,7 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{4}{G}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Druid Class — landfall: you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			effects.LandfallPaying("Druid Class — landfall: you gain 1 life", game.LandfallPayoff{LifeGain: 1}, effects.Do(effects.GainLife{Amount: 1})),
 			effects.Targeting(
 				effects.BecomesLevel(3, "Druid Class — level 3: target land you control becomes a creature with haste",
 					func(g *game.Game, item *game.StackItem) error {

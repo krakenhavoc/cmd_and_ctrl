@@ -94,7 +94,7 @@ func S82OldB743CarnophageUpkeep(g *game.Game, item *game.StackItem) error {
 	}
 	return PickOption{
 		Question: "Carnophage — pay 1 life, or tap this creature",
-		Options:  []game.ChoiceOption{{Label: "Tap this creature"}, {Label: "Pay 1 life", LifeCost: 1}},
+		Options:  []game.ChoiceOption{{Label: "Tap this creature", Harm: TapHarm(g, item.SourceCardID)}, {Label: "Pay 1 life", LifeCost: 1}},
 		ThenKey:  s82OldB743CarnophageChose,
 		WithItem: true,
 	}.Apply(ctx)

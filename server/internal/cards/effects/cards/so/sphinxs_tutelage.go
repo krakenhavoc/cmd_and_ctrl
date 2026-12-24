@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "158db438-52ba-4c30-b7bf-d1c4f76da917",
 		Name:         "Sphinx's Tutelage",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{U}: Draw a card, then discard a card.",
 			Purpose: game.Purpose{Answers: game.AnswerValue},

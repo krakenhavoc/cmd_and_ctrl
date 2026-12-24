@@ -53,7 +53,7 @@ func init() {
 }
 
 var athreosAsk = effects.NewOldB015PayThreeLifeUnless("option-pick/athreos-god-of-passage-pay-or-return",
-	"Athreos, God of Passage — let the creature card return to its owner's hand, or pay 3 life?", "Let it return to hand",
+	"Athreos, God of Passage — let the creature card return to its owner's hand, or pay 3 life?", "Let it return to hand", 0,
 	func(ctx *effects.Context, card uuid.UUID) error {
 		if !effects.DiedCardStillInGraveyard(ctx, card) {
 			return nil

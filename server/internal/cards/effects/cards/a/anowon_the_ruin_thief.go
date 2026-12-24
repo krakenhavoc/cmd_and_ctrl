@@ -39,6 +39,7 @@ func init() {
 		OracleID:     "e7e69583-8326-417e-8a9a-6b917c8ba4b6",
 		Name:         "Anowon, the Ruin Thief",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Static: []game.StaticAbility{
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Rogue"}, Others: true, YoursOnly: true}, 1, 1),
 		},

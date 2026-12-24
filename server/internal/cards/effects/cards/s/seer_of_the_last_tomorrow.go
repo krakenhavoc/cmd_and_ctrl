@@ -2,6 +2,7 @@ package cardss
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Seer of the Last Tomorrow — Creature — Snake Cleric {2}{U}, 1/4 (Hour of
@@ -22,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}, Discard a card: Target player mills three cards.",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost(), effects.DiscardACard()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.TargetPlayerMills(3),

@@ -34,7 +34,7 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{effects.PainlessColorless()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This land becomes a 3/3 Elemental creature until end of turn. It's still a Cave land. Activate only if the number of other Caves you control plus the number of Cave cards in your graveyard is three or greater.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{2}"),
 			Condition: func(g *game.Game, controller, source uuid.UUID) bool {
 				return effects.CaveCount(g, controller, source) >= 3

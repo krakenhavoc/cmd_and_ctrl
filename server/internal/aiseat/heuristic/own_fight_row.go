@@ -122,3 +122,79 @@ func (st *state) ownDamagePayoff(keyword bool) bool {
 	}
 	return false
 }
+
+// opposingFightPicks is Config.FightRowsReadOutcome (#7694, #3615 bot41):
+// an activated fight row whose victim is an opponent's creature is worth
+// what the fight does, not the victim's removal.
+//
+// The row declares nothing, so the victim was priced as removed and the
+// fighter at the flat OwnPermanentTarget, whatever the two powers. In
+// bot41's seed 7890005 (round 14) Wayta, Trainer Prodigy's row priced
+// every one of the bot's nine creatures at +23.09 against an opponent's
+// 16/14 Worldspine Wurm, and Wakening Sun's Avatar 7/7 fought it and died
+// with the Wurm untouched; in 7890004 (round 5) Domri, Anarch of Bolas's
+// -2 sent a 2/1 Thopter into a 3/3 at +5.05.
+//
+// With the switch the two picks leave the ordinary target price and the
+// fight is priced by fightValue (CR 701.14a: each deals damage equal to
+// its power to the other): the kill when the fighter's power kills the
+// victim, less the fighter when the victim's power kills it back. A fight
+// that kills neither is worth nothing. It is left alone, as
+// FightRowsHarmOwn leaves its fight, while the bot has a payoff for its
+// creatures being dealt damage, or when the fighter's own death pays (a
+// dies row, Dinosaur Egg's discover; a death payoff on the board): there
+// the fight may be the point. A pick the row's purpose declares an entry
+// for keeps its price, and so does a fight whose picks are not a creature
+// of the bot's and an opponent's.
+//
+// It returns rowTargets without the fight's picks, the fight's value, and
+// whether it priced the fight.
+func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []targetRef) ([]targetRef, float64, bool) {
+	if !p.cfg.FightRowsReadOutcome || len(cp.Targets) == 0 {
+		return rowTargets, 0, false
+	}
+	src := st.bf[cp.SourceCardID]
+	if src == nil || src.Controller != st.me {
+		return rowTargets, 0, false
+	}
+	row := rowAt(src, cp.AbilityIndex)
+	if row == nil {
+		return rowTargets, 0, false
+	}
+	for _, t := range cp.Targets {
+		if t.Kind != "card" || rowEntryFor(src, cp.AbilityIndex, t) != nil {
+			return rowTargets, 0, false
+		}
+	}
+	var fighter, victim *protocol.CardView
+	switch {
+	case twoPickFight.MatchString(row.Label) && len(cp.Targets) == 2:
+		fighter, victim = st.bf[cp.Targets[0].ID], st.bf[cp.Targets[1].ID]
+	case selfFight.MatchString(row.Label) && len(cp.Targets) == 1:
+		fighter, victim = src, st.bf[cp.Targets[0].ID]
+	default:
+		return rowTargets, 0, false
+	}
+	if fighter == nil || victim == nil || !isCreature(fighter) || !isCreature(victim) ||
+		fighter.Controller != st.me || victim.Controller == st.me {
+		return rowTargets, 0, false
+	}
+	if st.ownDamagePayoff(p.cfg.FightRowsReadEnrage) {
+		return rowTargets, 0, false
+	}
+	if damageKills(victim, fighter, max(victim.Power, 0)) && (diesRow(fighter) || p.myDeathValue(st, fighter) > 0) {
+		return rowTargets, 0, false
+	}
+	v, ok := p.fightValue(st, fighter, []targetRef{{Kind: "card", ID: victim.InstanceID}})
+	if !ok {
+		return rowTargets, 0, false
+	}
+	rest := make([]targetRef, 0, len(rowTargets))
+	for _, t := range rowTargets {
+		if t.Kind == "card" && (t.ID == fighter.InstanceID || t.ID == victim.InstanceID) {
+			continue
+		}
+		rest = append(rest, t)
+	}
+	return rest, v, true
+}

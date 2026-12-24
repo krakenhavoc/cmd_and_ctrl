@@ -40,8 +40,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace", "lifelink"},
 		Replacements: []game.ReplacementEffect{{
-			Watches:   []game.EventKind{game.EventZoneMove},
-			AppliesTo: effects.OpponentNontokenCreatureWouldDie,
+			Watches:     []game.EventKind{game.EventZoneMove},
+			AppliesTo:   effects.OpponentNontokenCreatureWouldDie,
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents, NontokenOnly: true},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

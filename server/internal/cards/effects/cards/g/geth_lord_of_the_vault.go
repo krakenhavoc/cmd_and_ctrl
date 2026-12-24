@@ -26,6 +26,7 @@ func init() {
 		OracleID:        "d2310103-ec84-49df-bb12-0f0f175ee801",
 		Name:            "Geth, Lord of the Vault",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"intimidate"},
 		XMatters:        true,
 		Activated: []effects.ActivatedAbility{{

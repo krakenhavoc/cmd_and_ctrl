@@ -17,6 +17,7 @@ func init() {
 		OracleID:     "0aa7bd6a-0a8d-4413-a9e8-b7a459300841",
 		Name:         "Keldon Vandals",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Echo("Keldon Vandals", "{2}{R}"),
 			effects.Targeting(effects.WhenThisEnters("Keldon Vandals — destroy target artifact", effects.DestroyFirstLegalCardTarget),

@@ -22,10 +22,10 @@ func init() {
 		Name:         "Akki Blizzard-Herder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Akki Blizzard-Herder — each player sacrifices a land of their choice", effects.Do(effects.EachPlayerSacrifices{
+			effects.TriggerEdict(effects.WhenThisDies("Akki Blizzard-Herder — each player sacrifices a land of their choice", effects.Do(effects.EachPlayerSacrifices{
 				Match: effects.Land(),
 				Label: "a land",
-			})),
+			}))),
 		},
 	})
 }

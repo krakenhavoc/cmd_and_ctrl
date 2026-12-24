@@ -22,6 +22,7 @@ func init() {
 		OracleID:        "ab56df8f-0ba3-4d66-bde2-4c9b4acf07e5",
 		Name:            "Jace's Phantasm",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"flying"},
 		Static: []game.StaticAbility{{
 			Label:    "This creature gets +4/+4 as long as an opponent has ten or more cards in their graveyard.",

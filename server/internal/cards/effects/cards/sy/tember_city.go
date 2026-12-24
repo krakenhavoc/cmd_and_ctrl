@@ -37,10 +37,10 @@ func init() {
 					return effects.DealDamage{Source: item.SourceCardID, Target: player, Amount: 1}.Apply(effects.NewContext(g, item))
 				},
 			},
-			effects.WheneverChaosEnsues("Tember City — each other player sacrifices a nonland permanent",
+			effects.TriggerEdict(effects.WheneverChaosEnsues("Tember City — each other player sacrifices a nonland permanent",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Nonland(), Label: "a nonland permanent"}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // block_trade.go is Config.BlockTradeCosts (#6797): what a block costs
 // beyond the bodies, at a total that does not need it.
@@ -49,6 +53,9 @@ func (p *Policy) tradeKillValue(st *state, atk *protocol.CardView) float64 {
 
 // tradeKillBase is tradeKillValue before the save cap.
 func (p *Policy) tradeKillBase(st *state, atk *protocol.CardView) float64 {
+	if p.cfg.BlockKillReturns && returnsByItself(atk) {
+		return 0 // #7637 (block_returns.go)
+	}
 	v := p.blockKillValue(st, atk)
 	if !p.cfg.BlockTradeCosts || atk == nil {
 		return v
@@ -95,6 +102,7 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if live < 2 {
 		return 0
 	}
+	lost, before := p.blockLosses(st, atk, gang), p.blockLosses(st, atk, have)
 	// #7141 (Config.BlockLossPaysBack): a card that works from the
 	// graveyard is cashed.
 	var cashed []*protocol.CardView
@@ -103,8 +111,10 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 			cashed = append(cashed, c)
 		}
 	}
-	kept = append(cashed, kept...)
-	n := tradedCards(p.blockLosses(st, atk, gang), kept) - tradedCards(p.blockLosses(st, atk, have), cashed)
+	// #7724 (Config.BlockEarthbendReturns): a card that comes back is
+	// not traded.
+	n := tradedCards(lost, slices.Concat(kept, cashed, p.returningOf(st, lost))) -
+		tradedCards(before, slices.Concat(cashed, p.returningOf(st, before)))
 	if n <= 0 {
 		return 0
 	}

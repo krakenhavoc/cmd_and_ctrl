@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "328b42f1-d679-4f9c-80e3-38fe3b965d10",
 		Name:         "Psychic Corrosion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouDraw("Psychic Corrosion — each opponent mills two cards", func(g *game.Game, item *game.StackItem) error {
 				return effects.B12EachOpponentMills(g, item, 2)

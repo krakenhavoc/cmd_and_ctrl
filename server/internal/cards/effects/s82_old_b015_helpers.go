@@ -20,13 +20,16 @@ const OldB015PayLifeLabel = "Pay 3 life"
 // card the ability is about, as the asking item's Context.
 type OldB015PayThreeLifeUnless struct {
 	question, declineLabel string
+	declineHarm            int
 	then                   game.OptionPickThen
 }
 
 // NewOldB015PayThreeLifeUnless registers the keyed answer: call it from a
 // package-level var. The key is an on-disk identity ("option-pick/<card>-…").
-func NewOldB015PayThreeLifeUnless(key, question, declineLabel string, decline func(ctx *Context, card uuid.UUID) error) *OldB015PayThreeLifeUnless {
-	a := &OldB015PayThreeLifeUnless{question: question, declineLabel: declineLabel}
+// declineHarm is what letting X happen costs that player, in cards
+// (option_harm.go), 0 when X does nothing to them.
+func NewOldB015PayThreeLifeUnless(key, question, declineLabel string, declineHarm int, decline func(ctx *Context, card uuid.UUID) error) *OldB015PayThreeLifeUnless {
+	a := &OldB015PayThreeLifeUnless{question: question, declineLabel: declineLabel, declineHarm: declineHarm}
 	a.then = OptionPickThen(key, func(ctx *Context, r game.OptionPicked) error {
 		if len(r.Carry) == 0 {
 			return nil
@@ -47,7 +50,7 @@ func (a *OldB015PayThreeLifeUnless) Ask(ctx *Context, victim, card uuid.UUID) er
 	if p == nil || p.Eliminated {
 		return nil
 	}
-	options := []game.ChoiceOption{{Label: a.declineLabel}}
+	options := []game.ChoiceOption{{Label: a.declineLabel, Harm: a.declineHarm}}
 	if p.Life >= 3 {
 		options = append(options, game.ChoiceOption{Label: OldB015PayLifeLabel, LifeCost: 3})
 	}

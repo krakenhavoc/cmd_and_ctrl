@@ -34,7 +34,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.B14OpponentsEndStepBegan(ev, source)
 			},
-			Key: "Archfiend of Depravity — that player keeps up to two creatures and sacrifices the rest",
+			Key:     "Archfiend of Depravity — that player keeps up to two creatures and sacrifices the rest",
+			Purpose: game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				var victim uuid.UUID
 				if item.Trigger != nil {

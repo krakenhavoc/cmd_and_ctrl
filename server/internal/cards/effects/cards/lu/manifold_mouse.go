@@ -55,6 +55,8 @@ func manifoldMouseChoose(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Manifold Mouse — the Mouse gains your choice of double strike or trample until end of turn",
 		Options:  options,
+		Grants:   manifoldMouseKeywords,
+		GrantsTo: []uuid.UUID{id},
 		ThenKey:  manifoldMouseKeyword,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

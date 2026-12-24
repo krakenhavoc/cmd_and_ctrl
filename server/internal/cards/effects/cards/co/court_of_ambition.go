@@ -88,7 +88,7 @@ func courtOfAmbitionStep(ctx *effects.Context, remaining []uuid.UUID, life, disc
 			Question: "Court of Ambition — lose " + strconv.Itoa(life) + " life, or discard " + cards + "?",
 			Options: []game.ChoiceOption{
 				{Label: "Lose " + strconv.Itoa(life) + " life", LifeCost: life},
-				{Label: "Discard " + cards},
+				{Label: "Discard " + cards, Harm: discard * effects.HarmCard},
 			},
 			ThenKey: CourtOfAmbitionPrices[life].Answered,
 			Carry:   append([]uuid.UUID{victim}, rest...),

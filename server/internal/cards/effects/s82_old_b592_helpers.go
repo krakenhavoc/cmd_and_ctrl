@@ -61,8 +61,9 @@ func OldB592HandLeaderExists(_ game.Event, _ *game.Card, _ game.Characteristic, 
 // OldB592HandLeaderCondition is the same condition as the trigger resolves
 // (CR 603.4).
 func OldB592HandLeaderCondition() Condition {
-	return CondBoard{
-		Name: "a player has more cards in hand than each other player",
+	return CondPlayers{
+		Name:  "a player has more cards in hand than each other player",
+		Reads: PlayerReads{HandAny(game.FootprintEachPlayer)},
 		Test: func(ctx *Context) bool {
 			_, ok := OldB592HandLeader(ctx.Game)
 			return ok

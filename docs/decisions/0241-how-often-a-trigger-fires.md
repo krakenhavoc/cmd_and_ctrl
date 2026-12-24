@@ -159,6 +159,18 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 3. **It adds no engine yield.** Decision 6 expects one draw a turn from each opponent, which is the draw Bowmasters exempts.
 4. As decision 7: nothing here is game state.
 
+## Amendment 2026-12-23: whose deaths a static stops
+
+**Context.** A drain kill sacrifices the bot's board for its death triggers (#6610). Under Rest in Peace nothing dies, and under Hushbringer a death triggers nothing. Both rules are closures in the engine, so the bot read them off the rows' labels with a regular expression, which #7519 forbids and which missed every "exile instead of dying" (Kalitas, Stone of Erech).
+
+**Decisions.**
+
+1. **`game.DeathStop`** (`{Whose, NontokenOnly}`) is metadata on `ReplacementEffect` and `TriggerSuppressor`, as `SelfEntersTapped` is. The engine decides nothing by it. `Whose` is `all`, `opponents` or `yours`, seen from the permanent's controller. It is an upper bound: a narrower filter is not described.
+2. **The shared builders set it**: `effects.GraveyardBecomesExile` from its own clauses, `effects.SuppressesDying`, and `OfOpponentsPermanents` narrows it. A card that builds its own replacement declares it beside `AppliesTo`. `TestReplacementsThatStopADeathDeclareIt` runs every catalogued move replacement on a creature's death and fails on one that stops it undeclared. "A creature dealt damage by this permanent this turn" (Kumano, Master Yamabushi) is left undeclared: it would name every creature on the board for the sake of the few it hit.
+3. **On the wire** it is `ability_rows[i].stops_deaths`, so it goes when the permanent loses its abilities.
+4. A player's hexproof, shroud and protection needed nothing new: `PlayerView.keywords` has them.
+5. As decision 7: nothing here is game state.
+
 ## Amendment 2026-12-23: the other Class levels
 
 **Context.** #7080: after `becomes_level` and `you_cast`, most Class levels still said nothing. Alchemist's Talent's level 3 fires on a spell paid with Treasure mana, Wizard Class's on a draw, and others return a card, copy a token or are statics, which have no purpose at all.

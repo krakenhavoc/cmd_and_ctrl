@@ -27,7 +27,8 @@ func init() {
 		Name:         "Ghazbán Ogre",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("a player has more life than each other player",
+			effects.InterveningIfPlayers("a player has more life than each other player",
+				effects.PlayerReads{effects.LifeAny(game.FootprintEachPlayer)},
 				func(g *game.Game, _ uuid.UUID) bool { _, ok := effects.OldB892PlayerWithMostLife(g); return ok },
 				effects.AtYourUpkeep(label, func(g *game.Game, item *game.StackItem) error {
 					winner, ok := effects.OldB892PlayerWithMostLife(g)

@@ -22,9 +22,9 @@ func init() {
 		Name:         "Destructive Flow",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Destructive Flow — that player sacrifices a nonbasic land of their choice",
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Destructive Flow — that player sacrifices a nonbasic land of their choice",
 				effects.OldB644TriggerPlayerSacrifices("Destructive Flow — sacrifice a nonbasic land",
-					func(c game.Card) bool { return c.IsLand() && !c.HasSupertype("basic") })),
+					func(c game.Card) bool { return c.IsLand() && !c.HasSupertype("basic") }))),
 		},
 	})
 }

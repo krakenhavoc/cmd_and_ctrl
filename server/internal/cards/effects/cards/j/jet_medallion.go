@@ -22,7 +22,8 @@ func init() {
 		Name:         "Jet Medallion",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Black spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("B")),
+			effects.DeclaresDiscount(effects.CostsLess(1, "Black spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("B")),
+				game.SpellDiscount{Amount: 1, Color: "B"}),
 		},
 	})
 }

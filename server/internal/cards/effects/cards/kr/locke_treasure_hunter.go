@@ -55,7 +55,7 @@ func init() {
 		Name:         "Locke, Treasure Hunter",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedByComparing(effects.OnSelf(), effects.GreaterPowerThanAttacker(), "creatures with greater power"),
+			effects.CantBeBlockedByGreaterPower(effects.OnSelf(), "creatures with greater power"),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Locke, Treasure Hunter — Mug: each player mills a card", LockeMug),

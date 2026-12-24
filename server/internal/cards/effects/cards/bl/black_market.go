@@ -33,7 +33,7 @@ func init() {
 			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Black Market — put a charge counter", effects.PutChargeCounterOnThis),
+			}, "Black Market — put a charge counter", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
 			effects.AtYourPrecombatMain("Black Market — add {B} for each charge counter", func(g *game.Game, item *game.StackItem) error {
 				if effects.SourceIsNewObject(g, item) {
 					return nil

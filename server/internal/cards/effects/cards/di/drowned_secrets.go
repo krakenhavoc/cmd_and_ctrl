@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "cab305d9-27fb-4a41-adf1-892e15167cb9",
 		Name:         "Drowned Secrets",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverYouCast(effects.OfColor("U"), "Drowned Secrets — target player mills two cards",
 				effects.TargetPlayerMillsEffect(2)),

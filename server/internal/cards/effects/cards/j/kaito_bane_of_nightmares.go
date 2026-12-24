@@ -81,6 +81,8 @@ func init() {
 			{
 				Label: "0: Surveil 2. Then draw a card for each opponent who lost life this turn.",
 				Cost:  effects.LoyaltyCost(0),
+				// #7620: the cards it draws; the surveil is not declared.
+				Purpose: game.Purpose{DrawsCounted: game.DrawCountOpponentsLostLife},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.Surveil{N: 2, ThenTail: ctx.ItemTail(kaitoDrawPerOpponentWhoLostLife)}.Apply(ctx)
@@ -89,6 +91,7 @@ func init() {
 			{
 				Label:   "−2: Tap target creature. Put two stun counters on it.",
 				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{StunsTarget: 2}, // #7620
 				Targets: effects.TargetCreature("target creature"),
 				Effect:  effects.Msc5TapAndStunTwice,
 			},

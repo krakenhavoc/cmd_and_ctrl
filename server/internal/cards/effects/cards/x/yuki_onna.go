@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "8f867a2c-f17b-4608-bca7-5b49d1387bc7",
 		Name:         "Yuki-Onna",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Yuki-Onna — destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

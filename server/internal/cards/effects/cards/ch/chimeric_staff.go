@@ -27,7 +27,7 @@ func init() {
 		XMatters:     true,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}: This artifact becomes an X/X Construct artifact creature until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{X}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

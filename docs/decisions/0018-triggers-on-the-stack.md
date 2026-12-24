@@ -4442,7 +4442,7 @@ should say it.
   | Reason | Sentence |
   |---|---|
   | `always` | You've set your triggers to ask every time. |
-  | `undescribed` | *Wolverine Riders'* trigger is handled by the players, so the game can't tell whether the order matters. |
+  | `undescribed` | The game can't yet compare *Wolverine Riders'* trigger with the others, so it can't tell whether the order matters. |
   | `board_opaque` | *Humility* could change how these triggers resolve. |
   | `reactor` | *Ajani's Pridemate* watches life totals. Named by the family of event the card declares it watches (life totals, damage, cards being drawn, permanents entering, and so on), never by a direction. A token the items create is "A token these triggers create watches …". |
   | `ripple` | Something else in play is keeping track of *Oblivion Ring*. |
@@ -5402,3 +5402,154 @@ once.
 - `game/announce_turn_order_test.go`: both battlefield orders, the refused early answer, a copy of the game, APNAP
   placement, and the wait ending when the earlier player leaves.
 - `legal/announce_turn_order_test.go`: the waiting prompt is on neither the wire nor the move list until its turn.
+
+## Amendment 2026-12-24 — an intervening "if" that reads a life total or a hand (#7660) · Accepted · S83
+
+Issue [#7660](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7660).
+
+### What was wrong
+
+`CondBoard` (the #3033 amendment above) declares a read of the battlefield, and `boardConditionSees` therefore ignores
+a life gain and a draw. 40 cards had a `CondBoard`, or a count declared the same way, whose test read a life total or a
+hand. "When it matters" then skipped the order prompt for a batch whose order decided whether the "if" still held:
+
+- **Life.** Convalescent Care at 5 life beside Fountain of Renewal: 9 life and a card, or 6 life and no card.
+- **Hand.** Hollowborn Barghest with no cards in hand beside Staff of Nin's draw: each opponent loses 2, or nothing.
+  Wojek Investigator's count of opponents with more cards in hand has the same fault beside a draw.
+
+### Decision
+
+1. **A new condition, `FootprintCondPlayers`.** `effects.CondPlayers` (and `InterveningIfPlayers`, for a test about the
+   ability's controller) declares `PlayerReads`. Each names a fact (a life total or a hand size), whose it is (you,
+   your opponents, each player, or "that player", the actor of the trigger's event) and what breaks the condition (a
+   rise, a fall, or either).
+2. **What it conflicts with** (`playerConditionSees`). Another item conflicts if it moves a life total the condition
+   reads in a direction that could break it, or draws for a player whose hand it reads. A draw is the only step that
+   changes a hand, and it only adds to it. An item that could take a player it reads out of the game also conflicts.
+   The reason is `condition`, as for a board read.
+3. **The direction counts only while the condition holds.** A draw can't break "seven or more cards in hand", but it
+   could make it true. So the check asks the row's outermost "if" (`CatalogTriggerInterveningIf`) whether it holds now.
+   If it doesn't, or the "if" is nested in another, either direction conflicts. This keeps Ivory Crane Netsuke beside
+   a draw from asking: both orders give the same game.
+4. **A player condition doesn't read the battlefield**, so a token or a counter no longer makes one ask. One that reads
+   both sets `Board` (Happily Ever After), and conflicts with either.
+5. **A count can declare the same reads.** `CreateTokensForEach` and `InvestigateForEach` take `Reads` in place of the
+   board read.
+
+**Rejected:** treating every change to the fact as a conflict. It is simpler, but it asks about orders that can't
+matter, which is what "when it matters" exists to avoid.
+
+### What changes for players
+
+Seven rows have a footprint, so only their batches change: Convalescent Care, Convalescence, Hollowborn Barghest, Ivory
+Crane Netsuke, Kiyomaro, Linvala, the Preserver (its life gain) and Wojek Investigator. The other cards already asked,
+because their effects are undescribed. They declare the read so that describing the effect later doesn't bring the fault
+back. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_player_reads_test.go`: each fact, player and direction against the steps that can and can't change it.
+- `ws/trigger_order_player_condition_test.go`: the batches above from the real cards, in both harvest orders, with both
+  answers played out; and four batches that still don't ask, two plain life gains among them.
+- `effects/tests/cm/condition_player_reads_test.go`: scans the source of every condition's test and fails on a life or
+  hand read it doesn't declare. `condition_player_reads_direction_test.go` moves each player's life and hand and holds
+  every declared condition to whose it says and which way.
+
+## Amendment 2026-12-24 (second) — a ping at the attacked player has a footprint (#7754) · Accepted · S75
+
+Issue [#7754](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7754).
+
+### What was wrong
+
+Hellrider's "1 damage to the player or planeswalker it's attacking" was a hand-written `DealDamage`, so its row had no
+footprint and "when it matters" asked about every attack that fired it beside a different card's attack trigger. The
+trig31 audit found the prompt for Hellrider with Sanctum Seeker's drain and with Druids' Repository's charge counter,
+with the reason "Hellrider's trigger is handled by the players". Each order gives the same game: the ping moves only the
+attacked player's life, which neither other trigger reads.
+
+### Decision
+
+1. **A new step, `FootprintDamageAttackedPlayer`**, declared by the primitive `effects.DamageAttackedPlayer{N}`: the
+   item's source deals N damage to what its triggering attack is at, read off the item's `Trigger.Event.Target` as it
+   resolves. `ToDefendingPlayer` is "to defending player", read the same way.
+2. **The argument for adding it** (the #3013 amendment's test for a primitive): the step touches the item's source (the
+   damage source, through `footprintDamageSourceLocked`, as `FootprintDamageEachOpponent` does) and one player fixed by
+   the triggering event, not chosen as it resolves, and its amount is a constant. The check reads it only while that
+   target is a player still in the game. An attack at a planeswalker or a battle damages a permanent, which the step
+   doesn't describe, so the item keeps its prompt. The player's loss joins the elimination rule like any other loss of
+   life.
+3. **Rows:** Hellrider, Scorch Spitter and Commander Mustard's granted "it deals 1 damage to defending player" use it.
+   Falkenrath Perforator keeps its own row: it fixes the defending player when the attack is declared, and the step
+   reads it as the ability resolves, which differs once an attacked planeswalker has left.
+
+### What changes for players
+
+A batch of these pings beside triggers that only move life or the trigger's own source (Sanctum Seeker, Scorch Spitter,
+a counter on its source) goes on the stack with no prompt. A batch with any undescribed attack trigger still asks: 2,095
+of the catalog's 2,363 attack-watching rows have no footprint, Druids' Repository and Mardu Ascendancy among them. No
+snapshot, wire or closure-field change: the rows keep their keys and labels.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DamageAttackedPlayer` and its `:defending` variant resolve on a board
+  and change nothing they don't declare.
+- `effects/tests/to/trigger_independence_7754_test.go`: Hellrider with Sanctum Seeker, and with Scorch Spitter, go on
+  with no prompt and the right life totals (both fail on develop with the prompt). Hellrider attacking a planeswalker
+  beside Sanctum Seeker still asks.
+
+## Amendment 2026-12-24 (second) — the `undescribed` sentence no longer says the players handle the trigger (#7775) · Accepted · S75
+
+The 2026-10-13 amendment's sentence for `undescribed` read "*X*'s trigger is handled by the players, so the game
+can't tell whether the order matters." That reason covers any item the check can't describe (a row with no footprint,
+a hand-written closure, a "you may", a mode clause), and nearly all of those resolve automatically: Rhystic Study,
+Mystic Remora, Esper Sentinel (#7755), Hellrider (#7754), Druids' Repository (#7765). A card the table really handles
+makes the board opaque and gets `board_opaque`'s sentence. The sentence is now "The game can't yet compare *X*'s
+trigger with the others, so it can't tell whether the order matters." Display text only: no decision, reason label or
+payload changes, and a prompt restored from a snapshot keeps the sentence it was stored with.
+
+## Amendment 2026-12-24 (third) — "you lose N life" is a footprint step (#7779) · Accepted · S75
+
+### What was wrong
+
+The vocabulary had loss steps for other players (`lose_life_each_opponent`, `target_player_loses_life`) and a damage
+step for you (`damage_controller`), but none for the controller's own life loss. `GainLife{Amount: -N}` declared
+nothing, and Phyrexian Arena's body was hand-written, so Arena beside Bitterblossom asked for an order at every upkeep.
+
+### Decision
+
+`FootprintLoseLife` ("lose_life"): the item's controller loses N life, read like the other loss steps (`lifeDown` and
+`lifeLoss` on the controller), so the elimination rule (CR 704.5a) still asks when a gain or anything else the player
+touches could come after a loss that takes them to 0. `GainLife` with a negative `Amount` and no player declares it.
+Phyrexian Arena's row is `Do(DrawCards{N: 1}, GainLife{Amount: -1})`, the same body in the printed order.
+
+### What changes for players
+
+A row that is a `Do` of declared steps and a `GainLife{Amount: -N}` now has a footprint: Bitterblossom, Phyrexian Arena
+and the other upkeep costs written that way. Their batches with other described triggers stop asking, except at a life
+total the loss could end. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_7779_test.go`: Arena beside Bitterblossom (no prompt, the right life and hand),
+  Bitterblossom beside Fountain of Renewal at 1 life (asks) and at 20 (doesn't), Arena beside Dark Confidant (asks).
+- `effects/tests/ex/footprint_conformance_test.go`: `GainLife:loss`.
+
+## Amendment 2026-12-24 (fourth) — a storm trigger with a count of 0 touches nothing (#7790) · Accepted · S75
+
+### What was wrong
+
+A storm spell cast as the turn's first spell beside prowess or Young Pyromancer asked for an order. Its trigger copies
+the spell once for each spell cast before it this turn (CR 702.40a), and that count is 0.
+
+### Decision
+
+The count is the storm spell's index in the turn's cast order (ADR 0086 Decision 2). It is fixed when the spell is cast,
+and a later spell is appended after it, so nothing in a batch can raise it. A storm item the row built plainly, whose
+spell is first in `TurnTally.Casts`, reads as touching nothing except its `EventStorm` announcement, which the reactor
+rule reads. This follows #7710's precedent for the goad-ends trigger. A storm with a count of 1 or more keeps the prompt,
+because its copies resolve before or after the other items.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_storm_test.go`: Empty the Warrens as the first spell beside Monastery
+  Swiftspear and Young Pyromancer gives no prompt and the right board; after another spell it still asks.

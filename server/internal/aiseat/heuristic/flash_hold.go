@@ -93,7 +93,7 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #7116 (commander_shield.go): it is what the hold was for.
 		return false
 	}
-	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() {
+	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() && p.flashReleasedByAttack(st, card) {
 		return false
 	}
 	if st.myTurn && attackAhead(st.step) && hasKeyword(card, "haste") {

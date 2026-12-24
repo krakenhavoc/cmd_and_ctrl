@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Duskmantle, House of Shadow — Land (The List):
@@ -25,6 +26,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{B}, {T}: Target player mills a card.",
+			Purpose: game.Purpose{TargetMills: 1},
 			Cost:    effects.Plus(effects.ManaCost("{U}{B}"), effects.TapCost()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.S82BNSB08MillTargetPlayer,

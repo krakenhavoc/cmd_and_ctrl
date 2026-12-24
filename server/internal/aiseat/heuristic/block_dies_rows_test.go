@@ -36,7 +36,8 @@ func TestABlockerThatLeavesTokensTrades(t *testing.T) {
 	wurm := creature(cardID(1), 0, "Wurmcoil Engine", 6, 6, func(c *protocol.CardView) { c.Abilities = []string{"deathtouch", "lifelink"} })
 	b := blockTable{life: 29, attackers: titan, blockers: []protocol.CardView{
 		diesPaying(wurm, protocol.PurposeView{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 3, CreatureTokenToughness: 3})}}
-	wantBlock(t, b, lossFlat, "Block Sun Titan with Wurmcoil Engine", "No blocks")
+	tokensFlat := func(c *heuristic.Config) { c.BlockOwnDeathTokens = false }
+	wantBlock(t, b, tokensFlat, "Block Sun Titan with Wurmcoil Engine", "No blocks")
 	// A dies row that says nothing of what it makes still pays a card.
 	b.blockers = []protocol.CardView{diesPaying(wurm, protocol.PurposeView{})}
 	wantBlock(t, b, lossFlat, "No blocks", "No blocks")
