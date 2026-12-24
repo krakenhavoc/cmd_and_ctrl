@@ -34,7 +34,7 @@ func init() {
 				Key: one,
 				Activated: []effects.ActivatedAbility{{
 					Label:   "{T}: This creature deals 1 damage to target creature.",
-					Purpose: game.Purpose{Answers: game.AnswerRemove},
+					Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove}),
 					Cost:    effects.TapCost(),
 					Targets: effects.TargetCreature("target creature"),
 					Effect:  effects.DealDamageToTheTarget(1),
@@ -45,7 +45,7 @@ func init() {
 				Key: two,
 				Activated: []effects.ActivatedAbility{{
 					Label:   "{T}: This creature deals 2 damage to target creature.",
-					Purpose: game.Purpose{Answers: game.AnswerRemove},
+					Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 2)), game.Purpose{Answers: game.AnswerRemove}),
 					Cost:    effects.TapCost(),
 					Targets: effects.TargetCreature("target creature"),
 					Effect:  effects.DealDamageToTheTarget(2),

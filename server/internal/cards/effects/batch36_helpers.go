@@ -395,6 +395,7 @@ func B36DesertDual(oracleID, name, a, b string) Spec {
 			Targets:   TargetPlayer("target opponent", Opponent()),
 			Key:       name + " — 1 damage to target opponent",
 			Effect:    B36DesertDualDamage,
+			Purpose:   ForTargets(DamageToTarget(0, 1)),
 		}},
 		ManaAbilities: []ManaAbility{{
 			Cost:     ManaAbilityCost{Tap: true},
