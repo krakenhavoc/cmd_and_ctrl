@@ -113,7 +113,8 @@ import (
 //   - DamageEachOpponentCastMV off a you_cast row, TargetCounters without
 //     Fires, GraveyardReturn (of an unknown kind or of no card) or
 //     CopiesToken off a becomes_level row, or TreasureExtraMana at all,
-//     which only a Class's LevelStatic says (#7080);
+//     which only a Class's LevelStatic says (#7080); a GraveyardReturn
+//     may also be on a self_leaves or a self_dies row (#7737, #7615);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
 //   - ReturnsLandsToHand below zero or off the card (#6764);
@@ -762,8 +763,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
 		fail("sets CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
 	}
-	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves {
-		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving (#7080, #7737)")
+	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves && p.Fires != game.FiresSelfDies {
+		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving or dying (#7080, #7737, #7615)")
 	}
 	if r := p.GraveyardReturn; r != nil {
 		switch r.Kind {
@@ -1990,6 +1991,16 @@ func CostWithPurpose(ac game.AlternativeCost, p game.Purpose) game.AlternativeCo
 //		DiscardPayoff: &game.DiscardPayoff{Any: true, Counters: 1}})
 func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredAbility {
 	t.Purpose = p
+	return t
+}
+
+// DiesReturningACreature declares on a dies trigger that it returns one
+// creature card from its controller's graveyard to their hand, other than
+// the dying card (#7615): Undead Butler, Dutiful Attendant. A trigger that
+// asks for more than an exile of its own card first is left undeclared.
+func DiesReturningACreature(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose.Fires = game.FiresSelfDies
+	t.Purpose.GraveyardReturn = &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1, ToHand: true}
 	return t
 }
 

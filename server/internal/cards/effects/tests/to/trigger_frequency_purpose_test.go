@@ -225,6 +225,7 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a level's return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, ""},
 		{"a level's return on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, "does not fire on its Class"},
 		{"a leave trigger's return (#7737)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 2, MaxPower: 2}}, ""},
+		{"a dies trigger's return (#7615)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfDies, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1, ToHand: true}}, ""},
 		{"a power cap on a return of artifacts", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsArtifact, Cards: 1, MaxPower: 2}}, "MaxPower"},
 		{"a level's return of nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature}}, "without a card to return"},
 		{"a level's return of an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: "land", Cards: 1}}, "unknown kind"},
@@ -250,5 +251,32 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 				t.Errorf("got %q, want a refusal containing %q", msg, c.want)
 			}
 		})
+	}
+}
+
+// TestDiesReturnsAreDeclared (#7615): the dies triggers that return a
+// creature card to hand say so.
+func TestDiesReturnsAreDeclared(t *testing.T) {
+	want := game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1, ToHand: true}
+	for oracle, name := range map[string]string{
+		"426fa8e8-b0f9-4b6c-b22b-04ec2073187a": "Undead Butler",
+		"37042a3e-c377-4282-80f9-068e4955f8a1": "Doombot Harbinger",
+		"e9195f10-8cc2-482a-9e28-0be9a37099b4": "Dutiful Attendant",
+		"e98361d9-1e3a-464e-bac6-75314fc49f32": "Sylvan Hierophant",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok || spec.Name != name {
+			t.Errorf("%s is not registered under %s", name, oracle)
+			continue
+		}
+		found := false
+		for _, tr := range spec.Triggered {
+			if tr.Dies && tr.Purpose.Fires == game.FiresSelfDies && tr.Purpose.GraveyardReturn != nil && *tr.Purpose.GraveyardReturn == want {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: no dies trigger declares its return", name)
+		}
 	}
 }

@@ -1947,6 +1947,16 @@ type Config struct {
 	DiscardKeepsEntryPayoffs bool
 	DiscardKeepsVehicles     bool
 	DiscardKeepsScarceColor  bool
+	// ShortPaysPipsOnce counts how far a hand card is from its coloured
+	// pips with each source paying at most the mana it makes, so one {R/W}
+	// land does not cover {R}{W} (color_short.go, #7615). Off (the
+	// baseline), a source counts once for every colour it can make.
+	ShortPaysPipsOnce bool
+	// DiscardKeepsLastLand keeps the only land in hand at LastLandDiscard
+	// more while the bot has fewer than LandsWanted sources, in a discard
+	// it is told to make as in one that pays a cost (color_short.go,
+	// #7615). Off (the baseline), only the cost charges it.
+	DiscardKeepsLastLand bool
 	// DiscardSeesDeadCards prices four more cards the bot has no use for
 	// (#7242, discard_dead_cards.go). A spell whose cast an opponent's
 	// punisher (TargetPurpose.DamageIsCastMV: Kaervek the Merciless) turns
@@ -3845,6 +3855,13 @@ type Config struct {
 	// copy is priced, which carries no ability rows, anthems or grants, so
 	// an engine costs its body alone.
 	SacrificePicksReadBoard bool
+	// DeathsReadReturns credits a dies trigger that returns a card from the
+	// graveyard (graveyard_return on a self_dies row: Undead Butler) with
+	// what it would return now, nothing when there is nothing, and credits
+	// a sacrifice pick that gives such a trigger its first card
+	// (dies_returns.go, #7615). Off (the baseline), the row pays
+	// DeathPayoff whatever the graveyard holds.
+	DeathsReadReturns bool
 	// LeftoverKeepsTreasures keeps a move out of the leftover window when
 	// its mana is more than the bot's untapped repeatable sources make,
 	// so paying it cracks a Treasure, a Gold or a Lotus Petal that would
@@ -7120,6 +7137,9 @@ func DefaultConfig() Config {
 		DiscardKeepsEntryPayoffs: true,
 		DiscardKeepsVehicles:     true,
 		DiscardKeepsScarceColor:  true,
+		// #7615: one source, one pip; and the last land in hand.
+		ShortPaysPipsOnce:    true,
+		DiscardKeepsLastLand: true,
 		// #7242: and a dead spell, spare ramp and a land with no drop.
 		DiscardSeesDeadCards: true,
 		// #6768: a flashback cheaper than the hand cast saves its mana.
@@ -7619,6 +7639,8 @@ func DefaultConfig() Config {
 		SacrificeKeepsEngines: true,
 		// #7615: an edict's pick reads the battlefield.
 		SacrificePicksReadBoard: true,
+		// #7615: and Undead Butler's death by what it would return.
+		DeathsReadReturns: true,
 		// #7443: not by sacrificing an Eldrazi Scion.
 		LeftoverRampSparesCreatures: true,
 		// #7184: and reads where the search puts the land.
@@ -9018,6 +9040,8 @@ func BaselineConfig() Config {
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
+	c.ShortPaysPipsOnce = false
+	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
 	c.DiscardSeesGains = false
 	c.DiscardSeesCheapFlashback = false
@@ -9292,6 +9316,7 @@ func BaselineConfig() Config {
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
 	c.SacrificePicksReadBoard = false
+	c.DeathsReadReturns = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.LeftoverRampSparesCreatures = false

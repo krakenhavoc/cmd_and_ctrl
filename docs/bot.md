@@ -2954,6 +2954,15 @@ half its crewed body while the bot controls a creature, so Ugin's Mastery
 goes before Skysovereign. `DiscardKeepsScarceColor` breaks a tie between two
 lands of one price: the land of the colour with fewer sources is kept.
 
+Two more (`color_short.go`, #7615), on by default and off in
+`BaselineConfig`, come from `judged-c340ace4-642-s3`. `ShortPaysPipsOnce`
+lets each source pay as many coloured pips as it makes mana, so one
+Spectator Seating no longer pays both the {R} and the {W} of a card held;
+it changes every price that asks whether a hand card can be cast soon.
+`DiscardKeepsLastLand` adds `LastLandDiscard` to the only land in hand while
+the bot has fewer than `LandsWanted` sources, as a discard paid as a cost
+already did. `heuristic-without:<switch>` turns each off.
+
 `Config.DiscardSeesDeadCards` (on, #7242, `discard_dead_cards.go`) reads four
 more cards the bot has no use for:
 
@@ -7167,6 +7176,17 @@ together.
   Stridehangar Automaton, and Plaguecrafter took Omnath, Locus of Rage over
   a commander at 3 loyalty. The pick now prices the battlefield's copy, with
   its landfall payoffs and yield. `heuristic-without:SacrificePicksReadBoard`.
+- **A dies trigger that returns a card reads the graveyard**
+  (`DeathsReadReturns`, `dies_returns.go`, #7615). Undead Butler's "return
+  target creature card from your graveyard to your hand" was credited
+  `DeathPayoff` whatever the graveyard held, so the bot gave the Butler to its
+  own Plaguecrafter with nothing to return (`judged-bac0c0dc-495-s3`). The row
+  now declares `graveyard_return` with `fires: self_dies`, and a death is
+  credited with what it would return: a card, or nothing. While such a
+  creature stays behind a graveyard with nothing for it, a pick that puts its
+  first card there is credited one `DeathPayoff`. Undead Butler, Doombot
+  Harbinger, Dutiful Attendant and Sylvan Hierophant declare it.
+  `heuristic-without:DeathsReadReturns`.
 - **Destroy the rest** (`DestroyRestKeepsBest`, `destroy_rest.go`, #7485).
   Duneblast's "choose up to one creature; destroy the rest" is an
   own_permanents pick of zero or one over every creature on the

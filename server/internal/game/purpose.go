@@ -773,8 +773,10 @@ type Purpose struct {
 	// GraveyardReturn is the cards a becomes_level row returns from its
 	// controller's own graveyard as it resolves (#7080): Cleric Class 3's
 	// creature to the battlefield, Does Machines 2's two artifacts to the
-	// hand. Refused on any other row. A pointer so Purpose stays
-	// comparable.
+	// hand. Also on a self_leaves row (Reveillark, #7737) and a self_dies
+	// one (Undead Butler's "return target creature card from your
+	// graveyard to your hand", #7615), the dying card itself left out.
+	// Refused on any other row. A pointer so Purpose stays comparable.
 	GraveyardReturn *GraveyardReturn
 	// CopiesToken: a becomes_level row makes a token that is a copy of a
 	// token its controller controls (#7080): Caretaker's Talent 2. Refused

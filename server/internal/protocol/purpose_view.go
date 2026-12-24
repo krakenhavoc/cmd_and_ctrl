@@ -425,8 +425,9 @@ type PurposeView struct {
 	// TargetCounters is the +1/+1 counters one firing puts on one target
 	// creature its controller controls (#7080).
 	TargetCounters int `json:"target_counters,omitempty"`
-	// GraveyardReturn is the cards a becomes_level row returns from its
-	// controller's graveyard (#7080).
+	// GraveyardReturn is the cards a becomes_level, self_leaves or
+	// self_dies row returns from its controller's graveyard (#7080,
+	// #7737, #7615).
 	GraveyardReturn *GraveyardReturnView `json:"graveyard_return,omitempty"`
 	// CopiesToken: a becomes_level row copies a token its controller
 	// controls (#7080).
