@@ -597,6 +597,29 @@ type Config struct {
 	// (shield_commander.go, #7626). Off, it moves only to a better body. On
 	// in DefaultConfig; off in BaselineConfig.
 	ShieldCommanderAfterCombat bool
+	// EquipSplitsKill judges a precombat move of an Equipment between two
+	// of the bot's creatures by the seats its planned attack kills and the
+	// damage it lands, when it kills one (equip_split.go, #7150). Off, it
+	// moves only to a better body. On in DefaultConfig; off in
+	// BaselineConfig.
+	EquipSplitsKill bool
+	// PriceCounterMoves prices "{T}, Remove a +1/+1 counter from this
+	// creature: Put a +1/+1 counter on another target creature you control"
+	// by the counters its target ends up with (counter_move.go, #7150). Off,
+	// the row keeps ActivateBase. On in DefaultConfig; off in BaselineConfig.
+	PriceCounterMoves bool
+	// TrimCountsLethalCombat counts the damage the declared attackers
+	// already deal a seat as the kill check does (lethalCombat: double
+	// strike twice, protection, attack triggers), so TrimLethalPush stops
+	// once they kill it (lethal_push.go, #7150). Needs SearchLethal. Off, a
+	// double striker counted once and the rest of the team piled on. On in
+	// DefaultConfig; off in BaselineConfig.
+	TrimCountsLethalCombat bool
+	// MarginReadsAnswerMana leaves out of MarginAtAnswerableKill a defender
+	// whose untapped permanents make a single colourless mana at most
+	// (answerMana, lethal_push.go, #7150). On in DefaultConfig; off in
+	// BaselineConfig.
+	MarginReadsAnswerMana bool
 	// PriceThreatens prices a clause that gains control of its pick until end
 	// of turn, untaps it and gives it haste by the swing the pick adds to the
 	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
@@ -801,6 +824,19 @@ type Config struct {
 	// #7150: Molten Gatekeeper's unearth with Purphoros out). On in
 	// DefaultConfig; off in BaselineConfig.
 	ReturnsPayEnters bool
+	// RefundedDrawNow casts a draw instant in the bot's own main phase
+	// when the lands it untaps give back at least its cost and leave mana
+	// for what it finds, and credits it with the bot's own cast triggers
+	// (refunded_draw.go, #7150: Frantic Search with Talrand out). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:RefundedDrawNow`.
+	RefundedDrawNow bool
+	// FetchForEndStepDraw prices a fetch cracked in the end step before the
+	// bot's turn at the held draw its untapped land pays for
+	// (fetch_for_draw.go, #7150: Flooded Strand for Fact or Fiction). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FetchForEndStepDraw`.
+	FetchForEndStepDraw bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -2308,6 +2344,13 @@ type Config struct {
 	// tapped, and below passing with none. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noengines7`.
 	PriceGraveyardLands bool
+	// LandReturnPayoffs adds to that price the landfall rows the returned
+	// lands are known to trigger and the death payoffs of the creature
+	// sacrificed, charges its source without the rows it has used, and
+	// makes the return before the turn's land drop (land_return.go, #7150:
+	// Aftermath Analyst beside Titania, Nature's Force). Needs
+	// PriceGraveyardLands. On in DefaultConfig; off in BaselineConfig.
+	LandReturnPayoffs bool
 	// PriceOpponentDiscards prices a row whose opponents each discard
 	// (Purpose.EachOpponentDiscards) by what the discards take from each
 	// opponent with a card in hand (#6665, opponent_discard.go). On in DefaultConfig; off in
@@ -4410,6 +4453,11 @@ type Config struct {
 	// (keyword_counter_pick.go, #7834). It needs PriceKeywordChoices. Off
 	// (the baseline) the options are not priced and the first is taken.
 	PriceKeywordCounters bool
+	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
+	// nothing once the bot has declared an attacker: the pass that lets the
+	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
+	// baseline) it is worth the attack until blockers are declared.
+	HasteNeedsOpenAttack bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its
 	// hand or command zone together, and never while a mana permanent in
@@ -5724,6 +5772,14 @@ type Config struct {
 	// Needs PriceRiders. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-nopopulate`.
 	PricePopulateProliferate bool
+	// PopulateMakesNewToken prices a populate by the token it makes
+	// (populate_new_token.go, #7150): without the original's counters,
+	// nothing for a legendary one, summoning-sick before the bot's attack.
+	// It names that token when asked, prices a row that only populates
+	// below passing with none worth copying, and charges the counter such a
+	// row removes to pay. Off (the baseline) the copy is the best token as
+	// it stands and the first one listed is named.
+	PopulateMakesNewToken bool
 	// ScryWeight is one card scried, in cards in hand (Weights.Hand),
 	// up to ScryCap cards: a look that fixes the next draws.
 	ScryWeight float64
@@ -7255,6 +7311,11 @@ type Config struct {
 	// each counter costs Weights.Energy, and Stone Idol Generator's 6/12
 	// stayed unmade.
 	IdleEnergyFree bool
+	// SurveilGrowsBoard adds to an instant that surveils the counters the
+	// bot's own "whenever you surveil" rows put down, in its main phase with
+	// mana nothing else can use (surveil_growth.go, #7150). Off (the
+	// baseline) Mission Briefing is held with Mirko and Dimir Spybug out.
+	SurveilGrowsBoard bool
 	// DiscardLandBeforeDrop makes a free loyalty ability that discards a
 	// card and draws before the land drop, when the land is the discard
 	// and the bot plays lands from its graveyard (discard_land_first.go,
@@ -7549,6 +7610,12 @@ type Config struct {
 	// Trading Post's Goat was worth more for costing 1 life. On in
 	// DefaultConfig; off in BaselineConfig.
 	TokenRowsPayLife bool
+	// StoredCountersMakeTokens lets a row that makes a token for its own
+	// source's counters go at PassThreshold in the bot's own end step and
+	// the one before its turn, the counters free, when nothing else uses
+	// them or the mana (spent_counters.go, #7150: Spawning Pit). On in
+	// DefaultConfig; off in BaselineConfig.
+	StoredCountersMakeTokens bool
 	// DredgeCountsReturnedLands adds the land cards a dredged spell takes
 	// back to hand to its price (Purpose.ReturnsLandsToHand, Life from the
 	// Loam, dredge.go, #6764). Off (the baseline) it is a sorcery of its
@@ -8011,6 +8078,7 @@ func DefaultConfig() Config {
 		PriceSorcerySourceCounters: true,
 		// #6809: Aftermath Analyst's lands, counted in the graveyard.
 		PriceGraveyardLands: true,
+		LandReturnPayoffs:   true,
 		// #6665: Tinybones' discard.
 		PriceOpponentDiscards: true,
 		PriceNextSpellLife:    true,
@@ -8564,6 +8632,7 @@ func DefaultConfig() Config {
 		CombatGrantWindows:       true,
 		PriceKeywordChoices:      true,
 		PriceKeywordCounters:     true,
+		HasteNeedsOpenAttack:     true,
 		SpareRockHandNeed:        true,
 		HandRockMatchesMana:      true,
 		HandRockNextTurn:         true,
@@ -8870,6 +8939,14 @@ func DefaultConfig() Config {
 		// the commander after combat.
 		ReadLifeGainLock:           true,
 		ShieldCommanderAfterCombat: true,
+		// #7150: an equip that frees an attacker from a kill, and a counter
+		// moved to where it grows.
+		EquipSplitsKill:   true,
+		PriceCounterMoves: true,
+		// #7150: a double striker's kill is counted when the push is trimmed.
+		TrimCountsLethalCombat: true,
+		// #7150: one colourless mana answers no kill.
+		MarginReadsAnswerMana: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
@@ -8937,6 +9014,10 @@ func DefaultConfig() Config {
 		// creature's entry pays.
 		SacrificesRecur:  true,
 		ReturnsPayEnters: true,
+		// #7150: a draw that untaps the lands it costs, and a fetch for the
+		// end step's draw.
+		RefundedDrawNow:     true,
+		FetchForEndStepDraw: true,
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
@@ -9200,6 +9281,7 @@ func DefaultConfig() Config {
 		RingTempt:       0.80,
 		// #7041: populate and proliferate.
 		PricePopulateProliferate: true,
+		PopulateMakesNewToken:    true,
 
 		DredgePlaySoon:     0.50,
 		DredgeLibraryFloor: 10,
@@ -9620,6 +9702,8 @@ func DefaultConfig() Config {
 		IdleManaNow:      true,
 		CopyIdleTriggers: true,
 		IdleEnergyFree:   true,
+		// #7150: what a surveil grows.
+		SurveilGrowsBoard: true,
 		// #6765: a spare land is discarded to Lord Windgrace, not played.
 		DiscardLandBeforeDrop: true,
 		// #6765: which land (land_choice.go).
@@ -9708,7 +9792,8 @@ func DefaultConfig() Config {
 		// #7656: draw, then play the land as the turn's drop.
 		DeclinePutForSpareDrop: true,
 		// #7656: the life a token-making row costs is only a cost.
-		TokenRowsPayLife: true,
+		TokenRowsPayLife:         true,
+		StoredCountersMakeTokens: true,
 		// #6764: a dredged Life from the Loam brings lands back.
 		DredgeCountsReturnedLands: true,
 		// #6764: the land drop still to come pays for a card cast this turn.
@@ -10139,6 +10224,7 @@ func BaselineConfig() Config {
 	c.PriceFaceDownBodies = false
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
+	c.LandReturnPayoffs = false
 	c.PriceOpponentDiscards = false
 	c.PriceNextSpellLife = false
 	c.PriceNextSpellReductions = false
@@ -10447,6 +10533,7 @@ func BaselineConfig() Config {
 	c.CombatGrantWindows = false
 	c.PriceKeywordChoices = false
 	c.PriceKeywordCounters = false
+	c.HasteNeedsOpenAttack = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
@@ -10606,6 +10693,10 @@ func BaselineConfig() Config {
 	c.RiderRowsPayLife = false
 	c.ReadLifeGainLock = false
 	c.ShieldCommanderAfterCombat = false
+	c.EquipSplitsKill = false
+	c.PriceCounterMoves = false
+	c.TrimCountsLethalCombat = false
+	c.MarginReadsAnswerMana = false
 	c.PriceThreatens = false
 	c.ThreatenBoardOutlets = false
 	c.PriceReplacedValue = false
@@ -10639,6 +10730,8 @@ func BaselineConfig() Config {
 	c.EquipHasteToFresh = false
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false
+	c.RefundedDrawNow = false
+	c.FetchForEndStepDraw = false
 	c.BlockKeepsWalkerAlive = false
 	c.BlockKeepsWalkerAtCost = false
 	c.ImpulsePickPlayable = false
@@ -10759,6 +10852,7 @@ func BaselineConfig() Config {
 	// #4978: riders priced at nothing.
 	c.PriceRiders = false
 	c.PricePopulateProliferate = false
+	c.PopulateMakesNewToken = false
 	// #2693: the mulligan counted lands only.
 	c.KeepNeedsCast = false
 	c.KeepCastReach = 0
@@ -10845,6 +10939,7 @@ func BaselineConfig() Config {
 	c.IdleManaNow = false
 	c.CopyIdleTriggers = false
 	c.IdleEnergyFree = false
+	c.SurveilGrowsBoard = false
 	c.DiscardLandBeforeDrop = false
 	c.LandDropXSinks = false
 	c.LandDropUnlockFirst = false
@@ -10899,6 +10994,7 @@ func BaselineConfig() Config {
 	c.PriceLandingSacrifice = false
 	c.DeclinePutForSpareDrop = false
 	c.TokenRowsPayLife = false
+	c.StoredCountersMakeTokens = false
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
@@ -10980,7 +11076,9 @@ type Policy struct {
 	grantsThisTurn *turnFreeActivations
 	// hasteMoves is the haste Equipment equipped in the bot's own
 	// precombat main phase this turn (#7207, haste_equip_move.go).
-	hasteMoves *turnHasteMoves
+	hasteMoves *turnEquipMoves
+	// splitMoves is the Equipment equip_split.go moved this turn (#7150).
+	splitMoves *turnEquipMoves
 	// benefitsThisTurn is how often each trigger source gave its
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
@@ -11071,6 +11169,9 @@ type state struct {
 	menaceBlocks bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
+	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
+	// for committedPower.
+	trimLethal bool
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -11181,6 +11282,9 @@ type state struct {
 	// stands, computed once a decision (#7207, haste_equip_move.go).
 	hasteBase     map[string]string
 	hasteBaseDone bool
+	// equipSplits is judgeEquipSplit's answer by Equipment and new host
+	// (equip_split.go).
+	equipSplits map[string]equipSplit
 	// beforeMyMain is the bot's own upkeep or draw step with an empty
 	// stack and a main phase still to come this turn: a window before
 	// its main phase, where the mana it
@@ -11352,6 +11456,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
 		menaceTwo:    p.cfg.MenaceNeedsTwo,
+		// #7150
+		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
 		w:            p.cfg.Weights,
 		me:           in.Seat.String(),
@@ -11769,6 +11875,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.landfallPayoffBeforeRamp(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): so does a land spell's land.
 		d, plan = d2, nil
+	} else if d2, ok := p.landReturnFirst(st, in.Moves, d); ok {
+		// #7150 (land_return.go): the graveyard's lands come back first.
+		d, plan = d2, nil
 	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
 		// #7652 (land_loot.go): a spare land is thrown for two cards.
 		d, plan = d2, nil
@@ -11809,6 +11918,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	p.noteFreeActivation(st, in.Moves, d)
 	p.noteTemporaryGrant(st, in.Moves, d)
 	p.noteHasteMove(st, in.Moves, d)
+	p.noteSplitMove(st, in.Moves, d)
 	return d, plan, nil
 }
 
@@ -11902,6 +12012,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if w, why, ok := p.companionWait(st, moves, i, v, threshold); ok {
 			// #6768 (companion_waits.go): the companion can be taken on
 			// any later turn.
+			v, reason = w, reason+why
+		}
+		if w, why, ok := p.fetchForDraw(st, moves, i, v); ok {
+			// #7150 (fetch_for_draw.go): the end-step draw its land pays for.
 			v, reason = w, reason+why
 		}
 		if d, ok := ahead[i]; ok {
@@ -12105,6 +12219,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// before the bot's turn.
 			bar = p.cfg.PassThreshold
 			reason += ", fetch before my turn"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.storedCountersNow(st, moves, moves[i]) {
+			// #7150 (spent_counters.go): a token for counters and mana
+			// nothing else uses.
+			bar = p.cfg.PassThreshold
+			reason += ", stored counters"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.looksBeforeDraw(st, moves[i]) {
 			// #7647 (look_before_draw.go): the draw step is next, and the
 			// look can no longer choose that card once it is drawn.

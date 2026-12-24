@@ -156,7 +156,7 @@ func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move,
 		return d, false
 	}
 	left, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil)
-	if !ok || len(left) >= eotDrawSpare {
+	if !ok || len(left) >= eotDrawSpare || p.drawPaysItself(st, card, cp, cost) {
 		return d, false
 	}
 	pass := passOrDecline(moves)

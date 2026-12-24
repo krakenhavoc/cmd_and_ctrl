@@ -1,6 +1,7 @@
 package testsp
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -67,6 +68,10 @@ func TestPopulateAmongDifferentTokensAsksAndCopiesThePick(t *testing.T) {
 	}
 	if len(prompt.ChooseCards) != 2 {
 		t.Fatalf("candidates = %d, want only the two tokens", len(prompt.ChooseCards))
+	}
+	// #7150: the bot reads the pick as a copy, not a card given up.
+	if prompt.ChooseDestination != game.ChooseToCopy {
+		t.Errorf("the prompt declares %q, want %q", prompt.ChooseDestination, game.ChooseToCopy)
 	}
 	bear := effectstest.PushVanillaCreature(g, me.ID, "Late Bear", 2, 2)
 	if err := g.ResolveChooseCards(prompt.ID, me.ID, []uuid.UUID{bear}); err == nil {
@@ -317,5 +322,25 @@ func TestDeterminedIterationWithNoTokenSchedulesNothing(t *testing.T) {
 	}
 	if got := len(effectstest.PopulateTokens(g, me.ID, "Big Bear")); got != 0 {
 		t.Errorf("copies of a nontoken = %d, want 0", got)
+	}
+}
+
+// #7150: an activated row whose whole effect is "Populate." declares it, so
+// the bot prices the token it makes.
+func TestEveryPlainPopulateRowDeclaresIt(t *testing.T) {
+	n := 0
+	for _, spec := range effects.All() {
+		for _, row := range spec.Activated {
+			if !strings.Contains(row.Label, ": Populate.") {
+				continue
+			}
+			n++
+			if row.Purpose.Populate != 1 {
+				t.Errorf("%s's %q declares Populate %d, want 1", spec.Name, row.Label, row.Purpose.Populate)
+			}
+		}
+	}
+	if n < 3 {
+		t.Fatalf("found %d plain populate rows, want at least Trostani's, Vitu-Ghazi Guildmage's and Xavier Sal's", n)
 	}
 }

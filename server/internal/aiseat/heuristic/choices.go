@@ -902,6 +902,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
 			return st.untapPickValue(cp.CardIDs, lookup) + p.untapForHandBonus(st, ch, cp.CardIDs), "untap our own lands"
 		}
+		// #7150: a populate copies the token whose copy is worth the most
+		// (populate_new_token.go).
+		if v, ok := p.populatePickValue(st, ch, cp.CardIDs); ok {
+			return v, "populate the best token"
+		}
 		// #6764: a pick played for free (Evercoat Ursine,
 		// free_play_pick.go).
 		if v, ok := p.valuePlayFree(st, ch, cp.CardIDs); ok {

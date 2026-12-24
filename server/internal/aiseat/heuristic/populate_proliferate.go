@@ -13,8 +13,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // 2026-11-05), and with Config.PricePopulateProliferate:
 //
 //   - a populate is worth the best creature token the bot controls, the
-//     copy priced untapped and summoning-sick-free as a sacrifice
-//     payoff's populate is (bestPopulateCopy), and nothing with none;
+//     copy priced as the new token it is (bestPopulateCopy,
+//     populate_new_token.go), as a sacrifice payoff's populate is, and
+//     nothing with none;
 //   - a proliferate is worth what the engine's suggested pick (the
 //     prompt the bot answers with it, proliferate.go) adds: one +1/+1
 //     counter on each of the bot's creatures that has one, one loyalty
@@ -35,7 +36,7 @@ func (p *Policy) populateProliferateValue(st *state, r riderSet) float64 {
 	}
 	var v float64
 	if r.populate > 0 {
-		v += float64(r.populate) * st.bestPopulateCopy(&protocol.CardView{})
+		v += float64(r.populate) * p.bestPopulateCopy(st, &protocol.CardView{})
 	}
 	if r.proliferate > 0 {
 		v += float64(r.proliferate) * st.proliferateGain()

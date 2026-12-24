@@ -307,6 +307,17 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 3. **The heuristic** counts a manifest as a vanilla 2/2 wherever it prices a cast engine's firing (`castFiring`), and reads how rare the kind is in `Config.RareCastEngines` (`rare_cast_engine.go`).
 4. As decision 7: nothing here is game state.
 
+## Amendment 2026-12-24: a surveil, and what it grows
+
+**Context.** With {U}{U} open after combat and no other use for it, the bot held Mission Briefing beside Mirko, Obsessive Theorist and Dimir Spybug (`judged-5581fc41-1075-s0`, #7150). Nothing on the wire said that the spell surveils, or that a surveil grows either creature.
+
+**Decisions.**
+
+1. **A new frequency, `you_surveil`** (`game.FiresYouSurveil`): once each time its controller surveils, however many cards. Mirko, Dimir Spybug and Thoughtbound Phantasm are `{fires: you_surveil, source_counters: 1}` (`effects.GrowsWheneverYouSurveil`). The other "whenever you surveil" cards do something else, or ask for a payment, and declare nothing.
+2. **`Surveil`** (`surveil`) on an instant's own purpose: the cards it surveils as it resolves. The untargeted instants that always surveil a printed number declare it. A sorcery declares none: the bot has no later window to hold it for. `CheckPurpose` refuses it off the card, and `Priced` ignores it.
+3. **The heuristic** reads both in `Config.SurveilGrowsBoard` (`aiseat/heuristic/surveil_growth.go`), in the bot's own main phase and only with mana nothing else can use. Neither adds an engine yield.
+4. As decision 7: nothing here is game state.
+
 ## Amendment 2026-12-24: an opponent losing life, and the loop it closes
 
 **Context.** Exquisite Blood's "whenever an opponent loses life, you gain that much life" declared nothing. Beside Sanguine Bond, which declares `{fires: life_gain, lose_life_that_much}`, it is a loop that drains every opponent of its controller as soon as one loses life. In the bot76 audit (#8011, seed 7610607) the bot cast Day of Judgment into Syr Konrad beside both halves, and the loop that Konrad's 1 damage started killed it from 14 life.

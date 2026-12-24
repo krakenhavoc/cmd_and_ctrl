@@ -38,7 +38,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}{W}, {T}: Populate.",
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Populate: 1},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}{W}"), effects.TapCost()),
 			Effect:  effects.Do(effects.Populate{}),
 		}},

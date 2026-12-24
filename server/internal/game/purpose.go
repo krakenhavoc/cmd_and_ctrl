@@ -1452,12 +1452,16 @@ type Purpose struct {
 	RingTempts int
 	// Populate is how many times it populates (CR 701.36a): a copy of a
 	// creature token its controller controls. Cayth, Famed Mechanist's
-	// populate bullet 1 (#7041).
+	// populate bullet 1 (#7041), Trostani, Selesnya's Voice's row 1 (#7150).
 	Populate int
 	// Proliferate is how many times it proliferates (CR 701.34a): one
 	// more counter of each kind on any of the permanents and players
 	// its controller chooses. Cayth's proliferate bullet 1 (#7041).
 	Proliferate int
+	// Surveil is the cards its controller surveils (CR 701.25a): Mission
+	// Briefing 2. Declared on an untargeted instant that always surveils,
+	// for the FiresYouSurveil rows it sets off (#7150).
+	Surveil int
 
 	// Targets is what happens TO each target the statement names, one
 	// entry per target clause (ADR 0126's amendment of 2026-10-08, owner
@@ -1750,12 +1754,17 @@ const (
 	// life"). The row's GainLifeThatMuch says its controller gains the
 	// amount lost.
 	FiresOpponentLosesLife TriggerFrequency = "opponent_loses_life"
+	// FiresYouSurveil: once each time its controller surveils (#7150;
+	// Dimir Spybug's "whenever you surveil, put a +1/+1 counter on this
+	// creature", CR 701.25). The row's SourceCounters are what one
+	// surveil puts on its source, however many cards it looks at.
+	FiresYouSurveil TriggerFrequency = "you_surveil"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife:
 		return true
 	}
 	return false
@@ -3322,6 +3331,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// spell keeps the half that declares one rather than adding them.
 	out.Scry, out.Learn, out.Amass, out.RingTempts = p.Scry+o.Scry, p.Learn+o.Learn, p.Amass+o.Amass, p.RingTempts+o.RingTempts
 	out.Populate, out.Proliferate = p.Populate+o.Populate, p.Proliferate+o.Proliferate
+	out.Surveil = p.Surveil + o.Surveil
 	out.Discover = p.Discover
 	if out.Discover == 0 {
 		out.Discover = o.Discover
