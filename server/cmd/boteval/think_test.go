@@ -181,6 +181,15 @@ func TestArenaSaysItDoesNotReadTheTemperature(t *testing.T) {
 	}
 }
 
+func TestBotevalSaysItNeverShrinksAPrompt(t *testing.T) {
+	for v, want := range map[string]bool{"": false, "0": false, "8192": true} {
+		t.Setenv(model.EnvBotContextTokens, v)
+		if n := contextTokensNote(); strings.Contains(n, model.EnvBotContextTokens) != want {
+			t.Errorf("%q: note = %q, want one: %v", v, n, want)
+		}
+	}
+}
+
 func TestParseArenaFlagsThink(t *testing.T) {
 	clearThinkEnv(t)
 	t.Setenv("CMDCTRL_OPENAI_ENDPOINT", "http://localhost:11434")

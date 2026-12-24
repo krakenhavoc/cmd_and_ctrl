@@ -67,6 +67,16 @@ func temperatureNote(t *float64) string {
 	return fmt.Sprintf("temperature %g", *t)
 }
 
+// contextTokensNote tells a run that asks a model that the guard's
+// variable does nothing here: boteval always sends the whole prompt, so
+// a number never comes from a prompt that was quietly shrunk.
+func contextTokensNote() string {
+	if v := strings.TrimSpace(os.Getenv(model.EnvBotContextTokens)); v == "" || v == "0" {
+		return ""
+	}
+	return "boteval does not read " + model.EnvBotContextTokens + "; it always sends the whole prompt"
+}
+
 // arenaTemperatureNote tells an arena run that the variable does nothing
 // there: only probe and suite run read it.
 func arenaTemperatureNote() string {

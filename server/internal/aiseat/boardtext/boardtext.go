@@ -76,6 +76,10 @@ type Options struct {
 	// dealt by one that is in no zone the viewer can see now (its owner left
 	// the game, a library). Name and Owner are read. Only with Detail.
 	KnownCommanders map[string]protocol.CardView
+	// OmitOpponentGraveyards prints how many cards an opponent's
+	// graveyard holds in place of their names, for a prompt that must
+	// fit a small context (ADR 0052 §5).
+	OmitOpponentGraveyards bool
 }
 
 func (o Options) maxZoneCards() int {
@@ -210,7 +214,9 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 		if bf := battlefieldOf(v, s.ID, me, opts); bf != "" {
 			fmt.Fprintf(&b, "  battlefield: %s\n", bf)
 		}
-		if gy := cardNames(s.Graveyard.Cards, max, opts); gy != "" {
+		if n := len(s.Graveyard.Cards); opts.OmitOpponentGraveyards && s.ID != me && n > 0 {
+			fmt.Fprintf(&b, "  graveyard: %d cards, not listed\n", n)
+		} else if gy := cardNames(s.Graveyard.Cards, max, opts); gy != "" {
 			fmt.Fprintf(&b, "  graveyard: %s\n", gy)
 		}
 		// #2559: the exiled cards this seat may play (impulse exile,

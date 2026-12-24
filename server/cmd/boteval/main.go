@@ -51,6 +51,12 @@ func main() {
 		usage()
 		os.Exit(2)
 	}
+	switch os.Args[1] {
+	case "probe", "arena", "suite":
+		if note := contextTokensNote(); note != "" {
+			fmt.Fprintln(os.Stderr, note)
+		}
+	}
 	switch cmd := os.Args[1]; cmd {
 	case "probe":
 		os.Exit(runProbe(os.Args[2:]))

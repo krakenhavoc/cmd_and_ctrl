@@ -157,6 +157,12 @@
 //	                             to 2, on a local endpoint. Unset (the
 //	                             default) sends none. Ignored, with a
 //	                             warning, on the Anthropic transport.
+//	CMDCTRL_BOT_CONTEXT_TOKENS — a local model server's context size in
+//	                             tokens. Set, a prompt estimated not to fit
+//	                             drops the opponents' graveyards, then the
+//	                             decklist. Unset or 0 (the default) never
+//	                             shrinks one. Ignored, with a warning, on the
+//	                             Anthropic transport.
 //	CMDCTRL_BOT_IMPROVISE      — "0" / "off" / "false" turns ADR 0033 §8
 //	                             improvisation OFF for the model tiers, which
 //	                             have it on by default. With it off, a bot
@@ -1406,6 +1412,10 @@ type config struct {
 	// self-hosted model (CMDCTRL_BOT_TEMPERATURE). Nil, the shipped
 	// behaviour, sends none.
 	BotTemperature *float64
+	// BotContextTokens is a self-hosted model server's context size
+	// (CMDCTRL_BOT_CONTEXT_TOKENS). 0, the shipped behaviour, never
+	// shrinks a prompt.
+	BotContextTokens int
 	// BotModelLimits are the daily and monthly caps on hosted model
 	// spend, in tokens (CMDCTRL_BOT_MODEL_DAILY_TOKENS /
 	// CMDCTRL_BOT_MODEL_MONTHLY_TOKENS, #2980). On by default; 0
@@ -1542,6 +1552,13 @@ func loadConfig(log *slog.Logger) config {
 		os.Exit(1)
 	}
 	c.BotTemperature = temp
+
+	ctxTokens, ctxErr := model.ContextTokensFromEnv()
+	if ctxErr != nil {
+		log.Error("bot context size invalid", "err", ctxErr)
+		os.Exit(1)
+	}
+	c.BotContextTokens = ctxTokens
 
 	// The mode only matters when the log is ON, and it fails the boot
 	// only then. Same posture as CMDCTRL_BOT_MAX_THINK for a
@@ -2064,6 +2081,22 @@ func botTemperature(log *slog.Logger, t *float64, local bool) *float64 {
 	return t
 }
 
+// botContextTokens is the context size the prompt guard works to: the
+// configured one on a self-hosted model, and none on Anthropic's, whose
+// context no bot prompt comes near.
+func botContextTokens(log *slog.Logger, n int, local bool) int {
+	switch {
+	case n <= 0:
+		return 0
+	case !local:
+		log.Warn("CMDCTRL_BOT_CONTEXT_TOKENS is ignored with the Anthropic transport; it applies to a self-hosted CMDCTRL_OPENAI_ENDPOINT model")
+		return 0
+	}
+	log.Info("bot prompt guard on (CMDCTRL_BOT_CONTEXT_TOKENS): a prompt estimated not to fit drops the opponents' graveyards, then the decklist; its effect on play has not been measured",
+		"context_tokens", n)
+	return n
+}
+
 // botFactory builds the policy factory for the bot seats, and logs
 // what this deployment can therefore offer.
 //
@@ -2119,8 +2152,10 @@ func botFactory(log *slog.Logger, cfg config, idx *cards.Index, database *db.DB,
 		}
 	}
 	var temperature *float64
+	var contextTokens int
 	if client != nil {
 		temperature = botTemperature(log, cfg.BotTemperature, local)
+		contextTokens = botContextTokens(log, cfg.BotContextTokens, local)
 	}
 	// The silent-downgrade warning. A local model that cannot answer
 	// inside the deadline falls back to the heuristic on EVERY
@@ -2204,6 +2239,9 @@ func botFactory(log *slog.Logger, cfg config, idx *cards.Index, database *db.DB,
 		Think:       cfg.BotThink,
 		MaxTokens:   cfg.BotMaxTokens,
 		Temperature: temperature,
+
+		ContextTokens: contextTokens,
+
 		DeckProfile: func(deckID string) (model.DeckProfile, bool) {
 			return deckprofile.Build(idx, deckID)
 		},

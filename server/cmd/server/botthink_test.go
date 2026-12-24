@@ -61,3 +61,23 @@ func TestBotTemperature(t *testing.T) {
 		t.Errorf("an unset temperature became %v", *none)
 	}
 }
+
+// CMDCTRL_BOT_CONTEXT_TOKENS is off unless set, and reaches only a
+// self-hosted model.
+func TestBotContextTokens(t *testing.T) {
+	t.Setenv("CMDCTRL_ADMIN_TOKEN", "a-sufficiently-long-admin-token")
+	t.Setenv("CMDCTRL_DATA_DIR", "")
+	t.Setenv("CMDCTRL_BOT_CONTEXT_TOKENS", "")
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	if got := loadConfig(log).BotContextTokens; got != 0 {
+		t.Errorf("context tokens %d with the variable unset, want 0", got)
+	}
+	t.Setenv("CMDCTRL_BOT_CONTEXT_TOKENS", "8192")
+	got := loadConfig(log).BotContextTokens
+	if local := botContextTokens(log, got, true); local != 8192 {
+		t.Errorf("a self-hosted model got %d, want 8192", local)
+	}
+	if hosted := botContextTokens(log, got, false); hosted != 0 {
+		t.Errorf("the Anthropic transport got %d, want 0", hosted)
+	}
+}

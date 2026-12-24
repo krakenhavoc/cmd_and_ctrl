@@ -108,6 +108,10 @@ type Config struct {
 	// `false` is a complete, supported seat that simply never
 	// improvises — which is what every tier did before #686.
 	Improvise bool
+	// ContextTokens is the model server's context size. Zero, the
+	// default, never shrinks a prompt; set, a decision prompt estimated
+	// not to fit loses material in a fixed order. See contextguard.go.
+	ContextTokens int
 	// Improv is the model profile an improvisation call uses. The
 	// FRONTIER model, not the routine one: writing a bundle from
 	// oracle text is the hardest thing a seat is ever asked to do and
@@ -442,7 +446,10 @@ type ranker interface {
 type Policy struct {
 	cfg    Config
 	static []Block
-	rec    *recorder
+	// staticNoList is static without the decklist's cards, for a prompt
+	// the context guard has to shrink that far.
+	staticNoList []Block
+	rec          *recorder
 	// improv is ADR 0033 §8's tracker: which of this seat's own
 	// uncatalogued spells have crossed the stack. See improvise.go.
 	improv *improvTracker
@@ -453,6 +460,8 @@ type Policy struct {
 	deckIndex map[string]DeckCard
 	// truncWarn limits the truncation warning. See truncation.go.
 	truncWarn warnLimiter
+	// overWarn limits the context guard's. See contextguard.go.
+	overWarn warnLimiter
 }
 
 // New returns a funnel policy. cfg.Client may be nil, in which case
@@ -463,12 +472,16 @@ func New(cfg Config) *Policy {
 	for _, c := range cfg.Deck.Cards {
 		idx[strings.ToLower(strings.TrimSpace(c.Name))] = c
 	}
+	noList := cfg.Deck
+	noList.Cards = nil
 	return &Policy{
 		cfg:       cfg,
 		static:    cfg.Deck.staticBlocks(),
 		rec:       newRecorder(cfg.RecordsKept, cfg.Tier),
 		improv:    newImprovTracker(),
 		deckIndex: idx,
+
+		staticNoList: noList.staticBlocks(),
 	}
 }
 
@@ -669,19 +682,9 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	rec.Model = profile.ID
 	tr.Model = profile.ID
 
-	delta, shown := p.buildDelta(in, cands, base.Index)
-	req := Request{
-		Model:     profile.ID,
-		System:    p.static,
-		User:      delta,
-		MaxTokens: profile.MaxTokens,
-		Effort:    profile.Effort,
-		Thinking:  profile.Thinking,
-		Choices:   choicesOf(shown),
-
-		Temperature: profile.Temperature,
-		Seed:        profile.Seed,
-	}
+	req, dropped := p.request(profile, in, cands, base.Index)
+	rec.PromptDropped, tr.PromptDropped = dropped, dropped
+	p.warnOverContext(req)
 	tr.Prompt = tracePrompt(req)
 
 	callCtx, cancel := context.WithTimeout(ctx, budget)
@@ -812,19 +815,8 @@ func (p *Policy) BuildRequest(ctx context.Context, in aiseat.Input) (Request, []
 	if len(p.escalationReasons(in, cands)) > 0 {
 		profile = p.cfg.Frontier
 	}
-	delta, shown := p.buildDelta(in, cands, fallback)
-	return Request{
-		Model:     profile.ID,
-		System:    p.static,
-		User:      delta,
-		MaxTokens: profile.MaxTokens,
-		Effort:    profile.Effort,
-		Thinking:  profile.Thinking,
-		Choices:   choicesOf(shown),
-
-		Temperature: profile.Temperature,
-		Seed:        profile.Seed,
-	}, cands, v
+	req, _ := p.request(profile, in, cands, fallback)
+	return req, cands, v
 }
 
 // --- trace projections ----------------------------------------------

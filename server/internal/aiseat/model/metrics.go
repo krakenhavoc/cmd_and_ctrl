@@ -118,6 +118,10 @@ type DecisionRecord struct {
 	// PromptTruncation is the sign that the server cut this window's
 	// prompt short — one of the Truncation* constants — or empty.
 	PromptTruncation string
+	// PromptDropped is what the context guard left out of this window's
+	// prompt, in the order it went — Dropped* constants. Nil when
+	// nothing was, which is always with the guard off.
+	PromptDropped []string
 	// Pick is how the model's reply mapped onto the move list — one
 	// of the Pick* constants — when Layer C's answer was used; empty
 	// otherwise.

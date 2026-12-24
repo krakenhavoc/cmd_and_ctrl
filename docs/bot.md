@@ -1442,6 +1442,7 @@ server picks the local one when both are set.
 | `CMDCTRL_BOT_THINK` | `1` lets the model think before it picks a move. An experiment, off by default — see [Letting the model think](#letting-the-model-think-2196). |
 | `CMDCTRL_BOT_MAX_TOKENS` | The decision calls' reply budget in tokens. Unset keeps 128 routine / 256 frontier, or 8000 with `CMDCTRL_BOT_THINK` on. |
 | `CMDCTRL_BOT_TEMPERATURE` | The decision calls' sampling temperature on a local endpoint, `0` to `2`. Unset sends none, so the server's own default applies. Its effect on play has not been measured. `boteval probe` and `suite run` take it as `--temperature`; `boteval arena` does not read it. |
+| `CMDCTRL_BOT_CONTEXT_TOKENS` | A local model server's context size in tokens. Set, a decision prompt estimated not to fit drops the opponents' graveyards, then the decklist. Unset or `0`, the default, never shrinks a prompt. Its effect on play has not been measured. |
 | `CMDCTRL_BOT_IMPROVISE` | `0` turns [improvisation](#improvisation-and-why-an-undo-is-free) off. On by default for the model tiers. |
 | `CMDCTRL_ANTHROPIC_API_KEY` | The hosted alternative. `CMDCTRL_ANTHROPIC_ENDPOINT` overrides the URL. Subject to the spend caps below. |
 | `CMDCTRL_BOT_MODEL_DAILY_TOKENS` | Cap on hosted-model tokens per UTC day. Default `1000000`; `0` turns it off. |
@@ -9729,7 +9730,8 @@ its raw reply, the index and label parsed out of it and the move they
 resolved to (`parsed_index`, `parsed_move`, `model_index`, `pick`), why the server
 says the reply ended (`stop_reason`; `length` is a reply cut off at the
 budget), a sign that the server cut the prompt short
-(`prompt_truncation`), the runner's own fallback
+(`prompt_truncation`), what the context guard left out of the prompt
+(`prompt_dropped`), the runner's own fallback
 cause when it overruled the policy, whether the engine accepted the
 move, and how long the decision took. A window in which the heuristic
 chose a turn plan of two or more casts ([ADR 0136](decisions/0136-planning-the-turns-mana.md)
