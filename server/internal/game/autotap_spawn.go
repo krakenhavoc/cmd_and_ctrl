@@ -6,11 +6,12 @@ import (
 	"github.com/google/uuid"
 )
 
-// autotap_spawn.go — #7562 (the owner's decision of 2026-12-23, ADR
+// autotap_spawn.go — #7562 (the owners' decision of 2026-12-23, ADR
 // 0136's amendment): where a payment would crack a Treasure or a Gold
 // for mana of no particular colour and an Eldrazi Spawn or Scion could
 // pay it instead, the Spawn is sacrificed and the Treasure's any-colour
-// mana is kept.
+// mana is kept. Unless the body is needed more as a blocker
+// (autotap_blocker.go).
 //
 // #1242 ranks a sacrificed creature body behind every other sacrifice
 // (tapSource.SacrificesCreature), so a Spawn kept to chump-block was not
@@ -50,7 +51,7 @@ func (g *Game) spawnForTreasureLocked(controller uuid.UUID, plan tapPlan, cost P
 		return plan
 	}
 	sources := gatherWishedSources(g, controller, excluded, wish)
-	spawns := g.spendableSpawnsLocked(sources, plan, wish)
+	spawns := g.spendableSpawnsLocked(controller, sources, plan, wish)
 	if len(spawns) == 0 {
 		return plan
 	}
@@ -131,9 +132,10 @@ func keepableTreasure(s tapSource) bool {
 //     that also makes a colour or taps for its mana (Cryptolith Rite) is
 //     worth more than that;
 //   - carries no counter and nothing attached, so it is the bare 0/1 or
-//     1/1 body the decision weighed; and
+//     1/1 body the decision weighed;
 //   - is not a target of the spell or ability being paid for, which would
-//     lose it.
+//     lose it; and
+//   - is not needed as a blocker (spareBlockersLocked, autotap_blocker.go).
 //
 // Any other creature keeps #1242's place behind the Treasure: a card that
 // sacrifices itself for mana (Generator Servant, Blood Pet) costs a card,
@@ -141,11 +143,12 @@ func keepableTreasure(s tapSource) bool {
 // body.
 //
 // Caller must hold g.mu.
-func (g *Game) spendableSpawnsLocked(sources []tapSource, plan tapPlan, wish *autoTapWish) []uuid.UUID {
+func (g *Game) spendableSpawnsLocked(controller uuid.UUID, sources []tapSource, plan tapPlan, wish *autoTapWish) []uuid.UUID {
 	rows := map[uuid.UUID]int{}
 	for i := range sources {
 		rows[sources[i].CardID]++
 	}
+	spare := -1 // untapped creatures to spare, read once a Spawn turns up
 	var out []uuid.UUID
 	for i := range sources {
 		s := &sources[i]
@@ -161,6 +164,16 @@ func (g *Game) spendableSpawnsLocked(sources []tapSource, plan tapPlan, wish *au
 		}
 		if g.carriesAnythingLocked(c) {
 			continue
+		}
+		if !c.Tapped {
+			// A tapped body can't block, so it is never one to keep.
+			if spare < 0 {
+				spare = g.spareBlockersLocked(controller, plan)
+			}
+			if spare == 0 {
+				continue
+			}
+			spare--
 		}
 		out = append(out, s.CardID)
 	}

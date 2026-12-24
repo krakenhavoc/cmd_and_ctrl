@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// autotap_spawn_test.go — #7562 (the owner's decision of 2026-12-23): on
+// autotap_spawn_test.go — #7562 (the owners' decision of 2026-12-23): on
 // a generic pip an Eldrazi Spawn or Scion is sacrificed before a Treasure
 // or a Gold, and #1242's order stands everywhere else.
 
@@ -243,4 +243,79 @@ func TestAutoTapKeepsASpawnForAHeldColorlessPip(t *testing.T) {
 	pushHandSpell(p, "Eldritch Immunity", "Instant", "{C}")
 	castSpawnBoard(t, g, p, "{1}")
 	wantOnBoard(t, g, map[string]uuid.UUID{"Eldrazi Spawn": spawn}, map[string]uuid.UUID{"Treasure": treasure})
+}
+
+// The exception (autotap_blocker.go): the body stays, and the Treasure is
+// cracked, while the controller needs it as a blocker.
+func TestAutoTapKeepsASpawnNeededAsABlocker(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		life, power       int
+		others            int // other untapped creatures of the payer's
+		tapped, commander bool
+		defender          bool
+		keeps             bool
+	}{
+		{name: "near-lethal, one other blocker", life: 8, power: 4, others: 1, keeps: true},
+		{name: "near-lethal, two other blockers", life: 8, power: 4, others: 2, keeps: true},
+		{name: "near-lethal, three other blockers", life: 8, power: 4, others: 3},
+		{name: "near-lethal, the Spawn is tapped", life: 8, power: 4, tapped: true},
+		{name: "exactly within the margin", life: 9, power: 4, keeps: true},
+		{name: "one life past the margin", life: 10, power: 4},
+		{name: "a commander near the damage limit", life: 40, power: 7, commander: true, keeps: true},
+		{name: "a defender threatens nothing", life: 8, power: 4, defender: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, p := spawnTable(t)
+			opp := g.Seats[1]
+			p.Life = tc.life
+			var kws []string
+			if tc.defender {
+				kws = []string{"defender"}
+			}
+			atk := pushKeywordCreature(t, g, opp, tc.power, tc.power, kws...)
+			for i := range g.Battlefield.Cards {
+				if c := &g.Battlefield.Cards[i]; c.InstanceID == atk {
+					c.IsCommander = tc.commander
+				}
+			}
+			if tc.commander {
+				p.CommanderDamage[atk] = 12
+			}
+			for range tc.others {
+				pushCreatureFor(t, g, p, 1, 1)
+			}
+			treasure, spawn := pushTreasure(g, p), pushSpawn(g, p)
+			if tc.tapped {
+				setTappedForTest(g, spawn)
+			}
+			castSpawnBoard(t, g, p, "{1}")
+			tr, sp := map[string]uuid.UUID{"the Treasure": treasure}, map[string]uuid.UUID{"the Spawn": spawn}
+			if tc.keeps {
+				wantOnBoard(t, g, sp, tr)
+			} else {
+				wantOnBoard(t, g, tr, sp)
+			}
+		})
+	}
+}
+
+// Each body a payment spends is one blocker fewer: with four untapped
+// Spawns under the same threat only one can go, and Treasures pay the rest.
+func TestAutoTapKeepsThreeBlockersAcrossOnePayment(t *testing.T) {
+	g, p := spawnTable(t)
+	p.Life = 8
+	pushCreatureFor(t, g, g.Seats[1], 4, 4)
+	pushTreasures(g, p, 3)
+	spawns := []uuid.UUID{pushSpawn(g, p), pushSpawn(g, p), pushSpawn(g, p), pushSpawn(g, p)}
+	castSpawnBoard(t, g, p, "{3}")
+	left := 0
+	for _, id := range spawns {
+		if g.Battlefield.Contains(id) {
+			left++
+		}
+	}
+	if left != 3 {
+		t.Errorf("%d Spawns left, want 3 kept as blockers", left)
+	}
 }
