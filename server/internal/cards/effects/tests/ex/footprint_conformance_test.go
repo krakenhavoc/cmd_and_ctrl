@@ -58,6 +58,10 @@ type conformanceCase struct {
 	// attacked gives the item a triggering attack event: its source
 	// attacking an opponent (DamageAttackedPlayer, #7754).
 	attacked bool
+	// pumps marks a step that registers a P/T record on its source and
+	// emits no event (ThisGetsUntilEOT, #7817): the probe proves it did
+	// something by the source's power instead, and it must emit nothing.
+	pumps bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -89,6 +93,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GetPlayerCounters":  {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":      {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
+	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
+	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
 	"DamageEachOpponent:departed": {
 		step: effects.DamageEachOpponent{N: 2}, departed: true,
 	},
@@ -453,6 +459,10 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatalf("the case's %s declares no footprint: give it fields that do", name)
 			}
 
+			var power int
+			if c.pumps {
+				power = effectstest.EffectivePower(t, g, src)
+			}
 			var decl game.FootprintDeclaration
 			var before confState
 			var events int
@@ -488,7 +498,15 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					t.Errorf("emitted %q, which the footprint does not declare (declared %v)", ev.Kind, decl.Emits)
 				}
 			}
-			if len(emitted) == 0 {
+			switch {
+			case c.pumps:
+				if len(emitted) > 0 {
+					t.Errorf("a pump emitted %v", emitted)
+				}
+				if got := effectstest.EffectivePower(t, g, src); got <= power {
+					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", power, got)
+				}
+			case len(emitted) == 0:
 				t.Errorf("emitted no event: the probe did nothing, so it proves nothing")
 			}
 

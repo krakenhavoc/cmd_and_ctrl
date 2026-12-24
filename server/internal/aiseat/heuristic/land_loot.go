@@ -59,6 +59,11 @@ func (p *Policy) landLootCredit(st *state, ch *protocol.PendingChoiceView, named
 	if !p.cfg.CreditLandLoot || ch == nil || !strings.Contains(strings.ToLower(ch.Reason), "discard a card, then draw a card") {
 		return 0
 	}
+	if p.cfg.DiscardSeesGains && p.discardRowDraws(st, ch, named) != 0 {
+		// #7242: the row declares the extra card (discard_payoff.draws),
+		// and discardGains has already counted it.
+		return 0
+	}
 	src := st.bf[ch.Source]
 	if src == nil || src.Controller != st.me {
 		return 0

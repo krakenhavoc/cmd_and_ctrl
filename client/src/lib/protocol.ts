@@ -3258,6 +3258,16 @@ export interface PayToCancelView {
   next_turn_only?: boolean;
 }
 
+// HandFromGraveyardView is one card in the viewer's own hand that would
+// still be of use in their graveyard (#7242): a land they could play from
+// there, or a card their own hand cards or permanents could return. Bot
+// data; the client does not read it.
+export interface HandFromGraveyardView {
+  card: string;
+  playable?: boolean;
+  returned_by?: string[];
+}
+
 // RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin
 // Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at any
 // time to return it to their hand.)"): a button on the seat's own panel
@@ -3679,6 +3689,9 @@ export interface PlayerView {
   // kind: "ransom", card_id: id, strict: true, auto_tap: true }`; live
   // while the seat's legal_moves carry that move.
   ransoms?: RansomView[];
+  // #7242: this seat's hand cards that would still be of use in its
+  // graveyard. Its own frame only. Bot data; the client does not read it.
+  hand_from_graveyard?: HandFromGraveyardView[];
   // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
   // end of turn. Its own frame only. Each row is a button that sends
   // `special_action { kind: "pay_to_prevent", card_id: target, strict:
@@ -5361,6 +5374,11 @@ export interface PurposeView {
   // controller has with this type word.
   affinity_for?: string;
   returns_land_on_entry?: boolean;
+  // #7736: the mana cost of the card's own equip ability (CR 702.6a), and
+  // the extra +1/+1 counters its controller's permanents get each time
+  // (Kami of Whispered Hopes' 1). Bot data; the client does not read them.
+  equip_cost?: string;
+  extra_plus_one_counters?: number;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
   yes_spell_tax?: number;
@@ -5379,6 +5397,9 @@ export interface PurposeView {
   // pile split (Fact or Fiction 5).
   draws_is_x?: boolean;
   draws_counted?: string;
+  // #7242: what a spell that only adds mana counts. Bot data.
+  mana_counted?: string;
+  mana_count_subtype?: string;
   pile_split?: number;
   // #7620: the stun counters an activated row that only taps its target
   // puts on it. Bot data.
@@ -5517,6 +5538,10 @@ export interface PurposeView {
   // copies of it) onto the battlefield: "battlefield", "unearth" or
   // "encore".
   returns_source?: string;
+  // #7242: a triggered row that exiles each card its controller discards
+  // from their graveyard: "may" (Currency Converter) or "always" (Bag of
+  // Holding).
+  exiles_discard?: string;
   // #6665: an activated row whose controller's opponents each discard
   // this many cards (Tinybones, Bauble Burglar 1).
   each_opponent_discards?: number;
@@ -6728,6 +6753,9 @@ export interface CardView extends CastSurfaceView {
   // rather than on parsing the type line. An uncatalogued Class
   // carries it too: the level is engine state, not catalog state.
   class_level?: number;
+  // A permanent's highest station number (CR 721.2, #7819), only for a
+  // permanent on the battlefield that has one.
+  station_max?: number;
   // ADR 0071 (CR 719.3): this Case is solved, and its "Solved —"
   // lines are on. Absent — not `false` — for everything else.
   //
