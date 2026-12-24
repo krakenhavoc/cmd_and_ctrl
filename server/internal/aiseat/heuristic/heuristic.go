@@ -2073,6 +2073,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nofreecounters`.
 	PriceUntappedSourceCounters bool
+	// SourceCounterSkipsSacrificedSource prices no counter for a
+	// "put a +1/+1 counter on this creature" row whose move sacrifices
+	// that creature (#7837, sacrificed_source_counter.go): Carrion
+	// Feeder no longer sacrifices itself for a counter that goes
+	// nowhere. Off (the zero value) prices the counter as if the source
+	// stayed, as before.
+	SourceCounterSkipsSacrificedSource bool
 	// PurposedRowsKeepBlocker charges a priced row of a creature's own
 	// whose cost does not tap it no flat blocker in the bot's own main
 	// phase (#7008, moves.go): the creature stays untapped, so it
@@ -7148,6 +7155,8 @@ func DefaultConfig() Config {
 		// #7008: nor is any other priced row that leaves its creature
 		// untapped.
 		PurposedRowsKeepBlocker: true,
+		// #7837: Carrion Feeder's counter isn't priced when it sacrifices itself.
+		SourceCounterSkipsSacrificedSource: true,
 		// #7011: a creature token priced by its declared body.
 		PriceTokenBodies: true,
 		TokenBodyShare:   0.80,
@@ -9035,6 +9044,7 @@ func BaselineConfig() Config {
 	// #5083: a row's counter on its own source was the flat ActivateBase.
 	c.PriceSourceCounters = false
 	c.PriceUntappedSourceCounters = false
+	c.SourceCounterSkipsSacrificedSource = false
 	c.PurposedRowsKeepBlocker = false
 	c.PriceTokenBodies = false
 	c.TokenBodyShare = 0
