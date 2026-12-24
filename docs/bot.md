@@ -4054,6 +4054,17 @@ it, one per opponent. Grasp of Fate had declared nothing, so it was a
 `BaselineConfig()` turns it off; `heuristic-without:PriceEnterExileEach`
 seats today's heuristic without it.
 
+`Config.PriceEnterDamage` (`enter_damage.go`, #8051) prices an enters (or
+enters-or-attacks) trigger that deals N damage to one target creature an
+opponent controls (Skysovereign, Consul Flagship 3, Annie Joins Up 5,
+Lava-Field Overlord 4, Nova Hellkite 1). The card declares
+`enters_damages_creature`, and the best opposing creature the damage kills
+(`damageKills`, the card as the source) is priced as a removal spell's pick
+on it; no kill, no price. A trigger whose "target creature" may be the
+bot's own (Flametongue Kavu) declares nothing. Skysovereign had been a flat
++1.90 in all 22 offers (data79). `BaselineConfig()` turns it off;
+`heuristic-without:PriceEnterDamage` seats today's heuristic without it.
+
 `Config.PriceEnterReanimation` (`enter_reanimate.go`, #7900) prices an
 enters trigger that returns a creature card from the bot's own graveyard
 to the battlefield (Phyrexian Delver, Metamorphosis Fanatic, Karmic Guide,

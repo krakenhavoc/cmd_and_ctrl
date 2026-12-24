@@ -378,6 +378,16 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best nonland permanent each opponent controls.
 	EntersExilesEachOpponent bool
+	// EntersDamagesCreature is set on a permanent card whose "When this
+	// enters" (or "enters or attacks") trigger does nothing but deal this
+	// much damage to one target creature (or creature or planeswalker) an
+	// opponent controls (#8051, Skysovereign, Consul Flagship 3). A
+	// trigger whose target may be its controller's own creature (Flametongue
+	// Kavu's "target creature") declares nothing: with no opposing
+	// creature it must hit one of theirs. Like EntersRemovesCreature the
+	// trigger is not the cast's own effect, so a reader prices it by the
+	// best opposing creature the damage kills.
+	EntersDamagesCreature int
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -3232,6 +3242,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersSteals:                cmp.Or(p.EntersSteals, o.EntersSteals),
 		EntersStealsUpToX:           p.EntersStealsUpToX || o.EntersStealsUpToX,
 		EntersExilesEachOpponent:    p.EntersExilesEachOpponent || o.EntersExilesEachOpponent,
+		EntersDamagesCreature:       max(p.EntersDamagesCreature, o.EntersDamagesCreature),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

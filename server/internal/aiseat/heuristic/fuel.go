@@ -265,6 +265,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #7986 (enter_exile_each.go): or its exile of each opponent's
 		// best nonland permanent.
 		v += p.enterExileEachValue(st, c)
+		// #8051 (enter_damage.go): or its damage kill.
+		v += p.enterDamageValue(st, c)
 		// #7900 (enter_reanimate.go): or its reanimation.
 		v += p.enterReanimateValue(st, c)
 	default:

@@ -99,6 +99,7 @@ PurposeView.entering_counters
 PurposeView.entering_damage
 PurposeView.enters_draws_with pending
 PurposeView.enters_exiles_each_opponent
+PurposeView.enters_damages_creature
 PurposeView.enters_removes_creature
 PurposeView.enters_returns_to_hand pending
 PurposeView.enters_treasures_per pending

@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "50b14338-9318-4327-a1dd-c0ef38903cc4",
 		Name:            "Skysovereign, Consul Flagship",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDamagesCreature: 3},
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 3",

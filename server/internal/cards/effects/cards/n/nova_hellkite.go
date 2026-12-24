@@ -27,6 +27,7 @@ func init() {
 		OracleID:         "9635d79e-62ec-4d80-ae37-2793489cc13b",
 		Name:             "Nova Hellkite",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{EntersDamagesCreature: 1},
 		PrintedKeywords:  []string{"flying", "haste"},
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{2}{R}")},
 		Triggered: []game.TriggeredAbility{

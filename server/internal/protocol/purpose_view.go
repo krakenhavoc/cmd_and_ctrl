@@ -186,6 +186,9 @@ type PurposeView struct {
 	// nonland permanent of each opponent until it leaves (#7986, Grasp of
 	// Fate).
 	EntersExilesEachOpponent bool `json:"enters_exiles_each_opponent,omitempty"`
+	// EntersDamagesCreature: the damage its enters trigger deals one
+	// target creature an opponent controls (#8051, Skysovereign 3).
+	EntersDamagesCreature int `json:"enters_damages_creature,omitempty"`
 	// EntersReturnsToHand: the card types its enters trigger returns from
 	// its controller's graveyard to their hand, comma-separated,
 	// "permanent" or "card" (#6655, Eternal Witness "card").
@@ -973,6 +976,8 @@ func (p *PurposeView) Priced() bool {
 	// And one that exiles a permanent of each opponent (#7986,
 	// enter_exile_each.go).
 	q.EntersExilesEachOpponent = false
+	// And one that damages an opposing creature (#8051, enter_damage.go).
+	q.EntersDamagesCreature = 0
 	// And an enters trigger's return to hand (#6655, idle_return.go).
 	q.EntersReturnsToHand = ""
 	// And one that draws or makes Treasures by the board (#6655,
@@ -1706,6 +1711,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersSteals:                p.EntersSteals,
 		EntersStealsUpToX:           p.EntersStealsUpToX,
 		EntersExilesEachOpponent:    p.EntersExilesEachOpponent,
+		EntersDamagesCreature:       p.EntersDamagesCreature,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,
