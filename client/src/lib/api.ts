@@ -1683,6 +1683,11 @@ export interface AutoTapPreview {
   // the largest X the cast may announce. Absent for a card with no
   // ceiling and on the ability branch.
   x_max?: number;
+  // #7578: the largest X the auto-tapper can pay for from the pool and
+  // the untapped sources, under `x_max`: the X picker's opening
+  // number. Sent only when the request asks (`xBest`), and absent when
+  // even X = 0 cannot be paid.
+  x_best?: number;
 }
 
 // AutoTapPreviewSource is one planned source: where it is and what
@@ -1737,12 +1742,16 @@ export async function fetchAutoTapPreview(
     // at the printed cost, an airbent permanent priced at {5}{R}{R}
     // instead of the grant's {2}.
     cast?: AutoTapCastParams;
+    // #7578: also ask for `x_best`, the largest X the auto-tapper can
+    // pay for. The X picker asks once, for its opening number.
+    xBest?: boolean;
   } = {},
 ): Promise<AutoTapPreview> {
   const params = new URLSearchParams({ card: cardID });
   if (opts.xValue && opts.xValue > 0) {
     params.set("x", String(opts.xValue));
   }
+  if (opts.xBest) params.set("x_best", "1");
   const cast = opts.cast;
   if (cast) {
     if (cast.fromZone) params.set("from_zone", cast.fromZone);

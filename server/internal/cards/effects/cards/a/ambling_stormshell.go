@@ -22,16 +22,22 @@ import (
 // the Turtle trigger's untap removes a stun counter instead while one is
 // there.
 //
+// The attack trigger declares its draw (Fires self_attacks, Draws 3): a
+// bot reads it before it declares the Stormshell, since three draws from
+// a library of two lose the game (CR 704.5b; #7563).
+//
 // No simplification.
 func init() {
+	attack := effects.WheneverThisAttacks("Ambling Stormshell — put three stun counters on it and draw three cards",
+		effects.Do(effects.CounterOnThis{Kind: game.CounterStun, N: 3}, effects.DrawCards{N: 3}))
+	attack.Purpose = game.Purpose{Fires: game.FiresSelfAttacks, Draws: 3}
 	effects.Register(effects.Spec{
 		OracleID:     "75070eaf-c931-46e5-9aa1-b849e33580c6",
 		Name:         "Ambling Stormshell",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Ambling Stormshell — ward {2}"),
-			effects.WheneverThisAttacks("Ambling Stormshell — put three stun counters on it and draw three cards",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterStun, N: 3}, effects.DrawCards{N: 3})),
+			attack,
 			effects.WheneverYouCast(effects.Subtype("Turtle"), "Ambling Stormshell — untap this creature",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))

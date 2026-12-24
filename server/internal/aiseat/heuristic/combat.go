@@ -346,6 +346,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// #3615: one kill at a time, and nothing more at a seat that is
 	// already dead (lethal_push.go).
 	secured := p.trimLethalPush(st, push)
+	// #7450: a creature alone, with Squall's double strike or exalted,
+	// kills a seat no all-in swing does (lone_attack.go).
+	if len(push) == 0 && len(secured) == 0 {
+		if d, stop, ok := p.loneAttack(st, moves); ok {
+			return d, !stop
+		}
+	}
 	// #6610: a swing that already kills every opponent left wins the
 	// game; the spare attackers join it at the thinnest kill.
 	if won := p.winningSwing(st, secured); won != "" {

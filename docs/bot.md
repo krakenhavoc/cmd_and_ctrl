@@ -2656,7 +2656,13 @@ Ripper); a delayed payment the trigger sets up is not read as its own
 (#6942). An exile with a hit counter (Mari, the Killing Quill's, Etrata,
 the Silencer's) goes before a trigger that removes one ("you may remove a
 hit counter from a card that player owns in exile"), so the removal can
-take a card that died in the same step (#7474). An untap
+take a card that died in the same step (#7474). Mana or a mana token a
+trigger gives its controller (a Treasure, Gold or Powerstone, an Eldrazi
+Spawn or Scion, "add {R}") goes before their "you may pay {N}. If you do,
+…" (Emperor Mihail II, Lifecrafter's Bestiary, Timothar, Baron of Bats),
+so a tapped-out player can pay with it; a maker that pays mana itself, or
+costs life before a payment that also takes life, keeps its place
+(#7491). An untap
 (Amulet of Vigor's "untap it") resolves before a bounce land's "return a
 land you control to its owner's hand", so the land can be tapped for mana
 before the return (#6962). A pump until end of turn ("it gets +2/+2")
@@ -2850,7 +2856,10 @@ pump goes first (#7336). A token maker goes before its controller's
 sacrifice of a permanent of their choice (Mycoloth's Saprolings before
 Chitterspitter's "you may sacrifice a token"), unless the maker counts
 deaths or its controller's graveyard, which the sacrifice can raise
-(#7337). Exploit is such a sacrifice, read from its label since its only
+(#7337). "Each player sacrifices a creature of their choice" (Fleshbag
+Marauder, Plaguecrafter) is such a sacrifice too, since its controller
+chooses their own; "each player sacrifices a nontoken creature" is not
+(#7580). Exploit is such a sacrifice, read from its label since its only
 text is reminder text, and Genesis Chamber's "that creature's controller
 creates a Myr" is its controller's own token when the batch holds an
 enter trigger of a nontoken creature they control (Silumgar Scavenger's
@@ -3391,6 +3400,18 @@ draw (the sacrificed creature's power) is still undeclared. `BaselineConfig()` t
 the switch off; `heuristic-nolibraryclock` seats today's heuristic
 without it. Not yet seen: an opponent's mill. (A trigger's exile per
 land drop, Valakut Exploration's, is the land drop's, below.)
+
+An attack trigger's draws are the same clock (#7563,
+`Config.AttackDrawsCheckLibrary`, `attack_deck_out.go`). Ambling
+Stormshell's "whenever this creature attacks, … draw three cards" declared
+nothing, so the race plan sent it from a library of two and the bot lost to
+the empty draw before combat damage, at 16 and at 32 life (judged49). The
+row now declares `fires: self_attacks` and `draws: 3`, and an attacker whose
+own mandatory attack triggers draw more cards than the library holds is not
+declared: the bot picks again without it, or stops attacking. A "you may"
+row is left alone. `BaselineConfig()` turns it off;
+`heuristic-without:AttackDrawsCheckLibrary` seats today's heuristic without
+it. Other attack triggers that draw and declare nothing are not read yet.
 
 A land drop is priced the same way (#6696,
 `Config.LandfallKeepsLibrary`, `landfall_library.go`): when the bot's own
@@ -6432,6 +6453,18 @@ answered with a regeneration shield. An item that declares nothing is
 still presumed removal. Off (`BaselineConfig` and the arena's
 `heuristic-benefitthreats`) every such item is a threat, as before.
 
+With `GoadEndsNoThreat` on (#7535, `goad_ends.go`), an opponent's legacy
+"goad — the goad ends" delayed trigger is no threat to the creatures it
+lists. It ends nothing (every goad it names ended as the goader's turn
+began, `game.StackItem.EndsOnlyExpiredGoads`) and its payload rides as
+targets without being one (CR 115.1), as smart auto-pass already reads it
+(#7228). The view carries no marker, so the item is a triggered one with
+no ability text whose label ends "the goad ends". `targetedByAnOpponent`,
+`itemDooms` and `threatsTo` skip it, so a Walking Ballista Agitator Ant
+grew no longer fires its last counter as "counters dying anyway". Off
+(`BaselineConfig`, `heuristic-without:GoadEndsNoThreat`) it is removal, as
+before.
+
 With `PriceBites` on (#6700, `bites.go`), a cast whose target entry
 declares a biter (`bites: true`, ADR 0126's amendment of 2026-12-18 for
 #6700; Bite Down and every other one-sided bite that declares
@@ -7831,6 +7864,22 @@ line in reach, the swing is not the turn's only kill, so nothing is
 deferred (`do-not-sacrifice-the-commander`: Night's Whisper before
 Viscera Seer drains the seat at 3). `judged-1e740b5f-1581-s0` (Alexios
 into a seat at 1, Faithless Looting's flashback first) passes with it.
+
+**A kill piece on offer still goes first (#7576).** `developAfterKill`
+judges only the window's own pick, so once that cast was deferred every
+other cast waited with it: on seed 7740207 Disrupt Decorum was deferred,
+and Thundermaw Hellkite (haste) was cast after combat with a second seat
+on 12 open to its 5 flying damage. With `Config.DeferCastsKillPiece` (on,
+`kill_piece_first.go`), the bot makes the best other cast on offer above
+the bar that `killPieceOf` reads as a piece of a kill line (a haste body,
+burn, a pump, blocker removal), when the deferred card can still be paid
+for after it; otherwise it plays the land or goes to combat as before.
+With `Config.KillCountsEnterTokens` (on), a cast's creature tokens count
+the bot's creature-enter damage payoffs in the kill search, one trigger
+per token as a creature cast's body counts one, and such a cast is a
+kill piece: Krenko's Command under Purphoros is 4 damage to each
+opponent, not development (seed 7740607). `heuristic-without:DeferCastsKillPiece`
+and `heuristic-without:KillCountsEnterTokens` turn them off.
 
 **Nor does a spend that leaves the attack tax unpaid (#7210).** In seed
 211001 otc-most-wanted went four turns heads-up against group hug behind
