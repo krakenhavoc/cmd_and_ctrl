@@ -358,3 +358,18 @@ func TestSuggestTriggerOrderYourDestroyAllBeforeYourNewCreature(t *testing.T) {
 		wantUnsorted(t, 30, sweep, hordecaller)
 	}
 }
+
+// #7674: a Saga that returns "front face up" turns no face-down creature
+// face up, so a manifest is not put ahead of it for that.
+func TestSuggestTriggerOrderAReturnFrontFaceUpTurnsNothingFaceUp(t *testing.T) {
+	shaman := [2]string{"Temur War Shaman — manifest the top card of your library",
+		"When this creature enters, manifest the top card of your library. (Put that card onto the battlefield face down as a 2/2 creature. Turn it face up any time for its mana cost if it's a creature card.)"}
+	wantFirst(t, 30, [2]string{"The Argent Etchings — III: destroy all other permanents except artifacts, lands, and Phyrexians, then exile this Saga and return it front face up",
+		"III — Destroy all other permanents except for artifacts, lands, and Phyrexians. Exile this Saga, then return it to the battlefield (front face up)."},
+		shaman, "your destroy-all before your new creatures")
+	wantUnsorted(t, 30, [2]string{"Fate Reforged — III: exile Fate Reforged, then return it to the battlefield front face up",
+		"III — (Both) Exile Fate Reforged, then return it to the battlefield (Front face up)."}, shaman)
+	wantFirst(t, 30, shaman, [2]string{"Ugin's Mastery — you may turn a face-down creature you control face up",
+		"Whenever you attack with creatures with total power 6 or greater, you may turn a face-down creature you control face up."},
+		"a face-down creature before what turns one face up")
+}

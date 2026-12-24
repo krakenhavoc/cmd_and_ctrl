@@ -854,8 +854,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		}
 	}
 	// A manifest's reminder, "(… Turn it face up any time for its mana
-	// cost …)", is not a turn face up.
-	if up := withoutReminder(text); strings.Contains(up, "face up") && !strings.Contains(up, "target") &&
+	// cost …)", is not a turn face up, and neither is a Saga returned to
+	// the battlefield "front face up" (The Argent Etchings, #7674).
+	if up := strings.ReplaceAll(withoutReminder(text), "front face up", ""); strings.Contains(up, "face up") && !strings.Contains(up, "target") &&
 		(strings.Contains(up, "turn a ") || strings.Contains(up, "turn it ") ||
 			strings.Contains(up, "turn up to ") || strings.Contains(up, "turn any number")) {
 		t.TurnsFaceUp = true
