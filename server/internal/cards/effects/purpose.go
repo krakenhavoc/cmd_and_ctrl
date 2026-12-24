@@ -96,6 +96,7 @@ import (
 //     (#7442);
 //   - EachPlayerReanimates off the card or below one, or
 //     EachPlayerReanimatesMaxMV without it (#7579);
+//   - SurveilsThenReturnsCreature off the card (#7331);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923);
 //   - ReturnsOwnGraveyard off the card (#7709), and
@@ -343,6 +344,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	// #6921: Kalonian Hydra's attack trigger doubles them too, on its
 	// triggered row, which says it fires on the attack.
+	if p.SurveilsThenReturnsCreature && slot != PurposeOnCard {
+		fail("sets SurveilsThenReturnsCreature off the card — it is what a spell does as it resolves (#7331)")
+	}
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
 	}
@@ -1423,6 +1427,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.Reanimates && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
 			fail(fmt.Sprintf("reanimates slot %d, whose clause %q cannot target a card in a graveyard", e.Slot, clause.Label))
 		}
+		if e.LesserPower && !e.Reanimates {
+			fail(fmt.Sprintf("sets LesserPower on slot %d without Reanimates (#7331)", e.Slot))
+		}
 		if e.Exiles && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
 			fail(fmt.Sprintf("exiles slot %d from a graveyard, whose clause %q cannot target a card in a graveyard (#4559)", e.Slot, clause.Label))
 		}
@@ -1771,6 +1778,12 @@ func DamagePerTappedToTarget(slot, per int) game.TargetPurpose {
 // the pick by the permanent it becomes, whoever owns the graveyard.
 func Reanimates(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Reanimates: true}
+}
+
+// ReanimatesLesserPower is Reanimates for a clause whose pick must have
+// less power than the row's source (#7331): Mirko, Obsessive Theorist.
+func ReanimatesLesserPower(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Reanimates: true, LesserPower: true}
 }
 
 // ToHandTarget is the target entry for an effect that puts the graveyard

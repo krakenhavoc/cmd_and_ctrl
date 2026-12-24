@@ -122,6 +122,9 @@ type wireRequest struct {
 	Messages     []wireMessage     `json:"messages"`
 	Thinking     *wireThinking     `json:"thinking,omitempty"`
 	OutputConfig *wireOutputConfig `json:"output_config,omitempty"`
+	// Temperature is absent when nil, which is every shipped profile:
+	// claude-opus-5, the default frontier model, answers 400 to it.
+	Temperature *float64 `json:"temperature,omitempty"`
 }
 
 type wireContent struct {
@@ -177,6 +180,8 @@ func (c *AnthropicClient) Complete(ctx context.Context, req Request) (Response, 
 		Model:     req.Model,
 		MaxTokens: req.MaxTokens,
 		Messages:  []wireMessage{{Role: "user", Content: req.User}},
+
+		Temperature: req.Temperature,
 	}
 	if body.MaxTokens <= 0 {
 		body.MaxTokens = 256

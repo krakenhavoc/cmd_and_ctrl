@@ -1931,6 +1931,13 @@ type Config struct {
 	// declines to exile that creature (Currency Converter). Off (the zero
 	// value) prices a discard by what the card is worth in hand.
 	DiscardSeesGains bool
+	// DiscardSeesCheapFlashback adds to the flashback DiscardSeesGraveyard
+	// credits the mana it saves over the hand cast, less the life it pays
+	// (#6768, discard_graveyard.go): at seven sources Deep Analysis
+	// ({3}{U}, flashback {1}{U} and 3 life) goes before Rapid
+	// Hybridization. Off (the zero value) credits every flashback the
+	// same share of its card.
+	DiscardSeesCheapFlashback bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -3880,6 +3887,15 @@ type Config struct {
 	// included, as the rest of the attack price does (#7611). Off (the
 	// baseline) it weighs them against the attacker's body alone.
 	AttackGangFullWorth bool
+	// ReserveYieldsToCrackBack lets the attack reserve's last body attack
+	// while the bot would live through every opponent swinging everything
+	// at it before it untaps, with nothing at home and half again the
+	// damage (attack_reserve.go, #7284, #3615 judged28). What the attacker
+	// is worth at home is then the priced crack-back's to say, so it needs
+	// AttackKeepsBlockers. At 17 life Shredder, Shadow Master stayed home
+	// from 9 power on three boards. Off (the baseline) the reserve holds
+	// whatever the boards show.
+	ReserveYieldsToCrackBack bool
 	// FightRowsHarmOwn prices an activated fight row whose fight is
 	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
 	// Ulvenwald Tracker) by what it does to them, below passing, unless
@@ -4362,6 +4378,20 @@ type Config struct {
 	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-drawfitflat`.
 	DrawFitsMana bool
+	// DrawKeepsInstants has that price give an instant the bot can cast at
+	// least a card (Weights.Hand), as a card picked into hand has
+	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
+	// 0.6, less than an unknown card, and a surveil binned it. Needs
+	// ScryBySources. On in DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:DrawKeepsInstants`.
+	DrawKeepsInstants bool
+	// BinnedCardsReturn credits a creature card a surveil or explore puts
+	// into the graveyard with its body on the battlefield when a free
+	// return the bot already has brings it back: an end-step row (Mirko,
+	// Meren) or the surveilling spell's own next clause (Charnel
+	// Serenade) (binned_returns.go, #7331). On in DefaultConfig; off in
+	// BaselineConfig and as `heuristic-without:BinnedCardsReturn`.
+	BinnedCardsReturn bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -6895,8 +6925,10 @@ func DefaultConfig() Config {
 		DiscardSeesReturn: true,
 		// #7242: and a dead spell, spare ramp and a land with no drop.
 		DiscardSeesDeadCards: true,
-		PriceSelfEvasion:     true,
-		PriceAnimateAttacks:  true,
+		// #6768: a flashback cheaper than the hand cast saves its mana.
+		DiscardSeesCheapFlashback: true,
+		PriceSelfEvasion:          true,
+		PriceAnimateAttacks:       true,
 		// #7242: and what the discard gets.
 		DiscardSeesGains: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
@@ -7410,20 +7442,22 @@ func DefaultConfig() Config {
 		WalkerKillBeforeAttrition: true,
 		WideKeepsOpenSeats:        true,
 		AttackGangFullWorth:       true,
-		FightRowsHarmOwn:          true,
-		FightRowsReadEnrage:       true,
-		FightRowsReadOutcome:      true,
-		OwnFlickersPriced:         true,
-		IdleKeywordGrants:         true,
-		IdleCombatRows:            true,
-		CombatGrantWindows:        true,
-		PriceKeywordChoices:       true,
-		SpareRockHandNeed:         true,
-		HandRockMatchesMana:       true,
-		HandRockNextTurn:          true,
-		ManaSourceWaitsForUse:     true,
-		SpareRockHoldsInstants:    true,
-		LandfallTeamCounters:      true,
+		// #7284: and yields while no crack-back comes near a kill.
+		ReserveYieldsToCrackBack: true,
+		FightRowsHarmOwn:         true,
+		FightRowsReadEnrage:      true,
+		FightRowsReadOutcome:     true,
+		OwnFlickersPriced:        true,
+		IdleKeywordGrants:        true,
+		IdleCombatRows:           true,
+		CombatGrantWindows:       true,
+		PriceKeywordChoices:      true,
+		SpareRockHandNeed:        true,
+		HandRockMatchesMana:      true,
+		HandRockNextTurn:         true,
+		ManaSourceWaitsForUse:    true,
+		SpareRockHoldsInstants:   true,
+		LandfallTeamCounters:     true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -7525,6 +7559,10 @@ func DefaultConfig() Config {
 		ScryBySources: true,
 		// #7331: the next draw reads the lands in hand and the reach.
 		DrawFitsMana: true,
+		// #7331: an instant it can cast is worth a card.
+		DrawKeepsInstants: true,
+		// #7331: a creature a free return brings back is not lost.
+		BinnedCardsReturn: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -8731,6 +8769,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesReturn = false
 	c.DiscardSeesDeadCards = false
 	c.DiscardSeesGains = false
+	c.DiscardSeesCheapFlashback = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false
@@ -9018,6 +9057,7 @@ func BaselineConfig() Config {
 	c.WalkerKillBeforeAttrition = false
 	c.WideKeepsOpenSeats = false
 	c.AttackGangFullWorth = false
+	c.ReserveYieldsToCrackBack = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.FightRowsReadOutcome = false
@@ -9082,6 +9122,8 @@ func BaselineConfig() Config {
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
 	c.DrawFitsMana = false
+	c.DrawKeepsInstants = false
+	c.BinnedCardsReturn = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceDrawTax = false

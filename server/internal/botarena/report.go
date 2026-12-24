@@ -242,6 +242,8 @@ type ConfigSummary struct {
 	// Note is free-form: the model's quantisation, what was being
 	// tested, whatever the next reader will wish had been recorded.
 	Note string `json:"note,omitempty"`
+	// Temperature is Config's own; absent when none was sent.
+	Temperature *float64 `json:"temperature,omitempty"`
 	// Chairs is the seating this run produced: Chairs[k][p] is how
 	// many games contestant k spent in chair p. Recorded because
 	// rotation balances turn order only over a whole number of
@@ -259,7 +261,7 @@ func describeConfig(cfg Config) ConfigSummary {
 		Rotate: cfg.Rotate, Lockstep: cfg.Lockstep, TurnBudget: cfg.TurnBudget, Wall: cfg.Wall, Stall: cfg.Stall,
 		MaxThink: cfg.MaxThink, Think: cfg.Think, MaxTokens: cfg.MaxTokens,
 		Routine: cfg.Models.Routine, Frontier: frontierOf(cfg),
-		HasIndex: cfg.Index != nil, ReplayDir: cfg.ReplayDir, Revision: revision(), Note: cfg.Note,
+		HasIndex: cfg.Index != nil, ReplayDir: cfg.ReplayDir, Revision: revision(), Note: cfg.Note, Temperature: cfg.Temperature,
 	}
 	if cfg.DecisionLog != nil {
 		c.DecisionLog = cfg.DecisionLog.Dir()
@@ -581,6 +583,7 @@ func mergeFunnel(dst *model.Stats, s model.Stats) {
 	dst.ByPick = mergeCounts(dst.ByPick, s.ByPick)
 	dst.ReasoningReplies += s.ReasoningReplies
 	dst.ReasoningChars += s.ReasoningChars
+	dst.PromptTruncations += s.PromptTruncations
 }
 
 func mergeCounts(dst, src map[string]int64) map[string]int64 {
@@ -610,7 +613,7 @@ func (s Summary) Markdown() string {
 		c.Games, c.Seed, onOff(c.Rotate), c.TurnBudget, Schedule(c.Lockstep))
 	if c.Routine != "" || c.Endpoint != "" {
 		fmt.Fprintf(&b, "- **model**: %s (frontier %s) at %s, max think %s%s\n",
-			orDash(c.Routine), orDash(c.Frontier), orDash(c.Endpoint), c.MaxThink, thinkingLine(c))
+			orDash(c.Routine), orDash(c.Frontier), orDash(c.Endpoint), c.MaxThink, thinkingLine(c)+temperatureLine(c))
 	} else {
 		b.WriteString("- **model**: none (no model tier in this run)\n")
 	}
@@ -690,6 +693,10 @@ func (s Summary) Markdown() string {
 			fmt.Fprintf(&b, "\n*%s thought before %d of its %d model answers, %d chars on average.*\n",
 				n, f.ReasoningReplies, f.ModelCalls, f.ReasoningChars/f.ReasoningReplies)
 		}
+		if f := s.PerPolicy[n].Funnel; f.PromptTruncations > 0 {
+			fmt.Fprintf(&b, "\n*%s: %d of %d model calls looked as if the server had CUT THE PROMPT SHORT (its token count far under what was sent, or a reply that ignored the format). Check its context length with `boteval probe` before reading these numbers.*\n",
+				n, f.PromptTruncations, f.ModelCalls)
+		}
 	}
 
 	b.WriteString("\n### Latency\n\n")
@@ -760,6 +767,15 @@ func thinkingLine(c ConfigSummary) string {
 		return fmt.Sprintf(", max tokens %d", c.MaxTokens)
 	}
 	return ""
+}
+
+// temperatureLine follows it on a run that set the model's sampling
+// temperature (ADR 0052 §5). Empty otherwise.
+func temperatureLine(c ConfigSummary) string {
+	if c.Temperature == nil {
+		return ""
+	}
+	return fmt.Sprintf(", temperature %g", *c.Temperature)
 }
 
 // contestant names the spec sitting in a seating row, for the report.

@@ -64,16 +64,12 @@ import (
 // exits 0: it is a diagnostic, and "the endpoint is down" is a
 // finding, not a failure.
 
-// estimateDivisor turns prompt bytes into a rough token count. Three
-// bytes per token is conservative for English prose with a lot of
-// punctuation and card names, which is what this prompt is; it is a
-// yardstick for "did roughly what I sent arrive", not an accounting.
-const estimateDivisor = 3
-
-// truncationRatio is how far below the estimate prompt_tokens has to
-// land before truncation is the likely explanation. Tokenisers vary
-// by a lot less than 40%.
-const truncationRatio = 0.6
+// The yardsticks are the live detector's own (model/truncation.go), so
+// the probe and a seat never disagree about one prompt.
+const (
+	estimateDivisor = model.EstimateDivisor
+	truncationRatio = model.TruncationRatio
+)
 
 // contextFullRatio is how much of the server's context prompt_tokens
 // has to fill before the prompt may not have fitted. A server
@@ -122,6 +118,8 @@ type probeResult struct {
 	// MaxTokens is the reply budget that was sent.
 	Think     bool
 	MaxTokens int
+	// Temperature is the one that was sent, nil when none was.
+	Temperature *float64
 	// ContextLength is the server's context size in tokens, 0 when
 	// unknown, and ContextSource where it came from: --context, or
 	// Ollama's /api/ps. Knowing it turns the truncation verdict from
@@ -320,6 +318,7 @@ func runProbe(args []string) int {
 	modelID := fs.String("model", "", "model id (default: $CMDCTRL_BOT_MODEL)")
 	maxTokens := fs.Int("max-tokens", 0, "max_tokens for the call (default: $CMDCTRL_BOT_MAX_TOKENS, else the assisted tier's routine profile, or 8000 with --think)")
 	think := fs.Bool("think", false, "let the model THINK before it answers (default: $CMDCTRL_BOT_THINK)")
+	temperature := fs.String("temperature", "", "sampling temperature, 0 to 2 (default: $CMDCTRL_BOT_TEMPERATURE, else none is sent)")
 	deckID := fs.String("deck", "mono-red-aggro", "curated deck whose list becomes the static prompt block")
 	dump := fs.String("dump", "", "Scryfall bulk dump for oracle text (default: $CMDCTRL_SCRYFALL_DUMP)")
 	timeout := fs.Duration("timeout", 5*time.Minute, "wall clock for the one call")
@@ -351,6 +350,11 @@ func runProbe(args []string) int {
 		say(out, "%v\n", terr)
 		return 0
 	}
+	temp, terr := temperatureFlag(*temperature)
+	if terr != nil {
+		say(out, "%v\n", terr)
+		return 0
+	}
 	cfg := model.DefaultConfig()
 	cfg.Deck = profile
 	cfg.Routine.ID, cfg.Frontier.ID = id, id
@@ -359,6 +363,7 @@ func runProbe(args []string) int {
 	} else {
 		cfg = cfg.WithMaxTokens(budget)
 	}
+	cfg = cfg.WithTemperature(temp)
 	pol := model.New(cfg)
 
 	in, err := representativeInput(idx, *deckID)
@@ -380,6 +385,7 @@ func runProbe(args []string) int {
 		Shown:       req.Choices,
 		Think:       thinkOn,
 		MaxTokens:   req.MaxTokens,
+		Temperature: req.Temperature,
 	}
 	started := time.Now()
 	resp, cerr := client.Complete(ctx, req)
@@ -674,6 +680,9 @@ func printProbe(out io.Writer, r probeResult, profileSource string, in aiseat.In
 	say(out, "estimate (b/%d)     ~%d tokens\n", estimateDivisor, r.Estimate())
 	say(out, "response_format    %s\n", schemaLine(r))
 	say(out, "thinking           %s (max_tokens %d)\n", onOffAsked(r.Think), r.MaxTokens)
+	if r.Temperature != nil {
+		say(out, "temperature        %g\n", *r.Temperature)
+	}
 	if r.CallErr != nil {
 		say(out, "call               FAILED after %v: %v\n", r.Elapsed.Round(time.Millisecond), r.CallErr)
 		say(out, "%s\n", "------------------------------------------------------------")

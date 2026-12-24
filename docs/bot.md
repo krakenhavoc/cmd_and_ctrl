@@ -1489,10 +1489,31 @@ server picks the local one when both are set.
 | `CMDCTRL_BOT_MAX_THINK` | The model tiers' hard deadline, as a Go duration. Defaults to 20s with a local endpoint. |
 | `CMDCTRL_BOT_THINK` | `1` lets the model think before it picks a move. An experiment, off by default — see [Letting the model think](#letting-the-model-think-2196). |
 | `CMDCTRL_BOT_MAX_TOKENS` | The decision calls' reply budget in tokens. Unset keeps 128 routine / 256 frontier, or 8000 with `CMDCTRL_BOT_THINK` on. |
+| `CMDCTRL_BOT_TEMPERATURE` | The decision calls' sampling temperature on a local endpoint, `0` to `2`. Unset sends none, so the server's own default applies. Its effect on play has not been measured. `boteval probe`, `suite run` and `arena` take it as `--temperature`. |
+| `CMDCTRL_BOT_CONTEXT_TOKENS` | A local model server's context size in tokens. Set, a decision prompt estimated not to fit drops the opponents' graveyards, then the decklist. Unset or `0`, the default, never shrinks a prompt. Its effect on play has not been measured. |
 | `CMDCTRL_BOT_IMPROVISE` | `0` turns [improvisation](#improvisation-and-why-an-undo-is-free) off. On by default for the model tiers. |
 | `CMDCTRL_ANTHROPIC_API_KEY` | The hosted alternative. `CMDCTRL_ANTHROPIC_ENDPOINT` overrides the URL. Subject to the spend caps below. |
 | `CMDCTRL_BOT_MODEL_DAILY_TOKENS` | Cap on hosted-model tokens per UTC day. Default `1000000`; `0` turns it off. |
 | `CMDCTRL_BOT_MODEL_MONTHLY_TOKENS` | Cap on hosted-model tokens per UTC month. Default `10000000`; `0` turns it off. |
+
+**On an Ollama host, raise the context length.** Set
+`OLLAMA_CONTEXT_LENGTH=8192` or more in the environment of the Ollama
+server itself (not this one), or `num_ctx` in a Modelfile, and restart
+Ollama. A decision prompt is about 5,000 to 7,000 tokens, and Ollama's
+stock context on a 16 GB card is 4,096. Ollama drops the front of a
+prompt that does not fit and reports no error, so the instructions go
+first and the bot plays on without them. This server cannot set it: the
+`/v1/chat/completions` endpoint has no field for it. Thinking needs more,
+because the reply is written into the same context: add
+`CMDCTRL_BOT_MAX_TOKENS` to the size of the prompt.
+
+- **Check it** with `boteval probe`, which reads the loaded model's
+  context from Ollama and says whether the prompt fitted. While a bot
+  plays, watch the log for `bot prompt may have been cut short`.
+- **If you cannot raise it**, set `CMDCTRL_BOT_CONTEXT_TOKENS` to the
+  context the server does have. The bot then chooses what to leave out.
+  Its token estimate runs high, so it can drop material from a prompt
+  that would just have fitted: raise the context first.
 
 ### Spend caps, the kill switch, and what is never charged for (#2980)
 
@@ -1666,6 +1687,19 @@ move the reply comes to, read exactly as a seat reads it, or `INDEX:
 out of range` when it names a number that is not on the list and no
 label that picks one out (#2196). It always exits 0: it is a
 diagnostic, and "the endpoint is down" is a finding.
+
+**A seat watches for truncation while it plays.** After every answered
+decision call it compares the server's prompt token count with its own
+estimate, and looks at the reply's shape. A count under 60% of the
+estimate, or a reply that ignored the format with no thinking and no
+budget cut-off to explain it, adds one to `Stats.PromptTruncations`, is
+named in the trace as `prompt_truncation` (`count` or `format`), and logs
+`bot prompt may have been cut short`, at most once per seat every ten
+minutes. The move is played as usual. `format` is the weaker sign: a
+model that read the instructions and ignored them looks the same, so
+confirm it with `boteval probe`. `boteval arena` prints the count under
+its funnel table when there is one. Seats on the Anthropic transport are not
+watched: that API refuses a prompt that does not fit.
 
 **The reply names its move twice, and on a local endpoint it cannot
 name one that is not listed (#2196).** The model answers `{"index": n,
@@ -2755,6 +2789,13 @@ Anguished Unmaking (now declaring 3) goes before a Mountain
 (`judged-719f0c8c-1807-s2`). With it off, a flashback that pays life is
 not credited to a hand cast either. `heuristic-discardmissesgraveyard` turns
 it off.
+`Config.DiscardSeesCheapFlashback` (on, #6768) also credits a flashback that
+is cheaper than the hand cast with the mana it saves, less the life it pays,
+at the same `FuelRecast` share. Deep Analysis ({3}{U}, flashback {1}{U} and 3
+life) keeps under 1.0 rather than 1.8 at a healthy life total, so it goes
+before Rapid Hybridization (`judged-403ae8ad-1380-s2`). A flashback that
+costs more than the hand cast (Faithless Looting) is priced as before.
+`heuristic-without:DiscardSeesCheapFlashback` turns it off.
 
 `Config.DiscardSeesUncastable` (on, #7242, `discard_uncastable.go`) reads two
 more ways a card in hand can't be cast to any use, both already on the view.
@@ -6968,6 +7009,24 @@ together.
   rock is worth 1.2, just over an unknown card. Scry, surveil, explore
   and the card left on top of the bot's library all read it.
   `heuristic-drawfitflat`.
+- **An instant as the next draw** (`DrawKeepsInstants`, `scry_value.go`,
+  #7331). `drawValue` priced a spell by its mana value, so a one-mana
+  Swords to Plowshares was worth 0.6, less than an unknown card, and a
+  surveil binned it. An instant the bot can cast is now worth at least a
+  card (`Weights.Hand`), as a look that puts it into hand already had it
+  (`libraryPickValue`). `heuristic-without:DrawKeepsInstants`.
+- **A binned creature a free return brings back** (`BinnedCardsReturn`,
+  `binned_returns.go`, #7331). A surveil and an explore priced the
+  graveyard as the bottom of the library. A creature card they put there
+  is now also worth its body on the battlefield, less the best creature
+  already there, when a return the bot has will bring it back for no card
+  and no mana: a row on its battlefield with `fires: your_end_step` that
+  reanimates, within the row's limit (Mirko's `lesser_power`, Meren's
+  experience), or the surveilling spell's own next clause
+  (`surveils_then_returns_creature`: Charnel Serenade, Concoct). Other
+  end-step returns with a limit the wire can't say (Battle of Hoover Dam,
+  Celestine) declare nothing yet, and a reanimation spell in hand isn't
+  counted: it costs its card. `heuristic-without:BinnedCardsReturn`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the
@@ -10142,7 +10201,11 @@ decision window per bot seat. A line records the turn and step, which
 seat, which layer of the funnel answered, the Layer A rule or the
 heuristic's whole ranking, the exact prompt the model was shown and
 its raw reply, the index and label parsed out of it and the move they
-resolved to (`parsed_index`, `parsed_move`, `model_index`, `pick`), the runner's own fallback
+resolved to (`parsed_index`, `parsed_move`, `model_index`, `pick`), why the server
+says the reply ended (`stop_reason`; `length` is a reply cut off at the
+budget), a sign that the server cut the prompt short
+(`prompt_truncation`), what the context guard left out of the prompt
+(`prompt_dropped`), the runner's own fallback
 cause when it overruled the policy, whether the engine accepted the
 move, and how long the decision took. A window in which the heuristic
 chose a turn plan of two or more casts ([ADR 0136](decisions/0136-planning-the-turns-mana.md)
@@ -10346,6 +10409,7 @@ sees exactly the filtered `aiseat.Input` it would see at a real table.
 | `--turn-budget`, `--wall`, `--stall` | when to stop a game that will not end (default 60 turns, 30 minutes, `3×max-think+15s` with no committed move). |
 | `--max-think`, `--model`, `--frontier-model`, `--endpoint` | the model tiers' deadline and transport. With an endpoint set and no `--max-think`, the deadline defaults to **20s**, the same local default `cmd/server` applies and for the same reason (**120s** with `--think`). |
 | `--think`, `--max-tokens` | [let the model think](#letting-the-model-think-2196), and set the decision calls' reply budget (8000 with `--think` when unset). Both are recorded on the report's model line. |
+| `--temperature` | the model seats' sampling temperature, `0` to `2` (default: `CMDCTRL_BOT_TEMPERATURE`, else none is sent). Recorded on the report's model line. |
 | `--out` | artifacts directory. Each run gets its own `<out>/<RFC3339 start>/`. |
 | `--decision-log`, `--decision-log-mode` | per-game decision logs under `<out>/decisions`. **Operator-only** — see the section above. |
 | `--replays` | per-game replay JSONL under `<out>/replays`. Off by default: a four-seat replay is ~320 MiB — and this flag hands the directory to `ws.Room`, which also writes `games/<id>.json` (the full authoritative state, rewritten on **every committed move**) and `restore/<id>.json` while a game is live. Budget for all three. |
@@ -10356,7 +10420,8 @@ sees exactly the filtered `aiseat.Input` it would see at a real table.
 Env fallbacks match the server's: `CMDCTRL_OPENAI_ENDPOINT`,
 `CMDCTRL_OPENAI_API_KEY`, `CMDCTRL_BOT_MODEL`,
 `CMDCTRL_BOT_FRONTIER_MODEL`, `CMDCTRL_BOT_MAX_THINK`,
-`CMDCTRL_BOT_THINK`, `CMDCTRL_BOT_MAX_TOKENS`, `CMDCTRL_SCRYFALL_DUMP`.
+`CMDCTRL_BOT_THINK`, `CMDCTRL_BOT_MAX_TOKENS`,
+`CMDCTRL_BOT_TEMPERATURE`, `CMDCTRL_SCRYFALL_DUMP`.
 
 **A model tier with no endpoint is refused, not downgraded.** An
 `assisted` seat with no client plays Layer A + B and still calls
@@ -13389,11 +13454,19 @@ whose whole loyalty the attacker's power covers, with nothing untapped
 there that could block it (an uncrewed Vehicle counts as a blocker), when
 no opponent could kill the bot alone without the attacker at home, even
 with half again the damage its board shows. The attack still pays its
-`keepValue`. `heuristic-reserveoverwalkerkill` turns it off. Whether the
-reserve should yield to the priced crack-back in general is still the
-owner's decision on #7284.
+`keepValue`. `heuristic-reserveoverwalkerkill` turns it off.
 
-`BaselineConfig()` turns both off.
+With `Config.ReserveYieldsToCrackBack` (on, `reserveYields`, #7284) the
+reserve lets that last body attack while the bot would live through every
+opponent swinging everything at it before it untaps, with nothing at home
+and half again the damage. `keepValue` then prices the attack as it does
+above `ReserveLife`. At 17 life, with 9 power on three boards, Shredder,
+Shadow Master attacks; at 8 life, with 10, Kynaios and Tiro stay. The margin
+(`reserveCrackBackMargin`) and the games are in
+[the measurement](bot-measurements/7284-the-reserve-yields-to-a-survivable-crack-back.md).
+`heuristic-without:ReserveYieldsToCrackBack` turns it off.
+
+`BaselineConfig()` turns all four off.
 
 **The crack-back reads goad (#7170).** With `Config.CrackBackReadsGoad`
 (on, `goad_crack.go`) the same crack-back reads the two halves of goad

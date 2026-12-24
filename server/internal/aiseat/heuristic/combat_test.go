@@ -216,9 +216,10 @@ func TestAttackReserveKeepsABlockerHome(t *testing.T) {
 		withTurn(6, 0, "declare_attackers"),
 	)
 	// The bot's last untapped creature, with a live opposing board:
-	// it stays home.
+	// it stays home. (One 2/2 can't kill the bot from 18, so with #7284's
+	// ReserveYieldsToCrackBack the reserve would yield to the price.)
 	in := input(0, v, passMove(0), attackMove(t, 0, cardID(10), 1))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+	if got := chose(t, in, decideWith(t, in, flatReserve)); got != "Pass priority" {
 		t.Fatalf("chose %q; the bot's last blocker should stay home at 18 life", got)
 	}
 
