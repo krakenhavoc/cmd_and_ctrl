@@ -510,7 +510,9 @@ func (g *Game) autoTapPreferringLocked(
 	wish := &autoTapWish{kinds: prefer}
 	if plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish); ok {
 		// #7562: a Spawn is sacrificed before a Treasure on a generic pip.
-		return g.spawnForTreasureLocked(controller, plan, cost, xValue, excluded, wish), true
+		plan = g.spawnForTreasureLocked(controller, plan, cost, xValue, excluded, wish)
+		// #7919: a permanent's painless {C} before its painful colour.
+		return g.painlessHalfLocked(controller, plan, cost, xValue, excluded, wish), true
 	}
 	// #7326: with no plan otherwise, a Ramos artifact's tap and sacrifice.
 	short := cost

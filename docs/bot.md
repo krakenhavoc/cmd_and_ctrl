@@ -8712,6 +8712,10 @@ a painland that makes its printed colour; since #6994 City of Brass is
 ranked with the painlands (its tap trigger deals the damage), and a
 Treasure under Goldspan Dragon pays alone with its two mana rather than
 beside a painland.
+Since #7919 a permanent booked for a colour that costs life (a painland,
+a Talisman, Grand Coliseum, Tarnished Citadel) pays with its painless {C}
+instead when another source the plan taps anyway makes that colour, so
+Talisman of Impulse and City of Brass pay {1}{G} for 1 life, not 2.
 Since #6995 and #6996 a payment also tries the plans one swap away (a
 Forest for Arch of Orazca, Shattered Sanctum for Shipwreck Marsh), funds a
 stranded Signet from the land a held card does not need, and treats a

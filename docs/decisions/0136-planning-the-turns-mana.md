@@ -1026,6 +1026,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap34_together_test.go` and `autotap_spare_keep_test.go`. Dropping the key fails `TestAutoTapKeepsTwoMountainsForTwoHeldRedCards`, `TestAutoTapSpendsTheSwampToKeepTwoMountainsForTwoHeldCards`, `TestAutoTapKeepsBothBlueSourcesForTwoHeldBlueCards` and `TestAutoTapSpendsAStripMineToKeepTwoHeldBlackCards`. `TestAutoTapStillKeepsTheElvesForOneHeldRedCard`, `TestAutoTapStillKeepsTheElvesWhenNoPaymentKeepsBothHeldCards` and `TestAutoTapKeepsAStripMineWhenTheLandDropCoversTheColor` are the guards.
 
+### Amendment 2026-12-24: a painful colour gives way to the same permanent's {C} ([#7919](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7919))
+
+**Why.** A painland, a Talisman, Grand Coliseum and Tarnished Citadel each have a painless {C} ability beside a coloured one that costs life, and each ability is a candidate of its own. The coloured pass books the first candidate that fits a pip. Beside a second source of the same cost (City of Brass, Mana Confluence), or a Treasure, which ranks below the pain tier, it booked the painful half for the colour and left the generic to the other source. tap35's audit of painful mana (40 four-seat games, about 7,300 payments) found 16 such payments. Talisman of Impulse and City of Brass paid {1}{G} for 2 life at 5 life (seed 3535105 r8), where the City's {G} and the Talisman's {C} pay for 1. Tarnished Citadel and two Treasures paid {2}{R} for 3 (seed 3536000 r5), where a Treasure's {R} and the Citadel's {C} pay for none.
+
+**What changes.** `painlessHalfLocked` (`autotap_painless_half.go`) is one step on the finished ordinary plan, after `spawnForTreasureLocked`, in `autoTapTopUpMemoLocked` and `autoTapPreferringLocked`. For each permanent the plan taps for an ability that costs life, it takes that permanent's painless ability of the same size, if it has one. It then solves the cost again from that ability and the abilities the plan books for its other permanents. The new plan is kept when it taps the same number of permanents for less life. A plan with a costed entry (a Signet's or a filter land's mana), a colour a spell reads, or trigger mana is left alone.
+
+**Never weaker or stronger.** Ordering only: the same permanents are tapped and sacrificed, each other one for the ability the plan booked, so no more Treasures, cards, energy or once-a-turn abilities are spent, and the held cards are left the same sources. Only the life goes down. A caller's locks and exclusions are kept, the affordability probe never reaches it, and a payer's plan is carried out on a clone first (`planFundsLocked`). Where only the painful half makes the colour, it still pays. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_painless_half_test.go`. Dropping the step fails `TestAutoTapPaysAGenericWithATalismansPainlessHalf`, `TestAutoTapPaysAGenericWithGrandColiseumsPainlessHalf` and `TestAutoTapLetsATreasureItSpendsAnywayPayTheColourOverTarnishedCitadel`. `TestAutoTapStillPaysATalismansColourWhenNothingElseMakesIt` is the guard and passes both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
