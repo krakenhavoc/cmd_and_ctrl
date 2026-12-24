@@ -75,12 +75,10 @@ var curatedInstantsAndSorceries = []string{
 // already (targetsValue), so a purpose would say nothing it does not
 // know. Keyed by name; the value is the class.
 var valueIsTheirTarget = map[string]string{
-	"Counterspell":              "counterspell",
-	"Negate":                    "counterspell",
-	"Swan Song":                 "counterspell",
-	"An Offer You Can't Refuse": "counterspell",
-	"Force of Negation":         "counterspell",
-	"Absorb":                    "counterspell",
+	"Counterspell":      "counterspell",
+	"Negate":            "counterspell",
+	"Force of Negation": "counterspell",
+	"Absorb":            "counterspell",
 	// Chaos Warp gives its target's owner a random permanent from the
 	// top of their library, which no printed amount says (#2679).
 	"Doom Blade":        "removal",

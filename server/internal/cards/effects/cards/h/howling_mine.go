@@ -51,15 +51,14 @@ func init() {
 			},
 			Key:     "Howling Mine — draw an additional card",
 			Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				// Intervening-if, second check (CR 603.4):
-				// tapping the Mine in response is the play,
-				// and it has to stop the draw.
-				if c, ok := g.LookupCardForEffect(item.SourceCardID); !ok || c.Tapped {
-					return nil
-				}
-				return g.DrawNForEffect(item.Trigger.Event.Actor, 1)
-			},
+			// Intervening-if, second check (CR 603.4): tapping
+			// the Mine in response is the play, and it has to stop
+			// the draw. Declared, so the order check can read it
+			// beside Rites of Flourishing (#7984).
+			Effect: effects.Do(effects.If{
+				Cond: effects.CondThisUntapped{},
+				Then: []effects.Applier{effects.TheDrawStepPlayerDraws{N: 1}},
+			}),
 		}},
 	})
 }

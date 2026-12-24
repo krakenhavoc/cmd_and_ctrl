@@ -182,6 +182,8 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 			v += p.tradedBlockerLoss(st, blockers[bi], st.w.CombatValue(blockers[bi]))
 		}
 	}
+	// attack_wide_gang.go: and the gangs that kill what no one blocker can.
+	v += p.wideGangs(st, def, swing, unpumped, blockers, used, blocked)
 	through := 0
 	for j, a := range swing {
 		if !blocked[j] {

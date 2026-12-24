@@ -5887,3 +5887,36 @@ No snapshot, wire or closure-field change.
   mana abilities.
 
 **Back-out.** Dropping the `taxBatchWhyLocked` call from `triggerOrderConflictLocked` brings every prompt back.
+
+## Amendment 2026-12-24 (tenth) — the player whose draw step it is has a footprint (#7984) · Accepted · S75
+
+The trig41 audit (4-player arena games, logged at every trigger-order prompt) found the group-hug draw-step rows asking
+for an order that can't matter: Howling Mine beside Rites of Flourishing asked their controller on every player's draw
+step, 10 prompts in one game, and Kami of the Crescent Moon beside Howling Mine, Dictate of Kruphix or Rites did the
+same. Each "at the beginning of each player's draw step, that player draws an additional card" row was a closure
+reading the drawer off the triggering event, so the check could not describe it.
+
+1. **One step.** `FootprintDrawStepPlayerDraws` ("draw_step_player_draws"): the player whose draw step triggered the
+   item, its `Trigger.Event.Actor` on an `EventBeginDrawStep`, draws N cards. It is read as `FootprintDraw` is, for
+   that player: their library is touched by a draw only, so two draws for one player commute, and an empty library is
+   the elimination rule's. `effects.TheDrawStepPlayerDraws{N}` declares it.
+2. **The argument for adding it** (the #3013 amendment's test, as the sixth amendment made it for the player who drew):
+   the step touches one player fixed by the triggering event, not chosen as it resolves, and the amount is a constant.
+   The check reads it only while that player is in the game, and refuses an item with no draw-step event.
+3. **Howling Mine's "if untapped"** is `effects.CondThisUntapped`, a `FootprintCondSource` read of the item's source,
+   re-checked as it resolves (CR 603.4) with the body it always had: the card wherever it is, and no draw when the game
+   can't find it.
+4. **Rows:** Howling Mine, Rites of Flourishing, Kami of the Crescent Moon, Dictate of Kruphix, Well of Ideas (another
+   player's draw step) and the draw halves of Spiteful Visions and Nekusar, the Mindrazer draw 1; Font of Mythos draws
+   2. Row keys and labels are unchanged. **Snapshot:** none needed; `Footprint` is derived at boot.
+
+A batch beside a "whenever a player draws" watcher (Spiteful Visions' own damage half, Scrawling Crawler, Sheoldred)
+still asks through the reactor rule, as decision 3 of the #3013 amendment leaves watchers.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: the primitive resolves on a board with an opponent's draw step, and
+  `If` with `CondThisUntapped` declares its read and its Then step.
+- `effects/tests/to/trigger_independence_7984_test.go`: the eight rows declare their step; Howling Mine with Rites,
+  Kami with Dictate and Font of Mythos with Howling Mine go on with no prompt on an opponent's draw step and on their
+  controller's own, and the player draws them all; a Mine tapped after it triggers still draws nothing.

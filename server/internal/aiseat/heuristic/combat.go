@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -35,7 +36,97 @@ func hasKeyword(c *protocol.CardView, kw string) bool {
 		return false
 	}
 	for _, a := range c.Abilities {
-		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(a)), kw) {
+		if keywordPrefix(a, kw) {
+			return true
+		}
+	}
+	return false
+}
+
+// keywordPrefix is strings.HasPrefix(strings.ToLower(strings.TrimSpace(a)),
+// kw), without the allocation (#7962). The crack-back's matchings ask
+// couldBlock, and so this, millions of times on a crowded board, and the
+// lowered copies were most of a slow decision's time. An all-ASCII a is
+// trimmed and folded in place, which is exactly what TrimSpace and
+// ToLower do to it; anything else takes the original path.
+func keywordPrefix(a, kw string) bool {
+	// The common case first: a first byte that is ASCII and no space is
+	// neither trimmed nor changed by ToLower except to lowerASCII, whatever
+	// follows it, so a kw that starts otherwise is no prefix.
+	if len(a) > 0 && len(kw) > 0 && a[0] < utf8.RuneSelf && !asciiSpace(a[0]) && lowerASCII(a[0]) != kw[0] {
+		return false
+	}
+	if !ascii(a) {
+		return strings.HasPrefix(strings.ToLower(strings.TrimSpace(a)), kw)
+	}
+	s, e := 0, len(a)
+	for s < e && asciiSpace(a[s]) {
+		s++
+	}
+	for e > s && asciiSpace(a[e-1]) {
+		e--
+	}
+	if e-s < len(kw) {
+		return false
+	}
+	for i := 0; i < len(kw); i++ {
+		if lowerASCII(a[s+i]) != kw[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// ascii reports whether a is all ASCII.
+func ascii(a string) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
+// asciiSpace is the ASCII part of unicode.IsSpace, which TrimSpace trims.
+func asciiSpace(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\v' || b == '\f' || b == '\r'
+}
+
+// lowerASCII is b as strings.ToLower maps an ASCII byte.
+func lowerASCII(b byte) byte {
+	if 'A' <= b && b <= 'Z' {
+		return b + 'a' - 'A'
+	}
+	return b
+}
+
+// mayLandwalk reports whether some ability of c could be a landwalk
+// keyword: every one names "walk", so an all-ASCII ability without it,
+// in any case, is none (#7962: landwalkBites asks fourteen keywords of
+// every attacker in every couldBlock). An ability that is not all ASCII
+// is always a maybe.
+func mayLandwalk(c *protocol.CardView) bool {
+	if c == nil {
+		return false
+	}
+	for _, a := range c.Abilities {
+		if containsWalk(a) {
+			return true
+		}
+	}
+	return false
+}
+
+// containsWalk reports whether a holds "walk" in any ASCII case, or is
+// not all ASCII.
+func containsWalk(a string) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] >= utf8.RuneSelf {
+			return true
+		}
+	}
+	for i := 0; i+4 <= len(a); i++ {
+		if lowerASCII(a[i]) == 'w' && lowerASCII(a[i+1]) == 'a' && lowerASCII(a[i+2]) == 'l' && lowerASCII(a[i+3]) == 'k' {
 			return true
 		}
 	}
@@ -1217,6 +1308,9 @@ var landwalkLand = []struct {
 // land `defender` controls switches on, reading each land's effective
 // type line from the view ("Snow Land — Island").
 func landwalkBites(st *state, defender string, atk *protocol.CardView) bool {
+	if !mayLandwalk(atk) {
+		return false
+	}
 	for _, lw := range landwalkLand {
 		if !hasKeyword(atk, lw.keyword) {
 			continue

@@ -1517,7 +1517,7 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 //   - damage on a clause that can target neither a player nor a
 //     permanent;
 //   - a return to the target's controller (#2679) on a clause that
-//     cannot target a permanent, a negative one, creature tokens with
+//     cannot target a permanent or a spell (#7977), a negative one, creature tokens with
 //     no printed toughness or a size with no tokens, or more untapped
 //     lands than lands. The clause's card predicate is a closure, so "target
 //     artifact" is a permanent clause to this check; the card's text
@@ -1681,10 +1681,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 			fail(fmt.Sprintf("redirects slot %d beside another change to the same pick (#6764)", e.Slot))
 		}
 		if r := e.Returns; !r.IsZero() {
-			if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
-				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent", e.Slot, clause.Label))
+			// #7977: a counter's clause picks a spell, and pays its
+			// controller (Swan Song's Bird, Arcane Denial's cards).
+			if !slices.Contains(clause.Zones, game.ZoneBattlefield) && !slices.Contains(clause.Zones, game.ZoneStack) {
+				fail(fmt.Sprintf("returns something to the controller of slot %d, whose clause %q cannot target a permanent or a spell", e.Slot, clause.Label))
 			}
-			if r.CreatureTokens < 0 || r.TokenPower < 0 || r.TokenToughness < 0 || r.Lands < 0 || r.LandsUntapped < 0 {
+			if r.CreatureTokens < 0 || r.TokenPower < 0 || r.TokenToughness < 0 || r.Lands < 0 || r.LandsUntapped < 0 || r.Draws < 0 || r.Treasures < 0 {
 				fail(fmt.Sprintf("has a negative return on slot %d", e.Slot))
 			}
 			if (r.CreatureTokens == 0) != (r.TokenPower == 0 && r.TokenToughness == 0) || (r.CreatureTokens > 0 && r.TokenToughness == 0) {

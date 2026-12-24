@@ -43,13 +43,7 @@ func init() {
 				},
 				Key:     "Nekusar, the Mindrazer — that player draws an additional card",
 				Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					drawer := item.Trigger.Event.Actor
-					if g.PlayerByIDForEffect(drawer) == nil {
-						return nil
-					}
-					return effects.DrawCards{Player: drawer, N: 1}.Apply(effects.NewContext(g, item))
-				},
+				Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
 			},
 			{
 				Watches: []game.EventKind{game.EventDrawCard},

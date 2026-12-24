@@ -81,6 +81,13 @@ const (
 	// loses N life (Sheoldred, the Apocalypse's 2, #7824). Life loss
 	// named to no damage source, like FootprintLoseLifeEachOpponent.
 	FootprintDrawerLosesLife FootprintKind = "drawer_loses_life"
+	// FootprintDrawStepPlayerDraws: the player whose draw step triggered
+	// the item, its Trigger.Event.Actor on an EventBeginDrawStep, draws N
+	// cards (Howling Mine's and Rites of Flourishing's "that player draws
+	// an additional card", #7984). One player fixed by the triggering
+	// event, as for FootprintDamageDrawer, read only while that player is
+	// in the game.
+	FootprintDrawStepPlayerDraws FootprintKind = "draw_step_player_draws"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -1661,6 +1668,19 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintDraw:
 		a.cards[you] = true
 		a.draws[you] += s.N
+		a.emit(EventDrawCard)
+	case FootprintDrawStepPlayerDraws:
+		// The player whose draw step it is, from the triggering event.
+		// No draw-step event, or a player who has left the game: refused.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventBeginDrawStep {
+			return false
+		}
+		drawer := g.playerByIDLocked(t.Trigger.Event.Actor)
+		if drawer == nil || drawer.Eliminated {
+			return false
+		}
+		a.cards[drawer.ID] = true
+		a.draws[drawer.ID] += s.N
 		a.emit(EventDrawCard)
 	case FootprintMill:
 		a.cards[you] = true

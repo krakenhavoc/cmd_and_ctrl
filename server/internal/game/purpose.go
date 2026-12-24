@@ -371,6 +371,13 @@ type Purpose struct {
 	// or less, X the cast's announced X (#7654): Thieving Skydiver's
 	// Kicked. Refused without EntersSteals.
 	EntersStealsUpToX bool
+	// EntersExilesEachOpponent is set on a permanent card whose "When
+	// this enters" trigger exiles, for each opponent, up to one target
+	// nonland permanent that player controls until it leaves (#7986,
+	// Grasp of Fate, Bronzebeak Foragers). Like EntersRemovesCreature the
+	// trigger is not the cast's own effect, so a reader prices it by the
+	// best nonland permanent each opponent controls.
+	EntersExilesEachOpponent bool
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -2244,6 +2251,13 @@ type TargetReturn struct {
 	// Remake's manifest dread 1 (#6724). Not tokens, so CreatureTokens
 	// does not count them.
 	FaceDown int
+	// Draws is the cards the target's controller draws for it: Arcane
+	// Denial's two, at the next upkeep, for the spell it counters
+	// (#7977), as a sweep's SweepReturn.Draws.
+	Draws int
+	// Treasures is the Treasure tokens the target's controller creates:
+	// An Offer You Can't Refuse's two for the spell it counters (#7977).
+	Treasures int
 }
 
 // IsZero reports whether nothing comes back.
@@ -3196,6 +3210,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		EntersSteals:                cmp.Or(p.EntersSteals, o.EntersSteals),
 		EntersStealsUpToX:           p.EntersStealsUpToX || o.EntersStealsUpToX,
+		EntersExilesEachOpponent:    p.EntersExilesEachOpponent || o.EntersExilesEachOpponent,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

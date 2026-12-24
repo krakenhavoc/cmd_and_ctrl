@@ -22,12 +22,16 @@ import (
 // a cast by the countered creatures it counts: with none it draws
 // nothing, and is not cast.
 //
+// It declares survive and not pump (#7985): it counts +1/+1 counters but
+// puts none, so it raises no power or toughness, and smart auto-pass
+// waits for blocks with it (ADR 0009's #7111 amendment).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9b9a10ff-5a5d-4df8-88aa-18d84ff9117c",
 		Name:         "Inspiring Call",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump, DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The grant waits for a prompt the draw asks (CR 608.2c, #4155). Neither
