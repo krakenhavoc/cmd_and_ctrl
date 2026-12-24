@@ -2,6 +2,7 @@ package cardsbl
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Braingeyser — Sorcery {X}{U}{U} (Limited Edition Alpha):
@@ -21,6 +22,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetPlayer("target player"),
-		OnResolve:    effects.TargetPlayerDrawsX(),
+		// #7959: the target player draws the X.
+		Purpose:   effects.ForTargets(game.TargetPurpose{Slot: 0, DrawsIsX: true}),
+		OnResolve: effects.TargetPlayerDrawsX(),
 	})
 }

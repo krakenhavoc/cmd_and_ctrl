@@ -5255,6 +5255,7 @@ opponent.
 |---|---|---|
 | `slot` | the target clause the entry describes, its index in the statement this `purpose` rides on (the card's own clause list, a mode's, an alternative cost's or an ability row's). It is the `slot` a move's `targets[i]` names, and on a modal cast `targets[i].mode` says which chosen bullet's statement that is. Always sent | 0 |
 | `draws` | cards the target player draws | Sign in Blood 2 |
+| `draws_is_x` | the target player draws the announced X ([#7959](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7959)); `draws` is then absent | Blue Sun's Zenith, Braingeyser |
 | `discards` | cards the target player discards on resolution | Prismari Command's loot 2 |
 | `extra_turns` | extra turns the target player takes after this one (CR 500.7); a bot aims it at itself ([ADR 0188](decisions/0188-skipped-turns-and-turn-bound-effects.md) Decision 10, #3566) | Time Warp 1, Time Stretch 2 |
 | `tokens` | tokens the target player creates | Prismari Command's Treasure 1 |

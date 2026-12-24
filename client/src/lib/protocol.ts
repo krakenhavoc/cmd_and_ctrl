@@ -5752,6 +5752,9 @@ export interface ExileLendsView {
 export interface TargetPurposeView {
   slot: number;
   draws?: number;
+  // #7959: the target player draws the spell's or ability's X; `draws`
+  // is then absent.
+  draws_is_x?: boolean;
   discards?: number;
   // ADR 0188 Decision 10: the target player takes this many extra turns.
   extra_turns?: number;

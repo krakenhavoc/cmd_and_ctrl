@@ -1064,9 +1064,12 @@ type GraveyardReturnView struct {
 // or ability does to the target picked for clause `slot`. Every amount
 // is omitted when zero; `slot` is always sent.
 type TargetPurposeView struct {
-	Slot     int `json:"slot"`
-	Draws    int `json:"draws,omitempty"`
-	Discards int `json:"discards,omitempty"`
+	Slot  int `json:"slot"`
+	Draws int `json:"draws,omitempty"`
+	// DrawsIsX: the target player draws the spell's or ability's X
+	// (#7959, Blue Sun's Zenith); Draws is then absent.
+	DrawsIsX bool `json:"draws_is_x,omitempty"`
+	Discards int  `json:"discards,omitempty"`
 	// ExtraTurns: the target player takes this many extra turns (Time
 	// Warp 1, Time Stretch 2; ADR 0188 Decision 10).
 	ExtraTurns int `json:"extra_turns,omitempty"`
@@ -1881,7 +1884,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		out := make([]TargetPurposeView, len(ts))
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
-				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
+				Slot: t.Slot, Draws: t.Draws, DrawsIsX: t.DrawsIsX, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763

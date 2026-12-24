@@ -3885,6 +3885,13 @@ type Config struct {
 	// seat doesn't control. Off, `heuristic-without:PriceVictimSteals`,
 	// the steal costs nothing. On in DefaultConfig; off in BaselineConfig.
 	PriceVictimSteals bool
+	// PriceTargetDrawsX reads a target entry's DrawsIsX ("target player
+	// draws X cards": Blue Sun's Zenith, Braingeyser) as a draw of the X
+	// the move announces (target_draws_x.go, #7959), so the bot aims it
+	// at itself. Off, `heuristic-without:PriceTargetDrawsX`, no amount
+	// reads the entry and the target is priced as an undeclared one. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceTargetDrawsX bool
 	// PriceCountedTokens prices an activated row of the bot's own whose
 	// creature tokens its source's state counts (Twitching Doll's Spider
 	// per counter, #6665) by each token's declared size
@@ -8252,6 +8259,8 @@ func DefaultConfig() Config {
 		PriceVictimDies: true,
 		// #7810: and less the creature its death steals.
 		PriceVictimSteals: true,
+		// #7959: Blue Sun's Zenith draws the bot its X.
+		PriceTargetDrawsX: true,
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
 		// #7912: and Garruk's Wurms, a token for each land.
@@ -10145,6 +10154,7 @@ func BaselineConfig() Config {
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
+	c.PriceTargetDrawsX = false
 	c.PriceCountedTokens = false
 	c.PriceLandCountedTokens = false
 	c.PriceFreeChoiceValue = false

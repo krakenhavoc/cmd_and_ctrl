@@ -2417,6 +2417,14 @@ Prismari Command's loot and Treasure at the bot is then +0.50, and at
 the opponent −3.75. Sign in Blood at the bot beats Sign in Blood at
 an opponent. A pick with no entry keeps the old price.
 
+**"Target player draws X" is a draw of the X** (#7959, `PriceTargetDrawsX`,
+`target_draws_x.go`). Blue Sun's Zenith, Braingeyser and Here Comes a New
+Hero! declared nothing for their player target, so it was priced as harm
+to that player and the bot made an opponent draw the cards (10 of 10 casts
+in bot69's audit games). The entry now declares `draws_is_x`, read as
+`draws` of the X the move announces, so the gift price above aims the draw
+at the bot. `heuristic-without:PriceTargetDrawsX` leaves the entry unread.
+
 **Declared damage is priced by whether it kills** (the same amendment,
 `DamageByLethality`, `damageKills`). An entry's `damage` is priced by
 what it does to its pick:

@@ -1843,6 +1843,11 @@ type TargetPurpose struct {
 	Slot int
 	// Draws is the cards the target player draws: Sign in Blood 2.
 	Draws int
+	// DrawsIsX is set when the target player draws the spell's or
+	// ability's X (#7959: Blue Sun's Zenith's "target player draws X
+	// cards"). Draws is then zero, and a reader takes the X the move
+	// names, as DamageIsX does.
+	DrawsIsX bool
 	// ExtraTurns is the extra turns the target player takes after this
 	// one (CR 500.7): Time Warp 1, Time Stretch 2. Whoever the move
 	// aims it at takes them, so a bot aims it at itself (ADR 0188
@@ -2208,7 +2213,7 @@ func (t TargetPurpose) IsZero() bool {
 // HasPlayerAmount reports whether the entry names an amount only a
 // player can be given: a draw, a discard, a token or a life change.
 func (t TargetPurpose) HasPlayerAmount() bool {
-	return t.Draws != 0 || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
+	return t.Draws != 0 || t.DrawsIsX || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
 }
 
 // ForTargets is the Purpose.Targets of these entries, nil for none.
