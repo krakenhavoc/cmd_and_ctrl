@@ -3533,6 +3533,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  A trigger at the beginning of combat on its controller's turn that puts
+  +1/+1 counters on each creature they control, with no condition and no
+  cost, fires `game.FiresYourCombat`: Hollowhenge Huntmaster is
+  `game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 2}`, and
+  `TeamCountersSourcePower: true` takes the place of the number when it is
+  the source's power (Ouroboroid,
+  [#7692](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7692),
+  ADR 0241's amendment of 2026-12-24).
   A trigger on "whenever a creature you control attacks" that damages the
   player that creature attacks fires `game.FiresCreatureAttacks`, once per
   attacker, and `DamageDefender` is what one firing deals: Hellrider is

@@ -110,6 +110,8 @@ import (
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
 //     TeamSubtype without TeamCounters (#6899);
+//   - TeamCountersSourcePower off a your_combat trigger or beside
+//     TeamCounters (#7692);
 //   - DamageEachOpponentCastMV off a you_cast row, TargetCounters without
 //     Fires, GraveyardReturn (of an unknown kind or of no card) or
 //     CopiesToken off a becomes_level row, or TreasureExtraMana at all,
@@ -355,6 +357,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.DeathPayoff || p.Fires == game.FiresYourCombat || p.Fires == game.FiresLifeGain || p.Fires == game.FiresYouCast))) {
 		fail("sets TeamCounters off an activated row of its controller's own, a death_payoff trigger or a your_combat, life_gain or you_cast trigger, or below zero — it is the counters a row puts on its controller's creatures (#6665, #6899, #6809, #7080)")
+	}
+	if p.TeamCountersSourcePower && (slot != PurposeOnTriggered || p.Fires != game.FiresYourCombat || p.TeamCounters != 0) {
+		fail("sets TeamCountersSourcePower off a your_combat trigger or beside TeamCounters — it is the counters equal to its source's power a row puts on its controller's creatures at the beginning of combat (#7692)")
 	}
 	if p.TeamSubtype != "" && p.TeamCounters == 0 {
 		fail("sets TeamSubtype without TeamCounters — it narrows the creatures a team counter reaches (#6899)")

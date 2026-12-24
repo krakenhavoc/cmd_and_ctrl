@@ -1045,6 +1045,14 @@ type Purpose struct {
 	// this subtype ("Vampire"); empty is every creature (#6899). Refused
 	// without TeamCounters.
 	TeamSubtype string
+	// TeamCountersSourcePower: the row puts +1/+1 counters equal to its
+	// source's power on each creature its controller controls, its source
+	// among them (#7692): Ouroboroid's "put X +1/+1 counters on each
+	// creature you control, where X is this creature's power".
+	// TeamCounters is then zero, since no printed number would be true;
+	// the reader takes the power from the view. Refused off a your_combat
+	// row and beside TeamCounters.
+	TeamCountersSourcePower bool
 	// LandsFromGraveyard: an activated row puts every land card in its
 	// controller's graveyard onto the battlefield (#6809): Aftermath
 	// Analyst's "{3}{G}, Sacrifice this creature: Return all land cards
@@ -1437,7 +1445,9 @@ const (
 	// controller's turn (#6809; Hakbal of the Surging Soul's "each
 	// Merfolk creature you control explores"). The row's TeamCounters
 	// are what one firing puts on its controller's creatures of
-	// TeamSubtype; the bot prices a copy of the trigger by them.
+	// TeamSubtype (or its TeamCountersSourcePower, #7692); the bot prices
+	// a copy of the trigger by them, and counts them in an opponent's next
+	// swing.
 	FiresYourCombat TriggerFrequency = "your_combat"
 	// FiresYourEndStep: once at the beginning of each of its controller's
 	// end steps (#7331; Mirko, Obsessive Theorist's return). A creature

@@ -5613,6 +5613,12 @@ type Config struct {
 	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
 	// off in BaselineConfig.
 	CrackBackTeamGrowth bool
+	// CrackBackCombatCounters reads those attackers with the +1/+1
+	// counters their controller's own beginning-of-combat rows (Fires
+	// your_combat) put on them first, through the counter doublers beside
+	// them (crack_back_combat.go, #7692): Ouroboroid, Hakbal of the
+	// Surging Soul. On in DefaultConfig; off in BaselineConfig.
+	CrackBackCombatCounters bool
 	// BorrowedCreaturesAttack reads a creature the bot controls until end
 	// of turn as neither a blocker at home nor an attacker next turn, and
 	// sends it when the planner leaves it out (home_worth.go, #7640). On
@@ -8327,6 +8333,8 @@ func DefaultConfig() Config {
 		CrackBackReadsGoad: true,
 		// #7546 (crack_back_growth.go).
 		CrackBackTeamGrowth: true,
+		// #7692 (crack_back_combat.go).
+		CrackBackCombatCounters: true,
 		// #7640: a creature kept home that protects nothing attacks.
 		BorrowedCreaturesAttack: true,
 		DoomedKeepsNothing:      true,
@@ -8887,6 +8895,7 @@ func BaselineConfig() Config {
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
+	c.CrackBackCombatCounters = false
 	c.BorrowedCreaturesAttack = false
 	c.DoomedKeepsNothing = false
 	c.ReserveReadsGoad = false
@@ -10061,6 +10070,8 @@ type state struct {
 	readGoad bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
+	crackCombat bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -10145,6 +10156,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
+		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).

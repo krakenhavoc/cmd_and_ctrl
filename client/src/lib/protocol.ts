@@ -5568,6 +5568,9 @@ export interface PurposeView {
   // #6665: an activated row that puts this many +1/+1 counters on each
   // creature its controller controls (Leyline of Abundance 1).
   team_counters?: number;
+  // #7692: a your_combat row puts counters equal to its source's power on
+  // each creature its controller controls (Ouroboroid).
+  team_counters_source_power?: boolean;
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;
