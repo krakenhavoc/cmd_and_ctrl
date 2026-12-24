@@ -6,7 +6,7 @@ import "testing"
 // purpose stops saying it does, as its static row goes (CR 613.1f). What the
 // rest of the purpose says is unchanged.
 func TestOpponentsCreaturesShrinkGoesWithTheAbilities(t *testing.T) {
-	withCatalogDefs(t, map[string]*CardDef{"norn": {Purpose: Purpose{OpponentsCreaturesShrink: 2, Draws: 1}}})
+	withCatalogDefs(t, map[string]*CardDef{"norn": {Purpose: &Purpose{OpponentsCreaturesShrink: 2, Draws: 1}}})
 	c := Card{OracleID: "norn", Name: "Norn", TypeLine: "Creature"}
 	eff := c.printedCharacteristic()
 	c.effective = &eff
