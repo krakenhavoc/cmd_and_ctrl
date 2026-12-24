@@ -29,6 +29,10 @@ import (
 // (an open trigger stops priority from passing), so CopyAbility has
 // something to copy.
 //
+// An ability whose cost took the creature or the Bracers off the battlefield
+// isn't copied (2013-01-24 ruling, #7883): by the time it counts as activated
+// the Bracers are no longer equipped to that creature.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -36,15 +40,11 @@ func init() {
 		Name:         "Illusionist's Bracers",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventActivateAbility, illusionistsBracersWatchesEquippedCreature,
+			effects.On(game.EventActivateAbility, effects.AnAbilityOfEquippedCreatureIsActivated,
 				"Illusionist's Bracers — copy that ability", effects.CopyTheTriggeringAbility),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{3}"),
 		},
 	})
-}
-
-func illusionistsBracersWatchesEquippedCreature(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return source.IsAttachedTo(ev.CardID)
 }
