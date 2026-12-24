@@ -36,12 +36,18 @@ func (p *Policy) handRockNextTurn(c *protocol.CardView, others int) bool {
 }
 
 // feedsTheTable reports whether m activates a row that gives every player
-// cards and that the bot prices no better than passing (value v).
+// cards and that the bot prices no better than passing (value v). A row
+// whose source is off the battlefield (cycled from hand, used from the
+// graveyard) is not one: st.bf has no card for it (data58's crash).
 func (p *Policy) feedsTheTable(st *state, m legal.Move, v float64) bool {
 	if !p.cfg.HandRockNextTurn || m.Kind != legal.KindActivate || v > 0 {
 		return false
 	}
 	ap := decode[activateParams](m.Params)
-	row := activatedRow(st.bf[ap.SourceCardID], ap.AbilityIndex)
+	src := st.bf[ap.SourceCardID]
+	if src == nil {
+		return false
+	}
+	row := activatedRow(src, ap.AbilityIndex)
 	return row != nil && row.Purpose != nil && row.Purpose.EachPlayerDrawsX
 }

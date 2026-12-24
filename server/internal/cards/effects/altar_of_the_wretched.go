@@ -46,7 +46,11 @@ func init() {
 		Name:         "Altar of the Wretched",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			WhenThisEnters("Altar of the Wretched — you may sacrifice a nontoken creature, then draw and mill X", altarOfTheWretchedEnters),
+			// #7804: X is the sacrificed creature's power, which the
+			// bot's sacrifice pick reads.
+			WithSacrificePayoff(
+				WhenThisEnters("Altar of the Wretched — you may sacrifice a nontoken creature, then draw and mill X", altarOfTheWretchedEnters),
+				game.SacrificePayoff{DrawsAtPower: true, MillsAtPower: true}),
 		},
 		Activated: []ActivatedAbility{
 			Craft("Craft with one or more creatures {2}{B}{B}", "{2}{B}{B}", CraftWithOneOrMore("creature")),

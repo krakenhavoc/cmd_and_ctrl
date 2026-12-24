@@ -20,7 +20,7 @@ func init() {
 		OracleID:      "6798163a-864f-4844-96b1-77585a7e7ab4",
 		Name:          "Roil Eruption",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 3)),
+		Purpose:       effects.ForTargets(effects.DamageOrKickedToTarget(0, 3, 5)),
 		Targets:       effects.TargetAny(),
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{5}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

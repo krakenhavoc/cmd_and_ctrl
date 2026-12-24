@@ -25,8 +25,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Historic spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Historic spells you cast cost {1} less to cast.",
 				effects.YourSpell(), historicSpell()),
+				game.SpellDiscount{Amount: 1, TypeWords: "Artifact Legendary Saga"}),
 		},
 	})
 }

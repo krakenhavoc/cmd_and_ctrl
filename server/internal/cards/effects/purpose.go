@@ -52,6 +52,9 @@ import (
 //   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
 //     without it (#6665);
 //   - NeedsAttackers off an activated row (#7573);
+//   - EmptyWhen or TargetMills off an activated row of the controller's
+//     own, an EmptyWhen that is no known case, a negative TargetMills, or
+//     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -83,7 +86,8 @@ import (
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
-//     sacrifices every creature (#6923), and
+//     sacrifices every creature (#6923);
+//   - ReturnsOwnGraveyard off the card (#7709), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TokensCounted of an unknown count, anywhere but an activated row
@@ -213,17 +217,23 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.EachPlayerDrawsX && (p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
 		fail("sets EachPlayerDrawsX beside another draw of its controller's — the X it draws is the draw (#6714)")
 	}
+	if p.EachPlayerDraws < 0 || p.EachPlayerDraws > 0 && (p.EachPlayerDrawsX || p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
+		fail("sets EachPlayerDraws below zero or beside another draw of its controller's — the cards each player draws are the draw (#7764)")
+	}
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
-	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter {
-		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power or creatures_with_plus_one_counter (#6593, #6790, #6655)")
+	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter && c != game.DrawCountOpponentsLostLife {
+		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power, creatures_with_plus_one_counter or opponents_lost_life (#6593, #6790, #6655, #7620)")
 	}
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
 	}
 	if p.LandsFromHand && p.Lands == 0 {
 		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
+	}
+	if p.StunsTarget < 0 || (p.StunsTarget > 0 && slot != PurposeOnActivated) {
+		fail("stuns its target (StunsTarget) off an activated row, or below zero (#7620)")
 	}
 	if p.ExilesHost && slot != PurposeOnActivated {
 		fail("exiles its host (ExilesHost) off an activated row (#7081)")
@@ -288,8 +298,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
-		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures)) {
+		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts and graveyard creature cards (#6699, #7730)", p.SizeCounts))
 	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
@@ -301,6 +311,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TargetsSpell {
 		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")
+	}
+	if p.ReturnsOwnGraveyard != "" && slot != PurposeOnCard {
+		fail("sets ReturnsOwnGraveyard off the card — it is a spell's return of its controller's graveyard (#7709)")
 	}
 	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
 		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
@@ -428,6 +441,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsAttackers && slot != PurposeOnActivated {
 		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
+	}
+	if (p.EmptyWhen != "" && !p.EmptyWhen.Known()) || p.TargetMills < 0 {
+		fail("sets an EmptyWhen that is no known case, or a negative TargetMills (#7613)")
+	}
+	if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
+		fail("sets EmptyWhen or TargetMills off an activated row — they say what one activation does (#7613)")
+	}
+	if p.MillPlan && slot != PurposeOnCard {
+		fail("sets MillPlan off the card — it says what the card wants, not what a row does (#7613)")
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
@@ -604,6 +626,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
 	}
+	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
+		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
+	}
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}
@@ -751,10 +776,13 @@ func checkPump(pm *game.Pump, fail func(string)) {
 	if pm == nil {
 		return
 	}
-	if pm.Power == 0 && pm.Toughness == 0 && len(pm.Keywords) == 0 && !pm.CantBeBlocked && !pm.CantBlock {
-		fail("is a pump that gives nothing — set Power, Toughness, Keywords, CantBeBlocked or CantBlock")
+	if pm.Power == 0 && pm.Toughness == 0 && len(pm.Keywords) == 0 && !pm.CantBeBlocked && !pm.CantBlock && len(pm.OneOf) == 0 {
+		fail("is a pump that gives nothing — set Power, Toughness, Keywords, CantBeBlocked, CantBlock or OneOf")
 	}
-	for _, k := range pm.Keywords {
+	if len(pm.OneOf) == 1 {
+		fail("sets a pump's OneOf to one keyword — with nothing to choose from it is Keywords (#7554)")
+	}
+	for _, k := range slices.Concat(pm.Keywords, pm.OneOf) {
 		if k == "" || k != strings.ToLower(k) || strings.ContainsAny(k, "\t—") {
 			fail(fmt.Sprintf("names a pump keyword %q that is not lowercase", k))
 		}
@@ -782,6 +810,9 @@ func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if pm.Power < 0 || pm.Toughness < 0 {
 		fail("sets a TeamPump that takes power or toughness away — it is a benefit (#4320)")
+	}
+	if len(pm.OneOf) > 0 {
+		fail("sets OneOf on a TeamPump — no reader prices a team's keyword of choice (#7554)")
 	}
 	checkPump(pm, fail)
 }
@@ -856,7 +887,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.Cost < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 {
 		fail("has a negative landfall amount")
 	}
 	// #7684: the token's body, which describes the tokens it declares.
@@ -890,7 +921,7 @@ func checkCastPayoff(c *game.CastPayoff, fail func(string)) {
 	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 {
 		fail("has a negative amount")
 	}
-	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 {
+	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast {
 		fail("is a cast payoff that pays nothing — leave it nil, or set what each cast pays")
 	}
 }
@@ -1117,6 +1148,12 @@ func CheckConditionalPurposes(spec Spec) {
 		}
 		CheckPurpose(name, where, slot, *p)
 	}
+	for _, e := range spec.Purpose.Targets.List() {
+		if e.DamageKicked != 0 && (len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey) {
+			panic(fmt.Sprintf("effects.Register: %q declares DamageKicked but not exactly one kicker optional cost — "+
+				"with two kickers the view cannot say which was paid (#7780)", spec.Name))
+		}
+	}
 	if spec.Purpose.Kicked != nil {
 		if len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey {
 			panic(fmt.Sprintf("effects.Register: %q declares Purpose.Kicked but not exactly one kicker optional cost — "+
@@ -1235,6 +1272,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
 		}
+		if e.DamageKicked != 0 && where != "card" {
+			fail(fmt.Sprintf("sets DamageKicked on slot %d outside the card's own purpose: only a cast pays a kicker (#7780)", e.Slot))
+		}
+		if e.DamageKicked != 0 && (e.DamageKicked <= e.Damage || e.Damage <= 0) {
+			fail(fmt.Sprintf("sets DamageKicked %d on slot %d without a smaller Damage beside it (#7780)", e.DamageKicked, e.Slot))
+		}
 		if e.DamagePerTapped != 0 && (e.Damage != 0 || e.DamageIsX) {
 			fail(fmt.Sprintf("sets DamagePerTapped beside Damage or DamageIsX on slot %d", e.Slot))
 		}
@@ -1344,7 +1387,7 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	}
 	// #7086: a harm may add power when it also takes toughness, which is
 	// its point (Eldrazi Confluence's "+3/-3").
-	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || pm.CantBeBlocked) {
+	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || len(pm.OneOf) > 0 || pm.CantBeBlocked) {
 		fail(fmt.Sprintf("declares a harm on slot %d that adds power, toughness, a keyword or unblockability (#4302)", e.Slot))
 	}
 	if e.UntilEndOfTurn == game.TargetBenefit && pm.CantBlock {
@@ -1442,6 +1485,23 @@ func BenefitUntilEOT(slot, power, toughness int, keywords ...string) game.Target
 		e.Pump = &game.Pump{Power: power, Toughness: toughness, Keywords: keywords}
 	}
 	return e
+}
+
+// OneOfUntilEOT is BenefitUntilEOT for a clause whose pick gains its
+// controller's choice of one of the keywords (#7554): Golem Artisan's
+// "target artifact creature gains your choice of flying, trample, or haste
+// until end of turn" is OneOfUntilEOT(0, "flying", "trample", "haste").
+func OneOfUntilEOT(slot int, keywords ...string) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{OneOf: keywords}}
+}
+
+// GrantsOneOf is purpose p for an ability that gives its own source its
+// controller's choice of one of the keywords until end of turn, and
+// power/toughness beside it (#7554): Shifting Ceratops', Argivian
+// Avenger's -1/-1.
+func GrantsOneOf(p game.Purpose, power, toughness int, keywords ...string) game.Purpose {
+	p.Pump = &game.Pump{Power: power, Toughness: toughness, OneOf: keywords}
+	return p
 }
 
 // CantBeBlockedUntilEOT is BenefitUntilEOT for a clause that also makes
@@ -1550,6 +1610,14 @@ func DamageToTarget(slot, n int) game.TargetPurpose {
 // Awakened Inferno's −X is ForTargets(DamageXToTarget(0)).
 func DamageXToTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, DamageIsX: true}
+}
+
+// DamageOrKickedToTarget is the target entry for "deals n damage to" the
+// pick of clause `slot`, "or kicked damage instead if this spell was
+// kicked" (#7780): Burst Lightning is ForTargets(DamageOrKickedToTarget(0,
+// 2, 4)). Only on a card with exactly one optional cost, a kicker.
+func DamageOrKickedToTarget(slot, n, kicked int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Damage: n, DamageKicked: kicked}
 }
 
 // DamagePerTappedToTarget is the target entry for "deals damage to" the

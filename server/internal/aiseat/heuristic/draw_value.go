@@ -74,6 +74,10 @@ func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 			}
 		})
 	}
+	if ps.drawsCounted == drawsOpponentsLostLife {
+		// #7620 (after_combat_rows.go): Kaito, Bane of Nightmares' 0.
+		n += st.lifeLossDraws()
+	}
 	// "sacrificed_power" counts nothing here: the activation reads it
 	// off its sacrifice pick first (countSacrificedDraws).
 	switch {

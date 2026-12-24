@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "c6b94e03-61c0-4077-b3da-a70795e97278",
 		Name:         "Teferi's Tutelage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Discards: 1},
+		Purpose:      game.Purpose{Draws: 1, Discards: 1, MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Teferi's Tutelage — draw a card, then discard a card", effects.B35LootOne),
 			effects.Targeting(effects.WheneverYouDraw("Teferi's Tutelage — target opponent mills two cards", effects.TargetPlayerMills(2)),

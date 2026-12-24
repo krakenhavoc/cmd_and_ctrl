@@ -150,3 +150,37 @@ func TestIchorWellspringDrawsOnBothHalves(t *testing.T) {
 		t.Errorf("dies half: hand %d, want %d", me.Hand.Size(), before+2)
 	}
 }
+
+// #7799: a Blood's cost discards a card, so an empty hand can't pay it,
+// and a paid crack discards the named card and draws one.
+func TestCrackingABloodDiscardsACard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	blood := effectstest.PushToken(g, me.ID, effects.BloodToken())
+	if c := game.ActivatedAbilitiesForCard(effects.BloodToken())[0].Cost.DiscardCards; c == nil || c.N != 1 {
+		t.Fatalf("the Blood's cost declares no discard: %+v", c)
+	}
+	me.Hand.Cards = nil
+	me.ManaPool.AddMana(game.ManaToken{Color: "C"})
+	if err := g.ActivateCatalogAbility(me.ID, blood, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("a Blood was cracked from an empty hand")
+	}
+	if !g.Battlefield.Contains(blood) {
+		t.Fatal("the refused crack sacrificed the Blood")
+	}
+
+	discard := effectstest.PushHandCard(g, me)
+	if err := g.ActivateCatalogAbility(me.ID, blood, 0, game.ActivateAbilityParams{Strict: true, DiscardIDs: []uuid.UUID{discard}}); err != nil {
+		t.Fatalf("crack the Blood: %v", err)
+	}
+	if !me.Graveyard.Contains(discard) {
+		t.Errorf("the named card was not discarded")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Hand.Size() != 1 || me.Hand.Contains(discard) {
+		t.Errorf("hand has %d cards after the crack, want the one drawn", me.Hand.Size())
+	}
+	if g.Battlefield.Contains(blood) {
+		t.Errorf("the Blood should be gone")
+	}
+}

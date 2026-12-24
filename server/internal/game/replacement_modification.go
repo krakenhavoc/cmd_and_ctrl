@@ -1,6 +1,11 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"maps"
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // replacement_modification.go — #7549, ADR 0013 §5a's third exception: a
 // CR 616.1 ordering prompt whose applicable effects, on different cards,
@@ -44,6 +49,9 @@ const (
 	// modificationRedirect deals the whole damage to another recipient,
 	// the one Replace finds, and changes nothing else.
 	modificationRedirect
+	// modificationEntersWithCounters adds N counters of one kind to an
+	// entry (#7745): "enters with an additional +1/+1 counter on it".
+	modificationEntersWithCounters
 )
 
 // ReplacementModification is the ONE change a replacement effect makes to
@@ -54,6 +62,9 @@ const (
 type ReplacementModification struct {
 	op ReplacementModificationOp
 	n  int
+	// counter is the kind an entry's counters are, for
+	// modificationEntersWithCounters only.
+	counter string
 }
 
 // ModifyEntersTapped declares "enters tapped" (Kismet, Urabrask).
@@ -101,6 +112,13 @@ func ModifyRedirect() ReplacementModification {
 	return ReplacementModification{op: modificationRedirect}
 }
 
+// ModifyEntersWithCounters declares "enters with N additional counters of
+// that kind on it" (Bramblewood Paragon, Metallic Mimic), for a printed N
+// and kind, added to whatever the entry already carries (#7745).
+func ModifyEntersWithCounters(counter string, n int) ReplacementModification {
+	return ReplacementModification{op: modificationEntersWithCounters, n: n, counter: counter}
+}
+
 // Redirects reports whether m is a redirection of the whole damage.
 func (m ReplacementModification) Redirects() bool { return m.op == modificationRedirect }
 
@@ -131,6 +149,12 @@ func (m ReplacementModification) Apply(ev *ReplacementEvent) bool {
 			return false
 		}
 		ev.EntersTapped = true
+		return true
+	case modificationEntersWithCounters:
+		if ev.Kind != RepEventMove {
+			return false
+		}
+		ev.AddCounterAtETB(m.counter, m.n)
 		return true
 	case modificationExileInstead:
 		if !isExitMove(ev.Kind) {
@@ -187,6 +211,10 @@ func (m ReplacementModification) amount(x int) int {
 func (ev *ReplacementEvent) modificationProbe() *ReplacementEvent {
 	probe := *ev
 	probe.TokenGroups = append([]TokenGroup(nil), ev.TokenGroups...)
+	if ev.EntersWithCounters != nil {
+		// An entry's counters are added through it (#7745).
+		probe.EntersWithCounters = maps.Clone(ev.EntersWithCounters)
+	}
 	if ev.damageTail != nil {
 		// A redirection writes the new recipient's kind through it.
 		tail := *ev.damageTail
@@ -253,4 +281,66 @@ func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable [
 		}
 	}
 	return true
+}
+
+// maxCommutingEntryEffects bounds the orders commutingEntryModificationsLocked
+// plays (6! = 720), as the suggestion does.
+const maxCommutingEntryEffects = 6
+
+// commutesOnEntry reports whether m is a change to an entry that no other
+// such change can undo or read: entering tapped, or extra counters added.
+func (m ReplacementModification) commutesOnEntry() bool {
+	return m.op == modificationEntersTapped || m.op == modificationEntersWithCounters
+}
+
+// commutingEntryModificationsLocked reports whether every gathered effect
+// on an entry declares a change that commutes with the others, so every
+// order gives one event and the CR 616.1 prompt has one answer (#7745):
+// Authority of the Consuls' "enters tapped" beside Bramblewood Paragon's
+// extra +1/+1 counter, or Metallic Mimic's beside the Paragon's.
+//
+// Setting a flag and adding counters commute, but an effect can still
+// stop applying once another has changed the entry (CR 616.1f), and then
+// the order decides whether it applies. So every order is played on a
+// copy of the event, each effect's AppliesTo asked as the order reaches
+// it, and one that would be skipped in some order sends the window to the
+// prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) commutingEntryModificationsLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
+	if ev == nil || ev.Kind != RepEventMove || len(applicable) < 2 || len(applicable) > maxCommutingEntryEffects {
+		return false
+	}
+	for _, a := range applicable {
+		if !a.effect.Modification.commutesOnEntry() || !a.interchangeable() {
+			return false
+		}
+	}
+	order := make([]int, 0, len(applicable))
+	var walk func() bool
+	walk = func() bool {
+		if len(order) == len(applicable) {
+			probe := ev.modificationProbe()
+			for _, i := range order {
+				a := applicable[i]
+				if a.effect.AppliesTo != nil && !a.effect.AppliesTo(probe, g, a.source) {
+					return false
+				}
+				a.effect.Modification.Apply(probe)
+			}
+			return true
+		}
+		for i := range applicable {
+			if slices.Contains(order, i) {
+				continue
+			}
+			order = append(order, i)
+			if !walk() {
+				return false
+			}
+			order = order[:len(order)-1]
+		}
+		return true
+	}
+	return walk()
 }

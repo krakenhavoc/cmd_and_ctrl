@@ -53,6 +53,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventManaAdded},
+			// Two or more mana become one {C}: never more (#7794).
+			ManaNeverMore: true,
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) bool {
 				if ev.Kind != game.RepEventProduceMana || !ev.ManaFromTap || len(ev.ManaColors) < 2 {
 					return false

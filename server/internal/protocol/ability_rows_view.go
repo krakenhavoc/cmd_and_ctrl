@@ -56,6 +56,53 @@ type AbilityRowView struct {
 	// condition (game.AbilityRow.LocksOpponentsOnYourTurn, #6696):
 	// Dragonlord Dromoka, Grand Abolisher. Absent on every other row.
 	LocksOpponentsOnYourTurn bool `json:"locks_opponents_on_your_turn,omitempty"`
+	// StopsDeaths is on a static row that exiles creatures instead of
+	// letting them die, or keeps their deaths from triggering anything
+	// (game.AbilityRow.StopsDeaths, ADR 0241's amendment of 2026-12-23):
+	// Rest in Peace, Kalitas, Hushbringer. Absent on every other row.
+	StopsDeaths *DeathStopView `json:"stops_deaths,omitempty"`
+	// Discounts is on a static row that makes its controller's matching
+	// spells cheaper (game.AbilityRow.Discounts, #7614): Goreclaw,
+	// Goblin Electromancer. Absent on every other row, and on a discount
+	// too narrow for its fields.
+	Discounts *SpellDiscountView `json:"discounts,omitempty"`
+}
+
+// SpellDiscountView is game.SpellDiscount on the wire: the generic mana
+// off each spell the row's controller casts that has every part set here.
+type SpellDiscountView struct {
+	Amount int `json:"amount"`
+	// TypeWords are type-line words, any one of which matches.
+	TypeWords string `json:"type_words,omitempty"`
+	// Color is the colour letter the spell must have.
+	Color string `json:"color,omitempty"`
+	// MinPower is the least printed power the spell must have.
+	MinPower int `json:"min_power,omitempty"`
+}
+
+func viewOfSpellDiscount(d game.SpellDiscount) *SpellDiscountView {
+	if d.Amount <= 0 {
+		return nil
+	}
+	v := SpellDiscountView(d)
+	return &v
+}
+
+// DeathStopView is game.DeathStop on the wire: whose creatures the row
+// reaches, relative to the row's own controller. It is an upper bound; a
+// narrower clause is only in the label.
+type DeathStopView struct {
+	// Whose is "all", "opponents" or "yours".
+	Whose string `json:"whose"`
+	// NontokenOnly is true when tokens still die as usual.
+	NontokenOnly bool `json:"nontoken_only,omitempty"`
+}
+
+func viewOfDeathStop(d game.DeathStop) *DeathStopView {
+	if d.Whose == "" {
+		return nil
+	}
+	return &DeathStopView{Whose: string(d.Whose), NontokenOnly: d.NontokenOnly}
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
@@ -83,7 +130,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, HostTrigger: string(r.HostTrigger), SacrificeOutlet: r.SacrificeOutlet, LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, HostTrigger: string(r.HostTrigger), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

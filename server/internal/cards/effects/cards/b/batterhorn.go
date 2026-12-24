@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "b9dd5841-7e4b-40bf-9969-e8fb5df46763",
 		Name:         "Batterhorn",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("Batterhorn — you may destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

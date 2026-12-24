@@ -65,3 +65,39 @@ func TestHandPickOptionsCarryNoPurpose(t *testing.T) {
 		t.Errorf("a hand pick's option carries %+v / %+v", o.Purpose, o.AbilityRows)
 	}
 }
+
+// #7643's audit: a look whose rest go to the graveyard (Forbidden Alchemy)
+// also chooses what it bins, so each option says what it does there, as
+// a search's does (#7566): Dread Return is cast from there, Bloodghast
+// returns, and Worldspine Wurm shuffles itself away.
+func TestLookOptionsSayWhatTheyDoInTheGraveyard(t *testing.T) {
+	g := newTwoSeatGame(t)
+	me := g.Seats[0]
+	put := func(name, oracle, typeLine string) {
+		c := game.NewCard(name, me.ID)
+		c.TypeLine, c.OracleID, c.Controller = typeLine, oracle, me.ID
+		me.Library.PushTop(c)
+	}
+	put("Dread Return", "352b64d2-2ae5-44ee-a64f-94932ef545d3", "Sorcery")
+	put("Bloodghast", "e97f9c2b-b41e-4f36-9245-77c0ac125647", "Creature — Vampire Spirit")
+	put("Worldspine Wurm", "254f87cc-e0c2-484d-b5e8-1ea8c366990c", "Creature — Wurm")
+	g.WithWriteLock(func() {
+		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
+			Chooser: me.ID, Question: "Forbidden Alchemy — put one of them into your hand and the rest into your graveyard",
+			Cards: g.LookAtTopOfLibraryForEffect(me.ID, 3), Min: 1, Max: 1, Zone: game.ZoneLibrary,
+		})
+	})
+	opts := map[string]CardView{}
+	for _, o := range FilterViewFor(ViewOfGame(g), me.ID.String()).PendingChoices[0].Options {
+		opts[o.Name] = o
+	}
+	if !opts["Dread Return"].CastsFromGraveyard {
+		t.Error("Dread Return does not say it is cast from the graveyard")
+	}
+	if opts["Bloodghast"].GraveyardUses == 0 || opts["Bloodghast"].LeavesGraveyard {
+		t.Errorf("Bloodghast: graveyard uses %d, leaves %v; want a use that stays", opts["Bloodghast"].GraveyardUses, opts["Bloodghast"].LeavesGraveyard)
+	}
+	if w := opts["Worldspine Wurm"]; !w.LeavesGraveyard || w.GraveyardUses != 0 {
+		t.Errorf("Worldspine Wurm: leaves %v, graveyard uses %d; want it to leave with no use", w.LeavesGraveyard, w.GraveyardUses)
+	}
+}

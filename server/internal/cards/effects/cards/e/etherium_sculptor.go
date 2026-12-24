@@ -21,7 +21,8 @@ func init() {
 		Name:         "Etherium Sculptor",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Artifact spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ArtifactSpell()),
+			effects.DeclaresDiscount(effects.CostsLess(1, "Artifact spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ArtifactSpell()),
+				game.SpellDiscount{Amount: 1, TypeWords: "Artifact"}),
 		},
 	})
 }

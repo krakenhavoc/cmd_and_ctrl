@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 )
@@ -56,6 +58,7 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	p.mu.Lock()
 	st := p.newState(in)
 	p.mu.Unlock()
+	removes := map[uuid.UUID]bool{}
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
 		if c.Player {
@@ -65,7 +68,11 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 			return st.w.Threat(st.evals[id])
 		}
 		if card := st.bf[id]; card != nil {
-			return st.w.boardValue(card, st.attach)
+			v := st.w.boardValue(card, st.attach)
+			if card.Controller == st.me && p.removalCast(st, c.Source, removes) {
+				return v + ownRemovalOrder
+			}
+			return v
 		}
 		return 0
 	}
@@ -78,6 +85,32 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 // with the bot the table's top threat every Arc Trail "creature and …"
 // pair ended at the bot's own face.
 const ownSeatOrder = -1e9
+
+// ownRemovalOrder is the bot's own permanent's place in a removal cast's
+// order with Config.RemovalOrdersOwnLast (#7781): after every opponent's,
+// in their own order among themselves. A four-clause Decimate's capped
+// product gives each artifact-creature-enchantment prefix one land, the
+// first in this order, so ranked by boardValue alone every offer ended at
+// the bot's own Forest. The pick of its own permanent stays offered and
+// priced where the cap leaves room (own_removal.go decides it).
+const ownRemovalOrder = -1e6
+
+// removalCast reports whether src, the card the enumerator is ordering
+// targets for, is a spell the bot casts that declares removal
+// (declaresRemoval). Asked once per source, through seen. A permanent's
+// row or a prompt's source is not in the hand, command zone, graveyard or
+// exile, so it answers false and keeps the order it had.
+func (p *Policy) removalCast(st *state, src uuid.UUID, seen map[uuid.UUID]bool) bool {
+	if !p.cfg.RemovalOrdersOwnLast || src == uuid.Nil {
+		return false
+	}
+	if r, ok := seen[src]; ok {
+		return r
+	}
+	r := declaresRemoval(st.castSource(src.String()))
+	seen[src] = r
+	return r
+}
 
 // FullestTargetSets is aiseat.FullestSetsOfferer (#6716):
 // Config.FullestTargetSets.

@@ -126,6 +126,11 @@ func (st *state) landfallRowValue(cfg Config, l *protocol.LandfallPayoffView) fl
 	v += st.landfallTokensValue(cfg, l)
 	v += landfallManaShare * cfg.TokenWeight * float64(l.Mana)
 	v += (st.w.Power + st.w.Toughness) * float64(l.Counters)
+	// #7724 (Config.BlockEarthbendReturns): Bristly Bill's counter on a
+	// target creature.
+	if cfg.BlockEarthbendReturns {
+		v += (st.w.Power + st.w.Toughness) * float64(l.TargetCounters)
+	}
 	v += st.w.Energy * float64(l.Energy)
 	v += cfg.DamageToOpponent * float64(l.DamageEachOpponent*len(st.opps))
 	return st.landfallKindsAdjust(cfg, l, v)

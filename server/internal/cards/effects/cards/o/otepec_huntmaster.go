@@ -23,8 +23,9 @@ func init() {
 		Name:         "Otepec Huntmaster",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Dinosaur spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Dinosaur spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.SpellOfCreatureType("Dinosaur")),
+				game.SpellDiscount{Amount: 1, TypeWords: "Dinosaur"}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Target Dinosaur gains haste until end of turn.",

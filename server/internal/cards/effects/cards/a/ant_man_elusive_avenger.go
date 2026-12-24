@@ -21,7 +21,7 @@ func init() {
 		Name:         "Ant-Man, Elusive Avenger",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedByComparing(effects.OnSelf(), effects.GreaterPowerThanAttacker(), "creatures with greater power"),
+			effects.CantBeBlockedByGreaterPower(effects.OnSelf(), "creatures with greater power"),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Ant-Man — create that many Treasure tokens",

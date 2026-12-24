@@ -53,7 +53,7 @@ func drainHit(hit func(*SeatEval) int, gains map[string]int, bodies []drainBody)
 	if len(gains) == 0 {
 		return hit
 	}
-	deaths := len(deathOrder(bodies))
+	_, _, deaths := drainRun(bodies, nil)
 	return func(o *SeatEval) int {
 		return hit(o) - deaths*gains[o.ID]
 	}

@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Sacrifice a Treasure: This Vehicle becomes an artifact creature until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Cost:    effects.SacrificeN(1, "a Treasure", effects.Subtype("Treasure")),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomeCreatureUntilEOT{Label: "Capenna Express — becomes an artifact creature"}.Apply(effects.NewContext(g, item))

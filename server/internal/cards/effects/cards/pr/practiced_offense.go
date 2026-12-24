@@ -36,7 +36,7 @@ func init() {
 			effects.TargetPlayer("target player"),
 			effects.TargetCreature("target creature"),
 		),
-		Purpose:          effects.ForTargets(effects.BenefitUntilEOT(1, 0, 0)),
+		Purpose:          effects.ForTargets(effects.OneOfUntilEOT(1, practicedOffenseKeywords...)),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
@@ -52,6 +52,8 @@ func init() {
 			return effects.PickOption{
 				Question: "Practiced Offense — the creature gains which until end of turn?",
 				Options:  []game.ChoiceOption{{Label: "Double strike"}, {Label: "Lifelink"}},
+				Grants:   practicedOffenseKeywords,
+				GrantsTo: []uuid.UUID{creature.ID},
 				ThenKey:  practicedOffenseKeyword,
 				Carry:    []uuid.UUID{creature.ID},
 			}.Apply(ctx)
@@ -59,11 +61,13 @@ func init() {
 	})
 }
 
+// practicedOffenseKeywords are the choices, in the order the question lists them.
+var practicedOffenseKeywords = []string{"double strike", "lifelink"}
+
 // practicedOffenseKeyword is the keyword chosen, keyed (#4253): the target
 // rides the prompt as data. An on-disk key: never renamed, never reused.
 var practicedOffenseKeyword = effects.OptionPickThen("option-pick/practiced-offense-keyword", func(ctx *effects.Context, r game.OptionPicked) error {
-	keywords := []string{"double strike", "lifelink"}
-	if r.Index < 0 || r.Index >= len(keywords) || len(r.Carry) == 0 || r.Carry[0] == uuid.Nil {
+	if r.Index < 0 || r.Index >= len(practicedOffenseKeywords) || len(r.Carry) == 0 || r.Carry[0] == uuid.Nil {
 		return nil
 	}
 	if !effects.OnBattlefield(ctx.Game, r.Carry[0]) {
@@ -71,7 +75,7 @@ var practicedOffenseKeyword = effects.OptionPickThen("option-pick/practiced-offe
 	}
 	return effects.GrantKeywordUntilEOT{
 		Target:   r.Carry[0],
-		Keywords: []string{keywords[r.Index]},
-		Label:    "Practiced Offense — " + keywords[r.Index],
+		Keywords: []string{practicedOffenseKeywords[r.Index]},
+		Label:    "Practiced Offense — " + practicedOffenseKeywords[r.Index],
 	}.Apply(ctx)
 })

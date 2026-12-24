@@ -22,6 +22,10 @@ import "github.com/google/uuid"
 // (#7486): its counters are a number no ability adds mid-payment, so a
 // player holding fewer than it asks for is declined the same way. Every
 // other non-mana payment (a sacrifice, a discard) is still asked.
+//
+// A source whose output is computed, such as Everflowing Chalice's "{C}
+// for each charge counter", is counted by what it would add now, so one
+// that adds nothing now is no mana rather than an unknown (#7773).
 
 // autoAnswerCantPay is the rule an unpayable pay-unless is answered with:
 // decline. It is read from the board, not filed under a key, so it is
@@ -126,6 +130,7 @@ func (g *Game) possibleManaLocked(p *Player) (most int, known bool) {
 		planned[id] = max(planned[id], len(s.Slots))
 	}
 	foreignUnautomated := false
+	tapsForNothing := false
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if c.Controller != p.ID {
@@ -147,6 +152,15 @@ func (g *Game) possibleManaLocked(p *Player) (most int, known bool) {
 				continue
 			}
 			n, ok := planned[rowID{c.InstanceID, origins.At(j).Ref}]
+			if !ok && ab.TapCost && g.computedManaAddsNothingLocked(p.ID, c.InstanceID, ab) {
+				// An Everflowing Chalice with no charge counters: the
+				// auto-tapper plans nothing for it because it adds
+				// nothing, so it counts as no mana. Tapping it still
+				// taps a permanent for mana, which a Kinnan-style
+				// trigger reads (below).
+				tapsForNothing = true
+				continue
+			}
 			if !ok || !ab.TapCost {
 				return 0, false
 			}
@@ -156,8 +170,32 @@ func (g *Game) possibleManaLocked(p *Player) (most int, known bool) {
 	}
 	// Mana Reflection, Mana Flare, or a card the catalog hasn't automated
 	// that might be one: a source p does have may add more than it says.
-	if most > 0 && (foreignUnautomated || g.producesManaReplacementsExistLocked() || g.manaTriggersExistLocked()) {
+	// A replacement that only recolours mana or makes less of it
+	// (Damping Sphere, Hall of Gemstone) leaves the count exact (#7794).
+	if (most > 0 || tapsForNothing) && (foreignUnautomated || g.manaRaisingReplacementsExistLocked() || g.manaTriggersExistLocked()) {
 		return 0, false
 	}
 	return most, true
+}
+
+// computedManaAddsNothingLocked reports whether ab, a mana ability of
+// cardID with a computed output (ProducedFunc only: not a derivation,
+// and not an output that turns on its payment), would add no mana if
+// p activated it now, read through manaAbilitySlotsLocked, the reader
+// the activation and the auto-tapper share. False whenever the slots
+// can't be read. Caller must hold g.mu.
+func (g *Game) computedManaAddsNothingLocked(p, cardID uuid.UUID, ab *ManaAbilityShape) bool {
+	if ab.ProducedFunc == nil || ab.DerivedMatch != nil || ab.ProducedForPaid != nil {
+		return false
+	}
+	slots, err := manaAbilitySlotsLocked(g, p, cardID, ab, PaidCost{})
+	if err != nil {
+		return false
+	}
+	for _, s := range slots {
+		if len(s.Options) > 0 {
+			return false
+		}
+	}
+	return true
 }

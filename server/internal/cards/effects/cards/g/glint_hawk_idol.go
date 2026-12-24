@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}: This artifact becomes a 2/2 Bird artifact creature with flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{W}"),
 			Effect:  effects.OldB472AnimateThisBird("Glint Hawk Idol"),
 		}},

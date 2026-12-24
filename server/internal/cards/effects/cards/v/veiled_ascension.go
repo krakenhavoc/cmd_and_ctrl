@@ -77,6 +77,7 @@ func veiledAscensionFlyingCounter() game.ReplacementEffect {
 			ev.AddCounterAtETB(game.CounterFlying, 1)
 			return nil
 		},
+		Modification: game.ModifyEntersWithCounters(game.CounterFlying, 1),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

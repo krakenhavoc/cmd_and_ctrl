@@ -73,7 +73,8 @@ func init() {
 				}
 				return src.Controller
 			},
-			Label: "Wheel of Sun and Moon: revealed and put on the bottom of its owner's library instead",
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopAll, NontokenOnly: true},
+			Label:       "Wheel of Sun and Moon: revealed and put on the bottom of its owner's library instead",
 		}},
 	})
 }

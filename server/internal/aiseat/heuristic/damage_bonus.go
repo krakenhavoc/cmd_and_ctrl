@@ -56,8 +56,13 @@ func (st *state) ampsOf(ctrl string) []*protocol.DamageBonusView {
 }
 
 // ampMatches reports whether amplifier a applies to a source of colours
-// cols.
+// cols. One that names its sources by their +1/+1 counters
+// (PlusOneCounterSources, #7729) never does here: only ampDamageOf sees
+// the source.
 func ampMatches(a *protocol.DamageBonusView, cols []string) bool {
+	if a.PlusOneCounterSources {
+		return false
+	}
 	if a.Colors == "" {
 		return true
 	}
@@ -89,6 +94,28 @@ func ampDamage(d int, cols []string, amps []*protocol.DamageBonusView) int {
 	return d*mult + plus
 }
 
+// ampDamageOf is d damage from source c with amps applied, counting
+// under Config.CounterDamageDoublers the ones whose sources are
+// creatures with a +1/+1 counter when c is one (#7729: Uncivil Unrest).
+func (st *state) ampDamageOf(c *protocol.CardView, d int, amps []*protocol.DamageBonusView) int {
+	if c == nil {
+		return ampDamage(d, nil, amps)
+	}
+	if st == nil || !st.counterAmps || !isCreature(c) || c.Counters["+1/+1"] <= 0 {
+		return ampDamage(d, c.Colors, amps)
+	}
+	var out []*protocol.DamageBonusView
+	for _, a := range amps {
+		if a.PlusOneCounterSources {
+			b := *a
+			b.PlusOneCounterSources = false
+			a = &b
+		}
+		out = append(out, a)
+	}
+	return ampDamage(d, c.Colors, out)
+}
+
 // ampExtra is what amps add to d damage from a source of colours cols.
 func ampExtra(d int, cols []string, amps []*protocol.DamageBonusView) int {
 	return ampDamage(d, cols, amps) - d
@@ -113,7 +140,7 @@ func ampAttackers(st *state, attackers []*protocol.CardView, extra []*protocol.D
 			}
 			byCtrl[a.Controller] = amps
 		}
-		p := ampDamage(a.Power, a.Colors, amps)
+		p := st.ampDamageOf(a, a.Power, amps)
 		if p == a.Power {
 			continue
 		}

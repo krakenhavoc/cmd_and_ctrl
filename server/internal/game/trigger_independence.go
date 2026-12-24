@@ -50,11 +50,26 @@ const (
 	// item's controller (City of Brass, Midnight Reaper). The same damage
 	// source questions as FootprintDamageEachOpponent.
 	FootprintDamageController FootprintKind = "damage_controller"
+	// FootprintLoseLife: the item's controller loses N life (Phyrexian
+	// Arena's and Bitterblossom's upkeep cost, #7779). Life loss named to
+	// no damage source, like FootprintLoseLifeEachOpponent, so it has no
+	// lifelink, infect, wither or toxic question.
+	FootprintLoseLife FootprintKind = "lose_life"
 	// FootprintTargetPlayerLosesLife: the player the item targets loses
 	// N life (Blood Artist's and Falkenrath Noble's half of a drain).
 	// Life loss, named to no damage source, like
 	// FootprintLoseLifeEachOpponent.
 	FootprintTargetPlayerLosesLife FootprintKind = "target_player_loses_life"
+	// FootprintDamageAttackedPlayer: the item's source deals N damage to
+	// the player its triggering attack is at, the item's
+	// Trigger.Event.Target (Hellrider's "1 damage to the player or
+	// planeswalker it's attacking", Falkenrath Perforator's "to defending
+	// player", #7754). The check reads the step only while that target is
+	// a player still in the game: an attack at a planeswalker or a battle
+	// damages a permanent, which the step does not describe, so the item
+	// keeps its prompt. The same damage-source questions as
+	// FootprintDamageEachOpponent.
+	FootprintDamageAttackedPlayer FootprintKind = "damage_attacked_player"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -1200,6 +1215,25 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if g.optionalStandingDeclineLocked(t) {
 		return newTriggerAccess(t.Controller), true
 	}
+	// #7710: the legacy "goad — the goad ends" delayed trigger (#7228)
+	// ends nothing in this binary: every goad it lists ended as its
+	// goader's turn began, and the sweep it runs again ends only goads
+	// whose turn has begun, which nothing in a batch can change. So it
+	// touches nothing, and a batch of it alone, or beside triggers the
+	// check can describe, is not asked about.
+	if t.EndsOnlyExpiredGoads() {
+		return newTriggerAccess(t.Controller), true
+	}
+	// A storm trigger with a count of 0 copies nothing (CR 702.40a): the
+	// count is the storm spell's index in the turn's cast order, fixed
+	// when it was cast, and a spell cast later is appended after it, so
+	// nothing in the batch can raise it. Its resolution only announces
+	// the count (EventStorm), which the reactor rule reads.
+	if g.stormItemCopiesNothingLocked(t) {
+		a := newTriggerAccess(t.Controller)
+		a.emit(EventStorm)
+		return a, true
+	}
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
@@ -1406,6 +1440,22 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[you] |= lifeDown
 		a.lifeLoss[you] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintDamageAttackedPlayer:
+		// The player the attack is at, from the triggering event. Not a
+		// player (a planeswalker or battle), gone, or no event: refused.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+			return false
+		}
+		defender := g.playerByIDLocked(t.Trigger.Event.Target)
+		if defender == nil || defender.Eliminated {
+			return false
+		}
+		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+			return false
+		}
+		a.life[defender.ID] |= lifeDown
+		a.lifeLoss[defender.ID] += s.N
+		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintTargetPlayerLosesLife:
 		// The first player target, the one the step acts on. An item
 		// with none declares nothing to lose, and is refused rather than
@@ -1438,6 +1488,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.life[p.ID] |= lifeDown
 			a.lifeLoss[p.ID] += n
 		}
+		a.emit(EventChangeLife)
+	case FootprintLoseLife:
+		// The controller's own loss: the elimination rule asks when a
+		// gain or anything else the player touches could land after it
+		// takes them to 0 (CR 704.5a).
+		a.life[you] |= lifeDown
+		a.lifeLoss[you] += s.N
 		a.emit(EventChangeLife)
 	case FootprintCounterOnSource:
 		a.reads[t.SourceCardID] = true

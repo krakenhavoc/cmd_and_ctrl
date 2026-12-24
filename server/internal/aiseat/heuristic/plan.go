@@ -204,6 +204,10 @@ type planCandidate struct {
 	// tutors.
 	instant bool
 	drawer  bool
+	// cuts is the generic mana it takes off each other candidate, by
+	// instance ID, once it is on the battlefield (#7614,
+	// plan_cost_cuts.go).
+	cuts map[string]int
 	// annotated is set once rankCandidates has filled the fields above.
 	annotated bool
 }
@@ -260,6 +264,7 @@ func (p *Policy) searchPlan(ctx context.Context, st *state, cands []*planCandida
 		sources: st.manaSourcesTotal(),
 		minSize: 2,
 		hold:    p.cfg.PlanHoldInstants,
+		oneShot: p.oneShotMana(st, cands),
 	})
 	if !ok {
 		return out, false
@@ -301,6 +306,9 @@ type setSearch struct {
 	// hold applies §5: an instant-speed member is held for the end step
 	// before the bot's turn unless this turn needs it (holdsFor).
 	hold bool
+	// oneShot is one-shot mana that may pay only for a member that
+	// untaps lands (#7628, plan_oneshot_refunds.go).
+	oneShot []manaUnit
 }
 
 // bestSet is the feasible set worth most (§3), with the order its
@@ -309,7 +317,7 @@ type setSearch struct {
 // context deadline with the best set so far.
 func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int, uint, bool) {
 	cands := s.cands
-	maxMana := len(s.base)
+	maxMana := len(s.base) + len(s.oneShot)
 	for _, c := range cands {
 		for _, a := range c.adds {
 			if n := a.net(); n > 0 {
@@ -348,7 +356,7 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			premium += c.premium
 			amount += c.amount
 		}
-		if cost > maxMana {
+		if cost > maxMana && cost > maxMana+cutsWithin(cands, mask) {
 			continue
 		}
 		// §3: one shared premium, against the deficit of the cards not
@@ -381,6 +389,15 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			if !ok {
 				// #6767: the lands a member untaps may still pay for it.
 				h, used, ok = s.refunded(cands, order, mask, units)
+			}
+			if !ok {
+				// #7628: or with a Treasure to start it.
+				h, used, ok = s.oneShotRefunded(cands, plain, order, mask, units)
+			}
+			if !ok {
+				// #7614: a member that makes a later one cheaper goes first.
+				h = 0
+				used, ok = s.reducersFirst(cands, order, mask, units)
 			}
 			if !ok {
 				continue
@@ -559,10 +576,14 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		}
 		c.sweep = p.cfg.PriceSweeps && len(ps.sweeps) > 0
 	}
+	// #7614 (plan_cost_cuts.go): what each makes the others cost.
+	p.markCostCuts(out)
 	// #6710 (plan_sweep.go): the bot's own bodies after its sweep.
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.
 	p.orderCountedDrawsLast(st, out)
+	// #7622 (plan_cast_payoff.go): a cast payoff before what it pays on.
+	p.orderCastPayoffsFirst(st, out)
 	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
 	// creatures it pays on.
 	p.orderEnterPayoffsFirst(out)
@@ -642,7 +663,7 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 		for _, a := range c.adds {
 			units = addSource(units, a, later)
 		}
-		units = refunds.untap(units, c)
+		units = refunds.untap(units, c, later)
 		if i == after {
 			left = len(units)
 		}

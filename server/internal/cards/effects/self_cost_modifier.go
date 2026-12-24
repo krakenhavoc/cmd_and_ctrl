@@ -50,7 +50,20 @@ import (
 // The label is the printed keyword line; the reminder text is the
 // same for every instance and adds nothing to the log.
 func AffinityFor(label string, match CardPredicate) game.CostModifier {
-	return CostsLessEach(PermanentsYouControl(match), label)
+	m := CostsLessEach(PermanentsYouControl(match), label)
+	m.AffinityFor = affinityWords[label]
+	return m
+}
+
+// affinityWords is the type word the printed keyword line counts, for a
+// bot that plans a turn around it (#7614, game.CostModifier.AffinityFor).
+// A line it does not name (Plains, tokens, historic permanents) declares
+// nothing.
+var affinityWords = map[string]string{
+	"Affinity for artifacts":    "Artifact",
+	"Affinity for creatures":    "Creature",
+	"Affinity for enchantments": "Enchantment",
+	"Affinity for Equipment":    "Equipment",
 }
 
 // CostsMorePerTargetBeyondFirst is "This spell costs {per} more to

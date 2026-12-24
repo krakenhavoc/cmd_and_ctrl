@@ -67,6 +67,9 @@ type purposeSet struct {
 	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
 	// gift.
 	eachDrawsX bool
+	// eachDraws is a printed number each player draws (#7764, Temple
+	// Bell), priced as eachDrawsX's X.
+	eachDraws int
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -143,6 +146,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.pileSplit += p.PileSplit
 	}
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
+	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
 	ps.lands += p.Lands
 	if p.LandsFromHand {
@@ -176,7 +180,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 
 // hasAmounts reports whether any §6 amount is declared.
 func (ps purposeSet) hasAmounts() bool {
-	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
+	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.eachDraws != 0 || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
 		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0
 }
 
@@ -274,12 +278,20 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #6714: priced as it was before the draw was declared.
 		return false
 	}
+	if ps.eachDraws != 0 && (!p.cfg.PriceSymmetricDraws || !p.cfg.PriceFixedSymmetricDraws) {
+		// #7764: priced as it was before the draw was declared.
+		return false
+	}
 	if ps.counted && !p.cfg.PriceCountedDraws {
 		// #6593: priced as it was before the draw was declared.
 		return false
 	}
 	if ps.halvesX && !p.cfg.PriceHalfXDraws {
 		// #7138: priced as it was before Hydroid Krasis declared its draw.
+		return false
+	}
+	if ps.drawsCounted == drawsOpponentsLostLife && !p.cfg.LifeLossDrawsAfterCombat {
+		// #7620: priced as it was before the draw was declared.
 		return false
 	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
@@ -343,7 +355,15 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		v += st.impulseValue(p.cfg, ps.impulse)
 	}
 	if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
-		s := p.sweepValue(st, ps.sweeps, x, ps.sweepSpares)
+		// #7777 (vote_sweep.go): a sweep the votes decide, by the votes.
+		rest, byVote := p.splitVoteSweeps(ps.sweeps)
+		var s float64
+		if len(rest) > 0 {
+			s = p.sweepValue(st, rest, x, ps.sweepSpares)
+		}
+		for _, sw := range byVote {
+			s += p.voteSweepValue(st, sw, self)
+		}
 		if clampSweep && s < 0 {
 			s = 0
 		}
@@ -433,6 +453,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	}
 	if !cfg.PricePowerSweeps {
 		sweeps = legacyPowerSweeps(sweeps)
+	}
+	if !cfg.PriceColoredSweeps {
+		sweeps = dropColoredSweeps(sweeps)
 	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
@@ -537,7 +560,11 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
 		return 0
 	}
-	if !sweepMatches(c, s.Matches) {
+	if s.Matches == coloredXSweep {
+		if !coloredUpToX(c, x) {
+			return 0
+		}
+	} else if !sweepMatches(c, s.Matches) {
 		return 0
 	}
 	// #6703: Olivia's Wrath spares the Vampires it counts.
