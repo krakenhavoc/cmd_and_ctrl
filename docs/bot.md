@@ -7397,6 +7397,20 @@ together.
   Explore isn't covered, because its reveal carries no rows, and neither is
   a flashback, whose cost is sent on a hand card only.
   `heuristic-without:BinnedCardReturnsItself`.
+- **An engine the deck rarely fires** (`RareCastEngines`,
+  `rare_cast_engine.go`, #7331). A surveil prices a noncreature permanent
+  whose rows are all `fires: you_cast` by what they should give: one firing
+  for each card of the kind (`cast_spells`) in the bot's hand, plus the
+  kind's share of its own cards for each draw over `engineTurns`. It only
+  lowers the price, and only with at least ten nonland cards of its own
+  seen, under a fifth of them of the kind. Ugin's Mastery then goes to the
+  graveyard in a deck with few colorless creatures. An undeclared row keeps
+  the full price, except "you may turn a face-down creature you control
+  face up", and any face-down permanent of the bot's keeps it too. A morph
+  or disguise card in hand counts as a colorless creature. One in the
+  graveyard or already face up doesn't, because the view doesn't say what
+  it is. A scry's options carry no rows, so it still pays the full price.
+  `heuristic-without:RareCastEngines`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the

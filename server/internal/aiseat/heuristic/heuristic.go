@@ -4586,6 +4586,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and as
 	// `heuristic-without:BinnedCardReturnsItself`.
 	BinnedCardReturnsItself bool
+	// RareCastEngines prices a noncreature "whenever you cast a <kind>
+	// spell" permanent a surveil looks at by what its trigger is expected
+	// to give, when the bot's own cards are seldom of the kind
+	// (rare_cast_engine.go, #7331): Ugin's Mastery. On in DefaultConfig;
+	// off in BaselineConfig and as `heuristic-without:RareCastEngines`.
+	RareCastEngines bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -8042,6 +8048,8 @@ func DefaultConfig() Config {
 		BinnedCardsReturn: true,
 		// #7331: nor is a card that returns itself.
 		BinnedCardReturnsItself: true,
+		// #7331: nor is an engine nothing fires worth a draw.
+		RareCastEngines: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -9711,6 +9719,7 @@ func BaselineConfig() Config {
 	c.DrawKeepsInstants = false
 	c.BinnedCardsReturn = false
 	c.BinnedCardReturnsItself = false
+	c.RareCastEngines = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceDrawTax = false

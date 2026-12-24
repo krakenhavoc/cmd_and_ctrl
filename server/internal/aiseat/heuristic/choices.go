@@ -749,6 +749,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 					binned[i] = lookup(id)
 				}
 				v += p.binnedCardsValue(st, ch.Source, binned)
+				// #7331: and an engine the bot's cards rarely fire is
+				// no draw to keep (rare_cast_engine.go).
+				v += p.rareEngineLoss(st, binned)
 			}
 			return v, "surveil"
 		}

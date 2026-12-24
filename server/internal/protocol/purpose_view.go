@@ -431,9 +431,14 @@ type PurposeView struct {
 	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
 	// CastSpells narrows a "you_cast" row to "instant_or_sorcery",
 	// "noncreature", "legendary", "treasure_paid" (#7080), "artifact",
-	// "creature", "enchantment" or "historic" (#6696) spells; empty is
-	// any spell. Not an amount: Priced ignores it.
+	// "creature", "enchantment", "historic" (#6696) or
+	// "colorless_creature" (#7331) spells; empty is any spell. Not an
+	// amount: Priced ignores it.
 	CastSpells string `json:"cast_spells,omitempty"`
+	// Manifests is the cards one firing manifests from the top of the
+	// controller's library, each a face-down 2/2 (#7331, CR 701.40a).
+	// Read by the cast engines' prices alone: Priced ignores it.
+	Manifests int `json:"manifests,omitempty"`
 	// DamageEachOpponentCastMV: a you_cast row deals each opponent damage
 	// equal to the cast spell's mana value (#7080). This field and the
 	// four below are read by a Class level's price alone: Priced ignores
@@ -756,6 +761,8 @@ func (p *PurposeView) Priced() bool {
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	// Nor is a manifest, which castFiring reads (#7331, cast_engines.go).
+	q.Manifests = 0
 	// What only a Class level's price reads (#7080, class_level_board.go).
 	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
@@ -1596,6 +1603,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SacrificerPoison:            p.SacrificerPoison,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
+		Manifests:                   p.Manifests,
 		DamageEachOpponentCastMV:    p.DamageEachOpponentCastMV,
 		TargetCounters:              p.TargetCounters,
 		CopiesToken:                 p.CopiesToken,

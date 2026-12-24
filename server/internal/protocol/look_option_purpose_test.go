@@ -102,6 +102,24 @@ func TestLookOptionsSayWhatTheyDoInTheGraveyard(t *testing.T) {
 	}
 }
 
+// #7331: a surveilled Ugin's Mastery says that a colorless creature spell
+// manifests a card.
+func TestSurveilledCastEngineSaysWhatFiresIt(t *testing.T) {
+	g := newTwoSeatGame(t)
+	me := g.Seats[0]
+	c := game.NewCard("Ugin's Mastery", me.ID)
+	c.TypeLine, c.OracleID, c.Controller = "Enchantment", "d6158860-ada8-4e39-8156-23dee2f68f79", me.ID
+	me.Library.PushTop(c)
+	g.WithWriteLock(func() { g.SurveilKeyedForEffect(me.ID, uuid.Nil, 1, game.KeyedTail{}) })
+	rows := FilterViewFor(ViewOfGame(g), me.ID.String()).PendingChoices[0].Options[0].AbilityRows
+	if len(rows) != 2 || rows[0].Purpose == nil {
+		t.Fatalf("the option carries rows %+v, want the cast trigger's purpose and the attack trigger", rows)
+	}
+	if p := rows[0].Purpose; p.Fires != "you_cast" || p.CastSpells != "colorless_creature" || p.Manifests != 1 {
+		t.Errorf("the cast trigger says %+v, want a manifest for each colorless creature spell", p)
+	}
+}
+
 // #7331: a surveil chooses what goes to the graveyard, so its options carry
 // their ability rows and a return declared there (Reassembling Skeleton). A
 // scry's bottom is the library, so its options stay as they were, and an

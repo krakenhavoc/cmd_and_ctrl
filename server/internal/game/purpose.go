@@ -801,8 +801,13 @@ type Purpose struct {
 	// CastSpellsHistoric (Jhoira, Weatherlight Captain), or "" for any
 	// spell (Leader's Talent 3). Refused unless Fires is you_cast. CastSpellsTreasurePaid
 	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
-	// spent to cast.
+	// spent to cast. CastSpellsColorlessCreature (#7331) is Ugin's Mastery's.
 	CastSpells string
+	// Manifests is the cards one firing manifests from the top of its
+	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is
+	// a face-down 2/2 creature and no token, so Tokens and CreatureTokens
+	// don't count it. Refused without Fires.
+	Manifests int
 	// DamageEachOpponentCastMV: on a you_cast row, one firing deals each
 	// opponent damage equal to the mana value of the spell whose cast
 	// fired it (#7080): Alchemist's Talent 3. No printed number would be
@@ -2409,6 +2414,10 @@ const (
 	CastSpellsEnchantment = "enchantment"
 	// CastSpellsHistoric is an artifact, a legendary or a Saga (CR 700.6).
 	CastSpellsHistoric = "historic"
+	// CastSpellsColorlessCreature is a creature spell with no colour
+	// (#7331): an artifact creature, an Eldrazi, or any card cast face
+	// down (CR 708.2a).
+	CastSpellsColorlessCreature = "colorless_creature"
 )
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
@@ -2957,6 +2966,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
 	out.TargetCounters = p.TargetCounters + o.TargetCounters
+	out.Manifests = p.Manifests + o.Manifests
 	out.CopiesToken = p.CopiesToken || o.CopiesToken
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)

@@ -724,6 +724,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || p.GraveyardReturn != nil || p.CopiesToken {
 			fail("sets DamageEachOpponentCastMV, TargetCounters, GraveyardReturn or CopiesToken without Fires — each is what one firing does (#7080)")
 		}
+		if p.Manifests != 0 {
+			fail("sets Manifests without Fires — it is what one firing manifests (#7331)")
+		}
 		if p.DamageDefender != 0 {
 			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
@@ -776,14 +779,15 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	switch p.CastSpells {
 	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid,
-		game.CastSpellsArtifact, game.CastSpellsCreature, game.CastSpellsEnchantment, game.CastSpellsHistoric:
+		game.CastSpellsArtifact, game.CastSpellsCreature, game.CastSpellsEnchantment, game.CastSpellsHistoric,
+		game.CastSpellsColorlessCreature:
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
 	}
-	if p.TargetCounters < 0 {
+	if p.TargetCounters < 0 || p.Manifests < 0 {
 		fail("has a negative amount")
 	}
 	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
