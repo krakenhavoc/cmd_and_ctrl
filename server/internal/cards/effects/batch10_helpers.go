@@ -33,7 +33,9 @@ import (
 func B10EntersWithCounters(kind string, n int, label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		SelfEntryCounters: &game.EntryCounterAmount{Kind: kind, Amount: n},
-		Watches:           []game.EventKind{game.EventZoneMove},
+		// It applies only to its own object's entry (#7836).
+		EntryOnly: true,
+		Watches:   []game.EventKind{game.EventZoneMove},
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return ev.Kind == game.RepEventMove && ev.NewZone == game.ZoneBattlefield &&
 				src != nil && ev.CardID == src.InstanceID
