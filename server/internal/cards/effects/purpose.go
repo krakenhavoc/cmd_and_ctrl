@@ -689,6 +689,16 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.SacrificedWithout != "" && (slot != PurposeOnTriggered || p.SacrificedWithout != strings.ToLower(p.SacrificedWithout)) {
 		fail("sets SacrificedWithout off a triggered row or not in lowercase — it is what a state trigger's source needs to stay (#7617)")
 	}
+	if p.WhileUntapped && p.Fires != game.FiresEachDrawStep {
+		fail("sets WhileUntapped on a row that does not fire on each player's draw step (#7717)")
+	}
+	if p.Fires == game.FiresEachDrawStep {
+		rest := p
+		rest.Fires, rest.Draws, rest.WhileUntapped = "", 0, false
+		if p.Draws < 1 || !rest.IsZero() {
+			fail("sets Fires each_draw_step with anything but the Draws of the player whose draw step it is (#7717)")
+		}
+	}
 	if p.Fires == "" {
 		if p.PlayerSacrifices != "" {
 			fail("sets PlayerSacrifices without Fires — it is what one firing of an upkeep trigger takes (#7617)")

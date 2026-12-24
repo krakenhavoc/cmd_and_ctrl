@@ -58,6 +58,15 @@ func (p *Policy) copyPickValue(st *state, t targetRef, e *protocol.TargetPurpose
 		return 0, false
 	}
 	pv := st.stackAbilityPurpose(it)
+	if sharedDrawRow(pv) {
+		// #7717: the copy draws for the player whose draw step it is.
+		if !p.cfg.PriceSharedDrawEngines {
+			return 0, false
+		}
+		if !st.myTurn {
+			return 0, true
+		}
+	}
 	var ps purposeSet
 	ps.add(pv)
 	team, teamOK := p.copiedTeamCountersValue(st, it, pv)

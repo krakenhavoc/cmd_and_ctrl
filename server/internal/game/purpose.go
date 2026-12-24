@@ -693,6 +693,10 @@ type Purpose struct {
 	// event of the turn (#7080): Gourmand's Talent's "Whenever you gain
 	// life for the first time each turn". Refused without Fires.
 	OncePerTurn bool
+	// WhileUntapped: an each_draw_step row that does nothing while its
+	// source is tapped (#7717): Howling Mine's "if this artifact is
+	// untapped". Refused unless Fires is each_draw_step.
+	WhileUntapped bool
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature whose entering fired it (#6595): Tribute to the
 	// World Tree 2. Refused unless Fires is creature_enters.
@@ -1518,12 +1522,18 @@ const (
 	// counters are put on this creature"). The row's amounts are what one
 	// firing does; the bot adds them to a counter it places there.
 	FiresCountersOnSelf TriggerFrequency = "counters_on_self"
+	// FiresEachDrawStep: once at the beginning of every player's draw
+	// step, its controller's too, FOR THAT PLAYER (#7717; Howling Mine's
+	// "that player draws an additional card"). The row's Draws are the
+	// cards the player whose draw step it is draws, not its controller's,
+	// so a reader never prices them as its controller's engine.
+	FiresEachDrawStep TriggerFrequency = "each_draw_step"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresEachDrawStep:
 		return true
 	}
 	return false
@@ -2879,6 +2889,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
 	out.EnteringDamage = p.EnteringDamage
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
+	out.WhileUntapped = p.WhileUntapped
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
@@ -2890,6 +2901,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
+		out.WhileUntapped = o.WhileUntapped
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

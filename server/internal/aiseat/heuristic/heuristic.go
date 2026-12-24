@@ -3020,6 +3020,21 @@ type Config struct {
 	// (the baseline and the arena's `heuristic-noopposingyield`) it is
 	// priced as its body, as before.
 	PriceOpposingYield bool
+	// PriceSharedDrawEngines takes, off an opposing permanent's price as a
+	// removal target, the cards the bot itself draws from it over
+	// engineTurns turns (Fires each_draw_step: Howling Mine, Dictate of
+	// Kruphix; shared_draw_engines.go, #7717), and reads a copy of that
+	// trigger by whose draw step it is. Off (BaselineConfig and
+	// `heuristic-without:PriceSharedDrawEngines`) it is priced as before,
+	// as its controller's alone.
+	PriceSharedDrawEngines bool
+	// KeepAnswersSkipsCounters leaves counterspells out of the instant
+	// answers KeepAnswerThreat is shared among (keep_answers_counters.go,
+	// #7717): a counter in hand takes no permanent, so it doesn't make
+	// removal cheaper to spend. Off (BaselineConfig and
+	// `heuristic-without:KeepAnswersSkipsCounters`) each one lowers the bar
+	// as a second removal spell does.
+	KeepAnswersSkipsCounters bool
 	// BlockKillsYield adds to the attacker a block kills what its
 	// declared firing rows would yield its controller (opposing_yield.go,
 	// read as a removal target reads it), so a trade with an engine is
@@ -7488,7 +7503,11 @@ func DefaultConfig() Config {
 		PriceEngineGrowth: true,
 		// #6719: and an opposing engine's yield.
 		PriceOpposingYield: true,
-		BlockKillsYield:    true,
+		// #7717: less the cards a Howling Mine gives the bot.
+		PriceSharedDrawEngines: true,
+		// #7717: and a counterspell doesn't make removal spare.
+		KeepAnswersSkipsCounters: true,
+		BlockKillsYield:          true,
 		// #7732: and a blocker's mana.
 		BlockPricesManaCreatures: true,
 		// #7723: and what a token's death pays beyond the token.
@@ -9296,6 +9315,8 @@ func BaselineConfig() Config {
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
 	c.PriceOpposingYield = false
+	c.PriceSharedDrawEngines = false
+	c.KeepAnswersSkipsCounters = false
 	c.BlockKillsYield = false
 	c.BlockPricesManaCreatures = false
 	c.BlockDeathSurplus = false

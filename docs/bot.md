@@ -3953,6 +3953,36 @@ opponent's Rhystic Study (2.64) over a 1/1 Thopter token (2.12,
 `judged-e7bdc0fd-1834-s0`). `heuristic-nodrawengines` turns it off;
 `BaselineConfig()` leaves it off.
 
+`Config.PriceSharedDrawEngines` (`shared_draw_engines.go`, #7717) takes the
+bot's own cards off that price. Howling Mine, Dictate of Kruphix, Kami of the
+Crescent Moon, Nekusar, Rites of Flourishing and Spiteful Visions declare
+`{fires: each_draw_step, draws: 1}` (ADR 0241's amendment of 2026-12-24: every
+player's draw step, for that player). The flat price already stands for what
+the permanent gives its controller, so nothing is added for the row. What the
+bot would draw from it in its next `engineTurns` draw steps is taken off, at
+`opposingYieldShare`, the unit an opponent's Phyrexian Arena is priced in,
+and never below zero. A tapped Howling Mine (`while_untapped`) counts one draw
+step fewer, and none if it won't untap. Nothing is taken off once the library
+is too short to want the cards (`libraryHorizonTurns`). A copy of the trigger
+(Strionic Resonator) is worth a card only in the bot's own draw step. In
+`judged-ef3c7b62-447-s2` Howling Mine falls from 1.63 to 0.54, under the bar
+`Config.KeepAnswers` holds the bot's instants to. The price of countering such
+a spell is unchanged.
+`heuristic-without:PriceSharedDrawEngines` turns it off; `BaselineConfig()`
+leaves it off.
+
+`Config.KeepAnswersSkipsCounters` (`keep_answers_counters.go`, #7717) is the
+other half of that window. `KeepAnswers` shares its 4.0 among the instant
+answers in hand, and a counterspell was one, because it declares `remove` for
+the spell it takes off the stack. It takes no permanent, so a card whose
+`target_mode` is on the stack no longer counts. With three removal instants,
+Fierce Guardianship and Force of Negation in hand the bar goes from 0.80, which
+is exactly what the board's Everflowing Chalice is priced at, to 1.33, and
+Anguished Unmaking stays in hand.
+`heuristic-without:KeepAnswersSkipsCounters` turns it off; `BaselineConfig()`
+leaves it off. Both are measured in
+[bot-measurements/7717-shared-draw-engines.md](bot-measurements/7717-shared-draw-engines.md).
+
 ### Protection is evasion (#6723, S75)
 
 `Config.ProtectionEvasion` (`protection_evasion.go`). A creature with

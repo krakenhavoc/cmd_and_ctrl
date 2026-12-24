@@ -367,7 +367,9 @@ type PurposeView struct {
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
 	// +1/+1 counters put on its source), "opponent_upkeep" or
-	// "each_upkeep" (#7617), once per event. The row's other
+	// "each_upkeep" (#7617), "each_draw_step" (#7717, every player's draw
+	// step, for that player: its draws are theirs, not its controller's),
+	// once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -381,6 +383,9 @@ type PurposeView struct {
 	// event (#7080): Gourmand's Talent's "for the first time each turn".
 	// Not an amount: Priced ignores it.
 	OncePerTurn bool `json:"once_per_turn,omitempty"`
+	// WhileUntapped: the each_draw_step row does nothing while its source
+	// is tapped (#7717): Howling Mine. Not an amount: Priced ignores it.
+	WhileUntapped bool `json:"while_untapped,omitempty"`
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature that fired it (#6595).
 	EnteringCounters int `json:"entering_counters,omitempty"`
@@ -743,7 +748,7 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
-	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	q.AttackersAtLeast, q.OncePerTurn, q.WhileUntapped, q.CastSpells = 0, false, false, ""
 	// What only a Class level's price reads (#7080, class_level_board.go).
 	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
@@ -1555,6 +1560,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		AttackersAtLeast:            p.AttackersAtLeast,
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
+		WhileUntapped:               p.WhileUntapped,
 		EnteringCounters:            p.EnteringCounters,
 		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,

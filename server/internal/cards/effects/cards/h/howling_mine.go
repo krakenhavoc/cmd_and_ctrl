@@ -50,6 +50,8 @@ func init() {
 				return !source.Tapped
 			},
 			Key: "Howling Mine — draw an additional card",
+			// #7717: each player's own card, and none while it's tapped.
+			Purpose: game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1, WhileUntapped: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				// Intervening-if, second check (CR 603.4):
 				// tapping the Mine in response is the play,

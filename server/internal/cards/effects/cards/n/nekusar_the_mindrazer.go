@@ -41,7 +41,8 @@ func init() {
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B35DrawStepBegan(ev)
 				},
-				Key: "Nekusar, the Mindrazer — that player draws an additional card",
+				Key:     "Nekusar, the Mindrazer — that player draws an additional card",
+				Purpose: game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					drawer := item.Trigger.Event.Actor
 					if g.PlayerByIDForEffect(drawer) == nil {

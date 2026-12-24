@@ -77,7 +77,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		// #6610: every player's draw, its controller's too.
-		{"922cf963-2b1b-43ad-819e-6e49133e6aae", "Spiteful Visions", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true}}},
+		{"922cf963-2b1b-43ad-819e-6e49133e6aae", "Spiteful Visions", []game.Purpose{{Fires: game.FiresEachDrawStep, Draws: 1}, {Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true}}},
+		// #7717: a card for each player in their own draw step.
+		{"d26b27db-a567-4631-b4b6-7294222fbdd1", "Howling Mine", []game.Purpose{{Fires: game.FiresEachDrawStep, Draws: 1, WhileUntapped: true}}},
+		{"be74a4c1-d569-4203-b28a-3e2ac6a82990", "Dictate of Kruphix", []game.Purpose{{Fires: game.FiresEachDrawStep, Draws: 1}}},
 		// #7499: the defending player's creatures their attack damages.
 		{"fcca3c9d-a2b6-4f29-b43c-2f061074a332", "Scalding Salamander", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true, DefendingPlayer: true, SparesKeyword: "flying"}}}},
 		{"ce8fc1bb-5dd0-41b1-909a-bbfe6b165158", "Ronin Cliffrider", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, DefendingPlayer: true}}}},
@@ -183,6 +186,11 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		want string // "" = accepted
 	}{
 		{"an upkeep token", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1}, ""},
+		{"each draw step", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1}, ""},
+		{"each draw step while untapped", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1, WhileUntapped: true}, ""},
+		{"each draw step without a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresEachDrawStep, Tokens: 1}, "each_draw_step"},
+		{"each draw step with a discard", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1, Discards: 1}, "each_draw_step"},
+		{"while untapped on an upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, WhileUntapped: true}, "WhileUntapped"},
 		{"on an activated row", effects.PurposeOnActivated, game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1}, "off a triggered row"},
 		{"on the card", effects.PurposeOnCard, game.Purpose{Fires: game.FiresYourUpkeep, Tokens: 1}, "off a triggered row"},
 		{"unknown", effects.PurposeOnTriggered, game.Purpose{Fires: "each_full_moon", Tokens: 1}, "not a known frequency"},

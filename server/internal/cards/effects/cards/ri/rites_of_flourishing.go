@@ -30,10 +30,10 @@ func init() {
 		AdditionalLandPlays:              1,
 		AdditionalLandPlaysForEachPlayer: true,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginDrawStep, effects.AnyPlayer, "Rites of Flourishing — that player draws an additional card",
+			effects.TriggerWithPurpose(effects.On(game.EventBeginDrawStep, effects.AnyPlayer, "Rites of Flourishing — that player draws an additional card",
 				func(g *game.Game, item *game.StackItem) error {
 					return g.DrawNForEffect(item.Trigger.Event.Actor, 1)
-				}),
+				}), game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1}),
 		},
 	})
 }
