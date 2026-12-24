@@ -25,7 +25,8 @@ func init() {
 		OracleID:     "b636f17d-b54a-4a72-9a5e-ce13e7b4f00a",
 		Name:         "Martyr's Cry",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true,
+			Returns: game.SweepReturn{Draws: 1}}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			white := ctx.TextColor("W")
 			return effects.ExileAllMatching{

@@ -131,6 +131,11 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 		if p.cfg.LandSpellNeedsTarget && handCardHasNoTarget(card) {
 			continue
 		}
+		if p.cfg.PriceLandWorth && !st.myTurn && !castableOffTurn(card) {
+			// #7612: a Path to Exile's basic casts no creature on the
+			// opponent's turn.
+			continue
+		}
 		cost := parseManaCost(card.ManaCost, 0)
 		cost.admits = st.castAdmits(card, "hand", card.ActiveFace, 0)
 		if _, ok := payMana(append([]manaUnit(nil), before...), cost, nil); ok {
@@ -282,6 +287,9 @@ func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
 	}
 	if c.Purpose.LandEntry != "" || !p.cfg.LandDropColours {
 		return c.Purpose.LandEntry
+	}
+	if e, ok := p.revealLandEntry(st, c); ok {
+		return e
 	}
 	if types := c.Purpose.LandEntryUnlessLandTypes; types != "" && p.cfg.CheckLandEntry {
 		// A checkland (#6775): untapped while the bot controls a land of

@@ -2,6 +2,7 @@ package cardsso
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Spontaneous Generation — Sorcery {3}{G} (Mercadian Masques, S82 OLD batch 697, #5619):
@@ -20,6 +21,7 @@ func init() {
 		OnResolve: effects.ResolveSteps(effects.CreateTokensForEach{
 			Template: effects.TokenCard("1/1 green Saproling"),
 			Name:     "each card in your hand",
+			Reads:    effects.PlayerReads{effects.HandAny(game.FootprintYou)},
 			Count:    effects.SokB1CardsInYourHand,
 		}),
 	})

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "2e44fd5c-5c7f-4ca8-90cd-34015047eb26",
 		Name:         "War Priest of Thune",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("War Priest of Thune — destroy target enchantment", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target enchantment", effects.Enchantment())),

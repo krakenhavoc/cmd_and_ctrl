@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -41,22 +42,32 @@ func (p *Policy) modeTeamPumpCastValue(st *state, card *protocol.CardView, cp ca
 		}
 		mp := card.Modes.Options[m].Purpose
 		if mp == nil || mp.TeamPump == nil || mp.TeamPumpPerCreature {
-			// A mode priced some other way (Akroma's Will's second
-			// mode beside its first) keeps the cast's old price.
+			// A mode priced some other way keeps the cast's old price.
 			return 0, false
 		}
 		rest := *mp
 		rest.TeamPump, rest.TeamPumpMinPower, rest.TeamPumpSubtype, rest.TeamPumpExceptSubtype = nil, 0, "", ""
-		if rest.Priced() || pv != nil {
+		if rest.Priced() {
 			return 0, false
 		}
-		pv = mp
+		if pv == nil {
+			pv = mp
+			continue
+		}
+		// #7786: a second pump mode beside the first (Akroma's Will's
+		// two bullets) is one pump, when the switch says so and both
+		// reach the same creatures.
+		merged, ok := p.combinedModePump(pv, mp)
+		if !ok {
+			return 0, false
+		}
+		pv = merged
 	}
 	if pv == nil {
 		return 0, false
 	}
 	pump := pv.TeamPump
-	v, lethal, combat := 0.0, false, false
+	v, lethal, combat, saved := 0.0, false, false, 0.0
 	for _, c := range st.teamPumpReached(pv) {
 		gain, kills := p.pumpAttackGain(st, c, pump)
 		if kills {
@@ -65,6 +76,17 @@ func (p *Policy) modeTeamPumpCastValue(st *state, card *protocol.CardView, cp ca
 		}
 		v += gain + st.blockGain(c, pump)
 		combat = combat || inCombatNow(st, c)
+		if p.cfg.CombineModeTeamPumps && len(cp.Modes) > 1 {
+			// #7786: the proxy this replaces cast Akroma's Will into a
+			// Wrath; its indestructible still saves what the stack would
+			// destroy (grant_save.go), whatever the step.
+			if sv, ok := p.grantSave(st, c, pump); ok {
+				saved += sv
+			}
+		}
+	}
+	if saved > 0 {
+		return v + saved, true
 	}
 	reach := func(c *protocol.CardView) bool { return pumpReaches(pv, c) }
 	if hv, ok := p.heldTeamPumpReach(st, pump, lethal, reach); ok {
@@ -77,6 +99,32 @@ func (p *Policy) modeTeamPumpCastValue(st *state, card *protocol.CardView, cp ca
 		v += p.cfg.CombatGrant
 	}
 	return v, true
+}
+
+// combinedModePump is a and b, two announced modes' team pumps, as one
+// (Config.CombineModeTeamPumps, #7786): power and toughness summed,
+// keywords joined. False when the switch is off or the two reach
+// different creatures, which keeps the cast's old price.
+func (p *Policy) combinedModePump(a, b *protocol.PurposeView) (*protocol.PurposeView, bool) {
+	if !p.cfg.CombineModeTeamPumps || a.TeamPumpMinPower != b.TeamPumpMinPower ||
+		a.TeamPumpSubtype != b.TeamPumpSubtype || a.TeamPumpExceptSubtype != b.TeamPumpExceptSubtype ||
+		a.TeamPump.CantBlock || b.TeamPump.CantBlock || len(a.TeamPump.OneOf) > 0 || len(b.TeamPump.OneOf) > 0 {
+		return nil, false
+	}
+	pump := &protocol.PumpView{
+		Power:         a.TeamPump.Power + b.TeamPump.Power,
+		Toughness:     a.TeamPump.Toughness + b.TeamPump.Toughness,
+		Keywords:      slices.Clone(a.TeamPump.Keywords),
+		CantBeBlocked: a.TeamPump.CantBeBlocked || b.TeamPump.CantBeBlocked,
+	}
+	for _, k := range b.TeamPump.Keywords {
+		if !slices.Contains(pump.Keywords, k) {
+			pump.Keywords = append(pump.Keywords, k)
+		}
+	}
+	out := *a
+	out.TeamPump = pump
+	return &out, true
 }
 
 // teamPumpReached is teamPumped for a purpose whose pump reaches only

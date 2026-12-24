@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(3, 3)},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnAttached(), effects.PowerLE(3), "creatures with power 3 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnAttached(), 3),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})

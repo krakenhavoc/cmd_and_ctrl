@@ -51,7 +51,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{attack},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{U}: Until end of turn, this land becomes a 5/5 green and blue Plant creature with trample. It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{3}{G}{U}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

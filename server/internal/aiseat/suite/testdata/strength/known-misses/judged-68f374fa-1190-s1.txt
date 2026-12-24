@@ -1,0 +1,1 @@
+judged (attack): Lord Windgrace is at 2 loyalty and its controller has Swamps and no untapped creatures, so Lost Soul (swampwalk) kills it unblocked; #7611's WalkerKillBeforeAttrition sends Rank Rat at it instead. judged52 recorded the position before that switch reached develop (roll-up 61). [#7611]; chose "Attack Lord Windgrace with Rank Rat"

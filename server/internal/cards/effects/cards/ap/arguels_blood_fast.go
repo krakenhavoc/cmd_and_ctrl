@@ -38,7 +38,8 @@ func init() {
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.InterveningIfYou("you have 5 or less life",
+			effects.Optional(effects.InterveningIfPlayers("you have 5 or less life",
+				effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)},
 				func(g *game.Game, you uuid.UUID) bool {
 					p := g.PlayerByIDForEffect(you)
 					return p != nil && p.Life <= 5

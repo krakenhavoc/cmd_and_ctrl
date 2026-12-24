@@ -29,8 +29,9 @@ func init() {
 		Name:         "Oketra's Monument",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "White creature spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "White creature spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.CreatureSpell(), effects.ColoredSpell("W")),
+				game.SpellDiscount{Amount: 1, TypeWords: "Creature", Color: "W"}),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.YouCast(effects.Creature()), "Oketra's Monument — create a 1/1 white Warrior with vigilance",

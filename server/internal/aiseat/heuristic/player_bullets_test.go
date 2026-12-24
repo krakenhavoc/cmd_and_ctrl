@@ -49,6 +49,8 @@ func TestPlayerBulletGainIsNotDamageAtAnOpponent(t *testing.T) {
 	on := heuristic.New()
 	cfg := heuristic.DefaultConfig()
 	cfg.PlayerBulletHelpsPick = false
+	// #7718's hold would keep the Inscription at a player too.
+	cfg.HoldModalInstants = false
 	off := heuristic.NewWithConfig(cfg)
 	in := input(0, v, moves...)
 	for _, l := range []string{atThem, atMe, counters, draw} {

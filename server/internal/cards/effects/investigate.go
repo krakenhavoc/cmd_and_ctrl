@@ -47,7 +47,10 @@ func (s Investigate) Footprint() (game.FootprintStep, bool) {
 // token step.
 type InvestigateForEach struct {
 	// Name says what it counts, for a reader of the card file.
-	Name  string
+	Name string
+	// Reads is CreateTokensForEach's: set when it counts by life totals
+	// or hands.
+	Reads PlayerReads
 	Count func(ctx *Context) int
 }
 
@@ -63,7 +66,7 @@ func (s InvestigateForEach) footprints() ([]game.FootprintStep, bool) {
 		return nil, false
 	}
 	step, _ := Investigate{N: 1}.Footprint()
-	return []game.FootprintStep{CondStep(game.FootprintCondBoard, 0), step}, true
+	return []game.FootprintStep{countRead(s.Reads), step}, true
 }
 
 // WheneverYouInvestigateForTheFirstTimeEachTurn is that trigger (Erdwal

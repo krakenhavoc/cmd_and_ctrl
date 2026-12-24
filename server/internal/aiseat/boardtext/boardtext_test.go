@@ -166,7 +166,7 @@ func TestRenderNamesAGraveyardTarget(t *testing.T) {
 // prompt does. An agent seat saw only "Order your triggers (choose 2)".
 func TestRenderSaysWhyTheTriggerOrderWasAsked(t *testing.T) {
 	v := view()
-	why := "Tireless Provisioner's trigger is handled by the players, so the game can't tell whether the order matters."
+	why := "The game can't yet compare Tireless Provisioner's trigger with the others, so it can't tell whether the order matters."
 	v.PendingChoices = []protocol.PendingChoiceView{{
 		ID: "order", Kind: "trigger_order", Chooser: "a", Reason: "Order your triggers", Count: 2,
 		TriggerOrderWhy: why,

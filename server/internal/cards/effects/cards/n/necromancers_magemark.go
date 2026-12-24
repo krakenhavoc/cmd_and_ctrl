@@ -47,8 +47,9 @@ func init() {
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},
-			Label:    "Necromancer's Magemark: return it to its owner's hand instead of dying",
-			RowLabel: "If a creature you control that's enchanted would die, return it to its owner's hand instead.",
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopYours},
+			Label:       "Necromancer's Magemark: return it to its owner's hand instead of dying",
+			RowLabel:    "If a creature you control that's enchanted would die, return it to its owner's hand instead.",
 		}},
 	})
 }

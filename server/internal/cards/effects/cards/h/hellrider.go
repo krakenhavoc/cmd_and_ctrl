@@ -52,13 +52,9 @@ func init() {
 			// #6724: declared, so a bot's kill search counts a ping for
 			// each creature it attacks with.
 			Purpose: game.Purpose{Fires: game.FiresCreatureAttacks, DamageDefender: 1},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DealDamage{
-					Source: item.SourceCardID,
-					Target: item.Trigger.Event.Target,
-					Amount: 1,
-				}.Apply(effects.NewContext(g, item))
-			},
+			// #7754: a Do of a footprinted step, so "ask only when the
+			// order matters" can read it beside other attack triggers.
+			Effect: effects.Do(effects.DamageAttackedPlayer{N: 1}),
 		}},
 	})
 }

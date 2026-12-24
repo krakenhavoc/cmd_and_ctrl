@@ -144,12 +144,11 @@ func TestADrainWinTheBotStartsIsOneTheEngineFinishes(t *testing.T) {
 	}
 }
 
-// TestADrainWinUnderRestInPeaceCostsOneCreature: nothing on the wire says
-// the deaths are exiles, so the bot starts, sees nothing drained, and
-// stops.
-func TestADrainWinUnderRestInPeaceCostsOneCreature(t *testing.T) {
+// TestNoDrainWinUnderRestInPeace: its row declares that no creature dies
+// (stops_deaths), so the bot keeps its board.
+func TestNoDrainWinUnderRestInPeace(t *testing.T) {
 	g, me, them := elendaTable(t, 6611, 20, game.Card{Name: "Rest in Peace", OracleID: botRestInPeaceOracle, TypeLine: "Enchantment"})
-	if n := playTheMainPhase(t, g, me, heuristic.New()); n > 1 {
+	if n := playTheMainPhase(t, g, me, heuristic.New()); n > 0 {
 		t.Errorf("the bot sacrificed %d creatures for deaths that drain nothing (opponent at %d)", n, them.Life)
 	}
 }

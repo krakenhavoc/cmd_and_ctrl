@@ -32,6 +32,7 @@ func init() {
 			Key: shamelessCharlatanGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{2}{U}: This creature becomes a copy of another target creature.",
+				Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 				Cost:    effects.ManaCost("{2}{U}"),
 				Targets: effects.Another(effects.TargetCreature("another target creature")),
 				Effect: func(g *game.Game, item *game.StackItem) error {

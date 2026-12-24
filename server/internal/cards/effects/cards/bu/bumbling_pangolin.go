@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "22600e35-cd8b-4e63-9de1-e96ad66cf719",
 		Name:         "Bumbling Pangolin",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.HostETB(effects.Targeting(effects.WhenThisEnters("Bumbling Pangolin — you may destroy target artifact", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

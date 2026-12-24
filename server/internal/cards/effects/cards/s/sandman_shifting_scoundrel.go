@@ -39,7 +39,7 @@ func init() {
 			effects.LandsYouControlPT("Sandman's power and toughness are each equal to the number of lands you control."),
 		},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{G}: Return this card and target land card from your graveyard to the battlefield tapped.",

@@ -23,7 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Elfsworn Giant — create a 1/1 green Elf Warrior (landfall)", game.LandfallPayoff{Tokens: 1},
+			effects.LandfallPaying("Elfsworn Giant — create a 1/1 green Elf Warrior (landfall)", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1},
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})),
 		},
 	})

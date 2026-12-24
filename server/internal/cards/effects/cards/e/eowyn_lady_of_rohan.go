@@ -43,6 +43,8 @@ func init() {
 					return effects.PickOption{
 						Question: "Éowyn, Lady of Rohan — target creature gains your choice of first strike or vigilance",
 						Options:  []game.ChoiceOption{{Label: "First strike"}, {Label: "Vigilance"}},
+						Grants:   eowynKeywords,
+						GrantsTo: []uuid.UUID{ts[0].ID},
 						ThenKey:  eowynKeywordChosen,
 						WithItem: true,
 					}.Apply(ctx)
@@ -54,20 +56,22 @@ func init() {
 	})
 }
 
+// eowynKeywords are the choices, in the order the question lists them.
+var eowynKeywords = []string{"first strike", "vigilance"}
+
 // eowynKeywordChosen is the first strike or vigilance pick, keyed: the
 // trigger rides the prompt as data. An on-disk key: never renamed, never
 // reused.
 var eowynKeywordChosen = effects.OptionPickThen("option-pick/eowyn-lady-of-rohan-keyword", func(ctx *effects.Context, r game.OptionPicked) error {
-	keywords := []string{"first strike", "vigilance"}
-	if r.Index < 0 || r.Index >= len(keywords) {
+	if r.Index < 0 || r.Index >= len(eowynKeywords) {
 		return nil
 	}
 	ts := ctx.LegalTargets()
 	if len(ts) == 0 {
 		return nil
 	}
-	return effects.GrantKeywordUntilEOT{Target: ts[0].ID, Keywords: keywords[r.Index : r.Index+1],
-		Label: "Éowyn, Lady of Rohan — gains " + keywords[r.Index] + " until end of turn"}.Apply(ctx)
+	return effects.GrantKeywordUntilEOT{Target: ts[0].ID, Keywords: eowynKeywords[r.Index : r.Index+1],
+		Label: "Éowyn, Lady of Rohan — gains " + eowynKeywords[r.Index] + " until end of turn"}.Apply(ctx)
 })
 
 // eowynIsEquipped reports whether some Equipment on the battlefield is

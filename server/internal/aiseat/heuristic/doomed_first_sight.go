@@ -107,6 +107,9 @@ func (st *state) itemDooms(it *protocol.StackItemView, c *protocol.CardView) boo
 			}
 		}
 	}
+	if sw := st.triggerSweep(it); sw != nil {
+		return st.sweepRemoves(c, sw, it.Controller, it.XValue) > 0
+	}
 	if it.Kind != "spell" {
 		return false
 	}

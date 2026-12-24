@@ -31,6 +31,8 @@ func init() {
 			return effects.PickOption{
 				Question: "Alchemist's Gift — the creature gains which until end of turn?",
 				Options:  []game.ChoiceOption{{Label: "Deathtouch"}, {Label: "Lifelink"}},
+				Grants:   alchemistsGiftKeywords,
+				GrantsTo: []uuid.UUID{t.ID},
 				ThenKey:  alchemistsGiftKeyword,
 				Carry:    []uuid.UUID{t.ID},
 			}.Apply(ctx)

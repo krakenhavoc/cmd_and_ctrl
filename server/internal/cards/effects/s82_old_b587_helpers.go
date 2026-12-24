@@ -37,7 +37,8 @@ func MoreCardsInHandThanEachOpponent(g *game.Game, you uuid.UUID) bool {
 // resolves, before the "you may".
 func OldB587ReturnThisCardToHandUpkeep() game.TriggeredAbility {
 	const label = "return this card from your graveyard to your hand"
-	return InGraveyard(Optional(InterveningIfYou("you have more cards in hand than each opponent", MoreCardsInHandThanEachOpponent,
+	return InGraveyard(Optional(InterveningIfPlayers("you have more cards in hand than each opponent",
+		PlayerReads{HandAtLeast(game.FootprintYou), HandAtMost(game.FootprintOpponents)}, MoreCardsInHandThanEachOpponent,
 		AtYourUpkeep(label, ReturnThisCardFromYourGraveyardToYourHand)), label+"?"))
 }
 

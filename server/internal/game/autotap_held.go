@@ -120,6 +120,11 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 
 // landDropColors is the mana each land in `controller`'s hand could make,
 // when they may still play a land this turn (nil otherwise).
+// tap30 (#7767): only a land that could tap for it this turn. A land
+// whose own entry is always tapped (Barren Moor, a guildgate) is left
+// out, and so is one that would be a summoning-sick creature (Dryad
+// Arbor, CR 302.6). A conditional entry (a checkland, a fastland, a
+// shockland's life) still counts, as before.
 func landDropColors(g *Game, controller uuid.UUID) [][]string {
 	p := g.playerByIDLocked(controller)
 	if p == nil || p.Hand == nil || g.activePlayerIDLocked() != controller || g.LandDropsRemainingLocked(controller) <= 0 {
@@ -127,10 +132,69 @@ func landDropColors(g *Game, controller uuid.UUID) [][]string {
 	}
 	var out [][]string
 	for _, c := range p.Hand.Cards {
-		if c.IsLand() {
-			if made := g.ProducibleManaLocked(c); len(made) > 0 {
+		if c.IsLand() && landTapsTheTurnItIsPlayedLocked(g, c, controller) {
+			if made := landDropMadeLocked(g, c); len(made) > 0 {
 				out = append(out, made)
 			}
+		}
+	}
+	return out
+}
+
+// landTapsTheTurnItIsPlayedLocked reports whether land `c`, played from
+// hand by `controller` now, could tap for mana this turn: it doesn't
+// always enter tapped, and it isn't a creature that summoning sickness
+// stops tapping.
+func landTapsTheTurnItIsPlayedLocked(g *Game, c Card, controller uuid.UUID) bool {
+	if CardPurposeOfPtr(&c).LandEntry == "tapped" {
+		return false
+	}
+	c.Controller = controller
+	c.SummonedThisTurn = true
+	return !g.ActivationSummoningSickLocked(&c, controller)
+}
+
+// landDropMadeLocked is the mana land `c` in hand could make on its own
+// once played. tap30 (#7770): a filter land's ability that costs mana
+// (Mystic Gate's {W/U}, Darkwater Catacombs' {1}) needs another source,
+// and the check strikes one pip per land, so only its free abilities
+// count: Mystic Gate makes {C}, Darkwater Catacombs nothing. A land with
+// no such ability, or a free ability whose output is computed, reads
+// ProducibleManaLocked as before.
+func landDropMadeLocked(g *Game, c Card) []string {
+	abilities := ManaAbilitiesForCard(c)
+	costed := false
+	for i := range abilities {
+		if abilities[i].ManaCost != "" {
+			costed = true
+		}
+	}
+	if !costed {
+		return g.ProducibleManaLocked(c)
+	}
+	seen := map[string]bool{}
+	for i := range abilities {
+		ab := &abilities[i]
+		if ab.ManaCost != "" {
+			continue
+		}
+		if ab.ProducedFunc != nil || ab.ProducedForPaid != nil || ab.DerivesFromOtherSources {
+			return g.ProducibleManaLocked(c)
+		}
+		slots, err := ParseProducedMana(ab.Produced)
+		if err != nil {
+			return g.ProducibleManaLocked(c)
+		}
+		for _, slot := range slots {
+			for _, opt := range slot.Options {
+				seen[opt] = true
+			}
+		}
+	}
+	var out []string
+	for _, m := range []string{"W", "U", "B", "R", "G", "C"} {
+		if seen[m] {
+			out = append(out, m)
 		}
 	}
 	return out

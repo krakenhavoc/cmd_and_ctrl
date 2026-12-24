@@ -58,6 +58,10 @@ func TestCuratedTargetPurposeDeclarations(t *testing.T) {
 		{"7735eeba-693b-47e2-bd51-414379cf1016", "Beast Within", ret(game.TargetReturn{CreatureTokens: 1, TokenPower: 3, TokenToughness: 3})},
 		{"fae37e28-e137-4177-b973-fa8b4dd8f409", "Generous Gift", ret(game.TargetReturn{CreatureTokens: 1, TokenPower: 3, TokenToughness: 3})},
 		{"9a107e48-3d50-4941-95b1-10f2b29a4245", "Stroke of Midnight", ret(game.TargetReturn{CreatureTokens: 1, TokenPower: 1, TokenToughness: 1})},
+		// bot52: the exile-then-its-controller-creates shape.
+		{"814e321d-16fd-4f7b-a8d8-2b089be76f2c", "Resculpt", ret(game.TargetReturn{CreatureTokens: 1, TokenPower: 4, TokenToughness: 4})},
+		{"5a898412-5b1e-4217-ac78-5b4099ed8e16", "Angelic Ascension", ret(game.TargetReturn{CreatureTokens: 1, TokenPower: 4, TokenToughness: 4})},
+		{"d6a9746c-eba5-4735-aec1-e70edba2c686", "Secure the Scene", ret(game.TargetReturn{CreatureTokens: 1, TokenPower: 1, TokenToughness: 1})},
 		{"b1544f21-7e98-461b-aed5-e748b0168c52", "Swords to Plowshares", ret(game.TargetReturn{LifeEqualToPower: true})},
 		{"d683d985-9888-4d21-8b5f-69e69ce4a03b", "Path to Exile", ret(game.TargetReturn{Lands: 1})},
 		{"ac10d218-f9a6-4058-9cda-a15ca1b0b7b5", "Assassin's Trophy", ret(game.TargetReturn{Lands: 1, LandsUntapped: 1})},

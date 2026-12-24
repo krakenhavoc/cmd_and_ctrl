@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strconv"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -35,7 +37,7 @@ import (
 //
 //	BlockRules: []game.BlockRule{
 //	    CantBeBlockedExceptBy(OnAttached(), OfCreatureType("Wall"), "Walls"),   // Prowler's Helm
-//	    CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less"), // Legolas Greenleaf
+//	    CantBeBlockedByPowerAtMost(OnSelf(), 2), // Legolas Greenleaf
 //	    MaxBlockers(OnAttached(), 1),                                            // Vorrac Battlehorns
 //	},
 //
@@ -159,28 +161,49 @@ func CantBeBlockedBy(attackers BlockScope, forbidden CardPredicate, label string
 	}
 }
 
-// BlockerAgainstAttacker is a condition on a blocker that is read
-// against the attacker it would block — "creatures with greater
-// power" compares the two, so it cannot be a CardPredicate, which sees
-// one card. Reads only, live, as the block is declared (CR 509.1b).
-type BlockerAgainstAttacker func(g *game.Game, attacker, blocker *game.Card) bool
-
-// GreaterPowerThanAttacker — "creatures with greater power": a blocker
-// whose power is greater than the attacker's. Both sides read the power
-// the comparison rules use (CR 208.1, negative power included): skulk's
-// comparison (CR 702.118b) without the keyword. Locke, Treasure Hunter
-// and the Ring (ADR 0114 §5).
-func GreaterPowerThanAttacker() BlockerAgainstAttacker {
-	return func(_ *game.Game, attacker, blocker *game.Card) bool {
-		return blocker.PowerForComparison() > attacker.PowerForComparison()
-	}
+// CantBeBlockedByPowerAtMost — "<scope> can't be blocked by creatures
+// with power N or less" (Questing Beast, daunt). Unlike CantBeBlockedBy
+// with PowerLE it also tells the view which blockers are barred (#7550,
+// game/blocker_bars.go), so use it for this wording.
+func CantBeBlockedByPowerAtMost(attackers BlockScope, n int) game.BlockRule {
+	return game.BlockRuleBarring(attackers, game.BlockerBar{Kind: game.BlockerPowerAtMost, Amount: n},
+		"creatures with power "+strconv.Itoa(n)+" or less")
 }
 
+// CantBeBlockedByPowerAtLeast — "<scope> can't be blocked by creatures
+// with power N or greater" (Old Fat Spider).
+func CantBeBlockedByPowerAtLeast(attackers BlockScope, n int) game.BlockRule {
+	return game.BlockRuleBarring(attackers, game.BlockerBar{Kind: game.BlockerPowerAtLeast, Amount: n},
+		"creatures with power "+strconv.Itoa(n)+" or greater")
+}
+
+// CantBeBlockedByGreaterPower — "<scope> can't be blocked by creatures
+// with greater power" (Locke, Treasure Hunter; the Ring, ADR 0114 §5):
+// skulk's comparison (CR 702.118b) without the keyword, live on both
+// sides. `label` is the forbidden set as the card prints it.
+func CantBeBlockedByGreaterPower(attackers BlockScope, label string) game.BlockRule {
+	return game.BlockRuleBarring(attackers, game.BlockerBar{Kind: game.BlockerPowerGreater}, label)
+}
+
+// CantBeBlockedByLesserPower — "<scope> can't be blocked by creatures
+// with power less than this creature's" (Aura Gnarlid), live on both
+// sides, so a pump raises the bar.
+func CantBeBlockedByLesserPower(attackers BlockScope, label string) game.BlockRule {
+	return game.BlockRuleBarring(attackers, game.BlockerBar{Kind: game.BlockerPowerLess}, label)
+}
+
+// BlockerAgainstAttacker is a condition on a blocker that is read
+// against the attacker it would block, or its controller's board, so it
+// cannot be a CardPredicate, which sees one card. Reads only, live, as
+// the block is declared (CR 509.1b).
+type BlockerAgainstAttacker func(g *game.Game, attacker, blocker *game.Card) bool
+
 // CantBeBlockedByComparing — "<scope> can't be blocked by <blockers
-// that compare to it>" (Locke, Treasure Hunter's and the Ring's
-// "creatures with greater power"). CantBeBlockedBy for a condition that
-// reads the attacker as well as the blocker. `label` is the forbidden
-// set as the card prints it.
+// that compare to it>" (Kraken of the Straits' "power less than the number
+// of Islands you control"). CantBeBlockedBy for a condition that reads the
+// attacker as well as the blocker. A plain comparison with the attacker's
+// own power is CantBeBlockedByGreaterPower or CantBeBlockedByLesserPower.
+// `label` is the forbidden set as the card prints it.
 func CantBeBlockedByComparing(attackers BlockScope, forbidden BlockerAgainstAttacker, label string) game.BlockRule {
 	return game.BlockRule{
 		Reason: game.BlockReasonCantBeBlockedBy,

@@ -4206,6 +4206,7 @@ Auto-tapper:
 Trigger-order pre-sort:
 
 - [ ] [#7159](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7159): your own damage to each creature goes before a trigger that returns your creature (owner decision 2026-12-22: damage first)
+- [ ] [#7674](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7674): your own destroy-all goes before a trigger that gives you a creature (owner decision 2026-12-23: #7159's order covers destroy effects too)
 - [ ] [#7250](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7250): a creature returned to the battlefield counts as a new body
 - [ ] [#7267](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7267): your toughness pump goes before damage to each attacking creature
 - [ ] [#7268](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7268): a count of your graveyard goes before a reanimation from it

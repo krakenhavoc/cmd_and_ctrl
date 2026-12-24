@@ -34,9 +34,10 @@ func init() {
 		Name:         "Cauldron of Essence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B22CreatureYouControlDied(ev, source, g)
 			}, "Cauldron of Essence — each opponent loses 1 life and you gain 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1})),
+				game.Purpose{DeathPayoff: true, LoseLifeEachOpponent: 1, LifeGain: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{1}{B}{G}, {T}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield.",

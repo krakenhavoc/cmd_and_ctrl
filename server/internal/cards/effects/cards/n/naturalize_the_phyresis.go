@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "62a3df15-cea3-4e6f-b215-44b2d3028a79",
 		Name:            "Naturalize the Phyresis",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		PoisonTolerance: 1,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Naturalize the Phyresis — destroy target artifact or enchantment an opponent controls", effects.DestroyFirstLegalTarget),

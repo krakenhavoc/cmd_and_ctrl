@@ -40,7 +40,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}{U}: This artifact becomes a 1/2 blue Atog artifact creature until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Cost:    effects.ManaCost("{1}{U}"),
 				Effect:  chronatogTotemAnimate,
 			},

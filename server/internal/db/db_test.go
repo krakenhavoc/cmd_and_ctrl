@@ -157,3 +157,62 @@ func currentMaxMigrationVersion(t *testing.T) int {
 	}
 	return migs[len(migs)-1].version
 }
+
+// A transaction that reads and then writes must not lose to a write made
+// in between. A deferred one does: its snapshot is stale by the time it
+// asks for the write lock, and SQLite refuses at once with
+// SQLITE_BUSY_SNAPSHOT, which busy_timeout never retries.
+func TestAReadThenWriteTransactionSurvivesAnotherWriter(t *testing.T) {
+	ctx := context.Background()
+	d, err := Open(ctx, t.TempDir())
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	defer d.Close()
+	if _, err := d.ExecContext(ctx, `CREATE TABLE tally (n INTEGER NOT NULL); INSERT INTO tally VALUES (0)`); err != nil {
+		t.Fatal(err)
+	}
+
+	tx, err := d.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatalf("BeginTx: %v", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	var n int
+	if err := tx.QueryRowContext(ctx, `SELECT n FROM tally`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+
+	// The other writer either gets in here or waits for the commit below.
+	other := make(chan error, 1)
+	go func() {
+		_, err := d.ExecContext(ctx, `UPDATE tally SET n = n + 10`)
+		other <- err
+	}()
+	var otherErr error
+	finished := false
+	select {
+	case otherErr = <-other:
+		finished = true
+	case <-time.After(200 * time.Millisecond):
+	}
+
+	if _, err := tx.ExecContext(ctx, `UPDATE tally SET n = ?`, n+1); err != nil {
+		t.Fatalf("write after a read in one transaction: %v", err)
+	}
+	if err := tx.Commit(); err != nil {
+		t.Fatalf("Commit: %v", err)
+	}
+	if !finished {
+		otherErr = <-other
+	}
+	if otherErr != nil {
+		t.Fatalf("the other writer: %v", otherErr)
+	}
+	if err := d.QueryRowContext(ctx, `SELECT n FROM tally`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 11 {
+		t.Errorf("tally = %d, want 11: both writes kept", n)
+	}
+}

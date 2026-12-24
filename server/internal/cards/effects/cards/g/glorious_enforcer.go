@@ -24,7 +24,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("you have more life than an opponent", effects.OldB034YouHaveMoreLifeThanAnOpponent,
+			effects.InterveningIfPlayers("you have more life than an opponent",
+				effects.PlayerReads{effects.LifeAtLeast(game.FootprintYou), effects.LifeAtMost(game.FootprintOpponents)}, effects.OldB034YouHaveMoreLifeThanAnOpponent,
 				effects.AtBeginningOfEachCombat("Glorious Enforcer — this creature gains double strike until end of turn",
 					effects.ThisGainsKeywordUntilEndOfTurn("double strike", "Glorious Enforcer — double strike until end of turn"))),
 		},

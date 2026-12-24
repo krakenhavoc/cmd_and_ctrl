@@ -48,8 +48,9 @@ func init() {
 		Name:         "Rayami, First of the Fallen",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:   []game.EventKind{game.EventZoneMove},
-			AppliesTo: rayamiNontokenCreatureWouldDie,
+			Watches:     []game.EventKind{game.EventZoneMove},
+			AppliesTo:   rayamiNontokenCreatureWouldDie,
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopAll, NontokenOnly: true},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil
