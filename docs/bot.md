@@ -9164,6 +9164,29 @@ false:
 `BaselineConfig()` turns them off. The measurement is in
 [the measurement](bot-measurements/7616-casts-a-hold-put-off-for-nothing.md).
 
+**What a held card's text says** (#7974). Three switches, all on, each read
+from a declaration on the card:
+
+- `FlashForSecondDraws` (`flash_second_draw.go`): a flash creature whose row
+  `fires` on `opponent_second_draw` (Faerie Mastermind) is not held when the
+  board has each player draw an additional card in their draw step
+  (`draw_step_draws`, Howling Mine; a tapped source is not counted). It is
+  cast in the bot's own end step or an opponent's upkeep, with the stack
+  empty, and held in every other window as before.
+- `FreeHandCastFirst` (`free_hand_cast_first.go`): a spell that lets the bot
+  cast a card from its hand free (`free_cast_from_hand_max_mv`, Rishkar's
+  Expertise 5) goes before that card, when it is worth casting by itself. It
+  changes the order only: no price counts the free cast. `HoldUpMana` keeps
+  no mana for the best held card it would free.
+- `CommanderFreesHolds` (`free_with_commander.go`): `HoldUpMana` keeps no
+  mana for a `free_with_commander` spell (Flawless Maneuver) against a line
+  that casts the commander, or with one out. A freed shield stands in for the
+  other `survive` shields in hand, unless an opponent can attack for the
+  bot's life.
+
+`BaselineConfig()` turns them off; `heuristic-without:<Switch>` seats today's
+heuristic without one. [Measurement](bot-measurements/7974-what-five-held-spells-do.md).
+
 **An X spell waits for the land drop, unless its bigger X is worse** (#6902,
 `LandBeforeX`; #7684, `LandBeforeXPricesX`; both `land_hold.go`). A cast with
 X is offered at the most X the mana pays, so an untapped land drop priced
