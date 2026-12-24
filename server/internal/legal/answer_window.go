@@ -113,7 +113,8 @@ import (
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
-//     unblocked creature attacking you or yours; a creature you control
+//     unblocked creature attacking you or yours, when the row could stop
+//     its damage (#7702, playerProtectNarrow); a creature you control
 //     blocking or attacking, blocked or not, for pump and combat_grant;
 //     a creature you control blocking or blocked, or an unblocked
 //     creature attacking you or yours, for prevent (#7261: your
@@ -395,6 +396,12 @@ type answerWindow struct {
 	// matches it (#7540). A row that protects only permanents (Heroic
 	// Intervention) does nothing for it (playerProtectNarrow).
 	protectOnlyYou bool
+	// protectUnblocked is set when the combat matches `protect` only
+	// because of unblocked attackers at the seat, or at a permanent it
+	// defends (#7702): only a row that could stop their damage does
+	// anything about them (playerProtectNarrow). unblockedAtPlayer and
+	// unblockedAtPermanent are which of the two is attacked.
+	protectUnblocked, unblockedAtPlayer, unblockedAtPermanent bool
 	// manaIdle is set when mana the seat adds now is lost before its next
 	// main phase (#7417): nothing is on the stack, it isn't the seat's own
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
@@ -436,7 +443,10 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
 	}
-	if w.matched.Has(game.AnswerProtect) {
+	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou {
+		w.protectUnblocked = false
+	}
+	if w.matched.Has(game.AnswerProtect) && !w.protectUnblocked {
 		w.protectOnlyYou = false
 	}
 	w.matched |= fromStack
@@ -1143,7 +1153,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 	case game.StepDeclareBlockers, game.StepFirstStrikeDamage:
 		w.combatStep = true
-		var blocking, blocked, attacking, unblockedAtYou bool
+		var blocking, blocked, attacking, unblockedAtYou, atCreature bool
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
 			if c.Controller == seat && c.BlockingTarget != uuid.Nil {
@@ -1170,6 +1180,15 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
 				unblockedAtYou = true
+				if c.AttackingTarget == seat {
+					w.unblockedAtPlayer = true
+				} else if at := battlefieldCardByID(g, c.AttackingTarget); at == nil || at.IsCreature() {
+					// A planeswalker that is a creature too is saved by
+					// whatever saves a creature.
+					atCreature = true
+				} else {
+					w.unblockedAtPermanent = true
+				}
 			}
 		}
 		// #7261: an unblocked attacker is dealt no combat damage (CR
@@ -1185,6 +1204,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
+			w.protectUnblocked = !blocking && !blocked && !atCreature
 		}
 		// fog1-1 (#7251) and pass13-1 (#7261): a combat fog follows the
 		// prevent match above, so it waits on your own unblocked attack too.
