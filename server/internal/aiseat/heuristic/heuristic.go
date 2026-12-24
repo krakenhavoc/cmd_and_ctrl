@@ -2852,6 +2852,23 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceEnterDestroys`.
 	PriceEnterDestroys bool
+	// PriceEnterSteals prices a permanent whose enters trigger takes control
+	// of a target permanent (Purpose.EntersSteals; Thieving Skydiver when
+	// kicked) with the best opposing pick, as removed and as the bot's own
+	// (enter_steal.go, #7654). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PriceEnterSteals`.
+	PriceEnterSteals bool
+	// PriceFirstMainRows reads a row that fires at the beginning of its
+	// controller's first main phase (Black Market Connections) as an engine
+	// row, less the life it costs (first_main_rows.go, #7654). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceFirstMainRows`.
+	PriceFirstMainRows bool
+	// PriceTokenDoublers prices a card that doubles its controller's tokens
+	// (Parallel Lives) by the tokens the bot expects to make
+	// (token_doubling.go, #7654). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceTokenDoublers`.
+	PriceTokenDoublers bool
 	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
 	// Fancies) the life the bot's own per-draw punishers take from each
 	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
@@ -6909,6 +6926,10 @@ func DefaultConfig() Config {
 		PriceAttackDoubling: true,
 		// #7716: and Loran's artifact or enchantment.
 		PriceEnterDestroys: true,
+		// #7654: enters steals, first-main rows and token doublers.
+		PriceEnterSteals:   true,
+		PriceFirstMainRows: true,
+		PriceTokenDoublers: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
 		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -8574,6 +8595,9 @@ func BaselineConfig() Config {
 	c.ExtraBodiesBlock = false
 	c.PriceAttackDoubling = false
 	c.PriceEnterDestroys = false
+	c.PriceEnterSteals = false
+	c.PriceFirstMainRows = false
+	c.PriceTokenDoublers = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false

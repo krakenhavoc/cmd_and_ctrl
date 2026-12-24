@@ -312,6 +312,18 @@ type Purpose struct {
 	// not the cast's own effect, so a reader prices it by the best
 	// opposing permanent it could destroy.
 	EntersDestroys string
+	// EntersSteals is set on a permanent card whose "When this enters"
+	// trigger gives its controller control of one target permanent, for
+	// good or for as long as they control this one (#7654): the card types
+	// the target may be, as EntersDestroys lists them (Master Thief
+	// "artifact", Dragonlord Silumgar "creature,planeswalker"). A trigger
+	// that hangs on a kicker declares it on Kicked. A steal until end of
+	// turn, or of a target narrower than its types, declares nothing.
+	EntersSteals string
+	// EntersStealsUpToX narrows EntersSteals to a target with mana value X
+	// or less, X the cast's announced X (#7654): Thieving Skydiver's
+	// Kicked. Refused without EntersSteals.
+	EntersStealsUpToX bool
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -935,6 +947,13 @@ type Purpose struct {
 	// Replacement, which is the engine's own field for the effect; the
 	// heuristic prices the card by the counters the bot expects to put.
 	DoublesPlusOneCounters bool
+	// DoublesTokens: whenever one or more tokens would be created under
+	// its controller's control, twice that many are created instead
+	// (#7654): Parallel Lives, Anointed Procession, Doubling Season.
+	// Declared on the card slot only, of a card whose Spec has a
+	// Replacement. A card that doubles every player's tokens (Primal
+	// Vigor) declares none.
+	DoublesTokens bool
 	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
 	// put on a permanent its controller controls, that many plus this
 	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
@@ -1283,6 +1302,11 @@ const (
 	// FiresYourUpkeep: once at the beginning of each of its
 	// controller's upkeeps (Thopter Spy Network's Thopter).
 	FiresYourUpkeep TriggerFrequency = "your_upkeep"
+	// FiresYourFirstMain: once at the beginning of each of its
+	// controller's first main phases (#7654; Black Market Connections).
+	// A permanent cast in that phase first fires on the next turn. Such a
+	// row may declare ControllerLosesLife, what one firing costs.
+	FiresYourFirstMain TriggerFrequency = "your_first_main"
 	// FiresOpponentDraw: once for each card an opponent of its
 	// controller draws (Smothering Tithe).
 	FiresOpponentDraw TriggerFrequency = "opponent_draw"
@@ -1383,7 +1407,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
 		return true
 	}
 	return false
@@ -2525,6 +2549,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
+		EntersSteals:                cmp.Or(p.EntersSteals, o.EntersSteals),
+		EntersStealsUpToX:           p.EntersStealsUpToX || o.EntersStealsUpToX,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
@@ -2608,6 +2634,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.DoublesTokens = p.DoublesTokens || o.DoublesTokens
 	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {

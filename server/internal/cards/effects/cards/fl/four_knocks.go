@@ -23,9 +23,10 @@ func init() {
 		OracleID:     "64fe83b1-5aae-4433-82c3-a11c8c83137e",
 		Name:         "Four Knocks",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
 		Replacements: []game.ReplacementEffect{effects.Cmdr2B17VanishingEntry(4)},
 		Triggered: append(effects.Cmdr2B17VanishingTriggers(),
-			effects.AtYourPrecombatMain("Four Knocks — draw a card", effects.Do(effects.DrawCards{N: 1}))),
+			// #7654: the draw is the row's, once each first main phase.
+			effects.TriggerWithPurpose(effects.AtYourPrecombatMain("Four Knocks — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1})),
 	})
 }

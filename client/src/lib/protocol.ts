@@ -5598,6 +5598,12 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #7654: the card types its enters trigger takes control of one of (at
+  // mana value X or less with the flag), and a card that doubles its
+  // controller's tokens. Bot data.
+  enters_steals?: string;
+  enters_steals_up_to_x?: boolean;
+  doubles_tokens?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.

@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "12a6cad9-eb42-43bd-9e68-aaf862cd83db",
 		Name:         "Adrix and Nev, Twincasters",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DoublesTokens: true},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Adrix and Nev, Twincasters — ward {2}"),
 		},

@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "7246d45b-2185-4cdd-981b-5419b7d52bce",
 		Name:         "Anointed Procession",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DoublesTokens: true},
 		Replacements: []game.ReplacementEffect{
 			effects.TokensDoubled("Anointed Procession: double tokens"),
 		},
