@@ -2604,6 +2604,11 @@ type Config struct {
 	// (hold_chip_attack.go, #7608). Off, any attacker at the bot lets the
 	// removal go. On in DefaultConfig; off in BaselineConfig.
 	HoldThroughChip bool
+	// BestPickSavingOnce puts InCombatPickRatio on an in-combat pick's
+	// price alone and adds what its removal saves this combat once
+	// (held_pick_saving.go, #7808). Off, the ratio doubles the saving too.
+	// On in DefaultConfig; off in BaselineConfig.
+	BestPickSavingOnce bool
 	// BestPickBlockers extends BestPickInCombat to a pick released
 	// because it blocks one of the bot's attackers: the blocker is priced
 	// with what removing it saves this combat (the attacker it would
@@ -7285,6 +7290,8 @@ func DefaultConfig() Config {
 		BestPickInCombat: true,
 		// #7608: a 1/1's attack at 40 life lets no held removal go.
 		HoldThroughChip: true,
+		// #7808: the damage an attacker's removal saves counts once.
+		BestPickSavingOnce: true,
 		// #6767: so is a blocker's.
 		BestPickBlockers: true,
 		// #6719, #6660: removal priced by the threat to the bot.
@@ -9113,6 +9120,7 @@ func BaselineConfig() Config {
 	c.BestPickInCombat = false
 	c.HoldThroughChip = false
 	c.BestPickBlockers = false
+	c.BestPickSavingOnce = false
 	c.RemovalByThreat = false
 	c.GradeLeaderBoost = false
 	c.PriceLordAnthems = false
