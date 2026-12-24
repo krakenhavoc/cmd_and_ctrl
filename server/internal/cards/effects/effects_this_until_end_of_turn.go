@@ -22,14 +22,31 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // end of turn" (CR 611.2c, ending at CR 514.2). Negative values are the
 // shrink ("gets -1/-1", "gets -2/-0").
 func ThisGetsUntilEndOfTurn(power, toughness int, label string) func(g *game.Game, item *game.StackItem) error {
-	return func(g *game.Game, item *game.StackItem) error {
-		return BoostUntilEOT{
-			Target:    item.SourceCardID,
-			Power:     power,
-			Toughness: toughness,
-			Label:     label,
-		}.Apply(NewContext(g, item))
+	// A Do of one step, so a triggered row built on it declares
+	// FootprintPumpSource (#7817): it resolves exactly as before.
+	return Do(ThisGetsUntilEOT{Power: power, Toughness: toughness, Label: label})
+}
+
+// ThisGetsUntilEOT is ThisGetsUntilEndOfTurn as a primitive: the item's
+// source gets +Power/+Toughness until end of turn, through BoostUntilEOT
+// on item.SourceCardID, so the same guard refuses a source that left (CR
+// 400.7). It declares FootprintPumpSource when neither value is negative
+// (footprint.go, #7817).
+type ThisGetsUntilEOT struct {
+	Power, Toughness int
+	Label            string
+}
+
+func (s ThisGetsUntilEOT) Apply(ctx *Context) error {
+	if ctx == nil || ctx.Item == nil {
+		return nil
 	}
+	return BoostUntilEOT{
+		Target:    ctx.Item.SourceCardID,
+		Power:     s.Power,
+		Toughness: s.Toughness,
+		Label:     s.Label,
+	}.Apply(ctx)
 }
 
 // thisLosesKeywordUntilEndOfTurn is "This creature loses <keyword>
