@@ -3321,6 +3321,15 @@ type Config struct {
 	// row that says "is dealt damage" is a payoff, and with one every
 	// such fight keeps the flat price.
 	FightRowsReadEnrage bool
+	// FightRowsReadOutcome prices an activated fight row whose victim is
+	// an opponent's creature (Wayta, Trainer Prodigy; Domri, Anarch of
+	// Bolas's -2) by what the fight does, fightValue, in place of the
+	// victim's removal (own_fight_row.go, #7694, #3615 bot41): a fight
+	// that kills nothing and loses the fighter is below passing. A board
+	// with a damage payoff, or a fighter whose death pays, keeps the old
+	// price. Off (the baseline and `heuristic-without:FightRowsReadOutcome`)
+	// the victim is priced as removed whatever the powers.
+	FightRowsReadOutcome bool
 	// OwnFlickersPriced prices a declared flicker of the bot's own
 	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
 	// mode) by what it does to it: a token is gone, and a nontoken
@@ -6234,6 +6243,7 @@ func DefaultConfig() Config {
 		AttackGangFullWorth:       true,
 		FightRowsHarmOwn:          true,
 		FightRowsReadEnrage:       true,
+		FightRowsReadOutcome:      true,
 		OwnFlickersPriced:         true,
 		IdleKeywordGrants:         true,
 		IdleCombatRows:            true,
@@ -7577,6 +7587,7 @@ func BaselineConfig() Config {
 	c.AttackGangFullWorth = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
+	c.FightRowsReadOutcome = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.IdleCombatRows = false

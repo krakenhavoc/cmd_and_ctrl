@@ -677,6 +677,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn)
 			}
 		}
+		// #7694: an activated fight at an opponent's creature is worth
+		// what the fight does (own_fight_row.go).
+		var fightV float64
+		if !across {
+			rowTargets, fightV, _ = p.opposingFightPicks(st, cp, rowTargets)
+		}
 		// #7421 (mode_player_pick.go): an undeclared bullet's pick of
 		// another player on a row declared `value` is no damage.
 		if !across && src != nil {
@@ -693,7 +699,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
 		st.grantPay = nil
-		targetV += benefitV + tapV + pmV + animV
+		targetV += benefitV + tapV + pmV + animV + fightV
 		if pmPriced {
 			targetsPriced = true
 		}
