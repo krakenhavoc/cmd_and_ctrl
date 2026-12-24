@@ -44,4 +44,7 @@ decision (an equip paid twice in one main phase).
 
 ## Strength
 
-STRENGTH_PLACEHOLDER
+`boteval strength --seeds 8` against the pin (`7f9090ce8b6f`), on develop
+`f3af525c1` and on the branch: identical. Both are 31 / 48, 64.6% (50.4–76.6%),
+Elo +104, pairs 11 / 4 / 9, and every game has the same winner on the same
+turn. The suite is 2365 / 2754 on both.
