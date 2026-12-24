@@ -974,6 +974,16 @@ type Config struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:PriceLethalDrawPunisher`.
 	PriceLethalDrawPunisher bool
+	// AnswerGraveyardKill prices an opposing permanent that kills the bot as
+	// the stack exiles its controller's graveyard (Syr Konrad under a Bojuka
+	// Bog trigger) as what kills the bot, and does not hold instant removal
+	// at it (stack_graveyard_kill.go, #6767). On in DefaultConfig; off in
+	// BaselineConfig.
+	AnswerGraveyardKill bool
+	// ExilesSetOffNoDeaths prices the pick of a spell declared to remove by
+	// exile as no death: it is charged no death drain and no "when this dies"
+	// (kill_drains.go, #6767). On in DefaultConfig; off in BaselineConfig.
+	ExilesSetOffNoDeaths bool
 	// PriceCopiedLand prices a "enter as a copy of" pick among lands as the
 	// bot's own land: the mana it would make (a Tron piece beside the bot's
 	// own), the colours the hand and commander need, and its useful ability
@@ -8138,6 +8148,10 @@ func DefaultConfig() Config {
 		PriceLethalTokenEngine: true,
 		// #7633: so is Scrawling Crawler when the next draws kill the bot.
 		PriceLethalDrawPunisher: true,
+		// #6767: Syr Konrad under a Bojuka Bog trigger at 1 life is answered.
+		AnswerGraveyardKill: true,
+		// #6767: Utter End at a Blood Artist sets off no death drain.
+		ExilesSetOffNoDeaths: true,
 		// #7260: Copy Land takes the blue source, not a fifth Forest.
 		PriceCopiedLand: true,
 		// #7148: a gift to a chosen opponent goes where it helps the bot's rivals
@@ -9613,6 +9627,8 @@ func BaselineConfig() Config {
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
 	c.PriceLethalDrawPunisher = false
+	c.AnswerGraveyardKill = false
+	c.ExilesSetOffNoDeaths = false
 	c.PriceCopiedLand = false
 	c.PriceOpponentGifts = false
 	c.PriceSylvanPick = false
@@ -10750,7 +10766,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
-		once := p.castOfferedOnce(st, moves[i])
+		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
+		// the bot as the stack resolves.
+		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i])
 		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this

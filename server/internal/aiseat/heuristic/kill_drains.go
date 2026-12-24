@@ -27,7 +27,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // killDrainLoss is the life the opponents' declared death drains take
 // from the bot when opposing creature victim dies.
-func (st *state) killDrainLoss(victim *protocol.CardView) int {
+func (st *state) killDrainLoss(victim *protocol.CardView, othersOnly bool) int {
 	if victim == nil || st.view == nil || victim.Controller == st.me || !isCreature(victim) {
 		return 0
 	}
@@ -46,6 +46,10 @@ func (st *state) killDrainLoss(victim *protocol.CardView) int {
 		}
 		for _, r := range deathDrainRows(c) {
 			if !r.any && c.Controller != victim.Controller {
+				continue
+			}
+			if othersOnly && r.othersOnly && c.InstanceID == victim.InstanceID {
+				// #6918: "whenever another creature dies" (Syr Konrad).
 				continue
 			}
 			per := r.each
@@ -74,7 +78,7 @@ func (p *Policy) killDrainCost(st *state, killed []targetRef) (float64, bool) {
 		if c == nil || c.Controller == st.me || !isCreature(c) {
 			continue
 		}
-		loss += st.killDrainLoss(c)
+		loss += st.killDrainLoss(c, p.cfg.DrainOthersOnly)
 	}
 	if loss <= 0 {
 		return 0, false
@@ -128,6 +132,26 @@ func (p *Policy) killedPicks(st *state, targets []targetRef, entryOf func(target
 		killed = append(killed, t)
 	}
 	return killed
+}
+
+// notExiled is Config.ExilesSetOffNoDeaths (#6767): killed without the picks
+// cast card exiles, by its own declaration (removes_by_exile, #6789). A
+// creature that is exiled does not die (CR 700.4), so nothing that watches
+// deaths sees it: at 1 life Utter End may take a drain that a destroy
+// could not. A pick with declared damage dies of it and stays. Only the
+// death prices read this; an exiled attacker still leaves combat
+// (attacker_save.go).
+func notExiled(killed []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, card *protocol.CardView) []targetRef {
+	if card == nil || card.Purpose == nil || !card.Purpose.RemovesByExile {
+		return killed
+	}
+	var dead []targetRef
+	for _, t := range killed {
+		if e := entryOf(t); e != nil && e.Damage > 0 {
+			dead = append(dead, t)
+		}
+	}
+	return dead
 }
 
 // entryKills reports whether a pick whose declared entry is e kills
