@@ -1051,6 +1051,18 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 				if !ok {
 					continue
 				}
+				// tap39 (#8058): the planner's generic recruit takes the
+				// one-mana sources first and a bounce land last, so with
+				// one of three Islands left out it paid a {4} with two
+				// Islands, the Forest and Simic Growth Chamber and floated
+				// a mana. That scores no better, so the climb never reached
+				// the Chamber, an Island and the Forest, which pay it
+				// exactly and keep two Islands for a held {1}{U}{U}. An
+				// alternative that makes more than the cost is trimmed to
+				// its own permanents first, as the plan is at the end.
+				if overshoots(alt, sources, short) {
+					alt = g.trimOvershootLocked(j, controller, short, excluded, wish, sources, alt)
+				}
 				sc, th := j.judge(alt, sources)
 				if !accept(sc, th) {
 					continue
