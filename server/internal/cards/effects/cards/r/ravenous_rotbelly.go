@@ -32,7 +32,7 @@ func init() {
 		Name:         "Ravenous Rotbelly",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Ravenous Rotbelly — you may sacrifice up to three Zombies; each opponent sacrifices that many creatures", ravenousRotbellyEnters)),
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Ravenous Rotbelly — you may sacrifice up to three Zombies; each opponent sacrifices that many creatures", ravenousRotbellyEnters)),
 		},
 	})
 }

@@ -30,7 +30,7 @@ func init() {
 		Name:         "Legate Lanius, Caesar's Ace",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Legate Lanius — each opponent sacrifices a tenth of the creatures they control, rounded up",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Legate Lanius — each opponent sacrifices a tenth of the creatures they control, rounded up",
 				legateLaniusDecimate)),
 			effects.On(game.EventSacrifice, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Actor == source.Controller || ev.Actor == uuid.Nil {

@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenYouSetThisSchemeInMotion(name+" — each opponent sacrifices a nonland permanent (three if you control six or more lands)",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenYouSetThisSchemeInMotion(name+" — each opponent sacrifices a nonland permanent (three if you control six or more lands)",
 				func(g *game.Game, item *game.StackItem) error {
 					if effects.F217ControlsSixOrMoreLands(g, item.Controller) {
 						return effects.EachOpponentSacrificesNNonlandPermanents(3, name+" — choose three nonland permanents to sacrifice")(g, item)

@@ -51,7 +51,7 @@ func init() {
 				Targets: effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
 				Effect:  b24WitchOfTheMoorsEdictAndReturn,
 			}),
-			effects.TriggerEdict(effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventBeginEndStep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B24YourEndStepAndYouGainedLifeThisTurn(ev, source, g) && !effects.B24GraveyardHasCreatureCard(g, source.Controller)
 			}, b24WitchOfTheMoorsLabel, b24WitchOfTheMoorsEdictAndReturn)),
 		},

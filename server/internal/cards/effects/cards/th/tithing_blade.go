@@ -33,7 +33,7 @@ func init() {
 		Name:         "Tithing Blade",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Tithing Blade — each opponent sacrifices a creature",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Tithing Blade — each opponent sacrifices a creature",
 				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}))),
 		},
 		Activated: []effects.ActivatedAbility{

@@ -25,7 +25,7 @@ func init() {
 		Name:         "No One Will Hear Your Cries",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenYouSetThisSchemeInMotion("No One Will Hear Your Cries — each opponent chooses a creature they control, then sacrifices the rest",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenYouSetThisSchemeInMotion("No One Will Hear Your Cries — each opponent chooses a creature they control, then sacrifices the rest",
 				func(g *game.Game, item *game.StackItem) error {
 					var legs []game.ChooseCardsPrompt
 					var asked []uuid.UUID
