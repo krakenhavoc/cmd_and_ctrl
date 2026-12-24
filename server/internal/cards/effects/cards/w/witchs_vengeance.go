@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "7b0d9139-b3ad-4065-9b55-aeeda8950bee",
 		Name:         "Witch's Vengeance",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3, Partial: true, OfChosenType: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Witch's Vengeance — choose a creature type",
 				ctx.ItemTail(witchsVengeanceTypeChosen))

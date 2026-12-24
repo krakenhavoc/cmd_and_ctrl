@@ -59,7 +59,9 @@ func lifeLossBoard(t *testing.T, step string, attackers bool, hit ...int) aiseat
 		protocol.ActivatedAbilityView{Index: 1, Ref: "own:1", Label: stunRow, SorcerySpeed: true, LoyaltyCost: loyaltyp(-2),
 			Purpose: &protocol.PurposeView{StunsTarget: 2}})
 	bear := creature(cardID(5), 2, "Bear", 3, 4)
-	cards := []protocol.CardView{w, bear, creature(cardID(6), 3, "Wall", 2, 3)}
+	// 1 power, so the stun does not leave the planeswalker in reach of an
+	// attack: that is PriceExposedLoyalty's charge (#7720), not this rule's.
+	cards := []protocol.CardView{w, bear, creature(cardID(6), 3, "Wall", 1, 3)}
 	opts := []cardOpt{}
 	if !attackers {
 		opts = append(opts, tapped())

@@ -131,6 +131,12 @@ type Purpose struct {
 	// prices its controller's X as its own draw and each opponent's X as
 	// a gift. Declared on the card, a spell's mode or an activated row.
 	EachPlayerDrawsX bool
+	// EachPlayerDraws is how many cards each player, its controller among
+	// them, draws when the number is printed (#7764): Temple Bell's "{T}:
+	// Each player draws a card" 1, Vision Skeins 2. Draws is then zero,
+	// and a reader prices it as it prices EachPlayerDrawsX's X. Declared
+	// where EachPlayerDrawsX may be.
+	EachPlayerDraws int
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -283,6 +289,15 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best opposing creatures it would remove.
 	EntersRemovesCreature int
+	// EntersDestroys is set on a permanent card whose "When this enters"
+	// trigger does nothing but destroy one target artifact or enchantment
+	// (#7716): the card types the target may be, comma-separated and lower
+	// case ("artifact", "enchantment", "artifact,enchantment"). A clause
+	// with a condition (kicked, tribute, a count of Mountains) or more
+	// effects declares nothing. Like EntersRemovesCreature the trigger is
+	// not the cast's own effect, so a reader prices it by the best
+	// opposing permanent it could destroy.
+	EntersDestroys string
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -307,7 +322,9 @@ type Purpose struct {
 	// SizeCounts is set on a creature whose power and toughness are each
 	// the number of permanents of one kind its controller controls
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
-	// SizeCountsArtifacts (Master of Etherium). Off the battlefield the
+	// SizeCountsArtifacts (Master of Etherium), or the creature cards in
+	// its controller's graveyard (SizeCountsGraveyardCreatures, #7730:
+	// Old Stickfingers). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -510,6 +527,11 @@ type Purpose struct {
 	// that sacrifices every creature, which says what leaves. Refused
 	// off the card, or without that Sweep.
 	ReturnsGraveyardCreatures bool
+	// ReturnsOwnGraveyard: the spell returns every card of this class
+	// from its controller's graveyard to the battlefield (#7709: Redress
+	// Fate's artifacts and enchantments), so it does nothing when that
+	// graveyard holds none. On the card only.
+	ReturnsOwnGraveyard SweepMatch
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -631,6 +653,12 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// SparesDrawStepDraw: on an opponent_draw row, the first card each
+	// opponent draws in each of their own draw steps does not fire it
+	// (#7747): Orcish Bowmasters. A reader that asks whether the row
+	// fires on a player's draw-step draw reads it. Refused unless Fires
+	// is opponent_draw.
+	SparesDrawStepDraw bool
 	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
 	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
 	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
@@ -1430,6 +1458,13 @@ type TargetPurpose struct {
 	// value"). Damage is then zero, and a reader takes the mana value of
 	// the spell on the stack the trigger answers.
 	DamageIsCastMV bool
+	// DamageKicked is the damage dealt to the target instead of Damage
+	// when the spell's kicker is paid (#7780): Burst Lightning's "it
+	// deals 4 damage instead" is Damage 2, DamageKicked 4. Declared on
+	// the card slot of a card with exactly one optional cost, a kicker,
+	// beside a smaller Damage; a reader takes it on a cast that names
+	// the kicker, and Damage on any other.
+	DamageKicked int
 	// Returns is what the target's CONTROLLER is given when the spell
 	// or ability removes the target (#2679): Rapid Hybridization's 3/3
 	// Frog Lizard, Swords to Plowshares' life, Path to Exile's basic
@@ -1584,10 +1619,13 @@ type TargetPurpose struct {
 	CastsThisTurn bool
 }
 
-// The permanents Purpose.SizeCounts names (#6699).
+// What Purpose.SizeCounts names (#6699): the permanents of a kind its
+// controller controls, or the creature cards in its controller's
+// graveyard (#7730).
 const (
-	SizeCountsLands     = "land"
-	SizeCountsArtifacts = "artifact"
+	SizeCountsLands              = "land"
+	SizeCountsArtifacts          = "artifact"
+	SizeCountsGraveyardCreatures = "graveyard_creature"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked
@@ -1865,6 +1903,10 @@ type LandfallPayoff struct {
 	// TokenKeywords is each such token's keyword abilities, comma
 	// separated and lowercase ("flying": Emeria Angel's Bird).
 	TokenKeywords string
+	// TargetCounters is the +1/+1 counters it puts on one target
+	// creature (#7724): Bristly Bill, Spine Sower 1. Counters is the
+	// ones on its own source.
+	TargetCounters int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -2027,6 +2069,13 @@ type Sweep struct {
 	// "each non-Vampire creature" spares "Vampire" (#6703). A sweep that
 	// spares nothing else then needs no Partial.
 	SparesSubtype string
+	// SparesChosenType is set when the sweep spares the creatures of the
+	// creature type its controller chooses as it resolves: Kindred
+	// Dominance's "destroy all creatures that aren't of the chosen type"
+	// (#7756). Declared with Partial, which a reader that does not know
+	// it still prices as an upper bound; one that does answers the
+	// choose_creature_type prompt by what the type keeps.
+	SparesChosenType bool
 	// SparesTarget is set when the sweep spares the creature it targets:
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
@@ -2060,6 +2109,14 @@ type Sweep struct {
 	// control (CR 110.4: artifact, battle, creature, enchantment, land,
 	// planeswalker).
 	KeepsOneOfEachType bool
+	// OfChosenType is set when the sweep removes only the creatures of a
+	// creature type its controller chooses as it resolves (#7757):
+	// Extinction, Witch's Vengeance. Declared with Partial. legal offers
+	// such a prompt the types on the opponents' battlefields, ranked by
+	// what naming each removes from them less what it removes from the
+	// chooser, where a prompt from any other source offers the chooser's
+	// own tribe.
+	OfChosenType bool
 	// Returns is what the sweep gives the players whose permanents it
 	// takes, its controller among them (#7682): Oversimplify's Fractals,
 	// Rampage of the Clans' Centaurs. The zero value is "nothing comes
@@ -2340,6 +2397,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsCounted:        p.DrawsCounted,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
+		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
@@ -2362,6 +2420,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
+		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
@@ -2396,6 +2455,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
+		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,
@@ -2425,6 +2485,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// first half's declaration, else the second's.
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
 	out.EnteringDamage = p.EnteringDamage
+	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
@@ -2536,6 +2597,12 @@ type DamageBonus struct {
 	// reader halves what an opponent's attackers deal the controller and
 	// its blockers.
 	HalvesTaken bool
+	// PlusOneCounterSources: the bonus applies only to a creature its
+	// controller controls with a +1/+1 counter on it, and to the damage
+	// it deals any permanent or player, not only an opponent (#7729):
+	// Uncivil Unrest's double. A reader that cannot see the source
+	// counts none of it.
+	PlusOneCounterSources bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

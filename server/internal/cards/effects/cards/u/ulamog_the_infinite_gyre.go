@@ -33,9 +33,8 @@ func init() {
 		PrintedKeywords: []string{"indestructible", "annihilator 4"},
 		Triggered: []game.TriggeredAbility{
 			ulamogInfiniteGyreCastTrigger(),
-			effects.WhenThisIsPutIntoAGraveyardFromAnywhere(
-				"Ulamog, the Infinite Gyre — its owner shuffles their graveyard into their library",
-				effects.ShuffleYourGraveyardIntoYourLibrary),
+			effects.WhenThisIsPutIntoAGraveyardFromAnywhereShuffleTheGraveyardIn(
+				"Ulamog, the Infinite Gyre — its owner shuffles their graveyard into their library"),
 		},
 	})
 }
