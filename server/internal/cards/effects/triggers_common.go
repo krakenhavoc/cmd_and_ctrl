@@ -395,6 +395,22 @@ func ThisTappedToPayTeamwork(ev game.Event, source *game.Card, _ game.Characteri
 	return ev.Kind == game.EventTapCard && ev.CardID == source.InstanceID && ev.TapCause == game.TapCauseTeamwork
 }
 
+// AnAbilityOfEquippedCreatureIsActivated — "whenever an ability of equipped
+// creature is activated, if it isn't a mana ability" (Illusionist's Bracers,
+// Battlemage's Bracers). Watch game.EventActivateAbility, which a mana ability
+// never emits. `source` is the Equipment.
+//
+// The event comes once the costs are paid (#7665), but the Equipment only comes
+// off with the next state-based check, so a creature its own cost sacrificed,
+// exiled or returned to hand still looks equipped here (#7883). It isn't: "At
+// the time the ability is considered activated (after all costs are paid),
+// Illusionist's Bracers is no longer equipped to that creature" (its
+// 2013-01-24 ruling). An Equipment that was sacrificed for the cost is already
+// gone and isn't asked.
+func AnAbilityOfEquippedCreatureIsActivated(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return source.IsAttachedTo(ev.CardID) && OnBattlefield(g, ev.CardID)
+}
+
 // EnchantedPermanentBecameTapped — "whenever enchanted land becomes
 // tapped" (CR 701.26a; Contaminated Ground), for any reason: for mana,
 // by an effect, or by attacking, which taps without an EventTapCard (so

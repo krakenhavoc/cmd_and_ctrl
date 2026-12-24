@@ -611,7 +611,7 @@ func (g *Game) landEntryLocked(ev *ReplacementEvent) (l entryLanding, ok bool, e
 	if copied, ok := g.applyEntersAsCopyLocked(ev, entered); ok {
 		moved = copied
 	}
-	g.applyEntryCountersLocked(entered, ev.EntersWithCounters)
+	g.applyEntryCountersLocked(entered, ev.EntersWithCounters, ev)
 	g.applyEntersDevouredLocked(entered, ev.EntersDevoured)
 	g.applyEntersDevouredTallyLocked(entered, ev.EntersDevouredTally)
 	// S82 GAP12 (borrowed_face.go): "that card becomes this creature's

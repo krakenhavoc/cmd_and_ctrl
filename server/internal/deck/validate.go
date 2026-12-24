@@ -3,6 +3,7 @@ package deck
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -205,11 +206,11 @@ func ValidateAt(list *List, t Table) error {
 //     (CR 702.124, #2142, #2874). A Background is never the only
 //     commander (CR 702.124k).
 //  2. Commander itself must be Scryfall-legal in the commander format
-//     (type line is "Legendary Creature" or oracle text contains the
-//     "can be your commander" clause via the "legalities.commander"
-//     entry being "legal").
+//     and a card a commander can be, read from its front face
+//     (isLegalCommander, CR 903.3).
 //  3. Mainboard + Commanders must total exactly 100 cards.
-//  4. All non-basic-land cards are singletons (at most one copy).
+//  4. All non-basic-land cards are singletons (at most one copy), the
+//     commander included.
 //  5. Every card is legal in the commander format — specifically,
 //     legalities.commander != "banned" and != "not_legal".
 //  6. Every card's color_identity is a subset of the commander's
@@ -249,22 +250,19 @@ func validateCommander(list *List, casual bool) error {
 		})
 	}
 
-	// Commander legality: type line must include "Legendary" and the
-	// card must be legal in the commander format. The "can be your
-	// commander" oracle clause (Planeswalker commanders like Oloro or
-	// the "creature type commander" mechanics) is captured by the
-	// legalities.commander = "legal" flag. Each commander of a pair is
+	// Commander legality (isLegalCommander). Each commander of a pair is
 	// judged on its own (CR 702.124a: "two legendary cards"); a
 	// Background is a legendary enchantment, so it passes here and
 	// the pair rule above decides whether it may be a commander.
 	for _, cmd := range list.Commanders {
 		// S7-22: the other commander's variant clause may make this one
 		// eligible whatever its type line (commander_variants.go).
-		if !isLegalCommander(cmd, casual) && (cmd.Legalities["commander"] != "legal" || !variantEligible(list.Commanders, cmd)) {
+		poolLegal := casual || cmd.Legalities["commander"] == "legal"
+		if !isLegalCommander(cmd, casual) && (!poolLegal || !variantEligible(list.Commanders, cmd)) {
 			vs = append(vs, Violation{
 				Code:    CodeNotLegalCommander,
 				Card:    cmd.Name,
-				Message: fmt.Sprintf("%q cannot be a commander", cmd.Name),
+				Message: notLegalCommanderMessage(cmd, casual),
 			})
 		}
 	}
@@ -305,11 +303,12 @@ func validateCommander(list *List, casual bool) error {
 	vs = append(vs, cr.noBasicsViolations(list)...)
 
 	// Singleton: at most one of each non-basic card, unless the card's
-	// own text says otherwise (CR 113.6n, CR 903.5b's exception).
+	// own text says otherwise (CR 113.6n, CR 903.5b's exception). The
+	// commanders are cards of the deck, so they count (#7885).
 	seen := make(map[string]int, len(list.Mainboard))
 	limits := make(map[string]copyLimit, len(list.Mainboard))
 	deckRules := commanderDeckRulesOf(list.Commanders)
-	for _, c := range list.Mainboard {
+	for _, c := range allCards(list) {
 		// S8-14: a commander's "<Type> cards in your deck have 'Your deck
 		// may contain any number of this card.'" (Mister Cheddar).
 		if isBasicLand(c) || deckRules.anyNumber(c) {
@@ -329,6 +328,9 @@ func validateCommander(list *List, casual bool) error {
 			continue
 		}
 		msg := fmt.Sprintf("%q appears %d times; Commander is singleton", name, n)
+		if slices.ContainsFunc(list.Commanders, func(c cards.Card) bool { return c.Name == name }) {
+			msg = fmt.Sprintf("%q appears %d times, counting your commander; Commander is singleton", name, n)
+		}
 		if lim.max > 1 {
 			msg = fmt.Sprintf("%q appears %d times; a deck can have up to %d cards named %s", name, n, lim.max, name)
 		}
@@ -443,39 +445,81 @@ func validateCommander(list *List, casual bool) error {
 }
 
 // isLegalCommander captures the "can this card be in the command
-// zone" predicate. Covers legendary creatures (the default case) and
-// the handful of non-creature commanders whose oracle text says
-// "can be your commander". Walks every face so DFC/MDFC legendary
-// commanders (e.g. Esika, God of the Tree // The Prismatic Bridge)
-// aren't rejected when their top-level TypeLine concatenates oddly.
+// zone" predicate: Scryfall marks it legal in Commander, and it is a
+// card a commander can be (canLeadADeck).
 //
 // At a Casual table (seam S7-32) the legality entry is not read: an Un
 // or Alchemy legendary creature may lead the deck, but it must still
 // be one a commander can be.
 func isLegalCommander(c cards.Card, casual bool) bool {
-	if !casual && c.Legalities["commander"] != "legal" {
-		return false
+	return (casual || c.Legalities["commander"] == "legal") && canLeadADeck(c)
+}
+
+// offBattlefieldCreature is "As long as Grist isn't on the battlefield,
+// it's a 1/1 Insect creature in addition to its other types": a creature
+// card while the deck is built, whatever its type line says (#5427).
+var offBattlefieldCreature = regexp.MustCompile(`isn't on the battlefield, it's an? [^.]*\bcreature\b`)
+
+// canLeadADeck reports whether a card is one CR 903.3 lets be a
+// commander, or says itself that it "can be your commander" (CR 903.3a):
+//
+//   - a legendary creature, Grist among them;
+//   - a legendary Vehicle, or a legendary Spacecraft with a printed
+//     power and toughness;
+//   - a legendary Background, which the pair rules in partner.go then
+//     hold to a commander that chose it.
+//
+// Only the front face is read: a double-faced card outside the game has
+// only its front face's characteristics (CR 712.8a), so Westvale Abbey is
+// a land here and not the legendary creature on its back.
+func canLeadADeck(c cards.Card) bool {
+	line, text, power := frontTypeLine(c), c.OracleText, c.Power
+	if len(c.CardFaces) > 0 {
+		front := c.CardFaces[0]
+		text += "\n" + front.OracleText
+		if power == "" {
+			power = front.Power
+		}
 	}
-	if commanderOnFace(c.TypeLine, c.OracleText) {
+	// Mostly "commander"; The Magical City, New prints "Commander".
+	if strings.Contains(strings.ToLower(text), "can be your commander") {
 		return true
 	}
-	for _, face := range c.CardFaces {
-		if commanderOnFace(face.TypeLine, face.OracleText) {
+	types, subtypes := splitTypeLine(line)
+	if !strings.Contains(types, "Legendary") {
+		return false
+	}
+	if strings.Contains(types, "Creature") || offBattlefieldCreature.MatchString(text) {
+		return true
+	}
+	for _, sub := range strings.Fields(subtypes) {
+		switch sub {
+		case "Background", "Vehicle":
 			return true
+		case "Spacecraft":
+			return power != ""
 		}
 	}
 	return false
 }
 
-// commanderOnFace is the per-face predicate used by isLegalCommander:
-// a legendary type line qualifies, OR an oracle text that explicitly
-// states "can be your commander" (the rider clause on non-creature
-// commanders like Faceless Haven's legendary transformations).
-func commanderOnFace(typeLine, oracleText string) bool {
-	if strings.Contains(typeLine, "Legendary") {
-		return true
+// notLegalCommanderMessage says why isLegalCommander refused c.
+func notLegalCommanderMessage(c cards.Card, casual bool) string {
+	why := "it is not a legendary creature, Vehicle or Spacecraft, and its text doesn't say it can be your commander"
+	types, _ := splitTypeLine(frontTypeLine(c))
+	switch {
+	case canLeadADeck(c) && !casual:
+		why = "it is not legal in the commander format"
+		if c.Legalities["commander"] == "banned" {
+			why = "it is banned in the commander format"
+		}
+		why += casualHint
+	case !strings.Contains(types, "Legendary") && isLegendaryCard(c):
+		why = "only its front face counts, and that is not a legendary creature"
+	case !strings.Contains(types, "Legendary"):
+		why = "it is not legendary"
 	}
-	return strings.Contains(oracleText, "can be your commander")
+	return fmt.Sprintf("%q cannot be a commander: %s", c.Name, why)
 }
 
 // casualHint ends a not-legal message at a table without the Casual

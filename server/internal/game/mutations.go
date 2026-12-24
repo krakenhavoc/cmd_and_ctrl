@@ -8729,7 +8729,7 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 				}
 			}
 		}
-		g.applyEntryCountersLocked(cardID, out.EntersWithCounters)
+		g.applyEntryCountersLocked(cardID, out.EntersWithCounters, out)
 		// ADR 0090, CR 722.3a — the sandbox move lands a preparation
 		// card prepared exactly as any other entry does.
 		g.applyEntersPreparedLocked(cardID, out.EntersPrepared)
