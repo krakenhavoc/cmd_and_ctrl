@@ -2343,6 +2343,13 @@ type Config struct {
 	// judged-554ab998-1244-s0). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nofacedownblocker`.
 	KillCountsFaceDown bool
+	// RemovalNetsFaceDown prices removal net of the face-down 2/2 it
+	// hands its target's controller (Returns.FaceDown: Reality Shift,
+	// Unwanted Remake), as a creature token's return already is
+	// (face_down_return.go, #7894, judged-9255e5cd-239-s2). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:RemovalNetsFaceDown`.
+	RemovalNetsFaceDown bool
 	// SweepAfterKill keeps a sweep for the second main phase when the
 	// bot's all-in swing already kills a seat this turn and the sweep's
 	// line kills no more (sweep_after_kill.go, #6724). On in
@@ -7390,6 +7397,8 @@ func DefaultConfig() Config {
 		KillEquipsHaste: true,
 		// #6724: Reality Shift's manifest blocks in its place.
 		KillCountsFaceDown: true,
+		// #7894: and its removal price nets that 2/2.
+		RemovalNetsFaceDown: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
 		// #7738: a Hangarback's Thopters block the swing the sweep left.
@@ -9314,6 +9323,7 @@ func BaselineConfig() Config {
 	c.KillCountsRemovalLife = false
 	c.KillEquipsHaste = false
 	c.KillCountsFaceDown = false
+	c.RemovalNetsFaceDown = false
 	c.SweepAfterKill = false
 	c.SweepAfterKillTokens = false
 	c.OpensCommanderTrack = false
