@@ -1,6 +1,7 @@
 package game
 
 import (
+	"sort"
 	"strings"
 
 	"github.com/google/uuid"
@@ -330,6 +331,53 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	return false
 }
 
+// heldTogetherCap bounds the held cards the joint check (together) adds
+// up: past it, the cards a payment leaves castable at once are rarely
+// the question, and each one costs a solve of every payment weighed.
+const heldTogetherCap = 4
+
+// together is how many of the held cards in `alone` (each payable on its
+// own from the sources not in `out`) could be paid for one after another
+// from those sources (tap34, #7880). The cards are added cheapest first,
+// each kept when the sum of the costs so far is still payable, so one
+// land from hand is counted once for all of them. An ability whose cost
+// taps its source (tapSelf) counts on its own only. With fewer than two
+// such cards it is the count itself, and no solve is spent.
+func (j *heldJudge) together(alone []heldCard, out map[uuid.UUID]bool) int {
+	var cards []heldCard
+	n := 0
+	for _, h := range alone {
+		if h.tapSelf != uuid.Nil {
+			n++
+			continue
+		}
+		cards = append(cards, h)
+	}
+	if len(cards) < 2 {
+		return n + len(cards)
+	}
+	sort.SliceStable(cards, func(a, b int) bool { return cards[a].cost.ManaValue() < cards[b].cost.ManaValue() })
+	sum := cards[0]
+	sum.cost.Required = append([]ColorRequirement(nil), sum.cost.Required...)
+	n++
+	for i, h := range cards[1:] {
+		if i+1 >= heldTogetherCap {
+			break
+		}
+		next := sum
+		next.cost.Generic += h.cost.Generic
+		next.cost.Required = append(append([]ColorRequirement(nil), sum.cost.Required...), h.cost.Required...)
+		for k, ok := range h.colors {
+			next.colors[k] = next.colors[k] || ok
+		}
+		if j.payable(next, out) {
+			sum = next
+			n++
+		}
+	}
+	return n
+}
+
 // dearLeft reports whether a dear candidate (dearSource), ordinary or
 // costed, is among the sources not in `out`: the widened costed solve of
 // payable (#7292) can find nothing the cheap one did not otherwise.
@@ -387,8 +435,13 @@ func lessEachColoredSymbol(cost ParsedCost, made []string) []ParsedCost {
 // fields are compared.
 type heldScore struct {
 	payable int // held cards still payable
-	keep    int // Keep sources tapped (fewer is better)
-	left    int // mana the untapped sources can still make (#6933)
+	// together is how many of them could be paid for one after another
+	// from the same sources (heldTogetherCap, tap34 #7880): Lightning
+	// Bolt and Shock are each payable from a lone Mountain, but only
+	// one of them is.
+	together int
+	keep     int // Keep sources tapped (fewer is better)
+	left     int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -399,6 +452,9 @@ type heldScore struct {
 func (a heldScore) better(b heldScore) bool {
 	if a.payable != b.payable {
 		return a.payable > b.payable
+	}
+	if a.together != b.together {
+		return a.together > b.together
 	}
 	if a.keep != b.keep {
 		return a.keep < b.keep
@@ -507,14 +563,17 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.restricted = manaLeftRestricted(plan, sources)
 	}
 	var need [5]bool
+	var alone []heldCard
 	for _, h := range j.held {
 		if j.payable(h, out) {
 			sc.payable++
+			alone = append(alone, h)
 		}
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok
 		}
 	}
+	sc.together = j.together(alone, out)
 	counted := map[uuid.UUID]bool{}
 	for _, s := range sources {
 		if out[s.CardID] || counted[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
@@ -557,7 +616,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		sources: heldSourceMemo(g, wish)}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
-	if bestScore.payable == len(held) && bestScore.keep == 0 && !over {
+	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.keep == 0 && !over {
 		return plan
 	}
 	firstThrift := bestThrift
@@ -595,7 +654,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	// moved. Swapping one planned permanent for one specific unplanned one
 	// (a Forest for Arch of Orazca, a Swamp for the Plains a held Doomed
 	// Traveler needs) reaches the plan a player paying by hand would pick.
-	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.keep > 0 {
+	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
