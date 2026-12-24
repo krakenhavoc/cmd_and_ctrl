@@ -5327,7 +5327,12 @@ export interface ActivatedAbilityView {
 // read it. Every field is absent when zero.
 export interface PurposeView {
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
-  entry_counters?: { kind: string; amount?: number; amount_is_x?: boolean; amount_per_kick?: number }[];
+  entry_counters?: {
+    kind: string;
+    amount?: number;
+    amount_is_x?: boolean;
+    amount_per_kick?: number;
+  }[];
   // #4317: own catalog entry only; conditional entries remain absent.
   land_entry?: "tapped" | "untapped" | "pay_life";
   // #6654: a fastland's "enters tapped unless you control N or fewer other
