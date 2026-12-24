@@ -21,7 +21,9 @@ import (
 //   - the executor cracks them WITHOUT tapping them — no EventTapCard,
 //     no CR 106.12a "tapped for mana", no triggered mana ability;
 //   - a creature the cost eats is the last sacrifice the planner
-//     reaches for, in both comparators;
+//     reaches for, in both comparators, except that a Spawn or Scion
+//     pays a generic pip before a Treasure or a Gold (#7562,
+//     autotap_spawn_test.go);
 //   - a permanent a cast or activation has already NAMED to pay
 //     another cost component is not also spent on its mana.
 
@@ -240,10 +242,11 @@ func TestCastAutoTapPaysAThreeCostSpellOffThreeSpawn(t *testing.T) {
 
 // --- the creature sub-tier -------------------------------------------
 
-// The generic recruiter. A Spawn's {C} is the colourless tier and a
-// Gold is the any-colour tier, so without the creature key the Spawn —
-// a body on the board — is spent first. With it, the Gold goes.
-func TestAutoTapCracksAGoldBeforeASpawnForGeneric(t *testing.T) {
+// A generic pip. #1242 kept the Spawn, a body on the board, and cracked
+// the Gold. The owner's decision of 2026-12-23 (#7562) turns that round
+// for a Spawn or Scion against a Treasure or a Gold: the Gold's colour is
+// worth more than the body.
+func TestAutoTapSacrificesASpawnBeforeAGoldForGeneric(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[0]
 	spawn := pushSpawn(g, me)
@@ -253,8 +256,8 @@ func TestAutoTapCracksAGoldBeforeASpawnForGeneric(t *testing.T) {
 	if !ok || len(plan) != 1 {
 		t.Fatalf("Spawn + Gold for {1}: ok=%v plan=%v", ok, plan)
 	}
-	if plan[0] != gold {
-		t.Errorf("plan = %v, want the Gold %v kept ahead of the Spawn %v", plan, gold, spawn)
+	if plan[0] != spawn {
+		t.Errorf("plan = %v, want the Spawn %v and the Gold %v kept", plan, spawn, gold)
 	}
 }
 

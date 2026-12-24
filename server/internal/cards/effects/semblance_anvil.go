@@ -68,6 +68,7 @@ func semblanceAnvilImprint(g *game.Game, item *game.StackItem) error {
 		Max:      1,
 		LiveZone: game.ZoneHand,
 		ThenKey:  ChromeMoxExileThePick,
+		Asked:    game.NewAskedItem(item),
 	})
 	return nil
 }

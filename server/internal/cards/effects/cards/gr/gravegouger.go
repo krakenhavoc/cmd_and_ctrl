@@ -33,7 +33,7 @@ func init() {
 		Name:         "Gravegouger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersExileFromASingleGraveyard("Gravegouger", 2, effects.ExileTargetCards),
+			effects.WhenThisEntersExileFromASingleGraveyard("Gravegouger", 2, effects.ExileTargetCardsLinked),
 			effects.On(game.EventLTB, effects.Self, "Gravegouger — return the exiled cards to their owner's graveyard",
 				func(g *game.Game, item *game.StackItem) error {
 					return g.PutCardsIntoGraveyardKeyedForEffect(effects.B27ExiledWith(g, item.SourceCardID, gravegougerExileLabel), game.KeyedTail{})

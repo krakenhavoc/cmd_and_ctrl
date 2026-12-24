@@ -54,6 +54,9 @@ type RoomManager struct {
 	// tables it quarantines (crash_record.go). Both guarded by mu.
 	onPanicClose func(id uuid.UUID, r *Room)
 	crashes      crashRecord
+	// onReopen is what the lobby does when an ended game is back in play
+	// (reopen.go). Guarded by mu.
+	onReopen func(id uuid.UUID, r *Room)
 }
 
 // SetPlanechaseOffered sets whether tables may turn Planechase on. The
@@ -120,6 +123,7 @@ func (m *RoomManager) Create(g *game.Game) *Room {
 	r := NewRoom(g, m.log, m.dumpDir)
 	r.restoreEvery = m.restoreEvery
 	r.onPanicClose = m.dropAfterPanic
+	r.onReopen = m.reopened
 	m.rooms[g.ID] = r
 	return r
 }
@@ -139,6 +143,7 @@ func (m *RoomManager) CreateEphemeral(g *game.Game) *Room {
 	}
 	r := NewRoom(g, m.log, "")
 	r.onPanicClose = m.dropAfterPanic
+	r.onReopen = m.reopened
 	m.rooms[g.ID] = r
 	return r
 }
@@ -150,6 +155,7 @@ func (m *RoomManager) Register(r *Room) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	r.onPanicClose = m.dropAfterPanic
+	r.onReopen = m.reopened
 	m.rooms[r.Game.ID] = r
 }
 

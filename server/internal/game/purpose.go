@@ -1966,6 +1966,20 @@ type SacrificePayoff struct {
 	// controller's graveyard, returns to the battlefield (Spirit-Sister's
 	// Call, data50).
 	ReturnsTarget bool
+	// Damage is the fixed damage its source deals (#7668: Cornered Crook
+	// 3). Never set with DamageAtPower.
+	Damage int
+	// DamageTo narrows what Damage or DamageAtPower may be dealt to. Empty
+	// is "any target".
+	DamageTo SacrificeDamageTo
+	// DestroysCreature: destroy target creature an opponent controls
+	// (#7668: Cavalier of Night). Undercity Eliminator's exile declares
+	// it too, which understates it: an exile also takes an
+	// indestructible creature.
+	DestroysCreature bool
+	// Counters is the +1/+1 counters it puts on its source (#7668:
+	// Harvester Troll 2). None when the source is what was sacrificed.
+	Counters int
 	// DrawsAtPower: its controller draws cards equal to the sacrificed
 	// creature's power (#7804: Altar of the Wretched).
 	DrawsAtPower bool
@@ -1973,6 +1987,18 @@ type SacrificePayoff struct {
 	// creature's power (#7804: Altar of the Wretched, after its draw).
 	MillsAtPower bool
 }
+
+// SacrificeDamageTo is what a SacrificePayoff's damage may be dealt to,
+// when the card prints less than "any target" (#7668).
+type SacrificeDamageTo string
+
+const (
+	// SacrificeDamageToCreature is "target creature": Bolg of the North.
+	SacrificeDamageToCreature SacrificeDamageTo = "creature"
+	// SacrificeDamageToOpponentOrPlaneswalker is "target opponent or
+	// planeswalker": Fireblade Artist.
+	SacrificeDamageToOpponentOrPlaneswalker SacrificeDamageTo = "opponent_or_planeswalker"
+)
 
 // LandfallPayoff is what a landfall row pays its controller for each
 // land that enters under their control, as printed amounts (#3072). The

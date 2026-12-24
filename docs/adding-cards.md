@@ -2134,6 +2134,8 @@ exile-a-card cost. Since #1242 a sacrifice cost with NO `{T}` (Gold,
 Eldrazi Spawn, Eldrazi Scion) is plannable too — the executor cracks it
 without tapping it, and a tapped one is still a source — and inside the
 sacrifice tier a CREATURE the cost eats comes after a Treasure or a Gold.
+(#7562: except that an Eldrazi Spawn or Scion token pays a generic pip
+before a Treasure or a Gold does, unless the body is needed as a blocker.)
 What the planner still demands is that the ability cost the source
 SOMETHING: a `{T}` or the source itself. The one exception (#1621) is an
 ability that costs NOTHING and declares `OncePerTurn: true`. That is
@@ -3424,6 +3426,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
   another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
   damage or a minimum.
+- **`NotHostTrigger(row)`** wraps an Equipment's row that watches only
+  attacks or only damage and does not trigger on the equipped creature
+  attacking or dealing combat damage to a player ("is dealt damage",
+  Fiendlash). Every other such row is read as the host's trigger, for the
+  bot's choice of host, with nothing to declare (#7669).
 - **A printed amount of damage to a target** is declared on every row that
   deals it, triggered, activated or granted:
   `effects.ForTargets(effects.DamageToTarget(slot, n))`. Undeclared, the bot

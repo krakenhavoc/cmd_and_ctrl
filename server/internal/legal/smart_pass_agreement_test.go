@@ -709,6 +709,39 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			"an opponent's "+map[bool]string{true: "Farewell exiling all creatures", false: "Damnation"}[exile]+" on the stack; the seat holds Selfless Spirit, a row that declares survive, and a creature",
 			declared{spirit: {verdict(!exile), why}}, !exile, verdictWhy))
 	}
+	// #7542 (ADR 0009's amendment of 2026-12-23): the end step before the
+	// seat's own turn is the last chance to use a {T} ability before the
+	// permanent untaps. Thermo-Alchemist's ping holds there and at no other
+	// opponent's end step; Mind Stone's draw gives up the Stone, and never
+	// does.
+	for _, tc := range []struct {
+		name, active, note string
+		stone, stop        bool
+		why, stopWhy       string
+	}{
+		{"last_end_step_tap_ability", "Bot 1", "the end step of the player whose turn comes just before the seat's, stack empty; the seat holds an untapped Thermo-Alchemist",
+			false, true, "an untargeted {T} ability with no other cost is lost at this end step (#7542)", "a matched answer at an opponent's end step holds (rule 7, #7542)"},
+		{"earlier_end_step_tap_ability", "Slysloth", "the end step of the player two turns before the seat's, stack empty; the seat holds an untapped Thermo-Alchemist",
+			false, false, "a value ability has no verdict at any earlier end step (#2853)", "nothing the seat holds is a response, and the ping can wait"},
+		{"last_end_step_sacrifice_ability", "Bot 1", "the end step of the player whose turn comes just before the seat's, stack empty; the seat holds Mind Stone and an Island",
+			true, false, "Mind Stone's draw sacrifices the Stone: a value ability, classed as before (#2853)", "nothing the seat holds is a response"},
+	} {
+		s := newSmall(tc.active)
+		var row uuid.UUID
+		want := verdict(true)
+		if tc.stone {
+			lands(s.g, s.seat, "Island", "Island", 1)
+			row = battlefieldCard(s.g, s.seat, mindStone)
+		} else {
+			row = battlefieldCard(s.g, s.seat, thermoAlchemist)
+		}
+		if !tc.stop {
+			want = nil
+		}
+		advanceTo(t, s.g, game.StepEnd)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note, declared{row: {want, tc.why}}, tc.stop, tc.stopWhy))
+	}
 	return out
 }
 

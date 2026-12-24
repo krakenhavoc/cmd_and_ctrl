@@ -408,7 +408,13 @@ What to know about how they behave:
     creature in the fight, not your own attacker, a player or a creature
     outside it (#7457). It keeps no `answers_now` at those last two while an
     opposing creature is in the fight, its own source has been blocked, or
-    an opponent's item is on the stack.
+    an opponent's item is on the stack;
+  - at the end step of the player whose turn comes just before yours, an
+    untargeted `{T}` ability with no other cost than mana fits, a value
+    ability included (Thermo-Alchemist's ping, Hangarback Walker's
+    counter), because the permanent untaps in your next untap step
+    (#7542). It fits no other end step, and an ability that sacrifices
+    its source (Mind Stone, a fetch) never does.
 
   A move with no `answers_now` is classed as before, and so is every move
   when the server predates the field: a card that declares nothing (most
