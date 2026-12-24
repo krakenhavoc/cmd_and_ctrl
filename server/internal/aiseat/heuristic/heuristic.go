@@ -4045,6 +4045,30 @@ type Config struct {
 	// mana for every instant and flash card in hand. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-lateidlerock`.
 	IdleRockFirstMain bool
+	// IdleRockKeepsPayable keeps mana from that rock only for the held
+	// instants this turn's mana could pay for (idle_rock_payable.go,
+	// #7632). Off (the baseline and the arena's
+	// `heuristic-without:IdleRockKeepsPayable`) every instant in hand keeps
+	// its cost, castable or not.
+	IdleRockKeepsPayable bool
+	// IdleRockSurvivesEntry keeps a mana creature that dies as it enters
+	// (Llanowar Elves under an opponent's Elesh Norn, Grand Cenobite) from
+	// being cast as an idle rock (idle_rock_doomed.go, #7632). Off (the
+	// baseline and the arena's `heuristic-without:IdleRockSurvivesEntry`)
+	// it is cast with idle mana.
+	IdleRockSurvivesEntry bool
+	// AnimateNeedsUntapped declines an ability that makes its own mana
+	// source a creature until end of turn when the source is tapped or has
+	// to tap to pay for it (animate_self_paid.go, #7632). Off (the baseline
+	// and the arena's `heuristic-without:AnimateNeedsUntapped`) the row
+	// keeps ActivateBase.
+	AnimateNeedsUntapped bool
+	// PriceSearchedLandDrop prices the land a land spell puts into the hand
+	// (Cultivate's second) as this turn's land drop when the bot has no
+	// other (searched_land_drop.go, #7632). Off (the baseline and the
+	// arena's `heuristic-without:PriceSearchedLandDrop`) it is a tutored
+	// card and no more.
+	PriceSearchedLandDrop bool
 	// SpareManaKeep is the least mana a turn the bot's other sources must
 	// still make for a rock to be spare under PriceSpareManaSources.
 	SpareManaKeep int
@@ -6480,6 +6504,11 @@ func DefaultConfig() Config {
 		IdleRockPastWaits: true,
 		// #6835: and in the first main phase too.
 		IdleRockFirstMain: true,
+		// #7632: ramp is not held for mana the turn can't use.
+		IdleRockKeepsPayable:  true,
+		IdleRockSurvivesEntry: true,
+		AnimateNeedsUntapped:  true,
+		PriceSearchedLandDrop: true,
 		// #5085: a spare mana rock costs what is left of it, so Mind
 		// Stone is cashed in for a card late and kept early.
 		PriceSpareManaSources: true,
@@ -7575,6 +7604,10 @@ func BaselineConfig() Config {
 	c.PriceSpareManaSources = false
 	c.IdleRockPastWaits = false
 	c.IdleRockFirstMain = false
+	c.IdleRockKeepsPayable = false
+	c.IdleRockSurvivesEntry = false
+	c.AnimateNeedsUntapped = false
+	c.PriceSearchedLandDrop = false
 	c.SpareManaKeep = 0
 	c.SpareManaSourceCost = 0
 	// #4976: a pump of the announced X was a benefit with no amount.

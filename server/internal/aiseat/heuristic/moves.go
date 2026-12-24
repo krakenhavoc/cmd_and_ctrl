@@ -507,6 +507,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				reason = "activate (a better host for it)"
 			}
 		}
+		// #7632: a manland that has to tap itself (animate_self_paid.go).
+		if !across && p.animatesTapped(st, m) {
+			return tappedAnimateDeclined, "activate: it would be a tapped creature"
+		}
 		// #2500: an untap of its own source that costs as much mana as
 		// the source makes nets nothing (untap_self.go).
 		if !across && src != nil && st.idleSelfUntap(src, cp) {
@@ -1484,6 +1488,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += gv
 			finisherWhy += why
 		}
+		// #7632 (searched_land_drop.go): the land it finds is this turn's drop.
+		v += p.searchedLandDropValue(st, card, ps)
 		if r := p.rampPremium(st, card); r > 0 {
 			v += r
 			reason = "cast mana source"
