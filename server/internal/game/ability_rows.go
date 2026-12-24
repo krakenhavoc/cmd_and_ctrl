@@ -86,6 +86,10 @@ type AbilityRow struct {
 	// Enters is the triggered row's TriggeredAbility.Enters (#7637): the
 	// row triggers only as its own object enters.
 	Enters bool
+	// HostTrigger is the event of the equipped creature an Equipment's
+	// triggered row waits for, read off what the row watches (#7669,
+	// host_trigger.go). Empty on every other row.
+	HostTrigger HostTrigger
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life: Carrion
 	// Feeder's and Viscera Seer's "Sacrifice a creature:" (#6610). It
@@ -151,7 +155,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, HostTrigger: hostTriggerOf(c, &t)})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {

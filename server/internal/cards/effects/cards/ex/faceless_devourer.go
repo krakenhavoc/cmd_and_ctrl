@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shadow"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(exileLabel, effects.ExileFirstLegalCardTarget),
+			effects.Targeting(effects.WhenThisEnters(exileLabel, effects.ExileLinkedTargetsEffect),
 				effects.Another(effects.TargetCreature("another target creature with shadow", effects.HasKeyword("shadow")))),
 			effects.On(game.EventLTB, effects.Self, "Faceless Devourer — return the exiled card to the battlefield under its owner's control",
 				effects.B41ReturnCardsExiledWithToTheBattlefield(exileLabel)),

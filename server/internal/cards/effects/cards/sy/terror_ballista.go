@@ -29,11 +29,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Terror Ballista — you may sacrifice another creature to destroy target creature an opponent controls",
+			effects.WithSacrificePayoff(effects.WheneverThisAttacks("Terror Ballista — you may sacrifice another creature to destroy target creature an opponent controls",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Terror Ballista — sacrifice another creature to destroy target creature an opponent controls?",
 						effects.Creature(), true, terrorBallistaSacrificed)
-				}),
+				}), game.SacrificePayoff{DestroysCreature: true}),
 		},
 		Activated: []effects.ActivatedAbility{effects.Unearth("{3}{B}{B}")},
 	})

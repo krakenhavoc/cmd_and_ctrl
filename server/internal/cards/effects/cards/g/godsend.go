@@ -131,7 +131,7 @@ func godsendResolve(ctx *effects.Context) error {
 // renamed, never reused.
 var godsendExiled = effects.RegisterRevealPick("choose-cards/godsend-exile", func(ctx *effects.Context, picked, _ []uuid.UUID, _ []int) error {
 	for _, id := range picked {
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
+		if err := (effects.ExileTarget{Target: id, Linked: true}).Apply(ctx); err != nil {
 			return err
 		}
 	}

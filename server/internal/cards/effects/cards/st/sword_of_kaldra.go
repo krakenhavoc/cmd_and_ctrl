@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(5, 5)},
 		Triggered: []game.TriggeredAbility{
-			effects.OldB605WheneverEquippedCreatureDealsDamageToACreature("Sword of Kaldra — exile the creature equipped creature dealt damage to"),
+			effects.NotHostTrigger(effects.OldB605WheneverEquippedCreatureDealsDamageToACreature("Sword of Kaldra — exile the creature equipped creature dealt damage to")),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{4}")},
 	})

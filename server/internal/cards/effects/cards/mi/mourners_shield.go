@@ -37,7 +37,7 @@ func init() {
 			OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Mourner's Shield — exile target card from a graveyard?"},
 			Targets:        effects.TargetCardInGraveyard("target card from a graveyard"),
 			Key:            mournersShieldImprintLabel,
-			Effect:         effects.B27ExileChosenTarget,
+			Effect:         effects.ExileLinkedTargetsEffect,
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Prevent all damage that would be dealt this turn by a source of your choice that shares a color with the exiled card.",

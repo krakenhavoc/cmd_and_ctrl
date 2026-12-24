@@ -111,15 +111,16 @@ func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []st
 // sacrificePayoffGain is what the payoff of sacrificing `gone` is worth.
 func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView, src, gone *protocol.CardView) float64 {
 	var v float64
-	if sp.DamageAtPower && gone.Power > 0 {
+	if sp.DamageAtPower && sp.DamageTo == "" && gone.Power > 0 {
 		v += p.bestDamageAt(st, gone.Power, src)
 	}
 	if sp.DestroysNonland {
-		v += p.bestDestroyNonland(st, gone)
+		v += p.bestDestroyNonland(st, src, gone)
 	}
 	if sp.DestroysCreatureOrPlaneswalker {
-		v += p.bestDestroyCreatureOrPlaneswalker(st, gone)
+		v += p.bestDestroyCreatureOrPlaneswalker(st, src, gone)
 	}
+	v += p.namedPayoffGain(st, sp, src, gone) // #7668
 	v += p.cfg.TokenWeight * float64(sp.Tokens)
 	v += st.w.Hand * float64(sp.Draws)
 	if sp.DrawsAtPower && p.cfg.SacrificePickReadsPayoff {
@@ -161,7 +162,7 @@ func (p *Policy) bestDamageAt(st *state, dmg int, src *protocol.CardView) float6
 		}
 	}
 	for _, c := range st.bf {
-		if c.Controller == st.me {
+		if c.Controller == st.me || p.payoffCantTarget(c, src) {
 			continue
 		}
 		if v, ok := p.damageCardValue(st, c.InstanceID, dmg, src); ok && v > best {
@@ -174,10 +175,10 @@ func (p *Policy) bestDamageAt(st *state, dmg int, src *protocol.CardView) float6
 // bestDestroyNonland is the removal price of the best nonland permanent
 // an opponent controls that "destroy" removes. `gone` is the permanent
 // sacrificed for it, never the pick.
-func (p *Policy) bestDestroyNonland(st *state, gone *protocol.CardView) float64 {
+func (p *Policy) bestDestroyNonland(st *state, src, gone *protocol.CardView) float64 {
 	best := 0.0
 	for _, c := range st.bf {
-		if c.Controller == st.me || c.InstanceID == gone.InstanceID || isLand(c) || hasKeyword(c, "indestructible") {
+		if c.Controller == st.me || c.InstanceID == gone.InstanceID || isLand(c) || hasKeyword(c, "indestructible") || p.payoffCantTarget(c, src) {
 			continue
 		}
 		if v := st.cardTargetValue(p.cfg, c.InstanceID); v > best {
