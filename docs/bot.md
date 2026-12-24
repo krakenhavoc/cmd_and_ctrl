@@ -2240,6 +2240,21 @@ activation labelled "only during your upkeep", and in the upkeep a channel
 at a permanent that punishes the bot's draw. `heuristic-without:WaitForMainFromHand`
 seats today's heuristic without it.
 
+A miracle that a permanent grants is let go as well (`Config.MiracleWindowCloses`,
+`miracle_window.go`, #7970). Aminatou, Veil Piercer gives every enchantment
+card in its controller's hand miracle, and that cast is keyed
+`granted-miracle`, not `miracle`, so the gate held it "for the main
+phase", which offers only the full cost. A hold's pass (`hold for an
+opponent's turn: …` and the other three of `free_before_hold.go`) threw a
+miracle away too: with the switch on, the best miracle cast priced above
+`PassThreshold` is made in place of that pass, and the held card stays in
+hand. In #3615 judged64 the dsc-miracle-worker seat was offered 15 granted
+miracle casts in 24 games and took none: Cramped Vents for {B} with
+Kalonian Hydra across the table, Athreos for {W}{B}, and Soaring
+Lightbringer for {W} beside a held Stroke of Midnight with five mana up.
+`BaselineConfig()` turns it off, and `heuristic-without:MiracleWindowCloses`
+seats today's heuristic without it.
+
 A stack that holds only triggered abilities that target nothing is held
 the same way (`Config.WaitPastTriggers`, #6719). In round 11's
 `judged-aa4f5409-1047-s2` two opponents' triggers that made the bot draw
