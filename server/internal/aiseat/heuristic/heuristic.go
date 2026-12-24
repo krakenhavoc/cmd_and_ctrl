@@ -6344,6 +6344,12 @@ type Config struct {
 	// one mana however it is cast, and the unkicked cast, the cheapest of
 	// equal prices, is the one taken.
 	RockCountsCastCounters bool
+	// PriceKickedEach (#7823, kicked_each.go) reads a multikicker card's
+	// kicked_each purpose: Wolfbriar Elemental's Wolf and Marshal's
+	// Anthem's graveyard return, once for each paid kick. Off (the
+	// baseline) the view loses it, and every kick count of the card is
+	// priced the same, so the unkicked cast is the one taken.
+	PriceKickedEach bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7959,6 +7965,8 @@ func DefaultConfig() Config {
 		StackTriggerSweeps: true,
 		// #7811: a Chalice makes the mana its kicks put on it.
 		RockCountsCastCounters: true,
+		// #7823: a multikicker's payoff once for each kick.
+		PriceKickedEach: true,
 	}
 }
 
@@ -8890,6 +8898,7 @@ func BaselineConfig() Config {
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
 	c.RockCountsCastCounters = false
+	c.PriceKickedEach = false
 	return c
 }
 
@@ -9242,6 +9251,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
+	}
+	if !p.cfg.PriceKickedEach {
+		// #7823: a multikicker's payoff reads as it did before.
+		in.View = withoutKickedEach(in.View)
 	}
 	v := &in.View
 	st := &state{
