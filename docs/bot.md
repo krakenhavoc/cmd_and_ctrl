@@ -13833,6 +13833,20 @@ priced as before.
 `heuristic-without:<Switch>` turns one off; `BaselineConfig()` turns all
 three off.
 
+**The swing that stops a token burn (#7640).** With `Config.SwingAtLethalBurn`
+(on, `attack_enter_burn.go`) the bot asks whether one opponent's free token
+makers and creature-enter damage kill it next turn (Krenko, Mob Boss beside
+Purphoros, counted as `BlockCountsEnterBurn` counts them). No blocker stops
+that, so when it does the bot swings at that opponent, biggest attackers
+first, if the swing kills the opponent however it blocks, or leaves it alive
+only by blocking with creatures whose deaths bring the burn below the bot's
+life (a Goblin that dies is one token fewer). It sends no more than that
+takes. If blockers that cost no burn are enough to keep the opponent alive,
+the attack is priced as before. A maker that costs mana is not counted, nor is
+an attack that does.
+`heuristic-without:SwingAtLethalBurn` turns it off; `BaselineConfig()` turns
+it off.
+
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
 already goaded is worth nothing. Goad lasts until the goading player's

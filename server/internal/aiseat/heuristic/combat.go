@@ -392,6 +392,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if d, ok := p.deadAnywayAttack(st, moves); ok {
 			return d, true
 		}
+		// #7640: an opponent's token burn kills the bot next turn unless
+		// the swing kills it or its tokens' makers (attack_enter_burn.go).
+		if d, ok := p.burnSwing(st, moves); ok {
+			return d, true
+		}
 		// #6897: a planeswalker near its ultimate before any plan
 		// that prices only seats (attack_ultimate.go).
 		var walkerHome []*protocol.CardView
