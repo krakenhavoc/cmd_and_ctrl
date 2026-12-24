@@ -3665,3 +3665,37 @@ against the pin is identical (19 / 24, suite 2188 / 2639).
 (internal/legal) fails without the change. `smart_pass_agreement.json`
 gains `opponent_removal_ability_on_your_creature` (stop) and
 `opponent_removal_ability_on_other_creature` (pass). Server-side only.
+
+### Amendment of 2026-12-24 (#7704): indestructible answers only a sweep that could destroy
+
+**The problem.** An opponent's sweep matched every saving kind, `survive`
+included, whatever it did, and made `survive` match wide past #7396's
+Saves check. Selfless Spirit stopped you under a Farewell exiling your
+creatures.
+
+**The rule.** Indestructible stops only destruction and lethal damage
+(CR 702.12b, 704.5g); regeneration replaces only destruction (CR
+701.19a). Neither does anything against an exile, a bounce, a toughness
+cut to 0 (CR 704.5f) or a sacrifice. So an opponent's sweep whose every
+declared `Sweep.How` is `exile`, `bounce`, `minus` or `sacrifice` matches
+the saving kinds except `survive`, and does not make `survive` match
+wide (`survive_sweep.go`). The sweep is read where the card declares it:
+its own `Purpose.Sweep` or each chosen mode's for a spell, the row's for
+an ability. #7396 read the same rule for a removal that targets.
+
+**Kept.** A sweep that destroys or deals damage; a sweep with no `How`;
+a spell or chosen mode that declares no sweep (Farewell's graveyard
+mode, an overloaded Cyclonic Rift, whose sweep is on its cost); an
+undeclared untargeted spell; every other saving kind.
+
+**Measured.** pass29's audit, the 32 games #7701 measured, with #7701 on
+both sides: stops 7,976 → 7,975 and matched false stops 252 → 251 (an
+opponent's Farewell held by Selfless Spirit alone, seed 7850001), missed
+answers 59 → 59, and the bot's 350 responses unchanged. `boteval
+strength --seeds 4` against the pin is identical (19 / 24, suite
+2188 / 2639).
+
+**Tests.** `TestAnswersNowSurviveReadsWhatASweepDoes` (internal/legal)
+fails without the change. `smart_pass_agreement.json` gains
+`opponent_exile_sweep_survive_row` (pass) and
+`opponent_destroy_sweep_survive_row` (stop). Server-side only.

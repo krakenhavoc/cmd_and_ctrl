@@ -656,6 +656,31 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			"an opponent's Yawgmoth, Thran Physician activation aimed at "+victim+" creature; the seat holds Selfless Spirit, a row that declares survive",
 			declared{spirit: {verdict(matches), why}}, matches, verdictWhy))
 	}
+	// #7704: indestructible saves nothing from an exile sweep. An
+	// opponent's Farewell exiling creatures holds no stop for Selfless
+	// Spirit; Damnation, which destroys, does.
+	for _, exile := range []bool{true, false} {
+		s := newSmall("krakenhavoc")
+		spirit := battlefieldCard(s.g, s.seat, game.Card{Name: "Selfless Spirit", TypeLine: "Creature — Spirit Cleric",
+			ManaCost: "{1}{W}", OracleID: oracleSelflessSpiritT, Power: 2, Toughness: 1})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		name, why, verdictWhy := "opponent_destroy_sweep_survive_row",
+			"an opponent's Damnation destroys every creature, which indestructible answers",
+			"a matched answer to an opponent's item is a response (rule 6)"
+		if exile {
+			id := pushSpellAW(s.g, s.active, game.Card{Name: "Farewell", TypeLine: "Sorcery", ManaCost: "{4}{W}{W}", OracleID: oracleFarewellSS})
+			s.g.WithWriteLock(func() { s.g.StackMeta[id].Modes = []int{1} })
+			name, why, verdictWhy = "opponent_exile_sweep_survive_row",
+				"indestructible saves nothing from an exile, so a sweep that only exiles leaves survive unmatched (#7704)",
+				"nothing the seat holds answers the opponent's item; before #7704 every sweep matched survive"
+		} else {
+			pushSpellAW(s.g, s.active, game.Card{Name: "Damnation", TypeLine: "Sorcery", ManaCost: "{2}{B}{B}", OracleID: oracleDamnationSS})
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name,
+			"an opponent's "+map[bool]string{true: "Farewell exiling all creatures", false: "Damnation"}[exile]+" on the stack; the seat holds Selfless Spirit, a row that declares survive, and a creature",
+			declared{spirit: {verdict(!exile), why}}, !exile, verdictWhy))
+	}
 	return out
 }
 
