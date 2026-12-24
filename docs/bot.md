@@ -10048,6 +10048,7 @@ and off in `BaselineConfig()`:
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
 | `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
+| `PlanSweepBeforeLoot` | on | In a set the mana pays for either way, a declared sweep goes before the draw whose discard may take it (#6767, `plan_sweep.go`): Damnation, then Faithless Looting. |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
@@ -14874,6 +14875,26 @@ removal at it is not held. At two or three turns the floor counts in the share
 1/N. `BaselineConfig()` turns it off;
 `heuristic-without:PriceLethalDrawPunisher` seats today's heuristic without
 it.
+
+## What kills the bot as the stack resolves (#6767, S75)
+
+At 1 life, with its own Bojuka Bog trigger on the stack at a graveyard that
+held a Bloodghast, the bot cast Utter End at a Sol Ring, and Syr Konrad's
+"a creature card leaves your graveyard" was about to kill it. With
+`Config.AnswerGraveyardKill` (`stack_graveyard_kill.go`) an opposing
+permanent whose declared `graveyard_leave_payoff` reaches the bot's life when
+a row on the stack (`exiles_target_graveyard`) empties its controller's
+graveyard is priced as a lethal token maker is, and no hold sets aside an
+answer to it. A graveyard exiled by a spell, one card picked out of a
+graveyard, and deaths on the stack are not read. A kill of a payoff that
+fires on "another creature" is no longer charged that payoff's own drain
+(`DrainOthersOnly`, #6918), which refused Mortify at Konrad at 1 life.
+With `Config.ExilesSetOffNoDeaths` (`kill_drains.go`) nor is a spell declared
+`removes_by_exile`: an exiled creature does not die. That refusal is what
+misplayed the frozen position; the first switch matters when a bigger
+creature elsewhere outbids Konrad, or a hold would wait. A modal spell's exile
+bullet and an ability's exile are still charged. `BaselineConfig()` turns
+both off.
 
 ## Which land Copy Land copies (#7260, S75)
 

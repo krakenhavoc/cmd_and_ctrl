@@ -889,6 +889,12 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 3. **Lands pay for it.** A rock that paid would stay tapped. `ManaKeep` prices every nonland source above any reserve for such a cast, as one group, so the enumerator locks them out where the lands and the pool can pay. The walk pays the same way. Where they cannot, it assumes the rocks paid first.
 4. **Order.** Free is not urgent. A set payable without the untap keeps its §4 order and its §5 holds, so the switch only adds sets. In a set only the untap pays for, the member goes as late as the set is still payable: before the four-drop that needs its lands, but after a Lightning Bolt and a Primal Amulet the mana already pays for (`judged-f5ae1ab5-1982-s2`). Where the floor of item 2 cannot show a later place is payable, it still goes first, with one exception: a member that also discards never goes ahead of a sweep the mana pays for without the untap, because the sweep may be what it discards (`judged-2d9fb3ec-1804-s0`).
 
+### Amendment 2026-12-23: a sweep before the draw that may discard it ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767))
+
+**Why.** §4 casts draws before the rest. Item 4 of the amendment above kept a draw that also discards behind a paid sweep only in a set the untapped lands pay for. With the mana for both Faithless Looting and Damnation, the plan still cast the Looting first, and a sweep is among the cheapest cards of a hand to keep.
+
+**What changes.** `Config.PlanSweepBeforeLoot` (on by default, off in `BaselineConfig`), `plan_sweep.go`: in a set payable in that order, a member that discards goes behind the last sweep from hand it may take. It may take the sweep when it discards more cards than the hand holds outside the set at a lower keep value (`handKeepValue`, the discard prompt's own price). With enough cheaper cards the draw stays first. A set that order cannot pay for keeps §4's.
+
 ### Amendment 2026-12-23: the costed retry leaves a land out with its twins ([#7493](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7493))
 
 **Why.** tap21's second audit batch found Star Compass {2} (seed 7523302 r6) paid with two Islands beside Cinder Glade and Ferrous Lake ({1}: {U}{R}), so a held Illusionary Terrain {U}{U} couldn't be cast. The costed plan funded the Lake from an Island. Its one-out retry left that Island out, and the planner booked the other Island in its place, so the plan where the Glade funds the Lake was never weighed.
