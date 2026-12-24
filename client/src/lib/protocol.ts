@@ -2842,6 +2842,14 @@ export interface PickOptionView {
    */
   harm?: number;
   /**
+   * The permanent this option gives up (#7496, Custody Battle): the card
+   * type of the one its chooser sacrifices next ("land"), and the seat
+   * that gains control of the prompt's `source`. Hints a bot reads; the
+   * client shows the option's label.
+   */
+  sacrifices?: string;
+  gives_source_to?: string;
+  /**
    * ADR 0203 (#4096): the dungeon and room a venture prompt's branch
    * enters, by key — `room` on "choose the next room", `dungeon` alone on
    * "choose a dungeon". Absent on every other option.

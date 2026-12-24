@@ -1406,6 +1406,13 @@ type PickOptionView struct {
 	// in cards (#3140): a villainous choice's two bad options, so a bot
 	// can take the lesser. A hint; absent when the card gave none.
 	Harm int `json:"harm,omitempty"`
+	// Sacrifices and GivesSourceTo are the permanent the branch gives up
+	// (#7496, Custody Battle): the card type of the one the chooser
+	// sacrifices next ("land"), and the seat that gains control of the
+	// prompt's `source`. Hints for a bot; absent on every other option.
+	// Neither names a card, and the table sees both in the prompt's words.
+	Sacrifices    string `json:"sacrifices,omitempty"`
+	GivesSourceTo string `json:"gives_source_to,omitempty"`
 	// Dungeon and Room name the dungeon and the room a venture prompt's
 	// branch enters, by key (CR 701.49, ADR 0203): Room on "choose the
 	// next room", Dungeon alone on "choose a dungeon". Public — a
@@ -12980,7 +12987,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
-				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room}
+				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room}
+				if opt.GivesSourceTo != uuid.Nil {
+					out.GivesSourceTo = opt.GivesSourceTo.String()
+				}
 				if opt.Player != uuid.Nil {
 					out.Player = opt.Player.String()
 				}
