@@ -71,6 +71,7 @@ func init() {
 				Label:   "{1}{R}, {T}, Unattach Toralf's Hammer: It deals 3 damage to any target. Return Toralf's Hammer to its owner's hand.",
 				Cost:    effects.Plus(effects.ManaCost("{1}{R}"), effects.TapCost(), effects.UnattachTheGrantor()),
 				Targets: effects.TargetAny(),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 3)),
 				Effect:  toralfsHammerThrow,
 			}},
 			Text: "{1}{R}, {T}, Unattach Toralf's Hammer: It deals 3 damage to any target. Return Toralf's Hammer to its owner's hand.",

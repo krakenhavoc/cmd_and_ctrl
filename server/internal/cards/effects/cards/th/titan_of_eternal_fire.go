@@ -28,7 +28,7 @@ func init() {
 			Key: titanOfEternalFireGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{R}, {T}: This creature deals 1 damage to any target.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove}),
 				Cost:    effects.Plus(effects.ManaCost("{R}"), effects.TapCost()),
 				Targets: effects.TargetAny(),
 				Effect:  effects.DealDamageToTheTarget(1),

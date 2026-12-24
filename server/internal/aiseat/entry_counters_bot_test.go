@@ -51,6 +51,8 @@ func TestHeuristicCastsKalonianHydraBeforeBurnishedHart(t *testing.T) {
 		// #3615's floor under a creature with ability rows lifts the
 		// 0/0 Hydra on its rows alone; the off arm is the old price.
 		cfg.PriceUtilityBodies = enabled
+		// #7653 counts the entry counters again, as its attack doubles them.
+		cfg.PriceAttackDoubling = enabled
 		d, err := heuristic.NewWithConfig(cfg).Decide(context.Background(), in)
 		if err != nil || d.Index < 0 || d.Index >= len(moves) {
 			t.Fatalf("decision %+v: %v", d, err)
