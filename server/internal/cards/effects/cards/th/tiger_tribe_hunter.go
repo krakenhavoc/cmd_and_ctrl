@@ -30,9 +30,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.S82AfrB09PackTactics("Tiger-Tribe Hunter — pack tactics: you may sacrifice another creature", func(g *game.Game, item *game.StackItem) error {
+			effects.WithSacrificePayoff(effects.S82AfrB09PackTactics("Tiger-Tribe Hunter — pack tactics: you may sacrifice another creature", func(g *game.Game, item *game.StackItem) error {
 				return effects.MaySacrificeOne(g, item, "Tiger-Tribe Hunter — sacrifice another creature to deal damage equal to its power to target creature?", effects.Creature(), true, tigerTribeHunterSacrificed)
-			}),
+			}), game.SacrificePayoff{DamageAtPower: true, DamageTo: game.SacrificeDamageToCreature}),
 		},
 	})
 }

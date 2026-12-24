@@ -23,9 +23,7 @@ import (
 //   - the window is the end step before the bot's turn (ADR 0126 §5):
 //     the mana untaps next, so the cast spends nothing the bot keeps;
 //   - a pick is in combat against the bot: attacking it or one of its
-//     permanents, or blocking one of its attackers. Since #6700
-//     (Config.HoldRemovalThroughPokes, poke_attack.go) not an attack
-//     too small to spend the card on;
+//     permanents, or blocking one of its attackers;
 //   - it is the bot's own turn before its attack, and removing the pick
 //     opens that attack: the swing cant_block.go prices (swingAt) gains
 //     more than opensAttackBar at the pick's controller when the pick
@@ -55,10 +53,22 @@ import (
 // holdsRemoval reports whether m is instant removal held for an
 // opponent's turn (Config.HoldInstantRemoval).
 func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
-	if p.lastWindow(st, m) {
+	return p.holdsRemovalUnless(st, m, st.inCombatWithMe)
+}
+
+// holdsRemovalUnless is holdsRemoval with fights saying which picks are in
+// a combat with the bot that lets the removal go (hold_chip_attack.go).
+func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
+	if p.discardedAtCleanup(st, m) && !p.cleanupSparesAnswer(st, m) {
+		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false
 	}
-	if p.keepsAnswer(st, m) {
+	if p.savesFromLockedTurn(st, m) {
+		// #6696 (locked_turn.go): it can't be cast in the turn it is
+		// held for, and that turn's swing kills the bot.
+		return false
+	}
+	if p.keepsAnswer(st, m, fights) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true
 	}
@@ -66,23 +76,6 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		// #6657 (counter_threat.go): a counter kept for a spell worth it.
 		return true
 	}
-	return p.holdsCreatureRemoval(st, m, false)
-}
-
-// lastWindow reports whether m can't wait for the turn it would be held
-// for. Both removal holds ask it first.
-func (p *Policy) lastWindow(st *state, m legal.Move) bool {
-	// #6969 (cleanup_release.go): the cleanup would discard it. #6696
-	// (locked_turn.go): it can't be cast in the turn it is held for, and
-	// that turn's swing kills the bot.
-	return p.discardedAtCleanup(st, m) || p.savesFromLockedTurn(st, m)
-}
-
-// holdsCreatureRemoval is holdsRemoval's #6596 half: whether m is instant
-// creature removal with no reason to be cast now. With throughPokes an
-// attack at the bot too small to spend the card on is no reason
-// (poke_attack.go).
-func (p *Policy) holdsCreatureRemoval(st *state, m legal.Move, throughPokes bool) bool {
 	if !p.cfg.HoldInstantRemoval || m.Kind != legal.KindCast || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
@@ -107,7 +100,7 @@ func (p *Policy) holdsCreatureRemoval(st *state, m legal.Move, throughPokes bool
 		if bc == nil || bc.Controller == st.me || !isCreature(bc) || !removalPick(card, cp, t) {
 			return false
 		}
-		if st.inCombatWithMe(bc.InstanceID) && !(throughPokes && !dealsDamage(card, cp, t) && p.pokes(st, bc)) {
+		if fights(bc.InstanceID) {
 			return false
 		}
 		if st.tokenEngineLethal(p.cfg, bc) {

@@ -63,7 +63,9 @@ import (
 // agreed to spend, which is the bar the life-cost and counter-adding
 // exclusions are held to. Inside that tier a CREATURE the cost eats
 // (an Eldrazi Spawn, a Scion) comes after one that is not (a Treasure,
-// a Gold) — see tapSource.SacrificesCreature (#1242).
+// a Gold) — see tapSource.SacrificesCreature (#1242). One exception,
+// made on the finished plan (#7562, autotap_spawn.go): an Eldrazi Spawn
+// or Scion pays a generic pip before a Treasure or a Gold does.
 //
 // …and behind THAT, since #1228, a source that is not on the
 // battlefield at all: a Spirit Guide's "Exile this card from your
@@ -507,7 +509,8 @@ func (g *Game) autoTapPreferringLocked(
 ) (tapPlan, bool) {
 	wish := &autoTapWish{kinds: prefer}
 	if plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish); ok {
-		return plan, true
+		// #7562: a Spawn is sacrificed before a Treasure on a generic pip.
+		return g.spawnForTreasureLocked(controller, plan, cost, xValue, excluded, wish), true
 	}
 	// #7326: with no plan otherwise, a Ramos artifact's tap and sacrifice.
 	short := cost
@@ -1191,6 +1194,12 @@ type tapSource struct {
 	// Treasure and Gold, still above a card out of hand — and a player
 	// who wants one kept locks it in the preview, which is what the
 	// lock exists for.
+	//
+	// #7562 (owner decision, 2026-12-23) narrows it: on a generic pip an
+	// Eldrazi Spawn or Scion token goes before a Treasure or a Gold,
+	// whose colour is worth more than the body. That is a step on the
+	// finished plan (spawnForTreasureLocked), so this key and the order
+	// of every other sacrifice are unchanged.
 	SacrificesCreature bool
 
 	// OneColor is set on a candidate that exists only because its
@@ -3674,7 +3683,8 @@ func sourceColorIdx(s tapSource) []int {
 // #1228: and a source that LEAVES THE HAND comes after even that.
 //
 // #1242: and inside the sacrifice tier, a creature body comes after a
-// Treasure or a Gold.
+// Treasure or a Gold. (#7562 then swaps an Eldrazi Spawn or Scion in for
+// the Treasure on the finished plan: spawnForTreasureLocked.)
 //
 // ADR 0093: a creature's GRANTED mana ability (Cryptolith Rite) sits in
 // the sacrifice tier too — see tapSource.GrantedCreature.

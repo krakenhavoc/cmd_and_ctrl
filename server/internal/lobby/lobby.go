@@ -688,6 +688,7 @@ func NewLobbyWithStore(mgr *ws.RoomManager, store Store) *Lobby {
 	}
 	if mgr != nil {
 		mgr.SetPanicCloseHandler(l.dropAfterPanic)
+		mgr.SetReopenHandler(l.restartBotsAfterReopen)
 	}
 	return l
 }

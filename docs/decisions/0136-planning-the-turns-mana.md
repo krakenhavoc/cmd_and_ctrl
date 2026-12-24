@@ -959,6 +959,32 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
 
+### Amendment 2026-12-23: a Spawn is sacrificed before a Treasure on a generic pip ([#7562](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7562))
+
+**Why.** #1242 ([ADR 0011](0011-mana-pool-and-auto-tapper.md), amendment of 2026-09-23, decision 4) puts a sacrificed creature body behind every other sacrifice, so a Spawn kept to chump-block is not spent. tap23's audit (5,787 auto-tapped payments) found six payments where that cracked a Treasure or a Gold beside an untouched Eldrazi Spawn or Scion and left the player no source of any colour for the rest of the turn. Illusionary Informant {1}{U} (seed 7615304 r9) paid its {1} with the Treasure. The Spawn pays the same {1}, and the Treasure's mana of any colour stays.
+
+**Decision** (the owners', 2026-12-23). When a generic pip has to be paid by sacrificing one of the two, the Spawn or Scion goes and the Treasure or Gold stays, "but not if you need a blocker more" (Ian). A player who wants the other order pays by hand or locks a source in the preview.
+
+**When the body is needed as a blocker** (`autotap_blocker.go`). The Spawn stays and the Treasure is cracked when all three hold, read from the visible board alone:
+
+1. the body is untapped, so it could block;
+2. sacrificing it would leave its controller at most two other untapped creatures, not counting any this payment taps or sacrifices; and
+3. the opponents' creatures threaten lethal or near-lethal before the controller's next turn: their total power is within 5 of the controller's life, or one opponent's commander's power is within 5 of what is left of the commander-damage limit against it. Every opponent's creature counts, tapped and summoning-sick ones too, since each untaps and may attack before then, except one with defender. Evasion, the other blockers' sizes and tricks are not weighed.
+
+**What changes.** `spawnForTreasureLocked` (`autotap_spawn.go`) is one step on the finished plan, ordinary or costed. For each Treasure or Gold the plan cracks, it asks the planner whether the plan's other sources and an unspent Spawn pay the same cost, and takes that plan when they do. It is not a key in the generic comparator, because the rules have no common order: a Treasure can sort ahead of another noncreature sacrifice (one with a use besides its mana, or one that costs life), which #1242 in turn puts ahead of the Spawn. The held cards' judge would also undo a key, since it counts a Spawn as a mana creature (#6690).
+
+**How it narrows #1242.** Only an Eldrazi Spawn or Scion token whose one planned mana ability is its own sacrifice for {C} goes first, and only before a noncreature Treasure or Gold that makes one mana of any colour. #1242's order stands for the rest:
+
+- A creature that sacrifices itself for coloured mana stays behind the Treasure: it gives up a colour as well as the body.
+- A creature card that sacrifices itself for mana (Generator Servant, Blood Pet) stays behind it, whatever mana it makes: that spends a card, not a token body. So does any other token, a copy of such a card among them.
+- A Spawn with a counter, an Aura or Equipment on it stays: it is more than the 0/1 or 1/1 body the decision weighed. So does a Spawn that the spell or ability being paid for targets, which would lose its target (CR 601.2c, 601.2g).
+- A Lotus Petal, or any other noncreature sacrifice, keeps its place against both.
+- A Treasure the spell reads (the #1212 wish, the colours or riders of #3853) is still cracked, and the Spawn is kept when a held card needs its {C} (#6938).
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, one source for one source of the same amount, a caller's locks and exclusions kept, the affordability probe skips it, and the plan is carried out on a clone first (`planFundsLocked`). A pip that needs a colour, and a payment that needs no sacrifice, are unchanged. Manual tapping is untouched. The cast preview is not told a spell's targets, so for a spell that targets the player's own Spawn it can name the Spawn where the cast then cracks the Treasure.
+
+**Back-out** is in `autotap_spawn_test.go`. Dropping the step fails `TestAutoTapSacrificesASpawnBeforeATreasureForAGenericPip`, `TestAutoTapSwapsOneSpawnPerTreasure`, `TestAutoTapFundsASignetWithASpawnBeforeATreasure` and `TestAutoTapPreviewNamesTheSpawn`. Dropping the blocker exception fails `TestAutoTapKeepsASpawnNeededAsABlocker` and `TestAutoTapKeepsThreeBlockersAcrossOnePayment`. The other tests there are the guards for the limits above. #1242's `TestAutoTapCracksAGoldBeforeASpawnForGeneric` pinned the order this decision reverses, and is now `TestAutoTapSacrificesASpawnBeforeAGoldForGeneric`.
+
 ### Amendment 2026-12-24: the costed retry may tap one more permanent for a held card ([#7609](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7609))
 
 **Why.** #7038's ruling lets auto-tap tap one more permanent than its first plan when that keeps more held cards payable and spends nothing dearer. `oneMoreTapLocked` applies it to plain plans only. A Signet and what funds it are two taps where a bounce land is one, so `unstrandCostedLocked` still refused every costed plan of that shape. Two Izzet Boilerworks paid {3}{U} and left two Izzet Signets nothing could fund, so a held {1}{R} couldn't be cast. One Boilerworks funds both Signets, three taps, and the other pays for the held card. #7609's own five boards already kept their held card with no extra tap once #7247 and the retries before it were in, and they are pinned.

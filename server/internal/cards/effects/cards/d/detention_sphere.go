@@ -69,6 +69,7 @@ func detentionSphereExile(g *game.Game, item *game.StackItem) error {
 	}
 	name, faceDown := c.Name, c.FaceDownIsPermanent()
 	return effects.ExileAllMatching{
+		Linked: true,
 		Match: func(_ *game.Game, _ uuid.UUID, o game.Card) bool {
 			if o.InstanceID == target {
 				return true

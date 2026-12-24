@@ -792,6 +792,13 @@ type ManaSpendContext struct {
 	// AssistPrompt.Spend reads without it, the weaker direction.
 	spellCard uuid.UUID
 
+	// targets is the cards the spell or ability being paid for targets, as
+	// announced (CR 601.2c, before the mana is paid in 601.2g and 601.2h).
+	// An ORDERING input like wish: the auto-tapper does not put a targeted
+	// Eldrazi Spawn in a Treasure's place (#7562). Unexported like
+	// spellName: read while the payment is planned and never stored.
+	targets []uuid.UUID
+
 	// spellWatermark is the watermark of the printing of the card being cast,
 	// for ManaRestrictSpellWatermarkIs (Secret Base, S82 gap7 f169). Unexported
 	// like spellName: read while the cast is being paid for and never stored, so
@@ -925,7 +932,18 @@ func ManaSpendForCastParams(c Card, params CastSpellParams) ManaSpendContext {
 	// for it (CR 202.3e). Only an {X} in its MANA cost counts, so an
 	// alternative cost's X changes nothing here.
 	ctx.KickedSpell = KickedTimesPaid(c, params.OptionalCosts) > 0
-	return ctx.WithX(params.XValue)
+	return ctx.withTargets(params.Targets).WithX(params.XValue)
+}
+
+// withTargets is the context with the cards among `refs` as its targets.
+func (ctx ManaSpendContext) withTargets(refs []TargetRef) ManaSpendContext {
+	ctx.targets = nil
+	for _, r := range refs {
+		if r.Kind == TargetCard {
+			ctx.targets = append(ctx.targets, r.ID)
+		}
+	}
+	return ctx
 }
 
 // WithX is the context with the spell's mana value recounted for {X}

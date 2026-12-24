@@ -32,11 +32,11 @@ func init() {
 		Name:         "Hei Bai, Spirit of Balance",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("Hei Bai — you may sacrifice another creature or artifact to put two +1/+1 counters on Hei Bai",
+			effects.WithSacrificePayoff(effects.WhenThisEntersOrAttacks("Hei Bai — you may sacrifice another creature or artifact to put two +1/+1 counters on Hei Bai",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Hei Bai — sacrifice another creature or artifact to put two +1/+1 counters on Hei Bai?",
 						effects.Or(effects.Creature(), effects.Artifact()), true, heiBaiSacrificed)
-				}),
+				}), game.SacrificePayoff{Counters: 2}),
 			effects.Targeting(effects.WhenThisLeaves("Hei Bai — put its counters on target creature you control",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
