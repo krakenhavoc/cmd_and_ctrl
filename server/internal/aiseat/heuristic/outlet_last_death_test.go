@@ -95,3 +95,17 @@ func TestOutletDeathCountsTheOpponentsGain(t *testing.T) {
 		t.Errorf("chose %q (%s), want no drain sacrifice", moves[i].Label, why)
 	}
 }
+
+// Under Rest in Peace the Feeder is exiled, not put into the graveyard:
+// nothing dies, so sacrificing it to itself drains nothing.
+func TestNoOutletDeathUnderRestInPeace(t *testing.T) {
+	v, moves := outletTable(t, 1, false, true)
+	rest := creature(cardID(30), 1, "Rest in Peace", 0, 0)
+	rest.TypeLine = "Enchantment"
+	rest.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "exile it instead",
+		StopsDeaths: &protocol.DeathStopView{Whose: "all"}}}
+	v.Battlefield.Cards = append(v.Battlefield.Cards, rest)
+	if i, why := decideOn(t, heuristic.New(), v, moves...); strings.Contains(why, "drain kill") {
+		t.Errorf("chose %q (%s), want no drain sacrifice", moves[i].Label, why)
+	}
+}

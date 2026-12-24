@@ -78,7 +78,9 @@ func (p *Policy) outletDeathDrain(st *state, moves []legal.Move, b lethalBoard) 
 				self = j
 			}
 		}
-		if self < 0 {
+		// An outlet that is exiled instead of dying (Rest in Peace) drains
+		// nothing.
+		if self < 0 || bodies[self].stopped {
 			continue
 		}
 		order := deathOrder(bodies)
