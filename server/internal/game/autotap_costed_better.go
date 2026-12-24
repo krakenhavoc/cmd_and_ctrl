@@ -467,6 +467,12 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	// and leave the Forest for a held {2}{G} (seed 39308). Leaving one
 	// basic out had the planner take the other, so every one-mana
 	// candidate is left out at once.
+	// tap33 (#7846): the idle source that makes more may be a mana
+	// creature or a utility rock too. Hedron Archive's {4} took a Kozilek's
+	// Channeler, a Mountain and a Forest where both Channelers pay and leave
+	// the lands for a held Grizzly Bears. The judge weighs the plan: it taps
+	// one more Keep source, so it wins only by leaving more held cards
+	// payable, and with nothing held the lands still pay.
 	smalls := map[uuid.UUID]bool{}
 	tapsSmall, idleBig := false, false
 	for _, s := range sources {
@@ -479,7 +485,7 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 		if most[s.CardID] == 1 {
 			smalls[s.CardID] = true
 			tapsSmall = tapsSmall || plan.hasCard(s.CardID)
-		} else if !plan.hasCard(s.CardID) && s.Keep == keepPlain {
+		} else if !plan.hasCard(s.CardID) {
 			idleBig = true
 		}
 	}
@@ -680,6 +686,33 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	}
 	if len(smalls) > 0 {
 		try(smalls)
+		// tap33 (#7846): and every one-mana source but those of one name,
+		// once per name in candidate order, for a cost the bigger sources
+		// pay only with one small one beside them. Reality Smasher's
+		// {4}{C} took Battlefield Forge, a Snow-Covered Forest, a Kozilek's
+		// Channeler and Shrine of the Forsaken Gods, stranding two held
+		// Grizzly Bears, where both Channelers and the Shrine pay; with
+		// every one-mana source out the Channelers alone are one short.
+		names := map[string]bool{}
+		for _, s := range sources {
+			if !smalls[s.CardID] {
+				continue
+			}
+			name := g.sourceNameLocked(s.CardID)
+			if names[name] {
+				continue
+			}
+			names[name] = true
+			rest := map[uuid.UUID]bool{}
+			for id := range smalls {
+				if g.sourceNameLocked(id) != name {
+					rest[id] = true
+				}
+			}
+			if len(rest) > 0 {
+				try(rest)
+			}
+		}
 	}
 	if samePlan(best, plan) {
 		return nil, false
