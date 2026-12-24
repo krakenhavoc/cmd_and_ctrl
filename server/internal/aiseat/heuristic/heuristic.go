@@ -644,6 +644,15 @@ type Config struct {
 	// PriceClampDraws. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-clampequipped`.
 	ClampKeepsEquipment bool
+	// ClampCountsHostDraws prices a clamp's killing equip by the death
+	// draws of every other Equipment the bot already has on that host
+	// too (clamp_host_draws.go, #8007): a second Skullclamp onto a
+	// creature the first one holds draws four, not two. Needs
+	// PriceClampDraws. Off (the baseline and
+	// `heuristic-without:ClampCountsHostDraws`) it priced that equip onto
+	// Ukkima, Stalking Shadow at -0.40 and clamped a creature it did not
+	// kill instead.
+	ClampCountsHostDraws bool
 	// PricePlayerPickGains prices a player pick by who gains from it:
 	// Oblivion Sower at the opponent with lands in exile, a mill at the
 	// bot itself when its graveyard pays (player_picks.go, #7148). On in
@@ -8799,6 +8808,8 @@ func DefaultConfig() Config {
 		SacrificedRockUntaps: true,
 		// #7146: a clamp goes on the creature it kills first.
 		ClampKillsFirst: true,
+		// #8007: a clamp's kill draws for every clamp on the host.
+		ClampCountsHostDraws: true,
 		// #7243: a clamped creature's Equipment stays.
 		ClampKeepsEquipment: true,
 		// #7148: a player pick goes where it gains the most.
@@ -10510,6 +10521,7 @@ func BaselineConfig() Config {
 	c.PriceClampDraws = false
 	c.SacrificedRockUntaps = false
 	c.ClampKillsFirst = false
+	c.ClampCountsHostDraws = false
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false

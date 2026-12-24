@@ -901,6 +901,17 @@ top of `PriceClampDraws` and `ClampKillsFirst`:
 `heuristic-clampdeathsfree` and `heuristic-impulsenomana` seat today's
 heuristic without one.
 
+**A second clamp's kill draws for both clamps** (#8007
+`ClampCountsHostDraws`, `clamp_host_draws.go`). A killing equip is priced by
+the equipping clamp's draws plus those of every other clamp the bot already
+has on that host, since each one's "whenever equipped creature dies" trigger
+fires on the same death. judged66's 6666103 round 14: two Skullclamps, one
+on Ukkima, Stalking Shadow (3/1), and a hand of five lands at 8 life. The
+second clamp onto Ukkima draws four, but was priced as two at −0.40, and the
+bot clamped a creature it did not kill. `BaselineConfig()` turns it off;
+`heuristic-without:ClampCountsHostDraws` seats today's heuristic without it.
+[Measurement](bot-measurements/8007-a-second-clamp-draws-for-both.md).
+
 **A token the clamp kills costs a one-mana card at most** (#7364
 `ClampCapsTokens`, `clamp_loss.go`). `ClampReplacementLoss` caps a card, but
 a token has no card to cast again, so its whole body was charged, and flying
