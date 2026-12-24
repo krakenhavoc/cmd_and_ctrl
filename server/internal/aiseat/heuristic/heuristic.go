@@ -5251,6 +5251,14 @@ type Config struct {
 	// bot blocked nothing and took 33 at 26 life. Off (the baseline and
 	// the arena's `heuristic-fogignorescantcast`) the stamp is not read.
 	HeldFogReadsCantCast bool
+	// HeldFogPaysColors counts a held Fog for BlockHeldFog only when the
+	// bot's open mana pays its cost colour by colour (block_fog.go, #3615
+	// data66): with one untapped Clifftop Retreat and Fog ({G}) in hand,
+	// the bot declared no block at 6 life facing 8 in the air and died,
+	// where Faerie Mastermind's chump left it on 3. Off (the baseline and
+	// the arena's `heuristic-without:HeldFogPaysColors`) only the mana
+	// value is compared with the open mana.
+	HeldFogPaysColors bool
 	// BlockDoubleStrike counts a double striker's two hits in the damage
 	// a block reads as coming at the bot and as saved (block_double_strike.go,
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
@@ -7394,6 +7402,8 @@ func DefaultConfig() Config {
 		BlockHeldFog: true,
 		// judged25: a Fog the table stops casting is no Fog.
 		HeldFogReadsCantCast: true,
+		// data66: a Fog the open mana's colours can't pay is no Fog.
+		HeldFogPaysColors: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
 		// #7142: toxic poison, and a kill with damage to spare.
@@ -7838,6 +7848,7 @@ func BaselineConfig() Config {
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
 	c.HeldFogReadsCantCast = false
+	c.HeldFogPaysColors = false
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
