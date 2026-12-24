@@ -9148,6 +9148,16 @@ cleanup.
   to an answer instead. ADR 0126 §5's leftover window casts the draw in
   the end step before the bot's turn.
 
+With `Config.RefundedDrawNow` (on, #7150) a draw that untaps lands counts
+them: when the lands it gives back are at least its cost and leave two mana,
+it is cast now. Frantic Search from three lands holds nothing open by waiting,
+and the lands then pay for what it finds. One paid partly with a rock gives
+back less than its cost and waits. Such a draw is also worth what the bot's own
+`fires: you_cast` rows pay for it (Talrand's Drake, once more for each
+`instant_sorcery_extra_triggers`), which `PriceCastEngines` gives no other
+instant (`refunded_draw.go`). `BaselineConfig()` turns it off;
+`heuristic-without:RefundedDrawNow` seats today's heuristic without it.
+
 A draw with another cost (Unexpected Windfall's discard) or that puts
 lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 `heuristic-noeotdraws` seats today's heuristic without it. The

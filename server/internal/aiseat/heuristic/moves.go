@@ -1723,6 +1723,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if fed > 0 {
 			finisherWhy += " (an upkeep edict takes it)"
 		}
+		// #7150: and what a draw that untaps its lands does (refunded_draw.go).
+		v += p.refundedDrawPayoffs(st, m)
 		// #7653: the token copy a paid offspring cost makes (offspring.go).
 		v += p.offspringValue(st, card, cp)
 		// #7653: and the extra bodies' blocks at low life (extra_blockers.go).
