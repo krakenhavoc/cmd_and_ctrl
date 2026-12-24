@@ -1441,7 +1441,7 @@ server picks the local one when both are set.
 | `CMDCTRL_BOT_MAX_THINK` | The model tiers' hard deadline, as a Go duration. Defaults to 20s with a local endpoint. |
 | `CMDCTRL_BOT_THINK` | `1` lets the model think before it picks a move. An experiment, off by default — see [Letting the model think](#letting-the-model-think-2196). |
 | `CMDCTRL_BOT_MAX_TOKENS` | The decision calls' reply budget in tokens. Unset keeps 128 routine / 256 frontier, or 8000 with `CMDCTRL_BOT_THINK` on. |
-| `CMDCTRL_BOT_TEMPERATURE` | The decision calls' sampling temperature on a local endpoint, `0` to `2`. Unset sends none, so the server's own default applies. Its effect on play has not been measured. `boteval probe` and `suite run` take it as `--temperature`; `boteval arena` does not read it. |
+| `CMDCTRL_BOT_TEMPERATURE` | The decision calls' sampling temperature on a local endpoint, `0` to `2`. Unset sends none, so the server's own default applies. Its effect on play has not been measured. `boteval probe`, `suite run` and `arena` take it as `--temperature`. |
 | `CMDCTRL_BOT_CONTEXT_TOKENS` | A local model server's context size in tokens. Set, a decision prompt estimated not to fit drops the opponents' graveyards, then the decklist. Unset or `0`, the default, never shrinks a prompt. Its effect on play has not been measured. |
 | `CMDCTRL_BOT_IMPROVISE` | `0` turns [improvisation](#improvisation-and-why-an-undo-is-free) off. On by default for the model tiers. |
 | `CMDCTRL_ANTHROPIC_API_KEY` | The hosted alternative. `CMDCTRL_ANTHROPIC_ENDPOINT` overrides the URL. Subject to the spend caps below. |
@@ -9954,6 +9954,7 @@ sees exactly the filtered `aiseat.Input` it would see at a real table.
 | `--turn-budget`, `--wall`, `--stall` | when to stop a game that will not end (default 60 turns, 30 minutes, `3×max-think+15s` with no committed move). |
 | `--max-think`, `--model`, `--frontier-model`, `--endpoint` | the model tiers' deadline and transport. With an endpoint set and no `--max-think`, the deadline defaults to **20s**, the same local default `cmd/server` applies and for the same reason (**120s** with `--think`). |
 | `--think`, `--max-tokens` | [let the model think](#letting-the-model-think-2196), and set the decision calls' reply budget (8000 with `--think` when unset). Both are recorded on the report's model line. |
+| `--temperature` | the model seats' sampling temperature, `0` to `2` (default: `CMDCTRL_BOT_TEMPERATURE`, else none is sent). Recorded on the report's model line. |
 | `--out` | artifacts directory. Each run gets its own `<out>/<RFC3339 start>/`. |
 | `--decision-log`, `--decision-log-mode` | per-game decision logs under `<out>/decisions`. **Operator-only** — see the section above. |
 | `--replays` | per-game replay JSONL under `<out>/replays`. Off by default: a four-seat replay is ~320 MiB — and this flag hands the directory to `ws.Room`, which also writes `games/<id>.json` (the full authoritative state, rewritten on **every committed move**) and `restore/<id>.json` while a game is live. Budget for all three. |
@@ -9964,7 +9965,8 @@ sees exactly the filtered `aiseat.Input` it would see at a real table.
 Env fallbacks match the server's: `CMDCTRL_OPENAI_ENDPOINT`,
 `CMDCTRL_OPENAI_API_KEY`, `CMDCTRL_BOT_MODEL`,
 `CMDCTRL_BOT_FRONTIER_MODEL`, `CMDCTRL_BOT_MAX_THINK`,
-`CMDCTRL_BOT_THINK`, `CMDCTRL_BOT_MAX_TOKENS`, `CMDCTRL_SCRYFALL_DUMP`.
+`CMDCTRL_BOT_THINK`, `CMDCTRL_BOT_MAX_TOKENS`,
+`CMDCTRL_BOT_TEMPERATURE`, `CMDCTRL_SCRYFALL_DUMP`.
 
 **A model tier with no endpoint is refused, not downgraded.** An
 `assisted` seat with no client plays Layer A + B and still calls

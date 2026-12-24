@@ -76,12 +76,3 @@ func contextTokensNote() string {
 	}
 	return "boteval does not read " + model.EnvBotContextTokens + "; it always sends the whole prompt"
 }
-
-// arenaTemperatureNote tells an arena run that the variable does nothing
-// there: only probe and suite run read it.
-func arenaTemperatureNote() string {
-	if strings.TrimSpace(os.Getenv(model.EnvBotTemperature)) == "" {
-		return ""
-	}
-	return "boteval arena does not read " + model.EnvBotTemperature + "; its model seats use the server's own default temperature"
-}

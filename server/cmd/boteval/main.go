@@ -61,9 +61,6 @@ func main() {
 	case "probe":
 		os.Exit(runProbe(os.Args[2:]))
 	case "arena":
-		if note := arenaTemperatureNote(); note != "" {
-			fmt.Fprintln(os.Stderr, note)
-		}
 		os.Exit(runArena(os.Args[2:]))
 	case "suite":
 		os.Exit(runSuite(os.Args[2:]))
@@ -107,6 +104,7 @@ subcommands:
                         [--games N] [--seed N] [--rotate] [--lockstep]
                         [--turn-budget N] [--wall 30m] [--stall 0]
                         [--max-think 20s] [--think] [--max-tokens N]
+                        [--temperature T]
                         [--model ID] [--frontier-model ID]
                         [--endpoint URL] [--out DIR] [--decision-log]
                         [--decision-log-mode escalated|all|model]
@@ -120,7 +118,7 @@ subcommands:
           Env fallbacks: CMDCTRL_OPENAI_ENDPOINT, CMDCTRL_OPENAI_API_KEY,
           CMDCTRL_BOT_MODEL, CMDCTRL_BOT_FRONTIER_MODEL,
           CMDCTRL_BOT_MAX_THINK, CMDCTRL_BOT_THINK, CMDCTRL_BOT_MAX_TOKENS,
-          CMDCTRL_SCRYFALL_DUMP.
+          CMDCTRL_BOT_TEMPERATURE, CMDCTRL_SCRYFALL_DUMP.
 
   suite   the labelled position suite: run a policy over it, harvest
           candidate windows out of decision logs, render one position as

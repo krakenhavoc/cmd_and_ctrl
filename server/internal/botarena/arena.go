@@ -6295,6 +6295,9 @@ type Config struct {
 	// (#2196). Both zero is the shipped behaviour.
 	Think     bool
 	MaxTokens int
+	// Temperature is tiers.Options' own: the sampling temperature of
+	// every model seat. Nil, the shipped behaviour, sends none.
+	Temperature *float64
 	// ModelConfig overrides the funnel's tuning. Nil takes the
 	// tier's default. This is the knob every Part 2 lever is A/B'd on.
 	ModelConfig *model.Config
@@ -7505,6 +7508,8 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		Think:     cfg.Think,
 		MaxTokens: cfg.MaxTokens,
 		Config:    cfg.ModelConfig,
+
+		Temperature: cfg.Temperature,
 		// Seeded from the game seed and the CHAIR, so that a run is
 		// reproducible and two random seats at one table are not
 		// playing the same moves.

@@ -83,6 +83,9 @@ type arenaFlags struct {
 	// model seats think before they answer, with this reply budget.
 	think     bool
 	maxTokens int
+	// temperature is the model seats' sampling temperature; nil sends
+	// none.
+	temperature *float64
 	// blockGrace is the declare-blockers hold. 0 or less is OFF; see
 	// config, where it has to be spelled negative for the arena.
 	blockGrace time.Duration
@@ -136,6 +139,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	decMode := fs.String("decision-log-mode", "", "escalated (default) | all | model")
 	replays := fs.Bool("replays", false, "write per-game replays under <out>: replays/<id>.jsonl (~320 MiB per four-seat game) plus games/<id>.json, a full authoritative-state marshal rewritten on every committed move, and restore/<id>.json while a game is live")
 	blockGrace := fs.Duration("block-grace", aiseat.DefaultConfig().BlockGrace, "how long an attacking bot holds its pass in declare-blockers while a defender is still declaring blockers; 0 or less turns it off, which is faster and (since #1279) loses no blocks")
+	temperature := fs.String("temperature", "", "the model seats' sampling temperature, 0 to 2 (default: $CMDCTRL_BOT_TEMPERATURE, else none is sent)")
 	minThink := fs.Duration("min-think", 0, "hold every bot decision to at least this long, as a live table's bot speed does (700ms at normal); 0 is no pacing. A seat whose only legal move is to pass is never held (#2898). Needs goroutine seats: --lockstep ignores it")
 	dump := fs.String("dump", "", "Scryfall bulk dump, needed by curated decks (default: $CMDCTRL_SCRYFALL_DUMP)")
 	note := fs.String("note", "", "free-form note recorded in the report (model quantisation, what is being tested)")
@@ -199,6 +203,9 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		}
 	}
 	if err := a.resolveThinking(); err != nil {
+		return nil, err
+	}
+	if a.temperature, err = temperatureFlag(*temperature); err != nil {
 		return nil, err
 	}
 	switch {
@@ -331,6 +338,7 @@ func (a *arenaFlags) config(idx *cards.Index, client model.Client, dl *decisionl
 		Seats: seats, Games: a.games, Seed: a.seed, Rotate: a.rotate, Lockstep: a.lockstep,
 		TurnBudget: a.turns, Wall: a.wall, Stall: a.stall, StartingLife: a.life,
 		Index: idx, Client: client, MaxThink: a.maxThink, Think: a.think, MaxTokens: a.maxTokens,
+		Temperature: a.temperature,
 		Models:      tiers.Models{Routine: a.modelID, Frontier: a.frontier},
 		DecisionLog: dl, Log: log, Autopass: a.autopass,
 	}

@@ -170,14 +170,37 @@ func TestSuiteTemperature(t *testing.T) {
 	}
 }
 
-func TestArenaSaysItDoesNotReadTheTemperature(t *testing.T) {
+// The arena sends none unless asked, the flag beats the variable, and a
+// malformed value stops the run rather than measuring the default.
+func TestArenaTemperature(t *testing.T) {
 	clearThinkEnv(t)
-	if n := arenaTemperatureNote(); n != "" {
-		t.Errorf("note with the variable unset: %q", n)
+	t.Setenv("CMDCTRL_OPENAI_ENDPOINT", "http://localhost:11434")
+	parse := func(args ...string) (*float64, error) {
+		a, err := parseArenaFlags(append([]string{"--seats", "assisted,heuristic"}, args...), io.Discard)
+		if err != nil {
+			return nil, err
+		}
+		return a.config(nil, nil, nil, "", nil).Temperature, nil
 	}
-	t.Setenv(model.EnvBotTemperature, "0")
-	if n := arenaTemperatureNote(); !strings.Contains(n, model.EnvBotTemperature) {
-		t.Errorf("note = %q, want it to name the variable", n)
+	if got, err := parse(); err != nil || got != nil {
+		t.Errorf("default run: temperature %v, %v; want none", got, err)
+	}
+	if got, err := parse("--temperature", "0"); err != nil || got == nil || *got != 0 {
+		t.Errorf("--temperature 0: got %v, %v", got, err)
+	}
+	t.Setenv(model.EnvBotTemperature, "0.7")
+	if got, err := parse(); err != nil || got == nil || *got != 0.7 {
+		t.Errorf("the variable: got %v, %v; want 0.7", got, err)
+	}
+	if got, err := parse("--temperature", "0"); err != nil || got == nil || *got != 0 {
+		t.Errorf("the flag should beat the variable: got %v, %v", got, err)
+	}
+	if _, err := parse("--temperature", "hot"); err == nil {
+		t.Error("a malformed --temperature was accepted")
+	}
+	t.Setenv(model.EnvBotTemperature, "warm")
+	if _, err := parse(); err == nil {
+		t.Error("a malformed CMDCTRL_BOT_TEMPERATURE was accepted")
 	}
 }
 
