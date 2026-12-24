@@ -11115,6 +11115,15 @@ facing 33 in the air and died, where Zinnia on the Ur-Dragon left it on
 3. `heuristic-fogignorescantcast` turns it off; `BaselineConfig()` leaves
 it off.
 
+`Config.HeldFogPaysColors` (on, `block_fog.go`, #7801, #3615 data66): a
+Fog in hand is counted only when the bot's open mana pays its cost colour
+by colour (`payMana` over `manaAvailable`), not by mana value alone. In
+seed 7970402, turn 8, group-hug held Fog ({G}) with one untapped Clifftop
+Retreat (R or W), declared no block at 6 life facing 8 in the air and
+died, where Faerie Mastermind's chump on Aetherborn Marauder left it on 3.
+`heuristic-without:HeldFogPaysColors` turns it off; `BaselineConfig()`
+leaves it off.
+
 ### A double striker's two hits in a block (#3615 blocks1, S75)
 
 `decideBlock` read the damage coming at the bot as each attacker's
