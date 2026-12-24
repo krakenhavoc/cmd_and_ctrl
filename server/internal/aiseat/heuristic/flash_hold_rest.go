@@ -29,7 +29,9 @@ import (
 // So with the switch on, when the decision is that pass, the best other
 // cast on offer that can only be cast at sorcery speed and is priced
 // above PassThreshold is cast first. The next window decides the hold
-// again, with what mana is left. Off (BaselineConfig, and
+// again, with what mana is left. A land drop on offer goes first
+// (LandBeforeHold, land_hold.go, #6787): its mana pays toward both, and
+// the cast comes in the next window. Off (BaselineConfig, and
 // `heuristic-without:FlashHoldCastsTheRest` in the arena) the pass
 // stands, as before.
 
@@ -44,6 +46,9 @@ func (p *Policy) castBeforeFlashHold(st *state, moves []legal.Move, held, pass a
 	best, bestVal := -1, p.cfg.PassThreshold
 	for i := range moves {
 		m := moves[i]
+		if m.Kind == legal.KindLand && st.generalVals[i] > p.cfg.PassThreshold {
+			return pass, false
+		}
 		if i == held.Index || m.Kind != legal.KindCast || p.instantSpeed(st, m) {
 			continue
 		}
