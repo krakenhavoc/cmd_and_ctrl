@@ -5149,6 +5149,12 @@ type Config struct {
 	// beside a held Ulamog's Nullifier). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-rockwaitsforhold`.
 	RockBeforeAnyHold bool
+	// RampRockBeforeHold extends RockBeforeAnyHold to a rock with a ramp
+	// premium, one the bot needs with its mana deficit open, under the
+	// same checks (ramp_rock_hold.go, #8009): Fellwar Stone kept in hand
+	// on two lands beside a held Swords to Plowshares. On in
+	// DefaultConfig; off in BaselineConfig.
+	RampRockBeforeHold bool
 	// RockKeepsHoldColours makes RockBeforeAnyHold's check that the
 	// rock keeps the hold read colours: the rock is paid, its mana
 	// added, and every held card payable before must still be payable
@@ -9042,6 +9048,8 @@ func DefaultConfig() Config {
 		HoldKeepsColours: true,
 		// #7061: and a rock whose mana keeps the hold payable is cast.
 		RockBeforeAnyHold: true,
+		// #8009: a rock the bot needs, too.
+		RampRockBeforeHold: true,
 		// data25: and only when the rock keeps the held card's colours.
 		RockKeepsHoldColours: true,
 		// #6612: a buff Aura is worth a share of its host.
@@ -10652,6 +10660,7 @@ func BaselineConfig() Config {
 	c.KeepManaSources = false
 	c.HoldKeepsColours = false
 	c.RockBeforeAnyHold = false
+	c.RampRockBeforeHold = false
 	c.RockKeepsHoldColours = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
