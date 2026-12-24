@@ -1,0 +1,1 @@
+judged (cast): In 1v1 you're at 39 vs 12; cast Y'shtola first so the following noncreature spells ping. Wrath of God to kill one Firebrand Archer wastes it. [#6655: the bot no longer wipes (#6658, closed); it casts Sun Titan before Y'shtola, a cast-order miss]; chose "Cast Sun Titan"

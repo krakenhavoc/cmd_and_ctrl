@@ -1,0 +1,1 @@
+judged (target): Copying Satya (0) puts a second legendary Satya into play and the legend rule kills one, so Aurora Shifter should copy Aethergeode Miner (1). [#7315]; chose "another target creature you control targeting Satya, Aetherflux Genius"

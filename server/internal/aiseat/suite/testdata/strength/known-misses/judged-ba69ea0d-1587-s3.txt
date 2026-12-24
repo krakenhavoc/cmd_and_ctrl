@@ -1,0 +1,1 @@
+judged (attack): Next turn Krenko plus Purphoros would deal at least 8 to us at 8 life, so swinging Gemrazer and Ant Queen at heuristic0 (11) forces goblin chump blocks or kills them; it is the only line that survives. [#3615]; chose "Pass priority"

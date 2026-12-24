@@ -1,0 +1,1 @@
+judged (target): heuristic30 at 1: exile Teval, the untapped lifelink blocker, so the swing kills; Atarka is tapped and can't block. [#6719]; chose "target nonland permanent controlled by the second opponent after you in turn order targeting Dragonlord Atarka"

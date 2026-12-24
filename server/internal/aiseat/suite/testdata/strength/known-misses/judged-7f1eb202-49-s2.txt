@@ -1,0 +1,1 @@
+judged (cast): The turn-1 Mountain has nothing else to do; Strike It Rich banks a Treasure for a turn-2 Veyran or Guttersnipe and keeps its flashback for later spell triggers, while passing wastes the mana. [#6639: the frozen view predates flashback_cost; a live view casts it (hand-flashback-6a522776-86-s0)]; chose "Pass priority"

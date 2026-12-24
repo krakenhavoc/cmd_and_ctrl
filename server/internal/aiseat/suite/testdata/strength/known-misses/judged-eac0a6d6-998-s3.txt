@@ -1,0 +1,1 @@
+judged (tapping): Enduring Curiosity returns as an enchantment when it dies and keeps drawing, and Generous Gift hands heuristic0 a 3/3, so the removal is nearly wasted when the mana could develop the board. [#6626; since #6770 the Gift's mana is kept and Birds of Paradise is cast, but the tapping is not the judged one]; chose "Cast Birds of Paradise"

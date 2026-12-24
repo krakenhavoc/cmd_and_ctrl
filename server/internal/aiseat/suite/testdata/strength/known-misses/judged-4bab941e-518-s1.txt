@@ -1,0 +1,1 @@
+judged (activate): Goreclaw is 0/1 from Warkite until end of turn, so a 1-ping kills an opposing commander for a 2-mana Ballista. [#7296]; chose "Pass priority"

@@ -1,0 +1,1 @@
+judged (activate): Hand is already 7 so drawing now forces a discard and also feeds an opponent; Loran can be tapped at instant speed later, e.g. at an end step. [#3615]

@@ -1,0 +1,1 @@
+judged (targeting): Put the -1/-1 counters on Undead Butler: it dies, which drains via Plague Belcher and returns a creature card from the graveyard; chose "target creature you control targeting Viscera Seer"

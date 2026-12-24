@@ -1,0 +1,1 @@
+judged (choice): Jegantha is a vanilla-ish 5-drop non-Dragon; removal, card draw, Greaves and dragons all matter more. [#6768: the discard was owed only because the bot took Jegantha into a full hand this turn, which CompanionWaits stops; the discard itself, frozen here, is unchanged]; chose "Discard to hand size: Path to Exile"

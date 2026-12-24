@@ -1,0 +1,1 @@
+judged (target): Counter-placement targeting ignores a creature's unused once-per-turn draw-on-counter trigger. [#3615]; chose "target creature targeting Exploration Broodship"

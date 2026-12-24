@@ -1,0 +1,1 @@
+judged (activate): Sacrificing it gives an experience counter and a surveil, and Meren's end-step trigger (with no other creature in the graveyard) returns the 7-drop Golem to hand to remove something again later. The 2/2 Golem was shrinking to Persistent Constrictor anyway. [#7150]; chose "Pass priority"

@@ -1,0 +1,1 @@
+judged (land): Command Tower plus Sol Ring gives 3 mana with one color, which casts nothing in hand (Sanguinary Priest needs 4, Anguished Unmaking needs both W and B). Orzhov Basilica bouncing an already tapped Swamp costs nothing now and gives one more mana next turn (7 instead of 6) and on every later turn. [#6765]; chose "Play Command Tower"

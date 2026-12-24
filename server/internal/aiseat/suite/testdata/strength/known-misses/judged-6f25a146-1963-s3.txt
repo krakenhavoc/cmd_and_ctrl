@@ -1,0 +1,1 @@
+judged (cast): The bot misjudged blocker removal: it counted a swap-for-a-token removal as clearing a blocker and missed that evasion for its go-wide tokens made the attack lethal. [#6724]; chose "Cast Resculpt targeting Jegantha, the Wellspring"
