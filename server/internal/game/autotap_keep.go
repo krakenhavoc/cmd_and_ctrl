@@ -26,7 +26,11 @@ package game
 // autoTapCostedLocked try once more in the old order when the new one
 // finds nothing (withoutKeep): a cost the planner paid before still pays.
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 const (
 	// keepPlain is a source with nothing to lose by tapping but its mana.
@@ -70,13 +74,38 @@ func autoTapKeepRank(c *Card) int8 {
 // for (the wish's spend context: an activation, its Object) last of
 // every Keep tier. Ordering only, as Keep is: the source is still a
 // candidate, and a cost nothing else pays still taps it.
+//
+// tap36 (#7926): and a mana creature the spell or ability being paid
+// for targets, on the cast and the activation paths alike. An equip
+// onto Llanowar Elves, or a Rancor cast on it, is for that body: tapped
+// to pay, it can't attack this turn. Only a creature: a land an Aura
+// targets, and the "tap it, then untap it" trick, keep the board's
+// order, and a player still pays those by hand.
 func stampActivating(sources []tapSource, wish *autoTapWish) {
-	if wish == nil || wish.spend.Purpose != SpendPurposeActivate || wish.spend.Object == uuid.Nil {
+	if wish == nil {
+		return
+	}
+	if wish.spend.Purpose == SpendPurposeActivate && wish.spend.Object != uuid.Nil {
+		for i := range sources {
+			if sources[i].CardID == wish.spend.Object && !sources[i].LeavesHand {
+				sources[i].Keep = keepActivating
+			}
+		}
+	}
+	stampTargetedCreatures(sources, wish.targets())
+}
+
+// stampTargetedCreatures is stampActivating's target half (#7926): each
+// mana creature among `targets` ranks with the activating permanent,
+// last of every Keep tier.
+func stampTargetedCreatures(sources []tapSource, targets []uuid.UUID) {
+	if len(targets) == 0 {
 		return
 	}
 	for i := range sources {
-		if sources[i].CardID == wish.spend.Object && !sources[i].LeavesHand {
-			sources[i].Keep = keepActivating
+		s := &sources[i]
+		if s.Keep == keepManaCreature && !s.LeavesHand && slices.Contains(targets, s.CardID) {
+			s.Keep = keepActivating
 		}
 	}
 }
