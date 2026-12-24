@@ -206,6 +206,11 @@ func (g attachGrant) shields(host *protocol.CardView) bool {
 func (p *Policy) attachHostGain(st *state, g attachGrant, host *protocol.CardView) float64 {
 	n := g.newOn(host)
 	now, _ := p.pumpAttackGain(st, host, &n.pump)
+	// #7833: a host that stops being a creature when this turn ends
+	// keeps the attachment for this turn's attack only.
+	if p.cfg.AttachHostsLastTheTurn && host.CreatureThisTurnOnly {
+		return max(now, 0)
+	}
 	// Haste is worth only the attack it makes now: on a creature that
 	// can already attack it adds nothing that lasts.
 	keep := n

@@ -5043,6 +5043,16 @@ type CardView struct {
 	// cleared with it. Bot data: a creature is priced for what it will
 	// still be next turn.
 	TemporaryKeywords []string `json:"temporary_keywords,omitempty"`
+	// CreatureThisTurnOnly says this permanent, whose printed card is
+	// not a creature, is one only until the current turn ends (#7833,
+	// game.CreatureOnlyThisTurnForEffect): Bello, Bard of the Brambles'
+	// "during your turn" 4/4s, a manland or a Gideon animated until end
+	// of turn. An Equipment on it falls off and an Aura that enchants a
+	// creature goes to the graveyard then (CR 301.5c, 704.5m-n).
+	// Battlefield only, public like Abilities and cleared with it. Bot
+	// data: an attachment's host is priced for what it will still be
+	// next turn.
+	CreatureThisTurnOnly bool `json:"creature_this_turn_only,omitempty"`
 	// CastsFromGraveyard says a card a library search offers can be cast
 	// from the graveyard by its own text (flashback, escape, "you may cast
 	// this card from your graveyard"), so a search into the graveyard can
@@ -15541,6 +15551,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// holds a field to.
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
+	out.CreatureThisTurnOnly = false
 	out.CastsFromGraveyard = false
 	out.GraveyardUses = 0
 	out.LeavesGraveyard = false
