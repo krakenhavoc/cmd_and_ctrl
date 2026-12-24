@@ -240,10 +240,11 @@ func TestCastAutoTapPaysAThreeCostSpellOffThreeSpawn(t *testing.T) {
 
 // --- the creature sub-tier -------------------------------------------
 
-// The generic recruiter. A Spawn's {C} is the colourless tier and a
-// Gold is the any-colour tier, so without the creature key the Spawn —
-// a body on the board — is spent first. With it, the Gold goes.
-func TestAutoTapCracksAGoldBeforeASpawnForGeneric(t *testing.T) {
+// The generic recruiter, #7562 (owner decision, Ian, 2026-12-23; ADR
+// 0136). A Spawn's {C} is the colourless tier and a Gold is the
+// any-colour tier: on a quiet board the Spawn goes first, so the Gold's
+// colour is kept for the rest of the turn.
+func TestAutoTapCracksASpawnBeforeAGoldForGenericOnAQuietBoard(t *testing.T) {
 	g := newActiveGame(t)
 	me := g.Seats[0]
 	spawn := pushSpawn(g, me)
@@ -253,8 +254,103 @@ func TestAutoTapCracksAGoldBeforeASpawnForGeneric(t *testing.T) {
 	if !ok || len(plan) != 1 {
 		t.Fatalf("Spawn + Gold for {1}: ok=%v plan=%v", ok, plan)
 	}
-	if plan[0] != gold {
-		t.Errorf("plan = %v, want the Gold %v kept ahead of the Spawn %v", plan, gold, spawn)
+	if plan[0] != spawn {
+		t.Errorf("plan = %v, want the Spawn %v spent and the Gold %v kept", plan, spawn, gold)
+	}
+}
+
+// …and the exception: the controller needs the body as a blocker. The
+// opponent's creatures are within reach of lethal and the Spawn is one
+// of the controller's few untapped creatures, so the Gold goes and the
+// Spawn stays home (#1242's order).
+func TestAutoTapCracksAGoldBeforeASpawnWhenTheBlockerIsNeeded(t *testing.T) {
+	g := newActiveGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	me.Life = 8
+	pushCreatureFor(t, g, opp, 4, 4)
+	pushCreatureFor(t, g, me, 1, 1)
+	spawn := pushSpawn(g, me)
+	gold := pushGold(g, me)
+
+	plan, ok := g.AutoTapForCost(me.ID, costFor(t, "{1}"), 0)
+	if !ok || len(plan) != 1 || plan[0] != gold {
+		t.Fatalf("threatened: ok=%v plan=%v, want the Gold %v cracked and the Spawn %v kept", ok, plan, gold, spawn)
+	}
+}
+
+// The threat reads the commander-damage margin too: a 7-power commander
+// that has dealt 12 is within reach of 21 though life is high.
+func TestAutoTapKeepsTheSpawnAgainstACommanderNearTheLimit(t *testing.T) {
+	g := newActiveGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	me.Life = 40
+	cmdr := pushCreatureFor(t, g, opp, 7, 7)
+	for i := range g.Battlefield.Cards {
+		if g.Battlefield.Cards[i].InstanceID == cmdr {
+			g.Battlefield.Cards[i].IsCommander = true
+		}
+	}
+	me.CommanderDamage[cmdr] = 12
+	gold := pushGold(g, me)
+	pushSpawn(g, me)
+
+	plan, ok := g.AutoTapForCost(me.ID, costFor(t, "{1}"), 0)
+	if !ok || len(plan) != 1 || plan[0] != gold {
+		t.Fatalf("commander near the limit: ok=%v plan=%v, want the Gold", ok, plan)
+	}
+}
+
+// The body is not needed when it couldn't block (it is tapped) or when
+// the controller has more than two other untapped creatures: the Spawn
+// goes even under the same threat.
+func TestAutoTapSpendsTheSpawnWhenItIsNotOneOfFewBlockers(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		others int
+		tapped bool
+	}{
+		{name: "three other untapped creatures", others: 3},
+		{name: "the Spawn is tapped", others: 0, tapped: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := newActiveGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			me.Life = 8
+			pushCreatureFor(t, g, opp, 4, 4)
+			for range tc.others {
+				pushCreatureFor(t, g, me, 1, 1)
+			}
+			spawn := pushSpawn(g, me)
+			if tc.tapped {
+				setTappedForTest(g, spawn)
+			}
+			pushGold(g, me)
+
+			plan, ok := g.AutoTapForCost(me.ID, costFor(t, "{1}"), 0)
+			if !ok || len(plan) != 1 || plan[0] != spawn {
+				t.Fatalf("ok=%v plan=%v, want the Spawn %v", ok, plan, spawn)
+			}
+		})
+	}
+}
+
+// The Illusionary Informant board from #7562 (tap23, seed 7615304 round
+// 9): {1}{U} off an Island, a Treasure and an Eldrazi Spawn on a quiet
+// board. Develop cracked the Treasure, leaving no colour for the rest of
+// the turn; the Spawn pays the {1} and the Treasure is kept.
+func TestAutoTapIllusionaryInformantKeepsTheTreasure(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	island := pushBattlefieldForTest(g, me.ID, "Island", "Basic Land — Island", "")
+	treasure := pushTreasures(g, me, 1)[0]
+	spawn := pushSpawn(g, me)
+
+	plan, ok := g.AutoTapForCost(me.ID, costFor(t, "{1}{U}"), 0)
+	if !ok || len(plan) != 2 {
+		t.Fatalf("{1}{U}: ok=%v plan=%v", ok, plan)
+	}
+	if !containsID(plan, island) || !containsID(plan, spawn) || containsID(plan, treasure) {
+		t.Errorf("{1}{U}: plan %v, want the Island %v and the Spawn %v, keeping the Treasure %v", plan, island, spawn, treasure)
 	}
 }
 

@@ -63,7 +63,9 @@ import (
 // agreed to spend, which is the bar the life-cost and counter-adding
 // exclusions are held to. Inside that tier a CREATURE the cost eats
 // (an Eldrazi Spawn, a Scion) comes after one that is not (a Treasure,
-// a Gold) — see tapSource.SacrificesCreature (#1242).
+// a Gold) when its controller needs it as a blocker; otherwise the
+// colourless body goes first — see tapSource.SacrificesCreature (#1242,
+// #7562).
 //
 // …and behind THAT, since #1228, a source that is not on the
 // battlefield at all: a Spirit Guide's "Exile this card from your
@@ -1190,6 +1192,13 @@ type tapSource struct {
 	// Treasure and Gold, still above a card out of hand — and a player
 	// who wants one kept locks it in the preview, which is what the
 	// lock exists for.
+	//
+	// #7562 (owner decision, Ian, 2026-12-23; ADR 0136) narrows it: on
+	// a body that makes only {C}, the flag is set only while the
+	// controller needs it as a blocker (blockerNeededLocked). On a quiet
+	// board it is clear, so the Spawn
+	// shares the Treasure's tier and the generic recruit's colour-count
+	// key (#2278) spends the {C} body before the any-colour Treasure.
 	SacrificesCreature bool
 
 	// OneColor is set on a candidate that exists only because its
@@ -1552,6 +1561,15 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// never for the costed pass, and never while Word of Command limits
 	// the player to their own lands.
 	piracy := !costed && !landsOnly && wish.restrictedSpend() != nil && g.MayTapForeignLandsLocked(controller)
+	// #7562: whether the opponents threaten lethal or near-lethal, asked
+	// at most once, and only once a sacrificed creature body turns up.
+	threat, threatRead := false, false
+	keepsBody := func(c *Card) bool {
+		if !threatRead {
+			threat, threatRead = g.blockerThreatLocked(controller), true
+		}
+		return g.blockerNeededLocked(controller, c, threat)
+	}
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {
@@ -1711,6 +1729,19 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			// replaces how much mana is produced, not what produced it.
 			kinds := manaSourceKindsOf(c)
 			wanted := wish.kindSet() != 0 && kinds.HasAny(wish.kindSet())
+			// #7562: a creature the ability sacrifices (an Eldrazi Spawn
+			// or Scion) is held back only while its controller needs it
+			// as a blocker. Otherwise it is ranked as a plain source, not
+			// a mana creature (#6690's Keep), so the colourless body goes
+			// before an any-colour Treasure or Gold.
+			// Only a colourless body: a creature that cracks for a colour
+			// keeps #1242's order.
+			body := picked.SacrificeCost && c.IsCreature()
+			bodyKept := body && (!slotsColourlessOnly(slots) || keepsBody(&c))
+			keepRank := keepOf()
+			if body && !bodyKept {
+				keepRank = keepPlain
+			}
 			proto := tapSource{
 				CardID: c.InstanceID,
 				// #5986: what pays an {S} (CR 107.4h).
@@ -1729,7 +1760,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Frozen:             picked.TapCost && sourceFrozenLocked(g, c, restrictions, controller),
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost,
-				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
+				SacrificesCreature: bodyKept,
 				Taps:               picked.TapCost,
 				Pair:               manaPairRowOf(picked),
 				Ref:                cand.ref,
@@ -1748,7 +1779,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #2455: the mana the ability owes; zero unless costed.
 				Cost: cand.cost,
 				// #6690: what tapping it costs besides its mana.
-				Keep: keepOf(),
+				Keep: keepRank,
 				// tap23: the body a tap keeps out of combat.
 				Fight: autoTapFightRank(&c),
 			}

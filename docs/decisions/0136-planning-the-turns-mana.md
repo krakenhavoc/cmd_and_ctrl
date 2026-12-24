@@ -907,6 +907,24 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
 
+### Amendment 2026-12-24: a Spawn before a Treasure on a generic pip, unless the body is needed as a blocker ([#7562](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7562))
+
+**Why.** When a generic pip had to be paid by sacrificing either an any-colour Treasure or Gold, or an Eldrazi Spawn or Scion, the auto-tapper always cracked the Treasure: `tapSource.SacrificesCreature` (#1242) put a sacrificed creature body last in the sacrifice tier, above #2278's "fewest colours first" key, so that a Spawn kept to chump-block was not spent. tap23's audit found six payments (Thran Spider, Guardian Idol, Illusionary Informant, Cultivator's Caravan, Fervor) where that left the player no colour for the rest of the turn, while the Spawn paid the same.
+
+**Owner decision (Ian, 2026-12-23):** "Can it be a little smarter with the scion first but not if you need a blocker more." The Spawn or Scion goes first, so the Treasure's colour is kept. The exception keeps the body, and cracks the Treasure instead, when the controller needs a blocker more.
+
+**The rule.** A creature whose mana ability sacrifices it and makes only {C} (an Eldrazi Spawn or Scion) is held back behind a Treasure or Gold only when all three hold, read from the visible board alone (`autotap_blocker.go`):
+
+1. the body is untapped, so it could block;
+2. its controller has at most 2 other untapped creatures, so it is one of their few potential blockers; and
+3. the opponents' creatures threaten lethal or near-lethal before the controller's next turn: their total power is within 5 of the controller's life, or one opponent's commander's power is within 5 of what is left of the commander-damage limit against it. Every opponent's creature counts, tapped or summoning-sick ones too (each untaps and may attack before the controller's next turn), except one with defender. Evasion, the other blockers' sizes and tricks are not weighed.
+
+Otherwise the body is a plain source in the sacrifice tier (`SacrificesCreature` clear, and #6690's Keep is plain rather than "mana creature"), so the generic recruit's colour-count key spends the {C} body before the any-colour Treasure. A creature that cracks for a colour keeps #1242's order, and so does every other source.
+
+**Never weaker or stronger.** Ordering only, inside the sacrifice tier: the same cost from the same candidates, nothing dearer, no source added or refused. A player who wants the other order locks a source in the preview or pays by hand.
+
+**Back-out** is in `autotap_sacrifice_only_test.go`. Reverting fails `TestAutoTapCracksASpawnBeforeAGoldForGenericOnAQuietBoard`, `TestAutoTapSpendsTheSpawnWhenItIsNotOneOfFewBlockers` and `TestAutoTapIllusionaryInformantKeepsTheTreasure` (the Informant's {1}{U} off an Island, a Treasure and a Spawn: the Island and the Spawn pay, the Treasure stays). `TestAutoTapCracksAGoldBeforeASpawnWhenTheBlockerIsNeeded`, `TestAutoTapKeepsTheSpawnAgainstACommanderNearTheLimit` and `TestAutoTapCracksAGoldBeforeACreatureForAColouredPip` are the guards for the exception and the coloured body.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
