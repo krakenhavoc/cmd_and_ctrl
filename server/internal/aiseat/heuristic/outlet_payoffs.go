@@ -86,5 +86,16 @@ func (p *Policy) outletFeedsValue(st *state, c *protocol.CardView) float64 {
 		}
 		total += gain - f
 	}
-	return total
+	return max(total-p.outletPriced(st, c), 0)
+}
+
+// outletPriced is what outletCastValue already gives an outlet that only
+// makes mana (Ashnod's Altar) for feeding the bot's death payoffs, so the
+// same deaths are not paid for twice.
+func (p *Policy) outletPriced(st *state, c *protocol.CardView) float64 {
+	v, ok := p.outletCastValue(st, c)
+	if !ok {
+		return 0
+	}
+	return v - st.w.utilityPermanentValue(c)
 }

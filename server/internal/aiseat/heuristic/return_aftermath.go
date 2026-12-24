@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // return_aftermath.go is what a graveyard return does besides the card it
 // brings back (#6699): five switches, each on in DefaultConfig.
@@ -103,23 +107,42 @@ func (p *Policy) reanimationTargetLoss(st *state, c *protocol.CardView) float64 
 	return worst
 }
 
-// recursionLeavesValue is what leaving the picked graveyard cards for the
-// bot's own recursion is worth, when they are creatures a permanent of
-// the bot's returns to the battlefield within its experience counters
-// (returns_within_experience: Meren): the card back, for no mana, a turn
-// later (handTurnDiscount). A card out of its reach is worth nothing left.
+// recursionLeavesValue is what taking the picked graveyard cards costs the
+// bot's own recursion: a permanent of the bot's that returns a creature
+// card to the battlefield within its experience counters each turn
+// (returns_within_experience: Meren). She takes one card a turn, so the
+// creatures in her reach come back best first, each a turn later than the
+// last (handTurnDiscount), for no mana. The cost is what that line is worth
+// less without the picks: little when a better creature stays behind.
 func (p *Policy) recursionLeavesValue(st *state, ids []string) float64 {
 	if !p.cfg.LeaveForRecursion || st.seat == nil || !st.returnsWithinExperience() {
 		return 0
 	}
-	var v float64
-	for _, id := range ids {
-		c := st.graveyard[id]
-		if c != nil && isCreature(c) && manaValue(c.ManaCost, 0) <= st.seat.Counters["experience"] {
-			v += handTurnDiscount * st.cardValue(p.cfg, c)
+	var with, without []float64
+	yard := st.seat.Graveyard.Cards
+	for i := range yard {
+		c := &yard[i]
+		if !isCreature(c) || manaValue(c.ManaCost, 0) > st.seat.Counters["experience"] {
+			continue
+		}
+		v := st.cardValue(p.cfg, c)
+		with = append(with, v)
+		if !slices.Contains(ids, c.InstanceID) {
+			without = append(without, v)
 		}
 	}
-	return v
+	return max(returnsInTurn(with)-returnsInTurn(without), 0)
+}
+
+// returnsInTurn is the worth of getting vals back one a turn from the next
+// turn on, the best first.
+func returnsInTurn(vals []float64) float64 {
+	slices.Sort(vals)
+	total := 0.0
+	for _, v := range vals {
+		total = handTurnDiscount * (max(v, 0) + total)
+	}
+	return total
 }
 
 // returnsWithinExperience reports whether a permanent of the bot's has a
