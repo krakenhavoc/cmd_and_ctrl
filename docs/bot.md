@@ -13525,17 +13525,6 @@ moves only, and a first equip is ranked here, so one equip is not
 priced two ways (Greaves stays off a Sangromancer that already has
 haste and hexproof).
 
-The same switch covers two more moves. An Equipment's own trigger that
-attaches it ("When Embercleave enters, attach it to target creature you
-control", `attach_pick.go`) picks the host the grant adds most to: the
-pick was priced by the creature's body, with nothing for one whose power
-already kills, so Embercleave went on a 2/1 Thalia over a 14/14 Aurelia.
-Once attackers are declared, a creature at home is priced below every
-attacker, since it cannot use the grant this turn. And an equip that moves
-an Equipment onto a creature that already has everything it gives
-(`attachAddsNothing`: Greaves onto a commander in Swiftfoot Boots) is
-priced below passing, like the idle moves above.
-
 **A first equip goes on a host the move rule leaves it on**
 ([#7864](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7864),
 `Config.FirstEquipAtRest`, `attach_host.go`). The first equip ranks hosts by
@@ -13553,6 +13542,17 @@ measured against the best host so priced. A kill this turn's attack makes still
 wins (Sword of the Animist on the 2-power attacker that puts 5 through). The
 best host it stays on keeps the flat price. `BaselineConfig()` turns it off;
 `heuristic-without:FirstEquipAtRest` in the arena.
+
+The same switch covers two more moves. An Equipment's own trigger that
+attaches it ("When Embercleave enters, attach it to target creature you
+control", `attach_pick.go`) picks the host the grant adds most to: the
+pick was priced by the creature's body, with nothing for one whose power
+already kills, so Embercleave went on a 2/1 Thalia over a 14/14 Aurelia.
+Once attackers are declared, a creature at home is priced below every
+attacker, since it cannot use the grant this turn. And an equip that moves
+an Equipment onto a creature that already has everything it gives
+(`attachAddsNothing`: Greaves onto a commander in Swiftfoot Boots) is
+priced below passing, like the idle moves above.
 
 **An attacker's own tokens count in the kill check** (#7205,
 `Config.SelfAttackTokensInKill`, `self_attack_tokens.go`). A triggered row
