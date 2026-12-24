@@ -7214,6 +7214,8 @@ an in-memory state store with a **5-minute TTL**. `callback` consumes the
 state once, exchanges the code, reads `/users/@me` and either claims the
 seat bound to the invite or mints the identity session, then redirects the
 browser to the SPA's `#/oauth-complete?…` fragment.
+Each of the two Discord calls gets 10 seconds; one that fails or does not
+answer in time is a **424**, and nothing is claimed or recorded.
 
 **`prompt`** ([ADR 0110](decisions/0110-remember-me.md) §2, S55). Both
 flows send Discord `prompt=none`, so a repeat sign-in with the same
