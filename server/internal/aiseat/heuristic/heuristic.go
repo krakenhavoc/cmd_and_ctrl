@@ -328,6 +328,15 @@ type Config struct {
 	// the Bait was held through the attack that killed the bot. On in
 	// DefaultConfig; off in BaselineConfig.
 	ShieldsWithExtras bool
+	// ShieldSkipsExile prices a shield spell that declares `survive` and
+	// not `protect` (Flawless Maneuver's indestructible) at nothing for a
+	// creature the stack takes by something other than destroy or damage
+	// (threats.beyondDestroy: an exile, a bounce, −N/−N), as
+	// answerSaveOthers already does (shield_save.go, #8046). Off, the
+	// arena's `heuristic-without:ShieldSkipsExile`, a free Flawless
+	// Maneuver was cast against Utter End and Path to Exile. On in
+	// DefaultConfig; off in BaselineConfig.
+	ShieldSkipsExile bool
 	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
 	// and costs the bot half its life, and keeps its mana for one, also when
 	// the card can't be cast in the bot's own main phase (half_life_fog.go,
@@ -8927,6 +8936,8 @@ func DefaultConfig() Config {
 		PriceShieldSaves: true,
 		// #7169: a fog that does something else too.
 		ShieldsWithExtras: true,
+		// #8046: and not against an exile when it only grants indestructible.
+		ShieldSkipsExile: true,
 		// #6770: and against half the bot's life, not only all of it.
 		FogSavesHalfLife: true,
 		HoldUpMana:       true,
@@ -10736,6 +10747,7 @@ func BaselineConfig() Config {
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false
+	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
