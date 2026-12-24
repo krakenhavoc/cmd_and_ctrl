@@ -5651,6 +5651,21 @@ type Config struct {
 	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
 	// (the baseline) the row is the flat ActivateBase.
 	PriceExiledCardTokens bool
+	// BlockKillsHalvers prices the kill of a declared halving attacker
+	// (Purpose.HalvesLife: Shredder, Shadow Master) with the halvings it
+	// would go on dealing, counted in opposing_yield.go's yield as a
+	// removal target's are, and charges a kill the cards its controller's
+	// clamp draws as it dies (Skullclamp; block_halvers.go, #7725). Off
+	// (the baseline) a halving row yields nothing past this combat and the
+	// kill's draws are not counted.
+	BlockKillsHalvers bool
+	// BlockReadsDamageSacrifices reads an attacker whose controller
+	// sacrifices permanents instead of it being dealt damage
+	// (Purpose.DamageSacrificesPermanents: Dralnu, Lich Lord;
+	// damage_sacrifices.go, #7727): a block kills nothing of it, and each
+	// point its blockers deal it is worth its controller's cheapest
+	// permanent. Off (the baseline) it is a body damage kills.
+	BlockReadsDamageSacrifices bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7087,6 +7102,10 @@ func DefaultConfig() Config {
 		LandBeforeXPricesX: true,
 		// #6665: a card exiled with its source, traded for a token.
 		PriceExiledCardTokens: true,
+		// #7725: a halving attacker's kill stops its later halvings.
+		BlockKillsHalvers: true,
+		// #7727: damage to Dralnu sacrifices permanents instead.
+		BlockReadsDamageSacrifices: true,
 	}
 }
 
@@ -7916,6 +7935,8 @@ func BaselineConfig() Config {
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
 	c.PriceExiledCardTokens = false
+	c.BlockKillsHalvers = false
+	c.BlockReadsDamageSacrifices = false
 	return c
 }
 

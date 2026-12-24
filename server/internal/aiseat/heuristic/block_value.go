@@ -33,6 +33,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // blockKillValue is what killing the attacker atk in a block is worth.
 func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 	atk = p.spentEntersDropped(st.baseCard(atk))
+	if p.damageSacrifices(atk) {
+		// #7727 (damage_sacrifices.go): damage is never dealt to it.
+		return 0
+	}
 	v := st.w.CombatValue(atk)
 	if p.cfg.BlockTradesByCard {
 		v = max(v, st.permanentValue(atk))
@@ -42,7 +46,8 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 		// controller, as a removal target counts (opposing_yield.go).
 		v += st.opposingYield(p.cfg, atk)
 	}
-	return v
+	// #7725 (block_halvers.go): the cards its controller's clamp draws.
+	return v - p.killDrawsCharge(st, atk)
 }
 
 // blockerLoss is what the bot loses when its blocker c dies.
@@ -72,7 +77,9 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 	if !p.cfg.BlockTradesByCard {
 		return st.lossValue(atk, blockers)
 	}
-	v := 0.0
+	// #7727 (damage_sacrifices.go): the permanents its controller
+	// sacrifices instead of the attacker being dealt the damage.
+	v := -p.damageSacrificeValue(st, atk, blockers)
 	for _, blk := range p.blockLosses(st, atk, blockers) {
 		if containsCard(kept, blk) {
 			continue

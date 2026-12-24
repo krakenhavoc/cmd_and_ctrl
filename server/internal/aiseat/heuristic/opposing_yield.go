@@ -81,7 +81,7 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 			// #6719 (draw_engines.go): Elemental Bond's big-creature draw.
 			once += st.opposingDrawsAtPower(cfg, pp)
 		}
-		if once <= 0 {
+		if once <= 0 && !(pp.HalvesLife && cfg.BlockKillsHalvers) {
 			continue
 		}
 		switch pp.Fires {
@@ -95,7 +95,9 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 			// #6719 (draw_engines.go): Rhystic Study.
 			v += st.opponentCastYield(cfg, once, st.liveOpponentsOf(seat))
 		case "combat_damage_to_player", "you_attack":
-			if isCreature(c) || st.seatControlsCreature(seat) {
+			// #7725 (block_halvers.go): a hit that halves a life total.
+			once += st.halvingFiring(cfg, pp, seat)
+			if once > 0 && (isCreature(c) || st.seatControlsCreature(seat)) {
 				v += once * engineTurns * engineCombatShare
 			}
 		}

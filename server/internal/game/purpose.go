@@ -280,6 +280,12 @@ type Purpose struct {
 	// Cathar. The tokens its controller makes as it attacks add to the
 	// damage it deals. Declared on the card only.
 	PowerCountsCreatures bool
+	// DamageSacrificesPermanents is set on a creature whose controller
+	// sacrifices that many permanents instead of it being dealt damage
+	// (#7727): Dralnu, Lich Lord. Damage never kills it, and each point a
+	// block deals it costs its controller a permanent. Declared on the
+	// card only.
+	DamageSacrificesPermanents bool
 	// SizeCounts is set on a creature whose power and toughness are each
 	// the number of permanents of one kind its controller controls
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
@@ -2274,6 +2280,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
+		DamageSacrificesPermanents:  p.DamageSacrificesPermanents || o.DamageSacrificesPermanents,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
