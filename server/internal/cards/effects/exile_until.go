@@ -267,7 +267,8 @@ func exileUntilRecord(g *game.Game, o game.TailOutcome) {
 // exileChosenTargetUntilThisLeaves is the Oblivion Ring family's entry
 // trigger body: exile the card the pick stamped into the item, if it is
 // still a legal target (CR 608.2b), until this permanent leaves the
-// battlefield. `label` is the held card's line on the table.
+// battlefield. `label` is the held card's line on the table. The exile is
+// linked (CR 607.2a), so the table can say which permanent holds the card.
 func ExileChosenTargetUntilThisLeaves(label string) Effect {
 	return func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
@@ -275,7 +276,7 @@ func ExileChosenTargetUntilThisLeaves(label string) Effect {
 			if t.Kind != game.TargetCard {
 				continue
 			}
-			return ExileUntil{Target: t.ID, ThisLeaves: true, Label: label}.Apply(ctx)
+			return ExileUntil{Target: t.ID, ThisLeaves: true, Label: label, Linked: true}.Apply(ctx)
 		}
 		return nil
 	}
