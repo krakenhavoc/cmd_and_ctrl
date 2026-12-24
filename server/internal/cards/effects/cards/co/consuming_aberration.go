@@ -37,6 +37,7 @@ func init() {
 		OracleID:     "9b55fb72-237d-4935-b645-8ebc6eb4140e",
 		Name:         "Consuming Aberration",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of cards in your opponents' graveyards.",
 			Layer:    game.Layer7PT,

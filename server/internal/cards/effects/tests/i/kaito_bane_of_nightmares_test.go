@@ -33,6 +33,21 @@ func TestKaitoBaneIsRegisteredFull(t *testing.T) {
 	}
 }
 
+// #7620: what the bot reads off his 0 and his −2.
+func TestKaitoBaneDeclaresHisDrawAndHisStun(t *testing.T) {
+	spec, _ := effects.Lookup(kaitoBaneOracle)
+	var draws, stuns int
+	for _, a := range spec.Activated {
+		if a.Purpose.DrawsCounted == game.DrawCountOpponentsLostLife {
+			draws++
+		}
+		stuns += a.Purpose.StunsTarget
+	}
+	if draws != 1 || stuns != 2 {
+		t.Errorf("%d rows count opponents who lost life and the stuns add to %d, want 1 and 2", draws, stuns)
+	}
+}
+
 func TestKaitoIsAHexproof3x4NinjaCreatureOnlyOnYourTurnWithLoyalty(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]

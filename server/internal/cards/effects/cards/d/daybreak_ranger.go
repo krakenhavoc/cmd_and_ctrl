@@ -34,6 +34,7 @@ func init() {
 			Label:   "{T}: This creature deals 2 damage to target creature with flying.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				target, ok := effects.B16FirstLegalTargetCard(ctx)

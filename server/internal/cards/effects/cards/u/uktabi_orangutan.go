@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "6cc07a7e-e70c-45c5-83c5-a2704e57dbc5",
 		Name:         "Uktabi Orangutan",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Uktabi Orangutan — destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

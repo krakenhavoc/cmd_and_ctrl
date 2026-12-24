@@ -67,7 +67,8 @@ func init() {
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.DiscardedByYou(ev, source)
 				},
-				Key: currencyConverterExileLabel,
+				Key:     currencyConverterExileLabel,
+				Purpose: game.Purpose{ExilesDiscard: game.ExilesDiscardMay},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.ExileFromGraveyardIfStillThere(g, item, item.Trigger.Event.CardID)
 				},

@@ -61,6 +61,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #7140: the damage a clamped blocker's draws take.
 		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
+		// #6610: every player's draw, its controller's too.
+		{"922cf963-2b1b-43ad-819e-6e49133e6aae", "Spiteful Visions", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true}}},
 		// #7499: the defending player's creatures their attack damages.
 		{"fcca3c9d-a2b6-4f29-b43c-2f061074a332", "Scalding Salamander", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true, DefendingPlayer: true, SparesKeyword: "flying"}}}},
 		{"ce8fc1bb-5dd0-41b1-909a-bbfe6b165158", "Ronin Cliffrider", []game.Purpose{{Fires: game.FiresSelfAttacks, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, DefendingPlayer: true}}}},
@@ -90,6 +92,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #6719: the draw engines an opponent's removal is priced by.
 		{"53236dd7-845a-444c-96d5-f41ed7325d8f", "Rhystic Study", []game.Purpose{{Fires: game.FiresOpponentCast, Draws: 1}}},
 		{"4f9e07ae-6341-4b46-9f77-f17ab659d266", "Guardian Project", []game.Purpose{{Fires: game.FiresCreatureEnters, Draws: 1}}},
+		// #7635: a Clue for each nontoken creature that enters.
+		{"0ee06ed0-717a-4bfa-b634-d00e013c1f16", "Lonis, Cryptozoologist", []game.Purpose{{Fires: game.FiresCreatureEnters, Tokens: 1}}},
 		{"d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd", "Elemental Bond", []game.Purpose{{Fires: game.FiresCreatureEnters, Draws: 1, DrawsAtPower: 3}}},
 	} {
 		got := rows(c.oracle, c.name)
@@ -159,6 +163,11 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
 		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
 		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},
+		{"every player's draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true}, ""},
+		{"every player's draw that costs nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, Draws: 1, DrawerAnyPlayer: true}, "without DrawerLosesLife"},
+		{"reflected damage", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "dinosaur"}, ""},
+		{"reflected damage on the card", effects.PurposeOnCard, game.Purpose{ReflectsDamageOf: "dinosaur"}, "ReflectsDamageOf off a triggered row"},
+		{"reflected damage capitalised", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "Dinosaur"}, "not in lowercase"},
 		{"the sacrificer's poison", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true}, ""},
 		{"the sacrificer's poison on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, SacrificerPoison: 2}, "does not fire on an opponent sacrificing"},
 		{"the sacrificer's poison without fires", effects.PurposeOnTriggered, game.Purpose{SacrificerPoison: 2}, "without Fires opponent_sacrifice"},
@@ -192,6 +201,8 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a card an opponent's artifact", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentArtifactDies, Draws: 1}, ""},
 		{"a level's return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, ""},
 		{"a level's return on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, "does not fire on its Class"},
+		{"a leave trigger's return (#7737)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 2, MaxPower: 2}}, ""},
+		{"a power cap on a return of artifacts", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsArtifact, Cards: 1, MaxPower: 2}}, "MaxPower"},
 		{"a level's return of nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature}}, "without a card to return"},
 		{"a level's return of an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: "land", Cards: 1}}, "unknown kind"},
 		{"a level's token copy", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, CopiesToken: true}, ""},

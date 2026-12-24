@@ -31,6 +31,7 @@ func init() {
 			Label:        "{1}{B}{R}{R}, {T}, Sacrifice this land: It deals 3 damage to target player. That player discards a card. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{1}{B}{R}{R}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets:      effects.TargetPlayer("target player"),
+			Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
 			SorcerySpeed: true,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := effects.DealDamageToTheTarget(3)(g, item); err != nil {

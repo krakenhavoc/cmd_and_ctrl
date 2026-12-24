@@ -34,6 +34,7 @@ func init() {
 				Label:   "{2}{R}, {T}, Sacrifice this creature: It deals 4 damage to target creature.",
 				Cost:    effects.Plus(effects.ManaCost("{2}{R}"), effects.TapCost(), effects.SacrificeThis()),
 				Targets: effects.TargetCreature("target creature"),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
 				Effect:  effects.DealDamageToTheTarget(4),
 			},
 		},

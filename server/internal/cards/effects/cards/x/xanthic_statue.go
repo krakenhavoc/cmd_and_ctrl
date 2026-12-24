@@ -21,7 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}: Until end of turn, this artifact becomes an 8/8 Golem artifact creature with trample.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{5}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

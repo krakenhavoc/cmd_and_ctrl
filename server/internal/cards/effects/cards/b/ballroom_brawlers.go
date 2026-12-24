@@ -49,17 +49,21 @@ func ballroomBrawlersAsk(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Ballroom Brawlers — both creatures gain which until end of turn?",
 		Options:  []game.ChoiceOption{{Label: "First strike"}, {Label: "Lifelink"}},
+		Grants:   ballroomBrawlersKeywords,
+		GrantsTo: carry,
 		ThenKey:  ballroomBrawlersKeyword,
 		Carry:    carry,
 	}.Apply(ctx)
 }
 
+// ballroomBrawlersKeywords are the choices, in the order the question lists them.
+var ballroomBrawlersKeywords = []string{"first strike", "lifelink"}
+
 // ballroomBrawlersKeyword is the keyword chosen, keyed (#4253): the two
 // creatures ride the prompt as data. An on-disk key: never renamed,
 // never reused.
 var ballroomBrawlersKeyword = effects.OptionPickThen("option-pick/ballroom-brawlers-keyword", func(ctx *effects.Context, r game.OptionPicked) error {
-	keywords := []string{"first strike", "lifelink"}
-	if r.Index < 0 || r.Index >= len(keywords) {
+	if r.Index < 0 || r.Index >= len(ballroomBrawlersKeywords) {
 		return nil
 	}
 	for _, id := range r.Carry {
@@ -68,8 +72,8 @@ var ballroomBrawlersKeyword = effects.OptionPickThen("option-pick/ballroom-brawl
 		}
 		if err := (effects.GrantKeywordUntilEOT{
 			Target:   id,
-			Keywords: []string{keywords[r.Index]},
-			Label:    "Ballroom Brawlers — " + keywords[r.Index],
+			Keywords: []string{ballroomBrawlersKeywords[r.Index]},
+			Label:    "Ballroom Brawlers — " + ballroomBrawlersKeywords[r.Index],
 		}).Apply(ctx); err != nil {
 			return err
 		}

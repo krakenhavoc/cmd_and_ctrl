@@ -91,6 +91,9 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 // firingRowYield is what one firing row of card c (being cast) yields
 // over the window.
 func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.PurposeView) float64 {
+	if pp.DrawerAnyPlayer {
+		return 0 // #6610: it takes life from its controller too; unpriced
+	}
 	once := st.firingValue(cfg, pp)
 	if pp.PerOpponent {
 		// #6659: one firing repeats for each opponent (Adeline's Humans).
@@ -134,6 +137,11 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 		// #6719 (draw_engines.go): Rhystic Study.
 		return st.opponentCastYield(cfg, once, len(st.opps))
 	case "life_gain":
+		if st.lifeGainLocked(cfg) {
+			// #7708: it can't fire while the bot can't gain life
+			// (life_gain_lock.go).
+			return 0
+		}
 		events, life := st.expectedLifeGain(c)
 		// #6595: the life the bot's death drains gain (death_drain.go).
 		de, dl := st.deathLifeGain(cfg, c)

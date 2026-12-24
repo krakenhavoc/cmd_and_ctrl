@@ -70,6 +70,8 @@ func (p *Policy) valuePutOntoBattlefield(st *state, ch *protocol.PendingChoiceVi
 	for i := range hand {
 		held[hand[i].InstanceID] = &hand[i]
 	}
+	// #7656 (put_spare_drop.go): the turn's own drop plays its lands.
+	dropPlays := p.dropPlaysPut(st, ch)
 	var v float64
 	for i := range ch.Options {
 		c := held[ch.Options[i].InstanceID]
@@ -77,7 +79,7 @@ func (p *Policy) valuePutOntoBattlefield(st *state, ch *protocol.PendingChoiceVi
 			return 0, false
 		}
 		v += st.handKeepValue(p.cfg, c)
-		if slices.Contains(named, c.InstanceID) {
+		if slices.Contains(named, c.InstanceID) && !(dropPlays && isLand(c)) {
 			v += p.putGain(st, c, tapped)
 		}
 	}
@@ -137,7 +139,7 @@ func (p *Policy) putGain(st *state, c *protocol.CardView, tapped bool) float64 {
 	// #3072: the land triggers the bot's landfall payoffs (landfall.go).
 	// #7124 (library_horizon.go): its landfall draws and mills under the
 	// library horizon.
-	return g + st.landColorFit(p.cfg, c) + p.landfallValue(st, 1) - p.landsHorizonCost(st, 1, false, p.cfg.PriceLandfallPayoffs, nil)
+	return g + p.putLandMana(st, c) + st.landColorFit(p.cfg, c) + p.landfallValue(st, 1) - p.landsHorizonCost(st, 1, false, p.cfg.PriceLandfallPayoffs, nil)
 }
 
 // ownPermanentsValue scores one answer to an own_permanents pick: a

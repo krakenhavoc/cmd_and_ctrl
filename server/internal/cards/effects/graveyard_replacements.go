@@ -209,8 +209,29 @@ func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
 		},
 		Modification:    plain,
 		SelfReplacement: r.SelfOnly,
+		StopsDeaths:     r.stopsDeaths(),
 		Label:           r.Label,
 	}
+}
+
+// stopsDeaths is whose creatures the clause keeps from dying: none for a
+// clause about its own source, or one that names only instants and
+// sorceries (Dryad Militant).
+func (r GraveyardBecomesExile) stopsDeaths() game.DeathStop {
+	if r.SelfOnly {
+		return game.DeathStop{}
+	}
+	if len(r.OnlyTypes) > 0 && !slices.ContainsFunc(r.OnlyTypes, func(t string) bool { return t != "instant" && t != "sorcery" }) {
+		return game.DeathStop{}
+	}
+	stop := game.DeathStop{Whose: game.DeathStopAll, NontokenOnly: r.CardsOnly}
+	switch {
+	case r.OpponentsOnly:
+		stop.Whose = game.DeathStopOpponents
+	case r.YoursOnly:
+		stop.Whose = game.DeathStopYours
+	}
+	return stop
 }
 
 // DisturbedExile is a disturb back face's "If [name] would be put into

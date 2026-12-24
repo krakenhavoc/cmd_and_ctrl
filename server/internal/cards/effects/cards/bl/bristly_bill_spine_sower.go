@@ -22,7 +22,9 @@ import (
 // counters as it has, from a snapshot taken before the first is
 // placed, so a Doubling Season on the first creature cannot change
 // what the second receives (and does itself double each placement,
-// as printed).
+// as printed). The landfall row declares its counter
+// (LandfallPayoff.TargetCounters, #7724), so the bot prices a land
+// entering under Bill.
 //
 // No simplification.
 func init() {
@@ -30,7 +32,7 @@ func init() {
 		OracleID:     "d3b2d8a2-d3bc-448c-9cf6-6bead6010c28",
 		Name:         "Bristly Bill, Spine Sower",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{{
+		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
@@ -44,7 +46,7 @@ func init() {
 				}
 				return effects.AddCounter{Target: item.Targets[0].ID, Kind: "+1/+1", N: 1}.Apply(effects.NewContext(g, item))
 			},
-		}},
+		}, game.Purpose{LandfallPayoff: &game.LandfallPayoff{TargetCounters: 1}})},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{G}: Double the number of +1/+1 counters on each creature you control.",
 			Purpose: game.Purpose{Answers: game.AnswerPump, DoublesTeamCounters: true},

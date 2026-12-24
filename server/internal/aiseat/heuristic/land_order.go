@@ -26,6 +26,8 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			if b := p.landDropColourFit(st, c); b != 0 {
 				v += b
 			}
+			// #6765 (cash_draw_land.go): a land the bot will cash in for a card.
+			v += p.landDropDrawBonus(st, c)
 			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
 			v += p.landDropExileValue(st, c)
 			if p.fastlandWhileUntapped(st, c) {
@@ -73,6 +75,10 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 	if p.cfg.LandDropByTurnMana && p.cfg.LandDropBySpend && p.landEntersUntapped(st, c) && p.landBuysPlay(st, c) {
 		if p.slowLandOnOffer(st, m) && !p.taplandWaitsForThis(st, m, c) {
 			return v + 0.25, "land drop: unlocks a spell's mana cost"
+		}
+		// #6765 (land_shock_life.go): the same play without the 2 life.
+		if p.shockBuysNoMore(st, m, c) && !p.taplandWaitsForThis(st, m, c) {
+			return v + 0.25, "land drop: the same mana as the shockland, no life paid"
 		}
 		return v, "land drop"
 	}
@@ -124,6 +130,11 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 			continue
 		}
 		if p.cfg.LandSpellNeedsTarget && handCardHasNoTarget(card) {
+			continue
+		}
+		if p.cfg.PriceLandWorth && !st.myTurn && !castableOffTurn(card) {
+			// #7612: a Path to Exile's basic casts no creature on the
+			// opponent's turn.
 			continue
 		}
 		cost := parseManaCost(card.ManaCost, 0)
@@ -277,6 +288,9 @@ func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
 	}
 	if c.Purpose.LandEntry != "" || !p.cfg.LandDropColours {
 		return c.Purpose.LandEntry
+	}
+	if e, ok := p.revealLandEntry(st, c); ok {
+		return e
 	}
 	if types := c.Purpose.LandEntryUnlessLandTypes; types != "" && p.cfg.CheckLandEntry {
 		// A checkland (#6775): untapped while the bot controls a land of

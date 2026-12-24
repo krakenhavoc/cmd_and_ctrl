@@ -3007,8 +3007,7 @@ The block check reads it off the recipient's composite key, so the rule's
 source is the recipient: scope it `effects.OnSelf()`, and it ends with the
 grant or when the recipient loses its abilities. Hish of the Snake Cult's
 "Snakes you control have daunt" is
-`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
-in a bundle given by `TribalAbilityGrant`.
+`CantBeBlockedByPowerAtMost(OnSelf(), 2)` in a bundle given by `TribalAbilityGrant`.
 
 ### S9-20 continuous-effect one-offs (S82 #6479)
 
@@ -3416,6 +3415,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
   another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
   damage or a minimum.
+- **A printed amount of damage to a target** is declared on every row that
+  deals it, triggered, activated or granted:
+  `effects.ForTargets(effects.DamageToTarget(slot, n))`. Undeclared, the bot
+  prices the pick as removing the whole creature (#7099: Krovikan Plague's 1
+  damage at a 3/3). `WithRiders` keeps only riders and `Answers`; beside
+  `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
+  `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
+  `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).
@@ -3498,7 +3505,8 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:
-  1`. Only a trigger on every card any opponent draws declares it: "their
+  1`, and Spiteful Visions, which fires on its controller's draws too, adds
+  `DrawerAnyPlayer`. Only a trigger on every card any opponent draws declares it: "their
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).
@@ -5080,8 +5088,12 @@ your `Replace` does nothing but one fixed, printed change, say so with
 `Modification`, and the engine skips the prompt when everything applicable
 declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)):
 `game.ModifyEntersTapped()`, `game.ModifyExileInstead()`,
-`game.ModifyAdd(n)` (counters, damage) or `game.ModifyMultiply(n)`
-(counters, damage, tokens). `game.ModifyHalve()` ("prevent half, rounded
+`game.ModifyAdd(n)` (counters, damage), `game.ModifyMultiply(n)`
+(counters, damage, tokens) or `game.ModifyEntersWithCounters(kind, n)`
+("enters with N additional counters of that kind", for another creature's
+entry). "Enters tapped" and extra entry counters also skip the prompt beside
+each other, since either order gives the same entry
+([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
 an order (#7556). Leave it off a "may", an effect a card has on
@@ -8793,7 +8805,8 @@ plus a **rule**.
 ```go
 BlockRules: []game.BlockRule{
     CantBeBlockedExceptBy(OnAttached(), OfCreatureType("Wall"), "Walls"),     // Prowler's Helm
-    CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less"),   // Legolas Greenleaf
+    CantBeBlockedByPowerAtMost(OnSelf(), 2),                                  // Legolas Greenleaf
+    CantBeBlockedBy(OnSelf(), Artifact(), "artifact creatures"),              // any other barred set
     CantBlockAttackers(PowerLessThanSource(), ControlledBySourceController(),
         "creatures with power less than Champion of Lambholt's can't block creatures its controller controls"),
     CantBeBlockedWhile(OnAttached(), PowerLE(3)),                             // Thieves' Tools
@@ -8805,6 +8818,13 @@ BlockRules: []game.BlockRule{
 - **The scope is never optional.** A rule is read off every permanent
   for every pair the engine checks, so a hand-written `Pair` that
   forgets "is this attacker mine?" binds the whole table.
+- **A comparison of power has its own constructor**, which also puts the
+  rule on the wire for the bots (`cant_be_blocked_by`, #7550):
+  `CantBeBlockedByPowerAtMost`, `CantBeBlockedByPowerAtLeast`,
+  `CantBeBlockedByGreaterPower` and `CantBeBlockedByLesserPower`.
+  `TestPowerBlockRulesDeclareTheirBar` fails on "power N or less" built
+  from `CantBeBlockedBy`. A rule with a further condition (Arctic Foxes)
+  stays on `CantBeBlockedBy` with a label that says so.
 - **The label is the printed parameter.** The player reads it in the
   refusal sentence ("can't be blocked except by Walls, and Llanowar
   Elves is not one").
@@ -9184,16 +9204,22 @@ Primordial's one clause per opponent needs no flag.
 skips the CR 603.3b ordering prompt only for triggers whose row has a
 footprint, and the registry derives one only from an `effects.Do` of
 primitives that declare a step (`cards/effects/footprint.go`):
-`CounterOnThis`, `GainLife`, `DrawCards`, `MillCards`, `Scry`,
+`CounterOnThis`, `GainLife` (a negative `Amount` is "you lose N life",
+#7779), `DrawCards`, `MillCards`, `Scry`,
 `Surveil`, `GetEnergy`, `CreateToken`, `BecomeTheMonarch`,
 `DamageEachOpponent`, `DamageController` ("~ deals N damage to
-you"), `EachOpponentLosesLife` (a drain is
+you"), `DamageAttackedPlayer` (an attack trigger's "~ deals N damage to
+the player or planeswalker it's attacking", or with `ToDefendingPlayer`
+"to defending player", #7754), `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
 `Do(TargetPlayerLosesLife{N: 1}, GainLife{Amount: 1})`),
 `ExileChosenTarget` and `GainLifeEqualToSubject`
 ("you gain life equal to its toughness", read off the trigger's
-subject as it resolves). An intervening "if" re-checked as the
+subject as it resolves). "This creature gets +N/+M until end of turn"
+is `ThisGetsUntilEndOfTurn(n, m, label)`, already a `Do` of
+`ThisGetsUntilEOT`; it declares a pump of its source when neither value
+is negative (#7817). An intervening "if" re-checked as the
 ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
@@ -18534,6 +18560,15 @@ ctx.SourcePermanent()                                                           
   one discard prompt for X cards, then a +1/+1 counter per nonland card discarded.
   `ConniveEach` is the one-at-a-time form for several creatures. Raffine counts the
   attacking creatures when the ability resolves.
+- **A replacement that stops creatures dying** says whose with `StopsDeaths` (ADR 0241's
+  amendment of 2026-12-23). `GraveyardBecomesExile` and `SuppressesDying` set it. A card that
+  builds its own ("if a creature an opponent controls would die, exile it instead") adds
+  `StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents}`, with `NontokenOnly` for a
+  nontoken creature.
+- **"<Matching> spells you cast cost {N} less"** is declared for the bot with
+  `DeclaresDiscount(CostsLess(...), game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"})`
+  (#7614), when the fields say the clause exactly. Leave out "the first spell each turn", a chosen
+  type and an Eminence row. `AffinityFor` declares its own.
 - **"Instead exile it with a <kind> counter on it"** is `GraveyardBecomesExile{ExileCounter: "void"}`;
   the counter lands with the card (`ReplacementEvent.ExileCounter`, ADR 0013 amendment
   2026-10-13). Read it back with `c.Counters["void"]` on a card in `g.Exile`. Dauthi

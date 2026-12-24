@@ -24,7 +24,7 @@ func init() {
 		Name:             "Redress Fate",
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{3}{W}")},
-		Purpose:          game.Purpose{Answers: game.AnswerValue},
+		Purpose:          game.Purpose{Answers: game.AnswerValue, ReturnsOwnGraveyard: game.SweepArtifactsAndEnchantments},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			ids := effects.GraveyardCardIDs(ctx, item.Controller, func(c game.Card) bool {
 				return c.IsArtifact() || c.IsEnchantment()

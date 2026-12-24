@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Pay {E}: This creature gains your choice of flying, vigilance, or lifelink until end of turn.",
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, 0, 0, multiformWonderKeywords...),
 				Cost:    effects.PayEnergy(1),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.PickOption{
@@ -40,6 +40,7 @@ func init() {
 						Options: []game.ChoiceOption{
 							{Label: "Flying"}, {Label: "Vigilance"}, {Label: "Lifelink"},
 						},
+						Grants:  multiformWonderKeywords,
 						ThenKey: multiformWonderKeyword,
 					}.Apply(effects.NewContext(g, item))
 				},
@@ -73,10 +74,11 @@ var multiformWonderPump = effects.MayYesNo("confirm/multiform-wonder-pump",
 
 // multiformWonderKeyword is the keyword chosen, keyed (#4253): the answer is
 // the index into the three options.
+var multiformWonderKeywords = []string{"flying", "vigilance", "lifelink"}
+
 var multiformWonderKeyword = effects.OptionPickThen("option-pick/multiform-wonder-keyword", func(ctx *effects.Context, r game.OptionPicked) error {
-	keywords := []string{"flying", "vigilance", "lifelink"}
-	if r.Index < 0 || r.Index >= len(keywords) {
+	if r.Index < 0 || r.Index >= len(multiformWonderKeywords) {
 		return nil
 	}
-	return effects.ThisGainsKeywordUntilEndOfTurn(keywords[r.Index], "Multiform Wonder — "+keywords[r.Index]+" until end of turn")(ctx.Game, ctx.Item)
+	return effects.ThisGainsKeywordUntilEndOfTurn(multiformWonderKeywords[r.Index], "Multiform Wonder — "+multiformWonderKeywords[r.Index]+" until end of turn")(ctx.Game, ctx.Item)
 })

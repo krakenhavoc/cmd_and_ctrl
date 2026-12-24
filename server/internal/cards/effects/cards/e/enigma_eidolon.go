@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice this creature: Target player mills three cards.",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.TargetPlayerMills(3),

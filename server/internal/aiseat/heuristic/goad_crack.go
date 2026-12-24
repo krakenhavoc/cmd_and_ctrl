@@ -28,9 +28,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     attack that the goad had paid for.
 
 // leavesHome reports whether c, a creature of the bot's that is untapped
-// now, will be tapped by an attack it owes this combat.
+// now, will be tapped by an attack it owes this combat, or is another
+// player's again by then.
 func (st *state) leavesHome(c *protocol.CardView) bool {
-	return st.readGoad && c.MustAttack && !hasKeyword(c, "vigilance")
+	// #7640 (home_worth.go): nor one that goes back to its owner first.
+	return st.borrowed[c.InstanceID] || (st.readGoad && c.MustAttack && !hasKeyword(c, "vigilance"))
 }
 
 // goadedAway reports whether c, an opposing creature, is goaded by the

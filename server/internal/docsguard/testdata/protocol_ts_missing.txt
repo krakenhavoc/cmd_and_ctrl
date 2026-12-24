@@ -50,6 +50,7 @@ LandfallPayoffView.cost
 LandfallPayoffView.doubles_counters
 LandfallPayoffView.land_subtype
 LandfallPayoffView.mills_playable
+LandfallPayoffView.target_counters
 LandfallPayoffView.team_counters
 LandfallPayoffView.team_subtype
 LegalMovesPayload
@@ -88,8 +89,10 @@ PurposeView.destroys_target
 PurposeView.devotion_drain
 PurposeView.discard_payoff
 PurposeView.doubles_plus_one_counters
+PurposeView.drawer_any_player
 PurposeView.drawer_loses_life
 PurposeView.draws_at_power
+PurposeView.each_player_draws
 PurposeView.each_player_draws_x
 PurposeView.entering_counters
 PurposeView.entering_damage
@@ -119,6 +122,7 @@ PurposeView.per_opponent
 PurposeView.picked_removal
 PurposeView.power_counts_creatures
 PurposeView.puts_creature_from_hand_or_top
+PurposeView.reflects_damage_of
 PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
 PurposeView.returns_target pending
@@ -148,7 +152,9 @@ ResolutionManaView
 SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
+SweepView.by_vote
 SweepView.keeps_one_of_each_type
+SweepView.spares_chosen_type
 TargetMaxByPickView
 TargetPurposeView.animates
 TargetPurposeView.copies

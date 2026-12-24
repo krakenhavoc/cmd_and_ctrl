@@ -28,6 +28,9 @@ import (
 // The engine emits one damage event per SOURCE, so the trigger waits for
 // the damage to finish (AtBatchEnd, ThatMuchDamage) and reflects the
 // TOTAL the Dragon was dealt at the same time, as printed (CR 120.3, CR 510.2).
+//
+// The row declares ReflectsDamageOf (#6610), so a bot counts what its
+// blocked team deals the player anyway.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "17c2a962-994a-49f1-8c4e-ebcc43c3c92a",
@@ -37,6 +40,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			Watches:    []game.EventKind{game.EventDealDamage},
 			Key:        "Wrathful Red Dragon — the damaged Dragon deals that much damage to any non-Dragon target",
+			Purpose:    game.Purpose{ReflectsDamageOf: "dragon"},
 			AtBatchEnd: effects.ThatMuchDamage(),
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B21DragonYouControlDealtDamage(ev, source, g)

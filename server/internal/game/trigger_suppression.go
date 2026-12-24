@@ -65,6 +65,11 @@ type TriggerSuppressor struct {
 	// the harvest. It must not mutate state or take a public lock.
 	Suppresses func(g *Game, q TriggerSuppressionQuery) bool
 
+	// StopsDeaths is printed metadata for a suppressor of what dying
+	// triggers (death_stops.go), set by effects.SuppressesDying. Read by
+	// the ability rows; the harvest never reads it.
+	StopsDeaths DeathStop
+
 	// ActiveWhen is the ADR 0071 designation gate, which works exactly
 	// as TriggerDoubler.ActiveWhen does: it is checked against the
 	// SUPPRESSOR's own card. The zero value means "always active".

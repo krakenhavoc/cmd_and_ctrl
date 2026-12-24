@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "d740dbd9-8e90-4121-8d53-c6ddf5178d58",
 		Name:            "Chomping Changeling",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		PrintedKeywords: []string{game.KeywordChangeling},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Chomping Changeling — destroy up to one target artifact or enchantment", func(g *game.Game, item *game.StackItem) error {

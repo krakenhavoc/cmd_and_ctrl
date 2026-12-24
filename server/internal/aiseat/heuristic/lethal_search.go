@@ -53,8 +53,9 @@ import (
 // A set that kills is a line; among lines the one that kills the most
 // seats wins, then the one with the most damage to spare (Akroma's Will
 // with both modes over Boros Charm's 4 to the face), then the fewest
-// cards. The bot casts the line's first piece, and the next window
-// searches again. A seat the attack alone already kills is left to the
+// cards, and an instant the kill does not need is then left out
+// (lethal_spare.go, #7631). The bot casts the line's first piece, and
+// the next window searches again. A seat the attack alone already kills is left to the
 // attack (lethalPush).
 //
 // The search is bounded so its cost stays flat per move: nothing runs
@@ -132,6 +133,14 @@ type killPiece struct {
 	// Config.KillCountsRemovalLife, #7059/#7062): the line must deal it
 	// on top of that seat's life.
 	lifeGiven map[string]int
+	// sick is a creature cast without haste, at its entry size, which
+	// joins the attack only when a haste of the line picks it; hastes the
+	// creatures a haste Equipment cast from hand (and equipped) gives
+	// haste to, and hasteHost the one creature an equip on offer names
+	// (Config.KillEquipsHaste, lethal_equip_haste.go, #7736).
+	sick      *protocol.CardView
+	hastes    int
+	hasteHost string
 }
 
 // lethalPlan is the line lethalLine chose.
@@ -140,6 +149,9 @@ type lethalPlan struct {
 	target string
 	kills  int
 	margin int
+	// cards: the line's cards kill a seat without the attack
+	// (Config.SpellKillFirst, #6610).
+	cards bool
 }
 
 // lethalBoard is what the bot's battlefield adds to every set: its cast
@@ -179,6 +191,9 @@ type lethalBoard struct {
 	// do not attack (pinger.go).
 	pings   int
 	pingers map[string]bool
+	// equipHaste is set when a haste Equipment of the bot's could give a
+	// creature cast without haste the attack (Config.KillEquipsHaste).
+	equipHaste bool
 	// spare is the mana the line leaves for an attack tax
 	// (Config.KillPaysAttackTax, kill_tax.go): all of it for the attack
 	// alone, set per line by searchKill.
@@ -266,6 +281,10 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 	b.amps = st.ampsOf(st.me)
 	if p.cfg.DeathDrains {
 		b.drainBodies, b.outlet = st.drainBoard()
+		if p.cfg.DrainCountsReturns {
+			// #7737: Reveillark's returns (drain_returns.go).
+			b.drainBodies = st.withReturns(b.drainBodies)
+		}
 		if !p.cfg.PingKills {
 			for i := range b.drainBodies {
 				b.drainBodies[i].ping = 0
@@ -276,6 +295,16 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 				b.drainBodies[i].seesOwnDeath()
 			}
 		}
+		if p.cfg.SacrificeKills {
+			for i := range b.drainBodies {
+				d := &b.drainBodies[i]
+				c := st.bf[d.id]
+				d.cascade(c)
+				if c != nil && d.creature && st.deathStopped(c) {
+					d.creature, d.stopped = false, true
+				}
+			}
+		}
 		if p.cfg.DrainCountsSacrificeGain {
 			b.drainBodies = spareOutlets(b.drainBodies)
 			b.sacGains = st.sacrificeGains()
@@ -284,6 +313,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 		b.drains = st.drainsInReach(b.drainBodies, b.outlet)
 	}
 	b.pings, b.pingers = pingTotal(p.pingSources(st))
+	b.equipHaste = p.cfg.KillEquipsHaste && b.precomb && st.handHasteEquipment()
 	if p.cfg.KillPaysAttackTax {
 		mm := p.manaModel(st)
 		mm.noCreatures = true
@@ -325,6 +355,19 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 			order = append(order, cp.InstanceID)
 		}
 		byCard[cp.InstanceID] = append(byCard[cp.InstanceID], k)
+	}
+	if b.equipHaste {
+		// #7736: an equip of a haste Equipment onto a sick creature.
+		eq := p.equipHastePieces(st, moves)
+		ids := make([]string, 0, len(eq))
+		for id := range eq {
+			ids = append(ids, id)
+		}
+		slices.Sort(ids)
+		for _, id := range ids {
+			order = append(order, id)
+			byCard[id] = eq[id]
+		}
 	}
 	out := make([][]*killPiece, 0, len(order))
 	for _, id := range order {
@@ -390,6 +433,10 @@ func pieceReach(k *killPiece, b lethalBoard) int {
 		}
 	}
 	n += k.tokens
+	if k.sick != nil {
+		n += k.sick.Power / 2
+	}
+	n += 3 * k.hastes
 	if a := k.amp; a != nil {
 		n += 2 + a.Plus + 2*a.Times
 	}
@@ -445,7 +492,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	// #6724: Gray Merchant's drain counts the bot's devotion with it.
 	k.eachOpp += p.devotionDrain(st, card)
 	for _, t := range cp.Targets {
-		e := entryAtX(castEntryFor(card, cp, t), cp.XValue, false)
+		e := entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, false)
 		if e == nil && t.Kind != "player" {
 			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
 				return nil
@@ -458,11 +505,12 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			if t.ID == st.me {
 				k.selfDamage += e.Damage + e.LifeLoss
 			}
-			if o := st.evals[t.ID]; o != nil && t.ID != st.me && e.Damage+e.LifeLoss > 0 {
+			drawn := p.forcedDrawLoss(st, t.ID, e.Draws) // #6610 (forced_draw_kill.go)
+			if o := st.evals[t.ID]; o != nil && t.ID != st.me && e.Damage+e.LifeLoss+drawn > 0 {
 				if k.face == nil {
 					k.face = map[string]int{}
 				}
-				k.face[t.ID] += e.Damage + e.LifeLoss
+				k.face[t.ID] += e.Damage + e.LifeLoss + drawn
 				if e.Damage > 0 {
 					if k.dmgFace == nil {
 						k.dmgFace = map[string]int{}
@@ -503,7 +551,22 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			c := *card
 			c.Controller = st.me
 			c.Tapped, c.SummoningSick, c.AttackingTarget = false, false, ""
+			if p.cfg.KillEquipsHaste {
+				// #7736: at its entry size.
+				c = *st.enteringBody(card, true)
+				c.SummoningSick = false
+			}
 			k.body = &c
+		} else if b.equipHaste && !hasKeyword(card, "defender") {
+			k.sick = st.enteringBody(card, true)
+			if k.sick.InstanceID == "" {
+				k.sick.InstanceID = "cast:" + cp.InstanceID
+			}
+		}
+	}
+	if b.equipHaste {
+		if c, ok := equipHasteCost(card, k.cost); ok {
+			k.cost, k.hastes = c, 1
 		}
 	}
 	switch {
@@ -537,6 +600,9 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		}
 	}
 	if len(k.face) > 0 || k.eachOpp > 0 || len(k.payoffs) > 0 || k.body != nil || k.amp != nil {
+		return k
+	}
+	if k.sick != nil || k.hastes > 0 {
 		return k
 	}
 	if k.drain != nil || (b.drains && k.tokens > 0) {
@@ -769,6 +835,25 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 	var best lethalPlan
 	found := false
 	nodes := 0
+	// price is what a line kills, with the mana that pays for it.
+	price := func(line []*killPiece) (lethalPlan, bool) {
+		need := 0
+		for _, k := range line {
+			need += k.cost.total()
+		}
+		// #7121: the tax is paid from what the line leaves.
+		lb := b
+		lb.spare = len(lands) - need
+		plan, kills := p.lineKills(st, lb, line, nil)
+		if kills && !lineFeasible(lands, line, scratch) {
+			kills = false
+			if len(dorks) > 0 && lineFeasible(base, line, scratch) {
+				lb.spare = len(base) - need
+				plan, kills = p.lineKills(st, lb, line, dorks)
+			}
+		}
+		return plan, kills
+	}
 	set := make([]*killPiece, 0, lethalMaxSet)
 	var walk func(from, mana int)
 	walk = func(from, mana int) {
@@ -784,17 +869,7 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 				nodes++
 				set = append(set, k)
 				ordered := orderLine(set)
-				// #7121: the tax is paid from what the line leaves.
-				lb := b
-				lb.spare = len(lands) - need
-				plan, kills := p.lineKills(st, lb, ordered, nil)
-				if kills && !lineFeasible(lands, ordered, scratch) {
-					kills = false
-					if len(dorks) > 0 && lineFeasible(base, ordered, scratch) {
-						lb.spare = len(base) - need
-						plan, kills = p.lineKills(st, lb, ordered, dorks)
-					}
-				}
+				plan, kills := price(ordered)
 				if kills {
 					if !found || betterLine(plan, best) {
 						best = plan
@@ -809,14 +884,22 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 		}
 	}
 	walk(0, 0)
+	if found {
+		// #7631 (lethal_spare.go): an instant the kill does not need.
+		best = p.withoutSpareInstants(best, price)
+	}
 	return best, found
 }
 
-// betterLine orders two kill lines: more seats killed, then more damage
-// to spare, then fewer cards.
+// betterLine orders two kill lines: more seats killed, then one whose
+// cards do it without the attack (lethalPlan.cards), then more damage to
+// spare, then fewer cards.
 func betterLine(a, b lethalPlan) bool {
 	if a.kills != b.kills {
 		return a.kills > b.kills
+	}
+	if a.cards != b.cards {
+		return a.cards
 	}
 	if a.margin != b.margin {
 		return a.margin > b.margin
@@ -964,6 +1047,11 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 		pm.Toughness *= n
 		pump = &pm
 	}
+	if b.equipHaste {
+		// #7736: the creatures the line's hastes let attack (a
+		// Craterhoof's count above leaves them out).
+		bodies = append(bodies, st.hastedBodies(line)...)
+	}
 	wiped := false
 	for _, k := range line {
 		wiped = wiped || k.wipesOwn
@@ -996,6 +1084,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 			continue
 		}
 		newKill = true
+		plan.cards = plan.cards || (p.cfg.SpellKillFirst && hit >= o.Life)
 		if m := total - o.Life; plan.target == "" || m > plan.margin {
 			plan.target, plan.margin = o.ID, m
 		}
@@ -1159,6 +1248,8 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 			break
 		}
 	}
+	// #6610: what the blocked team deals on (reflected_damage.go).
+	through = max(through, reflectedBound(st, defender, weighted, blockers))
 	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #6724:
 	// Hellrider's pings land before any block (attack_pings.go).
 	return netOfLifelink(st, defender, through, attackers, blockers) + attackPings(st, attackers, extra) + selfAttackDamage(st, attackers, extra)

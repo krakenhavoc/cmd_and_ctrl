@@ -24,6 +24,12 @@ import (
 //	             next end step: each copy's enters effect and its attack
 //	             at the opponent it must attack
 //
+// With Config.ReturnsPayEnters (#7150) each creature that enters also pays
+// the bot's own creature-enter payoffs (creatureEnterPayoff), as a token's
+// does: Molten Gatekeeper's unearth, whose attack was worth nothing, is 3
+// damage to each opponent with Purphoros and Impact Tremors out
+// (judged-bc998c43-1873-s3).
+//
 // The card is in the graveyard, so no card leaves the hand. Its mana and
 // energy are charged as every activation's are.
 
@@ -63,16 +69,20 @@ func (p *Policy) graveyardReturnValue(st *state, cp activateParams) (float64, st
 		return 0, "", false
 	}
 	ps := cardPurpose(card)
+	enters := 0.0
+	if p.cfg.ReturnsPayEnters {
+		enters = st.creatureEnterPayoff(p.cfg)
+	}
 	switch kind {
 	case "battlefield":
-		v := p.resolvedValueFor(st, card, 0, ps, false, false)
+		v := enters + p.resolvedValueFor(st, card, 0, ps, false, false)
 		if entersRemoves(card) == 0 {
 			// #7040: the row declares what the card would.
 			v += p.enterRemovalValue(st, st.graveyardRowRemoves(cp))
 		}
 		return v, "return it from the graveyard (its body)", true
 	case "unearth":
-		v := p.hasteAttackValue(st, card) + p.entersValue(st, card, ps) + p.enterRemovalValue(st, st.graveyardRowRemoves(cp))
+		v := enters + p.hasteAttackValue(st, card) + p.entersValue(st, card, ps) + p.enterRemovalValue(st, st.graveyardRowRemoves(cp))
 		return v, "unearth: its attack this turn and its enters effect", true
 	case "encore":
 		var v float64
@@ -84,7 +94,7 @@ func (p *Policy) graveyardReturnValue(st *state, cp activateParams) (float64, st
 				}
 			}
 		}
-		v += float64(len(st.opps)) * p.entersValue(st, card, ps)
+		v += float64(len(st.opps)) * (enters + p.entersValue(st, card, ps))
 		// #7040: each copy's enters trigger removes its own creature.
 		v += p.enterRemovalValue(st, len(st.opps)*st.graveyardRowRemoves(cp))
 		return v, "encore: a hasty copy at each opponent this turn", true

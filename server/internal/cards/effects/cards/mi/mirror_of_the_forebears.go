@@ -31,6 +31,7 @@ func init() {
 		AsEnters:     effects.ChooseCreatureTypeAsEnters("Mirror of the Forebears"),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Until end of turn, this artifact becomes a copy of target creature you control of the chosen type, except it's an artifact in addition to its other types.",
+			Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 			Cost:    effects.ManaCost("{1}"),
 			Targets: effects.OfTheChosenType(effects.TargetCreature("target creature you control of the chosen type", effects.YouControl())),
 			Effect: effects.SelfBecomesCopyOfTargetExcept("Mirror of the Forebears — becomes a copy until end of turn",

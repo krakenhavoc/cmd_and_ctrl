@@ -36,7 +36,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap another untapped Ally you control: This creature gains your choice of first strike, vigilance, or trample until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerPump}, 0, 0, effects.S82OldB315WarleaderKeywords...),
 			Cost:    effects.TapAnotherUntapped("another untapped Ally you control", effects.Creature(), effects.HasSubtype("Ally")),
 			Effect:  effects.S82OldB315WarleaderAsk,
 		}},

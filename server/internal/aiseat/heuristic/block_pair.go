@@ -39,8 +39,15 @@ import (
 // kills. saved prices the damage a block saves, and alt what a partner's
 // best block of another attacker is worth, and clamp what the clamps on
 // the pair's dead pay (block_clamp_deaths.go).
-func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *protocol.CardView, saved func(int) float64, alt func(*protocol.CardView) float64, clamp func([]*protocol.CardView) float64) (float64, *protocol.CardView) {
-	if gangKills(atk, []*protocol.CardView{first}) {
+//
+// have is what already blocks atk: empty but under
+// Config.BlockGangPairKills (#7729), where the pair joins it and is
+// priced against what have alone does.
+func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk *protocol.CardView, have []*protocol.CardView, first *protocol.CardView, saved func(int) float64, alt func(*protocol.CardView) float64, clamp func(have, pair []*protocol.CardView) float64) (float64, *protocol.CardView) {
+	with := func(cs ...*protocol.CardView) []*protocol.CardView {
+		return append(append(make([]*protocol.CardView, 0, len(have)+len(cs)), have...), cs...)
+	}
+	if gangKills(atk, with(first)) {
 		return 0, nil
 	}
 	best, bestVal := (*protocol.CardView)(nil), 0.0
@@ -58,17 +65,17 @@ func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *proto
 			continue
 		}
 		seen[q.InstanceID] = true
-		pair := []*protocol.CardView{first, q}
+		pair := with(first, q)
 		// #7477: first strikers that kill it come before its counters.
 		atk := st.beforeGrowth(atk, pair)
-		if gangKills(atk, []*protocol.CardView{q}) || !gangKills(atk, pair) {
+		if gangKills(atk, with(q)) || !gangKills(atk, pair) {
 			continue
 		}
-		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk, true) - p.blockLossValue(st, atk, pair) - alt(q) + clamp(pair)
+		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk, true) - (p.blockLossValue(st, atk, pair) - p.blockLossValue(st, atk, have)) - alt(q) + clamp(have, pair)
 		if p.cfg.BlockDeathGrowth {
-			v -= p.deathGrowthCost(st, blockDeaths(st, atk, nil, pair, nil))
+			v -= p.deathGrowthCost(st, blockDeaths(st, atk, have, pair, nil))
 		}
-		if s := connects(atk, nil) - connects(atk, pair); s > 0 {
+		if s := connects(atk, have) - connects(atk, pair); s > 0 {
 			v += saved(s)
 		}
 		if best == nil || v > bestVal {

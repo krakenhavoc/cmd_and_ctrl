@@ -43,6 +43,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{U}{B}: Target player mills two cards.",
+				Purpose: game.Purpose{TargetMills: 2},
 				Cost:    effects.ManaCost("{2}{U}{B}"),
 				Targets: effects.TargetPlayer("target player"),
 				Effect: func(g *game.Game, item *game.StackItem) error {

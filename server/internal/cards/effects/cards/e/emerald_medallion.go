@@ -20,7 +20,8 @@ func init() {
 		Name:         "Emerald Medallion",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Green spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("G")),
+			effects.DeclaresDiscount(effects.CostsLess(1, "Green spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("G")),
+				game.SpellDiscount{Amount: 1, Color: "G"}),
 		},
 	})
 }

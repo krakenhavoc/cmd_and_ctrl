@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{0}: This creature gets -1/-1 and gains your choice of banding, flying, first strike, or trample until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, -1, -1, effects.OldB887AvengerKeywords...),
 			Cost:    effects.ManaCost("{0}"),
 			Effect:  effects.OldB887UrzasAvengerResolve,
 		}},

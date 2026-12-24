@@ -288,10 +288,15 @@ type answerWindow struct {
 	// the seat or an edict (abilityReaches): a save is a play it would
 	// lose (#7434).
 	ownTopThreatens bool
-	// ownTopUntargeted is set when that trigger has no target
-	// (#7373): a redirect aimed at it has nothing to move (CR
-	// 115.7), so it changes nothing the trigger does.
-	ownTopUntargeted bool
+	// ownTopTargetsLegal is set when that trigger has no target
+	// (#7373: a redirect aimed at it has nothing to move, CR 115.7, so
+	// it changes nothing the trigger does) or, since #7812, when every
+	// target it has is still legal: the seat
+	// chose those targets itself as the trigger went on the stack (CR
+	// 603.3d), so choosing new ones only picks again. Only a target
+	// that is no longer legal (CR 608.2b) leaves a redirect a play the
+	// trigger would lose.
+	ownTopTargetsLegal bool
 	// ownBelow holds every other item on the stack the seat controls
 	// while its own trigger is on top (#6999): a move that copies one
 	// (Stella Lee) is lost once the trigger resolves and the own-stack
@@ -384,9 +389,10 @@ type answerWindow struct {
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
-	// Sheoldred, the Apocalypse, Smothering Tithe. Nil in every other
-	// window.
-	drawPunishers map[uuid.UUID]bool
+	// Sheoldred, the Apocalypse, Smothering Tithe. Each one's value is
+	// the damage that would remove it (drawPunisherHealth), 0 when damage
+	// can't be read. Nil in every other window.
+	drawPunishers map[uuid.UUID]int
 	// youPrevent and youCombatPrevent are set where a threat, or a combat,
 	// could deal damage to the seat itself (#7313, you_prevent.go).
 	youPrevent, youCombatPrevent bool
@@ -445,7 +451,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		return
 	}
 	top := g.StackMeta[w.ownTopTrigger]
-	w.ownTopUntargeted = len(top.Targets) == 0
+	w.ownTopTargetsLegal = ownTargetsAllLegal(g, top)
 	w.ownTopOnly = !w.oppItem
 	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
@@ -464,6 +470,21 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		}
 		w.ownBelow[id] = true
 	}
+}
+
+// ownTargetsAllLegal reports whether every target of the seat's own
+// trigger `top` is still legal (#7373 and #7812), true for a trigger
+// with none. Then a redirect aimed at it changes nothing the seat did
+// not just choose. A target that has left, or a player who has lost,
+// would leave the trigger doing nothing for it (CR 608.2b), and moving
+// it to a legal one saves that.
+func ownTargetsAllLegal(g *game.Game, top *game.StackItem) bool {
+	for _, r := range top.Targets {
+		if !g.TargetStillLegalForEffect(top, r) {
+			return false
+		}
+	}
+	return true
 }
 
 // sourceThreateningKeywords are the keyword upkeep triggers that
@@ -590,8 +611,9 @@ func (w *answerWindow) handSizeActivationVerdict(source *game.Card, zone game.Zo
 //     Lithoform Engine copying it, a Stifle of your own, #6523), unless
 //     that target slot only redirects (Deflecting Swat's "choose new
 //     targets") and the trigger has no target to move (CR 115.7,
-//     #7373): Reckless Fireweaver's damage to each opponent is the
-//     same after it;
+//     #7373: Reckless Fireweaver's damage to each opponent is the
+//     same after it) or every target it has is still legal (#7812:
+//     the seat chose Falkenrath Noble's drained player a moment ago);
 //   - one of its targets is the trigger's source, when the trigger
 //     sacrifices that source (Otawara's channel bouncing your own Mystic
 //     Remora in response to its cumulative upkeep; #7052 narrowed it to
@@ -618,7 +640,7 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 		if r.Kind != game.TargetCard {
 			continue
 		}
-		if r.ID == w.ownTopTrigger && !(w.ownTopUntargeted && slotOnlyRedirects(purposes, r.Slot)) {
+		if r.ID == w.ownTopTrigger && !(w.ownTopTargetsLegal && slotOnlyRedirects(purposes, r.Slot)) {
 			return &yes
 		}
 		if w.ownTopSource != uuid.Nil && r.ID == w.ownTopSource {
@@ -939,15 +961,19 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 			}
 			w.oppTargetsYours[e.id] = true
 		}
+		// #7704: a sweep that only exiles, bounces, shrinks or
+		// sacrifices leaves `survive` out (survive_sweep.go).
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
-			w.matched |= savingAnswers
+			kinds := sweepSavingKinds(spellSweeps(e))
+			w.matched |= kinds
 			w.sweepReach = true
-			w.surviveWide = true
+			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
-			w.matched |= savingAnswers
+			kinds := sweepSavingKinds(abilitySweeps(g, e.item))
+			w.matched |= kinds
 			w.sweepReach = true
-			w.surviveWide = true
+			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 	}
 }
@@ -1185,7 +1211,7 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
 	// #7590: the same reading of a move with no verdict, in the seat's
 	// own upkeep, at an opponent's draw punisher.
-	if pv := w.drawPunisherVerdict(targets, v); pv != v {
+	if pv := w.drawPunisherVerdict(targets, slots, v); pv != v {
 		return pv
 	}
 	if v != nil || len(w.seatFight) == 0 {

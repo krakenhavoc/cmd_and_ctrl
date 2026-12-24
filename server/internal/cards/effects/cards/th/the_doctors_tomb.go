@@ -50,7 +50,8 @@ func init() {
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},
-			Label: "The Doctor's Tomb: exile instead of dying, and its controller loses 2 life",
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopAll},
+			Label:       "The Doctor's Tomb: exile instead of dying, and its controller loses 2 life",
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverChaosEnsues("The Doctor's Tomb — redistribute any number of players' life totals",

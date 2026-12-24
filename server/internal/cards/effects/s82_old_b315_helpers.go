@@ -17,22 +17,26 @@ func S82OldB315WarleaderAsk(g *game.Game, item *game.StackItem) error {
 	return PickOption{
 		Question: "Veteran Warleader — gains which until end of turn?",
 		Options:  []game.ChoiceOption{{Label: "First strike"}, {Label: "Vigilance"}, {Label: "Trample"}},
+		Grants:   S82OldB315WarleaderKeywords,
 		ThenKey:  s82OldB315WarleaderKeyword,
 		Carry:    []uuid.UUID{item.SourceCardID},
 	}.Apply(NewContext(g, item))
 }
 
+// S82OldB315WarleaderKeywords are the three choices, in the order the question
+// lists them.
+var S82OldB315WarleaderKeywords = []string{"first strike", "vigilance", "trample"}
+
 // s82OldB315WarleaderKeyword is the keyword chosen, keyed (#4253): the
 // creature rides the prompt as data. An on-disk key.
 var s82OldB315WarleaderKeyword = OptionPickThen("option-pick/s82-old-b315-veteran-warleader-keyword", func(ctx *Context, r game.OptionPicked) error {
-	keywords := []string{"first strike", "vigilance", "trample"}
-	if r.Index < 0 || r.Index >= len(keywords) || len(r.Carry) == 0 || !OnBattlefield(ctx.Game, r.Carry[0]) {
+	if r.Index < 0 || r.Index >= len(S82OldB315WarleaderKeywords) || len(r.Carry) == 0 || !OnBattlefield(ctx.Game, r.Carry[0]) {
 		return nil
 	}
 	return GrantKeywordUntilEOT{
 		Target:   r.Carry[0],
-		Keywords: []string{keywords[r.Index]},
-		Label:    "Veteran Warleader — " + keywords[r.Index],
+		Keywords: []string{S82OldB315WarleaderKeywords[r.Index]},
+		Label:    "Veteran Warleader — " + S82OldB315WarleaderKeywords[r.Index],
 	}.Apply(ctx)
 })
 

@@ -55,6 +55,13 @@ type conformanceCase struct {
 	// amount is the item's Params.Amount, as a row's Build freezes it
 	// (Gap8DrainItemAmount).
 	amount int
+	// attacked gives the item a triggering attack event: its source
+	// attacking an opponent (DamageAttackedPlayer, #7754).
+	attacked bool
+	// pumps marks a step that registers a P/T record on its source and
+	// emits no event (ThisGetsUntilEOT, #7817): the probe proves it did
+	// something by the source's power instead, and it must emit nothing.
+	pumps bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -67,13 +74,15 @@ func ifCase(cond effects.Condition, then effects.Applier, setup func(t *testing.
 // footprinter, keyed by the type's name.
 // TestEveryFootprinterHasAConformanceCase keeps the two lists equal.
 var footprintConformanceCases = map[string]conformanceCase{
-	"GainLife":    {step: effects.GainLife{Amount: 3}},
-	"DrawCards":   {step: effects.DrawCards{N: 2}},
-	"MillCards":   {step: effects.MillCards{N: 2}},
-	"Scry":        {step: effects.Scry{N: 2}},
-	"Surveil":     {step: effects.Surveil{N: 2}},
-	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
-	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	"GainLife": {step: effects.GainLife{Amount: 3}},
+	// "You lose N life" (Bitterblossom, Phyrexian Arena, #7779).
+	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
+	"DrawCards":     {step: effects.DrawCards{N: 2}},
+	"MillCards":     {step: effects.MillCards{N: 2}},
+	"Scry":          {step: effects.Scry{N: 2}},
+	"Surveil":       {step: effects.Surveil{N: 2}},
+	"GetEnergy":     {step: effects.GetEnergy{N: 2}},
+	"CreateToken":   {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
 	// Treasure answer, the first option, which the probe's prompt
 	// answerer picks.
@@ -84,6 +93,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GetPlayerCounters":  {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":      {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
+	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
+	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
 	"DamageEachOpponent:departed": {
 		step: effects.DamageEachOpponent{N: 2}, departed: true,
 	},
@@ -93,9 +104,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	},
 	"DamageController:departed": {step: effects.DamageController{N: 2}, departed: true},
 	"TargetPlayerLosesLife":     {step: effects.TargetPlayerLosesLife{N: 2}, targetPlayer: true},
-	"EachOpponentLosesLife":     {step: effects.EachOpponentLosesLife{N: 2}},
-	"Gap8DrainItemAmount":       {step: effects.Gap8DrainItemAmount{}, amount: 2},
-	"ExileChosenTarget":         {step: effects.ExileChosenTarget{}, target: true},
+	// #7754: Hellrider's ping, and "to defending player" as it resolves.
+	"DamageAttackedPlayer":           {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
+	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
+	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
+	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
+	"ExileChosenTarget":              {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},
@@ -435,11 +449,20 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Object: &game.ObjectSnapshot{ID: subject, Epoch: epoch},
 				}
 			}
+			if c.attacked {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventAttack, CardID: src, Actor: me.ID, Target: opp.ID},
+				}
+			}
 			steps, ok := effects.StepFootprints(c.step)
 			if !ok {
 				t.Fatalf("the case's %s declares no footprint: give it fields that do", name)
 			}
 
+			var power int
+			if c.pumps {
+				power = effectstest.EffectivePower(t, g, src)
+			}
 			var decl game.FootprintDeclaration
 			var before confState
 			var events int
@@ -475,7 +498,15 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					t.Errorf("emitted %q, which the footprint does not declare (declared %v)", ev.Kind, decl.Emits)
 				}
 			}
-			if len(emitted) == 0 {
+			switch {
+			case c.pumps:
+				if len(emitted) > 0 {
+					t.Errorf("a pump emitted %v", emitted)
+				}
+				if got := effectstest.EffectivePower(t, g, src); got <= power {
+					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", power, got)
+				}
+			case len(emitted) == 0:
 				t.Errorf("emitted no event: the probe did nothing, so it proves nothing")
 			}
 

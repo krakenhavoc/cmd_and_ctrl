@@ -1,6 +1,11 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"fmt"
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // victim_dies.go is Config.PriceVictimDies (#6917): a kill of one
 // opposing creature is worth less by what the creature's own death
@@ -48,6 +53,18 @@ func (st *state) countedTokensValue(c *protocol.CardView, pp *protocol.PurposeVi
 	if pp.CreatureTokenPower+pp.CreatureTokenToughness <= 0 {
 		return 0
 	}
+	n := countedTokens(c, pp)
+	if n <= 0 {
+		return 0
+	}
+	token := protocol.CardView{Power: pp.CreatureTokenPower, Toughness: pp.CreatureTokenToughness, IsToken: true,
+		TypeLine: "Token Creature", Controller: c.Controller}
+	return float64(n) * st.w.CreatureValue(&token)
+}
+
+// countedTokens is how many creature tokens purpose pp makes for source
+// c: CreatureTokens, or the count TokensCounted reads off c.
+func countedTokens(c *protocol.CardView, pp *protocol.PurposeView) int {
 	n := pp.CreatureTokens
 	switch pp.TokensCounted {
 	case "source_plus_one_counters":
@@ -60,12 +77,37 @@ func (st *state) countedTokensValue(c *protocol.CardView, pp *protocol.PurposeVi
 	case "source_power":
 		n = c.Power
 	}
-	if n <= 0 {
-		return 0
+	return n
+}
+
+// selfDiesTokenBodies is the creature tokens c's own self_dies rows make
+// for its controller when it dies, one view each, untapped: those whose
+// size the row declares (#7738).
+func selfDiesTokenBodies(c *protocol.CardView) []*protocol.CardView {
+	if c == nil || c.Unimplemented {
+		return nil
 	}
-	token := protocol.CardView{Power: pp.CreatureTokenPower, Toughness: pp.CreatureTokenToughness, IsToken: true,
-		TypeLine: "Token Creature", Controller: c.Controller}
-	return float64(n) * st.w.CreatureValue(&token)
+	var out []*protocol.CardView
+	for i := range c.AbilityRows {
+		r := &c.AbilityRows[i]
+		pp := r.Purpose
+		if r.Kind != "triggered" || pp == nil || pp.Fires != "self_dies" || pp.CreatureTokenToughness <= 0 {
+			continue
+		}
+		body := protocol.CardView{Power: pp.CreatureTokenPower,
+			Toughness: pp.CreatureTokenToughness, IsToken: true, TypeLine: "Token Creature", Controller: c.Controller}
+		for _, k := range strings.Split(pp.CreatureTokenKeywords, ",") {
+			if k = strings.TrimSpace(k); k != "" {
+				body.Abilities = append(body.Abilities, k)
+			}
+		}
+		for k := countedTokens(c, pp); k > 0; k-- {
+			b := body
+			b.InstanceID = fmt.Sprintf("%s/dies-token-%d-%d", c.InstanceID, i, k)
+			out = append(out, &b)
+		}
+	}
+	return out
 }
 
 // victimDiesValue is what the opposing creatures killed names (the picks
@@ -84,7 +126,7 @@ func (p *Policy) victimDiesValue(st *state, killed []targetRef) float64 {
 		if c == nil || c.Controller == st.me || !isCreature(c) {
 			continue
 		}
-		v += st.selfDiesTokens(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
+		v += (st.selfDiesTokens(c) + p.selfDiesSteal(st, c)) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
 	}
 	return v
 }

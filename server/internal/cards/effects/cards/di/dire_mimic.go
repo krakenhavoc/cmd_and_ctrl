@@ -34,7 +34,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}: This artifact becomes a Shapeshifter artifact creature with base power and toughness 5/5 until end of turn.",
 			Cost:    effects.ManaCost("{3}"),
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Effect:  effects.BecomesShapeshifterUntilEOT(5, 5, "Dire Mimic — a 5/5 Shapeshifter artifact creature"),
 		}},
 	})

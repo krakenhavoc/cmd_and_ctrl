@@ -18,7 +18,8 @@ import (
 // it resolves (CR 608.2b); Keiga herself is in the graveyard by then and
 // cannot be it.
 //
-// No simplification.
+// No simplification. The dies row declares its steal (#7810), so a bot
+// pricing a kill of Keiga counts the creature its controller takes.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "521b1598-58c6-47a0-a7b3-021d70bf2b05",
@@ -26,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisDies("Keiga, the Tide Star — gain control of target creature",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisDies("Keiga, the Tide Star — gain control of target creature",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -43,6 +44,7 @@ func init() {
 					return nil
 				}),
 				effects.TargetCreature("target creature")),
+				game.Purpose{Fires: game.FiresSelfDies, Steals: true}),
 		},
 	})
 }

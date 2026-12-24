@@ -4442,7 +4442,7 @@ should say it.
   | Reason | Sentence |
   |---|---|
   | `always` | You've set your triggers to ask every time. |
-  | `undescribed` | *Wolverine Riders'* trigger is handled by the players, so the game can't tell whether the order matters. |
+  | `undescribed` | The game can't yet compare *Wolverine Riders'* trigger with the others, so it can't tell whether the order matters. |
   | `board_opaque` | *Humility* could change how these triggers resolve. |
   | `reactor` | *Ajani's Pridemate* watches life totals. Named by the family of event the card declares it watches (life totals, damage, cards being drawn, permanents entering, and so on), never by a direction. A token the items create is "A token these triggers create watches …". |
   | `ripple` | Something else in play is keeping track of *Oblivion Ring*. |
@@ -5454,3 +5454,130 @@ back. No snapshot, wire or closure-field change.
 - `effects/tests/cm/condition_player_reads_test.go`: scans the source of every condition's test and fails on a life or
   hand read it doesn't declare. `condition_player_reads_direction_test.go` moves each player's life and hand and holds
   every declared condition to whose it says and which way.
+
+## Amendment 2026-12-24 (second) — a ping at the attacked player has a footprint (#7754) · Accepted · S75
+
+Issue [#7754](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7754).
+
+### What was wrong
+
+Hellrider's "1 damage to the player or planeswalker it's attacking" was a hand-written `DealDamage`, so its row had no
+footprint and "when it matters" asked about every attack that fired it beside a different card's attack trigger. The
+trig31 audit found the prompt for Hellrider with Sanctum Seeker's drain and with Druids' Repository's charge counter,
+with the reason "Hellrider's trigger is handled by the players". Each order gives the same game: the ping moves only the
+attacked player's life, which neither other trigger reads.
+
+### Decision
+
+1. **A new step, `FootprintDamageAttackedPlayer`**, declared by the primitive `effects.DamageAttackedPlayer{N}`: the
+   item's source deals N damage to what its triggering attack is at, read off the item's `Trigger.Event.Target` as it
+   resolves. `ToDefendingPlayer` is "to defending player", read the same way.
+2. **The argument for adding it** (the #3013 amendment's test for a primitive): the step touches the item's source (the
+   damage source, through `footprintDamageSourceLocked`, as `FootprintDamageEachOpponent` does) and one player fixed by
+   the triggering event, not chosen as it resolves, and its amount is a constant. The check reads it only while that
+   target is a player still in the game. An attack at a planeswalker or a battle damages a permanent, which the step
+   doesn't describe, so the item keeps its prompt. The player's loss joins the elimination rule like any other loss of
+   life.
+3. **Rows:** Hellrider, Scorch Spitter and Commander Mustard's granted "it deals 1 damage to defending player" use it.
+   Falkenrath Perforator keeps its own row: it fixes the defending player when the attack is declared, and the step
+   reads it as the ability resolves, which differs once an attacked planeswalker has left.
+
+### What changes for players
+
+A batch of these pings beside triggers that only move life or the trigger's own source (Sanctum Seeker, Scorch Spitter,
+a counter on its source) goes on the stack with no prompt. A batch with any undescribed attack trigger still asks: 2,095
+of the catalog's 2,363 attack-watching rows have no footprint, Druids' Repository and Mardu Ascendancy among them. No
+snapshot, wire or closure-field change: the rows keep their keys and labels.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DamageAttackedPlayer` and its `:defending` variant resolve on a board
+  and change nothing they don't declare.
+- `effects/tests/to/trigger_independence_7754_test.go`: Hellrider with Sanctum Seeker, and with Scorch Spitter, go on
+  with no prompt and the right life totals (both fail on develop with the prompt). Hellrider attacking a planeswalker
+  beside Sanctum Seeker still asks.
+
+## Amendment 2026-12-24 (second) — the `undescribed` sentence no longer says the players handle the trigger (#7775) · Accepted · S75
+
+The 2026-10-13 amendment's sentence for `undescribed` read "*X*'s trigger is handled by the players, so the game
+can't tell whether the order matters." That reason covers any item the check can't describe (a row with no footprint,
+a hand-written closure, a "you may", a mode clause), and nearly all of those resolve automatically: Rhystic Study,
+Mystic Remora, Esper Sentinel (#7755), Hellrider (#7754), Druids' Repository (#7765). A card the table really handles
+makes the board opaque and gets `board_opaque`'s sentence. The sentence is now "The game can't yet compare *X*'s
+trigger with the others, so it can't tell whether the order matters." Display text only: no decision, reason label or
+payload changes, and a prompt restored from a snapshot keeps the sentence it was stored with.
+
+## Amendment 2026-12-24 (third) — "you lose N life" is a footprint step (#7779) · Accepted · S75
+
+### What was wrong
+
+The vocabulary had loss steps for other players (`lose_life_each_opponent`, `target_player_loses_life`) and a damage
+step for you (`damage_controller`), but none for the controller's own life loss. `GainLife{Amount: -N}` declared
+nothing, and Phyrexian Arena's body was hand-written, so Arena beside Bitterblossom asked for an order at every upkeep.
+
+### Decision
+
+`FootprintLoseLife` ("lose_life"): the item's controller loses N life, read like the other loss steps (`lifeDown` and
+`lifeLoss` on the controller), so the elimination rule (CR 704.5a) still asks when a gain or anything else the player
+touches could come after a loss that takes them to 0. `GainLife` with a negative `Amount` and no player declares it.
+Phyrexian Arena's row is `Do(DrawCards{N: 1}, GainLife{Amount: -1})`, the same body in the printed order.
+
+### What changes for players
+
+A row that is a `Do` of declared steps and a `GainLife{Amount: -N}` now has a footprint: Bitterblossom, Phyrexian Arena
+and the other upkeep costs written that way. Their batches with other described triggers stop asking, except at a life
+total the loss could end. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_7779_test.go`: Arena beside Bitterblossom (no prompt, the right life and hand),
+  Bitterblossom beside Fountain of Renewal at 1 life (asks) and at 20 (doesn't), Arena beside Dark Confidant (asks).
+- `effects/tests/ex/footprint_conformance_test.go`: `GainLife:loss`.
+
+## Amendment 2026-12-24 (fourth) — a storm trigger with a count of 0 touches nothing (#7790) · Accepted · S75
+
+### What was wrong
+
+A storm spell cast as the turn's first spell beside prowess or Young Pyromancer asked for an order. Its trigger copies
+the spell once for each spell cast before it this turn (CR 702.40a), and that count is 0.
+
+### Decision
+
+The count is the storm spell's index in the turn's cast order (ADR 0086 Decision 2). It is fixed when the spell is cast,
+and a later spell is appended after it, so nothing in a batch can raise it. A storm item the row built plainly, whose
+spell is first in `TurnTally.Casts`, reads as touching nothing except its `EventStorm` announcement, which the reactor
+rule reads. This follows #7710's precedent for the goad-ends trigger. A storm with a count of 1 or more keeps the prompt,
+because its copies resolve before or after the other items.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_storm_test.go`: Empty the Warrens as the first spell beside Monastery
+  Swiftspear and Young Pyromancer gives no prompt and the right board; after another spell it still asks.
+
+## Amendment 2026-12-24 (fifth) — a pump of the trigger's own source, as a catalog step (#7817) · Accepted · S75
+
+The trig35 audit found landfall, attack and cast pumps asking for an order that can't matter: Steppe Lynx beside Akoum
+Hellhound at every land drop, Steppe Lynx beside Tunneling Geopede. "This creature gets +N/+M until end of turn" was a
+hand-written closure (`effects.ThisGetsUntilEndOfTurn`), so about 120 triggered rows had no footprint, and Tunneling
+Geopede's ping was a closure around the same call `DamageEachOpponent` makes.
+
+1. **`FootprintPumpSource` gets a catalog primitive.** `effects.ThisGetsUntilEOT{Power, Toughness, Label}` is
+   `BoostUntilEOT` on the item's source, and `ThisGetsUntilEndOfTurn` now returns `Do` of it, so every row built on the
+   helper resolves as before and declares the step. The step was the prowess body's alone (#3013).
+2. **The argument for it** (the #3013 amendment's test for a primitive): the step touches only the item's source, which
+   the step reads as prowess's does (a source that left, or came back as a new object, gets nothing, CR 400.7); its
+   values are constants; and registering the record emits no event. **A negative value declares nothing.** A −N
+   toughness can kill the source as state-based actions follow the resolution, and the death triggers that land
+   mid-batch aren't an event the step emits (Flowstone Charger's +3/−3 keeps its prompt).
+3. **Tunneling Geopede's** landfall row is `Do(DamageEachOpponent{N: 1})`.
+
+No snapshot, wire or closure-field change: rows keep their keys and labels, and `Do` adds no route from `Game` to a
+func (a row's Effect was a closure before and is one now).
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ThisGetsUntilEOT` resolves on a board, raises its source's power,
+  emits nothing and changes nothing else (a `pumps` case, since a pump emits no event to prove it ran).
+- `effects/tests/to/trigger_independence_7817_test.go`: the rows' footprints; a negative pump declares none; Steppe Lynx
+  with Akoum Hellhound, and Tunneling Geopede with Rampaging Baloths, go on with no prompt and the right board (both fail
+  on develop with the prompt).

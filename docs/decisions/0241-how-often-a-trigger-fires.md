@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
-**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809); 2026-12-21, [an anthem an attack's counters switch on](#amendment-2026-12-21-an-anthem-an-attacks-counters-switch-on) (#6724); 2026-12-21, [a hit that halves a life total](#amendment-2026-12-21-a-hit-that-halves-a-life-total) (#6791); 2026-12-21, [an opponent casting a spell](#amendment-2026-12-21-an-opponent-casting-a-spell) (#6719).
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809); 2026-12-21, [an anthem an attack's counters switch on](#amendment-2026-12-21-an-anthem-an-attacks-counters-switch-on) (#6724); 2026-12-21, [a hit that halves a life total](#amendment-2026-12-21-a-hit-that-halves-a-life-total) (#6791); 2026-12-21, [an opponent casting a spell](#amendment-2026-12-21-an-opponent-casting-a-spell) (#6719); 2026-12-23, [a punisher on every draw, and reflected damage](#amendment-2026-12-23-a-punisher-on-every-draw-and-reflected-damage) (#6610).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -159,6 +159,18 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 3. **It adds no engine yield.** Decision 6 expects one draw a turn from each opponent, which is the draw Bowmasters exempts.
 4. As decision 7: nothing here is game state.
 
+## Amendment 2026-12-23: whose deaths a static stops
+
+**Context.** A drain kill sacrifices the bot's board for its death triggers (#6610). Under Rest in Peace nothing dies, and under Hushbringer a death triggers nothing. Both rules are closures in the engine, so the bot read them off the rows' labels with a regular expression, which #7519 forbids and which missed every "exile instead of dying" (Kalitas, Stone of Erech).
+
+**Decisions.**
+
+1. **`game.DeathStop`** (`{Whose, NontokenOnly}`) is metadata on `ReplacementEffect` and `TriggerSuppressor`, as `SelfEntersTapped` is. The engine decides nothing by it. `Whose` is `all`, `opponents` or `yours`, seen from the permanent's controller. It is an upper bound: a narrower filter is not described.
+2. **The shared builders set it**: `effects.GraveyardBecomesExile` from its own clauses, `effects.SuppressesDying`, and `OfOpponentsPermanents` narrows it. A card that builds its own replacement declares it beside `AppliesTo`. `TestReplacementsThatStopADeathDeclareIt` runs every catalogued move replacement on a creature's death and fails on one that stops it undeclared. "A creature dealt damage by this permanent this turn" (Kumano, Master Yamabushi) is left undeclared: it would name every creature on the board for the sake of the few it hit.
+3. **On the wire** it is `ability_rows[i].stops_deaths`, so it goes when the permanent loses its abilities.
+4. A player's hexproof, shroud and protection needed nothing new: `PlayerView.keywords` has them.
+5. As decision 7: nothing here is game state.
+
 ## Amendment 2026-12-23: the other Class levels
 
 **Context.** #7080: after `becomes_level` and `you_cast`, most Class levels still said nothing. Alchemist's Talent's level 3 fires on a spell paid with Treasure mana, Wizard Class's on a draw, and others return a card, copy a token or are statics, which have no purpose at all.
@@ -181,3 +193,14 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 1. **A new frequency, `opponent_creature_dies`** (`game.FiresOpponentCreatureDies`): once for each creature an opponent of its controller controls that dies. **`SourceCounters`** is allowed on such a row, as on a `death_payoff` trigger (#7141). Yahenni, Malakir Cullblade, Slaughter Specialist, Legolas, Counter of Kills and Sephiroth, Planet's Heir declare `{fires: opponent_creature_dies, source_counters: 1}`, Istvan, Butcher of Eln `source_counters: 2`, and Grandmother Ravi Sengir also `life_gain: 1`. The Underworld Fantasy Queen's row, which fires in summer only, declares none.
 2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-without:BlockEarlyGrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: a punisher on every draw, and reflected damage
+
+**Context.** Two judged windows of #6610 turned on a row that said nothing. Spiteful Visions deals 1 damage to any player who draws, its controller too, so Blood Pact kills a Visions player on 4 life. Wrathful Raptors has each Dinosaur deal the damage it is dealt to any non-Dinosaur target, so a blocker as big as the Dinosaur it blocks saves its controller nothing.
+
+**Decisions.**
+
+1. **`DrawerAnyPlayer`** (`drawer_any_player`) on an `opponent_draw` row with `DrawerLosesLife`: it fires on its controller's draws as well. Spiteful Visions declares `{fires: opponent_draw, drawer_loses_life: 1, drawer_any_player: true}`. Refused without `DrawerLosesLife`. It adds no engine yield, since its controller pays it too; `Config.PriceDrawPunishers` charges it on the bot's own draws whoever controls it.
+2. **`ReflectsDamageOf`** (`reflects_damage_of`) on any triggered row, in lowercase: the subtype whose damage the row deals on. Wrathful Raptors declares `dinosaur` and Wrathful Red Dragon `dragon`. It is no frequency, so it needs no `Fires`, and `Priced` ignores it.
+3. **The heuristic** reads them in `forced_draw_kill.go` (`Config.ForcedDrawKills`) and `reflected_damage.go` (`Config.ReflectedDamageKills`).
+4. As decision 7: nothing here is game state.

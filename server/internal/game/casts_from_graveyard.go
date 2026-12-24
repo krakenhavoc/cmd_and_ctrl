@@ -34,7 +34,7 @@ func CardGraveyardUses(c Card) int {
 		}
 	}
 	for _, t := range triggersOf(&c) {
-		if slices.Contains(t.Zones, ZoneGraveyard) {
+		if slices.Contains(t.Zones, ZoneGraveyard) && !t.LeavesGraveyard {
 			n++
 		}
 	}
@@ -42,4 +42,21 @@ func CardGraveyardUses(c Card) int {
 		n++
 	}
 	return n
+}
+
+// CardLeavesGraveyard reports whether the card's own text takes it out of
+// a graveyard as soon as it is put there (TriggeredAbility.LeavesGraveyard:
+// Worldspine Wurm's shuffle, Kozilek's, Bone Rattler's exile), so it is
+// neither a reanimation target nor a graveyard use for long (#7643's
+// audit).
+func CardLeavesGraveyard(c Card) bool {
+	if c.FaceDown {
+		return false
+	}
+	for _, t := range triggersOf(&c) {
+		if t.LeavesGraveyard {
+			return true
+		}
+	}
+	return false
 }

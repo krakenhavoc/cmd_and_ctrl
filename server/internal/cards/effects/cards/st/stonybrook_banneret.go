@@ -21,8 +21,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"islandwalk"},
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Merfolk spells and Wizard spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Merfolk spells and Wizard spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.Cmdr2B05SpellOfAnyType("Merfolk", "Wizard")),
+				game.SpellDiscount{Amount: 1, TypeWords: "Merfolk Wizard"}),
 		},
 	})
 }

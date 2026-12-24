@@ -58,6 +58,9 @@ var redactedCardKeys = map[string]bool{
 	// ADR 0187 §4: "assigns no combat damage this turn", a bit like the
 	// regeneration mark above.
 	"assigns_no_combat_damage": true,
+	// #7610: how much combat damage a standing prevention lets through, a
+	// fact about a public permanent, like the bit above.
+	"combat_damage_limit": true,
 	// #4692: "can't have counters put on it" is a bit another permanent
 	// (Blossombind) puts there in front of the table, and says nothing
 	// about which card it is.
@@ -277,9 +280,11 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		CantBeRegenerated:     true,
 		DetainedBy:            []string{"Lavinia of the Tenth"},
 		AssignsNoCombatDamage: true,
+		CombatDamageLimit:     new(int),
 		RiotHaste:             true,
 		LandTypeEffects:       []LandTypeEffectView{{Types: []string{"Island"}, Until: "until end of turn", Source: "Tidal Warrior"}},
 		KeywordGrants:         []KeywordGrantView{{Keyword: "first strike", Creatures: []string{"00000000-0000-4000-8000-0000000000e2"}}},
+		CantBeBlockedBy:       []BlockerBarView{{Kind: "power_at_most", Amount: &one}},
 		Anthems:               []AnthemView{{Power: 1, Toughness: 1, Creatures: []string{"00000000-0000-4000-8000-0000000000e2"}}},
 		FaceDown:              true,
 		// An EXILE kind on purpose: a CR 708.2 permanent kind would
@@ -351,6 +356,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		EchoDue:                true,
 		LoyaltyActivated:       true,
 		ClassLevel:             3,
+		StationMax:             8,
 		Solved:                 true,
 		Harnessed:              true,
 		Monstrous:              true,
@@ -389,6 +395,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		CastsFromGraveyard: true,
 		// #7566: and what it does there besides.
 		GraveyardUses:      1,
+		LeavesGraveyard:    true,
 		GrantedAbilities:   []GrantedAbilityView{{Text: "{T}: Add one mana of any color.", SourceID: "grantor", SourceName: "Cryptolith Rite"}},
 		UnautomatedLenders: []GrantedByView{{ID: "lender", Name: "Uncatalogued Elf"}},
 		TextBoxFrom:        "Grizzly Bears",

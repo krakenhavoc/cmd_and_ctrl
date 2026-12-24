@@ -93,7 +93,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "+1: Up to one other target creature you control gains your choice of vigilance, lifelink, or indestructible until end of turn.",
-				Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)),
+				Purpose: effects.ForTargets(effects.OneOfUntilEOT(0, gideonBlackbladeKeywords...)),
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.Another(effects.TargetCreature("up to one other target creature you control", effects.YouControl())).WithCount(0, 1),
 				Effect:  gideonBlackbladePlusOne,
@@ -136,6 +136,8 @@ func gideonBlackbladePlusOne(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Gideon Blackblade — the creature gains your choice of vigilance, lifelink, or indestructible until end of turn",
 		Options:  options,
+		Grants:   gideonBlackbladeKeywords,
+		GrantsTo: []uuid.UUID{target},
 		ThenKey:  gideonBlackbladeChosen,
 		Carry:    []uuid.UUID{target},
 	}.Apply(ctx)

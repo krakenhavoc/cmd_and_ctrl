@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "4771f50c-0844-4d3a-90ea-406d65ebccfa",
 		Name:            "Cloudchaser Kestrel",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

@@ -34,7 +34,7 @@ func init() {
 			effects.CostsLessPerCounterRemoved("{2}", "Frenzied Metabolism — this spell costs {2} less to cast for each counter removed this way"),
 		},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Hierophant Bio-Titan — ward {2}"),

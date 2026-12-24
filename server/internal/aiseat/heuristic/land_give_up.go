@@ -27,15 +27,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // out and Prosperous Innkeeper {G} in hand.
 
 // landGiveUpColors is the colour price of losing land c from the
-// battlefield. Zero with the switch off, for a nonland and with
+// battlefield, or with PriceLandWorth (#7612) a mana rock's or a mana
+// creature's. Zero with the switch off, for any other card and with
 // LandColorNeed off.
 func (p *Policy) landGiveUpColors(st *state, c *protocol.CardView) float64 {
-	if !p.cfg.LandGiveUpColors || p.cfg.LandColorNeed == 0 || c == nil || !isLand(c) {
+	if !p.cfg.LandGiveUpColors || p.cfg.LandColorNeed == 0 || c == nil || !isLand(c) && !(p.cfg.PriceLandWorth && repeatableMana(c) > 0) {
 		return 0
 	}
-	need, have := st.searchColorNeed(), st.searchColorSources(c)
+	need, have := st.landNeed(p.cfg), st.landSources(p.cfg, c)
 	var v float64
-	for k := range producedColors(c) {
+	for k := range landMakes(p.cfg, need, c) {
 		if need[k] > 0 {
 			v += 1 / float64(max(have[k], 1))
 		} else {

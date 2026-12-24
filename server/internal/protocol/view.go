@@ -1426,6 +1426,12 @@ type PickOptionView struct {
 	// option.
 	Dungeon string `json:"dungeon,omitempty"`
 	Room    string `json:"room,omitempty"`
+	// Grants is the keyword the branch gives until end of turn and
+	// GrantsTo the permanents that gain it, on a "gains your choice of …"
+	// prompt (#7554): what a bot prices the branch by. Public, as the
+	// permanents are.
+	Grants   string   `json:"grants,omitempty"`
+	GrantsTo []string `json:"grants_to,omitempty"`
 }
 
 // LegalTargetsView is the wire shape of game.LegalTargets: player
@@ -3234,7 +3240,16 @@ type DelayedTriggerView struct {
 	// at a step" from "owed on the next matching event" rather than
 	// rendering an empty step.
 	On []string `json:"on,omitempty"`
+	// Returns is "battlefield_tapped" on an earthbend's return: when a
+	// card it names dies or is exiled, that card comes back to the
+	// battlefield tapped (#7724). Absent on any other
+	// delayed trigger.
+	Returns string `json:"returns,omitempty"`
 }
+
+// DelayedReturnsTapped is DelayedTriggerView.Returns on an earthbend's
+// return.
+const DelayedReturnsTapped = "battlefield_tapped"
 
 // TargetRefView is the wire shape of a single announce-time target
 // slot. Kind is one of "player", "card", "self", "none"; ID is the
@@ -3831,6 +3846,13 @@ type PlayerView struct {
 	// its controller's), as pay_to_cancel is. Empty for almost every seat.
 	Ransoms []RansomView `json:"ransoms,omitempty"`
 
+	// HandFromGraveyard are the cards in this player's hand that would
+	// still be of use in their graveyard (#7242): a land they could play
+	// from there, a card one of their reanimations could return. The
+	// seat's own: every other viewer's frame drops it. Empty for almost
+	// every seat.
+	HandFromGraveyard []HandFromGraveyardView `json:"hand_from_graveyard,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -4166,6 +4188,12 @@ type CardView struct {
 	// damage this turn (ADR 0187 §4, CR 510.1a): Carrion Rats' or Carrion
 	// Wurm's mark. Public; battlefield only.
 	AssignsNoCombatDamage bool `json:"assigns_no_combat_damage,omitempty"`
+	// CombatDamageLimit is the most combat damage one source can deal this
+	// creature while a standing prevention covers it (#7610, CR 615.1a):
+	// 0 under Cho-Manno's or Iroas's "prevent all damage", 1 for another
+	// Dinosaur beside Temple Altisaur. Absent when nothing prevents it, or
+	// when the prevention depends on the source. Public; battlefield only.
+	CombatDamageLimit *int `json:"combat_damage_limit,omitempty"`
 	// RiotHaste is true for a permanent whose haste came from its own
 	// riot (CR 702.136a, ADR 0109 §10 decision 7): the client labels
 	// its haste chip "Riot". Public; battlefield only.
@@ -4188,6 +4216,13 @@ type CardView struct {
 	// Bond-Kin's first strike on each creature with a +1/+1 counter.
 	// Public; battlefield only; omitted when empty.
 	KeywordGrants []KeywordGrantView `json:"keyword_grants,omitempty"`
+	// CantBeBlockedBy are the "can't be blocked by creatures with power 2
+	// or less" rules that bind this creature now, printed, granted or from
+	// another permanent (#7550, ADR 0045's amendment of 2026-12-23,
+	// blocker_bars_view.go). Only comparisons of power are listed: a rule
+	// about anything else (a colour, Walls) is not here. Public;
+	// battlefield only; omitted when empty.
+	CantBeBlockedBy []BlockerBarView `json:"cant_be_blocked_by,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -4714,6 +4749,13 @@ type CardView struct {
 	// state, not catalog state — exactly as an uncatalogued Saga
 	// still shows its lore counters.
 	ClassLevel int `json:"class_level,omitempty"`
+	// StationMax is a permanent's highest CR 721.2 station number
+	// (game.HighestStationNumber), present only for a permanent on the
+	// battlefield that has one (#7819). With its charge counters it says
+	// whether more stationing unlocks anything: Exploration Broodship at
+	// 11 charge counters has nothing left above its 8+. Public: it is the
+	// card's printed text.
+	StationMax int `json:"station_max,omitempty"`
 	// Doors is a Room's two CR 709.5c designations (ADR 0103): which
 	// doors are unlocked. Present only for a face-up Room on the
 	// battlefield, so `false` inside it is meaningful — a locked door —
@@ -5013,6 +5055,13 @@ type CardView struct {
 	// embalm, Bloodghast's return) and dredge. Set on search_library
 	// options only, as CastsFromGraveyard is.
 	GraveyardUses int `json:"graveyard_uses,omitempty"`
+	// LeavesGraveyard: the card's own text takes it out of a graveyard as
+	// soon as it is put there (Worldspine Wurm shuffles itself into its
+	// owner's library, Kozilek the whole graveyard), so it is no
+	// reanimation target and no graveyard use (#7643's audit,
+	// game.CardLeavesGraveyard). Set where GraveyardUses is, and on the
+	// options of a look into the chooser's library.
+	LeavesGraveyard bool `json:"leaves_graveyard,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -7071,7 +7120,8 @@ type ManaAbilityView struct {
 	// them (#7249). On a library search's option it is what the row
 	// would add once the card entered under the searcher's control, and
 	// it is sent there only for a row whose computation reads the board
-	// alone (the catalog's ProducedReadsBoard). Absent for a fixed
+	// alone (the catalog's ProducedReadsBoard, or a row that asks other
+	// permanents what they could produce: Reflecting Pool, #7612). Absent for a fixed
 	// output, which Produced already says, and for a row that adds
 	// nothing now (AddsNoMana). Describes the board as it is now.
 	// Stamped by stampManaIdentity, the pass with a game handle.
@@ -7564,9 +7614,11 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatTargets(g, &view)
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
+		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
 		stampKeywordGrants(g, &view.Battlefield)
+		stampBlockerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -11816,8 +11868,9 @@ func stampManaIdentity(g *game.Game, card *game.Card, controller uuid.UUID, view
 
 // stampManaIfEntered sets ManaAbilityView.ProducesNow on a card that is
 // not on the battlefield (a library search's option, #7249): what each
-// row whose computation reads only the controller's board would add if
-// the card entered under `controller` now. Rows that read the source
+// row whose computation reads only the board would add if the card
+// entered under `controller` now, and ConditionUnmet for a row with an
+// activation condition (#7612). Rows that read the source
 // itself are left alone, since off the battlefield it has no power,
 // counters or chosen colour yet. Caller must hold g's read lock.
 func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, views []ManaAbilityView) {
@@ -11827,7 +11880,16 @@ func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, vie
 	raw := game.ManaAbilitiesOf(card)
 	for i := range views {
 		r := views[i].Index
-		if r < 0 || r >= len(raw) || !raw[r].ProducedReadsBoard || views[i].Produced != "" {
+		if r < 0 || r >= len(raw) {
+			continue
+		}
+		// #7612: Shrine of the Forsaken Gods' seven lands. The card
+		// itself is not counted yet, so the answer errs to "unmet".
+		if raw[r].Condition != nil {
+			views[i].ConditionUnmet = !raw[r].Condition(g, controller, card.InstanceID)
+		}
+		// #7612: a Reflecting Pool's row reads other permanents too.
+		if !raw[r].ProducedReadsBoard && !raw[r].DerivesFromOtherSources || views[i].Produced != "" {
 			continue
 		}
 		views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[r])
@@ -12176,6 +12238,26 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
+	}
+}
+
+// stampCombatDamageLimits is CardView.CombatDamageLimit on each creature a
+// standing prevention covers (#7610).
+func stampCombatDamageLimits(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	limits := g.CombatDamageLimitsForEffect()
+	if len(limits) == 0 {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		if n, ok := limits[g.Battlefield.Cards[i].InstanceID]; ok {
+			view.Cards[i].CombatDamageLimit = &n
+		}
 	}
 }
 
@@ -12795,6 +12877,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
 					// #7566: and what it does there besides.
 					cv.GraveyardUses = game.CardGraveyardUses(card)
+					cv.LeavesGraveyard = game.CardLeavesGraveyard(card)
 					// #7249: what a board-read mana row would add
 					// once the card entered (a Tron piece).
 					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
@@ -12967,6 +13050,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneLibrary {
 						cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
 						cv.AbilityRows = viewOfAbilityRowsPtr(&card)
+						// #7643's audit: and what it does if the look
+						// puts it into the graveyard, as a search's
+						// option says (#7566).
+						cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
+						cv.GraveyardUses = game.CardGraveyardUses(card)
+						cv.LeavesGraveyard = game.CardLeavesGraveyard(card)
 					}
 					v.Options = append(v.Options, cv)
 				}
@@ -13016,9 +13105,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
-				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room}
+				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room, Grants: opt.Grants}
 				if opt.GivesSourceTo != uuid.Nil {
 					out.GivesSourceTo = opt.GivesSourceTo.String()
+				}
+				for _, id := range opt.GrantsTo {
+					out.GrantsTo = append(out.GrantsTo, id.String())
 				}
 				if opt.Player != uuid.Nil {
 					out.Player = opt.Player.String()
@@ -13514,6 +13606,9 @@ func viewOfDelayedTriggers(queue []*game.DelayedTrigger) []DelayedTriggerView {
 			At:         string(dt.At),
 			CreatedSeq: dt.CreatedSeq,
 		}
+		if dt.ReturnsTapped() {
+			view.Returns = DelayedReturnsTapped
+		}
 		for _, kind := range dt.On {
 			view.On = append(view.On, string(kind))
 		}
@@ -13799,6 +13894,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		PayToCancel:          viewOfPayToCancel(g, p.ID),
 		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
 		Ransoms:              viewOfRansoms(g, p.ID),
+		HandFromGraveyard:    viewOfHandFromGraveyard(g, p.ID),
 		HandRevealed:         g.HandRevealedLocked(p.ID),
 		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:              g.CantWinForEffect(p),
@@ -14286,6 +14382,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		}
 		// #1530, #1968: the trigger-ordering preference is the seat's own.
 		if p.ID != viewerID {
+			// #7242: it names hand cards by what they are.
+			out.HandFromGraveyard = nil
 			out.TriggerOrder = ""
 			out.TriggerOrderAlwaysAsk = false
 			// ADR 0127 §8: and so are its standing answers.
@@ -14749,6 +14847,11 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			if c.Kind == string(game.PendingChoiceMayCast) {
 				out[i].Reason = "Deciding whether to play the card they looked at"
 				out[i].MayCastCard = ""
+			}
+			// #7776: miracle's "you may reveal this card as you draw it"
+			// names the card still in their hand.
+			if c.Kind == string(game.PendingChoiceTriggerPrompt) {
+				out[i].Reason = "Deciding whether to reveal the card they drew"
 			}
 			out[i].AcceptLabel = ""
 			out[i].DeclineLabel = ""
@@ -15440,6 +15543,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.TemporaryKeywords = nil
 	out.CastsFromGraveyard = false
 	out.GraveyardUses = 0
+	out.LeavesGraveyard = false
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""
@@ -15458,6 +15562,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Anthems = nil
 	// #7498: and so is a declared keyword grant.
 	out.KeywordGrants = nil
+	// #7550: and a "can't be blocked by" rule, which can be the card's own.
+	out.CantBeBlockedBy = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the
@@ -15503,6 +15609,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// gives a face-down permanent no subtypes at all, so it is
 	// neither. Cleared with the rest of the type-derived bits.
 	out.ClassLevel = 0
+	out.StationMax = 0
 	out.Solved = false
 	out.Doors = nil
 	// ADR 0071 amendment (#1321): a face-down permanent (CR 708.2)
@@ -15948,6 +16055,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		if game.IsClassPtr(c) {
 			view.ClassLevel = game.ClassLevelOf(*c)
 		}
+		view.StationMax = game.HighestStationNumber(c)
 		if game.IsCasePtr(c) {
 			view.Solved = c.Solved
 		}

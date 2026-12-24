@@ -5015,3 +5015,32 @@ Tests: `game/blocks_by_piles_test.go`.
 Taunt: "During target player's next turn, creatures that player controls attack you if able." Gideon Jura's +2 (the 2026-10-22 amendment) with a player in place of the planeswalker. The record is the same: the live set "creatures that player controls" (`ScopeYourCreatures` with the target player as its "you", so a creature that player gains or casts later is bound too), lasting until the end of that player's next turn (`UntilEndOfYourNextTurnDuration`). The requirement is `ModAttackPlayerIfAble` naming the resolving ability's controller, which is obeyed only by attacking that player themself, not their planeswalkers or battles (CR 508.1d). It now reads `Mod.AfterTurn` as `ModAttackPermanentIfAble` does (`AttackPlayerIfAbleAfterTurnMod`): held back until a turn after the one it was made in, so a copy cast during the target player's own turn does not reach the rest of that turn. `attackPermanentModProblem` accepts a non-negative stamp on this kind too and still refuses one on any other. An older binary refuses a file with the stamp on this kind, which is the safe direction. No new snapshot field.
 
 **Card.** Taunt, `full`.
+
+## Amendment (2026-12-23, [#7550](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7550)): a comparison of power is on the wire
+
+A "can't be blocked by creatures with power 2 or less" rule (Decision 11) reached the view only as a label, so the bot's
+attack-side estimate (Decision 17) let every untapped creature block Questing Beast. In the `bot32` audit a swing of the
+Beast and a Wurm at a seat on 6 life, whose creatures all had power 2 or less, was priced as "0 through".
+
+1. **The rule declares its barred set, and the engine enforces the declaration.** `BlockRule.Bar` (`game.BlockerBar`: a kind
+   and an amount) is the set as data and `BlockRule.Binds` the attackers in scope. `BlockRuleBarring` builds `Pair` from the
+   two, so what the view says and what the block check refuses cannot differ. The kinds are `power_at_most`,
+   `power_at_least`, `power_greater_than_own` and `power_less_than_own`. The card constructors are
+   `CantBeBlockedByPowerAtMost`, `CantBeBlockedByPowerAtLeast`, `CantBeBlockedByGreaterPower` and
+   `CantBeBlockedByLesserPower` (the last two replace `GreaterPowerThanAttacker` and its twin), and the scoped
+   `cantBeBlockedByPower` and `cantBeBlockedByPowerAtLeast` records build theirs the same way.
+2. **The view lists the rules that bind a creature.** `CardView.CantBeBlockedBy` (`cant_be_blocked_by`, battlefield creatures
+   only, omitted when empty) is read off the walks the block check makes (`Game.BlockerBarsForEffect`), so it holds a printed
+   rule, a granted one, an Equipment's, a lord's, the Ring's and an effect's while it lasts, and a rule lost with its ability
+   is gone.
+3. **It sends the rule, not the creatures it bars.** ADR 0242 lists instance IDs because an anthem's reach is a function of
+   the board. These rules read two public powers, and a seat asks about creatures as they would be: after a pump, or not yet
+   on the battlefield.
+4. **A rule with no bar is absent, never approximated.** A colour, a creature type, artifacts, tokens and toughness have no
+   kind yet, nor does Kraken of the Straits (the number of Islands you control) or Arctic Foxes (a condition on the defending
+   player). A new kind is additive: a reader ignores one it does not know.
+5. **Decision 16 stands.** The client reads the refusals and does not use this field. Nothing here is game state:
+   `SnapshotSchemaVersion` does not move and no fixture changes.
+
+The heuristic reads it in `couldBlock` with `Config.ReadBlockerBars` (`aiseat/heuristic/blocker_bars.go`). The arena seats it
+off as `heuristic-blockbarsblind`.

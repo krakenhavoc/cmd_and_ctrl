@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "8fe257e5-b54a-4e56-8040-d2eaa0bb0a6a",
 		Name:         "Enlightened Ascetic",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Enlightened Ascetic — destroy target enchantment", effects.DestroyChosenPermanent),

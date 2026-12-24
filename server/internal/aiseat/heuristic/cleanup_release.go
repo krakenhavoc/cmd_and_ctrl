@@ -18,7 +18,7 @@ import (
 //
 // So with more cards in hand than the maximum hand size (CR 514.1), in
 // the bot's own end step with an empty stack, a cast of a card that is
-// among the ones the discard would take (discardKeepPrice, the order
+// among the ones the discard would take (cleanupPrice, the order
 // the cleanup's discard uses) is not held, and it needs only
 // LeftoverThreshold: the card is spent either way. A draw instant is not
 // released: it puts as many cards back in hand as it takes out.
@@ -63,13 +63,13 @@ func (p *Policy) cleanupDiscards(st *state, m legal.Move) bool {
 	// hand goes first. The tie is broken by hand position, never by an
 	// ID's value: IDs are fresh UUIDs in every game, so a tie broken on
 	// them made one lockstep deal two different games (#7387).
-	keep := st.discardKeepPrice(p.cfg, card.InstanceID)
+	keep := p.cleanupPrice(st, card.InstanceID)
 	below := 0
 	for i := range st.seat.Hand.Cards {
 		if i == at {
 			continue
 		}
-		if k := st.discardKeepPrice(p.cfg, st.seat.Hand.Cards[i].InstanceID); k < keep || (k == keep && i < at) {
+		if k := p.cleanupPrice(st, st.seat.Hand.Cards[i].InstanceID); k < keep || (k == keep && i < at) {
 			below++
 		}
 	}

@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "9030d508-5cfe-46ed-954b-21d970bc3b5a",
 		Name:         "Folio of Fancies",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		HandSize:     []game.HandSizeStatic{effects.PlayersHaveNoMaxHandSize()},
 		Activated: []effects.ActivatedAbility{
 			{

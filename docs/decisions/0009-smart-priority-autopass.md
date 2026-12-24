@@ -2704,6 +2704,40 @@ The move otherwise keeps its own verdict: Deflecting Swat declares
 `TestAnswersNowRedirectAtOwnTargetedTriggerAnswersIt` and the #6523 and
 #6999 tests pass. Server-side only, no fixture change.
 
+#### Narrowed 2026-12-24 (#7812): only a target that is no longer legal
+
+**Problem.** The viewer chose the targets of their own trigger as it went
+on the stack (CR 603.3d), and with the trigger on top nothing has
+changed since. A redirect then only picks again what they just picked.
+In pass35's 64 four-player games (develop `e243a22fb`), Deflecting Swat
+was the only matched move in 8 of the 13 false stops on a stack of only
+the viewer's own items. Each one was under the viewer's own drain aimed
+at a live opponent (Falkenrath Noble, Vengeful Bloodwitch, Vito, Thorn
+of the Dusk Rose; seeds 7991000, 7991001 and 7997001), and the
+heuristic cast Swat in none of them.
+
+**The rule.** A target slot that only redirects matches the viewer's own
+top trigger only when one of the trigger's targets is no longer legal
+(`TargetStillLegalForEffect`, CR 608.2b). For example, the drained
+player has lost, or the targeted creature has left the battlefield while
+an opponent's response resolved. Then the trigger would do nothing for
+that target, and a new legal target saves it. A trigger with no target
+is the #7373 case and still keeps its own verdict. Copies, counters and
+the other clauses are unchanged.
+
+**Trade-off.** If an opponent pumps the trigger's target in response, the
+target stays legal but may now be the worse pick, and the window passes
+once their pump resolves. No such window came up in the 64 games, and
+the hold-priority toggle covers it.
+
+**Tests.** `TestAnswersNowRedirectAtOwnTriggerWithALegalTargetKeepsItsVerdict`
+and `TestAnswersNowRedirectAtOwnTriggerAimedAtALiveCreatureKeepsItsVerdict`
+(internal/legal) fail without the change. They replace #7373's
+`TestAnswersNowRedirectAtOwnTargetedTriggerAnswersIt`.
+`TestAnswersNowRedirectAtOwnTriggerWhosePlayerLostAnswersIt` and
+`TestAnswersNowRedirectAtOwnTriggerWhoseCreatureIsGoneAnswersIt` pin the
+case that still matches.
+
 ### Amendment of 2026-12-22 (#7279): a -1/-0 to every creature is a combat-only `prevent`
 
 **Problem.** Fyndhorn Pollen's and Bone Flute's "All creatures get -1/-0
@@ -3584,6 +3618,32 @@ gains `own_upkeep_removal_at_draw_punisher` ("stop"), appended after the
 existing frames. No client change: the browser already reads
 `answers_now: true` as a matched answer.
 
+**Narrowed 2026-12-24 (#7747, pass31).** A row that fires on every card
+an opponent draws *except the first one in each of their draw steps*
+(Orcish Bowmasters) is no draw punisher here: the draw the upkeep guards
+is that first card, which never fires it. Such a row declares
+`Purpose.SparesDrawStepDraw` (refused unless `Fires` is
+`opponent_draw`), and `drawPunisherVerdict` leaves it out, so removal at
+an opponent's Bowmasters keeps no verdict in the seat's own upkeep and
+the upkeep passes. ADR 0243 decision 6 reads Bowmasters the same way for
+the bot. `TestAnswersNowBowmastersIsNoDrawPunisherInYourOwnUpkeep`
+(internal/legal) fails without the change.
+
+**Narrowed again 2026-12-24 (#7752, pass31).** A target clause whose
+declared purpose only deals a fixed amount of damage matches a draw
+punisher only when that damage would remove it: the creature's toughness
+less the damage marked on it, or the planeswalker's loyalty, and never an
+indestructible creature. Lightning Strike at Sheoldred, the Apocalypse
+(4/5) leaves the punisher and its trigger in place, so it keeps no
+verdict and the upkeep passes. A damage clause the reading can't size (X,
+per tapped, the cast's mana value) still matches. In pass31's 48 audit
+games the seat's own empty upkeep stopped 32 times. 6 of them were held
+only by Lightning Strike, Shock or Kiora's Follower at a punisher they
+couldn't remove, and the heuristic acted in none. Kiora's Follower's
+untap (a `Beneficial` target) is left for later in #7752.
+`TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep`
+(internal/legal) fails without the change.
+
 ### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
 
 **Problem.** A row or spell whose only prevention is of damage that would
@@ -3653,3 +3713,75 @@ went 469 → 460, and missed answers stayed at 17.
 `TestAnswersNowRiotControlAndThoughtLashOnlyForYou` and
 `TestAnswersNowCombatFogForYouOnlyNeedsACombatAtYou` (internal/legal)
 fail without the change. Server-side only.
+
+### Amendment of 2026-12-24 (#7701): a removal ability that targets reaches only its target
+
+**The problem.** An opponent's activated or triggered ability whose
+catalog row declares `remove` and no `Sweep` was read as an edict that
+reaches every seat (`abilityReaches`, #3825), even when it has a target
+that belongs to someone else. So every saving kind matched for every
+other player, and `survive` matched wide, past #7396's reading of what
+the item does to a target of yours. Yawgmoth, Thran Physician's -1/-1
+counter on its controller's own Uro stopped a seat holding Jolrael's
+pump; Oblivion Ring's enters trigger aimed at the seat's creature
+stopped it for Selfless Spirit, though indestructible can't stop an
+exile.
+
+**The rule.** Such an ability that targets a permanent or a player
+reaches the seat only through those targets (CR 115.1): a target of the
+seat's is judged as any target is, a permanent by what the item does to
+it and the seat by `targetOnYouKinds` (#7334). An ability that chose no
+target for an "up to one" slot is still read as an edict, as is one with
+no target at all, a declared `Sweep`, and annihilator.
+`ownTriggerThreatens` already read the seat's own triggers this way. The
+old `interacts` flag reads the same function, so it changes with it.
+
+**Given up.** A row that declares a targeted removal beside an untargeted
+edict and no `Sweep` would lose the edict's match. The edict rows a
+search of the catalog found target a player or nothing.
+
+**Measured.** pass29's audit, 32 four-player all-heuristic games on
+develop `ff31426c5` (seeds 7850000 + 100·t + g, lockstep, rotation, four
+tables listed on #7701), the same games before and after: stops
+7,981 → 7,976, matched false stops 262 → 252, missed answers 59 → 59,
+and the bot's 350 responses unchanged. `boteval strength --seeds 4`
+against the pin is identical (19 / 24, suite 2188 / 2639).
+
+**Tests.** `TestAnswersNowTargetedRemoveAbilityReachesOnlyItsTarget`
+(internal/legal) fails without the change. `smart_pass_agreement.json`
+gains `opponent_removal_ability_on_your_creature` (stop) and
+`opponent_removal_ability_on_other_creature` (pass). Server-side only.
+
+### Amendment of 2026-12-24 (#7704): indestructible answers only a sweep that could destroy
+
+**The problem.** An opponent's sweep matched every saving kind, `survive`
+included, whatever it did, and made `survive` match wide past #7396's
+Saves check. Selfless Spirit stopped you under a Farewell exiling your
+creatures.
+
+**The rule.** Indestructible stops only destruction and lethal damage
+(CR 702.12b, 704.5g); regeneration replaces only destruction (CR
+701.19a). Neither does anything against an exile, a bounce, a toughness
+cut to 0 (CR 704.5f) or a sacrifice. So an opponent's sweep whose every
+declared `Sweep.How` is `exile`, `bounce`, `minus` or `sacrifice` matches
+the saving kinds except `survive`, and does not make `survive` match
+wide (`survive_sweep.go`). The sweep is read where the card declares it:
+its own `Purpose.Sweep` or each chosen mode's for a spell, the row's for
+an ability. #7396 read the same rule for a removal that targets.
+
+**Kept.** A sweep that destroys or deals damage; a sweep with no `How`;
+a spell or chosen mode that declares no sweep (Farewell's graveyard
+mode, an overloaded Cyclonic Rift, whose sweep is on its cost); an
+undeclared untargeted spell; every other saving kind.
+
+**Measured.** pass29's audit, the 32 games #7701 measured, with #7701 on
+both sides: stops 7,976 → 7,975 and matched false stops 252 → 251 (an
+opponent's Farewell held by Selfless Spirit alone, seed 7850001), missed
+answers 59 → 59, and the bot's 350 responses unchanged. `boteval
+strength --seeds 4` against the pin is identical (19 / 24, suite
+2188 / 2639).
+
+**Tests.** `TestAnswersNowSurviveReadsWhatASweepDoes` (internal/legal)
+fails without the change. `smart_pass_agreement.json` gains
+`opponent_exile_sweep_survive_row` (pass) and
+`opponent_destroy_sweep_survive_row` (stop). Server-side only.

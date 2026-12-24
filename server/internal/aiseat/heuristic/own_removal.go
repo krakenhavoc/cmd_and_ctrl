@@ -85,6 +85,10 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 	if bc == nil || bc.Controller != st.me || st.passesAway(bc) {
 		return false
 	}
+	if p.cfg.BeneficialClauseKeeps && castBeneficial(c, cp, t) {
+		// #7818 (beneficial_clause.go): the clause helps what it picks.
+		return false
+	}
 	e := castEntryFor(c, cp, t)
 	if !plainPick(e) {
 		return false
@@ -126,4 +130,24 @@ func bareModeCardPurpose(c *protocol.CardView, cp castParams, t targetRef) *prot
 		return nil
 	}
 	return c.Purpose
+}
+
+// onlyRemovesOwn reports whether every pick of a cast is removal at a
+// permanent of the bot's own (Config.OwnRemovalKeepsNoProxy, #7631). Such
+// a spell does nothing else, so the mana-value proxy for what an
+// undeclared spell does is dropped and the cast is worth the loss alone. ownRemovalReturnValue already reads a declared return
+// this way. With the proxy, four mana of Commit at the bot's own Arcane
+// Signet priced +3.80 (judged-854d4654-624-s1): the pick is not held as
+// removal at an opponent's permanent is, so it won the window, and
+// atBestPick then cast the held card at Twilight Prophet over Cultivate.
+func (p *Policy) onlyRemovesOwn(st *state, card *protocol.CardView, cp castParams, targets []targetRef) bool {
+	if !p.cfg.OwnRemovalKeepsNoProxy || len(targets) == 0 {
+		return false
+	}
+	for _, t := range targets {
+		if !p.castRemovesOwn(st, card, cp, t) {
+			return false
+		}
+	}
+	return true
 }
