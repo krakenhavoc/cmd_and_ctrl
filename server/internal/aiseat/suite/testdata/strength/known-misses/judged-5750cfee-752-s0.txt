@@ -1,0 +1,1 @@
+judged (activate): The bot crewed Filigree Racer with Satya, Aetherflux Genius, its only creature, in the precombat main phase, and then attacked with nothing. It should have attacked with Satya (menace, 2 energy) and held Path to Exile and Brainstorm up at instant speed. [#3615]; chose "Filigree Racer: Crew 1"

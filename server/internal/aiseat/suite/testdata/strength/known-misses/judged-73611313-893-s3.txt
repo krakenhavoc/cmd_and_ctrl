@@ -1,0 +1,1 @@
+judged (target): Draw a card now and still play Breeding Pool as next turn's land drop; putting it in loses a card. [#6764]

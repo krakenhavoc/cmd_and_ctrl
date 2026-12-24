@@ -1,0 +1,1 @@
+judged (cast): Fog at an opponent's end step does nothing, so pass into your turn; chose "Cast Fog"

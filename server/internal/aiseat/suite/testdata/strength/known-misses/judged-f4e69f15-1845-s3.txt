@@ -1,0 +1,1 @@
+judged (pass): Crewing Hedge Shredder with the untapped Elvish Mystic lets the 5/5 block and kill Yuriko (1/3), stopping its reveal trigger, which then drained 3 from every opponent and let heuristic2 cast Satoru Umezawa. [#3615]; chose "Pass priority"

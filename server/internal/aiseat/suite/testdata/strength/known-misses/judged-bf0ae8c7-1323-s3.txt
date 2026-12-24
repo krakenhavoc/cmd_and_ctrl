@@ -1,0 +1,1 @@
+judged (pass): At heuristic2's end step, with City of Brass, Island and Mana Confluence untapped, cracking Flooded Strand for an untapped land gives 4 mana for an instant-speed Fact or Fiction before our untap. Passing wastes the mana; the cost is about 3 life from 15. [#7150]; chose "Pass priority"

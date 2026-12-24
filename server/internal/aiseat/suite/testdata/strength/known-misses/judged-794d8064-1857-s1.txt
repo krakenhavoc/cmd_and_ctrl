@@ -1,0 +1,1 @@
+judged (politics): Grave Pact doubled by Teysa makes each opponent sacrifice 2 per creature you sacrifice, and Nightblade drains 2 per token; sacrificing Goat, both Spirits and Doomed Traveler plus its Spirits wipes all three boards and drains 10 each, so heuristic2 (14) and heuristic3 (15) are dead to the attack that follows. [#6610]; chose "Attack heuristic3 with Teysa Karlov"

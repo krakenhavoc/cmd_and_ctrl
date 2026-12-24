@@ -1,0 +1,1 @@
+judged (target): Aurora Shifter's begin-combat trigger copied the legendary Sai, Master Thopterist, so the legend rule put Sai into the graveyard. [#7315]

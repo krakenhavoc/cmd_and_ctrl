@@ -1,0 +1,1 @@
+judged (activate): The bot spent all 5 mana on Tocasia's Dig Site and Millikin for one surveil (+1 counter on the Phantasm and Mirko). That left no Counterpoint, which needs exactly that mana, and no cheap flashed Ancient Stone Idol for heuristic0's big turn. [#6770]; chose "Tocasia's Dig Site: {3}, {T}: Surveil 1."

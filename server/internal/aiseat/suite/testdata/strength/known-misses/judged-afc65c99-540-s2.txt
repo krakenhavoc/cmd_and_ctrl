@@ -1,0 +1,1 @@
+judged (block): At 40 life, take 2; blocking the 2/4 with a 2/2 just loses the creature. [#3615]; chose "Block Y'shtola, Night's Blessed with Bird"

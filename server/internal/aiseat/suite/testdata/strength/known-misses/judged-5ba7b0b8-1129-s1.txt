@@ -1,0 +1,1 @@
+judged (activate): Cast Felidar Retreat with 4 of your 5 mana sources before playing the Forest, so the land drop triggers landfall (+1/+1 counters on everything, or a Cat) ahead of an attack where three 4/4 flying Birds face only Mist Dancer as a flying blocker for heuristic0 at 6 life; playing the Forest first wastes the landfall. [#6765]
