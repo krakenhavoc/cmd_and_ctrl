@@ -31,7 +31,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", game.KeywordExalted},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.On(game.EventAttack,
+			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventAttack,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.Kind == game.EventAttack && ev.CardID == source.InstanceID && game.AttackedAlone(g)
 				},

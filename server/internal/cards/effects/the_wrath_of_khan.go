@@ -48,7 +48,7 @@ func init() {
 				TargetCreature("target creature an opponent controls", OpponentControls()), theWrathOfKhanChapterOne),
 			ChapterTrigger(2, SagaChapterLabel(name, 2, "you may exile a card from your hand; if you do, draw a card"),
 				theWrathOfKhanChapterTwo),
-			TriggerEdict(ChapterTrigger(3, SagaChapterLabel(name, 3, "each opponent sacrifices a nontoken permanent"),
+			TriggerEdictOf(game.EdictOpponents, ChapterTrigger(3, SagaChapterLabel(name, 3, "each opponent sacrifices a nontoken permanent"),
 				Do(EachPlayerSacrifices{
 					ExceptController: true,
 					Match:            Not(IsTokenPredicate()),

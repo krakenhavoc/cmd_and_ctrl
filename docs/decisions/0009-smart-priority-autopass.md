@@ -850,6 +850,30 @@ untargeted row whose label reads as an edict to a declaration or a named
 exception (Pharika's Spawn, above; The Five Stages of Grief, whose undeclared
 targeted chapters the bot would then read as the removal).
 
+### Amendment of 2026-12-24: an edict on each opponent never reaches its controller (#7858)
+
+**Status:** Accepted · 2026-12-24 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
+
+The amendment above left "each opponent sacrifices" naming nobody, so it
+reached everyone, the seat's own Dictate of Erebos included. #7434's
+own-stack hold then kept the seat's sacrifice outlets stopped under its own
+trigger, the one thing that trigger can never take. `EdictPlayer` gains
+`opponents`: the row takes only from its controller's opponents, and
+`edictReaches` reads it as reaching every seat but the item's controller,
+with or without a triggering event. The untargeted triggered rows whose label
+says each opponent, each other player or defending player sacrifices declare
+it (Grave Pact, Butcher of Malakir, Dictate of Erebos, Thraximundar, the saga
+chapters), and `TestOpponentEdictRowsDeclareTheirOpponents` (internal/decks)
+holds them to it. Gisa's Favorite Shovel is the named exception: an
+Equipment's controller need not be the attacking player. "Each player
+sacrifices" rows (Fleshbag Marauder) are unchanged, and an opponent's Dictate
+still reaches you.
+
+**Measured.** pass37's table T0 (seeds 3700000–007, `--autopass`, lockstep):
+the same 8 games, stops 2,247 → 2,245, own-stack false stops 2 → 0, missed
+answers 18 → 18. `boteval strength --seeds 4` against the pin is identical
+(19 / 24, suite 2383 / 2754).
+
 ### Amendment of 2026-11-02: an ability is read where the engine keeps it (#4779)
 
 **Status:** Accepted · 2026-11-02 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots

@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{effects.StartYourEngines},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Momentum Breaker — each opponent sacrifices a creature or Vehicle; each who can't discards a card",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Momentum Breaker — each opponent sacrifices a creature or Vehicle; each who can't discards a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
 						ExceptController: true,

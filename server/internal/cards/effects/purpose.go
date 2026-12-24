@@ -434,7 +434,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	switch p.EdictPlayer {
 	case "":
-	case game.EdictEventActor, game.EdictEventTarget:
+	case game.EdictEventActor, game.EdictEventTarget, game.EdictOpponents:
 		if slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove) {
 			fail("sets EdictPlayer off a triggered row or without AnswerRemove — it says whose permanents a triggered edict takes (#7595)")
 		}
