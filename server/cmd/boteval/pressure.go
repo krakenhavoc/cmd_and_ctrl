@@ -61,7 +61,7 @@ func runPressure(args []string) int {
 		}
 		return 0
 	}
-	botarena.WritePressureMarkdown(os.Stdout, s)
+	fmt.Print(botarena.PressureMarkdown(s))
 	return 0
 }
 
@@ -70,7 +70,7 @@ func readGames(path string) ([]botarena.GameResult, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var out []botarena.GameResult
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<30)

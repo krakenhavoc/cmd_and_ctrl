@@ -81,18 +81,20 @@ type PressureReport struct {
 }
 
 // attackReason is the head of an attack decision's reason: the words
-// before its first parenthesised tag, with any number cut off it.
+// before its first parenthesised tag, with the heuristic's "attack: "
+// prefix and any number cut off it.
 func attackReason(r string) string {
 	if r == "" {
 		return "none"
 	}
+	r = strings.TrimPrefix(r, "attack: ")
 	if i := strings.Index(r, " ("); i >= 0 {
 		r = r[:i]
 	}
 	if i := strings.IndexAny(r, "0123456789"); i >= 0 {
 		r = r[:i]
 	}
-	r = strings.TrimRight(strings.TrimSpace(r), ",:;-")
+	r = strings.TrimSpace(strings.TrimRight(strings.TrimSpace(r), ",:;-—"))
 	if r == "" {
 		return "other"
 	}
@@ -251,8 +253,8 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 			return p, ok
 		}
 		// Who each card belongs to: every card still in a zone, and
-		// every card an event names with its actor (a token gone by the
-		// end was named on the way in).
+		// every card an event names with its actor as it entered, was
+		// created or attacked (a token gone by the end was named then).
 		for _, z := range []*game.Zone{g.Battlefield, g.Exile} {
 			if z == nil {
 				continue
@@ -285,7 +287,8 @@ func (pw *pressureWatch) report(g *game.Game) *PressureReport {
 			if _, ok := owner[ev.CardID]; ok {
 				continue
 			}
-			if ev.Kind == game.EventZoneMove && ev.NewZone == game.ZoneBattlefield {
+			enters := ev.Kind == game.EventZoneMove && ev.NewZone == game.ZoneBattlefield
+			if enters || ev.Kind == game.EventTokenCreated || ev.Kind == game.EventAttack {
 				if p, ok := pw.pos[ev.Actor.String()]; ok {
 					owner[ev.CardID] = p
 				}

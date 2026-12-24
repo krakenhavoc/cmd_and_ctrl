@@ -1,7 +1,6 @@
 package botarena
 
 import (
-	"bytes"
 	"context"
 	"strings"
 	"testing"
@@ -75,10 +74,8 @@ func TestSummarizePressureFollowsTheWatchedContestant(t *testing.T) {
 	if s.AttackAtThreatLeader != 1 || s.AttackAtTableLeader != 1 {
 		t.Errorf("attack shares: %v %v", s.AttackAtThreatLeader, s.AttackAtTableLeader)
 	}
-	var buf bytes.Buffer
-	WritePressureMarkdown(&buf, s)
-	if !strings.Contains(buf.String(), "| watched | 1 | 0 | 6.0 | 14.0 |") {
-		t.Errorf("markdown:\n%s", buf.String())
+	if md := PressureMarkdown(s); !strings.Contains(md, "| watched | 1 | 0 | 6.0 | 14.0 |") {
+		t.Errorf("markdown:\n%s", md)
 	}
 }
 

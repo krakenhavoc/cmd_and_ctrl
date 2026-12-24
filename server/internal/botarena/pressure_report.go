@@ -2,7 +2,6 @@ package botarena
 
 import (
 	"fmt"
-	"io"
 	"sort"
 	"strings"
 )
@@ -125,6 +124,9 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 		role := func(p int) int { return ((p-wpos)%n + n) % n }
 		for into, from := range map[*map[string][]int]map[string][]int{&sum.Reasons: pr.AttackReasons, &sum.Tags: pr.AttackTags} {
 			for k, per := range from {
+				if into == &sum.Reasons {
+					k = attackReason(k)
+				}
 				if (*into)[k] == nil {
 					(*into)[k] = make([]int, len(pressureRoles))
 				}
@@ -373,9 +375,11 @@ func SummarizePressure(games []GameResult, watched int, name string) PressureSum
 	return sum
 }
 
-// WritePressureMarkdown prints the summary as the tables #8030's
-// write-up quotes.
-func WritePressureMarkdown(w io.Writer, s PressureSummary) {
+// PressureMarkdown is the summary as the tables #8030's write-up
+// quotes.
+func PressureMarkdown(s PressureSummary) string {
+	var b strings.Builder
+	w := &b
 	fmt.Fprintf(w, "### Pressure (%d games, watched seat: %s)\n\n", s.Games, s.Watched)
 	fmt.Fprintln(w, "Per seat-game. `watched+k` is the seat k places after the watched seat in turn order. Leader columns: TableThreat leader share of its turns; Weights.Threat leader share of (opponent, turn) pairs (what leaderBoost and the attack focus aim at), and the part of that due only to the life-lost premium.")
 	fmt.Fprintln(w)
@@ -434,11 +438,12 @@ func WritePressureMarkdown(w io.Writer, s PressureSummary) {
 		}
 		fmt.Fprintf(w, "%d harm events could not be tied to a seat and are left out (%s).\n", s.Unattributed, strings.Join(parts, ", "))
 	}
+	return b.String()
 }
 
 // writeReasons prints a count-by-role table, the largest rows first; a
 // limit above zero folds the rest into "(other)".
-func writeReasons(w io.Writer, title string, m map[string][]int, limit int) {
+func writeReasons(w *strings.Builder, title string, m map[string][]int, limit int) {
 	if len(m) == 0 {
 		return
 	}
