@@ -52,8 +52,10 @@
     // Phyrexian symbol. The hint words them differently.
     granted?: number;
     // ADR 0131: open at the smallest count that makes the mana half
-    // payable. Set when the prompt opened because mana fell short, so the
-    // player starts on a payable announcement instead of a red one.
+    // payable, so the player starts on a payable announcement instead of
+    // a red one. Set for a granted symbol when mana fell short, and for a
+    // printed one under strict payment (#7796, suggestPhyrexianLife); when
+    // 0 pays, the first preview says so and the count stays at 0.
     suggest?: boolean;
     // The announcer's life total, for the CR 119.4 cap.
     life: number;
