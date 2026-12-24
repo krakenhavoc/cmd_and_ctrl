@@ -241,6 +241,22 @@ type Purpose struct {
 	// subtype, a kicker) declares nothing. The trigger is not the cast's
 	// own effect, and is removed with no target (CR 603.3d).
 	EntersReturnsToHand string
+	// EntersDrawsWith is set on a permanent card whose "When this enters,
+	// if you control <something>, draw a card" trigger draws only with
+	// that permanent on its controller's side (#6655), and names it:
+	// EntersDrawsWithPower4 (Garruk's Uprising) or
+	// EntersDrawsWithArtifact (Scholar of Stars). Any other condition
+	// declares nothing. The condition is an intervening if (CR 603.4), so
+	// without it nothing triggers. Declared on the card only.
+	EntersDrawsWith string
+	// EntersTreasuresPer is set on a permanent card whose "When this
+	// enters" trigger creates a Treasure for each permanent of a kind its
+	// controller's opponents control (#6655), and names the kind:
+	// EntersTreasuresPerArtifactOrEnchantment (Dockside Extortionist) or
+	// EntersTreasuresPerArtifact (Smaug, Wicked Worm). Tokens stays 0,
+	// since no printed number would be true; the reader counts from the
+	// view. Declared on the card only.
+	EntersTreasuresPer string
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -1247,6 +1263,14 @@ func (c TokenCount) Known() bool {
 	return false
 }
 
+// The values of Purpose.EntersDrawsWith and Purpose.EntersTreasuresPer.
+const (
+	EntersDrawsWithPower4                   = "creature_power_4"
+	EntersDrawsWithArtifact                 = "artifact"
+	EntersTreasuresPerArtifactOrEnchantment = "artifact,enchantment"
+	EntersTreasuresPerArtifact              = "artifact"
+)
+
 type DrawCount string
 
 const (
@@ -2187,6 +2211,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
+		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
+		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

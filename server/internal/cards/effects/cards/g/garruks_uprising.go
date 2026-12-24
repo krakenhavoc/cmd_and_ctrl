@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "3127ae9b-a7a7-43ec-89d7-688f8445b33d",
 		Name:         "Garruk's Uprising",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDrawsWith: game.EntersDrawsWithPower4},
 		Static: []game.StaticAbility{{
 			Layer:          game.Layer6Ability,
 			Label:          "Creatures you control have trample.",

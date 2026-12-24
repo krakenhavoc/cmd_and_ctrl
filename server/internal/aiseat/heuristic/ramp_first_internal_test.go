@@ -75,7 +75,7 @@ func TestRampFirstStillAnswersAThreat(t *testing.T) {
 	}{
 		{"a 3-power Hydra", func(in *aiseat.Input) {
 			h := &in.View.Battlefield.Cards[hydra(*in)]
-			h.Counters = map[string]int{"+1/+1": 3}
+			h.Power, h.Counters = 3, map[string]int{"+1/+1": 3}
 		}},
 		{"a commander Hydra", func(in *aiseat.Input) {
 			in.View.Battlefield.Cards[hydra(*in)].IsCommander = true
@@ -100,6 +100,26 @@ func TestRampFirstStillAnswersAThreat(t *testing.T) {
 		}
 		if d, ok := p.rampFirst(st, in.Moves, aiseat.Decision{Index: idx}); ok {
 			t.Errorf("%s: ramp first replaced the removal with %q", tc.name, in.Moves[d.Index].Label)
+		}
+	}
+}
+
+// TestRampFirstReadsPowerWithoutAddingCounters: the view's power already
+// includes the counters, so a creature shown at power 2 with a +1/+1
+// counter is small, and one shown at 3 with a -1/-1 counter is not.
+func TestRampFirstReadsPowerWithoutAddingCounters(t *testing.T) {
+	for _, tc := range []struct {
+		power    int
+		counters map[string]int
+		want     bool
+	}{
+		{2, map[string]int{"+1/+1": 1}, true},
+		{2, map[string]int{"+1/+1": 2}, true},
+		{3, map[string]int{"+1/+1": 1}, false},
+		{3, map[string]int{"-1/-1": 1}, false},
+	} {
+		if got := smallCreature(&protocol.CardView{TypeLine: "Creature", Power: tc.power, Counters: tc.counters}); got != tc.want {
+			t.Errorf("power %d with %v: small %v, want %v", tc.power, tc.counters, got, tc.want)
 		}
 	}
 }

@@ -121,6 +121,15 @@ type PurposeView struct {
 	// its controller's graveyard to their hand, comma-separated,
 	// "permanent" or "card" (#6655, Eternal Witness "card").
 	EntersReturnsToHand string `json:"enters_returns_to_hand,omitempty"`
+	// EntersDrawsWith: what its controller must control for its enters
+	// trigger to draw a card, "creature_power_4" or "artifact" (#6655,
+	// Garruk's Uprising "creature_power_4").
+	EntersDrawsWith string `json:"enters_draws_with,omitempty"`
+	// EntersTreasuresPer: the card types its enters trigger makes one
+	// Treasure for each of among its controller's opponents' permanents,
+	// comma-separated (#6655, Dockside Extortionist
+	// "artifact,enchantment").
+	EntersTreasuresPer string `json:"enters_treasures_per,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -668,6 +677,9 @@ func (p *PurposeView) Priced() bool {
 	q.EntersRemovesCreature = 0
 	// And an enters trigger's return to hand (#6655, idle_return.go).
 	q.EntersReturnsToHand = ""
+	// And one that draws or makes Treasures by the board (#6655,
+	// idle_enters.go, counted_treasures.go).
+	q.EntersDrawsWith, q.EntersTreasuresPer = "", ""
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -1120,6 +1132,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamagesController:           p.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature,
 		EntersReturnsToHand:         p.EntersReturnsToHand,
+		EntersDrawsWith:             p.EntersDrawsWith,
+		EntersTreasuresPer:          p.EntersTreasuresPer,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,

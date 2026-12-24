@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "0753aee4-33db-48c5-9854-16a9d91535b2",
 		Name:         "Scholar of Stars",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDrawsWith: game.EntersDrawsWithArtifact},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(effects.CondBoard{
 				Name: "you control an artifact",

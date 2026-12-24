@@ -4677,6 +4677,37 @@ value, Barrow Witches' Knights) declares nothing and keeps its price.
 `heuristic-without:ChargeIdleReturns` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+**An enters effect that does nothing yet** (`Config.ChargeIdleEnters`,
+`idle_enters.go`, #6655). The same charge as above, for two more kinds of
+card. Garruk's Uprising declares what its "if you control ..., draw a
+card" needs (`enters_draws_with`: `"creature_power_4"` or `"artifact"`);
+without it nothing triggers (CR 603.4), and the cast is charged the row
+and a card discounted one turn. Any permanent with {X} in its cost, cast
+from hand at X=0 (The Master of Keys), is charged the row and the X next
+turn's mana would pay for. A commander is never charged, and a body worth
+playing is still cast when nothing better is on offer. A mana rock on
+offer goes before such a cast, even with no open ramp deficit: the rock
+is as good now as later, and the other card gets better by waiting.
+
+**Treasures counted on the table** (`Config.PriceCountedTreasures`,
+`counted_treasures.go`, #6655). Dockside Extortionist and Smaug, Wicked
+Worm declare what their enters trigger counts (`enters_treasures_per`).
+Each Treasure is worth `TokenWeight`; with nothing to count the trigger's
+row is worth nothing. A small creature that would make one is not put
+behind ramp on turns 2 and 3.
+
+**Ramp before what is less than a small creature**
+(`Config.RampFirstMinor`, `ramp_first_minor.go`, #6655). `RampFirstEarly`
+puts ramp ahead of a small creature, or removal at one, on turns 2 and 3.
+This applies it to two weaker plays: a Vehicle with no creature of the
+bot's to crew it, and removal at a trinket, a noncreature permanent whose
+every ability is an activated or mana ability that sacrifices it (a Clue,
+a Food). Removal at a mana rock or at a permanent with a static or
+triggered ability still goes first. Cracking a
+noncreature permanent that sacrifices itself for a land (Wayfarer's
+Bauble) now counts as a ramp cast. `BaselineConfig` leaves all three
+switches off.
+
 **A Food's life after the next swing** (`Config.FoodReadsThreat`,
 `food_treasure.go`, #7475). #6901's `FoodByLife` priced Tireless
 Provisioner's Food at the 3 life it gains at the bot's life now, so above

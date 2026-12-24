@@ -1469,6 +1469,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if !p.isBestowCast(cp) {
 			v += p.castEnterPayoffs(st, card, cp)
 		}
+		// #6655: nor one whose condition or X is empty (idle_enters.go),
+		// and Treasures counted on this board (counted_treasures.go).
+		v -= p.idleEntersCost(st, card, cp)
+		v += p.countedTreasuresValue(st, card)
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)
