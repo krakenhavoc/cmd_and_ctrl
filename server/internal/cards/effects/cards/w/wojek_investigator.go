@@ -27,7 +27,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Wojek Investigator — investigate once for each opponent with more cards in hand",
 				effects.Do(effects.InvestigateForEach{
-					Name: "opponents with more cards in hand than you",
+					Name:  "opponents with more cards in hand than you",
+					Reads: effects.PlayerReads{effects.HandAny(game.FootprintEachPlayer)},
 					Count: func(ctx *effects.Context) int {
 						me := ctx.Game.PlayerByIDForEffect(ctx.Controller())
 						if me == nil {

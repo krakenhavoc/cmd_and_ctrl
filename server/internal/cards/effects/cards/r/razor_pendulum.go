@@ -26,9 +26,10 @@ func init() {
 		Name:         "Razor Pendulum",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{
-				Name: "that player has 5 or less life",
-				Test: func(ctx *effects.Context) bool { return atMost5(ctx.Game, ctx.Trigger().Event.Actor) },
+			effects.InterveningIf(effects.CondPlayers{
+				Name:  "that player has 5 or less life",
+				Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintThatPlayer)},
+				Test:  func(ctx *effects.Context) bool { return atMost5(ctx.Game, ctx.Trigger().Event.Actor) },
 			}, effects.On(game.EventBeginEndStep, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return atMost5(g, ev.Actor)
 			}, "Razor Pendulum — 2 damage to that player", func(g *game.Game, item *game.StackItem) error {

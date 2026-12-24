@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIf(
-				effects.CondBoard{Name: "you have no cards in hand", Test: func(ctx *effects.Context) bool {
+				effects.CondPlayers{Name: "you have no cards in hand", Reads: effects.PlayerReads{effects.HandAtMost(game.FootprintYou)}, Test: func(ctx *effects.Context) bool {
 					return effects.OldB529HandIsEmpty(ctx.Game, ctx.Controller())
 				}},
 				effects.AtYourUpkeep("Hollowborn Barghest — if you have no cards in hand, each opponent loses 2 life",

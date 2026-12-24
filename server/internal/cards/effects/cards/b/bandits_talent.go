@@ -50,9 +50,10 @@ func init() {
 					}
 					return nil
 				}),
-			effects.AtLevel(2, effects.InterveningIf(effects.CondBoard{
-				Name: "that player has one or fewer cards in hand",
-				Test: func(ctx *effects.Context) bool { return effects.CardsInHand(ctx.Game, ctx.Trigger().Event.Actor) <= 1 },
+			effects.AtLevel(2, effects.InterveningIf(effects.CondPlayers{
+				Name:  "that player has one or fewer cards in hand",
+				Reads: effects.PlayerReads{effects.HandAtMost(game.FootprintThatPlayer)},
+				Test:  func(ctx *effects.Context) bool { return effects.CardsInHand(ctx.Game, ctx.Trigger().Event.Actor) <= 1 },
 			}, effects.On(game.EventBeginUpkeep, effects.AllOf(effects.ByAnOpponent, banditsTalentFewCards),
 				"Bandit's Talent — that player loses 2 life (one or fewer cards in hand)",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {

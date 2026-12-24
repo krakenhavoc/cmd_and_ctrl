@@ -24,7 +24,8 @@ func init() {
 		Name:         "Thumbscrews",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.InterveningIfYou("you have five or more cards in hand",
+			effects.Targeting(effects.InterveningIfPlayers("you have five or more cards in hand",
+				effects.PlayerReads{effects.HandAtLeast(game.FootprintYou)},
 				func(g *game.Game, you uuid.UUID) bool { return effects.CardsInHand(g, you) >= 5 },
 				effects.AtYourUpkeep("Thumbscrews — 1 damage to target opponent or planeswalker", effects.DealDamageToTheTarget(1))),
 				effects.TargetOpponentOrPlaneswalker()),

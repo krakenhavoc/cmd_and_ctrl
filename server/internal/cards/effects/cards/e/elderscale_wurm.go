@@ -27,7 +27,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("your life total is less than 7", effects.S82OldB429LifeBelowSeven,
+			effects.InterveningIfPlayers("your life total is less than 7",
+				effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)}, effects.S82OldB429LifeBelowSeven,
 				effects.WhenThisEnters("Elderscale Wurm — your life total becomes 7",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

@@ -58,7 +58,7 @@ func questNihilStoneUpkeep() game.TriggeredAbility {
 	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		return source != nil && holds(g, source.InstanceID, ev.Actor) && (when == nil || when(ev, source, lki, g))
 	}
-	return effects.InterveningIf(effects.CondBoard{Name: "that player has no cards in hand and this has two or more quest counters", Test: func(ctx *effects.Context) bool {
+	return effects.InterveningIf(effects.CondPlayers{Name: "that player has no cards in hand and this has two or more quest counters", Reads: effects.PlayerReads{effects.HandAtMost(game.FootprintThatPlayer)}, Board: true, Test: func(ctx *effects.Context) bool {
 		return holds(ctx.Game, ctx.Source(), ctx.Trigger().Event.Actor)
 	}}, t)
 }
