@@ -25,6 +25,7 @@ func init() {
 		OracleID:      "b34507d3-55ba-4629-9581-7983d0025e89",
 		Name:          "Powder Ganger",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{EntersDestroys: "artifact"}, // #7716
 		OptionalCosts: []game.AdditionalCost{effects.SquadMana("{2}", 20)},
 		Triggered: []game.TriggeredAbility{
 			effects.Squad("Powder Ganger"),

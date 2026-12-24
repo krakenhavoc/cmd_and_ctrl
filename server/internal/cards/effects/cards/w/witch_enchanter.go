@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "0355249a-8e4e-41db-9cea-1b901faffbe6",
 		Name:         "Witch Enchanter",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			Key:     "Witch Enchanter — destroy target artifact or enchantment",

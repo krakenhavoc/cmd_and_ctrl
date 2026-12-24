@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "48a53d6e-0320-4b9c-b692-6d0fc00e46cc",
 		Name:         "Rambunctious Mutt",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered:    []game.TriggeredAbility{enters},
 	})
 }

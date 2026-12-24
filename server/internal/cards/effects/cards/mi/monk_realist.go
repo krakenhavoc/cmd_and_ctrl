@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "8df64d89-64ee-4388-826d-dd091db4510a",
 		Name:         "Monk Realist",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Monk Realist — destroy target enchantment", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target enchantment", effects.Enchantment())),
