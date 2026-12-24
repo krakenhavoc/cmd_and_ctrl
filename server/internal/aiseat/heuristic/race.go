@@ -548,6 +548,11 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 			}
 			theirs = append(theirs, c)
 		}
+		if o.ID == def.ID {
+			theirs = st.grownTeam(o.ID, theirs, ans.dead, ans.recast)
+		} else {
+			theirs = st.grownTeam(o.ID, theirs)
+		}
 		crack += crackBackPower(st, theirs, home)
 		if st.crackCmdr && st.myEval != nil && st.cmdrCrackLethal(theirs, home) {
 			// #7055: a commander's lethal hit is a lethal crack-back.

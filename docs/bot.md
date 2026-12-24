@@ -11563,6 +11563,29 @@ crack-back as lethal in the same case, but only when their own swing opens
 it. A removal spell in a hand is not guessed at.
 `heuristic-without:CrackBackAnswered` turns it off; `BaselineConfig()` turns it off.
 
+**The crack-back reads team growth (#7546).** With
+`Config.CrackBackTeamGrowth` (on, `crack_back_growth.go`) an opponent's
+attackers swing as big as the best of its own activated growth rows makes
+them on its next turn: a declared `team_counters` or a `team_pump` with
+power (and its toughness and keywords), narrowed by the row's subtype and
+minimum-power fields. The row is activated as often as the seat can pay.
+The mana is what its noncreature permanents make, tapped or not (only
+the untapped ones on its own turn). Its creatures don't count, since the
+crack-back has them all attacking. A sacrifice clause is paid from the
+row's `sacrifice_options`, noncreature permanents only, and a Treasure
+sacrificed that way makes no mana: Olivia, Opulent Outlaw beside six lands
+and five Treasures counts twice, and with one Treasure not at all. A row
+that taps or sacrifices its source, or costs life, cards, counters or
+energy, counts once. Left out: a row with X or no mana cost, a
+per-creature pump, a spent or barred row, and a creature with no power
+before the growth. It applies to the keep-home price, the wide swing, the
+dead-anyway swing, tap costs, the lookahead, the race's `raceAfter`, the
+attrition wait, the low-life picks (`stopsNextKill`) and the
+"this commander makes its seat's swing lethal" removal read. The block
+side's next swing (`swingAfter`, `nextAttackLethal`) still reads power as
+it is. `BaselineConfig()` turns it off; `heuristic-without:CrackBackTeamGrowth`
+seats today's heuristic without it.
+
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
 already goaded is worth nothing. Goad lasts until the goading player's

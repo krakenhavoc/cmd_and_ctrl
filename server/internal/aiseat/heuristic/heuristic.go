@@ -4434,6 +4434,13 @@ type Config struct {
 	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindgoad`.
 	CrackBackReadsGoad bool
+	// CrackBackTeamGrowth reads each opponent's attackers in the
+	// crack-back as big as its own activated team rows (TeamCounters,
+	// TeamPump) can make them on its next turn, with the mana and the
+	// sacrifices it can pay (crack_back_growth.go, #7546): Olivia, Opulent
+	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
+	// off in BaselineConfig.
+	CrackBackTeamGrowth bool
 	// GoadSkipsGoaded prices a goad at a creature the bot has already
 	// goaded at nothing: the second goad ends when the first does and
 	// adds no attack (goad_regoad.go, #7253, #3615 judged25). Laurine
@@ -6302,6 +6309,8 @@ func DefaultConfig() Config {
 		CrackBackTrample:     true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
+		// #7546 (crack_back_growth.go).
+		CrackBackTeamGrowth: true,
 		// #7253: no second goad by the bot on one creature.
 		GoadSkipsGoaded: true,
 		// #6609: damage that sets up next turn's kill.
@@ -6692,6 +6701,7 @@ func BaselineConfig() Config {
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
+	c.CrackBackTeamGrowth = false
 	c.GoadSkipsGoaded = false
 	c.AttackTowardKill = false
 	c.RaceBestSeat = false
@@ -7572,6 +7582,8 @@ type state struct {
 	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
+	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
+	crackGrowth bool
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
@@ -7634,6 +7646,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
+		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).

@@ -93,6 +93,7 @@ func (p *Policy) crackBackThreatSkip(st *state, home []*protocol.CardView, skip 
 		if p.cfg.CrackBackAttackPumps {
 			theirs = attackPumped(theirs)
 		}
+		theirs = st.grownTeam(o.ID, theirs) // #7546 (crack_back_growth.go)
 		pool = append(pool, theirs...)
 		lost, poisoned, cmdrDead := 0, 0, false
 		for _, a := range crackUnblocked(st, theirs, home, weight) {

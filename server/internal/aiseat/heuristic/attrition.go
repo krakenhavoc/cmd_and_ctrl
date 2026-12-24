@@ -394,7 +394,7 @@ func (st *state) afterWait() (*state, bool) {
 				theirs = append(theirs, c)
 			}
 		}
-		crack += crackBackPower(st, theirs, home)
+		crack += crackBackPower(st, st.grownTeam(o.ID, theirs), home)
 	}
 	if crack >= st.myEval.Life {
 		return nil, false
