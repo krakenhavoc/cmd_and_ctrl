@@ -67,6 +67,9 @@ type purposeSet struct {
 	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
 	// gift.
 	eachDrawsX bool
+	// eachDraws is a printed number each player draws (#7764, Temple
+	// Bell), priced as eachDrawsX's X.
+	eachDraws int
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -143,6 +146,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.pileSplit += p.PileSplit
 	}
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
+	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
 	ps.lands += p.Lands
 	if p.LandsFromHand {
@@ -176,7 +180,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 
 // hasAmounts reports whether any §6 amount is declared.
 func (ps purposeSet) hasAmounts() bool {
-	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
+	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.eachDraws != 0 || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
 		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0
 }
 
@@ -272,6 +276,10 @@ func rowAt(src *protocol.CardView, index int) *protocol.ActivatedAbilityView {
 func (p *Policy) purposePriced(ps purposeSet) bool {
 	if ps.eachDrawsX && !p.cfg.PriceSymmetricDraws {
 		// #6714: priced as it was before the draw was declared.
+		return false
+	}
+	if ps.eachDraws != 0 && (!p.cfg.PriceSymmetricDraws || !p.cfg.PriceFixedSymmetricDraws) {
+		// #7764: priced as it was before the draw was declared.
 		return false
 	}
 	if ps.counted && !p.cfg.PriceCountedDraws {

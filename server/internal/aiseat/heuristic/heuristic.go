@@ -3908,6 +3908,13 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-freedraws`) the row
 	// keeps the flat activation price, as before.
 	PriceSymmetricDraws bool
+	// PriceFixedSymmetricDraws prices a printed number of cards each
+	// player draws (Purpose.EachPlayerDraws: Temple Bell, Vision Skeins)
+	// as PriceSymmetricDraws prices Folio's X (symmetric_draw.go, #7764).
+	// Off (the baseline and `heuristic-without:PriceFixedSymmetricDraws`)
+	// it keeps the flat activation or spell price: Temple Bell tapped at
+	// 3 life with three opponents.
+	PriceFixedSymmetricDraws bool
 	// PriceHalfXDraws prices the draw Hydroid Krasis's cast trigger
 	// declares, half the announced X rounded down (Purpose.HalvesX,
 	// draw_value.go, #7138), so its cards meet the hand room and the
@@ -6603,7 +6610,8 @@ func DefaultConfig() Config {
 		PriceCountedDraws: true,
 		PriceDrawRoom:     true,
 		// #6714: a symmetric draw gives the opponents their cards too.
-		PriceSymmetricDraws: true,
+		PriceSymmetricDraws:      true,
+		PriceFixedSymmetricDraws: true,
 		// #7138: Hydroid Krasis's half-X draw.
 		PriceHalfXDraws: true,
 		// #6703: a counted sweep is priced by its count.
@@ -7947,6 +7955,7 @@ func BaselineConfig() Config {
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
 	c.PriceSymmetricDraws = false
+	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
