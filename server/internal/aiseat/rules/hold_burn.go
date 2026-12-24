@@ -242,7 +242,9 @@ func waitsFor(t burnTarget, damage int, me string, seats map[string]*protocol.Pl
 			return false
 		}
 		if c.Controller == me {
-			return c.Purpose == nil || !c.Purpose.ControlPassesEachUpkeep
+			// #7840: an Alexios the bot owns can't attack it, so it
+			// waits like any creature of the bot's.
+			return c.Purpose == nil || !c.Purpose.ControlPassesEachUpkeep || c.Owner == me
 		}
 		return c.DamageMarked == 0
 	}
