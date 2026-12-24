@@ -1450,6 +1450,13 @@ type TargetPurpose struct {
 	// value"). Damage is then zero, and a reader takes the mana value of
 	// the spell on the stack the trigger answers.
 	DamageIsCastMV bool
+	// DamageKicked is the damage dealt to the target instead of Damage
+	// when the spell's kicker is paid (#7780): Burst Lightning's "it
+	// deals 4 damage instead" is Damage 2, DamageKicked 4. Declared on
+	// the card slot of a card with exactly one optional cost, a kicker,
+	// beside a smaller Damage; a reader takes it on a cast that names
+	// the kicker, and Damage on any other.
+	DamageKicked int
 	// Returns is what the target's CONTROLLER is given when the spell
 	// or ability removes the target (#2679): Rapid Hybridization's 3/3
 	// Frog Lizard, Swords to Plowshares' life, Path to Exile's basic
@@ -1888,6 +1895,10 @@ type LandfallPayoff struct {
 	// TokenKeywords is each such token's keyword abilities, comma
 	// separated and lowercase ("flying": Emeria Angel's Bird).
 	TokenKeywords string
+	// TargetCounters is the +1/+1 counters it puts on one target
+	// creature (#7724): Bristly Bill, Spine Sower 1. Counters is the
+	// ones on its own source.
+	TargetCounters int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -2572,6 +2583,12 @@ type DamageBonus struct {
 	// reader halves what an opponent's attackers deal the controller and
 	// its blockers.
 	HalvesTaken bool
+	// PlusOneCounterSources: the bonus applies only to a creature its
+	// controller controls with a +1/+1 counter on it, and to the damage
+	// it deals any permanent or player, not only an opponent (#7729):
+	// Uncivil Unrest's double. A reader that cannot see the source
+	// counts none of it.
+	PlusOneCounterSources bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

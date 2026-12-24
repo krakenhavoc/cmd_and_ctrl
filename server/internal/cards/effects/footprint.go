@@ -34,7 +34,13 @@ type footprinter interface {
 	Footprint() (game.FootprintStep, bool)
 }
 
+// A negative Amount is "you lose N life" (Bitterblossom's GainLife{-1},
+// #7779): ChangePlayerLifeForEffect's loss leg, declared as
+// FootprintLoseLife.
 func (s GainLife) Footprint() (game.FootprintStep, bool) {
+	if s.Amount < 0 {
+		return game.FootprintStep{Kind: game.FootprintLoseLife, N: -s.Amount}, s.Player == uuid.Nil
+	}
 	return game.FootprintStep{Kind: game.FootprintGainLife, N: s.Amount}, s.Player == uuid.Nil && s.Amount > 0
 }
 

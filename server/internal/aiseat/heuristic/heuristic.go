@@ -441,6 +441,15 @@ type Config struct {
 	// opponents' turns (modal_hold.go, #7718). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:HoldModalInstants`.
 	HoldModalInstants bool
+	// FlashReleaseNeedsABlock lets an opponent's attack release a flash
+	// creature HoldFlashCreatures holds only when the creature can block
+	// an attacker at the bot and kill it or survive it, or when the
+	// attack would kill the bot (flash_block_release.go, #7791). Off,
+	// any attack at the bot released it, and a Faerie Mastermind that
+	// could only chump a 4/4 flier came down a postcombat main phase
+	// early and blocked nothing. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:FlashReleaseNeedsABlock`.
+	FlashReleaseNeedsABlock bool
 	// SinkWaitsForStack holds an untargeted mana sink while anything is
 	// on the stack and nothing there threatens the bot's permanents
 	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
@@ -602,6 +611,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// stealsdoomed`.
 	StealLeavesWithOwner bool
+	// StealOwnDeclined declines a cast that declares Steals and no other
+	// answer when every target is a permanent the bot already controls:
+	// taking control of its own creature does nothing (own_steal.go,
+	// #7782: Connive at its own Mirko). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:StealOwnDeclined`.
+	StealOwnDeclined bool
 	// ChargeOwnCastLife charges a cast the life the bot's own Teval takes
 	// for it (own_cast_life.go, #7061). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-owncastlifefree`.
@@ -1922,6 +1937,15 @@ type Config struct {
 	// (BaselineConfig and the arena's `heuristic-noteampumps`) keeps
 	// ActivateBase in every window.
 	PriceTeamPumps bool
+	// PumpUnblockedAttackers lets an untargeted self power pump on the
+	// bot's own attacker that no creature blocks, after blocks, clear
+	// the spare-mana-in-combat bar as a targeted pump does (#7797,
+	// unblocked_pump.go): Shivan Dragon's firebreathing was never used
+	// in 197 windows of data65's Standard games. When the pumps the
+	// bot's mana pays make the attack lethal, mana kept for a later cast
+	// doesn't hold it back. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PumpUnblockedAttackers`.
+	PumpUnblockedAttackers bool
 	// PriceFinishers prices a cast whose card declares a team pump
 	// (Overrun, Craterhoof Behemoth's enters effect) by the attack it
 	// makes this turn and by LethalBonus when the whole team pumped makes
@@ -1941,6 +1965,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:FinishersCountPayment`.
 	FinishersCountPayment bool
+	// PriceKickedDamage prices a kicked cast's pick by the damage its
+	// target entry declares for the kicker (#7780, kicked_damage.go):
+	// Burst Lightning kicked deals 4, so its kicker is paid for a pick
+	// that needs the 4. Off, a kicked cast is priced at the unkicked
+	// damage and the kicker is never worth its mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceKickedDamage`.
+	PriceKickedDamage bool
 	// PriceModeTeamPumps prices a cast whose announced modes declare a
 	// team pump and nothing else priced (Return of the Wildspeaker's
 	// +3/+3 to non-Humans, Purpose.TeamPump on the mode, #7155,
@@ -1950,6 +1982,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-modepumpflat`.
 	PriceModeTeamPumps bool
+	// CombineModeTeamPumps lets PriceModeTeamPumps price a cast that
+	// announces several modes that each declare a team pump and nothing
+	// else priced (Akroma's Will's two bullets, chosen together while the
+	// bot controls a commander, #7786, mode_team_pump.go) as one team
+	// pump: the modes' power and toughness summed and their keywords
+	// joined. Off, such a cast kept the mana-value proxy, the same +1.20
+	// on every board and in every step. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CombineModeTeamPumps`.
+	CombineModeTeamPumps bool
 	// DevotionDrains counts a permanent's enters drain by devotion
 	// (Purpose.DevotionDrain, Gray Merchant of Asphodel)
 	// at the bot's devotion with the card on the battlefield, in the
@@ -2929,6 +2971,12 @@ type Config struct {
 	// creature and the bot itself. Off (the baseline and the arena's
 	// `heuristic-ownseatfirst`) the bot's seat is ranked by its threat.
 	OwnSeatLast bool
+	// RemovalOrdersOwnLast ranks the bot's own permanents after every
+	// opponent's in the target order of a cast that declares removal, so
+	// the enumerator's cap keeps opponents' picks (target_order.go,
+	// #7781: Decimate's land was always its own). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
+	RemovalOrdersOwnLast bool
 	// BareModesRemove reads a chosen mode that declares no purpose of its
 	// own with the card's purpose when PriceOwnRemoval asks whether a pick
 	// of the bot's own permanent removes it (own_removal.go, #6849):
@@ -3930,6 +3978,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landuntapsasremoval`.
 	PriceLandUntaps bool
+	// SelfUntapReadsTapped refuses a self-untap row (`untap_self`,
+	// #2500) at a source that is already untapped, which does nothing
+	// whatever the row nets (untap_untapped.go, #7772): Sage of the Maze
+	// tapped a Gate to untap an untapped Sage. Off, only #2500's net-mana
+	// rule applies. On in DefaultConfig; off in BaselineConfig.
+	SelfUntapReadsTapped bool
 	// PricePiles prices a pile split and the pick of a pile (Fact or
 	// Fiction) by what the piles' cards are worth to who gets them
 	// (piles.go, #3615). Before, both prompts kept the enumerator's first
@@ -5126,6 +5180,23 @@ type Config struct {
 	// (block_pair.go, #6701). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-nopairblocks`.
 	BlockPairKills bool
+	// BlockGangPairKills extends BlockPairKills to an attacker something
+	// already blocks: a one-creature addition that does not complete the
+	// kill is priced as the first of two offered additions that do, less
+	// what the two add to the block's losses (block_pair.go, #7729:
+	// Vizier of the Anointed and Blistercoil Weird beside Yargle on a
+	// 6/6). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockGangPairKills`.
+	BlockGangPairKills bool
+	// CounterDamageDoublers reads a DamageBonus whose sources are
+	// creatures with a +1/+1 counter (PlusOneCounterSources, Uncivil
+	// Unrest): such an attacker's damage is changed in the attack's
+	// lethal count and in what it deals the bot's blockers and the bot
+	// (damage_bonus.go, block_own_amps.go, #7729). Off, every reader
+	// skips such a bonus, as no reader sees its source. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CounterDamageDoublers`.
+	CounterDamageDoublers bool
 	// BlockDeathPunish charges a block that kills the attacker for the
 	// attacking player's death triggers: its edicts (Grave Pact) and
 	// drains, doubled by Teysa Karlov (block_punish.go, #6701). On in
@@ -5309,6 +5380,13 @@ type Config struct {
 	// the kill (block_free_gang.go, #7141). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockfreegang`.
 	BlockFreeGangKills bool
+	// BlockEarthbendReturns charges a blocker the bot owns that an
+	// earthbend's return names (DelayedTriggerView.Returns) its body less
+	// one land's landfall, not its worth as a card, and prices a landfall
+	// row's TargetCounters (Bristly Bill) as counters (block_earthbend.go,
+	// #7724). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockEarthbendReturns`.
+	BlockEarthbendReturns bool
 	// BlockSourceGrowth reads a death_payoff row's SourceCounters (Elenda,
 	// the Dusk Rose: a +1/+1 counter on herself for each other creature
 	// that dies): a block is charged the counters its deaths put on an
@@ -6075,6 +6153,13 @@ type Config struct {
 	// a blocker that survives costs nothing, and Valgavoth (8/6) blocks a
 	// 5/5 wither attacker and is a 3/1 for good.
 	BlockChargesWither bool
+	// CommanderAwaitsReturn answers CR 903.9a's "put it into the command
+	// zone?" no when the commander is owed a return to the battlefield: a
+	// delayed end-step return (Disorder in the Court) or a waiting dies
+	// trigger that returns it (Supernatural Stamina, undying), read from
+	// delayed_triggers and pending_triggers (commander_return_owed.go,
+	// #7784). Off (the baseline) it goes home and the return is lost.
+	CommanderAwaitsReturn bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6289,12 +6374,17 @@ func DefaultConfig() Config {
 		NextSpellLifeShare:     0.5,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
+		// #7797: firebreathing on an unblocked attacker.
+		PumpUnblockedAttackers: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
 		// #7697: a team pump is priced once it is paid for.
 		FinishersCountPayment: true,
+		PriceKickedDamage:     true,
 		// #7155: Return of the Wildspeaker's pump mode as a team pump.
 		PriceModeTeamPumps: true,
+		// #7786: and Akroma's Will's two pump modes together.
+		CombineModeTeamPumps: true,
 		// #6724: Gray Merchant's drain is a kill on board.
 		DevotionDrains: true,
 		// #6610: a kill this turn across several cards and combat.
@@ -6546,6 +6636,8 @@ func DefaultConfig() Config {
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
 		OwnSeatLast: true,
+		// #7781: a removal cast's own picks come after opponents'.
+		RemovalOrdersOwnLast: true,
 		// #6849: and a bare modal mode reads the card's "remove".
 		BareModesRemove: true,
 		// #6568: one-for-one removal at a token keeps half its price.
@@ -6815,6 +6907,8 @@ func DefaultConfig() Config {
 		PriceUntapPicks: true,
 		// #7134: Magus of the Candelabra untaps for the mana it nets.
 		PriceLandUntaps: true,
+		// #7772: no untap of an untapped source.
+		SelfUntapReadsTapped: true,
 		// #3615: Fact or Fiction's piles, split and picked.
 		PricePiles: true,
 		// #3615: a surveil bins what a scry would bottom.
@@ -6946,6 +7040,8 @@ func DefaultConfig() Config {
 		FlashHoldCastsTheRest: true,
 		// #7718: and a modal instant fired at players.
 		HoldModalInstants: true,
+		// #7791: an attack releases it only for a block worth making.
+		FlashReleaseNeedsABlock: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
 		// #6770: a sink does not spend a held answer's mana.
@@ -6998,6 +7094,8 @@ func DefaultConfig() Config {
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
+		// #7782: a steal at its own permanent does nothing.
+		StealOwnDeclined: true,
 		// #7061: its own Teval's life is part of a cast's price.
 		ChargeOwnCastLife: true,
 		// #7081: an Aura exiles its host for what that is worth, and a hand land
@@ -7357,6 +7455,10 @@ func DefaultConfig() Config {
 		BlockSetSurvives: true,
 		// #6701: a double block that kills what neither kills alone.
 		BlockPairKills: true,
+		// #7729: and two that join a block and complete its kill.
+		BlockGangPairKills: true,
+		// #7729: Uncivil Unrest doubles a countered creature's damage.
+		CounterDamageDoublers: true,
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
 		BlockDeathGrowth: true,
@@ -7411,6 +7513,8 @@ func DefaultConfig() Config {
 		BlockOwnDamageBonus: true,
 		// #7141: a gang of free deaths built up to a kill.
 		BlockFreeGangKills: true,
+		// #7724: an earthbent land that dies in a block comes back.
+		BlockEarthbendReturns: true,
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
 		BlockSelfSaves:    true,
@@ -7623,6 +7727,8 @@ func DefaultConfig() Config {
 		BlockPricesSizeGrowth: true,
 		// #7726: and a surviving blocker its wither and infect counters.
 		BlockChargesWither: true,
+		// #7784: a commander owed a return to the battlefield waits for it.
+		CommanderAwaitsReturn: true,
 	}
 }
 
@@ -7821,6 +7927,8 @@ func BaselineConfig() Config {
 	// #3066: each block was scored on its own.
 	c.BlockSetSurvives = false
 	c.BlockPairKills = false
+	c.BlockGangPairKills = false
+	c.CounterDamageDoublers = false
 	c.BlockDeathPunish = false
 	c.BlockDeathGrowth = false
 	c.BlockLifeGainDrains = false
@@ -7848,6 +7956,7 @@ func BaselineConfig() Config {
 	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
+	c.BlockEarthbendReturns = false
 	c.BlockSourceGrowth = false
 	c.BlockSelfSaves = false
 	c.BlockEarlyGrowth = false
@@ -7943,11 +8052,15 @@ func BaselineConfig() Config {
 	c.NextSpellLifeShare = 0
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
+	c.PumpUnblockedAttackers = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
 	c.FinishersCountPayment = false
+	c.PriceKickedDamage = false
 	// #7155: a mode's team pump was the mana-value proxy.
 	c.PriceModeTeamPumps = false
+	// #7786: two pump modes announced together kept the proxy.
+	c.CombineModeTeamPumps = false
 	c.DevotionDrains = false
 	c.SearchLethal = false
 	c.KillPaysAttackTax = false
@@ -8080,6 +8193,7 @@ func BaselineConfig() Config {
 	c.PriceSweepAftermath = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
+	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
@@ -8229,6 +8343,7 @@ func BaselineConfig() Config {
 	c.SpreadTriggerPicks = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false
+	c.SelfUntapReadsTapped = false
 	c.PricePiles = false
 	c.PriceSurveil = false
 	c.PriceSacrificeLoss = false
@@ -8295,6 +8410,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
 	c.HoldModalInstants = false
+	c.FlashReleaseNeedsABlock = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
@@ -8320,6 +8436,7 @@ func BaselineConfig() Config {
 	c.ChargeIdleReturns = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
+	c.StealOwnDeclined = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false
 	c.DamagePicksReadCombat = false
@@ -8515,6 +8632,7 @@ func BaselineConfig() Config {
 	c.PriceExiledCardTokens = false
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
+	c.CommanderAwaitsReturn = false
 	return c
 }
 
@@ -8785,6 +8903,9 @@ type state struct {
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
+	// counterAmps is Config.CounterDamageDoublers for the same
+	// (ampDamageOf, #7729).
+	counterAmps bool
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
@@ -8874,7 +8995,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
 		// #6638 (damage_bonus.go).
-		damageAmps: p.cfg.DamageAmplifiers,
+		damageAmps:  p.cfg.DamageAmplifiers,
+		counterAmps: p.cfg.CounterDamageDoublers,
 		// #6770 (shield_save.go).
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,

@@ -2982,7 +2982,9 @@ export interface DamageSplitView {
 // are the instance IDs the effect acts on. `on` (#663) is the event
 // condition of a "when you next cast …" trigger, which is owed on the
 // next matching event rather than at a step — such a trigger carries
-// `on` and an empty `at`. Added in S22.
+// `on` and an empty `at`. Added in S22. `returns` (#7724) is
+// "battlefield_tapped" on an earthbend's return: a card in `cards` that
+// dies or is exiled comes back tapped.
 export interface DelayedTriggerView {
   id: string;
   controller: string;
@@ -2992,6 +2994,7 @@ export interface DelayedTriggerView {
   created_seq?: number;
   cards?: string[];
   on?: string[];
+  returns?: string;
 }
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
@@ -5589,6 +5592,9 @@ export interface TargetPurposeView {
   // #3961: the damage is this many times the number of creatures the
   // cast's "tap any number" cost taps; `damage` is then absent.
   damage_per_tapped?: number;
+  // #7780: the damage instead of `damage` on a cast that pays the card's
+  // kicker (Burst Lightning 4).
+  damage_kicked?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #6699: the picked graveyard card returns to the battlefield if its mana

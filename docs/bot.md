@@ -523,7 +523,16 @@ there (owner decision 2). The model prompt names the card and says when
 it is castable where it is. Since ADR 0115 PR 3 this is how a destroyed,
 sacrificed, countered, discarded, milled or exiled commander is asked;
 the `optional_replacement` above is left for a commander headed for a
-hand or a library (CR 903.9b).
+hand or a library (CR 903.9b). It also says no while the commander is owed
+a return to the battlefield (`CommanderAwaitsReturn`, #7784): a delayed
+trigger in `delayed_triggers` whose label is a return and whose `cards`
+names it (Disorder in the Court, Otherworldly Journey, Flickerwisp), unless
+an opponent's return puts it "under your control", or a waiting trigger in
+`pending_triggers` from the commander itself labelled "… — return it" or
+"… — return <its name>" (Supernatural Stamina, undying). Sent home, it would
+be a new object (CR 400.7), the return would find nothing, and the next cast
+from the command zone would cost {2} more (CR 903.8). Off with
+`heuristic-without:CommanderAwaitsReturn`.
 
 **The other "may" replacements (`optional_replacement`, `entry_pay_life`,
 `copy_target`, #2390).** Until #2390 the heuristic said yes to every
@@ -13274,6 +13283,18 @@ nets 0 and Grim Monolith (`{4}`) nets -1, so neither is taken. This is
 does not model an untap that enables a spell this window, because the
 mana that spell would spend is the mana the untap costs.
 
+**A self-untap reads whether its source is tapped (#7772,
+`untap_untapped.go`).** #2500's rule never asked. Sage of the Maze makes
+two mana and its untap taps a Gate, so it untapped an untapped Sage, and
+Staff of Compleation's `{5}: Untap this artifact.` declared nothing and
+was taken as a mana sink: seven times in one main phase at an untapped
+Staff in data63's seed 7950101. The Staff, Staff of Domination and
+Retrofitter Foundry now declare `untap_self`, so #2500's rule reads their
+untaps. With `SelfUntapReadsTapped` on, an `untap_self` row at an
+untapped source is priced below passing whatever it nets. At a tapped
+source #2500's rule decides, as before. Off (`BaselineConfig`,
+`heuristic-without:SelfUntapReadsTapped`), only #2500's rule applies.
+
 **A bot makes a free activation once a turn.** Shaman en-Kor's "{0}: The
 next 1 damage that would be dealt to this creature this turn is dealt to
 target creature you control instead" costs nothing, so priced like any
@@ -13902,6 +13923,26 @@ already suspected is worth nothing. `BaselineConfig()` turns both off;
 `heuristic-wardkeywordonly` and `heuristic-resuspects` seat today's heuristic
 without each.
 
+## An earthbent land that dies in a block comes back (#7724, S75)
+
+Earthbend makes a land a 0/0 creature with +1/+1 counters, and when it dies or
+is exiled it returns to the battlefield tapped. The return was on the wire only
+as a delayed trigger's label, so a block charged an earthbent land as a card
+lost. In `judged-2b0cd995-1635-s1` the bot at 12 chumped Teysa Karlov with
+Delighted Halfling, not with its earthbent Smoldering Marsh, whose return
+triggers Bristly Bill and Druid Class. The server now marks the return
+(`delayed_triggers[].returns`, `"battlefield_tapped"`, [protocol.md](protocol.md)),
+and both landfall rows declare what they pay (Bill's new
+`landfall_payoff.target_counters` 1, Druid Class's `life_gain` 1). With
+`Config.BlockEarthbendReturns` (`block_earthbend.go`), a blocker the bot owns that
+such a return names is charged its body less what one land entering pays through
+the bot's landfall rows, never its worth as a card, and it is not a card traded
+(`cardTradeCost`). A landfall row's `target_counters` is priced as counters on
+its source are. The window's frozen view predates the fields, so it stays a
+known miss; `TestEarthbentBlockerOnItsWindow` stamps them and passes.
+`BaselineConfig()` turns it off, `heuristic-without:BlockEarthbendReturns` in the
+arena. [Measurement](bot-measurements/7724-earthbent-blockers.md).
+
 ## A face-down cast keeps the turned-face-up trigger (#7585, S75)
 
 A card cast face up never triggers its own "when this is turned face up"
@@ -13918,3 +13959,29 @@ earns nothing, because the trigger may be a pump, so Skinthinner beside the
 bot's own nonblack creature prices as before. `BaselineConfig()` turns it
 off, `heuristic-without:FaceDownKeepsFlip` in the arena.
 [Measurement](bot-measurements/7585-a-face-down-cast-keeps-its-flip.md).
+
+## Two additions that complete a block's kill, and Uncivil Unrest's double (#7729, S75)
+
+Blocks are declared one at a time. `Config.BlockPairKills` (#6701) prices the
+first of two blockers that kill an attacker nothing blocks yet, but not two
+that join a block already there: in `judged-cd78457d-2571-s1` Yargle (3/9)
+blocked B'Elanna Torres (6/6), and Vizier of the Anointed (2) and Blistercoil
+Weird (1) together make the 6 that kills her, while neither does alone. With
+`Config.BlockGangPairKills` (`block_pair.go`), a one-creature addition that does
+not complete the kill is priced as the first of two offered additions that do:
+the kill, less what the two add to the block's losses and the partner's best
+block elsewhere. The next window offers the partner as a gang block that kills,
+which decideBlock already prices. A partner that is not on offer makes no pair.
+
+The same window's Uncivil Unrest doubles the damage of a creature with a +1/+1
+counter, and declared nothing. It now declares a `damage_bonus` of `times` 2
+with the new `plus_one_counter_sources` (additive): only a creature its
+controller controls with a +1/+1 counter, to any permanent or player. Every
+reader that cannot see the source (a cast's price, the removal price of an
+opposing amplifier) skips such a bonus. With `Config.CounterDamageDoublers`
+(`damage_bonus.go`, `block_own_amps.go`), the attack's lethal count reads it on
+each countered attacker, and a block reads an opponent's countered attacker at
+the bot or its permanents as dealing double. The window passes either way.
+`BaselineConfig()` turns both off; `heuristic-without:BlockGangPairKills` and
+`heuristic-without:CounterDamageDoublers` in the arena.
+[Measurement](bot-measurements/7729-gang-pair-kills.md).

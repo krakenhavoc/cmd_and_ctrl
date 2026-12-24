@@ -872,7 +872,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 {
 		fail("has a negative landfall amount")
 	}
 	// #7684: the token's body, which describes the tokens it declares.
@@ -1133,6 +1133,12 @@ func CheckConditionalPurposes(spec Spec) {
 		}
 		CheckPurpose(name, where, slot, *p)
 	}
+	for _, e := range spec.Purpose.Targets.List() {
+		if e.DamageKicked != 0 && (len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey) {
+			panic(fmt.Sprintf("effects.Register: %q declares DamageKicked but not exactly one kicker optional cost — "+
+				"with two kickers the view cannot say which was paid (#7780)", spec.Name))
+		}
+	}
 	if spec.Purpose.Kicked != nil {
 		if len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey {
 			panic(fmt.Sprintf("effects.Register: %q declares Purpose.Kicked but not exactly one kicker optional cost — "+
@@ -1250,6 +1256,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
+		}
+		if e.DamageKicked != 0 && where != "card" {
+			fail(fmt.Sprintf("sets DamageKicked on slot %d outside the card's own purpose: only a cast pays a kicker (#7780)", e.Slot))
+		}
+		if e.DamageKicked != 0 && (e.DamageKicked <= e.Damage || e.Damage <= 0) {
+			fail(fmt.Sprintf("sets DamageKicked %d on slot %d without a smaller Damage beside it (#7780)", e.DamageKicked, e.Slot))
 		}
 		if e.DamagePerTapped != 0 && (e.Damage != 0 || e.DamageIsX) {
 			fail(fmt.Sprintf("sets DamagePerTapped beside Damage or DamageIsX on slot %d", e.Slot))
@@ -1583,6 +1595,14 @@ func DamageToTarget(slot, n int) game.TargetPurpose {
 // Awakened Inferno's −X is ForTargets(DamageXToTarget(0)).
 func DamageXToTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, DamageIsX: true}
+}
+
+// DamageOrKickedToTarget is the target entry for "deals n damage to" the
+// pick of clause `slot`, "or kicked damage instead if this spell was
+// kicked" (#7780): Burst Lightning is ForTargets(DamageOrKickedToTarget(0,
+// 2, 4)). Only on a card with exactly one optional cost, a kicker.
+func DamageOrKickedToTarget(slot, n, kicked int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Damage: n, DamageKicked: kicked}
 }
 
 // DamagePerTappedToTarget is the target entry for "deals damage to" the

@@ -518,7 +518,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// #2500: an untap of its own source that costs as much mana as
 		// the source makes nets nothing (untap_self.go).
-		if !across && src != nil && st.idleSelfUntap(src, cp) {
+		if !across && src != nil && p.selfUntapIdle(st, src, cp) {
 			return idleEquipMove, "untap for no net mana"
 		}
 		// #7183: X can only be 0, and the row gives up its source
@@ -1350,11 +1350,15 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if card != nil && card.Purpose != nil && card.Purpose.Steals && p.onlyDoomedSteals(st, targets) {
 		return tapsNoneDeclined, "cast declined: what it steals leaves with its owner this turn"
 	}
+	// #7782: a steal at a permanent the bot already controls (own_steal.go).
+	if p.stealsOnlyOwn(st, card, targets) {
+		return tapsNoneDeclined, "cast declined: it steals only what we already control"
+	}
 	// ADR 0126's amendment of 2026-10-08: a pick the cast's purpose
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
-		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
+		return entryAtTapped(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
 	}
 	// #7275: its pick's ward, unpaid after the cast, counters it
 	// (ward_cast.go).

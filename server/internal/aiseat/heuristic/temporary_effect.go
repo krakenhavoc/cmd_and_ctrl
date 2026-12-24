@@ -234,6 +234,11 @@ func (p *Policy) spareCombatGrant(st *state, m legal.Move) bool {
 	if p.spareTeamPump(st, m) {
 		return true
 	}
+	// #7797 (unblocked_pump.go): a self power pump on an unblocked
+	// attacker, and with no mana held back when the pumps make lethal.
+	if ok, lethal := p.unblockedSelfPump(st, m); ok && (lethal || st.manaToSpare(m)) {
+		return true
+	}
 	return p.spareTemporaryMove(st, m, func(c *protocol.CardView, _ *protocol.TargetPurposeView) bool {
 		return inCombatNow(st, c)
 	})

@@ -807,6 +807,10 @@ type TargetPurposeView struct {
 	// cast triggered the ability (#7213, Kaervek the Merciless); Damage
 	// is then absent.
 	DamageIsCastMV bool `json:"damage_is_cast_mv,omitempty"`
+	// DamageKicked: the damage instead of Damage on a cast that pays the
+	// card's kicker (#7780, Burst Lightning's 4). Absent when the kicker
+	// adds no damage.
+	DamageKicked int `json:"damage_kicked,omitempty"`
 	// Returns is what the target's controller is given when the target
 	// is removed (#2679). Absent when nothing comes back.
 	Returns *TargetReturnView `json:"returns,omitempty"`
@@ -916,6 +920,10 @@ type DamageBonusView struct {
 	// HalvesTaken: half of each damage event to the controller or its
 	// permanents is prevented, rounded up (#7141): Gisela.
 	HalvesTaken bool `json:"halves_taken,omitempty"`
+	// PlusOneCounterSources: only a creature with a +1/+1 counter on it
+	// is a matching source, and its damage to any permanent or player
+	// is changed (#7729): Uncivil Unrest.
+	PlusOneCounterSources bool `json:"plus_one_counter_sources,omitempty"`
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
@@ -1035,6 +1043,9 @@ type LandfallPayoffView struct {
 	// TokenKeywords is each such token's keyword abilities, comma
 	// separated and lowercase.
 	TokenKeywords string `json:"token_keywords,omitempty"`
+	// TargetCounters is the +1/+1 counters it puts per land on one
+	// target creature (#7724): Bristly Bill, Spine Sower 1.
+	TargetCounters int `json:"target_counters,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -1328,7 +1339,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}
 	}
 	if db := p.DamageBonus; db != nil {
-		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken}
+		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources}
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
@@ -1362,6 +1373,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
 			TokenPower: l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
+			TargetCounters: l.TargetCounters,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {
@@ -1402,6 +1414,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Redirects: t.Redirects, // #6764
 				// #7213
 				DamageIsCastMV: t.DamageIsCastMV,
+				DamageKicked:   t.DamageKicked, // #7780
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
