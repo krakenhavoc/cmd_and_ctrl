@@ -227,20 +227,20 @@ func TestConvokeCastPassesOverATapThatPaysNothing(t *testing.T) {
 	dispatchAll(t, g, seat.ID, moves)
 }
 
-// The payment stays inside the tap budget CastSpell holds TapIDs to.
-// Under an opponent's Thalia, Guardian of Thraben, Stoke the Flames costs
-// {3}{R}{R}, and the engine measures the budget on {2}{R}{R} (four
-// taps). Five red creatures and no land are not offered a cast the
-// engine would refuse; one Mountain and four red creatures are.
+// The payment stays inside the tap budget CastSpell holds TapIDs to,
+// which is measured on the TOTAL cost (#7734, CR 702.51a: "for each
+// generic mana in this spell's total cost"). Under an opponent's Thalia,
+// Guardian of Thraben, Stoke the Flames costs {3}{R}{R}, so five red
+// creatures pay it all with no land.
 func TestConvokeCastStaysInsideTheEnginesTapBudget(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
 		mountains int
 		bears     int
-		offered   bool
+		taps      int
 	}{
-		{"five creatures, no land", 0, 5, false},
-		{"four creatures and a Mountain", 1, 4, true},
+		{"five creatures, no land", 0, 5, 5},
+		{"four creatures and a Mountain", 1, 4, 4},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, seat := castTapsTable(t)
@@ -253,12 +253,12 @@ func TestConvokeCastStaysInsideTheEnginesTapBudget(t *testing.T) {
 			spell := handCard(seat, stokeTheFlames())
 			moves := legal.EnumerateFor(g, seat.ID)
 			casts := cantSpendManaCastMoves(moves, spell)
-			if got := len(casts) > 0; got != tc.offered {
-				t.Fatalf("offered = %v, want %v (%v)", got, tc.offered, labels(casts))
+			if len(casts) == 0 {
+				t.Fatal("no cast offered")
 			}
 			for _, m := range casts {
-				if n := len(castTapIDs(t, m)); n > 4 {
-					t.Fatalf("%q taps %d, over the budget of 4", m.Label, n)
+				if n := len(castTapIDs(t, m)); n != tc.taps {
+					t.Fatalf("%q taps %d, want %d", m.Label, n, tc.taps)
 				}
 			}
 			dispatchAll(t, g, seat.ID, moves)

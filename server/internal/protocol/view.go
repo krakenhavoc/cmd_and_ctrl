@@ -9126,6 +9126,13 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	}
 	if !tc.Empty() {
 		out.TapCost = viewOfTapCost(g, caster, f.manaCost, tc)
+		// #7734: a plain convoke or improvise is capped by the total cost
+		// after the board's modifiers, as CastSpell caps it, priced for
+		// the default announcement out of this zone. So a Thalia's {1} is
+		// in the picker's cap and a Goblin Electromancer's {1} off is not.
+		if haveLive && !tc.HasChain() && tc.Extra == "" && !tc.InCost {
+			out.TapCost.Max = g.CastTapBudgetForEffect(caster, live, game.CastSpellParams{FromZone: delveZoneWire(kind), Face: f.index})
+		}
 	}
 	// ADR 0100 §4: delve. The options walk is the engine's own
 	// (DelveOptionsForEffect) and the hint is CastPrice.DelveBudget for
@@ -9994,7 +10001,9 @@ func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTarge
 // the cost the cast will actually owe, because the alternative cost
 // and the commander tax are not chosen yet when a hand snapshot is
 // built. It is an affordance, not the gate — the server re-derives
-// the real budget at announce and rejects an over-tap there.
+// the real budget at announce and rejects an over-tap there. #7734: for
+// a plain convoke or improvise the caller replaces it with the engine's
+// budget for the default announcement (game.CastTapBudgetForEffect).
 //
 // Caller must hold g.mu.
 func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.TapPermanentsCost) *TapCostView {
