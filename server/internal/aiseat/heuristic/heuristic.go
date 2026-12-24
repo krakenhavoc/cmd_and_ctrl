@@ -1779,6 +1779,13 @@ type Config struct {
 	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
 	// value) prices {C} as generic mana and never counts the library.
 	DiscardSeesUncastable bool
+	// DiscardSeesCheapFlashback adds to the flashback DiscardSeesGraveyard
+	// credits the mana it saves over the hand cast, less the life it pays
+	// (#6768, discard_graveyard.go): at seven sources Deep Analysis
+	// ({3}{U}, flashback {1}{U} and 3 life) goes before Rapid
+	// Hybridization. Off (the zero value) credits every flashback the
+	// same share of its card.
+	DiscardSeesCheapFlashback bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -6458,8 +6465,10 @@ func DefaultConfig() Config {
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
 		DiscardSeesUncastable: true,
-		PriceSelfEvasion:      true,
-		PriceAnimateAttacks:   true,
+		// #6768: a flashback cheaper than the hand cast saves its mana.
+		DiscardSeesCheapFlashback: true,
+		PriceSelfEvasion:          true,
+		PriceAnimateAttacks:       true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -8180,6 +8189,7 @@ func BaselineConfig() Config {
 	c.SacrificePickReadsPayoff = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
+	c.DiscardSeesCheapFlashback = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false

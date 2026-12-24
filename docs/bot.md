@@ -2731,6 +2731,13 @@ Anguished Unmaking (now declaring 3) goes before a Mountain
 not credited to a hand cast either. Bloodghast's landfall return is not
 read (an owner decision on #7242). `heuristic-discardmissesgraveyard` turns
 it off.
+`Config.DiscardSeesCheapFlashback` (on, #6768) also credits a flashback that
+is cheaper than the hand cast with the mana it saves, less the life it pays,
+at the same `FuelRecast` share. Deep Analysis ({3}{U}, flashback {1}{U} and 3
+life) keeps under 1.0 rather than 1.8 at a healthy life total, so it goes
+before Rapid Hybridization (`judged-403ae8ad-1380-s2`). A flashback that
+costs more than the hand cast (Faithless Looting) is priced as before.
+`heuristic-without:DiscardSeesCheapFlashback` turns it off.
 
 `Config.DiscardSeesUncastable` (on, #7242, `discard_uncastable.go`) reads two
 more ways a card in hand can't be cast to any use, both already on the view.
