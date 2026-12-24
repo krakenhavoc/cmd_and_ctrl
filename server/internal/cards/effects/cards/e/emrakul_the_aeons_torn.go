@@ -33,9 +33,8 @@ func init() {
 		PrintedKeywords: []string{"flying", "protection from spells that are one or more colors", "annihilator 6"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Emrakul, the Aeons Torn — take an extra turn after this one", effects.Do(effects.TakeExtraTurn{})),
-			effects.WhenThisIsPutIntoAGraveyardFromAnywhere(
-				"Emrakul, the Aeons Torn — its owner shuffles their graveyard into their library",
-				effects.ShuffleYourGraveyardIntoYourLibrary),
+			effects.WhenThisIsPutIntoAGraveyardFromAnywhereShuffleTheGraveyardIn(
+				"Emrakul, the Aeons Torn — its owner shuffles their graveyard into their library"),
 		},
 	})
 }

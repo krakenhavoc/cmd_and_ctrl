@@ -32,9 +32,8 @@ func init() {
 		PrintedKeywords: []string{"annihilator 4"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Kozilek, Butcher of Truth — draw four cards", effects.Do(effects.DrawCards{N: 4})),
-			effects.WhenThisIsPutIntoAGraveyardFromAnywhere(
-				"Kozilek, Butcher of Truth — its owner shuffles their graveyard into their library",
-				effects.ShuffleYourGraveyardIntoYourLibrary),
+			effects.WhenThisIsPutIntoAGraveyardFromAnywhereShuffleTheGraveyardIn(
+				"Kozilek, Butcher of Truth — its owner shuffles their graveyard into their library"),
 		},
 	})
 }

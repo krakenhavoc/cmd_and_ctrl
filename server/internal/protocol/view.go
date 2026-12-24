@@ -5032,6 +5032,13 @@ type CardView struct {
 	// embalm, Bloodghast's return) and dredge. Set on search_library
 	// options only, as CastsFromGraveyard is.
 	GraveyardUses int `json:"graveyard_uses,omitempty"`
+	// LeavesGraveyard: the card's own text takes it out of a graveyard as
+	// soon as it is put there (Worldspine Wurm shuffles itself into its
+	// owner's library, Kozilek the whole graveyard), so it is no
+	// reanimation target and no graveyard use (#7643's audit,
+	// game.CardLeavesGraveyard). Set where GraveyardUses is, and on the
+	// options of a look into the chooser's library.
+	LeavesGraveyard bool `json:"leaves_graveyard,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -12847,6 +12854,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
 					// #7566: and what it does there besides.
 					cv.GraveyardUses = game.CardGraveyardUses(card)
+					cv.LeavesGraveyard = game.CardLeavesGraveyard(card)
 					// #7249: what a board-read mana row would add
 					// once the card entered (a Tron piece).
 					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
@@ -13019,6 +13027,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneLibrary {
 						cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
 						cv.AbilityRows = viewOfAbilityRowsPtr(&card)
+						// #7643's audit: and what it does if the look
+						// puts it into the graveyard, as a search's
+						// option says (#7566).
+						cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
+						cv.GraveyardUses = game.CardGraveyardUses(card)
+						cv.LeavesGraveyard = game.CardLeavesGraveyard(card)
 					}
 					v.Options = append(v.Options, cv)
 				}
@@ -15495,6 +15509,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.TemporaryKeywords = nil
 	out.CastsFromGraveyard = false
 	out.GraveyardUses = 0
+	out.LeavesGraveyard = false
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""

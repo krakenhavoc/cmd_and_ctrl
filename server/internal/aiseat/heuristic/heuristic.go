@@ -804,6 +804,18 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-entombhand`.
 	GraveyardPickByUse bool
+	// LookBinsByUse prices a look that puts one card into the hand and
+	// the rest into the graveyard (Forbidden Alchemy, Professor Onyx's
+	// +1) by what the binned cards do there too, with GraveyardPickByUse's
+	// price (look_bin.go, #7643's audit). On in DefaultConfig; off in
+	// BaselineConfig.
+	LookBinsByUse bool
+	// GraveyardLeaversWorthless gives a card that leaves the graveyard as
+	// soon as it is put there (CardView.LeavesGraveyard: Worldspine Wurm,
+	// Kozilek) no reanimation or graveyard-use price in a search or look
+	// into the graveyard (graveyard_pick.go, #7643's audit). On in
+	// DefaultConfig; off in BaselineConfig.
+	GraveyardLeaversWorthless bool
 	// SearchBounceLand credits a searched land that returns a land with the
 	// land drop it gives back (library_pick.go, #7147). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-bouncelandflat`.
@@ -7037,6 +7049,10 @@ func DefaultConfig() Config {
 		PriceGraveyardSearch: true,
 		// #7566: and by its graveyard plans.
 		GraveyardPickByUse: true,
+		// #7643's audit: and so are the cards a look bins.
+		LookBinsByUse: true,
+		// #7643's audit: Worldspine Wurm doesn't stay there.
+		GraveyardLeaversWorthless: true,
 		// #7147: a searched bounce land gives back a land drop.
 		SearchBounceLand: true,
 		// #7147: a manifested creature card can be turned face up.
@@ -8319,6 +8335,8 @@ func BaselineConfig() Config {
 	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
 	c.GraveyardPickByUse = false
+	c.LookBinsByUse = false
+	c.GraveyardLeaversWorthless = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false

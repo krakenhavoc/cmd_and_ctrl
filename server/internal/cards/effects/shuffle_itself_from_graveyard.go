@@ -39,6 +39,8 @@ import (
 // can tell it from a card that left the graveyard and came back.
 func WhenThisIsPutIntoAGraveyardFromAnywhereShuffleItIn(label string) game.TriggeredAbility {
 	t := WhenThisIsPutIntoAGraveyardFromAnywhere(label, ShuffleThisCardIntoItsOwnersLibrary)
+	// #7643's audit: the card does not stay in the graveyard.
+	t.LeavesGraveyard = true
 	// A fill-in Build (ADR 0041 P9): it records the graveyard object and
 	// leaves the Effect to the row.
 	t.Build = func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
