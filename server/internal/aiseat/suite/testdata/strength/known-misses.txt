@@ -312,7 +312,7 @@ judged-299253d8-920-s0 judged (target): Grow Wanderer loyalty and add an age cou
 judged-304f69a8-1803-s2 judged (target): Drain the lowest-life opponent, heuristic1 at 14. [#7148]
 judged-3b87c178-1365-s2 judged (block): Wurmcoil deathtouch kills Sun Titan, gains life, leaves two Wurm tokens if it dies. [#7141]
 judged-73611313-893-s3 judged (target): Draw a card now and still play Breeding Pool as next turn's land drop; putting it in loses a card. [#6764]
-judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#3615]
+judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#7681]
 judged-ff7f3bc2-1933-s3 judged (block): Facing 27 damage; chump Ur-Dragon with Skydiver saves 10 and commander damage, Daredevil can chump Jegantha too. [#6791]
 judged-1ae1fb6d-1552-s3 judged (choice): Bin Plains (Cistern drain), keep Swords to Plowshares as next draw; enough mana for Entreat already. [#7331]
 judged-e5628af8-1402-s0 judged (target): Six mana available; Siege-Gang brings four creatures, so Purphoros deals 8 to each opponent, plus blockers and a sacrifice outlet. It is the strongest Goblin to fetch. [#7317]
@@ -322,7 +322,7 @@ judged-fbaba31b-1270-s1 judged (block): Unblocked, Shredder halves your life aft
 judged-8f3ddf9f-1395-s2 judged (target): Minimal four-type set that includes Demonic Covenant, the best permanent to return, and keeps delirium for Ursine and Grim Flayer. [#3615]
 judged-3d2d1a20-1544-s1 judged (choice): Keep Winter untapped as a deathtouch blocker against Yahenni and Apex; a 1/1 Vampire token is a minor cost. [#3615]
 judged-e42a20b2-1755-s3 judged (cast): With eight Islands out, Rogue's Passage is the more useful land drop; play it before casting Fabricator. [#6765]
-judged-bd04429d-2070-s2 judged (activate): Facing lethal board, cast Sunbird's Invocation first so Karn and Jace (exactly 14 mana) each reveal free spells; Elspeth +1 after. [#3615]
+judged-bd04429d-2070-s2 judged (activate): Facing lethal board, cast Sunbird's Invocation first so Karn and Jace (exactly 14 mana) each reveal free spells; Elspeth +1 after. [#7622: the frozen view predates Sunbird's Invocation's cast_payoff; with it declared the bot casts the Invocation first]
 judged-7833f2c6-658-s2 judged (target): Already played a land; keep Mountain (untapped) and spells, discard the tapped Swiftwater Cliffs as the redundant card. [#7242]
 judged-96b6bf79-2199-s0 judged (activate): Unused end-step mana: sac the 0/1 Goat for drain and a counter, then make 2/2 Spawns; either starts the line. [#7150]
 judged-8cd73ef5-1598-s3 judged (target): Gray Merchant drains 6 by devotion plus 1 from Konrad, taking heuristic1 from 9 to 2. Far stronger than the alternatives. [#6699]
@@ -387,7 +387,7 @@ judged-3bf153ae-665-s1 judged (target): Boros Signet is the only red source (for
 judged-ac717378-377-s2 judged (cast): Casting Hooded Hydra face down for 3 (6) sets up Kaust flipping it face up for free during an attack, giving five +1/+1 counters and a card; Hydra for X=1 is weak and Swords is better held. [#3615]; chose "Pass priority"
 judged-584f0a2c-1918-s3 judged (attack): Attacking with Edgar (2) is free value: first strike beats either blocker and the trigger pumps every Vampire, putting 12 power at an opponent on 11; adding the Vampire token (1) is also fine. [#3615]; chose "Pass priority"
 judged-09e6db9b-1754-s3 judged (attack): heuristic1 has only Whiptongue Hydra to block, so menace makes Rampaging Ferocidon unblockable there; at heuristic0 it would be double-blocked and Pantlaza would meet bad blocks. [#3615]; chose "Pass priority"
-judged-bbfde25a-920-s3 judged (activate): Play Island (3) to reach 6 mana for Kodama of the East Tree; Oversimplify would hand each opponent a 5 to 7 power Fractal while you get none. With no attackers, passing first (0) loses nothing. [#3615]; chose "Cast Oversimplify"
+judged-bbfde25a-920-s3 judged (activate): Play Island (3) to reach 6 mana for Kodama of the East Tree; Oversimplify would hand each opponent a 5 to 7 power Fractal while you get none. With no attackers, passing first (0) loses nothing. [#7682]; chose "Cast Oversimplify"
 judged-64c0fcbe-2989-s2 judged (target): Athreos's coin counter belongs on Pitiless Plunderer (2), an opponent's creature that can actually die and come back to you; Kamber is indestructible and neutered by Darksteel Mutation, and coining your own commander Aminatou gains little. [#3615]; chose "another target creature targeting Kamber, the Plunderer"
 judged-0947c92c-565-s3 judged (target): Copying Satya (0) puts a second legendary Satya into play and the legend rule kills one, so Aurora Shifter should copy Aethergeode Miner (1). [#7315]; chose "another target creature you control targeting Satya, Aetherflux Genius"
 judged-be2a9f7d-1415-s1 judged (target): Persistent Constrictor's -1/-1 counter belongs on Atraxa (0), the opposing commander and real threat; the Bird is goaded by your own Rendmaw and can't attack you. [#6719]; chose "up to one target creature they control targeting Bird"
