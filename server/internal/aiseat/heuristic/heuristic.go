@@ -1904,6 +1904,15 @@ type Config struct {
 	// (BaselineConfig and the arena's `heuristic-noteampumps`) keeps
 	// ActivateBase in every window.
 	PriceTeamPumps bool
+	// PumpUnblockedAttackers lets an untargeted self power pump on the
+	// bot's own attacker that no creature blocks, after blocks, clear
+	// the spare-mana-in-combat bar as a targeted pump does (#7797,
+	// unblocked_pump.go): Shivan Dragon's firebreathing was never used
+	// in 197 windows of data65's Standard games. When the pumps the
+	// bot's mana pays make the attack lethal, mana kept for a later cast
+	// doesn't hold it back. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PumpUnblockedAttackers`.
+	PumpUnblockedAttackers bool
 	// PriceFinishers prices a cast whose card declares a team pump
 	// (Overrun, Craterhoof Behemoth's enters effect) by the attack it
 	// makes this turn and by LethalBonus when the whole team pumped makes
@@ -6179,6 +6188,8 @@ func DefaultConfig() Config {
 		NextSpellLifeShare:     0.5,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
+		// #7797: firebreathing on an unblocked attacker.
+		PumpUnblockedAttackers: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
 		// #7697: a team pump is priced once it is paid for.
@@ -7803,6 +7814,7 @@ func BaselineConfig() Config {
 	c.NextSpellLifeShare = 0
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
+	c.PumpUnblockedAttackers = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
 	c.FinishersCountPayment = false
