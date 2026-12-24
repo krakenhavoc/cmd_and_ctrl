@@ -1032,6 +1032,16 @@ graveyard now costs a quarter of its `CreatureValue`, times the share
 soon or later), on top of `FuelIdle`. The enumerator orders escape, delve and
 exile-N payments by the same price, so the sets it offers first spend the
 cards that do nothing there. `BaselineConfig()` turns it off.
+**A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
+`look_bin.go`). A look that puts the cards it names into the hand and the rest
+into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
+Waves) adds the price above for every card it leaves. With Reanimate in hand
+it bins the Griselbrand it can't cast and keeps the card it can. **A card
+that leaves at once is worth nothing there** (`GraveyardLeaversWorthless`):
+an option with `leaves_graveyard` (Worldspine Wurm, Kozilek) is no
+reanimation target and no graveyard use, in a search or a look; only a
+creature-card payoff (Syr Konrad) still counts.
+
 **Whip of Erebos (#7901, `PriceReanimatingEngines`, `reanimate_engine.go`).**
 Its "{2}{B}{B}, {T}: Return target creature card from your graveyard to the
 battlefield. It gains haste. Exile it at the beginning of the next end step…"
@@ -1052,16 +1062,6 @@ each of the bot's creatures without it. `BaselineConfig()` turns it off;
 `heuristic-without:PriceReanimatingEngines` seats today's heuristic without
 it. Measured in
 [7901-whip-of-erebos.md](bot-measurements/7901-whip-of-erebos.md).
-
-**A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
-`look_bin.go`). A look that puts the cards it names into the hand and the rest
-into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
-Waves) adds the price above for every card it leaves. With Reanimate in hand
-it bins the Griselbrand it can't cast and keeps the card it can. **A card
-that leaves at once is worth nothing there** (`GraveyardLeaversWorthless`):
-an option with `leaves_graveyard` (Worldspine Wurm, Kozilek) is no
-reanimation target and no graveyard use, in a search or a look; only a
-creature-card payoff (Syr Konrad) still counts.
 
 **A tutor's pick reads what the board needs** (#7411, `TutorReadsBoard`,
 `tutor_board.go`). A search or a look still starts from the price above,
