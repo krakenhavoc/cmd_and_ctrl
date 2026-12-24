@@ -3312,7 +3312,14 @@ the destroy can't hit its new creature (#7876): Dragonmaster Outcast's
 "six or more lands" before Impending Disaster, Honden of Life's Web's
 Shrines before Serenity. A need of another player's permanents (Priest of
 the Blessed Graf) and a maker whose creature the destroy would also hit
-(Thopter Spy Network's Thopter and Hulk) keep their places.
+(Thopter Spy Network's Thopter and Hulk) keep their places. A maker that
+exiles or returns its controller's own permanents is not put behind
+their destroy (#7875, decided 2026-12-24): Abdel Adrian, Gorion's Ward's
+"exile any number of … until Abdel Adrian leaves the battlefield" goes
+before a destroy that may hit creatures (so do Glorious Protector and
+Lumbering Battlement), since what he exiles comes back when the destroy
+takes him; Day of the Dragons and Indoctrination Attendant keep their
+places.
 The
 expert check behind these is
 in [Trigger prompts a player
