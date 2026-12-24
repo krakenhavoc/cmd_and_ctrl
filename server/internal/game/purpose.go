@@ -2572,6 +2572,12 @@ type DamageBonus struct {
 	// reader halves what an opponent's attackers deal the controller and
 	// its blockers.
 	HalvesTaken bool
+	// PlusOneCounterSources: the bonus applies only to a creature its
+	// controller controls with a +1/+1 counter on it, and to the damage
+	// it deals any permanent or player, not only an opponent (#7729):
+	// Uncivil Unrest's double. A reader that cannot see the source
+	// counts none of it.
+	PlusOneCounterSources bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

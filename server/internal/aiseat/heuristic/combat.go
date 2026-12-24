@@ -1530,8 +1530,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			reason += why
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
-			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {
-				pv, partner := p.pairBlockValue(st, moves, atk, adding[0], func(s int) float64 {
+			// #7729 (Config.BlockGangPairKills): and the first of two
+			// that join a block and complete its kill together.
+			if !record && p.cfg.BlockPairKills && (len(have) == 0 || p.cfg.BlockGangPairKills) && len(adding) == 1 && bandSaved == 0 {
+				pv, partner := p.pairBlockValue(st, moves, atk, have, adding[0], func(s int) float64 {
 					if fogCovers {
 						// A pair that ends the lethal sends the Fog home.
 						if life-(through-s) > 0 {
@@ -1551,11 +1553,14 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 						}
 					}
 					return alt
-				}, func(pair []*protocol.CardView) float64 { return clamp(nil, pair, nil) })
+				}, func(have, pair []*protocol.CardView) float64 { return clamp(have, pair, nil) })
 				if partner != nil && pv > v {
 					v = pv
 					chump, kills = false, false
 					reason = "double block to kill, with " + partner.Name
+					if len(have) > 0 {
+						reason = "gang block to kill, with " + partner.Name
+					}
 				}
 			}
 			// ADR 0221 / #5375: the CR 509.1d block tax (Archangel of

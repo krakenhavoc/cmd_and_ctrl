@@ -916,6 +916,10 @@ type DamageBonusView struct {
 	// HalvesTaken: half of each damage event to the controller or its
 	// permanents is prevented, rounded up (#7141): Gisela.
 	HalvesTaken bool `json:"halves_taken,omitempty"`
+	// PlusOneCounterSources: only a creature with a +1/+1 counter on it
+	// is a matching source, and its damage to any permanent or player
+	// is changed (#7729): Uncivil Unrest.
+	PlusOneCounterSources bool `json:"plus_one_counter_sources,omitempty"`
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
@@ -1328,7 +1332,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}
 	}
 	if db := p.DamageBonus; db != nil {
-		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken}
+		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources}
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

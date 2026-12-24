@@ -5126,6 +5126,23 @@ type Config struct {
 	// (block_pair.go, #6701). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-nopairblocks`.
 	BlockPairKills bool
+	// BlockGangPairKills extends BlockPairKills to an attacker something
+	// already blocks: a one-creature addition that does not complete the
+	// kill is priced as the first of two offered additions that do, less
+	// what the two add to the block's losses (block_pair.go, #7729:
+	// Vizier of the Anointed and Blistercoil Weird beside Yargle on a
+	// 6/6). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockGangPairKills`.
+	BlockGangPairKills bool
+	// CounterDamageDoublers reads a DamageBonus whose sources are
+	// creatures with a +1/+1 counter (PlusOneCounterSources, Uncivil
+	// Unrest): such an attacker's damage is changed in the attack's
+	// lethal count and in what it deals the bot's blockers and the bot
+	// (damage_bonus.go, block_own_amps.go, #7729). Off, every reader
+	// skips such a bonus, as no reader sees its source. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CounterDamageDoublers`.
+	CounterDamageDoublers bool
 	// BlockDeathPunish charges a block that kills the attacker for the
 	// attacking player's death triggers: its edicts (Grave Pact) and
 	// drains, doubled by Teysa Karlov (block_punish.go, #6701). On in
@@ -7357,6 +7374,10 @@ func DefaultConfig() Config {
 		BlockSetSurvives: true,
 		// #6701: a double block that kills what neither kills alone.
 		BlockPairKills: true,
+		// #7729: and two that join a block and complete its kill.
+		BlockGangPairKills: true,
+		// #7729: Uncivil Unrest doubles a countered creature's damage.
+		CounterDamageDoublers: true,
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
 		BlockDeathGrowth: true,
@@ -7821,6 +7842,8 @@ func BaselineConfig() Config {
 	// #3066: each block was scored on its own.
 	c.BlockSetSurvives = false
 	c.BlockPairKills = false
+	c.BlockGangPairKills = false
+	c.CounterDamageDoublers = false
 	c.BlockDeathPunish = false
 	c.BlockDeathGrowth = false
 	c.BlockLifeGainDrains = false
@@ -8785,6 +8808,9 @@ type state struct {
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
+	// counterAmps is Config.CounterDamageDoublers for the same
+	// (ampDamageOf, #7729).
+	counterAmps bool
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
@@ -8874,7 +8900,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
 		// #6638 (damage_bonus.go).
-		damageAmps: p.cfg.DamageAmplifiers,
+		damageAmps:  p.cfg.DamageAmplifiers,
+		counterAmps: p.cfg.CounterDamageDoublers,
 		// #6770 (shield_save.go).
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
