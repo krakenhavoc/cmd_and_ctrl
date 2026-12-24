@@ -451,6 +451,8 @@ type Policy struct {
 	// profile is configuration and does not change for the life of
 	// the seat.
 	deckIndex map[string]DeckCard
+	// truncWarn limits the truncation warning. See truncation.go.
+	truncWarn warnLimiter
 }
 
 // New returns a funnel policy. cfg.Client may be nil, in which case
@@ -730,6 +732,10 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	}
 
 	ans := ResolveAnswer(resp.Text, req.Choices, len(in.Moves))
+	if sign := truncationSign(req, resp, ans.Fallback == FallbackMalformed); sign != "" {
+		rec.PromptTruncation, tr.PromptTruncation = sign, sign
+		p.warnTruncated(sign, req, resp)
+	}
 	if ans.Err == nil {
 		parsed := ans.Parsed
 		tr.ParsedIndex = &parsed

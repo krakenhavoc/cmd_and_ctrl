@@ -1620,6 +1620,18 @@ out of range` when it names a number that is not on the list and no
 label that picks one out (#2196). It always exits 0: it is a
 diagnostic, and "the endpoint is down" is a finding.
 
+**A seat watches for truncation while it plays.** After every answered
+decision call it compares the server's prompt token count with its own
+estimate, and looks at the reply's shape. A count under 60% of the
+estimate, or a reply that ignored the format with no thinking and no
+budget cut-off to explain it, adds one to `Stats.PromptTruncations`, is
+named in the trace as `prompt_truncation` (`count` or `format`), and logs
+`bot prompt may have been cut short`, at most once per seat every ten
+minutes. The move is played as usual. `format` is the weaker sign: a
+model that read the instructions and ignored them looks the same, so
+confirm it with `boteval probe`. `boteval arena` prints the count under
+its funnel table when there is one.
+
 **The reply names its move twice, and on a local endpoint it cannot
 name one that is not listed (#2196).** The model answers `{"index": n,
 "move": "<that entry's text>", "why": "…"}`. On the OpenAI-compatible
@@ -9716,7 +9728,8 @@ heuristic's whole ranking, the exact prompt the model was shown and
 its raw reply, the index and label parsed out of it and the move they
 resolved to (`parsed_index`, `parsed_move`, `model_index`, `pick`), why the server
 says the reply ended (`stop_reason`; `length` is a reply cut off at the
-budget), the runner's own fallback
+budget), a sign that the server cut the prompt short
+(`prompt_truncation`), the runner's own fallback
 cause when it overruled the policy, whether the engine accepted the
 move, and how long the decision took. A window in which the heuristic
 chose a turn plan of two or more casts ([ADR 0136](decisions/0136-planning-the-turns-mana.md)

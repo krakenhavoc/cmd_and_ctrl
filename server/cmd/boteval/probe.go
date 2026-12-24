@@ -64,16 +64,12 @@ import (
 // exits 0: it is a diagnostic, and "the endpoint is down" is a
 // finding, not a failure.
 
-// estimateDivisor turns prompt bytes into a rough token count. Three
-// bytes per token is conservative for English prose with a lot of
-// punctuation and card names, which is what this prompt is; it is a
-// yardstick for "did roughly what I sent arrive", not an accounting.
-const estimateDivisor = 3
-
-// truncationRatio is how far below the estimate prompt_tokens has to
-// land before truncation is the likely explanation. Tokenisers vary
-// by a lot less than 40%.
-const truncationRatio = 0.6
+// The yardsticks are the live detector's own (model/truncation.go), so
+// the probe and a seat never disagree about one prompt.
+const (
+	estimateDivisor = model.EstimateDivisor
+	truncationRatio = model.TruncationRatio
+)
 
 // contextFullRatio is how much of the server's context prompt_tokens
 // has to fill before the prompt may not have fitted. A server

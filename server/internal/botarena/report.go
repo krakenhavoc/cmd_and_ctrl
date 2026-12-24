@@ -581,6 +581,7 @@ func mergeFunnel(dst *model.Stats, s model.Stats) {
 	dst.ByPick = mergeCounts(dst.ByPick, s.ByPick)
 	dst.ReasoningReplies += s.ReasoningReplies
 	dst.ReasoningChars += s.ReasoningChars
+	dst.PromptTruncations += s.PromptTruncations
 }
 
 func mergeCounts(dst, src map[string]int64) map[string]int64 {
@@ -689,6 +690,10 @@ func (s Summary) Markdown() string {
 		if f := s.PerPolicy[n].Funnel; f.ReasoningReplies > 0 {
 			fmt.Fprintf(&b, "\n*%s thought before %d of its %d model answers, %d chars on average.*\n",
 				n, f.ReasoningReplies, f.ModelCalls, f.ReasoningChars/f.ReasoningReplies)
+		}
+		if f := s.PerPolicy[n].Funnel; f.PromptTruncations > 0 {
+			fmt.Fprintf(&b, "\n*%s: %d of %d model calls looked as if the server had CUT THE PROMPT SHORT (its token count far under what was sent, or a reply that ignored the format). Check its context length with `boteval probe` before reading these numbers.*\n",
+				n, f.PromptTruncations, f.ModelCalls)
 		}
 	}
 

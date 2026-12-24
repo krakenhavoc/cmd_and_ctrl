@@ -221,6 +221,24 @@ func TestMarkdownRecordsTheThinkingExperiment(t *testing.T) {
 	}
 }
 
+// A run whose prompts were cut short did not measure the model it names,
+// so the report says so. A clean run says nothing.
+func TestMarkdownReportsPromptTruncations(t *testing.T) {
+	sum := botarena.Summary{
+		Config: botarena.ConfigSummary{Seats: []botarena.SeatSpec{{Tier: tiers.Assisted}, {Tier: tiers.Heuristic}}},
+		PerPolicy: map[string]*botarena.PolicyTotals{
+			"assisted": {Policy: "assisted", Games: 1, Funnel: model.Stats{ModelCalls: 10}},
+		},
+	}
+	if md := sum.Markdown(); strings.Contains(md, "CUT THE PROMPT") {
+		t.Errorf("a clean run warns of truncation:\n%s", md)
+	}
+	sum.PerPolicy["assisted"].Funnel.PromptTruncations = 4
+	if md := sum.Markdown(); !strings.Contains(md, "assisted: 4 of 10 model calls") {
+		t.Errorf("Markdown() does not report the truncations:\n%s", md)
+	}
+}
+
 // mdSection returns the body of one "### Name" section.
 func mdSection(md, name string) (string, bool) {
 	_, rest, ok := strings.Cut(md, "### "+name+"\n")
