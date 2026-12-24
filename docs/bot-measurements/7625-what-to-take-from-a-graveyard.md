@@ -26,5 +26,7 @@ judged-eb12c1ed-2233-s1, and #7643's judged-15383311-1401-s3.
 **Why it is kept.** Four judged positions, and nothing measured got worse.
 
 **What the games cannot show.** A gain of a few points: one side won both seatings
-of 7 deals, 4 with the change and 3 without. #7643 changes the same exile pick
-(`ExilePutsByBoard`); the two have not been measured together.
+of 7 deals, 4 with the change and 3 without. #7643 changes the same exile
+pick (`ExilePutsByBoard`). With it merged (develop `d48e9d78af`), the same two tables
+on seeds 7625100 to 7625107, both switches here on against off: 16 of 32, 50.0%
+(33.6% to 66.4%).
