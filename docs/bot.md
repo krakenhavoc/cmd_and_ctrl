@@ -3327,6 +3327,17 @@ an unearth removes one, an encore one per opponent (one per token copy).
 `BaselineConfig()` turns it off; `heuristic-noenterremoval` seats
 today's heuristic without it.
 
+`Config.PriceEnterDestroys` (`enter_destroy.go`, #7716) does the same for
+an enters trigger that destroys one target artifact or enchantment
+(Loran of the Third Path, Reclamation Sage, Manic Vandal). The card
+declares `enters_destroys` with the types its target may be, and the
+trigger is priced as a removal spell's pick on the best opposing
+permanent of those types. A trigger with a condition (kicked, tribute)
+or another effect declares nothing;
+`TestEntersDestroysMatchesThePrintedCard` holds every declaration to the
+printed text both ways. `BaselineConfig()` turns it off. Measured in
+[7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
+
 ### A regrowth of a card castable from the graveyard (#7579, S75)
 
 `Config.RegrowthSkipsCastable` (`castable_regrowth.go`). Greenwarden of
@@ -7759,6 +7770,17 @@ lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 `heuristic-noeotdraws` seats today's heuristic without it. The
 measurement is in
 [the measurement](bot-measurements/6593-draw-instants-in-the-end-step.md).
+
+`Config.HoldModalInstants` (`modal_hold.go`, #7718) holds a modal instant
+the same way in the bot's own main phase, when it is the line's only
+cast, it is cast from hand for its mana alone, it chooses fewer modes
+than it prints, every target is a player and its modes neither draw nor
+put lands onto the battlefield: Kolaghan's Command for a discard and 2
+damage to a player. The reason is `hold the modal instant for a better
+pair of modes: <cast> (<the decision it replaced>)`. A cast that picks a
+permanent or a card is not held, and in the opponents' turns the
+ordinary price decides. `BaselineConfig()` turns it off. Measured in
+[7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
 
 **A draw that may find the land drop (#7598).** The hold-up above did not
 read the land drop, so with the drop open and no land in hand it held
