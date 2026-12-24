@@ -18,12 +18,16 @@ import (
 // The until-end-of-turn machinery is #279's, unblocked for the whole
 // batch.
 //
+// The draw declares #6655's DrawsCounted fact (#7839), so the bot prices
+// a cast by the countered creatures it counts: with none it draws
+// nothing, and is not cast.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9b9a10ff-5a5d-4df8-88aa-18d84ff9117c",
 		Name:         "Inspiring Call",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump, DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The grant waits for a prompt the draw asks (CR 608.2c, #4155). Neither
