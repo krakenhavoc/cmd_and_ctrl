@@ -799,6 +799,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:RefundedDrawNow`.
 	RefundedDrawNow bool
+	// FetchForEndStepDraw prices a fetch cracked in the end step before the
+	// bot's turn at the held draw its untapped land pays for
+	// (fetch_for_draw.go, #7150: Flooded Strand for Fact or Fiction). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FetchForEndStepDraw`.
+	FetchForEndStepDraw bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -8861,8 +8867,10 @@ func DefaultConfig() Config {
 		// creature's entry pays.
 		SacrificesRecur:  true,
 		ReturnsPayEnters: true,
-		// #7150: a draw that untaps the lands it costs.
-		RefundedDrawNow: true,
+		// #7150: a draw that untaps the lands it costs, and a fetch for the
+		// end step's draw.
+		RefundedDrawNow:     true,
+		FetchForEndStepDraw: true,
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
@@ -10551,6 +10559,7 @@ func BaselineConfig() Config {
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false
 	c.RefundedDrawNow = false
+	c.FetchForEndStepDraw = false
 	c.BlockKeepsWalkerAlive = false
 	c.BlockKeepsWalkerAtCost = false
 	c.ImpulsePickPlayable = false
@@ -11813,6 +11822,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if w, why, ok := p.companionWait(st, moves, i, v, threshold); ok {
 			// #6768 (companion_waits.go): the companion can be taken on
 			// any later turn.
+			v, reason = w, reason+why
+		}
+		if w, why, ok := p.fetchForDraw(st, moves, i, v); ok {
+			// #7150 (fetch_for_draw.go): the end-step draw its land pays for.
 			v, reason = w, reason+why
 		}
 		if d, ok := ahead[i]; ok {

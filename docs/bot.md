@@ -9164,6 +9164,20 @@ lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 measurement is in
 [the measurement](bot-measurements/6593-draw-instants-in-the-end-step.md).
 
+**A fetch for the end step's draw** (#7150, `Config.FetchForEndStepDraw`, on,
+`fetch_for_draw.go`). The enumerator does not offer a draw the bot is one mana
+short of, so a fetch land that would supply it was priced alone, by its 1 life.
+In the end step before the bot's turn, with the stack empty, cracking a fetch
+whose land enters untapped is now worth the held draw its land makes payable
+(the instants above, colours read off the land types the fetch names), less the
+life: the fetch's own, and one for each mana only a painful land can pay. The
+crack keeps its own price when that life would put the bot within the strongest
+opponent's attack, when a landfall payoff is in hand or the command zone, and
+when the bot can't cast on that turn. The next window casts the draw.
+`BaselineConfig()` turns it off; `heuristic-without:FetchForEndStepDraw` seats
+today's heuristic without it. Measured, with `RefundedDrawNow`, in
+[7150-refunded-draw-and-a-fetch-for-the-draw.md](bot-measurements/7150-refunded-draw-and-a-fetch-for-the-draw.md).
+
 `Config.HoldModalInstants` (`modal_hold.go`, #7718) holds a modal instant
 the same way in the bot's own main phase, when it is the line's only
 cast, it is cast from hand for its mana alone, it chooses fewer modes
