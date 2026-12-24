@@ -2,6 +2,7 @@ package cardsa
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Ambassador Laquatus — Legendary Creature — Merfolk Wizard {1}{U}{U}, 1/3
@@ -20,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}: Target player mills three cards.",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.ManaCost("{3}"),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.B31MillChosenPlayer(3),

@@ -330,6 +330,13 @@ func TestCmdr2B07CeratopsGainsTheChosenKeyword(t *testing.T) {
 			t.Fatalf("activate: %v", err)
 		}
 		effectstest.PassPriorityAroundTable(t, g)
+		// #7554: the prompt says what each option gives, and to whom.
+		if len(g.PendingChoices) != 1 || len(g.PendingChoices[0].PickOptions) != 3 {
+			t.Fatalf("pending choices %+v, want one of three options", g.PendingChoices)
+		}
+		if o := g.PendingChoices[0].PickOptions[i]; o.Grants != kw || len(o.GrantsTo) != 1 || o.GrantsTo[0] != cer {
+			t.Errorf("option %d grants %q to %v, want %q to the Ceratops", i, o.Grants, o.GrantsTo, kw)
+		}
 		effectstest.AnswerOptionPick(t, g, me.ID, i)
 		effectstest.PassPriorityAroundTable(t, g)
 		for _, other := range []string{"reach", "trample", "haste"} {

@@ -73,6 +73,8 @@ var xantchaNameChosen = effects.CardTail("then/xantcha-name-chosen", func(ctx *e
 	return effects.PickOption{
 		Question: "Xantcha — creatures named " + o.Tail.Word + " gain deathtouch, menace, or haste",
 		Options:  opts,
+		Grants:   xantchaKeywords,
+		GrantsTo: xantchaNamed(ctx, o.Tail.Word),
 		ThenKey:  xantchaKeywordChosen,
 		Words:    []string{o.Tail.Word},
 	}.Apply(ctx)
@@ -84,14 +86,7 @@ var xantchaKeywordChosen = effects.OptionPickThen("option-pick/xantcha-keyword",
 		return nil
 	}
 	named := r.Words[0]
-	var ids []uuid.UUID
-	for i := range ctx.Game.Battlefield.Cards {
-		c := &ctx.Game.Battlefield.Cards[i]
-		if c.Controller == ctx.Controller() && c.IsCreature() && xantchaHasName(c, named) {
-			ids = append(ids, c.InstanceID)
-		}
-	}
-	for _, id := range ids {
+	for _, id := range xantchaNamed(ctx, named) {
 		if err := (effects.BoostUntilEOT{Target: id, Power: 1, Toughness: 1, Label: "Xantcha — +1/+1"}).Apply(ctx); err != nil {
 			return err
 		}
@@ -101,6 +96,19 @@ var xantchaKeywordChosen = effects.OptionPickThen("option-pick/xantcha-keyword",
 	}
 	return nil
 })
+
+// xantchaNamed is the creatures the effect's controller controls with the
+// name `named`.
+func xantchaNamed(ctx *effects.Context, named string) []uuid.UUID {
+	var ids []uuid.UUID
+	for i := range ctx.Game.Battlefield.Cards {
+		c := &ctx.Game.Battlefield.Cards[i]
+		if c.Controller == ctx.Controller() && c.IsCreature() && xantchaHasName(c, named) {
+			ids = append(ids, c.InstanceID)
+		}
+	}
+	return ids
+}
 
 // xantchaHasName reports whether the permanent c has the name `named`: its
 // name as the layers leave it when an effect changed it, else its own (any

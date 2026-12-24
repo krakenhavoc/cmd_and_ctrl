@@ -24,7 +24,7 @@ func init() {
 		Name:          "Maddening Cacophony",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}{U}")},
-		Purpose:       game.Purpose{Answers: game.AnswerValue},
+		Purpose:       game.Purpose{Answers: game.AnswerValue, MillPlan: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, id := range effects.OpponentsInTurnOrder(ctx.Game, ctx.Controller()) {
 				p := ctx.PlayerByID(id)

@@ -27,8 +27,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste", game.KeywordProwess},
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.InstantOrSorcerySpell()),
+				game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"}),
 		},
 	})
 }

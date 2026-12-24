@@ -24,7 +24,7 @@ func init() {
 		Name:         "Bilbo, Unexpected Adventurer",
 		Completeness: CompletenessFull,
 		BlockRules: []game.BlockRule{
-			CantBeBlockedBy(OnSelf(), PowerGE(3), "creatures with power 3 or greater"),
+			CantBeBlockedByPowerAtLeast(OnSelf(), 3),
 		},
 		Triggered: []game.TriggeredAbility{
 			Targeting(

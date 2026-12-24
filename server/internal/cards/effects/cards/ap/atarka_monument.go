@@ -29,7 +29,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{R}{G}: This artifact becomes a 4/4 red and green Dragon artifact creature with flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{4}{R}{G}"),
 			Effect: effects.GtcKeyruneAnimate("Atarka Monument — a 4/4 red and green Dragon artifact creature with flying until end of turn",
 				4, 4, "Dragon", []string{"R", "G"}, "flying"),

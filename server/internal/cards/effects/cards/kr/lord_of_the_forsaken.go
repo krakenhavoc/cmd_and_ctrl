@@ -2,6 +2,7 @@ package cardskr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Lord of the Forsaken — Creature — Demon {4}{B}{B}, 6/6 (Tarkir: Dragonstorm Commander)
@@ -33,6 +34,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Sacrifice another creature: Target player mills three cards.",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeAnotherN(1, "another creature", effects.Creature())),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.TargetPlayerMills(3),

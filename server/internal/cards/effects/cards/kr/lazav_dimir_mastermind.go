@@ -82,6 +82,7 @@ func init() {
 		OracleID:        "8027a610-613e-4640-9840-c8778694f312",
 		Name:            "Lazav, Dimir Mastermind",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"hexproof"},
 		Grants: []effects.AbilityGrant{{
 			Key:       lazavDimirMastermindGrant,

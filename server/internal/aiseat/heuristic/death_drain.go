@@ -124,6 +124,15 @@ type drainBody struct {
 	// commander is kept back with the doublers.
 	commander bool
 	value     float64
+	// pays is a body with a death_payoff row, grows the +1/+1 counters
+	// each other death puts on it, and makes the creature tokens its own
+	// death makes (Config.SacrificeKills, sac_kill.go).
+	pays  bool
+	grows int
+	// stopped is a creature whose death would drain nothing: it is not
+	// counted and not sacrificed (deathStopped, sac_kill.go).
+	stopped bool
+	makes   []deathMakes
 }
 
 // deathRank orders the deaths: fodder, then payoffs, then doublers, the
@@ -187,6 +196,15 @@ func (st *state) bodyOf(c *protocol.CardView) drainBody {
 // count for their own death, but an "another creature" row does not
 // (#6918: Syr Konrad).
 func drainOut(bodies []drainBody) (each, target int) {
+	each, target, _ = drainRun(bodies, nil)
+	return each, target
+}
+
+// drainRun is drainOut's count death by death: after each one it hands
+// the drains so far and the deaths to after, when there is one. The
+// creature tokens a death makes (Config.SacrificeKills, sac_kill.go) die
+// after the rest of the fodder, before any creature that grows on them.
+func drainRun(bodies []drainBody, after func(each, target, deaths int)) (each, target, deaths int) {
 	order := deathOrder(bodies)
 	// #6610: an outlet that pings deals its target its ping for each
 	// creature sacrificed to it.
@@ -197,9 +215,10 @@ func drainOut(bodies []drainBody) (each, target int) {
 		}
 	}
 	dead := make([]bool, len(bodies))
-	for _, d := range order {
-		target += ping
-		mult := 1
+	grown, tokens, made := 0, 0, 0
+	// die counts n deaths of body d, or of tokens when d is -1.
+	die := func(d, n int) {
+		mult, e, t := 1, 0, ping
 		for i := range bodies {
 			if !dead[i] {
 				mult += bodies[i].extra
@@ -213,18 +232,42 @@ func drainOut(bodies []drainBody) (each, target int) {
 				if r.othersOnly && i == d {
 					continue
 				}
-				each += mult * r.each
-				target += mult * r.target
+				e += mult * r.each
+				t += mult * r.target
 			}
 		}
-		dead[d] = true
+		for range n {
+			each += e
+			target += t
+			deaths++
+			if after != nil {
+				after(each, target, deaths)
+			}
+		}
+		if d >= 0 {
+			dead[d] = true
+			k := min(mult*bodies[d].tokensMade(grown*bodies[d].grows), drainTokenCap-made)
+			tokens += k
+			made += k
+		}
+		grown += mult * n
 	}
-	return each, target
+	for _, d := range order {
+		if tokens > 0 && (bodies[d].deathRank() > 0 || bodies[d].swells()) {
+			n := tokens
+			tokens = 0
+			die(-1, n)
+		}
+		die(d, 1)
+	}
+	if tokens > 0 {
+		die(-1, tokens)
+	}
+	return each, target, deaths
 }
 
 // deathOrder is the indexes of the bodies that die in the drain count,
-// in death order: every creature but the outlets, by deathRank, then
-// the cheapest first.
+// in death order: every creature but the outlets, by diesBefore.
 func deathOrder(bodies []drainBody) []int {
 	order := make([]int, 0, len(bodies))
 	for i := range bodies {
@@ -233,11 +276,7 @@ func deathOrder(bodies []drainBody) []int {
 		}
 	}
 	sort.SliceStable(order, func(a, b int) bool {
-		x, y := &bodies[order[a]], &bodies[order[b]]
-		if x.deathRank() != y.deathRank() {
-			return x.deathRank() < y.deathRank()
-		}
-		return x.value < y.value
+		return bodies[order[a]].diesBefore(&bodies[order[b]])
 	})
 	return order
 }
@@ -331,6 +370,15 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 			alone++
 		}
 	}
+	if p.cfg.SacrificeKills {
+		// #6610: only the seats the drains reach, and only when the
+		// deaths trigger and leave the bot alive (sac_kill.go).
+		line, ok := p.sacLineOf(st, moves, b, b.drainBodies)
+		if !ok {
+			return aiseat.Decision{}, false
+		}
+		each, target, dp = line.each, line.target, line.plan
+	}
 	fodderOnly := false
 	if dp.kills <= alone {
 		// #6724 (Config.DrainBeforeSwing): a kill the swing would also
@@ -342,38 +390,7 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 		each, target = drainOut(fodderBodies(b.drainBodies))
 		dp, fodderOnly = fp, true
 	}
-	byID := map[string]*drainBody{}
-	for i := range b.drainBodies {
-		byID[b.drainBodies[i].id] = &b.drainBodies[i]
-	}
-	best, bestRank, bestValue := -1, 0, 0.0
-	for i := range moves {
-		_, c, ok := st.freeOutletSacrifice(moves[i])
-		if !ok {
-			continue
-		}
-		// #6610: an outlet that pings aims at the seat the drain kills
-		// first.
-		if ts := decode[activateParams](moves[i].Params).Targets; len(ts) > 0 && (ts[0].Kind != "player" || ts[0].ID != dp.target) {
-			continue
-		}
-		d := byID[c.InstanceID]
-		if d == nil {
-			continue
-		}
-		// #6918: the last body that drains is never sacrificed for a
-		// drain its death no longer makes.
-		if !drainsWithout(b.drainBodies, d.id) {
-			continue
-		}
-		r := d.deathRank()
-		if fodderOnly && r != 0 {
-			continue
-		}
-		if best < 0 || r < bestRank || (r == bestRank && d.value < bestValue) {
-			best, bestRank, bestValue = i, r, d.value
-		}
-	}
+	best := p.drainVictim(st, moves, b.drainBodies, dp.target, fodderOnly)
 	if best < 0 {
 		return aiseat.Decision{}, false
 	}
@@ -387,6 +404,39 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 		Index:  best,
 		Reason: fmt.Sprintf("drain kill: sacrifice for the death triggers (%d each, %d targeted) kills %d, %s first", each, target, dp.kills, name),
 	}, true
+}
+
+// drainVictim is the free outlet sacrifice among moves whose creature is
+// first in death order, -1 when there is none: fodder alone when
+// fodderOnly, a ping aimed at target, never the last body that drains.
+func (p *Policy) drainVictim(st *state, moves []legal.Move, bodies []drainBody, target string, fodderOnly bool) int {
+	byID := map[string]*drainBody{}
+	for i := range bodies {
+		byID[bodies[i].id] = &bodies[i]
+	}
+	best := -1
+	var first *drainBody
+	for i := range moves {
+		_, c, ok := st.freeOutletSacrifice(moves[i])
+		if !ok {
+			continue
+		}
+		// #6610: an outlet that pings aims at the seat the drain kills
+		// first.
+		if ts := decode[activateParams](moves[i].Params).Targets; len(ts) > 0 && (ts[0].Kind != "player" || ts[0].ID != target) {
+			continue
+		}
+		d := byID[c.InstanceID]
+		// #6918: the last body that drains is never sacrificed for a
+		// drain its death no longer makes.
+		if d == nil || d.stopped || !drainsWithout(bodies, d.id) || (fodderOnly && d.deathRank() != 0) {
+			continue
+		}
+		if first == nil || d.diesBefore(first) {
+			best, first = i, d
+		}
+	}
+	return best
 }
 
 // fodderBodies is bodies with only the fodder dying in the count:

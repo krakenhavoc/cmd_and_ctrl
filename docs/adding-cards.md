@@ -3007,8 +3007,7 @@ The block check reads it off the recipient's composite key, so the rule's
 source is the recipient: scope it `effects.OnSelf()`, and it ends with the
 grant or when the recipient loses its abilities. Hish of the Snake Cult's
 "Snakes you control have daunt" is
-`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
-in a bundle given by `TribalAbilityGrant`.
+`CantBeBlockedByPowerAtMost(OnSelf(), 2)` in a bundle given by `TribalAbilityGrant`.
 
 ### S9-20 continuous-effect one-offs (S82 #6479)
 
@@ -8775,7 +8774,8 @@ plus a **rule**.
 ```go
 BlockRules: []game.BlockRule{
     CantBeBlockedExceptBy(OnAttached(), OfCreatureType("Wall"), "Walls"),     // Prowler's Helm
-    CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less"),   // Legolas Greenleaf
+    CantBeBlockedByPowerAtMost(OnSelf(), 2),                                  // Legolas Greenleaf
+    CantBeBlockedBy(OnSelf(), Artifact(), "artifact creatures"),              // any other barred set
     CantBlockAttackers(PowerLessThanSource(), ControlledBySourceController(),
         "creatures with power less than Champion of Lambholt's can't block creatures its controller controls"),
     CantBeBlockedWhile(OnAttached(), PowerLE(3)),                             // Thieves' Tools
@@ -8787,6 +8787,13 @@ BlockRules: []game.BlockRule{
 - **The scope is never optional.** A rule is read off every permanent
   for every pair the engine checks, so a hand-written `Pair` that
   forgets "is this attacker mine?" binds the whole table.
+- **A comparison of power has its own constructor**, which also puts the
+  rule on the wire for the bots (`cant_be_blocked_by`, #7550):
+  `CantBeBlockedByPowerAtMost`, `CantBeBlockedByPowerAtLeast`,
+  `CantBeBlockedByGreaterPower` and `CantBeBlockedByLesserPower`.
+  `TestPowerBlockRulesDeclareTheirBar` fails on "power N or less" built
+  from `CantBeBlockedBy`. A rule with a further condition (Arctic Foxes)
+  stays on `CantBeBlockedBy` with a label that says so.
 - **The label is the printed parameter.** The player reads it in the
   refusal sentence ("can't be blocked except by Walls, and Llanowar
   Elves is not one").
@@ -18492,6 +18499,15 @@ ctx.SourcePermanent()                                                           
   one discard prompt for X cards, then a +1/+1 counter per nonland card discarded.
   `ConniveEach` is the one-at-a-time form for several creatures. Raffine counts the
   attacking creatures when the ability resolves.
+- **A replacement that stops creatures dying** says whose with `StopsDeaths` (ADR 0241's
+  amendment of 2026-12-23). `GraveyardBecomesExile` and `SuppressesDying` set it. A card that
+  builds its own ("if a creature an opponent controls would die, exile it instead") adds
+  `StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents}`, with `NontokenOnly` for a
+  nontoken creature.
+- **"<Matching> spells you cast cost {N} less"** is declared for the bot with
+  `DeclaresDiscount(CostsLess(...), game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"})`
+  (#7614), when the fields say the clause exactly. Leave out "the first spell each turn", a chosen
+  type and an Eminence row. `AffinityFor` declares its own.
 - **"Instead exile it with a <kind> counter on it"** is `GraveyardBecomesExile{ExileCounter: "void"}`;
   the counter lands with the card (`ReplacementEvent.ExileCounter`, ADR 0013 amendment
   2026-10-13). Read it back with `c.Counters["void"]` on a card in `g.Exile`. Dauthi

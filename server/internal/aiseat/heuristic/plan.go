@@ -204,6 +204,10 @@ type planCandidate struct {
 	// tutors.
 	instant bool
 	drawer  bool
+	// cuts is the generic mana it takes off each other candidate, by
+	// instance ID, once it is on the battlefield (#7614,
+	// plan_cost_cuts.go).
+	cuts map[string]int
 	// annotated is set once rankCandidates has filled the fields above.
 	annotated bool
 }
@@ -348,7 +352,7 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			premium += c.premium
 			amount += c.amount
 		}
-		if cost > maxMana {
+		if cost > maxMana && cost > maxMana+cutsWithin(cands, mask) {
 			continue
 		}
 		// §3: one shared premium, against the deficit of the cards not
@@ -381,6 +385,11 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			if !ok {
 				// #6767: the lands a member untaps may still pay for it.
 				h, used, ok = s.refunded(cands, order, mask, units)
+			}
+			if !ok {
+				// #7614: a member that makes a later one cheaper goes first.
+				h = 0
+				used, ok = s.reducersFirst(cands, order, mask, units)
 			}
 			if !ok {
 				continue
@@ -559,6 +568,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		}
 		c.sweep = p.cfg.PriceSweeps && len(ps.sweeps) > 0
 	}
+	// #7614 (plan_cost_cuts.go): what each makes the others cost.
+	p.markCostCuts(out)
 	// #6710 (plan_sweep.go): the bot's own bodies after its sweep.
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.

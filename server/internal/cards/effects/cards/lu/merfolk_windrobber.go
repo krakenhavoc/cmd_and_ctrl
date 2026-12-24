@@ -24,6 +24,7 @@ func init() {
 		OracleID:        "be8b9bef-a98d-40a8-bedd-d78f1f08f93b",
 		Name:            "Merfolk Windrobber",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Merfolk Windrobber — that player mills a card",

@@ -522,6 +522,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if p.cfg.RefuseEmptyCopyRows && !across && st.copiesNothingExiled(src, rowAt(src, cp.AbilityIndex)) {
 			return emptyActivation, "activate: nothing is exiled with it"
 		}
+		// #7613: a row that declares it does nothing on this board
+		// (empty_when.go), and mana for a mill nothing here wants
+		// (mill_plan.go).
+		if row := rowAt(src, cp.AbilityIndex); !across {
+			if why, empty := st.emptyRow(p.cfg, src, row, cp); empty {
+				return emptyActivation, why
+			}
+			if p.idleMill(st, m, row, cp.Targets) {
+				return emptyActivation, "activate: milling an opponent leads nowhere"
+			}
+		}
 		// #7362: a counter ping at a player that kills no one, from a
 		// creature that is not dying (ping_body.go).
 		if !across && p.pingKeepsBody(st, src, cp.AbilityIndex, cp.Targets) {
@@ -828,6 +839,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// ActivateBase.
 			if ev, ok := p.selfEvasionValue(st, src, row, len(cp.Targets)); ok {
 				v, reason, purposed = ev, "activate (unblockable this turn)", true
+			}
+			// #7554: "gains your choice of reach, trample, or haste", worth
+			// the best of them now (keyword_choice.go), in place of
+			// ActivateBase.
+			if kv, ok := p.keywordChoiceValue(st, src, row, len(cp.Targets)); ok {
+				v, reason, purposed = kv, "activate (keyword of my choice)", true
 			}
 			// #6665: a row that animates the bot's own land is worth the
 			// animated land's attack (animate_attack.go), in place of

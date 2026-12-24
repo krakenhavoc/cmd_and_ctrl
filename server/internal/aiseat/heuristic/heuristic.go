@@ -717,6 +717,14 @@ type Config struct {
 	// TutorReadsBoard. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-tutorwipeblind`.
 	TutorSeesWipeKills bool
+	// SacrificeKills (#6610, sac_kill.go) makes death_drain.go's drain kill
+	// count the creature tokens its deaths make (Elenda, the Dusk Rose), and
+	// refuses it where the drains don't reach a seat, the creatures would not
+	// die, or the deaths would kill the bot. DrainWinsNow is the kill of
+	// every opponent left, in any window. It
+	// needs SearchLethal and DeathDrains. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nosacrificekills`.
+	SacrificeKills bool
 	// TutorIdleRemovalShare, TutorSpareRampShare and TutorLethalShare are
 	// TutorReadsBoard's shares: of an idle removal's price, of a spare mana
 	// source's price, and of LethalBonus per seat a tutored drain kills.
@@ -1389,6 +1397,17 @@ type Config struct {
 	// arena's `heuristic-searchcolorsum`) prices it as SearchColorsAhead
 	// does.
 	SearchFillsShortColor bool
+	// PriceLandWorth (#7612, land_worth.go) reads what a land is worth to
+	// the bot the same way wherever it picks one or gives one up: the
+	// commander's hybrid colours and {C} pips count as needed; a Tron
+	// piece counts what it taps for on every prompt, and restricted mana
+	// (Shrine of the Forsaken Gods) when a held spell may spend it; a land
+	// headed for the hand enters as the board and the hand let it; off the
+	// bot's turn a land unlocks only instants and flash; a mana rock given
+	// up is priced by its colours, as a land is; and a hideaway hides the
+	// land whose colours the hand asks for. Off (the baseline) each prompt
+	// keeps its own partial reading.
+	PriceLandWorth bool
 	// SearchNextTurnAnyEntry (#7184, search_entry.go) gives SearchLandFit's
 	// next-turn unlock bonus to a searched land whatever way it enters: a
 	// tapped land, a shockland let in tapped, or a land a search puts
@@ -3117,6 +3136,17 @@ type Config struct {
 	// and the arena's `heuristic-copyemptyvat`) it keeps the price of
 	// what it declares.
 	RefuseEmptyCopyRows bool
+	// RefuseEmptyWhen prices below the pass a row on the board where it
+	// declares it does nothing (empty_when.go, #7613): an animated land
+	// that can't fight this turn, a self-copy under an earlier one on the
+	// stack, +1/+1 counters on a noncreature, a loot with no hand. Off
+	// (the baseline) such a row keeps its price.
+	RefuseEmptyWhen bool
+	// MillNeedsPlan prices below the pass mana spent milling an opponent
+	// (mill_plan.go, #7613) while no card of the bot's wants it and the
+	// library is far from empty. Off (the baseline) it is priced as harm
+	// to the target.
+	MillNeedsPlan bool
 	// PriceExilePuts prices a pick that puts one of the bot's own exiled
 	// cards onto the battlefield (Winter, Cynical Opportunist) by the
 	// card's cardValue, and a 0/0 with an {X} cost, which enters dead, at
@@ -3258,6 +3288,22 @@ type Config struct {
 	// tapped board. Off (the baseline and the arena's
 	// `heuristic-reserveoverwalkerkill`) the reserve comes first.
 	ReserveYieldsToWalkerKill bool
+	// WalkerKillBeforeAttrition sends an attacker that certainly kills an
+	// opponent's planeswalker (its power is the loyalty left, and nothing
+	// untapped there can block it) before an attrition plan is made
+	// (attack_walker_sure.go, #7611). The plan prices only seats. Off (the
+	// baseline) the plan comes first.
+	WalkerKillBeforeAttrition bool
+	// WideKeepsOpenSeats holds the swing of several attackers
+	// (attack_wide.go) to AttackOpenSeats' rule: an attacker with a seat
+	// where nothing can block it does not join a swing at a seat that can
+	// (#7611). Off (the baseline) the swing reads only its own price.
+	WideKeepsOpenSeats bool
+	// AttackGangFullWorth has the defender's gang block weigh its losses
+	// against all the attacker is worth, its engine and its commander tax
+	// included, as the rest of the attack price does (#7611). Off (the
+	// baseline) it weighs them against the attacker's body alone.
+	AttackGangFullWorth bool
 	// FightRowsHarmOwn prices an activated fight row whose fight is
 	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
 	// Ulvenwald Tracker) by what it does to them, below passing, unless
@@ -3300,6 +3346,13 @@ type Config struct {
 	// the flat ActivateBase there: Immolating Souleater paid 26 life after
 	// combat.
 	IdleCombatRows bool
+	// PriceKeywordChoices prices "gains your choice of reach, trample, or
+	// haste until end of turn" (Shifting Ceratops) by what the best of the
+	// keywords does now, nothing when none does anything, and answers the
+	// question with that keyword (keyword_choice.go, #7554). Off (the
+	// baseline and `heuristic-keywordchoiceflat`) the row keeps the flat
+	// ActivateBase and the first keyword is taken.
+	PriceKeywordChoices bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its
 	// hand or command zone together, and never while a mana permanent in
@@ -4461,6 +4514,30 @@ type Config struct {
 	// blocker stops a menace attacker. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-raceholdsreserve`.
 	RaceSpendsSpareReserve bool
+	// RaceDefenderTrades has the race's and the attrition search's model
+	// of the defender (blockToSurvive) trade a cheaper spare blocker for
+	// a commander of the bot's it kills alone, as decideBlock does
+	// (race_trade.go, #7544: Tower Winder, 1/1 deathtouch, for Olivia).
+	// Another attacker's trade is still not counted. Off, it only
+	// blocks to live, chumps to survive and joins a block to kill. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-racenotrades`.
+	RaceDefenderTrades bool
+	// AttritionPricesCommander refuses an attrition exchange that loses
+	// the bot's commander to blockers worth less than it with its tax
+	// (race_trade.go, #7544); commander for commander (#2474) stands.
+	// Off, a commander that is cast again costs an exchange nothing. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-attritionfreecommander`.
+	AttritionPricesCommander bool
+	// RaceFindsGangKill has the race's and the attrition search's model
+	// of the defender (blockToSurvive) look for a gang that kills the
+	// attacker worth the most, its commander tax included, before it
+	// spends its blockers elsewhere (race_gang.go, #7545: Tarmogoyf and a
+	// 1/1 Human on Satya). Off, blockers go first where they live, and a
+	// gang only joins a block already made. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-racegangblind`.
+	RaceFindsGangKill bool
 	// HoldTeamPumps keeps a team pump that grants no haste or evasion
 	// for after blockers are declared (pump_timing.go, #6598): before
 	// attackers it is worth only the kill it makes, in the declare
@@ -5487,6 +5564,12 @@ type Config struct {
 	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
 	// (+3.95) and the Signet was stranded with one Swamp left.
 	PlanRockFundsSet bool
+	// PlanCostCuts lets the turn plan pay for a set with its cost
+	// reducers first and the later members at the price they leave, when
+	// the set can't be paid at today's prices (plan_cost_cuts.go, #7614):
+	// Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCostCuts bool
 	// RaceSendsForcingExtras lets a committed race or attrition plan, once
 	// its swing is declared, also send an attacker at the plan's seat when
 	// the swing's damage plus that attacker's kills the seat unless it
@@ -5498,6 +5581,19 @@ type Config struct {
 	// Ogre (4/2 first strike) stayed home while Seacoast Drake raced a
 	// seat on 2 whose only blocker was Ancient Hydra 5/1.
 	RaceSendsForcingExtras bool
+	// ReadBlockerBars reads an attacker's "can't be blocked by creatures
+	// with power 2 or less" and the other comparisons of power off the view
+	// (blocker_bars.go, #7550), so couldBlock leaves the barred creatures
+	// out. Off (the baseline and the arena's `heuristic-blockbarsblind`)
+	// any untapped creature may block it, and Questing Beast was priced as
+	// chumped by a 1/1.
+	ReadBlockerBars bool
+	// CombatReadsPrevention reads CardView.CombatDamageLimit in who dies
+	// in combat (damage_limit.go, #7610): a creature a standing prevention
+	// covers takes no more than the limit from each source. Off (the
+	// baseline) a 4/4 was credited with killing a Dinosaur beside Temple
+	// Altisaur, and any big enough creature with killing Cho-Manno.
+	CombatReadsPrevention bool
 	// DoomedCastBodies prices a nontoken creature cast whose toughness the
 	// bot's own declared entering damage reaches (Marauding Raptor's 2)
 	// without its lasting body, keeping its enters effect
@@ -6079,7 +6175,11 @@ func DefaultConfig() Config {
 		RefuseEmptyActivations: true,
 		// #7439: no copy of a card exiled with nothing.
 		RefuseEmptyCopyRows: true,
-		PriceExilePuts:      true,
+		// #7613: no activation that does nothing on this board, and no
+		// mana for a mill without a plan.
+		RefuseEmptyWhen: true,
+		MillNeedsPlan:   true,
+		PriceExilePuts:  true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -6091,6 +6191,8 @@ func DefaultConfig() Config {
 		SearchColorsAhead: true,
 		// #7343: and fills the colour a card is short of first.
 		SearchFillsShortColor: true,
+		// #7612: one price for a land, wherever one is picked or given up.
+		PriceLandWorth: true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
 		SearchNextTurnAnyEntry: true,
 		// #7249: a computed mana row reads as what it adds now.
@@ -6126,11 +6228,16 @@ func DefaultConfig() Config {
 		ReserveCountsBlockers: true,
 		// #7284: but not over a certain planeswalker kill.
 		ReserveYieldsToWalkerKill: true,
+		// #7611: attacks that can't go wrong, at the right target.
+		WalkerKillBeforeAttrition: true,
+		WideKeepsOpenSeats:        true,
+		AttackGangFullWorth:       true,
 		FightRowsHarmOwn:          true,
 		FightRowsReadEnrage:       true,
 		OwnFlickersPriced:         true,
 		IdleKeywordGrants:         true,
 		IdleCombatRows:            true,
+		PriceKeywordChoices:       true,
 		SpareRockHandNeed:         true,
 		HandRockMatchesMana:       true,
 		HandRockNextTurn:          true,
@@ -6437,6 +6544,7 @@ func DefaultConfig() Config {
 		TutorReadsBoard: true,
 		// #6610: and a wipe that kills through the bot's death drains.
 		TutorSeesWipeKills:    true,
+		SacrificeKills:        true,
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
 		TutorSpareRampShare:   tutorSpareRampShare,
 		TutorLethalShare:      tutorLethalShare,
@@ -6641,6 +6749,12 @@ func DefaultConfig() Config {
 		// #7413: a spare reserve goes when a race's kill rests on one
 		// attacker.
 		RaceSpendsSpareReserve: true,
+		// #7544: the race's defender trades with the bot's commander, and an
+		// exchange counts its death.
+		RaceDefenderTrades:       true,
+		AttritionPricesCommander: true,
+		// #7545: and gangs up on the attacker worth the most.
+		RaceFindsGangKill: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
@@ -6917,8 +7031,14 @@ func DefaultConfig() Config {
 		PriceLegendKeep: true,
 		// #7484: a late rock whose mana pays this turn's other cast.
 		PlanRockFundsSet: true,
+		// #7614: the card that makes the next one cheaper goes first.
+		PlanCostCuts: true,
 		// judged47: a race sends an attacker that forces a block it survives.
 		RaceSendsForcingExtras: true,
+		// #7550: a 1/1 can't block Questing Beast.
+		ReadBlockerBars: true,
+		// #7610: Temple Altisaur's Dinosaurs take 1 from a blocker.
+		CombatReadsPrevention: true,
 		// judged44: a creature its own Raptor kills as it enters keeps no body.
 		DoomedCastBodies: true,
 		// #7552: a creature put in attacking goes where its attack is
@@ -7081,6 +7201,9 @@ func BaselineConfig() Config {
 	c.RaceRefusesFreeKills = false
 	c.RaceSparesFreeKills = false
 	c.RaceSpendsSpareReserve = false
+	c.RaceDefenderTrades = false
+	c.AttritionPricesCommander = false
+	c.RaceFindsGangKill = false
 	c.HoldTeamPumps = false
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
@@ -7416,6 +7539,8 @@ func BaselineConfig() Config {
 	c.SearchLandFit = false
 	c.RefuseEmptyActivations = false
 	c.RefuseEmptyCopyRows = false
+	c.RefuseEmptyWhen = false
+	c.MillNeedsPlan = false
 	c.PriceExilePuts = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
@@ -7427,6 +7552,7 @@ func BaselineConfig() Config {
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
 	c.SearchFillsShortColor = false
+	c.PriceLandWorth = false
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false
@@ -7446,11 +7572,15 @@ func BaselineConfig() Config {
 	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
 	c.ReserveYieldsToWalkerKill = false
+	c.WalkerKillBeforeAttrition = false
+	c.WideKeepsOpenSeats = false
+	c.AttackGangFullWorth = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.IdleCombatRows = false
+	c.PriceKeywordChoices = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
@@ -7605,6 +7735,7 @@ func BaselineConfig() Config {
 	c.LibraryPicksByHand = false
 	c.TutorReadsBoard = false
 	c.TutorSeesWipeKills = false
+	c.SacrificeKills = false
 	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
 	c.GraveyardPickByUse = false
@@ -7733,7 +7864,10 @@ func BaselineConfig() Config {
 	c.DestroyRestKeepsBest = false
 	c.PriceLegendKeep = false
 	c.PlanRockFundsSet = false
+	c.PlanCostCuts = false
 	c.RaceSendsForcingExtras = false
+	c.ReadBlockerBars = false
+	c.CombatReadsPrevention = false
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
@@ -7970,6 +8104,9 @@ type state struct {
 	// the start of a later turn of mine (afterExchange, afterWait):
 	// every permanent of mine has untapped, whatever its Tapped says.
 	laterTurn bool
+	// noTrades has the race's defender make no trade and look for no gang
+	// (#7544), for plainAnswer.
+	noTrades bool
 	// restrictClasses numbers the restricted mana rows the turn plan
 	// counts in this decision (manaClasses), made on first use.
 	restrictClasses *manaClasses
@@ -7980,6 +8117,8 @@ type state struct {
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
+	// blockerBars is Config.ReadBlockerBars (#7550) for couldBlock.
+	blockerBars bool
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
@@ -8060,6 +8199,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
 	}
+	if !p.cfg.CombatReadsPrevention {
+		in.View = withoutDamageLimits(in.View)
+	}
 	v := &in.View
 	st := &state{
 		landChoices:  in.Moves,
@@ -8107,6 +8249,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		firstStrikeHitCounters: p.cfg.FirstStrikeHitCounters,
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
+		// #7550 (blocker_bars.go).
+		blockerBars: p.cfg.ReadBlockerBars,
 		// #7270 (opponent_cards.go).
 		castsTheirCards: p.cfg.CastSeesOpponentCards,
 		wardReadsRow:    p.cfg.WardCostReadsRow,

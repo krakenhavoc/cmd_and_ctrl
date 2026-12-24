@@ -33,7 +33,8 @@ import (
 //     and is cast again, so neither its blocks nor its death count —
 //     freeBlock in race.go);
 //   - it is even or favourable: no more of my creatures die than of
-//     theirs;
+//     theirs, and no commander of mine dies to blockers worth less than
+//     it (Config.AttritionPricesCommander, #7544, race_trade.go);
 //   - and the edge survives it: what I have left is still worth more
 //     than what they have left (CombatValue).
 //
@@ -166,6 +167,7 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 		first = 0
 	}
 	var best *attritionStep
+	kept := "" // a commander a refused swing would have lost (#7544)
 	for k := first; k <= len(joinable); k++ {
 		if s.budget <= 0 {
 			return best
@@ -178,6 +180,10 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 		o := p.outcomeOf(st, def, e, s.recast)
 		x := st.exchangeOf(def, e, o)
 		if !x.acceptable(st) {
+			continue
+		}
+		if id := p.commanderForLess(st, def, e, o); id != "" {
+			kept = id
 			continue
 		}
 		next, nextDef := st.afterExchange(def, o, x)
@@ -194,6 +200,13 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 		}
 		if best == nil || step.key().beats(best.key()) {
 			best = step
+		}
+	}
+	if best == nil && kept != "" && depth == attritionHorizon {
+		// #7544: every line gave the commander away. The rest may still
+		// have one with it home.
+		if rest := withoutID(joinable, kept); len(rest) < len(joinable) && len(rest) > 0 {
+			return p.attritionLine(st, def, committed, rest, depth, s, soonest)
 		}
 	}
 	return best
@@ -264,7 +277,7 @@ type outcome struct {
 // Otherwise it is cast on my next turn and is summoning sick there.
 func (p *Policy) outcomeOf(st *state, def *SeatEval, e raceEval, recast bool) outcome {
 	o := outcome{mineDead: e.mineDead, mineBack: map[string]bool{}, mineReady: map[string]bool{}, theirDead: e.d.deadDef}
-	if p.cfg.HorizonPlaysFreeAnswer && e.d.guessed && e.free < def.Life {
+	if p.playsFreeAnswer(def, e) {
 		o.mineDead, o.theirDead = e.freeAns.mineDead, map[string]bool{}
 	}
 	if recast {
@@ -279,6 +292,12 @@ func (p *Policy) outcomeOf(st *state, def *SeatEval, e raceEval, recast bool) ou
 		}
 	}
 	return o
+}
+
+// playsFreeAnswer reports whether the line plays the free answer in
+// place of a guessed one (Config.HorizonPlaysFreeAnswer, #2474).
+func (p *Policy) playsFreeAnswer(def *SeatEval, e raceEval) bool {
+	return p.cfg.HorizonPlaysFreeAnswer && e.d.guessed && e.free < def.Life
 }
 
 // exchangeOf counts e, answered with o, as an exchange.

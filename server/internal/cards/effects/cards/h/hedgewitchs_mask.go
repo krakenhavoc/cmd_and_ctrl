@@ -22,7 +22,7 @@ func init() {
 		Name:         "Hedgewitch's Mask",
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 1)},
-		BlockRules:   []game.BlockRule{effects.CantBeBlockedBy(effects.OnAttached(), effects.PowerGE(4), "creatures with power 4 or greater")},
+		BlockRules:   []game.BlockRule{effects.CantBeBlockedByPowerAtLeast(effects.OnAttached(), 4)},
 		Activated:    []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
 }

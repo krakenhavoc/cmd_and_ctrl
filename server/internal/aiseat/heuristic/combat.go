@@ -134,7 +134,7 @@ func effectiveToughness(c *protocol.CardView) int {
 // kills reports whether attacker-or-blocker `a` destroys `b` in one
 // combat exchange.
 func kills(a, b *protocol.CardView) bool {
-	return damageKills(a, b, combatPower(a))
+	return damageKills(a, b, limitedDamage(b, combatPower(a)))
 }
 
 // damageKills reports whether `dmg` damage from `source` destroys
@@ -391,6 +391,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if plan := p.planRace(st, moves, focus); plan != nil {
 			d, ok := p.raceAttack(st, moves, plan)
 			return p.redirectToUltimate(st, moves, d), ok
+		}
+		// #7611: and one attacker that certainly kills one
+		// (attack_walker_sure.go).
+		if d, ok := p.sureWalkerKill(st, moves, walkerHome, keepHome, bodies); ok {
+			return d, true
 		}
 		// #7332: a gang that kills an opposing planeswalker past its
 		// blockers before an attrition plan, which prices only seats
@@ -980,7 +985,12 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	if p.cfg.GangAwareAttacks && free >= 2 {
 		// The cheapest group that kills it, from blockers the declared
 		// attackers leave free.
-		if join, ok := st.gangJoin(atk, nil, blockers); ok && len(join) >= 2 && len(join) <= free {
+		worth := st.w.CombatValue(atk)
+		if p.cfg.AttackGangFullWorth {
+			// #7611: the same worth the gain below counts.
+			worth = killed
+		}
+		if join, ok := st.gangJoinUnder(atk, nil, blockers, worth); ok && len(join) >= 2 && len(join) <= free {
 			gang := make([]*protocol.CardView, 0, len(join))
 			for _, i := range join {
 				gang = append(gang, blockers[i])
@@ -1054,6 +1064,11 @@ func couldBlock(st *state, defender string, atk, blk *protocol.CardView) bool {
 	}
 	if st != nil && st.protectionEvades && protectedFrom(atk, blk) {
 		// #6723 (protection_evasion.go): CR 702.16f.
+		return false
+	}
+	if st != nil && st.blockerBars && barredFromBlocking(atk, blk) {
+		// #7550 (blocker_bars.go): "can't be blocked by creatures with
+		// power 2 or less".
 		return false
 	}
 	if hasKeyword(atk, "fear") && !isArtifact(blk) && !hasColor(blk, "B") {

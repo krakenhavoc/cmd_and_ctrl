@@ -27,7 +27,7 @@ func init() {
 		Name:         "Foggy Swamp Vinebender",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Waterbend {5}: Put a +1/+1 counter on this creature. Activate only during your turn.",

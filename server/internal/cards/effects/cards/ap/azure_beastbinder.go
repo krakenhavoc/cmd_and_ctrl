@@ -35,7 +35,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(2), "creatures with power 2 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverThisAttacks("Azure Beastbinder — up to one target artifact, creature, or planeswalker an opponent controls loses all abilities until your next turn; if it's a creature, base power and toughness 2/2",

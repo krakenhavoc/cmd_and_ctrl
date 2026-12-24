@@ -34,7 +34,7 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{effects.TapForColorless()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{S}: Until end of turn, this land becomes a 2/3 Construct artifact creature. It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{1}{S}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

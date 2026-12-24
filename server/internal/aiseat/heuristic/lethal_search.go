@@ -273,6 +273,16 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 				b.drainBodies[i].seesOwnDeath()
 			}
 		}
+		if p.cfg.SacrificeKills {
+			for i := range b.drainBodies {
+				d := &b.drainBodies[i]
+				c := st.bf[d.id]
+				d.cascade(c)
+				if c != nil && d.creature && st.deathStopped(c) {
+					d.creature, d.stopped = false, true
+				}
+			}
+		}
 		if p.cfg.DrainCountsSacrificeGain {
 			b.drainBodies = spareOutlets(b.drainBodies)
 			b.sacGains = st.sacrificeGains()

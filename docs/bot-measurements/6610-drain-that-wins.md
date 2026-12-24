@@ -26,8 +26,8 @@ count reading only the moves on offer, which are capped: at 27 the bot
 spent Elenda, saw 12 moves for its Vampires and stopped, with the
 opponent on 21. The count now reads the outlet's `sacrifice_options`.
 `TestNoDrainWinOneDrainShort` is the same near miss on a built board, and
-`TestADrainWinUnderRestInPeaceCostsOneCreature` the board whose deaths
-drain nothing.
+`TestNoDrainWinUnderRestInPeace` the board whose deaths drain nothing: it
+cost one creature until `stops_deaths` declared it.
 
 Two tables: mono-blue-artifacts, izzet-spellslinger, orzhov-aristocrats,
 gruul-counters; and mono-red-aggro, simic-ramp, mardu-vampires,

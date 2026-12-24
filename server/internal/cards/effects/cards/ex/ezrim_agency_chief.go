@@ -35,7 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Sacrifice an artifact: Ezrim gains your choice of vigilance, lifelink, or hexproof until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect | game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerProtect | game.AnswerCombatGrant}, 0, 0, ezrimKeywords...),
 			Cost:    effects.Plus(effects.ManaCost("{1}"), game.AbilityCost{SacrificeOther: effects.SacrificeSpec("an artifact", effects.Artifact())}),
 			Effect:  ezrimChooseAKeyword,
 		}},
@@ -55,6 +55,7 @@ func ezrimChooseAKeyword(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Ezrim, Agency Chief — gains your choice of vigilance, lifelink, or hexproof until end of turn",
 		Options:  options,
+		Grants:   ezrimKeywords,
 		ThenKey:  ezrimKeywordChosen,
 		WithItem: true,
 	}.Apply(effects.NewContext(g, item))

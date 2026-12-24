@@ -198,6 +198,16 @@ type ChoiceOption struct {
 	// room by its key. Empty on every other option.
 	Dungeon string `json:",omitempty"`
 	Room    string `json:",omitempty"`
+
+	// Grants is the keyword this branch gives until end of turn, and
+	// GrantsTo the permanents it gives it to, on a "gains your choice
+	// of …" prompt (#7554). The keyword is spelled as Pump.Keywords
+	// spells one. A hint on the wire for a bot, as Harm is: the engine
+	// never reads it, the branch does the granting. Empty on every other
+	// option, and on a branch that gives no single keyword (Greater
+	// Morphling's "landwalk of your choice").
+	Grants   string      `json:",omitempty"`
+	GrantsTo []uuid.UUID `json:",omitempty"`
 }
 
 // cloneChoiceOptions deep-copies an option list. Each option owns a
@@ -212,6 +222,7 @@ func cloneChoiceOptions(in []ChoiceOption) []ChoiceOption {
 	for i, opt := range in {
 		out[i] = opt
 		out[i].Cards = copyUUIDs(opt.Cards)
+		out[i].GrantsTo = copyUUIDs(opt.GrantsTo)
 	}
 	return out
 }

@@ -54,7 +54,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}: Choose a creature card exiled with Valki with mana value X. Valki becomes a copy of that card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, EmptyWhen: game.EmptyUnderOwnCopy},
 			Cost:    effects.ManaCost("{X}"),
 			Effect:  effects.OldB071ValkiCopy,
 		}},
