@@ -42,8 +42,21 @@ func (p *Policy) blockLosses(st *state, atk *protocol.CardView, blockers []*prot
 	if !p.cfg.BlockSpendsCheapest || !p.cfg.BlockTradesByCard {
 		return st.losses(atk, blockers)
 	}
-	return st.lossesBy(atk, blockers, func(c *protocol.CardView) float64 { return p.blockerLoss(st, c) })
+	return st.lossesBy(atk, blockers, func(c *protocol.CardView) float64 {
+		// #7850 (Config.BlockOwnDeathTokensFull): a blocker whose death
+		// pays for all of it still dies to the damage, so what dies
+		// with it (a clamp's draws) is still read.
+		if p.cfg.BlockOwnDeathTokensFull {
+			return max(p.blockerLoss(st, c), freeLossFloor)
+		}
+		return p.blockerLoss(st, c)
+	})
 }
+
+// freeLossFloor is the least a killable blocker is worth to the attacker
+// assigning damage, so a blocker that costs the bot nothing to lose is
+// still counted among the losses.
+const freeLossFloor = 1e-6
 
 // neededElsewhere is what a chump of atk by adding costs in the other
 // attackers' damage that adding's creatures would stop and live through:

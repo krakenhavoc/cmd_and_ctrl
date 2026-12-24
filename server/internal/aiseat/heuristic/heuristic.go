@@ -6529,6 +6529,13 @@ type Config struct {
 	// death_extra_triggers (block_own_death.go, #7636). On in
 	// DefaultConfig; off in BaselineConfig.
 	BlockOwnDeathTokens bool
+	// BlockOwnDeathTokensFull counts those tokens at their full worth,
+	// as deathPayback already counts the tokens an attacker's death
+	// leaves its controller, instead of at TokenLossShare
+	// (block_own_death.go, #7850). Off (the baseline and
+	// `heuristic-without:BlockOwnDeathTokensFull`) the bot's own are
+	// counted at the share.
+	BlockOwnDeathTokensFull bool
 	// BlockCashesCards lets a creature card chump before a lethal next
 	// attack as a spare token does (BlockNextAttack), when its own death
 	// pays back enough that losing it costs no more than a token of its
@@ -8642,7 +8649,9 @@ func DefaultConfig() Config {
 		BlockCalmTrade: true,
 		// #7636: Wurmcoil Engine's own Wurms, and Common Crook's Treasure.
 		BlockOwnDeathTokens: true,
-		BlockCashesCards:    true,
+		// #7850: at full worth, as an attacker's are.
+		BlockOwnDeathTokensFull: true,
+		BlockCashesCards:        true,
 		// #7637: a spent enters trigger, next turn's token burn, and a
 		// kill that comes back.
 		BlockDropsSpentEnters: true,
@@ -9741,6 +9750,7 @@ func BaselineConfig() Config {
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
 	c.BlockOwnDeathTokens = false
+	c.BlockOwnDeathTokensFull = false
 	c.BlockCashesCards = false
 	c.BlockDropsSpentEnters = false
 	c.BlockCountsEnterBurn = false
