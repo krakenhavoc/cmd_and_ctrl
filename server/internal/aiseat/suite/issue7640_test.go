@@ -12,13 +12,16 @@ import (
 // switch off: Mist Dancer flies at the seat whose 75/75 trampler kills the
 // bot whatever stays home, Bello attacks at 1 life with four creatures due
 // back at two blockers (Config.DoomedKeepsNothing), and a Florian stolen
-// until end of turn joins the swing (BorrowedCreaturesAttack).
+// until end of turn joins the swing (BorrowedCreaturesAttack). At 8 life
+// Gemrazer goes at Krenko's controller, whose Goblins would burn the bot for
+// 8 next turn and have to block instead (SwingAtLethalBurn).
 func TestHomeWorth7640Positions(t *testing.T) {
 	doomed := func(c *heuristic.Config) { c.DoomedKeepsNothing = false }
 	off := map[string]func(*heuristic.Config){
 		"judged-08fb7250-1353-s1": doomed,
 		"judged-2705cc5a-2066-s1": doomed,
 		"judged-7cf76a49-2062-s3": func(c *heuristic.Config) { c.BorrowedCreaturesAttack = false },
+		"judged-ba69ea0d-1587-s3": func(c *heuristic.Config) { c.SwingAtLethalBurn = false },
 	}
 	var positions []Position
 	for _, p := range loadStrength(t) {

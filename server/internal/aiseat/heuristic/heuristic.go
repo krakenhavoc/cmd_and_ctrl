@@ -5388,6 +5388,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ReserveReadsGoad`.
 	ReserveReadsGoad bool
+	// SwingAtLethalBurn swings at an opponent whose token makers and
+	// creature-enter damage kill the bot next turn, when the swing kills
+	// that opponent or makes it block with the creatures the tokens are
+	// counted by (attack_enter_burn.go, #7640). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:SwingAtLethalBurn`.
+	SwingAtLethalBurn bool
 	// GoadSkipsGoaded prices a goad at a creature the bot has already
 	// goaded at nothing: the second goad ends when the first does and
 	// adds no attack (goad_regoad.go, #7253, #3615 judged25). Laurine
@@ -7865,6 +7871,7 @@ func DefaultConfig() Config {
 		BorrowedCreaturesAttack: true,
 		DoomedKeepsNothing:      true,
 		ReserveReadsGoad:        true,
+		SwingAtLethalBurn:       true,
 		// #7253: no second goad by the bot on one creature.
 		GoadSkipsGoaded: true,
 		// #6609: damage that sets up next turn's kill.
@@ -8376,6 +8383,7 @@ func BaselineConfig() Config {
 	c.BorrowedCreaturesAttack = false
 	c.DoomedKeepsNothing = false
 	c.ReserveReadsGoad = false
+	c.SwingAtLethalBurn = false
 	c.GoadSkipsGoaded = false
 	c.AttackTowardKill = false
 	c.RaceBestSeat = false

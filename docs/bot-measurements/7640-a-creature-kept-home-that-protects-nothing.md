@@ -55,3 +55,18 @@ these games don't show that it helps. It was chosen after seeing seeds 1100 to
 The games used a card dump holding only the built-in decks' cards. Not
 measured: each switch over the full set of seeds, games against the pin, and
 the wide tables.
+
+## The four positions left
+
+| position | cause | now |
+|---|---|---|
+| `judged-ba69ea0d-1587-s3` | nothing read that Krenko's next Goblins kill through Purphoros, or that attacking Krenko's controller makes Goblins block and die | passes, `Config.SwingAtLethalBurn` (`attack_enter_burn.go`) |
+| `judged-20dcac85-1830-s2` | Yuma alone prices at -5.02 into a double block by two 5/5s. Her trigger's row does not say it fires on attack | still a miss, and close to even if it did |
+| `judged-ac9f6b48-1319-s0` | the attackers already declared and Tectonic Giant's trigger deal exactly the seat's 8 life | still a miss: keeping that seat alive for the goaded army also takes the Giant's other mode |
+| `judged-6b9a5f26-1310-s1` | the defender has a free block, so the attack bounces off (#6795) | still a miss, arguable |
+
+A first try at `judged-ac9f6b48-1319-s0` counted the declared attackers'
+triggers as part of a kill already made. The bot then sent the same attackers
+at the same seat as margin, so it was dropped.
+
+No games were played for `SwingAtLethalBurn` in this change.
