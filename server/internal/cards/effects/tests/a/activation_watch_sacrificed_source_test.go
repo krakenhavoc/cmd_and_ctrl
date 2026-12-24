@@ -30,6 +30,9 @@ const (
 	watchAvalanche = "4eb1414c-ba12-4bae-b410-79d51925d6fa"
 	watchCrackdown = "bccbd5ae-4e3f-43ee-a51b-d0ec2c645238"
 	watchElrond    = "3f4d6f91-95ad-4687-8899-5a21a0abb49e"
+	watchWind      = "cbd2d38b-6402-44b7-ba27-d854268e31d0"
+	watchLeech     = "877d42be-f74d-4521-87b7-bb59824d0acc"
+	watchExtract   = "ac2711b7-318d-478a-b69c-d44baff46f2d"
 	watchShaman    = "8593e899-8e6f-4d40-96ab-98788b3d9486"
 )
 
@@ -278,5 +281,105 @@ func TestActivationWatchersCountEachObjectOnce(t *testing.T) {
 				t.Fatalf("return the Elder: %v", err)
 			}
 		}
+	}
+}
+
+// Haunting Wind and Powerleech watch an artifact becoming tapped and an
+// ability of one without {T}. A sacrificed artifact answers the second half
+// once, and a cost with {T} only ever answers the first.
+func TestArtifactAbilityWatchersCountASacrificedArtifactOnce(t *testing.T) {
+	for _, w := range []struct {
+		name, oracle        string
+		activator, watching int // life change
+	}{
+		{"Haunting Wind", watchWind, -1, 0},
+		{"Powerleech", watchLeech, 0, 1},
+	} {
+		for _, src := range []struct {
+			name, oracle string
+			target       bool
+		}{
+			{"Moonglove Extract", watchExtract, true}, // no {T}
+			{"Wayfarer's Bauble", watchBauble, false}, // {T}: the tap alone
+			{"Treasure", "", false},                   // {T}, a mana ability
+		} {
+			t.Run(w.name+" sees "+src.name, func(t *testing.T) {
+				g := effectstest.NewCatalogGame(t)
+				effectstest.AdvanceToMain(t, g)
+				me, them, third := g.Seats[0], g.Seats[1], g.Seats[2]
+				watcher := effectstest.B21Push(g, them.ID, w.name, "Enchantment", w.oracle, 0, 0)
+				mine, theirs := me.Life, them.Life
+				var id uuid.UUID
+				if src.name == "Treasure" {
+					id = watchTreasure(g, me.ID)
+					if err := g.ActivateManaAbility(me.ID, id, 0, game.ManaAbilityParams{Colors: []string{"R"}}); err != nil {
+						t.Fatalf("crack the Treasure: %v", err)
+					}
+				} else {
+					id = effectstest.B21Push(g, me.ID, src.name, "Artifact", src.oracle, 0, 0)
+					effectstest.B06AddMana(me, "C", "C")
+					var targets []game.TargetRef
+					if src.target {
+						targets = effectstest.PlayerRefs(third.ID)
+					}
+					watchActivate(t, g, me, id, targets...)
+				}
+				if g.Battlefield.Contains(id) {
+					t.Fatalf("%s was not sacrificed", src.name)
+				}
+				if n := watchTriggers(g, watcher); n != 1 {
+					t.Errorf("%d triggers, want 1", n)
+				}
+				effectstest.PassPriorityAroundTable(t, g)
+				if got := me.Life - mine; got != w.activator {
+					t.Errorf("the artifact's controller's life changed by %d, want %d", got, w.activator)
+				}
+				if got := them.Life - theirs; got != w.watching {
+					t.Errorf("the watcher's controller's life changed by %d, want %d", got, w.watching)
+				}
+			})
+		}
+	}
+}
+
+// "That artifact's controller" is who controlled it as it last existed, not
+// its owner, whose graveyard it is in by then.
+func TestHauntingWindHitsTheLastControllerOfASacrificedArtifact(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, them, owner := g.Seats[0], g.Seats[1], g.Seats[2]
+	effectstest.B21Push(g, them.ID, "Haunting Wind", "Enchantment", watchWind, 0, 0)
+	extract := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Moonglove Extract", TypeLine: "Artifact", OracleID: watchExtract,
+		Owner: owner.ID, Controller: me.ID,
+	})
+	mine, owners := me.Life, owner.Life
+	watchActivate(t, g, me, extract, effectstest.PlayerRefs(them.ID)...)
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Life != mine-1 || owner.Life != owners {
+		t.Errorf("controller %d->%d, owner %d->%d, want only the controller down 1", mine, me.Life, owners, owner.Life)
+	}
+}
+
+// "An ability of a creature" has no mana exclusion, so an Eldrazi Spawn
+// sacrificed for its own mana draws Elrond's card.
+func TestElrondDrawsForAnEldraziSpawnSacrificedForMana(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[0]
+	effectstest.B21Push(g, me.ID, "Elrond, Moon-Reader", "Creature — Elf Noble", watchElrond, 3, 3)
+	spawn := effects.EldraziSpawnToken()
+	spawn.InstanceID, spawn.Owner, spawn.Controller = uuid.New(), me.ID, me.ID
+	id := effectstest.PushBattlefieldCardWithTimestamp(g, spawn)
+	hand := me.Hand.Size()
+	if err := g.ActivateManaAbility(me.ID, id, 0, game.ManaAbilityParams{}); err != nil {
+		t.Fatalf("sacrifice the Spawn: %v", err)
+	}
+	if g.Battlefield.Contains(id) {
+		t.Fatal("the Spawn was not sacrificed")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := me.Hand.Size() - hand; got != 1 {
+		t.Errorf("drew %d cards, want 1", got)
 	}
 }
