@@ -4082,6 +4082,16 @@ type Config struct {
 	// already kills. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nospreadtriggers`.
 	SpreadTriggerPicks bool
+	// StackDestroyRows extends PriceStackDoom's read of the stack to two
+	// destroys it missed (stack_destroy_rows.go, #7831): an opponent's
+	// activated row that declares destroys_target (Ugin, the Ineffable's
+	// −3) and an enters trigger whose source declares
+	// enters_removes_creature or enters_destroys (Lamentation). Pongify
+	// went at a creature Lamentation's trigger was already destroying.
+	// Needs PriceStackRemoval and AbilitiesOnStack. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:StackDestroyRows`.
+	StackDestroyRows bool
 	// PriceUntapPicks prices a free untap pick ("untap up to five
 	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
 	// worth taking, another seat's are not (untap_pick.go, #3615).
@@ -7126,6 +7136,8 @@ func DefaultConfig() Config {
 		GrantsOnStack:    true,
 		// #7025: a trigger does not repeat a pick its batch-mate takes.
 		SpreadTriggerPicks: true,
+		// #7831: a loyalty destroy and an enters destroy on the stack.
+		StackDestroyRows: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -8611,6 +8623,7 @@ func BaselineConfig() Config {
 	c.AbilitiesOnStack = false
 	c.GrantsOnStack = false
 	c.SpreadTriggerPicks = false
+	c.StackDestroyRows = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false
 	c.SelfUntapReadsTapped = false
@@ -9257,6 +9270,9 @@ type state struct {
 	// announced triggers waiting in pending_triggers count as the stack
 	// (spread_triggers.go, #7025).
 	pendingBatch bool
+	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
+	// (stack_destroy_rows.go, #7831).
+	stackDestroyRows bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -9400,6 +9416,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.sorcerySpeed = st.myTurn && len(v.Stack.Cards) == 0 && len(v.StackItems) == 0 &&
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
+	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))
