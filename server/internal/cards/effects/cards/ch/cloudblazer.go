@@ -22,6 +22,7 @@ func init() {
 		OracleID:        "f84d1291-1f82-4b67-a26e-b79624b4ce1d",
 		Name:            "Cloudblazer",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Draws: 2, LifeGain: 2}, // #8029: its enters trigger, as Mulldrifter declares its draws
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Cloudblazer — gain 2 life and draw two cards", effects.B33GainLifeThenDraw(2, 2)),

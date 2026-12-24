@@ -7910,6 +7910,21 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:StopCastLoops`.
 	StopCastLoops bool
+	// OwnFlickerSaves prices a declared flicker of the bot's own
+	// nontoken permanent that a targeted opposing item on the stack
+	// would remove as the save it is: the permanent comes back as a new
+	// object (CR 400.7), so the item's target is gone (CR 608.2b)
+	// (flicker_picks.go, #8027). Off (the baseline and
+	// `heuristic-without:OwnFlickerSaves`) Ephemerate under Path to
+	// Exile keeps the flat own-permanent price and is never cast.
+	OwnFlickerSaves bool
+	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
+	// nontoken permanent with an enters trigger by what that trigger
+	// does again (entersValue of its declared purpose), so Ghostly
+	// Flicker picks Cloudblazer over a Forest (flicker_picks.go, #8029).
+	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
+	// such a pick keeps the flat own-permanent price.
+	OwnFlickerRepeatsEnters bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -9962,6 +9977,10 @@ func DefaultConfig() Config {
 		StopCastLoops: true,
 		// #7877: a flicker that returns later is not removal for good.
 		PriceDelayedFlickers: true,
+		// #8027: a flicker of its own creature saves it from removal.
+		OwnFlickerSaves: true,
+		// #8029: and repeats its enters trigger.
+		OwnFlickerRepeatsEnters: true,
 	}
 }
 
@@ -11144,6 +11163,8 @@ func BaselineConfig() Config {
 	c.StackExileIgnoresIndestructible = false
 	c.StopCastLoops = false
 	c.PriceDelayedFlickers = false
+	c.OwnFlickerSaves = false
+	c.OwnFlickerRepeatsEnters = false
 	return c
 }
 
