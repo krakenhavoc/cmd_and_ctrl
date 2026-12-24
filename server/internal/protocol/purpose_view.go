@@ -377,6 +377,13 @@ type PurposeView struct {
 	// class ("artifacts_and_enchantments") from its controller's
 	// graveyard to the battlefield (#7709: Redress Fate).
 	ReturnsOwnGraveyard string `json:"returns_own_graveyard,omitempty"`
+	// ReturnedPower, ReturnedToughness and ReturnedKeywords: each
+	// creature card ReturnsOwnGraveyard returns enters as this size with
+	// these keywords, its own abilities kept (#8012: Storm of Souls'
+	// 1/1 Spirits with flying). Zero when it enters as printed.
+	ReturnedPower     int    `json:"returned_power,omitempty"`
+	ReturnedToughness int    `json:"returned_toughness,omitempty"`
+	ReturnedKeywords  string `json:"returned_keywords,omitempty"`
 	// SurveilsThenReturnsCreature: the spell surveils, then returns a
 	// creature card its controller picks from their own graveyard to the
 	// battlefield (#7331: Charnel Serenade, Concoct). Not priced: only the
@@ -1717,6 +1724,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExilesTargetGraveyard:       p.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         string(p.ReturnsOwnGraveyard),
+		ReturnedPower:               p.ReturnedPower,
+		ReturnedToughness:           p.ReturnedToughness,
+		ReturnedKeywords:            p.ReturnedKeywords,
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,

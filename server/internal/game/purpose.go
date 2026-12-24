@@ -713,6 +713,17 @@ type Purpose struct {
 	// Fate's artifacts and enchantments), so it does nothing when that
 	// graveyard holds none. On the card only.
 	ReturnsOwnGraveyard SweepMatch
+
+	// ReturnedPower, ReturnedToughness and ReturnedKeywords say what
+	// each creature card ReturnsOwnGraveyard returns is as it enters
+	// (#8012: Storm of Souls' "Each of them is a 1/1 Spirit with flying
+	// in addition to its other types": 1, 1, "flying"), its own
+	// abilities kept. Zero when it enters as printed. ReturnedKeywords
+	// is lowercase and comma separated. Refused without
+	// ReturnsOwnGraveyard "creatures", or without ReturnedToughness.
+	ReturnedPower     int
+	ReturnedToughness int
+	ReturnedKeywords  string
 	// SurveilsThenReturnsCreature: the spell surveils, then returns a
 	// creature card its controller picks from their own graveyard to the
 	// battlefield (#7331: Charnel Serenade, Concoct). What the surveil
@@ -3216,6 +3227,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExilesTargetGraveyard:       p.ExilesTargetGraveyard || o.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
+		ReturnedPower:               cmp.Or(p.ReturnedPower, o.ReturnedPower),
+		ReturnedToughness:           cmp.Or(p.ReturnedToughness, o.ReturnedToughness),
+		ReturnedKeywords:            cmp.Or(p.ReturnedKeywords, o.ReturnedKeywords),
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature || o.SurveilsThenReturnsCreature,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,

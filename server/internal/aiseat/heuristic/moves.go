@@ -1778,6 +1778,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
 		}
+		// #8012 (own_return_value.go): and the creatures it returns.
+		if rv, ok := p.ownReturnCreaturesValue(st, card); ok && rv != 0 {
+			v += rv
+			reason = "cast spell (the creatures it returns)"
+		}
 		// #7939 (goaded_return.go): a goaded return to the last opponent.
 		if st.goadedReturnGift(p.cfg, card) {
 			return goadedReturnDeclined, "cast declined: the creature it returns has no one to attack but me, and can't"

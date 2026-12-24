@@ -2709,6 +2709,15 @@ type Config struct {
 	// that graveyard holds no such card (own_graveyard_return.go,
 	// #7709). On in DefaultConfig; off in BaselineConfig.
 	OwnReturnReadsGraveyard bool
+
+	// OwnReturnPricesCreatures adds to a spell that returns every
+	// creature card from the bot's own graveyard (Purpose.
+	// ReturnsOwnGraveyard "creatures": Storm of Souls) what the returns
+	// add to its board, each at the declared size with its own abilities
+	// (own_return_value.go, #8012). Off, `heuristic-without:
+	// OwnReturnPricesCreatures`, it keeps the flat cast price. On in
+	// DefaultConfig; off in BaselineConfig.
+	OwnReturnPricesCreatures bool
 	// PriceClassLevelBoard prices the level-ups whose worth is counted
 	// from the bot's board, hand and graveyard (class_level_board.go,
 	// #7080): Alchemist's Talent 3 by the spells its Treasures will pay
@@ -8078,6 +8087,9 @@ func DefaultConfig() Config {
 		LifeGainReadsLock: true,
 		// #7709: a graveyard return with nothing to return is not cast.
 		OwnReturnReadsGraveyard: true,
+
+		// #8012: and Storm of Souls by the creatures it returns.
+		OwnReturnPricesCreatures: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
@@ -10149,6 +10161,7 @@ func BaselineConfig() Config {
 	c.PriceClassLevelCasts = false
 	c.LifeGainReadsLock = false
 	c.OwnReturnReadsGraveyard = false
+	c.OwnReturnPricesCreatures = false
 	c.PriceClassLevelBoard = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
