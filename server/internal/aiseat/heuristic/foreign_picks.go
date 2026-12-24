@@ -39,6 +39,12 @@ func (p *Policy) chosenCopyValue(st *state, ch *protocol.PendingChoiceView, name
 	if !p.cfg.PriceForeignPermanentPicks || ch == nil || !strings.Contains(strings.ToLower(ch.Reason), "to copy") {
 		return 0, false
 	}
+	// #7621: a token with the creatures' total size has it whichever one it
+	// copies (copy_set_size.go).
+	power, toughness, sized := 0, 0, false
+	if p.cfg.CopyPickReadsSetSize {
+		power, toughness, sized = st.totalCopySize(ch)
+	}
 	var v float64
 	for _, id := range named {
 		c := st.bf[id]
@@ -50,6 +56,9 @@ func (p *Policy) chosenCopyValue(st *state, ch *protocol.PendingChoiceView, name
 		// the copiable values).
 		cp := *c
 		cp.Tapped, cp.DamageMarked, cp.IsCommander, cp.IsToken = false, 0, false, true
+		if sized {
+			cp.Power, cp.Toughness = power, toughness
+		}
 		v += st.ownPermanentKeep(&cp)
 	}
 	return v, true

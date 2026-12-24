@@ -5020,6 +5020,12 @@ type Config struct {
 	// `heuristic-becomecopyflat`) every candidate keeps the flat
 	// OwnPermanentTarget, and the Imitator copied Ripjaw Raptor over a 7/7.
 	PriceBecomeCopyPicks bool
+	// CopyPickReadsSetSize prices a token copy that has the total size of
+	// the creatures on offer (Benthic Anomaly) at that size, whichever one
+	// it copies (copy_set_size.go, #7621). Off (the baseline) each
+	// candidate is priced at its own size, so the biggest original wins
+	// whatever its copy would keep.
+	CopyPickReadsSetSize bool
 	// PriceManaValueAnimate prices the pick of the bot's own ability that
 	// makes a noncreature artifact a creature with power and toughness
 	// equal to its mana value (Karn, the Great Creator's +1) by what that
@@ -6623,6 +6629,8 @@ func DefaultConfig() Config {
 		CounterPickReadsEachOf: true,
 		// #7315: a "becomes a copy of" pick by the body it copies.
 		PriceBecomeCopyPicks: true,
+		// #7621: a copy with the total size has it whichever it copies.
+		CopyPickReadsSetSize: true,
 		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
 		PriceManaValueAnimate: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
@@ -7461,6 +7469,7 @@ func BaselineConfig() Config {
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
+	c.CopyPickReadsSetSize = false
 	c.PriceManaValueAnimate = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
