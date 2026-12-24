@@ -3944,6 +3944,15 @@ type Config struct {
 	// PriceLandCountedTokens`, the row keeps the flat activation price.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceLandCountedTokens bool
+
+	// SacrificeReadsCountedTokens charges a sacrifice paid to another
+	// source's cost the creature tokens the sacrificed permanent's own
+	// counted-token activated row has banked (counted_tokens_bank.go,
+	// #8006): Crowded Crypt's Zombie per corpse counter, not sold to
+	// Trading Post for a card. Off, `heuristic-without:
+	// SacrificeReadsCountedTokens`, it costs its board value. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificeReadsCountedTokens bool
 	// PriceFreeChoiceValue answers three prompts by what they give the
 	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
 	// creature you control" by the counters, explore's "put it into your
@@ -8381,6 +8390,9 @@ func DefaultConfig() Config {
 		PriceCountedTokens: true,
 		// #7912: and Garruk's Wurms, a token for each land.
 		PriceLandCountedTokens: true,
+
+		// #8006: and a sacrifice to another cost pays for those tokens.
+		SacrificeReadsCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue: true,
 		// #7953: Yuriko's reveal drains by the card left second.
@@ -10300,6 +10312,7 @@ func BaselineConfig() Config {
 	c.PriceTargetDrawsX = false
 	c.PriceCountedTokens = false
 	c.PriceLandCountedTokens = false
+	c.SacrificeReadsCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.TopCardsFeedRevealDrain = false
 	c.CounterOfferBarsAttacks = false

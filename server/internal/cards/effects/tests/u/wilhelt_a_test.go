@@ -459,3 +459,31 @@ func TestRooftopStormOffersAFreeCastForZombieCreatureSpellsOnly(t *testing.T) {
 		t.Error("the Zombie is still in hand")
 	}
 }
+
+// #8006: the Crypt's Zombie row declares a decayed 2/2 per counter on it,
+// so the bot prices the row by its Zombies. Shrine of Loyal Legions' Myr
+// and Orochi Hatchery's Snakes, a 1/1 per charge counter, were a flat one
+// token.
+func TestCountedTokenRowsDeclareATokenPerCounter(t *testing.T) {
+	for _, c := range []struct {
+		name, oracle, keywords string
+		size                   int
+	}{
+		{"Crowded Crypt", effectstest.WrCrowdedCryptOracle, "decayed", 2},
+		{"Shrine of Loyal Legions", "9696ad3d-2e17-4ab7-88ee-3c56a632b7a8", "", 1},
+		{"Orochi Hatchery", "65fb1945-ed7a-4f1b-bc6b-166cbec1d8ec", "", 1},
+	} {
+		spec, ok := effects.Lookup(c.oracle)
+		if !ok || len(spec.Activated) != 1 {
+			t.Fatalf("%s: registered %v, want one activated row", c.name, ok)
+		}
+		p := spec.Activated[0].Purpose
+		if p.TokensCounted != game.TokenCountSourceCounters || p.CreatureTokenPower != c.size || p.CreatureTokenToughness != c.size ||
+			p.CreatureTokenKeywords != c.keywords || p.Tokens != 0 || p.CreatureTokens != 0 {
+			t.Errorf("%s: Purpose %+v, want a %d/%d per counter on it", c.name, p, c.size, c.size)
+		}
+		if p.Answers != game.AnswerMakesBlocker {
+			t.Errorf("%s: Answers %v, want makes_blocker (creature tokens at instant speed, ADR 0142)", c.name, p.Answers)
+		}
+	}
+}

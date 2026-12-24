@@ -82,6 +82,9 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		// #5085: a spare mana rock costs what is left of it
 		// (spare_mana.go).
 		lost = p.spareManaCost(st, c, ids, lost)
+		// #8006: and the tokens its own counted-token row has banked
+		// (counted_tokens_bank.go).
+		lost += p.countedTokensBank(st, c)
 		v += keep * lost
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
 			if payoffs < 0 {

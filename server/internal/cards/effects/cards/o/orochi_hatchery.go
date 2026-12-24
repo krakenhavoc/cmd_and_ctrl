@@ -26,9 +26,12 @@ func init() {
 		XMatters:                   true,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters(game.CounterCharge)},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{5}, {T}: Create a 1/1 green Snake creature token for each charge counter on this artifact.",
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
-			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
+			Label: "{5}, {T}: Create a 1/1 green Snake creature token for each charge counter on this artifact.",
+			// #8006: a 1/1 Snake per charge counter, the only kind it
+			// holds, priced by its count (Twitching Doll's shape).
+			Purpose: game.Purpose{TokensCounted: game.TokenCountSourceCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1,
+				Answers: game.AnswerMakesBlocker},
+			Cost: effects.Plus(effects.ManaCost("{5}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				n := 0
