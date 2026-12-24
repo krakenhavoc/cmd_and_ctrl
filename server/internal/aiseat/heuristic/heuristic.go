@@ -2991,6 +2991,12 @@ type Config struct {
 	// cannot cast. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-noremovalmana`.
 	HoldRemovalMana bool
+	// HoldRemovalEveryPick gives held removal with several picks (Curtains'
+	// Call: destroy two target creatures) the hold card HoldRemovalMana
+	// gives a one-pick cast (hold_removal_picks.go, #8045), so the plan no
+	// longer taps out around it. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:HoldRemovalEveryPick`.
+	HoldRemovalEveryPick bool
 	// DeathDrains counts the bot's death drains (Zulaport Cutthroat,
 	// Blood Artist: a death_payoff row that declares what one death
 	// drains, doubled by Teysa Karlov's death_extra_triggers) in the
@@ -8293,6 +8299,8 @@ func DefaultConfig() Config {
 		ReleaseMarkedKills: true,
 		// #6770: held removal keeps its mana when that is worth more.
 		HoldRemovalMana: true,
+		// #8045: and so does held removal with several picks.
+		HoldRemovalEveryPick: true,
 		// #3615: a toughness pump with nothing to stop waits.
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
@@ -10374,6 +10382,7 @@ func BaselineConfig() Config {
 	c.CommanderReadsTeamGrowth = false
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
+	c.HoldRemovalEveryPick = false
 	c.LandFloorCountsHand = false
 	c.RockCoversLand = false
 	c.DeathDrains = false

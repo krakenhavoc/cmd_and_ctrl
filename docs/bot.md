@@ -8982,6 +8982,10 @@ A damage pick is not held this way (early burn is not worth a turn's
 development), and the window's line is moved to the card's best pick
 (`held_pick.go`) before the hold weighs it. `BaselineConfig()` turns it
 off; `heuristic-noremovalmana` seats today's heuristic without it.
+With `Config.HoldRemovalEveryPick` (on, #8045, `hold_removal_picks.go`) a
+held cast with several picks (Curtains' Call's two creatures) is a hold card
+too, at every pick, where it had none and the plan tapped out around it.
+`heuristic-without:HoldRemovalEveryPick` seats today's heuristic without it.
 
 ### Mana held up for an instant (#6596, S75)
 
