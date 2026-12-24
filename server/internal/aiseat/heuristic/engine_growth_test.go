@@ -80,3 +80,34 @@ func TestRemovalPicksTheEngineOverABiggerBody(t *testing.T) {
 		t.Errorf("knob off chose %q; the test no longer shows the difference", got)
 	}
 }
+
+// judged12's 1ad1651b-851-s1 (#6767): Generous Gift in the bot's own
+// removal window, with Hydra Broodmaster's 7/7 on one side and Avenger of
+// Zendikar with nine Plants on the other. The Broodmaster priced higher
+// (+6.75 against +4.51) and the Plants grew to 11/12.
+func TestRemovalTakesTheAvengerWithNinePlantsOverTheBroodmaster(t *testing.T) {
+	gift := spell(cardID(1), 0, "Generous Gift", "{2}{W}")
+	gift.TypeLine = "Instant"
+	gift.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}, Targets: &[]protocol.TargetPurposeView{{Slot: 0,
+		Returns: &protocol.TargetReturnView{CreatureTokens: 1, TokenPower: 3, TokenToughness: 3}}}}
+	brood := creature(cardID(31), 2, "Hydra Broodmaster", 7, 7, withCost("{4}{G}{G}"))
+	bf := append(lands(3), avengerOnTable(cardID(40), 1), brood)
+	for i := 0; i < 9; i++ {
+		bf = append(bf, plantToken(cardID(50+i), 1))
+	}
+	v := newView([]protocol.PlayerView{
+		newSeat(0, withHand(gift)), newSeat(1, withHandCount(3)), newSeat(2, withHandCount(3)), newSeat(3, withHandCount(3)),
+	}, withBattlefield(bf...), withTurn(5, 3, "end"))
+	v.Turn.PriorityHolder = 0
+	in := input(0, v, passMove(0),
+		castMove(t, 0, gift.InstanceID, "Gift the Broodmaster", cardTarget(brood.InstanceID)),
+		castMove(t, 0, gift.InstanceID, "Gift the Avenger", cardTarget(cardID(40))))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Gift the Avenger" {
+		t.Errorf("chose %q, want the Avenger", got)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.PriceEngineGrowth = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != "Gift the Broodmaster" {
+		t.Errorf("knob off chose %q; the test no longer shows the difference", got)
+	}
+}
