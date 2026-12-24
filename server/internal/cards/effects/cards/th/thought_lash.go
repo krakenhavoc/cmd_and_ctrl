@@ -27,7 +27,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Exile the top card of your library: Prevent the next 1 damage that would be dealt to you this turn.",
-			Purpose: effects.PreventsDamage(),
+			Purpose: effects.PreventsDamageToYou(),
 			Cost:    effects.ExileTopOfLibrary(1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventNextDamage{Target: item.Controller, Amount: 1, Label: "Thought Lash: prevent the next 1 damage"}.Apply(effects.NewContext(g, item))

@@ -44,7 +44,10 @@ import (
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
 //     activated row, or a Pump that gives nothing (ADR 0130's
 //     amendment of 2026-10-07);
-//   - PreventsCombatDamageOnly without AnswerPrevent (#7251);
+//   - PreventsCombatDamageOnly without AnswerPrevent (#7251), or
+//     PreventsOnlyDamageToYou without it (#7313);
+//   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
+//     activated or triggered row (#7313);
 //   - NeedsExiledCard off an activated row (#7459);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
@@ -392,6 +395,13 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
+	}
+	if p.PreventsOnlyDamageToYou && !p.Answers.Has(game.AnswerPrevent) {
+		fail("sets PreventsOnlyDamageToYou without AnswerPrevent — it narrows the prevent answer it sits beside (#7313)")
+	}
+	if p.DamagesUntargetedPlayer && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
+		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
+		fail("sets DamagesUntargetedPlayer off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#7313)")
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
@@ -1018,6 +1028,9 @@ func CheckConditionalPurposes(spec Spec) {
 			fail("declares Targets — a conditional purpose has no clause list of its own")
 		case p.Aura != "" || p.ExtraLandDrops != 0 || p.LandfallExtraTriggers != 0 || p.InstantSorceryExtraTriggers != 0 || p.DeathExtraTriggers != 0 || p.FlashCleanupSacrifice:
 			fail("declares Aura, ExtraLandDrops, LandfallExtraTriggers or FlashCleanupSacrifice, which are the card's own")
+		case p.DamagesUntargetedPlayer:
+			// #7313: nothing reads it here, like the answers below.
+			fail("declares DamagesUntargetedPlayer — declare it on the card")
 		case p.Answers != 0:
 			// #2877: what a spell answers is declared on the card, as the
 			// union of everything it can do (ADR 0142 sweep ruling 4), so
@@ -1594,6 +1607,21 @@ func CostWithPurpose(ac game.AlternativeCost, p game.Purpose) game.AlternativeCo
 //		DiscardPayoff: &game.DiscardPayoff{Any: true, Counters: 1}})
 func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredAbility {
 	t.Purpose = p
+	return t
+}
+
+// DamagingUntargetedPlayer is p with DamagesUntargetedPlayer set (#7313),
+// for a purpose a constructor builds.
+func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
+	p.DamagesUntargetedPlayer = true
+	return p
+}
+
+// TriggerDamagingUntargetedPlayer is a triggered row that also deals
+// damage to a player it doesn't target (#7313), its other declarations
+// kept.
+func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
 	return t
 }
 

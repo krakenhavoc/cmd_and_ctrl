@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}: Prevent the next 1 combat damage that would be dealt to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 			Cost:    effects.ManaCost("{1}{W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventNextDamage{Target: item.Controller, Amount: 1, CombatOnly: true, Label: "Decorated Griffin: prevent the next 1 combat damage"}.Apply(effects.NewContext(g, item))

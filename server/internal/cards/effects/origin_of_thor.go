@@ -50,8 +50,8 @@ func init() {
 						Repeats:   true,
 					}.Apply(NewContext(g, item))
 				}),
-			ChapterTriggerTargeting(3, SagaChapterLabel(name, 3, "target creature you control deals damage equal to its power to each opponent"),
-				TargetCreature("target creature you control", YouControl()), originOfThorDamage),
+			TriggerDamagingUntargetedPlayer(ChapterTriggerTargeting(3, SagaChapterLabel(name, 3, "target creature you control deals damage equal to its power to each opponent"),
+				TargetCreature("target creature you control", YouControl()), originOfThorDamage)),
 		},
 	})
 }

@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a189e20f-1072-4608-9e50-da2a9d7a7ee3",
 		Name:         "Riot Control",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The shield waits for a prompt the life gain asks (CR 608.2c, #4155).

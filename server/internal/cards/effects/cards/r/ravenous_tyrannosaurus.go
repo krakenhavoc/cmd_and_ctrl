@@ -29,6 +29,7 @@ func init() {
 				return effects.AttackDeclared(ev, source)
 			},
 			Key:     "Ravenous Tyrannosaurus — damage equal to its power to up to one other target creature, excess to its controller",
+			Purpose: game.Purpose{DamagesUntargetedPlayer: true},
 			Targets: effects.Another(effects.TargetCreature("up to one other target creature")).WithCount(0, 1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -34,7 +34,7 @@ func init() {
 		AsEnters: func(card *game.Card, ctx *effects.Context) error {
 			ctx.Game.QueueSecretPlayerChoiceForEffect(card.Controller, card.InstanceID,
 				"Guardian Archon — secretly choose an opponent (only you see the answer until you reveal it)",
-				effects.Opponents.Seats(ctx, card.Controller))
+				effects.Opponents.Seats(ctx, card.Controller), game.ControlForDefense)
 			return nil
 		},
 		Activated: []effects.ActivatedAbility{{

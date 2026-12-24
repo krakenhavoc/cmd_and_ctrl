@@ -88,16 +88,8 @@ var senuEntered = effects.EnteredTail("senu-keen-eyed-protector/entered", func(c
 		ctx.Game.PutOnBattlefieldAttackingForEffect(id, targets[0].ID)
 		return nil
 	}
-	options := make([]game.ChoiceOption, 0, len(targets))
-	for _, t := range targets {
-		options = append(options, game.ChoiceOption{Label: "Attack " + effects.AttackTargetName(ctx.Game, t.ID)})
-	}
-	return effects.PickOption{
-		Question: "Senu, Keen-Eyed Protector — which player or planeswalker is she attacking?",
-		Options:  options,
-		ThenKey:  senuAttackPicked,
-		Carry:    []uuid.UUID{id},
-	}.Apply(ctx)
+	return effects.AttackPick(ctx, "Senu, Keen-Eyed Protector — which player or planeswalker is she attacking?",
+		id, effects.AttackTargetIDs(targets), senuAttackPicked).Apply(ctx)
 })
 
 // senuAttackPicked puts her into combat against the chosen defender. An on-disk
@@ -106,10 +98,12 @@ var senuAttackPicked = effects.OptionPickThen("option-pick/senu-keen-eyed-protec
 	if len(r.Carry) == 0 || r.Index < 0 {
 		return nil
 	}
-	targets := ctx.Game.AttackTargetsForEffect(ctx.Controller())
-	if r.Index >= len(targets) {
+	// The live list is for a prompt from before the options named their
+	// defenders, whose carry was the card alone.
+	target := effects.AttackPicked(r, effects.AttackTargetIDs(ctx.Game.AttackTargetsForEffect(ctx.Controller())))
+	if target == uuid.Nil {
 		return nil
 	}
-	ctx.Game.PutOnBattlefieldAttackingForEffect(r.Carry[0], targets[r.Index].ID)
+	ctx.Game.PutOnBattlefieldAttackingForEffect(r.Carry[0], target)
 	return nil
 })

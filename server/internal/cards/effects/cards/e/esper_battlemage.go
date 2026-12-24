@@ -18,7 +18,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{W}, {T}: Prevent the next 2 damage that would be dealt to you this turn.",
-				Purpose: game.Purpose{Answers: game.AnswerPrevent},
+				Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 				Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.PreventNextDamage{Target: item.Controller, Amount: 2, Label: "Esper Battlemage: prevent the next 2 damage"}.Apply(effects.NewContext(g, item))

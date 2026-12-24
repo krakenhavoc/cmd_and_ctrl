@@ -19,7 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}: Prevent the next 2 damage that would be dealt to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PreventNextDamage{Target: item.Controller, Amount: 2, Label: "Conservator: prevent the next 2 damage"}.Apply(effects.NewContext(g, item))

@@ -31,7 +31,7 @@ func init() {
 			effects.WhenThisEnters("Stalking Leonin — secretly choose an opponent", func(g *game.Game, item *game.StackItem) error {
 				g.QueueSecretPlayerChoiceForEffect(item.Controller, item.SourceCardID,
 					"Stalking Leonin — secretly choose an opponent (only you see the answer until you reveal it)",
-					effects.NewContext(g, item).Opponents())
+					effects.NewContext(g, item).Opponents(), game.ControlForDefense)
 				return nil
 			}),
 		},

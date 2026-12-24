@@ -16,14 +16,17 @@ import (
 // with", so once the trigger is on the stack the counter goes on
 // whatever happened to the bigger creature in response. The counter
 // itself is skipped if the trainee has left or come back as a new
-// object (CR 400.7).
+// object (CR 400.7), which is CounterOnThis's own guard. Its footprint is
+// that one counter, so a team of trainees attacking together asks for no
+// order (#7455).
 
 // Training is "Training" on a creature: the shared trigger, built once
 // so every training card compares power the same way.
 //
 //	Triggered: []game.TriggeredAbility{Training("Hopeful Initiate — training")},
 func Training(label string) game.TriggeredAbility {
-	return On(game.EventAttack, AllOf(ThisAttacked, attacksWithGreaterPower), label, trainingCounter)
+	return On(game.EventAttack, AllOf(ThisAttacked, attacksWithGreaterPower), label,
+		Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1}))
 }
 
 // attacksWithGreaterPower is training's condition: another creature the
@@ -43,12 +46,4 @@ func attacksWithGreaterPower(_ game.Event, source *game.Card, _ game.Characteris
 		}
 	}
 	return false
-}
-
-// trainingCounter puts the +1/+1 counter on the trainee.
-func trainingCounter(g *game.Game, item *game.StackItem) error {
-	if !OnBattlefield(g, item.SourceCardID) || SourceIsNewObject(g, item) {
-		return nil
-	}
-	return g.AddCounterForEffect(item.SourceCardID, game.CounterPlusOne, 1)
 }

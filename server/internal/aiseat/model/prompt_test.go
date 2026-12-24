@@ -1,6 +1,7 @@
 package model
 
 import (
+	"fmt"
 	"io"
 	"log/slog"
 	"strings"
@@ -374,5 +375,28 @@ func TestDeltaMarksAnExtraTurn(t *testing.T) {
 	delta, _ = p.buildDelta(aiseat.Input{Seat: meSeat, View: v, Moves: []legal.Move{pass()}}, nil, 0)
 	if strings.Contains(delta, "extra turn") {
 		t.Errorf("a normal turn is marked extra:\n%s", delta)
+	}
+}
+
+// #7571 folds a Strip Mine's targets into one row of the MCP seat's list.
+// The bots' prompt has no targets_for to list them with, so it keeps one
+// line per target, in these words.
+func TestTheBotsPromptListsEachTargetOfAnAbility(t *testing.T) {
+	in := castWindow()
+	in.Moves = []legal.Move{pass()}
+	want := "YOUR LEGAL MOVES — answer with one of these numbers\n  0: Pass priority   <- the rule-based fallback would take this\n"
+	for i := 0; i < 12; i++ {
+		id := fmt.Sprintf("land-%02d", i)
+		in.View.Battlefield.Cards = append(in.View.Battlefield.Cards, protocol.CardView{InstanceID: id,
+			Name: fmt.Sprintf("Land %02d", i), TypeLine: "Land", Controller: oppSeat.String()})
+		label := fmt.Sprintf("Strip Mine: {T}, Sacrifice this land: Destroy target land. targeting Land %02d", i)
+		in.Moves = append(in.Moves, mv(legal.KindActivate, label,
+			`{"source_card_id":"mine","ability_index":0,"targets":[{"kind":"card","id":"`+id+`"}]}`))
+		want += fmt.Sprintf("  %d: %s\n", i+1, label)
+	}
+	want += "\nWhich number?"
+	delta, _ := New(Config{Fallback: &stubB{}, Log: testLogger()}).buildDelta(in, nil, 0)
+	if !strings.Contains(delta, want) {
+		t.Errorf("want these lines:\n%s\nin:\n%s", want, delta)
 	}
 }

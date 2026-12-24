@@ -24,7 +24,7 @@ func init() {
 		Name:         "Cryoclasm",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target Plains or Island", effects.AnySubtype("Plains", "Island")),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var owner game.Card
 			found := false

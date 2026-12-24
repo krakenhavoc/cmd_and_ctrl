@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "5e90f187-42fe-4f32-ad75-302e6709192d",
 		Name:         "Roiling Terrain",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, ref := range ctx.LegalTargets() {

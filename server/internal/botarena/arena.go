@@ -1283,6 +1283,14 @@ const VariantNoScrySources = "noscrysources"
 // NoScrySourcesContestant is an arena name only.
 const NoScrySourcesContestant = string(tiers.Heuristic) + "-" + VariantNoScrySources
 
+// VariantDrawFitFlat is today's heuristic pricing its next draw without
+// the lands in its hand or what it can reach, as before #7331
+// (Config.DrawFitsMana false), seated as `heuristic-drawfitflat`.
+const VariantDrawFitFlat = "drawfitflat"
+
+// DrawFitFlatContestant is an arena name only.
+const DrawFitFlatContestant = string(tiers.Heuristic) + "-" + VariantDrawFitFlat
+
 // VariantRockVetoed is today's heuristic letting a move that waits for
 // the end step veto an idle late rock, as before #6754
 // (Config.IdleRockPastWaits false), seated as `heuristic-rockvetoed`.
@@ -2045,6 +2053,14 @@ const VariantLandfallPlain = "landfallplain"
 // LandfallPlainContestant is an arena name only.
 const LandfallPlainContestant = string(tiers.Heuristic) + "-" + VariantLandfallPlain
 
+// VariantCastEnterFlat prices a creature spell without the bot's own
+// creature-enter triggers it fires, as before #7317's
+// Config.PriceCastEnterPayoffs, seated as `heuristic-castenterflat`.
+const VariantCastEnterFlat = "castenterflat"
+
+// CastEnterFlatContestant is an arena name only.
+const CastEnterFlatContestant = string(tiers.Heuristic) + "-" + VariantCastEnterFlat
+
 // VariantNoRampFirst is today's heuristic casting a small creature, or
 // removal at one, over a mana rock or a ramp spell on its turns 2 and
 // 3, as before the owner's decision of 2026-12-21 on #6655 and #6625
@@ -2216,6 +2232,14 @@ const VariantLandGiveUpFlat = "landgiveupflat"
 
 // LandGiveUpFlatContestant is an arena name only.
 const LandGiveUpFlatContestant = string(tiers.Heuristic) + "-" + VariantLandGiveUpFlat
+
+// VariantControlTaxPaid is today's heuristic sacrificing a land every
+// upkeep to Custody Battle, whatever creature it keeps, as before #7496
+// (Config.PriceControlTax false), seated as `heuristic-controltaxpaid`.
+const VariantControlTaxPaid = "controltaxpaid"
+
+// ControlTaxPaidContestant is an arena name only.
+const ControlTaxPaidContestant = string(tiers.Heuristic) + "-" + VariantControlTaxPaid
 
 // VariantSearchEntryRaw is today's heuristic reading a searched land's entry from its own land_entry only, so a battle land with no basics out is priced as if it entered untapped, as before #7266 (Config.SearchEntryByBoard false), seated as `heuristic-searchentryraw`.
 const VariantSearchEntryRaw = "searchentryraw"
@@ -5262,6 +5286,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoChoicePicks}, nil
 	case NoScrySourcesContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoScrySources}, nil
+	case DrawFitFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantDrawFitFlat}, nil
 	case RockVetoedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantRockVetoed}, nil
 	case NoSelectionContestant:
@@ -5440,6 +5466,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandGiveUpFlat}, nil
 	case SearchLandfallBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchLandfallBlind}, nil
+	case ControlTaxPaidContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantControlTaxPaid}, nil
 	case SearchEntryRawContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSearchEntryRaw}, nil
 	case PaysUpkeepContestant:
@@ -5496,6 +5524,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantXBeforeLand}, nil
 	case LandfallPlainContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandfallPlain}, nil
+	case CastEnterFlatContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCastEnterFlat}, nil
 	case NoRampFirstContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoRampFirst}, nil
 	case LandBeforePayoffContestant:
@@ -6419,7 +6449,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantNoChoicePicks:
 		return true
-	case VariantNoScrySources:
+	case VariantNoScrySources, VariantDrawFitFlat:
 		return true
 	case VariantRockVetoed:
 		return true
@@ -6509,6 +6539,8 @@ func knownVariant(v string) bool {
 		return true
 	case VariantLandGiveUpFlat:
 		return true
+	case VariantControlTaxPaid:
+		return true
 	case VariantSearchEntryRaw, VariantSearchLandfallBlind:
 		return true
 	case VariantPaysUpkeep:
@@ -6559,7 +6591,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantCastBeforeFetch, VariantLateIdleRock:
 		return true
-	case VariantLandfallPlain:
+	case VariantLandfallPlain, VariantCastEnterFlat:
 		return true
 	case VariantKeepOneShots:
 		return true
@@ -7857,6 +7889,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.ScryBySources = false
 		opt.Heuristic = &h
+	case VariantDrawFitFlat:
+		h := heuristic.DefaultConfig()
+		h.DrawFitsMana = false
+		opt.Heuristic = &h
 	case VariantRockVetoed:
 		h := heuristic.DefaultConfig()
 		h.IdleRockPastWaits = false
@@ -8204,6 +8240,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.SearchLaterLandfall = false
 		opt.Heuristic = &h
+	case VariantControlTaxPaid:
+		h := heuristic.DefaultConfig()
+		h.PriceControlTax = false
+		opt.Heuristic = &h
 	case VariantSearchEntryRaw:
 		h := heuristic.DefaultConfig()
 		h.SearchEntryByBoard = false
@@ -8338,6 +8378,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantLandfallPlain:
 		h := heuristic.DefaultConfig()
 		h.LandfallPayoffKinds = false
+		opt.Heuristic = &h
+	case VariantCastEnterFlat:
+		h := heuristic.DefaultConfig()
+		h.PriceCastEnterPayoffs = false
 		opt.Heuristic = &h
 	case VariantLandBeforePayoff:
 		h := heuristic.DefaultConfig()

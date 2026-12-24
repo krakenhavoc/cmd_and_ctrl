@@ -179,6 +179,17 @@ type ChoiceOption struct {
 	// harm.
 	Harm int `json:",omitempty"`
 
+	// Sacrifices and GivesSourceTo say what a branch gives up when it is
+	// a permanent (#7496), for a policy that weighs one branch against
+	// the other: "target opponent gains control of this creature unless
+	// you sacrifice a land" (Custody Battle). Sacrifices is the card type
+	// of the permanent the chooser sacrifices next, lower case ("land");
+	// GivesSourceTo is the player who gains control of the prompt's
+	// Source. Neither names a card, so a face-down one stays unnamed.
+	// Hints, like Harm: the engine never reads them.
+	Sacrifices    string `json:",omitempty"`
+	GivesSourceTo uuid.UUID
+
 	// Dungeon and Room name the dungeon card and the room this branch
 	// enters, by key, on a venture prompt (CR 701.49, ADR 0203): Room
 	// on "choose the next room", Dungeon alone on "choose a dungeon".
@@ -379,7 +390,8 @@ type OptionPickPrompt struct {
 
 	// Purpose is what the choice does to the player it names, for a
 	// "choose a player / an opponent" (ChoosePlayerPrompt.Purpose):
-	// ControlForHarm or ControlForBenefit, the card's own reading, as
+	// ControlForHarm or ControlForBenefit, the card's own reading (or
+	// ControlForAttack, for "what does it attack?"), as
 	// ADR 0102 gives one for the entry_controller prompt. Projected as
 	// `control_purpose`. Empty when the card gave none, and on every
 	// other option pick.

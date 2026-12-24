@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "3bcb7436-f7d9-4bb0-81be-7a3db9d8329f",
 		Name:         "Choking Sands",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target non-Swamp land", effects.Land(), effects.Not(effects.Subtype("Swamp"))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
