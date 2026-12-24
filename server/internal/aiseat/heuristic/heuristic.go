@@ -1713,6 +1713,14 @@ type Config struct {
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
 	// is priced alike and the first offered goes.
 	LandGiveUpColors bool
+	// LandGiveUpKeepsEntry adds to a land given up the entry it gives a
+	// land in hand (land_give_up_entry.go, #7911, judged61): a battle
+	// land's basics, a checkland's types, a slowland's count. Needs
+	// LandGiveUpColors. Off (the baseline and the arena's
+	// `heuristic-without:LandGiveUpKeepsEntry`) Yuma sacrificed a Forest
+	// beside two duals and Command Tower, and the Canopy Vista in hand
+	// entered tapped.
+	LandGiveUpKeepsEntry bool
 	// CostSacrificeLandColors (bot52, cost_land_colors.go) adds
 	// landGiveUpColors to a land a cast's or an activation's cost
 	// sacrifices (Harrow, Deadly Dispute, Crop Rotation), so the cost
@@ -7827,6 +7835,8 @@ func DefaultConfig() Config {
 		// #7258: a land given up by the colours it makes.
 		LandGiveUpColors:        true,
 		CostSacrificeLandColors: true,
+		// judged61: keep the basics a battle land in hand needs.
+		LandGiveUpKeepsEntry: true,
 		// #7496: a creature an opponent takes unless a land goes.
 		PriceControlTax: true,
 		// #6764: Oblivion Sower's lands from an opponent's exile.
@@ -9557,6 +9567,7 @@ func BaselineConfig() Config {
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false
+	c.LandGiveUpKeepsEntry = false
 	c.CostSacrificeLandColors = false
 	c.PriceControlTax = false
 	c.SacrificePickPayoffs = false

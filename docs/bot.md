@@ -4441,6 +4441,16 @@ audit game Yuma sacrificed Rootbound Crag with four Forests out and
 Cataclysmic Prospecting {X}{R}{R} in hand (otc, seed 250104, seat 1, turn
 11). `heuristic-landgiveupflat` seats today's heuristic without it.
 
+`Config.LandGiveUpKeepsEntry` (on, `land_give_up_entry.go`, #7911) adds
+the entry a land given up gives a land in hand. For each land in hand
+that would enter untapped now (`landEntry`: a battle land's basics, a
+checkland's land types, a slowland's land count) and tapped once the land
+is gone, it costs `landGiveUpEntryPrice` (0.45, the gap between an
+untapped and a tapped source). judged61's Yuma sacrificed a Forest, one
+of the two basics the Canopy Vista in hand needed, over Sunpetal Grove,
+Spectator Seating and Command Tower (`judged-22173c63-1664-s3`).
+`heuristic-without:LandGiveUpKeepsEntry` turns it off.
+
 Both prices read a searched land's own `land_entry`. A battle land, check
 land, slow land or fast land has an empty one and a condition, so Three
 Visits with Drowned Catacomb and Overgrown Tomb out and no basic took
