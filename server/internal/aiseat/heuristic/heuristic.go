@@ -393,6 +393,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-salvageoveranswer`.
 	SalvageYieldsToOwnAnswer bool
+	// OwnLossUntapped charges removal at the bot's own tapped land or rock
+	// (a harmful pick, or one with a declared return) what the permanent is
+	// worth untapped, since it untaps in the bot's next untap step and the
+	// removal takes it for good: Beast Within at its own tapped Forest is
+	// not half a land (net_removal.go, #7749). On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:OwnLossUntapped`.
+	OwnLossUntapped bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -6785,6 +6792,8 @@ func DefaultConfig() Config {
 		SalvageDoomedOwn: true,
 		// data31: not while its own counter keeps the permanent.
 		SalvageYieldsToOwnAnswer: true,
+		// #7749: a tapped land it destroys is lost untapped.
+		OwnLossUntapped: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -8111,6 +8120,7 @@ func BaselineConfig() Config {
 	c.CounterReanimations = false
 	c.SalvageDoomedOwn = false
 	c.SalvageYieldsToOwnAnswer = false
+	c.OwnLossUntapped = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
