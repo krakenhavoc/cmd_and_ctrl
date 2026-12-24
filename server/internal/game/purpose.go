@@ -498,6 +498,15 @@ type Purpose struct {
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
 	Discards int
+	// DiscardsHand is set on a spell whose controller always discards
+	// their whole hand as it resolves (#7634): Windfall, Wheel of
+	// Fortune, Dangerous Wager. Discards is then zero, since no printed
+	// number would be true. A hand that is only sometimes discarded (a
+	// "may", a vote, a flashback) or shuffled away is not declared, nor
+	// is a spell that pays for the size of the hand it discards
+	// (Fateful Showdown, Awaken the Erstwhile): a reader casts the rest
+	// of the hand first. Declared on the card or a spell's mode only.
+	DiscardsHand bool
 	// Lands is how many land cards it puts onto the battlefield under
 	// its controller's control: Rampant Growth 1, Harrow 2. A land put
 	// into the hand (Cultivate's second) is a Tutor, not a Land.
@@ -2860,6 +2869,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
+		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,

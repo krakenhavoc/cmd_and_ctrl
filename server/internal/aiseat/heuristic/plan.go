@@ -612,6 +612,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	p.orderEnterPayoffsFirst(out)
 	// #6696 (cast_engines.go): a cast engine before what sets it off.
 	p.orderCastEnginesFirst(st, out)
+	// #7634 (plan_hand_discard.go): a whole-hand discard after the rest.
+	p.orderHandDiscardsLast(out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out

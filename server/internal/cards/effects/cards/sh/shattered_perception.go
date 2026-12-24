@@ -18,6 +18,7 @@ func init() {
 		OracleID:         "9853d789-b048-4cba-a64d-db2694ca9173",
 		Name:             "Shattered Perception",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{DiscardsHand: true},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{R}")},
 		OnResolve:        effects.OldB441DiscardHandThenDrawThatMany("shattered-perception/discarded"),

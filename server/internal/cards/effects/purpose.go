@@ -334,6 +334,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
 	}
+	if p.DiscardsHand && (!drawSlot || p.Discards != 0) {
+		fail("sets DiscardsHand off the card or a spell's mode, or beside Discards — the whole hand has no printed number (#7634)")
+	}
 	for _, t := range strings.Fields(p.NeedsLandTypes) {
 		if !game.IsLandType(t) {
 			fail(fmt.Sprintf("names %q in NeedsLandTypes, which is no land type (CR 205.3i, #7442)", t))

@@ -1214,6 +1214,12 @@ type Config struct {
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
 	// Zero is the pre-S66 price.
 	DeathPayoff float64
+	// CastDeathDrainByLife prices what the declared death drains take when
+	// a cast's cost sacrifices a creature (Deadly Dispute beside Cauldron
+	// of Essence) at the life each seat is on, when that is more than the
+	// flat DeathPayoff (#7634, cast_death_drain.go). Off (the baseline) a
+	// drain is worth DeathPayoff with the opponent at 40 or at 5.
+	CastDeathDrainByLife bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -3157,6 +3163,12 @@ type Config struct {
 	// the loot can throw away the creature the bot could have cast first.
 	// On in DefaultConfig; off in BaselineConfig.
 	CastBeforeLoot bool
+	// PlanHandDiscardsLast puts a spell that discards the bot's whole hand
+	// (Purpose.DiscardsHand: Windfall) after the other casts of a turn
+	// plan (plan_hand_discard.go, #7634). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PlanHandDiscardsLast`.
+	PlanHandDiscardsLast bool
 	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
 	// an instant removal card the window holds for an opponent's turn
 	// what its best held cast is worth, not its flat card value
@@ -7572,6 +7584,8 @@ func DefaultConfig() Config {
 		HoldNinjas: true,
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
+		// #7634: the rest of the hand before Windfall.
+		PlanHandDiscardsLast: true,
 		// #7177: a held removal card is no free discard.
 		DiscardKeepsHeldPick: true,
 		// #7182: Seal of Cleansing is not sacrificed at itself.
@@ -8429,6 +8443,8 @@ func DefaultConfig() Config {
 		// #6850: Oblivion Ring's trigger too.
 		SacrificeExiledTriggers: true,
 		DeathPayoff:             0.60,
+		// #7634: a drain from a cast's sacrifice, by the life it leaves.
+		CastDeathDrainByLife: true,
 
 		PriceAnswers:        true,
 		PriceAnswerOnlyRows: true,
@@ -9028,6 +9044,7 @@ func BaselineConfig() Config {
 	c.SacrificeExiledAnyway = false
 	c.SacrificeExiledTriggers = false
 	c.DeathPayoff = 0
+	c.CastDeathDrainByLife = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
@@ -9396,6 +9413,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
 	c.CastBeforeLoot = false
+	c.PlanHandDiscardsLast = false
 	c.DiscardKeepsHeldPick = false
 	c.VoidSelfTargetSacrifice = false
 	c.PricePhaseOut = false

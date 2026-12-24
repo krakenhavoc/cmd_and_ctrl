@@ -2,6 +2,7 @@ package cardsch
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Change of Fortune — Sorcery {3}{R}:
@@ -30,6 +31,7 @@ func init() {
 		OracleID:     "925feb7e-7876-430b-b95a-92b236a2e409",
 		Name:         "Change of Fortune",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		// The draw waits for a prompt a discard asks (a replacement offer such as Library of Leng's; CR 608.2c, #4155) and
 		// reads the turn's tally, not a count carried from the discard.
 		OnResolve: effects.ResolveSteps(

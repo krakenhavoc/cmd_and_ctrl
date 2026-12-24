@@ -78,6 +78,9 @@ type purposeSet struct {
 	// eachDraws is a printed number each player draws (#7764, Temple
 	// Bell), priced as eachDrawsX's X.
 	eachDraws int
+	// discardsHand is a whole-hand discard as it resolves (#7634,
+	// plan_hand_discard.go). Not priced.
+	discardsHand bool
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -158,6 +161,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.eachReanimatesMaxMV = max(ps.eachReanimatesMaxMV, p.EachPlayerReanimatesMaxMV)
 	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
+	ps.discardsHand = ps.discardsHand || p.DiscardsHand
 	ps.lands += p.Lands
 	if p.LandsFromHand {
 		ps.landsFromHand += p.Lands

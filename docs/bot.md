@@ -5283,6 +5283,16 @@ off the cost of every creature it sacrifices. A payoff's own row does
 not count towards its own sacrifice. Sacrificing a commander or a big
 creature for the payoffs is still not worth it.
 
+With `CastDeathDrainByLife` on (#7634, `cast_death_drain.go`), a cast whose
+cost sacrifices a creature (Deadly Dispute, Altar's Reap) is credited with
+what the declared drains take at the life each seat is on, by `giftsValue`,
+when that is more than the flat `DeathPayoff`: Cauldron of Essence's 1 life
+counts 3.60 with the last opponent at 5 and the flat 0.60 while nobody is in
+the danger zone. An activated outlet keeps the flat credit, since it can wait
+until the drains kill, and so does the bot's commander. A Treasure the spell
+makes stays at `TokenWeight` (0.50). `heuristic-without:CastDeathDrainByLife`
+([the measurement](bot-measurements/7634-a-casts-sacrifice-drains-by-life.md)).
+
 With `OneShotManaAsToken` on (#2480), a token whose every mana ability
 sacrifices it (a Treasure) costs `TokenWeight` (0.50) when it is given
 up to pay a cost, rather than its board value as a mana source (1.00).
@@ -10053,6 +10063,7 @@ and off in `BaselineConfig()`:
 | `PlanCastPayoffsFirst` | true | A turn-plan permanent with a triggered row that pays on each spell the bot casts (`cast_payoff`, or `fires: you_cast`) goes before the members it pays on, unless a sweep in the window would remove it (#7622, `plan_cast_payoff.go`): Guttersnipe before a burn spell, Sunbird's Invocation before Karn and Jace. A set that order can't pay for is tried in §4's order. |
 | `PlanCostCuts` | true | A turn-plan set the bot can't pay for at today's prices is tried again with its cost reducers first and the later members at the price they leave (#7614, `plan_cost_cuts.go`): Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. It reads the reducer's `ability_rows[i].discounts` and the spell's `purpose.affinity_for`. A set the bot can pay for today keeps its order, and a token the reducer makes is not counted. `heuristic-without:PlanCostCuts` turns it off. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
+| `PlanHandDiscardsLast` | true | A turn-plan member that discards the bot's whole hand (`discards_hand`: Windfall, Wheel of Fortune) goes after every other member (#7634, `plan_hand_discard.go`): two mana rocks and Lightning Greaves, then Windfall. Only the order moves, not a price, and a spell that also sweeps the board (Apocalypse) keeps a sweep's place. `heuristic-without:PlanHandDiscardsLast` turns it off. |
 | `PlanEnterPayoffsFirst` | true | A turn-plan member whose triggered row is a declared creature-enter payoff (Impact Tremors, Purphoros) goes before the creature and creature-token members it pays on, and moves up to the earliest class of such a member that adds no mana (#7589, `plan_enter_payoff.go`): Impact Tremors, then Goblin Rabblemaster, so the Tremors deal 1 to each opponent for it (seed 7740606). A set the new order can't pay for keeps §4's order. `heuristic-without:PlanEnterPayoffsFirst` turns it off. |
 | `PriceCastEngines` | true | A cast is credited with the bot's own "whenever you cast a <kind> spell" rows it sets off, and the turn plan casts a permanent with such a row before the spells it fires on (#6696, `cast_engines.go`). |
 | `LandSpendRocks` | true | The land drop's spend search (`land_spend.go`, `land_two_turns.go`) pays for a mana permanent cast this turn first and counts its mana for the spells after it (`castAddsMana`: a Signet, a Talisman, Arcane Signet), and reads a land's `trigger_adds` mana (Wolfwillow Haven), #7050. Forest, Gruul Signet and Bello off the Signet now beats Temple of Abandon on turn 3. Next turn's set in the two-turn rule still reads a rock as a spell. The arena's `heuristic-nolandspendrocks` turns it off. |
