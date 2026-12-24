@@ -44,6 +44,7 @@ func init() {
 				Label:   "−2: Ajani deals 4 damage to target tapped creature.",
 				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCreature("target tapped creature", effects.TappedPermanent()),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
 				Effect:  effects.DealDamageToTheTarget(4),
 			},
 			{

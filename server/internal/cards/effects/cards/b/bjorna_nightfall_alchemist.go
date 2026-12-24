@@ -31,6 +31,7 @@ func init() {
 			Label:   "{T}, Sacrifice an artifact: Bjorna, Nightfall Alchemist deals 1 damage to target creature. Goad that creature.",
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeN(1, "an artifact", effects.Artifact())),
 			Targets: effects.TargetCreature("target creature"),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := effects.DamageToFirstTarget(1)(g, item); err != nil {
 					return err

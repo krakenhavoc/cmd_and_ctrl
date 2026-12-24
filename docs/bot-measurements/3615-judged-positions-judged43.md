@@ -71,7 +71,7 @@ dies blocking it).
 | `judged-1bc0890e-652-s1` | target | 7492703, T12, round 4 (ta11c-06-ur) | Foray of Orcs' 2 at Goldspan Dragon 4/4 over Audacious Infiltrator 3/1 | #7449 |
 | `judged-17b51a55-1398-s1` | choice | 7492704, T12, round 7 (ta11c-05-wb) | Vein Ripper's ward paid with Hagra Sharpshooter to keep Elvish Healer's shield on the Ripper | #7448 |
 | `judged-1c9d2e24-1607-s1` | attack | 7492804, T13, round 9 (ta11c-10-wub) | Glamer Spinners alone has double strike from Squall: 4 flying at heuristic0 on 3 | #7450 |
-| `judged-e22ef33b-1532-s1` | block | 7492901, T14, round 8 (ta11c-18-wbr) | No block of Adeline's 1/1 Human by any of four bigger creatures | #7235 |
+| `judged-e22ef33b-1532-s1` | block | 7492901, T14, round 8 (ta11c-18-wbr) | No block of Adeline's 1/1 Human by any of four bigger creatures | #7235; dropped later, the bot already blocks that Human |
 | `judged-c7e5ce9f-969-s0` | attack | 7493005, T15, round 6 (mono-red-aggro) | Indestructible Purphoros with Torbran (8 damage) kept home | #3615 |
 
 **In the suite.** 30 more `judged` positions, tagged by kind with a

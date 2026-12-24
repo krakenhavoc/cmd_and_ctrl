@@ -131,3 +131,16 @@ func TestTheDiscardPromptNamesTheReplayableLand(t *testing.T) {
 		}
 	}
 }
+
+// A permanent that exiles the bot's discards ends the replay, so the land is
+// played first.
+func TestAReplayableLandWaitsWhenDiscardsAreExiled(t *testing.T) {
+	explorer := creature(cardID(2), 0, "Icetill Explorer", 2, 4)
+	explorer.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Play a land from your graveyard"}}
+	exiler := creature(cardID(3), 0, "Discard Exiler", 1, 1)
+	exiler.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Exile it", Purpose: &protocol.PurposeView{ExilesDiscard: "always"}}}
+	hand := []protocol.CardView{creature(cardID(31), 0, "Big Bear", 4, 4, withCost("{5}{R}"))}
+	if !playsLand(t, heuristic.DefaultConfig(), lootOrLand(t, 4, lootLabel, hand, []protocol.CardView{explorer, exiler})) {
+		t.Error("discarded the land into exile; want it played")
+	}
+}

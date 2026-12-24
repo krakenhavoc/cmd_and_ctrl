@@ -38,11 +38,15 @@ func (st *state) drawPunishWithout(cfg Config, skip string) int {
 	n := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me || c.InstanceID == skip {
+		if c.InstanceID == skip {
 			continue
 		}
 		for _, r := range c.AbilityRows {
 			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "opponent_draw" {
+				continue
+			}
+			// Spiteful Visions fires on its controller's draws too (#6610).
+			if c.Controller == st.me && !r.Purpose.DrawerAnyPlayer {
 				continue
 			}
 			n += max(r.Purpose.DrawerLosesLife, 0)

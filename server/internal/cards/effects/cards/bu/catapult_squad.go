@@ -26,6 +26,7 @@ func init() {
 			Label:   "Tap two untapped Soldiers you control: This creature deals 2 damage to target attacking or blocking creature.",
 			Cost:    effects.TapTwoUntapped("two untapped Soldiers you control", "Soldier"),
 			Targets: effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Effect:  effects.DealDamageToTheTarget(2),
 		}},
 	})

@@ -68,6 +68,14 @@ func TestDiscardPayoffGuard(t *testing.T) {
 		{"two words", effects.PurposeOnTriggered, game.Purpose{DiscardPayoff: &game.DiscardPayoff{Types: []string{"basic land"}, Tokens: 1}}, "not one lowercase word"},
 		{"pays nothing", effects.PurposeOnTriggered, game.Purpose{DiscardPayoff: &game.DiscardPayoff{Any: true}}, "pays nothing"},
 		{"negative", effects.PurposeOnTriggered, game.Purpose{DiscardPayoff: &game.DiscardPayoff{Any: true, Tokens: 2, Counters: -1}}, "negative amount"},
+		// #7242: the cards an activated row that discards draws on a match,
+		// and what a trigger does with the discard.
+		{"extra draw of a discarding row", effects.PurposeOnActivated, game.Purpose{Discards: 1, DiscardPayoff: &game.DiscardPayoff{Types: []string{"land"}, Draws: 1}}, ""},
+		{"extra draw with no discard", effects.PurposeOnActivated, game.Purpose{Draws: 1, DiscardPayoff: &game.DiscardPayoff{Types: []string{"land"}, Draws: 1}}, "off a triggered row"},
+		{"extra draw on a trigger", effects.PurposeOnTriggered, game.Purpose{DiscardPayoff: &game.DiscardPayoff{Any: true, Draws: 1}}, "on a triggered row"},
+		{"exiles the discard", effects.PurposeOnTriggered, game.Purpose{ExilesDiscard: game.ExilesDiscardMay}, ""},
+		{"exiles the discard off a trigger", effects.PurposeOnActivated, game.Purpose{ExilesDiscard: game.ExilesDiscardMay}, "off a triggered row"},
+		{"exiles the discard sometimes", effects.PurposeOnTriggered, game.Purpose{ExilesDiscard: "sometimes"}, "other than may or always"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

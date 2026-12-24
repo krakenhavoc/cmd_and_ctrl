@@ -33,7 +33,7 @@ func init() {
 				Label:   "{1}: This creature deals 1 damage to target planeswalker.",
 				Cost:    effects.ManaCost("{1}"),
 				Targets: effects.TargetPermanent("target planeswalker", effects.Planeswalker()),
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove}),
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					t, ok := ctx.ClauseTarget(0)
 					if !ok {

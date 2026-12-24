@@ -85,8 +85,12 @@ func (st *state) likelyDiscard(cfg Config) *protocol.CardView {
 // replaysLand reports whether a permanent of the bot's lets it play land c
 // from its graveyard, read from the static row's label (Icetill Explorer,
 // Crucible of Worlds: "Play a land from your graveyard"; Titania, Nature's
-// Force: "Play a Forest from your graveyard").
+// Force: "Play a Forest from your graveyard"). Not while a permanent of the
+// bot's exiles what it discards.
 func (st *state) replaysLand(c *protocol.CardView) bool {
+	if st.exilesDiscards() != "" {
+		return false
+	}
 	for _, b := range st.bf {
 		if b.Controller != st.me {
 			continue

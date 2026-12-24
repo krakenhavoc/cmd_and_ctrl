@@ -45,6 +45,7 @@ func init() {
 				Label:   "{4}{R}: Super-Skrull deals 4 damage to target creature.",
 				Cost:    effects.ManaCost("{4}{R}"),
 				Targets: effects.TargetCreature("target creature"),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
 				Effect:  effects.GapB92FourDamageToTheChosenCreature,
 			},
 			{

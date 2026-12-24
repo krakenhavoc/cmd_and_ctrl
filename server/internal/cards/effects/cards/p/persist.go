@@ -31,9 +31,9 @@ func init() {
 		OracleID:     "367d4cf2-270f-4236-af10-7d5e8ea8c9fe",
 		Name:         "Persist",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.Reanimates(0)),
 		Targets: effects.TargetCardInGraveyard("target nonlegendary creature card from your graveyard",
 			effects.YouOwn(), effects.Creature(), effects.Not(effects.B05Legendary())),
-		Purpose: effects.ForTargets(effects.Reanimates(0)), // #6699
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.Targets()
 			if len(targets) == 0 || targets[0].Kind != game.TargetCard {

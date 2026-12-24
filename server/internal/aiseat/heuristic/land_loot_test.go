@@ -91,6 +91,17 @@ func TestTheLandLootPromptCreditsTheLand(t *testing.T) {
 	if got := gap(heuristic.DefaultConfig(), in) - gap(off, in); got < want-1e-9 || got > want+1e-9 {
 		t.Errorf("the switch adds %.2f to the land, want the extra card's %.2f", got, want)
 	}
+	// Lord Windgrace also declares the extra card, which DiscardSeesGains
+	// reads (#7242): the land is credited with it once.
+	declared := prompt(cardID(1))
+	row := &declared.View.Battlefield.Cards[0].ActivatedAbilities[0]
+	row.Purpose = &protocol.PurposeView{Draws: 1, Discards: 1, DiscardPayoff: &protocol.DiscardPayoffView{Types: []string{"land"}, Draws: 1}}
+	declared.View.StackItems = []protocol.StackItemView{{Kind: "activated", SourceCardID: cardID(1), Controller: seatID(0).String(), Label: row.Label}}
+	gainsOff := off
+	gainsOff.DiscardSeesGains = false
+	if got := gap(heuristic.DefaultConfig(), declared) - gap(gainsOff, declared); got < want-1e-9 || got > want+1e-9 {
+		t.Errorf("a declared row adds %.2f to the land, want the extra card once, %.2f", got, want)
+	}
 	other := prompt(cardID(100))
 	if gap(heuristic.DefaultConfig(), other) != gap(off, other) {
 		t.Error("a prompt from a source with no such clause is priced differently")

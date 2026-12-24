@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "ddc7f59a-bbb1-4ba1-82c8-6813fd191940",
 		Name:         "Siege-Gang Commander",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Siege-Gang Commander — create three 1/1 red Goblins", effects.Do(effects.CreateToken{Template: effects.RedGoblinToken(), N: 3})),
 		},

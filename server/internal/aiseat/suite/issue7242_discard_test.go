@@ -80,6 +80,99 @@ func TestDiscardSeesTheGraveyardOnItsWindows(t *testing.T) {
 	}
 }
 
+// handCard is the instance ID of the deciding seat's hand card `name`.
+func handCard(t *testing.T, pos Position, name string) string {
+	t.Helper()
+	for _, s := range pos.Input.View.Seats {
+		if s.ID != pos.Input.Seat.String() {
+			continue
+		}
+		for _, c := range s.Hand.Cards {
+			if c.Name == name {
+				return c.InstanceID
+			}
+		}
+	}
+	t.Fatalf("%s: no %s in hand", pos.ID, name)
+	return ""
+}
+
+// withHandFromGraveyard returns pos with the deciding seat's
+// hand_from_graveyard set, on a copy.
+func withHandFromGraveyard(pos Position, rows ...protocol.HandFromGraveyardView) Position {
+	seats := append([]protocol.PlayerView(nil), pos.Input.View.Seats...)
+	for i := range seats {
+		if seats[i].ID == pos.Input.Seat.String() {
+			seats[i].HandFromGraveyard = rows
+		}
+	}
+	pos.Input.View.Seats = seats
+	return pos
+}
+
+// TestDiscardSeesGainsOnItsWindows pins #7242's Config.DiscardSeesGains
+// on three judged windows. Their frozen views predate what the price reads
+// (hand_from_graveyard, Lord Windgrace's and Persist's declarations), so
+// all three stay known misses; with the fields a live view now carries
+// (hand_from_graveyard_test.go in cards/effects/tests/g builds them from
+// the engine), today's heuristic makes the judge's discard, and with the
+// switch off it does not.
+func TestDiscardSeesGainsOnItsWindows(t *testing.T) {
+	reanimates := &[]protocol.TargetPurposeView{{Reanimates: true}}
+	stamps := map[string]func(Position) Position{
+		"judged-7effab8e-569-s1": func(p Position) Position {
+			cards := append([]protocol.CardView(nil), p.Input.View.Battlefield.Cards...)
+			walker := ""
+			for i := range cards {
+				if cards[i].Name != "Lord Windgrace" {
+					continue
+				}
+				walker = cards[i].InstanceID
+				rows := append([]protocol.ActivatedAbilityView(nil), cards[i].ActivatedAbilities...)
+				ps := *rows[0].Purpose
+				ps.DiscardPayoff = &protocol.DiscardPayoffView{Types: []string{"land"}, Draws: 1}
+				rows[0].Purpose = &ps
+				rows[1].Purpose = &protocol.PurposeView{Targets: reanimates}
+				cards[i].ActivatedAbilities = rows
+			}
+			p.Input.View.Battlefield.Cards = cards
+			return withHandFromGraveyard(p, protocol.HandFromGraveyardView{Card: handCard(t, p, "Forest"), ReturnedBy: []string{walker}})
+		},
+		"judged-935cfff3-971-s3": func(p Position) Position {
+			p = stampHand(t, p, "Persist", func(c *protocol.CardView) { c.Purpose = &protocol.PurposeView{Targets: reanimates} })
+			persist := []string{handCard(t, p, "Persist")}
+			return withHandFromGraveyard(p,
+				protocol.HandFromGraveyardView{Card: handCard(t, p, "Overseer of the Damned"), ReturnedBy: persist},
+				protocol.HandFromGraveyardView{Card: handCard(t, p, "Hedron Crab"), ReturnedBy: persist})
+		},
+		"judged-14a6038e-1834-s1": func(p Position) Position {
+			return withHandFromGraveyard(p, protocol.HandFromGraveyardView{Card: handCard(t, p, "Forest"), Playable: true})
+		},
+	}
+	off := heuristic.DefaultConfig()
+	off.DiscardSeesGains = false
+	// #6765 prices a land the bot can replay too (discard_land_first.go).
+	off.DiscardLandBeforeDrop = false
+	seen := 0
+	for _, p := range loadStrength(t) {
+		stamp, ok := stamps[p.ID]
+		if !ok {
+			continue
+		}
+		seen++
+		live := []Position{stamp(p)}
+		if r := Run(context.Background(), live, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s with the live fields: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		if r := Run(context.Background(), live, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees with DiscardSeesGains off too; the switch is not what fixes it", r.ID)
+		}
+	}
+	if seen != len(stamps) {
+		t.Fatalf("found %d of %d #7242 positions in %s", seen, len(stamps), strengthDir)
+	}
+}
+
 // TestDiscardSeesUncastableOnItsWindows: the two windows
 // Config.DiscardSeesUncastable fixes miss again with it off (the strength
 // suite itself holds them with it on).
@@ -102,5 +195,57 @@ func TestDiscardSeesUncastableOnItsWindows(t *testing.T) {
 	}
 	if seen != 2 {
 		t.Fatalf("found %d of 2 positions in %s", seen, strengthDir)
+	}
+}
+
+// TestDiscardSeesDeadCardsOnItsWindows: the four windows
+// Config.DiscardSeesDeadCards was written for pass with it on and miss
+// with it off. Two frozen views predate what the price reads (Kaervek's
+// damage_is_cast_mv, Brightstone Ritual's mana_counted) and stay known
+// misses, so they are asked with the field a live view now carries.
+func TestDiscardSeesDeadCardsOnItsWindows(t *testing.T) {
+	asIs := func(p Position) Position { return p }
+	windows := map[string]func(Position) Position{
+		"judged-7833f2c6-658-s2":  asIs,
+		"judged-d32a21ac-1795-s0": asIs,
+		"judged-3f43e1c9-1821-s0": func(p Position) Position {
+			return stampHand(t, p, "Brightstone Ritual", func(c *protocol.CardView) {
+				ps := *c.Purpose
+				ps.ManaCounted, ps.ManaCountSubtype = "creatures_of_subtype", "Goblin"
+				c.Purpose = &ps
+			})
+		},
+		"judged-da80e21d-2070-s3": func(p Position) Position {
+			cards := append([]protocol.CardView(nil), p.Input.View.Battlefield.Cards...)
+			for i := range cards {
+				if cards[i].Name == "Kaervek the Merciless" {
+					rows := append([]protocol.AbilityRowView(nil), cards[i].AbilityRows...)
+					rows[0].Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{DamageIsCastMV: true}}}
+					cards[i].AbilityRows = rows
+				}
+			}
+			p.Input.View.Battlefield.Cards = cards
+			return p
+		},
+	}
+	off := heuristic.DefaultConfig()
+	off.DiscardSeesDeadCards = false
+	seen := 0
+	for _, p := range loadStrength(t) {
+		stamp, ok := windows[p.ID]
+		if !ok {
+			continue
+		}
+		seen++
+		one := []Position{stamp(p)}
+		if r := Run(context.Background(), one, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		if r := Run(context.Background(), one, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees with DiscardSeesDeadCards off too; the switch is not what fixes it", r.ID)
+		}
+	}
+	if seen != len(windows) {
+		t.Fatalf("found %d of %d positions in %s", seen, len(windows), strengthDir)
 	}
 }

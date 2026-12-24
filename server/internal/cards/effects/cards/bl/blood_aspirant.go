@@ -35,7 +35,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}, {T}, Sacrifice a creature or enchantment: This creature deals 1 damage to target creature. That creature can't block this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet},
+			Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove | game.AnswerSacOutlet}),
 			Cost: effects.Plus(effects.ManaCost("{1}{R}"), effects.TapCost(),
 				effects.SacrificeN(1, "a creature or enchantment", effects.Or(effects.Creature(), effects.Enchantment()))),
 			Targets: effects.TargetCreature("target creature"),

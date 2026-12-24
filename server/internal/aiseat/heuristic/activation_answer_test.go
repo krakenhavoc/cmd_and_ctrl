@@ -137,11 +137,18 @@ func TestSurveilWaitsInMyMainPhase(t *testing.T) {
 	table := func(lands, active int, step string) aiseat.Input {
 		return answerTable(t, src, lands, active, step, surveil)
 	}
+	// LaterActivationsKeepAnswer (later_answer.go) keeps this mana too, so
+	// it is off on both sides here.
+	alone := func(on bool) *heuristic.Policy {
+		return withConfig(func(c *heuristic.Config) {
+			c.ActivationsKeepAnswer, c.LaterActivationsKeepAnswer = on, false
+		})
+	}
 	in := table(5, 0, "postcombat_main")
-	if got := chose(t, in, decide(t, activationsSpendAnswer(), in)); got != surveil {
+	if got := chose(t, in, decide(t, alone(false), in)); got != surveil {
 		t.Fatalf("with ActivationsKeepAnswer off chose %q; the test no longer shows the difference", got)
 	}
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+	if got := chose(t, in, decide(t, alone(true), in)); got != "Pass priority" {
 		t.Errorf("chose %q, want the counterspell's mana kept", got)
 	}
 	in = table(5, 2, "end")
