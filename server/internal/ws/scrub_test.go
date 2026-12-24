@@ -18,9 +18,9 @@ func TestScrubPlayersBlanksOnlyTheNamedPlayer(t *testing.T) {
 		`"annotation":{"seat":"` + gone + `","seat_name":"Alice","tag":"x"},` +
 		`"snapshot":{"players":[{"id":"` + gone + `","name":"Alice","discordId":"111","discordAvatarHash":"abc","displayName":"Alice A"}]}}`
 
-	out, changed, err := scrubLine([]byte(line), map[string]bool{gone: true}, "Deleted player")
+	out, changed, err := newScrubber([]uuid.UUID{uuid.MustParse(gone)}, "Deleted player").line([]byte(line))
 	if err != nil || !changed {
-		t.Fatalf("scrubLine = changed %v, err %v", changed, err)
+		t.Fatalf("line = changed %v, err %v", changed, err)
 	}
 	got := string(out)
 	for _, leak := range []string{"Alice", `"111"`, `"abc"`, "/playmats/x", "discordId", "displayName"} {
@@ -45,7 +45,7 @@ func TestScrubFileLeavesAnUntouchedFileAloneAndKeepsLineBreaks(t *testing.T) {
 	if err := os.WriteFile(untouched, []byte(body), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := scrubFile(untouched, map[string]bool{id: true}, "Deleted player"); err != nil {
+	if err := newScrubber([]uuid.UUID{uuid.MustParse(id)}, "Deleted player").file(untouched, false); err != nil {
 		t.Fatal(err)
 	}
 	if raw, _ := os.ReadFile(untouched); string(raw) != body {
@@ -57,7 +57,7 @@ func TestScrubFileLeavesAnUntouchedFileAloneAndKeepsLineBreaks(t *testing.T) {
 	if err := os.WriteFile(touched, []byte(in), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := scrubFile(touched, map[string]bool{id: true}, "Deleted player"); err != nil {
+	if err := newScrubber([]uuid.UUID{uuid.MustParse(id)}, "Deleted player").file(touched, false); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := os.ReadFile(touched)
@@ -76,13 +76,13 @@ func TestScrubFileLeavesAnUntouchedFileAloneAndKeepsLineBreaks(t *testing.T) {
 	if err := os.WriteFile(bad, []byte("not json\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := scrubFile(bad, map[string]bool{id: true}, "x"); err == nil {
+	if err := newScrubber([]uuid.UUID{uuid.MustParse(id)}, "x").file(bad, false); err == nil {
 		t.Error("a line that is not JSON must be an error")
 	}
 	if raw, _ := os.ReadFile(bad); string(raw) != "not json\n" {
 		t.Errorf("a failed scrub changed the file: %q", raw)
 	}
-	if err := scrubFile(filepath.Join(dir, "missing.jsonl"), map[string]bool{id: true}, "x"); err != nil {
+	if err := newScrubber([]uuid.UUID{uuid.MustParse(id)}, "x").file(filepath.Join(dir, "missing.jsonl"), false); err != nil {
 		t.Errorf("a missing file is fine: %v", err)
 	}
 }

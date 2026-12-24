@@ -6240,7 +6240,8 @@ image files), synced settings, last table setup, notification switches,
 and the Discord
 identity (id, name, avatar hash, encrypted refresh token); turns every
 seat they held into `"Deleted player"` in the lobby, the live room, the
-games' files on disk (crash dump, replay, restore point) and the
+games' files on disk (crash dump, replay, restore point; the game log's
+lines and any prompt or label that names them included) and the
 database; scrubs the `users` row to a tombstone (`deleted_at` set, name
 `"Deleted player"`, session watermark stamped); revokes every session
 and closes open sockets; and clears the cookie. It does not delete the
