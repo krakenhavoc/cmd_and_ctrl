@@ -5606,6 +5606,12 @@ type Config struct {
 	// the arena's `heuristic-without:HeldFogPaysColors`) only the mana
 	// value is compared with the open mana.
 	HeldFogPaysColors bool
+	// SplitHalfCasts reads a cast of a split card's front half as that
+	// half's name, types and cost, not both halves joined (split_half.go,
+	// #7879): Commit // Memory's Commit was priced as a ten-mana spell and
+	// costs four. A fused cast stays both halves. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-without:SplitHalfCasts`.
+	SplitHalfCasts bool
 	// BlockDoubleStrike counts a double striker's two hits in the damage
 	// a block reads as coming at the bot and as saved (block_double_strike.go,
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
@@ -7919,6 +7925,8 @@ func DefaultConfig() Config {
 		HeldFogReadsCantCast: true,
 		// data66: a Fog the open mana's colours can't pay is no Fog.
 		HeldFogPaysColors: true,
+		// #7879: a split card's front half is cast as that half.
+		SplitHalfCasts: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
 		// #7142: toxic poison, and a kill with damage to spare.
@@ -8397,6 +8405,7 @@ func BaselineConfig() Config {
 	c.BlockHeldFog = false
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
+	c.SplitHalfCasts = false
 	c.BlockDoubleStrike = false
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
@@ -9264,6 +9273,8 @@ type state struct {
 	drawsPerTurn float64
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
+	// splitHalfCasts is Config.SplitHalfCasts (#7879, split_half.go).
+	splitHalfCasts bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
@@ -9539,6 +9550,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7270 (opponent_cards.go).
 		castsTheirCards: p.cfg.CastSeesOpponentCards,
 		wardReadsRow:    p.cfg.WardCostReadsRow,
+		// #7879 (split_half.go).
+		splitHalfCasts: p.cfg.SplitHalfCasts,
 	}
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)

@@ -86,7 +86,7 @@ func isEndStepDraw(cfg Config, st *state, m legal.Move) (*protocol.CardView, cas
 	if cp.FromZone != "" && cp.FromZone != "hand" {
 		return nil, cp, false
 	}
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return nil, cp, false
 	}

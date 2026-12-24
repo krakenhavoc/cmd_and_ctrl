@@ -47,7 +47,7 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 	}
 	m := moves[d.Index]
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil {
 		return d, false
 	}

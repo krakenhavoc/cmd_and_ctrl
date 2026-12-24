@@ -175,7 +175,7 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 		reserve = 1 / threatHand
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil {
 		return false
 	}

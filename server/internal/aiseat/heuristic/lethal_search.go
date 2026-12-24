@@ -339,7 +339,7 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 			continue
 		}
 		cp := decode[castParams](m.Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil || isType(card, "land") {
 			continue
 		}

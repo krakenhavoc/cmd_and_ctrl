@@ -467,7 +467,7 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 		if cp.FromZone != "" && cp.FromZone != "hand" {
 			continue
 		}
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		shield := p.flashShield(card)
 		if card == nil || !shield && (!isType(card, "instant") || isPermanentSpell(card)) {
 			continue

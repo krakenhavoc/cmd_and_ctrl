@@ -197,7 +197,7 @@ func (p *Policy) lifeGainSave(st *state, m legal.Move) bool {
 		return false
 	}
 	cp := decode[castParams](m.Params)
-	gain := castLifeGain(castFaceOf(st.castSource(cp.InstanceID), cp.Face), cp)
+	gain := castLifeGain(st.castCard(cp), cp)
 	if gain <= 0 {
 		return false
 	}

@@ -33,7 +33,7 @@ func (p *Policy) ownCastLifeLoss(st *state, m legal.Move) int {
 		return 0
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil {
 		return 0
 	}
