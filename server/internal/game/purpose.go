@@ -420,6 +420,12 @@ type Purpose struct {
 	// Syr Konrad, the Grim, Pitiless Plunderer. Refused without
 	// DeathPayoff.
 	DeathPayoffOthersOnly bool
+	// DeathPayoffCreatureCards: a DeathPayoff row that also fires when a
+	// creature card is put into a graveyard from anywhere other than the
+	// battlefield (#7566): Syr Konrad, the Grim. A search that puts a
+	// creature card into its controller's graveyard (Entomb) pays it.
+	// Refused without DeathPayoff.
+	DeathPayoffCreatureCards bool
 	// ReturnsGraveyardCreatures: the spell then puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control (#6923: Living Death). It sits beside a Sweep
@@ -2174,6 +2180,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
+		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,

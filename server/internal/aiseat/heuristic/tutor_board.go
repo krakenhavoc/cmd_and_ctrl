@@ -78,7 +78,9 @@ func (st *state) tutorBoardValue(cfg Config, c *protocol.CardView, base float64,
 	if r := st.removalReturnPrice(cfg, c); r > 0 {
 		v -= min(r, v*tutorReturnCap)
 	}
-	if kills := st.tutoredDrainKills(c); kills > 0 {
+	// #6610: and a wipe that kills through the bot's death drains
+	// (tutor_wipe_kill.go).
+	if kills := st.tutoredDrainKills(c) + st.tutoredWipeKills(cfg, c); kills > 0 {
 		v += cfg.TutorLethalShare * cfg.LethalBonus * float64(kills)
 	}
 	return v
