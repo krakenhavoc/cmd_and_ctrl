@@ -5264,6 +5264,7 @@ opponent.
 | `life_loss_per_controlled` | the target player loses 1 life for each permanent of this lowercase subtype the row's controller controls, counted as it resolves ([#7584](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7584)); `life_loss` is then absent | Ishkanah, Grafwidow `"spider"` |
 | `damage` | damage dealt to the target, player or permanent | Lightning Bolt 3 |
 | `damage_is_x` | the damage dealt to the target is the announced X (#1944); `damage` is then absent | Chandra, Awakened Inferno's −X |
+| `damage_divided_evenly` | beside `damage_is_x`: the X is divided evenly, rounded down, among every target the move names, so each takes X divided by their number, and none at all with more targets than X ([#7960](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7960)) | Fireball |
 | `damage_per_tapped` | the damage dealt to the target is this many times the number of permanents the cast's "tap any number" cost taps, the length of its `teamwork_ids` (#3961); `damage` is then absent | Burn at the Stake 3 |
 | `damage_kicked` | the damage dealt to the target instead of `damage` on a cast that pays the card's one optional cost, its kicker (#7780); absent when the kicker adds no damage | Burst Lightning 2, kicked 4 |
 | `reanimates` | the spell puts the picked graveyard card onto the battlefield under its caster's control (#3161); the bot prices the pick as the permanent it becomes, whoever owns the graveyard | Reanimate, Animate Dead |

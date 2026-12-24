@@ -1085,6 +1085,9 @@ type TargetPurposeView struct {
 	// DamageIsX: the damage is the spell's or ability's X (#1944);
 	// Damage is then absent.
 	DamageIsX bool `json:"damage_is_x,omitempty"`
+	// DamageDividedEvenly: beside DamageIsX, the X is divided evenly,
+	// rounded down, among every target the move names (#7960, Fireball).
+	DamageDividedEvenly bool `json:"damage_divided_evenly,omitempty"`
 	// DamagePerTapped: the damage is this many times the number of
 	// permanents the cast's "tap any number" cost taps (#3961); Damage is
 	// then absent.
@@ -1886,7 +1889,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
 				Slot: t.Slot, Draws: t.Draws, DrawsIsX: t.DrawsIsX, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
-				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
+				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamageDividedEvenly: t.DamageDividedEvenly, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,

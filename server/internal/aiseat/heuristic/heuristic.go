@@ -3871,6 +3871,14 @@ type Config struct {
 	// a kill is priced as before. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceKillDrains bool
+	// PriceEvenSplitDamage reads a target entry's DamageDividedEvenly
+	// (Fireball's "X damage divided evenly, rounded down, among any
+	// number of targets") as X divided by the move's picks, and declines a
+	// split that deals each pick nothing (even_split_damage.go, #7960).
+	// Off, `heuristic-without:PriceEvenSplitDamage`, the entry is hidden
+	// and each pick is priced as an undeclared one. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceEvenSplitDamage bool
 	// PriceVictimDies prices a kill of one opposing creature less the
 	// creature tokens its own declared self_dies rows make for its
 	// controller (victim_dies.go, #6917): Wurmcoil Engine's two 3/3s,
@@ -8274,6 +8282,8 @@ func DefaultConfig() Config {
 		PriceDestroyIndestructible: true,
 		// #6917: a kill pays the death drains it sets off.
 		PriceKillDrains: true,
+		// #7960: Fireball's X is shared among its targets.
+		PriceEvenSplitDamage: true,
 		// #6917: and less what its own death makes.
 		PriceVictimDies: true,
 		// #7810: and less the creature its death steals.
@@ -10175,6 +10185,7 @@ func BaselineConfig() Config {
 	c.RowCounterPicksBeneficial = false
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
+	c.PriceEvenSplitDamage = false
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
 	c.PriceTargetDrawsX = false

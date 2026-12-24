@@ -1505,7 +1505,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
 		// #7575 (copy_held_legend.go): a declared token copy is read only
 		// where the legend rule takes it.
-		return p.copyEntry(st, t, entryAtTapped(entryAtDrawsX(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), len(cp.TeamworkIDs)))
+		return p.copyEntry(st, t, entryAtTapped(entryAtEvenSplit(entryAtDrawsX(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX), picksFor(targets, t), p.cfg.PriceEvenSplitDamage), len(cp.TeamworkIDs)))
+	}
+	// #7960: Fireball's X split among more picks than X deals nothing
+	// (even_split_damage.go).
+	if p.evenSplitDealsNothing(card, cp, targets) {
+		return tapsNoneDeclined, "cast declined: its X divided evenly deals no damage to each target"
 	}
 	// #7275: its pick's ward, unpaid after the cast, counters it
 	// (ward_cast.go).

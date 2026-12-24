@@ -2425,6 +2425,16 @@ in bot69's audit games). The entry now declares `draws_is_x`, read as
 `draws` of the X the move announces, so the gift price above aims the draw
 at the bot. `heuristic-without:PriceTargetDrawsX` leaves the entry unread.
 
+**Fireball's X is shared among its targets** (#7960, `PriceEvenSplitDamage`,
+`even_split_damage.go`). Fireball declared nothing, so each target it named
+was priced as an undeclared pick whatever share of X it got, and the bot
+split X=2 among seven targets (0 damage each) over a lethal X=8 at one
+creature. Its entry now declares `damage_is_x` with `damage_divided_evenly`:
+each pick takes X divided by the number of picks, rounded down, priced as
+declared damage below, and a split that gives each pick nothing is declined.
+`heuristic-without:PriceEvenSplitDamage` hides the entry, so the picks are
+priced as undeclared ones, as before.
+
 **Declared damage is priced by whether it kills** (the same amendment,
 `DamageByLethality`, `damageKills`). An entry's `damage` is priced by
 what it does to its pick:

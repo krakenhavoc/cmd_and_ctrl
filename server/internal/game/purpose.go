@@ -1877,6 +1877,12 @@ type TargetPurpose struct {
 	// Damage is then zero, and a reader takes the X the move names, as
 	// Sweep.AmountIsX does.
 	DamageIsX bool
+	// DamageDividedEvenly is set beside DamageIsX when the X is divided
+	// evenly, rounded down, among every target the move names (#7960:
+	// Fireball's "X damage divided evenly, rounded down, among any number
+	// of targets"). Each target then takes X divided by the number of
+	// targets, and nothing at all when there are more targets than X.
+	DamageDividedEvenly bool
 	// DamagePerTapped is the damage dealt to the target for each
 	// permanent the spell's "tap any number of untapped creatures" cost
 	// tapped (#3961): Burn at the Stake's "three times the number of

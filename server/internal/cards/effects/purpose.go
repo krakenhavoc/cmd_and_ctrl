@@ -1575,6 +1575,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.DrawsIsX && e.Draws != 0 {
 			fail(fmt.Sprintf("sets both Draws and DrawsIsX on slot %d (#7959)", e.Slot))
 		}
+		if e.DamageDividedEvenly && !e.DamageIsX {
+			fail(fmt.Sprintf("sets DamageDividedEvenly without DamageIsX on slot %d (#7960)", e.Slot))
+		}
 		if e.DamageKicked != 0 && where != "card" {
 			fail(fmt.Sprintf("sets DamageKicked on slot %d outside the card's own purpose: only a cast pays a kicker (#7780)", e.Slot))
 		}
