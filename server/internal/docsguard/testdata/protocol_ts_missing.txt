@@ -153,6 +153,7 @@ PurposeView.treasure_extra_mana
 PurposeView.unlocks_at_power
 PurposeView.untaps_lands
 PurposeView.upkeep_damage_each_player_grows
+PurposeView.upkeep_sacrifices_self_without_creature
 RematchView.accepted
 RematchView.left
 ReplayAnnotation

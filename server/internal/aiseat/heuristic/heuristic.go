@@ -4719,6 +4719,15 @@ type Config struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:StackDestroyRows`.
 	StackDestroyRows bool
+	// StackSelfSacrifice extends PriceStackDoom's read of the stack to a
+	// permanent's own trigger that sacrifices it because its controller
+	// can't pay (self_sacrifice_doom.go, #7963): Eldrazi Monument's
+	// upkeep "sacrifice a creature. If you can't, sacrifice this
+	// artifact" with no creature on its side, or Fading with no fade
+	// counter left. Assassin's Trophy went at such a Monument. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:StackSelfSacrifice`.
+	StackSelfSacrifice bool
 	// PriceUntapPicks prices a free untap pick ("untap up to five
 	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
 	// worth taking, another seat's are not (untap_pick.go, #3615).
@@ -8456,6 +8465,8 @@ func DefaultConfig() Config {
 		SpreadTriggerPicks: true,
 		// #7831: a loyalty destroy and an enters destroy on the stack.
 		StackDestroyRows: true,
+		// #7963: a permanent its own upkeep trigger sacrifices.
+		StackSelfSacrifice: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -10253,6 +10264,7 @@ func BaselineConfig() Config {
 	c.GrantsOnStack = false
 	c.SpreadTriggerPicks = false
 	c.StackDestroyRows = false
+	c.StackSelfSacrifice = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false
 	c.SelfUntapReadsTapped = false
@@ -11065,6 +11077,9 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// stackSelfSacrifice is Config.StackSelfSacrifice for stackHarmTo
+	// (self_sacrifice_doom.go, #7963).
+	stackSelfSacrifice bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -11226,6 +11241,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
+	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))

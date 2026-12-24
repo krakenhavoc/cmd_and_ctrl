@@ -211,6 +211,12 @@ type PurposeView struct {
 	// each player, its controller among them (#6793, Descent into
 	// Avernus 2).
 	UpkeepDamageEachPlayerGrows int `json:"upkeep_damage_each_player_grows,omitempty"`
+
+	// UpkeepSacrificesSelfWithoutCreature: its upkeep trigger sacrifices
+	// a creature, or itself when its controller has none (#7963, Eldrazi
+	// Monument).
+	UpkeepSacrificesSelfWithoutCreature bool `json:"upkeep_sacrifices_self_without_creature,omitempty"`
+
 	// PowerCountsCreatures: a creature whose power is the number of
 	// creatures its controller controls (#6723, Adeline, Resplendent
 	// Cathar), so the tokens it makes as it attacks add to its damage.
@@ -939,6 +945,9 @@ func (p *PurposeView) Priced() bool {
 	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
+	// Nor an upkeep's sacrifice of itself, which removal at it reads
+	// (#7963, self_sacrifice_doom.go).
+	q.UpkeepSacrificesSelfWithoutCreature = false
 	// And a power that counts creatures (#6723, attack_tokens.go).
 	q.PowerCountsCreatures = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
@@ -1754,6 +1763,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DoublesTokens:               p.DoublesTokens,
 		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
+
+		// #7963 (self_sacrifice_doom.go).
+		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature,
 	}
 	// #7896: what a next spell costs less.
 	v.NextSpellReduces, v.NextSpellReducesPer, v.NextSpellReducesInstantSorcery = p.NextSpellReduces, p.NextSpellReducesPer, p.NextSpellReducesInstantSorcery

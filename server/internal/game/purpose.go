@@ -427,6 +427,14 @@ type Purpose struct {
 	// damage grows each upkeep and hits every player alike, so whoever
 	// has the least life dies to it first. Declared on the card only.
 	UpkeepDamageEachPlayerGrows int
+
+	// UpkeepSacrificesSelfWithoutCreature is set on a permanent whose
+	// upkeep trigger reads "sacrifice a creature. If you can't, sacrifice
+	// this" (#7963, Eldrazi Monument): with no creature on its
+	// controller's side but itself, the trigger on the stack sacrifices
+	// it. A reader prices removal at it as already spent.
+	UpkeepSacrificesSelfWithoutCreature bool
+
 	// PowerCountsCreatures is set on a creature whose power is the number
 	// of creatures its controller controls (#6723): Adeline, Resplendent
 	// Cathar. The tokens its controller makes as it attacks add to the
@@ -3187,6 +3195,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CastPayoff:                  p.CastPayoff,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse + o.Impulse,
+
+		// #7963 (self_sacrifice_doom.go).
+		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature || o.UpkeepSacrificesSelfWithoutCreature,
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.

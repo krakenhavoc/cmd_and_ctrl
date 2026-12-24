@@ -5835,6 +5835,19 @@ Pongify at the picks of an Ugin −3 (seed 600044). It needs
 `heuristic-without:StackDestroyRows` turns it off, and `BaselineConfig`
 leaves it off.
 
+So is a permanent's own trigger that sacrifices it because its controller
+can't pay (#7963, `Config.StackSelfSacrifice`, `self_sacrifice_doom.go`).
+The trigger targets nothing and declares nothing, so only its text is
+read: "if you can't, sacrifice" after "sacrifice a creature" with no
+creature but the source on its controller's side (Eldrazi Monument), or
+after "remove a … counter from it" with none of that counter left
+(Fading, Temp of the Damned). In judged63 the bot cast Assassin's Trophy
+at an Eldrazi Monument in its controller's upkeep, with the Monument's
+trigger on the stack and no creature on that side (seed 6300001). It
+needs `PriceStackRemoval` and `AbilitiesOnStack`;
+`heuristic-without:StackSelfSacrifice` turns it off, and `BaselineConfig`
+leaves it off.
+
 The same read turns a salvage around (#7206, `Config.SalvageDoomedOwn`,
 `net_removal.go`). Removal with a declared return (Pongify's 3/3, Beast
 Within's, Generous Gift's) at the bot's own permanent is priced as the
