@@ -82,6 +82,7 @@ Playwright specs against the real server and Vite dev server; details in [tests-
 Not listed elsewhere on this page. Each script's header has its usage.
 
 - `scripts/ci-test-shard.sh --names | <shard>` — the `server-test` CI shards and each one's `go test` arguments (#2766); the card tests run without `-race` there and with it in the nightly's `card-race` job (#7508)
+- `scripts/go-test-parallel.sh [-part=I/N] [build flags] <package>` — one package's tests in one process per core, for packages whose tests are serial: `scripts/go-test-parallel.sh -race ./internal/game`. Prints only failing batches, and fails if any test reports no result; CI's `game` and `lobby` shards use it
 - `scripts/nightly-tracker.sh` — run by the nightly's `nightly-tracker` job: one standing issue per red nightly job, `Nightly job is red: <job>`, closed on its next green night (#7509). GitHub runs a scheduled workflow from `main`, so a change to `e2e-nightly.yml` reaches the nightly at the next promotion
 - `scripts/curated-arena.sh OUT_DIR DECK,DECK,DECK,DECK` — 16 lockstep heuristic games on four curated decks; fails on any stall (#3347). Run from `server/` with `CMDCTRL_SCRYFALL_DUMP` set; the nightly `curated-decks` job runs it
 - `node scripts/loadtest.mjs <base-url> <token-file | env:VAR> [...]` — the capacity load test; how to run it safely is in [environments.md](environments.md) ("Capacity")

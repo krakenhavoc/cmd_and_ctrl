@@ -29,7 +29,7 @@ func init() {
 			effects.CantBlockAttackers(effects.OnSelf(), effects.OnMatching(effects.WithoutKeyword("flying")), "it can block only creatures with flying"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Rishadan Brigand — each opponent sacrifices a permanent unless they pay {3}",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Rishadan Brigand — each opponent sacrifices a permanent unless they pay {3}",
 				effects.RishadanEachOpponentSacrificesUnlessTheyPay("Rishadan Brigand", "{3}"))),
 		},
 	})

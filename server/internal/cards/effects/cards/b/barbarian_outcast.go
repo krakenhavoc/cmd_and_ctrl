@@ -24,7 +24,7 @@ func init() {
 		Name:         "Barbarian Outcast",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(effects.QuerySubtype("Swamp"), "Barbarian Outcast — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(effects.QuerySubtype("Swamp"), "Barbarian Outcast — sacrifice it"),
 		},
 	})
 }

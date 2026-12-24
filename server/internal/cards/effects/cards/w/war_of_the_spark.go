@@ -40,7 +40,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					return warOfTheSparkAskNext(effects.NewContext(g, item), effects.ApnapPlayers(g), nil)
 				}),
-			effects.TriggerEdict(chapterTwo),
+			effects.TriggerEdictOf(game.EdictOpponents, chapterTwo),
 			effects.ChapterTriggerTargeting(3, effects.SagaChapterLabel(name, 3, "exile up to one target Bolas; proliferate three times"),
 				effects.UpToOneTargetPermanent("up to one target Bolas", effects.HasSubtype("Bolas")),
 				warOfTheSparkExileAndProliferate),

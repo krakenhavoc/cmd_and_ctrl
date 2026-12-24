@@ -33,7 +33,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Pirate Ship — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Pirate Ship — sacrifice it"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: This creature deals 1 damage to any target.",

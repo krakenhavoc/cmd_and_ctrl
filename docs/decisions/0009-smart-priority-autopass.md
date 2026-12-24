@@ -850,6 +850,30 @@ untargeted row whose label reads as an edict to a declaration or a named
 exception (Pharika's Spawn, above; The Five Stages of Grief, whose undeclared
 targeted chapters the bot would then read as the removal).
 
+### Amendment of 2026-12-24: an edict on each opponent never reaches its controller (#7858)
+
+**Status:** Accepted · 2026-12-24 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
+
+The amendment above left "each opponent sacrifices" naming nobody, so it
+reached everyone, the seat's own Dictate of Erebos included. #7434's
+own-stack hold then kept the seat's sacrifice outlets stopped under its own
+trigger, the one thing that trigger can never take. `EdictPlayer` gains
+`opponents`: the row takes only from its controller's opponents, and
+`edictReaches` reads it as reaching every seat but the item's controller,
+with or without a triggering event. The untargeted triggered rows whose label
+says each opponent, each other player or defending player sacrifices declare
+it (Grave Pact, Butcher of Malakir, Dictate of Erebos, Thraximundar, the saga
+chapters), and `TestOpponentEdictRowsDeclareTheirOpponents` (internal/decks)
+holds them to it. Gisa's Favorite Shovel is the named exception: an
+Equipment's controller need not be the attacking player. "Each player
+sacrifices" rows (Fleshbag Marauder) are unchanged, and an opponent's Dictate
+still reaches you.
+
+**Measured.** pass37's table T0 (seeds 3700000–007, `--autopass`, lockstep):
+the same 8 games, stops 2,247 → 2,245, own-stack false stops 2 → 0, missed
+answers 18 → 18. `boteval strength --seeds 4` against the pin is identical
+(19 / 24, suite 2383 / 2754).
+
 ### Amendment of 2026-11-02: an ability is read where the engine keeps it (#4779)
 
 **Status:** Accepted · 2026-11-02 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
@@ -3535,6 +3559,37 @@ goad-ends trigger, a second threat on top, and an item with no `Seq`.
 Server-side only; the smart-pass agreement fixture holds no such frame and is
 unchanged.
 
+### Amendment of 2026-12-24 (#7852): on an opponent's turn, the combat waits under their harmless item
+
+On an opponent's turn, while an opponent's item is on the stack and none
+of the opponents' items whose threat counts now (`readStack`'s
+`threats`, as #7173 above holds them back) matches a saving kind on its
+own, a combat that involves the seat matches nothing
+(`combatWaitsForStack`, `answer_window_combat_waits.go`). `readCombat`
+matched the combat kinds whatever was on the stack, so a move matched
+only by the combat stopped the seat under each of an opponent's attack
+triggers and again on the empty stack. pass37's audit (64 four-seat
+games on develop `f3af525c1`, seeds 3700000 + 1000·t + g) saw
+Trostani, Selesnya's Voice's populate hold 30 such stops under Sun
+Titan's and Beastmaster Ascension's triggers, and Filigree Racer,
+Yawgmoth, Vault of the Archangel and Wan Shi Tong more.
+
+The empty-stack window always follows: an item resolves only after
+every player passes in succession with it on top, the active player
+gets priority again in the same step (CR 117.3b, 117.4, 608.1), and the
+step ends only when everyone passes with the stack empty (CR 500.2). The
+same combat matches the same move there. This is #7434's reading of the
+seat's own trigger on top, applied to an opponent's item that threatens
+nothing of the seat's.
+
+Still matched under such an item: everything the stack itself matches
+(a counter, restrict, graveyard), an opponent's item that threatens the
+seat (a target on its creature, a sweep, an edict: the combat's matches
+stay too, since a save is lost once it resolves), and every move with
+no verdict, which the client counts as a response under any opponent's
+item (removal, Q1). The seat's own turn is unchanged. The change is
+server-side only, and the smart-pass agreement fixture is unchanged.
+
 ### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
 
 **Problem.** Walking Ballista's "Remove a +1/+1 counter: 1 damage to any
@@ -3603,6 +3658,33 @@ window as the MCP seat does: it passes with Ballista the only possible
 response, and stops when Ballista is blocked. Server-side only: the browser
 and the MCP seat read `answers_now` first and hold no copy of this rule. The
 smart-pass agreement fixture holds no such frame and is unchanged.
+
+### Amendment of 2026-12-24 (#7842): a sweep of a class nothing is in answers nothing
+
+A cast whose card declares only `remove` and `value`, no modes and no
+targets, and a `Sweep` with a named class that no permanent on the
+battlefield matches, anyone's, now carries `answers_now: false`
+(`emptySweepVerdict`, `answer_window_empty_sweep.go`). Aetherize
+("Return all attacking creatures to their owner's hand") declares
+`remove` with `Sweep{attacking_creatures, bounce}`, and `remove` keeps no
+verdict (Q1), so the client counted it as a response wherever it was
+castable. pass37's audit (64 four-seat games on develop `f3af525c1`,
+seeds 3700000 + 1000·t + g) saw it hold 221 false stops on opponents'
+turns with no creature attacking: under their token, scry and upkeep
+triggers, and at their end step. With no attacker it resolves and does
+nothing (CR 506.4). `Sweep.Matches` is an upper bound (`Sweep.Partial`),
+so an empty class is certain, and an unnamed or unknown class matches
+everything (`sweepMatchesCard`). Once a creature attacks, anyone's,
+Aetherize has no verdict again, as before. This is the shape of #7787
+(a counter at a spell that can't be countered) and #7251 (a combat fog
+outside combat).
+
+Only a cast with no verdict is read: one another rule already gave a
+verdict (#7048's over-size hand at your own end step, #6523's
+own-trigger clauses) keeps it. A card that declares any other answer, a
+modal card, a cast with a target, an activation, and a sweep whose class
+holds a permanent keep the verdict they had. The change is server-side only, and the smart-pass
+agreement fixture is unchanged.
 
 ### Amendment of 2026-12-23 (#7590): removal of a draw punisher matches your own upkeep
 

@@ -46,7 +46,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouDraw("The Locust God — create a 1/1 Insect with flying and haste", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Insect with flying and haste"), N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouDraw("The Locust God — create a 1/1 Insect with flying and haste", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Insect with flying and haste"), N: 1})),
+				game.Purpose{Fires: game.FiresYouDraw, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying,haste"}),
 			effects.WhenThisDies("The Locust God — return it to hand at the next end step", func(g *game.Game, item *game.StackItem) error {
 				return effects.ScheduleDelayedTrigger{
 					Label: "The Locust God — return to its owner's hand",

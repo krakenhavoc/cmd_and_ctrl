@@ -41,7 +41,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Kozilek, Compleated — each opponent gets two poison counters, then discards down to two cards",
 				kozilekCompleatedCast),
-			effects.TriggerEdict(kozilekCompleatedAnnihinfect()),
+			effects.TriggerEdictOf(game.EdictOpponents, kozilekCompleatedAnnihinfect()),
 		},
 	})
 }

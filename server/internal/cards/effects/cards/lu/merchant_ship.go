@@ -41,7 +41,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			gain,
-			effects.WhenYouControlNo(q, "Merchant Ship — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Merchant Ship — sacrifice it"),
 		},
 	})
 }

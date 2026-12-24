@@ -223,8 +223,13 @@ func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 // edictReaches reports whether a triggered edict takes from `seat`: the
 // player its triggering event names (Braids, Cabal Minion's upkeep player,
 // #7595), or anyone when the row names nobody. An item that carries no
-// such player says yes: a stop over a missed window (ADR 0009 §3).
+// such player says yes: a stop over a missed window (ADR 0009 §3). A row
+// that takes only from its controller's opponents (EdictOpponents,
+// #7858) never reaches its controller.
 func edictReaches(seat uuid.UUID, item *game.StackItem, who game.EdictPlayer) bool {
+	if who == game.EdictOpponents {
+		return seat != item.Controller
+	}
 	if item.Trigger == nil {
 		return true
 	}

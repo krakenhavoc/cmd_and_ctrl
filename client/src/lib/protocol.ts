@@ -2883,6 +2883,8 @@ export interface PickOptionView {
    */
   grants?: string;
   grants_to?: string[];
+  /** The keyword stays rather than ending with the turn: a keyword counter (#7834). */
+  grants_stays?: boolean;
 }
 
 export interface ReplacementOptionView {
@@ -5493,7 +5495,15 @@ export interface PurposeView {
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact" | "graveyard_creature";
+  // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "hand";
+  // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
+  // one permanent of this kind (Sheoldred, Whispering One).
+  player_sacrifices?: "creature";
+  // #7617: a state trigger sacrifices its source while its controller
+  // controls no other permanent whose type line has all these words, space
+  // separated (Covetous Dragon "artifact", Ronom Serpent "snow land").
+  sacrificed_without?: string;
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
@@ -7001,6 +7011,10 @@ export interface CardView extends CastSurfaceView {
   // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
   // permanent until the end of the current turn. Never a keyword it prints.
   temporary_keywords?: string[];
+  // #7833 (bot data) — a permanent whose printed card is not a creature and
+  // that is one only until the current turn ends (Bello's "during your turn"
+  // 4/4s, a manland animated until end of turn).
+  creature_this_turn_only?: boolean;
   // #7147 (bot data) — a search_library option its owner may cast from the
   // graveyard by its own text (flashback, escape).
   casts_from_graveyard?: boolean;
@@ -7031,7 +7045,8 @@ export interface CardView extends CastSurfaceView {
   // SERVER wrote (the stack's label for a triggered or activated row).
   // The art tile counts them in one chip per kind (⚡ ◆ ↻) and lists
   // the labels on hover or focus. Battlefield, hand, command zone,
-  // stack (#6696) and face-up graveyard cards (#6699), for the bots:
+  // stack (#6696) and face-up graveyard cards (#6699), and the options of
+  // a library look (#7411) or a surveil (#7331), for the bots:
   // neither the stack lane nor a graveyard draws chips; absent
   // for an uncatalogued card, a keyword-only card and a face-down
   // permanent. The client never reads oracle text for these.
@@ -7174,6 +7189,10 @@ export interface AbilityRowView {
   // #7871: on a static row that makes artifacts enter tapped: everyone's
   // (Root Maze) or its controller's opponents' (Kismet). Bot data.
   taps_artifacts?: "all" | "opponents";
+  // #7619: true on a triggered row of a permanent on the battlefield that
+  // has had its one chance to trigger: it triggers only as its object is
+  // cast, enters or is turned face up (Ainok Survivalist). Bot data.
+  spent?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;

@@ -57,6 +57,11 @@ type AbilityRowView struct {
 	// "opponents", relative to the row's controller (Kismet). Absent on
 	// every other row.
 	TapsArtifacts string `json:"taps_artifacts,omitempty"`
+	// Spent is true on a triggered row of a permanent on the battlefield
+	// that has had its one chance to trigger: it triggers only as its
+	// object is cast, enters or is turned face up (game.AbilityRow.Spent,
+	// #7619). Absent on every other row, and off the battlefield.
+	Spent bool `json:"spent,omitempty"`
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
@@ -141,7 +146,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

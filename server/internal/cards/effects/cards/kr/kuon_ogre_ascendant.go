@@ -43,7 +43,7 @@ func init() {
 		Name:         "Kuon's Essence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Kuon's Essence — that player sacrifices a creature", func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerUpkeepEdict(game.FiresEachUpkeep, effects.AtEachUpkeep("Kuon's Essence — that player sacrifices a creature", func(g *game.Game, item *game.StackItem) error {
 				player := effects.NewContext(g, item).Trigger().Event.Actor
 				if player == uuid.Nil {
 					return nil

@@ -233,6 +233,43 @@ func TestCmdr2S18BelloMakesBigArtifactsAndEnchantmentsCreaturesOnYourTurn(t *tes
 	}
 }
 
+// #7833: a permanent Bello animates is a creature only until the turn
+// ends, and the engine says so; Bello and a printed artifact creature are
+// creatures that last.
+func TestCmdr2S18BelloAnimatesForThisTurnOnly(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	bello := effectstest.B12Push(g, me.ID, "Bello, Bard of the Brambles", "Legendary Creature — Raccoon Bard", cmdr2S18BelloOracle, 3, 3)
+	push := func(name, typeLine, cost string) uuid.UUID {
+		return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+			InstanceID: uuid.New(), Name: name, TypeLine: typeLine, ManaCost: cost, Owner: me.ID, Controller: me.ID,
+		})
+	}
+	relic := push("Big Relic", "Artifact", "{4}")
+	golem := push("Big Golem", "Artifact Creature — Golem", "{4}")
+	only := func(id uuid.UUID) bool {
+		var got, found bool
+		g.WithWriteLock(func() {
+			g.RecomputeLayersIfStaleLocked()
+			for i := range g.Battlefield.Cards {
+				if c := &g.Battlefield.Cards[i]; c.InstanceID == id {
+					got, found = g.CreatureOnlyThisTurnForEffect(c), true
+				}
+			}
+		})
+		if !found {
+			t.Fatalf("%v is not on the battlefield", id)
+		}
+		return got
+	}
+	if !only(relic) {
+		t.Error("the Relic Bello animates is not reported as a creature this turn only")
+	}
+	if only(bello) || only(golem) {
+		t.Error("Bello or a printed artifact creature is reported as a creature this turn only")
+	}
+}
+
 func TestCmdr2S18PyreswipeHawkGrowsWithArtifactsAndStealsOnExpendSix(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

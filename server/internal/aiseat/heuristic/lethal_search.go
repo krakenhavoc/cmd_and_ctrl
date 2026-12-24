@@ -547,7 +547,8 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	if b.precomb {
 		p.addStandingGrants(st, k, card, cp)
 	}
-	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented {
+	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented &&
+		st.lifeAmpLive(card.Purpose.DamageBonus, st.me) {
 		k.amp = card.Purpose.DamageBonus
 	}
 	if k.creature {
@@ -1247,6 +1248,7 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	// #6724: Drana's first-strike hit puts its counters on the rest
 	// before the regular damage step (first_strike_counters.go).
 	attackers = firstStrikeHitCountered(st, defender, attackers, blockers)
+	lifeTimes := lifeLossTimes(st, defender, attackers, extra)
 	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {
@@ -1279,6 +1281,9 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	}
 	// #6610: what the blocked team deals on (reflected_damage.go).
 	through = max(through, reflectedBound(st, defender, weighted, blockers))
+	// #7841: what connects is lost twice over under Bloodletter in its
+	// controller's turn (life_amps.go).
+	through *= lifeTimes
 	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #6724:
 	// Hellrider's pings land before any block (attack_pings.go).
 	return netOfLifelink(st, defender, through, attackers, blockers) + attackPings(st, attackers, extra) + selfAttackDamage(st, attackers, extra)

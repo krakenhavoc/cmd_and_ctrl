@@ -25,6 +25,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Config.BlockDoubleStrike.
 func (p *Policy) blockConnects(atk *protocol.CardView, blockers []*protocol.CardView) int {
 	c := connects(atk, blockers)
+	if n, ok := p.blockTrampleConnects(atk, blockers); ok {
+		c = n
+	}
 	if !p.cfg.BlockDoubleStrike || !hasKeyword(atk, "double strike") {
 		return c
 	}

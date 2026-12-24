@@ -97,6 +97,11 @@ type AbilityRow struct {
 	// TapsArtifacts is a static row's ReplacementEffect.TapsArtifacts
 	// (#7871): whose artifacts, Treasures included, it makes enter tapped.
 	TapsArtifacts ArtifactTapWhose
+	// Spent is true on a triggered row of a permanent on the battlefield
+	// that has had its one chance to trigger (#7619): it triggers only as
+	// its object is cast, enters or is turned face up. A face-down
+	// permanent lists no rows at all, so this never says what one is.
+	Spent bool
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life: Carrion
 	// Feeder's and Viscera Seer's "Sacrifice a creature:" (#6610). It
@@ -162,7 +167,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {

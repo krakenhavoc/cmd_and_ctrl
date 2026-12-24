@@ -29,8 +29,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{4}{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Offender at Large — up to one target creature gets +2/+0 until end of turn",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Offender at Large — up to one target creature gets +2/+0 until end of turn",
 					effects.BoostTargetUntilEOT("Offender at Large — +2/+0", 2, 0)),
 				effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 		},

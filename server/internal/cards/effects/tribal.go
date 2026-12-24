@@ -181,10 +181,11 @@ func TribalScalingAnthem(f TribeFilter, per func(source *game.Card, g *game.Game
 //
 // `keyword` must be one of the engine's canonical lowercase tokens
 // (game/keywords.go). Granting anything else appends a string nothing
-// reads.
-func TribalKeywordGrant(f TribeFilter, keyword string) game.StaticAbility {
-	ab := KeywordGrant(f.Matches, keyword)
-	ab.Label = f.subject() + " have " + keyword + "."
+// reads. Two keywords one printed ability gives ("have vigilance and
+// haste", #7615) go in one call: two rows read as two abilities.
+func TribalKeywordGrant(f TribeFilter, keywords ...string) game.StaticAbility {
+	ab := KeywordGrant(f.Matches, keywords...)
+	ab.Label = f.subject() + " have " + joinWords(keywords) + "."
 	return ab
 }
 
@@ -204,16 +205,18 @@ func TribalKeywordGrant(f TribeFilter, keyword string) game.StaticAbility {
 // redundant keyword is appended once, and a CUMULATIVE one — toxic —
 // every time, so Karumonix's "other Rats you control have toxic 1" on
 // a Rat that prints toxic 1 gives a total of 2 (CR 702.164b).
-func KeywordGrant(applies func(target *game.Card, g *game.Game, source *game.Card) bool, keyword string) game.StaticAbility {
+func KeywordGrant(applies func(target *game.Card, g *game.Game, source *game.Card) bool, keywords ...string) game.StaticAbility {
 	return game.StaticAbility{
-		Label:          "Grants " + keyword + ".",
+		Label:          "Grants " + joinWords(keywords) + ".",
 		Layer:          game.Layer6Ability,
 		AppliesTo:      applies,
-		GrantsKeywords: []string{keyword}, // #7498, ADR 0242
+		GrantsKeywords: keywords, // #7498, ADR 0242
 		// The keyword is a word of the SOURCE's text (CR 612.2): Magical
 		// Hack on a Goblin King makes its mountainwalk grant islandwalk.
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-			c.Abilities = game.AppendKeywordAbility(c.Abilities, source.TextKeyword(keyword))
+			for _, k := range keywords {
+				c.Abilities = game.AppendKeywordAbility(c.Abilities, source.TextKeyword(k))
+			}
 		},
 	}
 }

@@ -34,7 +34,7 @@ func init() {
 				ExceptController: true,
 				Match:            effects.Creature(),
 				Label:            "a creature",
-			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove}),
+			})), game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
 		},
 	})
 }

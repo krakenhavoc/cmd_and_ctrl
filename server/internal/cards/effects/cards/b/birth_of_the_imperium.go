@@ -29,7 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.ChapterTrigger(1, effects.SagaChapterLabel("Birth of the Imperium", 1, "create an Astartes Warrior for each opponent"),
 				birthOfTheImperiumWarriors),
-			effects.TriggerEdict(effects.ChapterTrigger(2, effects.SagaChapterLabel("Birth of the Imperium", 2, "each opponent sacrifices a creature"),
+			effects.TriggerEdictOf(game.EdictOpponents, effects.ChapterTrigger(2, effects.SagaChapterLabel("Birth of the Imperium", 2, "each opponent sacrifices a creature"),
 				effects.EachOpponentSacrificesACreature)),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel("Birth of the Imperium", 3, "draw two cards for each opponent who controls fewer creatures than you"),
 				birthOfTheImperiumDraw),

@@ -128,7 +128,9 @@ type purposeSet struct {
 	targetsPriced bool
 	// doomedBody is set by valueOfCast on a nontoken creature cast the
 	// bot's own entering damage kills as it enters (#7461,
-	// Config.DoomedCastBodies, doomed_cast_body.go): resolvedValueFor
+	// Config.DoomedCastBodies, doomed_cast_body.go), or that its own
+	// state trigger sacrifices as it lands (#7617, doomed_creatures.go):
+	// resolvedValueFor
 	// prices no lasting body. Never set on a card being spent.
 	doomedBody bool
 

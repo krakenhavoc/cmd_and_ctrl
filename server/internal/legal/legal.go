@@ -1246,6 +1246,9 @@ func (e *enumerator) abilitySpend(source *game.Card) game.ManaSpendContext {
 // card or prompt it belongs to, or an expanded request is already at
 // ExpandCeiling (which is reported, not hidden).
 func (e *enumerator) add(m Move) {
+	// #7842: a sweep of a class nothing is in removes nothing
+	// (answer_window_empty_sweep.go).
+	m.AnswersNow = e.emptySweepVerdict(&m)
 	if !e.admitted || e.ceilingFull() {
 		return
 	}
