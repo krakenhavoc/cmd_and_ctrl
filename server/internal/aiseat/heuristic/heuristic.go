@@ -1856,6 +1856,16 @@ type Config struct {
 	// Craterhoof a 5/5 body. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nofinishers`.
 	PriceFinishers bool
+	// FinishersCountPayment prices a team pump cast once it is paid for
+	// (#7697, finisher_payment.go): the mana creatures that must tap to
+	// pay it, when the other untapped sources can't, are left out of the
+	// attack it adds and of its lethal check, and a team-pump instant or
+	// sorcery declaring nothing else whose pump adds no attack and no kill
+	// is worth nothing in place of the mana-value proxy. Overrun was cast with no attack
+	// after it in 7 of 29 casts in data59's Standard games. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:FinishersCountPayment`.
+	FinishersCountPayment bool
 	// PriceModeTeamPumps prices a cast whose announced modes declare a
 	// team pump and nothing else priced (Return of the Wildspeaker's
 	// +3/+3 to non-Humans, Purpose.TeamPump on the mode, #7155,
@@ -5854,6 +5864,8 @@ func DefaultConfig() Config {
 		PriceTeamPumps: true,
 		// #6594: Overrun and Craterhoof are priced by the kill they make.
 		PriceFinishers: true,
+		// #7697: a team pump is priced once it is paid for.
+		FinishersCountPayment: true,
 		// #7155: Return of the Wildspeaker's pump mode as a team pump.
 		PriceModeTeamPumps: true,
 		// #6724: Gray Merchant's drain is a kill on board.
@@ -7376,6 +7388,8 @@ func BaselineConfig() Config {
 	// #4320: a team pump was the flat ActivateBase in every window.
 	c.PriceTeamPumps = false
 	c.PriceFinishers = false
+	// #7697: a team pump counted the creatures that paid for it.
+	c.FinishersCountPayment = false
 	// #7155: a mode's team pump was the mana-value proxy.
 	c.PriceModeTeamPumps = false
 	c.DevotionDrains = false

@@ -1437,6 +1437,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if mv, ok := p.modeTeamPumpCastValue(st, card, cp); ok {
 			v += mv
 			reason = "cast team pump"
+		} else if p.finisherOnlyPump(st, card) {
+			// #7697: a team-pump sorcery that adds nothing is worth
+			// nothing, in place of the proxy (finisher_payment.go).
+			reason = "cast team pump"
 		} else {
 			v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
 		}

@@ -2243,6 +2243,20 @@ Exsanguinate declares `lose_life_each_opponent_x`: its cast is worth X
 at `DamageToOpponent` for each opponent and `LethalBonus` for each
 opponent X kills. The arena's `heuristic-nofinishers` is today's
 heuristic with the switch off.
+Such a cast is priced once it is paid for (#7697,
+`FinishersCountPayment`, `finisher_payment.go`). The bot's untapped
+lands, rocks and pool may not pay the mana cost. When they don't, the
+mana creatures that must tap to pay it are left out of the team: of
+the attack the pump adds and of the lethal check. The ones given up are
+those whose pumped attack is worth least. A team-pump instant or
+sorcery that declares nothing else, and whose pump adds no attack and
+no kill, is worth nothing in place of the mana-value proxy, and the card
+stays in hand. That includes every such sorcery after combat. One that
+adds an attack keeps the proxy beside it. In data59's Standard 1v1 games, 7 of
+29 Overrun casts had been followed by no attack: three tapped the Llanowar
+Elves or Druid of the Cowl the price had counted, and four kept the 1.80
+proxy with nothing to swing. `heuristic-without:FinishersCountPayment`
+is today's heuristic with the switch off.
 A spell's announced mode that pumps the team is priced as the row is
 (#7155, `PriceModeTeamPumps`, `mode_team_pump.go`): Return of the
 Wildspeaker's second mode declares `team_pump` +3/+3 with
