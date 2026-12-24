@@ -1343,7 +1343,9 @@
                   step, and on an opponent's spell only when you tick it above. A card that answers
                   only certain things, like Ranger-Captain of Eos, counts only when one of them is
                   happening: a threat to you or your permanents, a combat you are in, or an
-                  opponent's spell. A card the game knows nothing about always counts.
+                  opponent's spell. A card the game knows nothing about always counts. An untargeted
+                  ability that only taps its permanent, like Thermo-Alchemist's, counts at the end
+                  step just before your turn.
                 </p>
               </fieldset>
 

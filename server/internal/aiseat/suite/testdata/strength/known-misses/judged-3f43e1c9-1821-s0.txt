@@ -1,1 +1,1 @@
-judged (choice): Connive discards Brightstone Ritual, dead with no Goblins, over a Swamp, and Veiled Apparition gets the counter. [#7242]; chose "Connive: discard a card: choose Swamp"
+judged (choice): Connive discards Brightstone Ritual, dead with no Goblins, over a Swamp, and Veiled Apparition gets the counter. [#7242: the frozen view predates mana_counted; a live view discards Brightstone Ritual]; chose "Connive: discard a card: choose Swamp"

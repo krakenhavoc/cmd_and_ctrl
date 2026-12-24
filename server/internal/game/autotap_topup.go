@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -488,8 +489,41 @@ func (g *Game) autoTapTopUpMemoLocked(
 	// the cost returned, work one requirement at a time, so a folded
 	// run is written out for them (#3909).
 	cost = cost.unfolded()
+	plan, short, ok := g.autoTapTopUpPlanLocked(p, cost, xValue, ctx, excluded, wish, probe)
+	if !ok || probe {
+		return plan, short, ok
+	}
+	// #7562: a Spawn is sacrificed before a Treasure on a generic pip. An
+	// ordinary plan pays `short`, X already counted; a costed one pays the
+	// whole cost.
+	x := 0
+	if slices.ContainsFunc(plan, func(e plannedTap) bool { return e.Costed }) {
+		x = xValue
+	}
+	if alt := g.spawnForTreasureLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+		plan = alt
+	}
+	return plan, short, true
+}
+
+// autoTapTopUpPlanLocked is autoTapTopUpMemoLocked's plan for an unfolded
+// `cost` the floating pool cannot pay on its own: the ordinary planner's,
+// weighed against its retries, else the costed planner's.
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapTopUpPlanLocked(
+	p *Player,
+	cost ParsedCost,
+	xValue int,
+	ctx ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	probe bool,
+) (tapPlan, ParsedCost, bool) {
+	controller := p.ID
 	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
 		if plan, ok, spends := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {
+			firstTaps := plannedPermanents(plan)
 			// #6857, #6858: a plan of the same cost that leaves more of
 			// the held cards payable, or taps fewer utility sources, and
 			// spends nothing more. Kept only when it funds the cost.
@@ -535,7 +569,12 @@ func (g *Game) autoTapTopUpMemoLocked(
 							cplan = better
 						}
 					}
-					return cplan, cost, true
+					// tap32 (#7815): a costed plan that leaves fewer held
+					// cards payable than the plan it replaces is not taken
+					// (autotap_keep_held.go).
+					if probe || g.keepRetryKeepsHeldLocked(p, plan, cplan, excluded, wish) {
+						return cplan, cost, true
+					}
 				}
 				// tap20: one Keep source is unavoidable, and a Signet may
 				// still spare a second (autotap_keep_second.go).
@@ -580,7 +619,7 @@ func (g *Game) autoTapTopUpMemoLocked(
 			// strands it. A costed plan that funds it and leaves more
 			// mana is kept when the payment would fund the cost with it.
 			if !probe {
-				if cplan, cok := g.unstrandCostedLocked(p, plan, short, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+				if cplan, cok := g.unstrandCostedLocked(p, plan, firstTaps, short, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
 					return cplan, cost, true
 				}
 			}

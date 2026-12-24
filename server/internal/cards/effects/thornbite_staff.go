@@ -49,6 +49,7 @@ func init() {
 					Label:   "{2}, {T}: This creature deals 1 damage to any target",
 					Cost:    Plus(ManaCost("{2}"), TapCost()),
 					Targets: TargetAny(),
+					Purpose: ForTargets(DamageToTarget(0, 1)),
 					Effect:  SourceDealsOneToFirstTarget,
 				}},
 				Text: "{2}, {T}: This creature deals 1 damage to any target.",

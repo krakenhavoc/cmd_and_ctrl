@@ -1,1 +1,0 @@
-judged (target): Don't spend Swords or Rift on a 2/1 or tiny commander at 39 life; hold interaction. [#6719]; chose "Cast Cyclonic Rift targeting Skymarcher Aspirant"

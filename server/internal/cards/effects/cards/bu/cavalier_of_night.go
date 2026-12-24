@@ -30,11 +30,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters(name+" — you may sacrifice another creature; when you do, destroy target creature an opponent controls",
+			effects.WithSacrificePayoff(effects.WhenThisEnters(name+" — you may sacrifice another creature; when you do, destroy target creature an opponent controls",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, name+" — sacrifice another creature to destroy target creature an opponent controls?",
 						effects.Creature(), true, cavalierOfNightSacrificed)
-				}),
+				}), game.SacrificePayoff{DestroysCreature: true}),
 			effects.Targeting(
 				effects.WhenThisDies(name+" — return target creature card with mana value 3 or less from your graveyard to the battlefield",
 					effects.ReturnFirstLegalGraveyardTargetToBattlefield),

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { refusalText } from "../lib/refusalText";
   import Wordmark from "../lib/components/Wordmark.svelte";
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -674,9 +675,16 @@
   // the second half of the player's own click (Attack with N, No blocks)
   // or a click on Next logs its reason and raises no chip.
   let passNotice = $state<PassNotice | null>(null);
+  // The frames the client passed with by itself. The server refuses one when
+  // the table moved first, say a trigger asked for a choice. The player did
+  // nothing, so there is nothing to tell them: the prompt is on screen, and
+  // the next snapshot decides again. Read only when an error arrives.
+  const autoPassFrames = new Set<string>();
+  const autoPassRefused = $derived(!!$lastError?.replyTo && autoPassFrames.has($lastError.replyTo));
   function sendPass(player: string | undefined, reason: string, notice: boolean): void {
     const frame = client.sendAction("pass_priority", player, undefined, reason);
     if (notice && frame) {
+      autoPassFrames.add(frame);
       passNotice = { frame, reason, actionsSent: client.actionsSent };
     }
   }
@@ -3850,7 +3858,7 @@
             <!-- ADR 0111 PR 4: the insufficient-mana prompt (Auto-tap &
                  cast / Cast anyway) is a request in the action dock
                  (lib/targetingDock.ts), not a strip toast. -->
-            {#if $lastError && !(manaOverride && dockShown) && !(paperPrompt && $lastError.code === "paper_payment_required") && !(bulkRefusal && attackRowShown) && $lastError !== $inlineRefusal}
+            {#if $lastError && !autoPassRefused && !(manaOverride && dockShown) && !(paperPrompt && $lastError.code === "paper_payment_required") && !(bulkRefusal && attackRowShown) && $lastError !== $inlineRefusal}
               <!-- A refusal of the last attack-with-all is answered in
                    the dock's attack row (ADR 0111 PR 3) while the row is
                    there; otherwise it is an ordinary rejection. A
@@ -3858,7 +3866,7 @@
                    dock as "Not accepted" (PR 5), not here as well. -->
               <div class="att toast error" role="alert" aria-live="polite">
                 <span class="att-label danger">rejected</span>
-                <span class="att-text">
+                <span class="att-text" title={$lastError.code}>
                   {#if staleAbilityRef}
                     That ability moved — the board changed. Nothing was paid; try again from the
                     updated card.
@@ -3869,9 +3877,8 @@
                     <!-- #5658: the server's ErrCantEnlist, said plainly. -->
                     {CANT_ENLIST_SENTENCE}
                   {:else}
-                    {$lastError.message}
+                    {refusalText($lastError.message)}
                   {/if}
-                  <span class="muted mono">({$lastError.code})</span>
                 </span>
                 <button
                   type="button"
@@ -4777,10 +4784,16 @@
      One flat card per live prompt: mono label on the left, text in
      the middle, actions on the right. Same shell as StackOverlay (the
      stack card) so the column reads as one instrument. */
+  /* With three opponents the strip is about 170px wide at 1280px and 26px at
+     820px, so a message has a least width of its own. 144px is what lies
+     between two opponents' names at 820px: these messages stay up, so they
+     may not cover a name (#4537). Their text wraps below the label. */
   .att {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 4px 10px;
+    width: max(100%, 144px);
     padding: 9px 10px 9px 14px;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(12px);
@@ -4824,8 +4837,9 @@
     color: var(--danger);
   }
   .att-text {
-    flex: 1;
+    flex: 1 1 140px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .att-text strong {
     color: var(--fg);
@@ -4868,6 +4882,22 @@
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
+  /* A message you can dismiss clears by itself, so it may be wider and cover
+     a neighbour for a moment. Its text is on a line of its own, rather than in
+     a column between the label and the close button. */
+  .toast {
+    width: max(100%, 280px);
+    position: relative;
+    padding-right: 14px;
+  }
+  .toast .att-text {
+    flex: 1 1 100%;
+  }
+  .toast .att-close {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+  }
   .toast.error,
   .eliminated {
     border-color: var(--danger-line);
@@ -4875,7 +4905,6 @@
 
   /* Opening-hand roll-call: one pill per seat. */
   .mulligan-banner {
-    flex-wrap: wrap;
     gap: 8px;
   }
   .opening-roll {

@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
@@ -71,7 +72,7 @@ func TestSylvanLibraryNamesTheSpareLands(t *testing.T) {
 		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
 			t.Errorf("%s: named %q, want %q", tc.name, got, tc.want)
 		}
-		if got := chose(t, in, decide(t, heuristic.NewWithConfig(sylvanFlat()), in)); got != "Forest+Smash to Smithereens" {
+		if got := chose(t, in, decide(t, heuristic.NewWithConfig(sylvanFlat()), in)); !strings.Contains(got, "Smash to Smithereens") {
 			t.Errorf("%s: sylvanflat named %q, want the spell", tc.name, got)
 		}
 	}

@@ -1,1 +1,0 @@
-judged (activate): Sacrificing Reassembling Skeleton (sick, 1/1) to the Zealot is free: the surveil grows Mirko to 2 power. Mirko's end-step trigger then returns the 1-power Skeleton, or the Skeleton returns itself for 1B. Passing throws away a counter and a filter for no cost saved. [#7150]; chose "Pass priority"

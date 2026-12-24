@@ -114,6 +114,10 @@ func (d *drainBody) diesBefore(o *drainBody) bool {
 	if a, b := d.deathRank(), o.deathRank(); a != b {
 		return a < b
 	}
+	if a, b := d.returns > 0, o.returns > 0; a != b {
+		// #7737: a returner goes first, so what it brings back drains.
+		return a
+	}
 	if a, b := d.swells(), o.swells(); a != b {
 		return b
 	}

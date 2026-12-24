@@ -1,1 +1,0 @@
-judged (activate): With 11+ mana and only a Mountain in hand, Windgrace +2 discarding the Mountain draws two cards. Playing the Mountain first left the +2 with an empty hand, so it drew only one. The extra land had no use, so the bot lost a card at 1 life. [#6765]; chose "Play Mountain"

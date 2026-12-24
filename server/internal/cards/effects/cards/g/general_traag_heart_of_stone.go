@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("General Traag — you may sacrifice another artifact", generalTraagMaySacrifice),
+			effects.WithSacrificePayoff(effects.WhenThisEnters("General Traag — you may sacrifice another artifact", generalTraagMaySacrifice), game.SacrificePayoff{Damage: 4, DamageTo: game.SacrificeDamageToCreature}),
 		},
 	})
 }

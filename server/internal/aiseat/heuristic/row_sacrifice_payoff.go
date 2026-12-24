@@ -40,6 +40,12 @@ func (p *Policy) rowSacrificePayoffValue(st *state, src *protocol.CardView, row 
 	if !p.cfg.PriceRowSacrificePayoffs || sp == nil || src == nil || src.Controller != st.me || st.bf[src.InstanceID] == nil {
 		return 0, false
 	}
+	return p.bestSacrificePayoff(st, sp, src), true
+}
+
+// bestSacrificePayoff is sp at the bot's best creature to give up, never
+// below nothing: the sacrifice is a "may".
+func (p *Policy) bestSacrificePayoff(st *state, sp *protocol.SacrificePayoffView, src *protocol.CardView) float64 {
 	best := 0.0
 	for _, c := range st.bf {
 		if c.Controller != st.me || !isCreature(c) || c.InstanceID == src.InstanceID {
@@ -50,7 +56,7 @@ func (p *Policy) rowSacrificePayoffValue(st *state, src *protocol.CardView, row 
 			best = v
 		}
 	}
-	return best, true
+	return best
 }
 
 // activatedSacrificePayoff is the SacrificePayoff an activated row of the
@@ -75,10 +81,10 @@ func (p *Policy) activatedSacrificePayoff(st *state, ch *protocol.PendingChoiceV
 // bestDestroyCreatureOrPlaneswalker is the best opposing creature or
 // planeswalker to destroy, `gone` left out. Never below zero: the
 // target is chosen afterwards.
-func (p *Policy) bestDestroyCreatureOrPlaneswalker(st *state, gone *protocol.CardView) float64 {
+func (p *Policy) bestDestroyCreatureOrPlaneswalker(st *state, src, gone *protocol.CardView) float64 {
 	best := 0.0
 	for _, c := range st.bf {
-		if c.Controller == st.me || c.InstanceID == gone.InstanceID || hasKeyword(c, "indestructible") ||
+		if c.Controller == st.me || c.InstanceID == gone.InstanceID || hasKeyword(c, "indestructible") || p.payoffCantTarget(c, src) ||
 			!(isCreature(c) || isType(c, "planeswalker")) {
 			continue
 		}

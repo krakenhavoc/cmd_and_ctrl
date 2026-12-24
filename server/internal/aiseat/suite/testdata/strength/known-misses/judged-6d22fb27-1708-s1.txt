@@ -1,1 +1,0 @@
-judged (activate): With 3 mana open and Cold-Eyed Selkie in hand, the bot spent 2 on Benthic Biomancer's adapt loot and left 1 idle, instead of adding a Merfolk body that also explores off Hakbal's combat trigger. [#3615]; chose "Benthic Biomancer: {1}{U}: Adapt 1"

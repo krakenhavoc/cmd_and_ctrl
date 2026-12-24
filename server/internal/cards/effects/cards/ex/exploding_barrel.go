@@ -50,6 +50,7 @@ func init() {
 					"This ability costs {1} less to activate for each pressure counter on this artifact."),
 			},
 			Targets: effects.TargetCreature("target creature"),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 20)),
 			Effect:  effects.DealDamageToTheTarget(20),
 		}},
 	})

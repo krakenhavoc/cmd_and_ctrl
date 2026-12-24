@@ -29,6 +29,9 @@ func init() {
 		OracleID:     "f122624f-f30d-444e-a62a-939829241045",
 		Name:         "Kami of Whispered Hopes",
 		Completeness: CompletenessFull,
+		// #7736: the heuristic counts the extra counter on a creature it
+		// casts into a line that puts counters on it.
+		Purpose: game.Purpose{ExtraPlusOneCounters: 1},
 		Replacements: []game.ReplacementEffect{
 			{
 				Watches:   []game.EventKind{game.EventCounterPlaced},

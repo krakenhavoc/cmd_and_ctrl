@@ -1,1 +1,1 @@
-judged (target): Land-sacrifice choice ignores the commander's own Desert-to-graveyard token trigger. [#3615]; chose "Yuma, Proud Protector — sacrifice a land to draw a card?: choose Canopy Vista"
+judged (target): Land-sacrifice choice ignores the commander's own Desert-to-graveyard token trigger. [#7656: the view shows Yuma's token trigger but not that a Desert sets it off, and no purpose field declares it]; chose "Yuma, Proud Protector — sacrifice a land to draw a card?: choose Canopy Vista"

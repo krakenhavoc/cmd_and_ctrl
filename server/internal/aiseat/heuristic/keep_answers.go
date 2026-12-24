@@ -38,8 +38,8 @@ import (
 const keepAnswerThreat = 4.0
 
 // keepsAnswer reports whether m is an instant answer kept for a real
-// threat (Config.KeepAnswers).
-func (p *Policy) keepsAnswer(st *state, m legal.Move) bool {
+// threat (Config.KeepAnswers). fights is holdsRemovalUnless's.
+func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) bool) bool {
 	if !p.cfg.KeepAnswers || m.Kind != legal.KindCast || st.seat == nil || st.opponentOnStack() {
 		return false
 	}
@@ -59,7 +59,7 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move) bool {
 			return false
 		}
 		bc := st.bf[t.ID]
-		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || st.inCombatWithMe(bc.InstanceID) {
+		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || fights(bc.InstanceID) {
 			return false
 		}
 		if e := castEntryFor(card, cp, t); e != nil && (e.Damage > 0 || e.DamageIsX || e.DamagePerTapped > 0) {
@@ -81,24 +81,29 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move) bool {
 func (st *state) instantAnswers() int {
 	n := 0
 	for i := range st.seat.Hand.Cards {
-		c := &st.seat.Hand.Cards[i]
-		if !isType(c, "instant") || c.Purpose == nil {
-			continue
-		}
-		if c.Purpose.Declares("remove") {
+		if instantAnswer(&st.seat.Hand.Cards[i]) {
 			n++
-			continue
-		}
-		if c.Purpose.Targets != nil {
-			for _, e := range *c.Purpose.Targets {
-				if e.Damage > 0 || e.DamageIsX || e.Exiles {
-					n++
-					break
-				}
-			}
 		}
 	}
 	return n
+}
+
+// instantAnswer reports whether hand card c is one instantAnswers counts.
+func instantAnswer(c *protocol.CardView) bool {
+	if !isType(c, "instant") || c.Purpose == nil {
+		return false
+	}
+	if c.Purpose.Declares("remove") {
+		return true
+	}
+	if c.Purpose.Targets != nil {
+		for _, e := range *c.Purpose.Targets {
+			if e.Damage > 0 || e.DamageIsX || e.Exiles {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // opponentsHoldCards reports whether a live opponent has a card in hand:

@@ -1,1 +1,0 @@
-judged (activate): At 36 life the bot cracked its only Food for 3 life. That left Hazel no token to copy at end step and nothing to tap for mana. [#3615]; chose "Food: {2}, {T}, Sacrifice this artifact: You gain 3 life"

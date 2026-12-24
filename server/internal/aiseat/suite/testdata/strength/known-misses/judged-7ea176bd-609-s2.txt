@@ -1,1 +1,0 @@
-judged (cast): 5 mana (3 lands + Gyre Sage for GG) casts Kalonian Hydra as a 5/5 with Hardened Scales, which evolves Sage. Equipping Greaves for {0} gives it haste and it attacks as an 11/11 trampler. Grumgully for 3 is much weaker tempo. [#3615]; chose "Cast Grumgully, the Generous from the command zone"

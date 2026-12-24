@@ -1,1 +1,0 @@
-judged (cast): At 9 life facing a 10-damage double-striking Regent, Windgrace +2 discarding Woodland Cemetery draws two cards, and Exploration still leaves land drops for any land drawn. The bot played the land and then did nothing else, never even activating Windgrace. [#3615]; chose "Play Woodland Cemetery"

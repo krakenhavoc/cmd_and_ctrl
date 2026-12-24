@@ -2134,6 +2134,8 @@ exile-a-card cost. Since #1242 a sacrifice cost with NO `{T}` (Gold,
 Eldrazi Spawn, Eldrazi Scion) is plannable too — the executor cracks it
 without tapping it, and a tapped one is still a source — and inside the
 sacrifice tier a CREATURE the cost eats comes after a Treasure or a Gold.
+(#7562: except that an Eldrazi Spawn or Scion token pays a generic pip
+before a Treasure or a Gold does, unless the body is needed as a blocker.)
 What the planner still demands is that the ability cost the source
 SOMETHING: a `{T}` or the source itself. The one exception (#1621) is an
 ability that costs NOTHING and declares `OncePerTurn: true`. That is
@@ -3415,6 +3417,19 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
   another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
   damage or a minimum.
+- **`NotHostTrigger(row)`** wraps an Equipment's row that watches only
+  attacks or only damage and does not trigger on the equipped creature
+  attacking or dealing combat damage to a player ("is dealt damage",
+  Fiendlash). Every other such row is read as the host's trigger, for the
+  bot's choice of host, with nothing to declare (#7669).
+- **A printed amount of damage to a target** is declared on every row that
+  deals it, triggered, activated or granted:
+  `effects.ForTargets(effects.DamageToTarget(slot, n))`. Undeclared, the bot
+  prices the pick as removing the whole creature (#7099: Krovikan Plague's 1
+  damage at a 3/3). `WithRiders` keeps only riders and `Answers`; beside
+  `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
+  `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
+  `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).
@@ -3497,7 +3512,8 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:
-  1`. Only a trigger on every card any opponent draws declares it: "their
+  1`, and Spiteful Visions, which fires on its controller's draws too, adds
+  `DrawerAnyPlayer`. Only a trigger on every card any opponent draws declares it: "their
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).
@@ -9207,7 +9223,10 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 `Do(TargetPlayerLosesLife{N: 1}, GainLife{Amount: 1})`),
 `ExileChosenTarget` and `GainLifeEqualToSubject`
 ("you gain life equal to its toughness", read off the trigger's
-subject as it resolves). An intervening "if" re-checked as the
+subject as it resolves). "This creature gets +N/+M until end of turn"
+is `ThisGetsUntilEndOfTurn(n, m, label)`, already a `Do` of
+`ThisGetsUntilEOT`; it declares a pump of its source when neither value
+is negative (#7817). An intervening "if" re-checked as the
 ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);

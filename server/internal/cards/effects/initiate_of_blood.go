@@ -42,6 +42,7 @@ func init() {
 			Label:   "{T}: This creature deals 1 damage to target creature that was dealt damage this turn. When that creature dies this turn, flip this creature.",
 			Cost:    TapCost(),
 			Targets: TargetCreature("target creature that was dealt damage this turn", DealtDamageThisTurn()),
+			Purpose: ForTargets(DamageToTarget(0, 1)),
 			// The flip watch waits for a prompt the damage asks (a CR 616 order; CR 608.2c, #4155).
 			Effect: Do(
 				Instruction(func(ctx *Context) error {
@@ -71,6 +72,7 @@ func init() {
 			Label:   "{T}: Goka deals 4 damage to target creature that was dealt damage this turn.",
 			Cost:    TapCost(),
 			Targets: TargetCreature("target creature that was dealt damage this turn", DealtDamageThisTurn()),
+			Purpose: ForTargets(DamageToTarget(0, 4)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := NewContext(g, item)
 				if id, ok := B16FirstLegalTargetCard(ctx); ok {

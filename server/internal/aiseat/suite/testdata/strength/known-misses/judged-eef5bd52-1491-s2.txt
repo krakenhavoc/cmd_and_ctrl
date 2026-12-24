@@ -1,1 +1,0 @@
-judged (activate): Meren's graveyard has no creature card, so sacrificing Elvish Mystic to Viscera Seer gives a scry, an experience counter and a fifth oil counter on Vat of Rebirth, and Meren brings the Mystic (mana value 1) back at end step for free. [#7150]; chose "Pass priority"

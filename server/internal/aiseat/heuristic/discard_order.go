@@ -34,14 +34,28 @@ func (p *Policy) DiscardPrice(in aiseat.Input) legal.DiscardOrder {
 	st := p.newState(in)
 	p.mu.Unlock()
 	return func(c legal.TargetCandidate) float64 {
-		return st.discardKeepPrice(p.cfg, c.ID.String())
+		return p.cleanupPrice(st, c.ID.String())
 	}
+}
+
+// cleanupPrice is discardKeepPrice less what discarding the card gets the
+// bot (discard_gains.go).
+func (p *Policy) cleanupPrice(st *state, id string) float64 {
+	return st.discardKeepPrice(p.cfg, id) - p.discardGains(st, nil, []string{id})
 }
 
 // discardKeepPrice is what keeping one card in hand is worth at the
 // cleanup discard: handKeepValue less discardPayoff. valueOfChoice scores
-// a subset as minus the sum of these, so the two cannot disagree.
+// a subset as minus the sum of these, so the two cannot disagree. Removal
+// the end step held past the discard (Config.CleanupKeepsAnswer) is kept at
+// InstantThreshold or more.
 func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	c := st.mine[id]
-	return st.handKeepValue(cfg, c) - st.discardPayoff(cfg, c)
+	v := st.handKeepValue(cfg, c) - st.discardPayoff(cfg, c)
+	if id != "" && id == st.cleanupKept {
+		// #7608 (cleanup_keeps_answer.go): held through the end step for
+		// a card priced below this.
+		v = max(v, cfg.InstantThreshold)
+	}
+	return v
 }

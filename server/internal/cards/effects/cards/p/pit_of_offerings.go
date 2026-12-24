@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(pitOfOfferingsLabel, effects.ExileTargetCards),
+			effects.Targeting(effects.WhenThisEnters(pitOfOfferingsLabel, effects.ExileTargetCardsLinked),
 				effects.TargetCardInGraveyard("up to three target cards from graveyards").WithCount(0, 3)),
 		},
 		ManaAbilities: []effects.ManaAbility{

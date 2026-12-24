@@ -1,1 +1,0 @@
-judged (block): The 1/1 Human dies to any of these blockers and cannot kill one: a free block. [#7235]

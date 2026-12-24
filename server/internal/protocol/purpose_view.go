@@ -86,6 +86,9 @@ type PurposeView struct {
 	// controller has with this type word (CR 702.41a, #7614).
 	AffinityFor        string `json:"affinity_for,omitempty"`
 	ReturnsLandOnEntry bool   `json:"returns_land_on_entry,omitempty"`
+	// EquipCost: the mana cost of the card's own equip ability
+	// (CR 702.6a, #7736), sent on the card wherever it is.
+	EquipCost string `json:"equip_cost,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -105,6 +108,14 @@ type PurposeView struct {
 	// "opponents_lost_life" (its opponents who lost life this turn:
 	// Kaito, Bane of Nightmares, #7620). Draws is then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
+	// ManaCounted names what a spell that only adds mana, one amount for
+	// each, counts as it resolves (#7242): "creatures" (its controller's:
+	// Battle Hymn), "creature_cards_in_your_graveyard" (Songs of the
+	// Damned) or "creatures_of_subtype" (every ManaCountSubtype creature on
+	// the battlefield: Brightstone Ritual's Goblins). With none it does
+	// nothing. Not an amount of this purpose, so Priced does not count it.
+	ManaCounted      string `json:"mana_counted,omitempty"`
+	ManaCountSubtype string `json:"mana_count_subtype,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
 	EachPlayerDrawsX bool `json:"each_player_draws_x,omitempty"`
@@ -186,7 +197,7 @@ type PurposeView struct {
 	// Nightmares 2).
 	StunsTarget int `json:"stuns_target,omitempty"`
 	// Steals: its controller gains control of its target permanent for
-	// good (#7022).
+	// good (#7022); on a self_dies row, its death does (#7810, Keiga).
 	Steals bool `json:"steals,omitempty"`
 	// ExilesHost: an Aura's activated row that exiles the creature it
 	// enchants (#7081).
@@ -357,6 +368,13 @@ type PurposeView struct {
 	// DrawerLosesLife: an opponent_draw row makes the opponent who drew
 	// lose this much life (#6626).
 	DrawerLosesLife int `json:"drawer_loses_life,omitempty"`
+	// DrawerAnyPlayer: the opponent_draw row fires on every player's draw,
+	// its controller's too (#6610). Not an amount.
+	DrawerAnyPlayer bool `json:"drawer_any_player,omitempty"`
+	// ReflectsDamageOf: each creature of this subtype the row's controller
+	// controls deals the damage it is dealt to any target that isn't one
+	// (#6610): Wrathful Raptors "dinosaur". Priced ignores it.
+	ReflectsDamageOf string `json:"reflects_damage_of,omitempty"`
 	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
 	// sacrificed this many poison counters (#7023).
 	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
@@ -387,6 +405,10 @@ type PurposeView struct {
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
+	// ExtraPlusOneCounters: on a card, +1/+1 counters put on its
+	// controller's permanents are that many plus this many (#7736):
+	// Kami of Whispered Hopes' 1.
+	ExtraPlusOneCounters int `json:"extra_plus_one_counters,omitempty"`
 	// CreatureEntryCounters: on a card, the +1/+1 counters each nontoken
 	// creature its controller casts can enter with because of it
 	// (#6595): Rhythm of the Wild's riot 1, Grumgully, the Generous's
@@ -495,6 +517,10 @@ type PurposeView struct {
 	// per opponent until the next end step). "battlefield" also on a
 	// triggered row that returns its card for no cost (#7637): Bloodghast.
 	ReturnsSource string `json:"returns_source,omitempty"`
+	// ExilesDiscard: a triggered row exiles each card its controller
+	// discards from their graveyard (#7242): "may" (Currency Converter)
+	// or "always" (Bag of Holding).
+	ExilesDiscard string `json:"exiles_discard,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.
 	EachOpponentDiscards int `json:"each_opponent_discards,omitempty"`
@@ -661,6 +687,9 @@ func (p *PurposeView) Priced() bool {
 	q.EnteringDamage = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
+	// Nor who a draw punisher fires on, nor the damage a team reflects,
+	// which the swing reads (#6610, reflected_damage.go).
+	q.DrawerAnyPlayer, q.ReflectsDamageOf = false, ""
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// A team counter doubling is read by its own price, which a Config
@@ -678,6 +707,9 @@ func (p *PurposeView) Priced() bool {
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
+	// And a row that exiles its controller's discards (discard_gains.go,
+	// #7242).
+	q.ExilesDiscard = ""
 	// And the opponents' discards (opponent_discard.go, #6665).
 	q.EachOpponentDiscards = 0
 	// And the life a next spell may be paid in (next_spell_life.go,
@@ -692,6 +724,8 @@ func (p *PurposeView) Priced() bool {
 	// Tokens its source counts are read by their own price (#6917,
 	// victim_dies.go).
 	q.TokensCounted = ""
+	// What a ritual counts says when it adds nothing (#7242).
+	q.ManaCounted, q.ManaCountSubtype = "", ""
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
@@ -787,6 +821,9 @@ type GraveyardReturnView struct {
 	Kind   string `json:"kind"`
 	Cards  int    `json:"cards"`
 	ToHand bool   `json:"to_hand,omitempty"`
+	// MaxPower: the most power a returned creature card may have, when
+	// above zero (#7737: Reveillark's 2).
+	MaxPower int `json:"max_power,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
@@ -971,6 +1008,11 @@ type DiscardPayoffView struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per card.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// Draws, on an activated row that makes its controller discard, is
+	// the cards the row draws on top of its own `draws` when a matching
+	// card is discarded, once however many match (#7242): Lord
+	// Windgrace's land.
+	Draws int `json:"draws,omitempty"`
 }
 
 // SacrificePayoffView is game.SacrificePayoff on the wire: what one
@@ -997,6 +1039,15 @@ type SacrificePayoffView struct {
 	// ReturnsTarget: the row's own target, a permanent card in its
 	// controller's graveyard, returns to the battlefield.
 	ReturnsTarget bool `json:"returns_target,omitempty"`
+	// Damage is the fixed damage its source deals (#7668).
+	Damage int `json:"damage,omitempty"`
+	// DamageTo is what Damage or DamageAtPower may be dealt to, when that
+	// is less than any target: "creature" or "opponent_or_planeswalker".
+	DamageTo string `json:"damage_to,omitempty"`
+	// DestroysCreature: destroy target creature an opponent controls.
+	DestroysCreature bool `json:"destroys_creature,omitempty"`
+	// Counters is the +1/+1 counters it puts on its source.
+	Counters int `json:"counters,omitempty"`
 	// DrawsAtPower: its controller draws cards equal to the sacrificed
 	// creature's power (#7804).
 	DrawsAtPower bool `json:"draws_at_power,omitempty"`
@@ -1224,6 +1275,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Draws:                       p.Draws,
 		DrawsIsX:                    p.DrawsIsX,
 		DrawsCounted:                string(p.DrawsCounted),
+		ManaCounted:                 string(p.ManaCounted),
+		ManaCountSubtype:            p.ManaCountSubtype,
 		PileSplit:                   p.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
 		EachPlayerDraws:             p.EachPlayerDraws,
@@ -1310,6 +1363,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsFromGraveyard:          p.LandsFromGraveyard,
 		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
+		ExilesDiscard:               p.ExilesDiscard,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
 		TeamBaseX:                   p.TeamBaseX,
@@ -1331,6 +1385,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,
 		UnlocksAtPower:              p.UnlocksAtPower,
+		DrawerAnyPlayer:             p.DrawerAnyPlayer,
+		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		SacrificerPoison:            p.SacrificerPoison,
@@ -1341,10 +1397,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CopiesToken:                 p.CopiesToken,
 		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
+		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
 	if r := p.GraveyardReturn; r != nil {
-		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand}
+		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand, MaxPower: r.MaxPower}
 	}
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))
@@ -1378,6 +1435,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Tokens:             d.Tokens,
 			Counters:           d.Counters,
 			DamageEachOpponent: d.DamageEachOpponent,
+			Draws:              d.Draws,
 		}
 	}
 	if d := p.OnOpponentDiscard; d != nil {
@@ -1387,6 +1445,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Tokens:             d.Tokens,
 			Counters:           d.Counters,
 			DamageEachOpponent: d.DamageEachOpponent,
+			Draws:              d.Draws,
 		}
 	}
 	if l := p.LandfallPayoff; l != nil {
@@ -1416,6 +1475,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
 	}
 	v.AffinityFor = p.AffinityFor
+	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}
@@ -1468,6 +1528,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
 			AnthemSubtype:                  sp.AnthemSubtype,
 			ReturnsTarget:                  sp.ReturnsTarget,
+			Damage:                         sp.Damage,
+			DamageTo:                       string(sp.DamageTo),
+			DestroysCreature:               sp.DestroysCreature,
+			Counters:                       sp.Counters,
 			DrawsAtPower:                   sp.DrawsAtPower,
 			MillsAtPower:                   sp.MillsAtPower,
 		}

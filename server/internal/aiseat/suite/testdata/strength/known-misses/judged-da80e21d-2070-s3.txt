@@ -1,1 +1,1 @@
-judged (target): At 2 life with Kaervek out, casting Thought Vessel would kill us; keep Swan Song and the land drop. [#7242]
+judged (target): At 2 life with Kaervek out, casting Thought Vessel would kill us; keep Swan Song and the land drop. [#7242: the frozen view predates damage_is_cast_mv on Kaervek's trigger; a live view discards Thought Vessel]
