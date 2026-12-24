@@ -1742,6 +1742,14 @@ type Config struct {
 	// (the zero value) leaves that payoff at 0, so "choose nothing"
 	// wins, as before; the arena's `heuristic-sisterreturnfree`.
 	SacrificeReturnsTarget bool
+	// SacrificePickReadsPayoff adds, to each answer of a sacrifice_choice
+	// that the bot's own triggered row asks, the payoff that row declares
+	// (Purpose.SacrificePayoff) for the permanent named, and prices
+	// SacrificePayoff.DrawsAtPower at the sacrificed creature's power in
+	// cards (#7804, sacrifice_power_payoff.go): Altar of the Wretched gives
+	// up a 2-power creature, not a 0-power one. Off (the zero value)
+	// prices the pick as the sacrifice alone, as before.
+	SacrificePickReadsPayoff bool
 	// DiscardSeesGraveyard prices a discard the bot picks by what the
 	// card still does (#7242, discard_graveyard.go): a hand card with
 	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
@@ -6370,6 +6378,8 @@ func DefaultConfig() Config {
 		SacrificeSurplusLands: true,
 		// data50: Spirit-Sister's Call's sacrifice buys its target back.
 		SacrificeReturnsTarget: true,
+		// #7804: Altar of the Wretched's pick reads its draw.
+		SacrificePickReadsPayoff: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
@@ -8071,6 +8081,7 @@ func BaselineConfig() Config {
 	c.PriceSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.SacrificeReturnsTarget = false
+	c.SacrificePickReadsPayoff = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
 	c.PriceSelfEvasion = false

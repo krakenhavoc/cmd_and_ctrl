@@ -990,6 +990,12 @@ type SacrificePayoffView struct {
 	// ReturnsTarget: the row's own target, a permanent card in its
 	// controller's graveyard, returns to the battlefield.
 	ReturnsTarget bool `json:"returns_target,omitempty"`
+	// DrawsAtPower: its controller draws cards equal to the sacrificed
+	// creature's power (#7804).
+	DrawsAtPower bool `json:"draws_at_power,omitempty"`
+	// MillsAtPower: its controller mills cards equal to the sacrificed
+	// creature's power (#7804).
+	MillsAtPower bool `json:"mills_at_power,omitempty"`
 }
 
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
@@ -1448,6 +1454,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
 			AnthemSubtype:                  sp.AnthemSubtype,
 			ReturnsTarget:                  sp.ReturnsTarget,
+			DrawsAtPower:                   sp.DrawsAtPower,
+			MillsAtPower:                   sp.MillsAtPower,
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {

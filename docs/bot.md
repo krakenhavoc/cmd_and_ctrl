@@ -6550,6 +6550,16 @@ together.
   doubling for a Giant is not counted), and `draws: 1` on Benthic
   Criminologists, Buzzard-Wasp Colony, Swarm Culler and Wilhelt, the
   Rotcleaver.
+  Altar of the Wretched asks "you may sacrifice a nontoken creature" as a
+  yes/no and then which creature as a plain `sacrifice_choice`, and draws
+  and mills as many cards as that creature's power. Its row declares
+  `draws_at_power` and `mills_at_power` (#7804). With
+  `SacrificePickReadsPayoff` each answer of a `sacrifice_choice` that the
+  bot's own triggered row asks adds that row's declared payoff for the
+  creature named, and the draw is counted in cards kept under the library
+  clock (none, and a loss, when the draw and its mill would empty the
+  library). The empty-handed bot gives up a 2-power creature for two cards,
+  not its 0-power Francisco for none. Off: `heuristic-without:SacrificePickReadsPayoff`.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents
