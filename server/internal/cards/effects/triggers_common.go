@@ -1089,11 +1089,20 @@ func InExile(t game.TriggeredAbility) game.TriggeredAbility {
 //
 // The wrapped ability must declare its Effect (On / OnAny with a
 // non-nil effect): the resolution check wraps it.
+//
+// An Effect that is a Do (Edgar Markov's Vampire) is wrapped as
+// InterveningIf(CondEminence{}, t), so the row keeps its steps' footprint
+// behind a read of its source and the trigger-order check can compare it
+// (#8032). A hand-written Effect (Inalla, Sidar Jabari, Sahir, Arahbo)
+// keeps the closure below and declares nothing, as before.
 func EminenceTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 	if t.Effect == nil {
 		panic("effects.EminenceTrigger: the trigger declares no Effect to check on resolution")
 	}
 	t.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand}
+	if _, ok := DoStepsOf(t.Effect); ok {
+		return InterveningIf(CondEminence{}, t)
+	}
 	inner := t.Effect
 	t.Effect = func(g *game.Game, item *game.StackItem) error {
 		if !eminenceSourceFunctions(g, item.SourceCardID) {
@@ -1102,6 +1111,25 @@ func EminenceTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 		return inner(g, item)
 	}
 	return t
+}
+
+// CondEminence is an eminence trigger's intervening "if [this] is in the
+// command zone or on the battlefield" (CR 603.4), checked as the item
+// resolves (#8032).
+//
+// It reads one fact about the item's source, the zone it is in, so it
+// declares a FootprintCondSource read: the check counts the source as
+// read, and only another item that writes that object (moves, removes or
+// changes it) can change the answer. From the command zone no footprinted
+// step writes it: none moves a card out of a command zone.
+type CondEminence struct{}
+
+func (CondEminence) Holds(ctx *Context) bool {
+	return eminenceSourceFunctions(ctx.Game, ctx.Source())
+}
+
+func (CondEminence) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondSource, 0), true
 }
 
 // eminenceSourceFunctions is the intervening "if [this] is in the

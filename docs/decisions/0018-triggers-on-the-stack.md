@@ -6040,3 +6040,33 @@ in the audit's 16 logged games had a delayed trigger in the batch.
   removals of one token still ask, and so does an item with `Params`.
 
 **Back-out.** Dropping the `delayedBodyFootprintOf` hook from `triggerAccessLocked` brings every prompt back.
+
+## Amendment 2026-12-24 (fourteenth) — an eminence trigger's zone check is a source read (#8032) · Accepted · S75
+
+The trig42 audit found Edgar Markov's Vampire beside City of Brass's "1 damage to you" asking for an order that can't
+matter (12 prompts in 3 of 40 games). Edgar's row is a `Do(CreateToken)`, but `effects.EminenceTrigger` wrapped it in a
+closure for its intervening "if Edgar is in the command zone or on the battlefield", so the row declared nothing.
+
+1. **The condition.** `effects.CondEminence` is that "if" (CR 603.4), re-checked as the item resolves. It reads one fact
+   about the item's source, the zone it is in, so it declares a `FootprintCondSource` read: only another item that
+   writes that object can change the answer. No footprinted step moves a card out of a command zone.
+2. **The wrapper.** `EminenceTrigger` builds `InterveningIf(CondEminence{}, t)` when the Effect is a `Do`, so the row
+   keeps its steps' footprint (as `InterveningIf` does, #4019). Hand-written eminence rows (Inalla, Sidar Jabari, Sahir,
+   Arahbo) keep their closure and declare nothing, as before.
+3. **The reactor rule's other zones.** A card off the battlefield counted as a reactor when it declared any
+   non-battlefield trigger and some card in the catalog watched the batch's event from that zone. So Edgar in the command
+   zone "watched permanents entering", because other commanders do. `declaredZoneRowWatches` now asks the card's own rows,
+   as `harvestFromDeclaredZone` fires them: a row that watches that event from that zone. Its zone-granted rows count, and
+   a card with no rows to read, a granted suspend or an exile countdown still counts as watching.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_8032_test.go`: Edgar's eminence row declares a source read and its token;
+  Edgar beside City of Brass makes its Vampire with no prompt from the command zone and from the battlefield; Edgar moved
+  to a graveyard before the trigger resolves makes nothing; Inalla in the command zone, whose eminence row watches a
+  Wizard entering, still asks as a reactor.
+
+**Back-out.** Dropping the `Do` branch in `EminenceTrigger` and the `declaredZoneRowWatches` call brings every prompt
+back.

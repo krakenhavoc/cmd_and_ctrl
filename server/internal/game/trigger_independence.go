@@ -2197,7 +2197,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		for _, zk := range triggerZones.zonesFor(k) {
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
-					if triggerZones.declares(CatalogKey(z.Cards[i])) {
+					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -2261,6 +2261,31 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		}
 	}
 	return "", "", false
+}
+
+// declaredZoneRowWatches reports whether the card c, sitting in a zone
+// of kind zk, has a triggered ability that watches events of kind k from
+// that zone, as harvestFromDeclaredZone would fire it (#8032). The index
+// says only that some card watches k from zk and that c declares some
+// zone: Edgar Markov's eminence row watches spells cast from the command
+// zone, so it doesn't react to a token entering. Its zone-granted rows
+// count too, and a card the check can't read (no rows, a suspend or
+// exile countdown) counts as watching.
+func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
+	if CatalogTriggers == nil || c.SuspendGranted || c.ExileCountdown.Active() {
+		return true
+	}
+	c.Controller = c.Owner
+	triggers := append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...)
+	if len(triggers) == 0 {
+		return true
+	}
+	for _, t := range triggers {
+		if TriggerWatchesFromZone(t, zk) && triggerWatches(t.Watches, k) {
+			return true
+		}
+	}
+	return false
 }
 
 // entryWatchSetAsideLocked reports whether the trigger row t of the
