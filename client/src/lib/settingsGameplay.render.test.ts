@@ -253,6 +253,13 @@ describe("Settings → Gameplay: value instants (#2877)", () => {
     );
   });
 
+  it("says a tap ability counts at the end step before your turn (#7542)", () => {
+    const text = advanced(openGameplay()).textContent?.replace(/\s+/g, " ") ?? "";
+    expect(text).toContain(
+      "An untargeted ability that only taps its permanent, like Thermo-Alchemist's, counts at the end step just before your turn.",
+    );
+  });
+
   it("says where a value instant still stops you", () => {
     const text = advanced(openGameplay()).textContent?.replace(/\s+/g, " ") ?? "";
     expect(text).toContain(

@@ -7692,6 +7692,17 @@ cards back. Before, Infernal Grasp was held at Goldspan Dragon (+9.08)
 through the end step and then discarded. `heuristic-holdthroughcleanup`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.CleanupKeepsAnswer` (`cleanup_keeps_answer.go`, #7608), when
+the hand is exactly one card over and the next cheapest card is no instant
+answer and keeps for less than `InstantThreshold`, instant removal of an opposing permanent is held after
+all and the cleanup discards that other card. The mana stays open through
+the opponents' turns, so waiting costs that card and nothing else. The bot
+remembers the held card for this turn's discard, which prices it at
+`InstantThreshold` or more. Before, Swords to Plowshares went at a
+summoning-sick Noxious Gearhulk to save a Fumigate the bot did not want to
+cast. `heuristic-without:CleanupKeepsAnswer` turns it off; so does
+`BaselineConfig`.
+
 With `Config.ActBeforeLockedTurn` (`locked_turn.go`, #6696) removal is
 not held for a turn the bot can't cast in. "Your opponents can't cast
 spells during your turn" (Dragonlord Dromoka, Grand Abolisher, Voice of
@@ -12313,6 +12324,24 @@ target against what holding the spell is worth. Three parts:
   first, and the rest goes to a player target or the cheapest survivor.
   Only a division aimed wholly at the opponents is reshaped, since one
   over the seat's own creatures is counters.
+
+### Removal held through a chip attack (#7608, S75)
+
+Held removal is let go at a pick in combat with the bot, by both
+`hold_removal.go` and `keep_answers.go`. With `Config.HoldThroughChip`
+(`hold_chip_attack.go`, on; off in `BaselineConfig`) an attacker at the bot
+is no such pick while its hit costs the bot no more than `PassThreshold` on
+the life curve (`attackerSaved`): one or two power well above
+`DangerLife`. The spell stays on offer after a pump and in the end step
+before the bot's turn. An attacker is still answered when the bot blocks
+it, when the attack is lethal, or when its hit may do more than its power:
+infect, toxic, double strike, a triggered row of its own or of an
+attachment that is declared as a combat damage trigger, or one that does
+not say when it fires. A death trigger says so (`dies` on its row).
+When the card has a much better pick held, it still goes at that one
+(`BestPickInCombat`). Before, Infernal Grasp went at a 1/1 Goldvein Hydra on
+turn 2 at 40 life.
+`heuristic-without:HoldThroughChip` turns it off.
 
 ### Leftover mana does not spend a removal card (#6696, S75)
 
