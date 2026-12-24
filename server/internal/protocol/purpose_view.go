@@ -186,6 +186,13 @@ type PurposeView struct {
 	// "Search your library ..." (#6696, Harrow). Not an amount: Priced
 	// ignores it.
 	SearchesLibrary bool `json:"searches_library,omitempty"`
+	// EntersReanimates: the card types its enters trigger returns from
+	// its controller's graveyard to the battlefield (#7900, Phyrexian
+	// Delver "creature").
+	EntersReanimates string `json:"enters_reanimates,omitempty"`
+	// EntersReanimatesLosesLife: and its controller then loses life equal
+	// to the returned card's mana value (#7900, Phyrexian Delver).
+	EntersReanimatesLosesLife bool `json:"enters_reanimates_loses_life,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -833,6 +840,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor does that a spell searches its controller's library (#6696,
 	// flash_before_search.go).
 	q.SearchesLibrary = false
+	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
+	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -1470,6 +1479,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDrawsWith:             p.EntersDrawsWith,
 		EntersTreasuresPer:          p.EntersTreasuresPer,
 		SearchesLibrary:             p.SearchesLibrary,
+		EntersReanimates:            p.EntersReanimates,
+		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife,
 		EntersDestroys:              p.EntersDestroys,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,

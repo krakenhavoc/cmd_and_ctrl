@@ -3805,6 +3805,18 @@ or another effect declares nothing;
 printed text both ways. `BaselineConfig()` turns it off. Measured in
 [7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
 
+`Config.PriceEnterReanimation` (`enter_reanimate.go`, #7900) prices an
+enters trigger that returns a creature card from the bot's own graveyard
+to the battlefield (Phyrexian Delver, Metamorphosis Fanatic, Karmic Guide,
+Sister Hospitaller). The card declares `enters_reanimates` with the types
+it returns, and the trigger is priced as a declared reanimation prices its
+pick (`reanimationValue`): the best such card in the bot's graveyard.
+Phyrexian Delver also declares `enters_reanimates_loses_life`, so the
+return is charged its mana value in life (`LifeCostValue`), and a card
+whose mana value would put the bot below `LifeFloor` is no pick.
+`TestEntersReanimatesMatchesThePrintedCard` holds every declaration to the
+printed text both ways. `BaselineConfig()` turns it off.
+
 ### A regrowth of a card castable from the graveyard (#7579, S75)
 
 `Config.RegrowthSkipsCastable` (`castable_regrowth.go`). Greenwarden of

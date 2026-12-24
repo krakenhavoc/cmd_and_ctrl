@@ -378,6 +378,20 @@ type Purpose struct {
 	// off a spell on the stack, for its own "whenever an opponent searches
 	// their library" triggers. Not an amount.
 	SearchesLibrary bool
+	// EntersReanimates is set on a creature card whose "When this
+	// enters" trigger returns one target card from its controller's
+	// graveyard to the battlefield (#7900): the card types it can return,
+	// as EntersReturnsToHand names them ("creature"). A clause narrower
+	// than its types (a mana value, a subtype, an opponent's graveyard)
+	// declares nothing. The trigger is not the cast's own effect, so a
+	// reader prices it by the best card of those types in the bot's own
+	// graveyard.
+	EntersReanimates string
+	// EntersReanimatesLosesLife is set beside EntersReanimates when the
+	// trigger's controller then loses life equal to the returned card's
+	// mana value (#7900, Phyrexian Delver). Not a cost (CR 118.1): a
+	// reader charges it to the return it prices.
+	EntersReanimatesLosesLife bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -2837,6 +2851,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
+		EntersReanimates:            cmp.Or(p.EntersReanimates, o.EntersReanimates),
+		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife || o.EntersReanimatesLosesLife,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,

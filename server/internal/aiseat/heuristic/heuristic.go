@@ -3031,6 +3031,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceEnterDestroys`.
 	PriceEnterDestroys bool
+	// PriceEnterReanimation prices a creature whose enters trigger returns
+	// a card from the bot's graveyard to the battlefield
+	// (Purpose.EntersReanimates: Phyrexian Delver, Metamorphosis Fanatic)
+	// with the best return there, less the life it costs
+	// (enter_reanimate.go, #7900). On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceEnterReanimation bool
 	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
 	// Fancies) the life the bot's own per-draw punishers take from each
 	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
@@ -7586,6 +7593,8 @@ func DefaultConfig() Config {
 		PriceAttackDoubling: true,
 		// #7716: and Loran's artifact or enchantment.
 		PriceEnterDestroys: true,
+		// #7900: an enters trigger's reanimation is priced with its return.
+		PriceEnterReanimation: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
 		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -9435,6 +9444,7 @@ func BaselineConfig() Config {
 	c.ExtraBodiesBlock = false
 	c.PriceAttackDoubling = false
 	c.PriceEnterDestroys = false
+	c.PriceEnterReanimation = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false

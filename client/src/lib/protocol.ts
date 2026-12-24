@@ -5657,6 +5657,12 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #7900: the card types its enters trigger returns from its
+  // controller's graveyard to the battlefield ("creature"), and whether
+  // its controller then loses life equal to the returned card's mana
+  // value (Phyrexian Delver). Bot data.
+  enters_reanimates?: string;
+  enters_reanimates_loses_life?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.

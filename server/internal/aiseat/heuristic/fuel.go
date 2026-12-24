@@ -259,6 +259,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v += p.enterEdictValue(st, c, pv)
 		// #7716 (enter_destroy.go): or its artifact or enchantment removal.
 		v += p.enterDestroyValue(st, c)
+		// #7900 (enter_reanimate.go): or its reanimation.
+		v += p.enterReanimateValue(st, c)
 	default:
 		// An instant or sorcery: no body, so its value is a mana-value
 		// proxy for whatever it does that the wire does not describe.
