@@ -1,0 +1,135 @@
+name: cmd_and_ctrl roll-up branch cleanup
+
+# A roll-up cherry-picks its lane branches, so GitHub's "Automatically delete
+# head branches" removes only the roll-up's own. Once a roll-up is on develop,
+# this deletes the branches its TAKEN record on the queue issue names, where
+# they still point at the recorded commit (#7510, docs/lanes.md). The rules on
+# what it keeps are in scripts/rollup-branch-cleanup.sh.
+#
+# It runs on the push to develop that the merge makes, not on
+# pull_request_target, for main-promotion-issue-close.yml's reason. The file
+# and the script both come from develop, so no unmerged code runs with the
+# write token. A push that is not a roll-up is a no-op.
+#
+# A workflow_dispatch reruns it for one roll-up (a dry run by default).
+
+permissions: {}
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      rollup:
+        description: "Merged roll-up PR number; empty means the latest one"
+        type: string
+        default: ""
+      dry_run:
+        description: "Print what would be deleted; delete nothing"
+        type: boolean
+        default: true
+  pull_request:
+    # A PR that touches this exercises it here, always as a read-only dry run
+    # against the latest roll-up.
+    paths:
+      - ".github/workflows/rollup-branch-cleanup.yml"
+      - "scripts/rollup-branch-cleanup.sh"
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      rollup: ${{ steps.resolve.outputs.rollup }}
+    steps:
+      - name: Checkout the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/rollup-branch-cleanup.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Find the roll-up PR
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSHED_SHA: ${{ github.sha }}
+          INPUT_ROLLUP: ${{ inputs.rollup }}
+        run: |
+          set -euo pipefail
+          case "${EVENT_NAME}" in
+            push) rollup=$(scripts/rollup-branch-cleanup.sh resolve "${PUSHED_SHA}") ;;
+            *)
+              rollup="${INPUT_ROLLUP:-}"
+              if [ -z "${rollup}" ]; then
+                rollup=$(scripts/rollup-branch-cleanup.sh latest)
+              fi
+              ;;
+          esac
+          if [[ -n "${rollup}" && ! "${rollup}" =~ ^[0-9]+$ ]]; then
+            echo "::error::not a PR number"
+            exit 1
+          fi
+          echo "PR: ${rollup:-none}"
+          echo "rollup=${rollup}" >> "${GITHUB_OUTPUT}"
+
+  delete-taken-branches:
+    needs: resolve
+    if: needs.resolve.outputs.rollup != '' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+    steps:
+      # This job pushes the deletes, so it keeps the checkout's credentials.
+      - name: Checkout the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/rollup-branch-cleanup.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: true
+
+      - name: Delete the branches the roll-up took
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ROLLUP: ${{ needs.resolve.outputs.rollup }}
+          # A push is live; a dispatch follows its input. format() keeps a
+          # false input a non-empty string, which || would otherwise drop.
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) || 'false' }}
+        run: scripts/rollup-branch-cleanup.sh clean "${ROLLUP}"
+
+  dry-run:
+    needs: resolve
+    if: needs.resolve.outputs.rollup != '' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Read-only: this runs the PR's copy of the script.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Checkout the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/rollup-branch-cleanup.sh
+          sparse-checkout-cone-mode: false
+          # ls-remote reads origin; the token is this job's read-only one.
+          persist-credentials: true
+
+      - name: Dry-run the cleanup for the latest roll-up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ROLLUP: ${{ needs.resolve.outputs.rollup }}
+          DRY_RUN: "true"
+        run: scripts/rollup-branch-cleanup.sh clean "${ROLLUP}"
