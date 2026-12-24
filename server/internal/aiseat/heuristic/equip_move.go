@@ -87,6 +87,11 @@ func (st *state) idleEquip(cfg Config, src *protocol.CardView, cp activateParams
 	if cfg.EquipKeepsFreshHaste && st.hostNeedsHaste(src, host, target) {
 		return true
 	}
+	// #7833: off a creature that keeps it onto one that stops being a
+	// creature when this turn ends, where it falls off (CR 301.5c).
+	if cfg.AttachHostsLastTheTurn && target.CreatureThisTurnOnly && !host.CreatureThisTurnOnly {
+		return true
+	}
 	return st.w.CreatureValue(target) <= st.w.CreatureValue(host)
 }
 

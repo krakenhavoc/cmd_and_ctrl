@@ -1390,6 +1390,17 @@ type Config struct {
 	// Nothing without PriceAttachHosts. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceHostTriggers`.
 	PriceHostTriggers bool
+	// AttachHostsLastTheTurn prices, under PriceAttachHosts, a host that
+	// is a creature only until this turn ends (CardView's
+	// creature_this_turn_only, #7833: Bello, Bard of the Brambles'
+	// "during your turn" 4/4s, a manland animated until end of turn) as
+	// one that keeps the attachment for this turn's attack only: the
+	// Equipment falls off at the end of the turn (CR 301.5c) and the
+	// Aura is put into the graveyard (CR 704.5m), so neither the lasting
+	// body nor a shield is credited. A move of an Equipment off a creature
+	// that keeps it onto such a host is idle (equip_move.go). Off prices
+	// such a host as any other.
+	AttachHostsLastTheTurn bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -7072,6 +7083,8 @@ func DefaultConfig() Config {
 		PriceCounterHosts: true,
 		// #7669: and by the triggers its host's combat fires.
 		PriceHostTriggers: true,
+		// #7833: a host that is a creature this turn only keeps it this turn.
+		AttachHostsLastTheTurn: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -8863,6 +8876,7 @@ func BaselineConfig() Config {
 	// #7618: a gift of counters goes on the first creature listed.
 	c.PriceCounterHosts = false
 	c.PriceHostTriggers = false
+	c.AttachHostsLastTheTurn = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0

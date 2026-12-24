@@ -14256,6 +14256,24 @@ an Equipment onto a creature that already has everything it gives
 (`attachAddsNothing`: Greaves onto a commander in Swiftfoot Boots) is
 priced below passing, like the idle moves above.
 
+**A host that is a creature only this turn keeps the attachment only this
+turn** ([#7833](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7833),
+`Config.AttachHostsLastTheTurn`, `attach_host.go`). Bello, Bard of the
+Brambles makes its controller's big artifacts and enchantments 4/4
+creatures during that player's turn only, and a manland is a creature
+until end of turn. When the turn ends the permanent stops being a
+creature, an Equipment on it becomes unattached (CR 301.5c) and an Aura
+on it goes to the graveyard (CR 704.5m). The engine names such a
+permanent in `CardView.creature_this_turn_only`
+(`game.CreatureOnlyThisTurnForEffect`: a resolved effect that adds the
+Creature type until end of turn, or a layer-4 static that declares
+`StaticAbility.OnlyDuringControllersTurn`). Under `PriceAttachHosts` such a
+host is priced by this turn's attack alone, with no lasting body and no
+shield, so Lightning Greaves go on Bello and not on the Ghirapur Orrery it
+animates (judged58's `judged-33aa5414-1133-s3`), and a move of an Equipment
+off a creature that keeps it onto such a host is idle (`equip_move.go`). `BaselineConfig()` turns
+it off; `heuristic-without:AttachHostsLastTheTurn` in the arena.
+
 **An attacker's own tokens count in the kill check** (#7205,
 `Config.SelfAttackTokensInKill`, `self_attack_tokens.go`). A triggered row
 declared `fires: self_attacks` with `creature_tokens` and `per_opponent`
