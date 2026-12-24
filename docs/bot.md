@@ -3948,6 +3948,16 @@ or another effect declares nothing;
 printed text both ways. `BaselineConfig()` turns it off. Measured in
 [7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
 
+`Config.PriceEnterExileEach` (`enter_exile_each.go`, #7986) prices "When
+this enters, for each opponent, exile up to one target nonland permanent
+that player controls until this leaves" (Grasp of Fate, Bronzebeak
+Foragers). The card declares `enters_exiles_each_opponent`, and each live
+opponent's best nonland permanent is priced as a removal spell's pick on
+it, one per opponent. Grasp of Fate had declared nothing, so it was a
++0.90 enchantment and was never cast in 36 offers (judged65).
+`BaselineConfig()` turns it off; `heuristic-without:PriceEnterExileEach`
+seats today's heuristic without it.
+
 `Config.PriceEnterReanimation` (`enter_reanimate.go`, #7900) prices an
 enters trigger that returns a creature card from the bot's own graveyard
 to the battlefield (Phyrexian Delver, Metamorphosis Fanatic, Karmic Guide,
