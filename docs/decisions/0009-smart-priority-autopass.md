@@ -3245,7 +3245,9 @@ not through one of #6999's clauses (`ownTriggerVerdict`), carries
 `answers_now: false` (`ownTopHold`). A trigger that targets a permanent
 the seat controls, or that targets no permanent and declares a sweep
 reaching the seat or an edict (`ownTriggerThreatens`), keeps every
-verdict, since a save from it is lost once it resolves. With an
+verdict, since a save from it is lost once it resolves (a target picked
+under a clause declared `Beneficial` is no threat: see the amendment of
+2026-12-24, #7822). With an
 opponent's item on the stack, or the viewer's own spell on top, nothing
 changes. Two `TestAnswersNowByKind` cases that #7166 wrote ("your attack,
 with your own attack trigger on the stack" and "an attack on you, with
@@ -3901,3 +3903,42 @@ strength --seeds 4` against the pin is identical (19 / 24, suite
 fails without the change. `smart_pass_agreement.json` gains
 `opponent_exile_sweep_survive_row` (pass) and
 `opponent_destroy_sweep_survive_row` (stop). Server-side only.
+
+### Amendment of 2026-12-24 (#7822): your own trigger that helps your creature is no threat to it
+
+**Problem.** #7434's hold keeps every verdict under the seat's own
+trigger when the trigger targets a permanent the seat controls
+(`ownTriggerThreatens`), since a save from it is lost once it resolves.
+That read any target of the seat's own as a threat. Satya, Aetherflux
+Genius's attack trigger makes a token copy of "up to one other target
+nontoken creature you control", and Sunfrill Imitator's attack trigger
+has it become a copy of "another target Dinosaur you control". Neither
+takes anything from what it picks, so a combat move that matched only
+through the window (Aethersphere Harvester's activation, a pump) held the
+carve-out there. pass35's audit counted 4 such idle stops in 32 games
+(seeds 7995003 and 7998001).
+
+**Decision.** A target picked under a clause declared `Beneficial`
+(`TargetSpec.Beneficial`, #6572; read off the item by
+`StackItem.TargetClauseBeneficial`) is no threat in
+`ownTriggerThreatens`. Satya's and Sunfrill Imitator's clauses declare
+it. `Beneficial` was read by the wire only; this is its one reading
+outside the wire, and it is advisory (the `answers_now` verdict), never a
+game rule. A clause that picks without changing what it picks (a copy of
+it) may declare it. The bot's pick of a copy clause declared
+`Beneficial` keeps judged22's copy pricing (`tokenCopyPickValue`) ahead
+of the beneficial-pick pricing, so its choices are unchanged.
+
+**Measured.** `boteval arena --autopass`, 32 four-seat all-heuristic
+precon games on develop `4cb74a090` (roll-up 65), lockstep, rotation,
+`--block-grace 0`, `GOMAXPROCS=1`, seeds 7995000 + 1000·t + g on pass35's
+four precon tables, the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened: all 32 games identical (windows
+62,184 both). Stops 7,362 → 7,360, false stops 1,462 → 1,460, own-stack
+false stops 54 → 52 (both Aethersphere Harvester under Satya, seed
+7995003), missed answers 60 → 60.
+
+**Tests.** `TestAnswersNowOwnBeneficialTriggerAtYourCreatureHoldsNoCombatMatch`
+(internal/legal) fails without the change for Satya and Sunfrill
+Imitator; a trigger of the seat's own that destroys its creature keeps
+the save.

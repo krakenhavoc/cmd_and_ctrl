@@ -475,6 +475,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #7098: a +1/+1 counter clause declared neither way is read
 		// from its wording (counter_picks.go).
 		if p.cfg.PriceBeneficialPicks && ch != nil && ch.PickTarget != nil && (ch.PickTarget.Beneficial || st.undeclaredCounterPick(p.cfg, ch)) {
+			// #7822: a copy clause declared Beneficial (Satya's token
+			// copy, Sunfrill Imitator) keeps judged22's copy pricing.
+			if v, ok := p.tokenCopyPickValue(st, ch, targets); ok {
+				return v, "pick target: the copy worth the most"
+			}
 			return st.beneficialPickValueText(p.cfg, targets, p.beneficialRepeats(st, ch.Source), st.ownPickText(ch), p.cfg.PriceOwnPickGain, landOnlyPick(p.cfg, ch)), "pick target: give it to our own"
 		}
 		// #7295: a power and toughness switch, by what it does to each
@@ -1101,6 +1106,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// survive1 (ward_survive.go): a ward's life paid below the
 				// floor when the removal it guards keeps the bot alive.
 				if v, why, ok := p.wardSurviveValue(st, ch, m.Cost.Life); ok {
+					return v, why
+				}
+				// #7830 (ward_own_removal.go): a ward on the pick of the
+				// bot's own removal, already cast, is paid for what the
+				// removal does.
+				if v, why, ok := p.wardOwnRemovalValue(st, ch, *m.Cost); ok {
 					return v, why
 				}
 				// Same pricing the priority window uses (#547), reached

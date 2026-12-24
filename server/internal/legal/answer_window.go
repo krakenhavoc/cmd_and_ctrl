@@ -292,7 +292,7 @@ type answerWindow struct {
 	// or lose (the owner's decision of 2026-12-18 on #6999).
 	ownTopOnly bool
 	// ownTopThreatens is set when that trigger targets a permanent the
-	// seat controls, or, targeting no permanent, declares a sweep reaching
+	// seat controls under a clause not declared Beneficial (#7822), or, targeting no permanent, declares a sweep reaching
 	// the seat or an edict (abilityReaches): a save is a play it would
 	// lose (#7434).
 	ownTopThreatens bool
@@ -694,7 +694,10 @@ func (w *answerWindow) ownTopHold(v *bool) *bool {
 // ownTriggerThreatens reports whether the seat's own trigger `top` could
 // take something of the seat's (#7434): it targets a permanent the seat
 // controls, or it targets no permanent and declares a sweep that reaches
-// the seat or an edict (abilityReaches).
+// the seat or an edict (abilityReaches). A target picked under a clause
+// declared Beneficial (#7822: Satya, Aetherflux Genius's token copy,
+// Sunfrill Imitator's copy of another Dinosaur) is no threat: the
+// trigger takes nothing from it, so no save is lost once it resolves.
 func ownTriggerThreatens(g *game.Game, seat uuid.UUID, top *game.StackItem) bool {
 	targetsCard := false
 	for _, r := range top.Targets {
@@ -702,6 +705,9 @@ func ownTriggerThreatens(g *game.Game, seat uuid.UUID, top *game.StackItem) bool
 			continue
 		}
 		targetsCard = true
+		if top.TargetClauseBeneficial(r) {
+			continue
+		}
 		if c := battlefieldCardByID(g, r.ID); c != nil && c.Controller == seat {
 			return true
 		}

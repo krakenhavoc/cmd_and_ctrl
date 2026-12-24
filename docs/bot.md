@@ -4839,6 +4839,20 @@ blockers every attacker at the bot counts as unblocked, so it pays only
 when it lives even blocking nothing. `BaselineConfig()` turns it off;
 `heuristic-wardfloor` seats today's heuristic without it.
 
+`Config.WardPaysForRemoval` (on, `ward_own_removal.go`, #7830) is the wider
+case. When the ward's source is an opponent's permanent that the bot's own
+spell or ability on the stack targets and declares `remove`, accepting is
+worth 1 + the cost's price + what removing that permanent is worth
+(`cardTargetValue`, read with `PriceStackDoom` off, since the removal on the
+stack is the one the ward would counter). Declining stays 0.5, and the last
+life is still refused. The cast had already read the ward as payable, so
+before it one decision paid for the spell and the next threw it away. In
+data68's seed 680408, lcc-explorers-of-the-deep at 6 life cast Commit at
+Valgavoth and then declined the 2 life. In seed 680412,
+m3c-graveyard-overdrive did the same with Infernal Grasp at 8.
+`WardPaysToSurvive` is asked first. `BaselineConfig()` turns it off;
+`heuristic-without:WardPaysForRemoval` seats today's heuristic without it.
+
 ### The bot's own upkeep cost (#6635, S75)
 
 A mana "unless you pay" was paid whenever it could be, which is right for
@@ -5215,6 +5229,21 @@ another seat had just Bolted at the full price, and fired at it. The
 bet is that the stack resolves: nothing on the wire says a counter is
 coming. `heuristic-nostackdoom` turns it off in the arena;
 `BaselineConfig` leaves it off.
+
+Two destroys that declare themselves outside a spell's purpose are read
+too (#7831, `Config.StackDestroyRows`, `stack_destroy_rows.go`): an
+activated item whose row declares `destroys_target` (a loyalty ability,
+Ugin, the Ineffable's −3), found among the source's activations or, once
+the planeswalker has died paying for it, among its graveyard rows; and an
+enters trigger whose source declares `enters_removes_creature` or
+`enters_destroys` (Lamentation's "destroy target creature an opponent
+controls", a row with no purpose of its own). An indestructible pick is
+not counted. In bot60's audit the bot cast Pongify at Atsushi while
+Lamentation's trigger was destroying it (seed 600062), and Terminate and
+Pongify at the picks of an Ugin −3 (seed 600044). It needs
+`PriceStackRemoval` and `AbilitiesOnStack`;
+`heuristic-without:StackDestroyRows` turns it off, and `BaselineConfig`
+leaves it off.
 
 The same read turns a salvage around (#7206, `Config.SalvageDoomedOwn`,
 `net_removal.go`). Removal with a declared return (Pongify's 3/3, Beast
@@ -6500,6 +6529,20 @@ against the bot's life, and a discard ward against the hand without the
 cast card. Before it, in #3615's judged27, Pongify was cast at Hulking
 Raptor (ward {2}) with one mana left after the {U}.
 `heuristic-castignoresward` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.ActivateReadsWard` (`ward_activate.go`, #7829), an activated
+ability of the bot's whose pick is an opponent's permanent with a ward it
+cannot pay, once the ability's own mana is spent, is declined in the same way.
+The ability's other costs are lost with it: a counter, loyalty or a tap.
+`Config.WardReadsAttached` (`ward_targets.go`) reads a ward that an Equipment
+or Aura grants from that attachment's triggered `Ward …` row. That row is where
+the engine puts it (`effects.WardAttached`: Winged Boots, Lavaspur Boots, Plate
+Armor, Sheltered by Ghosts, …), and the host's own view shows no ward. The
+reader serves casts, triggers and activations alike. Before them, in data68's
+seed 680100, Walking Ballista pinged Pteramander, which wore Winged Boots,
+three times with every land tapped, and the ward {4} countered each ping.
+`heuristic-without:ActivateReadsWard` and `heuristic-without:WardReadsAttached`
+turn them off; `BaselineConfig` leaves both off.
 
 With `Config.CastNeedsLandTypes` (`cast_land_types.go`, #7442), a cast
 whose purpose declares `needs_land_types` is declined below passing while
@@ -12280,6 +12323,18 @@ target against what holding the spell is worth. Three parts:
   the draw step, so removal at one is cast in the upkeep. Sheoldred's
   opponent row declares `drawer_loses_life: 2`, which the engine yield
   also prices.
+  Since #7828 (`Config.PunisherPickAtBest`, `punisher_pick.go`) the
+  upkeep cast is weighed against the same card's other picks, which the
+  gate holds for the main phase. When one is priced more than
+  `HeldPickMargin` above the punisher pick plus what the draw step's
+  trigger would cost the bot (`LifeCostValue` of the life it loses), the
+  card is cast at that pick instead, as `KeepBestPick` does for a held
+  card: Stroke of Midnight goes at Avenger of Zendikar, not at Scrawling
+  Crawler to save 1 life at 26. Holding the card for the main phase was
+  tried first, and one of the two held cards was never cast. A draw whose
+  loss would kill the bot is still answered at the punisher. Off
+  (`BaselineConfig`, `heuristic-without:PunisherPickAtBest`), #6626's
+  rule as before.
 - **Divided damage kills or buys nothing.** A divided pick of opposing
   creatures and planeswalkers (Ureni's X damage) is priced by the move's
   `distribution`: a target counts only where its share is lethal, so
@@ -14145,7 +14200,7 @@ cast was its body, its kind and its starting loyalty, so at 9 life facing a
 creature. The server now lists `landing_abilities` on a castable walker, and
 `Config.PriceLandingAbility` (`landing_ability.go`) adds the best of them:
 the opposing target's removal price, as for a removal spell, less the
-loyalty spent. A bounce, a steal and a sweep are not counted.
+loyalty spent. A bounce and a steal are not counted.
 `BaselineConfig()` turns it off; `heuristic-walkerlandsflat` seats today's
 heuristic without it.
 
@@ -14156,6 +14211,11 @@ destroy target creature or planeswalker"). `Config.PriceLandingSacrifice`
 on the card and prices it as the activation is once the walker is out: the
 best creature to give up, the payoff less its cost, less the loyalty spent.
 The larger of the two is added. `BaselineConfig()` turns it off.
+
+Since 2026-12-24 (#7633) `Config.PriceLandingSweep` (`landing_sweep.go`) also
+counts a sweep the walker survives (Elspeth, Sun's Champion's −3), priced as on
+a spell. The better of the sweep and the targeted removal counts, not both.
+`heuristic-without:PriceLandingSweep` seats today's heuristic without it.
 
 ## Casualty's copy (#7719, S75)
 

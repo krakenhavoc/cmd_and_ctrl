@@ -21,6 +21,10 @@ func TestEntryCounterConstructorsDeclareOnlyUnconditionalAmounts(t *testing.T) {
 			t.Fatal("conditional/payment-dependent amount claims to be unconditional X")
 		}
 	}
+	// #7811: only the per-kick constructor says per kick.
+	if effects.CountersPerKick("charge", 1).PerKick != 1 || effects.CountersIfKickedWith(game.CounterPlusOne, "{G}", 2).PerKick != 0 {
+		t.Fatal("per-kick metadata wrong")
+	}
 	r := effects.B19EntersWithCountersCounted(game.CounterPlusOne, func(*game.Game, *game.Card) int { return 4 }, "irrelevant label")
 	if r.SelfEntryCounters != nil {
 		t.Fatal("board-dependent count declared as fixed")

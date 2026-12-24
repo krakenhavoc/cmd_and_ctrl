@@ -1204,12 +1204,35 @@ func CheckConditionalPurposes(spec Spec) {
 				"with two kickers the view cannot say which was paid (#7780)", spec.Name))
 		}
 	}
-	if spec.Purpose.Kicked != nil {
-		if len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey {
-			panic(fmt.Sprintf("effects.Register: %q declares Purpose.Kicked but not exactly one kicker optional cost — "+
-				"with two kickers the view cannot say which was paid (#3762)", spec.Name))
+	if spec.Purpose.KickedEach {
+		// #7823: what each kick of a multikicker does.
+		if spec.Purpose.Kicked == nil || len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.MultikickerKey {
+			panic(fmt.Sprintf("effects.Register: %q declares Purpose.KickedEach without Purpose.Kicked on a card whose one optional cost is a multikicker (#7823)", spec.Name))
 		}
-		inner("kicked", spec.Purpose.Kicked)
+	}
+	if spec.Purpose.Kicked != nil {
+		key := game.KickerKey
+		if spec.Purpose.KickedEach {
+			key = game.MultikickerKey
+		}
+		if len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != key {
+			panic(fmt.Sprintf("effects.Register: %q declares Purpose.Kicked but not exactly one kicker optional cost — "+
+				"with two kickers the view cannot say which was paid (#3762); a multikicker's needs KickedEach (#7823)", spec.Name))
+		}
+		kicked := *spec.Purpose.Kicked
+		if r := kicked.GraveyardReturn; r != nil {
+			// #7823: Marshal's Anthem's "return up to X target creature
+			// cards from your graveyard, where X is the number of times it
+			// was kicked" is what its enters trigger does for each kick,
+			// the same return a Class level declares (#7080).
+			if !spec.Purpose.KickedEach || r.ToHand || r.Cards != 1 || r.Kind != game.ReturnsCreature {
+				panic(fmt.Sprintf("effects.Register: %q declares a kicked GraveyardReturn that is not one creature card to the battlefield for each kick of a multikicker (#7823)", spec.Name))
+			}
+			kicked.GraveyardReturn = nil
+		}
+		if !kicked.IsZero() || kicked == *spec.Purpose.Kicked {
+			inner("kicked", &kicked)
+		}
 	}
 	if spec.Purpose.FaceUp != nil {
 		offered := false

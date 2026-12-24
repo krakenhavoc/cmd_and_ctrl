@@ -60,13 +60,7 @@ func init() {
 				// opponent's heuristic charges its draws (the damage is
 				// life lost unless prevented, as Sheoldred's is).
 				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					victim := item.Trigger.Event.Actor
-					if g.PlayerByIDForEffect(victim) == nil {
-						return nil
-					}
-					return effects.DealDamage{Source: item.SourceCardID, Target: victim, Amount: 1}.Apply(effects.NewContext(g, item))
-				},
+				Effect:  effects.Do(effects.DamageThePlayerWhoDrew{N: 1}),
 			},
 		},
 	})
