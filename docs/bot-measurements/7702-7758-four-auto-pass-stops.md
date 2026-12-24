@@ -63,3 +63,29 @@ No arena deck holds a card that opens another planeswalker's loyalty abilities,
 so #7759 is tested only in `internal/legal`. No game here shows a stop #7758
 takes from a real answer (Tormod's Crypt under a reanimation spell); the
 amendment lists those rows.
+
+## #7972: the real answers in #7758's class declare
+
+Six more rows declare what they answer (ADR 0009's amendment lists them). No
+arena deck holds one, so two scratch builds on develop `c5efa0d517`, with and
+without the change, got copies in place of other cards: 6 Brigid, Hero of
+Kinsbaile and 2 Thran Foundry in mono-white-weenie, 5 Gríma Wormtongue, 2
+Brigid and 1 Thran Foundry in orzhov-aristocrats, 6 Keeper of the Beasts and 2
+Thran Foundry in mono-green-stompy. A real deck holds one copy at most, so
+these counts are high.
+
+| table | windows | stops before | stops after | false stops | missed |
+|---|---:|---:|---:|---:|---:|
+| those three and golgari-reanimator, seeds 7972000–2 | 4,787 | 546 | 552 | 79 → 85 | 11 → 11 |
+| orzhov-aristocrats, esper-control, mono-white-weenie, mono-red-aggro, seeds 7973000–7 | 15,779 | 2,118 | 2,122 | 609 → 613 | 26 → 26 |
+
+- The added stops come in declare blockers, combat damage and end of combat,
+  and under an opponent's spell.
+- Seeds 7972003–7 were played too. The bots read `purpose.answers`, and game
+  7972003 went another way (14 turns, then 18), so that table's 8 games don't
+  compare: 1,548 → 1,638 stops, 41 of the false ones Brigid's.
+- The bots activated Brigid in windows with no creature for her to hit (7
+  times in the first table, on both sides). Those count as missed answers, and
+  they aren't ones.
+- Guiding Spirit and The Karst, Enchanted were in no deck. `internal/legal`
+  checks only what they declare.

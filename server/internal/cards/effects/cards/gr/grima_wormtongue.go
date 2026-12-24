@@ -32,6 +32,7 @@ func init() {
 		CantGainLife: effects.OpponentsCantGainLife(),
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice another creature: Target player loses 1 life. If the sacrificed creature was legendary, amass Orcs 2.",
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeAnotherN(1, "another creature", effects.Creature())),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  grimaWormtongueEffect,

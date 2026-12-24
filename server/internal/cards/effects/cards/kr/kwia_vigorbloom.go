@@ -29,9 +29,9 @@ func init() {
 		PrintedKeywords: []string{"flying", "vigilance", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Kwia Vigorbloom — ward {2}"),
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.YouGainedLife(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
-			}, label, effects.Do(effects.CreateToken{Template: effects.LotusToken(), N: 1})),
+			}, label, effects.Do(effects.CreateToken{Template: effects.LotusToken(), N: 1}))),
 		},
 	})
 }

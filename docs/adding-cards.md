@@ -3737,7 +3737,8 @@ a granted Clue) declares `Draws: 1` beside its `Answers`;
   whose every announcement has a target (but a `{T}` row whose every target
   is a player may declare it, and is read as `value` undeclared: #7758. If
   such a row is an answer, exiling a graveyard say, declare that kind, or
-  smart auto-pass won't stop for it);
+  smart auto-pass won't stop for it. One that hits only creatures in combat
+  declares `AnswerRemove` with `Sweep.CombatOnly`);
 - a crew row without `AnswerAnimate`;
 - a row whose cost sacrifices, exiles or returns a creature without
   `AnswerSacOutlet`, `AnswerSurvive` or `AnswerProtect`;
@@ -5160,12 +5161,15 @@ your `Replace` does nothing but one fixed, printed change, say so with
 `Modification`, and the engine skips the prompt when everything applicable
 declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)):
 `game.ModifyEntersTapped()`, `game.ModifyExileInstead()`,
-`game.ModifyAdd(n)` (counters, damage), `game.ModifyMultiply(n)`
-(counters, damage, tokens) or `game.ModifyEntersWithCounters(kind, n)`
+`game.ModifyAdd(n)` (counters, damage, life), `game.ModifyMultiply(n)`
+(counters, damage, tokens, life; `effects.LifeGainBecomes` takes it as
+`Modification`, [#7930](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7930)) or `game.ModifyEntersWithCounters(kind, n)`
 ("enters with N additional counters of that kind", for another creature's
 entry). "Enters tapped" and extra entry counters also skip the prompt beside
 each other, since either order gives the same entry
-([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)). `game.ModifyHalve()` ("prevent half, rounded
+([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)), and so do
+different multipliers, or different flat adders, on one amount
+([#7929](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7929)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
 an order (#7556). Leave it off a "may", an effect a card has on

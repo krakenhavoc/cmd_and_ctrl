@@ -20,9 +20,9 @@ func init() {
 		Name:         "Epicure of Blood",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Target == source.Controller && ev.Amount > 0
-			}, "Epicure of Blood — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
+			}, "Epicure of Blood — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
 	})
 }

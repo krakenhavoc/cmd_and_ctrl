@@ -30,7 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Target == source.Controller && ev.Amount > 0
 			}, label, func(g *game.Game, item *game.StackItem) error {
 				n := 0
@@ -46,7 +46,7 @@ func init() {
 					Then:     nivMizzetAnswer,
 					Word:     strconv.Itoa(n),
 				}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Each opponent loses 1 life and you gain 1 life",

@@ -52,3 +52,27 @@ func TestATokenFootprintKnowsANonlandTemplate(t *testing.T) {
 		}
 	}
 }
+
+// A "When this enters" row is set aside only when a permanent entering is
+// all it watches of what the batch does, and the batch says what enters
+// (#7813).
+func TestOwnEntrySetAside(t *testing.T) {
+	etb := map[EventKind]bool{EventETB: true, EventLTB: true}
+	token := batchEntries{entries: []footprintEntry{{controller: uuid.New(), nonland: true}}}
+	for _, c := range []struct {
+		name string
+		row  TriggeredAbility
+		b    batchEntries
+		want bool
+	}{
+		{"when this enters", TriggeredAbility{Enters: true, Watches: []EventKind{EventETB}}, token, true},
+		{"it also watches a kind the batch doesn't cause", TriggeredAbility{Enters: true, Watches: []EventKind{EventETB, EventAttack}}, token, true},
+		{"it also watches a kind the batch causes", TriggeredAbility{Enters: true, Watches: []EventKind{EventETB, EventLTB}}, token, false},
+		{"whenever a creature enters", TriggeredAbility{Watches: []EventKind{EventETB}}, token, false},
+		{"an entry no footprint describes", TriggeredAbility{Enters: true, Watches: []EventKind{EventETB}}, batchEntries{unknown: true}, false},
+	} {
+		if got := ownEntrySetAside(c.row, etb, c.b); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+}

@@ -40,7 +40,7 @@ func init() {
 					}
 					return effects.GainLife{Player: item.Controller, Amount: x}.Apply(effects.NewContext(g, item))
 				}),
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return source != nil && effects.B10YouGainedLife(ev, source)
 			},
 				"The Archimandrite — each Advisor, Artificer, and Monk you control gains vigilance and gets +X/+0 until end of turn",
@@ -54,7 +54,7 @@ func init() {
 						return err
 					}
 					return effects.GrantKeywordUntilEOT{Match: match, Keywords: []string{"vigilance"}, Label: "The Archimandrite — vigilance"}.Apply(ctx)
-				}),
+				})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap three untapped Advisors, Artificers, and/or Monks you control: Draw a card.",

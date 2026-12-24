@@ -3,6 +3,7 @@ package effects
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -475,8 +476,25 @@ func WardGranted(cost WardCost, label string, grants func(target *game.Card, g *
 		// triggering event (#1223) rather than captured when the
 		// ability triggered, so a restored item charges the same
 		// player for the same spell. The cost is the row's own.
-		Effect: WardEffect(cost),
+		Effect:  WardEffect(cost),
+		ManaTax: wardManaTax(cost),
 	}
+}
+
+// wardManaTax is the row's game.ManaTax for "ward {N}", a cost of generic
+// mana alone, and nothing for any other ward: life, a sacrifice, a
+// discard, waterbend, an X read as the ward resolves.
+func wardManaTax(cost WardCost) game.ManaTax {
+	mana := cost.Mana
+	cost.Mana = ""
+	if !reflect.ValueOf(cost).IsZero() {
+		return game.ManaTax{}
+	}
+	n, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(mana, "{"), "}"))
+	if err != nil || n <= 0 || mana != fmt.Sprintf("{%d}", n) {
+		return game.ManaTax{}
+	}
+	return game.ManaTax{Mana: mana, Counters: true}
 }
 
 // WardEffect is a ward-shaped trigger's resolution: the targeting spell or

@@ -24,10 +24,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 			}, "Attended Healer — create a 1/1 white Cat creature token",
-				effects.Do(effects.CreateToken{Template: effects.B36WhiteCatToken(), N: 1})),
+				effects.Do(effects.CreateToken{Template: effects.B36WhiteCatToken(), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}: Another target Cleric gains lifelink until end of turn.",

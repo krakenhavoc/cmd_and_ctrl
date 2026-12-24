@@ -320,6 +320,12 @@ type Config struct {
 	// the Bait was held through the attack that killed the bot. On in
 	// DefaultConfig; off in BaselineConfig.
 	ShieldsWithExtras bool
+	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
+	// and costs the bot half its life, and keeps its mana for one, also when
+	// the card can't be cast in the bot's own main phase (half_life_fog.go,
+	// #6770, the owner's decision of 2026-12-24). On in DefaultConfig; off in
+	// BaselineConfig.
+	FogSavesHalfLife bool
 	// HoldUpMana keeps mana open in the bot's own main phase for an
 	// instant in hand when what that instant is expected to be worth on
 	// the opponents' turns beats what the mana would develop now
@@ -514,6 +520,11 @@ type Config struct {
 	// the bot's own main phase: each can be made later (later_answer.go,
 	// #6770). On in DefaultConfig; off in BaselineConfig.
 	LaterActivationsKeepAnswer bool
+	// LaterCardFlowKeepsAnswer extends that to an activation that taps its
+	// source and only scries, surveils, draws or returns a card, which the
+	// end step before the bot's turn makes as well (later_answer.go, #6770).
+	// On in DefaultConfig; off in BaselineConfig.
+	LaterCardFlowKeepsAnswer bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -747,6 +758,13 @@ type Config struct {
 	// pay for a spell with life (unused_rows.go, #6665). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-unusedrows`.
 	PriceUnusedRows bool
+	// PriceFreeCastTopCount prices, with PriceUnusedRows, a row that looks
+	// at a fixed number of top cards and casts one free
+	// (Purpose.FreeCastTopCount, unused_rows.go, #7941, #3615 judged62):
+	// Aetherworks Marvel was activated in 0 of 34 offers, at −1.30. Off
+	// (the baseline and the arena's
+	// `heuristic-without:PriceFreeCastTopCount`) it keeps the flat price.
+	PriceFreeCastTopCount bool
 	// FreeArtifactTeamCounters extends PriceFreeActivations' free tap to
 	// a row that puts a +1/+1 counter on each artifact creature the bot
 	// controls, its source included (free_activation.go, #7150: Steel
@@ -2287,6 +2305,14 @@ type Config struct {
 	// life. Off, the arena's `heuristic-nonextlife`, the row keeps the
 	// flat ActivateBase.
 	PriceNextSpellLife bool
+	// PriceNextSpellReductions prices an activated row that makes the
+	// bot's next spell this turn cheaper (`next_spell_reduces`, Kaza, Roil
+	// Chaser; next_spell_cheaper.go, #7896) by the best card in hand it
+	// lets the bot cast in this window and could not otherwise, at
+	// nextSpellCheaperShare of its worth, and below passing when there is
+	// none. Off, the row keeps the flat ActivateBase. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceNextSpellReductions bool
 	// PriceBattlefieldTutors adds BattlefieldTutorWeight hands for each
 	// card a purpose searches out onto the battlefield rather than into
 	// the hand (`tutors_onto_battlefield`, #6665: Kuldotha Forgemaster),
@@ -4500,6 +4526,14 @@ type Config struct {
 	// Off, the arena's `heuristic-nomassgoad`, the cast keeps the flat
 	// proxy. On in DefaultConfig; off in BaselineConfig.
 	PriceMassGoad bool
+	// GoadedReturnNeedsTwo declines a spell that returns an opponent's
+	// creature to them goaded and unable to attack the bot
+	// (Purpose.ReturnsGoadedToOpponent, Immortal Obligation) when only one
+	// opponent is left (goaded_return.go, #7939, #3615 judged62): the
+	// creature can attack nobody, so the cast hands that opponent a free
+	// creature. Off (the baseline and the arena's
+	// `heuristic-without:GoadedReturnNeedsTwo`) it keeps the flat +0.40.
+	GoadedReturnNeedsTwo bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -6208,6 +6242,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-notapkeep`.
 	TapKeepsBlockers bool
+	// TapKeepCountsTokens leaves the creature tokens an activation makes
+	// at home beside the blockers TapKeepsBlockers takes away
+	// (tap_keep_tokens.go, #7935): Krenko, Mob Boss tapped for three
+	// Goblins at 7 life was priced −25 as a lost blocker, though it left
+	// three blockers for the one it tapped. Off (BaselineConfig and the
+	// arena's `heuristic-without:TapKeepCountsTokens`) a token maker's
+	// tap is charged as any other.
+	TapKeepCountsTokens bool
 	// StationStopsWhenFull drops station's payoff on a permanent whose
 	// charge counters already reach its highest station number
 	// (station_full.go, #7819): Exploration Broodship at 11 charge
@@ -7225,6 +7267,14 @@ type Config struct {
 	// stays, and Malcolm (2/2) is cast into the bot's own Raptor over a
 	// Pitiless Plunderer (1/4).
 	DoomedCastBodies bool
+	// DuplicateLegendCasts prices a legendary permanent spell whose name
+	// a legendary permanent the bot controls already has without a
+	// lasting body, as DoomedCastBodies does, since the legend rule takes
+	// one of the two (legend_duplicate_cast.go, #7936): a second Krenko,
+	// Mob Boss cast beside an untapped one for 4 mana. Off (BaselineConfig
+	// and the arena's `heuristic-without:DuplicateLegendCasts`) it is
+	// priced as the only one.
+	DuplicateLegendCasts bool
 	// PriceEntryAttacks prices "what does it attack?" for a creature put
 	// onto the battlefield attacking as the attack it is, blockers, kills
 	// and planeswalkers included (entry_attack.go, #7552: Arthur,
@@ -7277,6 +7327,11 @@ type Config struct {
 	// (the baseline) the land is played first and the loot then has no
 	// land to throw.
 	LandLootBeforeDrop bool
+	// LandLootAwaitsFetch casts a spell that searches a land into the
+	// hand (Cultivate) before such a loot when the hand holds no land
+	// the loot would throw (land_fetch_loot.go, #7888). Off (the
+	// baseline) the loot goes first and throws a spell.
+	LandLootAwaitsFetch bool
 	// PriceLandingSacrifice adds to a planeswalker's cast the "you may
 	// sacrifice a creature. When you do, …" ability it can use the turn it
 	// lands (Grist, the Hunger Tide's −2; landing_sacrifice.go, #7652).
@@ -7730,11 +7785,13 @@ func DefaultConfig() Config {
 		// #6809: Aftermath Analyst's lands, counted in the graveyard.
 		PriceGraveyardLands: true,
 		// #6665: Tinybones' discard.
-		PriceOpponentDiscards:  true,
-		PriceNextSpellLife:     true,
-		PriceBattlefieldTutors: true,
-		BattlefieldTutorWeight: 1.0,
-		NextSpellLifeShare:     0.5,
+		PriceOpponentDiscards: true,
+		PriceNextSpellLife:    true,
+		// #7896: Kaza's cheaper next spell.
+		PriceNextSpellReductions: true,
+		PriceBattlefieldTutors:   true,
+		BattlefieldTutorWeight:   1.0,
+		NextSpellLifeShare:       0.5,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #7797: firebreathing on an unblocked attacker.
@@ -8313,6 +8370,8 @@ func DefaultConfig() Config {
 		HoldForcedAttackMana: true,
 		// #7154 (mass_goad.go).
 		PriceMassGoad: true,
+		// judged62: Immortal Obligation heads-up is a gift.
+		GoadedReturnNeedsTwo: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
 		// #7608: a spare card is discarded before held removal.
@@ -8473,7 +8532,9 @@ func DefaultConfig() Config {
 		PriceShieldSaves: true,
 		// #7169: a fog that does something else too.
 		ShieldsWithExtras: true,
-		HoldUpMana:        true,
+		// #6770: and against half the bot's life, not only all of it.
+		FogSavesHalfLife: true,
+		HoldUpMana:       true,
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
@@ -8529,6 +8590,8 @@ func DefaultConfig() Config {
 		HoldUpChargesRows: true,
 		// #6770: what the bot can activate later leaves a held answer's mana.
 		LaterActivationsKeepAnswer: true,
+		// #6770: nor does a tapped surveil the end step makes as well.
+		LaterCardFlowKeepsAnswer: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
 		// #6770: an instant-speed spend keeps a held X draw's X.
@@ -8608,6 +8671,8 @@ func DefaultConfig() Config {
 		PriceLandAuras: true,
 		// #6665: a row that cheats a card out is worth the card.
 		PriceUnusedRows: true,
+		// judged62: Aetherworks Marvel's free cast off the top six.
+		PriceFreeCastTopCount: true,
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
@@ -9057,9 +9122,10 @@ func DefaultConfig() Config {
 		// #7819: no station past the highest station number.
 		StationStopsWhenFull: true,
 		// #6791: a tap cost pays for the blockers it taps.
-		TapKeepsBlockers: true,
-		LethalBonus:      25.00,
-		FinishLife:       3,
+		TapKeepsBlockers:    true,
+		TapKeepCountsTokens: true,
+		LethalBonus:         25.00,
+		FinishLife:          3,
 		// #6899: a block that keeps the bot's planeswalker, and a
 		// double block led by its better half.
 		BlockSavesWalkers:  true,
@@ -9338,6 +9404,8 @@ func DefaultConfig() Config {
 		CombatReadsPrevention: true,
 		// judged44: a creature its own Raptor kills as it enters keeps no body.
 		DoomedCastBodies: true,
+		// #7936: a second copy of a legend it controls keeps no body.
+		DuplicateLegendCasts: true,
 		// #7552: a creature put in attacking goes where its attack is
 		// worth the most.
 		PriceEntryAttacks: true,
@@ -9354,6 +9422,8 @@ func DefaultConfig() Config {
 		// #7652: a spare land goes to the loot that draws two for it.
 		CreditLandLoot:     true,
 		LandLootBeforeDrop: true,
+		// #7888: Cultivate before Windgrace's +2.
+		LandLootAwaitsFetch: true,
 		// #7652: a walker's removal behind a sacrifice counts at its cast.
 		PriceLandingSacrifice: true,
 		// #7656: draw, then play the land as the turn's drop.
@@ -9678,6 +9748,7 @@ func BaselineConfig() Config {
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
+	c.TapKeepCountsTokens = false
 	c.StationStopsWhenFull = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
@@ -9781,6 +9852,7 @@ func BaselineConfig() Config {
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false
 	c.PriceNextSpellLife = false
+	c.PriceNextSpellReductions = false
 	c.PriceBattlefieldTutors = false
 	c.BattlefieldTutorWeight = 0
 	c.NextSpellLifeShare = 0
@@ -10106,6 +10178,7 @@ func BaselineConfig() Config {
 	c.PriceForcedAttacks = false
 	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
+	c.GoadedReturnNeedsTwo = false
 	c.ReleaseBeforeCleanup = false
 	c.CleanupKeepsAnswer = false
 	c.MarginAtAnswerableKill = false
@@ -10190,6 +10263,7 @@ func BaselineConfig() Config {
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false
+	c.FogSavesHalfLife = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.DrawFindsLandDrop = false
@@ -10218,6 +10292,7 @@ func BaselineConfig() Config {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.LaterActivationsKeepAnswer = false
+	c.LaterCardFlowKeepsAnswer = false
 	c.InstantKeepsHeldMana = false
 	c.InstantKeepsHeldX = false
 	c.ActivationsKeepAnswer = false
@@ -10256,6 +10331,7 @@ func BaselineConfig() Config {
 	c.PickByOutcome = false
 	c.PriceLandAuras = false
 	c.PriceUnusedRows = false
+	c.PriceFreeCastTopCount = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
 	c.SacrificesRecur = false
@@ -10498,6 +10574,7 @@ func BaselineConfig() Config {
 	c.ReadBlockerBars = false
 	c.CombatReadsPrevention = false
 	c.DoomedCastBodies = false
+	c.DuplicateLegendCasts = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
 	c.StunReadsModeBullet = false
@@ -10507,6 +10584,7 @@ func BaselineConfig() Config {
 	c.DiscountReleasesRemoval = false
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false
+	c.LandLootAwaitsFetch = false
 	c.PriceLandingSacrifice = false
 	c.DeclinePutForSpareDrop = false
 	c.TokenRowsPayLife = false
@@ -11363,6 +11441,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
 		// #7652 (land_loot.go): a spare land is thrown for two cards.
+		d, plan = d2, nil
+	} else if d2, ok := p.landFetchBeforeLoot(st, in.Moves, d); ok {
+		// #7888 (land_fetch_loot.go): and Cultivate gives it one.
 		d, plan = d2, nil
 	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.

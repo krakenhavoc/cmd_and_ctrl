@@ -870,6 +870,11 @@ func (s *StackItem) ModeLabels() []string {
 	return out
 }
 
+// SetModeSpecForTest gives a hand-built stack item the ModeSpec its
+// announcement would have carried, so a test outside this package can
+// read ModeLabels (#7918).
+func (s *StackItem) SetModeSpecForTest(ms *ModeSpec) { s.modeSpec = ms }
+
 // ChoosableModeOptionsForEffect is choosableModeOptionsLocked on the
 // *ForEffect surface: which of a ModeSpec's options the spell or
 // ability `src` could take right now, for callers already under g.mu

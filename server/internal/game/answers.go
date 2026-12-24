@@ -59,7 +59,8 @@ const (
 	// AnswerRestrict stops what an opponent may do next: can't cast,
 	// can't activate.
 	AnswerRestrict
-	// AnswerGraveyard exiles cards from graveyards, which answers a
+	// AnswerGraveyard exiles cards from graveyards, or puts them into a
+	// library (Thran Foundry), which answers a
 	// reanimation or regrowth trigger whose target is gone by the time
 	// it resolves (CR 608.2b): "exile each opponent's graveyard",
 	// "exile all graveyards". Split from AnswerRestrict by ADR 0009's

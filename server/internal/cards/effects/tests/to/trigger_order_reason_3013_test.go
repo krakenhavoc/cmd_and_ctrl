@@ -26,12 +26,12 @@ func TestTriggerOrderPromptsAreCountedByTheirReason(t *testing.T) {
 		run    func(t *testing.T) *game.PendingChoice
 	}{
 		{
-			name:   "an opponent's Ajani's Pridemate watches life change",
+			name:   "an opponent's Exquisite Blood watches life change",
 			reason: game.TriggerOrderReasonReactor,
 			run: func(t *testing.T) *game.PendingChoice {
 				g := effectstest.NewCatalogGame(t)
 				me, opp := g.Seats[0], g.Seats[1]
-				effectstest.PushCatalogPermanent(g, opp.ID, "Ajani's Pridemate", "Creature — Cat Soldier", effectstest.B24AjanisPridemateOracle, false)
+				effectstest.PushCatalogPermanent(g, opp.ID, "Exquisite Blood", "Enchantment", effectstest.B04ExquisiteBloodOracle, false)
 				effectstest.PushCatalogPermanent(g, me.ID, "Guttersnipe", "Creature — Goblin Shaman", effectstest.B03GuttersnipeOracle, false)
 				effectstest.PushCatalogPermanent(g, me.ID, "Firebrand Archer", "Creature — Human Archer", effectstest.FirebrandArcherOracle, false)
 				effectstest.CastCatalogSpell(t, g, "Sandbox Instant", "Instant", "", nil)

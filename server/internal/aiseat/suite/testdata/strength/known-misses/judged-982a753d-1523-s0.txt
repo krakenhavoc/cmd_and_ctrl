@@ -1,1 +1,0 @@
-judged (activate): The bot spent 4 of its 6 open lands to manifest a 2/2, leaving 2 mana, short of the 4 for Take the Bait on heuristic3's turn. Laser Screwdriver would have kept exactly 4 open against a wide board of Tarmogoyfs and Eldrazi. [#6770]; chose "Mastery of the Unseen: {3}{W}: Manifest the top card of your library."

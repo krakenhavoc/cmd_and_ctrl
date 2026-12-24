@@ -8,6 +8,7 @@ import {
   keepAllHands,
   openAdminClient,
   playerByID,
+  seedHandWithCard,
 } from "./s19-helpers";
 
 // #6145: "As an additional cost to cast this spell, discard X cards."
@@ -92,7 +93,8 @@ test("#6145: Channeled Force announces X, then discards exactly X cards", async 
       );
     }
     await admin.sendActionAsPlayer(caster.playerID, "untap_all", {});
-    await adminMoveByName(admin, caster.playerID, FORCE, "library", "hand");
+    // The opening hand may already hold it.
+    await seedHandWithCard(admin, caster.playerID, FORCE);
     const inHand = await admin.waitFor(
       (v) =>
         playerByID(v, caster.playerID).hand.cards.some((c) => c.name === FORCE),
@@ -139,9 +141,13 @@ test("#6145: Channeled Force announces X, then discards exactly X cards", async 
     await avatar.focus();
     await page.keyboard.press("Enter");
 
+    // Both at once: the stack and a seat's graveyard can reach the admin
+    // client on different sockets, one a moment before the other.
     const onStack = await admin.waitFor(
-      (v) => (v.stack_items ?? []).some((s) => s.source_card_id === forceID),
-      "Channeled Force on the stack",
+      (v) =>
+        (v.stack_items ?? []).some((s) => s.source_card_id === forceID) &&
+        playerByID(v, caster.playerID).graveyard.cards.length > 0,
+      "Channeled Force on the stack and its cost in the graveyard",
       15_000,
     );
     const item = (onStack.stack_items ?? []).find(

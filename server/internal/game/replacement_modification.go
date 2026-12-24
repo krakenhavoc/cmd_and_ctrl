@@ -57,8 +57,8 @@ const (
 // ReplacementModification is the ONE change a replacement effect makes to
 // its event, whatever the board and whatever its source. Two effects with
 // the same value are interchangeable on one event. The amount it reads and
-// writes is the event's own: the counters placed, the damage dealt, or
-// each kind of token created.
+// writes is the event's own: the counters placed, the damage dealt, the
+// life gained or lost, or each kind of token created.
 type ReplacementModification struct {
 	op ReplacementModificationOp
 	n  int
@@ -78,15 +78,16 @@ func ModifyExileInstead() ReplacementModification {
 	return ReplacementModification{op: modificationExileInstead}
 }
 
-// ModifyAdd declares "that many plus N" counters or "that much plus N"
-// damage (Hardened Scales, Torbran), for a printed N.
+// ModifyAdd declares "that many plus N" counters, "that much plus N"
+// damage or "that much life plus N" (Hardened Scales, Torbran, Leyline of
+// Hope), for a printed N.
 func ModifyAdd(n int) ReplacementModification {
 	return ReplacementModification{op: modificationAdd, n: n}
 }
 
 // ModifyMultiply declares "N times that many" counters or tokens, or "N
-// times that much" damage (Doubling Season, Furnace of Rath), for a
-// printed N.
+// times that much" damage or life (Doubling Season, Furnace of Rath, Rhox
+// Faithmender), for a printed N.
 func ModifyMultiply(n int) ReplacementModification {
 	return ReplacementModification{op: modificationMultiply, n: n}
 }
@@ -179,6 +180,14 @@ func (m ReplacementModification) applyAmount(ev *ReplacementEvent) bool {
 		ev.CounterDelta = m.amount(ev.CounterDelta)
 	case RepEventDamage:
 		ev.DamageAmount = m.amount(ev.DamageAmount)
+	case RepEventLife:
+		// "Gain that much life plus 1", "twice that much life" (#7930).
+		// The delta is signed: a doubler doubles a loss as it does a gain,
+		// and an adder's own AppliesTo says which of the two it watches.
+		if m.op != modificationMultiply && m.op != modificationAdd {
+			return false
+		}
+		ev.LifeDelta = m.amount(ev.LifeDelta)
 	case RepEventCreateTokens:
 		// "Those tokens plus one more" names a token of its own, so an
 		// adder is never a plain change to a creation.
@@ -271,7 +280,7 @@ func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable [
 		if !want.Apply(probe) {
 			return false
 		}
-		if probe.CounterDelta == 0 && probe.DamageAmount == 0 && probe.Kind != RepEventCreateTokens {
+		if probe.CounterDelta == 0 && probe.DamageAmount == 0 && probe.LifeDelta == 0 && probe.Kind != RepEventCreateTokens {
 			return true // halved to nothing: what is left of the order changes nothing
 		}
 		for _, a := range applicable {
@@ -284,7 +293,8 @@ func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable [
 }
 
 // maxCommutingEntryEffects bounds the orders commutingEntryModificationsLocked
-// plays (6! = 720), as the suggestion does.
+// and commutingAmountModificationsLocked play (6! = 720), as the suggestion
+// does.
 const maxCommutingEntryEffects = 6
 
 // commutesOnEntry reports whether m is a change to an entry that no other
@@ -302,9 +312,8 @@ func (m ReplacementModification) commutesOnEntry() bool {
 // Setting a flag and adding counters commute, but an effect can still
 // stop applying once another has changed the entry (CR 616.1f), and then
 // the order decides whether it applies. So every order is played on a
-// copy of the event, each effect's AppliesTo asked as the order reaches
-// it, and one that would be skipped in some order sends the window to the
-// prompt.
+// copy of the event (everyOrderAppliesLocked), and one that would be
+// skipped in some order sends the window to the prompt.
 //
 // Caller must hold g.mu.
 func (g *Game) commutingEntryModificationsLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
@@ -316,6 +325,54 @@ func (g *Game) commutingEntryModificationsLocked(ev *ReplacementEvent, applicabl
 			return false
 		}
 	}
+	return g.everyOrderAppliesLocked(ev, applicable)
+}
+
+// commutingAmountModificationsLocked reports whether every gathered effect
+// is a declared multiplier, or every one a declared flat adder, of the
+// event's amount, so every order gives one amount and the CR 616.1 prompt
+// has one answer (#7929): Twinflame Tyrant's "double that damage" beside
+// Fiery Emancipation's "triple that damage" is six times the damage
+// whichever is applied first, and Torbran's +2 beside Tor Wauki's +1 is
+// three more either way. A multiplier beside an adder does not commute and
+// still prompts, as does anything that prevents or redirects (not
+// interchangeable).
+//
+// An effect that reads the amount can stop applying once another has
+// changed it (CR 616.1f; Mijo, the Bull's "exactly 2"), so every order is
+// played on a copy of the event, as for an entry, and one that would be
+// skipped in some order sends the window to the prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) commutingAmountModificationsLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
+	if ev == nil || len(applicable) < 2 || len(applicable) > maxCommutingEntryEffects {
+		return false
+	}
+	op := applicable[0].effect.Modification.op
+	if op != modificationMultiply && op != modificationAdd {
+		return false
+	}
+	for _, a := range applicable {
+		if a.effect.Modification.op != op || !a.interchangeable() {
+			return false
+		}
+	}
+	// Apply says whether the modification has a meaning for this event at
+	// all (an adder on a token creation has none).
+	if !applicable[0].effect.Modification.Apply(ev.modificationProbe()) {
+		return false
+	}
+	return g.everyOrderAppliesLocked(ev, applicable)
+}
+
+// everyOrderAppliesLocked plays every order of the effects' declared
+// modifications on a copy of the event, asking each effect's AppliesTo as
+// the order reaches it, and reports whether every effect applies in every
+// order. Every effect must be declared, and there are at most
+// maxCommutingEntryEffects of them.
+//
+// Caller must hold g.mu.
+func (g *Game) everyOrderAppliesLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
 	order := make([]int, 0, len(applicable))
 	var walk func() bool
 	walk = func() bool {

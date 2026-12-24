@@ -74,7 +74,7 @@ func (p *Policy) offeredTapCost(st *state, c *protocol.CardView) float64 {
 		if v > 0 && !st.worthwhileBlocker(c) {
 			v = max(v-tappedBlocker, 0)
 		}
-		v += p.tapKeepExtra(st, []*protocol.CardView{c}, v, nil)
+		v += p.tapKeepExtra(st, []*protocol.CardView{c}, v, nil, nil)
 	}
 	// A creature's {T} ability waits for its summoning sickness (CR 302.6).
 	if st.myTurn && repeatableMana(c) > 0 && (!isCreature(c) || !c.SummoningSick || hasKeyword(c, "haste")) {

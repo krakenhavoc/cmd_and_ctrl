@@ -828,6 +828,8 @@ again in the end step before the bot's turn) now waits when its mana leaves
 a payable counterspell or shield uncastable and the hold is worth more. An
 equip after combat (on offer again next turn) waits when the hold is worth
 more than half the equip. `BaselineConfig()` turns it off.
+`LaterCardFlowKeepsAnswer` reads a tapped surveil, scry or draw (Tocasia's Dig
+Site, Castle Vantress), which is no mana sink, the same way.
 
 **A held X draw keeps its X** (#6770 `InstantKeepsHeldX`,
 `held_xdraw.go`). `InstantKeepsHeldMana` leaves a held draw out, because
@@ -1416,7 +1418,14 @@ which what they cost outweighed:
 - a mode that drains each opponent (`lose_life_each_opponent`, Lobelia's
   second), by the life it moves;
 - a free cast off the library (`free_cast_top`, Perception Bobblehead), at a
-  discover's price times the chance of a hit in the cards it looks at.
+  discover's price times the chance of a hit in the cards it looks at;
+- with `Config.PriceFreeCastTopCount` (#7941), a free cast off a fixed number
+  of top cards (`free_cast_top_count`, Aetherworks Marvel's six) the same way.
+  With no mana-value cap a card is a hit at the library's nonland share
+  (0.6), and the hit is priced at five mana. In #3615 judged62's games Marvel
+  was offered 34 times and taken 0 times: six energy and the tap left it at
+  −1.30 against the flat price. `heuristic-without:PriceFreeCastTopCount`
+  seats today's heuristic without it.
 
 `BaselineConfig()` turns it off; `heuristic-unusedrows` seats today's heuristic
 without it.
@@ -5145,6 +5154,27 @@ twice in 1 of 4 seat-games, each time followed by a cast paid in life
 (Olivia, Opulent Outlaw for 4, Orochi Soul-Reaver for 6), against 0 of
 85 windows with the switch off.
 
+**A next spell made cheaper (#7896).** Kaza, Roil Chaser's "{T}: The next
+instant or sorcery spell you cast this turn costs {X} less to cast, where X
+is the number of Wizards you control" declared only that it answers. The
+move list offers only the spells the open mana pays for now, so the spell
+the reduction would make castable was never on offer, and nothing saw the
+tap as the step that unlocks it: with two Mountains, Kaza untapped and
+Embrace the Unknown ({2}{R}) in hand the bot equipped Winged Boots and
+passed (`judged-72fab4cc-495-s2`, judged60's `judged-53bb5a74-495-s2`
+replayed). The row now declares `next_spell_reduces_per: "Wizard"` and
+`next_spell_reduces_instant_sorcery` (`Purpose.NextSpellReduces`, a fixed
+amount, is there for a row that takes off a number). Under
+`PriceNextSpellReductions` (`next_spell_cheaper.go`) it is worth the best
+card in hand the bot can cast in this window only with the reduction, off
+generic mana (CR 118.7a), with the mana open after the row: that card's
+whole worth (`nextSpellCheaperShare`), since without the row it is not cast
+this turn at all; the tapped creature is charged as any is. With no such
+card the row is below passing. `BaselineConfig()` turns it off;
+`heuristic-without:PriceNextSpellReductions` seats today's heuristic
+without it. Measured in
+[7896-a-next-spell-made-cheaper.md](bot-measurements/7896-a-next-spell-made-cheaper.md).
+
 Kuldotha Forgemaster's "{T}, Sacrifice three artifacts: Search your
 library for an artifact card, put it onto the battlefield" declares
 `tutors: 1, tutors_onto_battlefield: 1` (#6665). A tutor to hand (1.8)
@@ -6784,6 +6814,17 @@ one that leaves the mana is made. The same exchange is added to the row's
 price in the opponent's window, and the row's colours are reserved when
 another cast is paid (`keep_mana.go`). `heuristic-without:HoldForcedAttackMana` turns it
 off; `BaselineConfig` leaves it off.
+
+With `Config.GoadedReturnNeedsTwo` (`goaded_return.go`, #7939), a spell
+that declares `returns_goaded_to_opponent` (Immortal Obligation: an
+opponent's creature card back to them, goaded, unable to attack the
+caster or block the caster's creatures) is declined while fewer than two
+opponents are left. Its creature can then attack nobody, so the cast
+only hands the last opponent a creature. With two or more it keeps its
+flat price. In #3615 judged62 (`judged-3781c5f8-1535-s0`) the bot cast it
+heads-up on Emperor Mihail II, a Merfolk for the opponent's Hakbal deck.
+`heuristic-without:GoadedReturnNeedsTwo` seats today's heuristic without
+it.
 
 With `Config.PriceMassGoad` (`mass_goad.go`, #7154), a spell that
 declares `goads_opponents` (Disrupt Decorum, Fast Forward, Taunt from the
@@ -8772,6 +8813,19 @@ Galadhrim Ambush, Inkshield, Comeuppance, Channel Harm, Judgment of
 Alexander, Peel Out and Jaheira's Respite (`TestFullShieldsDeclareShieldsController`).
 `heuristic-pureshields` seats today's heuristic without it.
 
+**A fog is cast against half the bot's life** (#6770, `half_life_fog.go`,
+`Config.FogSavesHalfLife`, on; the owner's decision of 2026-12-24). Those fogs
+were cast only against a lethal attack. They are now cast against one that
+costs at least half (`halfLifeShare`) of the bot's current life total. When
+the bot casts, the damage is the combat damage that reaches it after blockers
+are declared (unblocked attackers, and trample over a block). When it holds
+the mana, nothing has attacked, so the damage is the most one opponent's
+creatures can deal, with half of their non-evasive power blocked if the bot has
+a creature (`attackReach`). Take the Bait can't be cast in the bot's main
+phase, so it was held there for nothing, not even a lethal board; the hold now
+reads it from the hand. A shield that also declares `survive` or `protect`
+(Teferi's Protection) is left out. `BaselineConfig()` turns it off.
+
 `BaselineConfig()` turns both off; `heuristic-noholdup` seats today's
 heuristic without them. The measurement is in
 [the measurement](bot-measurements/6596-mana-held-up-for-an-instant.md).
@@ -9226,6 +9280,23 @@ spell in hand waits for the land, no landfall payoff is out, and the discard
 would take the land. The land drop stays, for a land the loot draws.
 `CreditLandLoot` prices the extra card in the discard prompt itself, at
 `Weights.Unknown`. `BaselineConfig()` turns both off.
+
+**Cultivate goes before the land loot** (#7888, `LandLootAwaitsFetch`,
+`land_fetch_loot.go`). With no land in hand, the bot used Windgrace's +2
+first and threw Commander's Sphere for one card, then cast Cultivate, whose
+Mountain would have been the discard for two (`judged-c4cb93d7-1218-s0`,
+judged54). The two rules above read only a land already in hand. Now, in
+the bot's own main phase, when the decision is such a loot that costs no
+mana and the hand holds no land it would throw, a cast that searches a land
+into the hand (`tutors` beside `lands` in its purpose, more tutors than
+`tutors_onto_battlefield`: Cultivate, Kodama's Reach) and clears
+`PassThreshold` goes first, and `loyaltyBeforeCast` (#7088) no longer puts
+the loot back in front of it. Once the land is in hand, the two rules above
+decide. A landfall payoff changes nothing here: the spell's land enters in
+either order. `BaselineConfig()` turns it off;
+`heuristic-without:LandLootAwaitsFetch` seats today's heuristic without it.
+Measured in
+[7888-cultivate-before-the-land-loot.md](bot-measurements/7888-cultivate-before-the-land-loot.md).
 
 **A fetch is cracked before the casts** (#6903, `FetchBeforeCasts`,
 `fetch_first.go`). The turn plan counts the mana the untapped sources
@@ -12263,6 +12334,24 @@ under `ScaleLifeToStart`: the bot keeps `AttackReserve` bodies home below
 attacks rather than blocks, so it has its own switch;
 `heuristic-fixedreserve` seats today's heuristic without it.
 
+### A token maker's tap leaves its tokens at home (#7935, S75)
+
+`Config.TapKeepsBlockers` (#6791, `tap_keep.go`) charges an activation that
+taps the bot's creatures the crack-back it lets through without them. With
+`Config.TapKeepCountsTokens` (`tap_keep_tokens.go`), the creature tokens the
+same activation makes stay home beside the blockers that remain: the row's
+declared `creature_tokens`, plus, for a count-at-resolution row
+(`tokens_per_controlled`), the creatures of that subtype the bot controls, as
+`tokenPayoffValue` counts them. Each is the declared token body when there is
+one, else a 1/1. A token made after attackers are declared can still block.
+
+In data73 (seed 7307509, turn 6) Krenko, Mob Boss at 7 life with three Goblins
+was priced −25.16 in every window as a lost blocker, though its {T} left three
+Goblins for the one it tapped. The bot passed that turn and the next with a
+lethal attack coming. `BaselineConfig()` turns it off;
+`heuristic-without:TapKeepCountsTokens` seats today's heuristic without it.
+[Measurement](bot-measurements/7935-a-token-makers-tap-keeps-its-tokens.md).
+
 ### A combat's drains before a block calls it survivable (#6791, S75)
 
 `Config.BlockLifeGainDrains` (on, `block_drains.go`) takes, before a
@@ -12908,6 +12997,22 @@ Keen-Eyed Navigator (2/2) and then Benthic Biomancer (1/1) into its own
 Raptor, and both died, while Pitiless Plunderer (1/4) and Seafloor Oracle
 (2/3) were castable. `BaselineConfig()` turns it off, and
 `heuristic-doomedcastbody` seats today's heuristic without it.
+
+### A second copy of a legend the bot controls keeps no body (#7936, S75)
+
+`Config.DuplicateLegendCasts` (`legend_duplicate_cast.go`). A legendary
+permanent spell whose name a legendary permanent the bot controls already has
+loses one of the two to the legend rule (CR 704.5j) as it enters. Such a cast is
+priced like #7461's doomed body (`purposeSet.doomedBody`): no lasting body, and
+none of the yields a permanent that stays brings. Its enters effect keeps its
+price, since it resolves before the legend rule is checked. Copies are #7621's
+and #7575's.
+
+In data73 (seed 7307509, turn 6) the bot cast a second Krenko, Mob Boss for 4
+mana beside its own untapped one, and the legend rule put one into the
+graveyard. `BaselineConfig()` turns it off;
+`heuristic-without:DuplicateLegendCasts` seats today's heuristic without it.
+[Measurement](bot-measurements/7936-a-second-copy-of-a-legend.md).
 
 ### Combat priced by what combat does (#2675, #2690, #2676)
 

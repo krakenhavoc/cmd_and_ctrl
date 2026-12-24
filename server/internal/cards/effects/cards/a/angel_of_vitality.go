@@ -26,9 +26,10 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Replacements: []game.ReplacementEffect{
 			effects.LifeGainBecomes{
-				Amount: func(n int) int { return n + 1 },
-				Scope:  effects.LifeGainByController,
-				Label:  "Angel of Vitality: gain that much life plus 1",
+				Amount:       func(n int) int { return n + 1 },
+				Modification: game.ModifyAdd(1),
+				Scope:        effects.LifeGainByController,
+				Label:        "Angel of Vitality: gain that much life plus 1",
 			}.Build(),
 		},
 		Static: []game.StaticAbility{

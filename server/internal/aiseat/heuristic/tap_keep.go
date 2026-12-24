@@ -42,7 +42,11 @@ import (
 // skip is the opposing creatures the activation itself taps before they
 // can attack this cycle (#7319, tap_stops.go): they are out of the
 // crack-back with the bot's blockers home and with them gone alike.
-func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged float64, skip map[string]bool) float64 {
+//
+// made is the creature tokens the activation itself makes (#7935,
+// tapKeepTokens in tap_keep_tokens.go): they stay home beside the
+// blockers that remain.
+func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged float64, skip map[string]bool, made []*protocol.CardView) float64 {
 	if !p.cfg.TapKeepsBlockers || len(st.opps) == 0 || st.beforeMyUntap || len(tapped) == 0 {
 		return 0
 	}
@@ -60,6 +64,7 @@ func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged fl
 	if len(without) == len(home) {
 		return 0
 	}
+	without = append(without, made...)
 	eqIn, killIn := p.crackBackThreatSkip(st, home, skip)
 	eqOut, killOut := p.crackBackThreatSkip(st, without, skip)
 	keep := p.crackCost(st, eqOut, killOut) - p.crackCost(st, eqIn, killIn)
