@@ -2,7 +2,11 @@ package heuristic
 
 import "testing"
 
-func noGoadRows(c *Config) { c.PriceGoadRows = false }
+// #7872's WantedRockCostsMana keeps the rock on both boards by itself, so it is
+// off here to show what this switch does alone.
+func onlyGoadRows(c *Config) { c.WantedRockCostsMana = false }
+
+func noGoadRows(c *Config) { c.PriceGoadRows, c.WantedRockCostsMana = false, false }
 
 // Laurine's goads paid with Mind Stone, at a 2/2 the bot's creatures hold,
 // and with Sol Ring.
@@ -15,8 +19,10 @@ func TestAGoadIsWorthTheAttackItTurnsAway(t *testing.T) {
 		{"judged-7bd6bdf4-748-s0", "Pass priority", "Laurine, the Diversion: {2}, Sacrifice an artifact or creature: Goad target creature. (sacrificing Sol Ring) targeting Zinnia, Valley's Voice"},
 	} {
 		in := loadStrengthPosition(t, tc.id)
-		if got := decidedLabel(t, DefaultConfig(), in); got != tc.on {
-			t.Errorf("%s: chose %q, want %q", tc.id, got, tc.on)
+		for _, cfg := range []Config{DefaultConfig(), switchedOff(onlyGoadRows)} {
+			if got := decidedLabel(t, cfg, in); got != tc.on {
+				t.Errorf("%s: chose %q, want %q", tc.id, got, tc.on)
+			}
 		}
 		if got := decidedLabel(t, switchedOff(noGoadRows), in); got != tc.off {
 			t.Errorf("%s: with PriceGoadRows off chose %q, want %q as played", tc.id, got, tc.off)
