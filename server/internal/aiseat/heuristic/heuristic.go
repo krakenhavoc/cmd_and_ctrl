@@ -5387,6 +5387,12 @@ type Config struct {
 	// (ramp_first_minor.go, #6655). On in DefaultConfig; off in
 	// BaselineConfig.
 	RampFirstMinor bool
+	// RampFirstRoundOne starts RampFirstEarly's rounds at the bot's own
+	// turn 1, where a rock and a small creature are both on offer only
+	// beside a turn-1 Sol Ring (ramp_first_round_one.go, #8049): Walking
+	// Ballista for X=1 was cast over Mind Stone. On in DefaultConfig;
+	// off in BaselineConfig.
+	RampFirstRoundOne bool
 	// LandfallPayoffFirst casts a permanent with a declared landfall row
 	// before the turn's land drop, when it is on offer above the bar and
 	// its mana does not crowd out the turn's biggest other cast, so the
@@ -9335,6 +9341,8 @@ func DefaultConfig() Config {
 		RampFirstEarly: true,
 		// #6655: and before a crewless Vehicle or removal at a trinket.
 		RampFirstMinor: true,
+		// #8049: and on turn 1, beside a turn-1 Sol Ring.
+		RampFirstRoundOne: true,
 		// #6765: a landfall payoff before the land drop.
 		LandfallPayoffFirst:      true,
 		LandfallPayoffBeforeRamp: true,
@@ -10973,6 +10981,7 @@ func BaselineConfig() Config {
 	c.LandBeforeX = false
 	c.RampFirstEarly = false
 	c.RampFirstMinor = false
+	c.RampFirstRoundOne = false
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
 	c.DrawForLandFirst = false
