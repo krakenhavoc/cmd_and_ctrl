@@ -92,6 +92,14 @@ func (s CounterOnThis) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintCounterOnSource, N: s.N, Counter: s.Kind}, s.N > 0 && s.Kind != ""
 }
 
+// A pump of the item's own source (#7817), the step prowess's body
+// declares. A negative value is left undescribed: a -N toughness can
+// kill the source as state-based actions follow the resolution, and its
+// death triggers would land mid-batch, which the step does not emit.
+func (s ThisGetsUntilEOT) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintPumpSource, N: s.Power}, s.Power >= 0 && s.Toughness >= 0 && s.Power+s.Toughness > 0
+}
+
 func (s DamageEachOpponent) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDamageEachOpponent, N: s.N}, s.N > 0
 }

@@ -103,8 +103,10 @@ const (
 	// FootprintPumpSource: the item's source gets +N/+N until end of
 	// turn, a layer-7c record pinned to that object, if it is still the
 	// object that triggered and still on the battlefield. Declared for
-	// an engine keyword trigger's body (keyedBodyFootprints), not by a
-	// catalog primitive: prowess (#3013).
+	// an engine keyword trigger's body (keyedBodyFootprints): prowess
+	// (#3013); and by the catalog primitive effects.ThisGetsUntilEOT,
+	// "this creature gets +N/+M until end of turn" with neither value
+	// negative (#7817). N is the power bonus; the check reads neither.
 	FootprintPumpSource FootprintKind = "pump_source"
 	// FootprintCondition: an intervening "if" re-checked as the item
 	// resolves (CR 603.4). It changes nothing and emits nothing; it

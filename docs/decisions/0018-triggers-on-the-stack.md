@@ -5533,3 +5533,31 @@ total the loss could end. No snapshot, wire or closure-field change.
 - `effects/tests/to/trigger_independence_7779_test.go`: Arena beside Bitterblossom (no prompt, the right life and hand),
   Bitterblossom beside Fountain of Renewal at 1 life (asks) and at 20 (doesn't), Arena beside Dark Confidant (asks).
 - `effects/tests/ex/footprint_conformance_test.go`: `GainLife:loss`.
+
+## Amendment 2026-12-24 (fifth) — a pump of the trigger's own source, as a catalog step (#7817) · Accepted · S75
+
+The trig35 audit found landfall, attack and cast pumps asking for an order that can't matter: Steppe Lynx beside Akoum
+Hellhound at every land drop, Steppe Lynx beside Tunneling Geopede. "This creature gets +N/+M until end of turn" was a
+hand-written closure (`effects.ThisGetsUntilEndOfTurn`), so about 120 triggered rows had no footprint, and Tunneling
+Geopede's ping was a closure around the same call `DamageEachOpponent` makes.
+
+1. **`FootprintPumpSource` gets a catalog primitive.** `effects.ThisGetsUntilEOT{Power, Toughness, Label}` is
+   `BoostUntilEOT` on the item's source, and `ThisGetsUntilEndOfTurn` now returns `Do` of it, so every row built on the
+   helper resolves as before and declares the step. The step was the prowess body's alone (#3013).
+2. **The argument for it** (the #3013 amendment's test for a primitive): the step touches only the item's source, which
+   the step reads as prowess's does (a source that left, or came back as a new object, gets nothing, CR 400.7); its
+   values are constants; and registering the record emits no event. **A negative value declares nothing.** A −N
+   toughness can kill the source as state-based actions follow the resolution, and the death triggers that land
+   mid-batch aren't an event the step emits (Flowstone Charger's +3/−3 keeps its prompt).
+3. **Tunneling Geopede's** landfall row is `Do(DamageEachOpponent{N: 1})`.
+
+No snapshot, wire or closure-field change: rows keep their keys and labels, and `Do` adds no route from `Game` to a
+func (a row's Effect was a closure before and is one now).
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ThisGetsUntilEOT` resolves on a board, raises its source's power,
+  emits nothing and changes nothing else (a `pumps` case, since a pump emits no event to prove it ran).
+- `effects/tests/to/trigger_independence_7817_test.go`: the rows' footprints; a negative pump declares none; Steppe Lynx
+  with Akoum Hellhound, and Tunneling Geopede with Rampaging Baloths, go on with no prompt and the right board (both fail
+  on develop with the prompt).
