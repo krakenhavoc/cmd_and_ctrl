@@ -7450,6 +7450,16 @@ together.
   put-back (Brainstorm) leaves on top is priced by `drawValue`, as a
   scry's is, so Ponder goes back over a tenth land.
   `heuristic-nofreechoicevalue`.
+- **A reveal that drains** (`TopCardsFeedRevealDrain`,
+  `reveal_drain_top.go`, #7953). A triggered row that reveals the top
+  card of its controller's library and drains each opponent by its mana
+  value declares `reveals_top_drains` (Yuriko, the Tiger's Shadow). When
+  a Ninja of the bot's has a live opponent with no creature that could
+  block it, a put-back of two or more cards from the hand (Brainstorm) is
+  credited the most expensive named card's mana value, at
+  `DamageToOpponent` for each live opponent, and the order puts that card
+  second, where the reveal takes it after the next draw.
+  `heuristic-without:TopCardsFeedRevealDrain`.
 - **Rummages** (`PriceRummageDraws`, `rummage.go`, #7074). A discard of
   the bot's own cards is scored by what it keeps, so an optional "you may
   discard two cards. If you do, draw three cards" (Thrilling Discovery)

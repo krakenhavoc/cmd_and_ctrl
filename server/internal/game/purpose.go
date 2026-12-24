@@ -513,6 +513,12 @@ type Purpose struct {
 	// cast one of them free (#7941): Aetherworks Marvel's 6. With it,
 	// FreeCastMaxManaValue is the cap or 0 for none (Marvel has none).
 	FreeCastTopCount int
+	// RevealsTopDrains is set on a triggered row that reveals the top card
+	// of its controller's library, puts it into their hand, and makes each
+	// opponent lose life equal to its mana value (#7953): Yuriko, the
+	// Tiger's Shadow. The bot reads it when it chooses what to leave on
+	// top of its own library.
+	RevealsTopDrains bool
 	// FreePlayExiled is set on an activated row (or its mode) that lets
 	// its controller play one exiled card free (#6665). It says which:
 	// FreePlayFromSource for the cards exiled with the row's own source
@@ -3141,6 +3147,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
 		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
+		RevealsTopDrains:            p.RevealsTopDrains || o.RevealsTopDrains,
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,

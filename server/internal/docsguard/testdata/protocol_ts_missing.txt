@@ -133,6 +133,7 @@ PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
 PurposeView.returns_goaded_to_opponent
 PurposeView.returns_target pending
+PurposeView.reveals_top_drains
 PurposeView.sacrifice_payoff
 PurposeView.sacrificed_noncreature_token
 PurposeView.sacrificer_poison

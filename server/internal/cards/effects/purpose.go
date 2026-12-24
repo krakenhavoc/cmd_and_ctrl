@@ -284,6 +284,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExilesHost && slot != PurposeOnActivated {
 		fail("exiles its host (ExilesHost) off an activated row (#7081)")
 	}
+	if p.RevealsTopDrains && slot != PurposeOnTriggered {
+		fail("declares RevealsTopDrains off a triggered row (#7953)")
+	}
 	if p.FreeCastTopCount < 0 || (p.FreeCastTopCount > 0 && p.FreeCastTop != "") {
 		fail("sets FreeCastTopCount below zero or beside FreeCastTop (#7941)")
 	}

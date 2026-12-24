@@ -3908,6 +3908,14 @@ type Config struct {
 	// `heuristic-nofreechoicevalue`, they are answered as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceFreeChoiceValue bool
+	// TopCardsFeedRevealDrain prices what the bot leaves on top of its own
+	// library by the drain of a trigger of its own that reveals the top
+	// card and makes each opponent lose its mana value
+	// (Purpose.RevealsTopDrains, Yuriko; reveal_drain_top.go, #7953), when
+	// a Ninja of its own is likely to connect. Off (the baseline and the
+	// arena's `heuristic-without:TopCardsFeedRevealDrain`), the put-back
+	// keeps what it least wants to hold.
+	TopCardsFeedRevealDrain bool
 	// CounterOfferBarsAttacks charges an opponent's counter offer whose
 	// rider bars the accepting player's attacks at that opponent (Orzhov
 	// Advokist, Noble Heritage) the attacks it gives up: one hit of each
@@ -8249,7 +8257,9 @@ func DefaultConfig() Config {
 		// #7912: and Garruk's Wurms, a token for each land.
 		PriceLandCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
-		PriceFreeChoiceValue:    true,
+		PriceFreeChoiceValue: true,
+		// #7953: Yuriko's reveal drains by the card left second.
+		TopCardsFeedRevealDrain: true,
 		CounterOfferBarsAttacks: true,
 		GrantsNeedAnAttack:      true,
 		// #6764: a free turn face up is taken.
@@ -10138,6 +10148,7 @@ func BaselineConfig() Config {
 	c.PriceCountedTokens = false
 	c.PriceLandCountedTokens = false
 	c.PriceFreeChoiceValue = false
+	c.TopCardsFeedRevealDrain = false
 	c.CounterOfferBarsAttacks = false
 	c.GrantsNeedAnAttack = false
 	c.PriceFreeFaceUp = false
