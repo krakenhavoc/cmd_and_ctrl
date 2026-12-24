@@ -539,8 +539,9 @@ func (g *Game) ResolveOwnPermanents(choiceID, chooserID uuid.UUID, picks []uuid.
 // Actor is the chooser. CardID is the one card chosen, for the common
 // single-card pick, and empty otherwise; Amount is how many were
 // chosen either way, so the line can say "chose 2 cards" without
-// naming a set the viewer may not be entitled to read. Source is the
-// card that asked.
+// naming a set the viewer may not be entitled to read. A card picked in a
+// hidden zone that some seat may not know leaves CardID empty too (#7882).
+// Source is the card that asked.
 const EventCardsChosen EventKind = "cards_chosen"
 
 // emitCardsChosenLocked narrates one answered leg. A pick of nothing
@@ -555,8 +556,41 @@ func (g *Game) emitCardsChosenLocked(chooser, source uuid.UUID, picked []uuid.UU
 		Source: source,
 		Amount: len(picked),
 	}
-	if len(picked) == 1 {
+	if len(picked) == 1 && g.pickIsPublicLocked(picked[0]) {
 		ev.CardID = picked[0]
 	}
 	g.EmitEvent(ev)
+}
+
+// pickIsPublicLocked reports whether the narration of a one-card pick may
+// carry the card's ID: the card is in a public zone, or every seat knows it
+// (it was revealed). A card one player looked at in a library or a hand
+// (CR 400.2) is neither: its ID would let a seat that never saw it recognise
+// it later, and the log would name it as the pick once it became public. The
+// log's filter can't stand in for this, because it asks who knows the card
+// now, not who knew it when it was picked.
+//
+// Caller must hold g.mu.
+func (g *Game) pickIsPublicLocked(cardID uuid.UUID) bool {
+	z := g.findCardZoneLocked(cardID)
+	if z == nil {
+		// Outside the game, or nowhere.
+		if z = g.outsideCardZoneLocked(cardID); z == nil {
+			return false
+		}
+	} else if z.Kind != ZoneHand && z.Kind != ZoneLibrary {
+		return true
+	}
+	for i := range z.Cards {
+		if z.Cards[i].InstanceID != cardID {
+			continue
+		}
+		for _, p := range g.Seats {
+			if p != nil && !z.Cards[i].IsKnownTo(p.ID) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
