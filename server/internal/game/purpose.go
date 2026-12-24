@@ -477,6 +477,11 @@ type Purpose struct {
 	// is "Bobblehead" and 3.
 	FreeCastTop          string
 	FreeCastMaxManaValue int
+	// FreeCastTopCount is set instead of FreeCastTop on a row that looks at
+	// a fixed number of the library's top cards and lets its controller
+	// cast one of them free (#7941): Aetherworks Marvel's 6. With it,
+	// FreeCastMaxManaValue is the cap or 0 for none (Marvel has none).
+	FreeCastTopCount int
 	// FreePlayExiled is set on an activated row (or its mode) that lets
 	// its controller play one exiled card free (#6665). It says which:
 	// FreePlayFromSource for the cards exiled with the row's own source
@@ -2914,6 +2919,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExilesHost:                  p.ExilesHost || o.ExilesHost,
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
+		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,

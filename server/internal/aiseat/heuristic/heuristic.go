@@ -704,6 +704,13 @@ type Config struct {
 	// pay for a spell with life (unused_rows.go, #6665). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-unusedrows`.
 	PriceUnusedRows bool
+	// PriceFreeCastTopCount prices, with PriceUnusedRows, a row that looks
+	// at a fixed number of top cards and casts one free
+	// (Purpose.FreeCastTopCount, unused_rows.go, #7941, #3615 judged62):
+	// Aetherworks Marvel was activated in 0 of 34 offers, at −1.30. Off
+	// (the baseline and the arena's
+	// `heuristic-without:PriceFreeCastTopCount`) it keeps the flat price.
+	PriceFreeCastTopCount bool
 	// FreeArtifactTeamCounters extends PriceFreeActivations' free tap to
 	// a row that puts a +1/+1 counter on each artifact creature the bot
 	// controls, its source included (free_activation.go, #7150: Steel
@@ -8315,6 +8322,8 @@ func DefaultConfig() Config {
 		DamagePicksReadCombat: true,
 		// #6665: a row that cheats a card out is worth the card.
 		PriceUnusedRows: true,
+		// judged62: Aetherworks Marvel's free cast off the top six.
+		PriceFreeCastTopCount: true,
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
@@ -9888,6 +9897,7 @@ func BaselineConfig() Config {
 	c.PricePreconRows = false
 	c.DamagePicksReadCombat = false
 	c.PriceUnusedRows = false
+	c.PriceFreeCastTopCount = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
 	c.SacrificesRecur = false

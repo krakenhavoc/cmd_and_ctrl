@@ -105,6 +105,7 @@ PurposeView.extra_land_drops
 PurposeView.fires
 PurposeView.free_cast_max_mana_value
 PurposeView.free_cast_top
+PurposeView.free_cast_top_count
 PurposeView.free_play_exiled
 PurposeView.gain_life_x
 PurposeView.goads_opponents

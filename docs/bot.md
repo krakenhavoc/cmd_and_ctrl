@@ -1396,7 +1396,14 @@ which what they cost outweighed:
 - a mode that drains each opponent (`lose_life_each_opponent`, Lobelia's
   second), by the life it moves;
 - a free cast off the library (`free_cast_top`, Perception Bobblehead), at a
-  discover's price times the chance of a hit in the cards it looks at.
+  discover's price times the chance of a hit in the cards it looks at;
+- with `Config.PriceFreeCastTopCount` (#7941), a free cast off a fixed number
+  of top cards (`free_cast_top_count`, Aetherworks Marvel's six) the same way.
+  With no mana-value cap a card is a hit at the library's nonland share
+  (0.6), and the hit is priced at five mana. In #3615 judged62's games Marvel
+  was offered 34 times and taken 0 times: six energy and the tap left it at
+  −1.30 against the flat price. `heuristic-without:PriceFreeCastTopCount`
+  seats today's heuristic without it.
 
 `BaselineConfig()` turns it off; `heuristic-unusedrows` seats today's heuristic
 without it.
