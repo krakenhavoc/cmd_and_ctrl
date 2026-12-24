@@ -186,7 +186,7 @@ func (g *Game) announceSpawnedPermanentsLocked(controller uuid.UUID, ids []uuid.
 		g.EmitEvent(Event{Kind: EventZoneMove, Actor: controller, CardID: id, NewZone: ZoneBattlefield})
 		g.EmitEvent(Event{Kind: EventETB, Actor: controller, CardID: id})
 		if c := findBattlefieldCard(g, id); c != nil {
-			g.fireETBHookLocked(id, catalogKeyOf(c))
+			g.fireETBHookLocked(id, catalogKeyOf(c), nil)
 		}
 	}
 }

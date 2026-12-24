@@ -8761,7 +8761,7 @@ func (g *Game) moveCardByRefLocked(src, dst ZoneRef, cardID uuid.UUID, asCommand
 		// the destination zone to pull its Scryfall ID.
 		for _, c := range dstZone.Cards {
 			if c.InstanceID == cardID {
-				g.fireETBHookLocked(cardID, CatalogKey(c))
+				g.fireETBHookLocked(cardID, CatalogKey(c), nil)
 				break
 			}
 		}
