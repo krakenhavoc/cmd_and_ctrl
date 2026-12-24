@@ -214,6 +214,14 @@ type Config struct {
 	// `heuristic-answerstriggers`) such a stack is a window to cast in, as
 	// before.
 	WaitPastTriggers bool
+	// PunisherPickAtBest moves #6626's upkeep removal of a draw punisher
+	// to the same card's best pick when that pick is priced more than
+	// HeldPickMargin above the punisher's plus the life the draw step
+	// would cost the bot (punisher_pick.go, #7828): Stroke of Midnight at
+	// Scrawling Crawler to save 1 life at 26, with Avenger of Zendikar on
+	// the table. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:PunisherPickAtBest`.
+	PunisherPickAtBest bool
 	// HoldInstantRemoval keeps an instant that removes an opposing
 	// creature for an opponent's turn when casting it now clears no
 	// blocker for this turn's attack (hold_removal.go, #6596): it waits
@@ -7319,6 +7327,8 @@ func DefaultConfig() Config {
 		WaitForMainFromHand: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
+		// #7828: the upkeep's punisher cast goes at a far better pick.
+		PunisherPickAtBest: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// #6642: the lookahead's shape, used only with Lookahead on.
@@ -8622,6 +8632,7 @@ func BaselineConfig() Config {
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
 	c.WaitPastTriggers = false
+	c.PunisherPickAtBest = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -8969,6 +8980,10 @@ type state struct {
 	// heldPickBest is, per removal card, its best-priced cast this window
 	// holds for an opponent's turn (held_pick.go).
 	heldPickBest map[string]heldPickAt
+	// punisherCardBest is, per removal card with an upkeep cast at a
+	// draw punisher this window, the best price of any of its casts
+	// (punisher_pick.go).
+	punisherCardBest map[string]heldPickAt
 	// drawAtEndStep prices a draw's cards as drawn in the end step
 	// before the bot's turn while a held draw is priced
 	// (Config.EndStepDrawRoom, draw_value.go).
@@ -9455,6 +9470,8 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
+	d, plan = p.atPunisherBest(st, in.Moves, d, plan)
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
 		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
 		// a ramp spell before a small creature on turns 2 and 3.
@@ -9582,6 +9599,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
 	pre := p.noteHeldPicks(st, moves)
+	p.notePunisherPicks(st, moves)
 	// #6642 (lookahead.go): the best modelled casts, re-ranked by what
 	// they leave a turn later.
 	ahead := p.lookaheadPrices(ctx, st, moves, threshold, pre)
