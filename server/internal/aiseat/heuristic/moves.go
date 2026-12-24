@@ -1665,6 +1665,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #6699 (own_sweep_drains.go): and what they drain for the bot.
+		if len(ps.sweeps) > 0 {
+			dv, why := p.ownSweepDrainValue(st, ps.sweeps, cp.XValue, ps.sweepSpares)
+			v += dv
+			finisherWhy += why
+		}
 		// #6923 (mass_return.go): Living Death's returns, by whose
 		// creatures come back and what their entries deal the bot.
 		if mv, refuse := p.massReturnValue(st, card); refuse {
@@ -2269,6 +2275,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
+		// #6699 (mana_denial.go): mana its controller has nothing to
+		// spend on.
+		base *= st.manaDenialShare(cfg, c)
 		if cfg.PriceSagaChapters {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)

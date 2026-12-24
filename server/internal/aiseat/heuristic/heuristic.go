@@ -6714,6 +6714,43 @@ type Config struct {
 	// ultimate cannot be used on the turn between (race_sturdy.go,
 	// #6724). Off (the baseline) the planeswalker comes first.
 	RaceBeforeUltimate bool
+	// LeaveForRecursion charges a creature card picked from the graveyard
+	// for the bot's hand what leaving it is worth when a permanent of the
+	// bot's can return it to the battlefield (Meren, within its
+	// experience) (return_aftermath.go, #6699).
+	LeaveForRecursion bool
+	// ReturnBounceLand prices a bounce land put back from the graveyard by
+	// the tapped land it returns to hand (return_aftermath.go, #6699).
+	ReturnBounceLand bool
+	// ReturnRemovalToHand prices a removal spell returned from the
+	// graveyard to hand by the creature it kills (returned_card.go, #6699).
+	ReturnRemovalToHand bool
+	// PriceCastTriggerPicks prices the target of a cast trigger (Artisan
+	// of Kozilek) by its declared row, its source still on the stack
+	// (trigger_targets.go, #6699).
+	PriceCastTriggerPicks bool
+	// OwnSweepDrains adds to a sweep's cast what the bot's own death
+	// drains make of the creatures it kills (own_sweep_drains.go, #6699).
+	OwnSweepDrains bool
+	// HeldSweepFeedsDrains counts the deaths of a sweep the bot holds and
+	// wants to cast in the yield of a death drain put down before it
+	// (own_sweep_drains.go, #6699).
+	HeldSweepFeedsDrains bool
+	// OutletFeedsPayoffs prices a permanent that is the bot's first free
+	// sacrifice outlet by the death payoffs it feeds (outlet_payoffs.go,
+	// #6699).
+	OutletFeedsPayoffs bool
+	// ShrinkTheFodder puts -1/-1 counters on the creature the bot is
+	// about to sacrifice (shrink_picks.go, #6699).
+	ShrinkTheFodder bool
+	// OpposingEntryCounters prices an opposing permanent that gives each
+	// creature its controller casts a +1/+1 counter by those counters
+	// (opposing_yield.go, #6699).
+	OpposingEntryCounters bool
+	// ManaDenialByHand halves what destroying a land or a mana rock is
+	// worth when its controller is flooded, with a card in hand at most
+	// (mana_denial.go, #6699).
+	ManaDenialByHand bool
 	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
 	// foretell, plot) just below a mana source cast on offer that the
 	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
@@ -8713,6 +8750,17 @@ func DefaultConfig() Config {
 		RaceSturdySeat: true,
 		// #6724: the last opponent dies before Tezzeret's emblem matters.
 		RaceBeforeUltimate: true,
+		// #6699: the second pass.
+		LeaveForRecursion:     true,
+		ReturnBounceLand:      true,
+		PriceCastTriggerPicks: true,
+		ReturnRemovalToHand:   true,
+		OwnSweepDrains:        true,
+		HeldSweepFeedsDrains:  true,
+		OutletFeedsPayoffs:    true,
+		ShrinkTheFodder:       true,
+		OpposingEntryCounters: true,
+		ManaDenialByHand:      true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
 		// data57: Selective Obliteration names the colour that keeps the most.
@@ -9795,6 +9843,16 @@ func BaselineConfig() Config {
 	c.KillLineTracks = false
 	c.RaceSturdySeat = false
 	c.RaceBeforeUltimate = false
+	c.LeaveForRecursion = false
+	c.ReturnBounceLand = false
+	c.PriceCastTriggerPicks = false
+	c.ReturnRemovalToHand = false
+	c.OwnSweepDrains = false
+	c.HeldSweepFeedsDrains = false
+	c.OutletFeedsPayoffs = false
+	c.ShrinkTheFodder = false
+	c.OpposingEntryCounters = false
+	c.ManaDenialByHand = false
 	c.SpecialYieldsToRamp = false
 	c.PriceColorKeep = false
 	c.PriceClashKeep = false
