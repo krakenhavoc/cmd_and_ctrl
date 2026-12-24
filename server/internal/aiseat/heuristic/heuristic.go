@@ -5282,6 +5282,14 @@ type Config struct {
 	// on two lands beside a held Swords to Plowshares. On in
 	// DefaultConfig; off in BaselineConfig.
 	RampRockBeforeHold bool
+	// WaryOfOpenCounters plays around an opponent's open counter mana
+	// with a key spell, the commander or a costly spell priced high: a
+	// per-opponent estimate from its untapped blue sources, its hand and
+	// the counters it has cast this game, and with the risk high another
+	// cast first or a later turn (counter_wary.go, ADR 0246, #7978). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:WaryOfOpenCounters`.
+	WaryOfOpenCounters bool
 	// RockKeepsHoldColours makes RockBeforeAnyHold's check that the
 	// rock keeps the hold read colours: the rock is paid, its mana
 	// added, and every held card payable before must still be payable
@@ -9242,6 +9250,8 @@ func DefaultConfig() Config {
 		RockBeforeAnyHold: true,
 		// #8009: a rock the bot needs, too.
 		RampRockBeforeHold: true,
+		// #7978: a key spell plays around open counter mana.
+		WaryOfOpenCounters: true,
 		// data25: and only when the rock keeps the held card's colours.
 		RockKeepsHoldColours: true,
 		// #6612: a buff Aura is worth a share of its host.
@@ -10881,6 +10891,7 @@ func BaselineConfig() Config {
 	c.HoldKeepsColours = false
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false
+	c.WaryOfOpenCounters = false
 	c.RockKeepsHoldColours = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
@@ -11191,6 +11202,10 @@ type Policy struct {
 	// drainWinLast is the last sacrifice the policy made for a drain win
 	// (Config.DrainWinsNow, drain_win.go).
 	drainWinLast *drainWinMemo
+	// counterSeen is the counters each seat has cast this game, and the
+	// turns a key spell waited on them (Config.WaryOfOpenCounters,
+	// counter_wary.go).
+	counterSeen *counterMemo
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -11232,6 +11247,7 @@ func (p *Policy) Reset() {
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
+	p.counterSeen = nil
 }
 
 // state is everything one decision needs, computed once. Building it
@@ -11791,6 +11807,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	st := p.newState(in)
 	p.shareHasteRuns(st, in.Seat)
 	p.noteDoomWitness(st)
+	p.noteCounters(st)
 
 	// Windows where the enumerator offers one family of moves and
 	// nothing else. Each is answered on its own terms.
@@ -11908,6 +11925,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.modalToEndStep(st, in.Moves, d, plan); ok {
 		// #7718 (modal_hold.go): and a modal instant fired at players.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.counterWary(st, in.Moves, d); ok {
+		// #7978 (counter_wary.go): a key spell waits out likely counter
+		// mana, behind a bait or for a later turn.
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
