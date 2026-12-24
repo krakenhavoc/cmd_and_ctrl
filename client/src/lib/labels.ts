@@ -2937,6 +2937,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}TableEffects.svelte`],
     doc: "the still badge for a permanent that died to a state-based action (lethal damage, zero toughness)",
   }),
+  exiledWith: dynamicLabel({
+    stem: "Exiled with ",
+    match: "prefix",
+    shape: "Exiled with <permanent>",
+    make: (permanent: string) => `Exiled with ${permanent}`,
+    example: ["Bag of Holding"],
+    kind: "text",
+    role: "paragraph",
+    owners: [`${BOARD}ZoneBrowserModal.svelte`],
+    doc: "#7670: the line under a card in the exile browser naming the permanent it is exiled with (CR 607.2a), for a viewer who may look at the card",
+  }),
   effectBadgeExiled: label({
     name: "Exiled",
     kind: "text",

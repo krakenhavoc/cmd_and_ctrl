@@ -222,16 +222,26 @@ type ExileAllMatching struct {
 	// A commander is in it: it is exiled first and CR 903.9a asks its
 	// owner afterwards (ADR 0115).
 	ThenTail game.KeyedTail
+
+	// Linked stamps CR 607.2a's "exiled with this" link on every card, as
+	// ExileTarget.Linked does (#7670).
+	Linked bool
 }
 
 func (e ExileAllMatching) Apply(ctx *Context) error {
 	m := massEffect{match: e.Match}
+	var link game.ObjectRef
+	if e.Linked {
+		link, _ = ctx.SourceRef()
+	}
 	if !e.ThenTail.IsZero() {
-		m.moveKeyed = (*game.Game).ExileCardsKeyedForEffect
+		m.moveKeyed = func(g *game.Game, ids []uuid.UUID, tail game.KeyedTail) error {
+			return g.ExileLinkedKeyedForEffect(link, ids, tail)
+		}
 		m.tail = e.ThenTail
 		return m.apply(ctx)
 	}
-	m.move = func(g *game.Game, ids []uuid.UUID) int { return g.ExileCardsForEffect(ids) }
+	m.move = func(g *game.Game, ids []uuid.UUID) int { return g.ExileCardsLinkedForEffect(link, ids) }
 	return m.apply(ctx)
 }
 

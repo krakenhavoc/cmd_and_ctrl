@@ -17,7 +17,6 @@ CardFaceView.jump_start_cost
 CardFaceView.retrace_cost
 CardView.anthems
 CardView.dredge
-CardView.exiled_with
 CardView.flashback_cost
 CardView.flashback_life
 CardView.jump_start_cost

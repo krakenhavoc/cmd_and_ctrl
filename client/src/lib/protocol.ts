@@ -6361,6 +6361,10 @@ export interface CardView extends CastSurfaceView {
   // it died now (Lava Coil's "if that creature would die this turn,
   // exile it instead"), by source name. Public; battlefield only.
   exiled_if_it_dies?: string[];
+  // The instance ID of the permanent this exiled card is "exiled with"
+  // (CR 607.2a, #7119). Per viewer: absent on a card the viewer may not
+  // look at, and once that permanent has left the battlefield.
+  exiled_with?: string;
   // ADR 0108 §2 (CR 701.19c): this permanent can't be regenerated this
   // turn (Incinerate, Whippoorwill). Public; battlefield only.
   cant_be_regenerated?: boolean;

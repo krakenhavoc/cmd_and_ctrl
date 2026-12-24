@@ -58,7 +58,7 @@ func S82OldB744ExileBlockedCreatures(g *game.Game, item *game.StackItem) error {
 	if len(blocked) == 0 {
 		return nil
 	}
-	return ExileAllMatching{Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+	return ExileAllMatching{Linked: true, Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
 		return blocked[c.InstanceID] && c.IsCreature() && c.AttackingTarget != uuid.Nil
 	}}.Apply(NewContext(g, item))
 }
