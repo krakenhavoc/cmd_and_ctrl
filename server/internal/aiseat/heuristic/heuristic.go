@@ -724,6 +724,11 @@ type Config struct {
 	// a card in hand (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-librarypickflat`.
 	LibraryPicksByHand bool
+	// LookPicksPriceAnswers prices creature removal taken from a look into
+	// hand at what it would remove, not by its mana value
+	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
+	// DefaultConfig; off in BaselineConfig.
+	LookPicksPriceAnswers bool
 	// TutorReadsBoard prices a card named out of a library look or search
 	// by what the board needs: removal with nothing to hit and spare ramp
 	// are discounted, a removal's returned body is charged, and an X drain
@@ -6259,6 +6264,8 @@ func DefaultConfig() Config {
 		ImpulseNeedsMana: true,
 		// #7147: a pick into hand is priced as a card in hand.
 		LibraryPicksByHand: true,
+		// #7623: removal picked into hand is worth what it removes.
+		LookPicksPriceAnswers: true,
 		// #7411: a tutor's pick reads the board.
 		TutorReadsBoard:       true,
 		TutorIdleRemovalShare: tutorIdleRemovalShare,
@@ -7404,6 +7411,7 @@ func BaselineConfig() Config {
 	c.CreditClampDeaths = false
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
+	c.LookPicksPriceAnswers = false
 	c.TutorReadsBoard = false
 	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
