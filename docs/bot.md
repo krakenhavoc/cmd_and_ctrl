@@ -14896,6 +14896,13 @@ creature elsewhere outbids Konrad, or a hold would wait. A modal spell's exile
 bullet and an ability's exile are still charged. `BaselineConfig()` turns
 both off.
 
+`Config.PunisherKeepsBestPick` (`waitmain.go`) closes the last window the
+[re-measure](bot-measurements/6767-removal-below-its-best-pick.md) found: a
+cast at a draw punisher is let out in the upkeep to beat the draw step, and
+that spent Beast Within on Scrawling Crawler while Drowner of Hope, the better
+pick, waited for the main phase. The cast now waits too, unless the draw would
+kill the bot.
+
 ## Which land Copy Land copies (#7260, S75)
 
 A `copy_target` pick priced every untapped land alike, so Copy Land copied
