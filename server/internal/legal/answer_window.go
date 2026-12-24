@@ -381,6 +381,12 @@ type answerWindow struct {
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
 	// spell that only adds mana (Purpose.ManaOnly) is no play there.
 	manaIdle bool
+	// drawPunishers holds, in the seat's own upkeep, the permanents its
+	// opponents control with a triggered row declared to fire on each
+	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
+	// Sheoldred, the Apocalypse, Smothering Tithe. Nil in every other
+	// window.
+	drawPunishers map[uuid.UUID]bool
 	// youPrevent and youCombatPrevent are set where a threat, or a combat,
 	// could deal damage to the seat itself (#7313, you_prevent.go).
 	youPrevent, youCombatPrevent bool
@@ -423,6 +429,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
+	if active && g.Turn.Step == game.StepUpkeep {
+		w.drawPunishers = opposingDrawPunishers(g, seat)
+	}
 	w.readOwnTop(g, seat)
 	return w
 }
@@ -553,6 +562,22 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 	}
 	yes := true
 	return &yes
+}
+
+// handSizeActivationVerdict is handSizeVerdict for an activated ability
+// (#7543): at the seat's own end step with an empty stack, while its hand
+// holds more cards than its maximum hand size, an ability activated from
+// that hand whose cost discards or exiles the card itself (cycling,
+// typecycling, channel) matches, whatever it declares. The card would
+// otherwise be one the cleanup step can make the seat discard (CR 514.1),
+// and cycling it first turns it into a new card. An ability activated from
+// any other zone, one whose card stays in the hand, and every other window
+// keep `v`.
+func (w *answerWindow) handSizeActivationVerdict(source *game.Card, zone game.ZoneKind, cost game.AbilityCost, v *bool) *bool {
+	if source == nil || zone != game.ZoneHand || !(cost.DiscardSelf || cost.ExileSelf) {
+		return v
+	}
+	return w.handSizeVerdict(source.InstanceID, v)
 }
 
 // ownTriggerVerdict is #6523's match, laid over a move's verdict, as
@@ -1158,6 +1183,11 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // Ballista's ping at the seat's own attacker only brings it closer to
 // dying.
 func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
+	// #7590: the same reading of a move with no verdict, in the seat's
+	// own upkeep, at an opponent's draw punisher.
+	if pv := w.drawPunisherVerdict(targets, v); pv != v {
+		return pv
+	}
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}

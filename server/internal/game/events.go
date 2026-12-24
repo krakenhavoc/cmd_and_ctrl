@@ -2381,6 +2381,12 @@ type Event struct {
 	// hidden or face-down card.
 	PublicNames map[uuid.UUID]string `json:"public_names,omitempty"`
 
+	// NamesThen maps a referenced card's ID to the name it had when the
+	// event was emitted, for a card whose name can change afterwards
+	// (#7646, public_names.go), so its log lines keep it. Never a hidden
+	// or face-down card. Additive within the snapshot version.
+	NamesThen map[uuid.UUID]string `json:"names_then,omitempty"`
+
 	// ErrorMsg carries the failure reason on EventEffectError.
 	ErrorMsg string `json:"error_msg,omitempty"`
 
@@ -2507,7 +2513,8 @@ type Event struct {
 	// the ability's cost is plainly knowable. Additive within schema v9.
 	TapCost bool `json:"tap_cost,omitempty"`
 
-	// ActivatedFrom is, on an EventActivateAbility, the zone the ability's
+	// ActivatedFrom is, on an EventActivateAbility and an
+	// EventManaAbilityActivated (#7665), the zone the ability's
 	// source was in as it was activated (CR 602.2): the graveyard for an
 	// unearth or a graveyard ability, the hand for cycling, the battlefield
 	// for nearly every other. "Whenever you ... activate an ability of a

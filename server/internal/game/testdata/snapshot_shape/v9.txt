@@ -2711,6 +2711,8 @@ delayedTriggers[].copiesSpell.item.trigger.Event.log_deferred	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.looked_at	number:int
 delayedTriggers[].copiesSpell.item.trigger.Event.loyalty	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.modifier	number:int
+delayedTriggers[].copiesSpell.item.trigger.Event.names_then	map:array
+delayedTriggers[].copiesSpell.item.trigger.Event.names_then{}	string
 delayedTriggers[].copiesSpell.item.trigger.Event.new_zone	string
 delayedTriggers[].copiesSpell.item.trigger.Event.old_zone	string
 delayedTriggers[].copiesSpell.item.trigger.Event.paperDeclared	bool
@@ -4101,6 +4103,8 @@ events[].log_deferred	bool
 events[].looked_at	number:int
 events[].loyalty	bool
 events[].modifier	number:int
+events[].names_then	map:array
+events[].names_then{}	string
 events[].new_zone	string
 events[].old_zone	string
 events[].paperDeclared	bool
@@ -5753,6 +5757,8 @@ followUpParks[].then.asked.trigger.Event.log_deferred	bool
 followUpParks[].then.asked.trigger.Event.looked_at	number:int
 followUpParks[].then.asked.trigger.Event.loyalty	bool
 followUpParks[].then.asked.trigger.Event.modifier	number:int
+followUpParks[].then.asked.trigger.Event.names_then	map:array
+followUpParks[].then.asked.trigger.Event.names_then{}	string
 followUpParks[].then.asked.trigger.Event.new_zone	string
 followUpParks[].then.asked.trigger.Event.old_zone	string
 followUpParks[].then.asked.trigger.Event.paperDeclared	bool
@@ -6629,6 +6635,8 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.counterTail.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.counterTail.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.paperDeclared	bool
@@ -7478,6 +7486,8 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.new_zone	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.old_zone	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.paperDeclared	bool
@@ -8318,6 +8328,8 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.paperDeclared	bool
@@ -9571,6 +9583,8 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.damageTail.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.damageTail.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.paperDeclared	bool
@@ -10592,6 +10606,8 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.log_
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.paperDeclared	bool
@@ -11527,6 +11543,8 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.paperDeclared	bool
@@ -12367,6 +12385,8 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.new_zone	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.old_zone	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.paperDeclared	bool
@@ -13243,6 +13263,8 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.log_def
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.new_zone	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.old_zone	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -14105,6 +14127,8 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.log_deferred	boo
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.paperDeclared	bool
@@ -16114,6 +16138,8 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.log_deferred	bo
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.paperDeclared	bool
@@ -16983,6 +17009,8 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.paperDeclared	bool
@@ -17826,6 +17854,8 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.paperDeclared	bool
@@ -20927,6 +20957,8 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.paperDeclared	bool
@@ -21765,6 +21797,8 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.millTail.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.millTail.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.millTail.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.paperDeclared	bool
@@ -23263,6 +23297,8 @@ frozenEntries[].event.stackItem.trigger.Event.log_deferred	bool
 frozenEntries[].event.stackItem.trigger.Event.looked_at	number:int
 frozenEntries[].event.stackItem.trigger.Event.loyalty	bool
 frozenEntries[].event.stackItem.trigger.Event.modifier	number:int
+frozenEntries[].event.stackItem.trigger.Event.names_then	map:array
+frozenEntries[].event.stackItem.trigger.Event.names_then{}	string
 frozenEntries[].event.stackItem.trigger.Event.new_zone	string
 frozenEntries[].event.stackItem.trigger.Event.old_zone	string
 frozenEntries[].event.stackItem.trigger.Event.paperDeclared	bool
@@ -24623,6 +24659,8 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.log_deferred	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.paperDeclared	bool
@@ -28880,6 +28918,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.log_defe
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.paperDeclared	bool
@@ -29756,6 +29796,8 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.lo
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.new_zone	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.old_zone	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -30594,6 +30636,8 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.log_deferred	
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -31452,6 +31496,8 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.log_deferre
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -32412,6 +32458,8 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.log_deferr
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.looked_at	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.loyalty	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.modifier	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.names_then	map:array
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.names_then{}	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.new_zone	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.old_zone	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -35053,6 +35101,8 @@ lastKnownAbilities[].item.trigger.Event.log_deferred	bool
 lastKnownAbilities[].item.trigger.Event.looked_at	number:int
 lastKnownAbilities[].item.trigger.Event.loyalty	bool
 lastKnownAbilities[].item.trigger.Event.modifier	number:int
+lastKnownAbilities[].item.trigger.Event.names_then	map:array
+lastKnownAbilities[].item.trigger.Event.names_then{}	string
 lastKnownAbilities[].item.trigger.Event.new_zone	string
 lastKnownAbilities[].item.trigger.Event.old_zone	string
 lastKnownAbilities[].item.trigger.Event.paperDeclared	bool
@@ -37573,6 +37623,8 @@ lastKnownStack[].item.trigger.Event.log_deferred	bool
 lastKnownStack[].item.trigger.Event.looked_at	number:int
 lastKnownStack[].item.trigger.Event.loyalty	bool
 lastKnownStack[].item.trigger.Event.modifier	number:int
+lastKnownStack[].item.trigger.Event.names_then	map:array
+lastKnownStack[].item.trigger.Event.names_then{}	string
 lastKnownStack[].item.trigger.Event.new_zone	string
 lastKnownStack[].item.trigger.Event.old_zone	string
 lastKnownStack[].item.trigger.Event.paperDeclared	bool
@@ -41348,6 +41400,8 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.paperDeclared	bool
@@ -42197,6 +42251,8 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.paperDeclared	bool
@@ -43037,6 +43093,8 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.paperDeclared	bool
@@ -44290,6 +44348,8 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.paperDeclared	bool
@@ -45311,6 +45371,8 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.log_
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.paperDeclared	bool
@@ -46246,6 +46308,8 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.paperDeclared	bool
@@ -47086,6 +47150,8 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.paperDeclared	bool
@@ -47962,6 +48028,8 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.log_def
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -48824,6 +48892,8 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.log_deferred	boo
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.paperDeclared	bool
@@ -50833,6 +50903,8 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.log_deferred	bo
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.paperDeclared	bool
@@ -51702,6 +51774,8 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.paperDeclared	bool
@@ -52545,6 +52619,8 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.paperDeclared	bool
@@ -55646,6 +55722,8 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.paperDeclared	bool
@@ -56484,6 +56562,8 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.paperDeclared	bool
@@ -57982,6 +58062,8 @@ movesAwaitingTokens[].stackItem.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].stackItem.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].stackItem.trigger.Event.loyalty	bool
 movesAwaitingTokens[].stackItem.trigger.Event.modifier	number:int
+movesAwaitingTokens[].stackItem.trigger.Event.names_then	map:array
+movesAwaitingTokens[].stackItem.trigger.Event.names_then{}	string
 movesAwaitingTokens[].stackItem.trigger.Event.new_zone	string
 movesAwaitingTokens[].stackItem.trigger.Event.old_zone	string
 movesAwaitingTokens[].stackItem.trigger.Event.paperDeclared	bool
@@ -59342,6 +59424,8 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.log_deferred	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.paperDeclared	bool
@@ -63599,6 +63683,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.log_defe
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.paperDeclared	bool
@@ -64475,6 +64561,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.lo
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -65313,6 +65401,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.log_deferred	
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -66171,6 +66261,8 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.log_deferre
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -67131,6 +67223,8 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.log_deferr
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.looked_at	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.loyalty	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.modifier	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.names_then	map:array
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.names_then{}	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.new_zone	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.old_zone	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -69402,6 +69496,8 @@ pausedModeWalk.item.trigger.Event.log_deferred	bool
 pausedModeWalk.item.trigger.Event.looked_at	number:int
 pausedModeWalk.item.trigger.Event.loyalty	bool
 pausedModeWalk.item.trigger.Event.modifier	number:int
+pausedModeWalk.item.trigger.Event.names_then	map:array
+pausedModeWalk.item.trigger.Event.names_then{}	string
 pausedModeWalk.item.trigger.Event.new_zone	string
 pausedModeWalk.item.trigger.Event.old_zone	string
 pausedModeWalk.item.trigger.Event.paperDeclared	bool
@@ -69839,6 +69935,8 @@ pausedResolutionTail.item.trigger.Event.log_deferred	bool
 pausedResolutionTail.item.trigger.Event.looked_at	number:int
 pausedResolutionTail.item.trigger.Event.loyalty	bool
 pausedResolutionTail.item.trigger.Event.modifier	number:int
+pausedResolutionTail.item.trigger.Event.names_then	map:array
+pausedResolutionTail.item.trigger.Event.names_then{}	string
 pausedResolutionTail.item.trigger.Event.new_zone	string
 pausedResolutionTail.item.trigger.Event.old_zone	string
 pausedResolutionTail.item.trigger.Event.paperDeclared	bool
@@ -70269,6 +70367,8 @@ pausedStepWalk.item.trigger.Event.log_deferred	bool
 pausedStepWalk.item.trigger.Event.looked_at	number:int
 pausedStepWalk.item.trigger.Event.loyalty	bool
 pausedStepWalk.item.trigger.Event.modifier	number:int
+pausedStepWalk.item.trigger.Event.names_then	map:array
+pausedStepWalk.item.trigger.Event.names_then{}	string
 pausedStepWalk.item.trigger.Event.new_zone	string
 pausedStepWalk.item.trigger.Event.old_zone	string
 pausedStepWalk.item.trigger.Event.paperDeclared	bool
@@ -70362,6 +70462,7 @@ pausedStepWalk.then	string
 pendingChoices	array
 pendingChoices[]	object
 pendingChoices[].acceptDraws	number:int
+pendingChoices[].acceptExilesHand	bool
 pendingChoices[].acceptKeepsCard	bool
 pendingChoices[].acceptLabel	string
 pendingChoices[].acceptMills	number:int
@@ -70507,6 +70608,8 @@ pendingChoices[].asked.trigger.Event.log_deferred	bool
 pendingChoices[].asked.trigger.Event.looked_at	number:int
 pendingChoices[].asked.trigger.Event.loyalty	bool
 pendingChoices[].asked.trigger.Event.modifier	number:int
+pendingChoices[].asked.trigger.Event.names_then	map:array
+pendingChoices[].asked.trigger.Event.names_then{}	string
 pendingChoices[].asked.trigger.Event.new_zone	string
 pendingChoices[].asked.trigger.Event.old_zone	string
 pendingChoices[].asked.trigger.Event.paperDeclared	bool
@@ -73216,6 +73319,8 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.log_deferred	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.looked_at	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.Event.loyalty	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.modifier	number:int
+pendingChoices[].attackSplit.tail.asked.trigger.Event.names_then	map:array
+pendingChoices[].attackSplit.tail.asked.trigger.Event.names_then{}	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.new_zone	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.old_zone	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.paperDeclared	bool
@@ -75442,6 +75547,8 @@ pendingChoices[].copyWalk.item.trigger.Event.log_deferred	bool
 pendingChoices[].copyWalk.item.trigger.Event.looked_at	number:int
 pendingChoices[].copyWalk.item.trigger.Event.loyalty	bool
 pendingChoices[].copyWalk.item.trigger.Event.modifier	number:int
+pendingChoices[].copyWalk.item.trigger.Event.names_then	map:array
+pendingChoices[].copyWalk.item.trigger.Event.names_then{}	string
 pendingChoices[].copyWalk.item.trigger.Event.new_zone	string
 pendingChoices[].copyWalk.item.trigger.Event.old_zone	string
 pendingChoices[].copyWalk.item.trigger.Event.paperDeclared	bool
@@ -77305,6 +77412,8 @@ pendingChoices[].diceRoll.coin.asked.trigger.Event.log_deferred	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.looked_at	number:int
 pendingChoices[].diceRoll.coin.asked.trigger.Event.loyalty	bool
 pendingChoices[].diceRoll.coin.asked.trigger.Event.modifier	number:int
+pendingChoices[].diceRoll.coin.asked.trigger.Event.names_then	map:array
+pendingChoices[].diceRoll.coin.asked.trigger.Event.names_then{}	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.new_zone	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.old_zone	string
 pendingChoices[].diceRoll.coin.asked.trigger.Event.paperDeclared	bool
@@ -77532,6 +77641,8 @@ pendingChoices[].diceRoll.coin.then.asked.trigger.Event.log_deferred	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].diceRoll.coin.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.new_zone	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.old_zone	string
 pendingChoices[].diceRoll.coin.then.asked.trigger.Event.paperDeclared	bool
@@ -78398,6 +78509,8 @@ pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.log_deferred	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.looked_at	number:int
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.loyalty	bool
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.modifier	number:int
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.names_then	map:array
+pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.names_then{}	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.new_zone	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.old_zone	string
 pendingChoices[].diceRoll.resumeCoin.asked.trigger.Event.paperDeclared	bool
@@ -78625,6 +78738,8 @@ pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.log_deferred	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.new_zone	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.old_zone	string
 pendingChoices[].diceRoll.resumeCoin.then.asked.trigger.Event.paperDeclared	bool
@@ -79477,6 +79592,8 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.log_deferred	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].diceRoll.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].diceRoll.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].diceRoll.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.new_zone	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.old_zone	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.paperDeclared	bool
@@ -81180,6 +81297,8 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.log_deferred	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.looked_at	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.loyalty	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.modifier	number:int
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.names_then	map:array
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.names_then{}	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.new_zone	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.old_zone	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.paperDeclared	bool
@@ -82020,6 +82139,8 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.log_deferred	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.new_zone	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.old_zone	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.paperDeclared	bool
@@ -82867,6 +82988,8 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.log_deferred	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].libraryOrder.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].libraryOrder.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.new_zone	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.old_zone	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.paperDeclared	bool
@@ -83777,6 +83900,8 @@ pendingChoices[].nameThen.asked.trigger.Event.log_deferred	bool
 pendingChoices[].nameThen.asked.trigger.Event.looked_at	number:int
 pendingChoices[].nameThen.asked.trigger.Event.loyalty	bool
 pendingChoices[].nameThen.asked.trigger.Event.modifier	number:int
+pendingChoices[].nameThen.asked.trigger.Event.names_then	map:array
+pendingChoices[].nameThen.asked.trigger.Event.names_then{}	string
 pendingChoices[].nameThen.asked.trigger.Event.new_zone	string
 pendingChoices[].nameThen.asked.trigger.Event.old_zone	string
 pendingChoices[].nameThen.asked.trigger.Event.paperDeclared	bool
@@ -84629,6 +84754,8 @@ pendingChoices[].ordered.asked.trigger.Event.log_deferred	bool
 pendingChoices[].ordered.asked.trigger.Event.looked_at	number:int
 pendingChoices[].ordered.asked.trigger.Event.loyalty	bool
 pendingChoices[].ordered.asked.trigger.Event.modifier	number:int
+pendingChoices[].ordered.asked.trigger.Event.names_then	map:array
+pendingChoices[].ordered.asked.trigger.Event.names_then{}	string
 pendingChoices[].ordered.asked.trigger.Event.new_zone	string
 pendingChoices[].ordered.asked.trigger.Event.old_zone	string
 pendingChoices[].ordered.asked.trigger.Event.paperDeclared	bool
@@ -85192,6 +85319,8 @@ pendingChoices[].pickTail.asked.trigger.Event.log_deferred	bool
 pendingChoices[].pickTail.asked.trigger.Event.looked_at	number:int
 pendingChoices[].pickTail.asked.trigger.Event.loyalty	bool
 pendingChoices[].pickTail.asked.trigger.Event.modifier	number:int
+pendingChoices[].pickTail.asked.trigger.Event.names_then	map:array
+pendingChoices[].pickTail.asked.trigger.Event.names_then{}	string
 pendingChoices[].pickTail.asked.trigger.Event.new_zone	string
 pendingChoices[].pickTail.asked.trigger.Event.old_zone	string
 pendingChoices[].pickTail.asked.trigger.Event.paperDeclared	bool
@@ -86084,6 +86213,8 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.lo
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.paperDeclared	bool
@@ -86933,6 +87064,8 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.paperDeclared	bool
@@ -87773,6 +87906,8 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.paperDeclared	bool
@@ -89026,6 +89161,8 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.log
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.paperDeclared	bool
@@ -90047,6 +90184,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.paperDeclared	bool
@@ -90982,6 +91121,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.paperDeclared	bool
@@ -91822,6 +91963,8 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.log
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.paperDeclared	bool
@@ -92698,6 +92841,8 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -93560,6 +93705,8 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.paperDeclared	bool
@@ -95569,6 +95716,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.paperDeclared	bool
@@ -96438,6 +96587,8 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.paperDeclared	bool
@@ -97281,6 +97432,8 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.log_d
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.paperDeclared	bool
@@ -100382,6 +100535,8 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.l
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.paperDeclared	bool
@@ -101220,6 +101375,8 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.log_d
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.paperDeclared	bool
@@ -102718,6 +102875,8 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.log_deferred	bo
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.paperDeclared	bool
@@ -104078,6 +104237,8 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.log_
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.paperDeclared	bool
@@ -108335,6 +108496,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.paperDeclared	bool
@@ -109211,6 +109374,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -110049,6 +110214,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -110907,6 +111074,8 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -111867,6 +112036,8 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.looked_at	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.loyalty	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.modifier	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.names_then	map:array
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.names_then{}	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.new_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.old_zone	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.paperDeclared	bool
@@ -113867,6 +114038,8 @@ pendingChoices[].scryThen.asked.trigger.Event.log_deferred	bool
 pendingChoices[].scryThen.asked.trigger.Event.looked_at	number:int
 pendingChoices[].scryThen.asked.trigger.Event.loyalty	bool
 pendingChoices[].scryThen.asked.trigger.Event.modifier	number:int
+pendingChoices[].scryThen.asked.trigger.Event.names_then	map:array
+pendingChoices[].scryThen.asked.trigger.Event.names_then{}	string
 pendingChoices[].scryThen.asked.trigger.Event.new_zone	string
 pendingChoices[].scryThen.asked.trigger.Event.old_zone	string
 pendingChoices[].scryThen.asked.trigger.Event.paperDeclared	bool
@@ -114762,6 +114935,8 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.log_deferred	boo
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.looked_at	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.loyalty	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.modifier	number:int
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.names_then	map:array
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.names_then{}	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.new_zone	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.old_zone	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.paperDeclared	bool
@@ -117542,6 +117717,8 @@ pendingChoices[].targetWalk.frame.trigger.Event.log_deferred	bool
 pendingChoices[].targetWalk.frame.trigger.Event.looked_at	number:int
 pendingChoices[].targetWalk.frame.trigger.Event.loyalty	bool
 pendingChoices[].targetWalk.frame.trigger.Event.modifier	number:int
+pendingChoices[].targetWalk.frame.trigger.Event.names_then	map:array
+pendingChoices[].targetWalk.frame.trigger.Event.names_then{}	string
 pendingChoices[].targetWalk.frame.trigger.Event.new_zone	string
 pendingChoices[].targetWalk.frame.trigger.Event.old_zone	string
 pendingChoices[].targetWalk.frame.trigger.Event.paperDeclared	bool
@@ -119297,6 +119474,8 @@ pendingChoices[].triggerExtra.trigger.Event.log_deferred	bool
 pendingChoices[].triggerExtra.trigger.Event.looked_at	number:int
 pendingChoices[].triggerExtra.trigger.Event.loyalty	bool
 pendingChoices[].triggerExtra.trigger.Event.modifier	number:int
+pendingChoices[].triggerExtra.trigger.Event.names_then	map:array
+pendingChoices[].triggerExtra.trigger.Event.names_then{}	string
 pendingChoices[].triggerExtra.trigger.Event.new_zone	string
 pendingChoices[].triggerExtra.trigger.Event.old_zone	string
 pendingChoices[].triggerExtra.trigger.Event.paperDeclared	bool
@@ -121039,6 +121218,8 @@ pendingChoices[].triggerFrame.trigger.Event.log_deferred	bool
 pendingChoices[].triggerFrame.trigger.Event.looked_at	number:int
 pendingChoices[].triggerFrame.trigger.Event.loyalty	bool
 pendingChoices[].triggerFrame.trigger.Event.modifier	number:int
+pendingChoices[].triggerFrame.trigger.Event.names_then	map:array
+pendingChoices[].triggerFrame.trigger.Event.names_then{}	string
 pendingChoices[].triggerFrame.trigger.Event.new_zone	string
 pendingChoices[].triggerFrame.trigger.Event.old_zone	string
 pendingChoices[].triggerFrame.trigger.Event.paperDeclared	bool
@@ -121484,6 +121665,8 @@ pendingTriggers[].trigger.Event.log_deferred	bool
 pendingTriggers[].trigger.Event.looked_at	number:int
 pendingTriggers[].trigger.Event.loyalty	bool
 pendingTriggers[].trigger.Event.modifier	number:int
+pendingTriggers[].trigger.Event.names_then	map:array
+pendingTriggers[].trigger.Event.names_then{}	string
 pendingTriggers[].trigger.Event.new_zone	string
 pendingTriggers[].trigger.Event.old_zone	string
 pendingTriggers[].trigger.Event.paperDeclared	bool
@@ -125475,6 +125658,8 @@ promptRuns[].asked.trigger.Event.log_deferred	bool
 promptRuns[].asked.trigger.Event.looked_at	number:int
 promptRuns[].asked.trigger.Event.loyalty	bool
 promptRuns[].asked.trigger.Event.modifier	number:int
+promptRuns[].asked.trigger.Event.names_then	map:array
+promptRuns[].asked.trigger.Event.names_then{}	string
 promptRuns[].asked.trigger.Event.new_zone	string
 promptRuns[].asked.trigger.Event.old_zone	string
 promptRuns[].asked.trigger.Event.paperDeclared	bool
@@ -127057,6 +127242,8 @@ resolving.item.trigger.Event.log_deferred	bool
 resolving.item.trigger.Event.looked_at	number:int
 resolving.item.trigger.Event.loyalty	bool
 resolving.item.trigger.Event.modifier	number:int
+resolving.item.trigger.Event.names_then	map:array
+resolving.item.trigger.Event.names_then{}	string
 resolving.item.trigger.Event.new_zone	string
 resolving.item.trigger.Event.old_zone	string
 resolving.item.trigger.Event.paperDeclared	bool
@@ -144629,6 +144816,8 @@ stackMeta[].trigger.Event.log_deferred	bool
 stackMeta[].trigger.Event.looked_at	number:int
 stackMeta[].trigger.Event.loyalty	bool
 stackMeta[].trigger.Event.modifier	number:int
+stackMeta[].trigger.Event.names_then	map:array
+stackMeta[].trigger.Event.names_then{}	string
 stackMeta[].trigger.Event.new_zone	string
 stackMeta[].trigger.Event.old_zone	string
 stackMeta[].trigger.Event.paperDeclared	bool

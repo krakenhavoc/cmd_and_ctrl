@@ -400,6 +400,10 @@ type PermanentPickPrompt struct {
 	// possible"). Runs with g.mu held; it must READ and not write.
 	Candidates func(g *Game, of uuid.UUID) (cards []uuid.UUID, min, max int)
 
+	// Destination is each leg's ChooseDestination: what becomes of the
+	// permanents it names, for the bot and the client. Empty says nothing.
+	Destination ChooseDestination
+
 	// A set rule over every leg's picks (Tragic Arrogance's "an artifact,
 	// a creature, an enchantment and a planeswalker", a rule about the SET
 	// that no bound on the count and no per-card predicate can state) is
@@ -487,7 +491,10 @@ func (g *Game) queuePermanentPickLocked(p PermanentPickPrompt, of, run uuid.UUID
 		ChooseCards: copyUUIDs(cards),
 		ChooseMin:   lo,
 		ChooseMax:   hi,
-		promptRun:   run,
+
+		ChooseDestination: p.Destination,
+
+		promptRun: run,
 		// #4290: a keyed run's leg names the run's key, whose set rule
 		// the answer is checked against (checkChooseCardsPicksLocked).
 		//

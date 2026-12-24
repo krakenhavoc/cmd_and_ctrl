@@ -34,8 +34,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // graveyard have dredge (the wire says so only for the one being
 // offered, so when two are offered in turn the first one worth more
 // than a draw is taken, not the best of them), and what a card does
-// beyond its type line, so a Life from the Loam is priced as a
-// two-mana sorcery rather than as three lands.
+// beyond its type line and the lands it declares it takes back
+// (dredgedLandsValue).
 
 // drawPrior is how many pseudo-samples at Config.ScryKeep — the scry
 // branch's own price of an unknown card — the draw estimate starts
@@ -71,6 +71,7 @@ func (p *Policy) dredgeValue(st *state, ch *protocol.PendingChoiceView, yes bool
 		v -= p.fuelValue(st, card.InstanceID)
 	}
 	v += float64(ch.Dredge) * (p.millValue(st, card) - st.w.Library)
+	v += p.dredgedLandsValue(st, ch, card)
 	if v > draw {
 		return v, "dredge: the card and the mill beat a draw"
 	}
@@ -192,4 +193,30 @@ func (p *Policy) millValue(st *state, dredged *protocol.CardView) float64 {
 		return millLandShare*p.cfg.FuelFloor + (1-millLandShare)*p.cfg.FuelIdle
 	}
 	return sum / float64(n)
+}
+
+// dredgedLandsValue is what the land cards a dredged spell takes back to
+// hand are worth (Config.DredgeCountsReturnedLands, #6764): Life from the
+// Loam declares three (returns_lands_to_hand). It finds the land cards the
+// bot's graveyard holds and those the dredge mills on the way, counted at
+// millLandShare, up to the number it names. Each is worth a land in hand,
+// which is little once the bot has the lands it wants.
+//
+// judged-d7c8e7e3-2001-s0 drew a card over dredging it beside Lord
+// Windgrace and Courser of Kruphix, by 0.18.
+func (p *Policy) dredgedLandsValue(st *state, ch *protocol.PendingChoiceView, card *protocol.CardView) float64 {
+	if !p.cfg.DredgeCountsReturnedLands || card == nil || card.Purpose == nil || st.seat == nil {
+		return 0
+	}
+	most := float64(card.Purpose.ReturnsLandsToHand)
+	if most <= 0 {
+		return 0
+	}
+	lands := millLandShare * float64(ch.Dredge)
+	for i := range st.seat.Graveyard.Cards {
+		if isLand(&st.seat.Graveyard.Cards[i]) {
+			lands++
+		}
+	}
+	return min(lands, most) * st.landWantedValue(p.cfg, st.manaSources())
 }

@@ -367,6 +367,9 @@ func TestGapB45BenthicAnomalyCopiesOneChosenCreatureAtTheTotals(t *testing.T) {
 		if leg == nil {
 			t.Fatalf("no prompt offering %s", pick)
 		}
+		if leg.ChooseDestination != game.ChooseToCopy {
+			t.Errorf("the leg declares %q, want %q (#6764)", leg.ChooseDestination, game.ChooseToCopy)
+		}
 		if err := g.ResolveTheirPermanents(leg.ID, me.ID, []uuid.UUID{pick}); err != nil {
 			t.Fatalf("ResolveTheirPermanents: %v", err)
 		}

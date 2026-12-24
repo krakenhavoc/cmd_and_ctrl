@@ -441,6 +441,12 @@ type Purpose struct {
 	// Syr Konrad, the Grim, Pitiless Plunderer. Refused without
 	// DeathPayoff.
 	DeathPayoffOthersOnly bool
+	// DeathPayoffCreatureCards: a DeathPayoff row that also fires when a
+	// creature card is put into a graveyard from anywhere other than the
+	// battlefield (#7566): Syr Konrad, the Grim. A search that puts a
+	// creature card into its controller's graveyard (Entomb) pays it.
+	// Refused without DeathPayoff.
+	DeathPayoffCreatureCards bool
 	// ReturnsGraveyardCreatures: the spell then puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control (#6923: Living Death). It sits beside a Sweep
@@ -846,6 +852,11 @@ type Purpose struct {
 	// Lands with none entering untapped. Refused off an activated row of
 	// its controller's own.
 	LandsFromGraveyard bool
+	// ReturnsLandsToHand is set on a spell that returns up to this many
+	// land cards from its controller's graveyard to their hand (#6764):
+	// Life from the Loam 3. How many it finds is the graveyard's, so a
+	// reader counts them from the view. Declared on the card only.
+	ReturnsLandsToHand int
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009). One of ReturnsSourceBattlefield (Skeleton
@@ -2148,6 +2159,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
+		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:           p.SelfMills + o.SelfMills,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.
@@ -2195,6 +2207,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
+		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,

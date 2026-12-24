@@ -224,6 +224,10 @@ type PurposeView struct {
 	// DeathPayoffOthersOnly: the death_payoff row does not fire on its
 	// own source's death, "another creature" (#6918): Syr Konrad.
 	DeathPayoffOthersOnly bool `json:"death_payoff_others_only,omitempty"`
+	// DeathPayoffCreatureCards: the death_payoff row also fires when a
+	// creature card is put into a graveyard from anywhere other than the
+	// battlefield (#7566): Syr Konrad. Entomb's pick reads it.
+	DeathPayoffCreatureCards bool `json:"death_payoff_creature_cards,omitempty"`
 	// ReturnsGraveyardCreatures: the spell puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control, beside a Sweep that sacrifices every creature
@@ -429,6 +433,10 @@ type PurposeView struct {
 	// every land card in its controller's graveyard onto the battlefield
 	// (#6809): Aftermath Analyst.
 	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
+	// ReturnsLandsToHand: the spell returns up to this many land cards
+	// from its controller's graveyard to their hand (#6764): Life from the
+	// Loam 3.
+	ReturnsLandsToHand int `json:"returns_lands_to_hand,omitempty"`
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
@@ -608,6 +616,9 @@ func (p *PurposeView) Priced() bool {
 	q.TeamCounters, q.TeamSubtype = 0, ""
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// Nor the lands a spell takes back to hand, which a dredge offer's
+	// price reads (dredge.go, #6764).
+	q.ReturnsLandsToHand = 0
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
@@ -619,7 +630,7 @@ func (p *PurposeView) Priced() bool {
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX, q.TeamBaseXHand = false, false
 	// Whose creatures a death payoff sees widens DeathPayoff.
-	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
+	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
 	// Tokens its source counts are read by their own price (#6917,
@@ -1124,6 +1135,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
+		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
@@ -1158,6 +1170,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
+		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
