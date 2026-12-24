@@ -283,6 +283,15 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best opposing creatures it would remove.
 	EntersRemovesCreature int
+	// EntersDestroys is set on a permanent card whose "When this enters"
+	// trigger does nothing but destroy one target artifact or enchantment
+	// (#7716): the card types the target may be, comma-separated and lower
+	// case ("artifact", "enchantment", "artifact,enchantment"). A clause
+	// with a condition (kicked, tribute, a count of Mountains) or more
+	// effects declares nothing. Like EntersRemovesCreature the trigger is
+	// not the cast's own effect, so a reader prices it by the best
+	// opposing permanent it could destroy.
+	EntersDestroys string
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -2365,6 +2374,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
+		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

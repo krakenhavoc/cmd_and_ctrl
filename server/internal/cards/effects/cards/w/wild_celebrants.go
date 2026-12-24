@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "695661ac-6f50-4a0e-9831-a0e285bab4bf",
 		Name:         "Wild Celebrants",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("Wild Celebrants — destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

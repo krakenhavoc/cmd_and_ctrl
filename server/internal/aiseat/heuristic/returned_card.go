@@ -147,7 +147,7 @@ func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64
 	}
 	body := p.planeswalkerBody(st.returnedBody(c))
 	ps := cardPurpose(c)
-	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c))
+	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c)) + p.enterDestroyValue(st, c)
 	drain, _ := p.xDrainCastValue(st, c, 0)
 	v += drain
 	if isCreature(c) && body.Toughness <= 0 && c.Purpose != nil && (c.Purpose.EntryCounters != nil || c.Purpose.SizeCounts != "") {

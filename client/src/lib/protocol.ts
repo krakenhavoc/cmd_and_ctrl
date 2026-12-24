@@ -5561,6 +5561,9 @@ export interface PurposeView {
     damage_each_opponent?: number;
     lose_life_each_opponent?: number;
   };
+  // #7716: the card types of the one target its enters trigger
+  // destroys, comma-separated ("artifact,enchantment"). Bot data.
+  enters_destroys?: string;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.

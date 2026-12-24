@@ -435,6 +435,12 @@ type Config struct {
 	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
 	// On in DefaultConfig; off in BaselineConfig.
 	FlashHoldCastsTheRest bool
+	// HoldModalInstants holds a modal instant whose chosen modes only hit
+	// players (Kolaghan's Command's discard and 2 damage to a player) in
+	// the bot's own main phase when it is the line's only cast, for the
+	// opponents' turns (modal_hold.go, #7718). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:HoldModalInstants`.
+	HoldModalInstants bool
 	// SinkWaitsForStack holds an untargeted mana sink while anything is
 	// on the stack and nothing there threatens the bot's permanents
 	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
@@ -2624,6 +2630,12 @@ type Config struct {
 	// (enter_removal.go, #7040). Off (the baseline and the arena's
 	// `heuristic-noenterremoval`) it is left out, as before.
 	PriceEnterRemoval bool
+	// PriceEnterDestroys prices a permanent whose enters trigger destroys
+	// a target artifact or enchantment (Purpose.EntersDestroys) with the
+	// best opposing pick it has (enter_destroy.go, #7716). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceEnterDestroys`.
+	PriceEnterDestroys bool
 	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
 	// Fancies) the life the bot's own per-draw punishers take from each
 	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
@@ -6402,6 +6414,8 @@ func DefaultConfig() Config {
 		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
+		// #7716: and Loran's artifact or enchantment.
+		PriceEnterDestroys: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
 		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -6866,6 +6880,8 @@ func DefaultConfig() Config {
 		HoldFlashCreatures: true,
 		// #7733: and its pass keeps the sorcery-speed casts.
 		FlashHoldCastsTheRest: true,
+		// #7718: and a modal instant fired at players.
+		HoldModalInstants: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
 		// #6770: a sink does not spend a held answer's mana.
@@ -7953,6 +7969,7 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
+	c.PriceEnterDestroys = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
@@ -8202,6 +8219,7 @@ func BaselineConfig() Config {
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
+	c.HoldModalInstants = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
@@ -9091,6 +9109,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 			// #7733 (flash_hold_rest.go): after what can only be cast now.
 			d2 = d3
 		}
+		d, plan = d2, nil
+	} else if d2, ok := p.modalToEndStep(st, in.Moves, d, plan); ok {
+		// #7718 (modal_hold.go): and a modal instant fired at players.
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)

@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "032ec6e2-6cc3-4a97-9cc7-3233f5e11904",
 		Name:         "Reclamation Sage",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
