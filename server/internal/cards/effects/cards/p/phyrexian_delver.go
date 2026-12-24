@@ -47,6 +47,7 @@ func init() {
 		OracleID:     "a13cbac0-4c76-4970-b61e-5f4e020ee95c",
 		Name:         "Phyrexian Delver",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersReanimates: "creature", EntersReanimatesLosesLife: true}, // #7900
 		Triggered: []game.TriggeredAbility{
 			// #6699: the card comes back, and its mana value is paid in life.
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Phyrexian Delver — reanimate, then lose life equal to its mana value",

@@ -19,6 +19,7 @@ func init() {
 		Name:            "Karmic Guide",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "protection from black"},
+		Purpose:         game.Purpose{EntersReanimates: "creature"}, // #7900
 		Triggered: []game.TriggeredAbility{
 			effects.Echo("Karmic Guide", "{3}{W}{W}"),
 			effects.Targeting(effects.WhenThisEnters("Karmic Guide — return target creature card from your graveyard to the battlefield",

@@ -1022,6 +1022,17 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**An escape keeps the creature cards it can bring back**
+(#7899, `FuelKeepsReanimationTargets`, `reanimation_fuel.go`). `fuelValue`
+priced every graveyard card the bot can't cast from there at `FuelIdle`, so
+Woe Strider's escape offers tied, and the first listed exiled Butcher of
+Malakir beside a spent Altar's Reap. A creature card in the bot's own
+graveyard now costs a quarter of its `CreatureValue`, times the share
+`GraveyardPickByUse`'s plan (`graveyardPlanFor`) gives a return (ready,
+soon or later), on top of `FuelIdle`. The enumerator orders escape, delve and
+exile-N payments by the same price, so the sets it offers first spend the
+cards that do nothing there. `BaselineConfig()` turns it off.
+
 **A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
 `look_bin.go`). A look that puts the cards it names into the hand and the rest
 into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
@@ -2406,6 +2417,17 @@ that:
 
 Only a target an opponent controls is netted, and a return does not make
 the move purpose-priced.
+
+**A face-down return is netted too** (#7894, `RemovalNetsFaceDown`,
+`face_down_return.go`, judged60). Reality Shift and Unwanted Remake
+declare their manifest as `returns.face_down` (#6724), which the kill
+search already read (`KillCountsFaceDown`) and the removal price did not.
+So Reality Shift was clean removal: in `judged-9255e5cd-239-s2` it was cast
+at a 1/1 Pteramander on turn 2 for +3.42, handing heuristic0 a 2/2. Each
+face-down return is now valued as a vanilla 2/2 of its controller's and
+taken off on the removal's scale, as a token is above.
+`heuristic-without:RemovalNetsFaceDown` turns it off; `BaselineConfig`
+leaves it off.
 
 **A change until end of turn is priced by whose permanent it is and what
 it does this turn**
@@ -3837,6 +3859,18 @@ or another effect declares nothing;
 printed text both ways. `BaselineConfig()` turns it off. Measured in
 [7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
 
+`Config.PriceEnterReanimation` (`enter_reanimate.go`, #7900) prices an
+enters trigger that returns a creature card from the bot's own graveyard
+to the battlefield (Phyrexian Delver, Metamorphosis Fanatic, Karmic Guide,
+Sister Hospitaller). The card declares `enters_reanimates` with the types
+it returns, and the trigger is priced as a declared reanimation prices its
+pick (`reanimationValue`): the best such card in the bot's graveyard.
+Phyrexian Delver also declares `enters_reanimates_loses_life`, so the
+return is charged its mana value in life (`LifeCostValue`), and a card
+whose mana value would put the bot below `LifeFloor` is no pick.
+`TestEntersReanimatesMatchesThePrintedCard` holds every declaration to the
+printed text both ways. `BaselineConfig()` turns it off.
+
 ### A regrowth of a card castable from the graveyard (#7579, S75)
 
 `Config.RegrowthSkipsCastable` (`castable_regrowth.go`). Greenwarden of
@@ -4460,6 +4494,16 @@ nothing does. The last red source goes after a fifth Forest. In a land
 audit game Yuma sacrificed Rootbound Crag with four Forests out and
 Cataclysmic Prospecting {X}{R}{R} in hand (otc, seed 250104, seat 1, turn
 11). `heuristic-landgiveupflat` seats today's heuristic without it.
+
+`Config.LandGiveUpKeepsEntry` (on, `land_give_up_entry.go`, #7911) adds
+the entry a land given up gives a land in hand. For each land in hand
+that would enter untapped now (`landEntry`: a battle land's basics, a
+checkland's land types, a slowland's land count) and tapped once the land
+is gone, it costs `landGiveUpEntryPrice` (0.45, the gap between an
+untapped and a tapped source). judged61's Yuma sacrificed a Forest, one
+of the two basics the Canopy Vista in hand needed, over Sunpetal Grove,
+Spectator Seating and Command Tower (`judged-22173c63-1664-s3`).
+`heuristic-without:LandGiveUpKeepsEntry` turns it off.
 
 Both prices read a searched land's own `land_entry`. A battle land, check
 land, slow land or fast land has an empty one and a condition, so Three
@@ -5928,6 +5972,24 @@ its removal price, the turns of one round it is gone for, plus
 that phases out leaves combat (CR 702.26b). The bot's own pick keeps its
 ordinary price. Both switches are off in `BaselineConfig` and in the
 arena's `heuristic-walkermisuse`.
+
+**A flicker that returns later (#7877).** The Eternal Wanderer's +1
+("Exile up to one target artifact or creature. Return that card to the
+battlefield under its owner's control at the beginning of that player's
+next end step") declared no purpose, so an opposing pick was priced as
+removed for good: on seed 9112 turn 9 the +1 on Elesh Norn, Grand
+Cenobite was +45.69, above the Wanderer's own −4 against thirteen
+creatures, and Elesh Norn came back that player's end step. The row now
+declares `TargetPurpose.FlickersLater` (`flickers_later` on the wire,
+`effects.FlickersLaterTarget`), apart from `Flickers`, whose card comes
+back at once. With `Config.PriceDelayedFlickers` (`flicker_later.go`) an
+opposing token keeps the removal price, since it never comes back
+(CR 111.7), and any other opposing pick is priced as a phase-out:
+`phaseOutShare` of removal, plus `CombatGrant` while it is in combat. The
+bot's own pick keeps its ordinary price. Off in `BaselineConfig`;
+`heuristic-without:PriceDelayedFlickers` seats today's heuristic without
+it. Other delayed flickers (Flickerwisp, Glimmerpoint Stag, Galepowder
+Mage, Voidwalk and the rest listed on #7877) still declare nothing.
 
 ### A copy of a spell or an ability (#6758, #6667, S75)
 
@@ -8035,6 +8097,21 @@ payment refuses that order, `plan_payoff_payment.go` tries it once more with
 the later spells' colours set aside first, as `KeepManaSources` keeps them.
 The set and its value stay the same. That second try is skipped for a plan
 with a sweep, or with a spell that untaps lands.
+
+**Arcane Bombardment's free copy is priced into the cast that sets it
+off** (#7895, `Config.PriceGraveyardCopyCasts`, on,
+`graveyard_copy_payoff.go`, judged60). Its trigger declares
+`cast_payoff: {spells: instant_or_sorcery, first_each_turn, graveyard_copy}`.
+The turn's first instant or sorcery adds the mean free-cast price
+(`castFromGraveyardValue`) of the instant and sorcery cards in the bot's
+graveyard, since the pick is random. The cards exiled with Bombardment on
+earlier turns are copied as well but left out, so that is a floor. A payoff
+whose source the log shows triggering this turn, or with an instant or
+sorcery of the bot's already cast this turn, adds nothing. In
+`judged-de7e1a83-1994-s3` the bot was at 9 life with Bombardment out and
+six instants and sorceries in its graveyard, Chain Reaction among them, and
+it never cast the Ponder in its hand. `heuristic-without:PriceGraveyardCopyCasts`
+turns it off; `BaselineConfig` leaves it off.
 
 **A draw for the land drop goes before a cast it can pay for** (#7654,
 `Config.DrawForLandFirst`, on, `draw_for_land.go`). With a land drop left
@@ -12379,6 +12456,22 @@ the block keeps. Two gaps left walkers to die beside a cheap chump.
 
 `BaselineConfig()` turns it off; `heuristic-walkershareonly` seats today's
 heuristic without it.
+
+`Config.BlockKeepsWalkerAtCost` (#7913, `block_walker_cost.go`, on) prices
+the walker a block keeps at no less than what it cost. The board gives
+every planeswalker the same flat part, `Permanent` (1.20), under its
+loyalty. An eight-mana Ugin was worth what a three-mana Oko was worth at
+the same loyalty, while a utility permanent has ADR 0126 §3's mana-value
+floor. In bot68's seed 6820002, Wildsear attacked Ugin, the Spirit Dragon
+on 6 loyalty (6.60), and the bot kept home the animated Forest that could
+have chumped it (6.45 to lose). Now the block's price puts the floor under
+the walker's flat part: the larger of `Permanent` and `PermanentPerMana`
+(0.50) per point of its mana value. Ugin on 6 is 9.40 there, and the
+Forest blocks. A walker of two mana or less is priced as before. Only the
+block reads the floor. Pricing every walker this way everywhere (the board
+evaluation, attacks, removal, loyalty costs) changed six strength-suite
+positions, four of them for the worse. `BaselineConfig()` and
+`heuristic-without:BlockKeepsWalkerAtCost` turn it off.
 
 ### What a blocker and a kill are worth (#7140, S75)
 

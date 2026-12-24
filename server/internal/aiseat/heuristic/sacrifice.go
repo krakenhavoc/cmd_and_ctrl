@@ -152,7 +152,7 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 func (st *state) targetedByAnOpponent(id string) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if !st.opposingThreat(it) {
+		if !st.opposingThreat(it) || st.counteredOnStack(i) {
 			continue
 		}
 		for _, t := range it.Targets {
@@ -182,7 +182,7 @@ func (st *state) stackSweepShare(c *protocol.CardView) float64 {
 			}
 			continue
 		}
-		if it.Kind != "spell" {
+		if it.Kind != "spell" || st.counteredOnStack(i) {
 			continue
 		}
 		card := st.stack[it.SourceCardID]

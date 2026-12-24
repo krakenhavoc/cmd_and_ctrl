@@ -100,6 +100,10 @@ func (p *Policy) doomedAtFirstSight(st *state, ids []string) bool {
 // dyingAnyway reads for permanent c: an opponent's item that targets
 // it, or a spell whose declared sweep removes some of it.
 func (st *state) itemDooms(it *protocol.StackItemView, c *protocol.CardView) bool {
+	// #7855 (doom_countered.go): a spell a trigger above it counters.
+	if st.counteredItem(it) {
+		return false
+	}
 	if st.opposingThreat(it) {
 		for _, t := range it.Targets {
 			if t.ID == c.InstanceID {

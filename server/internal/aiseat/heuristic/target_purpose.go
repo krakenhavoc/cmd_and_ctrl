@@ -353,6 +353,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #7877: a flicker that returns later, by the turns its
+			// pick is gone (flicker_later.go).
+			if v, ok := p.delayedFlickerValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #7025, #7118: a threaten, by the swing its pick adds
 			// (threaten.go).
 			if v, ok := p.threatenValue(st, t, e); ok {

@@ -1,8 +1,6 @@
 package cardsto
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -26,10 +24,9 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Exile target player's graveyard.",
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerSacOutlet, ExilesTargetGraveyard: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
-			Purpose: game.Purpose{ExilesTargetGraveyard: true},
 			Effect:  effects.ExileTargetPlayersGraveyard,
 		}},
 	})

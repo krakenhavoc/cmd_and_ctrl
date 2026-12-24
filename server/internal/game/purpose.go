@@ -385,6 +385,20 @@ type Purpose struct {
 	// off a spell on the stack, for its own "whenever an opponent searches
 	// their library" triggers. Not an amount.
 	SearchesLibrary bool
+	// EntersReanimates is set on a creature card whose "When this
+	// enters" trigger returns one target card from its controller's
+	// graveyard to the battlefield (#7900): the card types it can return,
+	// as EntersReturnsToHand names them ("creature"). A clause narrower
+	// than its types (a mana value, a subtype, an opponent's graveyard)
+	// declares nothing. The trigger is not the cast's own effect, so a
+	// reader prices it by the best card of those types in the bot's own
+	// graveyard.
+	EntersReanimates string
+	// EntersReanimatesLosesLife is set beside EntersReanimates when the
+	// trigger's controller then loses life equal to the returned card's
+	// mana value (#7900, Phyrexian Delver). Not a cost (CR 118.1): a
+	// reader charges it to the return it prices.
+	EntersReanimatesLosesLife bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -1844,6 +1858,17 @@ type TargetPurpose struct {
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
 	MakesTokenCopy bool
+	// FlickersLater is set when the clause exiles its picked permanent
+	// and returns it to the battlefield at a later step, not at once
+	// (#7877): The Eternal Wanderer's "+1: Exile up to one target
+	// artifact or creature. Return that card to the battlefield under its
+	// owner's control at the beginning of that player's next end step."
+	// Until it returns the permanent can't attack or block and its
+	// abilities are off; a token never comes back (CR 111.7). A reader
+	// prices the pick by the turns it is gone, and a token as removal.
+	// Declared only on a clause that can pick a permanent, and on no
+	// other change to the same pick (Flickers included).
+	FlickersLater bool
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -2009,7 +2034,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -2351,6 +2376,14 @@ type CastPayoff struct {
 	FreeCast bool
 	// FromHand: it pays only on a spell cast from its controller's hand.
 	FromHand bool
+	// FirstEachTurn: it pays only on the first such spell its controller
+	// casts each turn (#7895): Arcane Bombardment.
+	FirstEachTurn bool
+	// GraveyardCopy: each such cast exiles an instant or sorcery card at
+	// random from its controller's graveyard, and its controller may
+	// cast a copy of it without paying its mana cost (#7895): Arcane
+	// Bombardment, which copies each card exiled with it so far.
+	GraveyardCopy bool
 }
 
 // The kinds of spell a CastPayoff pays on.
@@ -2868,6 +2901,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
+		EntersReanimates:            cmp.Or(p.EntersReanimates, o.EntersReanimates),
+		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife || o.EntersReanimatesLosesLife,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,

@@ -43,5 +43,6 @@ func (p *Policy) landGiveUpColors(st *state, c *protocol.CardView) float64 {
 			v += landColorUnneeded
 		}
 	}
-	return p.cfg.LandColorNeed * v
+	// #7911 (land_give_up_entry.go): and the entry it gives a land in hand.
+	return p.cfg.LandColorNeed*v + p.landGiveUpEntryCost(st, c)
 }

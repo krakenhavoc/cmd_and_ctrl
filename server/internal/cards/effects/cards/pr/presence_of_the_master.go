@@ -20,8 +20,8 @@ func init() {
 		Name:         "Presence of the Master",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.TmcB8APlayerCast(effects.Enchantment()),
-				"Presence of the Master — counter that enchantment spell", effects.S82OldB582CounterThatSpell),
+			effects.CountersThatSpell(effects.On(game.EventCast, effects.TmcB8APlayerCast(effects.Enchantment()),
+				"Presence of the Master — counter that enchantment spell", effects.S82OldB582CounterThatSpell)),
 		},
 	})
 }

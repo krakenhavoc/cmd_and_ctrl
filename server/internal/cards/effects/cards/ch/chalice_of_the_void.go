@@ -31,11 +31,11 @@ func init() {
 			effects.XCounters(game.CounterCharge),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersThatSpell(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return source != nil && effects.SpellManaValueForEffect(g, ev.CardID) == source.Counters[game.CounterCharge]
 			}, "Chalice of the Void — counter that spell", func(g *game.Game, item *game.StackItem) error {
 				return effects.CounterTarget{StackID: item.Trigger.Event.CardID}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

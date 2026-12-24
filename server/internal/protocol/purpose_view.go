@@ -186,6 +186,13 @@ type PurposeView struct {
 	// "Search your library ..." (#6696, Harrow). Not an amount: Priced
 	// ignores it.
 	SearchesLibrary bool `json:"searches_library,omitempty"`
+	// EntersReanimates: the card types its enters trigger returns from
+	// its controller's graveyard to the battlefield (#7900, Phyrexian
+	// Delver "creature").
+	EntersReanimates string `json:"enters_reanimates,omitempty"`
+	// EntersReanimatesLosesLife: and its controller then loses life equal
+	// to the returned card's mana value (#7900, Phyrexian Delver).
+	EntersReanimatesLosesLife bool `json:"enters_reanimates_loses_life,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -849,6 +856,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor does that a spell searches its controller's library (#6696,
 	// flash_before_search.go).
 	q.SearchesLibrary = false
+	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
+	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -1005,6 +1014,10 @@ type TargetPurposeView struct {
 	// that is a plain copy of the picked permanent, legendary when it is
 	// (CR 707.2, CR 704.5j, #7575).
 	MakesTokenCopy bool `json:"makes_token_copy,omitempty"`
+	// FlickersLater: the clause exiles the picked permanent and returns
+	// it at a later step, such as its owner's next end step, so it is
+	// gone until then and a token is gone for good (CR 111.7, #7877).
+	FlickersLater bool `json:"flickers_later,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
 	// for the row's controller (CR 707.10, #6758).
 	Copies bool `json:"copies,omitempty"`
@@ -1303,6 +1316,13 @@ type CastPayoffView struct {
 	FreeCast bool `json:"free_cast,omitempty"`
 	// FromHand: it pays only on a spell cast from hand.
 	FromHand bool `json:"from_hand,omitempty"`
+	// FirstEachTurn: it pays only on the first such spell each turn
+	// (Arcane Bombardment, #7895).
+	FirstEachTurn bool `json:"first_each_turn,omitempty"`
+	// GraveyardCopy: each such cast copies an instant or sorcery card
+	// exiled at random from the caster's graveyard, cast free (Arcane
+	// Bombardment, #7895).
+	GraveyardCopy bool `json:"graveyard_copy,omitempty"`
 }
 
 // GraveyardLeavePayoffView is game.GraveyardLeavePayoff on the wire: what
@@ -1489,6 +1509,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDrawsWith:             p.EntersDrawsWith,
 		EntersTreasuresPer:          p.EntersTreasuresPer,
 		SearchesLibrary:             p.SearchesLibrary,
+		EntersReanimates:            p.EntersReanimates,
+		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife,
 		EntersDestroys:              p.EntersDestroys,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
@@ -1684,7 +1706,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
-			FreeCast: c.FreeCast, FromHand: c.FromHand}
+			FreeCast: c.FreeCast, FromHand: c.FromHand,
+			FirstEachTurn: c.FirstEachTurn, GraveyardCopy: c.GraveyardCopy} // #7895
 	}
 	if r := p.SelfReturn; r != nil {
 		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}
@@ -1713,6 +1736,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
+				FlickersLater:           t.FlickersLater,                                                                   // #7877
 				Threatens:               t.Threatens,                                                                       // #7025
 				ToHand:                  t.ToHand,                                                                          // #7071
 				ReturnsWithinExperience: t.ReturnsWithinExperience, CastsFree: t.CastsFree, CastsThisTurn: t.CastsThisTurn, // #6699

@@ -132,6 +132,16 @@ type TriggeredAbility struct {
 	// that pays the same mana for nothing. Zero on every other row.
 	TapSelfDamage int
 
+	// CountersEventSpell declares, as data beside the Effect, that this
+	// row's effect counters the spell whose cast triggered it ("Whenever
+	// a player casts …, counter that spell": Chalice of the Void,
+	// #7855). The trigger is unchanged; the stack view names that spell
+	// (CounteredSpellForEffect) so a player, or the bot, can see that the
+	// spell below will not resolve. Set it only on a row that watches
+	// EventCast and counters item.Trigger.Event.CardID. False on every
+	// other row.
+	CountersEventSpell bool
+
 	// HostEffect marks a host's "When this creature enters, [effect]"
 	// row (S7-09, augment.go): the ability an augment card completes
 	// when it is combined with the host. The combined creature has the

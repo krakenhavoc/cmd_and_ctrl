@@ -25,10 +25,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this artifact: Exile target player's graveyard.",
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard, ExilesTargetGraveyard: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
-			Purpose: game.Purpose{ExilesTargetGraveyard: true},
 			Effect:  effects.ExileTargetPlayersGraveyard,
 		}},
 		Triggered: []game.TriggeredAbility{

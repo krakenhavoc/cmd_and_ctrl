@@ -22,9 +22,11 @@ func TestBlocks7140Positions(t *testing.T) {
 		"blocks2-spend-menace-pair-s0": func(c *heuristic.Config) { c.BlockSpendsCheapest = false },
 		"blocks1-spend-stormtamer-s0":  func(c *heuristic.Config) { c.BlockReadsClampDeaths = false },
 		"judged-7e2e82a8-2457-s0":      func(c *heuristic.Config) { c.BlockReadsClampDeaths = false },
-		"judged-d4e01848-1784-s1":      func(c *heuristic.Config) { c.BlockReadsClampDeaths = false },
-		"judged-94c1385b-2824-s1":      func(c *heuristic.Config) { c.BlockPricesDeathTokens = false },
-		"judged-42ac4ba2-2171-s3":      func(c *heuristic.Config) { c.BlockBeforeOwnSweep = false },
+		// The block keeps Nissa, Who Shakes the World, which #7913's floor
+		// (BlockKeepsWalkerAtCost) prices up enough on its own.
+		"judged-d4e01848-1784-s1": func(c *heuristic.Config) { c.BlockReadsClampDeaths, c.BlockKeepsWalkerAtCost = false, false },
+		"judged-94c1385b-2824-s1": func(c *heuristic.Config) { c.BlockPricesDeathTokens = false },
+		"judged-42ac4ba2-2171-s3": func(c *heuristic.Config) { c.BlockBeforeOwnSweep = false },
 	}
 	var positions []Position
 	for _, p := range all {

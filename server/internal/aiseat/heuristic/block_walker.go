@@ -91,12 +91,15 @@ func (p *Policy) walkerKept(st *state, atk *protocol.CardView, before, after int
 	if kept <= 0 {
 		return 0, true
 	}
-	v := kept * st.permanentValue(w)
+	// #7913 (block_walker_cost.go): what the walker cost, under its flat
+	// part.
+	floor := p.walkerCostFloor(st, w)
+	v := kept * (st.permanentValue(w) + floor)
 	if left := loyalty - others - after; p.cfg.BlockKeepsWalkerAlive && left > 0 && share(before) >= 1 {
 		alive := *w
 		alive.Counters = maps.Clone(w.Counters)
 		alive.Counters["loyalty"] = left
-		v = max(v, st.permanentValue(&alive))
+		v = max(v, st.permanentValue(&alive)+floor)
 	}
 	return v, true
 }
