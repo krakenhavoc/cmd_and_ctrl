@@ -2300,6 +2300,19 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noutilitybodies`.
 	PriceUtilityBodies bool
+	// CreatureBeforeEquip casts a creature from hand before the first
+	// equip of an Equipment that only adds power and toughness, when the
+	// mana does not pay for both (creature_before_equip.go, #7635: Mother
+	// of Runes waited for Bonesplitter). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:CreatureBeforeEquip`.
+	CreatureBeforeEquip bool
+	// OneShotCastYields casts another permanent before a one-shot one
+	// (PriceOneShotCasts) when the mana does not pay for both and the
+	// other is worth more with the card charged to each
+	// (one_shot_yields.go, #7635: Lonis, Cryptozoologist waited for Soul
+	// Snare). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OneShotCastYields`.
+	OneShotCastYields bool
 	// TrimLethalPush aims an all-in swing at one seat and stops adding
 	// attackers once the ones declared at it kill it on their own
 	// (lethal_push.go, #3615): the bot sent its whole team at a seat
@@ -5778,6 +5791,10 @@ func DefaultConfig() Config {
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
 		PriceUtilityBodies: true,
+		// #7635: and is cast before a plain equip.
+		CreatureBeforeEquip: true,
+		// #7635: a card that loses nothing by waiting waits.
+		OneShotCastYields: true,
 		// #6773: the least power that makes the kill.
 		PushLeastPower: true,
 		PushOverkill:   0.05,
@@ -7197,6 +7214,8 @@ func BaselineConfig() Config {
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
+	c.CreatureBeforeEquip = false
+	c.OneShotCastYields = false
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
@@ -8259,6 +8278,14 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
 		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
 		// a ramp spell before a small creature on turns 2 and 3.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {
+		// #7635 (creature_before_equip.go): a creature before the first
+		// equip of a plain pump.
+		d, plan = d2, nil
+	} else if d2, ok := p.oneShotYields(st, in.Moves, d, plan); ok {
+		// #7635 (one_shot_yields.go): Soul Snare waits for Lonis.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
