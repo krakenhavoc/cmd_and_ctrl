@@ -50,7 +50,7 @@ func init() {
 						Reason:    "Kayla's Command — a basic Plains card",
 						Source:    item.SourceCardID,
 					}.Apply(ctx)
-				}), game.Purpose{Tutors: 1}),
+				}), game.Purpose{Tutors: 1, TutorsLandToHand: 1}),
 			effects.ModeWithPurpose(effects.ModeDoing("You gain 2 life and scry 2.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					if err := (effects.GainLife{Amount: 2}).Apply(ctx); err != nil {

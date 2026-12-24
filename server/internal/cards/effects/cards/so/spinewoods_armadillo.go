@@ -38,7 +38,7 @@ func init() {
 			Cost:  effects.Plus(effects.ManaCost("{1}{G}"), effects.DiscardThis()),
 			Zones: []game.ZoneKind{game.ZoneHand},
 			// ADR 0142: a tutor and a life gain answer nothing.
-			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1, TutorsLandToHand: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.SearchLibrary{

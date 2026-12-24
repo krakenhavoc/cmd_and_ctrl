@@ -227,6 +227,10 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
 	killed := p.killedPicks(st, targets, entryOf, source)
+	if p.cfg.ExilesSetOffNoDeaths {
+		// #6767: an exile is no death.
+		killed = notExiled(killed, entryOf, self)
+	}
 	dv, refuse := p.killDrainCost(st, killed)
 	if refuse {
 		return v + suicideValue, true

@@ -5358,6 +5358,15 @@ export interface SelfReturnView {
   life?: number;
 }
 
+// GraveyardLeavePayoffView is what a purpose's graveyard_leave_payoff does
+// each time it triggers (#6767).
+export interface GraveyardLeavePayoffView {
+  creature_cards?: boolean;
+  once_per_batch?: boolean;
+  damage_each_opponent?: number;
+  lose_life_each_opponent?: number;
+}
+
 // PurposeView is what a card, a mode, an alternative cost or an
 // ability does, as printed amounts the catalog declares (ADR 0126 §6;
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
@@ -5401,6 +5410,9 @@ export interface PurposeView {
   // target player mills, and a card that wants opponents milled.
   empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
   target_mills?: number;
+  // #7655: each opponent mills this many cards, or a count.
+  each_opponent_mills?: number;
+  each_opponent_mills_counted?: "cards_in_their_hand" | "cards_in_your_hand";
   mill_plan?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
@@ -5503,9 +5515,11 @@ export interface PurposeView {
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
-  // permanents its controller controls (Lumra, Master of Etherium).
+  // permanents its controller controls (Lumra, Master of Etherium), the
+  // creature cards in its controller's graveyard (Old Stickfingers), or
+  // those in all graveyards (Lhurgoyf, Mortivore).
   // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
-  size_counts?: "land" | "artifact" | "graveyard_creature" | "hand";
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand";
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
@@ -5516,6 +5530,16 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #7634: its controller always discards their whole hand as the spell
+  // resolves (Windfall), so `discards` is absent.
+  discards_hand?: boolean;
+  // #7381: on a triggered row, whenever a creature it names enters under
+  // its controller's control, that creature's power in damage to any target
+  // (Terror of the Peaks).
+  entry_power_damage?: EntryPowerDamageView;
+  // #7381: on a self_attacks row, one firing makes a token copy of another
+  // creature its controller controls (Satya, Aetherflux Genius).
+  copies_creature?: CopiesCreatureView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
@@ -5615,6 +5639,9 @@ export interface PurposeView {
   // #6665: how many of `tutors` go onto the battlefield rather than into
   // the hand (Kuldotha Forgemaster 1).
   tutors_onto_battlefield?: number;
+  // #7632: how many of `tutors` can find nothing but a land card, put into
+  // the hand (Sylvan Scrying 1).
+  tutors_land_to_hand?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
   // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:
@@ -5665,6 +5692,18 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #7654: the card types its enters trigger takes control of one of (at
+  // mana value X or less with the flag), and a card that doubles its
+  // controller's tokens. Bot data.
+  enters_steals?: string;
+  enters_steals_up_to_x?: boolean;
+  doubles_tokens?: boolean;
+  // #6767: on a row that hurts each opponent whenever cards leave its
+  // controller's graveyard (Syr Konrad, the Grim), what one trigger does.
+  graveyard_leave_payoff?: GraveyardLeavePayoffView;
+  // #6767: the row exiles the whole graveyard of the player it targets
+  // (Bojuka Bog).
+  exiles_target_graveyard?: boolean;
   // #7900: the card types its enters trigger returns from its
   // controller's graveyard to the battlefield ("creature"), and whether
   // its controller then loses life equal to the returned card's mana
@@ -5711,6 +5750,9 @@ export interface TargetPurposeView {
   // #7780: the damage instead of `damage` on a cast that pays the card's
   // kicker (Burst Lightning 4).
   damage_kicked?: number;
+  /** The damage is the power of the creature whose entering triggered the
+   *  ability (#6719); `damage` is then absent. */
+  damage_is_entered_power?: boolean;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).
@@ -5770,6 +5812,23 @@ export interface TargetReturnView {
   face_down?: number;
 }
 
+// EntryPowerDamageView says which entering creatures fire the row (#7381).
+// Bot data.
+export interface EntryPowerDamageView {
+  /** The creature type it needs, lowercase; absent for any. The row's source needs none. */
+  subtype?: string;
+  /** Only a creature other than the row's source fires it. */
+  others?: boolean;
+}
+
+// CopiesCreatureView says which creatures the row can copy (#7381). Bot data.
+export interface CopiesCreatureView {
+  /** A nontoken creature only. */
+  nontoken?: boolean;
+  /** The creature type it needs, lowercase; absent for any. */
+  subtype?: string;
+}
+
 // LandfallPayoffView is what a landfall row pays its controller for each
 // land that enters under their control (#3072). Bot data; every field is
 // absent when zero.
@@ -5809,6 +5868,9 @@ export interface SweepView {
   count_subtype?: string;
   spares_subtype?: string;
   spares_target?: boolean;
+  // #7655: a damage sweep that deals its X or counted amount to each
+  // opponent too.
+  damages_opponents?: boolean;
   defending_player?: boolean;
   spares_keyword?: string;
   opponents_only?: boolean;

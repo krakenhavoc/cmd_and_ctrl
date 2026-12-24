@@ -46,7 +46,7 @@ func (p *Policy) cleanupSparesAnswer(st *state, m legal.Move) bool {
 		return false
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return false
 	}

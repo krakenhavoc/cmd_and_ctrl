@@ -1,1 +1,0 @@
-judged (target): Copying Gemrazer gave only a 10/10 reach trampler, while a Pantlaza copy (10/10, which triggers on itself entering) would also discover 10 for a free spell. [#7422]; chose "Benthic Anomaly — choose one of those creatures to copy: choose Gemrazer"

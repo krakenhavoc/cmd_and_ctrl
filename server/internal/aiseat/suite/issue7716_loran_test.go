@@ -12,9 +12,11 @@ import (
 // TestLoranDestroysTheBombardment pins Config.PriceEnterDestroys (#7716):
 // with 7 lands the bot cast Secret Arcade over Loran of the Third Path,
 // whose enters trigger destroys an opponent's Arcane Bombardment. The
-// frozen view predates Loran's `enters_destroys`, so the position stays a
-// known miss; with the declaration stamped on its Loran, as a live view
-// now carries it, the bot casts Loran, and without the switch it does not.
+// frozen view predates Loran's `enters_destroys`. Since #7879 the position
+// passes without it, because Secret Arcade is no longer priced with Dusty
+// Parlor's mana too. So the switch is pinned with SplitHalfCasts off: with
+// the declaration stamped on its Loran, as a live view now carries it, the
+// bot casts Loran, and without the switch it does not.
 func TestLoranDestroysTheBombardment(t *testing.T) {
 	var pos *Position
 	for _, p := range loadStrength(t) {
@@ -59,6 +61,12 @@ func TestLoranDestroysTheBombardment(t *testing.T) {
 		}
 	}
 	cfg := heuristic.DefaultConfig()
+	cfg.SplitHalfCasts = false
+	for _, r := range Run(ctx, []Position{stamped}, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
+		if r.Outcome != OutcomeAgree {
+			t.Errorf("%s with Loran's declaration and SplitHalfCasts off: chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+	}
 	cfg.PriceEnterDestroys = false
 	for _, r := range Run(ctx, []Position{stamped}, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {

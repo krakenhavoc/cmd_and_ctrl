@@ -889,6 +889,12 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 3. **Lands pay for it.** A rock that paid would stay tapped. `ManaKeep` prices every nonland source above any reserve for such a cast, as one group, so the enumerator locks them out where the lands and the pool can pay. The walk pays the same way. Where they cannot, it assumes the rocks paid first.
 4. **Order.** Free is not urgent. A set payable without the untap keeps its §4 order and its §5 holds, so the switch only adds sets. In a set only the untap pays for, the member goes as late as the set is still payable: before the four-drop that needs its lands, but after a Lightning Bolt and a Primal Amulet the mana already pays for (`judged-f5ae1ab5-1982-s2`). Where the floor of item 2 cannot show a later place is payable, it still goes first, with one exception: a member that also discards never goes ahead of a sweep the mana pays for without the untap, because the sweep may be what it discards (`judged-2d9fb3ec-1804-s0`).
 
+### Amendment 2026-12-23: a sweep before the draw that may discard it ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767))
+
+**Why.** §4 casts draws before the rest. Item 4 of the amendment above kept a draw that also discards behind a paid sweep only in a set the untapped lands pay for. With the mana for both Faithless Looting and Damnation, the plan still cast the Looting first, and a sweep is among the cheapest cards of a hand to keep.
+
+**What changes.** `Config.PlanSweepBeforeLoot` (on by default, off in `BaselineConfig`), `plan_sweep.go`: in a set payable in that order, a member that discards goes behind the last sweep from hand it may take. It may take the sweep when it discards more cards than the hand holds outside the set at a lower keep value (`handKeepValue`, the discard prompt's own price). With enough cheaper cards the draw stays first. A set that order cannot pay for keeps §4's.
+
 ### Amendment 2026-12-23: the costed retry leaves a land out with its twins ([#7493](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7493))
 
 **Why.** tap21's second audit batch found Star Compass {2} (seed 7523302 r6) paid with two Islands beside Cinder Glade and Ferrous Lake ({1}: {U}{R}), so a held Illusionary Terrain {U}{U} couldn't be cast. The costed plan funded the Lake from an Island. Its one-out retry left that Island out, and the planner booked the other Island in its place, so the plan where the Glade funds the Lake was never weighed.
@@ -1006,6 +1012,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 **Never weaker or stronger.** Ordering only: the plan taps a subset of what it tapped before and pays the same cost. The colours spent are the same, because an entry with no booking offers only colours the cost's pips, a booked source or an earlier recruit's booking already make, and none of those is dropped. A source the spell wants by name (`Wanted`) or whose rider fires (`RiderRank < 0`) stays, and so does one the coloured pass booked a slot on. A spell that reads no colours has no `ReadsColor` source, so its payments are unchanged. Manual tapping is untouched.
 
 **Back-out** is in `server/internal/cards/effects/tests/u/wildgrowth_archaic_autotap_test.go`. Dropping the call fails the Sol Ring and three Mountains and the Sol Ring, two Mountains and an Island cases of `TestWildgrowthArchaicAutoPayTapsNoLandThatAddsNoColour`. Its Sol Ring, Forest and Mountain case, which still taps all three for a second colour, is the guard and passes both ways.
+
+### Amendment 2026-12-24: a cast that is worth more the earlier it goes ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659))
+
+**The problem.** The two-turn comparison (the amendment of 2026-10-09) could weigh which cast goes first, but only a mana source was ever offered to it. With five mana, Goreclaw, Terror of Qal Sisma leaves one, so `PlanCostCuts` has no set to pay for and the bot cast Phyrexian Hydra; Goreclaw first makes next turn's creatures {2} cheaper. A landfall payoff has the same shape: its price counts this turn's land, so Tatyova, Benthic Druid is worth less if she waits for Wurmcoil Engine.
+
+**What changes** (`plan_early.go`). With `Config.PlanDiscountTwoTurns` the comparison also weighs a permanent that makes a card the bot holds cheaper, by the `discounts` and `affinity_for` that `PlanCostCuts` reads, and next turn's casts are charged less when it is cast this turn. With `Config.PlanLandfallTwoTurns` it weighs a permanent with a landfall payoff while a land drop is left, and one left for next turn loses this turn's trigger. `PlanNextTurnDiscount` and `PlanCommanderEngine` apply as before.
+
+**What it never puts off.** A removal spell is priced by the threat it answers now. For these two kinds of cast the comparison runs only when everything the line would leave for next turn is a permanent that targets nothing and removes nothing. Without that rule the bot cast Goreclaw ahead of the Bite Down that stopped a lethal swing (`judged-c3ad5edc-1189-s2`). The rock comparison is unchanged.
+
+Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measured in [6659-casts-worth-more-early.md](../bot-measurements/6659-casts-worth-more-early.md).
 
 ### Amendment 2026-12-24: the one-mana sources left out beside an idle mana creature or utility rock ([#7846](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7846))
 

@@ -45,6 +45,8 @@ func init() {
 			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target nontoken creature you control",
 				effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1))),
 			Effect: satyaAttackEffect,
+			// #7381: declared, so the bot sees what the copy's entry does.
+			Purpose: game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}},
 		}},
 	})
 }

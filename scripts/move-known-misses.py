@@ -10,7 +10,7 @@ In that merge, run
 with the branch as it was before the merge (HEAD, while the merge is still
 unfinished). It compares the branch's known-misses.txt with the one it was cut
 from. A line the branch deleted deletes that position's file; a line it added
-or reworded writes it. Then it removes known-misses.txt and stages the lot.
+or reworded writes it. Then it removes known-misses.txt and stages both.
 """
 import argparse
 import pathlib
@@ -72,7 +72,9 @@ def main():
         print(f"wrote    {name}")
 
     (root / OLD).unlink(missing_ok=True)
-    git("-C", str(root), "add", "-A", "--", STRENGTH)
+    # Only the ledger: a view beside it may still be conflicted.
+    git("-C", str(root), "add", "-A", "--", f"{STRENGTH}/known-misses")
+    git("-C", str(root), "rm", "-q", "--cached", "--ignore-unmatch", "--", OLD)
 
 
 if __name__ == "__main__":

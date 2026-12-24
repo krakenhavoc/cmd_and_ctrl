@@ -1,1 +1,0 @@
-judged (target): Tarmogoyf Nest makes a Tarmogoyf every turn for two mana and is heuristic2's only engine; Mind Stone is one mana of ramp toward Disa. [#6719]; chose "target nonland permanent controlled by the first opponent after you in turn order targeting Mind Stone"

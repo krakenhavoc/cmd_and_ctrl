@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "15e4938d-1cd3-4670-9de5-2dc10abe4c19",
 		Name:         "Wheel of Fate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		SpecialActions: []game.SpecialAction{
 			effects.Suspend(4, "{1}{R}"),
 		},

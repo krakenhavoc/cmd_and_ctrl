@@ -19,9 +19,8 @@ import (
 // Config.RaceDefenderTrades: once the model has made its other blocks,
 // a commander of the bot's still unblocked is blocked by the cheapest
 // spare blocker that kills it alone and is worth less than its body
-// (tradeUp). Only the commander: that the race leaves an ordinary trade to
-// the defender is what #6597, #6897 and #7207 pin, and changing it is an
-// owner decision.
+// (tradeUp). Any other attacker is Config.RaceDefenderTradesSpares's
+// (race_trade_spare.go).
 //
 // Config.AttritionPricesCommander: seeing the trade was not enough. An
 // exchange was judged by counting creatures, and a commander cast again
@@ -55,15 +54,22 @@ func (p *Policy) tradeBlockCost(st *state, def *SeatEval, b *protocol.CardView) 
 	if !b.IsToken {
 		v = max(v, st.permanentValue(b))
 	}
+	return v + p.tradedCardCost(st, def, b)
+}
+
+// tradedCardCost is what decideBlock charges def's creature card b traded
+// at a comfortable life total in a game of three or more (cardTradeCost,
+// #6797).
+func (p *Policy) tradedCardCost(st *state, def *SeatEval, b *protocol.CardView) float64 {
 	if !p.cfg.BlockTradeCosts || b.IsToken || diesRow(b) || def.Life <= st.lifeBar(p.cfg.BlockCardTradeLife) {
-		return v
+		return 0
 	}
 	for _, o := range st.opps {
 		if o.ID != def.ID && o.Life > 0 {
-			return v + p.cfg.BlockCardTradeCost
+			return p.cfg.BlockCardTradeCost
 		}
 	}
-	return v
+	return 0
 }
 
 // byWorth is the attackers' indexes, the one the defender most wants

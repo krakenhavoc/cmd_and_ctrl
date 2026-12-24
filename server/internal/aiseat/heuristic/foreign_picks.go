@@ -62,7 +62,40 @@ func (p *Policy) chosenCopyValue(st *state, ch *protocol.PendingChoiceView, name
 	if !p.cfg.PriceForeignPermanentPicks || ch == nil || !strings.Contains(strings.ToLower(ch.Reason), "to copy") {
 		return 0, false
 	}
-	return st.copiedValue(named), true
+	// #7621: a token with the creatures' total size has it whichever one it
+	// copies (copy_set_size.go).
+	power, toughness, sized := 0, 0, false
+	if p.cfg.CopyPickReadsSetSize {
+		power, toughness, sized = st.totalCopySize(ch)
+	}
+	var v float64
+	for _, id := range named {
+		c := st.bf[id]
+		if c == nil {
+			continue
+		}
+		// The copy is a new token: untapped, unharmed and nobody's
+		// commander, whatever the original is (CR 707.2 copies only
+		// the copiable values).
+		cp := *c
+		cp.Tapped, cp.DamageMarked, cp.IsCommander, cp.IsToken = false, 0, false, true
+		// #7621: nor any older than the token it is
+		// (chosen_copy_token.go).
+		if p.cfg.ChosenCopyIsNewToken {
+			cp = st.newTokenCopy(c)
+		}
+		if sized {
+			cp.Power, cp.Toughness = power, toughness
+		}
+		worth := st.ownPermanentKeep(&cp)
+		if p.cfg.ChosenCopyIsNewToken {
+			worth = st.legendRuleGain(c, worth)
+		}
+		// #7621: and the copy enters, whichever of a legend's two bodies
+		// stays (copy_enter_trigger.go).
+		v += worth + p.copyEnterValue(st, c)
+	}
+	return v, true
 }
 
 // copiedValue is what the named permanents are worth as the bot's copies.

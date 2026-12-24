@@ -53,7 +53,7 @@ func init() {
 		OracleID:     BloomvineRegentOracleID + "#1",
 		Name:         "Claim Territory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1, TutorsLandToHand: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TwoLandSearch(ctx, "Claim Territory", "basic Forest", effects.IsBasicLandWithSubtype("forest"), claimTerritoryHandHalf)
 		},

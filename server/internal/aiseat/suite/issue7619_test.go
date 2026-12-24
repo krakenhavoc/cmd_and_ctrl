@@ -52,7 +52,8 @@ func TestClampPositions7619(t *testing.T) {
 // or equips a survivor as before.
 func TestClampPositions7619Stamped(t *testing.T) {
 	spent := func(r *protocol.AbilityRowView) { r.Spent = true }
-	spentOff := func(c *heuristic.Config) { c.ClampDropsSpentRows = false }
+	// #7146's ClampBodyBySize caps the same body, so both go off.
+	spentOff := func(c *heuristic.Config) { c.ClampDropsSpentRows, c.ClampBodyBySize = false, false }
 	for _, tc := range []struct {
 		id, card, label string
 		stamp           func(*protocol.AbilityRowView)

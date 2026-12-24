@@ -28,9 +28,7 @@ func (p *Policy) hitTriggerValue(st *state, atk *protocol.CardView, reason strin
 	if !p.cfg.AttackPricesHitTriggers || atk == nil || combatPower(atk) <= 0 {
 		return 0
 	}
-	switch withoutSweepNote(reason) {
-	case "undefended", "outnumbers their blockers", "blockers can't profit", "lethal, unblockable":
-	default:
+	if !attackConnects(reason) {
 		return 0
 	}
 	ninja := hitTriggers(atk) > 0
@@ -53,6 +51,16 @@ func (p *Policy) hitTriggerValue(st *state, atk *protocol.CardView, reason strin
 		}
 	}
 	return v
+}
+
+// attackConnects reports whether an attack attackValueOf priced with this
+// reason meets no block that stops it at a profit.
+func attackConnects(reason string) bool {
+	switch withoutSweepNote(reason) {
+	case "undefended", "outnumbers their blockers", "blockers can't profit", "lethal, unblockable":
+		return true
+	}
+	return false
 }
 
 // hitForgone is the most atk's hit triggers would pay at an opponent it

@@ -1,1 +1,0 @@
-judged (target): A free Incinerate kills Grumgully, the commander counters engine; Selfless Spirit is a 2/1 that heuristic2 can simply sacrifice in response. [#6699: not a graveyard return; the cast is from exile, and which creature it kills is still open]; chose "Arcane Bombardment: Cast Incinerate from exile targeting Selfless Spirit"

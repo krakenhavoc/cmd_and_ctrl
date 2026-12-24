@@ -30,6 +30,7 @@ func init() {
 			},
 			Targets: effects.TargetCardInGraveyard("target card in your graveyard", effects.YouOwn()),
 			Key:     "Eternal Witness — return target card to hand",
+			Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, ToHand: true}), // #6699
 			Effect:  effects.ReturnTargetCardToHand,
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Eternal Witness — return a card from your graveyard?",

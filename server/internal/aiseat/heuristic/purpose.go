@@ -55,6 +55,9 @@ type purposeSet struct {
 	// tutorsOntoBattlefield is how many of tutors enter the battlefield
 	// rather than the hand (#6665, Config.PriceBattlefieldTutors).
 	tutorsOntoBattlefield int
+	// tutorsLandToHand is how many of tutors can only be a land put into
+	// the hand (#7632, searched_land_drop.go).
+	tutorsLandToHand int
 	// drawsX, drawsCounted and pileSplit are the draws whose amount is
 	// not a printed number (#6593, draw_value.go): the announced X, a
 	// count taken at resolution, and the cards of a pile split. counted
@@ -78,6 +81,9 @@ type purposeSet struct {
 	// eachDraws is a printed number each player draws (#7764, Temple
 	// Bell), priced as eachDrawsX's X.
 	eachDraws int
+	// discardsHand is a whole-hand discard as it resolves (#7634,
+	// plan_hand_discard.go). Not priced.
+	discardsHand bool
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -164,6 +170,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.eachReanimatesMaxMV = max(ps.eachReanimatesMaxMV, p.EachPlayerReanimatesMaxMV)
 	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
+	ps.discardsHand = ps.discardsHand || p.DiscardsHand
 	ps.lands += p.Lands
 	if p.LandsFromHand {
 		ps.landsFromHand += p.Lands
@@ -173,6 +180,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.refundsLands += p.RefundsLands
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
+	ps.tutorsLandToHand += p.TutorsLandToHand
 	ps.selfMill += p.SelfMillTutor
 	ps.tokens += p.Tokens
 	ps.creatureTokens += p.CreatureTokens
@@ -407,6 +415,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		var s float64
 		if len(rest) > 0 {
 			s = p.sweepValue(st, rest, x, ps.sweepSpares)
+			// #7655 (sweep_opponent_damage.go): and what it deals each
+			// opponent.
+			s += p.sweepOpponentDamageValue(st, rest, x)
 		}
 		for _, sw := range byVote {
 			s += p.voteSweepValue(st, sw, self)

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "003c48d4-0303-4970-8637-47ae060385aa",
 		Name:         "Safewright Quest",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, TutorsLandToHand: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player: ctx.Controller(),

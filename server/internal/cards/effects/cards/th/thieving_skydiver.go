@@ -45,6 +45,7 @@ func init() {
 		OracleID:        "f509ac02-f22e-4d1a-9fe1-afa96dd7806d",
 		Name:            "Thieving Skydiver",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}},
 		PrintedKeywords: []string{"flying"},
 		OptionalCosts:   []game.AdditionalCost{effects.KickerX("{X}", 1)},
 		Triggered:       []game.TriggeredAbility{steal},

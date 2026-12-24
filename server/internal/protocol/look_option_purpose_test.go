@@ -23,6 +23,9 @@ func TestLookOptionsCarryPurposeAndRows(t *testing.T) {
 	put("Rapid Hybridization", "06692cd9-ac2f-4a32-8fd1-043ba3c0fe71", "Instant")
 	put("Oversimplify", "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45", "Sorcery")
 	put("Scrawling Crawler", "1d60c80d-9a95-4051-bbf7-02ca51ee1be2", "Artifact Creature — Phyrexian Construct")
+	theirs := game.NewCard("Runeclaw Bear", them.ID)
+	theirs.TypeLine, theirs.Controller = "Creature — Bear", them.ID
+	g.Battlefield.PushTop(theirs)
 	g.WithWriteLock(func() {
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 			Chooser: me.ID, Question: "Look — put one of them into your hand",
@@ -37,6 +40,13 @@ func TestLookOptionsCarryPurposeAndRows(t *testing.T) {
 	}
 	if p := opts["Rapid Hybridization"].Purpose; p == nil || p.Targets == nil || (*p.Targets)[0].Returns == nil || (*p.Targets)[0].Returns.CreatureTokens != 1 {
 		t.Errorf("Rapid Hybridization purpose = %+v, want the returned 3/3", p)
+	}
+	// #7147: and what it could target now.
+	if lt := opts["Rapid Hybridization"].LegalTargets; lt == nil || len(lt.Cards) != 1 || lt.Cards[0] != theirs.InstanceID.String() {
+		t.Errorf("Rapid Hybridization legal targets = %+v, want the opponent's Bear", lt)
+	}
+	if lt := opts["Scrawling Crawler"].LegalTargets; lt != nil {
+		t.Errorf("Scrawling Crawler carries legal targets %+v", lt)
 	}
 	if p := opts["Oversimplify"].Purpose; p == nil || p.Sweep == nil || p.Sweep.Matches != "creatures" {
 		t.Errorf("Oversimplify purpose = %+v, want a creature sweep", p)

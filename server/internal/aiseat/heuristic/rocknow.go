@@ -93,8 +93,9 @@ func (p *Policy) decideRockNow(ctx context.Context, st *state, moves []legal.Mov
 		bit := uint(1) << r
 		// A mana source whose price carries ADR 0126 §2's premium: the
 		// deficit is open. It is not in the line, and the turn's mana
-		// pays for it or for the line, not both.
-		if rock.premium <= 0 || lineMask&bit != 0 {
+		// pays for it or for the line, not both. #6659 (plan_early.go):
+		// or a cast that makes later ones cheaper, or sees this turn's land.
+		if lineMask&bit != 0 || (rock.premium <= 0 && !p.twoTurnSetup(st, rock)) {
 			continue
 		}
 		if setFeasible(base, cands, lineMask|bit, units) {
@@ -108,6 +109,9 @@ func (p *Policy) decideRockNow(ctx context.Context, st *state, moves []legal.Mov
 			continue
 		}
 		a := &twoTurnLine{now: membersOf(cands, ord, mask, held), nowVal: val, held: held, cands: cands}
+		if rock.premium <= 0 && !lineCanWait(cands, lineMask, mask) {
+			continue
+		}
 		if a.nowVal <= p.setBar(st, moves, a.now, threshold, leftover) {
 			continue
 		}
@@ -257,6 +261,10 @@ func (p *Policy) nextTurnBest(ctx context.Context, st *state, moves []legal.Move
 	}
 	if len(pool) == 0 {
 		return nil, 0
+	}
+	p.discountedBy(now, pool)
+	for _, c := range pool {
+		c.value -= p.landfallThisTurn(st, c.card)
 	}
 	// eligibleCasts made fresh candidates, so annotating them leaves
 	// this turn's plan alone.

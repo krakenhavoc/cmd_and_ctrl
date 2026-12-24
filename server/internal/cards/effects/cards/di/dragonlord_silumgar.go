@@ -25,6 +25,7 @@ func init() {
 		OracleID:        "44581d4f-746b-43b8-a34d-16dc383ab70e",
 		Name:            "Dragonlord Silumgar",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersSteals: "creature,planeswalker"},
 		PrintedKeywords: []string{"flying", "deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

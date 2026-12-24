@@ -39,6 +39,7 @@ func init() {
 		OracleID:        "5881aac2-4f31-45cb-bdb5-64a29ec23316",
 		Name:            "Sower of Temptation",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersSteals: "creature"},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
