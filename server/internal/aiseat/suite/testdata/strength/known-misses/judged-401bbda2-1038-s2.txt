@@ -1,0 +1,1 @@
+judged (target): With 1 experience Meren returns cards to hand. The bot took back Ghalta, which it cannot cast soon, instead of leaving Ghalta in the graveyard for Liliana's -3 (Liliana at 6 loyalty) to reanimate next turn, and taking the cheap Warren Soultrader. [#3615]; chose "target creature card in your graveyard targeting Ghalta, Stampede Tyrant"

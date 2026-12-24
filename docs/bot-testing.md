@@ -251,15 +251,14 @@ rate over-represents the misses on purpose: they are the to-do list.
 `boteval strength` prints the pass rate by area for both policies and
 every miss with its why.
 
-**Known misses (#6572).** `testdata/strength/known-misses.txt` lists every
-position today's heuristic misses, one line each: the id, the area and
-what the miss is. Newer ones are a file each in `known-misses/`, named for the
-position (#7514). It is the to-do list the area routines pick off, and it
+**Known misses (#6572).** `testdata/strength/known-misses/` has a file for
+every position today's heuristic misses, named for the position (#7514): the
+area and what the miss is. It is the to-do list the area routines pick off, and it
 hides nothing: a known miss counts as a miss in every pass rate. The
 report splits each area's misses into known and new, and marks each miss.
 `TestStrengthSuite` holds the ledger to the truth both ways. A listed
-position that passes fails the test (delete its line in the change that
-fixed it), and so does a miss the ledger does not list (list it, with
+position that passes fails the test (delete its file in the change that
+fixed it), and so does a miss with no file (add one, with
 why, in the change that caused it, or fix it). So a change that trades
 one position for another says so in its diff.
 

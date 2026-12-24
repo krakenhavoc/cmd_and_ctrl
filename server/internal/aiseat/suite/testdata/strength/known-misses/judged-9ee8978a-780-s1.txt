@@ -1,0 +1,1 @@
+judged (cast): With 4 mana (3 lands plus the Scion), the bot cast Garruk's Uprising, which draws nothing with no 4-power creature, instead of Talisman of Curiosity into Commander's Sphere, double ramp for its Eldrazi deck. [#6655]; chose "Cast Garruk's Uprising"

@@ -1,0 +1,1 @@
+judged (cast): With no creatures of its own, the bot cast Rootcast Apprenticeship to put two +1/+1 counters on opponent heuristic1's Aurora Shifter and twice make heuristic1 sacrifice an artifact, but heuristic1 had only Hourglass of the Lost to lose. [#7347]

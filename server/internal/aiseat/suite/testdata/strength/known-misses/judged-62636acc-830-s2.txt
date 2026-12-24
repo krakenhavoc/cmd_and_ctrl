@@ -1,0 +1,1 @@
+judged (target): Omnath (7 mana, not the commander) goes to the graveyard for good and would make a 5/5 off the Swamp in hand next turn; Lord Windgrace is the commander at 3 loyalty, already being attacked by a 5/5 flier, and can return to the command zone, so it is the far cheaper sacrifice. [#3615]; chose "Sacrifice a creature or planeswalker: choose Omnath, Locus of Rage"

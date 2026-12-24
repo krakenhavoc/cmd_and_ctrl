@@ -1,0 +1,1 @@
+judged (cast): Taunt from the Rampart stops all of heuristic1's flyers from blocking, so the 10/10 flying Anya kills heuristic1 at 9 life this turn; Havoc Eater spends the same mana without enabling the kill. [#6610] (frozen without the no-blockers declaration; cant-block-c8901cf4-1735-s0 is the board with it, and passes); chose "Cast Havoc Eater"

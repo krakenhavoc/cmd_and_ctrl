@@ -23,9 +23,26 @@ and the same choices. No frozen view carries the new declarations.
 
 ## Head to head
 
-**Not run yet.** Games against
-`heuristic-without:PriceTokenDoublers+PriceFirstMainRows+PriceEnterSteals` go
-here: decks, seeds, count and result with its Wilson interval.
+Both issues' switches were measured together, on `61863125e`: develop
+`5bcac2861` with this change. Seeds 765400–765447, both seatings, lockstep,
+rotation, turn budget 60, Wilson 95% intervals, against `heuristic-without:`
+`PriceTokenDoublers+PriceFirstMainRows+PriceEnterSteals+PriceDeckingMills+DeckingMillBeforeMain+PriceSweepOpponentDamage`.
+No game stalled.
+
+| tables | games | result |
+|---|---:|---|
+| otc-grand-larceny, otc-quick-draw, otc-most-wanted, dsc-endless-punishment | 96 | 47 / 49 |
+| dsc-death-toll, dsc-miracle-worker, lcc-blood-rites, m3c-graveyard-overdrive | 96 | 48 / 48 |
+| **both tables** | 192 | **95 / 97, 49.5% (42.5–56.5); pairs 7 / 8 / 81 split** |
+
+Every deck holds at least one card a switch prices: Black Market Connections,
+Thieving Skydiver, Sower of Temptation or Chandra's Ignition. No difference is
+detectable. The games do not isolate one switch and could miss a small loss.
+None of the decks holds a token doubler or a card with a decking mill, so those
+switches have only their tests.
+
+Four Knocks' draw and Felidar Retreat's token are declared for both sides, so
+the games say nothing about those two declarations.
 
 The suite and the stamped positions show the choice in three windows. They do
 not show that the bot wins more games for it.

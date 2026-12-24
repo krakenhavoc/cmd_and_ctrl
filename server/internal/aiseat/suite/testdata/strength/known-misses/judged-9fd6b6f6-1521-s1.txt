@@ -1,0 +1,1 @@
+judged (cast): Six untapped lands, two of them Forests, pay for Rishkar's Expertise: it draws 3 (greatest power is 3) and casts Stroke of Midnight for free. The bot passed and later hard-cast Stroke at instant speed, getting the same removal but giving up 3 cards and keeping a dead 6-drop in hand. [#3615]; chose "Pass priority"

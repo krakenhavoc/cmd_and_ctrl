@@ -1,0 +1,1 @@
+judged (target): Choosing the card makes a 2/2 Rogue; choosing nothing wastes the activation. [#6764]; chose "Currency Converter — put a card exiled with this artifact into its owner's graveyard: choose nothing"

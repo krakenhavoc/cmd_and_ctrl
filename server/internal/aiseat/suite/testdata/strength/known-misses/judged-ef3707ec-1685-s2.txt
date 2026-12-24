@@ -1,0 +1,1 @@
+judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#7681: the bot credits its own draw triggers now, but the frozen Sphinx row declares nothing, and with nine cards in hand its two draws count a quarter each, so passing wins even with it declared; with four in hand it draws]

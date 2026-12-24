@@ -1,0 +1,1 @@
+judged (attack): Shredder attacking heuristic0 or heuristic2 makes token copies at the other two opponents, and each hit costs that player half their life. The original stays clear of the deathtouch Ravager and survives Adeline or Badger blocks. Passing gave up all of that for nothing. [#7284]; chose "Pass priority"

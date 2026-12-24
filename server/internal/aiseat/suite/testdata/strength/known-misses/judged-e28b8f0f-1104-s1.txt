@@ -1,0 +1,1 @@
+judged (target): Declining Kynaios's offer draws a card, and the only land in hand (Plains) can still be played on the bot's own turn. With 8 lands out, one extra land is worth less than a card. [#6764]; chose "Anax and Cymede & Kynaios and Tiro — you may put a land card from your hand onto the battlefield: choose Plains"

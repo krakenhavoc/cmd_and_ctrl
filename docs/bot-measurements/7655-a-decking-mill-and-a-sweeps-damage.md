@@ -31,10 +31,11 @@ bot makes the judged play, and doesn't with the switch off
 
 ## Head to head
 
-<!-- HEAD-TO-HEAD: not run yet. Fill in seeds, games and result. -->
-**Not measured yet.** Seat today's heuristic against
-`heuristic-without:PriceDeckingMills`, `heuristic-without:DeckingMillBeforeMain`
-and `heuristic-without:PriceSweepOpponentDamage`.
+Measured together with #7654's switches: 192 games, 95 / 97, 49.5%
+(42.5–56.5), no difference detectable. The table and its limits are in
+[7654-three-declarations.md](7654-three-declarations.md#head-to-head). Only
+dsc-endless-punishment holds Chandra's Ignition, and no deck holds a card with
+a decking mill.
 
 ## Nevinyrral's Disk (`judged-2c44be2b-1374-s0`), not changed
 

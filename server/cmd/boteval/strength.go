@@ -272,7 +272,7 @@ type areaRow struct {
 	Current  int    `json:"current"`
 	Baseline int    `json:"baseline"`
 	// Known is how many of the area's current misses the suite's
-	// known-misses.txt lists (#6572); the rest are new.
+	// known-misses/ lists (#6572); the rest are new.
 	Known int `json:"known_misses"`
 }
 
@@ -282,7 +282,7 @@ type missRow struct {
 	Chose  string `json:"chose"`
 	Why    string `json:"why"`
 	Pinned bool   `json:"pinned_passes"`
-	// Known: the suite's known-misses.txt lists it.
+	// Known: the suite's known-misses/ lists it.
 	Known bool `json:"known"`
 }
 
@@ -388,7 +388,7 @@ func strengthMarkdown(res strengthOutput) string {
 			fmt.Fprintf(&b, "| %s | %d | %d (%.0f%%) | %d (%.0f%%) | %d | %d |\n", r.Area, r.N, r.Current, ratio(r.Current, r.N), r.Baseline, ratio(r.Baseline, r.N), r.Known, r.N-r.Current-r.Known)
 		}
 		if len(s.Misses) > 0 {
-			b.WriteString("\n**Positions the current heuristic misses** (known: listed in the suite's known-misses.txt)\n\n| position | area | chose | why the label is right | pinned passes | known |\n|---|---|---|---|:--:|:--:|\n")
+			b.WriteString("\n**Positions the current heuristic misses** (known: listed in the suite's known-misses/)\n\n| position | area | chose | why the label is right | pinned passes | known |\n|---|---|---|---|:--:|:--:|\n")
 			for _, m := range s.Misses {
 				fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %s | %s |\n", m.ID, m.Area, mdCell(m.Chose), mdCell(m.Why), yesNoMark(m.Pinned), yesNoMark(m.Known))
 			}

@@ -3289,7 +3289,7 @@ Exsanguinate. Folio of Fancies for X=1 with the Crawler out kills a seat
 on 1; priced as a gift of a card to each opponent it was −0.60, and the
 bot passed (`judged-ca6e3e44-1248-s0`, whose frozen view now carries the
 Crawler's declaration, as #6655's and #6696's refreshes did; it leaves
-`known-misses.txt`).
+`known-misses/`).
 `BaselineConfig()` turns it off; `heuristic-blindpunishers` seats today's
 heuristic without it.
 

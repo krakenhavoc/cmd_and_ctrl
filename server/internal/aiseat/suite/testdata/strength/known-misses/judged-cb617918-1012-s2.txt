@@ -1,0 +1,1 @@
+judged (cast): Austere Command wipes the same board for mana alone; Toxic Deluge for X=20 pays 20 of 34 life when X=5 would do (the frozen list has only X=20; live, the bot's X offer (#6711) adds X=3, 4 and 6 and it casts X=6); chose "Cast Toxic Deluge for X=20"

@@ -1,0 +1,1 @@
+judged (cast): Golgari Rot Farm's two mana casts Deadly Dispute on the Elephant or Meteor Golem, draining the 5-life opponent through Cauldron of Essence, drawing two and making a Treasure that still casts Elvish Mystic. [#7634: the Elephant costs more than the cards and the Treasure bring, the declared drain included]; chose "Cast Elvish Mystic"

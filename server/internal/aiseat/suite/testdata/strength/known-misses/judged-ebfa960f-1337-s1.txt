@@ -1,0 +1,1 @@
+judged (cast): A floating C plus the untapped Swamp pay exactly for Thought Vessel, Blood Pact (3) and Tectonic Giant (4) are not castable, and passing in main 1 lets the floating mana empty for nothing. [#7150]; chose "Pass priority"
