@@ -824,7 +824,7 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	if slot != PurposeOnTriggered && slot != PurposeOnActivated {
 		fail("sets SacrificePayoff off a triggered or activated row — it is what a resolving ability's optional sacrifice buys (#6984, #7081)")
 	}
-	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 {
+	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 || s.Damage < 0 || s.Counters < 0 {
 		fail("has a negative amount")
 	}
 	if (s.SubtypeAnthemCounters != 0) != (s.AnthemSubtype != "") {
@@ -832,6 +832,18 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	}
 	if t := s.AnthemSubtype; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
 		fail(fmt.Sprintf("names an anthem subtype %q that is not one lowercase word", t))
+	}
+	if s.Damage != 0 && s.DamageAtPower {
+		fail("sets both Damage and DamageAtPower (#7668)")
+	}
+	switch s.DamageTo {
+	case "":
+	case game.SacrificeDamageToCreature, game.SacrificeDamageToOpponentOrPlaneswalker:
+		if s.Damage == 0 && !s.DamageAtPower {
+			fail("sets DamageTo with no damage (#7668)")
+		}
+	default:
+		fail("deals sacrifice damage to an unknown class " + strconv.Quote(string(s.DamageTo)) + " (#7668)")
 	}
 	if *s == (game.SacrificePayoff{}) {
 		fail("is a sacrifice payoff that pays nothing (#6984)")

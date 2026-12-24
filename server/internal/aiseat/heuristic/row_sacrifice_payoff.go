@@ -75,10 +75,10 @@ func (p *Policy) activatedSacrificePayoff(st *state, ch *protocol.PendingChoiceV
 // bestDestroyCreatureOrPlaneswalker is the best opposing creature or
 // planeswalker to destroy, `gone` left out. Never below zero: the
 // target is chosen afterwards.
-func (p *Policy) bestDestroyCreatureOrPlaneswalker(st *state, gone *protocol.CardView) float64 {
+func (p *Policy) bestDestroyCreatureOrPlaneswalker(st *state, src, gone *protocol.CardView) float64 {
 	best := 0.0
 	for _, c := range st.bf {
-		if c.Controller == st.me || c.InstanceID == gone.InstanceID || hasKeyword(c, "indestructible") ||
+		if c.Controller == st.me || c.InstanceID == gone.InstanceID || hasKeyword(c, "indestructible") || p.payoffCantTarget(c, src) ||
 			!(isCreature(c) || isType(c, "planeswalker")) {
 			continue
 		}

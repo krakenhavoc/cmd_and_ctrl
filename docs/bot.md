@@ -6264,6 +6264,13 @@ together.
   a populate at the best creature token kept, a draw at a card, and an
   anthem counter at a point of power and toughness on each creature of
   its subtype. "Choose nothing" stays 0. `heuristic-nosacrificepayoffs`.
+  `PriceNamedSacrificePayoffs` (`named_sacrifice_payoff.go`, #7668) adds
+  fixed damage, damage only a creature (Bolg of the North) or only an
+  opponent or planeswalker can take, "destroy target creature" (Cavalier
+  of Night) and +1/+1 counters on the source (Harvester Troll), and
+  leaves a permanent that can't be targeted (hexproof, shroud,
+  protection) out of every payoff here.
+  `heuristic-without:PriceNamedSacrificePayoffs`.
   Yuma, Proud Protector's "you may sacrifice a land. If you do, draw a
   card" declares `draws: 1`; with `SacrificeSurplusLands` a land given up
   for a payoff costs a surplus land's keep value (`landWantedValue`,

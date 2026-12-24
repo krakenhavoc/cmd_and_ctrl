@@ -943,6 +943,15 @@ type SacrificePayoffView struct {
 	// ReturnsTarget: the row's own target, a permanent card in its
 	// controller's graveyard, returns to the battlefield.
 	ReturnsTarget bool `json:"returns_target,omitempty"`
+	// Damage is the fixed damage its source deals (#7668).
+	Damage int `json:"damage,omitempty"`
+	// DamageTo is what Damage or DamageAtPower may be dealt to, when that
+	// is less than any target: "creature" or "opponent_or_planeswalker".
+	DamageTo string `json:"damage_to,omitempty"`
+	// DestroysCreature: destroy target creature an opponent controls.
+	DestroysCreature bool `json:"destroys_creature,omitempty"`
+	// Counters is the +1/+1 counters it puts on its source.
+	Counters int `json:"counters,omitempty"`
 }
 
 // LandfallPayoffView is game.LandfallPayoff on the wire: what a landfall
@@ -1376,6 +1385,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			SubtypeAnthemCounters:          sp.SubtypeAnthemCounters,
 			AnthemSubtype:                  sp.AnthemSubtype,
 			ReturnsTarget:                  sp.ReturnsTarget,
+			Damage:                         sp.Damage,
+			DamageTo:                       string(sp.DamageTo),
+			DestroysCreature:               sp.DestroysCreature,
+			Counters:                       sp.Counters,
 		}
 	}
 	if w := p.Answers.Wire(); len(w) > 0 {

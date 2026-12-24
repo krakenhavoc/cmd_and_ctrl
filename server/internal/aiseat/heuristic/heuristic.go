@@ -1656,6 +1656,17 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// PriceNamedSacrificePayoffs also prices the payoffs #7668 declares
+	// (named_sacrifice_payoff.go): fixed damage, damage only a creature
+	// or only an opponent or planeswalker can take, "destroy target
+	// creature", +1/+1 counters on the source. It also leaves out of
+	// every sacrifice payoff a permanent that can't be its target
+	// (hexproof, shroud, protection). Needs PriceSacrificePayoffs. Off
+	// (BaselineConfig and the arena's
+	// `heuristic-without:PriceNamedSacrificePayoffs`) such a payoff is
+	// worth nothing, so Bolg of the North's prompt is declined. On in
+	// DefaultConfig.
+	PriceNamedSacrificePayoffs bool
 	// SacrificeReturnsTarget prices a declared sacrifice payoff that
 	// returns the row's own graveyard target to the battlefield
 	// (SacrificePayoff.ReturnsTarget, data50, sacrifice_return.go) at
@@ -5848,7 +5859,9 @@ func DefaultConfig() Config {
 		RemovalSeesAttackGrowth: true,
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
-		SacrificeSurplusLands: true,
+		// #7668: Bolg of the North, Cavalier of Night, Cornered Crook.
+		PriceNamedSacrificePayoffs: true,
+		SacrificeSurplusLands:      true,
 		// data50: Spirit-Sister's Call's sacrifice buys its target back.
 		SacrificeReturnsTarget: true,
 		// #7242: a discard sees flashback and a lethal life loss.
@@ -7404,6 +7417,7 @@ func BaselineConfig() Config {
 	c.PunisherKill = false
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
+	c.PriceNamedSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false

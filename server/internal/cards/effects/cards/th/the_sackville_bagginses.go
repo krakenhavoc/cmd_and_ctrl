@@ -30,7 +30,7 @@ func init() {
 		Name:         "The Sackville-Bagginses",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("The Sackville-Bagginses — sacrifice another creature or artifact to draw a card and create a Treasure", sackvilleBagginsesSacrifice),
+			effects.WithSacrificePayoff(effects.WhenThisEnters("The Sackville-Bagginses — sacrifice another creature or artifact to draw a card and create a Treasure", sackvilleBagginsesSacrifice), game.SacrificePayoff{Draws: 1, Tokens: 1}),
 			effects.Targeting(
 				effects.On(game.EventSacrifice, sackvilleBagginsesSacrificedAToken, "The Sackville-Bagginses — target opponent loses 1 life", sackvilleBagginsesDrain),
 				effects.TargetPlayer("target opponent", effects.Opponent())),

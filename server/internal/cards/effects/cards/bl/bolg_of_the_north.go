@@ -39,7 +39,7 @@ func init() {
 		Name:         "Bolg of the North",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Bolg of the North — you may sacrifice another creature", bolgOfTheNorthSacrifice),
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Bolg of the North — you may sacrifice another creature", bolgOfTheNorthSacrifice), game.SacrificePayoff{DamageAtPower: true, DamageTo: game.SacrificeDamageToCreature}),
 		},
 	})
 }
