@@ -5656,6 +5656,13 @@ type Config struct {
 	// counters it gains. Off (the baseline and the arena's
 	// `heuristic-counterbulletflat`) such a pick is priced as any pick.
 	CounterBulletIsGift bool
+	// CounterBulletReadsLandX extends CounterBulletIsGift to the bullet
+	// "put X +1/+1 counters on target creature, where X is the number of
+	// lands you control" (Will of the Sultai, #7788), counting the lands
+	// the bot controls. Off (the baseline and
+	// `heuristic-without:CounterBulletReadsLandX`) that bullet is priced
+	// as any pick: at an opponent's creature, as removal.
+	CounterBulletReadsLandX bool
 	// ClampCapsTokens charges a token a clamp kills at most what a one-mana
 	// creature card costs to have again (Weights.Hand plus one
 	// PermanentPerMana), as ClampReplacementLoss caps a card (clamp_loss.go,
@@ -7463,7 +7470,8 @@ func DefaultConfig() Config {
 		// #7449: Foray of Orcs' reflexive damage is the Army's power.
 		AmassedArmyDamagePicks: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
-		CounterBulletIsGift: true,
+		CounterBulletIsGift:     true,
+		CounterBulletReadsLandX: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
 		// #7451: a modal bullet's helping player pick is priced as help.
@@ -8409,6 +8417,7 @@ func BaselineConfig() Config {
 	c.LoneAttackGrants = false
 	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
+	c.CounterBulletReadsLandX = false
 	c.ClampCapsTokens = false
 	c.PlayerBulletHelpsPick = false
 	c.PriceTapXHits = false

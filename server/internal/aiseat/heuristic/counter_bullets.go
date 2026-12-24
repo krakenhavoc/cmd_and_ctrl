@@ -29,6 +29,15 @@ import (
 
 var counterBulletRe = regexp.MustCompile(`(?i)^put (a|an|one|two|three|four|five|\d+) \+1/\+1 counters? on target creature\.?$`)
 
+// counterBulletLandsXRe is #7788's bullet (Config.CounterBulletReadsLandX):
+// Will of the Sultai's "Put X +1/+1 counters on target creature, where X
+// is the number of lands you control. It gains trample until end of
+// turn." The fixed-count reader above does not match it, so both of its
+// casts in judged55's games (seeds 7855301 and 7855302, round 4) put the
+// counters on an opponent's creature, once on a Mossborn Hydra already
+// 24/24, priced as removal at +45.63.
+var counterBulletLandsXRe = regexp.MustCompile(`(?i)^put x \+1/\+1 counters on target creature, where x is the number of lands you control\.( it gains [a-z, ]+ until end of turn\.)?$`)
+
 var counterBulletWords = map[string]int{"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 
 // counterBulletCount is how many +1/+1 counters a bullet's label puts on
@@ -64,7 +73,13 @@ func (p *Policy) counterBulletDelta(st *state, card *protocol.CardView, cp castP
 		if opt < 0 || opt >= len(card.Modes.Options) {
 			continue
 		}
-		n := counterBulletCount(card.Modes.Options[opt].Label)
+		label := card.Modes.Options[opt].Label
+		n := counterBulletCount(label)
+		if n == 0 && p.cfg.CounterBulletReadsLandX && counterBulletLandsXRe.MatchString(strings.TrimSpace(label)) {
+			// The lands the bot controls now: a land the same cast
+			// returns first only adds to it.
+			n = max(st.myLands(""), 1)
+		}
 		c := st.bf[t.ID]
 		if n == 0 || c == nil || !isCreature(c) {
 			continue

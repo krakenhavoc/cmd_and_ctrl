@@ -45,7 +45,7 @@ func init() {
 			effects.Mode("Target player mills three cards. Return all land cards from your graveyard to the battlefield tapped.",
 				effects.TargetPlayer("target player")),
 			effects.Mode("Put X +1/+1 counters on target creature, where X is the number of lands you control. It gains trample until end of turn.",
-				effects.TargetCreature("target creature")),
+				effects.Beneficial(effects.TargetCreature("target creature"))),
 		).OrUpToIf(2, effects.YouControlACommander),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if !ctx.HasMode(0) {
