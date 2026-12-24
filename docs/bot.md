@@ -12713,6 +12713,23 @@ moves only, and a first equip is ranked here, so one equip is not
 priced two ways (Greaves stays off a Sangromancer that already has
 haste and hexproof).
 
+**The host's own triggers count too**
+([#7669](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7669),
+`Config.PriceHostTriggers`, `attach_host_triggers.go`). The static rows
+say nothing about "whenever equipped creature attacks" (Sword of the
+Animist, Mage Slayer) or "deals combat damage to a player" (Sword of Fire
+and Ice, Rogue's Gloves), so a creature cast this turn ranked with one
+that can attack. The row now says which event it waits for
+(`ability_rows[i].host_trigger`, read off what the row watches), and each
+host is credited with one firing if it can attack this turn and half a
+firing for later turns, times how likely the event is with the grant on
+it: an attack the bot would make, a hit no blocker stops (half if a
+blocker could only chump). A firing is worth the amounts the row's purpose
+declares, or 0.60, half a card, when it declares none, as every Equipment
+row does today. The best host still keeps the old price, and a move
+between two of the bot's creatures is not affected.
+`heuristic-without:PriceHostTriggers` turns it off.
+
 The same switch covers two more moves. An Equipment's own trigger that
 attaches it ("When Embercleave enters, attach it to target creature you
 control", `attach_pick.go`) picks the host the grant adds most to: the

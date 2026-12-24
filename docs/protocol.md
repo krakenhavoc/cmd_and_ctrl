@@ -5045,6 +5045,13 @@ Merchant of Asphodel), so on a permanent already on the battlefield it is
 spent. Additive, `v` unmoved, no snapshot change; it is bot data a client may
 ignore.
 
+**`ability_rows[i].host_trigger`** (#7669) is, on an Equipment's triggered
+row, the event of the equipped creature it waits for: `"attacks"` (Sword of
+the Animist) or `"combat_damage"` (Sword of Fire and Ice). The label says
+only what the trigger does. The server reads it off the events the row
+watches; it is absent on every other row, additive, and bot data a client
+may ignore.
+
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
 

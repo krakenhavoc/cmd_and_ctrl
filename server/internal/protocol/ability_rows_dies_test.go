@@ -40,3 +40,15 @@ func TestAbilityRowEntersOnTheWire(t *testing.T) {
 		t.Fatalf("rows = %+v; want enters on the first only", rows)
 	}
 }
+
+// #7669: an Equipment's row that waits for its host's combat says which
+// event on the wire.
+func TestAbilityRowHostTriggerOnTheWire(t *testing.T) {
+	rows := viewOfAbilityRowList([]game.AbilityRow{
+		{Kind: game.AbilityRowTriggered, Label: "Search your library for a basic land", HostTrigger: game.HostAttacks},
+		{Kind: game.AbilityRowTriggered, Label: "Draw a card"},
+	})
+	if len(rows) != 2 || rows[0].HostTrigger != "attacks" || rows[1].HostTrigger != "" {
+		t.Fatalf("rows = %+v; want host_trigger on the first only", rows)
+	}
+}

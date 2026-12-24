@@ -1194,6 +1194,14 @@ type Config struct {
 	// only what it has already is not made. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-flatattachhosts`.
 	PriceAttachHosts bool
+	// PriceHostTriggers adds an Equipment's "whenever equipped creature
+	// attacks" and "deals combat damage" triggers to what PriceAttachHosts
+	// ranks its hosts by (attach_host_triggers.go, #7669): a host that can
+	// attack this turn, or that gets past the blockers, is worth more. The
+	// best host keeps the old price, so whether to equip is unchanged.
+	// Nothing without PriceAttachHosts. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceHostTriggers`.
+	PriceHostTriggers bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -5745,6 +5753,8 @@ func DefaultConfig() Config {
 		PriceReconfigure:      true,
 		// #7205: an attachment's host by what its grant adds there.
 		PriceAttachHosts: true,
+		// #7669: and by the triggers its host's combat fires.
+		PriceHostTriggers: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -7187,6 +7197,7 @@ func BaselineConfig() Config {
 	c.PriceReconfigure = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
+	c.PriceHostTriggers = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0

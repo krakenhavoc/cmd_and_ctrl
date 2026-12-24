@@ -3416,6 +3416,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
   another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
   damage or a minimum.
+- **`NotHostTrigger(row)`** wraps an Equipment's row that watches only
+  attacks or only damage and does not trigger on the equipped creature
+  attacking or dealing combat damage to a player ("is dealt damage",
+  Fiendlash). Every other such row is read as the host's trigger, for the
+  bot's choice of host, with nothing to declare (#7669).
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).

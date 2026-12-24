@@ -722,6 +722,14 @@ type TriggeredAbility struct {
 	// on the battlefield for a trigger it has used (#7637). The engine
 	// never reads it.
 	Enters bool
+
+	// NotHostTrigger marks an Equipment's row that watches only attacks or
+	// only damage and yet does not trigger on its equipped creature
+	// attacking or dealing combat damage to a player (Fiendlash, Giant's
+	// Skewer, Ancestral Katana), so the row's HostTrigger is not read off
+	// Watches (#7669, host_trigger.go). Set by effects.NotHostTrigger. The
+	// engine never reads it.
+	NotHostTrigger bool
 }
 
 // ExertRow is TriggeredAbility.Exert: which of exert's triggers a row
