@@ -76,6 +76,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	}
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)
+	// #8008 (untap_land_pick.go): an untap of the bot's own land, by the
+	// mana that land's next tap makes.
+	v += p.untapLandPickBonus(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
 	v += p.lifeGainSaveValue(st, m)
 	// #7116 (commander_shield.go): so is a flash shield.

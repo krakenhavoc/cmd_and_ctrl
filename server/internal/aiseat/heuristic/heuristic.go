@@ -4875,6 +4875,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landuntapsasremoval`.
 	PriceLandUntaps bool
+	// UntapPickByMana orders the picks of an activation that untaps the
+	// land it targets (Nissa, Who Shakes the World's +1, #8008) by the
+	// mana that land's next tap makes, `trigger_adds` included, and above
+	// all by whether that mana casts a card in hand (untap_land_pick.go).
+	// Off, every land pick is priced the same and the first listed wins.
+	// On in DefaultConfig; off in BaselineConfig.
+	UntapPickByMana bool
 	// SelfUntapReadsTapped refuses a self-untap row (`untap_self`,
 	// #2500) at a source that is already untapped, which does nothing
 	// whatever the row nets (untap_untapped.go, #7772): Sage of the Maze
@@ -8739,6 +8746,7 @@ func DefaultConfig() Config {
 		PriceUntapPicks: true,
 		// #7134: Magus of the Candelabra untaps for the mana it nets.
 		PriceLandUntaps: true,
+		UntapPickByMana: true,
 		// #7772: no untap of an untapped source.
 		SelfUntapReadsTapped: true,
 		// #3615: Fact or Fiction's piles, split and picked.
@@ -10590,6 +10598,7 @@ func BaselineConfig() Config {
 	c.StackSelfSacrifice = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false
+	c.UntapPickByMana = false
 	c.SelfUntapReadsTapped = false
 	c.PricePiles = false
 	c.PriceSurveil = false
