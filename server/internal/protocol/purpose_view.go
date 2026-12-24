@@ -200,8 +200,8 @@ type PurposeView struct {
 	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
 	// the number of creature cards in its controller's graveyard (#7730:
 	// Old Stickfingers); "all_graveyards_creature": in every player's
-	// (#6699: Mortivore; Lhurgoyf's toughness is one more). Off the
-	// battlefield its
+	// (#6699: Mortivore; Lhurgoyf's toughness is one more); "hand": the cards in its
+	// controller's hand (#7617: Psychosis Crawler). Off the battlefield its
 	// `power` and `toughness` are absent.
 	SizeCounts string `json:"size_counts,omitempty"`
 	// NeedsLandTypes: the spell does nothing unless its controller controls
@@ -373,8 +373,9 @@ type PurposeView struct {
 	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
 	// CastSpells' kind its controller casts), "you_draw" (#7080),
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
-	// search of an opponent's own library) or "counters_on_self" (#7618,
-	// +1/+1 counters put on its source), once per event. The row's other
+	// search of an opponent's own library), "counters_on_self" (#7618,
+	// +1/+1 counters put on its source), "opponent_upkeep" or
+	// "each_upkeep" (#7617), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -415,6 +416,14 @@ type PurposeView struct {
 	// controls deals the damage it is dealt to any target that isn't one
 	// (#6610): Wrathful Raptors "dinosaur". Priced ignores it.
 	ReflectsDamageOf string `json:"reflects_damage_of,omitempty"`
+	// PlayerSacrifices ("creature"): an opponent_upkeep or each_upkeep
+	// row makes the player whose upkeep it is sacrifice one permanent of
+	// this kind (#7617). Not an amount: Priced ignores it.
+	PlayerSacrifices string `json:"player_sacrifices,omitempty"`
+	// SacrificedWithout: a state trigger sacrifices its source while its
+	// controller controls no other permanent whose type line has all these
+	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
+	SacrificedWithout string `json:"sacrificed_without,omitempty"`
 	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
 	// sacrificed this many poison counters (#7023).
 	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
@@ -434,8 +443,9 @@ type PurposeView struct {
 	// TargetCounters is the +1/+1 counters one firing puts on one target
 	// creature its controller controls (#7080).
 	TargetCounters int `json:"target_counters,omitempty"`
-	// GraveyardReturn is the cards a becomes_level row returns from its
-	// controller's graveyard (#7080).
+	// GraveyardReturn is the cards a becomes_level, self_leaves or
+	// self_dies row returns from its controller's graveyard (#7080,
+	// #7737, #7615).
 	GraveyardReturn *GraveyardReturnView `json:"graveyard_return,omitempty"`
 	// CopiesToken: a becomes_level row copies a token its controller
 	// controls (#7080).
@@ -755,6 +765,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor who a draw punisher fires on, nor the damage a team reflects,
 	// which the swing reads (#6610, reflected_damage.go).
 	q.DrawerAnyPlayer, q.ReflectsDamageOf = false, ""
+	// Nor who an upkeep edict takes from, nor what a permanent needs to
+	// stay, which a creature's cast reads (#7617).
+	q.PlayerSacrifices, q.SacrificedWithout = "", ""
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
 	// A team counter doubling is read by its own price, which a Config
@@ -1576,6 +1589,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
+		PlayerSacrifices:            p.PlayerSacrifices,
+		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,

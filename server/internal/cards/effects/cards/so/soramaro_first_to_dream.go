@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "b11f96a0-5f70-45d6-90cc-2edbead3672e",
 		Name:            "Soramaro, First to Dream",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		PrintedKeywords: []string{"flying"},
 		Static: []game.StaticAbility{
 			effects.S82OldB021CardsInHandPT("Soramaro's power and toughness are each equal to the number of cards in your hand."),

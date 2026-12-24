@@ -30,8 +30,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{4}{B/G}{B/G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Rakish Scoundrel — target creature gains indestructible until end of turn",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Rakish Scoundrel — target creature gains indestructible until end of turn",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.GrantEachLegalTargetUntilEOT(effects.NewContext(g, item), "indestructible",
 							"Rakish Scoundrel — indestructible")

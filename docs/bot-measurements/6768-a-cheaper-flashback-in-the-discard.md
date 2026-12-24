@@ -41,7 +41,8 @@ is in brackets. A frozen view lacks wire fields added since.
 
 The last five share one cause, a one-mana answer priced at one mana. Two
 floors for removal in the discard were tried and dropped (45.8% and 48.6%),
-and none of the five was judged blind.
+and none of the five was judged blind. Each is looked at again in
+[6768-no-tie-break-for-removal-in-the-discard.md](6768-no-tie-break-for-removal-in-the-discard.md).
 
 ## Seed 123160's bottom
 

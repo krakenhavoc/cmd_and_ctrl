@@ -15,7 +15,7 @@ import (
 //	 control become 3/3 Construct Assassin artifact creatures in addition to
 //	 their other types until end of turn."
 //
-// The static is two layer-6 keyword grants over the five outlaw subtypes
+// The static is one layer-6 grant of both keywords over the five outlaw subtypes
 // (At Knifepoint's TribeFilter), "other" and "you control". The trigger is a
 // "you may" at the beginning of combat; the Treasures it animates are fixed
 // as it resolves (CR 611.2c), and each gains the Artifact and Creature types
@@ -36,8 +36,7 @@ func init() {
 		Name:         "Vihaan, Goldwaker",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
-			effects.TribalKeywordGrant(outlaws, "vigilance"),
-			effects.TribalKeywordGrant(outlaws, "haste"),
+			effects.TribalKeywordGrant(outlaws, "vigilance", "haste"),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(

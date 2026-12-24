@@ -20,7 +20,7 @@ func init() {
 		Name:         "Synod Centurion",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNoOther(effects.QueryType("artifact"), "Synod Centurion — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNoOther(effects.QueryType("artifact"), "Synod Centurion — sacrifice it"),
 		},
 	})
 }

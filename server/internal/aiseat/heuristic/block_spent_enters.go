@@ -14,7 +14,15 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (blink, a bounce) is not read: the block prices what the body does where
 // it stands.
 
-// spentEntersDropped is c without the rows that trigger only as it enters,
+// The other rows that fire once, as the creature is cast or turned face up,
+// are left out the same way (#7619).
+
+// rowSpent reports whether a row of a permanent on the battlefield has had
+// its one chance to trigger (AbilityRowView.Spent). Enters says it too, for a
+// view older than Spent.
+func rowSpent(r *protocol.AbilityRowView) bool { return r.Spent || r.Enters }
+
+// spentEntersDropped is c without the rows that rowSpent marks,
 // or c itself when it has none or the switch is off.
 func (p *Policy) spentEntersDropped(c *protocol.CardView) *protocol.CardView {
 	if !p.cfg.BlockDropsSpentEnters || c == nil {
@@ -22,7 +30,7 @@ func (p *Policy) spentEntersDropped(c *protocol.CardView) *protocol.CardView {
 	}
 	n := 0
 	for i := range c.AbilityRows {
-		if c.AbilityRows[i].Enters {
+		if rowSpent(&c.AbilityRows[i]) {
 			n++
 		}
 	}
@@ -31,9 +39,9 @@ func (p *Policy) spentEntersDropped(c *protocol.CardView) *protocol.CardView {
 	}
 	left := *c
 	left.AbilityRows = make([]protocol.AbilityRowView, 0, len(c.AbilityRows)-n)
-	for _, r := range c.AbilityRows {
-		if !r.Enters {
-			left.AbilityRows = append(left.AbilityRows, r)
+	for i := range c.AbilityRows {
+		if r := &c.AbilityRows[i]; !rowSpent(r) {
+			left.AbilityRows = append(left.AbilityRows, *r)
 		}
 	}
 	return &left

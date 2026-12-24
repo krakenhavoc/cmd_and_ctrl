@@ -23,7 +23,7 @@ func init() {
 		Name:         "Emperor Crocodile",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNoOther(effects.QueryType("creature"), "Emperor Crocodile — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNoOther(effects.QueryType("creature"), "Emperor Crocodile — sacrifice it"),
 		},
 	})
 }
