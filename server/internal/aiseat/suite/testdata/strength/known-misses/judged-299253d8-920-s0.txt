@@ -1,1 +1,0 @@
-judged (target): Grow Wanderer loyalty and add an age counter to opponent's Mystic Remora, raising its upkeep cost; both benefit us. [#3615]

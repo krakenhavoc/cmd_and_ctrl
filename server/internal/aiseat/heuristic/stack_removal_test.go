@@ -16,6 +16,8 @@ func noStackRemoval() *heuristic.Policy {
 	// #6596: the removal is weighed against what the stack already
 	// removes, so it is not also held for an opponent's turn.
 	c.HoldInstantRemoval = false
+	// #7629: nor kept because the bot's own spell already takes the pick.
+	c.OwnSpellTakesPick = false
 	return heuristic.NewWithConfig(c)
 }
 

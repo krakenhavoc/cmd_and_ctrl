@@ -138,6 +138,8 @@ func (p *Policy) decideChoice(ctx context.Context, st *state, moves []legal.Move
 // valueOfChoice prices one answer to a pending choice.
 func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 	v, reason := p.choiceValue(st, m)
+	// #7627 (pick_adjust.go): what the pick really does.
+	v, reason = p.adjustPick(st, m, v, reason)
 	// #7500 (low_life_picks.go): what the pick does to a low life.
 	if adj, why := p.lowLifePickValue(st, m); adj != 0 {
 		return v + adj, why
@@ -377,7 +379,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 
 	case choiceProliferate:
 		// #2525: the engine's suggested pick (proliferate.go).
-		return proliferateValue(ch, cp.CardIDs), "proliferate what helps us and hurts them"
+		return p.proliferatePickValue(st, ch, cp.CardIDs), "proliferate what helps us and hurts them"
 
 	case choiceEntryChoose:
 		// ADR 0170: "as this enters, put a phylactery counter on an
@@ -542,6 +544,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
 			return v, why
 		}
+		// #7629: an edict, by what the player gives up (edict_pick.go).
+		if v, ok := p.edictPickValue(st, ch, targets); ok {
+			return v, "pick target: the edict that takes the most"
+		}
 		// #7148: a card, a token or life given to a chosen opponent
 		// (opponent_gifts.go).
 		if v, ok := p.opponentGiftValue(st, ch, targets); ok {
@@ -577,6 +583,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// to the pick (trigger_targets.go).
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
 			return v + p.killMargin(st, ch, targets), "pick target: what the trigger does to it"
+		}
+		// #7629: and by the damage it deals when its source has left the
+		// battlefield (departed_source.go).
+		if v, ok := p.departedDamageValue(st, ch, targets); ok {
+			return v, "pick target: what the damage does"
 		}
 		// #3615 judged22: a token copy of one of its own permanents copies
 		// the one whose copies are worth the most (copy_pick.go).
@@ -945,10 +956,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).
 		if v, ok := p.valueExileForPut(st, ch, cp.CardIDs); ok {
-			return v, "exile the least that holds the best permanent"
+			// #7625: and what it leaves for the next one
+			// (exile_next_put.go).
+			return v + p.keptForNextPut(st, ch, cp.CardIDs), "exile the least that holds the best permanent"
 		}
 		if v, ok := st.valueTakenFromGraveyard(p.cfg, ch, cp.CardIDs); ok {
-			return v, "take the best from the graveyard"
+			// #7625: a land by the hand it joins (graveyard_land_take.go).
+			return v + p.graveyardLandTake(st, ch, cp.CardIDs), "take the best from the graveyard"
 		}
 		return 0.5, "choose cards"
 
@@ -1765,10 +1779,17 @@ func (st *state) valueTakenFromLibrary(cfg Config, ch *protocol.PendingChoiceVie
 		return v, true
 	}
 	var v float64
+	answers := 0
 	for _, id := range named {
 		if cfg.LibraryPicksByHand && intoYourHand(ch) {
-			// #7147 (library_pick.go); #7411 (tutor_board.go).
-			v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], st.libraryPickValue(cfg, opts[id]), true)
+			// #7147 (library_pick.go); #7411 (tutor_board.go); #7623: and
+			// removal by what it removes (library_pick_answer.go).
+			base := st.libraryPickValue(cfg, opts[id])
+			if a := st.answerPickValue(cfg, ch, opts[id], answers); a > 0 {
+				answers++
+				base = max(base, a)
+			}
+			v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], base, true)
 			continue
 		}
 		v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], st.searchValue(cfg, opts[id]), false)

@@ -704,6 +704,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV = p.tapPicksValue(st, picks)
 			}
 		}
+		// #7627: a goad is worth what it stops (goad_rows.go).
+		goadRow := false
+		if !across && src != nil {
+			var gv float64
+			if gv, goadRow = p.goadRowPicks(st, rowAt(src, cp.AbilityIndex), rowTargets); goadRow {
+				rowTargets = nil
+				tapV += gv
+			}
+		}
 		// #7620: a row that taps and stuns its pick (stun_rows.go).
 		stunned := false
 		if p.cfg.PriceStunRows && !across && src != nil {
@@ -1126,6 +1135,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					v -= st.permanentValue(g)
 				}
 			}
+		}
+		if goadRow && !purposed {
+			v -= p.cfg.ActivateBase
 		}
 		v += targetV - hostShort
 		// #7620: loyalty the bot won't live to use (doomed_loyalty.go).

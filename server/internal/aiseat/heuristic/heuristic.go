@@ -640,6 +640,33 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawpickharm`.
 	PricePlayerDrawPicks bool
+	// PriceDepartedSources prices the pick of a trigger whose source has
+	// left the battlefield by what it does: the declared rows of the bot's
+	// commander in the command zone, and a plain "N damage to any target"
+	// (departed_source.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceDepartedSources`.
+	PriceDepartedSources bool
+	// AimEdictsByLoss prices a "target opponent sacrifices a creature" pick
+	// by the permanent that player gives up (edict_aim.go, #7629). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AimEdictsByLoss`.
+	AimEdictsByLoss bool
+	// ProliferateAgesTheirs has a proliferate name an opponent's permanent
+	// whose only counters are age counters (proliferate_age.go, #7629). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ProliferateAgesTheirs`.
+	ProliferateAgesTheirs bool
+	// OwnSpellTakesPick prices a removal spell's pick of an opposing
+	// permanent at nothing while the bot's own spell on the stack already
+	// targets it (own_spell_pick.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:OwnSpellTakesPick`.
+	OwnSpellTakesPick bool
+	// CounterOpposingShields prices a counter at the spell that saves an
+	// opposing permanent from the bot's own spell by that permanent
+	// (counter_shield.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CounterOpposingShields`.
+	CounterOpposingShields bool
 	// ChargeIdleReturns charges a permanent's cast for its enters trigger
 	// that returns a card from the bot's graveyard when no card there is
 	// of its kind: Eternal Witness with an empty graveyard
@@ -872,6 +899,11 @@ type Config struct {
 	// a card in hand (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-librarypickflat`.
 	LibraryPicksByHand bool
+	// LookPicksPriceAnswers prices creature removal taken from a look into
+	// hand at what it would remove, not by its mana value
+	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
+	// DefaultConfig; off in BaselineConfig.
+	LookPicksPriceAnswers bool
 	// TutorReadsBoard prices a card named out of a library look or search
 	// by what the board needs: removal with nothing to hit and spare ramp
 	// are discounted, a removal's returned body is charged, and an X drain
@@ -3745,6 +3777,17 @@ type Config struct {
 	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
 	// price and the enumerator's order chooses.
 	PriceExilePuts bool
+	// ExileKeepsNextPut credits an answer to Winter's exile pick with what
+	// the same trigger puts next turn out of the cards it leaves
+	// (exile_next_put.go, #7625). Off (the baseline) each card exiled costs
+	// a flat exiledYardCost and the best permanent is worth the whole
+	// graveyard.
+	ExileKeepsNextPut bool
+	// GraveyardLandsByHand prices a land taken from the bot's graveyard
+	// into its hand by the lands and sources it has, and at nothing when
+	// it would be discarded at cleanup (graveyard_land_take.go, #7625).
+	// Off (the baseline) it is priced by the bot's untapped mana.
+	GraveyardLandsByHand bool
 	// PriceForeignExilePuts lets PriceExilePuts price a put from exile
 	// whose cards another player owns when the put is under the bot's
 	// control (Oblivion Sower's lands, exile_put.go, #6764 judged22).
@@ -6209,6 +6252,26 @@ type Config struct {
 	// `heuristic-becomecopyflat`) every candidate keeps the flat
 	// OwnPermanentTarget, and the Imitator copied Ripjaw Raptor over a 7/7.
 	PriceBecomeCopyPicks bool
+	// CopyPickReadsSetSize prices a token copy that has the total size of
+	// the creatures on offer (Benthic Anomaly) at that size, whichever one
+	// it copies (copy_set_size.go, #7621). Off (the baseline) each
+	// candidate is priced at its own size, so the biggest original wins
+	// whatever its copy would keep.
+	CopyPickReadsSetSize bool
+	// ChosenCopyIsNewToken prices the token an own_permanents pick copies
+	// (Benthic Anomaly, a populate) as a new one: without the original's
+	// counters or the keywords its attachments give it, summoning-sick on
+	// the bot's own turn unless it has haste, and by the legend rule when
+	// the bot already controls that legend (chosen_copy_token.go, #7621).
+	// Off (the baseline) it is as fit to attack as the original, and a
+	// second copy of a legend is worth its whole body.
+	ChosenCopyIsNewToken bool
+	// CopyPickSeesEnterTrigger adds to a token copy's price what its
+	// original did as it entered, read from the game log: a team pump by
+	// the attack it adds now, a declared purpose by that, anything else as
+	// two cards (copy_enter_trigger.go, #7621). Off (the baseline) a copy
+	// is priced by its body and rows alone.
+	CopyPickSeesEnterTrigger bool
 	// PriceManaValueAnimate prices the pick of the bot's own ability that
 	// makes a noncreature artifact a creature with power and toughness
 	// equal to its mana value (Karn, the Great Creator's +1) by what that
@@ -6783,6 +6846,29 @@ type Config struct {
 	// Off, the pick is graveyard hate alone. Needs PriceGraveyardExile. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceExileLends bool
+	// StunReadsModeBullet prices the target of a modal trigger's stun as a
+	// stun's target, reading the chosen bullet (stun_mode_bullet.go,
+	// #7627). Off (the baseline) the target of Constable Odo's stun is
+	// priced as removal.
+	StunReadsModeBullet bool
+	// PickSkipsLeavingOwner prices a trigger's target at nothing when its
+	// owner dies to the attackers the bot has declared
+	// (leaving_picks.go, #7627). Off (the baseline) it keeps its price.
+	PickSkipsLeavingOwner bool
+	// StripAttackerShield adds a share of a hexproof attacker to the
+	// Equipment that gives it hexproof, for a trigger's target, while the
+	// bot holds an instant-speed play (attacker_shield.go, #7627). Off
+	// (the baseline) every Equipment on it is priced by its mana.
+	StripAttackerShield bool
+	// PriceGoadRows prices an activated ability that only goads its target
+	// by the blocker it taps and the attack it turns away (goad_rows.go,
+	// #7627). Off (the baseline) it is priced as removal of the creature.
+	PriceGoadRows bool
+	// DiscountReleasesRemoval lets HoldInstantRemoval's hold go when the
+	// removal costs at least {2} less at its pick because the pick is
+	// attacking (discounted_removal.go, #7627: Ephara's Dispersal). Off
+	// (the baseline) it is held while the pick attacks another player.
+	DiscountReleasesRemoval bool
 	// CreditLandLoot credits a land answer with the extra card when the
 	// discard prompt's source draws "an additional card" for a land (Lord
 	// Windgrace's +2; land_loot.go, #7652). Off (the baseline) the land
@@ -7613,6 +7699,10 @@ func DefaultConfig() Config {
 		RefuseEmptyActivations: true,
 		// #7439: no copy of a card exiled with nothing.
 		RefuseEmptyCopyRows: true,
+		// #7625: Winter exiles a set that leaves another put.
+		ExileKeepsNextPut: true,
+		// #7625: a land out of the graveyard, by the hand it joins.
+		GraveyardLandsByHand: true,
 		// #7613: no activation that does nothing on this board, and no
 		// mana for a mill without a plan.
 		RefuseEmptyWhen: true,
@@ -7994,6 +8084,17 @@ func DefaultConfig() Config {
 		PricePlayerPickGains: true,
 		// #7472: a "target player draws" pick is our own draw.
 		PricePlayerDrawPicks: true,
+		// #7629: a dead creature's trigger is priced by what it does.
+		PriceDepartedSources: true,
+		// #7629: an edict goes where it takes the most.
+		AimEdictsByLoss: true,
+		// #7629: a mana creature is not the first body given up.
+		// #7629: a proliferate ages an opponent's cumulative upkeep.
+		ProliferateAgesTheirs: true,
+		// #7629: no removal at what the bot's own spell already takes.
+		OwnSpellTakesPick: true,
+		// #7629: a counter keeps the bot's own spell doing its work.
+		CounterOpposingShields: true,
 		// #6655: an enters trigger with nothing to return.
 		ChargeIdleReturns: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
@@ -8073,6 +8174,8 @@ func DefaultConfig() Config {
 		ImpulseNeedsMana: true,
 		// #7147: a pick into hand is priced as a card in hand.
 		LibraryPicksByHand: true,
+		// #7623: removal picked into hand is worth what it removes.
+		LookPicksPriceAnswers: true,
 		// #7411: a tutor's pick reads the board.
 		TutorReadsBoard: true,
 		// #6610: and a wipe that kills through the bot's death drains.
@@ -8539,6 +8642,12 @@ func DefaultConfig() Config {
 		CounterPickReadsEachOf: true,
 		// #7315: a "becomes a copy of" pick by the body it copies.
 		PriceBecomeCopyPicks: true,
+		// #7621: a copy with the total size has it whichever it copies.
+		CopyPickReadsSetSize: true,
+		// #7621: and a chosen copy is a new token, legend rule and all.
+		ChosenCopyIsNewToken: true,
+		// #7621: a token copy enters, and does what its original did then.
+		CopyPickSeesEnterTrigger: true,
 		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
 		PriceManaValueAnimate: true,
 		// #7583: Karn's +1 spares the bot's own mana value 0 artifact.
@@ -8695,6 +8804,14 @@ func DefaultConfig() Config {
 		PriceEntryAttacks: true,
 		// #7553: Stalking Leonin names the biggest attacker.
 		PriceDefensePicks: true,
+		// #7627: a stun, goad, suspect or bounce where it does
+		// something.
+		StunReadsModeBullet:   true,
+		PickSkipsLeavingOwner: true,
+		StripAttackerShield:   true,
+		PriceGoadRows:         true,
+		// #7627: removal while its pick makes it cheap.
+		DiscountReleasesRemoval: true,
 		// #7652: a spare land goes to the loot that draws two for it.
 		CreditLandLoot:     true,
 		LandLootBeforeDrop: true,
@@ -9325,6 +9442,8 @@ func BaselineConfig() Config {
 	c.RefuseEmptyWhen = false
 	c.MillNeedsPlan = false
 	c.PriceExilePuts = false
+	c.ExileKeepsNextPut = false
+	c.GraveyardLandsByHand = false
 	c.ExilePutsByBoard = false
 	c.PriceCastLockout = false
 	c.PriceForeignExilePuts = false
@@ -9529,6 +9648,11 @@ func BaselineConfig() Config {
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
+	c.PriceDepartedSources = false
+	c.AimEdictsByLoss = false
+	c.ProliferateAgesTheirs = false
+	c.OwnSpellTakesPick = false
+	c.CounterOpposingShields = false
 	c.ChargeIdleReturns = false
 	c.DamageFeedsPayoffs = false
 	c.ChargeIdleEnters = false
@@ -9569,6 +9693,7 @@ func BaselineConfig() Config {
 	c.CreditClampDeaths = false
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
+	c.LookPicksPriceAnswers = false
 	c.TutorReadsBoard = false
 	c.TutorSeesWipeKills = false
 	c.SacrificeKills = false
@@ -9674,6 +9799,9 @@ func BaselineConfig() Config {
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
+	c.CopyPickReadsSetSize = false
+	c.ChosenCopyIsNewToken = false
+	c.CopyPickSeesEnterTrigger = false
 	c.PriceManaValueAnimate = false
 	c.ManaValueAnimateSparesOwn = false
 	c.SinkWaitsOnOwnStack = false
@@ -9758,6 +9886,11 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.StunReadsModeBullet = false
+	c.PickSkipsLeavingOwner = false
+	c.StripAttackerShield = false
+	c.PriceGoadRows = false
+	c.DiscountReleasesRemoval = false
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false
 	c.PriceLandingSacrifice = false

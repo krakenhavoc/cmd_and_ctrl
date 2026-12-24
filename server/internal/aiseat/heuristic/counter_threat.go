@@ -116,6 +116,11 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 			v += cfg.CounterValue
 		}
 	}
+	if s := st.shieldedPickValue(cfg, item); s > 0 {
+		// #7629 (counter_shield.go): it saves what the bot's spell takes.
+		aimed, war = true, true
+		v += s
+	}
 	switch {
 	case sweep || aimed:
 	case isCreature(c) || isPermanentSpell(c):
