@@ -6390,6 +6390,32 @@ The order does not change any price. A board wipe the plan casts goes
 before the other spells, because its price assumes the board as it is
 now.
 
+**A cast payoff goes before the spells it pays on** (#7654,
+`Config.PlanCastPayoffsFirst`, on, `plan_cast_payoff.go`). A permanent
+whose triggered row declares a `cast_payoff` (Guttersnipe, Firebrand
+Archer) is cast before the plan's other spells that set it off, after any
+member that makes mana. The plan had cast Faithless Looting and then
+Guttersnipe, which missed the Looting (`judged-0cb874c7-1535-s2`). The
+set and its value stay the same. The order changes only when it can still
+pay for every member, counting the colours `KeepManaSources` keeps back
+for the next spell. A plan with a sweep, or with a spell that untaps
+lands, keeps the order above.
+
+**A draw for the land drop goes before a cast it can pay for** (#7654,
+`Config.DrawForLandFirst`, on, `draw_for_land.go`). With a land drop left
+and no land in hand, the bot may have a draw spell and another cast that
+its mana can't pay for together. The draw goes first when a land it finds
+would pay for the cast and the draw's price, plus the chance of that land
+times the cast's price, beats the cast alone. The library is hidden, so
+each card drawn is taken as a land 36% of the time, and three quarters of
+those as untapped when the cast needs the land's own mana and not only
+the board's landfall mana. Night's Whisper now goes before Bristly Bill,
+Spine Sower with three lands open and Nissa, Resurgent Animist out
+(`judged-2feafcdf-1095-s1`). A cast that makes mana, finds lands or draws
+keeps its place, and a draw that also discards is not used.
+
+`BaselineConfig()` turns both off.
+
 ### A wipe in the plan (#6710, S75)
 
 With `Config.PlanKeepsSweeps` (on, `plan_sweep.go`) the plan keeps a

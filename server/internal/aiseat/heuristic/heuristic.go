@@ -3777,6 +3777,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-oldpayofforder`.
 	LandfallPayoffBeforeRamp bool
+	// DrawForLandFirst casts a draw spell before the turn's single cast
+	// when a land drop is left, no land is in hand and the mana pays for
+	// both only with a land the draw finds (draw_for_land.go, #7654). Off
+	// (the baseline) the higher-priced cast goes first: Bristly Bill,
+	// Spine Sower, with Night's Whisper stranded beside one land.
+	DrawForLandFirst bool
 	// LandfallPayoffBySpend lets LandfallPayoffFirst cast the payoff
 	// before the land drop whenever the turn still casts as much mana
 	// value after it, by the land drop's spend search, in place of asking
@@ -3998,6 +4004,12 @@ type Config struct {
 	// reads its own +1/+1 counter. Off (BaselineConfig and the arena's
 	// `heuristic-nocounteddrawslast`) orders the plan as before.
 	PlanCountedDrawsLast bool
+	// PlanCastPayoffsFirst casts a permanent with a declared cast payoff
+	// (Guttersnipe) before the turn plan's spells that set it off, when
+	// that order can be paid for (plan_cast_payoff.go, #7654). Off (the
+	// baseline) the draws go first, and Faithless Looting before
+	// Guttersnipe pays nothing.
+	PlanCastPayoffsFirst bool
 	// IdleLateRocks casts a mana source with no open deficit in the
 	// turn's last main-phase window when nothing else on offer is priced
 	// above LeftoverThreshold, so its mana is not left unused (ADR 0126
@@ -5395,6 +5407,8 @@ func DefaultConfig() Config {
 		PlanNextTurnDiscount: 0.75,
 		PlanCommanderEngine:  0.50,
 		PlanCountedDrawsLast: true,
+		// #7654: Guttersnipe before the spells it pays on.
+		PlanCastPayoffsFirst: true,
 		IdleLateRocks:        true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
@@ -6212,7 +6226,9 @@ func DefaultConfig() Config {
 		// #6765: a landfall payoff before the land drop.
 		LandfallPayoffFirst:      true,
 		LandfallPayoffBeforeRamp: true,
-		LandfallPayoffBySpend:    true,
+		// #7654: a draw for the land drop that pays for the other cast.
+		DrawForLandFirst:      true,
+		LandfallPayoffBySpend: true,
 		// #7379: the best-priced cast goes before the land it pays on.
 		LandfallPayoffBestCast: true,
 		// #7380: the counter goes where the power check turns on.
@@ -6835,6 +6851,7 @@ func BaselineConfig() Config {
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
+	c.PlanCastPayoffsFirst = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false
@@ -7281,6 +7298,7 @@ func BaselineConfig() Config {
 	c.RampFirstEarly = false
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
+	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
 	c.PowerUnlockPicks = false
@@ -8030,6 +8048,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
 		// #7652 (land_loot.go): a spare land is thrown for two cards.
+		d, plan = d2, nil
+	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
+		// #7654 (draw_for_land.go): a land it finds pays for the cast.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
