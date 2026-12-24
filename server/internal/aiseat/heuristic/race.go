@@ -528,7 +528,8 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 	var home, second []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || !isCreature(c) {
+		if c.Controller != st.me || !isCreature(c) || st.borrowed[c.InstanceID] {
+			// #7640: a borrowed creature is gone by then (home_worth.go).
 			continue
 		}
 		if ans.blocked[c.InstanceID] {

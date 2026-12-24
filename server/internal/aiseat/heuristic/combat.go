@@ -329,6 +329,10 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	if st.myEval != nil && st.myEval.Life < p.reserveLife(st) && p.opposingCreatures(st) > 0 {
 		keepHome = p.cfg.AttackReserve
 	}
+	if keepHome > 0 && p.reserveGuardsNothing(st) {
+		// #7640 (home_worth.go).
+		keepHome = 0
+	}
 	// #3615 judged28: the bodies the reserve counts (attack_reserve.go).
 	bodies := p.reserveBodies(st, len(available))
 

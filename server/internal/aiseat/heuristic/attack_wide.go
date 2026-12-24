@@ -234,7 +234,8 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 			without = append(without, c)
 		}
 	}
-	if len(without) == len(home) {
+	if len(without) == len(home) || p.doomedAtHome(st) {
+		// #7640 (home_worth.go): nobody leaves, or nobody at home helps.
 		return 0
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)

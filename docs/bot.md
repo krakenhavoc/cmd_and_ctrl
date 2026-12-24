@@ -11901,6 +11901,28 @@ crack-back as lethal in the same case, but only when their own swing opens
 it. A removal spell in a hand is not guessed at.
 `heuristic-without:CrackBackAnswered` turns it off; `BaselineConfig()` turns it off.
 
+**A creature kept home that protects nothing (#7640).** Three switches
+(on, `home_worth.go`) drop the charge for leaving home where nothing at
+home helps. What the attack is worth, and what a block costs it, are
+priced as before.
+
+- `BorrowedCreaturesAttack`: a creature the bot controls until end of turn
+  is no blocker on the opponents' turns and no attacker next turn, and is
+  sent when the planner leaves it out. The view has no field for how long
+  a control lasts, so it is read off this turn's log: the control entry,
+  and the ability label or declared `threatens` of what resolved with it.
+- `DoomedKeepsNothing`: with one opponent left whose next swing kills the
+  bot through every blocker it could have, an attacker is charged nothing
+  for leaving and the flat reserve is off. Attackers already declared and
+  creatures in hand the open mana casts count as blockers. The opponent may
+  still hold back, so it applies only when two swings by everything the bot
+  can send reach that opponent's life.
+- `ReserveReadsGoad`: the flat reserve is off when the bot goaded every
+  creature that could otherwise attack it.
+
+`heuristic-without:<Switch>` turns one off; `BaselineConfig()` turns all
+three off.
+
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
 already goaded is worth nothing. Goad lasts until the goading player's

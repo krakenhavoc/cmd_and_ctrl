@@ -332,6 +332,10 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !p.cfg.AttackKeepsBlockers || hasKeyword(atk, "vigilance") || len(st.opps) == 0 {
 		return 0
 	}
+	if p.doomedAtHome(st) {
+		// #7640 (home_worth.go): nothing at home stops it.
+		return 0
+	}
 	var without []*protocol.CardView
 	found := false
 	for _, c := range home {

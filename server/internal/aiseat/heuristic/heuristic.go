@@ -4595,6 +4595,23 @@ type Config struct {
 	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindgoad`.
 	CrackBackReadsGoad bool
+	// BorrowedCreaturesAttack reads a creature the bot controls until end
+	// of turn as neither a blocker at home nor an attacker next turn, and
+	// sends it when the planner leaves it out (home_worth.go, #7640). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BorrowedCreaturesAttack`.
+	BorrowedCreaturesAttack bool
+	// DoomedKeepsNothing charges an attacker nothing for leaving home,
+	// and holds no reserve, when the last opponent's next swing kills the
+	// bot through every blocker it could have (home_worth.go, #7640). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DoomedKeepsNothing`.
+	DoomedKeepsNothing bool
+	// ReserveReadsGoad holds no reserve when the bot goaded every creature
+	// that could otherwise attack it (home_worth.go, #7640). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReserveReadsGoad`.
+	ReserveReadsGoad bool
 	// GoadSkipsGoaded prices a goad at a creature the bot has already
 	// goaded at nothing: the second goad ends when the first does and
 	// adds no attack (goad_regoad.go, #7253, #3615 judged25). Laurine
@@ -6564,6 +6581,10 @@ func DefaultConfig() Config {
 		CrackBackTrample:     true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
+		// #7640: a creature kept home that protects nothing attacks.
+		BorrowedCreaturesAttack: true,
+		DoomedKeepsNothing:      true,
+		ReserveReadsGoad:        true,
 		// #7253: no second goad by the bot on one creature.
 		GoadSkipsGoaded: true,
 		// #6609: damage that sets up next turn's kill.
@@ -6972,6 +6993,9 @@ func BaselineConfig() Config {
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
+	c.BorrowedCreaturesAttack = false
+	c.DoomedKeepsNothing = false
+	c.ReserveReadsGoad = false
 	c.GoadSkipsGoaded = false
 	c.AttackTowardKill = false
 	c.RaceBestSeat = false
@@ -7880,6 +7904,10 @@ type state struct {
 	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
+	// borrowed is the bot's creatures that go back to their owner at end
+	// of turn (home_worth.go, #7640). Nil with
+	// Config.BorrowedCreaturesAttack off.
+	borrowed map[string]bool
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
@@ -8020,6 +8048,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	as := v.Turn.ActiveSeat
 	st.myTurn = as >= 0 && as < len(v.Seats) && v.Seats[as].ID == st.me
+	if st.myTurn && p.cfg.BorrowedCreaturesAttack {
+		// #7640 (home_worth.go). On another's turn it can still block.
+		st.borrowed = st.borrowedCreatures()
+	}
 	// CR 307.1's empty stack, read off the wire: an activated or
 	// triggered ability has no card in stack.cards and shows up only
 	// in stack_items (#1352).
@@ -8164,7 +8196,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7538: a creature whose {T} saves one stays home unless its
 		// damage completes a kill (attack_keeps_savers.go).
 		am, back := p.keepSaversHome(st, in.Moves)
-		if d, ok := p.decideAttack(st, am); ok {
+		d, ok := p.decideAttack(st, am)
+		if !ok {
+			// #7640: a creature the bot has only this turn (home_worth.go).
+			d, ok = p.borrowedAttack(st, am)
+		}
+		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
 			if d2, ok := p.punisherKillPick(st, am, d); ok {
