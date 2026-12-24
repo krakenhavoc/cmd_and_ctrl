@@ -1066,6 +1066,8 @@ type EntryCounterView struct {
 
 // viewOfPurpose projects a declared purpose, nil when none is declared.
 func viewOfPurpose(p game.Purpose) *PurposeView {
+	// Server-side only (#7313): a purpose that says nothing else is no view.
+	p.DamagesUntargetedPlayer = false
 	if p.IsZero() {
 		return nil
 	}

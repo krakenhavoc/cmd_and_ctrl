@@ -83,19 +83,9 @@ var meanderingTowershellReturnBody = game.DelayedBody("meandering-towershell/ret
 	case 1:
 		return meanderingTowershellPut(g, item.Controller, id, targets[0].ID)
 	}
-	options := make([]game.ChoiceOption, len(targets))
-	carry := []uuid.UUID{id}
-	for i, t := range targets {
-		options[i] = game.ChoiceOption{Label: "Attack " + effects.AttackTargetName(g, t.ID)}
-		carry = append(carry, t.ID)
-	}
-	return effects.PickOption{
-		Question: "Meandering Towershell — what does it attack?",
-		Options:  options,
-		ThenKey:  meanderingTowershellAttacks,
-		WithItem: true,
-		Carry:    carry,
-	}.Apply(effects.NewContext(g, item))
+	pick := effects.AttackPick(effects.NewContext(g, item), "Meandering Towershell — what does it attack?", id, effects.AttackTargetIDs(targets), meanderingTowershellAttacks)
+	pick.WithItem = true
+	return pick.Apply(effects.NewContext(g, item))
 })
 
 // meanderingTowershellAttacks is the answer to "what does it attack?". An
@@ -105,14 +95,10 @@ var meanderingTowershellAttacks = effects.OptionPickThen("option-pick/meandering
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
 	if z := ctx.Game.FindCardZoneForEffect(card); z == nil || z.Kind != game.ZoneExile {
 		return nil
 	}
-	return meanderingTowershellPut(ctx.Game, ctx.Controller(), card, targets[index])
+	return meanderingTowershellPut(ctx.Game, ctx.Controller(), card, effects.AttackPicked(r, targets))
 })
 
 // meanderingTowershellPut moves the card from exile, tapped and attacking

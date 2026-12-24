@@ -5794,3 +5794,13 @@ Anything else gets no suggestion: another counter, an effect that isn't declared
 **The bot.** `Config.OrderDamageReplacements` (#7460) reads the option labels and takes the least damage summed over amounts 1 to 10. It isn't changed. The suggestion has the same direction on the event's real amount.
 
 **Snapshot impact.** None. The suggestion lives on the prompt's transient frame and is worked out again when a restore rebuilds it.
+
+## Amendment 2026-12-23 (S75, #7572): state-based actions wait for a paused combat damage event
+
+**The problem.** §5ae holds the CR 704.3 boundary while a *resolution* is paused on one of its prompts. Combat damage is a turn-based action, so nothing held it: one creature's damage waited on its CR 616 order while the rest of the step landed and the state-based actions ran. Angrath's Marauders died there, and its doubling was gone when the order was answered. A Watchful Radstag took 8 instead of 16 and lived.
+
+**Decision.** The boundary also waits for an open prompt that a damage event is paused on (`game/damage_pause.go`). In a combat damage step it waits for a paused life or counter event too, since lifelink, infect and wither are results of that damage (CR 120.3). All of the step's damage is dealt at once (CR 510.2), so nothing dies, and no trigger goes on the stack, until the last order is answered. Keeping a copy of the source for the answer (as #4521 does for simultaneous exits) was rejected: it would save the doubling but still let creatures die in two sweeps.
+
+If the chooser leaves the game, their prompt goes with them and `concedeLocked` runs the boundary it was holding.
+
+**Snapshot impact.** None. The hold is read off the open prompts, so a restore and an undo have it too.

@@ -433,16 +433,18 @@ func chatLine(p protocol.ChatPayload) string {
 // never cut: a cut list would be a partial list again (§6). Only the
 // card header and one short line per alternative are written, and a
 // card's alternatives that differ only in which of several identical
-// permanents they name share one line (fold.go, #4737).
-func renderMoves(v *protocol.GameView, w *window, onlySource string) string {
-	return renderMovesMatching(v, w, onlySource, "")
+// permanents they name share one line (fold.go, #4737), as do those of an
+// activated ability with many targets (foldtargets.go, #7571).
+func renderMoves(v *protocol.GameView, w *window) string {
+	return renderMovesMatching(v, w, "", "")
 }
 
 // renderMovesMatching is renderMoves limited to the moves whose label
 // holds match (case-insensitive; "" keeps every move). Numbers are the
 // window's own, so a filtered line is answered with the same index it
 // would have had in the whole list (#2277). A filtered list folds
-// nothing: it is how the agent lists folded moves one by one.
+// nothing: it is how the agent lists folded moves one by one. A list of
+// one card's moves folds identical permanents only.
 func renderMovesMatching(v *protocol.GameView, w *window, onlySource, match string) string {
 	nw := newNameWrapper(v)
 	match = strings.ToLower(strings.TrimSpace(match))
@@ -501,7 +503,12 @@ func renderMovesMatching(v *protocol.GameView, w *window, onlySource, match stri
 		if fd != nil {
 			lines, under = fd.fold(w.moves, g.idx)
 		}
+		rows := w.targetRowLines(fd, g.idx, lines, under, onlySource == "" && match == "")
 		for _, i := range lines {
+			if row, ok := rows[i]; ok {
+				b.WriteString(row)
+				continue
+			}
 			line := moveLine(i, w.moves[i], v, w.me, nw)
 			if more := under[i]; len(more) > 0 {
 				line = strings.TrimSuffix(line, "\n") + foldNote(more) + "\n"

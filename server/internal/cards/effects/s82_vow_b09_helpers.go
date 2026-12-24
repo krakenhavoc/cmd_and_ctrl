@@ -12,7 +12,7 @@ import (
 // vowB09TrainingThen is training whose resolving ability goes on to open a
 // second ability: "Whenever this creature trains" (CR 702.149c: "when a
 // resolving training ability puts one or more +1/+1 counters on this
-// creature"). The trainee's counter is the shared trainingCounter's, and the
+// creature"). The trainee's counter is the shared Training's, and the
 // "trains" ability is a CR 603.12 reflexive trigger created only when the
 // counter really went on (the trainee still the same object on the
 // battlefield), built like exploit.go's.

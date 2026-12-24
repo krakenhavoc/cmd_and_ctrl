@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "3f01f627-9fbd-470b-8001-974784ccf421",
 		Name:               "Deep Wood",
-		Purpose:            game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:            game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

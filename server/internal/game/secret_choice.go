@@ -43,9 +43,10 @@ func (g *Game) QueueSecretChoiceForEffect(chooser, source uuid.UUID, question st
 // players: "secretly choose an opponent" (Stalking Leonin). The buttons
 // read the players' names; what is stored on the source is the chosen
 // player's ID as text (SecretChosenPlayerOf reads it back), so two players
-// with the same name stay distinct. Returns uuid.Nil when nothing was
-// queued (no player to choose).
-func (g *Game) QueueSecretPlayerChoiceForEffect(chooser, source uuid.UUID, question string, players []uuid.UUID) uuid.UUID {
+// with the same name stay distinct. purpose is what the card does with the
+// player chosen, printed on it and so public; the answer never is. Returns
+// uuid.Nil when nothing was queued (no player to choose).
+func (g *Game) QueueSecretPlayerChoiceForEffect(chooser, source uuid.UUID, question string, players []uuid.UUID, purpose ControlPurpose) uuid.UUID {
 	eligible := g.eligibleChosenPlayersLocked(players)
 	if len(eligible) == 0 {
 		return uuid.Nil
@@ -59,10 +60,27 @@ func (g *Game) QueueSecretPlayerChoiceForEffect(chooser, source uuid.UUID, quest
 		Source:   source,
 		Question: question,
 		Options:  g.seatChoiceOptionsLocked(eligible),
+		Purpose:  purpose,
 		ThenKey:  secretChoiceThen,
 		Carry:    []uuid.UUID{source, chooser},
 		Words:    words,
 	})
+}
+
+// ChoiceAnswerIsSecret reports whether the answer to the open prompt
+// choiceID stays hidden from the rest of the table: a "secretly choose"
+// (QueueSecretChoiceForEffect, QueueSecretPlayerChoiceForEffect) or a secret
+// council ballot (ADR 0180). A bot's runner asks before it narrates its move
+// (#7553). False for a prompt that is not open.
+func (g *Game) ChoiceAnswerIsSecret(choiceID uuid.UUID) bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	for _, c := range g.PendingChoices {
+		if c != nil && c.ID == choiceID {
+			return c.PickThen == secretChoiceThen.key || (c.CouncilVote != nil && c.CouncilVote.Secret)
+		}
+	}
+	return false
 }
 
 // SecretChosenPlayerOf is the player a QueueSecretPlayerChoiceForEffect

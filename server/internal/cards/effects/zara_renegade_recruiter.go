@@ -123,24 +123,18 @@ var zaraPicked = game.RegisterChooseCardsThen("choose-cards/zara-renegade-recrui
 // attacking that player otherwise.
 func zaraChooseAttackTarget(g *game.Game, item *game.StackItem, defender, card uuid.UUID) error {
 	targets := []uuid.UUID{defender}
-	options := []game.ChoiceOption{{Label: "Attack that player"}}
 	for _, c := range g.BattlefieldCardsForEffect() {
 		if c.Controller == defender && c.IsPlaneswalker() {
 			targets = append(targets, c.InstanceID)
-			options = append(options, game.ChoiceOption{Label: "Attack " + c.PublicName(), Cards: []uuid.UUID{c.InstanceID}})
 		}
 	}
 	if len(targets) == 1 {
 		return zaraPutAttacking(g, item, card, defender)
 	}
-	return PickOption{
-		Question: "Zara, Renegade Recruiter — what does it attack?",
-		Options:  options,
-		ThenKey:  zaraAttackChosen,
-		WithItem: true,
-		// The card, then what it may attack, the defending player first.
-		Carry: append([]uuid.UUID{card}, targets...),
-	}.Apply(NewContext(g, item))
+	// The defending player is offered first.
+	pick := AttackPick(NewContext(g, item), "Zara, Renegade Recruiter — what does it attack?", card, targets, zaraAttackChosen)
+	pick.WithItem = true
+	return pick.Apply(NewContext(g, item))
 }
 
 // zaraAttackChosen is what the creature attacks, keyed (#4253): the card and
@@ -151,11 +145,7 @@ var zaraAttackChosen = OptionPickThen("option-pick/zara-renegade-recruiter-attac
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return zaraPutAttacking(ctx.Game, ctx.Item, card, targets[index])
+	return zaraPutAttacking(ctx.Game, ctx.Item, card, AttackPicked(r, targets))
 })
 
 // zaraPutAttacking puts the card onto the battlefield under Zara's

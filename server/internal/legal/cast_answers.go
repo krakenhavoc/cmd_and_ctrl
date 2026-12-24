@@ -103,6 +103,18 @@ func castDraws(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *ga
 // the chosen modes') and declares `prevent` also declares
 // PreventsCombatDamageOnly, and one of them does.
 func castPreventsCombatOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
+	return castEveryPrevention(own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsCombatDamageOnly })
+}
+
+// castPreventsYouOnly is castPreventsCombatOnly for damage dealt to the
+// caster alone (PreventsOnlyDamageToYou, #7313).
+func castPreventsYouOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
+	return castEveryPrevention(own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsOnlyDamageToYou })
+}
+
+// castEveryPrevention reports whether a cast's announcement declares a
+// prevention and `narrow` holds for every purpose that declares one.
+func castEveryPrevention(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost, narrow func(game.Purpose) bool) bool {
 	var ps []game.Purpose
 	switch {
 	case offer != nil && offerChangesTheSpell(offer):
@@ -123,7 +135,7 @@ func castPreventsCombatOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []i
 		if !p.Answers.Has(game.AnswerPrevent) {
 			continue
 		}
-		if !p.PreventsCombatDamageOnly {
+		if !narrow(p) {
 			return false
 		}
 		declared = true

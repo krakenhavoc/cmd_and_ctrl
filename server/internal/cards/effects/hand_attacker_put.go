@@ -56,11 +56,7 @@ func NewHandAttackerPutter(key, name string, tail game.TailRef) *HandAttackerPut
 				return nil
 			}
 			card, targets := r.Carry[0], r.Carry[1:]
-			index := r.Index
-			if index < 0 || index >= len(targets) {
-				index = 0
-			}
-			return p.Put(ctx.Game, ctx.Item, card, targets[index])
+			return p.Put(ctx.Game, ctx.Item, card, AttackPicked(r, targets))
 		})
 	return p
 }
@@ -104,17 +100,9 @@ func (p *HandAttackerPutter) chooseDefender(g *game.Game, item *game.StackItem, 
 	case 1:
 		return p.Put(g, item, card, targets[0])
 	}
-	options := make([]game.ChoiceOption, len(targets))
-	for i, id := range targets {
-		options[i] = game.ChoiceOption{Label: "Attack " + AttackTargetName(g, id)}
-	}
-	return PickOption{
-		Question: p.name + " — what does it attack?",
-		Options:  options,
-		ThenKey:  p.Attacks,
-		WithItem: true,
-		Carry:    append([]uuid.UUID{card}, targets...),
-	}.Apply(NewContext(g, item))
+	pick := AttackPick(NewContext(g, item), p.name+" — what does it attack?", card, targets, p.Attacks)
+	pick.WithItem = true
+	return pick.Apply(NewContext(g, item))
 }
 
 // put moves the card from the hand, tapped and attacking `attacking`

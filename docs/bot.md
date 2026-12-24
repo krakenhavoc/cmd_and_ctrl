@@ -317,6 +317,20 @@ that many cards in hand, and never an option that costs its last life
 (`heuristic/villainous_choice.go`). A prompt whose options carry no harm
 keeps the enumerator's first answer.
 
+**Sacrifice, or hand the creature over (`option_pick` again, #7496).**
+Custody Battle asks its host's controller every upkeep: sacrifice a land,
+or an opponent gains control of the creature. The options say what each
+gives up (`pick_options[].sacrifices`, `pick_options[].gives_source_to`),
+and with `Config.PriceControlTax` (on, `heuristic/control_tax.go`) the
+heuristic takes the cheaper loss: the creature at what losing it for good
+costs, against its cheapest permanent of the named type, dearer while it
+has fewer than `LandsWanted` mana sources and counted twice in its own
+upkeep, because the question comes back. So a seat on three lands with
+spells to cast gives up Knight of Glory 2/1 and keeps the land, and pays
+for a 5/5 flier or out of nine lands. An option pick without the two
+fields keeps the enumerator's first answer.
+`heuristic-controltaxpaid` seats today's heuristic without it.
+
 **A venture's next room (`option_pick` again, ADR 0203, #4096, CR
 701.49b).** When two arrows lead on from the bot's room, the enumerator
 offers both and each option names its room (`pick_options[].room`). The
@@ -456,6 +470,34 @@ Firebrand) at the opponent with the least life, skipping a seat that
 can't lose for life, and on a tie keeps it with the attack it already
 made (the first option). Planeswalkers and battles are offered but never
 preferred. See `entryAttackTargetValue` in `aiseat/heuristic/choices.go`.
+
+With `Config.PriceEntryAttacks` (#7552, `entry_attack.go`) that question is
+priced as the attack it is, and so is the same question asked as an
+`option_pick` with `control_purpose: "attack"` (Arthur, Marigold Knight,
+Winota, Joiner of Forces and every other "put onto the battlefield attacking"
+card). No rule read that one, so every answer scored 0 and the first listed
+opponent was attacked: 3 of 3 in data53, once into an untapped 13/13 and 9/8
+with another seat open. Each prompt now names its defenders and shows its
+chooser the attacker as `subject`. A seat is worth `attackValueOf` with its
+best block, a kill the attackers already sent do not make alone, the crown and
+the creature's hit triggers, plus up to `FocusBonus` for how close it is to
+dying; a seat already dying to those attackers scores last. A planeswalker is
+worth `walkerAttackValue`. With no attacker on the wire (a token not yet made)
+the least life decides, as before. Off with
+`heuristic-without:PriceEntryAttacks`.
+
+**A secretly chosen opponent (Stalking Leonin, #7553).** Its reveal exiles
+an attacking creature only if the player it secretly chose controls it, so
+naming a seat that never attacks wastes the card. No rule read the prompt and
+the first listed opponent was named, 8 of 8 in data53. The prompt now carries
+`control_purpose: "defense"` (Guardian Archon's too), and
+`Config.PriceDefensePicks` (`defense_pick.go`) names the opponent with the
+most power to attack with, evasive power counted again, and on level power the
+one the threat model reads as closest to winning. Emissary of Grudges turns a
+spell back on the player chosen, so it declares `"harm"` and
+`PricePlayerChoices` names the leader. The runner narrates no answer to a
+secret prompt: its label is the answer, and "the biggest attacker" is nearly
+one. Off with `heuristic-without:PriceDefensePicks`.
 
 **Sending a commander home (`commander_return`, [ADR 0115](decisions/0115-commanders-die.md),
 CR 903.9a).** When the bot's commander has been put into a graveyard or
@@ -2793,8 +2835,12 @@ all-life and full delve payments are. With `Config.OfferXLifeSteps` (on,
 `xlife_offer.go`) the heuristic names each distinct toughness of a
 creature on the battlefield, the X that removes every creature that
 tough or less, and the move price (the sweep less the life) picks the
-smallest X that removes what the sweep is worth casting for. On the
-judged window `judged-cb617918-1012-s2` (34 life, toughnesses 3, 4 and
+smallest X that removes what the sweep is worth casting for. The card is
+looked up wherever a cast can come from (#7548): the hook read only the
+bot's hand and command zone, so a free cast out of exile (cascade,
+discover), a graveyard (Diluvian Primordial) or an opponent's hand
+(Extract Brain) still had only the largest X, and the bot paid 20 of 36
+life against a largest toughness of 6. On the judged window `judged-cb617918-1012-s2` (34 life, toughnesses 3, 4 and
 6) a live enumeration would offer X=3, 4 and 6 beside 20, and the bot
 casts X=6; the judge preferred Austere Command for mana alone, so the
 position stays a known miss (its frozen move list has only X=20).
@@ -3697,7 +3743,23 @@ creature tokens × (what the bot's own creature-enter payoffs pay per creature)
 is added to a declared purpose's value, so Hordeling Outburst with
 Purphoros out is worth three Goblins × 2 damage × three opponents more,
 and Krenko's activation is priced by its Goblins instead of the flat
-`ActivateBase`. A creature spell's own entering is not repriced.
+`ActivateBase`.
+
+A creature spell's own entry fires the same rows. With
+`PriceCastEnterPayoffs` on (`cast_enter_payoff.go`, #7317), a creature
+cast is also worth what the bot's battlefield declares for a creature
+entering: each `creature_enter_payoff`, and each `fires: creature_enters`
+row's one firing (Guardian Project's card, The Great Henge's counter and
+card, Tribute to the World Tree's card at power 3 or two counters below
+it). The cards are priced together by `drawsValue`, and `draws_at_power`
+reads the power the creature enters with, its declared entry counters and
+an announced X included. A trigger limited to a creature type (Coercive
+Recruiter's "another Pirate you control") declares neither form, so it is
+still not priced, nor is a creature's own enter effect firing them again
+(Siege-Gang Commander's Goblins under Purphoros), nor Marauding Raptor's
+damage to the creature cast. Off, as the arena's
+`heuristic-castenterflat`, a creature spell is priced by its own body and
+rows alone.
 
 ### Landfall payoffs (#3072)
 
@@ -5821,6 +5883,21 @@ together.
   so `drawValue` reads the bot's mana sources, tapped or not, and wants
   a land while the sources are short of `LandsWanted` or a card in hand
   cannot yet be cast. `heuristic-noscrysources`.
+- **A next draw that fits the mana** (`DrawFitsMana`, `draw_fit.go`,
+  #7331). `drawValue` still kept three weak draws on top. A land was
+  wanted for any card in hand the bot couldn't cast, however far off
+  (Ancient Stone Idol's {10} on seven sources), whatever lands it held;
+  a card far out of reach kept 0.6 of its board price; and a mana rock
+  kept its price on ten sources. Now the lands in hand count toward
+  `LandsWanted`, and past it only a hand card within `drawReach` (two)
+  mana makes a land or a plain rock wanted. A land or rock the bot
+  doesn't want, and a card more than `drawReach` mana away that doesn't
+  cycle, are worth a late land (0.3). A split card, an adventure, a
+  prototype or a modal card is as far away as its cheapest face; a
+  discount the card gives itself isn't on the wire, so it isn't read. A wanted
+  rock is worth 1.2, just over an unknown card. Scry, surveil, explore
+  and the card left on top of the bot's library all read it.
+  `heuristic-drawfitflat`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the
@@ -6030,6 +6107,18 @@ a target on the stack or is in combat, a spell on the stack declares a
 sweep, or the move is marked `interacts`. The heuristic tier turns the
 rule off when its Config has `PriceAnswers` off, so
 `heuristic-baseline` plays as before.
+
+A second one, `hold-burn` (#7533), passes a quiet window of another
+player's turn whose only alternatives to passing are plain burn instants
+from hand (and floating mana). Quiet means an empty stack, no creature in
+combat, and not the end step before the bot's own turn. Plain means a
+fixed amount of damage to one target, for mana alone. It escalates when
+the heuristic might cast: a creature with marked damage, a planeswalker,
+an opponent the burn would leave at 10 life or less, more than 5 damage,
+or a permanent that pays when a creature enters. The heuristic tier turns
+it off when its Config does not hold instant removal or prices burn at a
+face above its instant bar (`holdsIdleBurn`, `aiseat/tiers`). The MCP
+seat does not absorb it: holding a burn spell is the agent's own choice.
 
 The model tiers' prompt and the MCP seat's move list show a row's
 answers after its label, "(answers: protect)".
@@ -8781,7 +8870,8 @@ human at the table changes how many windows a bot sees.
 
 The reference point to check the result against is ADR 0033 §5's
 estimate of "cents per game", and the two facts that are already
-measured: Layer A absorbs ~90% of windows, and ~60–70% of the
+measured: Layer A absorbs ~82% of windows (#7533, 2026-12-23; ~90% when
+the ADR's update was written), and ~60–70% of the
 survivors escalate to the frontier model rather than the ~20% the ADR
 guessed.
 

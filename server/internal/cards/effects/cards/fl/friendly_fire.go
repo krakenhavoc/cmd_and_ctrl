@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "d4ab3e1d-e1c4-43c3-8068-1809938ab094",
 		Name:         "Friendly Fire",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 			creature, ok := ctx.Game.LookupCardForEffect(id)

@@ -36,7 +36,7 @@ func init() {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g) && ev.Target != source.Controller
 			},
 			Targets: effects.TargetAny(),
-			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
+			Purpose: effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 2))),
 			Key:     "Sword of Fire and Ice and War and Peace — 2 damage and a card, then damage to defending player equal to their hand and life equal to your hand",
 			Effect:  swordOfFireAndIceAndWarAndPeaceResolve,
 		}},

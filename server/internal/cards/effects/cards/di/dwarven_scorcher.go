@@ -25,7 +25,7 @@ func init() {
 			Label:   "Sacrifice this creature: This creature deals 1 damage to target creature unless that creature's controller has this creature deal 2 damage to them.",
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetCreature("target creature"),
-			Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
+			Purpose: effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 1))),
 			Effect:  effects.OldB623DwarvenScorcher,
 		}},
 	})

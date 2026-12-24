@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "11cd0c42-4148-4d82-9172-b1a1967fe319",
 		Name:         "Browbeat",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.AnyPlayerMayTakeDamageFromThis("Browbeat", 5, "the draw", browbeatDraws),
 	})

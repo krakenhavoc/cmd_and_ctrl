@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "f34eb8a9-63af-452b-8957-8587bf4fd956",
 		Name:         "Peak Eruption",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target Mountain", effects.And(effects.Land(), effects.Subtype("Mountain"))),
 		OnResolve:    effects.DestroyTargetThenDamageItsController(3),
 	})

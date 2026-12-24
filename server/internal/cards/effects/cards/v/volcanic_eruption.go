@@ -25,7 +25,7 @@ func init() {
 		Name:         "Volcanic Eruption",
 		Completeness: effects.CompletenessFull,
 		Targets:      spec,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}, DamagesUntargetedPlayer: true},
 		OnResolve:    effects.VolcanicEruptionResolve,
 	})
 }

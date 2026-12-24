@@ -33,7 +33,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:     label,
 			Zones:     effects.VanguardZone,
-			Purpose:   effects.PreventsDamage(),
+			Purpose:   effects.PreventsDamageToYou(),
 			Cost:      effects.ManaCost("{0}"),
 			Condition: effects.OncePerTurnActivation(label),
 			Targets:   effects.TargetOpponentOrPlaneswalker(),

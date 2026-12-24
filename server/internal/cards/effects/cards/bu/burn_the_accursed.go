@@ -30,7 +30,7 @@ func init() {
 		Name:         "Burn the Accursed",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove),
+		Purpose:      effects.DamagingUntargetedPlayer(effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 5)), game.AnswerRemove)),
 		// The exile rider waits for a prompt the damage asks (a CR 616 order; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
