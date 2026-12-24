@@ -1231,6 +1231,12 @@ type TargetReturnView struct {
 	// FaceDown is the face-down 2/2 creatures the target's controller
 	// puts onto the battlefield (a manifest, a manifest dread), #6724.
 	FaceDown int `json:"face_down,omitempty"`
+	// Draws and Treasures are the cards the target's controller draws
+	// and the Treasures it creates: a counter's price paid to the
+	// countered spell's controller (Arcane Denial, An Offer You Can't
+	// Refuse), #7977.
+	Draws     int `json:"draws,omitempty"`
+	Treasures int `json:"treasures,omitempty"`
 }
 
 // SavesView is game.Saves on the wire: the class of its controller's
@@ -1934,7 +1940,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				out[i].Returns = &TargetReturnView{
 					CreatureTokens: r.CreatureTokens, TokenPower: r.TokenPower, TokenToughness: r.TokenToughness,
 					LifeEqualToPower: r.LifeEqualToPower, Lands: r.Lands, LandsUntapped: r.LandsUntapped,
-					FaceDown: r.FaceDown,
+					FaceDown: r.FaceDown, Draws: r.Draws, Treasures: r.Treasures,
 				}
 			}
 		}

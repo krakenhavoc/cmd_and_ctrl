@@ -2209,6 +2209,13 @@ type TargetReturn struct {
 	// Remake's manifest dread 1 (#6724). Not tokens, so CreatureTokens
 	// does not count them.
 	FaceDown int
+	// Draws is the cards the target's controller draws for it: Arcane
+	// Denial's two, at the next upkeep, for the spell it counters
+	// (#7977), as a sweep's SweepReturn.Draws.
+	Draws int
+	// Treasures is the Treasure tokens the target's controller creates:
+	// An Offer You Can't Refuse's two for the spell it counters (#7977).
+	Treasures int
 }
 
 // IsZero reports whether nothing comes back.

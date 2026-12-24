@@ -3035,6 +3035,13 @@ type Config struct {
 	// its target's controller cannot pay. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-flatcounters`.
 	PriceCounterSaves bool
+	// CounterPaysBack takes off a counter's price what it hands the
+	// countered spell's controller (counter_pays_back.go, #7977): Swan
+	// Song's 2/2 Bird, Arcane Denial's two cards, An Offer You Can't
+	// Refuse's two Treasures, declared as the spell target's `returns`.
+	// Off (the baseline and `heuristic-without:CounterPaysBack`) Swan
+	// Song countered a Lightning Bolt at the bot's face at 28 life.
+	CounterPaysBack bool
 	// PriceUncounterable prices a counter at a spell or ability that
 	// can't be countered (cant_be_countered on its stack item) at
 	// nothing, and declines a cast whose every pick is one
@@ -8089,6 +8096,8 @@ func DefaultConfig() Config {
 		KeepCounterThreat:     keepCounterThreat,
 		// #6717: a counter by what it saves.
 		PriceCounterSaves: true,
+		// #7977: a counter's payment to the countered player.
+		CounterPaysBack: true,
 		// #7027: no counter at a spell that can't be countered.
 		PriceUncounterable: true,
 		// #7026: the last vote by the permanents its result removes.
@@ -10106,6 +10115,7 @@ func BaselineConfig() Config {
 	c.KeepWipeReserve = 0
 	c.PriceCounterThreat = false
 	c.PriceCounterSaves = false
+	c.CounterPaysBack = false
 	c.PriceUncounterable = false
 	c.VoteByResult = false
 	c.VotePlayersByThreat = false

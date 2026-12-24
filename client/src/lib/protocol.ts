@@ -5836,6 +5836,9 @@ export interface TargetReturnView {
   lands?: number;
   lands_untapped?: number;
   face_down?: number;
+  // #7977: a counter's payment to the countered spell's controller.
+  draws?: number;
+  treasures?: number;
 }
 
 // EntryPowerDamageView says which entering creatures fire the row (#7381).

@@ -5275,7 +5275,7 @@ opponent.
 | `exile_grows` | beside `exiles`: `"permanent"` or `"creature"`, the card type an exiled pick must have for the effect to put a +1/+1 counter on its source (#4559); absent when the exile grows nothing | Lion Sash `"permanent"`, Scavenging Ooze `"creature"` |
 | `exile_counter_at` | beside `exiles`: the mana value an exiled pick must reach for the effect to put a +1/+1 counter on the token it makes ([#6763](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6763)); absent when the pick's mana value changes nothing | Summoner's Sending 4 |
 | `exile_lends` | beside `exiles`: the exiled card's activated abilities are lent to permanents of the row's controller while it stays exiled (ADR 0155, [#7588](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7588)), an object: `cards`, the type a pick must have to lend (`"creature"` or `"land"`; absent when every pick lends); `to`, the permanents that gain them (`"source"`, `"foods"`, `"creatures"` or `"countered_creatures"`); `new`, how many more such permanents the same effect makes. Absent when the exile lends nothing | Hazel's Brewmaster `{cards: "creature", to: "foods", new: 1}`, Myr Welder `{to: "source"}` |
-| `returns` | what the target's **controller** is given when the target is removed (#2679), an object below; absent when nothing comes back | Rapid Hybridization's 3/3 |
+| `returns` | what the target's **controller** is given when the target is removed (#2679), or when a target spell is countered (#7977), an object below; absent when nothing comes back | Rapid Hybridization's 3/3, Swan Song's 2/2 Bird |
 | `phases_out` | `true` when the clause phases the picked permanent out until its controller's next untap step (CR 702.26, [#6788](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6788)). A bot prices the pick by the turns it is gone, not as removal. Only on a clause that can pick a permanent, beside no other change to it | Teferi, Master of Time's −3 |
 | `flickers` | `true` when the clause exiles the picked permanent and returns it to the battlefield (CR 400.7, [#7086](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7086)). A bot prices the pick as removal only on a token, which can't come back (CR 111.7). Only on a clause that can pick a permanent, beside no other change to it | Eldrazi Confluence's second mode |
 | `makes_token_copy` | `true` when the clause creates a token for its controller that is a plain copy of the picked permanent (CR 707.2, [#7575](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7575)), so it is legendary when that permanent is, and the legend rule (CR 704.5j) takes it from a player who already has one. Absent on a copy with an exception or one that leaves at the end step, and on a modal card's mode. Only on a clause that can pick a permanent, beside no other change to it | Stolen Identity, Rite of Replication |
@@ -5303,6 +5303,8 @@ opponent.
 | `lands` | land cards the target's controller may put onto the battlefield | Path to Exile, Assassin's Trophy 1 |
 | `lands_untapped` | how many of those enter untapped | Assassin's Trophy 1 |
 | `face_down` | face-down 2/2 creatures the target's controller puts onto the battlefield (a manifest, a manifest dread; [#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724)) | Reality Shift, Unwanted Remake 1 |
+| `draws` | cards the target's controller draws for it ([#7977](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7977)) | Arcane Denial 2 |
+| `treasures` | Treasure tokens the target's controller creates (#7977) | An Offer You Can't Refuse 2 |
 
 Every amount but `slot` is omitted when zero, and `targets` is absent
 when there are none. A clause with no entry says nothing about its
@@ -5311,7 +5313,8 @@ refuses at boot an entry whose `slot` is not one of its statement's
 clauses, one that names a slot twice or says nothing, a player amount on
 a clause that cannot target a player, and `damage` on a clause that can
 target neither a player nor a permanent, and a `returns` on a clause
-that cannot target a permanent, creature tokens with no printed
+that cannot target a permanent or a spell (a counter's clause may carry
+one since #7977: Swan Song's Bird, Arcane Denial's cards), creature tokens with no printed
 toughness, or more untapped lands than lands. An amount is the printed
 number: Blaze's X declares no entry. `damage_to_creature` above stays
 for a row whose target is picked later, where no move names it.
