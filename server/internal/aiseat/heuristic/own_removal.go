@@ -85,6 +85,10 @@ func (p *Policy) castRemovesOwn(st *state, c *protocol.CardView, cp castParams, 
 	if bc == nil || bc.Controller != st.me || st.passesAway(bc) {
 		return false
 	}
+	if p.cfg.BeneficialClauseKeeps && castBeneficial(c, cp, t) {
+		// #7818 (beneficial_clause.go): the clause helps what it picks.
+		return false
+	}
 	e := castEntryFor(c, cp, t)
 	if !plainPick(e) {
 		return false

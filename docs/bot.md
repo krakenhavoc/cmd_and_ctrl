@@ -5576,6 +5576,16 @@ whose label aims at "you control" (a charm's counter or protection mode)
 keeps the flat price. `heuristic-baremodes` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.BeneficialClauseKeeps` (`beneficial_clause.go`, #7818), a
+pick in a cast's clause that the card declares `Beneficial` is left out
+of `PriceOwnRemoval`'s reading. Ruinous Intrusion declares `remove` for
+its exile, and its "put X +1/+1 counters on target creature you control"
+clause was read with it. Each own pick counted as exiling that creature,
+so its commander Pantlaza was priced at −2.25 and the counters went on a
+0/2 Hornet Nest (judged57). The clause now declares `Beneficial`.
+`heuristic-without:BeneficialClauseKeeps` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.TokenRemovalShare` (`token_removal.go`, #6568, 0.5), a
 spell that declares `remove` and has one pick, an opposing token its
 clause declares nothing else for, keeps half its removal price. A body
