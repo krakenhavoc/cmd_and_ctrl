@@ -204,10 +204,10 @@ type Room struct {
 	// lock of its own. restoreEvery is how often a restore point may be
 	// written (zero: every restorable commit); restoreLastWrite when the
 	// last write was attempted; restorePending the newest restorable
-	// capture not yet written; restoreTimer the trailing write, with
-	// restoreTimerTok telling a stale firing from the current one;
-	// restoreWrites counts the files written, for tests; eventLog is
-	// each event's JSON, encoded once.
+	// capture not yet written, or whose write failed; restoreTimer the
+	// trailing write, with restoreTimerTok telling a stale firing from
+	// the current one; restoreWrites counts the files written, for
+	// tests; eventLog is each event's JSON, encoded once.
 	restoreEvery     time.Duration
 	restoreLastWrite time.Time
 	restorePending   *pendingRestorePoint

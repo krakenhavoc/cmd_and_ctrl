@@ -903,7 +903,9 @@ table's held restore point (restore points are written at most once per
 again once the hub and the bots have stopped, so nothing that landed in
 between is lost. A graceful restart therefore rewinds a table no
 further than its last clean state, as before the rate limit; only a
-crash or `SIGKILL` can cost up to one interval more. Then, before the
+crash or `SIGKILL` can cost up to one interval more. A write that fails
+(`restore point write failed`) is tried again once per interval, and by
+the second of those two passes. Then, before the
 hub drops any connection, one line per live game:
 
 ```
