@@ -4653,3 +4653,47 @@ blockers are declared. #6965's draw clause is unchanged.
 **Tests.** `TestCombatTokenMakerAtAnOpponentsEndStep` (internal/legal)
 fails without the change, and `TestCombatTokenMakersDeclareBlockersFromCombat`
 (internal/decks) pins the seven cards. Server-side only.
+
+### Amendment of 2026-12-24 (#7925): a sacrifice outlet answers a targeted removal only by giving up the target
+
+**Problem.** An opponent's item that targets a permanent of the seat's
+matches `sac_outlet` (#3555's Q1, `targetSavingKinds`): sacrificing the
+target in response leaves the item without it. The match was kind-wide,
+so every sacrifice-outlet move held the stop, whatever it sacrificed.
+The enumerator offers one move per payment, and only a payment that gives
+up a targeted permanent answers anything. Woe Strider's "Sacrifice
+another creature: Scry 1." can never give up Woe Strider, so removal
+aimed at it held the outlet for nothing. pass39's audit counted 3 such
+idle stops in 96 games (seed 3900002, Ugin −3 and Oko +1 at Woe Strider).
+
+**Decision.** When `sac_outlet` matches only through an opponent's items
+aimed at the seat's permanents (`sacOnlyTargets`: no sweep, edict, target
+on the seat itself or combat matches it), an activation's or a mana
+ability's move matches `sac_outlet` only when its payment (the permanents
+it sacrifices, exiles or returns, its source included when the cost
+sacrifices it) gives up one of those targets (`sacPaymentNarrow`). A move
+that gives up nothing keeps its verdict, as does a move that matches any
+other kind, and owner answer 4's self-sacrifice reading is unchanged.
+This reads #3555's Q1 as it was meant, so no new owner decision is
+needed. A cast's sacrifice cost (`givesUpCreature`) is not narrowed here.
+
+**Measured.** `boteval arena --autopass` on pass39's table T0
+(`dimir-ninjas, boros-voltron, orzhov-aristocrats, atraxa-superfriends`),
+8 four-seat all-heuristic games, seeds 3900000–007, lockstep, rotation,
+`--block-grace 0`, turn budget 60, `GOMAXPROCS=1`, the `work/s82-cards`
+dump with its 35 `reversible_card` printings flattened, develop
+`131c86326` against the change: all 8 games identical (17,858 windows on
+both). Stops 2,295 → 2,293 and false stops 480 → 478. Woe Strider's
+matched false stop (1 → 0) is gone, and so is one of Viscera Seer's
+(3 → 2), under an item aimed at a permanent it can't sacrifice. Missed
+answers stayed at 42, and the bot responded in no removed stop.
+`boteval strength --seeds 4` against the pin was identical on develop
+`46bba1a8b` and the change: 16 / 24 (66.7%, 46.7–82.0%), Elo +120.
+The suite was 2489 / 2756 on both (pin 825).
+
+**Tests.** `TestAnswersNowSacOutletPaymentMustGiveUpATarget`
+(internal/legal) fails on develop for removal at Woe Strider, at the
+Bear (the Goat's payment) and at Woe Strider and the Goat. A Wrath of God
+below and a blocked Bear keep every payment matched. Slaughter-Priest of
+Mogis's and Dreadmobile's rows under a Murder now match only the payment
+that sacrifices the Murder's target.

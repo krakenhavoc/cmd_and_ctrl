@@ -398,6 +398,14 @@ type answerWindow struct {
 	// seat, or a combat that involves it. A row's Saves class is not read
 	// against the targets then.
 	surviveWide bool
+	// sacTargets holds the seat's permanents that an opponent's item on
+	// the stack targets (#7925), and sacOnlyTargets is set when
+	// `sac_outlet` matches only through them: no sweep, edict, target on
+	// the seat itself or combat matches it too. A sacrifice outlet's move
+	// answers then only if its payment gives up one of them
+	// (sacPaymentNarrow).
+	sacTargets     map[uuid.UUID]bool
+	sacOnlyTargets bool
 	// protectOnlyYou is set when `protect` matches only because an
 	// opponent's item targets the seat itself and harms it (#7334's
 	// targetOnYouKinds), and nothing else on the stack or in combat
@@ -490,6 +498,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
+	}
+	if w.matched.Has(game.AnswerSacOutlet) {
+		w.sacOnlyTargets = false
 	}
 	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou {
 		w.protectUnblocked = false
@@ -1004,7 +1015,13 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 	// onYou is what the items aimed at the seat itself match, kept apart
 	// so protectOnlyYou can tell it from every other match (#7540).
 	var onYou game.Answers
+	// onPerms is what the items aimed at the seat's permanents match,
+	// kept apart so sacOnlyTargets can tell it from every other match
+	// (#7925).
+	var onPerms game.Answers
 	defer func() {
+		w.sacOnlyTargets = onPerms.Has(game.AnswerSacOutlet) && !w.matched.Has(game.AnswerSacOutlet) && !onYou.Has(game.AnswerSacOutlet)
+		w.matched |= onPerms
 		w.protectOnlyYou = onYou.Has(game.AnswerProtect) && !w.matched.Has(game.AnswerProtect)
 		w.matched |= onYou
 	}()
@@ -1072,7 +1089,11 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 				w.targetedByOpp[r.ID] = true
 				if c != nil {
 					if c.Controller == seat {
-						w.matched |= w.targetSavingKinds(g, e, c)
+						onPerms |= w.targetSavingKinds(g, e, c)
+						if w.sacTargets == nil {
+							w.sacTargets = map[uuid.UUID]bool{}
+						}
+						w.sacTargets[c.InstanceID] = true
 						yours = true
 						if c.IsCreature() {
 							w.powerPump = true
@@ -1448,14 +1469,16 @@ func damageOnlyRow(p game.Purpose) bool {
 // of its answers matches the window. targetsStack is the announcement's
 // counter half; self is owner answer 4's creature, nil when the move
 // does not sacrifice a creature on the battlefield as its own cost.
+// gaveUp is the permanents the move's payment gives up, for
+// sacPaymentNarrow (#7925).
 //
 // At the seat's own beginning of combat with no opponent's item on the
 // stack, a move that declares animate or combat_grant and matches nothing
 // else carries no verdict (ownBeginCombat), not false: false would end a
 // ticked step's stop under "only when I can do something", which the
 // owner kept (2026-10-31, #4734).
-func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *game.Card) *bool {
-	return w.verdictMatching(w.matched, answers, targetsStack, self)
+func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *game.Card, gaveUp ...[]uuid.UUID) *bool {
+	return w.verdictMatching(w.sacPaymentNarrow(w.matched, gaveUp...), answers, targetsStack, self)
 }
 
 // activationVerdict is verdict for an activated row, which narrows the
@@ -1484,9 +1507,10 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // adapt, monstrosity) matches only while that creature fights, or while
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card, and printer the card whose text
-// prints the row (rowPrinter), nil when that isn't known.
-func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, printer, self *game.Card) *bool {
-	matched := w.playerProtectNarrow(w.narrowPrevent(w.matched, p.PreventsCombatDamageOnly, p.PreventsOnlyDamageToYou), printer)
+// prints the row (rowPrinter), nil when that isn't known. gaveUp is the
+// permanents the move's payment gives up (sacPaymentNarrow, #7925).
+func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, printer, self *game.Card, gaveUp ...[]uuid.UUID) *bool {
+	matched := w.sacPaymentNarrow(w.playerProtectNarrow(w.narrowPrevent(w.matched, p.PreventsCombatDamageOnly, p.PreventsOnlyDamageToYou), printer), gaveUp...)
 	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
