@@ -29,7 +29,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: This land becomes a 1/1 Phyrexian Blinkmoth artifact creature with flying and infect until end of turn. It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{1}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

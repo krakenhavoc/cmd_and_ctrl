@@ -29,7 +29,7 @@ func init() {
 			effects.SetAttachedBasePT(7, 7),
 		},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnAttached(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnAttached(), 2),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipOnlyAbility("Equip legendary creature {3}", "{3}",

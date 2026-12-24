@@ -2,6 +2,7 @@ package cardsto
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Traumatize — Sorcery {3}{U}{U} (EDHREC rank 2745):
@@ -19,6 +20,7 @@ func init() {
 		OracleID:     "e2ea7d01-6564-4a7f-b935-49a5e3978dac",
 		Name:         "Traumatize",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.MillHalfOfTargetPlayer,
 	})

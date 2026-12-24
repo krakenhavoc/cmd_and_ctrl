@@ -42,6 +42,7 @@ func init() {
 		OracleID:        "e70f5520-1b9c-4351-8484-30f0dc692e01",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks(name+" — defending player discards a card", effects.AttackDefenderDiscardsACard),

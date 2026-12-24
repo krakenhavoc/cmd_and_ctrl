@@ -25,6 +25,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Remove a charge counter from this artifact: Target player mills two cards.",
+			Purpose: game.Purpose{TargetMills: 2},
 			Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersFromThis(game.CounterCharge, 1)),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.B31MillChosenPlayer(2),

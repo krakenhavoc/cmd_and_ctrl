@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "2ab88c99-aaa0-4a91-9225-0bbfba04b6bc",
 		Name:         "Court of Cunning",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersYouBecomeTheMonarch("Court of Cunning"),
 			effects.Targeting(effects.AtYourUpkeep("Court of Cunning — each target player mills two, or ten if you're the monarch", CourtOfCunningUpkeep),

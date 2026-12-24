@@ -18,7 +18,7 @@ func init() {
 		Name:         "Duskmantle Operative",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(4), "creatures with power 4 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 4),
 		},
 	})
 }

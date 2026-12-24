@@ -27,6 +27,7 @@ func init() {
 			Key: screamingShieldGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{2}, {T}: Target player mills three cards.",
+				Purpose: game.Purpose{TargetMills: 3},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 				Targets: effects.TargetPlayer("target player"),
 				Effect:  effects.B31MillChosenPlayer(3),

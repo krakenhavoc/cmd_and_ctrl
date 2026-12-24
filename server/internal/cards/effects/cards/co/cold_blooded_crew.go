@@ -26,7 +26,7 @@ func init() {
 		Name:         "Cold-Blooded Crew",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Cold-Blooded Crew — two +1/+1 counters on target creature",

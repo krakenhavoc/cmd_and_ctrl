@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}: Draw a card, then discard a card.",
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost()),
-			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, Discards: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, Discards: 1, EmptyWhen: game.EmptyWithoutHand},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawThenDiscard(g, item.Controller, item.SourceCardID, 1, 1, "")
 			},

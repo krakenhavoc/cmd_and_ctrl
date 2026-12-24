@@ -24,7 +24,7 @@ func init() {
 		XMatters:     true,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}: This enchantment becomes an X/X Wall creature with defender in addition to its other types until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{X}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

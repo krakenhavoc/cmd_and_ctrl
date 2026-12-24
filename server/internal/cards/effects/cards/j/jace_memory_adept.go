@@ -37,6 +37,7 @@ func init() {
 			},
 			{
 				Label:   "0: Target player mills ten cards.",
+				Purpose: game.Purpose{TargetMills: 10},
 				Cost:    effects.LoyaltyCost(0),
 				Targets: effects.TargetPlayer("target player"),
 				Effect:  effects.B31MillChosenPlayer(10),

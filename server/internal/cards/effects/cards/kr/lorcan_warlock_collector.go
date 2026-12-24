@@ -54,8 +54,9 @@ func init() {
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},
-			Label:    "Lorcan, Warlock Collector: exile a Warlock instead of dying",
-			RowLabel: "If a Warlock you control would die, exile it instead.",
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopYours},
+			Label:       "Lorcan, Warlock Collector: exile a Warlock instead of dying",
+			RowLabel:    "If a Warlock you control would die, exile it instead.",
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventZoneMove, game.EventDiscardCard, game.EventMill, game.EventCounterSpell},

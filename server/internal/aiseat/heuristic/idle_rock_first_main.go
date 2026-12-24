@@ -36,11 +36,15 @@ func (p *Policy) idleRockFirstMain(st *state) bool {
 // flash cards cost together, plus the dearest instant-speed activation
 // on offer that costs only mana and taps: what combat could still want.
 func (p *Policy) rockLeavesInstants(st *state, moves []legal.Move, m legal.Move) bool {
-	keep := st.heldInstantMana()
+	keep := p.payableInstantMana(st, moves)
 	row := 0
 	for i, mv := range moves {
 		if i < len(st.generalVals) && p.feedsTheTable(st, mv, st.generalVals[i]) {
 			// #7276 (hand_rock_next.go): no use in combat.
+			continue
+		}
+		if p.animatesTapped(st, mv) {
+			// #7632 (animate_self_paid.go): nor this.
 			continue
 		}
 		if mv.Kind == legal.KindActivate && p.instantSpeed(st, mv) && p.costsOnlyManaAndTaps(st, mv) {

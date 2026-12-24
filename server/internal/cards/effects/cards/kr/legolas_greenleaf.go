@@ -15,7 +15,7 @@ import (
 //	 Whenever Legolas deals combat damage to a player, draw a card."
 //
 // The evasion clause is a pair rule on Legolas himself (#750, ADR 0045
-// addendum Decision 11): CantBeBlockedBy(OnSelf(), PowerLE(2)). The
+// addendum Decision 11): CantBeBlockedByPowerAtMost(OnSelf(), 2). The
 // blocker's power is read live when blockers are declared, after every
 // layer and counter, so a 2/2 pumped to 3/3 during declare attackers
 // can block him (CR 509.1b). Legolas losing all his abilities loses
@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

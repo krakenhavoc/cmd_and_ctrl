@@ -31,6 +31,7 @@ func init() {
 					return effects.PickOption{
 						Question: "Silverquill Pledgemage gains which until end of turn?",
 						Options:  []game.ChoiceOption{{Label: "Flying"}, {Label: "Lifelink"}},
+						Grants:   silverquillPledgemageKeywords,
 						ThenKey:  silverquillPledgemageKeywordChosen,
 					}.Apply(effects.NewContext(g, item))
 				}),

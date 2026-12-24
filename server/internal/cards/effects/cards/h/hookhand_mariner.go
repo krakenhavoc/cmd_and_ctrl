@@ -15,7 +15,7 @@ import (
 //	        Nightbound"
 //
 // The back face's evasion is a pair rule on the creature itself,
-// Legolas Greenleaf's: CantBeBlockedBy(OnSelf(), PowerLE(2)). The
+// Legolas Greenleaf's: CantBeBlockedByPowerAtMost(OnSelf(), 2). The
 // blocker's power is read live when blockers are declared.
 //
 // No simplification.
@@ -33,7 +33,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"nightbound"},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 	})
 }

@@ -39,7 +39,7 @@ func init() {
 		Name:         "Delney, Streetwise Lookout",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnMatching(effects.And(effects.Creature(), effects.YouControl(), effects.PowerLE(2))), effects.PowerGE(3), "creatures with power 3 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnMatching(effects.And(effects.Creature(), effects.YouControl(), effects.PowerLE(2))), 3),
 		},
 		TriggerDoublers: []game.TriggerDoubler{doubler},
 	})

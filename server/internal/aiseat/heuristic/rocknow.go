@@ -407,8 +407,13 @@ func (p *Policy) isIdleRock(st *state, m legal.Move) bool {
 	if m.Kind != legal.KindCast {
 		return false
 	}
-	c := st.castSource(decode[castParams](m.Params).InstanceID)
+	cp := decode[castParams](m.Params)
+	c := st.castSource(cp.InstanceID)
 	if c == nil || isLand(c) || !isPermanentSpell(c) || repeatableMana(c) <= 0 {
+		return false
+	}
+	if p.idleRockDies(st, c, cp) {
+		// #7632 (idle_rock_doomed.go): a dead creature makes no mana.
 		return false
 	}
 	return p.rampPremium(st, c) <= 0 && p.leftoverEligible(st, m)
