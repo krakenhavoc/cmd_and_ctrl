@@ -92,6 +92,10 @@ type castParams struct {
 	// DelveIDs are the graveyard cards exiled to delve (CR 702.66a,
 	// ADR 0100 §6) — CastSpellParams.DelveIDs.
 	DelveIDs []string `json:"delve_ids,omitempty"`
+	// TapIDs are the permanents tapped for convoke or improvise
+	// (CR 702.51a, CR 702.126a; #7706, cast_taps.go) —
+	// CastSpellParams.TapIDs. Set only on a cast mana alone can't pay.
+	TapIDs []string `json:"tap_ids,omitempty"`
 	// Distribution is the division of a "divided as you choose"
 	// clause (#1563, CR 601.2d), target id → share. The enumerator
 	// always announces game.EvenDistribution — the amount split as
@@ -611,7 +615,14 @@ func (e *enumerator) castMovesForCard(card game.Card, from string, kind game.Zon
 							// given it — which opponent is part of
 							// paying the cost, as a gift's recipient is.
 							for _, gainer := range altCostOpponents(e.g, e.seat, offer) {
+								before := len(e.out)
 								e.castMovesPayingOptional(card, from, perm, offer, flashIf, chosen, to, gainer, branch, extra, handExile, tapAny)
+								// #7706: and, when mana alone paid for
+								// nothing, once with convoke or improvise
+								// taps (cast_taps.go).
+								if len(e.out) == before {
+									e.castMovesTapping(card, from, perm, offer, flashIf, chosen, to, gainer, branch, extra, handExile, tapAny)
+								}
 							}
 						}
 					}
@@ -1598,6 +1609,8 @@ modeLoop:
 			if err != nil {
 				continue
 			}
+			// #7706: less what the cast's convoke or improvise taps pay.
+			priced = e.afterCastTaps(card, from, priced)
 			pay, ok := e.solveCast(priced, spend, xFloor, xLifeCeiling, lifeReserved, lifeAllowed, delvePool)
 			if !ok {
 				continue
@@ -1728,6 +1741,8 @@ modeLoop:
 				if err != nil {
 					continue
 				}
+				// #7706: less what the cast's convoke or improvise taps pay.
+				priced = e.afterCastTaps(card, from, priced)
 				pay, ok := e.solveCast(priced, spend, xFloor, setLifeCeiling, setReserved, lifeAllowed, delvePool)
 				if !ok {
 					continue
@@ -1816,6 +1831,8 @@ modeLoop:
 						if err != nil {
 							continue
 						}
+						// #7706: less what the cast's convoke or improvise taps pay.
+						priced = e.afterCastTaps(card, from, priced)
 						pay, ok := e.solveCast(priced, spend, xFloor, setLifeCeiling, setReserved, lifeAllowed, delvePool)
 						if !ok {
 							continue
@@ -2207,6 +2224,8 @@ func (e *enumerator) castMoveEmitter(
 		}
 		// #5688: and the two creatures conspire taps.
 		label += tapLabel(g, conspireIDs)
+		// #7706: and the creatures or artifacts convoke or improvise taps.
+		label += tapLabel(g, e.castTaps)
 		// ADR 0100: the delved and the undelved casts are otherwise the
 		// same line in the move log.
 		if len(delve) > 0 {
@@ -2333,6 +2352,7 @@ func (e *enumerator) castMoveEmitter(
 				ExileFromHandIDs:   idStrings(handExile),
 				ExileIDs:           idStrings(exileCardIDs),
 				DelveIDs:           idStrings(delve),
+				TapIDs:             idStrings(e.castTaps),
 				Distribution:       distributionWire(dist),
 				GiftOpponent:       giftWire(giftTo),
 				AltCostOpponent:    giftWire(altOpponent),
@@ -2622,6 +2642,8 @@ func (e *enumerator) canPayExcluding(
 	if !e.g.CanGiveUpLandDropsLocked(e.seat, cost.LandDrops) {
 		return false
 	}
+	// #7706: a convoke or improvise payment's taps are no source of mana.
+	excluded = game.WithAutoTapExclusions(excluded, e.castTaps)
 	spend = spend.WithX(x)
 	cost = e.g.CostAsPaidByExcludingForEffect(e.seat, spend, cost, x, excluded)
 	if e.p.ManaPool.CanPayFor(cost, x, spend) {

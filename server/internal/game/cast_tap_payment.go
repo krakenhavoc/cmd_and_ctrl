@@ -1,0 +1,75 @@
+package game
+
+import "github.com/google/uuid"
+
+// cast_tap_payment.go — #7706: the legal enumerator's read of a cast's
+// convoke (CR 702.51a) or improvise (CR 702.126a) clause, so a spell
+// that mana alone can't pay, and mana plus taps can, is offered as a
+// move. The engine already accepts such a cast (CastSpellParams.TapIDs,
+// tap_cost.go); these two functions let the enumerator build one the
+// way CastSpell validates and prices it (#544).
+
+// CastTapPaymentOptionsForEffect is the convoke or improvise clause a
+// cast of `card` announced with `params` may pay by tapping, and the
+// untapped permanents `caster` controls that may tap for it, in board
+// order. Nil and no options for a card with no such clause, and for the
+// clauses the enumerator does not pay: a waterbend (its own added
+// cost, #1310 pays an activation's), untap convoke, and a chain of two
+// tap costs (Hama's waterbend of a convoke spell, #4177), whose shared
+// list splits between the links.
+//
+// The options are the ones validateTapPermanentsCostLocked accepts: you
+// control it, it is untapped, it can become tapped (S11-06), and the
+// clause's spec matches it without targeting it.
+//
+// The *ForEffect surface: caller must hold g.mu.
+func (g *Game) CastTapPaymentOptionsForEffect(caster uuid.UUID, card Card, params CastSpellParams) (*TapPermanentsCost, []uuid.UUID) {
+	tc := g.tapCostForCastParamsLocked(caster, card, params)
+	if tc.Empty() || tc.HasChain() || tc.Extra != "" || tc.Untaps || tc.InCost {
+		return nil, nil
+	}
+	var out []uuid.UUID
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != caster || c.Tapped || g.CantBecomeTappedLocked(c) {
+			continue
+		}
+		if !g.specMatchLocked(SourceChooser(caster), tc.Spec, TargetRef{Kind: TargetCard, ID: c.InstanceID}, false) {
+			continue
+		}
+		out = append(out, c.InstanceID)
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	return tc, out
+}
+
+// CastCostAfterTapsForEffect is `cost`, a cast's priced cost before its
+// tap payment, less what params.TapIDs pay: costAfterTapsLocked, the
+// subtraction effectiveCostLocked makes last (convoke's taps on a
+// coloured symbol first, by the same matching, then on generic).
+//
+// The *ForEffect surface: caller must hold g.mu.
+func (g *Game) CastCostAfterTapsForEffect(caster uuid.UUID, card Card, cost ParsedCost, params CastSpellParams) ParsedCost {
+	if len(params.TapIDs) == 0 {
+		return cost
+	}
+	return g.costAfterTapsLocked(cost, g.playerByIDLocked(caster), card, params)
+}
+
+// CastTapBudgetForEffect is how many permanents a cast announced with
+// `params` may tap for its tap cost: castTapBudgetLocked, the number
+// CastSpell's validator refuses a longer TapIDs against. 0 for a card
+// with no tap cost.
+//
+// The *ForEffect surface: caller must hold g.mu.
+func (g *Game) CastTapBudgetForEffect(caster uuid.UUID, card Card, params CastSpellParams) int {
+	p := g.playerByIDLocked(caster)
+	tc := g.tapCostForCastParamsLocked(caster, card, params)
+	if p == nil || tc.Empty() {
+		return 0
+	}
+	budget, _, _ := g.castTapBudgetLocked(p, card, params, tc)
+	return budget
+}

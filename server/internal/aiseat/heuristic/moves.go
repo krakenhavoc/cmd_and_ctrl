@@ -1564,6 +1564,15 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v -= p.tapFuelValue(st, id)
 		}
 	}
+	// #7706: a convoke or improvise payment's creatures are blockers and
+	// attackers spent, as New Blood's are. A non-creature artifact the
+	// payment taps costs nothing this evaluator can see: the enumerator
+	// taps a mana rock only when nothing else pays.
+	for _, id := range cp.TapIDs {
+		if c := st.bf[id]; c == nil || isCreature(c) {
+			v -= p.tapFuelValue(st, id)
+		}
+	}
 	// ADR 0135 §2: an offer that DISCARDS its cards (Snag's Forest,
 	// retrace's land) pays the discard payoffs, as an additional cost's
 	// discard does below, so Mary Read makes Foil's Island cheaper.

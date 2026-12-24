@@ -9680,6 +9680,28 @@ spare mana rocks, and instants held up. It chooses between payments only: a
 delve spell the bot would not have cast stays uncast. `BaselineConfig()` turns
 it off; `heuristic-delveflat` seats today's heuristic without it.
 
+**Convoke and improvise** (CR 702.51a, CR 702.126a; #7706,
+`legal/cast_taps.go`) are offered only where they are needed. A cast
+that mana alone pays is offered as before, with no `tap_ids`: tapping
+creatures to save mana is the caster's choice. A cast that mana alone
+can't pay is offered once more with the permanents whose taps make it
+affordable, taken in waterbend's payment order (#1310: free non-mana
+artifacts first, then creatures that make no mana, then mana sources,
+each tier in the seat's fuel order) and stopping as soon as the rest is
+payable. A permanent whose tap would pay nothing (a green creature once
+only {R} is left) is passed over, and the payment never names more than
+CastSpell's tap budget (`game.CastTapBudgetForEffect`). Those
+permanents are kept out of the cast's auto-tap. The arithmetic is the engine's
+(`game.CastCostAfterTapsForEffect`, convoke's colour matching
+included), so the engine accepts every move. Before this the move list
+had no such cast at all, so the bot never convoked and the client's
+hand, which gates its click on this list, greyed the card out.
+`valueOfCast` charges each creature on `tap_ids` what tapping it costs
+(`tapFuelValue`, as for New Blood's tap); a plain artifact costs
+nothing. An {X} spell (Chord of Calling), an alternative or additional
+cost, a hand exile, a "tap any number" cost and a waterbend, untap
+convoke or chained tap cost are not offered a tap payment yet.
+
 **And the extra payments spend no target budget.** They are offered in
 a second pass, out of whatever `MaxExpansionPerSource` the target walk
 did not use, against the FIRST announcement it made — the same spell

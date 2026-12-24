@@ -91,6 +91,10 @@ type castParams struct {
 	// ConspireIDs are the two creatures a conspire cost taps (#5688), on
 	// their own list. Not priced, as they were not on teamwork_ids.
 	ConspireIDs []string `json:"conspire_ids"`
+	// TapIDs are the permanents a convoke or improvise payment taps
+	// (#7706). The enumerator offers them only on a cast mana alone
+	// can't pay; each creature is priced as a blocker spent.
+	TapIDs []string `json:"tap_ids"`
 	// CostBranch is the either/or additional cost's branch the cast pays
 	// (ADR 0100 §2), nil for a card with none.
 	CostBranch *int `json:"cost_branch"`

@@ -1170,6 +1170,11 @@ type enumerator struct {
 	rowCostHasX bool
 	// rowCostHasC is the same for a {C} symbol (#6259).
 	rowCostHasC bool
+	// castTaps is the convoke or improvise payment the cast being
+	// expanded taps (#7706, cast_taps.go): nil outside castMovesTapping.
+	// While set, every affordability probe keeps those permanents out of
+	// the auto-tap, as CastAutoTapExclusions does for TapIDs.
+	castTaps []uuid.UUID
 	// window is the answer window the seat is in (answer_window.go,
 	// #4734), read on first use by answerWindow: the moves of one
 	// enumeration share it.

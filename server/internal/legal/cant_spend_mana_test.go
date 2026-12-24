@@ -18,12 +18,12 @@ import (
 // cover whole is offered; one that would need mana is not, however many
 // untapped lands the seat has.
 //
-// This package enumerates no TAP payments (see castMoves), so a convoke
-// spell is offered only when the mana alone could pay for it. With the
-// clause that is never, which is why the Hogaak-shaped card below is
-// offered no cast at all — conservative in the direction that never
-// advertises a move the engine would refuse. Offering a convoke payment
-// is a seam of its own, and the engine casts such a spell fine
+// Since #7706 this package offers a convoke or improvise payment on a
+// cast mana alone can't pay (cast_taps.go), with the fewest taps that
+// make it affordable. The Hogaak-shaped card below still gets no cast
+// where its five creatures and the graveyard together fall short of the
+// whole cost: the clause leaves the {2} nothing but delve to pay it, and
+// the engine casts such a spell fine when they do cover it
 // (game/cant_spend_mana_test.go).
 
 const (
@@ -42,7 +42,12 @@ func cantSpendManaCatalog(t *testing.T, flagged ...string) {
 		if key == cantSpendManaConvokeOracle {
 			return &game.TapPermanentsCost{
 				Key: "convoke", ColorClause: true,
-				Spec: &game.TargetSpec{Zones: []game.ZoneKind{game.ZoneBattlefield}},
+				// Creatures only, as convoke's "an untapped creature you
+				// control" is (effects.Convoke): since #7706 the enumerator
+				// offers a tap payment, and a spec any permanent matched
+				// would let the Swamps convoke.
+				Spec: &game.TargetSpec{Zones: []game.ZoneKind{game.ZoneBattlefield},
+					CardOK: func(_ *game.Game, _ uuid.UUID, c game.Card, _ game.ZoneKind) bool { return c.IsCreature() }},
 			}
 		}
 		if prevTap != nil {
@@ -119,7 +124,7 @@ func TestCantSpendManaOffersNoCastLandsWouldHavePaid(t *testing.T) {
 	})
 	moves := legal.EnumerateFor(g, seat.ID)
 	if got := cantSpendManaCastMoves(moves, spell); len(got) != 0 {
-		t.Fatalf("%d cast(s) offered for a spell no mana may pay for", len(got))
+		t.Fatalf("%d cast(s) offered for a spell no mana may pay for: %s", len(got), got[0].Label)
 	}
 	dispatchAll(t, g, seat.ID, moves)
 }
