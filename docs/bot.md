@@ -1234,6 +1234,12 @@ holds no other creature card. A tapped creature that nothing returns keeps its
 whole price, because it untaps on the bot's next turn. `BaselineConfig()`
 turns it off; `heuristic-idlefree` seats today's heuristic without it.
 
+With `LookBeforeDraw` (#7647, `look_before_draw.go`), a "{T}: Scry N." or
+"{T}: Surveil N." row of a noncreature permanent that makes no mana is used in
+the bot's upkeep, before the draw it can choose, at the main phase's bar. The
+Grim Captain's Locker used to surveil in the main phase, after the draw. It
+waits when the library is down to four cards.
+
 With `FreeArtifactTeamCounters` (#7150), the same free tap covers a row that
 puts a +1/+1 counter on each artifact creature the bot controls, its source
 included: Steel Overseer is tapped at the end step before the bot's turn,

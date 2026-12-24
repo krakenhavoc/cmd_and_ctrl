@@ -3104,6 +3104,13 @@ type Config struct {
 	// `heuristic-copyasremoval`) the pick is priced as if it removed the
 	// permanent, and a Venser copying a Venser never stops.
 	PriceOpposingCopyPicks bool
+	// LookBeforeDraw takes a "{T}: Scry N." or "{T}: Surveil N." row of a
+	// noncreature permanent that makes no mana in the bot's upkeep, before
+	// its draw, at PassThreshold (look_before_draw.go, #7647: The Grim
+	// Captain's Locker). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:LookBeforeDraw`, where it waits for
+	// the main phase.
+	LookBeforeDraw bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -5958,6 +5965,8 @@ func DefaultConfig() Config {
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
+		// #7647: a free scry or surveil before the draw.
+		LookBeforeDraw: true,
 		// #7306: an undeclared mode bullet read from its text.
 		ModeBulletsReadText: true,
 		DestroyAnotherOnly:  true,
@@ -7274,6 +7283,7 @@ func BaselineConfig() Config {
 	c.PriceOpposingCopyPicks = false
 	c.TapStopsAttackers = false
 	c.ActivationsWaitOffTurn = false
+	c.LookBeforeDraw = false
 	c.ModeBulletsReadText = false
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
@@ -8503,6 +8513,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// before the bot's turn.
 			bar = p.cfg.PassThreshold
 			reason += ", fetch before my turn"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.looksBeforeDraw(st, moves[i]) {
+			// #7647 (look_before_draw.go): the draw step is next, and the
+			// look can no longer choose that card once it is drawn.
+			bar = p.cfg.PassThreshold
+			reason += ", a look before the draw"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
 			// #6657 (counter_bar.go): a counter at a spell aimed at the
 			// bot has no later window for that spell.
