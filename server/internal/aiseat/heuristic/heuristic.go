@@ -1528,6 +1528,13 @@ type Config struct {
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
 	// is priced alike and the first offered goes.
 	LandGiveUpColors bool
+	// CostSacrificeLandColors (bot52, cost_land_colors.go) adds
+	// landGiveUpColors to a land a cast's or an activation's cost
+	// sacrifices (Harrow, Deadly Dispute, Crop Rotation), so the cost
+	// gives up a redundant basic before Command Tower or a dual. Off (the
+	// baseline and the arena's `heuristic-without:CostSacrificeLandColors`)
+	// every land of one mana costs alike and the first offered goes.
+	CostSacrificeLandColors bool
 	// PriceControlTax (#7496, control_tax.go) weighs "an opponent gains
 	// control of this creature unless you sacrifice a land" (Custody
 	// Battle): the creature against the land and the next upkeep's. Off
@@ -6683,7 +6690,8 @@ func DefaultConfig() Config {
 		// #7249: a computed mana row reads as what it adds now.
 		ReadComputedMana: true,
 		// #7258: a land given up by the colours it makes.
-		LandGiveUpColors: true,
+		LandGiveUpColors:        true,
+		CostSacrificeLandColors: true,
 		// #7496: a creature an opponent takes unless a land goes.
 		PriceControlTax: true,
 		// #6764: Oblivion Sower's lands from an opponent's exile.
@@ -8155,6 +8163,7 @@ func BaselineConfig() Config {
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false
+	c.CostSacrificeLandColors = false
 	c.PriceControlTax = false
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
