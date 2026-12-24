@@ -577,7 +577,12 @@ func (g *Game) autoTapTopUpPlanLocked(
 					// the same candidates is kept when it taps no more
 					// permanents.
 					if !probe {
-						if alt, aok := g.plainKeepingLocked(controller, short, excluded, wish); aok && plannedPermanents(alt) <= plannedPermanents(cplan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+						// tap38 (#8018): weighed for the held cards as the
+						// costed plan below is. It paid Sol Ring with Flooded
+						// Grove's {C} beside Delighted Halfling and stranded
+						// a held Pongify the Forest and the Grove could pay.
+						if alt, aok := g.plainKeepingLocked(controller, short, excluded, wish); aok && plannedPermanents(alt) <= plannedPermanents(cplan) &&
+							g.keepRetryKeepsHeldLocked(p, plan, alt, excluded, wish) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 							return alt, short, true
 						}
 						// tap20 (#7435): weighed as #6779's costed plan

@@ -1062,6 +1062,16 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_painless_half_test.go`. Dropping the rule fails `TestAutoTapPaysAGenericWithAPainlessHalfToKeepAFreeColourForAHeldCard` and `TestAutoTapSpendsATalismansPainlessHalfBeforeTheLastFreeSourceOfAHeldColour`.
 
+### Amendment 2026-12-24: tapaudit10's plain plan in the Keep retry is weighed for the held cards ([#8018](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8018))
+
+**Why.** When the ordinary plan taps a `Keep` source, #6834's retry asks the costed planner for a plan that taps none. tapaudit10 (#7189) then returns the plain plan over the same candidates when it taps no more permanents. tap32 (#7815) weighed the costed plan for the held cards (`keepRetryKeepsHeldLocked`), but the plain plan returned before that check. In seed 3870023 r2, Sol Ring {1} beside Delighted Halfling, a Forest and Flooded Grove: the held-cards judge paid with the Halfling's {C}. That leaves the Forest's {G} into the Grove for a held Pongify {U}, and the Forest for Exploration {G}. The retry put the Grove's {C} back, and Pongify was stranded, because the Halfling's coloured mana is for legendary spells only. tap38's early-turn audit (168 four-seat games, rounds 1–4, 2,500 payments) found this one payment.
+
+**What changes.** The plain plan is returned only when `keepRetryKeepsHeldLocked` says it leaves at least as many held cards payable as the plan it replaces. Otherwise the retry goes on as before, to the costed plan and its own check. tapaudit10's own board (#7189) changes with it. SP//dr {3}{W}{U} beside Fabrication Foundry used to be paid with two Islands, a Plains and both Surveillance Rooms' {C}. That left Abandoned Campground beside the Foundry, whose {W} is for artifact spells only, so the held Bilbo's Gambit {1}{W} and No More Lies {W}{U} were both stranded. The Foundry's {W} now pays the artifact spell itself, and an Island and the Campground stay for either held card. The Campground is still left untapped, no filter is funded and nothing floats, which is the part of the test #7189 was about.
+
+**Never weaker or stronger.** Ordering only: either plan pays the same cost from the same candidates, and the payer carries out its plan on a clone first (`planFundsLocked`). A plain plan that leaves as many held cards payable is still taken, so a Keep source with nothing held at stake stays untapped (#6690). A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap38_keep_retry_test.go` and `autotap_tapaudit10_test.go`. Dropping the check fails `TestAutoTapKeepRetryKeepsTheHeldCardsTheHalflingSpares` and `TestAutoTapFilterLandsNotFundedWhenPlainLandsPay`. `TestAutoTapKeepRetryStillSparesTheHalflingWithNothingHeld` and `TestAutoTapKeepRetryStillSparesTheHalflingWhenTheHeldCardStaysPayable` are the guards and pass both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
