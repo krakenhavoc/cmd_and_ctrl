@@ -5467,6 +5467,9 @@ export interface PurposeView {
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;
+  // #7916: the face-down 2/2 creatures it puts onto the battlefield under
+  // its controller's control (a manifest or a cloak). Not tokens.
+  face_down?: number;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   sweep?: SweepView;

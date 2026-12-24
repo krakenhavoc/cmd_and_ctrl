@@ -2174,6 +2174,16 @@ type Config struct {
 	// (#7011, token_body.go). Off (BaselineConfig and the arena's
 	// `heuristic-flattokens`) prices it at the flat TokenWeight.
 	PriceTokenBodies bool
+	// PriceFaceDownBodies prices each face-down 2/2 a purpose declares
+	// its row puts onto the battlefield under the bot's control
+	// (Purpose.FaceDown: Mastery of the Unseen's and Scroll of Fate's
+	// manifest) as a declared 2/2 creature token's body is priced, never
+	// below TokenWeight (#7916, face_down_body.go). Before it the row
+	// declared nothing and kept the flat activation price (+0.50):
+	// Mastery's manifest was taken in 0 of 67 offers in data72's games.
+	// On in DefaultConfig; off in BaselineConfig, where the row keeps
+	// that flat price.
+	PriceFaceDownBodies bool
 	// TokenBodyShare is the share of a creature's value a token of the
 	// same body is worth (#7011): it dies to the same removal and a
 	// bounce ends it (CR 111.7), and it has no card behind it.
@@ -7439,6 +7449,8 @@ func DefaultConfig() Config {
 		// #7011: a creature token priced by its declared body.
 		PriceTokenBodies: true,
 		TokenBodyShare:   0.80,
+		// #7916: and a face-down 2/2 a row declares it puts down.
+		PriceFaceDownBodies: true,
 		// #6665: so is a sorcery-speed row (outlast), which has no end
 		// step to wait for.
 		PriceSorcerySourceCounters: true,
@@ -9395,6 +9407,7 @@ func BaselineConfig() Config {
 	c.PurposedRowsKeepBlocker = false
 	c.PriceTokenBodies = false
 	c.TokenBodyShare = 0
+	c.PriceFaceDownBodies = false
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false

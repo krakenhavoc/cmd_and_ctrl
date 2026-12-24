@@ -563,6 +563,13 @@ type Purpose struct {
 	// separated and lowercase ("flying"), when the row declares its body
 	// (#7011: Migratory Route's Birds). Not an amount.
 	CreatureTokenKeywords string
+	// FaceDown is how many face-down 2/2 creatures it puts onto the
+	// battlefield under its controller's control (#7916): Mastery of
+	// the Unseen's and Scroll of Fate's manifest 1. They are not
+	// tokens, so Tokens and CreatureTokens do not count them; a
+	// removal's face-down 2/2 for its target's controller is
+	// TargetReturn.FaceDown.
+	FaceDown int
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -2922,6 +2929,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		FaceDown:                    p.FaceDown + o.FaceDown,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,
