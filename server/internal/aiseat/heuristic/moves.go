@@ -746,7 +746,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// what the fight does (own_fight_row.go).
 		var fightV float64
 		if !across {
-			rowTargets, fightV, _ = p.opposingFightPicks(st, cp, rowTargets)
+			// #7892: a fighter that pays back the damage it is dealt
+			// (fight_reflect.go).
+			var reflected bool
+			if rowTargets, fightV, reflected = p.reflectFightPicks(st, cp, rowTargets); !reflected {
+				rowTargets, fightV, _ = p.opposingFightPicks(st, cp, rowTargets)
+			}
 		}
 		// #7421 (mode_player_pick.go): an undeclared bullet's pick of
 		// another player on a row declared `value` is no damage.

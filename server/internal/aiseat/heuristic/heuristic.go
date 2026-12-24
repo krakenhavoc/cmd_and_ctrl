@@ -4025,6 +4025,15 @@ type Config struct {
 	// price. Off (the baseline and `heuristic-without:FightRowsReadOutcome`)
 	// the victim is priced as removed whatever the powers.
 	FightRowsReadOutcome bool
+	// FightReflectsDamage prices an activated fight row whose fighter is
+	// the bot's own creature with a damaged_payoff row that deals "that
+	// much damage" (Brash Taunter, #7892, #3615 data71): the damage the
+	// victim's power deals the fighter comes back at the opponent it
+	// hurts most, whoever controls the victim (fight_reflect.go). Off
+	// (the baseline and `heuristic-without:FightReflectsDamage`) a fight
+	// at the bot's own creature is one with no payoff, and a fight at an
+	// opponent's is priced by its kills alone.
+	FightReflectsDamage bool
 	// OwnFlickersPriced prices a declared flicker of the bot's own
 	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
 	// mode) by what it does to it: a token is gone, and a nontoken
@@ -7835,6 +7844,21 @@ func DefaultConfig() Config {
 		ManaSourceWaitsForUse:    true,
 		SpareRockHoldsInstants:   true,
 		LandfallTeamCounters:     true,
+		FightRowsHarmOwn:          true,
+		FightRowsReadEnrage:       true,
+		FightRowsReadOutcome:      true,
+		FightReflectsDamage:       true,
+		OwnFlickersPriced:         true,
+		IdleKeywordGrants:         true,
+		IdleCombatRows:            true,
+		CombatGrantWindows:        true,
+		PriceKeywordChoices:       true,
+		SpareRockHandNeed:         true,
+		HandRockMatchesMana:       true,
+		HandRockNextTurn:          true,
+		ManaSourceWaitsForUse:     true,
+		SpareRockHoldsInstants:    true,
+		LandfallTeamCounters:      true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -9528,6 +9552,7 @@ func BaselineConfig() Config {
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.FightRowsReadOutcome = false
+	c.FightReflectsDamage = false
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.IdleCombatRows = false
