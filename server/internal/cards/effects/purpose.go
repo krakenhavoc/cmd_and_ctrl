@@ -324,8 +324,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if slot != PurposeOnActivated {
 			fail("sets ReturnsSource off an activated row — it returns the row's own card from its controller's graveyard (#7009)")
 		}
+	case game.ReturnsSourceLandfall:
+		if slot != PurposeOnTriggered {
+			fail("sets ReturnsSource landfall off a triggered row — it returns the row's own card when a land enters (#7146)")
+		}
 	default:
-		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
+		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth, encore or landfall (#7009)", p.ReturnsSource))
 	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")

@@ -138,8 +138,18 @@ func (p *Policy) clampSurvivorValue(st *state, src *protocol.CardView, cp activa
 	if target == nil || target.Controller != st.me || !isCreature(target) || target.Toughness-target.DamageMarked <= drop {
 		return 0, false
 	}
+	best, found := p.bestClampKill(st, src, target, drop, draws, bar)
+	if !found {
+		return 0, false
+	}
+	return best - clampSurvivorGap, true
+}
+
+// bestClampKill is the best price over bar of an equip of src onto another
+// creature of the bot's than target that src would kill. found is false when
+// there is none.
+func (p *Policy) bestClampKill(st *state, src, target *protocol.CardView, drop, draws int, bar float64) (best float64, found bool) {
 	host := st.attach.hostOf(src)
-	best, found := 0.0, false
 	for _, c := range st.bf {
 		if c.Controller != st.me || !isCreature(c) || c.IsCommander || c.InstanceID == target.InstanceID ||
 			(host != nil && host.InstanceID == c.InstanceID) || c.Toughness-c.DamageMarked > drop {
@@ -149,8 +159,5 @@ func (p *Policy) clampSurvivorValue(st *state, src *protocol.CardView, cp activa
 			best, found = v, true
 		}
 	}
-	if !found {
-		return 0, false
-	}
-	return best - clampSurvivorGap, true
+	return best, found
 }

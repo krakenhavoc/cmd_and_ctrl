@@ -5458,7 +5458,7 @@ export interface PurposeView {
   returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
-  // "encore".
+  // "encore". #7146: on a triggered row, "landfall" (Bloodghast).
   returns_source?: string;
   // #6665: an activated row whose controller's opponents each discard
   // this many cards (Tinybones, Bauble Burglar 1).

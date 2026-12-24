@@ -82,7 +82,12 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 	whole.Tapped, whole.SummoningSick = false, false
 	body := st.w.CombatValue(&whole)
 	if !c.IsToken {
-		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(manaValue(c.ManaCost, 0)))
+		mana := manaValue(c.ManaCost, 0)
+		if p.cfg.ClampBodyBySize {
+			// #7146 (clamp_hosts.go): the body left, not what was paid.
+			mana = min(mana, max(c.Power, 1))
+		}
+		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(mana))
 	} else if p.cfg.ClampCapsTokens {
 		body = min(body, tokenReplacementCap(st))
 	}
@@ -97,8 +102,16 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 		// Its own death trigger is cashed, not lost (sacrifice_dies.go).
 		v = max(body-credit, 0)
 	}
-	if len(c.ManaAbilities) > 0 && st.manaSources() <= clampManaSources && st.handNeedsMana() {
-		v += st.w.ManaSource
+	if p.cfg.ClampReturningHost && st.returnsOnLandfall(c) {
+		// #7146 (clamp_returns.go): the turn's body, not the card.
+		v = clampReturnShare * body
+	}
+	if len(c.ManaAbilities) > 0 && st.handNeedsMana() {
+		if st.manaSources() <= clampManaSources {
+			v += st.w.ManaSource
+		} else if p.cfg.ClampBodyBySize {
+			v += clampSpareMana
+		}
 	}
 	return v
 }

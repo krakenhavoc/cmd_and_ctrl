@@ -841,7 +841,8 @@ type Purpose struct {
 	// battlefield (#7009). One of ReturnsSourceBattlefield (Skeleton
 	// Crew, for good), ReturnsSourceUnearth (with haste, exiled at the
 	// next end step) or ReturnsSourceEncore (a hasty token copy per
-	// opponent, sacrificed at the next end step). Not an amount.
+	// opponent, sacrificed at the next end step). On a triggered row,
+	// ReturnsSourceLandfall (Bloodghast). Not an amount.
 	ReturnsSource string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
@@ -2336,4 +2337,7 @@ const (
 	ReturnsSourceBattlefield = "battlefield"
 	ReturnsSourceUnearth     = "unearth"
 	ReturnsSourceEncore      = "encore"
+	// ReturnsSourceLandfall is a triggered row's: it returns its card for
+	// good, for nothing, when a land its owner controls enters (#7146).
+	ReturnsSourceLandfall = "landfall"
 )

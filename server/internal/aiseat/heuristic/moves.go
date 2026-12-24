@@ -493,6 +493,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
+		// #7146: a clamp's first equip, by what it does on this host
+		// (clamp_hosts.go).
+		if !across {
+			if cv, ok := p.clampHostValue(st, src, cp, p.cfg.PassThreshold); ok {
+				return cv, "equip a clamp on a host it does not kill"
+			}
+		}
 		// #7205: nor is a move that gives the new host only what it has
 		// already (attach_host.go).
 		if !across && !hastePlanned && p.attachAddsNothing(st, src, cp) {
