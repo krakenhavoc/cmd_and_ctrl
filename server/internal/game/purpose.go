@@ -2535,6 +2535,12 @@ type DamageBonus struct {
 	// reader halves what an opponent's attackers deal the controller and
 	// its blockers.
 	HalvesTaken bool
+	// AnySource: the bonus applies to damage from any source, not only
+	// the controller's, dealt to an opponent of the controller or a
+	// permanent one controls (#7750): Gisela, Blade of Goldnight. A
+	// reader counts a third seat's AnySource amplifier on another
+	// opponent's attackers at the bot.
+	AnySource bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,
