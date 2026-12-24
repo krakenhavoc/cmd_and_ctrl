@@ -14819,6 +14819,11 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 				out[i].Reason = "Deciding whether to play the card they looked at"
 				out[i].MayCastCard = ""
 			}
+			// #7776: miracle's "you may reveal this card as you draw it"
+			// names the card still in their hand.
+			if c.Kind == string(game.PendingChoiceTriggerPrompt) {
+				out[i].Reason = "Deciding whether to reveal the card they drew"
+			}
 			out[i].AcceptLabel = ""
 			out[i].DeclineLabel = ""
 			// #4301: a private choose_cards pick (the London mulligan's
