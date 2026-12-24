@@ -1350,6 +1350,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if card != nil && card.Purpose != nil && card.Purpose.Steals && p.onlyDoomedSteals(st, targets) {
 		return tapsNoneDeclined, "cast declined: what it steals leaves with its owner this turn"
 	}
+	// #7782: a steal at a permanent the bot already controls (own_steal.go).
+	if p.stealsOnlyOwn(st, card, targets) {
+		return tapsNoneDeclined, "cast declined: it steals only what we already control"
+	}
 	// ADR 0126's amendment of 2026-10-08: a pick the cast's purpose
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.

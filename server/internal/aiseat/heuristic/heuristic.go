@@ -611,6 +611,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// stealsdoomed`.
 	StealLeavesWithOwner bool
+	// StealOwnDeclined declines a cast that declares Steals and no other
+	// answer when every target is a permanent the bot already controls:
+	// taking control of its own creature does nothing (own_steal.go,
+	// #7782: Connive at its own Mirko). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:StealOwnDeclined`.
+	StealOwnDeclined bool
 	// ChargeOwnCastLife charges a cast the life the bot's own Teval takes
 	// for it (own_cast_life.go, #7061). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-owncastlifefree`.
@@ -7088,6 +7094,8 @@ func DefaultConfig() Config {
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
+		// #7782: a steal at its own permanent does nothing.
+		StealOwnDeclined: true,
 		// #7061: its own Teval's life is part of a cast's price.
 		ChargeOwnCastLife: true,
 		// #7081: an Aura exiles its host for what that is worth, and a hand land
@@ -8428,6 +8436,7 @@ func BaselineConfig() Config {
 	c.ChargeIdleReturns = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
+	c.StealOwnDeclined = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false
 	c.DamagePicksReadCombat = false
