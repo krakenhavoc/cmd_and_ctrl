@@ -511,6 +511,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// threatenremoval`.
 	PriceThreatens bool
+	// ThreatenBoardOutlets has PriceThreatens look for a free sacrifice
+	// outlet among the permanents the bot controls, not in its hand
+	// (threaten.go, #7712). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ThreatenBoardOutlets`.
+	ThreatenBoardOutlets bool
 	// PriceReplacedValue prices an offer against what it replaces: a free cast
 	// at X=0 against the card in hand, a dredge for lands against the draw
 	// with the hand full of them, a new imprint against the old one
@@ -6749,6 +6754,8 @@ func DefaultConfig() Config {
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
+		// #7712: its sacrifice outlet is on the battlefield.
+		ThreatenBoardOutlets: true,
 		// #7119: an offer is weighed against what it replaces.
 		PriceReplacedValue: true,
 		// #7120: an activation that costs nothing is taken.
@@ -8037,6 +8044,7 @@ func BaselineConfig() Config {
 	c.DeclaredRowsPayLife = false
 	c.RiderRowsPayLife = false
 	c.PriceThreatens = false
+	c.ThreatenBoardOutlets = false
 	c.PriceReplacedValue = false
 	c.PriceFreeActivations = false
 	c.PriceClampDraws = false
