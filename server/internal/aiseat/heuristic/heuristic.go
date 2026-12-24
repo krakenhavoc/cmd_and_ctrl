@@ -544,6 +544,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawpickharm`.
 	PricePlayerDrawPicks bool
+	// PriceDepartedSources prices the pick of a trigger whose source has
+	// left the battlefield by what it does: the declared rows of the bot's
+	// commander in the command zone, and a plain "N damage to any target"
+	// (departed_source.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceDepartedSources`.
+	PriceDepartedSources bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -6103,6 +6109,8 @@ func DefaultConfig() Config {
 		PricePlayerPickGains: true,
 		// #7472: a "target player draws" pick is our own draw.
 		PricePlayerDrawPicks: true,
+		// #7629: a dead creature's trigger is priced by what it does.
+		PriceDepartedSources: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
@@ -7250,6 +7258,7 @@ func BaselineConfig() Config {
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
+	c.PriceDepartedSources = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false

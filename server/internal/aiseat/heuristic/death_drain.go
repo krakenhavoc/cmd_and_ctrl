@@ -510,7 +510,7 @@ func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, ta
 	}
 	src := st.bf[ch.Source]
 	if src == nil {
-		src = st.graveyard[ch.Source]
+		src = st.departedSource(cfg, ch.Source)
 	}
 	if src == nil || (src.Controller != "" && src.Controller != st.me && src.Owner != st.me) {
 		return 0, false

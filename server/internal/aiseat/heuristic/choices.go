@@ -510,6 +510,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.triggerTargetValue(st, ch, targets); ok {
 			return v + p.killMargin(st, ch, targets), "pick target: what the trigger does to it"
 		}
+		// #7629: and by the damage it deals when its source has left the
+		// battlefield (departed_source.go).
+		if v, ok := p.departedDamageValue(st, ch, targets); ok {
+			return v, "pick target: what the damage does"
+		}
 		// #3615 judged22: a token copy of one of its own permanents copies
 		// the one whose copies are worth the most (copy_pick.go).
 		if v, ok := p.tokenCopyPickValue(st, ch, targets); ok {

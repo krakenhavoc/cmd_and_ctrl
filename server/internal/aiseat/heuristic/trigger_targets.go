@@ -35,7 +35,7 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	}
 	src := st.bf[ch.Source]
 	if src == nil {
-		src = st.graveyard[ch.Source]
+		src = st.departedSource(p.cfg, ch.Source)
 	}
 	if src == nil || (src.Controller != "" && src.Controller != st.me) {
 		return 0, false
