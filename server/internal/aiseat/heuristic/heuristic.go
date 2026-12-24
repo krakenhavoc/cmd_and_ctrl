@@ -4628,6 +4628,13 @@ type Config struct {
 	// keeps the flat activation price. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceAdapt bool
+	// AdaptReadsCostClause reads an adapt row whose label goes on after
+	// "Adapt N." (adapt.go, #8001): Pteramander's and Etherium
+	// Pteramander's cost reductions. Off, `adaptRe` misses them, so the
+	// row is priced by its declared source counters even with the
+	// counters already on, and taken last as a mana sink. On in
+	// DefaultConfig; off in BaselineConfig.
+	AdaptReadsCostClause bool
 	// PriceMonstrosityX prices a "Monstrosity X." row of the bot's own
 	// creature by the X counters the move announces, as a declared
 	// Monstrosity N is priced (source_counter.go, #7010): Hydra
@@ -8442,6 +8449,8 @@ func DefaultConfig() Config {
 		PassingControlSparesOwner: true,
 		// #6665: adapt by its counters.
 		PriceAdapt: true,
+		// #8001: and an adapt row with a cost clause after it.
+		AdaptReadsCostClause: true,
 		// #7010: Monstrosity X by its announced X.
 		PriceMonstrosityX: true,
 		// #3615: an edict row by what the opponents sacrifice.
@@ -10250,6 +10259,7 @@ func BaselineConfig() Config {
 	c.KeepAnswerForPassing = false
 	c.PassingControlSparesOwner = false
 	c.PriceAdapt = false
+	c.AdaptReadsCostClause = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false
 	c.ChargeGrantedSacrifice = false
