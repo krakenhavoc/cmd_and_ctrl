@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "78497c54-7179-41b7-9454-7b915fd96cd5",
 		Name:         "Fiery Gambit",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			fieryGambitFlip(ctx.Game, item, 0)

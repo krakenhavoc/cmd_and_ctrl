@@ -36,13 +36,12 @@ func (c ConjureTappedAndAttacking) Apply(ctx *Context) error {
 	case 1:
 		return c.conjure(ctx, ids[0])
 	}
-	options := make([]game.ChoiceOption, len(ids))
-	for i, id := range ids {
-		options[i] = game.ChoiceOption{Label: AttackTargetName(ctx.Game, id)}
-	}
+	// No subject: the attacker does not exist yet.
+	options := ctx.Game.EntryAttackOptionsForEffect(ids)
 	return PickOption{
 		Question: c.Name + " — choose what it is attacking",
 		Options:  options,
+		Purpose:  game.ControlForAttack,
 		ThenKey:  conjureAttackingChosen,
 		Carry:    ids,
 		Words:    []string{c.Name},
@@ -68,10 +67,10 @@ func conjureTappedAttacking(ctx *Context, name string, defender uuid.UUID) error
 // conjureAttackingChosen conjures the card attacking the chosen defender.
 // Nobody chose (the controller left): nothing happens. An on-disk key.
 var conjureAttackingChosen = OptionPickThen("option-pick/gap7-f036-conjure-tapped-and-attacking", func(ctx *Context, r game.OptionPicked) error {
-	if r.Option == nil || r.Index < 0 || r.Index >= len(r.Carry) || len(r.Words) == 0 {
+	if r.Option == nil || len(r.Carry) == 0 || len(r.Words) == 0 {
 		return nil
 	}
-	return conjureTappedAttacking(ctx, r.Words[0], r.Carry[r.Index])
+	return conjureTappedAttacking(ctx, r.Words[0], AttackPicked(r, r.Carry))
 })
 
 // CheckConjureTappedAndAttacking is the boot guard for the effect above: the

@@ -4716,6 +4716,32 @@ The #3013 closing note left 24 cards on the ratchet. 21 of them re-check an inte
 - **The ratchet file is empty.** `unfootprinted_trigger_lines.txt` keeps only its header, and the audit still fails
   on any new one-sentence trigger written as a closure.
 
+### Note (2026-12-23): training, increment, and one ability queued twice (#7455)
+
+The trig24 audit found prompts for batches whose order could not change the game.
+
+- **Training.** It is a catalog row, not an engine keyed body, so it needs no `keyedBodyFootprints` entry. Its
+  effect is `Do(CounterOnThis{+1/+1, 1})`, which has the argument and the conformance case already, and keeps the
+  CR 400.7 guard the hand-written body had.
+- **Increment.** `Do(If{CondManaSpentExceedsThis, CounterOnThis})`. The condition compares the item's
+  `Params.Amount`, frozen as the spell was cast, with the source's power and toughness as it resolves (CR 603.4).
+  `FootprintCondSourceSize` declares a read of the source and of its characteristics, so a counter or pump on the
+  same creature asks (`object_tie`), and any changed permanent asks while a static that sets power and toughness is
+  on the board (`characteristic`) or one that sets types is (`condition`). The amount is accepted on such a row as an
+  `XFromCast` X is: a constant of the item.
+- **One ability queued twice.** Two draws beside two Lorescale Coatls queue each Coatl's counter twice, and the two
+  that share a source tied with each other. Items with the same source object, row, label, amount and no targets
+  are exchangeable whatever they do (`interchangeableItems`), so that pair is no conflict. An item that reads its
+  own triggering event, or an "if" that may, is not covered (#3021's Valkyrie gains still ask). The other way
+  round, one creature's increments with two different amounts were skipped as identical and now ask. Only items
+  whose `Params` differ are checked for that, so every other identical batch is skipped as before.
+- **Damage records.** `DealtDamageThisGame` and `MarkedBySource` name an object without following it, so they no
+  longer count as a ripple. A creature that had once damaged Ral, Crackling Wit made every later loyalty counter on
+  him beside a prowess trigger ask.
+- **What still asks.** Ral beside prowess asks while any permanent watches counters (`reactor`), Cloaked Cadet
+  included, though a loyalty counter does not trigger it: owner decision 3 of #3013 stands. The tests are in
+  `trigger_independence_7455_test.go`.
+
 ## Amendment 2026-10-15 (fifth) — the attachments of a permanent that left (#3780) · Accepted
 
 Decision 12's `PermanentInfo` records what a departed permanent was attached TO (`AttachedTo`, `AttachedObject`) but not what was attached to IT. By the time a sacrifice-cost ability resolves, the state-based action has already unattached an Equipment from the departed host (CR 704.5n) or put an Aura into a graveyard (CR 704.5m), so the attachment's own link is gone. Zack Fair's "attach an Equipment that was attached to Zack Fair to that creature" (the Cloud, Ex-SOLDIER deck, #3656) had nothing to read and shipped with a caveat.

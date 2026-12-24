@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "7165fade-ea96-4026-bc80-620729b8f70c",
 		Name:         "Destructive Revelry",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve:    effects.DestroyTargetThenDamageItsController(2),
 	})

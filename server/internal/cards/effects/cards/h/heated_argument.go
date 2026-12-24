@@ -27,7 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "329f6434-8f1b-4a10-8feb-2a9dc5f2712b",
 		Name:         "Heated Argument",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "90b3e2df-182d-4dad-9934-597a048fefc6",
 		Name:         "Devastate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1}, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

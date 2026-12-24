@@ -7,6 +7,8 @@
 # back to each original develop PR, reads the closing directives at the start
 # of lines in its `## Issues` section and closes those issues with a comment.
 # A closing line anywhere else in the body closes nothing and prints a warning.
+# It also drops their `in-progress` label: a close made with Actions' own token
+# starts no workflow, so issue-claim-release.yml never sees it.
 #
 # The develop PR may come from a fork (#7607). Its author can still edit the
 # body after the merge, and REST doesn't say that a body was edited, so an edit
@@ -23,15 +25,16 @@
 # krakenhavoc/cmd_and_ctrl). DRY_RUN=true reads everything and prints
 # "Would close" lines; it writes nothing.
 #
-# Idempotent: closed issues are skipped, and the comment carries a marker
-# keyed on promotion and issue, so a rerun (or a second run for the same
-# promotion) never comments twice. It only makes REST calls keyed on numbers
-# and SHAs; PR bodies are data, never code.
+# Idempotent: closed issues are skipped (bar a leftover `in-progress`), and
+# the comment carries a marker keyed on promotion and issue, so a rerun (or a
+# second run for the same promotion) never comments twice. It only makes REST
+# calls keyed on numbers and SHAs; PR bodies are data, never code.
 set -euo pipefail
 
 REPOSITORY="${REPOSITORY:-krakenhavoc/cmd_and_ctrl}"
 DRY_RUN="${DRY_RUN:-false}"
 REPO_API="repos/${REPOSITORY}"
+CLAIM_LABEL="in-progress"
 
 # api_get PATH: GET with three attempts, body on stdout.
 api_get() {
@@ -48,6 +51,16 @@ api_get() {
 # api_write METHOD PATH JSON: one attempt, the response discarded.
 api_write() {
   printf '%s' "$3" | gh api -X "$1" -H "X-GitHub-Api-Version: 2022-11-28" --input - "$2" >/dev/null
+}
+
+# claimed ISSUE_JSON: whether the issue carries the claim label.
+claimed() {
+  jq -e --arg label "${CLAIM_LABEL}" 'any(.labels[]?; .name == $label)' >/dev/null <<<"$1"
+}
+
+# drop_claim ISSUE_PATH: one attempt, like api_write.
+drop_claim() {
+  gh api -X DELETE -H "X-GitHub-Api-Version: 2022-11-28" "$1/labels/${CLAIM_LABEL}" >/dev/null
 }
 
 # A promotion is a merged PR into main from this repository's develop, or from
@@ -260,6 +273,16 @@ cmd_close() {
     fi
     if [ "$(jq -r '.state' <<<"${issue_json}")" != "open" ]; then
       echo "Skipping #${issue_number}: it is already closed."
+      # Left by a run that closed the issue and then failed on the label.
+      if claimed "${issue_json}"; then
+        if [ "${DRY_RUN}" = "true" ]; then
+          echo "Would drop ${CLAIM_LABEL} from #${issue_number}."
+        elif drop_claim "${issue_path}"; then
+          echo "Dropped ${CLAIM_LABEL} from #${issue_number}."
+        else
+          failures+=("drop ${CLAIM_LABEL} from #${issue_number}")
+        fi
+      fi
       continue
     fi
 
@@ -309,6 +332,9 @@ cmd_close() {
       continue
     fi
     echo "Closed #${issue_number}: PR #${source_pr} reached main in #${promotion}."
+    if claimed "${issue_json}" && ! drop_claim "${issue_path}"; then
+      failures+=("drop ${CLAIM_LABEL} from #${issue_number}")
+    fi
   done
 
   if [ "${#failures[@]}" -gt 0 ]; then

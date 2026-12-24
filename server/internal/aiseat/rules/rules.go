@@ -40,6 +40,10 @@
 //     their cards declare `value` (ADR 0142 decision 6, value-only):
 //     a declared value row answers nothing, and what it buys is the
 //     same once the stack resolves
+//   - in a quiet window of another player's turn, the only non-pass
+//     moves cast plain burn instants at nothing urgent (#7533,
+//     hold-burn): the card stays in hand and is on offer again in the
+//     next window
 //
 // Anything that needs a view on what the board is worth — which
 // removal spell, whether to block, whether to hold up the counter —
@@ -104,6 +108,11 @@ const (
 	// `value` (ADR 0142 decision 6), and floating mana. Off under
 	// Options.NoValueOnly.
 	RuleValueOnly = "value-only"
+	// RuleHoldBurn passes a quiet window of another player's turn whose
+	// only alternatives to passing are plain burn instants from hand at
+	// nothing that calls for them (#7533, hold_burn.go), and floating
+	// mana. Off under Options.NoHoldBurn.
+	RuleHoldBurn = "hold-burn"
 )
 
 // Options turns individual rules off. The zero value is every rule on,
@@ -114,6 +123,10 @@ type Options struct {
 	// heuristic-baseline) would take some of those activations, and
 	// Layer A must never change how its tier plays.
 	NoValueOnly bool
+	// NoHoldBurn turns RuleHoldBurn off: a heuristic seated with a
+	// Config that does not hold instant removal, or that prices burn at
+	// a face higher, would take some of those casts.
+	NoHoldBurn bool
 	// ManaSacrificeAnswers keeps RuleManaOnly from passing a window
 	// where a mana ability sacrifices a permanent an opponent's spell or
 	// ability on the stack targets (#6850): Ashnod's Altar sacrificing a
@@ -234,6 +247,10 @@ func ResolveWith(in aiseat.Input, opt Options) Verdict {
 		if lands == 0 && !opt.NoValueOnly && valueOnly(in) {
 			return Verdict{Outcome: Take, Index: pass, Rule: RuleValueOnly,
 				Reason: "nothing on offer answers the stack: every ability is declared value"}
+		}
+		if lands == 0 && !opt.NoHoldBurn && holdBurn(in) {
+			return Verdict{Outcome: Take, Index: pass, Rule: RuleHoldBurn,
+				Reason: "hold the burn: nothing to answer, and it is on offer again in the next window"}
 		}
 		return escalate(RuleNone)
 	}

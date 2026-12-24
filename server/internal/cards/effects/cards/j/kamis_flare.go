@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "d76fc3aa-3962-4d64-a082-765e09bcdf25",
 		Name:         "Kami's Flare",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove),
+		Purpose:      effects.DamagingUntargetedPlayer(effects.WithAnswers(effects.ForTargets(effects.DamageToTarget(0, 3)), game.AnswerRemove)),
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

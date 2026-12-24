@@ -28,10 +28,10 @@ func init() {
 		Name:         "Enchanter's Bane",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventBeginEndStep, effects.ByYou,
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.On(game.EventBeginEndStep, effects.ByYou,
 				"Enchanter's Bane — target enchantment deals damage equal to its mana value to its controller unless that player sacrifices it",
 				enchantersBaneResolve),
-				effects.TargetPermanent("target enchantment", effects.Enchantment())),
+				effects.TargetPermanent("target enchantment", effects.Enchantment()))),
 		},
 	})
 }
