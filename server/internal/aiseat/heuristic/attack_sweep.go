@@ -64,7 +64,7 @@ func (p *Policy) ownSweepKills(st *state, seat string, attackers []*protocol.Car
 			}
 			n := s.Amount
 			if s.How == "damage" {
-				n = ampDamage(n, a.Colors, st.ampsOf(st.me))
+				n = ampDamage(n, a.Colors, damageOnlyAmps(st.ampsOf(st.me)))
 			}
 			sweeps = append(sweeps, sweep{a, s, n})
 		}
