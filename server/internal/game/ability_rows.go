@@ -90,6 +90,10 @@ type AbilityRow struct {
 	// says the row can turn every creature its controller has into a
 	// death this turn without mana.
 	SacrificeOutlet bool
+	// LocksOpponentsOnYourTurn is true on the static row of "your
+	// opponents can't cast spells during your turn" (#6696, Dragonlord
+	// Dromoka), read off CastRestriction.LocksOpponentsOnYourTurn.
+	LocksOpponentsOnYourTurn bool
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -424,6 +428,7 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 	for i := 0; i < v.Len(); i++ {
 		e := v.Index(i)
 		label := ""
+		locks := false
 		if e.Kind() == reflect.Struct {
 			if gate := e.FieldByName("ActiveWhen"); gate.IsValid() && gate.Type() == designationType {
 				if d := gate.Interface().(Designation); d.IsGate() && !d.Active(*c) {
@@ -455,9 +460,12 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 			if f := e.FieldByName("RowLabel"); f.IsValid() && f.Kind() == reflect.String && f.String() != "" {
 				label = f.String()
 			}
+			if r, ok := e.Interface().(CastRestriction); ok {
+				locks = r.LocksOpponentsOnYourTurn
+			}
 		}
 		text, generic := abilityRowText(label, names, s.fallback)
-		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic})
+		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, LocksOpponentsOnYourTurn: locks})
 	}
 	return out
 }

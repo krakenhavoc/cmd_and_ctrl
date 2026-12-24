@@ -25,6 +25,8 @@ func init() {
 		OracleID:     "a42b567d-6bfc-49e7-8f91-917e2bb3046c",
 		Name:         "Possessed Skaab",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:      game.Purpose{EntersReturnsToHand: "instant,sorcery,creature"},
 		Replacements: []game.ReplacementEffect{effects.OldB321ThisWouldDieExile("Possessed Skaab")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

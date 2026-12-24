@@ -1097,6 +1097,12 @@ type LogEvent struct {
 	// such card, which is exactly a token that has ceased to exist.
 	cardHint   string
 	targetHint string
+	// cardThen / targetThen are the names the engine captured for cards
+	// whose name can change (game.Event.NamesThen, #7646). They stand in
+	// for the name the card has now, never for a card the view has not
+	// got: see logNameAtEvent.
+	cardThen   string
+	targetThen string
 	// cardFound says resolveLogNames found CardID in the view, which is
 	// what separates "the viewer may not identify this card" from "the
 	// card has ceased to exist" when cardKnowers is empty. Read only
@@ -1466,6 +1472,10 @@ func (f *logFold) feed(events []game.Event) int {
 			// could still be found, keyed by the IDs the entry carries.
 			e.cardHint = publicNameFor(names, e.CardID)
 			e.targetHint = publicNameFor(names, e.Target)
+		}
+		if names := events[i].NamesThen; len(names) > 0 {
+			e.cardThen = publicNameFor(names, e.CardID)
+			e.targetThen = publicNameFor(names, e.Target)
 		}
 		e.Turn = f.turn
 		if e.Kind == LogStep {
@@ -3007,14 +3017,14 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 		}
 	}
 	if c, ok := r.cards[e.CardID]; ok {
-		e.cardName = logNameOf(c)
+		e.cardName = logNameAtEvent(c, e.cardThen)
 		e.cardKnowers = c.knowers
 		e.cardFound = true
 	} else if e.cardHint != "" {
 		e.cardName, e.cardKnowers = e.cardHint, allSeatKnowers(r.v)
 	}
 	if c, ok := r.cards[e.Target]; ok {
-		e.targetName = logNameOf(c)
+		e.targetName = logNameAtEvent(c, e.targetThen)
 		e.targetKnowers = c.knowers
 	} else if e.targetHint != "" {
 		e.targetName, e.targetKnowers = e.targetHint, allSeatKnowers(r.v)
@@ -3040,7 +3050,7 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 			}
 			name := ""
 			if c, ok := r.cards[id]; ok {
-				name = c.Name
+				name = revealedNameOf(c)
 			}
 			e.revealNames = append(e.revealNames, name)
 		}
@@ -4635,6 +4645,28 @@ func countWord(n int) string {
 		return words[n]
 	}
 	return strconv.Itoa(n)
+}
+
+// logNameAtEvent is the name a line prints for a card the view holds: the
+// one the engine captured on the line's event, so a card that has turned
+// over since keeps the name it had (#7646), or the one it has now. Only
+// the name: who may read it is still the knower set the card has now. A
+// card that is face down or nameless now is not named by the capture.
+func logNameAtEvent(c *CardView, then string) string {
+	if now := logNameOf(c); then == "" || now == "" || c.FaceDown {
+		return now
+	}
+	return then
+}
+
+// revealedNameOf is the name a reveal or a mill line prints: the card was
+// in a hand or a library, where only its front face is up (CR 712.8a), so
+// one that has turned over since is still named by that face (#7646).
+func revealedNameOf(c *CardView) string {
+	if c.ActiveFace > 0 && len(c.Faces) > 0 && c.Layout != game.LayoutSplit && !c.FaceDown {
+		return c.Faces[0].Name
+	}
+	return c.Name
 }
 
 // logNameOf is the name a log line prints for a card: its own, or for

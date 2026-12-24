@@ -23,6 +23,8 @@ func init() {
 		OracleID:     "447c7fe0-6ec7-4163-9d9c-f08f0a4c7109",
 		Name:         "Restoration Gearsmith",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "artifact,creature"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Restoration Gearsmith — return target artifact or creature card from your graveyard to your hand", effects.ReturnTargetedCardToHand),

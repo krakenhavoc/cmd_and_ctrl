@@ -31,10 +31,11 @@ func fusedCatalogDef(base string) *CardDef {
 		return nil
 	}
 	nLeft := left.Targets.ClauseCount()
+	// ADR 0126 §6: a fused spell does what both halves do.
+	purpose := left.declaredPurpose().plus(right.declaredPurpose(), nLeft)
 	def := &CardDef{
 		Targets: chainTargetSpecs(left.Targets, right.Targets),
-		// ADR 0126 §6: a fused spell does what both halves do.
-		Purpose: left.Purpose.plus(right.Purpose, nLeft),
+		Purpose: &purpose,
 	}
 	if def.Targets != nil {
 		def.TargetMode = def.Targets.Mode

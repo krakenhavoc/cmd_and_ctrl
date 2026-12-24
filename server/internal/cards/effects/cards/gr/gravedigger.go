@@ -18,6 +18,8 @@ func init() {
 		OracleID:     "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b",
 		Name:         "Gravedigger",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Gravedigger — return target creature card from your graveyard to your hand", effects.ReturnTargetCardToHand),

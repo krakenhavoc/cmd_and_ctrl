@@ -33,6 +33,8 @@ func init() {
 		OracleID:     "bd5eb181-6a69-4dc2-93a0-fa000291bc3d",
 		Name:         "Auramancer",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "enchantment"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.Optional(

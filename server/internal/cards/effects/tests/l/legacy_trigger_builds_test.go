@@ -102,7 +102,8 @@ func buildMakesKeyedItem(t game.TriggeredAbility) (keyed bool) {
 // declares a granted bundle.
 func catalogKeyNames() map[string]string {
 	names := make(map[string]string, len(effects.Registry)*2)
-	for id, spec := range effects.Registry {
+	for id, packed := range effects.Registry {
+		spec := packed.Spec()
 		names[id] = spec.Name
 		if spec.Emblem != nil {
 			names[game.EmblemKey(id)] = spec.Emblem.Label
