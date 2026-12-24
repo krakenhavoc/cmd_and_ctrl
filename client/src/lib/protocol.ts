@@ -5498,7 +5498,15 @@ export interface PurposeView {
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact" | "graveyard_creature";
+  // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "hand";
+  // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
+  // one permanent of this kind (Sheoldred, Whispering One).
+  player_sacrifices?: "creature";
+  // #7617: a state trigger sacrifices its source while its controller
+  // controls no other permanent whose type line has all these words, space
+  // separated (Covetous Dragon "artifact", Ronom Serpent "snow land").
+  sacrificed_without?: string;
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
@@ -7215,6 +7223,10 @@ export interface AbilityRowView {
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";
+  // #7619: true on a triggered row of a permanent on the battlefield that
+  // has had its one chance to trigger: it triggers only as its object is
+  // cast, enters or is turned face up (Ainok Survivalist). Bot data.
+  spent?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;

@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -43,6 +44,59 @@ func declareSharedDraw(t *testing.T, in *aiseat.Input) {
 	})
 }
 
+// declareRow stamps pv on the one triggered row labelled label of every
+// card named name the bot's view shows.
+func declareRow(t *testing.T, in *aiseat.Input, name, label string, pv protocol.PurposeView) {
+	t.Helper()
+	n := 0
+	stamp := func(cs []protocol.CardView) {
+		for i := range cs {
+			if cs[i].Name != name {
+				continue
+			}
+			rows := slices.Clone(cs[i].AbilityRows)
+			for j := range rows {
+				if rows[j].Kind == "triggered" && rows[j].Label == label {
+					rows[j].Purpose = &pv
+					n++
+				}
+			}
+			cs[i].AbilityRows = rows
+		}
+	}
+	stamp(in.View.Battlefield.Cards)
+	for i := range in.View.Seats {
+		stamp(in.View.Seats[i].Hand.Cards)
+	}
+	if n == 0 {
+		t.Fatalf("%s has no triggered row %q in the view", name, label)
+	}
+}
+
+// declareCrawler is Psychosis Crawler as today's catalog declares it.
+func declareCrawler(t *testing.T, in *aiseat.Input) {
+	t.Helper()
+	declareRow(t, in, "Psychosis Crawler", "Each opponent loses 1 life", protocol.PurposeView{Fires: "you_draw", LoseLifeEachOpponent: 1})
+	editCostlyCards(t, in, func(c *protocol.CardView) bool {
+		if c.Name != "Psychosis Crawler" {
+			return false
+		}
+		c.Purpose = &protocol.PurposeView{SizeCounts: "hand"}
+		return true
+	})
+}
+
+func declareCovetous(t *testing.T, in *aiseat.Input) {
+	t.Helper()
+	declareRow(t, in, "Covetous Dragon", "Sacrifice it", protocol.PurposeView{SacrificedWithout: "artifact"})
+}
+
+func declareSheoldred(t *testing.T, in *aiseat.Input) {
+	t.Helper()
+	declareRow(t, in, "Sheoldred, Whispering One", "That player sacrifices a creature",
+		protocol.PurposeView{Answers: &[]string{"remove"}, Fires: "opponent_upkeep", PlayerSacrifices: "creature"})
+}
+
 func loadDeclared(t *testing.T, id string, declare func(*testing.T, *aiseat.Input)) aiseat.Input {
 	t.Helper()
 	in := loadStrengthPosition(t, id)
@@ -67,6 +121,9 @@ var costlyYesCases = []struct {
 	{"upkeep draw", "judged-1863c718-730-s0", declareUpkeepDraw, func(c *Config, v bool) { c.PriceUpkeepDraws = v }, func(c Config) bool { return c.PriceUpkeepDraws }, ": decline", ": pay {2}"},
 	{"tax", "judged-85176141-1155-s1", nil, func(c *Config, v bool) { c.TaxKeepsRemoval = v }, func(c Config) bool { return c.TaxKeepsRemoval }, ": decline", ": pay {1}"},
 	{"shared draw", "judged-eb525546-2089-s0", declareSharedDraw, func(c *Config, v bool) { c.PriceFixedSymmetricDraws = v }, func(c Config) bool { return c.PriceFixedSymmetricDraws }, "Pass priority", "Temple Bell"},
+	{"gift to a draw payoff", "judged-5f1c08d8-1349-s3", declareCrawler, func(c *Config, v bool) { c.GiftDrawPayoffs = v }, func(c Config) bool { return c.GiftDrawPayoffs }, "targeting heuristic2", "targeting heuristic1"},
+	{"sacrificed as it lands", "judged-2c89f2a3-927-s3", declareCovetous, func(c *Config, v bool) { c.UnsupportedCasts = v }, func(c Config) bool { return c.UnsupportedCasts }, "Cast Jegantha", "Cast Covetous Dragon"},
+	{"a lone creature under an upkeep edict", "judged-4b9dcb16-1764-s2", declareSheoldred, func(c *Config, v bool) { c.PriceUpkeepEdicts = v }, func(c Config) bool { return c.PriceUpkeepEdicts }, "March of the Canonized for X=5", "Cast Scion of Calamity"},
 }
 
 func TestACostlyYesIsPriced(t *testing.T) {
@@ -213,5 +270,138 @@ func TestTaxPaidWhenRemovalStaysCastable(t *testing.T) {
 			}
 		}
 		wantLabel(t, in, ": pay {1}")
+	})
+}
+
+// addPermanent puts c on the battlefield in the copy of the view in holds.
+func addPermanent(in *aiseat.Input, c protocol.CardView, controller string) {
+	c.InstanceID = "77777777-7777-4777-8777-777777777777"
+	c.KnownByYou = true
+	c.Controller, c.Owner = controller, controller
+	in.View.Battlefield.Cards = append(slices.Clone(in.View.Battlefield.Cards), c)
+}
+
+func TestGiftDrawPayoffGuards(t *testing.T) {
+	const id = "judged-5f1c08d8-1349-s3"
+	seatNamed := func(in aiseat.Input, name string) string {
+		for i := range in.View.Seats {
+			if in.View.Seats[i].Name == name {
+				return in.View.Seats[i].ID
+			}
+		}
+		t.Fatalf("no seat %s", name)
+		return ""
+	}
+	t.Run("the payoff is the bot's own", func(t *testing.T) {
+		in := loadDeclared(t, id, declareCrawler)
+		editCostlyCards(t, &in, func(c *protocol.CardView) bool {
+			if c.Name != "Psychosis Crawler" {
+				return false
+			}
+			c.Controller, c.Owner = in.Seat.String(), in.Seat.String()
+			return true
+		})
+		wantLabel(t, in, "targeting heuristic1")
+	})
+	t.Run("both opponents have one", func(t *testing.T) {
+		in := loadDeclared(t, id, declareCrawler)
+		for _, c := range in.View.Battlefield.Cards {
+			if c.Name == "Psychosis Crawler" {
+				addPermanent(&in, c, seatNamed(in, "heuristic2"))
+				break
+			}
+		}
+		wantLabel(t, in, "targeting heuristic1")
+	})
+	for name, pv := range map[string]protocol.PurposeView{
+		"The Locust God": {Fires: "you_draw", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying,haste"},
+		"Niv-Mizzet":     {Fires: "you_draw", Targets: &[]protocol.TargetPurposeView{{Damage: 1}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			in := loadStrengthPosition(t, id)
+			mine := in.Seat.String()
+			price := func(pv *protocol.PurposeView, controller string) float64 {
+				in := in
+				c := protocol.CardView{Name: name, TypeLine: "Legendary Creature", Power: 4, Toughness: 4,
+					AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Purpose: pv}}}
+				addPermanent(&in, c, controller)
+				p := NewWithConfig(DefaultConfig())
+				st := p.newState(in)
+				return p.giftsValue(st, map[string]*giftAmounts{seatNamed(in, "heuristic1"): {draws: 1}}, nil)
+			}
+			h1 := seatNamed(in, "heuristic1")
+			if with, without := price(&pv, h1), price(nil, h1); !(with < without) {
+				t.Errorf("a card for its controller is worth %.3f, %.3f without the row: want less", with, without)
+			}
+			if with, without := price(&pv, mine), price(nil, mine); with != without {
+				t.Errorf("the bot's own row moved an opponent's gift: %.3f, want %.3f", with, without)
+			}
+		})
+	}
+}
+
+func TestUnsupportedCastGuards(t *testing.T) {
+	const id = "judged-2c89f2a3-927-s3"
+	signet := protocol.CardView{Name: "Boros Signet", TypeLine: "Artifact", Tapped: true}
+	t.Run("an artifact of its own", func(t *testing.T) {
+		in := loadDeclared(t, id, declareCovetous)
+		addPermanent(&in, signet, in.Seat.String())
+		wantLabel(t, in, "Cast Covetous Dragon")
+	})
+	t.Run("an opponent's artifact", func(t *testing.T) {
+		in := loadDeclared(t, id, declareCovetous)
+		addPermanent(&in, signet, opponentOf(t, in))
+		wantLabel(t, in, "Cast Jegantha")
+	})
+	t.Run("a two-word need", func(t *testing.T) {
+		in := loadStrengthPosition(t, id)
+		declareRow(t, &in, "Covetous Dragon", "Sacrifice it", protocol.PurposeView{SacrificedWithout: "snow land"})
+		wantLabel(t, in, "Cast Jegantha") // lands, none of them snow
+		addPermanent(&in, protocol.CardView{Name: "Snow-Covered Swamp", TypeLine: "Basic Snow Land — Swamp", Tapped: true}, in.Seat.String())
+		wantLabel(t, in, "Cast Covetous Dragon")
+	})
+}
+
+func TestUpkeepEdictGuards(t *testing.T) {
+	const id = "judged-4b9dcb16-1764-s2"
+	fodder := protocol.CardView{Name: "Squirrel", TypeLine: "Token Creature — Squirrel", Power: 1, Toughness: 1, IsToken: true, Tapped: true}
+	t.Run("a token to feed it", func(t *testing.T) {
+		in := loadDeclared(t, id, declareSheoldred)
+		addPermanent(&in, fodder, in.Seat.String())
+		wantLabel(t, in, "Cast Scion of Calamity")
+	})
+	t.Run("two edicts and one token", func(t *testing.T) {
+		in := loadDeclared(t, id, declareSheoldred)
+		addPermanent(&in, fodder, in.Seat.String())
+		for _, c := range in.View.Battlefield.Cards {
+			if c.Name == "Sheoldred, Whispering One" {
+				c.InstanceID = "88888888-8888-4888-8888-888888888888"
+				in.View.Battlefield.Cards = append(in.View.Battlefield.Cards, c)
+				break
+			}
+		}
+		wantLabel(t, in, "March of the Canonized for X=5")
+	})
+	own := func(fires string) func(t *testing.T, in *aiseat.Input) {
+		return func(t *testing.T, in *aiseat.Input) {
+			declareRow(t, in, "Sheoldred, Whispering One", "That player sacrifices a creature",
+				protocol.PurposeView{Fires: fires, PlayerSacrifices: "creature"})
+			n := 0
+			for i := range in.View.Battlefield.Cards {
+				if c := &in.View.Battlefield.Cards[i]; c.Name == "Sheoldred, Whispering One" {
+					// Not a creature, so it can't feed its own edict.
+					c.Controller, c.Owner, c.TypeLine, n = in.Seat.String(), in.Seat.String(), "Enchantment", n+1
+				}
+			}
+			if n != 1 {
+				t.Fatalf("moved %d Sheoldreds", n)
+			}
+		}
+	}
+	t.Run("the bot's own, on opponents' upkeeps", func(t *testing.T) {
+		wantLabel(t, loadDeclared(t, id, own("opponent_upkeep")), "Cast Scion of Calamity")
+	})
+	t.Run("the bot's own, on each upkeep", func(t *testing.T) {
+		wantLabel(t, loadDeclared(t, id, own("each_upkeep")), "March of the Canonized for X=5")
 	})
 }

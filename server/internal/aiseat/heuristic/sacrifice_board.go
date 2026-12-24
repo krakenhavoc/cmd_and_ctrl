@@ -58,14 +58,16 @@ func (p *Policy) edictPickLoss(st *state, ids []string, lookup func(string) *pro
 }
 
 // withLastingRows is c without the rows that may have nothing left to do:
-// "enters with …", and a triggered row that declares nothing, which may be
-// a cast or an enters trigger that is spent. Counted, Genesis Hydra as a
+// one marked spent (rowSpent), "enters with …", and a triggered row that
+// declares nothing, which on a view without the mark, or on a card whose
+// trigger is written out by hand, may be spent too. Counted, Genesis Hydra as a
 // 1/1 cost more than Llanowar Elves (judged-bdeb1f2f-556-s0).
 func withLastingRows(c *protocol.CardView) *protocol.CardView {
 	out := *c
 	out.AbilityRows = nil
-	for _, r := range c.AbilityRows {
-		spent := r.Enters || strings.HasPrefix(strings.ToLower(r.Label), "enters with ") ||
+	for i := range c.AbilityRows {
+		r := c.AbilityRows[i]
+		spent := rowSpent(&r) || strings.HasPrefix(strings.ToLower(r.Label), "enters with ") ||
 			r.Kind == "triggered" && r.Purpose == nil && !r.Dies
 		if !spent {
 			out.AbilityRows = append(out.AbilityRows, r)

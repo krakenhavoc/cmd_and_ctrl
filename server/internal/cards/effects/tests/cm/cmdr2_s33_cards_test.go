@@ -443,6 +443,10 @@ func TestS33DiscreetRetreatDrawsOnTheFirstOutlawSpellEachTurnOnly(t *testing.T) 
 }
 
 func TestS33VihaanGivesOtherOutlawsYouControlVigilanceAndHaste(t *testing.T) {
+	// #7615: one printed ability is one static, so the bot counts it once.
+	if spec, _ := effects.Lookup(s33VihaanOracle); len(spec.Static) != 1 || len(spec.Static[0].GrantsKeywords) != 2 {
+		t.Errorf("Vihaan's statics %+v, want one that grants both keywords", spec.Static)
+	}
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	vihaan := effectstest.B12Push(g, me.ID, "Vihaan, Goldwaker", "Legendary Creature — Dwarf Warlock", s33VihaanOracle, 3, 3)

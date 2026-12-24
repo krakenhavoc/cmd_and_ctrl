@@ -95,10 +95,12 @@ import (
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
 //     DeathPayoffOthersOnly or DeathPayoffCreatureCards without it
 //     (#6918, #7566);
-//   - SizeCounts off the card or naming neither lands nor artifacts, and
+//   - SizeCounts off the card or naming no known count, and
 //     TargetsSpell at all, which is derived (#6699);
 //   - EntersDrawsWith or EntersTreasuresPer off the card, or naming a
 //     condition or kind that is not declared (#6655);
+//   - PlayerSacrifices off an upkeep trigger, and SacrificedWithout off a
+//     triggered row (#7617);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
 //   - EachPlayerReanimates off the card or below one, or
@@ -120,7 +122,8 @@ import (
 //   - DamageEachOpponentCastMV off a you_cast row, TargetCounters without
 //     Fires, GraveyardReturn (of an unknown kind or of no card) or
 //     CopiesToken off a becomes_level row, or TreasureExtraMana at all,
-//     which only a Class's LevelStatic says (#7080);
+//     which only a Class's LevelStatic says (#7080); a GraveyardReturn
+//     may also be on a self_leaves or a self_dies row (#7737, #7615);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
 //   - ReturnsLandsToHand below zero or off the card (#6764);
@@ -329,8 +332,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures)) {
-		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts and graveyard creature cards (#6699, #7730)", p.SizeCounts))
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsHand)) {
+		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts, graveyard creature cards and the hand (#6699, #7730, #7617)", p.SizeCounts))
 	}
 	if w := p.EntersDrawsWith; w != "" && (slot != PurposeOnCard || (w != game.EntersDrawsWithPower4 && w != game.EntersDrawsWithArtifact)) {
 		fail(fmt.Sprintf("sets EntersDrawsWith %q off the card, or naming an unknown condition (#6655)", w))
@@ -724,7 +727,13 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.EquipCost != "" {
 		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}
+	if p.SacrificedWithout != "" && (slot != PurposeOnTriggered || p.SacrificedWithout != strings.ToLower(p.SacrificedWithout)) {
+		fail("sets SacrificedWithout off a triggered row or not in lowercase — it is what a state trigger's source needs to stay (#7617)")
+	}
 	if p.Fires == "" {
+		if p.PlayerSacrifices != "" {
+			fail("sets PlayerSacrifices without Fires — it is what one firing of an upkeep trigger takes (#7617)")
+		}
 		if p.PerOpponent {
 			fail("sets PerOpponent without Fires — it says one firing repeats for each opponent (#6659)")
 		}
@@ -784,6 +793,12 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
 		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
 	}
+	if p.PlayerSacrifices != "" && p.PlayerSacrifices != game.SacrificesCreature {
+		fail("sets PlayerSacrifices to an unknown kind of permanent " + strconv.Quote(p.PlayerSacrifices) + " (#7617)")
+	}
+	if p.PlayerSacrifices != "" && p.Fires != game.FiresOpponentUpkeep && p.Fires != game.FiresEachUpkeep {
+		fail("sets PlayerSacrifices on a row that does not fire on another player's upkeep (#7617)")
+	}
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}
@@ -805,8 +820,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
 		fail("sets CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
 	}
-	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves {
-		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving (#7080, #7737)")
+	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves && p.Fires != game.FiresSelfDies {
+		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving or dying (#7080, #7737, #7615)")
 	}
 	if r := p.GraveyardReturn; r != nil {
 		switch r.Kind {
@@ -2039,6 +2054,16 @@ func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredA
 	return t
 }
 
+// DiesReturningACreature declares on a dies trigger that it returns one
+// creature card from its controller's graveyard to their hand, other than
+// the dying card (#7615): Undead Butler, Dutiful Attendant. A trigger that
+// asks for more than an exile of its own card first is left undeclared.
+func DiesReturningACreature(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose.Fires = game.FiresSelfDies
+	t.Purpose.GraveyardReturn = &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1, ToHand: true}
+	return t
+}
+
 // DamagingUntargetedPlayer is p with DamagesUntargetedPlayer set (#7313),
 // for a purpose a constructor builds.
 func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
@@ -2095,6 +2120,20 @@ func TriggerEdict(t game.TriggeredAbility) game.TriggeredAbility {
 func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.TriggeredAbility {
 	t = TriggerEdict(t)
 	t.Purpose.EdictPlayer = who
+	return t
+}
+
+// TriggerUpkeepEdict is TriggerEdictOf for "at the beginning of <whose>
+// upkeep, that player sacrifices a creature", with how often it fires
+// declared (#7617), so a bot counts the creature its next upkeep takes.
+// fires is opponent_upkeep or each_upkeep. An edict on a narrower class
+// ("a non-Elf creature") is a plain TriggerEdictOf: "a creature" would
+// not be true of it.
+//
+//	TriggerUpkeepEdict(game.FiresOpponentUpkeep, AtEachOpponentsUpkeep("Sheoldred — that player sacrifices a creature", ...))
+func TriggerUpkeepEdict(fires game.TriggerFrequency, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdictOf(game.EdictEventActor, t)
+	t.Purpose.Fires, t.Purpose.PlayerSacrifices = fires, game.SacrificesCreature
 	return t
 }
 

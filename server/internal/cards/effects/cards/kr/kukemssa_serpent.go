@@ -33,7 +33,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Kukemssa Serpent — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Kukemssa Serpent — sacrifice it"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, Sacrifice an Island: Target land an opponent controls becomes an Island until end of turn.",

@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Woebringer Demon — that player sacrifices a creature of their choice; if they can't, sacrifice this creature", woebringerDemonUpkeep)),
+			effects.TriggerUpkeepEdict(game.FiresEachUpkeep, effects.AtEachUpkeep("Woebringer Demon — that player sacrifices a creature of their choice; if they can't, sacrifice this creature", woebringerDemonUpkeep)),
 		},
 	})
 }

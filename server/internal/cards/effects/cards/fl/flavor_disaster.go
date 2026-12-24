@@ -34,8 +34,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Negamorph("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Flavor Disaster — target creature gets +X/+X until end of turn, where X is Flavor Disaster's power",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Flavor Disaster — target creature gets +X/+X until end of turn, where X is Flavor Disaster's power",
 					flavorDisasterBoost),
 				effects.TargetCreature("target creature")),
 		},

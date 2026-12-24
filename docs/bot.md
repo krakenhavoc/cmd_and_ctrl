@@ -911,17 +911,29 @@ now charged no more than a one-mana creature card: `Weights.Hand` plus one
 
 **Which creature a clamp goes on, kills, or is given up for** (#7619,
 `clamp_host.go`). A clamp is an Equipment that lowers its host's toughness
-and draws when the host dies. Four switches:
+and draws when the host dies. Five switches:
 
 - `ClampHostByGain`: an equip onto a creature the clamp doesn't kill. It
   always ranks under a killing equip that clears the bar; the old cap was
   compared with `ActivateBase` alone, so Trostani at +0.90 beat a Human token
-  at +0.70. Otherwise the host is ranked by this turn's attack with the grant
-  and by how little toughness it has left, less half its worth when the point
-  of power puts it in range of a sweep an opposing planeswalker can pay for
-  (Satya under Elspeth, Sun's Champion). With no attack to add to, the equip
-  is +0.35, under the casts. It is priced below passing when it spends the
-  mana that pays for an instant in hand, unless the pump is lethal.
+  at +0.70. Otherwise the equip is worth what it adds: this turn's attack
+  with the grant (a quarter more for a commander, whose damage counts twice),
+  and a chance of the draw by how little toughness the host has left, less
+  half the host's worth when the point of power puts it in range of a sweep an
+  opposing planeswalker can pay for (Satya under Elspeth, Sun's Champion). A
+  move between two of the bot's creatures is worth only the new host's gain
+  over the old one's. One unblocked damage is +0.30, under a Clue's card. With
+  no attack to add to, only a host left with one toughness, or any host while
+  the bot has a sacrifice outlet, is worth the mana, at +0.35; for the rest
+  the equip is below passing. So is one that spends the mana that pays for an
+  instant in hand, unless the pump is lethal.
+- `ClampDropsSpentRows` (`clamp_loss.go`): a trigger the creature has used
+  isn't charged. The row carries `spent` (`ability_rows[i].spent`) when it
+  triggers only as its object is cast, enters or is turned face up and that
+  object is on the battlefield. Part of the card's mana paid for that trigger,
+  so the body is capped as a token's is (1.70). Cloud of Faeries went from
+  −0.40 to +0.70 for the clamp. Nothing changes while the bot holds or
+  controls a card that declares it flickers its own permanents.
 - `ClampFodderReturns`: an X/1 that returns itself to the battlefield
   (undying, persist, or a triggered row that declares `returns_source`, as
   Bloodghast's does) costs half its body, and its rows cost nothing.
@@ -934,13 +946,18 @@ and draws when the host dies. Four switches:
   the bot has a creature for it. Deadly Dispute no longer takes Skullclamp
   over the Delighted Halfling wearing it.
 
-A fifth switch, `ClampBodyBySize` (#7146, `clamp_loss.go`): the mana part of
+A sixth switch, `ClampBodyBySize` (#7146, `clamp_loss.go`): the mana part of
 `ClampReplacementLoss`'s cap is at most the creature's power, and at least 1.
 Cloud of Faeries' second mana bought a trigger that is spent, and a 1/1 is what
-one mana buys, so the clamp takes its two cards
-([measurement](bot-measurements/7146-a-clamp-charges-a-body-by-its-size.md)).
+one mana buys, so the clamp takes its two cards even where the view doesn't say
+`spent` ([measurement](bot-measurements/7146-a-clamp-charges-a-body-by-its-size.md)).
 
-`BaselineConfig()` turns all five off; `heuristic-without:<Switch>` seats
+Four of the suite's windows were frozen before the rows said `spent` or
+`returns_source`. `TestClampPositions7619Stamped` answers them with the rows a
+live view carries, and `ClampBodyBySize` answers the two Cloud of Faeries
+windows as frozen.
+
+`BaselineConfig()` turns all six off; `heuristic-without:<Switch>` seats
 today's heuristic without one.
 
 **Myr Battlesphere taps its Myr** (#7365 `PriceTapXHits`, `tap_x_hit.go`).
@@ -2977,6 +2994,15 @@ half its crewed body while the bot controls a creature, so Ugin's Mastery
 goes before Skysovereign. `DiscardKeepsScarceColor` breaks a tie between two
 lands of one price: the land of the colour with fewer sources is kept.
 
+Two more (`color_short.go`, #7615), on by default and off in
+`BaselineConfig`, come from `judged-c340ace4-642-s3`. `ShortPaysPipsOnce`
+lets each source pay as many coloured pips as it makes mana, so one
+Spectator Seating no longer pays both the {R} and the {W} of a card held;
+it changes every price that asks whether a hand card can be cast soon.
+`DiscardKeepsLastLand` adds `LastLandDiscard` to the only land in hand while
+the bot has fewer than `LandsWanted` sources, as a discard paid as a cost
+already did. `heuristic-without:<switch>` turns each off.
+
 `Config.DiscardSeesDeadCards` (on, #7242, `discard_dead_cards.go`) reads four
 more cards the bot has no use for:
 
@@ -3693,9 +3719,10 @@ goes:
   mana pays for it.
 
 A creature whose size is a count (`size_counts`: Lumra's lands, Master of
-Etherium's artifacts, Old Stickfingers' creature cards in the graveyard)
-shows no power or toughness off the battlefield, so the bot counts its own
-permanents, or the creature cards left in its graveyard. A row that declares no destination
+Etherium's artifacts, Old Stickfingers' creature cards in the graveyard,
+Maro's hand) shows no power or toughness off the battlefield, so the bot counts
+its own permanents, the creature cards left in its graveyard, or the other cards
+in its hand. A row that declares no destination
 keeps the old price. `BaselineConfig()` turns it off;
 `heuristic-noreturnedcards` seats today's heuristic without it.
 
@@ -3728,7 +3755,7 @@ priced Old Stickfingers at today's 1/1, so a double block on Satya
 good (`judged-7f2eb85e-772-s3`). A blocker whose size is a count
 (`size_counts`) is now charged as the body it grows to over two turns,
 one more of what it counts each turn. Old Stickfingers declares
-`"graveyard_creature"`. `heuristic-without:BlockPricesSizeGrowth` seats
+`"graveyard_creature"`. A size that counts a hand is left as it is. `heuristic-without:BlockPricesSizeGrowth` seats
 today's heuristic without it.
 
 `Config.BlockChargesWither` (`size_growth.go`, #7726). A blocker that
@@ -5167,14 +5194,33 @@ today's heuristic without it):
 Temple Bell's shared card (`judged-eb525546-2089-s0`) is `PriceFixedSymmetricDraws`' (#7764),
 and Mikokoro now declares `each_player_draws` for it too.
 
-The declarations are newer than the frozen strength views, so four of the
-judged windows stay in `known-misses.txt`; `costly_yes_test.go` adds the
-declared field to each and checks the answer.
+Three more switches read what a card declares about the board it meets:
 
-Not read, because the view does not carry it: that a permanent sacrifices
-itself on this board as soon as it enters (Covetous Dragon with no artifact),
-that an opponent's upkeep trigger will take a lone creature (Sheoldred,
-Whispering One), and that an opponent's own draws pay it (Psychosis Crawler).
+- **`GiftDrawPayoffs`** (`gift_draw_payoffs.go`). A card given to an opponent
+  is priced with what that opponent's board makes of it: its `you_draw` rows
+  (Psychosis Crawler's life from each opponent, The Locust God's Insect,
+  Niv-Mizzet's damage, Horizon Chimera's life) and a point of power and
+  toughness for a creature whose size counts its hand (`size_counts: "hand"`).
+  Every gift `giftsValue` prices reads it, a card tax and a shared draw too.
+- **`UnsupportedCasts`** (`doomed_creatures.go`). A permanent whose own "when you
+  control no artifacts, sacrifice this" would take it as it lands
+  (`sacrificed_without`) is priced without its body, as a creature the bot's own
+  entering damage kills is. An artifact still in hand doesn't count.
+- **`PriceUpkeepEdicts`** (`doomed_creatures.go`). A creature cast is charged
+  what the next upkeep's edicts (`player_sacrifices`: Sheoldred, Whispering
+  One) take with it out less what they take without it: its whole body when it
+  comes alone, nothing when a cheaper creature is there to give up. A token the
+  cast makes, and a cheaper creature the mana left would also cast, count as
+  there. A cast is never credited for feeding an edict.
+
+The declarations are newer than the frozen strength views, so seven of the
+judged windows stay in `known-misses.txt`; `costly_yes_test.go` adds the
+declared fields to each and checks the answer.
+
+Not read: an opponent's edict on a narrower class ("a non-Elf creature") and
+Sorin, Solemn Visitor's emblem, which declare nothing, a "whenever you draw"
+that puts counters on its own source, and Sheoldred, the Apocalypse's "you gain
+2 life".
 
 ### An untap paid for a permanent already untapped (#7425, S75)
 
@@ -7223,6 +7269,17 @@ together.
   Stridehangar Automaton, and Plaguecrafter took Omnath, Locus of Rage over
   a commander at 3 loyalty. The pick now prices the battlefield's copy, with
   its landfall payoffs and yield. `heuristic-without:SacrificePicksReadBoard`.
+- **A dies trigger that returns a card reads the graveyard**
+  (`DeathsReadReturns`, `dies_returns.go`, #7615). Undead Butler's "return
+  target creature card from your graveyard to your hand" was credited
+  `DeathPayoff` whatever the graveyard held, so the bot gave the Butler to its
+  own Plaguecrafter with nothing to return (`judged-bac0c0dc-495-s3`). The row
+  now declares `graveyard_return` with `fires: self_dies`, and a death is
+  credited with what it would return: a card, or nothing. While such a
+  creature stays behind a graveyard with nothing for it, a pick that puts its
+  first card there is credited one `DeathPayoff`. Undead Butler, Doombot
+  Harbinger, Dutiful Attendant and Sylvan Hierophant declare it.
+  `heuristic-without:DeathsReadReturns`.
 - **Destroy the rest** (`DestroyRestKeepsBest`, `destroy_rest.go`, #7485).
   Duneblast's "choose up to one creature; destroy the rest" is an
   own_permanents pick of zero or one over every creature on the
@@ -15012,7 +15069,8 @@ seats today's heuristic without one.
   `block_spent_enters.go`). "When this creature enters" has fired by the time
   the creature is in combat, but Gray Merchant's drain still added a row's worth
   to what losing or killing it was worth. The row now carries `enters`
-  (`ability_rows[i].enters`), and both sides of a block leave it out.
+  (`ability_rows[i].enters`), and both sides of a block leave it out, with
+  any other row marked `spent` (#7619).
 - **Next turn's token burn** (`Config.BlockCountsEnterBurn`,
   `block_enter_burn.go`). Life the opponents' free token makers burn away next
   turn through creature-enter damage (Krenko, Mob Boss beside Purphoros) is

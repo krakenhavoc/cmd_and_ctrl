@@ -28,7 +28,7 @@ func init() {
 		Name:         "Seasinger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(effects.QuerySubtype("Island"), "Seasinger — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(effects.QuerySubtype("Island"), "Seasinger — sacrifice it"),
 		},
 		UntapOptOuts: []game.UntapOptOut{effects.MayChooseNotToUntapSelf("Seasinger — you may choose not to untap this creature")},
 		Activated: []effects.ActivatedAbility{{

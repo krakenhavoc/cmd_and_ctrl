@@ -52,7 +52,7 @@ func init() {
 				c, ok := g.LookupCardForEffect(other)
 				return ok && damaged(g, source.Controller, c)
 			}, "Giant Shark — +2/+0 and trample until end of turn", giantSharkPump),
-			effects.WhenYouControlNo(q, "Giant Shark — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Giant Shark — sacrifice it"),
 		},
 	})
 }
