@@ -4527,6 +4527,58 @@ Stifle's move at the trigger on top kept. `smart_pass_agreement.json` gains
 
 **Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. This branch is stacked on #7991's, so the comparison is against that branch (identical games and counts to develop's). All 32 games are identical (63,537 windows). Stops 8,581 → 8,541 and false stops 2,596 → 2,558, all under an opponent's ability on top: Swan Song 17 → 5, Flare of Denial 17 → 6, Reprieve 17 → 7, Arcane Denial 15 → 8, Negate 8 → 2. Missed answers 112 → 114: twice the bot cast Mana Drain or Unwind at a spell still under a harmless trigger, where the same counter is offered again once the spell is on top (CR 117.4). The bot's 381 responses are unchanged.
 
+### Amendment of 2026-12-24 (#7992): your own spell or ability on top of an opponent's item
+
+**The problem.** You cast a spell or activate an ability in response to an
+opponent's item, and you get priority again with yours on top (CR
+117.3c). #7859 passes that window for your own trigger on top, but left
+your own spell or activated ability out, so any response you held stopped
+you straight away. Your item resolves first, and the opponent's can't
+resolve until every player has passed with it on top (CR 117.4, 608.1), so
+a response aimed at it is offered again then. pass41 counted 23 such stops
+in 32 games, 20 of them idle.
+
+**Owner decision (Ian, 2026-12-24), option 1 with a caveat.** With your
+own spell or activated ability on top of an opponent's item, smart
+auto-pass passes like #7859 unless a move answers your item. Caveat: keep
+stopping if you hold another spell or ability you may want to put on top
+of your own (a follow-up you could cast now, not only a matched answer).
+And when the hold-priority toggle is on, smart auto-pass never skips:
+every window, including under your own triggers.
+
+**The rule** (`buried_counter.go`, internal/legal, widening #7906's). An
+opponent's item waits when every item above it is one of the seat's own or
+an opponent's harmless item. A move whose every target is a waiting item
+carries `answers_now: false`. That is the response the caveat leaves out:
+one aimed at the opponent's item below, which gets its own window. Every
+other move keeps its verdict, so a move that answers the seat's own item
+still stops it, and so does any follow-up it could put on top of its own
+now: Lightning Bolt at a creature, Swords to Plowshares, a second pump. The
+browser and the MCP seat read a false verdict as no response, so neither
+reader's rule changes. Under the seat's own trigger on top the readers
+already pass (#7859), and the verdict now says so too.
+
+**The hold toggle.** As in #7906's amendment: the browser checks it first
+on any stack (rule 6), so with it on every stack window holds, the seat's
+own trigger, spell or ability on top included. `autopassDecision.test.ts`
+pins it.
+
+**Consequence.** Most of the stops pass41 counted were held by removal or
+burn aimed at a creature (Rapid Hybridization, Swords to Plowshares,
+Generous Gift), which the caveat keeps. What passes is a counter or other
+stack-targeting move with nothing else held.
+
+**Tests.** `TestAnswersNowOwnItemOnTopOfAnOpponents` (internal/legal) pins
+Counterspell false at an opponent's spell under the seat's own spell or
+ability, kept under a threat of theirs in between, and Lightning Bolt kept.
+`smart_pass_agreement.json` gains `own_spell_over_opponent_spell_counter`
+(pass) and `own_spell_over_opponent_spell_follow_up` (stop), and
+`own_activation_over_opponent_spell` and
+`opponent_trigger_over_own_trigger` now pass, with Counterspell's verdict
+false there and in the #7859 frames.
+
+**Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. Stacked on #7906's branch and measured against it. All 32 games are identical (63,537 windows). Stops 8,541 → 8,534 and false stops 2,558 → 2,551: 2 with the seat's own spell on top of an opponent's (23 → 21), and 5 under an opponent's harmless trigger above the seat's own item. Missed answers 114 → 114 and the bot's 381 responses are unchanged. The caveat keeps most of pass41's stops, which were held by removal and burn aimed at creatures.
+
 ### Amendment of 2026-12-24 (#7705): an extra-combat cast is read like an extra-combat row
 
 **The problem.** #7311 keeps an extra-combat grant from matching an

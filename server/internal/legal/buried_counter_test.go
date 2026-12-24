@@ -96,14 +96,63 @@ func TestAnswersNowCounterWaitsUnderHarmlessTriggers(t *testing.T) {
 			t.Fatalf("Stifle is not offered at the trigger on top: %v", labels(moves))
 		}
 	})
-	t.Run("under the seat's own trigger, this rule leaves the verdict", func(t *testing.T) {
+	t.Run("under the seat's own trigger, the counter waits (#7992)", func(t *testing.T) {
 		b := board(t)
 		cs := handCard(b.seat, game.Card{Name: "Counterspell", TypeLine: "Instant", ManaCost: "{U}{U}", OracleID: oracleCounterspell})
 		spell := pushSpellAW(b.g, b.active, divination)
 		harmless(b, b.seat)
 		givePriority(b.g, b.seat)
-		if got, ok := counterVerdictAt(t, b.g, b.seat, cs, spell); !ok || got != "absent" {
-			t.Errorf("Counterspell at Divination under your own trigger: answers_now %s (offered %v), want absent (#7859 passes it in the readers)", got, ok)
+		if got, ok := counterVerdictAt(t, b.g, b.seat, cs, spell); !ok || got != "false" {
+			t.Errorf("Counterspell at Divination under your own trigger: answers_now %s (offered %v), want false", got, ok)
 		}
 	})
+}
+
+// TestAnswersNowOwnItemOnTopOfAnOpponents is #7992 (the owner's decision of
+// 2026-12-24, with Ian's caveat): with the seat's own spell or activated
+// ability on top of an opponent's spell, a move aimed only at that spell
+// waits until it is on top. A follow-up the seat could put on top of its own
+// now (Lightning Bolt at a creature) keeps its verdict, and so its stop.
+func TestAnswersNowOwnItemOnTopOfAnOpponents(t *testing.T) {
+	divination := game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"}
+	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
+	swords := game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}"}
+	for _, tc := range []struct {
+		name    string
+		mine    func(b *kindBoard)
+		between bool
+		cs, bt  string
+	}{
+		{"your spell on top", func(b *kindBoard) {
+			pushSpellAW(b.g, b.seat, swords, game.TargetRef{Kind: game.TargetCard, ID: b.otherBear})
+		}, false, "false", "absent"},
+		{"your activated ability on top", func(b *kindBoard) {
+			src := battlefieldCard(b.g, b.seat, game.Card{Name: "Your Source", TypeLine: "Artifact"})
+			pushAbilityAW(b.g, b.seat, src, game.StackItemActivated, "your ability", nil)
+		}, false, "false", "absent"},
+		{"your spell on top of a threat of theirs on top of their spell", func(b *kindBoard) {
+			pushSpellAW(b.g, b.seat, swords, game.TargetRef{Kind: game.TargetCard, ID: b.otherBear})
+		}, true, "absent", "absent"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b := newKindBoard(t, 1, false)
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			lands(b.g, b.seat, "Island", "Island", 2)
+			lands(b.g, b.seat, "Mountain", "Mountain", 1)
+			cs := handCard(b.seat, game.Card{Name: "Counterspell", TypeLine: "Instant", ManaCost: "{U}{U}", OracleID: oracleCounterspell})
+			bolt := handCard(b.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+			spell := pushSpellAW(b.g, b.active, divination)
+			if tc.between {
+				pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
+			}
+			tc.mine(b)
+			givePriority(b.g, b.seat)
+			if got, ok := counterVerdictAt(t, b.g, b.seat, cs, spell); !ok || got != tc.cs {
+				t.Errorf("Counterspell at their Divination: answers_now %s (offered %v), want %s", got, ok, tc.cs)
+			}
+			if got, ok := counterVerdictAt(t, b.g, b.seat, bolt, b.otherBear); !ok || got != tc.bt {
+				t.Errorf("Lightning Bolt at their creature: answers_now %s (offered %v), want %s", got, ok, tc.bt)
+			}
+		})
+	}
 }

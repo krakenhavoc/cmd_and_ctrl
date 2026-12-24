@@ -23,10 +23,24 @@ import (
 // target the top item keeps its stop. The rule is the server's; the hold
 // toggle in the browser still stops at every stack (autopassDecision.ts
 // rule 6), so a player who wants each window gets it.
+//
+// #7992 (the owner's decision of the same day, with Ian's caveat) adds the
+// seat's own spell or activated ability on top of an opponent's item: the
+// seat's item resolves first, and the opponent's can't resolve until every
+// player has passed with it on top, so a move aimed only at the opponent's
+// item waits for that window too. Every other move keeps its verdict: a
+// move that answers the seat's own item, and any other spell or ability
+// the seat could put on top of its own now (a follow-up: Lightning Bolt at
+// a creature, a second pump), which still stops it.
+//
+// That widens the rule to any of the seat's own items above. Under its own
+// trigger on top the readers already pass (#7859), so nothing changes
+// there.
 
 // readBuriedTargets records, for readStack, the opponents' items that wait:
 // each has at least one item above it, and every item above it is an
-// opponent's item that threatens nothing (harmless), as #7173 reads it.
+// opponent's item that threatens nothing (harmless), as #7173 reads it, or
+// one of the seat's own (#7992).
 // An item with no Seq (a snapshot older than the field) neither buries
 // nor is buried.
 func (w *answerWindow) readBuriedTargets(seat uuid.UUID, entries []stackEntry, harmless map[uuid.UUID]bool) {
@@ -40,7 +54,10 @@ func (w *answerWindow) readBuriedTargets(seat uuid.UUID, entries []stackEntry, h
 				continue
 			}
 			above++
-			if o.controller == seat || !harmless[o.id] {
+			// #7992: the seat's own items above it bury it too. Its own
+			// spell or ability resolves first, and the opponent's item is
+			// on top once it has.
+			if o.controller != seat && !harmless[o.id] {
 				waits = false
 				break
 			}

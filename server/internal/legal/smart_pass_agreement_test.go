@@ -843,7 +843,7 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_over_opponent_spell",
 			"an opponent's Divination under the seat's own Rhystic Study trigger; the seat holds Counterspell and two Islands",
-			declared{cs: {nil, "Counterspell declares remove: classed as before, and it answers Divination, not the trigger"}},
+			declared{cs: {verdict(false), "Counterspell answers Divination, not the trigger, and Divination waits under the seat's own trigger (#7992)"}},
 			false, "the seat's own trigger on top passes, as an all-own stack does: Divination stops the seat once it is on top (#7859)"))
 		resolveRhystic(t, s.g, s.active, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_resolved_opponent_spell_on_top",
@@ -851,6 +851,10 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{cs: {nil, "Counterspell declares remove: classed as before"}},
 			true, "an opponent's spell on top and a counterspell held: a response (rule 6)"))
 	}
+	// #7906, #7992: Counterspell's only target is the opponent's spell at
+	// the bottom, under the seat's own items or an opponent's harmless one,
+	// so it waits until that spell is on top.
+	waits := "Counterspell's only target is the opponent's spell below, under the seat's own items and harmless ones: it waits until that spell is on top (#7906, #7992)"
 	for _, tc := range []struct {
 		name, note string
 		push       func(s *small, src uuid.UUID)
@@ -862,16 +866,16 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
 				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
 			}, false, "each of the seat's own triggers resolves before the opponent's spell is on top (#7859)"},
-		{"opponent_trigger_over_own_trigger", "an opponent's trigger above the seat's own trigger above an opponent's spell",
+		{"opponent_trigger_over_own_trigger", "an opponent's harmless trigger above the seat's own trigger above an opponent's spell",
 			func(s *small, src uuid.UUID) {
 				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
 				theirs := battlefieldCard(s.g, s.active, game.Card{Name: "Their Source", TypeLine: "Artifact"})
 				pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
-			}, true, "the top item is an opponent's, so a held response stops as before (rule 6)"},
+			}, false, "the counter waits for the spell, and nothing else held answers anything (#7906, #7992)"},
 		{"own_activation_over_opponent_spell", "the seat's own activated ability above an opponent's spell",
 			func(s *small, src uuid.UUID) {
 				pushAbilityAW(s.g, s.seat, src, game.StackItemActivated, "your ability", nil)
-			}, true, "#7859 covers the seat's own trigger on top, not its own activated ability (or spell): a held response stops as before (rule 6)"},
+			}, false, "the seat's own ability resolves first and the spell gives another window once it is on top (#7992)"},
 	} {
 		s := newSmall("krakenhavoc")
 		cs := counterspellAndIslands(s.g, s.seat)
@@ -881,7 +885,7 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		tc.push(s, src)
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note+"; the seat holds Counterspell and two Islands",
-			declared{cs: {nil, "Counterspell declares remove: classed as before"}}, tc.stop, tc.why))
+			declared{cs: {verdict(false), waits}}, tc.stop, tc.why))
 	}
 	// A move that answers the trigger itself still stops (#6523).
 	{
@@ -990,6 +994,36 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, name, note+"; the seat holds Counterspell and two Islands",
 			declared{cs: want}, stop, why))
+	}
+	// #7992's own frame, with Ian's caveat: the seat's Swords to Plowshares
+	// on top of an opponent's spell. Counterspell held waits for the spell
+	// (pass). Lightning Bolt held is a follow-up the seat could put on top
+	// of its own now, so it stops.
+	for _, follow := range []bool{false, true} {
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushSpellAW(s.g, s.active, game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"})
+		pushSpellAW(s.g, s.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}"},
+			game.TargetRef{Kind: game.TargetCard, ID: s.otherBear})
+		name, note := "own_spell_over_opponent_spell_counter", "the seat's Swords to Plowshares above an opponent's Divination; the seat holds Counterspell and two Islands"
+		var held uuid.UUID
+		want := struct {
+			v   *bool
+			why string
+		}{verdict(false), "Counterspell's only target is the opponent's spell under the seat's own: it waits until that spell is on top (#7992)"}
+		stop, why := false, "the seat's own spell resolves first, and the spell below gives another window once it is on top (CR 117.4, #7992)"
+		if follow {
+			lands(s.g, s.seat, "Mountain", "Mountain", 1)
+			held = handCard(s.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+			name, note = "own_spell_over_opponent_spell_follow_up", "the seat's Swords to Plowshares above an opponent's Divination; the seat holds Lightning Bolt and a Mountain"
+			want.v, want.why = nil, "Lightning Bolt aims at a creature or a player, not at the spell below: a follow-up, classed as before"
+			stop, why = true, "a follow-up the seat could put on top of its own spell now keeps the stop (Ian's caveat on #7992, rule 6)"
+		} else {
+			held = counterspellAndIslands(s.g, s.seat)
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name, note, declared{held: want}, stop, why))
 	}
 	return out
 }
