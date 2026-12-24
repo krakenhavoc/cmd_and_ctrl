@@ -5435,6 +5435,14 @@ type Config struct {
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-blockonehit`.
 	BlockDoubleStrike bool
+	// BlockFirstStrikeTramples reads a first-strike blocker on a trampler
+	// it can't kill first as absorbing its toughness, not the trampler's
+	// whole power, in what a block saves (block_first_strike_trample.go,
+	// #3615 bot62): on 26 facing 24, Thalia (2/1) chumped Rampaging
+	// Baloths, read as holding 7, and held 1. Off (the baseline and the
+	// arena's `heuristic-without:BlockFirstStrikeTramples`) the attacker's
+	// optimistic credit stands.
+	BlockFirstStrikeTramples bool
 	// BlockToxicPoison prices the poison counters a block keeps off the
 	// bot (toxic, and infect's damage, which takes no life) on the
 	// poison track, from the bot's counters plus the other attackers'
@@ -7680,6 +7688,8 @@ func DefaultConfig() Config {
 		HeldFogPaysColors: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
+		// bot62: a first striker that can't kill a trampler holds its toughness.
+		BlockFirstStrikeTramples: true,
 		// #7142: toxic poison, and a kill with damage to spare.
 		BlockToxicPoison: true,
 		BlockSpareKill:   true,
@@ -8147,6 +8157,7 @@ func BaselineConfig() Config {
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
 	c.BlockDoubleStrike = false
+	c.BlockFirstStrikeTramples = false
 	c.BlockToxicPoison = false
 	c.BlockForCrown = false
 	c.BlockSpareKill = false
