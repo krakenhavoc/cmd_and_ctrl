@@ -934,6 +934,11 @@ level=INFO msg="restore pass complete" restored=1 ended=0 abandoned=1 abandoned_
 level=INFO msg="restore from disk complete" duration=118ms resumed=1
 ```
 
+`abandoned_reasons=map[list_error:1]` is not one table: the `restore/`
+directory itself could not be listed, so no table came back. Every file and
+every row is kept. Fix the directory, then restart or
+`POST /admin/capacity/restore-deferred`.
+
 `restore_point_age` is how stale that table's restore point was — how
 long it had been since a clean boundary, at the moment the PREVIOUS
 process wrote it. It does not say how far the table rewound: that is the

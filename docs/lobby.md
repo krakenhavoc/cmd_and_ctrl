@@ -7034,7 +7034,8 @@ calls at once run one after the other.
   unreadable file, a table with no rows, or one whose rows the database
   could not read just then). They are logged as at boot and are not counted
   as deferred. In the last case the restore point stays on disk, so calling
-  this again brings the table back.
+  this again brings the table back. A restore directory that cannot be listed
+  counts as one failure, with every file kept.
 - `load`, `load_limit`: the table load after the call, against the cap
   (`0` is no cap, and then every deferred table comes back).
 
@@ -7043,7 +7044,8 @@ A table that was closed after a server error
 too, from its last restore point.
 
 Also sets `cmdctrl_boot_restore_deferred_games` to `still_deferred`, so the
-`RestoreDeferredGames` alert clears when the last one is back. It answers
+`RestoreDeferredGames` alert clears when the last one is back. The gauge
+keeps its value when the restore directory cannot be listed. It answers
 **200** with zeros when nothing was waiting.
 
 **Errors**
