@@ -727,6 +727,19 @@ before combat is not preferred to a cast for that, and one priced above
 `InstantThreshold` in a combat step can still spend mana a postcombat
 cast wanted.
 
+**A sink priced at a kill is not taken last** (#7848, `KillSinkFirst`,
+`kill_sink.go`, judged59). #4559's premise is a sink worth little per
+activation. A one-shot steal or unblockable priced at a kill is not that.
+Thassa, God of the Sea's `{1}{U}` unblockable on a 12/12 Hakbal, facing a
+seat at 12 with three blockers, was priced +50.00. It lost to a Genesis
+Hydra at +5.01 that spent all six lands, and in 32 judged59 games Thassa's
+row was never activated. Captivating Crew's `{3}{R}` steal (25 to 80)
+waited twelve times behind a Swamp, an Arcane Signet or a Harrow. A sink
+priced at `LethalBonus` or more is now in `best`, so a plan of casts must
+beat it, and it is the window's `take` when it is its best move. The stack
+and upkeep waits above still hold it. `heuristic-without:KillSinkFirst` turns it off;
+`BaselineConfig` leaves it off.
+
 **A mana sink waits for the stack** (#6692, `SinkWaitsForStack`,
 `sink_stack.go`). With anything on the stack the sorcery-speed casts that
 would have outbid a sink are not on offer, so "taken only when nothing else
