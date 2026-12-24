@@ -32,17 +32,32 @@ import (
 // `cant_cast` is not one: the stamp is the cast gate's own refusal
 // (Dragonlord Dromoka's "your opponents can't cast spells during your
 // turn"), so shieldSave will never be offered the Fog.
+//
+// With Config.HeldFogPaysColors (#3615 data66) the Fog's cost is paid out
+// of the bot's open mana colour by colour (payMana), not only counted: a
+// {G} Fog behind one untapped Clifftop Retreat is no Fog, since the land
+// makes R or W. Off, a card whose mana value is within the open mana is.
 func (p *Policy) heldCombatFog(st *state) bool {
 	if !p.cfg.BlockHeldFog || !p.cfg.PriceShieldSaves || st.seat == nil || st.myTurn || p.shieldOnStack(st) {
 		return false
 	}
 	mana := st.openManaOf(st.me)
+	var units []manaUnit
+	if p.cfg.HeldFogPaysColors {
+		units = st.manaAvailable(p.manaModel(st))
+	}
 	for i := range st.seat.Hand.Cards {
 		c := &st.seat.Hand.Cards[i]
 		if !instantSpeed(c) || !isShieldSpell(c, castParams{}) || !c.Purpose.Declares("prevent") {
 			continue
 		}
 		if p.cfg.HeldFogReadsCantCast && c.CantCast != "" {
+			continue
+		}
+		if p.cfg.HeldFogPaysColors {
+			if _, ok := payMana(units, parseManaCost(c.ManaCost, 0), nil); ok {
+				return true
+			}
 			continue
 		}
 		if manaValue(c.ManaCost, 0) <= mana {

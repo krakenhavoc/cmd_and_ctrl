@@ -22,7 +22,7 @@ func init() {
 		OracleID: "ccaa44f2-96be-44e2-884f-c31baa3908d5",
 		Name:     "Kindred Dominance",
 		// ADR 0126 §6: creatures of the chosen type stay.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true, SparesChosenType: true}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Kindred Dominance — choose a creature type",

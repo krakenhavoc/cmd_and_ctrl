@@ -333,6 +333,10 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !p.cfg.AttackKeepsBlockers || hasKeyword(atk, "vigilance") || len(st.opps) == 0 {
 		return 0
 	}
+	if p.doomedAtHome(st) {
+		// #7640 (home_worth.go): nothing at home stops it.
+		return 0
+	}
 	var without []*protocol.CardView
 	found := false
 	for _, c := range home {
@@ -350,5 +354,6 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	// #6791: a lone blocker their board can answer (crack_answered.go).
 	killIn += p.answeredKillers(st, home)
 	killOut += p.answeredKillers(st, without)
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
+	// #7644: or the other jobs it does untapped (attack_home_jobs.go).
+	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 }

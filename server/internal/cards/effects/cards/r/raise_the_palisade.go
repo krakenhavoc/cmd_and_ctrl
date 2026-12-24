@@ -21,7 +21,7 @@ func init() {
 		OracleID: "f55a3781-fe33-4301-9bb5-6a54b9c13c4f",
 		Name:     "Raise the Palisade",
 		// ADR 0126 §6: creatures of the chosen type stay.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true, SparesChosenType: true}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Raise the Palisade — choose a creature type",

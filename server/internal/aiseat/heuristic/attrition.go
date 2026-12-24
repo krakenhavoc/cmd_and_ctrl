@@ -466,6 +466,9 @@ func hasEdge(st *state, def *SeatEval) bool {
 func (st *state) afterExchange(def *SeatEval, o outcome, x exchange) (*state, *SeatEval) {
 	cards := make([]protocol.CardView, 0, len(st.view.Battlefield.Cards))
 	for _, c := range st.view.Battlefield.Cards {
+		if st.borrowed[c.InstanceID] {
+			continue // #7640: back with its owner (home_worth.go)
+		}
 		back := o.mineBack[c.InstanceID]
 		if (o.mineDead[c.InstanceID] && !back) || (o.theirDead[c.InstanceID] && !c.IsCommander) {
 			continue

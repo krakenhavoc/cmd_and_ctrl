@@ -434,3 +434,18 @@ func TestElrondTakesFellowshipCreaturesAndCountsAid(t *testing.T) {
 		t.Errorf("A's creature got %d counters", got)
 	}
 }
+
+// #7777: Mob Verdict declares what its votes do to the caster's
+// opponents: 2 damage to each creature an opponent controls for each
+// vote they received (Sweep.ByVote), with OpponentsOnly and Partial so a
+// reader that does not know ByVote prices an upper bound.
+func TestMobVerdictDeclaresAByVoteDamageSweep(t *testing.T) {
+	spec, ok := effects.Lookup(effectstest.MobVerdictOracle)
+	if !ok {
+		t.Fatal("Mob Verdict is not registered")
+	}
+	want := game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, OpponentsOnly: true, Partial: true, ByVote: true}
+	if spec.Purpose.Sweep != want {
+		t.Errorf("Mob Verdict's sweep = %+v, want %+v", spec.Purpose.Sweep, want)
+	}
+}

@@ -116,3 +116,56 @@ func TestActOfTreasonWaitsForAnAttack(t *testing.T) {
 		}
 	}
 }
+
+// freeOutlet is a seat-0 creature with a free sacrifice row, Viscera
+// Seer's shape.
+func freeOutlet(id string) protocol.CardView {
+	c := creature(id, 0, "Viscera Seer", 1, 1, rows("activated"))
+	c.ActivatedAbilities = []protocol.ActivatedAbilityView{{
+		Index: 0, Label: "Sacrifice a creature: Scry 1.", SacrificeLabel: "a creature",
+		Purpose: &protocol.PurposeView{Answers: &[]string{"sac_outlet"}},
+	}}
+	return c
+}
+
+// #7712: after combat Act of Treason swings nothing, so it is worth
+// casting only as removal: with a free sacrifice outlet on the bot's
+// battlefield the stolen Giant need not go back. An outlet still in hand
+// is no outlet. With ThreatenBoardOutlets off the hand was read instead.
+func TestThreatenIsRemovalBesideAFreeOutletOnTheBattlefield(t *testing.T) {
+	act := spell(cardID(20), 0, "Act of Treason", "{2}{R}")
+	act.TypeLine = "Sorcery"
+	act.Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Threatens: true}}}
+	giant := creature(cardID(1), 1, "Giant", 6, 6)
+	handOutlet := freeOutlet(cardID(31))
+	handOutlet.Controller, handOutlet.Owner = seatID(0).String(), seatID(0).String()
+	handOff := withConfig(func(c *heuristic.Config) { c.ThreatenBoardOutlets = false })
+	for _, tc := range []struct {
+		name    string
+		p       *heuristic.Policy
+		onBoard bool
+		want    string
+	}{
+		{"outlet on the battlefield", heuristic.New(), true, "Cast Act of Treason"},
+		{"outlet in hand", heuristic.New(), false, "Pass priority"},
+		{"switch off, outlet on the battlefield", handOff, true, "Pass priority"},
+		{"switch off, outlet in hand", handOff, false, "Cast Act of Treason"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			board := append([]protocol.CardView{giant}, manaLands(3, 0, 100)...)
+			hand := []protocol.CardView{act}
+			if tc.onBoard {
+				board = append(board, freeOutlet(cardID(30)))
+			} else {
+				hand = append(hand, handOutlet)
+			}
+			v := newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1, withLife(30))},
+				withBattlefield(board...), withTurn(6, 0, "postcombat_main"))
+			in := input(0, v, passMove(0), castMove(t, 0, act.InstanceID, "Cast Act of Treason", cardTarget(giant.InstanceID)))
+			d := decide(t, tc.p, in)
+			if got := chose(t, in, d); got != tc.want {
+				t.Errorf("chose %q (%q), want %q", got, d.Reason, tc.want)
+			}
+		})
+	}
+}

@@ -28,7 +28,7 @@ func fogBlock(t *testing.T, life, lands int, hand []protocol.CardView, attackers
 	t.Helper()
 	var cards []protocol.CardView
 	for i := 0; i < lands; i++ {
-		cards = append(cards, land(cardID(700+i), 0))
+		cards = append(cards, plains(cardID(700+i)))
 	}
 	for _, a := range attackers {
 		a.Tapped = true

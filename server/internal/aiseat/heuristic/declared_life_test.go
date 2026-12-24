@@ -129,8 +129,11 @@ func TestDestroyingItsOwnLandIsNotPaidFor(t *testing.T) {
 	mv := activateMove(t, 0, cardID(1), staffDestroy, payLife(1), map[string]string{"kind": "card", "id": cardID(5)})
 	in := staffRowTable(t, row, mv, land(cardID(5), 0, tapped()), land(cardID(6), 0, tapped()), land(cardID(7), 0, tapped()))
 	// 54404 B, turn 3: +0.18 with the switch off, above passing and only
-	// 0.06 under the proliferate that was taken.
-	if off := rankValue(t, riderLifeProxy(), in, staffDestroy); off <= 0 {
+	// 0.06 under the proliferate that was taken. #7749's OwnLossUntapped
+	// also charges the tapped land in full, so it is off here too to show
+	// this switch's difference alone.
+	offBoth := withConfig(func(c *heuristic.Config) { c.RiderRowsPayLife, c.OwnLossUntapped = false, false })
+	if off := rankValue(t, offBoth, in, staffDestroy); off <= 0 {
 		t.Fatalf("with RiderRowsPayLife off priced %.2f; the test no longer shows the difference", off)
 	}
 	if on := rankValue(t, heuristic.New(), in, staffDestroy); on >= 0 {

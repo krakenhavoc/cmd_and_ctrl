@@ -33,6 +33,7 @@ func init() {
 		OracleID:     "b67db32b-30a9-49d2-b4c2-90a9f80c36eb",
 		Name:         "Manglehorn",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{{
 			Watches:        []game.EventKind{game.EventETB},
 			AppliesTo:      effects.B06SelfETB,

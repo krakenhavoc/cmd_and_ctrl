@@ -76,10 +76,12 @@ func init() {
 				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},
 			{
-				Label:   "{5}: Untap this artifact.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
-				Cost:    effects.ManaCost("{5}"),
-				Effect:  effects.B31UntapSelf,
+				// #7772: the whole effect untaps the source (untap_self.go).
+				UntapSelf: true,
+				Label:     "{5}: Untap this artifact.",
+				Purpose:   game.Purpose{Answers: game.AnswerValue},
+				Cost:      effects.ManaCost("{5}"),
+				Effect:    effects.B31UntapSelf,
 			},
 		},
 	})

@@ -72,7 +72,11 @@ func smallCreatures() []protocol.CardView {
 
 func TestPowerSweepWithNothingToHitIsNotUsed(t *testing.T) {
 	in := elspethTable(t, partialSweep, smallCreatures()...)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != elspethMinus {
+	// #7720's charge for the walker left in reach is off here: the
+	// difference shown is the sweep's declaration.
+	cfg := heuristic.DefaultConfig()
+	cfg.PriceExposedLoyalty = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != elspethMinus {
 		t.Fatalf("declared as every creature, partial, the heuristic chose %q: the test shows nothing", got)
 	}
 	in = elspethTable(t, powerSweep, smallCreatures()...)

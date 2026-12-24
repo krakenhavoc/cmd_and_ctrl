@@ -25,6 +25,8 @@ import (
 func TappedForManaProducesAColorOfYourChoice(label string, oneMana bool, applies func(land game.Card, ev *game.ReplacementEvent, g *game.Game, source *game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches: []game.EventKind{game.EventManaAdded},
+		// The same amount, or one mana: never more (#7794).
+		ManaNeverMore: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, source *game.Card) bool {
 			if ev.Kind != game.RepEventProduceMana || !ev.ManaFromTap || len(ev.ManaColors) == 0 {
 				return false

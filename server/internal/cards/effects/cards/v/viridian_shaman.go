@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "5aa6d553-a144-4c5b-83fa-65e931903899",
 		Name:         "Viridian Shaman",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Viridian Shaman — destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

@@ -279,6 +279,9 @@ func sweepMatchesCard(c *game.Card, m game.SweepMatch) bool {
 		return c.IsCreature() && c.CurrentPower() >= 4
 	case game.SweepAttackingCreatures:
 		return c.IsCreature() && c.AttackingTarget != uuid.Nil
+	case game.SweepColoredManaValueXOrLess:
+		// No X here: every colored permanent, an upper bound.
+		return !c.IsColorless()
 	case game.SweepNonlandPermanents:
 		return !c.IsLand()
 	case game.SweepArtifacts:

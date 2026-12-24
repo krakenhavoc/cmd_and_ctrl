@@ -38,7 +38,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{B}: Until end of turn, this land becomes a 3/3 black Beholder creature with menace and \"Whenever this creature attacks, exile target card from defending player's graveyard.\" It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{3}{B}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.AfrB17Manland(g, item, "Hive of the Eye Tyrant", "Beholder", "B", 3, 3, []string{"menace"}, hiveOfTheEyeTyrantAttackExile)

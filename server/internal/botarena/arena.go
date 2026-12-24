@@ -3475,6 +3475,14 @@ const VariantPreventShieldHarm = "preventshieldharm"
 // PreventShieldHarmContestant is an arena name only.
 const PreventShieldHarmContestant = string(tiers.Heuristic) + "-" + VariantPreventShieldHarm
 
+// VariantCasualtyNoCopy is today's heuristic pricing a casualty cast
+// without the copy it makes, as before #7719 (Config.PriceCasualtyCopy
+// false), seated as `heuristic-casualtynocopy`.
+const VariantCasualtyNoCopy = "casualtynocopy"
+
+// CasualtyNoCopyContestant is an arena name only.
+const CasualtyNoCopyContestant = string(tiers.Heuristic) + "-" + VariantCasualtyNoCopy
+
 // VariantFreeExileSelf is today's heuristic leaving a row that exiles its own source from the battlefield uncharged for that source, as before #3615 judged44
 // (Config.ChargeExileSelf false, #3615 judged44), seated as `heuristic-freeexileself`.
 const VariantFreeExileSelf = "freeexileself"
@@ -5876,6 +5884,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeCreatureSac}, nil
 	case PreventShieldHarmContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPreventShieldHarm}, nil
+	case CasualtyNoCopyContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantCasualtyNoCopy}, nil
 	case FreeExileSelfContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeExileSelf}, nil
 	case CounterBulletFlatContestant:
@@ -6982,6 +6992,8 @@ func knownVariant(v string) bool {
 	case VariantFreeExileSelf:
 		return true
 	case VariantPreventShieldHarm:
+		return true
+	case VariantCasualtyNoCopy:
 		return true
 	case VariantNinjaHoldOpen, VariantDestroyReadsCost, VariantFreeCreatureSac, VariantUntapUntapped, VariantModePickDamage, VariantRaceKeepsExtras, VariantZeroXDamage:
 		return true
@@ -9708,6 +9720,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantPreventShieldHarm:
 		h := heuristic.DefaultConfig()
 		h.PreventShieldsHelpPick = false
+		opt.Heuristic = &h
+	case VariantCasualtyNoCopy:
+		h := heuristic.DefaultConfig()
+		h.PriceCasualtyCopy = false
 		opt.Heuristic = &h
 	case VariantFreeExileSelf:
 		h := heuristic.DefaultConfig()
