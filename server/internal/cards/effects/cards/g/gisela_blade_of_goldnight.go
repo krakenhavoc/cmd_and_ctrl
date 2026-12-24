@@ -29,8 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// #6638: what it adds to its controller's damage to opponents
 		// (any source's, the bot's own among them), so the bot prices it.
-		// #7750: any source's, so another seat's attackers count too.
-		Purpose:         game.Purpose{DamageBonus: &game.DamageBonus{Times: 2, HalvesTaken: true, AnySource: true}},
+		Purpose:         game.Purpose{DamageBonus: &game.DamageBonus{Times: 2, HalvesTaken: true}},
 		PrintedKeywords: []string{"flying", "first strike"},
 		Replacements: []game.ReplacementEffect{
 			{

@@ -33,20 +33,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // switch is off or the bot has neither. The view is a copy; st is not
 // touched.
 func (p *Policy) blockAmpState(st *state) *state {
-	if st == nil || st.view == nil || !p.cfg.BlockOwnDamageBonus && !p.cfg.BlockIncomingAmps {
+	if !p.cfg.BlockOwnDamageBonus || st == nil || st.view == nil {
 		return st
 	}
-	var amps []*protocol.DamageBonusView
-	if p.cfg.BlockOwnDamageBonus {
-		amps = st.ampsOf(st.me)
-	}
-	// #7750 (block_incoming_amps.go): the amplifiers on each opposing
-	// seat's damage to the bot.
-	var incoming map[string][]*protocol.DamageBonusView
-	if p.cfg.BlockIncomingAmps {
-		incoming = st.incomingAmps()
-	}
-	if len(amps) == 0 && len(incoming) == 0 {
+	amps := st.ampsOf(st.me)
+	if len(amps) == 0 {
 		return st
 	}
 	halves := false
@@ -74,13 +65,8 @@ func (p *Policy) blockAmpState(st *state) *state {
 		switch {
 		case c.Controller == st.me:
 			pw = ampDamage(c.Power, c.Colors, amps)
-		case c.AttackingTarget != "" && mine(c.AttackingTarget):
-			// The bot orders its halving before the doubling (CR
-			// 616.1), which is the order that takes less.
-			if halves {
-				pw = c.Power / 2
-			}
-			pw = ampDamage(pw, c.Colors, incoming[c.Controller])
+		case halves && c.AttackingTarget != "" && mine(c.AttackingTarget):
+			pw = c.Power / 2
 		}
 		if pw == c.Power {
 			continue
