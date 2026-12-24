@@ -4718,7 +4718,10 @@ The options of a prompt that looks at library cards (`choose_cards` and
 its sibling picks: Dragonlord Ojutai's "put one of them into your hand", a
 hideaway) carry `purpose` and `ability_rows`, as a hand card does
 ([#7411](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7411)); a
-library search's options have carried `purpose` since #6634. The library
+library search's options have carried `purpose` since #6634, and a
+`surveil`'s carry `ability_rows` (not `purpose`) since
+[#7331](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7331), because
+that prompt also chooses what goes to the graveyard. The library
 zone itself carries neither. The options are redacted as before: a viewer
 who does not know a card is not sent it. A pick over any other zone is
 unchanged, because that zone's own card says it. Additive.

@@ -4533,6 +4533,13 @@ type Config struct {
 	// Serenade) (binned_returns.go, #7331). On in DefaultConfig; off in
 	// BaselineConfig and as `heuristic-without:BinnedCardsReturn`.
 	BinnedCardsReturn bool
+	// BinnedCardReturnsItself credits a nonland card a surveil puts into
+	// the graveyard with FuelRecast of its worth as the next draw when it
+	// returns itself from there (Purpose.SelfReturn) for a price the bot
+	// can pay (binned_self_return.go, #7331): Reassembling Skeleton. On in
+	// DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:BinnedCardReturnsItself`.
+	BinnedCardReturnsItself bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -7990,6 +7997,8 @@ func DefaultConfig() Config {
 		DrawKeepsInstants: true,
 		// #7331: a creature a free return brings back is not lost.
 		BinnedCardsReturn: true,
+		// #7331: nor is a card that returns itself.
+		BinnedCardReturnsItself: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -9654,6 +9663,7 @@ func BaselineConfig() Config {
 	c.DrawFitsMana = false
 	c.DrawKeepsInstants = false
 	c.BinnedCardsReturn = false
+	c.BinnedCardReturnsItself = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceDrawTax = false

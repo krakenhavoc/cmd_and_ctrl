@@ -735,15 +735,20 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615: a surveil is a scry whose bottom is the graveyard
 		// (surveil.go).
 		if p.cfg.PriceSurveil {
-			v := st.surveilValue(p.cfg, cp.Graveyard, lookup)
+			// #7331: the options say what their rows do. Only the
+			// return of the card itself is read; the draw keeps its
+			// price.
+			plain := func(id string) *protocol.CardView { return withoutRows(lookup(id)) }
+			v := st.surveilValue(p.cfg, cp.Graveyard, plain)
 			if ch != nil {
 				// #7331: and a creature a free return brings back
-				// (binned_returns.go).
+				// (binned_returns.go), or a card that returns itself
+				// (binned_self_return.go).
 				binned := make([]*protocol.CardView, len(cp.Graveyard))
 				for i, id := range cp.Graveyard {
 					binned[i] = lookup(id)
 				}
-				v += p.binnedReturnValue(st, ch.Source, binned)
+				v += p.binnedCardsValue(st, ch.Source, binned)
 			}
 			return v, "surveil"
 		}
