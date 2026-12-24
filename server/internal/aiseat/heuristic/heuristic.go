@@ -5223,6 +5223,21 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// CreditLandLoot credits a land answer with the extra card when the
+	// discard prompt's source draws "an additional card" for a land (Lord
+	// Windgrace's +2; land_loot.go, #7652). Off (the baseline) the land
+	// and a spell are weighed as if both drew one card.
+	CreditLandLoot bool
+	// LandLootBeforeDrop activates such a loot, when it costs no mana,
+	// before a land drop the bot does not need (land_loot.go, #7652). Off
+	// (the baseline) the land is played first and the loot then has no
+	// land to throw.
+	LandLootBeforeDrop bool
+	// PriceLandingSacrifice adds to a planeswalker's cast the "you may
+	// sacrifice a creature. When you do, …" ability it can use the turn it
+	// lands (Grist, the Hunger Tide's −2; landing_sacrifice.go, #7652).
+	// Off (the baseline) such a walker is cast at its body alone.
+	PriceLandingSacrifice bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6538,6 +6553,11 @@ func DefaultConfig() Config {
 		PriceEntryAttacks: true,
 		// #7553: Stalking Leonin names the biggest attacker.
 		PriceDefensePicks: true,
+		// #7652: a spare land goes to the loot that draws two for it.
+		CreditLandLoot:     true,
+		LandLootBeforeDrop: true,
+		// #7652: a walker's removal behind a sacrifice counts at its cast.
+		PriceLandingSacrifice: true,
 	}
 }
 
@@ -7304,6 +7324,9 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.CreditLandLoot = false
+	c.LandLootBeforeDrop = false
+	c.PriceLandingSacrifice = false
 	return c
 }
 
@@ -7964,6 +7987,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landfallPayoffBeforeRamp(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): so does a land spell's land.
+		d, plan = d2, nil
+	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
+		// #7652 (land_loot.go): a spare land is thrown for two cards.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {

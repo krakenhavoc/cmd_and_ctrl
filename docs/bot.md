@@ -7239,6 +7239,18 @@ A small creature payoff on the bot's turns 2 and 3 never goes ahead of
 ramp (`RampFirstEarly`). `BaselineConfig()` turns both switches off;
 `heuristic-oldpayofforder` seats today's heuristic without them.
 
+**A spare land is looted before the land drop** (#7652,
+`LandLootBeforeDrop`, `land_loot.go`). Lord Windgrace's +2 draws one more
+card when the card discarded is a land. The bot played its last land first,
+at +8 beside the loot's +1.4, and then had no land to throw
+(`judged-21e40024-1483-s0` and three more). When the decision is a land drop,
+a loot with that clause on its label and no mana cost goes first, if the
+bot's sources (with the other lands in hand) already reach `RampWantCap`, no
+spell in hand waits for the land, no landfall payoff is out, and the discard
+would take the land. The land drop stays, for a land the loot draws.
+`CreditLandLoot` prices the extra card in the discard prompt itself, at
+`Weights.Unknown`. `BaselineConfig()` turns both off.
+
 **A fetch is cracked before the casts** (#6903, `FetchBeforeCasts`,
 `fetch_first.go`). The turn plan counts the mana the untapped sources
 make now and the casts on offer now. A fetch land makes no mana itself,
@@ -12417,6 +12429,14 @@ the opposing target's removal price, as for a removal spell, less the
 loyalty spent. A bounce, a steal and a sweep are not counted.
 `BaselineConfig()` turns it off; `heuristic-walkerlandsflat` seats today's
 heuristic without it.
+
+A removal that hangs on a sacrifice has no targets of its own to list
+(Grist, the Hunger Tide's −2, "you may sacrifice a creature. When you do,
+destroy target creature or planeswalker"). `Config.PriceLandingSacrifice`
+(`landing_sacrifice.go`, #7652) reads the row's declared `sacrifice_payoff`
+on the card and prices it as the activation is once the walker is out: the
+best creature to give up, the payoff less its cost, less the loyalty spent.
+The larger of the two is added. `BaselineConfig()` turns it off.
 
 ## A commander's clock, short of lethal (#6719, S75)
 
