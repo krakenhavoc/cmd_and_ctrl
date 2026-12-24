@@ -7175,6 +7175,12 @@ type Config struct {
 	// LandDropSpareAbility prefers a land with an activated ability once
 	// the bot has the mana it wants (land_choice.go, #6765).
 	LandDropSpareAbility bool
+	// LibraryTopLandFirst plays a land offered from the top of the bot's
+	// library (Oracle of Mul Daya, Courser of Kruphix) before a land in
+	// its hand, which stays for a later drop (land_library_top.go, #7989).
+	// Off (BaselineConfig and `heuristic-without:LibraryTopLandFirst`)
+	// the hand land's tie-breaks choose.
+	LibraryTopLandFirst bool
 	// LandTwoTurnsMore lets LandDropTwoTurns play the tapped land now when
 	// that order spends more over the two turns, not only as much, and
 	// casts the commander a turn earlier (land_two_turns.go, #6765).
@@ -9482,7 +9488,9 @@ func DefaultConfig() Config {
 		LandDropSubtypePays:  true,
 		IdleBounceLand:       true,
 		LandDropSpareAbility: true,
-		LandTwoTurnsMore:     true,
+		// #7989: the land on top of the library before the one in hand.
+		LibraryTopLandFirst: true,
+		LandTwoTurnsMore:    true,
 		// #6699: what a graveyard return does besides the card.
 		DrainGainsLife:        true,
 		PriceReturnLifeLoss:   true,
@@ -10687,6 +10695,7 @@ func BaselineConfig() Config {
 	c.LandDropSubtypePays = false
 	c.IdleBounceLand = false
 	c.LandDropSpareAbility = false
+	c.LibraryTopLandFirst = false
 	c.LandTwoTurnsMore = false
 	c.DrainGainsLife = false
 	c.PriceReturnLifeLoss = false
