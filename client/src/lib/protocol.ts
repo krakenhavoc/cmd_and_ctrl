@@ -5586,6 +5586,9 @@ export interface TargetPurposeView {
   // #3961: the damage is this many times the number of creatures the
   // cast's "tap any number" cost taps; `damage` is then absent.
   damage_per_tapped?: number;
+  // #7780: the damage instead of `damage` on a cast that pays the card's
+  // kicker (Burst Lightning 4).
+  damage_kicked?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #6699: the picked graveyard card returns to the battlefield if its mana

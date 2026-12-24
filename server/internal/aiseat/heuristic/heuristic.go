@@ -1923,6 +1923,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:FinishersCountPayment`.
 	FinishersCountPayment bool
+	// PriceKickedDamage prices a kicked cast's pick by the damage its
+	// target entry declares for the kicker (#7780, kicked_damage.go):
+	// Burst Lightning kicked deals 4, so its kicker is paid for a pick
+	// that needs the 4. Off, a kicked cast is priced at the unkicked
+	// damage and the kicker is never worth its mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceKickedDamage`.
+	PriceKickedDamage bool
 	// PriceModeTeamPumps prices a cast whose announced modes declare a
 	// team pump and nothing else priced (Return of the Wildspeaker's
 	// +3/+3 to non-Humans, Purpose.TeamPump on the mode, #7155,
@@ -6183,6 +6191,7 @@ func DefaultConfig() Config {
 		PriceFinishers: true,
 		// #7697: a team pump is priced once it is paid for.
 		FinishersCountPayment: true,
+		PriceKickedDamage:     true,
 		// #7155: Return of the Wildspeaker's pump mode as a team pump.
 		PriceModeTeamPumps: true,
 		// #6724: Gray Merchant's drain is a kill on board.
@@ -7806,6 +7815,7 @@ func BaselineConfig() Config {
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
 	c.FinishersCountPayment = false
+	c.PriceKickedDamage = false
 	// #7155: a mode's team pump was the mana-value proxy.
 	c.PriceModeTeamPumps = false
 	c.DevotionDrains = false

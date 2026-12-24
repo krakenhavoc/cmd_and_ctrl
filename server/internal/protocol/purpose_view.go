@@ -795,6 +795,10 @@ type TargetPurposeView struct {
 	// cast triggered the ability (#7213, Kaervek the Merciless); Damage
 	// is then absent.
 	DamageIsCastMV bool `json:"damage_is_cast_mv,omitempty"`
+	// DamageKicked: the damage instead of Damage on a cast that pays the
+	// card's kicker (#7780, Burst Lightning's 4). Absent when the kicker
+	// adds no damage.
+	DamageKicked int `json:"damage_kicked,omitempty"`
 	// Returns is what the target's controller is given when the target
 	// is removed (#2679). Absent when nothing comes back.
 	Returns *TargetReturnView `json:"returns,omitempty"`
@@ -1385,6 +1389,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Redirects: t.Redirects, // #6764
 				// #7213
 				DamageIsCastMV: t.DamageIsCastMV,
+				DamageKicked:   t.DamageKicked, // #7780
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
