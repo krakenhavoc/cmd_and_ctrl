@@ -429,8 +429,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth, encore or noncreature (#7009, #7141)", p.ReturnsSource))
 	}
-	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.DamageEachOpponent != 0) {
-		fail("sets DamageEachOpponentPower off a self_dies trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141)")
+	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || (p.Fires != game.FiresSelfDies && p.Fires != game.FiresSelfAttacks) || p.DamageEachOpponent != 0) {
+		fail("sets DamageEachOpponentPower off a self_dies or self_attacks trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141) or attacks (#7638)")
 	}
 	if l := p.GraveyardTeamWith; l != "" && (slot != PurposeOnCard || l != strings.ToLower(l) || !game.IsLandType(l)) {
 		fail(fmt.Sprintf("sets GraveyardTeamWith %q off the card, or to no lowercase land type — it is the land a card's graveyard clause needs (#7141)", l))
@@ -768,10 +768,24 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.EquipCost != "" {
 		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}
+	if p.DamageEachOpponentPerType != "" {
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks {
+			fail("sets DamageEachOpponentPerType on a row that does not fire on its source attacking (#7638)")
+		}
+		if p.DamageEachOpponent != 0 || p.DamageEachOpponentPower {
+			fail("counts the damage to each opponent beside a printed DamageEachOpponent, or two ways (#7638)")
+		}
+		if t := p.DamageEachOpponentPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
+			fail("names a DamageEachOpponentPerType subtype that is not one lowercase word (#7638)")
+		}
+	}
 	if p.SacrificedWithout != "" && (slot != PurposeOnTriggered || p.SacrificedWithout != strings.ToLower(p.SacrificedWithout)) {
 		fail("sets SacrificedWithout off a triggered row or not in lowercase — it is what a state trigger's source needs to stay (#7617)")
 	}
 	if p.Fires == "" {
+		if p.AttackerMinPower != 0 {
+			fail("sets AttackerMinPower without Fires — it is the power an attacker needs to fire the row (#7638)")
+		}
 		if p.PlayerSacrifices != "" {
 			fail("sets PlayerSacrifices without Fires — it is what one firing of an upkeep trigger takes (#7617)")
 		}
@@ -888,6 +902,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 			fail("sets CounterAnthem without a counter kind, a threshold of at least 1 and a pump that only adds (#6724)")
 		}
 	}
+	if p.AttackerMinPower < 0 || (p.AttackerMinPower != 0 && p.Fires != game.FiresYouAttack && p.Fires != game.FiresYouAttackPlayer) {
+		fail("sets AttackerMinPower below 0, or on a row that does not fire on its controller attacking — it is the power an attacker needs to fire it (#7638)")
+	}
 	if p.HalvesLife && p.Fires != game.FiresCombatDamageToPlayer {
 		fail("sets HalvesLife on a row that does not fire on its source dealing combat damage to a player (#6791)")
 	}
@@ -900,7 +917,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once := p
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
-	once.EnteringDamage = 0
+	once.EnteringDamage, once.AttackerMinPower = 0, 0
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
 	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")

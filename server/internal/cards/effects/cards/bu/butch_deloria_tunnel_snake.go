@@ -46,6 +46,8 @@ func init() {
 			Label:   "{1}{B}: Put a menace counter on another target creature. It becomes a Rogue in addition to its other types.",
 			Cost:    effects.ManaCost("{1}{B}"),
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
+			// #7635: menace helps the creature that gets it.
+			Purpose: game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit})},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				t, ok := effects.B16FirstLegalTargetCard(ctx)

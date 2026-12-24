@@ -494,6 +494,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 			}
 		}
+		// #7865: nor onto a creature that leaves this turn with no
+		// attack left for it to help (host_leaves.go).
+		if !across && p.idleOnLeavingHost(st, src, cp) {
+			return idleEquipMove, "equip onto a creature that leaves this turn"
+		}
 		// #7150: a haste Equipment moved onto a summoning-sick creature
 		// is worth the attack it makes this turn (equip_haste.go); with
 		// #7207's MoveHasteByPlan a move off one of the bot's creatures
@@ -1489,6 +1494,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.stealsOnlyOwn(st, card, targets) {
 		return tapsNoneDeclined, "cast declined: it steals only what we already control"
 	}
+	// #7865: a buff Aura on a creature that leaves this turn
+	// (host_leaves.go).
+	if v, why, ok := p.leavingAuraValue(st, card, targets); ok && !p.isBestowCast(cp) {
+		return v, why
+	}
 	// ADR 0126's amendment of 2026-10-08: a pick the cast's purpose
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
@@ -1630,7 +1640,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		} else if !giftOnly {
 			// judged52: a spell that only helps another player's
 			// permanents keeps none of its own value (helpful_cast_pick.go).
-			v += p.resolvedValueFor(st, card, cp.XValue, ps, false, len(targets) > 0)
+			// #7635: a face-down cast at the body it turns up as
+			// (face_down_counters.go).
+			v += p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
 		}
 		// #6594: a team pump on the card is worth the attack it makes
 		// this turn, and the kill (finisher.go).

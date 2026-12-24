@@ -21,6 +21,9 @@ import (
 // their nontoken artifacts (not a target of the spell: hexproof or
 // protection on an artifact doesn't save it).
 //
+// The counters and the Squirrel help what they pick, so those two clauses
+// are Beneficial (#7854): a bot is offered its own creatures and itself.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -29,7 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseNRepeating("Choose three (you may choose the same mode more than once)", 3, 3,
 			effects.ModeDoing("Put two +1/+1 counters on target creature.",
-				effects.TargetCreature("target creature"),
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
 					if !ok {
@@ -41,7 +44,7 @@ func init() {
 				effects.TargetPermanent("target token you control", effects.IsTokenPredicate(), effects.YouControl()),
 				effects.TokenCopyTheModesTarget),
 			effects.ModeWithPurpose(effects.ModeDoing("Target player creates a 1/1 green Squirrel creature token.",
-				effects.TargetPlayer("target player"),
+				effects.Beneficial(effects.TargetPlayer("target player")),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 					t, ok := effects.ModeTarget(ctx, occ)
 					if !ok || t.Kind != game.TargetPlayer {

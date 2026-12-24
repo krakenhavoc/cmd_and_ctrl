@@ -35,6 +35,8 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{1}{W}"), effects.TapCost()),
 			SorcerySpeed: true,
 			Targets:      effects.TargetCreature("target creature"),
+			// #7635: bushido helps the creature that gets it.
+			Purpose: game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit})},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {

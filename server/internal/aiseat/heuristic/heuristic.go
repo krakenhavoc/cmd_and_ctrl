@@ -3485,6 +3485,14 @@ type Config struct {
 	// #7781: Decimate's land was always its own). On in DefaultConfig;
 	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
 	RemovalOrdersOwnLast bool
+	// BeneficialOrdersOwnFirst ranks the bot's own permanents and its own
+	// seat before every opponent's in the target order of a clause the
+	// card declares Beneficial, so the enumerator's cap keeps the picks
+	// that help the bot (target_order.go, #7854: every offer of Rootcast
+	// Apprenticeship's counters was at an opponent's creature). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:BeneficialOrdersOwnFirst`.
+	BeneficialOrdersOwnFirst bool
 	// BareModesRemove reads a chosen mode that declares no purpose of its
 	// own with the card's purpose when PriceOwnRemoval asks whether a pick
 	// of the bot's own permanent removes it (own_removal.go, #6849):
@@ -6644,6 +6652,23 @@ type Config struct {
 	// open). Off (the baseline and `heuristic-without:FaceDownKeepsFlip`)
 	// the two casts price alike and the cheaper, listed first, wins.
 	FaceDownKeepsFlip bool
+	// PriceTurnedUpCounters prices the body of a face-down cast whose card
+	// gets +1/+1 counters as it is turned face up (purpose.turned_face_up's
+	// entry_counters: Hooded Hydra, Bubble Smuggler) with those counters on
+	// it, when the bot can pay to turn it up within two turns, and as the
+	// 2/2 it is otherwise (face_down_counters.go, #7635). Off (the baseline
+	// and `heuristic-without:PriceTurnedUpCounters`) it is priced as the
+	// card cast face up, a 0/0 for the Hydra.
+	PriceTurnedUpCounters bool
+	// PriceLastingMarks prices a pick whose clause declares a lasting
+	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
+	// (Bounty Board's bounty counter) at an opponent's permanent is worth
+	// a little and costs that at the bot's own; a benefit (Butch DeLoria's
+	// menace counter) at an opponent's is a gift
+	// (lasting_marks.go, #7635). Off (the baseline and
+	// `heuristic-without:PriceLastingMarks`) every opposing pick is priced
+	// as removal.
+	PriceLastingMarks bool
 	// AnswerWaitsForOwnCopy holds a targeted activation while only the
 	// bot's own items are on the stack and one is a permanent spell with
 	// the same ability at another cost (answer_own_stack.go, #7587,
@@ -6690,6 +6715,11 @@ type Config struct {
 	// comparison alone decides, and with #7150's haste rule the bot
 	// could move the Equipment back and forth.
 	EquipKeepsFreshHaste bool
+	// PriceLeavingHosts prices an Equipment or a buff Aura on a creature
+	// of the bot's that a delayed trigger removes this turn by this turn's
+	// attack alone (host_leaves.go, #7865). Off (the baseline) such a host
+	// is priced as one that stays.
+	PriceLeavingHosts bool
 	// HoldNinjasPastBlockers widens HoldNinjas' attacker that gets
 	// through (ninja_hold.go, #7352): an attacker every one of some
 	// opponent's untapped creatures able to block it would die blocking,
@@ -7001,6 +7031,23 @@ type Config struct {
 	// `heuristic-without:SweepPicksSeat`) a swing under way is finished
 	// first.
 	SweepPicksSeat bool
+	// AttackRowConditions reads the bot's "whenever you attack a player"
+	// rows (Purpose.Fires you_attack_player, once for each player
+	// attacked) and the power an attacker needs to fire a row
+	// (AttackerMinPower: Bitter Work's 4) into the price of an attack and
+	// of the permanent's cast (attack_row_conditions.go, #7638). Off (the
+	// baseline and the arena's `heuristic-without:AttackRowConditions`)
+	// such a row is worth nothing.
+	AttackRowConditions bool
+	// AttackCountedDamage counts the damage an attacker's own attack
+	// trigger deals to each opponent when its power or a count of
+	// permanents sets it (DamageEachOpponentPower: Giggling
+	// Skitterspike; DamageEachOpponentPerType: Dáin of the Ancient
+	// Halls) in the attack's price and in the kill checks
+	// (attack_counted_damage.go, #7638). Off (the baseline and the
+	// arena's `heuristic-without:AttackCountedDamage`) it is worth
+	// nothing.
+	AttackCountedDamage bool
 	// LowLifePicks makes the bot's own trigger, at Weights.DangerLife or
 	// less, charge a target whose ward is paid by sacrificing a creature
 	// for the life the opponents' death drains then take, and prefer the
@@ -8071,6 +8118,8 @@ func DefaultConfig() Config {
 		OwnSeatLast: true,
 		// #7781: a removal cast's own picks come after opponents'.
 		RemovalOrdersOwnLast: true,
+		// #7854: a clause that helps its pick offers the bot's own first.
+		BeneficialOrdersOwnFirst: true,
 		// #6849: and a bare modal mode reads the card's "remove".
 		BareModesRemove: true,
 		// #7818: a Beneficial clause's own pick is not removal.
@@ -9223,6 +9272,8 @@ func DefaultConfig() Config {
 		RemovalBeforeShroud: true,
 		// judged33: a haste Equipment stays on the fresh creature it hastes.
 		EquipKeepsFreshHaste: true,
+		// #7865: an attachment does not outlast a host that leaves.
+		PriceLeavingHosts: true,
 		// #7352: a Ninja waits for an attacker no blocker can profit from.
 		HoldNinjasPastBlockers: true,
 		// judged42: a destroy row's cost is not what it does to its pick.
@@ -9261,6 +9312,10 @@ func DefaultConfig() Config {
 		OrderDamageReplacements: true,
 		// #7585: a face-down cast keeps the turned-face-up trigger.
 		FaceDownKeepsFlip: true,
+		// #7635: a face-down body's turned-up counters, and a lasting mark
+		// that removes nothing.
+		PriceTurnedUpCounters: true,
+		PriceLastingMarks:     true,
 		// #7587: an activation waits for the bot's own cheaper copy of it.
 		AnswerWaitsForOwnCopy: true,
 		// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -9309,6 +9364,10 @@ func DefaultConfig() Config {
 		AttackCountsOwnSweep: true,
 		AttackPricesOwnPumps: true,
 		SweepPicksSeat:       true,
+		// #7638: Bitter Work's card for each player a 4-power creature
+		// attacks, and Giggling Skitterspike's ping.
+		AttackRowConditions: true,
+		AttackCountedDamage: true,
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
@@ -9996,6 +10055,7 @@ func BaselineConfig() Config {
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.RemovalOrdersOwnLast = false
+	c.BeneficialOrdersOwnFirst = false
 	c.BareModesRemove = false
 	c.BeneficialClauseKeeps = false
 	c.TokenRemovalShare = 1
@@ -10457,6 +10517,7 @@ func BaselineConfig() Config {
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
 	c.EquipKeepsFreshHaste = false
+	c.PriceLeavingHosts = false
 	c.HoldNinjasPastBlockers = false
 	c.DestroyLabelSkipsCost = false
 	c.ChargeCreatureSelfSacrifice = false
@@ -10478,6 +10539,8 @@ func BaselineConfig() Config {
 	c.ShockPayNeedsTarget = false
 	c.OrderDamageReplacements = false
 	c.FaceDownKeepsFlip = false
+	c.PriceTurnedUpCounters = false
+	c.PriceLastingMarks = false
 	c.AnswerWaitsForOwnCopy = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
@@ -10503,6 +10566,8 @@ func BaselineConfig() Config {
 	c.AttackCountsOwnSweep = false
 	c.AttackPricesOwnPumps = false
 	c.SweepPicksSeat = false
+	c.AttackRowConditions = false
+	c.AttackCountedDamage = false
 	c.LowLifePicks = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false
@@ -10960,6 +11025,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// attackCountedDamage is Config.AttackCountedDamage for
+	// selfAttackDamage (attack_counted_damage.go, #7638).
+	attackCountedDamage bool
 	// reflectedDamage is Config.ReflectedDamageKills for lethalCombatWith
 	// and unblockedPower (reflected_damage.go, #6610).
 	reflectedDamage bool
@@ -11045,8 +11113,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
-		reflectedDamage:  p.cfg.ReflectedDamageKills,
-		passingControl:   p.cfg.PricePassingControl,
+		// #7638 (attack_counted_damage.go).
+		attackCountedDamage: p.cfg.AttackCountedDamage,
+		reflectedDamage:     p.cfg.ReflectedDamageKills,
+		passingControl:      p.cfg.PricePassingControl,
 		// #7840 (passing_control.go).
 		passingSparesOwner: p.cfg.PassingControlSparesOwner,
 		// #6724 (counter_anthem.go).

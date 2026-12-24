@@ -59,7 +59,7 @@ import (
 var sacrificeThisAfterActivationsBody game.BodyRef
 
 func init() {
-	sacrificeThisAfterActivationsBody = game.SimpleDelayedBody("activation-count/sacrifice-this-creature", SacrificeDelayedTriggerSource)
+	sacrificeThisAfterActivationsBody = game.SimpleDelayedBody("activation-count/sacrifice-this-creature", SacrificeDelayedTriggerSource).Removes(game.RemovedBySacrifice)
 }
 
 // SacrificeAtNextEndStepIfActivatedRider is the mana-ability rider "If

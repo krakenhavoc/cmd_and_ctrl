@@ -16,7 +16,7 @@ var ReturnObjectToHandBody = game.SimpleDelayedBody("s82-gap-b134/return-source-
 		return nil
 	}
 	return BounceToHand{Target: obj.ID}.Apply(NewContext(g, item))
-})
+}).Removes(game.RemovedToHand)
 
 // SacrificeThisIfStillThere is the "otherwise" of a sacrifice-unless
 // (Charnel Troll, Chisei): the ability's source is sacrificed only if it is

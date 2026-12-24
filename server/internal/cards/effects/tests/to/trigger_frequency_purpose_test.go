@@ -100,6 +100,17 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"38515f89-348b-4cf3-b7bd-1f6fe4ce2fba", "Adeline, Resplendent Cathar", []game.Purpose{
 			{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true},
 		}},
+		// #7638: once for each player attacked, or for an attacker with the power.
+		{"e9a24ed8-e844-4c50-b386-bc28da9989b1", "Bitter Work", []game.Purpose{{Fires: game.FiresYouAttackPlayer, AttackerMinPower: 4, Draws: 1}}},
+		{"e8d20361-d9b7-4f9c-8ec5-3ac7c460dcb2", "Horizon Explorer", []game.Purpose{{Fires: game.FiresYouAttackPlayer, Tokens: 1}}},
+		{"65ea7eb1-751b-4ecd-83cb-e9b6015ec194", "Soaring Lightbringer", []game.Purpose{
+			{Fires: game.FiresYouAttackPlayer, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+		}},
+		{"fb8efd6e-b8f8-4da8-ac65-5b745c02d2bb", "Jolene, Plundering Pugilist", []game.Purpose{{Fires: game.FiresYouAttack, AttackerMinPower: 4, Tokens: 1}}},
+		// #7638: damage to each opponent that its attack counts.
+		{"ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7", "Giggling Skitterspike", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}}},
+		{"84702796-389a-4d7b-804b-de6ebd80a883", "Dáin of the Ancient Halls", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "dwarf"}}},
+		{"1b4a07bd-5345-4520-bd05-b5173e08135c", "Eivor, Battle-Ready", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "equipment"}}},
 		// #7205: its own attack makes a Goblin attacking each opponent.
 		{"8c1fda45-09f1-4b58-a487-e11c868e1357", "Ainok Strike Leader", []game.Purpose{
 			{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true},
@@ -258,6 +269,14 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
+		{"a power floor", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttackPlayer, AttackerMinPower: 4, Draws: 1}, ""},
+		{"a power floor on its own attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, AttackerMinPower: 4, Draws: 1}, "does not fire on its controller attacking"},
+		{"a power floor without fires", effects.PurposeOnTriggered, game.Purpose{AttackerMinPower: 4, Draws: 1}, "without Fires"},
+		{"a power floor alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttackPlayer, AttackerMinPower: 4}, "declares nothing one firing does"},
+		{"its power in damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}, ""},
+		{"a count beside its power", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true, DamageEachOpponentPerType: "dwarf"}, "two ways"},
+		{"its power beside a printed amount", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 1, DamageEachOpponentPower: true}, "beside a printed"},
+		{"a count not in lowercase", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "Dwarf"}, "not one lowercase word"},
 		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
 		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
 		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},

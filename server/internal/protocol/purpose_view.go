@@ -403,6 +403,7 @@ type PurposeView struct {
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
 	// "your_first_main" (#7654), "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
+	// "you_attack_player" (#7638, once for each player attacked),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809),
 	// "your_end_step" (#7331),
@@ -418,6 +419,11 @@ type PurposeView struct {
 	// attacks with at least this many creatures (#6922): Aurelia, the
 	// Law Above's 3 and 5. Not an amount: Priced ignores it.
 	AttackersAtLeast int `json:"attackers_at_least,omitempty"`
+	// AttackerMinPower: a "you_attack" or "you_attack_player" row fires
+	// only when an attacking creature (one attacking that player) has at
+	// least this power (#7638): Bitter Work's 4. Not an amount: Priced
+	// ignores it.
+	AttackerMinPower int `json:"attacker_min_power,omitempty"`
 	// PerOpponent: one firing does the row's amounts once for each
 	// opponent of its controller (#6659): Adeline's Human for each.
 	PerOpponent bool `json:"per_opponent,omitempty"`
@@ -530,8 +536,14 @@ type PurposeView struct {
 	// DamageEachOpponent is the damage it deals to each opponent.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
 	// DamageEachOpponentPower: a self_dies row deals each opponent damage
-	// equal to its source's power (#7141): Flaming Tyrannosaurus.
+	// equal to its source's power (#7141): Flaming Tyrannosaurus. So does
+	// a self_attacks row, as it resolves (#7638): Giggling Skitterspike.
 	DamageEachOpponentPower bool `json:"damage_each_opponent_power,omitempty"`
+	// DamageEachOpponentPerType is the lowercase subtype whose
+	// permanents under its controller's control are the damage a
+	// self_attacks row deals to each opponent (#7638): Dáin of the
+	// Ancient Halls "dwarf".
+	DamageEachOpponentPerType string `json:"damage_each_opponent_per_type,omitempty"`
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player the attacking creature attacks (#6724):
 	// Hellrider's 1.
@@ -816,6 +828,10 @@ func (p *PurposeView) Priced() bool {
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	q.AttackerMinPower = 0
+	// And an attack trigger's counted damage, by the attack it adds to
+	// (#7638, attack_counted_damage.go).
+	q.DamageEachOpponentPerType = ""
 	// What only a Class level's price reads (#7080, class_level_board.go).
 	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
@@ -1665,6 +1681,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponent:          p.DamageEachOpponent,
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,
 		DamageDefender:              p.DamageDefender,
+		DamageEachOpponentPerType:   p.DamageEachOpponentPerType,
 		HalvesLife:                  p.HalvesLife,
 		AttackerCounters:            p.AttackerCounters,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
@@ -1713,6 +1730,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FlashCleanupSacrifice:       p.FlashCleanupSacrifice,
 		Fires:                       string(p.Fires),
 		AttackersAtLeast:            p.AttackersAtLeast,
+		AttackerMinPower:            p.AttackerMinPower,
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
 		EnteringCounters:            p.EnteringCounters,

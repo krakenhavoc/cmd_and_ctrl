@@ -165,7 +165,7 @@ var trekB18WillRikerLandsTail = PutFromLibraryTail("will-riker/rest-on-bottom-th
 // sacrifices only a permanent they control (CR 701.21a). A land that left
 // the battlefield is no longer there to be sacrificed (CR 603.7c), and one
 // that came back is a new object and stays. An on-disk key.
-var trekB18SacrificeListedObjectsBody = game.DelayedBody("sacrifice/listed-objects-you-control", trekB18SacrificeListedObjects)
+var trekB18SacrificeListedObjectsBody = game.DelayedBody("sacrifice/listed-objects-you-control", trekB18SacrificeListedObjects).Removes(game.RemovedBySacrifice)
 
 func trekB18SacrificeListedObjects(g *game.Game, item *game.StackItem, p game.EffectParams) error {
 	ctx := NewContext(g, item)

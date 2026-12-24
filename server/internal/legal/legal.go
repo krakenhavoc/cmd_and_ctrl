@@ -904,6 +904,13 @@ type TargetCandidate struct {
 	// removal spell's candidates differently from a pump's (#7781).
 	// uuid.Nil when the enumerator is walking no card.
 	Source uuid.UUID
+	// Beneficial is true when the clause being ordered declares that it
+	// helps what it picks (game.TargetSpec.Beneficial), so a policy can
+	// put its own side first for it (#7854). It is a fact about the
+	// clause, printed on the card, not about the candidate. Set for a
+	// spell's and an activated ability's clauses; false for a retarget
+	// and for every other hook.
+	Beneficial bool
 	// Tap is true when a CostFuelOrder is asked about a permanent the
 	// cost would TAP rather than spend (ADR 0135 §1: a tap alternative
 	// cost). The policy prices tapping it, not losing it.

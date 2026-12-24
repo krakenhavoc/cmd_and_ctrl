@@ -132,11 +132,11 @@ var attacksYouRow = regexp.MustCompile(`(?i)attacks you\b|attacks you or a plane
 // opponent sacrifice ("defending player sacrifices").
 var forcedSacrificeRow = regexp.MustCompile(`(?i)\bsacrifice\b`)
 
-// attackTriggerValue is what declaring atk as the bot's next attacker
-// sets off among the bot's own triggered rows, one firing each, priced
+// attackTriggerValue is what declaring atk as the bot's next attacker, at
+// target, sets off among the bot's own triggered rows, one firing each, priced
 // as firingValue and declaredTokenBodies price them. Zero with the
 // switch off.
-func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView) float64 {
+func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView, target string) float64 {
 	if !p.cfg.AttackBounceOff || atk == nil || st.view == nil {
 		return 0
 	}
@@ -163,6 +163,11 @@ func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView) float64 {
 				fires = true
 			case "you_attack":
 				fires = n == 1
+				if pp.AttackerMinPower > 0 {
+					fires = p.conditionalRowFires(st, pp, atk, target)
+				}
+			case "you_attack_player":
+				fires = p.conditionalRowFires(st, pp, atk, target)
 			case "player_attacks":
 				fires = pp.AttackersAtLeast == n
 			}
@@ -170,6 +175,8 @@ func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView) float64 {
 				continue
 			}
 			once := st.firingValue(p.cfg, pp) + st.declaredTokenBodies(p.cfg, pp)
+			// #7638: Giggling Skitterspike's power to each opponent.
+			once += float64(st.countedAttackDamage(c, pp)*len(st.opps)) * p.cfg.DamageToOpponent
 			// #7381: tokens counted off the source as it fires (Jacked
 			// Rabbit's, one per point of power).
 			if p.cfg.AttackCountedTokens && pp.TokensCounted != "" {
