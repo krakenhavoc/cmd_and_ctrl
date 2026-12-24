@@ -5484,6 +5484,19 @@ mana with a seven-drop in hand. A rock that will not untap keeps its
 tapped value. `heuristic-tappedrocksac` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+With `WantedRockCostsMana` on (#7872, `wanted_rock.go`; on by default), a
+rock also costs `RampPerMana` for each mana it makes that
+the other sources are short of the spare test's bar (the hand's two dearest
+cards, or `SpareManaKeep`), whatever the cost is paid to: its own row, another
+permanent's outlet or a spell. It is the ramp premium that casting the rock
+earns, charged to give it up. Its untapped value counts there too, which
+`SacrificedRockUntaps` alone read only for the rock's own row. Before, a
++1/+1 counter (1.45) beat any rock, and Bartolomé del Presidio ate two
+Talismans on turn 3 with Edgar Markov uncast. A spare rock, one held only for
+a rock in hand or an instant, a mana creature, a rock that won't untap and one that is dying anyway are priced as before.
+`heuristic-without:WantedRockCostsMana` turns it off; `BaselineConfig` leaves
+it off.
+
 **Player picks by who gains** (`Config.PricePlayerPickGains`,
 `player_picks.go`, #7148). Oblivion Sower's "target opponent" goes to the
 seat with the most land cards already in exile, which the bot takes too.
@@ -7916,9 +7929,21 @@ The bot counts its own mana from the view (§2, `plan.go`):
   With `PlanOneShotRefunds` (`plan_oneshot_refunds.go`, #7628), when no
   other mana pays for the set, a Treasure or other one-shot source may
   pay for such a spell, cast first, if the lands sure to come back are at
-  least its whole cost. One-shot mana still counts for nothing else in
-  the plan
+  least its whole cost
   ([the measurement](bot-measurements/7628-a-treasure-starts-a-land-refund.md)).
+- **Treasures a permanent makes as it enters** (`PlanEnterTreasures`,
+  `plan_treasures.go`, #7871): Prosperous Innkeeper's Treasure
+  (`ability_rows[i].enters_treasures`) is one mana of any colour for the
+  casts after it. With six lands the bot casts the Innkeeper, then
+  Twinblade Assassins for {3}{B}{G}. It is counted only for a set nothing
+  else pays for. In such a set the Innkeeper goes as late as the set can
+  still be paid, and never ahead of a sweep. The server declares only
+  Treasures the row is sure to make untapped, and none is counted while a
+  permanent makes the bot's artifacts enter tapped (`taps_artifacts`:
+  Kismet, Root Maze). Torpor Orb and Null Rod are not read. A Treasure
+  already on the battlefield still counts for nothing in the plan, beyond
+  `PlanOneShotRefunds`
+  ([the measurement](bot-measurements/7871-a-treasure-made-on-entry-pays-for-the-next-cast.md)).
 - **Filter lands:** a filter land such as Flooded Grove counts as a
   filter, paid with one of the colours its cost names. When nothing can
   pay that cost, it counts as its plain {C} ability.
@@ -10183,6 +10208,7 @@ and off in `BaselineConfig()`:
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
 | `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
+| `PlanEnterTreasures` | on | The Treasures a permanent makes as it enters may pay for the casts after it, in a set nothing else pays for (#7871). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
@@ -14019,6 +14045,28 @@ side's next swing (`swingAfter`, `nextAttackLethal`) still reads power as
 it is. `BaselineConfig()` turns it off; `heuristic-without:CrackBackTeamGrowth`
 seats today's heuristic without it.
 
+**The crack-back reads beginning-of-combat counters (#7692).** With
+`Config.CrackBackCombatCounters` (on, `crack_back_combat.go`) an opponent's
+attackers swing with the +1/+1 counters its own `your_combat` rows put on
+them first: a declared `team_counters` (Hakbal of the Surging Soul's Merfolk,
+Hollowhenge Huntmaster's two on each creature) or
+`team_counters_source_power` (Ouroboroid's own power). The printed numbers go
+on first, so a source whose power is the number counts them. Each placement
+gains the `extra_plus_one_counters` its controller's permanents declare and is
+then doubled by each `doubles_plus_one_counters`. Ouroboroid at 9 power beside
+Doubling Season makes a team of 9, 9 and 3 power one of 27, 27 and 21. The rows
+are free and fire once, so nothing is paid. On the opponent's own turn they
+count until they have resolved, and not from there to combat damage.
+`CrackBackTeamGrowth` reads activated rows only, so no row counts in both; what
+a seat could activate before combat to raise Ouroboroid's number is not
+counted. It applies wherever the team growth does. The bot's own rows are
+read elsewhere: `PriceCombatCounterCasts` (#7671) prices a creature cast before
+its combat by the same declared `team_counters`, but not yet by
+`team_counters_source_power`. A row with a condition or a
+cost (Loyal Guardian, Sentry Bot) declares nothing. `BaselineConfig()` turns it
+off; `heuristic-without:CrackBackCombatCounters` seats today's heuristic
+without it.
+
 **A creature kept home that protects nothing (#7640).** Three switches
 (on, `home_worth.go`) drop the charge for leaving home where nothing at
 home helps. What the attack is worth, and what a block costs it, are
@@ -14945,8 +14993,14 @@ the row's counters on the attackers still to hit (Cordial Vampire). A
 chump's own death is taken off the damage it saves, so the bot chumps a
 regular attacker before a first striker that would grow the rest. The
 survivable-set search reads the same loss. When finishing would kill, a
-block that saves damage is still made. A row with no declared purpose
-(Sangromancer) is not counted. `BaselineConfig()` turns it off;
+block that saves damage is still made. A row that `fires` on
+`opponent_creature_dies` counts too (#7692), for the creatures its controller
+doesn't control: Sangromancer's 3 life for each chump, which costs the bot
+something only beside a `life_gain` drain of the same seat. No judged position
+shows it, and no measured game was looked at for it; the unit tests in
+`block_opposing_deaths_test.go` are the evidence. A drain of the dead
+creature's own controller (Massacre Wurm, Archfiend of the Dross) has no
+declared amount yet and is not counted. `BaselineConfig()` turns it off;
 `heuristic-deathtriggerblind` seats today's heuristic without it.
 
 ## A card that must chump next turn chumps now (#6791, S75)

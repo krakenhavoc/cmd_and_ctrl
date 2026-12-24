@@ -740,6 +740,15 @@ type TriggeredAbility struct {
 	// Watches (#7669, host_trigger.go). Set by effects.NotHostTrigger. The
 	// engine never reads it.
 	NotHostTrigger bool
+	// EntersTreasures is how many untapped Treasures an Enters row makes
+	// for its controller whenever it resolves, with no choice, target or
+	// condition (Prosperous Innkeeper 1). A tapped Treasure is not
+	// counted. ENGINE-OWNED, like SourceBlind: the catalog registry reads
+	// it off the row's Effect (effects.classifyEntersTreasures) and
+	// overwrites whatever a card file set. Projected onto the row's
+	// `ability_rows` entry for the bot, whose turn plan may spend that
+	// mana on its next cast (#7871). The engine never reads it.
+	EntersTreasures int
 
 	// TurnedUp marks a row that triggers only as its own object is turned
 	// face up, or as it enters or is turned face up (Ainok Survivalist,

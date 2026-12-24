@@ -237,8 +237,8 @@ type Move struct {
 	// game.AnswerValue (Opt, Brainstorm, Fact or Fiction), it targets
 	// nothing on the stack, and its costs give up no creature
 	// (castValueOnly). Smart autopass does not count it as a response to
-	// an opponent's stack item unless the player asks it to; in combat
-	// and at an opponent's end step it is an instant like any other. A
+	// an opponent's stack item unless the player asks it to; in an
+	// opponent's combat and end step it is an instant like any other. A
 	// cast that declares nothing never sets it. Never set on an
 	// activation, whose answers are Interacts and CombatInteracts.
 	ValueOnly bool `json:"value_only,omitempty"`
@@ -248,7 +248,9 @@ type Move struct {
 	// true when one of its declared answers (ADR 0142) matches the window
 	// the seat holds priority in, false when none does. Nil, and absent
 	// on the wire, on a move that keeps today's class: one that declares
-	// nothing, exactly `value`, or `remove`. An untargeted {T} activation
+	// nothing, exactly `value`, or `remove`. A ValueOnly cast is false in
+	// the seat's own combat with an empty stack, where its postcombat main
+	// phase is still to come (#7816). An untargeted {T} activation
 	// is true at the end step just before the seat's turn, where it would
 	// be lost, even when it declares only `value` (#7542). A special action
 	// carries it only as true, on a foretell or suspend from a hand over

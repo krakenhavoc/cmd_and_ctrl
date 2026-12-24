@@ -5855,6 +5855,12 @@ type Config struct {
 	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
 	// off in BaselineConfig.
 	CrackBackTeamGrowth bool
+	// CrackBackCombatCounters reads those attackers with the +1/+1
+	// counters their controller's own beginning-of-combat rows (Fires
+	// your_combat) put on them first, through the counter doublers beside
+	// them (crack_back_combat.go, #7692): Ouroboroid, Hakbal of the
+	// Surging Soul. On in DefaultConfig; off in BaselineConfig.
+	CrackBackCombatCounters bool
 	// BorrowedCreaturesAttack reads a creature the bot controls until end
 	// of turn as neither a blocker at home nor an attacker next turn, and
 	// sends it when the planner leaves it out (home_worth.go, #7640). On
@@ -7245,6 +7251,20 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// PlanEnterTreasures lets the Treasures a permanent makes as it enters
+	// (the row's enters_treasures) pay for the turn plan's later casts,
+	// when nothing else pays for the set (plan_treasures.go, #7871):
+	// Prosperous Innkeeper, then Twinblade Assassins off four lands and
+	// the Treasure. Off (the baseline) the plan counts no such mana, and
+	// the bot cast the dearer creature and stranded the Innkeeper.
+	PlanEnterTreasures bool
+	// WantedRockCostsMana charges a mana rock given up to any cost its
+	// untapped value and RampPerMana for each mana it makes that the
+	// bot's other sources are then short of what it wants
+	// (wanted_rock.go, #7872). Off (the baseline) it costs its board
+	// value, 0.55 once tapped, and Bartolomé del Presidio ate Fellwar
+	// Stone for a +1/+1 counter with a commander still to cast.
+	WantedRockCostsMana bool
 	// RockCountsCastCounters (#7811, cast_counter_mana.go) prices the cast
 	// of a mana permanent whose computed row reads the charge counters its
 	// cast puts on it (Everflowing Chalice's per kick, Astral Cornucopia's
@@ -8764,6 +8784,8 @@ func DefaultConfig() Config {
 		CrackBackReadsGoad: true,
 		// #7546 (crack_back_growth.go).
 		CrackBackTeamGrowth: true,
+		// #7692 (crack_back_combat.go).
+		CrackBackCombatCounters: true,
 		// #7640: a creature kept home that protects nothing attacks.
 		BorrowedCreaturesAttack: true,
 		DoomedKeepsNothing:      true,
@@ -9158,6 +9180,10 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7871: Prosperous Innkeeper's Treasure pays for the next cast.
+		PlanEnterTreasures: true,
+		// #7872: a rock the hand wants costs the mana it makes.
+		WantedRockCostsMana: true,
 		// #7811: a Chalice makes the mana its kicks put on it.
 		RockCountsCastCounters: true,
 		// #7823: a multikicker's payoff once for each kick.
@@ -9368,6 +9394,7 @@ func BaselineConfig() Config {
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
+	c.CrackBackCombatCounters = false
 	c.BorrowedCreaturesAttack = false
 	c.DoomedKeepsNothing = false
 	c.ReserveReadsGoad = false
@@ -10253,6 +10280,8 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.PlanEnterTreasures = false
+	c.WantedRockCostsMana = false
 	c.RockCountsCastCounters = false
 	c.PriceKickedEach = false
 	c.OutletSacrificesLast = false
@@ -10612,6 +10641,8 @@ type state struct {
 	readGoad bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
+	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
+	crackCombat bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -10700,6 +10731,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
+		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).

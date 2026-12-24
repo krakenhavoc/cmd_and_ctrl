@@ -33,6 +33,7 @@ func init() {
 		Name:             "Loading Zone",
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{G}")},
+		Purpose:          game.Purpose{DoublesPlusOneCounters: true},
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventCounterPlaced},
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {

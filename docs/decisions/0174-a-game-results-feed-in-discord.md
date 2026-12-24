@@ -2,6 +2,7 @@
 
 **Status:** Accepted · 2026-10-14 · Backlog
 **Issue:** [#3322](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3322)
+**Amended:** 2026-12-24 · [#7897](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7897) — a post whose ending the admin undid is corrected in place ([amendment](#amendment-2026-12-24-an-undone-ending-is-corrected)).
 **Owner decisions:** the defaults of 2026-10-14 quoted under [Owner decisions](#owner-decisions-2026-10-14). They are binding. The calls the issue left open and this ADR made are listed under [Calls made here](#calls-made-here).
 **Numbering:** the highest ADR on `develop` was **0173**; 0172 is claimed by an open PR, so this is **0174**. Migration **0024** follows 0023 (game statistics).
 **Builds on:** [ADR 0161](0161-an-lfg-board-in-discord.md) (the #lfg board: the same opt-in, the same bot-token REST calls, the same config rules), [ADR 0165](0165-game-statistics-a-record-derived-from-every-finished-game.md) (the record this post is computed from, and the moment it is computed), [ADR 0149](0149-privacy-notice-and-account-deletion.md) (the privacy notice), [ADR 0156](0156-a-front-door-site-shell-front-page-and-a-discord-gate.md) (the community server, `GET /community`).
@@ -125,3 +126,12 @@ Owner decision 8. The post publishes seat names to every member of the CMD & CTR
 |---|---|---|
 | 1 | **Server:** this ADR, migration 0024, `discord.Results`, the post at the stats hook, `results` on create and `PUT /games/{id}/results`, `GET /community`'s flag, docs, CD variable | — |
 | 2 | **Client:** `parseCommunity`, `GameMeta.results`, the create-form checkbox, the Table settings section, the privacy row | 1 |
+
+## Amendment 2026-12-24: an undone ending is corrected
+
+Owner decision ([#7897](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7897)): when the admin undoes past the end of a game (ADR 0057) and it ends again, the second ending replaces the recorded result and statistics, and a result already posted is corrected. This changes §5's "exactly once" and §7's "never edited".
+
+- **At the undo** the `games` row loses its end, winner and outcome, the statistics record is deleted, and the post is edited to "Result withdrawn". A game that never ends again therefore shows no result, rather than a wrong one.
+- **At the next ending** everything is recorded as for a first one, and the same message is edited to the new result with the footer "Game ended · corrected result". If that ending is not one to post (§3, or the host has opted out since), the message stays withdrawn.
+- **The message id is kept in memory only,** so there is no new column. The undo history does not survive a restart either, so every undo that can happen finds the id. A restart after the undo leaves the old post withdrawn and the next result is a new post.
+- A post a moderator deleted is not made again.

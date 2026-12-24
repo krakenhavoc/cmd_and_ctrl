@@ -45,10 +45,19 @@ type statsJob struct {
 	store   gamestats.Store
 	results *resultsJob
 	cards   gamestats.CardIndex
+	// reopens is the room's count when the game ended: once it has moved
+	// on, the ending was undone and is not recorded.
+	reopens int64
+	// message is the table's #game-results message.
+	message *resultsMessage
+	// withdraw undoes an earlier job: its record goes and its post is
+	// marked, using feed.
+	withdraw bool
+	feed     *ResultsFeed
 }
 
 // recordStatsLocked queues entry's record. syncStateLocked calls it
-// once, on the game's first sight of ended, after the games row has its
+// once per ending, on its first sight of ended, after the games row has its
 // outcome. A practice table has no row, so no record. Callers hold
 // l.mu; the work runs on the one stats worker (ADR 0217 §1), because
 // reading a replay costs more than folding the log, and a failure is
@@ -64,10 +73,27 @@ func (l *Lobby) recordStatsLocked(entry *gameEntry) {
 		return
 	}
 	job := statsJob{room: entry.room, id: entry.meta.ID, outcome: entry.outcome, winner: entry.winnerSeat,
-		store: store, results: results}
+		store: store, results: results, reopens: entry.reopens, message: entry.resultsMessageLocked()}
 	if idx := l.cardIndex.Load(); idx != nil {
 		job.cards = idx
 	}
+	l.queueStats(job)
+}
+
+// withdrawStatsLocked queues the removal of what recordStatsLocked
+// recorded and posted for an ending that was undone. The one worker runs
+// jobs in order, so it lands after that record and before the next.
+// Callers hold l.mu.
+func (l *Lobby) withdrawStatsLocked(entry *gameEntry) {
+	if entry.practice || entry.room == nil || (l.gameStats == nil && l.results == nil) {
+		return
+	}
+	l.queueStats(statsJob{room: entry.room, id: entry.meta.ID, store: l.gameStats,
+		withdraw: true, feed: l.results, message: entry.resultsMessageLocked()})
+}
+
+// queueStats hands job to the stats worker, starting it if it is idle.
+func (l *Lobby) queueStats(job statsJob) {
 	l.statsWG.Add(1)
 	l.statsMu.Lock()
 	l.statsQueue = append(l.statsQueue, job)
@@ -108,6 +134,13 @@ func (l *Lobby) statsWorker() {
 // run computes and writes one record from the engine's whole log and
 // the room's replay.
 func (j statsJob) run() {
+	if j.withdraw {
+		j.runWithdraw()
+		return
+	}
+	if j.room.Reopens() != j.reopens {
+		return // undone before it was recorded
+	}
 	// The room writes each frame under its own lock as it commits, so
 	// taking that lock once means the final frame is on disk.
 	_ = j.room.Seq()
@@ -135,7 +168,21 @@ func (j statsJob) run() {
 		}
 	}
 	if j.results != nil {
-		j.results.run(view, rec)
+		j.results.run(view, rec, j.message)
+	}
+}
+
+// runWithdraw deletes the game's record and marks its post withdrawn.
+func (j statsJob) runWithdraw() {
+	if j.store != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), statsTimeout)
+		defer cancel()
+		if err := j.store.Delete(ctx, j.id); err != nil {
+			slog.Default().Warn("game stats: withdrawing an undone record failed", "game_id", j.id, "err", err)
+		}
+	}
+	if j.feed != nil {
+		j.feed.withdraw(j.id, j.message)
 	}
 }
 

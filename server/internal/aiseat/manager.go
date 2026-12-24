@@ -258,7 +258,7 @@ func (m *Manager) StartBots(room *ws.Room, seats []SeatSpec) {
 	if room == nil || len(seats) == 0 {
 		return
 	}
-	gameID := room.Game.ID
+	gameID := room.ID()
 
 	// Opening the decision log creates a file, so it happens BEFORE
 	// the manager lock is taken. Every StartBots and StopBots on the
@@ -368,7 +368,7 @@ func (m *Manager) StartStandIn(room *ws.Room, seat SeatSpec) {
 	if room == nil {
 		return
 	}
-	gameID := room.Game.ID
+	gameID := room.ID()
 	k := standInKey{gameID, seat.PlayerID}
 	m.StopStandIn(gameID, seat.PlayerID)
 	tier, ok := LookupTier(seat.Tier)

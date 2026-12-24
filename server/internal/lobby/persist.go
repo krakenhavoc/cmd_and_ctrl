@@ -210,8 +210,17 @@ func (l *Lobby) syncStateLocked(entry *gameEntry) {
 	// from the snapshot; the meta's copy is refreshed wherever the
 	// state is (ADR 0222 §1).
 	syncFormatLocked(entry)
+	// The count is read before the state: an undo between the two is
+	// seen by the next sync, which its commit wakes watchEnd for.
+	reopens := entry.room.Reopens()
 	live := entry.room.Game.CurrentState()
-	if string(live) == entry.meta.State && (live != game.StateEnded || entry.endedAt != nil) {
+	cleared := false
+	if entry.endedAt != nil && (reopens != entry.reopens || live != game.StateEnded) {
+		l.clearEndLocked(entry)
+		cleared = true
+	}
+	entry.reopens = reopens
+	if !cleared && string(live) == entry.meta.State && (live != game.StateEnded || entry.endedAt != nil) {
 		return
 	}
 	now := time.Now().UTC()
@@ -240,10 +249,24 @@ func (l *Lobby) syncStateLocked(entry *gameEntry) {
 	l.persistGameLocked(entry)
 }
 
-// watchEnd follows one active room until its game ends, then records
-// the end. It rides Room.Subscribe, the wake the bot runners already
-// use, and exits when the game ends or the entry is dropped (stop is
-// closed). Started for every game that becomes active in this process
+// clearEndLocked forgets a recorded ending the admin undid (ADR 0057,
+// amended by #7897): the columns, the statistics and, in Discord, the
+// posted result. The next ending is then recorded like a first one. Its
+// caller writes the row. Callers hold l.mu.
+func (l *Lobby) clearEndLocked(entry *gameEntry) {
+	entry.endedAt, entry.winnerSeat, entry.outcome = nil, nil, ""
+	if entry.rematchTimer != nil {
+		// The kept decks are released after the ending that stands.
+		entry.rematchTimer.Stop()
+		entry.rematchTimer = nil
+	}
+	l.withdrawStatsLocked(entry)
+}
+
+// watchEnd follows one room and records its game's end. It rides
+// Room.Subscribe, the wake the bot runners already use, and exits when
+// the entry is dropped (stop is closed). It outlives the end, because the
+// admin can undo past it and the game can then end again. Started for every game that becomes active in this process
 // or comes back active from a restore point.
 //
 // It is also the between-games timer of a table playing a match (ADR
@@ -255,15 +278,16 @@ func (l *Lobby) watchEnd(entry *gameEntry) {
 	wake, unsubscribe := entry.room.Subscribe()
 	defer unsubscribe()
 	entry.room.Game.ExtendSideboarding(time.Now())
+	var reopens int64
 	timer := time.NewTimer(time.Hour)
 	defer timer.Stop()
 	for {
 		if entry.room.ClosedByPanic() {
 			return
 		}
-		if entry.room.Game.CurrentState() == game.StateEnded {
+		if n := entry.room.Reopens(); n != reopens || entry.room.Game.CurrentState() == game.StateEnded {
+			reopens = n
 			l.syncState(entry)
-			return
 		}
 		var due <-chan time.Time
 		if deadline, open := entry.room.Game.SideboardingDeadline(); open {

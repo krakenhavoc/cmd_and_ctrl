@@ -559,6 +559,32 @@ func TestRitualsDeclareManaOnly(t *testing.T) {
 	}
 }
 
+// TestFightCountersDeclareCountsFightCreatures pins the value instants whose
+// amount a fight can shrink (#7816), so smart auto-pass still stops for them
+// in their controller's own combat.
+func TestFightCountersDeclareCountsFightCreatures(t *testing.T) {
+	want := []string{
+		"Crash the Party", "Folk Medicine", "Harmonized Crescendo", "Keep Watch",
+		"Lifestream's Blessing", "Return of the Wildspeaker", "War Report", "Winged Portent",
+	}
+	var got []string
+	for _, spec := range effects.All() {
+		declares := spec.Purpose.CountsFightCreatures
+		if spec.Modes != nil {
+			for _, o := range spec.Modes.Options {
+				declares = declares || o.Purpose.CountsFightCreatures
+			}
+		}
+		if declares {
+			got = append(got, spec.Name)
+		}
+	}
+	sort.Strings(got)
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("cards declaring CountsFightCreatures:\n got %q\nwant %q", got, want)
+	}
+}
+
 // TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou pins which cards
 // declare PreventsOnlyDamageToYou (#7313): every prevention they declare
 // is of damage to their controller, so smart auto-pass matches their

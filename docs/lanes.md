@@ -30,19 +30,27 @@ stale: it is waiting to be merged, not to be built.
 ## Delete the branches a roll-up took
 
 A roll-up cherry-picks its branches, so GitHub's "Automatically delete head
-branches" removes only the roll-up's own. The roll-up lane deletes the rest:
+branches" removes only the roll-up's own. The rest go like this:
 
-1. When it takes a branch, it writes the commit it took in its reply:
-   `` TAKEN into #<pr>: `<branch>` at <full sha> ``.
-2. Once the roll-up PR has **merged**, it deletes each branch it took, only if
-   the branch still points at that commit:
+1. When the roll-up lane takes a branch, it writes the commit it took on the
+   queue issue, in a comment that starts with `TAKEN into #<pr>` and names each
+   branch as `` `<branch>` at <full sha> ``.
+2. Once that PR has **merged** into `develop`,
+   `.github/workflows/rollup-branch-cleanup.yml` deletes each branch it names,
+   only if the branch still points at that commit. A branch that has moved
+   holds work the roll-up did not take, so it stays.
 
-   ```bash
-   git push --force-with-lease=refs/heads/<branch>:<full sha> origin :refs/heads/<branch>
-   ```
+The job reads records only from the owner, members and collaborators, because
+anyone can comment on the queue. It never deletes a branch that a later
+`RETURNED` comment names, one with an open pull request, or `develop`, `main`
+or a `promote/` branch.
 
-   Git refuses with `stale info` when the branch has moved. Leave that branch
-   alone: it holds work the roll-up did not take.
+If a roll-up is folded into another PR, write a new `TAKEN into #<that pr>`
+record: the job reads the record of the PR that merged. To rerun it for one
+roll-up, dispatch the workflow with its number (a dry run by default). To
+delete one branch by hand, use the same guard, which Git refuses with
+`stale info` when the branch has moved:
 
-Never delete a branch the roll-up returned, one with an open pull request, or
-`develop` or `main`.
+```bash
+git push --force-with-lease=refs/heads/<branch>:<full sha> origin :refs/heads/<branch>
+```

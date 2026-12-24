@@ -3555,6 +3555,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  A trigger at the beginning of combat on its controller's turn that puts
+  +1/+1 counters on each creature they control, with no condition and no
+  cost, fires `game.FiresYourCombat`: Hollowhenge Huntmaster is
+  `game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 2}`, and
+  `TeamCountersSourcePower: true` takes the place of the number when it is
+  the source's power (Ouroboroid,
+  [#7692](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7692),
+  ADR 0241's amendment of 2026-12-24).
   A trigger on "whenever a creature you control attacks" that damages the
   player that creature attacks fires `game.FiresCreatureAttacks`, once per
   attacker, and `DamageDefender` is what one firing deals: Hellrider is
@@ -3726,7 +3734,10 @@ a granted Clue) declares `Draws: 1` beside its `Answers`;
   sacrifices or exiles a creature, or on an alternative cost that
   sacrifices or returns one;
 - `Answers` on a sorcery-speed or loyalty row, and `AnswerValue` on a row
-  whose every announcement has a target;
+  whose every announcement has a target (but a `{T}` row whose every target
+  is a player may declare it, and is read as `value` undeclared: #7758. If
+  such a row is an answer, exiling a graveyard say, declare that kind, or
+  smart auto-pass won't stop for it);
 - a crew row without `AnswerAnimate`;
 - a row whose cost sacrifices, exiles or returns a creature without
   `AnswerSacOutlet`, `AnswerSurvive` or `AnswerProtect`;
