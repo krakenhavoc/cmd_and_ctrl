@@ -15,11 +15,9 @@ import (
 // Insect creature in addition to its other types" functions in every
 // zone but the battlefield and before the game begins (CR 113.6c).
 //
-// isLegalCommander accepts a legendary type line that Scryfall marks
-// legal in commander, whatever its card type, so Grist passes with no
-// rule of its own. This pins that: a deck check tightened to CR 903.3's
-// card types has to read Grist's off-battlefield type
-// (effects.Spec.OffBattlefield), not its printed type line.
+// canLeadADeck reads that sentence off the oracle text
+// (offBattlefieldCreature), since the printed type line says only
+// planeswalker.
 func TestValidateAcceptsGristAsACommander(t *testing.T) {
 	grist := basicLegal("Grist, the Hunger Tide", "Legendary Planeswalker — Grist", "B", "G")
 	grist.OracleID = uuid.MustParse("0efb0d7e-dea0-4817-a243-15066e9ef333")
