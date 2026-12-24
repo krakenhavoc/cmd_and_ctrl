@@ -1361,6 +1361,17 @@ type Config struct {
 	// arena's `heuristic-searchcolorsum`) prices it as SearchColorsAhead
 	// does.
 	SearchFillsShortColor bool
+	// PriceLandWorth (#7612, land_worth.go) reads what a land is worth to
+	// the bot the same way wherever it picks one or gives one up: the
+	// commander's hybrid colours and {C} pips count as needed; a Tron
+	// piece counts what it taps for on every prompt, and restricted mana
+	// (Shrine of the Forsaken Gods) when a held spell may spend it; a land
+	// headed for the hand enters as the board and the hand let it; off the
+	// bot's turn a land unlocks only instants and flash; a mana rock given
+	// up is priced by its colours, as a land is; and a hideaway hides the
+	// land whose colours the hand asks for. Off (the baseline) each prompt
+	// keeps its own partial reading.
+	PriceLandWorth bool
 	// SearchNextTurnAnyEntry (#7184, search_entry.go) gives SearchLandFit's
 	// next-turn unlock bonus to a searched land whatever way it enters: a
 	// tapped land, a shockland let in tapped, or a land a search puts
@@ -5843,6 +5854,8 @@ func DefaultConfig() Config {
 		SearchColorsAhead: true,
 		// #7343: and fills the colour a card is short of first.
 		SearchFillsShortColor: true,
+		// #7612: one price for a land, wherever one is picked or given up.
+		PriceLandWorth: true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
 		SearchNextTurnAnyEntry: true,
 		// #7249: a computed mana row reads as what it adds now.
@@ -7135,6 +7148,7 @@ func BaselineConfig() Config {
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
 	c.SearchFillsShortColor = false
+	c.PriceLandWorth = false
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false

@@ -47,6 +47,11 @@ type PurposeView struct {
 	// LandEntryBasicsAtLeast: a battle land's "enters tapped unless you
 	// control two or more basic lands", N; land_entry is then empty.
 	LandEntryBasicsAtLeast int `json:"land_entry_basics_at_least,omitempty"`
+	// LandEntryRevealsLandTypes: a reveal land's "as this land enters, you
+	// may reveal a Swamp or Mountain card from your hand; if you don't, it
+	// enters tapped" (#7612), the land types space-separated ("Swamp
+	// Mountain"); land_entry is then empty, since the hand decides.
+	LandEntryRevealsLandTypes string `json:"land_entry_reveals_land_types,omitempty"`
 	// FetchesLands: a fetch land's own row sacrifices it to put N lands
 	// onto the battlefield, N (#7224). FetchLife is the life that costs.
 	FetchesLands int `json:"fetches_lands,omitempty"`
@@ -1080,6 +1085,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryUnlessLandTypes:    p.LandEntryUnlessLandTypes,
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
 		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
+		LandEntryRevealsLandTypes:   p.LandEntryRevealsLandTypes,
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
