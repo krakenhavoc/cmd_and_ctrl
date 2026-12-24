@@ -83,13 +83,19 @@ the turn.
   - Kiora's Follower (31) was offered only useless untaps, or ones worth
     nothing.
 
-**Measured #7983** (`feat/bot-r11-judged65-1`) on develop `4b2953906` (roll-up 72):
+**Measured #7983** (`feat/bot-r11-judged65-1`) on develop `22d06c4a2` (#7999):
 
 | measure | result |
 |---|---|
-| T2 and T3 replayed, the same 16 deals, develop against the branch | the same winner in 16 of 16 games; Radical Idea cast 4 times in 366 offers on develop and 7 in 162 on the branch, because a cast uses the card up |
+| T2 and T3 replayed, the same 16 deals, develop against the branch | the same winner in 15 of 16 games; Radical Idea was cast 3 times in 380 offers on develop and 5 times in 203 on the branch, because a cast uses the card up |
 | `boteval strength --seeds 4` against the pin | develop and the branch both 16 / 24, 66.7% (46.7–82.0), Elo +120; the same 24 games, winner and turn |
-| strength suite | 2510 of 2775 against develop's 2510 of 2774: only `judged-438da013-1639-s1`, added as a known miss |
+| strength suite | the branch 2552 of 2776 against develop's 2552 of 2775: only `judged-438da013-1639-s1`, added as a known miss |
+
+A first version priced every discarded card by `discardCost`, and it broke
+`TestBombardmentCopyOnItsWindow`. A spell's `cardValue` can be below the
+`Weights.Hand` its own cast is charged, so Radical Idea pitched the Ponder
+that Arcane Bombardment wanted cast. `AltDiscardByCard` now prices a
+discarded land only.
 
 `TestPlainDrawSpellsDeclareTheirDraws7983` pins the 56 declarations, and
 `TestJumpStartDiscardIsPricedAsADiscard` pins the jump-start's price in the
