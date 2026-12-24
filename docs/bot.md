@@ -6470,6 +6470,12 @@ The bot counts its own mana from the view (§2, `plan.go`):
   the untap pays for, the spell goes as late as the set can be paid.
   `BaselineConfig()` turns it off, and `heuristic-nolandrefunds` seats
   today's heuristic without it.
+  With `PlanOneShotRefunds` (`plan_oneshot_refunds.go`, #7628), when no
+  other mana pays for the set, a Treasure or other one-shot source may
+  pay for such a spell, cast first, if the lands sure to come back are at
+  least its whole cost. One-shot mana still counts for nothing else in
+  the plan
+  ([the measurement](bot-measurements/7628-a-treasure-starts-a-land-refund.md)).
 - **Filter lands:** a filter land such as Flooded Grove counts as a
   filter, paid with one of the colours its cost names. When nothing can
   pay that cost, it counts as its plain {C} ability.
@@ -8363,6 +8369,7 @@ and off in `BaselineConfig()`:
 | `PlanFilterLands` | on | Filter lands modelled as filters (§2). |
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
+| `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |

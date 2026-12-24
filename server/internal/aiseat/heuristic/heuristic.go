@@ -4006,6 +4006,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolandrefunds`.
 	PlanLandRefunds bool
+	// PlanOneShotRefunds lets the turn plan pay for such a spell with
+	// one-shot mana (a Treasure) when nothing else pays for the set and
+	// the lands sure to untap are at least its whole cost
+	// (plan_oneshot_refunds.go, #7628). It needs PlanLandRefunds. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanOneShotRefunds bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -5458,6 +5464,8 @@ func DefaultConfig() Config {
 		PlanRestrictedMana:  true,
 		// #6767: Frantic Search's three lands pay for the next spell.
 		PlanLandRefunds: true,
+		// #7628: and a Treasure may start it when they all come back.
+		PlanOneShotRefunds: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -6926,6 +6934,7 @@ func BaselineConfig() Config {
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
 	c.PlanLandRefunds = false
+	c.PlanOneShotRefunds = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
