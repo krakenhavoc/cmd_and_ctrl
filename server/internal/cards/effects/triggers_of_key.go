@@ -34,8 +34,8 @@ func derivedTriggerDef(key string) *game.CardDef {
 	if lender, ok := game.TriggersOfKeyLender(key); ok {
 		text := "All triggered abilities of an exiled card."
 		oracleID, _, _ := strings.Cut(lender, "#")
-		if spec, found := Registry[oracleID]; found && spec.Name != "" {
-			text = "All triggered abilities of " + spec.Name + "."
+		if name := registryName(oracleID); name != "" {
+			text = "All triggered abilities of " + name + "."
 		}
 		d = game.TriggersOnlyDef(Defs[lender], text)
 	} else if lender, ok := game.MergedPartLender(key); ok {
@@ -43,8 +43,8 @@ func derivedTriggerDef(key string) *game.CardDef {
 		// permanent (CR 702.140e).
 		text := "All abilities of a card under it."
 		oracleID, _, _ := strings.Cut(lender, "#")
-		if spec, found := Registry[oracleID]; found && spec.Name != "" {
-			text = "All abilities of " + spec.Name + ", under it."
+		if name := registryName(oracleID); name != "" {
+			text = "All abilities of " + name + ", under it."
 		}
 		d = game.MergedPartDef(Defs[lender], text)
 	} else if lender, ok := game.TextBoxPartLender(key); ok {
@@ -97,8 +97,8 @@ func CreateTokenWithTriggeredAbilitiesOf(ctx *Context, template game.Card, lende
 // empty when none is.
 func registryName(key string) string {
 	oracleID, _, _ := strings.Cut(key, "#")
-	if spec, found := Registry[oracleID]; found {
-		return spec.Name
+	if p, found := Registry[oracleID]; found {
+		return p.Spec().Name
 	}
 	return ""
 }

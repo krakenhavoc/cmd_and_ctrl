@@ -25,9 +25,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "b58737a4-180e-4e2f-95ae-afd6d446d608",
-		Name:            "Gloomshrieker",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "b58737a4-180e-4e2f-95ae-afd6d446d608",
+		Name:         "Gloomshrieker",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "permanent"},
 		PrintedKeywords: []string{"menace"},
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventZoneMove},

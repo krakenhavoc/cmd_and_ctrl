@@ -4704,6 +4704,7 @@ Every field is omitted when zero.
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `damages_controller` | the damage it deals its controller, or the life its controller loses, on resolution (#7056) | Ashes to Ashes 5 |
 | `enters_removes_creature` | on a creature card, and on a graveyard row that returns it (encore, unearth): the creatures an opponent controls its enters trigger destroys or exiles (#7040) | Ravenous Chupacabra 1 |
+| `enters_returns_to_hand` | on a permanent card: the card types its enters trigger returns from its controller's graveyard to their hand, comma-separated, `"permanent"` or `"card"`; a narrower clause (a mana value, a subtype, a kicker) declares nothing (#6655) | Eternal Witness `"card"`, Archaeomancer `"instant,sorcery"` |
 | `power_counts_creatures` | a creature whose power is the number of creatures its controller controls, so the tokens it makes as it attacks add to its damage (#6723) | Adeline, Resplendent Cathar |
 | `size_counts` | `"land"` or `"artifact"`: a creature whose power and toughness are each the number of such permanents its controller controls; off the battlefield its `power` and `toughness` are absent, so a reader counts them ([#6699](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6699)) | Lumra, Bellow of the Woods `"land"`, Master of Etherium `"artifact"` |
 | `needs_land_types` | on a spell: the land types, space separated, one of which a land its controller controls must have for the spell to do anything ([#7442](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7442)) | Corrupt `"Swamp"`, March from Velis Vel every nonbasic type |
@@ -4727,9 +4728,11 @@ Every field is omitted when zero.
 | `land_entry_other_lands_at_least` | a slowland's "enters tapped unless you control N or more other lands": N, with `land_entry` absent; it enters untapped once its controller controls N other lands ([#6775](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6775)) | Deserted Beach 2 |
 | `land_entry_basics_at_least` | a battle land's "enters tapped unless you control N or more basic lands": N, with `land_entry` absent; it enters untapped once its controller controls N basic lands ([#6765](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6765)) | Prairie Stream 2 |
 | `fetches_lands`, `fetch_life` | a fetch land's own row sacrifices it to put N lands onto the battlefield: N, and the life the row costs (absent for none). On the card because a `search_library` choice's `options` carry no `ability_rows` ([#7224](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7224)) | Prismatic Vista 1, 1; Fabled Passage 1; Myriad Landscape 2 |
+| `needs_attackers` | an activated row reads only the creatures attacking as it resolves, and does nothing while none is (Tidal Flats; #7573): no creature attacking or blocking |
 | `needs_exiled_card` | an activated row only moves cards exiled with its source, and does nothing while none is (Currency Converter, Synod Sanctum; #7459): no card in exile whose `exiled_with` is the source |
 | `creature_at_devotion` | a God's "as long as your devotion to <colours> is less than N, it isn't a creature": `{colors, threshold}`, the colour letters (`"BR"` for a two-colour God, one symbol counting once) and N ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659)) | Heliod, Sun-Crowned `{"colors": "W", "threshold": 5}` |
 | `returns_land_on_entry` | the printed mandatory return of a land you control on entry (#4317) | Simic Growth Chamber |
+| `yes_spell_tax` | an optional triggered row's yes makes every spell its chooser casts this turn cost N more generic mana (Academy Loremaster, 2; #7574) |
 | `lands` | land cards it puts onto the battlefield | Harrow 2 |
 | `lands_untapped` | how many of those `lands` enter untapped, so their mana can be spent the turn it resolves ([ADR 0136](decisions/0136-planning-the-turns-mana.md) §2). Never more than `lands`; absent when they enter tapped. A land with its own enters-tapped clause still enters tapped | Harrow 2, Nature's Lore 1 |
 | `refunds_lands` | the N of its "untap up to N lands", on a spell or a permanent's enters trigger: mana back once it resolves, for as many of its controller's lands as are tapped by then ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767), [ADR 0136](decisions/0136-planning-the-turns-mana.md)) | Frantic Search 3, Snap 2, Peregrine Drake 5 |
@@ -4998,6 +5001,13 @@ these rows' purposes; a client may ignore it.
 row whose whole cost is sacrificing one creature, perhaps with life
 ("Sacrifice a creature:", Carrion Feeder). The server reads it off the
 cost; it is bot data a client may ignore.
+
+**`ability_rows[i].locks_opponents_on_your_turn`** (#6696) is `true` on
+the static row "Your opponents can't cast spells during your turn"
+(Dragonlord Dromoka, Grand Abolisher, Voice of Victory): every spell, on
+its controller's turn, with no other condition. A narrower lock, or one
+with a condition (Conqueror's Flail, only while attached), leaves it out.
+It is bot data a client may ignore.
 
 **`ability_rows[i].damaged_payoff`** (#7099) is `true` on a triggered row
 that pays its controller whenever its own object is dealt damage (Boros

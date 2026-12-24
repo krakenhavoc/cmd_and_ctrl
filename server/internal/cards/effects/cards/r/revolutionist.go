@@ -25,7 +25,9 @@ func init() {
 		OracleID:     "d00607b1-77ce-4b89-ad04-763d0d390c5c",
 		Name:         "Revolutionist",
 		Completeness: effects.CompletenessFull,
-		Madness:      "{3}{R}",
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant,sorcery"},
+		Madness: "{3}{R}",
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Revolutionist — return target instant or sorcery card from your graveyard to your hand",
 				effects.ReturnTargetInstantOrSorceryFromYourGraveyard),

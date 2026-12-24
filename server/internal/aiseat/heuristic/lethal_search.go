@@ -201,6 +201,9 @@ func (p *Policy) lethalLine(st *state, moves []legal.Move) (aiseat.Decision, boo
 	if d, ok := p.drainSacrifice(st, moves, b); ok {
 		return d, true
 	}
+	if d, ok := p.outletDeathDrain(st, moves, b); ok {
+		return d, true
+	}
 	pieces := p.killPieces(st, moves, b)
 	if len(pieces) == 0 {
 		return aiseat.Decision{}, false

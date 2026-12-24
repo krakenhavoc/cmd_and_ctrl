@@ -25,6 +25,8 @@ func init() {
 		OracleID:     "ce807ee3-a27c-4f3b-92a4-37faaca42aa1",
 		Name:         "Wildwood Escort",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature,battle"},
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventZoneMove},
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
