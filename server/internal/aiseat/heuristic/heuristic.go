@@ -78,6 +78,14 @@ type Config struct {
 	// LandDropColours. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nolandtext`.
 	LandDropReadsText bool
+	// HoldExileLand (#8031, exile_land_hold.go) keeps a land whose entry
+	// exiles a target player's graveyard (Bojuka Bog) in hand while an
+	// opponent shows a reanimation engine, another land is in hand and no
+	// opposing graveyard is worth exiling yet: the drop pays
+	// exileLandHoldCost. Needs LandDropReadsText. Off (the
+	// baseline) Bog is priced as any tapped land and was played on turn 1
+	// into four empty graveyards.
+	HoldExileLand bool
 	// CheckLandEntry reads a checkland's "enters tapped unless you
 	// control an Island or a Swamp" (purpose land_entry_unless_land_types,
 	// #6775) as untapped while the bot controls a land of one of those
@@ -7857,6 +7865,8 @@ func DefaultConfig() Config {
 		LandDropByTurnMana: true,
 		LandDropColours:    true,
 		LandDropReadsText:  true,
+		// #8031: Bojuka Bog kept until a graveyard is worth it.
+		HoldExileLand: true,
 		// #6775: a checkland's entry read off the board.
 		CheckLandEntry: true,
 		// #6776: Bojuka Bog before Hallowed Fountain on an idle turn.
@@ -9906,6 +9916,7 @@ func BaselineConfig() Config {
 	c.LandDropByTurnMana = false
 	c.LandDropColours = false
 	c.LandDropReadsText = false
+	c.HoldExileLand = false
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false

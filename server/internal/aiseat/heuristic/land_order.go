@@ -30,6 +30,8 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			v += p.landDropDrawBonus(st, c)
 			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
 			v += p.landDropExileValue(st, c)
+			// #8031 (exile_land_hold.go): and kept while nothing is worth it.
+			v -= p.exileLandHold(st, c)
 			if p.fastlandWhileUntapped(st, c) {
 				v += fastlandFirst
 			}
