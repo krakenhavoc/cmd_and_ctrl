@@ -3514,10 +3514,10 @@
       >
     {/if}
     <span class={`status status-${$status}`} title={`seq ${$lastSeq}`}>
-      <i class="dot" aria-hidden="true"></i><span class="status-word"
-        >{$status.replace("_", " ")}</span
+      <i class="dot" aria-hidden="true"></i><span
+        class="status-word"
+        class:sr-only={$status === "connected"}>{$status.replace("_", " ")}</span
       >
-      <span class="seq">· seq {$lastSeq}</span>
     </span>
     <!-- Pass turn moved to the action dock's action bar (ADR 0111 §7). -->
     <div class="bar-icons">
@@ -4503,8 +4503,15 @@
     letter-spacing: 0.04em;
     color: var(--fg-muted);
   }
-  .status .seq {
-    color: var(--fg-dim);
+  /* While the connection is good the dot says it; the word is for a
+     screen reader. Any other state spells itself out. */
+  .status-word.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .status .dot {
     width: 8px;
@@ -4601,8 +4608,8 @@
     align-items: center;
   }
   /* The bar has one more icon since "Report a bug or idea" moved onto
-     it (#1952). On a phone the wordmark and the seq counter are what
-     give way, so the icons keep their room. (Pass turn moved to the
+     it (#1952). On a phone the wordmark gives way,
+     so the icons keep their room. (Pass turn moved to the
      action dock, ADR 0111.) */
   @media (max-width: 599px) {
     .bar {
@@ -4610,8 +4617,7 @@
       padding: 0 10px;
     }
     .wordmark,
-    .bar-sep,
-    .status .seq {
+    .bar-sep {
       display: none;
     }
     /* ADR 0111 PR 7: a viewer with no dock (a spectator) keeps the ⋯
