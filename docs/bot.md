@@ -937,6 +937,16 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
+`look_bin.go`). A look that puts the cards it names into the hand and the rest
+into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
+Waves) adds the price above for every card it leaves. With Reanimate in hand
+it bins the Griselbrand it can't cast and keeps the card it can. **A card
+that leaves at once is worth nothing there** (`GraveyardLeaversWorthless`):
+an option with `leaves_graveyard` (Worldspine Wurm, Kozilek) is no
+reanimation target and no graveyard use, in a search or a look; only a
+creature-card payoff (Syr Konrad) still counts.
+
 **A tutor's pick reads what the board needs** (#7411, `TutorReadsBoard`,
 `tutor_board.go`). A search or a look still starts from the price above,
 then four corrections apply. Removal (an instant or sorcery that declares

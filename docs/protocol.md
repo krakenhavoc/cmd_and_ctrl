@@ -3716,6 +3716,28 @@ The heuristic bot reads both when a search puts the card into its graveyard
 (`Config.GraveyardPickByUse`, docs/bot.md). Computed on every view, never
 stored, so no snapshot change.
 
+## A card that leaves the graveyard, and a look's bin (#7643's audit)
+
+One more additive field, and two old ones in one more place. A client that
+ignores them behaves exactly as it did.
+
+- **`CardView.leaves_graveyard`** (bool, omitted when false): the card's own
+  text takes it out of a graveyard as soon as it is put there. Worldspine
+  Wurm and the Incarnations shuffle themselves into their owner's library;
+  Kozilek, Butcher of Truth, Emrakul, the Aeons Torn and Ulamog, the Infinite
+  Gyre shuffle the whole graveyard in. That trigger is no longer counted in
+  `graveyard_uses`. Bone Rattler's exile pays out (four Skeletons), so it is
+  still a use and does not set the field.
+- The options of a look into the chooser's own library (`choose_cards`, the
+  ones that already carry `purpose` and `ability_rows` since #7411) now carry
+  `casts_from_graveyard`, `graveyard_uses` and `leaves_graveyard` too, so a
+  look that puts the rest into the graveyard (Forbidden Alchemy, Professor
+  Onyx's +1) can price what it bins.
+
+The heuristic reads them as `Config.LookBinsByUse` and
+`Config.GraveyardLeaversWorthless` (docs/bot.md). Computed on every view,
+never stored, so no snapshot change.
+
 ## A hand card's flashback cost (#6639)
 
 One additive field on `CardView`. A client that ignores it behaves exactly

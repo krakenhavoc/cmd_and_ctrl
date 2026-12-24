@@ -6889,6 +6889,10 @@ export interface CardView extends CastSurfaceView {
   // #7566 (bot data) — what that option does in the graveyard besides a
   // cast: abilities that function there (unearth, a self-return) and dredge.
   graveyard_uses?: number;
+  // #7643's audit (bot data) — the option's own text takes it out of a
+  // graveyard as soon as it is put there (Worldspine Wurm, Kozilek). Also set,
+  // with the two fields above, on a library look's options.
+  leaves_graveyard?: boolean;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.

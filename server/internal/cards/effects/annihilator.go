@@ -118,6 +118,17 @@ func WhenThisIsPutIntoAGraveyardFromAnywhere(label string, effect Effect) game.T
 		ThisWasPutIntoAGraveyardFromAnywhere, label, effect))
 }
 
+// WhenThisIsPutIntoAGraveyardFromAnywhereShuffleTheGraveyardIn is the
+// Eldrazi titans' "When this is put into a graveyard from anywhere, its
+// owner shuffles their graveyard into their library" (Kozilek, Butcher of
+// Truth; Emrakul, the Aeons Torn; Ulamog, the Infinite Gyre). The card
+// goes with the rest, so it marks LeavesGraveyard (#7643's audit).
+func WhenThisIsPutIntoAGraveyardFromAnywhereShuffleTheGraveyardIn(label string) game.TriggeredAbility {
+	t := WhenThisIsPutIntoAGraveyardFromAnywhere(label, ShuffleYourGraveyardIntoYourLibrary)
+	t.LeavesGraveyard = true
+	return t
+}
+
 // ShuffleYourGraveyardIntoYourLibrary is "its owner shuffles their
 // graveyard into their library" as a graveyard trigger's effect: the
 // trigger's controller is the card's owner, and every card in that
