@@ -1654,7 +1654,7 @@ type Config struct {
 	// worth to the bot (cardValue), not a flat Weights.Hand. Off (the
 	// zero value) is the pre-S66 flat price.
 	DiscardCostByCard bool
-	// AltDiscardByCard prices a card an alternative cost discards from
+	// AltDiscardByCard prices a land an alternative cost discards from
 	// hand (jump-start, retrace, Snag's Forest) as DiscardCostByCard
 	// prices an additional cost's discard (alt_cost_discard.go, #7983).
 	// On in DefaultConfig; off in BaselineConfig and the arena's

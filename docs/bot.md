@@ -2890,10 +2890,12 @@ applied too. Thrill of Possibility pitching that Swamp was priced
 −1.30, and it was cast once in 607 offers over data67's 32 precon games.
 `heuristic-without:DiscardCountsAllSources` seats the old count.
 
-With `AltDiscardByCard` (on, #7983, `alt_cost_discard.go`), a card an
+With `AltDiscardByCard` (on, #7983, `alt_cost_discard.go`), a land an
 alternative cost discards from hand (jump-start, retrace, Snag's Forest)
 costs what an additional cost's discard costs (`discardCost`), not
-`fuelValue`'s full card in hand on top. Radical Idea's jump-start pitching
+`fuelValue`'s full card in hand on top. A spell keeps `fuelValue`: its
+`cardValue` can be below the card in hand its own cast is charged, which
+made Radical Idea pitch the Ponder that Arcane Bombardment wanted cast. Radical Idea's jump-start pitching
 a spare land at 11 lands was −1.40 against Thrill of Possibility's +0.90
 for the same discard. With Radical Idea's new `Draws: 1` declaration it is
 +1.00. A jump-start is still not a leftover-window move, because it costs
