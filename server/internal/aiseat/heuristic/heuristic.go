@@ -6336,6 +6336,14 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// RockCountsCastCounters (#7811, cast_counter_mana.go) prices the cast
+	// of a mana permanent whose computed row reads the charge counters its
+	// cast puts on it (Everflowing Chalice's per kick, Astral Cornucopia's
+	// X) at the mana those counters make. An unkicked Chalice makes none
+	// and is no mana source. Off (the baseline) the card in hand reads as
+	// one mana however it is cast, and the unkicked cast, the cheapest of
+	// equal prices, is the one taken.
+	RockCountsCastCounters bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7949,6 +7957,8 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7811: a Chalice makes the mana its kicks put on it.
+		RockCountsCastCounters: true,
 	}
 }
 
@@ -8879,6 +8889,7 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.RockCountsCastCounters = false
 	return c
 }
 

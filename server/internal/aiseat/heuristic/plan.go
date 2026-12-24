@@ -172,6 +172,10 @@ type planCandidate struct {
 	premium float64
 	amount  int
 	cost    manaCost
+	// noRockMana is set on a mana permanent whose cast puts none of the
+	// counters its mana reads on it (#7811, an unkicked Everflowing
+	// Chalice): it makes no mana this turn or the next.
+	noRockMana bool
 	// adds is the mana the card makes this turn once it resolves.
 	adds []manaSource
 	// refund is the lands it untaps once it resolves (#6767,
@@ -537,7 +541,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 				c.premium = c.value - v
 			}
 			if !isLand(c.card) {
-				c.amount += repeatableMana(c.card)
+				// #7811: an Everflowing Chalice makes what its kicks put on it.
+				c.amount += p.castMana(c.card, cp)
 			}
 			if p.cfg.PricePurposes {
 				c.amount += max(0, ps.lands-len(cp.SacrificeIDs))
@@ -547,13 +552,18 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			c.lands = max(0, ps.lands-len(cp.SacrificeIDs))
 		}
 		c.adds = castAddsMana(c.card, ps, p.manaModel(st))
+		if n, ok := p.castRockMana(c.card, cp); ok && n == 0 {
+			// #7811 (cast_counter_mana.go): an unkicked Chalice enters with
+			// no counters and taps for nothing, this turn or the next.
+			c.adds, c.noRockMana = nil, true
+		}
 		c.refund = p.landRefundOf(st, ps)
 		c.discards = ps.discards > 0
 		c.drawer = ps.draws > 0 || ps.tutors > 0
 		// The owner's decision of 2026-10-09 (ADR 0136 §5, question 2):
 		// only an instant-speed cast whose declared purpose is ramp or
 		// draw is held. Removal, burn and flash creatures are not.
-		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && repeatableMana(c.card) > 0)
+		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && !c.noRockMana && repeatableMana(c.card) > 0)
 		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer)
 		if !c.instant && p.cfg.PlanHoldInstants && p.planHoldsFlash(st, m) {
 			// #6680 (flash_hold.go): a flash creature is held too.

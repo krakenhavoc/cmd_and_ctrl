@@ -1616,7 +1616,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #7632 (searched_land_drop.go): the land it finds is this turn's drop.
 		v += p.searchedLandDropValue(st, card, ps)
-		if r := p.rampPremium(st, card); r > 0 {
+		// #7811 (cast_counter_mana.go): the mana this cast's counters make.
+		if r := p.rampPremiumCast(st, card, cp); r > 0 {
 			v += r
 			reason = "cast mana source"
 		}
@@ -1848,6 +1849,15 @@ func (p *Policy) rampPremium(st *state, card *protocol.CardView) float64 {
 		return 0
 	}
 	return p.rampFor(st, card, repeatableMana(card))
+}
+
+// rampPremiumCast is rampPremium for the permanent one cast makes: an
+// Everflowing Chalice's premium counts the kicks it pays (#7811).
+func (p *Policy) rampPremiumCast(st *state, card *protocol.CardView, cp castParams) float64 {
+	if card == nil || isLand(card) {
+		return 0
+	}
+	return p.rampFor(st, card, p.castMana(card, cp))
 }
 
 // rampFor is the ramp premium for `amount` more mana a turn, with the
