@@ -5043,6 +5043,15 @@ type Config struct {
 	// when earlier declarations outnumber blockers. The exact lethal
 	// push still overrides that price. Off restores the free-damage price.
 	PriceOutnumberLoss bool
+	// AttackOutnumberTrades extends PriceOutnumberLoss to a blocker that
+	// kills the attacker and dies, when the trade costs the bot more than
+	// the blocker costs its controller, and takes off a blocker's loss,
+	// in the single-attacker and the wide-swing prices, what its own
+	// death pays its controller back (deathPayback: Wurmcoil Engine's
+	// Wurms) (attack_outnumber_trade.go, #7851). Off (the baseline and
+	// `heuristic-without:AttackOutnumberTrades`) only a free kill exposes
+	// an outnumbering attacker, and a blocker is lost at its body.
+	AttackOutnumberTrades bool
 	// RaceEndsSoonest changes which swing the two-turn race and the
 	// attrition horizon send among the ones that qualify (#2400). Off
 	// (the zero value) sends the smallest: the shortest prefix of the
@@ -7732,7 +7741,9 @@ func DefaultConfig() Config {
 		RaceNeedsPower:     true,
 		GangAwareAttacks:   true,
 		PriceOutnumberLoss: true,
-		RaceEndsSoonest:    true,
+		// #7851: and a trade the defender takes.
+		AttackOutnumberTrades: true,
+		RaceEndsSoonest:       true,
 		// #6569: no race swing hands the defender a free kill.
 		RaceRefusesFreeKills: true,
 		// #6597: of the swings that end the game as soon, the one that
@@ -8265,6 +8276,7 @@ func BaselineConfig() Config {
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
+	c.AttackOutnumberTrades = false
 	c.Weights.BlockOnlyBody = 0
 	// #6665: every loyalty counter was worth the same.
 	c.Weights.SpareLoyalty = 0
