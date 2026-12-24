@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "5cd17347-5558-46f9-b8bb-ae5deeb1f229",
 		Name:         "Sram's Expertise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3},
+		Purpose:      game.Purpose{Tokens: 3, CreatureTokens: 3, FreeCastFromHandMaxMV: 3},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.CreateToken{Template: effects.TokenCard("1/1 colorless Servo artifact"), N: 3}.Apply(ctx)

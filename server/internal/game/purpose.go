@@ -505,6 +505,12 @@ type Purpose struct {
 	// cast one of them free (#7941): Aetherworks Marvel's 6. With it,
 	// FreeCastMaxManaValue is the cap or 0 for none (Marvel has none).
 	FreeCastTopCount int
+	// FreeCastFromHandMaxMV is the greatest mana value of the one spell
+	// its controller may cast free from their hand as it resolves
+	// (#7974): Rishkar's Expertise 5, Yahenni's Expertise 3. Only a
+	// printed cap on "a spell" with no other condition is declared.
+	// Declared on the card only.
+	FreeCastFromHandMaxMV int
 	// DrawStepDraws is how many additional cards a triggered row has each
 	// player draw at the beginning of their own draw step (#7974):
 	// Howling Mine 1, Font of Mythos 2. Not declared for a draw the
@@ -3106,6 +3112,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
 		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
+		FreeCastFromHandMaxMV:       max(p.FreeCastFromHandMaxMV, o.FreeCastFromHandMaxMV),
 		DrawStepDraws:               p.DrawStepDraws + o.DrawStepDraws,
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,

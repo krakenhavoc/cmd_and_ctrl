@@ -5095,8 +5095,11 @@ type Config struct {
 	// opponent's second card in a turn before the opponents' draw steps,
 	// when the board has each player draw an additional card there
 	// (flash_second_draw.go, #7974). On in DefaultConfig; off in
-	// BaselineConfig.
+	// BaselineConfig, as is the next one.
 	FlashForSecondDraws bool
+	// FreeHandCastFirst casts a spell that lets the bot cast another card
+	// from its hand free before that card (free_hand_cast_first.go).
+	FreeHandCastFirst bool
 	// FetchBeforeCasts cracks a fetch land whose land enters untapped
 	// before a cast in the bot's own main phase (fetch_first.go, #6903),
 	// so the next window counts its mana and offers what it unlocks. On
@@ -8842,6 +8845,7 @@ func DefaultConfig() Config {
 		DelveIsLeftover:    true,
 		// #7974.
 		FlashForSecondDraws: true,
+		FreeHandCastFirst:   true,
 		// #6903: the fetch before the casts.
 		FetchBeforeCasts: true,
 		// #6902: the land drop before an X spell.
@@ -10408,6 +10412,7 @@ func BaselineConfig() Config {
 	c.RemovalPastCounter = false
 	c.FreeCastFirst = false
 	c.FlashForSecondDraws = false
+	c.FreeHandCastFirst = false
 	c.DelveIsLeftover = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
@@ -11440,6 +11445,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.freeHandCastFirst(st, in.Moves, d, plan); ok {
+		// #7974 (free_hand_cast_first.go): it casts the decision's card
+		// free.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.discardLandBeforeDrop(st, in.Moves, d); ok {

@@ -19,6 +19,23 @@ func specs7974(t *testing.T) map[string]effects.Spec {
 	return out
 }
 
+func TestIssue7974FreeHandCasts(t *testing.T) {
+	all := specs7974(t)
+	for name, mv := range map[string]int{
+		"Rishkar's Expertise": 5, "Baral's Expertise": 4, "Yahenni's Expertise": 3, "Sram's Expertise": 3, "Kari Zev's Expertise": 2,
+	} {
+		if got := all[name].Purpose.FreeCastFromHandMaxMV; got != mv {
+			t.Errorf("%s: FreeCastFromHandMaxMV %d, want %d", name, got, mv)
+		}
+	}
+	if got := all["Rishkar's Expertise"].Purpose.DrawsCounted; got != game.DrawCountGreatestPower {
+		t.Errorf("Rishkar's Expertise counts its draw by %q", got)
+	}
+	if m := all["Season of Gathering"].Modes; m == nil || m.Options[2].Purpose.DrawsCounted != game.DrawCountGreatestPower {
+		t.Error("Season of Gathering's third mode does not count its draw by the greatest power")
+	}
+}
+
 func TestIssue7974SpareSubtypes(t *testing.T) {
 	all := specs7974(t)
 	const kin = "Insect,Rat,Spider,Squirrel"

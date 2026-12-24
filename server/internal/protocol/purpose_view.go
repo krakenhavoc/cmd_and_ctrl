@@ -256,6 +256,10 @@ type PurposeView struct {
 	// one of them (of mana value FreeCastMaxManaValue or less, when that
 	// is set) may be cast free (#7941, Aetherworks Marvel's 6).
 	FreeCastTopCount int `json:"free_cast_top_count,omitempty"`
+	// FreeCastFromHandMaxMV: as the spell resolves its controller may cast
+	// one spell of at most this mana value free from their hand (#7974,
+	// Rishkar's Expertise 5). Not an amount: Priced ignores it.
+	FreeCastFromHandMaxMV int `json:"free_cast_from_hand_max_mv,omitempty"`
 	// DrawStepDraws: a triggered row has each player draw this many
 	// additional cards in their own draw step (#7974, Howling Mine 1).
 	// Priced ignores it.
@@ -969,8 +973,8 @@ func (p *PurposeView) Priced() bool {
 	// battlefield free (#7041, #6665, unused_rows.go).
 	q.FreeCastTop, q.FreeCastMaxManaValue, q.FreePlayExiled, q.PutsCreatureFromHandOrTop = "", 0, "", false
 	q.FreeCastTopCount = 0
-	// Nor what each draw step adds (#7974): it is read by its own rule.
-	q.DrawStepDraws = 0
+	// Nor a free cast from hand, or what each draw step adds (#7974): each is read by its own rule.
+	q.FreeCastFromHandMaxMV, q.DrawStepDraws = 0, 0
 	// And a ping for each attacker, by the swing it adds to (#6724,
 	// attack_pings.go): the card's cast is priced as before.
 	q.DamageDefender = 0
@@ -1642,6 +1646,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FreeCastTop:                 p.FreeCastTop,
 		FreeCastMaxManaValue:        p.FreeCastMaxManaValue,
 		FreeCastTopCount:            p.FreeCastTopCount,
+		FreeCastFromHandMaxMV:       p.FreeCastFromHandMaxMV,
 		DrawStepDraws:               p.DrawStepDraws,
 		FreePlayExiled:              p.FreePlayExiled,
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,

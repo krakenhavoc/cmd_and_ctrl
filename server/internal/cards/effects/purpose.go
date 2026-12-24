@@ -290,6 +290,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.FreeCastTopCount == 0 && (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
 		fail("sets only one of FreeCastTop and FreeCastMaxManaValue (#7041)")
 	}
+	if p.FreeCastFromHandMaxMV < 0 || slot != PurposeOnCard && p.FreeCastFromHandMaxMV != 0 {
+		fail("sets FreeCastFromHandMaxMV below zero or off the card (#7974)")
+	}
 	if p.DrawStepDraws < 0 || p.DrawStepDraws != 0 && (slot != PurposeOnTriggered || p.Fires != "") {
 		fail("sets DrawStepDraws below zero, off a triggered row or beside Fires, since it says when it fires (#7974)")
 	}
@@ -2092,7 +2095,8 @@ func ModeWithPurpose(o game.ModeOption, p game.Purpose) game.ModeOption {
 // learn, discover, amass and the Ring tempting its controller, for a
 // purpose a constructor builds, and what r declares the spell answers
 // (#4734: Collateral Damage declared sac_outlet here, and it was dropped).
-// Only r's riders and Answers are read.
+// So is a free cast from hand (#7974). Only r's riders and Answers are
+// read.
 //
 //	Purpose: WithRiders(ForTargets(DamageToTarget(0, 4)), game.Purpose{Scry: 1}),
 func WithRiders(p, r game.Purpose) game.Purpose {
@@ -2103,6 +2107,7 @@ func WithRiders(p, r game.Purpose) game.Purpose {
 	p.Populate += r.Populate
 	p.Proliferate += r.Proliferate
 	p.Answers |= r.Answers
+	p.FreeCastFromHandMaxMV = max(p.FreeCastFromHandMaxMV, r.FreeCastFromHandMaxMV)
 	if r.Discover != 0 {
 		p.Discover = r.Discover
 	}
