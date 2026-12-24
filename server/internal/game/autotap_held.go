@@ -156,6 +156,7 @@ type heldJudge struct {
 	// the game while a payment is planned, so the kept gather stays
 	// current for the judge's life.
 	sources *ManaSourceMemo
+	probeFull bool // AUDIT ONLY
 	// tapped is the permanents the plan being judged only taps: their
 	// tapless rows are sources after it (a Ramos artifact's sacrifice,
 	// #7326).
