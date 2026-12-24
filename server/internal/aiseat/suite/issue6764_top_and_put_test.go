@@ -12,9 +12,10 @@ import (
 // Spirit Dragon (Config.LandOnTopOfUncastable), and Kynaios and Tiro's
 // offer is taken with the Desert that Hazezon, Shaper of Sand pays for
 // (Config.PutSeesLandSubtype). Each switch off, its window is missed again.
+// #7331's DrawFitsMana fixes the first on its own, so both are off for it.
 func TestTheLandGoesOnTopAndTheDesertIsPut(t *testing.T) {
 	off := map[string]func(*heuristic.Config){
-		"judged-ea93e63b-810-s3":  func(c *heuristic.Config) { c.LandOnTopOfUncastable = false },
+		"judged-ea93e63b-810-s3":  func(c *heuristic.Config) { c.LandOnTopOfUncastable, c.DrawFitsMana = false, false },
 		"judged-a747fe19-2654-s1": func(c *heuristic.Config) { c.PutSeesLandSubtype = false },
 	}
 	ctx := context.Background()

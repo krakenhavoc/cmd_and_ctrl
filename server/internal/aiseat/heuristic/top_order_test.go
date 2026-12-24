@@ -9,7 +9,10 @@ import (
 
 // TestTheNextDrawIsALandOverAnUncastableCard (#6764,
 // Config.LandOnTopOfUncastable) is judged-ea93e63b-810-s3's shape:
-// Brainstorm puts an {8} and the hand's only land back with four lands out.
+// Brainstorm puts an expensive card and the hand's only land back with four
+// lands out. The {8} is also #7331's DrawFitsMana's, which prices a card
+// three or more mana out of reach as a late land; the {6} is this rule's
+// alone.
 func TestTheNextDrawIsALandOverAnUncastableCard(t *testing.T) {
 	order := func(cfg heuristic.Config, lands int, top protocol.CardView, held ...protocol.CardView) string {
 		island := manaLand(cardID(2), 0, "Island", "Basic Land — Island", "{U}")
@@ -36,7 +39,12 @@ func TestTheNextDrawIsALandOverAnUncastableCard(t *testing.T) {
 	if got := order(on, 4, big); got != "land first" {
 		t.Errorf("four lands, an {8} and the only land: %s, want the land drawn first", got)
 	}
-	if got := order(off, 4, big); got != "spell first" {
+	near := creature(cardID(1), 0, "Giant", 6, 6)
+	near.ManaCost = "{6}"
+	if got := order(on, 4, near); got != "land first" {
+		t.Errorf("four lands, a {6} and the only land: %s, want the land drawn first", got)
+	}
+	if got := order(off, 4, near); got != "spell first" {
 		t.Errorf("back-out: %s, want the better card first, as before", got)
 	}
 	if got := order(on, 8, big); got != "spell first" {
