@@ -35,9 +35,10 @@ import (
 //   - a move whose only answer is `value`: #2877's value_only covers a
 //     cast, and a value activation was never a response, but for an
 //     untargeted {T} row at the end step just before the seat's turn
-//     (last_tap.go, #7542). A {T} row whose every target is a player is
-//     false instead, declared `value` or nothing, but at that same last
-//     end step (#7758);
+//     (last_tap.go, #7542), and an untargeted loyalty ability at any
+//     opponent's empty end step (loyalty_window.go, #7751). A {T} row
+//     whose every target is a player is false instead, declared `value`
+//     or nothing, but at that same last end step (#7758);
 //   - a move that declares `remove`, which keeps today's windows (Q1);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
@@ -259,7 +260,8 @@ type answerWindow struct {
 	// oppEndEmpty is set at an opponent's end step with nothing on the
 	// stack: where a cast that declares makes_blocker (a flash creature,
 	// an instant-speed token maker) matches (#6860, ADR 0009's amendment
-	// of 2026-12-18). An activation does not, but for lastEndStep's.
+	// of 2026-12-18). An activation does not, but for lastEndStep's and an
+	// unused loyalty ability (loyaltyEndStepVerdict, #7751).
 	oppEndEmpty bool
 	// lastEndStep is oppEndEmpty when the next turn is the seat's, by turn
 	// order, players who have left and queued extra turns

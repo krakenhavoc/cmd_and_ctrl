@@ -1430,7 +1430,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// be lost at the end step before the seat's turn.
 									// #7758: a {T} row whose every target is a
 									// player follows the same rule.
-									AnswersNow: e.lastTapVerdict(source, zone, ab, targets, phyrexianLife > 0, tapXValue,
+									// #7751, #7759: and an untargeted loyalty
+									// ability not yet used this turn, at an
+									// opponent's empty end step.
+									AnswersNow: e.lastTapVerdict(source, zone, ab, targets, phyrexianLife > 0, tapXValue, e.loyaltyEndStepVerdict(source, zone, ab, targets,
 										e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 											e.answerWindow().ownStackOnlyVerdict(targets, ab.Purpose.Targets,
 												e.answerWindow().handSizeActivationVerdict(source, zone, ab.Cost,
@@ -1441,7 +1444,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
 																		e.answerWindow().playerTapVerdict(ab, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
 																			e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
-																				selfSacrificed(source, zone, ab.Cost.SacrificeSelf)))))))))))),
+																				selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
