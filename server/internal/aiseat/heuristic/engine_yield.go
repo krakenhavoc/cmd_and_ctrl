@@ -116,7 +116,12 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 			return 0
 		}
 		return once * engineTurns * engineCombatShare
-	case "you_attack":
+	case "you_attack", "you_attack_player":
+		// #7638: a row with a condition needs a creature that meets it,
+		// and is counted at one player a combat (attack_row_conditions.go).
+		if conditionalAttackRow(pp) && !st.conditionalRowReady(cfg, pp, st.me, c) {
+			return 0
+		}
 		// #6659: it fires when the bot attacks with anything, so it
 		// needs a creature to attack with; a creature card brings its
 		// own. Priced on the share of turns its creatures deal combat

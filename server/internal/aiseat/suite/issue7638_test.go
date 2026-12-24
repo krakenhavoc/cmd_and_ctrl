@@ -10,9 +10,9 @@ import (
 
 // TestAttackTriggersCountTowardTheAttack pins #7638 on two real windows:
 // Edgar Markov attacks beside a declared Malakir Bloodwitch, and Scalding
-// Salamander attacks the seat its trigger clears. The Salamander's frozen
-// view predates its row's fires and defending_player (#7499), so the test
-// sets what the catalog declares today; the suite's own copy still misses.
+// Salamander attacks the seat its trigger clears. The Salamander's window
+// predates its row's fires and defending_player (#7499), so its frozen
+// view was given what the catalog declares today; the test sets it too.
 func TestAttackTriggersCountTowardTheAttack(t *testing.T) {
 	for id, off := range map[string]func(*heuristic.Config){
 		"judged-584f0a2c-1918-s3": func(c *heuristic.Config) { c.AttackPricesOwnPumps = false },

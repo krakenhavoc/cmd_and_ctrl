@@ -34,7 +34,9 @@ func init() {
 			Zones:        []game.ZoneKind{game.ZoneGraveyard},
 			SorcerySpeed: true,
 			Targets:      effects.TargetCreature("target creature"),
-			Effect:       effects.PutACounterOnTheTarget(game.CounterIndestructible),
+			// #7635: indestructible helps the creature that gets it.
+			Purpose: game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit})},
+			Effect:  effects.PutACounterOnTheTarget(game.CounterIndestructible),
 		}},
 	})
 }

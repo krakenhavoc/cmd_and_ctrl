@@ -24,13 +24,13 @@ func init() {
 		Name:         "Jolene, Plundering Pugilist",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.AttackDeclaredByYou(ev, source.Controller) {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.IsCreature() && c.CurrentPower() >= 4
-			}, "Jolene, Plundering Pugilist — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),
+			}, "Jolene, Plundering Pugilist — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))), game.Purpose{Fires: game.FiresYouAttack, AttackerMinPower: 4, Tokens: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}, Sacrifice a Treasure: Jolene deals 1 damage to any target.",

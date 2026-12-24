@@ -576,7 +576,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		// (attack_bounce_off.go).
 		bounce := false
 		if !push[ap.Target] {
-			if t := p.attackTriggerValue(st, atk); t != 0 {
+			if t := p.attackTriggerValue(st, atk, ap.Target); t != 0 {
 				v += t
 				reason += fmt.Sprintf(" (attack triggers %+.2f)", t)
 			}

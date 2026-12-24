@@ -21,6 +21,9 @@ import (
 // dealt as one damage instance to each opponent. Monstrosity is the shared
 // constructor.
 //
+// The declared Purpose is the attack's firing alone (#7638): a bot reads it
+// into its own attack, and nothing reads the block's or the target's.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -30,7 +33,7 @@ func init() {
 		PrintedKeywords: []string{"indestructible"},
 		Activated:       []effects.ActivatedAbility{effects.Monstrosity(effects.ManaCost("{5}"), 5)},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock, game.EventBecomesTarget},
+			effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock, game.EventBecomesTarget},
 				func(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
 					return effects.AttackDeclared(ev, source) || effects.SelfBlocksOnce(ev, source) || effects.SelfTargetedByASpell(ev, source, c, g)
 				},
@@ -41,7 +44,7 @@ func init() {
 						return nil
 					}
 					return effects.OriginOfThorDealToEachOpponent(effects.NewContext(g, item), item.SourceCardID, power)
-				}),
+				}), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}),
 		},
 	})
 }

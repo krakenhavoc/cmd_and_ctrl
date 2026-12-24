@@ -141,7 +141,7 @@ func (p *Policy) pricedAttack(st *state, view protocol.GameView, spare int) (map
 			// (holdTaxedSwingMana asked first): what is left is damage.
 			v -= q.cfg.LethalBonus
 		}
-		v += q.hitTriggerValue(qs, atk, reason) + q.attackTriggerValue(qs, atk)
+		v += q.hitTriggerValue(qs, atk, reason) + q.attackTriggerValue(qs, atk, ap.Target)
 		crown, _ := q.crownStealValue(qs, atk, def, reason)
 		var available []*protocol.CardView
 		for i := range moves {

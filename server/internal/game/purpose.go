@@ -776,6 +776,12 @@ type Purpose struct {
 	// fire a FiresPlayerAttacks row (#6922): Aurelia, the Law Above's 3
 	// and 5. Refused off such a row, and such a row needs it.
 	AttackersAtLeast int
+	// AttackerMinPower is the power at least one attacking creature must
+	// have to fire a FiresYouAttack or FiresYouAttackPlayer row (#7638):
+	// Bitter Work's and Jolene, Plundering Pugilist's 4. On a
+	// FiresYouAttackPlayer row it is asked of the creatures attacking
+	// that player. Refused on any other row.
+	AttackerMinPower int
 	// PerOpponent: one firing does its amounts once for each opponent
 	// of its controller (#6659): Adeline, Resplendent Cathar's attack
 	// trigger is {Fires: you_attack, Tokens: 1, CreatureTokens: 1,
@@ -958,8 +964,16 @@ type Purpose struct {
 	// DamageEachOpponentPower: a self_dies row deals each opponent
 	// damage equal to its source's power as it died (#7141; Flaming
 	// Tyrannosaurus). The amount is the source's, so it is a flag the
-	// reader counts from the view. Refused off a self_dies trigger.
+	// reader counts from the view. A self_attacks row deals its source's
+	// power as it resolves (#7638; Giggling Skitterspike). Refused on any
+	// other row.
 	DamageEachOpponentPower bool
+	// DamageEachOpponentPerType is a counted amount (#7638): the
+	// lowercase subtype whose permanents under its controller's
+	// control are the damage a self_attacks row deals to each opponent:
+	// Dáin of the Ancient Halls "dwarf", Eivor, Battle-Ready
+	// "equipment". Refused on any other row.
+	DamageEachOpponentPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -1497,7 +1511,9 @@ type Purpose struct {
 	// CardPurposeOfPtr), and the heuristic prices the turn-face-up
 	// special action by it. Declared on the card slot only, of a card
 	// with a face-down cast offer. Same restrictions as Kicked. A pointer
-	// so Purpose stays comparable.
+	// so Purpose stays comparable. Its EntryCounters are never declared:
+	// CardPurposeOfPtr projects them from FaceDownCast.AsTurnedFaceUp
+	// (faceUpPurpose, #7635).
 	FaceUp *Purpose
 }
 
@@ -1590,6 +1606,12 @@ const (
 	// creature (#6659; Adeline, Resplendent Cathar's "whenever you
 	// attack", CR 508.1).
 	FiresYouAttack TriggerFrequency = "you_attack"
+	// FiresYouAttackPlayer: once each combat for each player its
+	// controller attacks with one or more creatures (#7638; Horizon
+	// Explorer's "whenever you attack a player"). An attack at a
+	// planeswalker fires nothing. AttackerMinPower narrows it to the
+	// players a creature that big attacks (Bitter Work).
+	FiresYouAttackPlayer TriggerFrequency = "you_attack_player"
 	// FiresSelfDies: once, when its source dies (#6712; Kokusho, the
 	// Evening Star's "When Kokusho dies, each opponent loses 5 life").
 	// The row's amounts are what that one death does; the bot charges
@@ -1687,7 +1709,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
 		return true
 	}
 	return false
@@ -2935,6 +2957,29 @@ func (d *CardDef) declaredPurpose() Purpose {
 	return *d.Purpose
 }
 
+// faceUpPurpose is the declared Purpose.FaceUp with the printed, fixed
+// "as this creature is turned face up, put N +1/+1 counters on it"
+// (FaceDownCast.AsTurnedFaceUp) projected onto its EntryCounters (#7635):
+// Hooded Hydra's five, Bubble Smuggler's four. A count computed as the
+// permanent turns up (Crowd-Control Warden) is not projected, because no
+// number here would be true. Nil when the card says neither.
+func (d *CardDef) faceUpPurpose() *Purpose {
+	declared := d.declaredPurpose().FaceUp
+	for i := range d.AlternativeCosts {
+		fd := d.AlternativeCosts[i].FaceDown
+		if fd == nil || fd.AsTurnedFaceUp == nil || fd.AsTurnedFaceUp.Count != nil || fd.AsTurnedFaceUp.N <= 0 {
+			continue
+		}
+		var out Purpose
+		if declared != nil {
+			out = *declared
+		}
+		out.EntryCounters = &EntryCounterAmounts{{Kind: CounterPlusOne, Amount: fd.AsTurnedFaceUp.N}}
+		return &out
+	}
+	return declared
+}
+
 // CardPurposeOfPtr is CardPurposeOf without the receiver copy (#2113).
 func CardPurposeOfPtr(c *Card) Purpose {
 	d := catalogDef(catalogKeyOf(c))
@@ -2945,13 +2990,14 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		// look at it is sent (redactCardForViewer clears Purpose
 		// otherwise). Nothing else of the card's purpose crosses.
 		if c.faceDownPermanent() {
-			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil && fd.declaredPurpose().FaceUp != nil {
-				return Purpose{FaceUp: fd.Purpose.FaceUp}
+			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil {
+				return Purpose{FaceUp: fd.faceUpPurpose()}
 			}
 		}
 		return Purpose{}
 	}
 	p := d.declaredPurpose()
+	p.FaceUp = d.faceUpPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
 	if p.OpponentsCreaturesShrink != 0 && c.HasLostAllAbilities() {

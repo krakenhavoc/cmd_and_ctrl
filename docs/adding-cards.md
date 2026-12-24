@@ -3555,6 +3555,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  "Whenever you attack a player" fires `game.FiresYouAttackPlayer`, once
+  for each player attacked, and "with one or more creatures with power 4
+  or greater" is `AttackerMinPower: 4`, on that row or on a
+  `FiresYouAttack` one: Bitter Work is `game.Purpose{Fires:
+  game.FiresYouAttackPlayer, AttackerMinPower: 4, Draws: 1}`. An attack
+  trigger that deals its source's power to each opponent declares
+  `DamageEachOpponentPower` (Giggling Skitterspike), and one that counts
+  its controller's permanents of a subtype `DamageEachOpponentPerType`
+  (Dáin of the Ancient Halls: `"dwarf"`)
+  ([#7638](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7638)). Any
+  other condition ("equipped creatures", "two or more creatures", "power 1
+  or less") declares none.
   A trigger at the beginning of combat on its controller's turn that puts
   +1/+1 counters on each creature they control, with no condition and no
   cost, fires `game.FiresYourCombat`: Hollowhenge Huntmaster is

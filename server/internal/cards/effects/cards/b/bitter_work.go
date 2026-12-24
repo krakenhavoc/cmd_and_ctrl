@@ -61,12 +61,12 @@ func init() {
 		Name:         "Bitter Work",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if !effects.B16YouAttackedAPlayer(ev, source, g) {
 					return false
 				}
 				return effects.B31CurrentPowerOf(g, ev.CardID) >= 4
-			}, bitterWorkDrawLabel, effects.Do(effects.DrawCards{N: 1}))),
+			}, bitterWorkDrawLabel, effects.Do(effects.DrawCards{N: 1}))), game.Purpose{Fires: game.FiresYouAttackPlayer, AttackerMinPower: 4, Draws: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "Exhaust — {4}: Earthbend 4. Activate only during your turn.",

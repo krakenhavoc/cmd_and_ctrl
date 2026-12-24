@@ -84,7 +84,6 @@ PurposeView.creature_token_toughness
 PurposeView.damage_bonus
 PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv
-PurposeView.damage_each_opponent_power
 PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain

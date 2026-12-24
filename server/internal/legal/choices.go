@@ -745,7 +745,7 @@ func (e *enumerator) choiceMoves() bool {
 			for _, id := range c.PickTargetCards {
 				cands = append(cands, game.TargetRef{Kind: game.TargetCard, ID: id})
 			}
-			e.orderCandidates(cands)
+			e.orderCandidates(cands, false)
 			if c.PickTargetMin == 0 {
 				p := base()
 				p.Targets = []targetWire{}

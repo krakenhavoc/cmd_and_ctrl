@@ -82,7 +82,7 @@ var oldB834SacrificeTheObjectBody = game.DelayedBody("sacrifice/old-b834-the-obj
 		return nil
 	}
 	return SacrificePermanent{Target: p.Object.ID}.Apply(NewContext(g, item))
-})
+}).Removes(game.RemovedBySacrifice)
 
 // OldB834TargetFliesThenSacrifice is Krovikan Elementalist's second ability:
 // "Target creature you control gains flying until end of turn. Sacrifice it at

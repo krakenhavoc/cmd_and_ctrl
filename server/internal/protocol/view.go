@@ -2641,6 +2641,13 @@ type AlternativeCostView struct {
 	// viewer, like `legal_targets`.
 	TurnedUpTargets []string `json:"turned_up_targets,omitempty"`
 
+	// TurnUpCost is, on a face-down offer, the mana that turns the
+	// permanent face up later (CR 702.37e, 702.168d): the morph,
+	// megamorph or disguise cost printed on the card, in brace notation
+	// (#7635). Not part of this cast's price. Absent when the cost is not
+	// mana.
+	TurnUpCost string `json:"turn_up_cost,omitempty"`
+
 	// CounterCost* are the offer's counter-removal component (#5390):
 	// Quilled Greatwurm's "removing six counters from among creatures you
 	// control". The fields an activated ability's counter cost ships
@@ -3261,6 +3268,19 @@ type DelayedTriggerView struct {
 	// battlefield tapped (#7724). Absent on any other
 	// delayed trigger.
 	Returns string `json:"returns,omitempty"`
+	// Removes is what the trigger takes off the battlefield when its step
+	// begins (#7865): Echoing Assault's token, a creature put in by Sneak
+	// Attack, an unearthed one. Absent on a trigger that removes nothing,
+	// waits for an event, or has a condition the engine does not declare.
+	Removes *DelayedRemovalView `json:"removes,omitempty"`
+}
+
+// DelayedRemovalView is the permanents a delayed trigger will take away and
+// how: "sacrifice", "exile" (and not returned by this trigger) or "hand"
+// (returned to their owners' hands). Cards are on the battlefield now.
+type DelayedRemovalView struct {
+	How   string   `json:"how"`
+	Cards []string `json:"cards"`
 }
 
 // DelayedReturnsTapped is DelayedTriggerView.Returns on an earthbend's
@@ -7573,7 +7593,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 			NoCommanders:          !g.HasCommanderLocked(),
 			StackItems:            viewOfStackItemsInStackOrder(g),
 			PendingTriggers:       viewOfStackItemSlice(g, g.PendingTriggers),
-			DelayedTriggers:       viewOfDelayedTriggers(g.DelayedTriggers),
+			DelayedTriggers:       viewOfDelayedTriggers(g),
 			SplitSecondActive:     g.SplitSecondActive,
 			DamageCantBePrevented: g.DamageCantBePreventedThisTurnLabels(),
 			ExileIfCreaturesDie:   g.ExileIfCreaturesWouldDieThisTurnLabels(),
@@ -10284,6 +10304,7 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 		if ac.FaceDown != nil && live != nil {
 			// #7585: what the flip could hit now.
 			v.TurnedUpTargets = cardIDStrings(g.TurnedUpTargetsForEffect(caster, live))
+			v.TurnUpCost = ac.FaceDown.FaceUpCost
 		}
 		v.PhyrexianSymbols, v.PhyrexianGranted = lifePayableSymbolsIn(g, caster, ac.ManaCost)
 		// #6256: the opponents who could be given the life, the list the
@@ -13637,7 +13658,8 @@ func viewOfStackItemSlice(g *game.Game, items []*game.StackItem) []StackItemView
 // viewOfDelayedTriggers mirrors the queue of CR 603.7 delayed
 // triggered abilities. Nil for an empty queue so json.Marshal's
 // omitempty drops the field. Added in S22.
-func viewOfDelayedTriggers(queue []*game.DelayedTrigger) []DelayedTriggerView {
+func viewOfDelayedTriggers(g *game.Game) []DelayedTriggerView {
+	queue := g.DelayedTriggers
 	if len(queue) == 0 {
 		return nil
 	}
@@ -13656,6 +13678,12 @@ func viewOfDelayedTriggers(queue []*game.DelayedTrigger) []DelayedTriggerView {
 		}
 		if dt.ReturnsTapped() {
 			view.Returns = DelayedReturnsTapped
+		}
+		if how, ids := g.RemovalForView(dt); how != "" {
+			view.Removes = &DelayedRemovalView{How: string(how)}
+			for _, id := range ids {
+				view.Removes.Cards = append(view.Removes.Cards, id.String())
+			}
 		}
 		for _, kind := range dt.On {
 			view.On = append(view.On, string(kind))

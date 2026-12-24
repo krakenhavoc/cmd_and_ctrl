@@ -11898,6 +11898,20 @@ than aim Arc Trail at its own creatures. A position freezes the move
 list, so the enumeration itself stays guarded by
 `TestArcTrailOffersACreatureAndAnOpponent`.
 
+With `Config.BeneficialOrdersOwnFirst` (on, #7854) the order knows a clause
+that helps what it picks. The enumerator sets
+`legal.TargetCandidate.Beneficial` from the clause's `Beneficial` flag, for a
+spell's and an activated ability's clauses, and `TargetOrder` then ranks the
+bot's own permanents and its own seat before every opponent's. Rootcast
+Apprenticeship ("Choose three", judged59 seed 7990307) gets one or two offers
+for each selection of modes, built from the first candidate of each clause:
+every offer put its counters on an opponent's Hydra Broodmaster and nearly
+every Squirrel went to an opponent, so the bot chose three artifact sacrifices
+from a player with no artifact. Its counters and Squirrel clauses now declare
+`Beneficial`. Clauses that declare nothing, or harm, keep their order.
+`BaselineConfig` leaves it off; `heuristic-without:BeneficialOrdersOwnFirst`
+turns it off.
+
 ### An "up to N targets" clause's fullest set (#6716, S75)
 
 The ordering decides which single picks survive the cap, but the walk
@@ -15585,6 +15599,28 @@ one attack beats the whole swing. `BaselineConfig()` turns both off;
 `heuristic-without:AttackPricesOwnPumps+SweepPicksSeat` seats today's heuristic
 without them.
 
+## An attack trigger with a condition or a counted amount (#7638, S75)
+
+`Config.AttackRowConditions` (`attack_row_conditions.go`) reads the bot's
+"whenever you attack a player" rows (`fires: you_attack_player`) and the power
+an attacker needs to fire a row (`attacker_min_power`). The attacker that is the
+first to meet the condition is paid for one firing, so Bitter Work's card goes
+to the first 4-power creature at each player, and an attack at a planeswalker
+earns none. The permanent's cast, and an opponent's removal, price such a row as
+a `you_attack` row, once a combat, when its controller has a creature that meets
+the condition. Its draws count toward decking (`attack_deck_out.go`). The wide
+swing, the race and the attrition plan don't count these rows.
+
+`Config.AttackCountedDamage` (`attack_counted_damage.go`) reads the damage an
+attacker's own trigger deals to each opponent when its power
+(`damage_each_opponent_power`: Giggling Skitterspike) or a count of permanents
+(`damage_each_opponent_per_type`: Dáin of the Ancient Halls) sets it: in the
+one-attacker price and in the kill checks. Skitterspike's row says only that it
+fires on its attack; nothing reads its block or becomes-target firings.
+`BaselineConfig()` turns both off;
+`heuristic-without:AttackRowConditions+AttackCountedDamage` seats today's
+heuristic without them.
+
 ## A trigger's pick by what the trigger does (#6719, S75)
 
 `Config.PickByOutcome` (on, `pick_by_outcome.go`) prices a target prompt of the
@@ -15756,6 +15792,27 @@ known miss; `TestEarthbentBlockerOnItsWindow` stamps them and passes.
 `BaselineConfig()` turns it off, `heuristic-without:BlockEarthbendReturns` in the
 arena. [Measurement](bot-measurements/7724-earthbent-blockers.md).
 
+## Equipment and buff Auras on a creature that leaves this turn (#7865, S75)
+
+After combat the bot paid three equips to move Basilisk Collar, Skullclamp and
+Swiftfoot Boots onto Echoing Assault's token copy, which that card's own delayed
+trigger sacrificed at the end step. The view said so only in the trigger's
+label. The server now sends `delayed_triggers[].removes` (`how` and `cards`,
+[protocol.md](protocol.md)) for a trigger that sacrifices, exiles or returns to
+hand the permanents it names. The fact is declared beside the trigger body's
+registration (`BodyRef.Removes`, `game/delayed_removal.go`), so nothing is added
+to a restore point. A blink's return declares nothing: its card is in exile, and
+nothing leaves when it fires.
+
+With `Config.PriceLeavingHosts` (`host_leaves.go`), such a host is worth this
+turn's attack and nothing after it. An equip or a buff Aura that no attack this
+turn can use is declined. One that helps an attack still to come keeps its
+price, and the Aura is priced by that attack alone. Skullclamp keeps its price
+on a creature that will be sacrificed, since it draws, and so does an Aura with
+a trigger of its own (Rancor). `BaselineConfig()` turns it off,
+`heuristic-without:PriceLeavingHosts` in the arena.
+[Measurement](bot-measurements/7865-hosts-that-leave.md).
+
 ## A face-down cast keeps the turned-face-up trigger (#7585, S75)
 
 A card cast face up never triggers its own "when this is turned face up"
@@ -15772,6 +15829,29 @@ earns nothing, because the trigger may be a pump, so Skinthinner beside the
 bot's own nonblack creature prices as before. `BaselineConfig()` turns it
 off, `heuristic-without:FaceDownKeepsFlip` in the arena.
 [Measurement](bot-measurements/7585-a-face-down-cast-keeps-its-flip.md).
+
+## Counters a face-down card turns up with, and marks that remove nothing (#7635, S75)
+
+A face-down cast is priced as the card it is, on the reading that it will be
+turned up. Hooded Hydra is a printed 0/0 that turns up with five +1/+1
+counters, so its face-down cast was worth less than a vanilla creature's. The
+server now sends those counters in `turned_face_up.entry_counters`, read off the
+catalog's own replacement, and the offer's `turn_up_cost`. With
+`Config.PriceTurnedUpCounters` (`face_down_counters.go`), the body counts them
+when the bot's mana sources and at most two lands in hand reach that cost, and is
+a 2/2 otherwise. Colours are not checked, and a card that turns creatures up for
+free (Kaust, Eyes of the Glade) is not read.
+
+A pick of an opponent's permanent that declares nothing is priced as removal.
+Bounty Board's bounty counter removes nothing, and the bot paid its last two
+mana for one over a creature. Rows that only put such a counter on a creature now
+declare a `lasting` direction. With `Config.PriceLastingMarks`
+(`lasting_marks.go`), a harm at an opponent's permanent is worth a little
+(`OwnPermanentTarget`), a harm at the bot's own or a benefit at an opponent's
+costs that, and a benefit at the bot's own keeps its price. `BaselineConfig()`
+turns both off, `heuristic-without:PriceTurnedUpCounters` and
+`heuristic-without:PriceLastingMarks` in the arena.
+[Measurement](bot-measurements/7635-turned-up-counters-and-marks.md).
 
 ## Exhume by the creatures it returns (#7579, S75)
 

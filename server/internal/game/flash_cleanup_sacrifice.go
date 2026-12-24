@@ -65,7 +65,7 @@ func (g *Game) castUsesOwnFlashLocked(playerID uuid.UUID, card Card, zone ZoneKi
 var flashCleanupSacrificeBody BodyRef
 
 func init() {
-	flashCleanupSacrificeBody = DelayedBody("flash/cleanup-sacrifice", flashCleanupSacrifice)
+	flashCleanupSacrificeBody = DelayedBody("flash/cleanup-sacrifice", flashCleanupSacrifice).Removes(RemovedBySacrifice)
 }
 
 // scheduleOwnFlashCleanupSacrificeLocked schedules "the controller of the

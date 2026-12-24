@@ -27,7 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Eivor, Battle-Ready — damage equal to the number of Equipment you control to each opponent",
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Eivor, Battle-Ready — damage equal to the number of Equipment you control to each opponent",
 				func(g *game.Game, item *game.StackItem) error {
 					equipment := effects.HasSubtype("Equipment")
 					n := 0
@@ -40,7 +40,7 @@ func init() {
 						return nil
 					}
 					return effects.DamageToEachOpponent(g, item, n)
-				}),
+				}), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "equipment"}),
 		},
 	})
 }

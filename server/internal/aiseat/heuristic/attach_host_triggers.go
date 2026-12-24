@@ -99,6 +99,9 @@ func (p *Policy) hostTriggerGain(st *state, g attachGrant, host *protocol.CardVi
 	v := 0.0
 	for _, t := range g.triggers {
 		turns := hostTriggerLater
+		if st.leavesThisTurn(p.cfg, host) != "" {
+			turns = 0 // #7865: no later turn on a creature that leaves
+		}
 		if st.firesThisTurn(t, up) {
 			turns++
 		}

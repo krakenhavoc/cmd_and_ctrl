@@ -43,6 +43,8 @@ func init() {
 			Label:   "{T}: Put a fuse counter on target creature.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
+			// #7635: one fuse counter destroys nothing yet.
+			Purpose: game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetHarm})},
 			Effect:  effects.PutACounterOnTheTarget(fuse),
 		}},
 		Triggered: []game.TriggeredAbility{
