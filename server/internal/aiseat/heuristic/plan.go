@@ -179,6 +179,9 @@ type planCandidate struct {
 	refund *landRefund
 	// discards is set when its purpose discards from the bot's hand.
 	discards bool
+	// cheapens is the generic mana each other candidate, by instance ID,
+	// costs less once it resolves (plan_discount.go, #6659).
+	cheapens map[string]int
 	// class is §4's order: 0 adds mana (or, with PlanLandDropsAsRamp,
 	// is a permanent that grants extra land drops), 1 draws or tutors,
 	// 2 the rest.
@@ -337,7 +340,7 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			premium += c.premium
 			amount += c.amount
 		}
-		if cost > maxMana {
+		if cost > maxMana && cost-mostSaved(cands, mask) > maxMana {
 			continue
 		}
 		// §3: one shared premium, against the deficit of the cards not
@@ -495,6 +498,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	// is exactly what the premium added after SpellFloor.
 	noRamp := &Policy{cfg: p.cfg}
 	noRamp.cfg.RampPerMana = 0
+	p.noteDiscounts(out)
 	for _, c := range out {
 		if c.annotated {
 			continue
@@ -543,6 +547,10 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			// The amendment of 2026-10-08: a permanent that grants extra
 			// land drops is ramp in §4's order, cast before the draws so
 			// a land they find can still be played this turn.
+			c.class = 0
+		}
+		if len(c.cheapens) > 0 {
+			// #6659 (plan_discount.go): before the spells it makes cheaper.
 			c.class = 0
 		}
 		c.sweep = p.cfg.PriceSweeps && len(ps.sweeps) > 0
@@ -608,7 +616,7 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 	refunds := newRefundWalk(cands, seq)
 	left = -1
 	for k, i := range seq {
-		c := cands[i]
+		c := chargedAfter(cands, seq[:k], cands[i])
 		// The coloured symbols of the members still to come: generic
 		// mana is paid around them.
 		var later []manaUnit

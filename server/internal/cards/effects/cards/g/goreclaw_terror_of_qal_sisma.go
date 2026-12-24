@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "befb211f-37ca-4083-98d4-9ff1f28be3f2",
 		Name:         "Goreclaw, Terror of Qal Sisma",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{CastDiscount: &game.CastDiscount{Amount: 2, Types: "creature", MinPower: 4}}, // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "Creature spells you cast with power 4 or greater cost {2} less to cast.",
 				effects.YourSpell(), effects.CreatureSpell(), goreclawSpellPowerAtLeast4()),

@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "0370afa0-07d3-4787-8a5b-10272cb3a486",
 		Name:         "Oketra's Monument",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCastsOfColor(1, "W", "creature"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "White creature spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.CreatureSpell(), effects.ColoredSpell("W")),

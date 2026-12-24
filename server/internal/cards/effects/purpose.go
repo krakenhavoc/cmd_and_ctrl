@@ -78,6 +78,7 @@ import (
 //     TargetsSpell at all, which is derived (#6699);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
+//   - CastDiscount off the card, or one that takes nothing off (#6659);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
@@ -294,6 +295,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if !game.IsLandType(t) {
 			fail(fmt.Sprintf("names %q in NeedsLandTypes, which is no land type (CR 205.3i, #7442)", t))
 		}
+	}
+	if d := p.CastDiscount; d != nil && (slot != PurposeOnCard || d.Amount <= 0 || d.MinPower < 0 || d.Types != strings.ToLower(d.Types)) {
+		fail("sets CastDiscount off the card, with no amount, a negative MinPower or a capital in Types (#6659)")
 	}
 	if p.TargetsSpell {
 		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")

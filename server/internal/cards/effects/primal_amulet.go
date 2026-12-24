@@ -32,6 +32,7 @@ func init() {
 		OracleID:     PrimalAmuletOracleID,
 		Name:         "Primal Amulet",
 		Completeness: CompletenessFull,
+		Purpose:      DiscountsCasts(1, "instant sorcery"), // #6659
 		CostModifiers: []game.CostModifier{
 			CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
 				YourSpell(), InstantOrSorcerySpell()),

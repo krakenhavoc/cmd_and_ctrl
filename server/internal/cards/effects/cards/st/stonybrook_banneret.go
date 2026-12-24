@@ -20,6 +20,7 @@ func init() {
 		Name:            "Stonybrook Banneret",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"islandwalk"},
+		Purpose:         effects.DiscountsCasts(1, "merfolk wizard"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Merfolk spells and Wizard spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.Cmdr2B05SpellOfAnyType("Merfolk", "Wizard")),

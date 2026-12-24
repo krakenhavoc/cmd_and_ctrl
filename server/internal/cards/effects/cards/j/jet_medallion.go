@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "bccb06f1-8839-4104-9ffa-c79a817f8378",
 		Name:         "Jet Medallion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCastsOfColor(1, "B", ""), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Black spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("B")),
 		},

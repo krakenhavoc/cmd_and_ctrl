@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "b3fe2f61-c58e-4ebc-a5e3-99d6b6f62caf",
 		Name:         "Marauding Raptor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCasts(1, "creature"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Creature spells you cast cost {1} less to cast.", effects.YourSpell(), effects.CreatureSpell()),
 		},

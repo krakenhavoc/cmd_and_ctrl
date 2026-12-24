@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "28045b32-4c1a-40e5-a15d-524d0f8fe6ec",
 		Name:         "Archmage of Runes",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCasts(1, "instant sorcery"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.InstantOrSorcerySpell()),

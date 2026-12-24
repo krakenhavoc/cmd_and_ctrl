@@ -4135,6 +4135,18 @@ type Config struct {
 	// reads its own +1/+1 counter. Off (BaselineConfig and the arena's
 	// `heuristic-nocounteddrawslast`) orders the plan as before.
 	PlanCountedDrawsLast bool
+	// PlanCastDiscounts reads a permanent's declared cast_discount in the
+	// turn plan: Goreclaw, Terror of Qal Sisma goes before the big
+	// creatures it makes {2} cheaper, which are charged that much less
+	// after it, this turn or in the two-turn comparison
+	// (plan_discount.go, #6659). Off in BaselineConfig.
+	PlanCastDiscounts bool
+	// PlanLandfallTwoTurns weighs a permanent with a landfall payoff
+	// against the turn's line over two turns while a land drop is left,
+	// less this turn's trigger when it waits: Tatyova, Benthic Druid
+	// before Wurmcoil Engine (plan_discount.go, #6659). Off in
+	// BaselineConfig.
+	PlanLandfallTwoTurns bool
 	// IdleLateRocks casts a mana source with no open deficit in the
 	// turn's last main-phase window when nothing else on offer is priced
 	// above LeftoverThreshold, so its mana is not left unused (ADR 0126
@@ -5601,6 +5613,9 @@ func DefaultConfig() Config {
 		PlanNextTurnDiscount: 0.75,
 		PlanCommanderEngine:  0.50,
 		PlanCountedDrawsLast: true,
+		// #6659: casts that are worth more the earlier they go.
+		PlanCastDiscounts:    true,
+		PlanLandfallTwoTurns: true,
 		IdleLateRocks:        true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
@@ -7099,6 +7114,8 @@ func BaselineConfig() Config {
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
+	c.PlanCastDiscounts = false
+	c.PlanLandfallTwoTurns = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false

@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "940ba435-7abc-40f8-a5af-c1c653b3284e",
 		Name:         "Bontu's Monument",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCastsOfColor(1, "B", "creature"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Black creature spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.CreatureSpell(), effects.ColoredSpell("B")),

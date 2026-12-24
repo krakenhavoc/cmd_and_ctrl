@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "96b87445-6362-4a17-91b2-cbf203fd03fd",
 		Name:         "Etherium Sculptor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCasts(1, "artifact"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Artifact spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ArtifactSpell()),
 		},

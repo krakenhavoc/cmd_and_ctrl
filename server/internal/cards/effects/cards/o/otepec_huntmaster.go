@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "41623eab-38b5-4058-8de2-e6b8706de7a2",
 		Name:         "Otepec Huntmaster",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCasts(1, "dinosaur"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Dinosaur spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.SpellOfCreatureType("Dinosaur")),

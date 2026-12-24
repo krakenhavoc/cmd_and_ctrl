@@ -26,6 +26,7 @@ func init() {
 		Name:            "Danitha Capashen, Paragon",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike", "vigilance", "lifelink"},
+		Purpose:         effects.DiscountsCasts(1, "aura equipment"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Aura and Equipment spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.AuraOrEquipmentSpell()),

@@ -907,6 +907,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
 
+### Amendment 2026-12-23: a cast that is worth more the earlier it goes ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659))
+
+**The problem.** The plan charged every member what its own move charges now, so it could not see a cast that makes later casts cheaper. With six mana, Goreclaw, Terror of Qal Sisma leaves two, and they pay for Polukranos, World Eater at {G}{G}; the bot cast Rampaging Baloths alone. The two-turn comparison (the amendment of 2026-10-09) could have weighed the order, but only a mana source was ever offered to it. A landfall payoff has the same shape: its price counts this turn's land, so Tatyova, Benthic Druid is worth less if she waits for Wurmcoil Engine, and the comparison never ran.
+
+**The discount** (`Config.PlanCastDiscounts`, `plan_discount.go`). A permanent whose static ability makes its controller's spells cheaper declares it as `Purpose.CastDiscount`: the amount, and the type words, colors and least power a spell needs. `TestCastDiscountsSayWhatTheirCardsCharge` holds each declaration to the card's own `CostModifiers`. In §4's order a member that makes another candidate cheaper goes with the mana, and the members after it are charged less. Only generic mana comes off (CR 118.7a). A discount already on the battlefield is in the move's own cost and is not counted again.
+
+**Two turns.** The comparison now also weighs a permanent that makes a card the bot holds cheaper, and, with `Config.PlanLandfallTwoTurns`, one with a landfall payoff while a land drop is left. Next turn's casts are charged less under a discounter cast this turn, and a landfall payoff left for next turn loses this turn's trigger. `PlanNextTurnDiscount` and `PlanCommanderEngine` apply as before.
+
+**What it never puts off.** A removal spell is priced by the threat it answers now. For these two kinds of cast the comparison runs only when everything the line would leave for next turn is a permanent that targets nothing and removes nothing. Without that rule the bot cast Goreclaw ahead of the Bite Down that stopped a lethal swing (`judged-c3ad5edc-1189-s2`). The rock comparison is unchanged.
+
+Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measured in [6659-casts-worth-more-early.md](../bot-measurements/6659-casts-worth-more-early.md).
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

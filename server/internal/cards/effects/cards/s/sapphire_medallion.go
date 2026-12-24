@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "f1ef5698-14bd-42bf-aae5-2870699e4186",
 		Name:         "Sapphire Medallion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCastsOfColor(1, "U", ""), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Blue spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("U")),
 		},

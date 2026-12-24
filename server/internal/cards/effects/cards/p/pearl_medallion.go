@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "19015380-1332-4960-8cc6-0732009525a2",
 		Name:         "Pearl Medallion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCastsOfColor(1, "W", ""), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "White spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("W")),
 		},

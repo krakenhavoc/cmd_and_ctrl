@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "0c367958-729e-416d-988b-098e90e7a1fd",
 		Name:         "Ruby Medallion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCastsOfColor(1, "R", ""), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Red spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ColoredSpell("R")),
 		},

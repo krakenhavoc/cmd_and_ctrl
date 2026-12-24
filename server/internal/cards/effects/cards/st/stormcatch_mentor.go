@@ -26,6 +26,7 @@ func init() {
 		Name:            "Stormcatch Mentor",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste", game.KeywordProwess},
+		Purpose:         effects.DiscountsCasts(1, "instant sorcery"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Instant and sorcery spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.InstantOrSorcerySpell()),

@@ -23,6 +23,7 @@ CardView.flashback_life
 CardView.jump_start_cost
 CardView.keyword_grants
 CardView.retrace_cost
+CastDiscountView
 CastPayoffView
 CastSurfaceView.flashback_cost
 CastSurfaceView.flashback_life
@@ -73,6 +74,7 @@ PumpView
 PurposeView.answers
 PurposeView.attacker_counters
 PurposeView.attackers_at_least
+PurposeView.cast_discount
 PurposeView.cast_spells
 PurposeView.copies_token
 PurposeView.counter_anthem

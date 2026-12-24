@@ -129,6 +129,9 @@ type PurposeView struct {
 	// a land with one of these land types, space separated (#7442, March
 	// from Velis Vel's nonbasic types, Corrupt "Swamp").
 	NeedsLandTypes string `json:"needs_land_types,omitempty"`
+	// CastDiscount: which spells its controller casts for less while it is
+	// on the battlefield (#6659, Goreclaw, Terror of Qal Sisma).
+	CastDiscount *CastDiscountView `json:"cast_discount,omitempty"`
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
@@ -662,6 +665,8 @@ func (p *PurposeView) Priced() bool {
 	q.SizeCounts, q.TargetsSpell = "", false
 	// Nor does what a spell needs to do anything (#7442).
 	q.NeedsLandTypes = ""
+	// Nor what later spells cost under it (#6659, plan_discount.go).
+	q.CastDiscount = nil
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
@@ -881,6 +886,20 @@ type PumpView struct {
 	// CantBlock: a harm's change says the creature can't block this turn
 	// (#4977).
 	CantBlock bool `json:"cant_block,omitempty"`
+}
+
+// CastDiscountView is game.CastDiscount on the wire. A spell must meet
+// every condition present.
+type CastDiscountView struct {
+	// Amount is the generic mana each such spell costs less.
+	Amount int `json:"amount"`
+	// Types: type-line words, lowercase and space separated, of which the
+	// spell has at least one ("instant sorcery"). Absent for every spell.
+	Types string `json:"types,omitempty"`
+	// Colors: color letters of which the spell is at least one ("R").
+	Colors string `json:"colors,omitempty"`
+	// MinPower: the least power of the spell's card (Goreclaw's 4).
+	MinPower int `json:"min_power,omitempty"`
 }
 
 // DiscardPayoffView is game.DiscardPayoff on the wire: which discarded
@@ -1233,6 +1252,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.TeamPumpMinPower = p.TeamPumpMinPower
 		v.TeamPumpSubtype = p.TeamPumpSubtype
 		v.TeamPumpExceptSubtype = p.TeamPumpExceptSubtype
+	}
+	if d := p.CastDiscount; d != nil {
+		v.CastDiscount = &CastDiscountView{Amount: d.Amount, Types: d.Types, Colors: d.Colors, MinPower: d.MinPower}
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{

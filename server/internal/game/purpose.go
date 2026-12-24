@@ -246,6 +246,15 @@ type Purpose struct {
 	// A reader counts its controller's lands. Declared on the card only,
 	// and only when nothing at all is left without such a land.
 	NeedsLandTypes string
+	// CastDiscount is what the spells its controller casts cost less while
+	// the permanent is on the battlefield (#6659): Goreclaw, Terror of Qal
+	// Sisma's {2} off creature spells with power 4 or greater. A reader
+	// that plans a turn casts such a permanent before the spells it makes
+	// cheaper. The CostModifiers row is what the engine charges by; this
+	// only says it in words a reader can match against a card, and
+	// TestCastDiscountsSayWhatTheirCardsCharge holds the two together.
+	// Declared on the card only.
+	CastDiscount *CastDiscount
 	// TargetsSpell reports that every target clause of the spell picks
 	// something on the stack (#6699): a counterspell, a redirect. A reader
 	// that prices a cast of it now knows there may be nothing to aim it
@@ -1610,6 +1619,24 @@ type Saves struct {
 	Partial bool
 }
 
+// CastDiscount says which of its controller's spells a permanent makes
+// cheaper, and by how much generic mana each. A spell must meet every
+// condition that is set.
+type CastDiscount struct {
+	// Amount is the generic mana it takes off each such spell.
+	Amount int
+	// Types, space separated and lowercase, are type-line words the spell
+	// must have at least one of: "creature", "instant sorcery", "demon
+	// horror nightmare". Empty is every spell.
+	Types string
+	// Colors are color letters the spell must be at least one of: "R" for
+	// Ruby Medallion. Empty is any color or none.
+	Colors string
+	// MinPower is the least power the spell's card may have: Goreclaw's
+	// 4. Zero is any.
+	MinPower int
+}
+
 // DiscardPayoff says which discarded cards a triggered row pays on, and
 // what it pays for EACH one, as printed amounts. The heuristic prices a
 // discard of a matching card that much cheaper.
@@ -2273,6 +2300,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	if out.DiscardPayoff == nil {
 		out.DiscardPayoff = o.DiscardPayoff
 	}
+	out.CastDiscount = cmp.Or(p.CastDiscount, o.CastDiscount)
 	if out.OnOpponentDiscard == nil {
 		out.OnOpponentDiscard = o.OnOpponentDiscard
 	}

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "18f22960-87ec-43cd-82ea-ec5cabf49ad3",
 		Name:         "Foundry Inspector",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.DiscountsCasts(1, "artifact"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Artifact spells you cast cost {1} less to cast.", effects.YourSpell(), effects.ArtifactSpell()),
 		},

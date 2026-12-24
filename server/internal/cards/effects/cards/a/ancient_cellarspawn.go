@@ -33,6 +33,7 @@ func init() {
 		Name:           "Ancient Cellarspawn",
 		ReadsManaSpent: game.ReadsYourCasts,
 		Completeness:   effects.CompletenessFull,
+		Purpose:        effects.DiscountsCasts(1, "demon horror nightmare"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Each spell you cast that's a Demon, Horror, or Nightmare costs {1} less to cast.",
 				effects.YourSpell(), effects.Cmdr2B05SpellOfAnyType("Demon", "Horror", "Nightmare")),

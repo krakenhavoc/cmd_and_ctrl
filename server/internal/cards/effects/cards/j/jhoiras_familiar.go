@@ -24,6 +24,7 @@ func init() {
 		Name:            "Jhoira's Familiar",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
+		Purpose:         effects.DiscountsCasts(1, "artifact legendary saga"), // #6659
 		CostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "Historic spells you cast cost {1} less to cast.",
 				effects.YourSpell(), historicSpell()),
