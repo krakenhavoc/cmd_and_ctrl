@@ -143,6 +143,13 @@ type TriggeredAbility struct {
 	// that declares one.
 	LifeWatch LifeWatch
 
+	// ManaTax declares, as data beside Effect, that the row is a fixed
+	// mana tax ("unless that player pays {2}") and what a decline does
+	// (ADR 0018's amendment of 2026-12-24, #7755). The zero value
+	// declares nothing. The effect itself is unchanged and never reads
+	// it; the trigger-order check does (taxBatchWhyLocked).
+	ManaTax ManaTax
+
 	// TapSelfDamage declares, as data beside AppliesTo, that this row is
 	// "Whenever this permanent becomes tapped, it deals N damage to you"
 	// (City of Brass, #6994). The trigger itself is unchanged: it still

@@ -5819,3 +5819,71 @@ The fifth amendment's note that the old two-pingers test is unchanged is overtak
 
 **Back-out.** Making `lifeWatchSetAside` return false fails the Crawler, Blight-Priest, opponent's Pridemate and
 two-pingers tests.
+
+## Amendment 2026-12-24 (ninth) — a batch of mana taxes on one player is not asked about (#7755) · Accepted · S75
+
+### What was wrong
+
+Rhystic Study beside Mystic Remora asked its owner to order the two triggers on every noncreature spell an opponent cast,
+and so did Study beside Esper Sentinel, and two creatures with ward {2} hit by one spell. The click decided nothing: the
+caster answers each tax as it resolves, with the same mana.
+
+### Owner decision (2026-12-24, on #7755)
+
+Yes: "Ask only when the order matters" skips a batch made only of fixed mana taxes charged to one player, within the
+limits the issue proposed. Life, sacrifice, discard and other non-mana costs still ask, and so does a batch with a
+reactor, or with a mandatory draw from a library that is too small.
+
+### Why the order decides nothing
+
+This is not a footprint. Two taxes touch the same thing, the payer's mana, so the pairwise check would rightly call them a
+conflict. Their order is irrelevant for another reason: one player answers them all, and mana stays in the pool until the
+step ends (CR 500.5), so any set of taxes that player can pay in one order they can pay in every other.
+`TestThePayerCanPayTheSameTaxesInEitherOrder` tries it: three taxes, all six orders, every answer, from no lands to
+seven.
+
+### Decision
+
+1. **`TriggeredAbility.ManaTax`** declares the tax as data: the generic mana (or "its power", for Esper Sentinel), the
+   cards its controller draws on a decline and whether they may refuse, and whether a decline counters the spell.
+   `Ward` and `WardGranted` set it for a cost of generic mana alone. Rhystic Study, Mystic Remora and Esper Sentinel set
+   it by hand. The effect never reads it.
+2. **`taxBatchWhyLocked`** (`trigger_tax_batch.go`) answers for a batch in which every item is a declared tax and all of
+   them charge the same player. Any other batch goes to the footprint check as before.
+3. It still asks when:
+   - the board can't be read, or something in play reacts to a draw, to a spell being countered or moved, or to the
+     payment (the payer's Smothering Tithe or City of Brass). When a permanent the payer controls makes mana by more than
+     tapping (a Treasure, Mana Confluence), what those costs cause counts as part of the payment;
+   - something is keeping track of the spell a ward would counter;
+   - a player who must draw (Esper Sentinel) has fewer cards than the batch could draw. "You may draw" alone never asks;
+   - a tax reads Esper Sentinel's power and a static that could change power is in play;
+   - a ward could counter the spell while another tax is still to be asked, and the payer has mana that reads the board
+     (Crypt of Agadeem counts the graveyard the spell goes to).
+4. **The reason line.** The issue quoted "Rhystic Study's trigger is handled by the players", which is wrong for an
+   automated card. #7775 had already replaced that sentence. The tests now hold every tax batch that still asks to a
+   sentence that doesn't say it, and the check can name spells being countered, permanents becoming tapped or sacrificed,
+   and mana as what a card watches.
+
+### What is given up
+
+- The payer decides each tax without knowing which one they would have been asked first in another order. The sets they
+  can pay are the same; a payer who answers by habit (a standing answer, or a bot that pays whatever it can) may pick a
+  different one. The tax's controller can no longer steer that, except with "Always ask".
+- With a mandatory draw beside a "you may draw", the controller no longer picks which comes first.
+- The payer's hand is not read, so a mana ability used from it (a Spirit Guide) is not counted as part of the payment.
+  Asking because of one would tell the tax's controller what the payer holds.
+- Face-down ward {2}, waterbend, coloured or X wards, Smothering Tithe, and cards that print a ward-like tax in their own
+  words (Amulet of Safekeeping) declare nothing and still ask.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_tax_batch_7755_test.go`: each row of the issue's table, paid and declined; a ward beside a
+  Study; the orders test above; and `TestATaxBatchStillAsksWhenTheOrderCanShow`, one board for each limit, most with a
+  twin that doesn't ask.
+- `TestDeclaredManaTaxesDoOnlyWhatTheyDeclare` resolves every declared row, paid and declined, and fails on any prompt,
+  draw, counter or event beyond the declaration. `TestNoManaAbilityReadsAnOpponentsDraw` probes the catalog's conditional
+  mana abilities.
+
+**Back-out.** Dropping the `taxBatchWhyLocked` call from `triggerOrderConflictLocked` brings every prompt back.

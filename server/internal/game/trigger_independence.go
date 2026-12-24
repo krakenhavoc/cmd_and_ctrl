@@ -740,6 +740,11 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if card, opaque := g.triggerOrderBoardOpaqueLocked(); opaque {
 		return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: card}
 	}
+	// Mana taxes charged to one player share that player's mana, and their
+	// order still decides nothing (#7755, trigger_tax_batch.go).
+	if why, taxes := g.taxBatchWhyLocked(items); taxes {
+		return why
+	}
 	accs := make([]triggerAccess, len(items))
 	for i, t := range items {
 		a, ok := g.triggerAccessLocked(t)
