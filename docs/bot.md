@@ -5160,6 +5160,17 @@ lost. Emblems (Elspeth, Sun's Champion, Tezzeret, Cruel Captain, Liliana
 of the Dark Realms), free casts (Ugin, Eye of the Storms) and loyalty mana
 (The Aetherspark's −10) have no purpose field and stay unfired.
 
+**Tokens made X of** (#8015). "Create X 1/1 white Warrior creature
+tokens" printed no number a `tokens` could hold, so Secure the Wastes,
+Grand Crescendo, Entreat the Angels and March of the Canonized declared
+none. The instants were priced by the mana they spend, a 4/4 flying Angel
+no higher than a 1/1, and March of the Canonized, an enchantment, was
++0.00 at every X and sat in hand. Each now declares `tokens_counted: x`
+on the card with its token's body, and under `PriceXTokens`
+(`x_tokens.go`) the X the cast names becomes that many tokens of the
+body before the purpose is priced. `heuristic-without:PriceXTokens`
+prices them as before.
+
 Loyalty a planeswalker cannot use is cheaper (#6665,
 `spare_loyalty.go`). A counter is worth `Weights.Loyalty` (0.40) up to
 the planeswalker's dearest fixed minus ability and one more, the counter

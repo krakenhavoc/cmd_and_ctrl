@@ -122,6 +122,9 @@ type purposeSet struct {
 	// token_body.go). Priced under Config.PriceTokenBodies.
 	tokenBody    *protocol.CardView
 	bodiedTokens int
+	// xTokenBody is the body of the creature tokens it makes X of (#8015,
+	// x_tokens.go): made at the cast's X under Config.PriceXTokens.
+	xTokenBody *protocol.CardView
 	// faceDown is the face-down 2/2 creatures it puts onto the
 	// battlefield under the bot's control (#7916, face_down_body.go).
 	// Priced under Config.PriceFaceDownBodies.
@@ -190,6 +193,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	}
 	if p.TokensPerControlled != "" {
 		ps.tokensPer = p.TokensPerControlled
+	}
+	if p.TokensCounted == tokensCountedX && p.CreatureTokenToughness > 0 {
+		// #8015 (x_tokens.go): X tokens, made at the cast's X.
+		ps.xTokenBody = declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
 	}
 	ps.faceDown += p.FaceDown
 	ps.energy += p.Energy
@@ -336,6 +343,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
+		(p.cfg.PriceXTokens && ps.xTokenBody != nil) ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
 		(p.cfg.PriceKickedEach && ps.kickedReturns > 0) ||
@@ -350,6 +358,8 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 // hurt the bot today is still a card it might want tomorrow.
 func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.CardView, clampSweep bool) float64 {
 	var v float64
+	// #8015 (x_tokens.go): the tokens it makes X of, at this X.
+	ps = p.withXTokens(ps, x)
 	if p.cfg.PricePurposes && ps.hasAmounts() {
 		v += st.w.Hand * (p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))
 		// #6665: a card searched out onto the battlefield skips its

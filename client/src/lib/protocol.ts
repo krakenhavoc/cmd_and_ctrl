@@ -5486,7 +5486,9 @@ export interface PurposeView {
   // each creature_token_power/creature_token_toughness:
   // "source_plus_one_counters" (Hangarback Walker's dies trigger),
   // "source_counters" (Twitching Doll), "source_power" (Elenda),
-  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
+  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912), "x" (the
+  // X its spell was cast with, on the card itself: Secure the Wastes,
+  // #8015).
   tokens_counted?: string;
   // #7638: the power an attacking creature needs to fire a you_attack or
   // you_attack_player row (Bitter Work 4).

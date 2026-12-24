@@ -4957,6 +4957,13 @@ type Config struct {
 	// `heuristic-krasisbody`) the cast is priced by its body alone, as
 	// before the draw was declared.
 	PriceHalfXDraws bool
+	// PriceXTokens prices the creature tokens a spell makes X of
+	// (Purpose.TokensCounted "x", x_tokens.go, #8015): X tokens of the
+	// declared body at the X the cast names. March of the Canonized was
+	// +0.00 at every X and never cast. Off (BaselineConfig and
+	// `heuristic-without:PriceXTokens`) the cast is priced as before the
+	// tokens were declared.
+	PriceXTokens bool
 	// PriceDrawRoom prices a card drawn past the hand the bot can hold
 	// through its next cleanup at a quarter of a card (draw_value.go,
 	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
@@ -8703,6 +8710,8 @@ func DefaultConfig() Config {
 		PriceFixedSymmetricDraws: true,
 		// #7138: Hydroid Krasis's half-X draw.
 		PriceHalfXDraws: true,
+		// #8015: "create X tokens" by its X.
+		PriceXTokens: true,
 		// #6703: a counted sweep is priced by its count.
 		CountSweeps: true,
 		// #6756.
@@ -10513,6 +10522,7 @@ func BaselineConfig() Config {
 	c.PriceSymmetricDraws = false
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
+	c.PriceXTokens = false
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
 	c.LeftoverDiscardCasts = false

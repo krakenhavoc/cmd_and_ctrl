@@ -115,7 +115,6 @@ var noPrintedAmount = map[string]string{
 	"Dread Summons":           "each player mills X; the Zombies are counted at resolution",
 	"Rise of the Dark Realms": "mass reanimation from every graveyard",
 	"Call the Coppercoats":    "makes one token per creature the chosen opponents control, counted at resolution",
-	"Secure the Wastes":       "makes X tokens",
 	"Flawless Maneuver":       "a protection spell: indestructible for the team, no fixed amount",
 	"Teferi's Protection":     "a protection spell: phases out the controller's permanents, no fixed amount",
 }

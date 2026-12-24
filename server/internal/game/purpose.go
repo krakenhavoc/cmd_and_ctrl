@@ -654,7 +654,8 @@ type Purpose struct {
 	// printed number would be true. Allowed on a triggered row that fires
 	// on its source's death (self_dies), its attack (self_attacks) or its
 	// controller's upkeep (your_upkeep: Mycoloth, #7618), and on an
-	// activated row of its controller's own.
+	// activated row of its controller's own. The count "x", the X its
+	// spell was cast with, is allowed only on the card itself (#8015).
 	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
@@ -1780,12 +1781,17 @@ const (
 	// controls as it resolves (#7912): Garruk, Primal Hunter's −6, a 6/6
 	// Wurm for each land you control. Only on an activated row.
 	TokenCountLandsYouControl TokenCount = "lands_you_control"
+	// TokenCountX is the X its spell was cast with (#8015): Secure the
+	// Wastes' "Create X 1/1 white Warrior creature tokens", March of the
+	// Canonized's enters "create X 1/1 white Vampire creature tokens with
+	// lifelink". Only on the card itself.
+	TokenCountX TokenCount = "x"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX:
 		return true
 	}
 	return false
