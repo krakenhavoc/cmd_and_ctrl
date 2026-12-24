@@ -5365,7 +5365,8 @@ type (the bot's most common) was named, and seed 7854601's Kindred Dominance
 kept two Ornithopters and destroyed Yuriko, the bot's commander, where
 Ninja keeps Yuriko and spares nothing else. A sweep that hits the chosen
 type (Extinction) does not declare the field and keeps the first answer
-(#7757). `heuristic-without:ChosenTypeKeepsMost` seats the switch off.
+(#7757). `heuristic-without:ChosenTypeKeepsMost` seats the switch off
+([measurement](bot-measurements/7756-kindred-dominances-creature-type.md)).
 
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
