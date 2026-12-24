@@ -35,7 +35,7 @@ func init() {
 		OracleID:     "d09c9cba-fdd2-479b-ad5d-d05181c3e3f9",
 		Name:         "Fierce Guardianship",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.FreeIfYouControlCommander("Cast without paying its mana cost (you control a commander)"),

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "437cfd16-94bc-43ba-afd8-e9e9d028a4ca",
 		Name:         "Flare of Denial",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // a counterspell, as Counterspell
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // a counterspell, as Counterspell
 		Targets:      effects.TargetSpell("target spell"),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(1, "a nontoken blue creature", 0, effects.Creature(), effects.OfColor("U"), effects.Not(effects.IsTokenPredicate())),

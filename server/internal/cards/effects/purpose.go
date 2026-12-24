@@ -1558,6 +1558,15 @@ func CopiesTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Copies: true}
 }
 
+// CountersTarget is the target entry for a clause that counters its pick
+// on the stack and does nothing else to it (CR 701.6a, #7787):
+// Counterspell's "counter target spell". Smart auto-pass reads it: a
+// counter whose every pick can't be countered answers nothing. Not for a
+// clause that returns, exiles, copies or redirects its pick.
+func CountersTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Counters: true}
+}
+
 // RedirectsTarget is the target entry for a clause that changes the
 // targets of its pick on the stack (CR 115.7, #6764): Deflecting Swat's
 // "you may choose new targets for target spell or ability". The bot

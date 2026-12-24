@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "ac2173f9-f223-440a-9231-fd98762bdc6f",
 		Name:         "Force of Negation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		AlternativeCosts: []game.AlternativeCost{
 			{

@@ -3324,6 +3324,56 @@ Divination alone on the stack (no verdict), and a copy row at your
 Divination (true). The change is server-side only, and the smart-pass
 agreement fixture is unchanged.
 
+### Amendment of 2026-12-24 (#7787): a counter at a spell that can't be countered answers nothing
+
+A cast whose every target is a spell or ability on the stack that can't
+be countered, picked by a clause the card declares only counters it
+(`TargetPurpose.Counters`, `effects.CountersTarget`), now carries
+`answers_now: false` (`uncounterableVerdict`,
+`answer_window_uncounterable.go`), whatever it declares. A counterspell
+declares `remove`, which keeps no verdict (Q1), so the client read its
+`targets_stack` as a response: Counterspell, Dispel and Force of
+Negation stopped their holders under an opponent's Supreme Verdict,
+Void Rend or Niv-Mizzet, Parun, where the counter resolves and does
+nothing (CR 101.2). "Can't be countered" is the engine's one gate
+(`SpellCantBeCounteredForEffect`, `AbilityCantBeCounteredForEffect`),
+the one the stack view's `cant_be_countered` chip reads (#1553, #2014),
+so a spell marked by a mana rider or a shield reads the same. What is
+left of such a cast is its riders (Arcane Denial's draws, Rewind's
+untap), which are value, and a value cast holds no stop under an
+opponent's item (#2877). The heuristic already declines these casts
+(#7027). This is the shape of #7467 above.
+
+`Counters` is a fact declared on the card (ADR 0126), not read from its
+text (#7519). It is declared on the counterspells the arena decks hold:
+An Offer You Can't Refuse, Arcane Denial, Counterspell, Dispel, Dovin's
+Veto, Fierce Guardianship, Flare of Denial, Force of
+Negation, Mana Drain, Muddle the Mixture, Negate, Plasm Capture,
+Rewind, Spell Pierce and Unwind. These keep the verdict they had:
+
+- a clause that declares no `Counters`: Unsubstantiate returns its pick and
+  Mindbreak Trap exiles it, which still does something to a spell that
+  can't be countered, and every counter not yet declared keeps its stop;
+- a card that declares any answer besides `remove` and `value`: a
+  counter that also amasses or makes a blocker can still answer the
+  window that way;
+- a move with any target that can be countered, or that isn't on the
+  stack;
+- a modal pick, and an activation (Glen Elendra Archmage's row);
+- Flusterstorm, left undeclared: its storm copies may choose new
+  targets, so the cast can still counter another spell.
+
+**Measured.** See #7787: `boteval arena --autopass` on four
+counter-heavy tables, the same 32 games before and after.
+
+**Tests.** `answer_window_uncounterable_test.go` (internal/legal):
+Counterspell at an opponent's Supreme Verdict is false, alone and under
+an opponent's Grizzly Bears, and so is Counterspell at a spell marked
+uncounterable on its stack item; all three fail without the change.
+Unsubstantiate at the Verdict and Counterspell at the Bears keep no verdict. The
+change is server-side only, and the smart-pass agreement fixture is
+unchanged.
+
 ### Amendment of 2026-12-23 (#7543): your own end step over hand size holds cycling and channel too
 
 **Problem.** The #7048 amendment matched a cast from a hand over its

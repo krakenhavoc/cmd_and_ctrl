@@ -47,7 +47,7 @@ func init() {
 		// #4734: a counterspell (the enumerator reads the counter itself;
 		// remove, as sweep ruling 8's stack removal). #6657: and the
 		// refund, the countered spell's mana value.
-		Purpose: game.Purpose{Answers: game.AnswerRemove, CounterRefundsMana: true},
+		Purpose: game.Purpose{Answers: game.AnswerRemove, CounterRefundsMana: true, Targets: game.ForTargets(CountersTarget(0))},
 		Targets: TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			if len(item.Targets) == 0 {

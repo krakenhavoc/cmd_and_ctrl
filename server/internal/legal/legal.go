@@ -1244,6 +1244,9 @@ func (e *enumerator) add(m Move) {
 	if !e.admitted || e.ceilingFull() {
 		return
 	}
+	// #7787: a counter whose every target can't be countered answers
+	// nothing (answer_window_uncounterable.go).
+	m.AnswersNow = e.uncounterableVerdict(&m)
 	e.out = append(e.out, m)
 	e.added++
 }

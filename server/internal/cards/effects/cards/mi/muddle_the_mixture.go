@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0826cf7d-7ccc-459b-a92f-29dc169628f8",
 		Name:         "Muddle the Mixture",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		Activated:    []effects.ActivatedAbility{effects.Transmute("{1}{U}{U}")},
