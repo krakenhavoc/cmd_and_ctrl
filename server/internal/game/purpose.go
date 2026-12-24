@@ -505,6 +505,11 @@ type Purpose struct {
 	// that sacrifices every creature, which says what leaves. Refused
 	// off the card, or without that Sweep.
 	ReturnsGraveyardCreatures bool
+	// ReturnsOwnGraveyard: the spell returns every card of this class
+	// from its controller's graveyard to the battlefield (#7709: Redress
+	// Fate's artifacts and enchantments), so it does nothing when that
+	// graveyard holds none. On the card only.
+	ReturnsOwnGraveyard SweepMatch
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -2382,6 +2387,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
+		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,

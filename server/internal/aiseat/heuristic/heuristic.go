@@ -2157,6 +2157,12 @@ type Config struct {
 	// (life_gain_lock.go, #7708). On in DefaultConfig; off in
 	// BaselineConfig.
 	LifeGainReadsLock bool
+	// OwnReturnReadsGraveyard prices a spell that returns every card of
+	// a class from the bot's own graveyard (Purpose.ReturnsOwnGraveyard:
+	// Redress Fate) below passing, and declines its miracle reveal, when
+	// that graveyard holds no such card (own_graveyard_return.go,
+	// #7709). On in DefaultConfig; off in BaselineConfig.
+	OwnReturnReadsGraveyard bool
 	// PriceClassLevelBoard prices the level-ups whose worth is counted
 	// from the bot's board, hand and graveyard (class_level_board.go,
 	// #7080): Alchemist's Talent 3 by the spells its Treasures will pay
@@ -6143,6 +6149,8 @@ func DefaultConfig() Config {
 		ClassLevelsNotSinks:    true,
 		// #7708: a life-gain payoff under a lock never fires.
 		LifeGainReadsLock: true,
+		// #7709: a graveyard return with nothing to return is not cast.
+		OwnReturnReadsGraveyard: true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
 		// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
@@ -7696,6 +7704,7 @@ func BaselineConfig() Config {
 	c.PriceClassLevelEffects = false
 	c.PriceClassLevelCasts = false
 	c.LifeGainReadsLock = false
+	c.OwnReturnReadsGraveyard = false
 	c.PriceClassLevelBoard = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false

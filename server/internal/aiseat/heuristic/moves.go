@@ -1544,6 +1544,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		} else {
 			v += mv
 		}
+		// #7709 (own_graveyard_return.go): a return of the bot's own
+		// graveyard with nothing there to return.
+		if st.ownReturnEmpty(p.cfg, card) {
+			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
+		}
 		// #7154 (mass_goad.go): a mass goad, by the attacks it turns away.
 		if gv, why, ok := p.massGoadValue(st, card); ok {
 			v += gv
