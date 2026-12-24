@@ -3304,10 +3304,15 @@ the new creature (the opponents' creatures only, a type or colour it
 isn't, an indestructible token), one that counts or replaces what it
 destroys, and a sweep that exiles, returns, shrinks or makes players
 sacrifice keep their places. So does a maker whose condition or count
-needs lands, artifacts or enchantments the destroy takes (Dragonmaster
-Outcast's six lands and Impending Disaster), or creatures where its own
-might outlive the destroy (Endless Ranks of the Dead and Rakdos, but not
-Novablast Wurm, which would kill the new Zombies too).
+needs creatures where its own might outlive the destroy (Endless Ranks
+of the Dead and Rakdos, but not Novablast Wurm, which would kill the new
+Zombies too). A maker whose condition or count needs lands, artifacts or
+enchantments its controller's destroy takes goes before the destroy when
+the destroy can't hit its new creature (#7876): Dragonmaster Outcast's
+"six or more lands" before Impending Disaster, Honden of Life's Web's
+Shrines before Serenity. A need of another player's permanents (Priest of
+the Blessed Graf) and a maker whose creature the destroy would also hit
+(Thopter Spy Network's Thopter and Hulk) keep their places.
 The
 expert check behind these is
 in [Trigger prompts a player
