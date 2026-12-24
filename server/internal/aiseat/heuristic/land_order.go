@@ -26,6 +26,8 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			if b := p.landDropColourFit(st, c); b != 0 {
 				v += b
 			}
+			// #6765 (land_draw.go): a land the bot will cash in for a card.
+			v += p.landDropDrawBonus(st, c)
 			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
 			v += p.landDropExileValue(st, c)
 			if p.fastlandWhileUntapped(st, c) {

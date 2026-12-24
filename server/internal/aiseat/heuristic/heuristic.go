@@ -3969,6 +3969,14 @@ type Config struct {
 	// unused (one_shot.go, #6759). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-keeponeshots`.
 	CrackOneShots bool
+	// CashSpareDrawLands charges a surplus land's keep value, not a whole
+	// land, for a land that sacrifices itself to draw a card (Silent
+	// Clearing) once the bot's other sources cover RampWantCap and
+	// everything it holds, in a leftover window and after every other
+	// move; and plays such a land before one like it (land_draw.go,
+	// #6765). Off (the baseline) the land costs its board value and its
+	// draw is never made.
+	CashSpareDrawLands bool
 	// PriceOneShotCasts does not charge the cast of a one-shot permanent
 	// (Lotus Petal, Lion's Eye Diamond, Wayfarer's Bauble: every row
 	// sacrifices it, no other row) the card it spends (one_shot_cast.go,
@@ -6423,6 +6431,8 @@ func DefaultConfig() Config {
 		// #6902: the land drop before an X spell.
 		LandBeforeX:   true,
 		CrackOneShots: true,
+		// #6765: Silent Clearing's draw once its mana is spare.
+		CashSpareDrawLands: true,
 		// #6655, #6625: ramp first on turns 2 and 3.
 		RampFirstEarly: true,
 		// #6765: a landfall payoff before the land drop.
@@ -7538,6 +7548,7 @@ func BaselineConfig() Config {
 	c.OpeningRampCoversLand = false
 	c.OpeningRampByMana = false
 	c.CrackOneShots = false
+	c.CashSpareDrawLands = false
 	c.PriceOneShotCasts = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false

@@ -7566,6 +7566,21 @@ its board value. Burnished Hart is a creature and keeps `PriceRampCurve`'s
 rules. `BaselineConfig()` turns it off; `heuristic-keeponeshots` seats
 today's heuristic without it.
 
+**A spare land that draws** (#6765, `Config.CashSpareDrawLands`,
+`land_draw.go`, on; off in `BaselineConfig`). Silent Clearing's "{1}, {T},
+Sacrifice this land: Draw a card" paid for a whole land (1.00) out of a
+card (1.20), so it priced 0.20 in every window and was never made, as
+#5085 found of Mind Stone. A land whose only use besides its mana is a row
+that sacrifices it to draw now costs a surplus land's keep value plus what
+its colours are worth, when the bot's other sources and one land from its
+hand reach `RampWantCap`, those sources pay for the two dearest cards it
+holds, and no card in hand has {X} or lacks a colour. It is made only in a
+leftover window and after every other move, as a one-shot permanent is. Of
+two land drops otherwise alike, the land that would be spare once played
+goes first (+0.10, under every sequencing price): with six lands out and
+only Silent Clearing and a Plains in hand, the Clearing is a card this turn
+and the Plains is next turn's drop (`judged-de3d513d-1016-s1`).
+
 **Not at itself (#7182).** Targets are chosen before costs are paid, so
 Seal of Cleansing's "Sacrifice this enchantment: Destroy target artifact
 or enchantment" is offered with the Seal as its pick. Once the cost is

@@ -586,6 +586,10 @@ func (p *Policy) selfSacrificeCost(st *state, src *protocol.CardView) float64 {
 	if p.crackedFree(st, src) {
 		return 0
 	}
+	// #6765 (land_draw.go): a land the bot no longer needs, for a card.
+	if p.cashesDrawLand(st, src) {
+		return p.spareDrawLandCost(st, src)
+	}
 	// #7149: a tapped mana rock costs the rock it is next turn
 	// (sacrificed_rock.go).
 	v := p.spareManaCost(st, src, nil, p.sacrificedRockValue(st, src))

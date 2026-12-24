@@ -98,11 +98,12 @@ func (st *state) oneShotAnswer(c *protocol.CardView) bool {
 // oneShotCrack reports whether m is a one-shot source's row made where it
 // costs nothing (crackedFree). decideGeneral takes it like a mana sink:
 // only when nothing else clears its bar, so it spends what the other
-// moves leave (Thrill of Possibility first, then the Bauble).
+// moves leave (Thrill of Possibility first, then the Bauble). A spare
+// land that draws a card is taken the same way (land_draw.go, #6765).
 func (p *Policy) oneShotCrack(st *state, m legal.Move) bool {
 	if m.Kind != legal.KindActivate {
 		return false
 	}
 	src := st.bf[decode[activateParams](m.Params).SourceCardID]
-	return p.crackedFree(st, src)
+	return p.crackedFree(st, src) || p.cashesDrawLand(st, src)
 }
