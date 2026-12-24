@@ -1015,9 +1015,11 @@ type Purpose struct {
 	// row's own source (#7141): Elenda, the Dusk Rose's "Whenever another
 	// creature dies, put a +1/+1 counter on Elenda." 1. On a
 	// FiresOpponentCreatureDies trigger it is what one such death puts
-	// there (#7477): Yahenni, Undying Partisan 1. Refused off an
-	// activated row of its controller's own or one of those triggers: an
-	// any-player row grows whoever controls the source, not the
+	// there (#7477): Yahenni, Undying Partisan 1. On any other trigger it
+	// is what one resolution puts there (judged58): Valgavoth, Harrower
+	// of Souls 1, read on the stack by what a sweep below it leaves.
+	// Refused off an activated row of its controller's own or a triggered
+	// row: an any-player row grows whoever controls the source, not the
 	// activator.
 	SourceCounters int
 

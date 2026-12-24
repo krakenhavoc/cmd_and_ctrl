@@ -1179,6 +1179,14 @@ type Config struct {
 	// PriceTargetPurposes. Off (the zero value) prices a damage entry as
 	// targetsValue does: every creature as removed, every player as hit.
 	DamageByLethality bool
+	// SweepFinishesDamage counts a -N/-N or damage sweep already on the
+	// stack toward a declared damage pick's kill, after the +1/+1 counters
+	// the triggers above it put on the creature first (sweep_finish.go,
+	// judged58): Walking Ballista's last ping at Valgavoth, an 8/8 by the
+	// time Toxic Deluge's -7/-7 resolves, is the kill a 1/1 left over
+	// makes it. Off (the baseline) the ping is chip damage at a 7/7, and
+	// what the sweep already kills is priced as if it lived.
+	SweepFinishesDamage bool
 	// DamageChip is the share of a creature's removal value that damage
 	// which does not kill it is worth (owner answer 3: none).
 	DamageChip float64
@@ -6366,6 +6374,7 @@ func DefaultConfig() Config {
 		HoldFlashSacrifice:  true,
 		PriceReanimation:    true,
 		DamageByLethality:   true,
+		SweepFinishesDamage: true,
 		DamageChip:          0.00,
 		NetRemoval:          true,
 		TutorWeight:         1.50,
@@ -8012,6 +8021,7 @@ func BaselineConfig() Config {
 	c.PriceGraveyardToHand = false
 	c.CastSeesOpponentCards = false
 	c.DamageByLethality = false
+	c.SweepFinishesDamage = false
 	c.DamageChip = 0
 	// #2679: removal net of what its target's controller gets back.
 	c.NetRemoval = false

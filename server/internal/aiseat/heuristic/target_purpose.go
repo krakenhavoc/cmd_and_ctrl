@@ -516,6 +516,16 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 				dmg += h.damage
 			}
 		}
+		if p.cfg.SweepFinishesDamage && !mine {
+			// judged58 (sweep_finish.go): a sweep on the stack.
+			after, sweepDmg, ok := st.stackSweepLeaves(c)
+			if ok && after == nil {
+				return 0, true
+			}
+			if ok {
+				c, dmg = after, dmg+sweepDmg
+			}
+		}
 		if damageKills(source, c, dmg) {
 			if mine {
 				return -value, true
