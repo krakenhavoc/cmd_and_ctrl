@@ -75,7 +75,8 @@ func (st *state) landfallRows(cfg Config, c *protocol.CardView) float64 {
 		if r.Kind != "triggered" || r.Purpose == nil || !landfallRowRead(cfg, r.Purpose.LandfallPayoff) {
 			continue
 		}
-		v += st.landfallRowValue(cfg, r.Purpose.LandfallPayoff) + st.landfallDoublingValue(cfg, c, r.Purpose.LandfallPayoff)
+		v += st.landfallRowValue(cfg, r.Purpose.LandfallPayoff) + st.landfallDoublingValue(cfg, c, r.Purpose.LandfallPayoff) +
+			st.landfallTeamValue(cfg, r.Purpose.LandfallPayoff)
 	}
 	return v
 }

@@ -397,6 +397,39 @@ func TestCmdr2S18ArthurPutsACreatureAttackingAndReturnsItAtEndOfCombat(t *testin
 	}
 }
 
+// #7552: the question names each defender and the creature, so a bot can
+// price the attack. A defender who leaves takes their option with them, and
+// the answer still names the seat it was shown.
+func TestCmdr2S18ArthursQuestionNamesTheDefendersAndTheCreature(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, first, second, attacked := g.Seats[0], g.Seats[1], g.Seats[2], g.Seats[3]
+	arthur := effectstest.B12Push(g, me.ID, "Arthur, Marigold Knight", cmdr2S18ArthurTypeLine, cmdr2S18ArthurOracle, 4, 5)
+	friend := effectstest.B12Creature(g, me.ID, "Friend", "Creature — Bear", 1, 1)
+	ids := effectstest.SeedSearchLibrary(me,
+		game.Card{Name: "Dragon", TypeLine: "Creature — Dragon", Power: 5, Toughness: 5},
+		game.Card{Name: "Filler", TypeLine: "Sorcery"})
+	effectstest.DeclareAttack(t, g, attacked.ID, arthur, friend)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerChooseCards(t, g, me.ID, ids[0])
+	c := effectstest.LatestOptionPickFor(g, me.ID)
+	if c == nil {
+		t.Fatal("no \"what does it attack?\" prompt")
+	}
+	if c.ControlPurpose != game.ControlForAttack || c.OptionSubject != ids[0] {
+		t.Errorf("purpose %q, subject %s: want %q and the Dragon", c.ControlPurpose, c.OptionSubject, game.ControlForAttack)
+	}
+	if len(c.PickOptions) != 3 || c.PickOptions[0].Player != first.ID {
+		t.Fatalf("options %+v: want the three opponents, seat 1 first", c.PickOptions)
+	}
+	if err := g.Concede(first.ID); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.AnswerOptionPick(t, g, me.ID, 0)
+	if d, ok := g.LookupCardForEffect(ids[0]); !ok || d.AttackingTarget != second.ID {
+		t.Errorf("the Dragon attacks %s, want seat 2, the first option once seat 1 left", d.AttackingTarget)
+	}
+}
+
 func TestCmdr2S18ArthurNeedsAnotherAttacker(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]

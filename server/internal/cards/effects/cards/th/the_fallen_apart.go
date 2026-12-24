@@ -88,7 +88,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{enters},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B08EnrageTrigger("The Fallen Apart — remove an arm or a leg from it", remove),
+			effects.NoPayoffWhenDamaged(effects.Cmdr2B08EnrageTrigger("The Fallen Apart — remove an arm or a leg from it", remove)),
 		},
 		Static: []game.StaticAbility{
 			cantWithout("This creature can't attack if it has no legs.", fallenApartLeg, game.CantAttack),

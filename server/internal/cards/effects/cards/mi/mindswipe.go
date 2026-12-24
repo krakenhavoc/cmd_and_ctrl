@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4682c39e-c21a-4c8b-bc63-9cbac59dc563",
 		Name:         "Mindswipe",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),

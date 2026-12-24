@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "daa90a75-c600-41bd-9311-ec21cf51480b",
 		Name:         "Detonate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target artifact with mana value X", effects.Artifact()).WithManaValueEqualsX(),
 		XMatters:     true,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

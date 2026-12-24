@@ -465,6 +465,9 @@ export interface TargetingState {
   // stack being pointed somewhere else, and "Deflecting Swat
   // triggered" would be the wrong sentence for it.
   choiceKind?: string;
+  // #7492: the player undid the automatic pick of this prompt's target, so
+  // the board picks nothing for them.
+  undone?: boolean;
   // CR 603.2d: attribution for an additional trigger awaiting its
   // target. The server supplies the public doubler metadata.
   doubledBy?: string;
@@ -2913,6 +2916,7 @@ export function beginChoice(choice: PendingChoiceView, card: CardView): void {
       doubledBy: choice.doubled_by,
       doubledByName: choice.doubled_by_name,
       sharedKey: sharedKeyOf(choice) || undefined,
+      undone: choice.asked_by_hand === "undone" || undefined,
     }),
   );
 }

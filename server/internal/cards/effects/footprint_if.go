@@ -238,6 +238,26 @@ func (c CondFewerCountersOnThis) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondSource, c.N), c.Kind != "" && c.N > 0
 }
 
+// CondManaSpentExceedsThis is increment's "if this permanent is a creature
+// and the amount of mana spent to cast that spell is greater than this
+// creature's power or this creature's toughness" (CR 702.191a): the mana
+// spent is the item's Params.Amount, and the size is the source's as the
+// item resolves. False once the source has left or come back as a new
+// object (CR 400.7).
+type CondManaSpentExceedsThis struct{}
+
+func (CondManaSpentExceedsThis) Holds(ctx *Context) bool {
+	if !SourceIsStillThisPermanent(ctx.Game, ctx.Item) {
+		return false
+	}
+	self, ok := ctx.Game.LookupCardForEffect(ctx.Source())
+	return ok && incrementExceeds(self, ctx.Item.Params.Amount)
+}
+
+func (CondManaSpentExceedsThis) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondSourceSize, 0), true
+}
+
 // CondPowerAtLeast is "if you control a creature with
 // power N or greater" (Garruk's Uprising, Bugenhagen): current power,
 // counters and anthems included.

@@ -759,6 +759,8 @@ func (r *Runner) step(ctx context.Context) bool {
 			return false
 		}
 
+		// Asked first: applying the answer closes the prompt.
+		secret := r.answersInSecret(mv)
 		view, seq, err := r.apply(actions.Action{
 			Type:   actions.Type(mv.Type),
 			Player: mv.Player,
@@ -778,7 +780,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		r.observe(in, out, &mv, seq, true, nil)
 		if mv.Kind == legal.KindPass {
 			r.passes.Add(1)
-		} else {
+		} else if !secret {
 			r.narrate(mv.Label, reason)
 		}
 		r.log.Debug("bot move", "move", mv.Label, "reason", reason, "seq", seq)

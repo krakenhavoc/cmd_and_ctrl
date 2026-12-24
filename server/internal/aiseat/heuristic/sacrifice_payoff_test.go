@@ -177,3 +177,41 @@ func TestYumaKeepsALandItNeeds(t *testing.T) {
 		t.Errorf("the heuristic chose %q with three lands and a five-drop in hand, want the lands kept", got)
 	}
 }
+
+// #7482, data51's seed 7545700 (rot 0) T4: Ruthless Lawbringer enters
+// with Prosperous Innkeeper 1/1 on offer, and the opponents hold Vraska,
+// Betrayal's Sting and a Sol Ring. Its row now declares DestroysNonland,
+// as Skyfisher Spider's does, so the Innkeeper buys the kill.
+func TestRuthlessLawbringerTradesTheInnkeeperForRemoval(t *testing.T) {
+	law := creature(cardID(1), 0, "Ruthless Lawbringer", 3, 2,
+		withSacrificePayoff("Ruthless Lawbringer — you may sacrifice another creature", protocol.SacrificePayoffView{DestroysNonland: true}))
+	inn := creature(cardID(2), 0, "Prosperous Innkeeper", 1, 1)
+	vraska := walkerCard(cardID(3), 1, "Vraska, Betrayal's Sting", 4)
+	vraska.ManaCost = "{4}{B}{B/P}"
+	ring := artifact(cardID(4), 2, "Sol Ring")
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
+		withBattlefield(law, inn, vraska, ring),
+		withTurn(4, 0, "precombat_main"))
+	in := sacrificePrompt(t, v, law, inn)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose Prosperous Innkeeper" {
+		t.Errorf("the heuristic chose %q, want the Innkeeper sacrificed to destroy Vraska", got)
+	}
+	if got := chose(t, in, decide(t, noSacrificePayoffs(), in)); got != "choose nothing" {
+		t.Errorf("with PriceSacrificePayoffs off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}
+
+// #7482: with only its commander on offer and no opposing nonland
+// permanent to destroy, Ruthless Lawbringer sacrifices nothing.
+func TestRuthlessLawbringerKeepsItsCommanderWithNoTarget(t *testing.T) {
+	law := creature(cardID(1), 0, "Ruthless Lawbringer", 3, 2,
+		withSacrificePayoff("Ruthless Lawbringer — you may sacrifice another creature", protocol.SacrificePayoffView{DestroysNonland: true}))
+	cmdr := creature(cardID(2), 0, "Elenda, Saint of Dusk", 4, 4, func(c *protocol.CardView) { c.IsCommander = true })
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
+		withBattlefield(law, cmdr),
+		withTurn(4, 0, "precombat_main"))
+	in := sacrificePrompt(t, v, law, cmdr)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "choose nothing" {
+		t.Errorf("the heuristic chose %q with nothing to destroy, want its commander kept", got)
+	}
+}

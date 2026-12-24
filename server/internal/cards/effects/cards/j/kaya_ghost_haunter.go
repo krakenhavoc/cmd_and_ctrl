@@ -39,7 +39,7 @@ func init() {
 		Emblem: &effects.EmblemSpec{
 			Label: "Kaya, Ghost Haunter emblem (damage)",
 			Text:  "At the beginning of your upkeep, this emblem deals 3 damage to the owner of target haunted creature.",
-			Triggered: []game.TriggeredAbility{effects.Targeting(effects.AtYourUpkeep(
+			Triggered: []game.TriggeredAbility{effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.AtYourUpkeep(
 				"Kaya, Ghost Haunter emblem — deals 3 damage to the owner of target haunted creature",
 				func(g *game.Game, item *game.StackItem) error {
 					for _, t := range effects.NewContext(g, item).LegalTargets() {
@@ -48,7 +48,7 @@ func init() {
 						}
 					}
 					return nil
-				}), haunted)},
+				}), haunted))},
 		},
 		MoreEmblems: []effects.EmblemSpec{{
 			Label: "Kaya, Ghost Haunter emblem (control)",

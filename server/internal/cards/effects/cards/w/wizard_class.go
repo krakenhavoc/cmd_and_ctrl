@@ -53,7 +53,8 @@ func init() {
 			// #7080: the level-up row is priced by this one firing.
 			effects.TriggerWithPurpose(effects.BecomesLevel(2, "Wizard Class — level 2: draw two cards",
 				effects.Do(effects.DrawCards{N: 2})), game.Purpose{Fires: game.FiresBecomesLevel, Draws: 2}),
-			effects.AtLevel(3, effects.Targeting(
+			// #7080: a counter for each card drawn.
+			effects.TriggerWithPurpose(effects.AtLevel(3, effects.Targeting(
 				effects.WheneverYouDraw("Wizard Class — +1/+1 counter on target creature you control",
 					func(g *game.Game, item *game.StackItem) error {
 						target, ok := effects.NewContext(g, item).ClauseTarget(0)
@@ -63,7 +64,7 @@ func init() {
 						return effects.AddCounter{Target: target.ID, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
 					}),
 				effects.TargetCreature("target creature you control", effects.YouControl()),
-			)),
+			)), game.Purpose{Fires: game.FiresYouDraw, TargetCounters: 1}),
 		},
 	})
 }

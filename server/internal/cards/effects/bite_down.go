@@ -38,7 +38,7 @@ func BitingSpell(oracleID, name string) Spec {
 		// #4734: one-sided fight, damages a creature or planeswalker.
 		// #6700: slot 0 is the damage's source, so a bot prices slot 1
 		// by the biter's power and the recipient's protection.
-		Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Bites: true})},
+		Purpose: BitePurpose(),
 		Targets: Clauses(
 			TargetCreature("target creature you control", YouControl()),
 			TargetPermanent("target creature or planeswalker you don't control",
@@ -46,6 +46,14 @@ func BitingSpell(oracleID, name string) Spec {
 		),
 		OnResolve: OneSidedBite,
 	}
+}
+
+// BitePurpose is a one-sided bite's declared purpose: it removes, and
+// slot 0 deals damage equal to its power to the pick in the other slot
+// (#6700, #7099). It goes on a spell whose bite is the biter's power as it
+// stands, not on one that grows the biter first.
+func BitePurpose() game.Purpose {
+	return game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Bites: true})}
 }
 
 // oneSidedBite is "target creature you control deals damage equal to

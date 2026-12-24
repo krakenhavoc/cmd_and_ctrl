@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "670cf656-5c72-4d28-b5e6-dc77781dc001",
 		Name:         "Minion Missile",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesUntargetedPlayer: true},
 		AdditionalCost: effects.EitherCost(
 			effects.SacrificeCost("a creature", effects.Creature()).Keyed("sacrifice"),
 			effects.DiscardCost(1).Keyed("discard"),

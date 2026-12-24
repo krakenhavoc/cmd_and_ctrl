@@ -74,9 +74,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"daybound"},
 		Triggered: []game.TriggeredAbility{
-			reflect("Ill-Tempered Loner", func(ev game.Event, source *game.Card, _ *game.Game) bool {
+			effects.PaysWhenDamaged(reflect("Ill-Tempered Loner", func(ev game.Event, source *game.Card, _ *game.Game) bool {
 				return effects.B35SelfWasDealtDamage(ev, source)
-			}),
+			})),
 		},
 		Activated: []effects.ActivatedAbility{pump("Ill-Tempered Loner")},
 	})

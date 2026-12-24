@@ -389,6 +389,12 @@ type autoTapWish struct {
 	// sources is the pass's source memo (#6736), nil outside one. Read
 	// only through memoFor, which answers from it for a neutral wish.
 	sources *ManaSourceMemo
+
+	// tapped is the permanents a plan being judged only taps: a gather
+	// under this wish offers their other rows (dropTapped, #7326). pairs is
+	// set by a gather that met a tap-then-sacrifice pair (notePairs).
+	tapped map[uuid.UUID]bool
+	pairs  bool
 }
 
 // autoTapWishFor assembles the wish for a cast paid under `ctx`, with the

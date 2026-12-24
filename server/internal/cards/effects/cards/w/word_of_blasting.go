@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8b391f24-992f-4cc0-ac4d-31456983fc03",
 		Name:         "Word of Blasting",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

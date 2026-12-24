@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3db9bf7b-da4e-428f-aa5d-a0cd1afeb16c",
 		Name:         "Backlash",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerRestrict, DamagesUntargetedPlayer: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target untapped creature", effects.UntappedCreature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

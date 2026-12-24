@@ -55,7 +55,11 @@ func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
 	}
 	sort.Ints(toughness)
 	return func(card uuid.UUID, lo, hi int) []int {
-		c := st.mine[card.String()]
+		// #7548: castSource, not the bot's own hand: a free cast (Extract
+		// Brain, cascade, discover, Diluvian Primordial) comes out of an
+		// opponent's hand, exile, a graveyard or a library, and was asked
+		// about here as an unknown card, so it kept the one largest X.
+		c := st.castSource(card.String())
 		if c == nil || !paysXLife(c) {
 			return nil
 		}

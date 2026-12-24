@@ -16,3 +16,15 @@ func TestAbilityRowDiesOnTheWire(t *testing.T) {
 		t.Fatalf("rows = %+v; want dies on the first only", rows)
 	}
 }
+
+// #7099: a row that pays when its own object is dealt damage says so on
+// the wire.
+func TestAbilityRowDamagedPayoffOnTheWire(t *testing.T) {
+	rows := viewOfAbilityRowList([]game.AbilityRow{
+		{Kind: game.AbilityRowTriggered, Label: "It deals that much damage to any target", DamagedPayoff: true},
+		{Kind: game.AbilityRowTriggered, Label: "It deals that much damage to you"},
+	})
+	if len(rows) != 2 || !rows[0].DamagedPayoff || rows[1].DamagedPayoff {
+		t.Fatalf("rows = %+v; want damaged_payoff on the first only", rows)
+	}
+}

@@ -58,13 +58,12 @@ func CreateTappedAttackingTokenCopyOf(ctx *Context, tmpl game.Card, label string
 	case 1:
 		return createTappedAttackingCatalogCopy(ctx, tmpl.OracleID, ids[0])
 	}
-	options := make([]game.ChoiceOption, len(ids))
-	for i, id := range ids {
-		options[i] = game.ChoiceOption{Label: AttackTargetName(ctx.Game, id)}
-	}
+	// No subject: the attacker does not exist yet.
+	options := ctx.Game.EntryAttackOptionsForEffect(ids)
 	return PickOption{
 		Question: label + " — choose what the " + tmpl.Name + " token is attacking",
 		Options:  options,
+		Purpose:  game.ControlForAttack,
 		ThenKey:  tappedAttackingCatalogCopyChosen,
 		Carry:    ids,
 		Words:    []string{tmpl.OracleID},
@@ -92,10 +91,10 @@ func createTappedAttackingCatalogCopy(ctx *Context, oracleID string, defender uu
 // defender. Nobody chose (the controller left): nothing happens. An on-disk
 // key: never renamed, never reused.
 var tappedAttackingCatalogCopyChosen = OptionPickThen("option-pick/seam8-03b-tapped-attacking-catalog-copy", func(ctx *Context, r game.OptionPicked) error {
-	if r.Option == nil || r.Index < 0 || r.Index >= len(r.Carry) || len(r.Words) == 0 {
+	if r.Option == nil || len(r.Carry) == 0 || len(r.Words) == 0 {
 		return nil
 	}
-	return createTappedAttackingCatalogCopy(ctx, r.Words[0], r.Carry[r.Index])
+	return createTappedAttackingCatalogCopy(ctx, r.Words[0], AttackPicked(r, r.Carry))
 })
 
 // ConjureRandomCatalogCardIntoExileCastFree is "conjure a random <quality>

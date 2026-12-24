@@ -22,7 +22,7 @@ func init() {
 		Name:         "Well Done",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 5))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()
 			if len(targets) == 0 || targets[0].Kind != game.TargetCard {

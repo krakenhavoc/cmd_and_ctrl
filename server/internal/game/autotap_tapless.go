@@ -5,14 +5,15 @@ import "github.com/google/uuid"
 // autotap_tapless.go — tap17 (#7326): a permanent with a mana ability
 // that needs no {T} beside one that does.
 //
-// The Ramos artifacts (Heart, Skull, Eye and Horn of Ramos) have
+// The Ramos artifacts (Heart, Skull, Eye, Horn and Tooth of Ramos) have
 // "{T}: Add <c>" and "Sacrifice this: Add <c>". The planner books one
 // candidate per permanent (tapPlan.hasCard, ADR 0093 Decision 6), so one
-// payment reaches one of the two rows. A payment that pays with a land
-// and leaves the Ramos artifact untapped leaves one mana fewer the
-// auto-tapper can reach than one that taps the artifact and leaves the
-// land: after the tap, the sacrifice row is still a candidate
-// (manaSourceTappedOut asks only of {T} rows).
+// payment reaches one of the two rows (or both, as a last resort, since the
+// 2026-12-23 amendment: autotap_paired.go). A payment that pays with a land
+// and leaves the Ramos artifact untapped then has to give the artifact up
+// for its second mana, where one that taps the artifact and leaves the land
+// has the land's mana first: after the tap, the sacrifice row is still a
+// candidate (manaSourceTappedOut asks only of {T} rows).
 //
 // So between sources equal on every other key, both recruit orders take
 // the {T} row of such a permanent first (tapSource.KeepsTapless), and

@@ -19,7 +19,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: Prevent the next 1 damage that would be dealt to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 			Cost:    effects.ManaCost("{2}"),
 			Effect:  effects.PreventNextOneToYouB832,
 		}},

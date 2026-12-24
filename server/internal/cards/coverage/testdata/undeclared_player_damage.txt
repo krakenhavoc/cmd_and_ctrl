@@ -1,0 +1,54 @@
+# Catalog cards whose text looks like a target that isn't a player beside
+# damage to a player it doesn't target, and that don't declare
+# Purpose.DamagesUntargetedPlayer (#7313, ADR 0009's amendment of
+# 2026-12-23). One "<card> | <reason>" a line.
+# TestDamageToAnUntargetedPlayerIsDeclared holds it both ways: a new hit
+# fails until it is declared or listed here, and a line that no longer
+# matches fails until it is deleted.
+
+Bail Out | the damage is a later trigger of the creature, an item of its own
+Bonecrusher Giant // Stomp | the trigger has no target
+Chandra, Pyromaster | the player is targeted
+Coalborn Entity | one target, which takes the damage
+Comet Storm | only its targets take damage
+Cornered by Black Mages | the damage is a later trigger of the token, an item of its own
+Craig Boone, Novac Guard | the damage is a reflexive trigger's, which has no row to declare it on and is kept as a threat
+Cuombajj Witches | only its targets take damage
+Deus of Calamity | the damage to the player is the trigger's condition
+Fear, Fire, Foes! | only creatures take damage
+Gandalf the Grey | one mode a trigger, and the damaging one has no target
+Giggling Skitterspike | the trigger has no target
+Huntmaster of the Fells // Ravager of the Fells | the player is targeted
+Imodane, the Pyrohammer | the trigger has no target
+Intruder's Inquisition | only creatures take damage
+Jeska, Thrice Reborn | multiplies later combat damage and deals none
+Karplusan Minotaur | only its target takes damage
+Latulla's Orders | the damage to the player is the trigger's condition
+Leyline of Combustion | the trigger has no target
+Master of the Wild Hunt | only creatures take damage
+Mana Clash | both players it can damage are its caster and its target
+Megatron, Tyrant // Megatron, Destructive Force | the damage is a reflexive trigger's, which has no row to declare it on and is kept as a threat
+Niko Aris | the damage is the later trigger's condition
+Nova Pentacle | moves damage from its controller to a creature
+Parapet Thrasher | one mode a trigger, and the damaging one has no target
+Quest Compleated Beast | the damage to the player is the trigger's condition
+Rakdos Charm | one mode a cast, and the damaging one has no target
+Rakdos Ickspitter | the player loses life, which is no damage
+Rampaging Raptor | the damage to the player is the trigger's condition
+Retromancer | the trigger has no target
+Rhystic Lightning | only its target takes damage
+Searing Blaze | the player is targeted
+Shower of Coals | only its targets take damage
+Smoke Spirits' Aid | the damage is a later trigger of the token, an item of its own
+Soul of Shandalar | the player is targeted
+Sundering Stroke | only its targets take damage
+Tectonic Giant | the trigger has no target
+The Fall of Kroog | the player is targeted
+The Fantastic Four | one mode a trigger, and the damaging one has no target
+The Howling Abomination | the trigger has no target
+Thunderbreak Regent | the trigger has no target
+Urabrask's Anointer | only its target takes damage
+Venerable Warsinger | the damage to the player is the trigger's condition
+Volcanic Offering | only its targets take damage
+Weight of Spires | only its target takes damage
+Your Favorite Missing Character | the ability that damages players is another one, with no target

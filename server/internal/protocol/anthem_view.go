@@ -31,12 +31,8 @@ func stampAnthems(g *game.Game, view *ZoneView) {
 		if i >= len(g.Battlefield.Cards) {
 			break
 		}
-		for _, a := range g.AnthemsForEffect(i) {
-			ids := make([]string, 0, len(a.Creatures))
-			for _, id := range a.Creatures {
-				ids = append(ids, id.String())
-			}
-			view.Cards[i].Anthems = append(view.Cards[i].Anthems, AnthemView{Power: a.Power, Toughness: a.Toughness, Creatures: ids})
+		if av := anthemViews(g.AnthemsForEffect(i)); len(av) > 0 {
+			view.Cards[i].Anthems = append(view.Cards[i].Anthems, av...)
 		}
 	}
 }
@@ -70,4 +66,18 @@ func stampKeywordGrants(g *game.Game, view *ZoneView) {
 			view.Cards[i].KeywordGrants = append(view.Cards[i].KeywordGrants, KeywordGrantView{Keyword: r.Keyword, Creatures: ids})
 		}
 	}
+}
+
+// anthemViews is the wire shape of what anthems give and reach, nil for
+// none.
+func anthemViews(reach []game.AnthemReach) []AnthemView {
+	var out []AnthemView
+	for _, a := range reach {
+		ids := make([]string, 0, len(a.Creatures))
+		for _, id := range a.Creatures {
+			ids = append(ids, id.String())
+		}
+		out = append(out, AnthemView{Power: a.Power, Toughness: a.Toughness, Creatures: ids})
+	}
+	return out
 }

@@ -26,7 +26,7 @@ func init() {
 		Name:         "Rancid Earth",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}, DamagesUntargetedPlayer: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(ctx.LegalTargets()) == 0 {
 				return nil

@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "429368e6-3de1-4a44-a062-86cbbb73e243",
 		Name:         "New Way Forward",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove, PreventsOnlyDamageToYou: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.NextDamageShieldSpell(effects.PreventNextDamageFromChosenSource(effects.ShieldYou).WithThen(newWayForwardPreventedBody)),
 	})
