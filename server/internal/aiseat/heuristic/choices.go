@@ -1706,7 +1706,8 @@ func (st *state) valueTakenFromLibrary(cfg Config, ch *protocol.PendingChoiceVie
 	for _, id := range named {
 		if cfg.LibraryPicksByHand && intoYourHand(ch) {
 			// #7147 (library_pick.go); #7411 (tutor_board.go).
-			v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], st.libraryPickValue(cfg, opts[id]), true)
+			// #7147 (look_answer.go): a removal at least by what it answers.
+			v += libraryTakeFloor + max(st.tutorBoardValue(cfg, opts[id], st.libraryPickValue(cfg, opts[id]), true), st.lookAnswerValue(cfg, opts[id]))
 			continue
 		}
 		v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], st.searchValue(cfg, opts[id]), false)

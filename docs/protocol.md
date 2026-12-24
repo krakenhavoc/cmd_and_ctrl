@@ -4709,8 +4709,11 @@ The options of a prompt that looks at library cards (`choose_cards` and
 its sibling picks: Dragonlord Ojutai's "put one of them into your hand", a
 hideaway) carry `purpose` and `ability_rows`, as a hand card does
 ([#7411](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7411)); a
-library search's options have carried `purpose` since #6634. The library
-zone itself carries neither. The options are redacted as before: a viewer
+library search's options have carried `purpose` since #6634. A look's
+options also carry `legal_targets`, what the card could target now if the
+chooser cast it ([#7147](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7147));
+a search's do not. The library
+zone itself carries none of them. The options are redacted as before: a viewer
 who does not know a card is not sent it. A pick over any other zone is
 unchanged, because that zone's own card says it. Additive.
 
