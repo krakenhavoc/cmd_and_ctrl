@@ -1503,6 +1503,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
 	if v, why, ok := p.shieldCastValue(st, card, cp); ok {
+		if v > 0 {
+			v -= p.shieldSpend(card, m, cp)
+		}
 		return v, why
 	}
 	// #3961: Burn at the Stake tapping no creature deals no damage.

@@ -349,6 +349,15 @@ type Config struct {
 	// (holdup.go, #6596). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-noholdup`.
 	HoldUpMana bool
+	// ShieldSpendTieBreak charges a shield spell's cast a small tie-break
+	// for what it spends (shield_spend.go, #8047): ShieldManaTieBreak a
+	// mana it pays and ShieldBreadthTieBreak each defensive answer it
+	// declares past the first. Off, the arena's
+	// `heuristic-without:ShieldSpendTieBreak`, equal saves tied and the
+	// first in the move list won: Teferi's Protection, then a hard-cast
+	// Flawless Maneuver, over a free Flawless Maneuver. On in
+	// DefaultConfig; off in BaselineConfig.
+	ShieldSpendTieBreak bool
 	// HoldDrawsForEndStep casts an instant that draws in the end step
 	// before the bot's turn: its main phase holds one that is the
 	// turn's only cast and taps it out, and the other instant-speed
@@ -8978,6 +8987,8 @@ func DefaultConfig() Config {
 		// #6770: and against half the bot's life, not only all of it.
 		FogSavesHalfLife: true,
 		HoldUpMana:       true,
+		// #8047: and the cheapest, narrowest of equal shields first.
+		ShieldSpendTieBreak: true,
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
@@ -10795,6 +10806,7 @@ func BaselineConfig() Config {
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false
 	c.HoldUpMana = false
+	c.ShieldSpendTieBreak = false
 	c.HoldDrawsForEndStep = false
 	c.DrawFindsLandDrop = false
 	c.EndStepDrawLadder = false
