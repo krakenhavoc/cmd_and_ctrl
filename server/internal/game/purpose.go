@@ -994,6 +994,13 @@ type Purpose struct {
 	// does it; this only says so, so a reader can price the attacks it
 	// turns away. Refused off the card.
 	GoadsOpponents bool
+	// ReturnsGoadedToOpponent is set on a spell that returns a creature
+	// card from an opponent's graveyard to the battlefield under that
+	// opponent's control, goaded and unable to attack its caster
+	// (#7939): Immortal Obligation. Its creature attacks another player
+	// or nobody, so a reader prices it by who is left. The engine does
+	// it; this only says so. Refused off the card.
+	ReturnsGoadedToOpponent bool
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount

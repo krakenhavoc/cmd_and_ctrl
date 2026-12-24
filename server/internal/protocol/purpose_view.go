@@ -667,6 +667,10 @@ type PurposeView struct {
 	// opponents control is goaded as it resolves (#7154): Disrupt
 	// Decorum.
 	GoadsOpponents bool `json:"goads_opponents,omitempty"`
+	// ReturnsGoadedToOpponent: on a spell, it returns a creature card from
+	// an opponent's graveyard under that opponent's control, goaded and
+	// unable to attack its caster (#7939, Immortal Obligation).
+	ReturnsGoadedToOpponent bool `json:"returns_goaded_to_opponent,omitempty"`
 	// CounterRefundsMana: on a counterspell, its controller later adds
 	// mana equal to the countered spell's mana value (#6657): Mana Drain.
 	CounterRefundsMana bool `json:"counter_refunds_mana,omitempty"`
@@ -878,6 +882,9 @@ func (p *PurposeView) Priced() bool {
 	// And a mass goad, by the attacks it turns away (#7154,
 	// mass_goad.go): the card's cast keeps its proxy otherwise.
 	q.GoadsOpponents = false
+	// And a goaded return to an opponent, by who is left to attack
+	// (#7939, goaded_return.go).
+	q.ReturnsGoadedToOpponent = false
 	// And who owns what a steal takes (#7022, owner_leaves.go).
 	q.Steals = false
 	// And that an Aura's row exiles its host, or that its lands come from
@@ -1560,6 +1567,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
 		GoadsOpponents:              p.GoadsOpponents,
+		ReturnsGoadedToOpponent:     p.ReturnsGoadedToOpponent,
 		CounterRefundsMana:          p.CounterRefundsMana,
 		CounterUnlessPays:           p.CounterUnlessPays,
 		LifeGain:                    p.LifeGain,

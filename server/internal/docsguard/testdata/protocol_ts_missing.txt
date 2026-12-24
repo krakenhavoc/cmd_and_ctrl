@@ -129,6 +129,7 @@ PurposeView.puts_creature_from_hand_or_top
 PurposeView.reflects_damage_of
 PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
+PurposeView.returns_goaded_to_opponent
 PurposeView.returns_target pending
 PurposeView.sacrifice_payoff
 PurposeView.sacrificed_noncreature_token

@@ -6683,6 +6683,17 @@ price in the opponent's window, and the row's colours are reserved when
 another cast is paid (`keep_mana.go`). `heuristic-without:HoldForcedAttackMana` turns it
 off; `BaselineConfig` leaves it off.
 
+With `Config.GoadedReturnNeedsTwo` (`goaded_return.go`, #7939), a spell
+that declares `returns_goaded_to_opponent` (Immortal Obligation: an
+opponent's creature card back to them, goaded, unable to attack the
+caster or block the caster's creatures) is declined while fewer than two
+opponents are left. Its creature can then attack nobody, so the cast
+only hands the last opponent a creature. With two or more it keeps its
+flat price. In #3615 judged62 (`judged-3781c5f8-1535-s0`) the bot cast it
+heads-up on Emperor Mihail II, a Merfolk for the opponent's Hakbal deck.
+`heuristic-without:GoadedReturnNeedsTwo` seats today's heuristic without
+it.
+
 With `Config.PriceMassGoad` (`mass_goad.go`, #7154), a spell that
 declares `goads_opponents` (Disrupt Decorum, Fast Forward, Taunt from the
 Rampart: "goad all creatures you don't control") adds to its cast, for

@@ -1701,6 +1701,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
 		}
+		// #7939 (goaded_return.go): a goaded return to the last opponent.
+		if st.goadedReturnGift(p.cfg, card) {
+			return goadedReturnDeclined, "cast declined: the creature it returns has no one to attack but me, and can't"
+		}
 		// #7154 (mass_goad.go): a mass goad, by the attacks it turns away.
 		if gv, why, ok := p.massGoadValue(st, card); ok {
 			v += gv

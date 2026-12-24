@@ -4379,6 +4379,14 @@ type Config struct {
 	// Off, the arena's `heuristic-nomassgoad`, the cast keeps the flat
 	// proxy. On in DefaultConfig; off in BaselineConfig.
 	PriceMassGoad bool
+	// GoadedReturnNeedsTwo declines a spell that returns an opponent's
+	// creature to them goaded and unable to attack the bot
+	// (Purpose.ReturnsGoadedToOpponent, Immortal Obligation) when only one
+	// opponent is left (goaded_return.go, #7939, #3615 judged62): the
+	// creature can attack nobody, so the cast hands that opponent a free
+	// creature. Off (the baseline and the arena's
+	// `heuristic-without:GoadedReturnNeedsTwo`) it keeps the flat +0.40.
+	GoadedReturnNeedsTwo bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -8045,6 +8053,8 @@ func DefaultConfig() Config {
 		HoldForcedAttackMana: true,
 		// #7154 (mass_goad.go).
 		PriceMassGoad: true,
+		// judged62: Immortal Obligation heads-up is a gift.
+		GoadedReturnNeedsTwo: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
 		// #7608: a spare card is discarded before held removal.
@@ -9756,6 +9766,7 @@ func BaselineConfig() Config {
 	c.PriceForcedAttacks = false
 	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
+	c.GoadedReturnNeedsTwo = false
 	c.ReleaseBeforeCleanup = false
 	c.CleanupKeepsAnswer = false
 	c.MarginAtAnswerableKill = false
