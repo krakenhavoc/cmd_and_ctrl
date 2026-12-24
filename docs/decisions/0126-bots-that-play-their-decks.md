@@ -155,6 +155,10 @@ As built (`ramp_first.go`, `Config.RampFirstEarly`): in the bot's own main phase
 
 Measured on develop `47423f476`, 2026-12-21 UTC, on the mixed tables M1–M8 of #6850 (decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened, lockstep, rotation, both seatings of every deal, Wilson 95%): head to head against `heuristic-norampfirst`, seeds 96000–96012, 208 games, 109 / 99, 52.4% (45.6–59.1), Elo +17; deal pairs won both ways 5 / 0, 99 split. Against the pin, seeds 96100–96103, 64 games: 36 / 28 (56.2%) with the switch on and 34 / 30 (53.1%) with it off on the same deals. On the curated tables A–C (`--seeds 24`, seeds 96200–96223, 144 games, develop `7e6c6e377`): 87 / 57 (60.4%, 52.3–68.0) on and 85 / 59 (59.0%) off. The strength suite, rebased on develop `7e6c6e377`, passes 573 of 685 judged positions (571 with it off), `judged-a7a7de1a-261-s1` and `judged-ad718dd3-369-s2` among them, and loses none. It does not lose games, so it is on in `DefaultConfig()` and off in `BaselineConfig()`. Details in [the measurement](../bot-measurements/6655-ramp-first-on-turns-2-and-3.md).
 
+#### Amendment 2026-12-24: rocks of one price, ordered by colour
+
+#8048 (bot82's early-rock audit): every two-mana rock with an open deficit is +0.80, so when two are on offer the first in move order is cast, and Everflowing Chalice kicked once went ahead of an on-colour Talisman twice in 32 games. A cast priced as a mana source now adds a tie-break of 0.01 for each colour its rows make that the hand or commander asks for, divided by one more than the bot's own sources of that colour (`landColorFit`'s score, #2677). Five missing colours are 0.05, so the order among rocks changes and nothing else does. It is `Config.RockTieColours` (`rock_tie_colours.go`), on in `DefaultConfig()` and off in `BaselineConfig()`. The worked table above is the price with it off. The measurement is `docs/bot-measurements/8048-rocks-of-one-price.md`.
+
 ### 3. Other permanents: priced by mana value and by what their rows say
 
 Ranked second. This covers the enchantment and artifact engines, Equipment, Vehicles, Altars, and every small creature.

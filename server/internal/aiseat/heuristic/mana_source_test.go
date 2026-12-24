@@ -71,9 +71,12 @@ func rankValue(t *testing.T, pol *heuristic.Policy, in aiseat.Input, label strin
 
 func nearly(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
 
-// The ADR's worked table, with its starting weights.
+// The ADR's worked table, with its starting weights. The table is the
+// price without #8048's colour tie-break (rock_tie_colours.go).
 func TestManaSourceCastPrices(t *testing.T) {
-	pol := heuristic.New()
+	cfg := heuristic.DefaultConfig()
+	cfg.RockTieColours = false
+	pol := heuristic.NewWithConfig(cfg)
 	ring, signet, elf := cardID(1), cardID(2), cardID(3)
 	cases := []struct {
 		name   string

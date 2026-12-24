@@ -1830,6 +1830,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #7811 (cast_counter_mana.go): the mana this cast's counters make.
 		if r := p.rampPremiumCast(st, card, cp); r > 0 {
 			v += r
+			// #8048 (rock_tie_colours.go): rocks of one price, by colour.
+			v += st.rockTieColourFit(p.cfg, card)
 			reason = "cast mana source"
 		}
 		switch {

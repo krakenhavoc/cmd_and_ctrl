@@ -5306,6 +5306,13 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaryOfOpenCounters`.
 	WaryOfOpenCounters bool
+	// RockTieColours breaks a tie between mana rocks of one price by the
+	// colours each makes that the hand or commander asks for, scored as
+	// landColorFit scores a land and scaled far below RampPerMana
+	// (rock_tie_colours.go, #8048): Everflowing Chalice kicked once was
+	// cast over an on-colour Talisman because it came first in move
+	// order. On in DefaultConfig; off in BaselineConfig.
+	RockTieColours bool
 	// RockKeepsHoldColours makes RockBeforeAnyHold's check that the
 	// rock keeps the hold read colours: the rock is paid, its mana
 	// added, and every held card payable before must still be payable
@@ -9271,6 +9278,8 @@ func DefaultConfig() Config {
 		RampRockBeforeHold: true,
 		// #7978: a key spell plays around open counter mana.
 		WaryOfOpenCounters: true,
+		// #8048: and between rocks of one price, the one that makes the colours the hand needs.
+		RockTieColours: true,
 		// data25: and only when the rock keeps the held card's colours.
 		RockKeepsHoldColours: true,
 		// #6612: a buff Aura is worth a share of its host.
@@ -10913,6 +10922,7 @@ func BaselineConfig() Config {
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false
 	c.WaryOfOpenCounters = false
+	c.RockTieColours = false
 	c.RockKeepsHoldColours = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
