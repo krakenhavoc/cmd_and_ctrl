@@ -35,7 +35,8 @@ import (
 //   - a move whose only answer is `value`: #2877's value_only covers a
 //     cast, and a value activation was never a response, but for an
 //     untargeted {T} row at the end step just before the seat's turn
-//     (last_tap.go, #7542);
+//     (last_tap.go, #7542), and a cast in the seat's own combat with an
+//     empty stack is false (own_combat_value.go, #7816);
 //   - a move that declares `remove`, which keeps today's windows (Q1);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
@@ -395,6 +396,10 @@ type answerWindow struct {
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
 	// spell that only adds mana (Purpose.ManaOnly) is no play there.
 	manaIdle bool
+	// ownCombatIdle is set in the seat's own combat with nothing on the
+	// stack and a main phase still to come (#7816, own_combat_value.go): a
+	// value cast can wait for it.
+	ownCombatIdle bool
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
@@ -451,6 +456,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
+	w.ownCombatIdle = ownCombatIdle(g, seat)
 	if active && g.Turn.Step == game.StepUpkeep {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}
@@ -1826,8 +1832,8 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // #7313).
 //
 // manaOnly is whether the announcement does nothing but add mana
-// (castManaOnly, #7417): false where that mana is lost unused (manaIdle),
-// the one verdict a `value` cast gets.
+// (castManaOnly, #7417): false where that mana is lost unused (manaIdle).
+// It and ownCombatValueVerdict are the only verdicts a `value` cast gets.
 func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false

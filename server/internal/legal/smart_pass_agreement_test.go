@@ -818,6 +818,39 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{res: {verdict(true), "the Resonator targets the seat's own trigger on top of the stack, which it answers (#6523)"}},
 			true, "a matched answer to the seat's own trigger holds with an opponent's item below too (rule 6, #6523, #7859)"))
 	}
+	// #7816: a value instant with attackers declared and the stack empty.
+	// In the seat's own combat its postcombat main phase is still to come,
+	// so the step passes; in an opponent's it stops as before (#2877).
+	for _, own := range []bool{true, false} {
+		active, name, whose := "krakenhavoc", "opponent_attack_value_instant", "an opponent's"
+		want := struct {
+			v   *bool
+			why string
+		}{nil, "declared exactly value: value_only, and no verdict outside the seat's own combat (#2877)"}
+		why := "a value instant is an instant like any other in an opponent's combat, a key window (#2877)"
+		if own {
+			active, name, whose = "Claude", "own_attack_value_instant", "the seat's own"
+			want.v, want.why = verdict(false), "a value cast in the seat's own combat waits for its postcombat main phase (#7816)"
+			why = "nothing the seat holds answers anything, and its next main phase stops anyway (#7816)"
+		}
+		s := newSmall(active)
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Island", "Island", 1)
+		brainstorm := handCard(s.seat, brainstormOC)
+		attacker := s.bear
+		if !own {
+			attacker = battlefieldCard(s.g, s.active, creature("Active Bear", "{1}{G}", 2, 2))
+		}
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		if err := s.g.DeclareAttacker(attacker, s.other.ID); err != nil {
+			t.Fatalf("DeclareAttacker: %v", err)
+		}
+		advanceTo(t, s.g, game.StepDeclareBlockers)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name,
+			whose+" declare blockers step with an unblocked attacker, the stack empty; the seat holds Brainstorm and an Island",
+			declared{brainstorm: want}, !own, why))
+	}
 	return out
 }
 

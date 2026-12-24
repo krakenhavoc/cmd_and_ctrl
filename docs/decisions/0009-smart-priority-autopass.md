@@ -4098,3 +4098,70 @@ Three cases that pinned the old reading now expect no match: "your attack,
 with your own trigger over an opponent's", "Murder on your creature, under
 your own trigger", and #7434's first strike under your own trigger over an
 opponent's.
+
+### Amendment of 2026-12-24 (#7816): a value instant doesn't stop you in your own combat
+
+**The problem.** #2877 kept the stop for a value instant (Brainstorm,
+Thrill of Possibility, Sphinx's Revelation) in combat and at an opponent's
+end step. In an opponent's combat that is right: their end step may be your
+next stop. In your own combat your postcombat main phase comes next, and a
+draw spell cast there does the same. pass35 counted 27 stops in 96 games in
+the player's own declare attackers and declare blockers steps where value
+instants were the only response on offer, and the bot cast none of them.
+
+**Owner decision (2026-12-24).** A value instant doesn't stop smart
+auto-pass in your own combat steps. Opponents' combats and end steps are
+unchanged.
+
+**The rule** (`own_combat_value.go`, internal/legal). A `value_only` cast
+carries `answers_now: false` when all of these hold:
+
+- it is the caster's own turn, in any step of a combat phase. When another
+  player controls that turn (CR 723.1) it is still the active player's, so
+  the controller's own instants keep their class;
+- the stack is empty. With anything on it, #2877's rule stands;
+- a main phase is still to come this turn. Fatespinner can skip it;
+- the caster has no floating mana, which would be lost first (CR 106.4):
+  firebending's mana lasts only until end of combat.
+
+**Kept.** A card that also declares anything else (a trick, removal, a flash
+blocker) is not `value_only` and is judged by its own verdict, and so is a
+modal spell's other mode. Two kinds of value cast keep the stop, because the
+fight matters to them:
+
+- one that targets a permanent. Hunter's Insight, Warriors' Lesson, Ophidian
+  Eye and Said // Done's Done declare `value` and are played before blocks or
+  damage;
+- one whose amount counts creatures a fight can remove or untap. These
+  declare the new `Purpose.CountsFightCreatures`: Keep Watch, Crash the
+  Party, Folk Medicine, Harmonized Crescendo, Lifestream's Blessing, War
+  Report, Winged Portent and Return of the Wildspeaker's draw mode.
+
+**Consequence.** Smart auto-pass can pass a combat step where you wanted the
+card before blocks for what it might draw, or the cast itself for a trigger
+(prowess). It also no longer stops a combat step you ticked yourself when a
+value instant is all you hold and "only when I can do something" is on. A
+player who unticks their postcombat main phase gets no stop there either. A
+one-time stop on the step still works in each case.
+
+**Readers.** The browser and the MCP seat already read `answers_now: false`
+as no response, so only the settings help text changes. The heuristic seats
+don't read it, so no bot decision changes.
+
+**Measured.** `boteval arena --autopass` on 12 of pass35's games (the seeds #7816
+names, with pass35's decks and chairs), develop `a430b365a` before and after,
+lockstep, `--block-grace 0`, `GOMAXPROCS=1`. All 12 games are identical
+(26,021 windows). Stops 3,369 → 3,342: 27 fewer, 16 in the player's own
+declare attackers step and 11 in declare blockers, and no other window kind
+changed. False stops 775 → 748. The bot's 137 responses and the 36 missed
+answers are unchanged, so no response it used was lost. Of the 77 stops left
+on a player's own turn outside the main phases and the end step, none is held
+by value instants alone.
+
+**Tests.** `own_combat_value_test.go` (internal/legal) pins every combat step
+on both sides, the stack, a skipped main phase, floating mana, a controlled
+turn and the casts that keep their class.
+`TestFightCountersDeclareCountsFightCreatures` (internal/decks) lists the
+cards. `smart_pass_agreement.json` gains `own_attack_value_instant` (pass)
+and `opponent_attack_value_instant` (stop). #7417's test now expects `false`
+for Opt at the player's own beginning of combat.

@@ -1166,9 +1166,10 @@ export interface LegalMoveView {
   // or Fiction. It targets nothing on the stack and gives up no
   // creature as a cost. Smart autopass does not count it as a response
   // to an opponent's stack item unless gameplay.respondValueInstants
-  // is on; in combat and at an opponent's end step it is an instant
-  // like any other. Never on an activation. Absent on older servers
-  // and on every cast that declares something else or nothing.
+  // is on; in an opponent's combat and end step it is an instant like
+  // any other (#7816: in the viewer's own combat answers_now is false).
+  // Never on an activation. Absent on older servers and on every cast
+  // that declares something else or nothing.
   value_only?: boolean;
   // #4734 (ADR 0009's amendment of 2026-10-30): on a cast, activation or
   // mana move whose declared answers (ADR 0142) are something other than

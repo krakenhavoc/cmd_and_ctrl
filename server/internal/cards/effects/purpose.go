@@ -62,6 +62,8 @@ import (
 //     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
+//   - CountsFightCreatures anywhere but a spell or its modes, or without
+//     exactly AnswerValue (#7816);
 //   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
 //     match its count (#7242);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -518,6 +520,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	if p.CountsFightCreatures && ((slot != PurposeOnCard && slot != PurposeOnSpellMode) || p.Answers != game.AnswerValue) {
+		fail("sets CountsFightCreatures off a spell or its modes, or beside anything but AnswerValue (#7816)")
 	}
 	switch p.ManaCounted {
 	case "", game.ManaCountCreatures, game.ManaCountCreatureCardsInYourGraveyard, game.ManaCountCreaturesOfSubtype:
