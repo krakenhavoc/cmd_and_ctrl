@@ -28,6 +28,7 @@ func init() {
 			Label:   "{T}: This creature deals 1 damage to target opponent.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 			Effect:  effects.DamageToFirstTarget(1),
 		}},
 		Triggered: []game.TriggeredAbility{

@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: This creature deals 1 damage to target creature blocking it.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove}),
 			Cost:    effects.ManaCost("{R}"),
 			Targets: effects.BlockingSource(effects.TargetCreature("target creature blocking it")),
 			Effect:  effects.ArcSpitterPing,

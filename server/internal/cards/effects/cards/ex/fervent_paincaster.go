@@ -33,7 +33,7 @@ func init() {
 				Label:   "{T}, Exert this creature: It deals 1 damage to target creature.",
 				Cost:    effects.Plus(effects.TapCost(), effects.ExertThis()),
 				Targets: effects.TargetCreature("target creature"),
-				Purpose: game.Purpose{DamageToCreature: 1},
+				Purpose: game.Purpose{DamageToCreature: 1, Targets: game.ForTargets(effects.DamageToTarget(0, 1))},
 				Effect:  effects.SourceDealsDamageToEachLegalTarget(1),
 			},
 		},

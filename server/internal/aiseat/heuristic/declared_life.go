@@ -62,6 +62,8 @@ func (p *Policy) declaredRowLife(st *state, m legal.Move) float64 {
 			// worth the rider alone, not the flat price beside it.
 			flat = p.cfg.ActivateBase
 		case p.harmfulRowPaysLife(src, ap):
+		case p.tokenRowPaysLife(rowAt(src, ap.AbilityIndex)):
+			// #7656 (token_row_life.go).
 		default:
 			return 0
 		}

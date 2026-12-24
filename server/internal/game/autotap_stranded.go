@@ -158,8 +158,13 @@ func strandsCosted(plan tapPlan, ordinary, costed []tapSource) bool {
 // its order meets first, so the plans with one more of its ordinary
 // sources left out are tried too, at most heldSearchCap of them.
 //
+// #7609: `firstTaps` is how many permanents the planner's first plan
+// tapped, before any check changed it. A costed plan that leaves more
+// held cards payable may tap one more than that (#7038, the owner's
+// decision of 2026-12-22), as oneMoreTapLocked allows a plain plan.
+//
 // Caller must hold g.mu.
-func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
+func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, firstTaps int, short, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish) (tapPlan, bool) {
 	if p == nil || len(plan) == 0 || g.producesManaReplacementsExistLocked() {
 		return nil, false
 	}
@@ -187,6 +192,11 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 	var best tapPlan
 	var bestScore heldScore
 	bestLeft := 0
+	// #7609: the best plan that needs one tap more than the strict
+	// count allows, kept apart so it never replaces a search the plans
+	// without the extra tap still get.
+	var oneMore tapPlan
+	oneMorePayable, oneMoreLeft := 0, 0
 	consider := func(c tapPlan) {
 		now, nowThrift := j.judge(c, all)
 		left := manaLeftAfter(c, ordinary, costed)
@@ -198,6 +208,20 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 		// Izzet Signet exactly (seed 113201 r10).
 		if over && nowThrift.taps > wasThrift.taps && left > wasLeft {
 			nowThrift.taps = wasThrift.taps
+		}
+		// #7609: and one tap more than the first plan for a held card.
+		// Two Izzet Boilerworks paid {3}{U} and stranded two Izzet Signets
+		// beside a held {1}{R}; one Boilerworks funds both Signets, and
+		// the other pays for the held card. A Signet and what funds it are
+		// two taps where a bounce land is one, so the strict count refused
+		// every plan of that shape.
+		if nowThrift.taps > wasThrift.taps && now.payable > was.payable && plannedPermanents(c) <= firstTaps+1 {
+			nowThrift.taps = wasThrift.taps
+			if now.keep <= was.keep && nowThrift.noDearerThan(wasThrift) &&
+				(oneMore == nil || now.payable > oneMorePayable || (now.payable == oneMorePayable && left > oneMoreLeft)) {
+				oneMore, oneMorePayable, oneMoreLeft = c, now.payable, left
+			}
+			return
 		}
 		if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
 			return
@@ -363,6 +387,11 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 		if best != nil && bestScore.payable > payable {
 			break
 		}
+	}
+	// #7609: the extra tap is taken only for a held card no plan without it
+	// keeps payable.
+	if oneMore != nil && (best == nil || oneMorePayable > bestScore.payable) {
+		return oneMore, true
 	}
 	return best, best != nil
 }

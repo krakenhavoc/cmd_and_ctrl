@@ -25,6 +25,7 @@ func init() {
 			Label:   "{T}: This creature deals 2 damage to target player or battle.",
 			Cost:    effects.TapCost(),
 			Targets: effects.S82MomB12PlayerOrBattle(),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Effect:  effects.DealDamageToTheTarget(2),
 		}},
 	})

@@ -959,6 +959,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
 
+### Amendment 2026-12-24: the costed retry may tap one more permanent for a held card ([#7609](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7609))
+
+**Why.** #7038's ruling lets auto-tap tap one more permanent than its first plan when that keeps more held cards payable and spends nothing dearer. `oneMoreTapLocked` applies it to plain plans only. A Signet and what funds it are two taps where a bounce land is one, so `unstrandCostedLocked` still refused every costed plan of that shape. Two Izzet Boilerworks paid {3}{U} and left two Izzet Signets nothing could fund, so a held {1}{R} couldn't be cast. One Boilerworks funds both Signets, three taps, and the other pays for the held card. #7609's own five boards already kept their held card with no extra tap once #7247 and the retries before it were in, and they are pinned.
+
+**What changes.** `unstrandCostedLocked` takes a costed plan that taps one more permanent than the planner's first plan when it leaves strictly more held cards payable. The count is from the first plan (`firstTaps`), so a tap `oneMoreTapLocked` already added is not added to. It is taken only when it keeps more held cards payable than the best plan without it, and that search is unchanged.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, no more Keep sources, and nothing else dearer by `heldThrift`. A caller's locks and exclusions are kept, the affordability probe skips it, and the plan is carried out on a clone first. `betterCostedLocked`, which weighs a payment only a Signet can fund, keeps its strict tap count. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_7609_test.go`. Dropping the allowance fails `TestAutoTapFundsTwoSignetsFromOneBounceLandForAHeldCard` and `TestAutoTapOneMoreCostedTapIsCountedFromTheFirstPlan`. `TestAutoTapOneMoreCostedTapNeedsAHeldCard` is the guard, and `TestAutoTapKeepsTheHeldCardOnTheOneMoreTapBoards` passes both ways.
+
 ### Amendment 2026-12-24: a converge recruit that adds no colour is left out ([#7703](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7703))
 
 **Why.** Wildgrowth Archaic {2/G}{2/G} beside Sol Ring and three Mountains tapped all four and floated {R}; Sol Ring and two Mountains pay it with the same one colour. Beside Sol Ring, two Mountains and an Island it also tapped all four, where Sol Ring, a Mountain and the Island pay with the same two colours. The card declares `WantsDistinctColors`, so every coloured source is stamped `ReadsColor` and the generic recruit takes them before Sol Ring. Only the first Mountain books a colour (`colorSpread.colorFor`); the later ones add none, and Sol Ring then overshoots the one still owed. #3604's `dropCoveredRecruits` only undoes picks its overshoot fit swapped in, and keeps every `ReadsColor` source.

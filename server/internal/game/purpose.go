@@ -101,6 +101,11 @@ type Purpose struct {
 	// #7614): the type word of the permanents that make this spell {1}
 	// cheaper each ("Artifact"). Empty for every other card.
 	AffinityFor string
+	// EquipCost is projected from the card's own equip ability (CR 702.6a,
+	// #7736): its mana cost ("{1}" on Swiftfoot Boots), so a reader can
+	// price casting and equipping an Equipment still in hand. Empty for
+	// every other card, and never declared.
+	EquipCost string
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -197,6 +202,15 @@ type Purpose struct {
 	// spell that does anything else (Manamorphose draws, Spoils of Evil
 	// gains life) does not declare it.
 	ManaOnly bool
+	// ManaCounted is set on a ManaOnly spell that adds mana for each of
+	// something counted as it resolves, and names what is counted (#7242),
+	// as DrawsCounted does for a draw: Battle Hymn's creatures, Brightstone
+	// Ritual's Goblins. With none, the spell does nothing. The bot reads
+	// it to give up such a card; it prices no cast by it.
+	ManaCounted ManaCount
+	// ManaCountSubtype is the creature type ManaCountCreaturesOfSubtype
+	// counts ("Goblin"). Empty for every other count.
+	ManaCountSubtype string
 	// NeedsExiledCard is set on an activated row that only moves cards
 	// exiled with its source (Card.ExiledWith, CR 607.2a) and so does
 	// nothing while none is (#7459): Currency Converter's "{T}: Put a card
@@ -369,7 +383,8 @@ type Purpose struct {
 	// Blatant Thievery. The permanent leaves the game with its owner
 	// (CR 800.4a). Register sets it on an Aura that takes control of what
 	// it enchants. A steal until end of turn declares TargetPurpose.Threatens
-	// instead. Declared on the card only.
+	// instead. Declared on the card, or on a self_dies triggered row whose
+	// death takes a creature for good (#7810, Keiga, the Tide Star).
 	Steals bool
 	// ExilesHost is set on an activated row of an Aura that exiles the
 	// creature it enchants without targeting it (#7081): Redemption Arc's
@@ -658,6 +673,18 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// DrawerAnyPlayer: an opponent_draw row that fires on every player's
+	// draw, its controller's too, and takes the DrawerLosesLife from
+	// whoever drew (#6610): Spiteful Visions. Refused without
+	// DrawerLosesLife.
+	DrawerAnyPlayer bool
+	// ReflectsDamageOf: a triggered row that has each creature of this
+	// subtype its controller controls deal the damage it is dealt to any
+	// target, except one of that subtype (#6610): Wrathful Raptors
+	// "Dinosaur". Every such creature, whatever it is dealt damage by;
+	// a row for its own source alone declares nothing here. Lowercase.
+	// Refused off a triggered row.
+	ReflectsDamageOf string
 	// SparesDrawStepDraw: on an opponent_draw row, the first card each
 	// opponent draws in each of their own draw steps does not fire it
 	// (#7747): Orcish Bowmasters. A reader that asks whether the row
@@ -913,6 +940,12 @@ type Purpose struct {
 	// Replacement, which is the engine's own field for the effect; the
 	// heuristic prices the card by the counters the bot expects to put.
 	DoublesPlusOneCounters bool
+	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
+	// put on a permanent its controller controls, that many plus this
+	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
+	// Declared on the card slot only, of a card whose Spec has a
+	// Replacement, as DoublesPlusOneCounters is.
+	ExtraPlusOneCounters int
 	// DoublesTeamCounters: the row doubles the +1/+1 counters on each
 	// creature its controller controls, once, as it resolves (#6595):
 	// Bristly Bill, Spine Sower's "{3}{G}{G}: Double the number of
@@ -958,6 +991,11 @@ type Purpose struct {
 	// (#7637): Bloodghast's landfall. Not on one that waits for more
 	// (Vengevine, Nether Spirit).
 	ReturnsSource string
+	// ExilesDiscard: a triggered row exiles each card its controller
+	// discards from their graveyard (#7242), so the card is no use there:
+	// ExilesDiscardMay or ExilesDiscardAlways. Refused off a triggered
+	// row.
+	ExilesDiscard string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
 	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
@@ -1276,6 +1314,12 @@ const (
 	// The row's amounts are what that one death does; the bot charges
 	// an opponent's into a sweep that kills the source.
 	FiresSelfDies TriggerFrequency = "self_dies"
+	// FiresSelfLeaves: once, when its source leaves the battlefield by
+	// any way, a death among them (#7737; Reveillark's "When this
+	// creature leaves the battlefield, return up to two target creature
+	// cards with power 2 or less"). The row's amounts are what that one
+	// exit does; the bot counts a sacrifice's.
+	FiresSelfLeaves TriggerFrequency = "self_leaves"
 	// FiresCreatureAttacks: once for each creature its controller
 	// attacks with (#6724; Hellrider's "whenever a creature you control
 	// attacks"). The row's DamageDefender is what one firing deals the
@@ -1348,7 +1392,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
 		return true
 	}
 	return false
@@ -1402,6 +1446,20 @@ const (
 	// DrawCountOpponentsLostLife counts its controller's opponents who
 	// lost life this turn (#7620: Kaito, Bane of Nightmares' 0).
 	DrawCountOpponentsLostLife DrawCount = "opponents_lost_life"
+)
+
+// ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
+type ManaCount string
+
+const (
+	// ManaCountCreatures counts the creatures its controller controls.
+	ManaCountCreatures ManaCount = "creatures"
+	// ManaCountCreatureCardsInYourGraveyard counts the creature cards in
+	// its controller's graveyard (Songs of the Damned).
+	ManaCountCreatureCardsInYourGraveyard ManaCount = "creature_cards_in_your_graveyard"
+	// ManaCountCreaturesOfSubtype counts the creatures of
+	// ManaCountSubtype on the battlefield, whoever controls them.
+	ManaCountCreaturesOfSubtype ManaCount = "creatures_of_subtype"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
@@ -1805,7 +1863,24 @@ type DiscardPayoff struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per card: Glint-Horn Buccaneer's 1.
 	DamageEachOpponent int
+	// Draws is the cards an activated row that makes its controller
+	// discard draws on top of its own Draws when a matching card is
+	// among the discarded, once however many match (#7242): Lord
+	// Windgrace's "If a land card is discarded this way, draw an
+	// additional card." 1. Refused off such a row, where it is the only
+	// amount.
+	Draws int
 }
+
+// What a triggered row does with a card its controller discards
+// (Purpose.ExilesDiscard, #7242).
+const (
+	// ExilesDiscardMay: "you may exile that card from your graveyard"
+	// (Currency Converter).
+	ExilesDiscardMay = "may"
+	// ExilesDiscardAlways: the card is exiled (Bag of Holding).
+	ExilesDiscardAlways = "always"
+)
 
 // SacrificePayoff is what one optional sacrifice of a triggered row
 // buys (#6984), as printed amounts: the reflexive "when you do" or the
@@ -2000,11 +2075,14 @@ const (
 
 // GraveyardReturn is Purpose.GraveyardReturn (#7080): up to Cards cards
 // of Kind go from its controller's graveyard to the battlefield, or to
-// the hand when ToHand is set.
+// the hand when ToHand is set. MaxPower, when above zero, is the most
+// power a returned creature card may have (#7737: Reveillark's "power 2
+// or less").
 type GraveyardReturn struct {
-	Kind   string
-	Cards  int
-	ToHand bool
+	Kind     string
+	Cards    int
+	ToHand   bool
+	MaxPower int
 }
 
 // The kinds of card a GraveyardReturn takes.
@@ -2372,6 +2450,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
 		}
 	}
+	for i := range d.Activated {
+		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
+			p.EquipCost = a.Cost.Mana
+		}
+	}
 	for i := range d.SelfCostModifiers {
 		if a := d.SelfCostModifiers[i].AffinityFor; a != "" {
 			p.AffinityFor = a
@@ -2522,11 +2605,14 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.EnteringDamage = p.EnteringDamage
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
+	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
+		out.DrawerAnyPlayer = o.DrawerAnyPlayer
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}
@@ -2536,6 +2622,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {
 		out.PickedRemoval = o.PickedRemoval

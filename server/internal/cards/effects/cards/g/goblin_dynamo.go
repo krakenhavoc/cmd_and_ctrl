@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{T}: This creature deals 1 damage to any target.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: effects.WithRiders(effects.ForTargets(effects.DamageToTarget(0, 1)), game.Purpose{Answers: game.AnswerRemove}),
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetAny(),
 				Effect: func(g *game.Game, item *game.StackItem) error {
