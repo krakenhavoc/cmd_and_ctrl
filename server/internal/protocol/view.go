@@ -4742,6 +4742,13 @@ type CardView struct {
 	// state, not catalog state — exactly as an uncatalogued Saga
 	// still shows its lore counters.
 	ClassLevel int `json:"class_level,omitempty"`
+	// StationMax is a permanent's highest CR 721.2 station number
+	// (game.HighestStationNumber), present only for a permanent on the
+	// battlefield that has one (#7819). With its charge counters it says
+	// whether more stationing unlocks anything: Exploration Broodship at
+	// 11 charge counters has nothing left above its 8+. Public: it is the
+	// card's printed text.
+	StationMax int `json:"station_max,omitempty"`
 	// Doors is a Room's two CR 709.5c designations (ADR 0103): which
 	// doors are unlocked. Present only for a face-up Room on the
 	// battlefield, so `false` inside it is meaningful — a locked door —
@@ -15592,6 +15599,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// gives a face-down permanent no subtypes at all, so it is
 	// neither. Cleared with the rest of the type-derived bits.
 	out.ClassLevel = 0
+	out.StationMax = 0
 	out.Solved = false
 	out.Doors = nil
 	// ADR 0071 amendment (#1321): a face-down permanent (CR 708.2)
@@ -16037,6 +16045,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		if game.IsClassPtr(c) {
 			view.ClassLevel = game.ClassLevelOf(*c)
 		}
+		view.StationMax = game.HighestStationNumber(c)
 		if game.IsCasePtr(c) {
 			view.Solved = c.Solved
 		}

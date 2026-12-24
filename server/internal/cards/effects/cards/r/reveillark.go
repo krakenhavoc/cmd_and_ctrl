@@ -45,9 +45,11 @@ func init() {
 			},
 			Targets: effects.TargetCardInGraveyard("up to two target creature cards with power 2 or less from your graveyard",
 				effects.YouOwn(), effects.Creature(), effects.PowerLE(2)).WithCount(0, 2),
-			Purpose: effects.ForTargets(effects.Reanimates(0)), // #6699
-			Key:     "Reveillark — return up to two small creature cards to the battlefield",
-			Effect:  effects.B34ReturnUpToTwoSmallCreatures,
+			Key:    "Reveillark — return up to two small creature cards to the battlefield",
+			Effect: effects.B34ReturnUpToTwoSmallCreatures,
+			// #7737: the drain count brings the two back on a sacrifice.
+			// #6699: each pick is put onto the battlefield.
+			Purpose: game.Purpose{Targets: effects.ForTargets(effects.Reanimates(0)).Targets, Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 2, MaxPower: 2}},
 		}},
 	})
 }
