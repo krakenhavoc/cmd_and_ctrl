@@ -57,3 +57,34 @@ func TestCommanderDoesNotSwingIntoADeathtoucherItTradesWith(t *testing.T) {
 		t.Errorf("nothing that kills it: Goreclaw should still go: %s", got)
 	}
 }
+
+// bot62's 6262509 turn 34 cut down: Goreclaw (7/6 trample) and two 3/3s
+// against a seat on 34 whose one untapped creature is Wurmcoil Engine.
+// Priced at its whole body, Wurmcoil's block of Goreclaw cost its
+// controller more than the commander was worth, and Goreclaw went
+// ("blocked at a loss"). With the switch on its Wurms come off that loss,
+// and Goreclaw stays home.
+func TestCommanderStaysHomeFromAWurmcoilThatTradesForItsWurms(t *testing.T) {
+	gore := creature(cardID(10), 0, "Goreclaw, Terror of Qal Sisma", 7, 6, keywords("trample"))
+	gore.IsCommander = true
+	gore.ManaCost = "{3}{G}"
+	cards := []protocol.CardView{gore,
+		creature(cardID(11), 0, "Bear One", 3, 3), creature(cardID(12), 0, "Bear Two", 3, 3), theirWurmcoil(20)}
+	sendsGoreclaw := func(tweak func(*heuristic.Config)) (bool, string) {
+		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1, withLife(34))},
+			withBattlefield(cards...), withTurn(34, 0, "declare_attackers"))
+		in := input(0, v, passMove(0), attackMove(t, 0, cardID(10), 1), attackMove(t, 0, cardID(11), 1), attackMove(t, 0, cardID(12), 1))
+		d := decide(t, withConfig(func(c *heuristic.Config) {
+			if tweak != nil {
+				tweak(c)
+			}
+		}), in)
+		return d.Index == 1, chose(t, in, d) + " — " + d.Reason
+	}
+	if ok, got := sendsGoreclaw(nil); ok {
+		t.Errorf("Goreclaw was sent into Wurmcoil: %s", got)
+	}
+	if ok, got := sendsGoreclaw(func(c *heuristic.Config) { c.AttackOutnumberTrades = false }); !ok {
+		t.Errorf("switch off: want the old attack, got %s", got)
+	}
+}
