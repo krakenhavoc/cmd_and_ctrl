@@ -33,10 +33,10 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "each opponent sacrifices a nontoken creature"),
+			effects.TriggerEdict(effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "each opponent sacrifices a nontoken creature"),
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.B04NontokenCreature, Label: "a nontoken creature"}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "investigate"),
 				effects.Do(effects.Investigate{N: 1})),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "you may sacrifice an artifact or creature to create two 2/2 black Romulans"),

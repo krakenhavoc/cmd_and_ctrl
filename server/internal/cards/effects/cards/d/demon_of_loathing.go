@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WheneverThisDealsCombatDamageToAPlayer("Demon of Loathing — that player sacrifices a creature",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer("Demon of Loathing — that player sacrifices a creature",
 				func(g *game.Game, item *game.StackItem) error {
 					victim := effects.NewContext(g, item).Trigger().Event.Target
 					if g.PlayerByIDForEffect(victim) == nil {

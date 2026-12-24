@@ -6007,7 +6007,10 @@ waiting for its doors cancels it, with a #mod-log line: `{"outcome":
 to make the plan the first occurrence of a series (migration 0045,
 `schedule/series.go`). The series keeps the weekday and the local time
 in the host's zone, so the start stays put across a daylight-saving
-change. The next occurrence is made when the current one opens, is
+change. Moving one occurrence leaves the series where it was: the next
+is on the series' own weekday and time. A moved plan's first slot is not
+stored, so after a move of four days or more the next one can land a
+week off. The next occurrence is made when the current one opens, is
 cancelled on its own, or is missed; a series so has one upcoming
 occurrence, the only one counted against the host's three. A plan's view
 carries `series: {every_weeks, regular, regulars}` (`regulars` is the

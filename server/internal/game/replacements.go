@@ -3198,8 +3198,22 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 			// S82 GAP7 (#6479): the entering card's perpetual grants are
 			// its own entry clauses (perpetual_entry.go).
 			key := catalogEntryKeyOf(&entering)
+			// #7650, CR 614.12: a row the permanent would not have on
+			// the battlefield does not apply. Blood Moon leaves a
+			// shockland nothing to ask. The look-ahead is empty for
+			// every event that is not a battlefield entry.
+			la := g.entryLookAheadLocked(ev)
+			if la.ownRemoved {
+				key = entryKeyWithoutOwnAbilities(&entering, la.keptGrants)
+			}
 			reps := CatalogReplacements(key)
 			for repIdx := range reps {
+				// A removed row is an index into the definition the
+				// permanent would have: the copied card's, once a copy
+				// has been chosen.
+				if ev.EntersAsCopyOf == nil && la.losesReplacementRow(repIdx) {
+					continue
+				}
 				if !reps[repIdx].ActiveWhen.Active(entering) {
 					continue
 				}
@@ -3248,14 +3262,14 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 				copied := entering
 				copied.applyCopy(*ev.EntersAsCopyOf, Card{})
 				ckey := CatalogKey(copied)
-				if ckey != key {
+				if ckey != key && !la.ownRemoved {
 					creps := CatalogReplacements(ckey)
 					for repIdx := range creps {
 						if repIdx >= MaxCatalogReplacementSlots {
 							break
 						}
 						id := selfReplacementIDBase + MaxCatalogReplacementSlots + ReplacementEffectID(repIdx)
-						if applied[id] {
+						if applied[id] || la.losesReplacementRow(repIdx) {
 							continue
 						}
 						eff := creps[repIdx]

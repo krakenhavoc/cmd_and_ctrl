@@ -38,6 +38,8 @@ func init() {
 		OracleID:     "2facb1b3-4522-4610-a0ab-29ac53ca7fcd",
 		Name:         "Greenwarden of Murasa",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "card"},
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches:        []game.EventKind{game.EventETB},

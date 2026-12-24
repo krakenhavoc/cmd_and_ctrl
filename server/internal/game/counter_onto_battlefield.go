@@ -145,6 +145,7 @@ func finishCounteredOntoBattlefield(g *Game, o TailOutcome) error {
 	delete(g.StackMeta, spellID)
 	out := Event{Kind: EventCounterSpell, Target: spellID, CardID: spellID}
 	cause.stampCause(&out)
+	g.stampCounterSourceLocked(&out, cause.Item)
 	g.EmitEvent(out)
 	return nil
 }

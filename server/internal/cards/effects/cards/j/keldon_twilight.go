@@ -25,10 +25,10 @@ func init() {
 		Name:         "Keldon Twilight",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OldB644IfNoCreaturesAttacked(effects.On(game.EventBeginEndStep, effects.AnyPlayer,
+			effects.TriggerEdictOf(game.EdictEventActor, effects.OldB644IfNoCreaturesAttacked(effects.On(game.EventBeginEndStep, effects.AnyPlayer,
 				"Keldon Twilight — that player sacrifices a creature that they controlled since the beginning of the turn",
 				effects.OldB644TriggerPlayerSacrifices("Keldon Twilight — sacrifice a creature you controlled since the beginning of the turn",
-					func(c game.Card) bool { return c.IsCreature() && !c.SummonedThisTurn }))),
+					func(c game.Card) bool { return c.IsCreature() && !c.SummonedThisTurn })))),
 		},
 	})
 }

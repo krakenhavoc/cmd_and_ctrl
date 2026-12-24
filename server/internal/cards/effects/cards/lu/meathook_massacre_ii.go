@@ -52,6 +52,7 @@ func init() {
 				Watches:   []game.EventKind{game.EventETB},
 				AppliesTo: effects.Self,
 				Key:       "Meathook Massacre II — each player sacrifices X creatures",
+				Purpose:   game.Purpose{Answers: game.AnswerRemove},
 				Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Meathook Massacre II — each player sacrifices X creatures")
 					item.Params.Amount = source.CastX()

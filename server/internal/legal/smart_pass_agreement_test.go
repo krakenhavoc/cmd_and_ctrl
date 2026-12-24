@@ -610,6 +610,22 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{cycler: {verdict(true), "an ability activated from a hand over the maximum hand size at the seat's own empty end step that discards its own card answers the cleanup discard (#7543)"}},
 			true, "a matched answer with the stack empty holds in any window (rule 7)"))
 	}
+	// #7590: the seat's own empty upkeep with an opponent's Sheoldred, the
+	// Apocalypse on the battlefield. Its row fires on the seat's draw in
+	// the next step (CR 504.1), so Swords to Plowshares aimed at it, which
+	// declares remove and carries no verdict anywhere else, matches.
+	{
+		tb := newTable3376(t, "Claude")
+		g, me := tb.g, tb.claude
+		battlefieldCard(g, tb.by["krakenhavoc"], sheoldredAW())
+		lands(g, me, "Plains", "Plains", 1)
+		swords := handCard(me, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}", OracleID: oracleSwordsAW})
+		givePriority(g, me)
+		out = append(out, frameOf(t, g, me, "own_upkeep_removal_at_draw_punisher",
+			"the seat's own upkeep, stack empty; an opponent controls Sheoldred, the Apocalypse; the seat holds Swords to Plowshares and a Plains",
+			declared{swords: {verdict(true), "removal aimed at an opponent's permanent whose row fires on the seat's draw, in the seat's own upkeep (#7590)"}},
+			true, "a matched answer with the stack empty holds in any window (rule 7)"))
+	}
 	// #7542 (ADR 0009's amendment of 2026-12-23): the end step before the
 	// seat's own turn is the last chance to use a {T} ability before the
 	// permanent untaps. Thermo-Alchemist's ping holds there and at no other

@@ -37,7 +37,8 @@ import "github.com/google/uuid"
 // entry (CR 614.12 looks at what already exists).
 //
 // A face-down permanent runs nothing (its CatalogKey is silent, CR
-// 708.2a), as for its AsEnters.
+// 708.2a), as for its AsEnters, and neither does one that entered with no
+// abilities (CR 614.12, entryLostOwnAbilitiesLocked).
 //
 // Caller must hold g.mu.
 func (g *Game) runAsEntersOthersLocked(landings []entryLanding) {
@@ -54,7 +55,7 @@ func (g *Game) runAsEntersOthersLocked(landings []entryLanding) {
 		if c := findBattlefieldCard(g, l.entered); c != nil && c.TextBox != nil {
 			key = catalogKeyOf(c)
 		}
-		if d := catalogDef(key); d != nil && d.AsEntersOthers != nil {
+		if d := catalogDef(key); d != nil && d.AsEntersOthers != nil && !g.entryLostOwnAbilitiesLocked(l.ev, l.entered) {
 			clauses = append(clauses, clause{id: l.entered, run: d.AsEntersOthers})
 		}
 	}

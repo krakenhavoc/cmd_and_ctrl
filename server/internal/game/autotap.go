@@ -1119,7 +1119,13 @@ func sortTapSources(sources []tapSource) {
 		// tap17 (#7326): between sources equal on every key above, the
 		// tap of a permanent that keeps a tapless row (Heart of Ramos's
 		// sacrifice) before a Mountain: it still makes that mana after.
-		return sources[i].KeepsTapless && !sources[j].KeepsTapless
+		if sources[i].KeepsTapless != sources[j].KeepsTapless {
+			return sources[i].KeepsTapless
+		}
+		// #7558 (tap23): between two mana creatures equal on every key above,
+		// the smaller body first, so a Werebear stays untapped to attack
+		// or block and the Llanowar Elves pays.
+		return sources[i].Fight < sources[j].Fight
 	})
 }
 
@@ -1256,6 +1262,12 @@ type tapSource struct {
 	// ORDERING key only, the last before the slot count.
 	Taps         bool
 	KeepsTapless bool
+
+	// Fight is a mana creature's body (autoTapFightRank): its power,
+	// then its toughness. Zero on every source that is not a creature.
+	// The LAST key of both comparators (tap23): between two candidates
+	// equal on everything else, the smaller creature taps first.
+	Fight int16
 
 	// Pair is the part the ability can play in a tap-then-sacrifice pair
 	// (#7326): the one case where one payment may book two of a
@@ -1746,6 +1758,8 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Cost: cand.cost,
 				// #6690: what tapping it costs besides its mana.
 				Keep: keepOf(),
+				// tap23: the body a tap keeps out of combat.
+				Fight: autoTapFightRank(&c),
 			}
 			// ADR 0074 amendment (#4716): CR 106.12 — only an ability
 			// whose cost includes {T} taps the permanent for mana, so only
@@ -3721,6 +3735,9 @@ type genericRank struct {
 	tapless    bool // tap17 #7326: a {T} row whose permanent keeps a tapless row
 	tier       int  // 0 = colorless-only, else how many colours (#2278)
 	slotCnt    int
+
+	// tap23: a mana creature's body, smaller first.
+	fight int16
 }
 
 func genericRankOf(i int, s tapSource, tier int) genericRank {
@@ -3742,6 +3759,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		keep:       s.Keep,
 		doomed:     s.Doomed,
 		tapless:    s.KeepsTapless,
+		fight:      s.Fight,
 		tier:       tier,
 		slotCnt:    len(s.Slots),
 	}
@@ -3891,7 +3909,11 @@ func cmpGenericBelow(a, b genericRank) int {
 	if c := firstIf(a.tapless, b.tapless); c != 0 {
 		return c
 	}
-	return cmp.Compare(b.slotCnt, a.slotCnt)
+	if c := cmp.Compare(b.slotCnt, a.slotCnt); c != 0 {
+		return c
+	}
+	// tap23: the smaller mana creature first, as in the coloured pass.
+	return cmp.Compare(a.fight, b.fight)
 }
 
 // tierForGeneric scores a source's "generic-spending preference"

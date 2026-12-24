@@ -25,9 +25,9 @@ func init() {
 		Name:         "Desolation",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginEndStep, effects.OldB786EachEndStepBegan,
+			effects.TriggerEdict(effects.On(game.EventBeginEndStep, effects.OldB786EachEndStepBegan,
 				"Desolation — each player who tapped a land for mana this turn sacrifices a land; 2 damage to each who sacrificed a Plains",
-				effects.OldB786DesolationSacrifice),
+				effects.OldB786DesolationSacrifice)),
 		},
 	})
 }

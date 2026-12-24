@@ -26,6 +26,8 @@ func init() {
 		OracleID:     "12c57ebe-35a7-4cb3-936b-99c148a3cfed",
 		Name:         "Chakra Meditation",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Chakra Meditation — return up to one target instant or sorcery card from your graveyard to your hand",

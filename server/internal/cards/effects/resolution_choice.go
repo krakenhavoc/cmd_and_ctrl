@@ -397,6 +397,10 @@ type ChoosePermanents struct {
 	// g.mu held and must not write.
 	Candidates func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int)
 
+	// Destination says what becomes of the named permanents, for the bot
+	// and the client (game.ChooseToCopy). Empty says nothing.
+	Destination game.ChooseDestination
+
 	// Keyed is the choice's set rule, its sacrifice and everything printed
 	// after it, as a REGISTERED definition (RegisterPermanentsPick, #4290):
 	// PermanentsDef.Validate is #1017's set-level legality hook, applied to
@@ -430,11 +434,12 @@ func (p ChoosePermanents) Apply(ctx *Context) error {
 		return fmt.Errorf("%w: ChoosePermanents with no registered pick (RegisterPermanentsPick)", game.ErrInvalidParam)
 	}
 	_, err := ctx.Game.PermanentsPickedThenKeyedForEffect(game.PermanentPickPrompt{
-		Chooser:    chooser,
-		Source:     ctx.Source(),
-		Question:   p.Question,
-		Of:         of,
-		Candidates: p.Candidates,
+		Chooser:     chooser,
+		Source:      ctx.Source(),
+		Question:    p.Question,
+		Of:          of,
+		Candidates:  p.Candidates,
+		Destination: p.Destination,
 	}, p.Keyed.Run, ctx.RunData(p.Carry, p.Nums...))
 	return err
 }

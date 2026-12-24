@@ -43,7 +43,7 @@ func init() {
 			Label: "Sorin, Solemn Visitor emblem",
 			Text:  "At the beginning of each opponent's upkeep, that player sacrifices a creature of their choice.",
 			Triggered: []game.TriggeredAbility{
-				effects.AtEachOpponentsUpkeep("Sorin, Solemn Visitor emblem — that player sacrifices a creature", sorinSolemnEdict),
+				effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachOpponentsUpkeep("Sorin, Solemn Visitor emblem — that player sacrifices a creature", sorinSolemnEdict)),
 			},
 		},
 		Activated: []effects.ActivatedAbility{

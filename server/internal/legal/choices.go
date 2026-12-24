@@ -1001,6 +1001,7 @@ func (e *enumerator) choiceMoves() bool {
 				if label == "" {
 					label = "option " + strconv.Itoa(i+1)
 				}
+				label += sameNameOptionNote(g, c.PickOptions, i, e.seat)
 				if i == 0 {
 					e.addAlwaysLegalChoice(c, reason+": "+label, p)
 					continue

@@ -95,8 +95,8 @@ func GapB189TombBladeLoseOrSacrifice(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	options := []game.ChoiceOption{{Label: gapB189TombBladeLoseText, LifeCost: n}}
-	if len(sacrificeableCreatures(g, victim)) > 0 {
-		options = append(options, game.ChoiceOption{Label: gapB189TombBladeSacText})
+	if candidates := sacrificeableCreatures(g, victim); len(candidates) > 0 {
+		options = append(options, game.ChoiceOption{Label: gapB189TombBladeSacText, Harm: SacrificeHarm(g, candidates, 1)})
 	}
 	return PickOption{
 		Player:   victim,

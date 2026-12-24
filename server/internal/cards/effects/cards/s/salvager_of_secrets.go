@@ -20,6 +20,8 @@ func init() {
 		OracleID:     "3e400e13-6cae-45e6-b5cc-5b5f9d74dec5",
 		Name:         "Salvager of Secrets",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.B06SelfETB,

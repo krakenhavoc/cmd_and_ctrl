@@ -20,6 +20,8 @@ func init() {
 		OracleID:     "27c37a8d-777a-400d-b096-bde195228ea8",
 		Name:         "Scrivener",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("Scrivener — you may return target instant card from your graveyard to your hand", effects.ReturnTargetedCardToHand),
 				effects.TargetCardInGraveyard("target instant card from your graveyard", effects.Instant(), effects.YouOwn())),

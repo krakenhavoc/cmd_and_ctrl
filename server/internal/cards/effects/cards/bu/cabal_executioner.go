@@ -27,7 +27,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{3}{B}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WheneverThisDealsCombatDamageToAPlayer("Cabal Executioner — that player sacrifices a creature",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer("Cabal Executioner — that player sacrifices a creature",
 				func(g *game.Game, item *game.StackItem) error {
 					victim := effects.NewContext(g, item).Trigger().Event.Target
 					if g.PlayerByIDForEffect(victim) == nil {

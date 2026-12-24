@@ -170,7 +170,7 @@ func (st *state) commanderMakesSwingLethal(c *protocol.CardView) bool {
 // (net_removal.go) unless its next hit kills the bot, then the boost, and
 // the LethalClockFloor under a commander that would.
 func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float64) float64 {
-	lethal := st.commanderLethalNext(cfg, c)
+	lethal := st.commanderLethalNext(cfg, c) || st.lockedTurnKiller(cfg, c)
 	base := full
 	if !lethal {
 		// #2679: a commander comes back from the command zone.

@@ -63,7 +63,7 @@ func TestSetCountsSplitByCompleteness(t *testing.T) {
 		// A is reprinted in an older set.
 		printing(5, oracleA, "Card A", "old", "Old Set", "2020-01-01"),
 	)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull},
 		{
 			OracleID: oracleB.String(), Name: "Card B",
@@ -98,7 +98,7 @@ func TestSetCountsAreByOracleNotPrinting(t *testing.T) {
 		printing(2, oracleA, "Card A", "spm", "Spider Set", "2026-09-26"),
 		printing(3, oracleA, "Card A", "spm", "Spider Set", "2026-09-26"),
 	)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull},
 	}, idx)
 	if s := setByCode(t, got, "spm"); s.Total != 1 || s.Full != 1 {
@@ -151,7 +151,7 @@ func TestSetCountsLeaveOutNonCards(t *testing.T) {
 	almost.TypeLine = "Sorcery"
 
 	idx := testIndex(t, real, token, dfcToken, emblem, art, basic, snow, plane, digital, memo, tokenSet, almost)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Real Card", Completeness: effects.CompletenessFull},
 	}, idx)
 
@@ -173,7 +173,7 @@ func TestSetsAreNewestFirstAndEntriesListThem(t *testing.T) {
 		printing(3, oracleA, "Card A", "old", "Oldest", "2015-01-01"),
 		printing(4, oracleB, "Card B", "new", "Newest", "2026-09-26"),
 	)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull},
 	}, idx)
 
@@ -197,7 +197,7 @@ func TestSetReleaseDateIsTheCommonOne(t *testing.T) {
 		printing(2, oracleB, "Card B", "spm", "Spider Set", "2026-09-26"),
 		printing(3, oracleC, "Card C", "spm", "Spider Set", "2026-09-26"),
 	)
-	got := buildWithSets(nil, idx)
+	got := buildListWithSets(nil, idx)
 	if s := setByCode(t, got, "spm"); s.Released != "2026-09-26" {
 		t.Fatalf("released = %q, want the common date", s.Released)
 	}
@@ -205,7 +205,7 @@ func TestSetReleaseDateIsTheCommonOne(t *testing.T) {
 
 // With no dump there are no sets, and build's own output is untouched.
 func TestNoIndexNoSets(t *testing.T) {
-	got := buildWithSets([]effects.Spec{{OracleID: oracleA.String(), Name: "Card A"}}, nil)
+	got := buildListWithSets([]effects.Spec{{OracleID: oracleA.String(), Name: "Card A"}}, nil)
 	if got.Sets != nil || got.Cards[0].Sets != nil {
 		t.Fatalf("sets without a dump: %+v", got)
 	}
@@ -214,7 +214,7 @@ func TestNoIndexNoSets(t *testing.T) {
 // Build alone stays set-free, so its other callers do not pay the pass.
 func TestBuildAloneHasNoSets(t *testing.T) {
 	idx := testIndex(t, printing(1, oracleA, "Card A", "spm", "Spider Set", "2026-09-26"))
-	got := build([]effects.Spec{{OracleID: oracleA.String(), Name: "Card A"}}, idx)
+	got := buildList([]effects.Spec{{OracleID: oracleA.String(), Name: "Card A"}}, idx)
 	if got.Sets != nil || got.Cards[0].Sets != nil {
 		t.Fatalf("Build carried sets: %+v", got)
 	}
@@ -275,7 +275,7 @@ func TestSubsetFoldsIntoItsParent(t *testing.T) {
 		printing(4, oracleC, "Card C", "ppza", "TMNT Source Material Promos", "2026-03-08"),
 	)
 	foldTable(idx)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull},
 		{OracleID: oracleB.String(), Name: "Card B"},
 	}, idx)
@@ -304,7 +304,7 @@ func TestCommanderSubsetStaysItsOwnSet(t *testing.T) {
 		printing(3, oracleB, "Card B", "tmc", "TMNT Commander", "2026-03-06"),
 	)
 	foldTable(idx)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull},
 	}, idx)
 
@@ -328,7 +328,7 @@ func TestPromoAndBoxSetsLeaveThePicker(t *testing.T) {
 		printing(3, oracleB, "Card B", "sld", "Secret Lair Drop", "2019-12-02"),
 	)
 	foldTable(idx)
-	got := buildWithSets([]effects.Spec{
+	got := buildListWithSets([]effects.Spec{
 		{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull},
 		{OracleID: oracleB.String(), Name: "Card B", Completeness: effects.CompletenessFull},
 	}, idx)
@@ -356,7 +356,7 @@ func TestNoSetTableKeepsEverySet(t *testing.T) {
 		printing(4, oracleC, "Card C", "plst", "The List", "2020-09-26"),
 	}
 	specs := []effects.Spec{{OracleID: oracleA.String(), Name: "Card A", Completeness: effects.CompletenessFull}}
-	got := buildWithSets(specs, testIndex(t, in...))
+	got := buildListWithSets(specs, testIndex(t, in...))
 
 	want := []SetSummary{
 		{Code: "pza", Name: "TMNT Source Material", Released: "2026-03-07", Total: 1, Full: 1},

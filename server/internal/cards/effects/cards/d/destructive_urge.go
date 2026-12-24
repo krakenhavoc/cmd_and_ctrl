@@ -27,9 +27,9 @@ func init() {
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
-			}, "Destructive Urge — that player sacrifices a land", destructiveUrgeSacrifice),
+			}, "Destructive Urge — that player sacrifices a land", destructiveUrgeSacrifice)),
 		},
 	})
 }

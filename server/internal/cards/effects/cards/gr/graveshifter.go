@@ -22,9 +22,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "1eebc02a-9a64-49b0-8322-c5ce671457ce",
-		Name:            "Graveshifter",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "1eebc02a-9a64-49b0-8322-c5ce671457ce",
+		Name:         "Graveshifter",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "creature"},
 		PrintedKeywords: []string{"changeling"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

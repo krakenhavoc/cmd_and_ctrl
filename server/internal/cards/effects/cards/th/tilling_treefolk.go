@@ -15,6 +15,8 @@ func init() {
 		OracleID:     "8a011d0d-da29-4287-b50c-12746abfa38c",
 		Name:         "Tilling Treefolk",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "land"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("Tilling Treefolk — return up to two target land cards from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {

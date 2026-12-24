@@ -124,7 +124,8 @@ type ChoiceOption struct {
 	// wire payload otherwise prices "lose 3 life" exactly like
 	// "discard a card", and a bot at 3 life picks the life and dies.
 	//
-	// The engine does NOT deduct it. The branch does.
+	// The engine does NOT deduct it. The branch does. "Take 2 damage"
+	// declares 2 as well (#7593).
 	LifeCost int
 
 	// Player is the SEAT this option is about, for an option list
@@ -173,8 +174,9 @@ type ChoiceOption struct {
 	// mana, as the card's own estimate in cards (1 is about one card
 	// from hand, 2 about a creature), or 0 for a branch that costs
 	// nothing a policy could price (#3140). It exists for the prompts
-	// whose branches are both bad — a villainous choice (CR 701.55) —
-	// so a bot can take the lesser. It is a hint on the wire and
+	// whose branches are both bad — a villainous choice (CR 701.55), or
+	// "lose 3 life unless you sacrifice a creature" (#7593) — so a bot
+	// can take the lesser. It is a hint on the wire and
 	// nothing more: the engine never reads it, the branch does the
 	// harm.
 	Harm int `json:",omitempty"`

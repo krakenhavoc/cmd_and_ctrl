@@ -735,3 +735,21 @@ Arboria, The Abyss, Magus of the Abyss (the same trigger on a creature) and Null
 **Snapshot impact.** None: the record kind is #1986's, and the new fields are on the action and the view.
 
 **Cards.** Volrath's Curse and Lost in Thought ship `full`. Tests: `game/ignore_effect_exile_test.go`, `effects/tests/s82m/s82_seam_ignore_effect_costs_test.go`, `client/src/lib/ignoreEffects.render.test.ts`.
+
+## Amendment 2026-12-23 ([#7650](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7650)): a permanent that would have no abilities has no entry abilities
+
+**The bug.** §10's look-ahead answered for keywords only. A card's own entry clauses were still read from its printed definition, so under Blood Moon a Temple entered tapped, a shockland asked for 2 life and Cavern of Souls asked for a creature type; under Dress Down a Triskelion got its counters and a Clone chose a copy.
+
+**The rule.** CR 614.12, and Blood Moon's ruling (2020-08-07): "If a nonbasic land has an ability that causes it to enter the battlefield tapped, it will lose that ability before it can apply. The same is also true of any other abilities that modify how a land enters the battlefield or apply "as" a land enters the battlefield, such as the first ability of Cavern of Souls."
+
+**Decision.** This amends §10 item 1's "and nothing else". The same memoised dry run also reports whether the permanent would have lost its own abilities, which single rows it would have lost, and which granted bundles it would keep. Every reader of a card's own entry clauses asks it:
+
+- the self-replacement rows, printed or of the card it enters as a copy of. A removal of one row skips that row only, and the other rows keep their replacement IDs. A perpetual grant newer than the removal still applies (CR 613.6);
+- the "enters with X counters" clauses counted from the cast, for a spell and for a copy of a permanent spell;
+- the "as this enters" hooks. They run after the landing, and use the answer the entry window recorded before it, so a Blood Moon entering in the same batch takes nothing from the lands beside it.
+
+What is not the permanent's own ability is untouched: starting loyalty and defense, a Saga's first lore counter, and what another object or the putting effect does to the entry.
+
+**Snapshot impact.** None. The answer lives in the look-ahead's cache, which a restored entry computes again.
+
+Tests: `effects/tests/ds/enters_without_abilities_test.go`.

@@ -189,7 +189,8 @@ func stackThreatens(g *game.Game, seat uuid.UUID) bool {
 // permanent spell tells nothing about this, and an ability has no card
 // type, so it reads what the catalog row declares: Purpose.Sweep, else
 // AnswerRemove (an edict or a sweep with no class named). A sweep whose
-// class holds nothing the seat controls does not reach it. An ability
+// class holds nothing the seat controls does not reach it, nor does an
+// edict on another player the trigger's event names (edictReaches). An ability
 // with no declared row (a sandbox activation, a trigger built as an
 // unkeyed closure) is not read.
 //
@@ -204,9 +205,27 @@ func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 		return false
 	}
 	if p.Sweep.IsZero() {
-		return p.Answers.Has(game.AnswerRemove)
+		return p.Answers.Has(game.AnswerRemove) && edictReaches(seat, item, p.EdictPlayer)
 	}
 	return sweepReaches(g, seat, p.Sweep.Matches)
+}
+
+// edictReaches reports whether a triggered edict takes from `seat`: the
+// player its triggering event names (Braids, Cabal Minion's upkeep player,
+// #7595), or anyone when the row names nobody. An item that carries no
+// such player says yes: a stop over a missed window (ADR 0009 §3).
+func edictReaches(seat uuid.UUID, item *game.StackItem, who game.EdictPlayer) bool {
+	if item.Trigger == nil {
+		return true
+	}
+	victim := uuid.Nil
+	switch who {
+	case game.EdictEventActor:
+		victim = item.Trigger.Event.Actor
+	case game.EdictEventTarget:
+		victim = item.Trigger.Event.Target
+	}
+	return victim == uuid.Nil || victim == seat
 }
 
 // sweepReaches reports whether `seat` controls a permanent of the class a

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Doom Foretold",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Doom Foretold — that player sacrifices a nonland, nontoken permanent of their choice; if they can't, the rest follows",
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Doom Foretold — that player sacrifices a nonland, nontoken permanent of their choice; if they can't, the rest follows",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					player := ctx.Trigger().Event.Actor
@@ -36,7 +36,7 @@ func init() {
 						effects.SacrificeSpec("a nonland, nontoken permanent", effects.Nonland(), effects.Not(effects.IsTokenPredicate())),
 						"Doom Foretold — sacrifice a nonland, nontoken permanent", 1,
 						doomForetoldAfter, game.RunData{Carry: []uuid.UUID{item.Controller, player}})
-				}),
+				})),
 		},
 	})
 }

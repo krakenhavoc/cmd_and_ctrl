@@ -1873,13 +1873,18 @@ func (g *Game) counterAbilityLocked(abilityID uuid.UUID) error {
 	// CAN say travels instead: the permanent whose ability it was, and
 	// the item's label, which is the only name a countered ability has
 	// (protocol/log.go renders it).
-	g.EmitEvent(Event{
+	out := Event{
 		Kind:   EventCounterSpell,
 		Actor:  controller,
 		CardID: source,
 		Target: abilityID,
 		Label:  label,
-	})
+	}
+	// #7596: the counter itself is in CauseSource, for the log. The
+	// Cause fields stay empty: triggers on "a spell or ability you
+	// control counters a spell" read those, and this is no spell.
+	g.stampCounterSourceLocked(&out, g.resolutionCauseLocked().Item)
+	g.EmitEvent(out)
 	return nil
 }
 
