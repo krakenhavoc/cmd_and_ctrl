@@ -24,17 +24,25 @@ import (
 // 28-power board the bot took a Treasure it had nothing to spend on
 // (judged45's judged-2eadc212-1765-s2), because 12 is above the danger
 // line and the Food's 3 life read as 0.36 against the Treasure's 0.50.
+//
+// With Config.FoodBareLabels (#7699) an option labelled bare "Clue",
+// "Food" or "Treasure" is read too, as long as every option on offer is
+// one of the three. The Third Doctor's "create a Clue, a Food or a
+// Treasure token?" labels its options that way, so the price never ran
+// and the Clue, listed first, won 7 of 7 times in data58's games. Maître
+// Tree labels its Treasure and Food the same way beside a Squirrel and a
+// Beast this file does not price, so that prompt keeps its old answer.
 
 const foodLife = 3
 
 // foodTreasureValue prices one option of a token choice. ok is false
 // when the option is not a Food, a Treasure or a Clue.
-func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int, threat bool) (float64, string, bool) {
+func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int, threat, bare bool) (float64, string, bool) {
 	if ch == nil || idx == nil || *idx < 0 || *idx >= len(ch.PickOptions) || st.myEval == nil {
 		return 0, "", false
 	}
 	l := strings.ToLower(ch.PickOptions[*idx].Label)
-	if !strings.HasPrefix(l, "create a ") {
+	if !strings.HasPrefix(l, "create a ") && !(bare && allBareTokenOptions(ch)) {
 		return 0, "", false
 	}
 	switch {
@@ -54,6 +62,22 @@ func (st *state) foodTreasureValue(ch *protocol.PendingChoiceView, idx *int, thr
 		return st.w.Hand / 2, "a Clue: a card later", true
 	}
 	return 0, "", false
+}
+
+// allBareTokenOptions reports whether every option of ch is labelled
+// bare "Clue", "Food" or "Treasure" (The Third Doctor's token choice).
+func allBareTokenOptions(ch *protocol.PendingChoiceView) bool {
+	if len(ch.PickOptions) == 0 {
+		return false
+	}
+	for _, o := range ch.PickOptions {
+		switch strings.ToLower(strings.TrimSpace(o.Label)) {
+		case "clue", "food", "treasure":
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // handNeedsMana reports whether the hand or the command zone holds a

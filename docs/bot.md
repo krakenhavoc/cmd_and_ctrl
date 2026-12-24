@@ -4606,6 +4606,16 @@ in the game controls with power above 0 and no defender), never below 1.
 `heuristic-foodlifenow` turns it off in the arena; `BaselineConfig`
 leaves it off.
 
+**A Clue, a Food or a Treasure by bare label** (`Config.FoodBareLabels`,
+`food_treasure.go`, #7699). `FoodByLife` read only options labelled
+"Create a … token", so The Third Doctor's "create a Clue, a Food or a
+Treasure token?", whose options are the bare words, kept the Clue listed
+first (7 of 7 in data58's games). A bare "Clue", "Food" or "Treasure" is now
+priced the same way when every option on offer is one of the three; Maître
+Tree, which offers a Squirrel and a Beast beside them, keeps its old
+answer. `heuristic-without:FoodBareLabels` turns it off in the arena;
+`BaselineConfig` leaves it off.
+
 **Gifts to a chosen opponent** (`Config.PriceOpponentGifts`,
 `opponent_gifts.go`, #7148). A "target opponent" pick of the bot's own
 trigger that gives that opponent cards, tokens or life (Ms. Bumbleflower,

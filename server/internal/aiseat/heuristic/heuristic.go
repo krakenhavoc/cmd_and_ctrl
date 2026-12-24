@@ -2957,6 +2957,12 @@ type Config struct {
 	// opponent's creature is no longer its removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	RowCounterPicksBeneficial bool
+	// FoodBareLabels lets FoodByLife read a token choice whose options are
+	// labelled bare "Clue", "Food" and "Treasure" (The Third Doctor), when
+	// every option on offer is one of the three (food_treasure.go, #7699).
+	// Needs FoodByLife. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:FoodBareLabels`.
+	FoodBareLabels bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -5899,6 +5905,8 @@ func DefaultConfig() Config {
 		FoodByLife:            true,
 		// #7475: the Food's life after the next swing.
 		FoodReadsThreat: true,
+		// #7699: The Third Doctor's bare "Clue / Food / Treasure".
+		FoodBareLabels: true,
 		// #7442: March from Velis Vel names the type of the most lands.
 		LandTypePickCountsOwn: true,
 		// #7532: no copy payment with nothing worth copying.
@@ -7228,6 +7236,7 @@ func BaselineConfig() Config {
 	c.CommanderKillByRecast = false
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
+	c.FoodBareLabels = false
 	c.LandTypePickCountsOwn = false
 	c.CopyPaymentReadsTargets = false
 	c.WardCostReadsRow = false
