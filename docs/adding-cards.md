@@ -3351,6 +3351,15 @@ TriggerWithPurpose(WheneverACreatureYouControlDies(...), game.Purpose{DeathPayof
 and on an activated row as `Purpose:` beside its `Label` (a loot is
 `{Draws: 1, Discards: 1}`).
 
+- **A sweep that gives its victims' controllers something** declares it in
+  `Sweep.Returns` (#7682): the tokens, cards or basic lands for each
+  permanent removed (Rampage of the Clans' `{CreatureTokens: 1,
+  TokenPower: 3, TokenToughness: 3}`), or `PerPlayer` for once to each
+  player who controls a permanent of the class (Fade from History). A gift
+  counted any other way stays undeclared: Shatter the Sky's card goes to
+  whoever controls a creature with power 4 or greater, Wave of Vitriol's
+  basics count only the lands it took, and Seeds of Innocence's life is
+  each artifact's mana value.
 - **A bounce land** declares `Purpose: game.Purpose{ReturnsLandOnEntry: true}`
   on the Spec for its mandatory return of a land you control (#4317).
   `LandEntry` is projected from the registered replacement shape, rather
@@ -3419,11 +3428,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   LandfallPaying("Tatyova — gain 1 life and draw a card (landfall)",
   	game.LandfallPayoff{Draws: 1, LifeGain: 1}, effect)
   Optional(LandfallPaying("Emeria Angel — create a Bird",
-  	game.LandfallPayoff{Tokens: 1}, effect), "…")
+  	game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1,
+  		TokenKeywords: "flying"}, effect), "…")
   ```
 
   The amounts are `Draws`, `LifeGain`, `Tokens`, `Mana` (Lotus Cobra),
-  `Counters` (on its source), `Energy` and `DamageEachOpponent`. A
+  `Counters` (on its source), `Energy` and `DamageEachOpponent`. When
+  every token is a creature with one printed body, declare it in
+  `TokenPower`, `TokenToughness` and `TokenKeywords` (#7684); leave them out
+  for a Clue, or when the board decides which token is made (Scute Swarm). A
   payoff counted at resolution (Avenger of Zendikar's counter on each
   Plant) or conditioned on the lands (Field of the Dead, a Mountain's
   extra mana on Koth, the Geomancer) leaves that part out; a row with

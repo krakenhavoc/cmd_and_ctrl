@@ -25,9 +25,41 @@ func tokenBody(p *protocol.PurposeView) *protocol.CardView {
 	if p == nil || p.CreatureTokens <= 0 || p.CreatureTokenToughness <= 0 || p.TokensCounted != "" {
 		return nil
 	}
-	body := &protocol.CardView{Power: p.CreatureTokenPower, Toughness: p.CreatureTokenToughness, IsToken: true,
+	return declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
+}
+
+// landfallTokenBody is the creature token a landfall row declares, nil
+// when it declares no body (#7684).
+func landfallTokenBody(l *protocol.LandfallPayoffView) *protocol.CardView {
+	if l == nil || l.Tokens <= 0 || l.TokenToughness <= 0 {
+		return nil
+	}
+	return declaredTokenBody(l.TokenPower, l.TokenToughness, l.TokenKeywords)
+}
+
+// landfallTokensValue is what the tokens row l makes for one land are
+// worth: TokenWeight each, and under PriceLandfallTokenBodies (#7684)
+// tokenBodyValue each when the row declares their body. Omnath, Locus of
+// Rage's 5/5 was priced as Tireless Tracker's Clue is. A token the bot's
+// own entering damage kills is worth nothing, as in tokensValue.
+func (st *state) landfallTokensValue(cfg Config, l *protocol.LandfallPayoffView) float64 {
+	each := cfg.TokenWeight
+	if cfg.PriceLandfallTokenBodies {
+		if body := landfallTokenBody(l); st.doomedTokenBody(cfg, body) {
+			each = 0
+		} else if body != nil {
+			each = st.tokenBodyValue(cfg, body)
+		}
+	}
+	return each * float64(l.Tokens)
+}
+
+// declaredTokenBody is a creature token of that power, toughness and
+// comma-separated keywords, as it enters.
+func declaredTokenBody(power, toughness int, keywords string) *protocol.CardView {
+	body := &protocol.CardView{Power: power, Toughness: toughness, IsToken: true,
 		SummoningSick: true}
-	for _, k := range strings.Split(p.CreatureTokenKeywords, ",") {
+	for _, k := range strings.Split(keywords, ",") {
 		if k = strings.TrimSpace(k); k != "" {
 			body.Abilities = append(body.Abilities, k)
 		}

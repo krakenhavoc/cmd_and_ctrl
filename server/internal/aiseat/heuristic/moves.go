@@ -701,6 +701,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		if !across && src != nil {
 			st.grantPay = grantPayOf(src, activatedRow(src, cp.AbilityIndex), cp.XValue)
+			if pv := rowPurpose(src, cp.AbilityIndex); pv != nil {
+				st.moveDraws = pv.Draws
+			}
 		}
 		targetV, targetsPriced := p.pricedTargetsHarm(st, rowTargets, func(t targetRef) bool {
 			// #7274 (own_removal_row.go): an undeclared destroy or
@@ -709,7 +712,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}, func(t targetRef) *protocol.TargetPurposeView {
 			return entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps)
 		}, nil, src)
-		st.grantPay = nil
+		st.grantPay, st.moveDraws = nil, 0
 		targetV += benefitV + tapV + pmV + animV
 		if pmPriced {
 			targetsPriced = true
@@ -959,6 +962,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					return valueInResponse, why
 				}
 				v, reason, purposed = sv, why, true
+			}
+			// #6665: a card exiled with its source, traded for a token
+			// (exiled_card_tokens.go).
+			if tv, ok := p.exiledCardTokenValue(st, src, row); ok {
+				v, reason, purposed = tv, "activate (a token for an exiled card)", true
 			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
@@ -1367,10 +1375,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.uncounterableDeclined(st, targets, castEntry) {
 		return tapsNoneDeclined, "cast declined: its target can't be countered"
 	}
+	st.moveDraws = castPurpose(card, cp).draws // own_draw_triggers.go
 	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
+	st.moveDraws = 0
 	// #7186 (duel_burn.go): burn at a duel opponent's face it does not
 	// bring into reach keeps none of its picks' price.
 	if targetV > 0 && p.faceBurnOutOfReach(st, card, targets, castEntry) {

@@ -5621,6 +5621,30 @@ type Config struct {
 	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
 	// first creature listed is named.
 	PriceCopyPicks bool
+	// CreditOwnDrawTriggers adds what the bot's own triggers on an
+	// opponent's draw give it (Consecrated Sphinx, Smothering Tithe) to the
+	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
+	// Off (the baseline) the card is only a loss.
+	CreditOwnDrawTriggers bool
+	// PriceSweepReturns counts what a sweep gives the players whose
+	// permanents it takes (SweepView.Returns: Oversimplify's Fractals,
+	// sweep_returns.go, #7682). Off (the baseline) it is a clean wipe.
+	PriceSweepReturns bool
+	// PriceLandfallTokenBodies prices a landfall row's token with a
+	// declared body (LandfallPayoffView.TokenPower and TokenToughness) at
+	// tokenBodyValue (token_body.go, #7684: Omnath, Locus of Rage's 5/5).
+	// Off (the baseline) every landfall token is worth TokenWeight.
+	PriceLandfallTokenBodies bool
+	// LandBeforeXPricesX keeps LandBeforeX from playing the land first when
+	// the X the land's mana pays for is priced lower than the X on offer
+	// (land_hold.go, #7684: a wipe that would then kill the bot's own
+	// creature). Off (the baseline) the bigger X is taken to be better.
+	LandBeforeXPricesX bool
+	// PriceExiledCardTokens prices a row that trades a card exiled with its
+	// source for a token by the best token on offer (Currency Converter,
+	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
+	// (the baseline) the row is the flat ActivateBase.
+	PriceExiledCardTokens bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7044,6 +7068,16 @@ func DefaultConfig() Config {
 		CastPickCountsLandDrop: true,
 		// #6764: each player's leg of a copy pick names its best.
 		PriceCopyPicks: true,
+		// #7681: an opponent's draw sets off the bot's own triggers.
+		CreditOwnDrawTriggers: true,
+		// #7682: a sweep is priced net of what it gives back.
+		PriceSweepReturns: true,
+		// #7684: Omnath, Locus of Rage's landfall makes a 5/5.
+		PriceLandfallTokenBodies: true,
+		// #7684: the land does not grow a wipe into the bot's own creature.
+		LandBeforeXPricesX: true,
+		// #6665: a card exiled with its source, traded for a token.
+		PriceExiledCardTokens: true,
 	}
 }
 
@@ -7867,6 +7901,11 @@ func BaselineConfig() Config {
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
+	c.CreditOwnDrawTriggers = false
+	c.PriceSweepReturns = false
+	c.PriceLandfallTokenBodies = false
+	c.LandBeforeXPricesX = false
+	c.PriceExiledCardTokens = false
 	return c
 }
 
@@ -8032,6 +8071,9 @@ type state struct {
 	// grantPay is the cost of the activation whose picks are being
 	// priced (grant_reach.go). Nil outside that pricing.
 	grantPay *grantPay
+	// moveDraws is the cards the cast or activation whose picks are being
+	// priced draws the bot (own_draw_triggers.go). Zero outside that pricing.
+	moveDraws int
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only

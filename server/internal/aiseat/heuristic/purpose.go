@@ -445,24 +445,28 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	if cfg.PriceKeepOneOfEach && anyKeepsOneOfEach(sweeps) {
 		kept = st.keptOneOfEach()
 	}
+	// takes is the share of c that one sweep removes.
+	takes := func(c *protocol.CardView, sw *protocol.SweepView) float64 {
+		if spares[c.InstanceID] {
+			return 0
+		}
+		var t float64
+		if kept != nil && sw.KeepsOneOfEachType {
+			t = st.keepOneShare(c, sw, kept)
+		} else {
+			t = st.sweepShare(c, sw, x)
+		}
+		if t > 0 {
+			// #7123: an opponent's free save (sweep_saves.go).
+			t *= st.freeSaveShare(cfg, c, sw)
+		}
+		return t
+	}
 	for i := range cards {
 		c := &cards[i]
-		if spares[c.InstanceID] {
-			continue
-		}
 		var s float64
 		for j := range sweeps {
-			var t float64
-			if kept != nil && sweeps[j].KeepsOneOfEachType {
-				t = st.keepOneShare(c, &sweeps[j], kept)
-			} else {
-				t = st.sweepShare(c, &sweeps[j], x)
-			}
-			if t > 0 {
-				// #7123: an opponent's free save (sweep_saves.go).
-				t *= st.freeSaveShare(cfg, c, &sweeps[j])
-			}
-			if t > s {
+			if t := takes(c, &sweeps[j]); t > s {
 				s = t
 			}
 		}
@@ -510,6 +514,10 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		for id, a := range st.sweepAftermath(sweeps, x, spares) {
 			loss[id] += a
 		}
+	}
+	// #7682 (sweep_returns.go): and what the sweep itself gives back.
+	for id, g := range st.sweepReturns(cfg, sweeps, takes) {
+		loss[id] -= g.value
 	}
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {

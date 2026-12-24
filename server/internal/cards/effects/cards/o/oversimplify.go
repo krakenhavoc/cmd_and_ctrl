@@ -38,7 +38,8 @@ func init() {
 		OracleID:     "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45",
 		Name:         "Oversimplify",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile,
+			Returns: game.SweepReturn{CreatureTokens: 1, PerPlayer: true, TotalPowerCounters: true}}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.ExileAllMatching{Match: effects.Creature(), ThenTail: ctx.ItemTail(oversimplifyExiled)}.Apply(ctx)
 		},

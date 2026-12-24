@@ -4733,6 +4733,7 @@ Every field is omitted when zero.
 | `fetches_lands`, `fetch_life` | a fetch land's own row sacrifices it to put N lands onto the battlefield: N, and the life the row costs (absent for none). On the card because a `search_library` choice's `options` carry no `ability_rows` ([#7224](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7224)) | Prismatic Vista 1, 1; Fabled Passage 1; Myriad Landscape 2 |
 | `needs_attackers` | an activated row reads only the creatures attacking as it resolves, and does nothing while none is (Tidal Flats; #7573): no creature attacking or blocking |
 | `needs_exiled_card` | an activated row only moves cards exiled with its source, and does nothing while none is (Currency Converter, Synod Sanctum; #7459): no card in exile whose `exiled_with` is the source |
+| `exiled_card_for_token` | beside `needs_exiled_card`: the row puts one such card into its owner's graveyard and makes a token for it, a Treasure for a land card and a 2/2 creature for any other (2026-12-23, #6665) | Currency Converter |
 | `creature_at_devotion` | a God's "as long as your devotion to <colours> is less than N, it isn't a creature": `{colors, threshold}`, the colour letters (`"BR"` for a two-colour God, one symbol counting once) and N ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659)) | Heliod, Sun-Crowned `{"colors": "W", "threshold": 5}` |
 | `returns_land_on_entry` | the printed mandatory return of a land you control on entry (#4317) | Simic Growth Chamber |
 | `yes_spell_tax` | an optional triggered row's yes makes every spell its chooser casts this turn cost N more generic mana (Academy Loremaster, 2; #7574) |
@@ -4887,6 +4888,19 @@ into another card from its owner's hand.
   the rest (Liliana, Dreadhorde General's −9). It comes with `how`
   `sacrifice`, `matches` `all_permanents` and `partial`, so a reader that
   does not know it still reads an upper bound.
+- `returns` (2026-12-24, [#7682](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7682)):
+  what the sweep gives the players whose permanents it takes, its
+  controller among them. Each amount is given for each permanent removed, to
+  the player who controlled it: `creature_tokens` of `token_power` /
+  `token_toughness` with `token_keywords` (comma separated; Rampage of the
+  Clans 1 at 3/3, March of Souls 1 at 1/1 `flying`), `draws` (Martyr's Cry
+  1) and `lands`, the basic lands that player may put onto the battlefield
+  (Settle the Wreckage 1). With `per_player` each player who controls a
+  permanent of the class is given them once instead (Fade from History 1 at
+  2/2). `total_power_counters` comes with `per_player`: the one token is a
+  0/0 with +1/+1 counters equal to the total power of the creatures its
+  controller lost (Oversimplify). Absent when the sweep gives nothing back,
+  or gives by a count these fields can't say.
 
 `answers` ([ADR 0142](decisions/0142-declared-answers-on-catalog-abilities.md))
 lists what an activated row can do in response, in this order. Each
@@ -4969,6 +4983,14 @@ controller for each land, as printed amounts:
 - `land_subtype`: only a land with this subtype triggers the row
   (Titania, Nature's Force `Forest`, #7135). Never on
   `creature_enter_payoff` or `life_gain_payoff`.
+- `token_power`, `token_toughness`, `token_keywords`: each token's printed
+  body, when every token `tokens` counts is a creature with that one body
+  (Omnath, Locus of Rage 5 and 5; Emeria Angel 1, 1 and `flying`,
+  [#7684](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7684)).
+  Keywords are lowercase and comma separated. All three are absent for a
+  token that is not a creature, or when the board decides which token it is
+  (Scute Swarm). A `token_power` of 0 is absent beside a `token_toughness`
+  (Nesting Dragon's 0/2 Egg).
 
 A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.

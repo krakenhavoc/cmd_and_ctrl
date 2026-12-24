@@ -54,6 +54,10 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// ExiledCardForToken: that row puts one such card into its owner's
+	// graveyard for a token, a Treasure for a land card and a 2/2 creature
+	// for any other (#6665).
+	ExiledCardForToken bool `json:"exiled_card_for_token,omitempty"`
 	// NeedsAttackers: the row reads only the creatures attacking as it
 	// resolves, and does nothing while none is (#7573).
 	NeedsAttackers bool `json:"needs_attackers,omitempty"`
@@ -987,6 +991,14 @@ type LandfallPayoffView struct {
 	// LandSubtype is the land subtype a land must have to trigger the
 	// row ("Forest"); absent for any land (#7135).
 	LandSubtype string `json:"land_subtype,omitempty"`
+	// TokenPower and TokenToughness are each token's printed power and
+	// toughness, when every token is a creature with that one body; both
+	// are absent when none is declared (#7684).
+	TokenPower     int `json:"token_power,omitempty"`
+	TokenToughness int `json:"token_toughness,omitempty"`
+	// TokenKeywords is each such token's keyword abilities, comma
+	// separated and lowercase.
+	TokenKeywords string `json:"token_keywords,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -1088,6 +1100,25 @@ type SweepView struct {
 	// each permanent type they control and sacrifices the rest
 	// (Liliana, Dreadhorde General's −9).
 	KeepsOneOfEachType bool `json:"keeps_one_of_each_type,omitempty"`
+	// Returns: what the sweep gives the players whose permanents it takes
+	// (#7682). Absent when it gives nothing back.
+	Returns *SweepReturnView `json:"returns,omitempty"`
+}
+
+// SweepReturnView is game.SweepReturn on the wire: what a sweep hands the
+// controller of each permanent it removes, or with PerPlayer each player
+// who controls one of its class, once. Every field is omitted when zero.
+type SweepReturnView struct {
+	CreatureTokens int    `json:"creature_tokens,omitempty"`
+	TokenPower     int    `json:"token_power,omitempty"`
+	TokenToughness int    `json:"token_toughness,omitempty"`
+	TokenKeywords  string `json:"token_keywords,omitempty"`
+	Draws          int    `json:"draws,omitempty"`
+	Lands          int    `json:"lands,omitempty"`
+	PerPlayer      bool   `json:"per_player,omitempty"`
+	// TotalPowerCounters: the token gets +1/+1 counters equal to the total
+	// power of the creatures its controller lost to the sweep.
+	TotalPowerCounters bool `json:"total_power_counters,omitempty"`
 }
 
 // EntryCounterView is one reliable own-entry counter amount.
@@ -1113,6 +1144,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		ExiledCardForToken:          p.ExiledCardForToken,
 		NeedsAttackers:              p.NeedsAttackers,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		YesSpellTax:                 p.YesSpellTax,
@@ -1288,6 +1320,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
+			TokenPower: l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {
@@ -1383,6 +1416,13 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Partial:         s.Partial,
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
+		}
+		if r := s.Returns; !r.IsZero() {
+			v.Sweep.Returns = &SweepReturnView{
+				CreatureTokens: r.CreatureTokens, TokenPower: r.TokenPower, TokenToughness: r.TokenToughness,
+				TokenKeywords: r.TokenKeywords, Draws: r.Draws, Lands: r.Lands,
+				PerPlayer: r.PerPlayer, TotalPowerCounters: r.TotalPowerCounters,
+			}
 		}
 	}
 	return v

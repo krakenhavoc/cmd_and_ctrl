@@ -2478,6 +2478,19 @@ bot's own winning board is worth less than nothing.
   each player's most valuable artifact, battle, creature, enchantment,
   land and planeswalker, instead of half of each. `BaselineConfig()` turns
   it off; `heuristic-keeponeflat` seats today's heuristic without it.
+- `returns` (#7682) is what the sweep gives the players whose permanents it
+  takes. With `Config.PriceSweepReturns` (`sweep_returns.go`) each player's
+  loss is less by it: a creature token at its body, a card at `Hand`, a land
+  at `ManaSource`, for each permanent taken (half for a `partial` sweep) or
+  once with `per_player`. `total_power_counters` is one token as big as the
+  power that player lost. Oversimplify, priced as a clean wipe (+12.52),
+  leaves each opponent a Fractal of all the power it took, so the bot plays
+  Island for Kodama of the East Tree instead (`judged-bbfde25a-920-s3`, with
+  the declaration on its card). An opponent's sweep on the stack is read the
+  same way, and the tokens block a swing planned after the bot's own.
+  `BaselineConfig()` turns it off; `heuristic-without:PriceSweepReturns`
+  seats today's heuristic without it.
+  [Measurement](bot-measurements/7682-what-a-sweep-gives-back.md).
 - A counted amount (`amount_counted`, #6703) is counted on today's board
   with `CountSweeps` on (`sweep_count.go`): the bot's permanents of
   `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its
@@ -3015,6 +3028,22 @@ four-seat table that is never worth it, and the bot holds its mana for
 the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
 flat (`judged-51f47ea7-3285-s1` stays a known miss).
+
+**The bot's own triggers on a card it hands an opponent** (#7681,
+`Config.CreditOwnDrawTriggers`, on, `own_draw_triggers.go`). Loran of the
+Third Path's "You and target opponent each draw a card" was the bot's card
+less the opponent's, even with Consecrated Sphinx and Smothering Tithe on
+the bot's side. Wherever `giftsValue` prices cards an opponent draws, each
+of the bot's triggered rows that declares `fires: opponent_draw` now adds
+its `draws` for each of those cards, in the hand room left after the cards
+the same move draws the bot, and its `tokens` at `TokenWeight`. A token
+counts half while that opponent has open mana, since the only such row, the
+Tithe's, lets them pay {2} instead. With the Sphinx out and four cards in
+hand the bot draws with Loran; with nine in hand it still passes, because
+most of the cards would be discarded (`judged-ef3707ec-1685-s2`, a known
+miss). `BaselineConfig()` turns it off;
+`heuristic-without:CreditOwnDrawTriggers` seats today's heuristic without
+it. [Measurement](bot-measurements/7681-own-triggers-on-a-given-draw.md).
 
 **An each-player draw under the bot's own draw punisher** (#6724,
 `Config.PriceOwnDrawPunishers`, on, `symmetric_draw.go`). Scrawling
@@ -4023,6 +4052,18 @@ opponent's Tatyova, it keeps the Hart.
   the one it sacrifices is ramp. So a fetch with no payoff out is
   cracked as before.
 
+A landfall row that always makes the same creature token declares its body
+(`token_power`, `token_toughness`, `token_keywords`). With
+`PriceLandfallTokenBodies` (#7684, `token_body.go`) that token is worth what
+a declared token is worth elsewhere (`tokenBodyValue`, never less than
+`TokenWeight`), so Omnath, Locus of Rage's 5/5 counts 5.22 a land and not
+0.50. Like any declared token, it is worth nothing when the bot's own
+entering damage would kill it. A token that is not a creature (Tireless
+Tracker's Clue), or whose body the board decides (Scute Swarm, The
+Necrobloom, Springheart Nantuko), declares none and keeps `TokenWeight`. So
+does Zimone, Mystery Unraveler, whose face-down 2/2 comes from the first land
+each turn only. `BaselineConfig()` turns it off.
+
 ### A land search that sacrifices its source, by the turn (#5084)
 
 Burnished Hart's "{3}, Sacrifice Burnished Hart: Search your library
@@ -4099,6 +4140,18 @@ source (`needs_exiled_card`: Currency Converter's Treasure-or-Rogue tap,
 Synod Sanctum's return).
 `BaselineConfig()` turns it off; `heuristic-copyemptyvat` seats today's
 heuristic without it.
+
+### A card exiled with its source, traded for a token (#6665, S75)
+
+Currency Converter's "{T}: Put a card exiled with this artifact into its
+owner's graveyard. If it's a land card, create a Treasure token. If it's a
+nonland card, create a 2/2 black Rogue creature token." was the flat
+`ActivateBase`, the same as its {2} loot, so the bot looted with its last
+two lands over a free 2/2 (`judged-8dc05ac1-1055-s1`). The row now declares
+the trade (`exiled_card_for_token`), and with `Config.PriceExiledCardTokens`
+(on, `exiled_card_tokens.go`) it is worth the best token its exiled cards
+make, the price its prompt's pick already had (`convert_pick.go`). The loot
+declares its draw and its discard. `BaselineConfig()` turns the switch off.
 
 ### A row that exiles its own source pays for it (#7458, S75)
 
@@ -7648,6 +7701,17 @@ plays the land drop priced highest first, when it clears the pass
 threshold; the hold is decided again with the land's mana.
 `BaselineConfig()` turns it off; `heuristic-holdland` seats today's
 heuristic without it.
+
+**An X spell waits for the land drop, unless its bigger X is worse** (#6902,
+`LandBeforeX`; #7684, `LandBeforeXPricesX`; both `land_hold.go`). A cast with
+X is offered at the most X the mana pays, so an untapped land drop priced
+above the pass threshold is played before it. With `LandBeforeXPricesX` the
+bot first prices the cast at the X the land's mana would pay for, and keeps
+the cast first when that is worth less: with the land down, the smaller X is
+no longer on offer. In `judged-94fcbfcd-892-s2` a Forest would have taken
+Cataclysmic Prospecting from X=5 (+8.26) to X=6 (−1.54), which kills the
+bot's own Moraug, Fury of Akoum. The bigger X counts the land's own mana,
+not the board's landfall mana. `BaselineConfig()` turns both off.
 
 **Landfall rows that pay by a count, a cost or a land type** (#7135,
 `LandfallPayoffKinds`, `landfall_kinds.go`). lands7's audit found the land
