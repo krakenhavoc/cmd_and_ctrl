@@ -256,6 +256,11 @@ type answerWindow struct {
 	// an instant-speed token maker) matches (#6860, ADR 0009's amendment
 	// of 2026-12-18). An activation does not.
 	oppEndEmpty bool
+	// oppEndBeforeYou is oppEndEmpty at the end step of the player whose
+	// turn comes just before the seat's, where an untargeted {T}
+	// activation that doesn't give up its source matches (#7542,
+	// endStepTapVerdict).
+	oppEndBeforeYou bool
 	// ownEndOverHand is set at the seat's own end step with nothing on
 	// the stack while its hand holds more cards than its maximum hand
 	// size (#7048): the cleanup step will make it discard down to the
@@ -435,6 +440,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
 	w.forcedAttack = !active && g.Turn.Step == game.StepBeginCombat && activeCanAttack(g)
 	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
+	w.oppEndBeforeYou = w.oppEndEmpty && endBeforeSeat(g, seat)
 	if active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0 {
 		w.ownEndOverHand = overSizeHand(g, seat)
 	}

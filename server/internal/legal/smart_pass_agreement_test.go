@@ -626,6 +626,40 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{swords: {verdict(true), "removal aimed at an opponent's permanent whose row fires on the seat's draw, in the seat's own upkeep (#7590)"}},
 			true, "a matched answer with the stack empty holds in any window (rule 7)"))
 	}
+	// #7542: the empty end step of the player just before the seat's turn
+	// holds for an untargeted {T} row that keeps its source (ADR 0009's
+	// amendment of 2026-12-24). Bot 1's turn comes just before Claude's;
+	// krakenhavoc's does not. Mind Stone's "{1}, {T}, Sacrifice" gives up
+	// its source and doesn't match.
+	for _, c := range []struct {
+		frame, active, name string
+		card                game.Card
+		want                *bool
+		stop                bool
+		why, stopWhy        string
+	}{
+		{"end_step_before_your_turn_tap_ability", "Bot 1", "Thermo-Alchemist", game.Card{Name: "Thermo-Alchemist", TypeLine: "Creature — Human Shaman",
+			ManaCost: "{1}{R}", Toughness: 3, OracleID: oracleThermoAlchemistET, Keywords: []string{"defender"}}, verdict(true), true,
+			"an untargeted {T} row that keeps its source matches the empty end step just before the seat's turn (#7542)",
+			"a matched answer at an opponent's end step holds (rule 7)"},
+		{"end_step_two_turns_before_yours_tap_ability", "krakenhavoc", "Thermo-Alchemist", game.Card{Name: "Thermo-Alchemist", TypeLine: "Creature — Human Shaman",
+			ManaCost: "{1}{R}", Toughness: 3, OracleID: oracleThermoAlchemistET, Keywords: []string{"defender"}}, nil, false,
+			"declares only value, and this end step is not the one just before the seat's turn: classed as before (#2853, #7542)",
+			"an untargeted value ability is no stop by default (#2853)"},
+		{"end_step_before_your_turn_sacrifice_ability", "Bot 1", "Mind Stone", game.Card{Name: "Mind Stone", TypeLine: "Artifact",
+			ManaCost: "{2}", OracleID: oracleMindStoneET}, nil, false,
+			"its {T} row sacrifices its source, so the end step before the seat's turn does not match it (#7542): classed as before",
+			"an untargeted value ability is no stop by default (#2853)"},
+	} {
+		s := newSmall(c.active)
+		id := battlefieldCard(s.g, s.seat, c.card)
+		lands(s.g, s.seat, "Island", "Island", 1)
+		advanceTo(t, s.g, game.StepEnd)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, c.frame,
+			c.active+"'s end step, the stack empty; the seat holds "+c.name+" and an Island",
+			declared{id: {c.want, c.why}}, c.stop, c.stopWhy))
+	}
 	return out
 }
 

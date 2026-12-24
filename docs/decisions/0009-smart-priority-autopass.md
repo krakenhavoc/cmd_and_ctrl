@@ -3668,3 +3668,75 @@ a Bolt at the seat's creature, and with one beside the Bolt at the
 player, all are true; an unreadable row stays true.
 `player_protect_internal_test.go` pins the clause reading. Server-side
 only; the smart-pass agreement fixture is unchanged.
+
+### Amendment of 2026-12-24 (#7542): the end step before your turn holds an untargeted {T} ability
+
+**Problem.** At an opponent's empty end step, smart auto-pass at the
+default settings passed a player whose only play was an untargeted `{T}`
+ability of a permanent they control: Thermo-Alchemist's "1 damage to each
+opponent", Hangarback Walker's counter, Steel Overseer's team counter,
+Sinister Starfish's surveil. These are the classic "end of turn, I tap
+this" plays, and one not used by the end step before your turn is lost,
+because the permanent untaps in your untap step (CR 502.3). #2853 keeps
+untargeted value abilities from counting as a response by default, and
+the #6860 amendment left activations out of the opponent's end-step match
+on purpose, so that a row usable every turn would not stop every
+opponent's end step. pass26 counted 134 such windows passed in 48 games;
+the heuristic used the ability in 15 of them, never one that sacrificed
+its source.
+
+**Owner decision (Ian, 2026-12-23):** "yes, stop at the end step of the
+player just before you only, for an untargeted `{T}` ability that
+doesn't sacrifice its source (Thermo-Alchemist, Hangarback Walker). This
+adds at most one stop per round. Mind Stone's sacrifice still doesn't
+count."
+
+**Decision.** At an opponent's end step with the stack empty, where the
+player who takes the next turn is the viewer (`oppEndBeforeYou`, read
+from `NextTurnSeatForEffect`, so extra turns and skipped turns count), an
+activation of a permanent the viewer controls carries
+`answers_now: true` when its cost includes `{T}`, it doesn't give up
+its source, and it has no target (`endStepTapVerdict`,
+`end_step_tap.go`). Every other opponent's end step is unchanged, so this
+is one window per round. A row gives up its source (`removesSource`)
+when its cost sacrifices, exiles, returns or bottoms it, when the
+permanents it sacrifices include it (Scavenger Grounds' "Sacrifice a
+Desert"), or when its printed text sacrifices or exiles "this" or the
+card by name (Silent Gravestone's "Exile this artifact and all cards
+from all graveyards"): these are the one-shot rows the owner left out,
+with Mind Stone's "{1}, {T}, Sacrifice Mind Stone: Draw a card", a fetch
+land and Fiery Islet. A targeted `{T}` row (Merfolk Sovereign) keeps its
+verdict. Mana
+abilities are not activations here and are unchanged. The stop only
+holds priority: nothing is activated for the player, and passing is one
+click.
+
+**Measured.** `boteval arena --autopass`, four all-heuristic seats,
+lockstep, rotation, turn budget 60, `--block-grace 0`, develop
+`ff31426c5` against the same plus this change, the `work/s82-cards` dump
+with its `reversible_card` printings flattened. 24 games: pass26's T0
+table (esper-control, izzet-spellslinger with Thermo-Alchemist, simic-ramp,
+mono-blue-artifacts), seeds 7630000–7630015, and thopter-battle (Hangarback
+Walker, Mind Stone) beside izzet-spellslinger, esper-control and
+gruul-counters, seeds 7630400–7630407. All 24 games had the same winner
+on the same turn. Opponent's end-step stops went 304 → 316 (+12, in
+3,049 such windows), all stops 8,069 → 8,081 (+0.15%), and missed
+answers stayed at 49. The heuristic seat acted in none of the 12 added
+stops, so the measurement scores them as false stops (2,670 → 2,682):
+the bot uses these rows less often than a player would (pass26 saw it
+use Thermo-Alchemist in 9 of 27), and the owner took the stop for the
+player who does.
+
+**Tests.** `end_step_tap_test.go` (internal/legal): at the end step just
+before the viewer's turn Thermo-Alchemist and Hangarback Walker are true
+(both fail without the change) and Mind Stone's sacrifice row has no
+verdict; at an end step two turns before the viewer's, and over an
+opponent's creature spell, Thermo-Alchemist doesn't match.
+`TestAnswersNowGraveyardRowsOfTheCatalog` keeps Scavenger Grounds and
+Silent Gravestone false at that end step. The smart-pass
+agreement fixture gains three frames
+(`end_step_before_your_turn_tap_ability`, a stop;
+`end_step_two_turns_before_yours_tap_ability` and
+`end_step_before_your_turn_sacrifice_ability`, passes), which the
+client's `smartPassAgreement.test.ts` and mcpseat's `smart_test.go`
+read. No client change.
