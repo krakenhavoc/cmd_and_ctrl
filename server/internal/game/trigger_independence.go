@@ -1922,11 +1922,12 @@ func allEntryOnly(rs []ReplacementEffect) bool {
 // at all: a permanent or emblem with a rules-bearing slot (a "can't
 // gain life", a "damage can't be prevented", a player's hexproof), a
 // permanent whose text the engine leaves to the table, a state trigger
-// (CR 603.8: it reads the game state itself), a player static, or a
-// continuing effect that is more than a fixed change to the
-// characteristics of the objects it locked in (CR 611.2c). A scoped
-// record made only of attack and block rules is read
-// (combatDeclarationModKinds, #8000).
+// (CR 603.8: it reads the game state itself), a player static other
+// than a cast-timing, activation-timing or can't-attack statement
+// (playerStaticReadable, #8023), or a continuing effect that is more
+// than a fixed change to the characteristics of the objects it locked
+// in (CR 611.2c). A scoped record made only of attack and block rules
+// is read (combatDeclarationModKinds, #8000).
 //
 // Caller must hold g.mu.
 func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
@@ -1935,8 +1936,10 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 		if p == nil {
 			continue
 		}
-		if len(p.Statics) > 0 {
-			return "", true
+		for i := range p.Statics {
+			if !playerStaticReadable(p.Statics[i]) {
+				return "", true
+			}
 		}
 		zones = append(zones, p.Emblems)
 	}
@@ -2010,6 +2013,26 @@ func allCombatDeclarationMods(mods []Mod) bool {
 		}
 	}
 	return true
+}
+
+// playerStaticReadable reports a player static the trigger-order check
+// can read past (#8023): one whose only statement is when its player may
+// cast spells (Teferi, Time Raveler's +1), when they may activate
+// abilities, or whom creatures can't attack. Each is read only as a
+// player casts a spell (CR 601.3), activates an ability (CR 602.5) or
+// declares attackers (CR 508.1), and nothing a batch resolves does any
+// of those, so the static changes no step in either order. A static
+// with any other statement (a hexproof, a life lock, a cast ban, a
+// counter shield, a mana ability) keeps the board opaque, and so does
+// a field added later, until someone argues it here.
+func playerStaticReadable(s PlayerStatic) bool {
+	if s.Timing.Timing == TimingNormal && s.ActivationTiming.Timing == TimingNormal && s.CantAttack.Protected == uuid.Nil {
+		return false
+	}
+	rest := s
+	rest.Timing, rest.ActivationTiming, rest.CantAttack = CastTimingRule{}, ActivationTimingGrant{}, CantAttackGrant{}
+	rest.Source, rest.Label, rest.Duration = uuid.Nil, "", Duration{}
+	return reflect.ValueOf(rest).IsZero()
 }
 
 // characteristicModKinds are the continuing-effect mods that only change
