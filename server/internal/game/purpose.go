@@ -1868,6 +1868,10 @@ type LandfallPayoff struct {
 	// TokenKeywords is each such token's keyword abilities, comma
 	// separated and lowercase ("flying": Emeria Angel's Bird).
 	TokenKeywords string
+	// TargetCounters is the +1/+1 counters it puts on one target
+	// creature (#7724): Bristly Bill, Spine Sower 1. Counters is the
+	// ones on its own source.
+	TargetCounters int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each

@@ -5236,6 +5236,13 @@ type Config struct {
 	// the kill (block_free_gang.go, #7141). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockfreegang`.
 	BlockFreeGangKills bool
+	// BlockEarthbendReturns charges a blocker the bot owns that an
+	// earthbend's return names (DelayedTriggerView.Returns) its body less
+	// one land's landfall, not its worth as a card, and prices a landfall
+	// row's TargetCounters (Bristly Bill) as counters (block_earthbend.go,
+	// #7724). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockEarthbendReturns`.
+	BlockEarthbendReturns bool
 	// BlockSourceGrowth reads a death_payoff row's SourceCounters (Elenda,
 	// the Dusk Rose: a +1/+1 counter on herself for each other creature
 	// that dies): a block is charged the counters its deaths put on an
@@ -7281,6 +7288,8 @@ func DefaultConfig() Config {
 		BlockOwnDamageBonus: true,
 		// #7141: a gang of free deaths built up to a kill.
 		BlockFreeGangKills: true,
+		// #7724: an earthbent land that dies in a block comes back.
+		BlockEarthbendReturns: true,
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
 		BlockSelfSaves:    true,
@@ -7708,6 +7717,7 @@ func BaselineConfig() Config {
 	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
+	c.BlockEarthbendReturns = false
 	c.BlockSourceGrowth = false
 	c.BlockSelfSaves = false
 	c.BlockEarlyGrowth = false

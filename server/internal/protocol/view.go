@@ -3240,7 +3240,16 @@ type DelayedTriggerView struct {
 	// at a step" from "owed on the next matching event" rather than
 	// rendering an empty step.
 	On []string `json:"on,omitempty"`
+	// Returns is "battlefield_tapped" on an earthbend's return: when a
+	// card it names dies or is exiled, that card comes back to the
+	// battlefield tapped (#7724). Absent on any other
+	// delayed trigger.
+	Returns string `json:"returns,omitempty"`
 }
+
+// DelayedReturnsTapped is DelayedTriggerView.Returns on an earthbend's
+// return.
+const DelayedReturnsTapped = "battlefield_tapped"
 
 // TargetRefView is the wire shape of a single announce-time target
 // slot. Kind is one of "player", "card", "self", "none"; ID is the
@@ -13568,6 +13577,9 @@ func viewOfDelayedTriggers(queue []*game.DelayedTrigger) []DelayedTriggerView {
 			Label:      dt.Label,
 			At:         string(dt.At),
 			CreatedSeq: dt.CreatedSeq,
+		}
+		if dt.ReturnsTapped() {
+			view.Returns = DelayedReturnsTapped
 		}
 		for _, kind := range dt.On {
 			view.On = append(view.On, string(kind))

@@ -1023,6 +1023,9 @@ type LandfallPayoffView struct {
 	// TokenKeywords is each such token's keyword abilities, comma
 	// separated and lowercase.
 	TokenKeywords string `json:"token_keywords,omitempty"`
+	// TargetCounters is the +1/+1 counters it puts per land on one
+	// target creature (#7724): Bristly Bill, Spine Sower 1.
+	TargetCounters int `json:"target_counters,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -1345,6 +1348,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
 			TokenPower: l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
+			TargetCounters: l.TargetCounters,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

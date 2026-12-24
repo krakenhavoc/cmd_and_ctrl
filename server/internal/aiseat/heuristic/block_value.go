@@ -52,6 +52,10 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.BlockTradesByCard {
 		return st.sweptNextTurn(c, v)
 	}
+	// #7724 (Config.BlockEarthbendReturns): an earthbent land comes back.
+	if ev, ok := p.earthbendBlockerLoss(st, c, v); ok {
+		return st.sweptNextTurn(c, ev)
+	}
 	if diesRow(c) {
 		// The row pays out as it dies: the body is lost, its abilities
 		// are cashed, and what they pay is worth about a card.
