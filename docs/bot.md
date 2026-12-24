@@ -6216,6 +6216,20 @@ protection, lifelink, deathtouch) keep their price.
 `heuristic-without:IdleCombatRows` turns it off; `BaselineConfig` leaves it
 off.
 
+With `Config.CombatGrantWindows` (`combat_grant_window.go`, #7761, #3615
+data62), the same holds inside combat. A change until end of turn on the
+bot's own creature in combat is priced below passing, and not at
+`CombatGrant`, when everything it grants is past its window. Haste or
+vigilance on a creature already attacking counts (Otepec Huntmaster tapped
+to give the attacking Wrathful Raptors haste, seed 7930702), and so does reach
+in combat. Evasion counts on a blocker or once blockers are declared: "can't
+be blocked", flying, menace, landwalk, fear, intimidate, skulk, shadow and
+horsemanship (Higure made itself unblockable while it blocked, seed
+7930306). Haste keeps its price on a summoning-sick creature with a {T} row.
+Power, toughness, damage keywords and a choice of keywords keep theirs.
+`heuristic-without:CombatGrantWindows` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.PriceKeywordChoices` (`keyword_choice.go`, #7554), "gains your
 choice of reach, trample, or haste until end of turn" (Shifting Ceratops)
 is worth the best of its keywords now, in place of `ActivateBase`, and
