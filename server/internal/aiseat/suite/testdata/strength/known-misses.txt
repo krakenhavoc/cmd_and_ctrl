@@ -309,7 +309,7 @@ judged-299253d8-920-s0 judged (target): Grow Wanderer loyalty and add an age cou
 judged-304f69a8-1803-s2 judged (target): Drain the lowest-life opponent, heuristic1 at 14. [#7148]
 judged-3b87c178-1365-s2 judged (block): Wurmcoil deathtouch kills Sun Titan, gains life, leaves two Wurm tokens if it dies. [#7141]
 judged-73611313-893-s3 judged (target): Draw a card now and still play Breeding Pool as next turn's land drop; putting it in loses a card. [#6764]
-judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#3615]
+judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#7681: the bot credits its own draw triggers now, but the frozen Sphinx row declares nothing, and with nine cards in hand its two draws count a quarter each, so passing wins even with it declared; with four in hand it draws]
 judged-1ae1fb6d-1552-s3 judged (choice): Bin Plains (Cistern drain), keep Swords to Plowshares as next draw; enough mana for Entreat already. [#7331]
 judged-e5628af8-1402-s0 judged (target): Six mana available; Siege-Gang brings four creatures, so Purphoros deals 8 to each opponent, plus blockers and a sacrifice outlet. It is the strongest Goblin to fetch. [#7317]
 judged-3654fe08-2089-s0 judged (target): Carrion Feeder costs 1 life and is a sacrifice outlet: with Dictate of Erebos and Konrad, sacrificing clears their board and pings for lethal. [#6699]

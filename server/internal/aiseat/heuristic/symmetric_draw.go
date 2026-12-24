@@ -40,7 +40,10 @@ func (p *Policy) symmetricDrawValue(st *state, ps purposeSet, x int, self *proto
 		}
 		gifts[id] = &giftAmounts{draws: x}
 	}
-	return own + p.giftsValue(st, gifts, self) + p.ownPunisherDrain(st, x)
+	st.moveDraws = x
+	given := p.giftsValue(st, gifts, self)
+	st.moveDraws = 0
+	return own + given + p.ownPunisherDrain(st, x)
 }
 
 // ownPunisherDrain is Config.PriceOwnDrawPunishers (#6724): what an

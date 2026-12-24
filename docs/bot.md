@@ -3010,6 +3010,22 @@ the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
 flat (`judged-51f47ea7-3285-s1` stays a known miss).
 
+**The bot's own triggers on a card it hands an opponent** (#7681,
+`Config.CreditOwnDrawTriggers`, on, `own_draw_triggers.go`). Loran of the
+Third Path's "You and target opponent each draw a card" was the bot's card
+less the opponent's, even with Consecrated Sphinx and Smothering Tithe on
+the bot's side. Wherever `giftsValue` prices cards an opponent draws, each
+of the bot's triggered rows that declares `fires: opponent_draw` now adds
+its `draws` for each of those cards, in the hand room left after the cards
+the same move draws the bot, and its `tokens` at `TokenWeight`. A token
+counts half while that opponent has open mana, since the only such row, the
+Tithe's, lets them pay {2} instead. With the Sphinx out and four cards in
+hand the bot draws with Loran; with nine in hand it still passes, because
+most of the cards would be discarded (`judged-ef3707ec-1685-s2`, a known
+miss). `BaselineConfig()` turns it off;
+`heuristic-without:CreditOwnDrawTriggers` seats today's heuristic without
+it. [Measurement](bot-measurements/7681-own-triggers-on-a-given-draw.md).
+
 **An each-player draw under the bot's own draw punisher** (#6724,
 `Config.PriceOwnDrawPunishers`, on, `symmetric_draw.go`). Scrawling
 Crawler's "Whenever an opponent draws a card, that player loses 1 life"

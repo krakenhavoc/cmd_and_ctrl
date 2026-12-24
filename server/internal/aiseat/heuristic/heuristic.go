@@ -5569,6 +5569,11 @@ type Config struct {
 	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
 	// first creature listed is named.
 	PriceCopyPicks bool
+	// CreditOwnDrawTriggers adds what the bot's own triggers on an
+	// opponent's draw give it (Consecrated Sphinx, Smothering Tithe) to the
+	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
+	// Off (the baseline) the card is only a loss.
+	CreditOwnDrawTriggers bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6976,6 +6981,8 @@ func DefaultConfig() Config {
 		CastPickCountsLandDrop: true,
 		// #6764: each player's leg of a copy pick names its best.
 		PriceCopyPicks: true,
+		// #7681: an opponent's draw sets off the bot's own triggers.
+		CreditOwnDrawTriggers: true,
 	}
 }
 
@@ -7789,6 +7796,7 @@ func BaselineConfig() Config {
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
+	c.CreditOwnDrawTriggers = false
 	return c
 }
 
@@ -7954,6 +7962,9 @@ type state struct {
 	// grantPay is the cost of the activation whose picks are being
 	// priced (grant_reach.go). Nil outside that pricing.
 	grantPay *grantPay
+	// moveDraws is the cards the cast or activation whose picks are being
+	// priced draws the bot (own_draw_triggers.go). Zero outside that pricing.
+	moveDraws int
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only
