@@ -1262,6 +1262,12 @@ holds no other creature card. A tapped creature that nothing returns keeps its
 whole price, because it untaps on the bot's next turn. `BaselineConfig()`
 turns it off; `heuristic-idlefree` seats today's heuristic without it.
 
+With `LookBeforeDraw` (#7647, `look_before_draw.go`), a "{T}: Scry N." or
+"{T}: Surveil N." row of a noncreature permanent that makes no mana is used in
+the bot's upkeep, before the draw it can choose, at the main phase's bar. The
+Grim Captain's Locker used to surveil in the main phase, after the draw. It
+waits when the library is down to four cards.
+
 With `FreeArtifactTeamCounters` (#7150), the same free tap covers a row that
 puts a +1/+1 counter on each artifact creature the bot controls, its source
 included: Steel Overseer is tapped at the end step before the bot's turn,
@@ -12496,6 +12502,18 @@ kills with the saver home. The filter sits in front of `decideAttack`, and
 the attack dry run uses it too. `heuristic-saversattack` seats today's
 heuristic with it off.
 
+An attacker is also charged for the other jobs it does untapped (#7644,
+`Config.AttackKeepsHomeJobs`, `attack_home_jobs.go`), when one of them is
+worth more than the life the crack-back takes. A planeswalker that lives
+through an opponent's whole swing with the attacker home, and dies without
+it, counts at its board value times the change in its chance to survive the
+turn cycle. Poison that gets through without it is priced on the poison
+track. A {T} ability counts when it is offered in the window above
+`PassThreshold`, or above `InstantThreshold` when its target is in combat.
+Vigilant attackers pay nothing, and the all-in kill, the race and the
+attrition plan don't read it. `heuristic-without:AttackKeepsHomeJobs` seats
+today's heuristic with it off.
+
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
 the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but
@@ -12574,6 +12592,29 @@ blocker stays home. The race and the attrition exchanges read the
 crack-back as lethal in the same case, but only when their own swing opens
 it. A removal spell in a hand is not guessed at.
 `heuristic-without:CrackBackAnswered` turns it off; `BaselineConfig()` turns it off.
+
+**A creature kept home that protects nothing (#7640).** Three switches
+(on, `home_worth.go`) drop the charge for leaving home where nothing at
+home helps. What the attack is worth, and what a block costs it, are
+priced as before.
+
+- `BorrowedCreaturesAttack`: a creature the bot controls until end of turn
+  is no blocker on the opponents' turns and no attacker next turn, and is
+  sent when the planner leaves it out. The view has no field for how long
+  a control lasts, so it is read off this turn's log: the control entry,
+  and the ability label or declared `threatens` of what resolved with it.
+- `DoomedKeepsNothing`: with one opponent left whose next swing kills the
+  bot through every blocker it could have, an attacker is charged nothing
+  for leaving and the flat reserve is off. Attackers already declared and
+  creatures in hand the open mana casts count as blockers. The opponent may
+  hold back, so the kill must stand without the weakest quarter of its
+  attackers, and two swings by everything the bot can send must reach that
+  opponent's life.
+- `ReserveReadsGoad`: the flat reserve is off when the bot goaded every
+  creature that could otherwise attack it.
+
+`heuristic-without:<Switch>` turns one off; `BaselineConfig()` turns all
+three off.
 
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
@@ -13540,6 +13581,24 @@ seat (a `self_attacks` row whose sweep has `defending_player`, less
 what a blocker that dies is worth. The one-attacker price and the wide swing
 read it; the lethal push does not. `BaselineConfig()` turns it off;
 `heuristic-attackersweepblind` seats today's heuristic without it.
+
+## An attack trigger's pump and seat (#7638, S75)
+
+The price of an attack read every creature as it stood; only the kill checks
+counted the bot's own attack-trigger pumps. With `Config.AttackPricesOwnPumps`
+(`attack_own_pump.go`) the one-attacker price and the wide swing read the
+attackers as a declared `self_attacks` team pump leaves them, and damage it
+adds to an attacker already declared counts when nothing there can block it. A
+race or attrition plan still counts no pump, but once its swing is declared, a
+pumping attacker it left home joins when that is worth sending, no block kills
+it, and the bot's life covers the crack-back. A pump that lasts (Edgar Markov's
+counters) is worth no more than one that doesn't: the row doesn't say.
+
+With `Config.SweepPicksSeat` (`attack_sweep_seat.go`) a member of a wide swing
+under way leaves it for a seat where its own trigger kills something, when that
+one attack beats the whole swing. `BaselineConfig()` turns both off;
+`heuristic-without:AttackPricesOwnPumps+SweepPicksSeat` seats today's heuristic
+without them.
 
 ## A trigger's target at low life (#7500, S75)
 

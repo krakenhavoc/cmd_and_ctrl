@@ -3315,6 +3315,13 @@ type Config struct {
 	// `heuristic-copyasremoval`) the pick is priced as if it removed the
 	// permanent, and a Venser copying a Venser never stops.
 	PriceOpposingCopyPicks bool
+	// LookBeforeDraw takes a "{T}: Scry N." or "{T}: Surveil N." row of a
+	// noncreature permanent that makes no mana in the bot's upkeep, before
+	// its draw, at PassThreshold (look_before_draw.go, #7647: The Grim
+	// Captain's Locker). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:LookBeforeDraw`, where it waits for
+	// the main phase.
+	LookBeforeDraw bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -4760,6 +4767,23 @@ type Config struct {
 	// her protection was gone for the turn cycle. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-saversattack`.
 	AttackKeepsSavers bool
+	// AttackReadsMenace prices an attacker with menace as unblocked where
+	// fewer than two of the defender's untapped creatures could block it
+	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
+	// whose only creature was an 8/8. An attack at a planeswalker is not
+	// changed.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AttackReadsMenace`, where the best single blocker
+	// is taken to stop it.
+	AttackReadsMenace bool
+	// AttackKeepsHomeJobs charges an attacker without vigilance for the
+	// planeswalker it keeps alive, the poison it stops and the {T}
+	// ability the bot would use before it untaps, when one of them is worth more
+	// than the life AttackKeepsBlockers charges it (attack_home_jobs.go,
+	// #7644). Needs AttackKeepsBlockers. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:AttackKeepsHomeJobs`.
+	AttackKeepsHomeJobs bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -4913,6 +4937,23 @@ type Config struct {
 	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindgoad`.
 	CrackBackReadsGoad bool
+	// BorrowedCreaturesAttack reads a creature the bot controls until end
+	// of turn as neither a blocker at home nor an attacker next turn, and
+	// sends it when the planner leaves it out (home_worth.go, #7640). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BorrowedCreaturesAttack`.
+	BorrowedCreaturesAttack bool
+	// DoomedKeepsNothing charges an attacker nothing for leaving home,
+	// and holds no reserve, when the last opponent's next swing kills the
+	// bot through every blocker it could have (home_worth.go, #7640). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:DoomedKeepsNothing`.
+	DoomedKeepsNothing bool
+	// ReserveReadsGoad holds no reserve when the bot goaded every creature
+	// that could otherwise attack it (home_worth.go, #7640). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReserveReadsGoad`.
+	ReserveReadsGoad bool
 	// GoadSkipsGoaded prices a goad at a creature the bot has already
 	// goaded at nothing: the second goad ends when the first does and
 	// adds no attack (goad_regoad.go, #7253, #3615 judged25). Laurine
@@ -5721,6 +5762,22 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-attackersweepblind`)
 	// every untapped creature there may still block.
 	AttackCountsOwnSweep bool
+	// AttackPricesOwnPumps prices an attack with the team pump its own
+	// declared attack trigger gives (attack_own_pump.go, #7638): the
+	// attacker and a wide swing block and hit as pumped, an attacker
+	// already declared that nothing can block deals the extra damage, and
+	// a pumping attacker a race left home joins its swing when it is
+	// worth sending and no block kills it. Off
+	// (the baseline and the arena's `heuristic-without:AttackPricesOwnPumps`)
+	// only the kill checks count it (OwnAttackPumps).
+	AttackPricesOwnPumps bool
+	// SweepPicksSeat takes an attacker out of a wide swing under way when
+	// the creatures its own attack trigger kills at another seat make that
+	// attack worth more than the whole swing (attack_sweep_seat.go,
+	// #7638). Off (the baseline and the arena's
+	// `heuristic-without:SweepPicksSeat`) a swing under way is finished
+	// first.
+	SweepPicksSeat bool
 	// LowLifePicks makes the bot's own trigger, at Weights.DangerLife or
 	// less, charge a target whose ward is paid by sacrificing a creature
 	// for the life the opponents' death drains then take, and prefer the
@@ -6461,6 +6518,8 @@ func DefaultConfig() Config {
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
+		// #7647: a free scry or surveil before the draw.
+		LookBeforeDraw: true,
 		// #7306: an undeclared mode bullet read from its text.
 		ModeBulletsReadText: true,
 		DestroyAnotherOnly:  true,
@@ -7067,6 +7126,11 @@ func DefaultConfig() Config {
 		AttackKeepsCastMana: true,
 		// #7538: a creature whose tap saves one stays home but for a kill.
 		AttackKeepsSavers: true,
+		// #7630: one creature cannot block a menace attacker.
+		AttackReadsMenace: true,
+		// #7644: a guard for a planeswalker or against poison, or a tap
+		// ability the turn has a use for, is worth more than 1 damage.
+		AttackKeepsHomeJobs: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
@@ -7100,6 +7164,10 @@ func DefaultConfig() Config {
 		CrackBackTrample:     true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
+		// #7640: a creature kept home that protects nothing attacks.
+		BorrowedCreaturesAttack: true,
+		DoomedKeepsNothing:      true,
+		ReserveReadsGoad:        true,
 		// #7253: no second goad by the bot on one creature.
 		GoadSkipsGoaded: true,
 		// #6609: damage that sets up next turn's kill.
@@ -7327,6 +7395,8 @@ func DefaultConfig() Config {
 		// #7499: Scalding Salamander's trigger kills the X/1s before they
 		// block.
 		AttackCountsOwnSweep: true,
+		AttackPricesOwnPumps: true,
+		SweepPicksSeat:       true,
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
@@ -7537,6 +7607,8 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
+	c.AttackReadsMenace = false
+	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
@@ -7555,6 +7627,9 @@ func BaselineConfig() Config {
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
+	c.BorrowedCreaturesAttack = false
+	c.DoomedKeepsNothing = false
+	c.ReserveReadsGoad = false
 	c.GoadSkipsGoaded = false
 	c.AttackTowardKill = false
 	c.RaceBestSeat = false
@@ -7890,6 +7965,7 @@ func BaselineConfig() Config {
 	c.PriceOpposingCopyPicks = false
 	c.TapStopsAttackers = false
 	c.ActivationsWaitOffTurn = false
+	c.LookBeforeDraw = false
 	c.ModeBulletsReadText = false
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
@@ -8218,6 +8294,8 @@ func BaselineConfig() Config {
 	c.BlockKillReturns = false
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
+	c.AttackPricesOwnPumps = false
+	c.SweepPicksSeat = false
 	c.LowLifePicks = false
 	c.DrainCountsOutletDeath = false
 	c.SpecialYieldsToRamp = false
@@ -8550,6 +8628,10 @@ type state struct {
 	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
+	// borrowed is the bot's creatures that go back to their owner at end
+	// of turn (home_worth.go, #7640). Nil with
+	// Config.BorrowedCreaturesAttack off.
+	borrowed map[string]bool
 	// attackPings is Config.AttackPings for lethalCombatWith
 	// (attack_pings.go, #6724).
 	attackPings bool
@@ -8696,6 +8778,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	as := v.Turn.ActiveSeat
 	st.myTurn = as >= 0 && as < len(v.Seats) && v.Seats[as].ID == st.me
+	if st.myTurn && p.cfg.BorrowedCreaturesAttack {
+		// #7640 (home_worth.go). On another's turn it can still block.
+		st.borrowed = st.borrowedCreatures()
+	}
 	// CR 307.1's empty stack, read off the wire: an activated or
 	// triggered ability has no card in stack.cards and shows up only
 	// in stack_items (#1352).
@@ -8841,7 +8927,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7538: a creature whose {T} saves one stays home unless its
 		// damage completes a kill (attack_keeps_savers.go).
 		am, back := p.keepSaversHome(st, in.Moves)
-		if d, ok := p.decideAttack(st, am); ok {
+		d, ok := p.decideAttack(st, am)
+		if !ok {
+			// #7640: a creature the bot has only this turn (home_worth.go).
+			d, ok = p.borrowedAttack(st, am)
+		}
+		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
 			if d2, ok := p.punisherKillPick(st, am, d); ok {
@@ -9208,6 +9299,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// before the bot's turn.
 			bar = p.cfg.PassThreshold
 			reason += ", fetch before my turn"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.looksBeforeDraw(st, moves[i]) {
+			// #7647 (look_before_draw.go): the draw step is next, and the
+			// look can no longer choose that card once it is drawn.
+			bar = p.cfg.PassThreshold
+			reason += ", a look before the draw"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.counterAtMe(st, moves[i]) {
 			// #6657 (counter_bar.go): a counter at a spell aimed at the
 			// bot has no later window for that spell.
