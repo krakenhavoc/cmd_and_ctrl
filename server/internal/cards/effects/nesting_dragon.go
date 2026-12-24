@@ -32,7 +32,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			LandfallPaying("Nesting Dragon — create a 0/2 red Dragon Egg", game.LandfallPayoff{Tokens: 1}, Do(CreateToken{Template: dragonEggToken(), N: 1})),
+			LandfallPaying("Nesting Dragon — create a 0/2 red Dragon Egg", game.LandfallPayoff{Tokens: 1, TokenToughness: 2, TokenKeywords: "defender"}, Do(CreateToken{Template: dragonEggToken(), N: 1})),
 		},
 	})
 }

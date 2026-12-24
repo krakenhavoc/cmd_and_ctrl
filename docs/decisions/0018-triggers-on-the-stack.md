@@ -5402,3 +5402,55 @@ once.
 - `game/announce_turn_order_test.go`: both battlefield orders, the refused early answer, a copy of the game, APNAP
   placement, and the wait ending when the earlier player leaves.
 - `legal/announce_turn_order_test.go`: the waiting prompt is on neither the wire nor the move list until its turn.
+
+## Amendment 2026-12-24 — an intervening "if" that reads a life total or a hand (#7660) · Accepted · S83
+
+Issue [#7660](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7660).
+
+### What was wrong
+
+`CondBoard` (the #3033 amendment above) declares a read of the battlefield, and `boardConditionSees` therefore ignores
+a life gain and a draw. 40 cards had a `CondBoard`, or a count declared the same way, whose test read a life total or a
+hand. "When it matters" then skipped the order prompt for a batch whose order decided whether the "if" still held:
+
+- **Life.** Convalescent Care at 5 life beside Fountain of Renewal: 9 life and a card, or 6 life and no card.
+- **Hand.** Hollowborn Barghest with no cards in hand beside Staff of Nin's draw: each opponent loses 2, or nothing.
+  Wojek Investigator's count of opponents with more cards in hand has the same fault beside a draw.
+
+### Decision
+
+1. **A new condition, `FootprintCondPlayers`.** `effects.CondPlayers` (and `InterveningIfPlayers`, for a test about the
+   ability's controller) declares `PlayerReads`. Each names a fact (a life total or a hand size), whose it is (you,
+   your opponents, each player, or "that player", the actor of the trigger's event) and what breaks the condition (a
+   rise, a fall, or either).
+2. **What it conflicts with** (`playerConditionSees`). Another item conflicts if it moves a life total the condition
+   reads in a direction that could break it, or draws for a player whose hand it reads. A draw is the only step that
+   changes a hand, and it only adds to it. An item that could take a player it reads out of the game also conflicts.
+   The reason is `condition`, as for a board read.
+3. **The direction counts only while the condition holds.** A draw can't break "seven or more cards in hand", but it
+   could make it true. So the check asks the row's outermost "if" (`CatalogTriggerInterveningIf`) whether it holds now.
+   If it doesn't, or the "if" is nested in another, either direction conflicts. This keeps Ivory Crane Netsuke beside
+   a draw from asking: both orders give the same game.
+4. **A player condition doesn't read the battlefield**, so a token or a counter no longer makes one ask. One that reads
+   both sets `Board` (Happily Ever After), and conflicts with either.
+5. **A count can declare the same reads.** `CreateTokensForEach` and `InvestigateForEach` take `Reads` in place of the
+   board read.
+
+**Rejected:** treating every change to the fact as a conflict. It is simpler, but it asks about orders that can't
+matter, which is what "when it matters" exists to avoid.
+
+### What changes for players
+
+Seven rows have a footprint, so only their batches change: Convalescent Care, Convalescence, Hollowborn Barghest, Ivory
+Crane Netsuke, Kiyomaro, Linvala, the Preserver (its life gain) and Wojek Investigator. The other cards already asked,
+because their effects are undescribed. They declare the read so that describing the effect later doesn't bring the fault
+back. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_player_reads_test.go`: each fact, player and direction against the steps that can and can't change it.
+- `ws/trigger_order_player_condition_test.go`: the batches above from the real cards, in both harvest orders, with both
+  answers played out; and four batches that still don't ask, two plain life gains among them.
+- `effects/tests/cm/condition_player_reads_test.go`: scans the source of every condition's test and fails on a life or
+  hand read it doesn't declare. `condition_player_reads_direction_test.go` moves each player's life and hand and holds
+  every declared condition to whose it says and which way.

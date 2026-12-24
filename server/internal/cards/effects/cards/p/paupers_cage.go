@@ -21,8 +21,9 @@ func init() {
 		Name:         "Paupers' Cage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{
-				Name: "that player has two or fewer cards in hand",
+			effects.InterveningIf(effects.CondPlayers{
+				Name:  "that player has two or fewer cards in hand",
+				Reads: effects.PlayerReads{effects.HandAtMost(game.FootprintThatPlayer)},
 				Test: func(ctx *effects.Context) bool {
 					return effects.CardsInHand(ctx.Game, ctx.Trigger().Event.Actor) <= 2
 				},

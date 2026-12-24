@@ -22,7 +22,8 @@ func init() {
 		Name:         "Ivory Crane Netsuke",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("you have seven or more cards in hand", effects.OldB586YouHaveSevenCardsInHand,
+			effects.InterveningIfPlayers("you have seven or more cards in hand",
+				effects.PlayerReads{effects.HandAtLeast(game.FootprintYou)}, effects.OldB586YouHaveSevenCardsInHand,
 				effects.TriggerWithPurpose(effects.AtYourUpkeep(label, effects.Do(effects.GainLife{Amount: 4})), game.Purpose{LifeGain: 4})),
 		},
 	})

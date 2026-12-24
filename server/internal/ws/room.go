@@ -1227,10 +1227,7 @@ func (r *Room) captureLocked(advanceSeq bool) (protocol.GameView, uint64, error)
 // produces exactly one line, in order, so a downstream consumer can
 // re-derive the full game timeline by streaming it back.
 //
-// Format: JSONL (one protocol.SnapshotPayload per line). Open with
-// O_APPEND so concurrent writes from different goroutines (which
-// shouldn't happen — caller holds r.mu — but defense in depth) get
-// atomic POSIX-compliant single-line appends.
+// Format: JSONL (one protocol.SnapshotPayload per line).
 //
 // Caller MUST hold r.mu. ReplayPath returns the on-disk location.
 func (r *Room) appendReplayLocked(payload []byte) error {
@@ -1238,23 +1235,7 @@ func (r *Room) appendReplayLocked(payload []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0o644)
-	if os.IsNotExist(err) {
-		// The first line, or a finished table writing again after its
-		// replay was compressed (#7511): put the plain file back first.
-		if err := replayfile.Expand(path); err != nil {
-			return fmt.Errorf("expand replay: %w", err)
-		}
-		f, err = os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
-	}
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-	if _, err := f.Write(append(payload, '\n')); err != nil {
-		return fmt.Errorf("append replay line: %w", err)
-	}
-	return nil
+	return replayfile.Append(path, payload)
 }
 
 // ReplayPath returns the plain path of the replay JSONL for this

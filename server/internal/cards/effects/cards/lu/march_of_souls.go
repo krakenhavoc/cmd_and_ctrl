@@ -24,7 +24,8 @@ func init() {
 		OracleID:     "bca7101b-e74b-42af-ac63-1b3defb4137d",
 		Name:         "March of Souls",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy,
+			Returns: game.SweepReturn{CreatureTokens: 1, TokenPower: 1, TokenToughness: 1, TokenKeywords: "flying"}}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.Creature(), CantBeRegenerated: true, ThenTail: ctx.ItemTail(marchOfSoulsSpirits)}.Apply(ctx)
 		},

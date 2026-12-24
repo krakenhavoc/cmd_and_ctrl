@@ -25,8 +25,9 @@ func init() {
 		OracleID:     "cfd61b53-83c6-4886-8503-ddcb92dc7f85",
 		Name:         "Mogg Infestation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}},
-		Targets:      effects.TargetPlayer("target player"),
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy,
+			Returns: game.SweepReturn{CreatureTokens: 2, TokenPower: 1, TokenToughness: 1}}},
+		Targets: effects.TargetPlayer("target player"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			player := effects.TargetedPlayerOf(ctx)
 			if player == uuid.Nil {

@@ -29,7 +29,7 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Others: true, YoursOnly: true}, 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Maja, Bretagard Protector — create a 1/1 white Human Warrior", game.LandfallPayoff{Tokens: 1}, effects.B33CreateTokenBody(effects.B33WhiteHumanWarriorToken)),
+			effects.LandfallPaying("Maja, Bretagard Protector — create a 1/1 white Human Warrior", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1}, effects.B33CreateTokenBody(effects.B33WhiteHumanWarriorToken)),
 		},
 	})
 }

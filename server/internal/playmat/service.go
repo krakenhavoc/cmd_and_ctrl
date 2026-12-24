@@ -302,10 +302,8 @@ func (s *Service) put(ctx context.Context, user uuid.UUID, slot int, jpg []byte,
 	return out, nil
 }
 
-// begin starts a write transaction and takes the user's row first, so
-// the read that follows is made under the write lock: a deferred
-// transaction that reads, then writes, can lose to another writer with
-// a snapshot error that busy_timeout does not retry. It returns the
+// begin starts a write transaction (db.Open makes each one take the
+// write lock as it begins), checks that the user exists and returns the
 // active pointer.
 func (s *Service) begin(ctx context.Context, user uuid.UUID) (*sql.Tx, string, error) {
 	tx, err := s.db.BeginTx(ctx, nil)

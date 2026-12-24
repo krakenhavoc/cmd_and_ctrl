@@ -30,7 +30,7 @@ func init() {
 			effects.LandsYouControlPT("Greensleeves's power and toughness are each equal to the number of lands you control."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Greensleeves, Maro-Sorcerer — create a 3/3 Badger (landfall)", game.LandfallPayoff{Tokens: 1}, effects.Do(effects.CreateToken{
+			effects.LandfallPaying("Greensleeves, Maro-Sorcerer — create a 3/3 Badger (landfall)", game.LandfallPayoff{Tokens: 1, TokenPower: 3, TokenToughness: 3}, effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("3/3 green Badger"),
 				N:        1,
 			})),

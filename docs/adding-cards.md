@@ -3351,6 +3351,15 @@ TriggerWithPurpose(WheneverACreatureYouControlDies(...), game.Purpose{DeathPayof
 and on an activated row as `Purpose:` beside its `Label` (a loot is
 `{Draws: 1, Discards: 1}`).
 
+- **A sweep that gives its victims' controllers something** declares it in
+  `Sweep.Returns` (#7682): the tokens, cards or basic lands for each
+  permanent removed (Rampage of the Clans' `{CreatureTokens: 1,
+  TokenPower: 3, TokenToughness: 3}`), or `PerPlayer` for once to each
+  player who controls a permanent of the class (Fade from History). A gift
+  counted any other way stays undeclared: Shatter the Sky's card goes to
+  whoever controls a creature with power 4 or greater, Wave of Vitriol's
+  basics count only the lands it took, and Seeds of Innocence's life is
+  each artifact's mana value.
 - **A bounce land** declares `Purpose: game.Purpose{ReturnsLandOnEntry: true}`
   on the Spec for its mandatory return of a land you control (#4317).
   `LandEntry` is projected from the registered replacement shape, rather
@@ -3419,11 +3428,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   LandfallPaying("Tatyova — gain 1 life and draw a card (landfall)",
   	game.LandfallPayoff{Draws: 1, LifeGain: 1}, effect)
   Optional(LandfallPaying("Emeria Angel — create a Bird",
-  	game.LandfallPayoff{Tokens: 1}, effect), "…")
+  	game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1,
+  		TokenKeywords: "flying"}, effect), "…")
   ```
 
   The amounts are `Draws`, `LifeGain`, `Tokens`, `Mana` (Lotus Cobra),
-  `Counters` (on its source), `Energy` and `DamageEachOpponent`. A
+  `Counters` (on its source), `Energy` and `DamageEachOpponent`. When
+  every token is a creature with one printed body, declare it in
+  `TokenPower`, `TokenToughness` and `TokenKeywords` (#7684); leave them out
+  for a Clue, or when the board decides which token is made (Scute Swarm). A
   payoff counted at resolution (Avenger of Zendikar's counter on each
   Plant) or conditioned on the lands (Field of the Dead, a Mountain's
   extra mana on Koth, the Geomancer) leaves that part out; a row with
@@ -9185,6 +9198,20 @@ ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
+An "if" about the permanents on the battlefield is `CondBoard`, or
+`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+not read a life total or a hand: the check takes a gain or a draw to change
+no board condition, so the order prompt is skipped and the trigger can be
+lost (#7660). "If you have 5 or less life" and "if you have no cards in
+hand" are `CondPlayers`, or `InterveningIfPlayers(name, reads, test, row)`,
+where `reads` says whose life or hand it is and which way it moves to break
+the condition: `PlayerReads{LifeAtMost(game.FootprintYou)}`, and likewise
+`LifeAtLeast`, `LifeAny`, `HandAtMost`, `HandAtLeast` and `HandAny`. Set
+`Board: true` on a `CondPlayers` that reads the battlefield as well, and
+`Reads` on a `CreateTokensForEach` or `InvestigateForEach` that counts by
+hands or life. `TestBoardConditionsReadNoLifeTotalOrHand` fails on a read
+that isn't declared, and `TestPlayerConditionsBreakOnlyTheWayTheyDeclare`
+on a direction that is wrong.
 "Create an X/X token" with X from the cast is `CreateXByXToken` on a
 row with `XFromCast: true`; "a token for each …" on the battlefield is
 `CreateTokensForEach`; and a subject that is the event's source ("that
