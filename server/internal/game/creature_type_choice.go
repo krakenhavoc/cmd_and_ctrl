@@ -257,3 +257,20 @@ func (g *Game) NamedTribeOf(sourceID uuid.UUID) string {
 	}
 	return ""
 }
+
+// AskedPlayerTargets is the players the item that asked this prompt
+// targets (#7757): Tsabo's Decree's "target player", whose creatures of
+// the named type are the ones destroyed. Nil when the prompt's "then"
+// carries no asking item or the item targets no player.
+func (c *PendingChoice) AskedPlayerTargets() []uuid.UUID {
+	if c == nil || c.nameThen.Asked == nil {
+		return nil
+	}
+	var out []uuid.UUID
+	for _, t := range c.nameThen.Asked.Targets {
+		if t.Kind == TargetPlayer && !slices.Contains(out, t.ID) {
+			out = append(out, t.ID)
+		}
+	}
+	return out
+}
