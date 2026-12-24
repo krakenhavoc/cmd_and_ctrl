@@ -93,6 +93,9 @@ type scrubber struct {
 
 	seats []frameSeat // the seats of the document being scrubbed
 	done  map[string]scrubbedEntry
+
+	files    int // files with something to scrub
+	notShown int // log entries replaced by lineNotShown
 }
 
 type frameSeat struct {
@@ -397,6 +400,9 @@ func (s *scrubber) entry(x map[string]any) bool {
 	if !ok {
 		now = s.scrubEntry(x, was)
 		s.done[key] = now
+		if now.text == lineNotShown && text != lineNotShown {
+			s.notShown++
+		}
 	}
 	changed := false
 	put := func(k, before, after string) {
@@ -556,7 +562,11 @@ func (s *scrubber) lines(w io.Writer, src io.Reader, dropBad bool) (bool, error)
 // error, and the file is left as it was, unless dropBad.
 func (s *scrubber) file(path string, dropBad bool) error {
 	err := replayfile.Rewrite(path, func(w io.Writer, r io.Reader) (bool, error) {
-		return s.lines(w, r, dropBad)
+		changed, err := s.lines(w, r, dropBad)
+		if changed && err == nil {
+			s.files++
+		}
+		return changed, err
 	})
 	if err != nil {
 		return fmt.Errorf("scrub %s: %w", filepath.Join(filepath.Base(filepath.Dir(path)), filepath.Base(path)), err)

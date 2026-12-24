@@ -88,6 +88,8 @@ A restart restores the table from the scrubbed file with the same two seats. The
 
 The names are learned from the files, every frame of the replay included, so a name from before a change is found as well. The replay is read first, because it is the only file that still has the old name once the live game has been anonymised. The engine's events in memory keep the words they were written with, so a room whose table had a deletion scrubs everything it writes until the server restarts (`Room.scrub`).
 
+Accounts deleted before this keep their name in old files until `cmd/deletionscrub` is run on the host. It is a one-off, run by hand, and only counts unless told `-apply` ([environments.md](../environments.md#deletions-survive-a-restore)). It also covers files restored from a backup older than a deletion, which `restorecheck reapply` does not touch.
+
 ### 6. The notice, and the rule that keeps it true
 
 The privacy page is a public client route, `#/privacy` (`routes/Privacy.svelte`), linked from the site footer, the sign-in screen, the account menu and the table's legal notice (which opens it in a new tab so a game in progress is not left). Every statement on it is derived from the code; the PR cites the source of each, and each row of the page carries it in its source comment.
