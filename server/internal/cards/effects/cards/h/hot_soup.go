@@ -24,7 +24,7 @@ func init() {
 		Name:         "Hot Soup",
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictAttached(game.CantBeBlocked)},
-		Triggered:    []game.TriggeredAbility{effects.DestroyItWhenAttachedCreatureIsDealtDamage("Hot Soup — destroy equipped creature")},
+		Triggered:    []game.TriggeredAbility{effects.NotHostTrigger(effects.DestroyItWhenAttachedCreatureIsDealtDamage("Hot Soup — destroy equipped creature"))},
 		Activated:    []effects.ActivatedAbility{effects.EquipAbility("{3}")},
 	})
 }

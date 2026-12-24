@@ -32,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"swampwalk"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(slitheryStalkerExileLabel, effects.ExileFirstLegalCardTarget),
+			effects.Targeting(effects.WhenThisEnters(slitheryStalkerExileLabel, effects.ExileLinkedTargetsEffect),
 				effects.TargetCreature("target green or white creature an opponent controls",
 					effects.Or(effects.OfColor("G"), effects.OfColor("W")), effects.OpponentControls())),
 			effects.On(game.EventLTB, effects.Self, "Slithery Stalker — return the exiled card to the battlefield under its owner's control",

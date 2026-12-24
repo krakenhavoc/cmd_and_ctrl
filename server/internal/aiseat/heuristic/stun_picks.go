@@ -27,10 +27,10 @@ import (
 
 // A stun on the bot's own creature (Config.StunSparesOwn, data55) taps it
 // and costs it its next untap (CR 122.1d); the lock's "your opponents
-// control" never keeps it there. "Up to one target" offers the bot no
-// empty answer, so with every opposing creature already stunned the
-// least bad pick is one of those, where a stun does nothing, and not the
-// bot's own Aminatou (7700200 T10). The loss is what tapping the creature
+// control" never keeps it there. With every opposing creature already
+// stunned the pick is one of those, where a stun does nothing, and not
+// the bot's own Aminatou (7700200 T10); with only its own creatures to
+// pick, the bot names no target (decline_up_to.go, #7651). The loss is what tapping the creature
 // stops, ownStunShare of its value, so a bigger creature is the worse pick.
 
 // ownStunShare is the share of an own creature's value a stun on it costs.

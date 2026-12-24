@@ -26,7 +26,7 @@ func init() {
 		Name:         "Petravark",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(petravarkExileLabel, effects.ExileFirstLegalCardTarget),
+			effects.Targeting(effects.WhenThisEnters(petravarkExileLabel, effects.ExileLinkedTargetsEffect),
 				effects.TargetPermanent("target land", effects.Land())),
 			effects.On(game.EventLTB, effects.Self, "Petravark — return the exiled card to the battlefield under its owner's control",
 				effects.B41ReturnCardsExiledWithToTheBattlefield(petravarkExileLabel)),

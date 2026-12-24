@@ -23,7 +23,7 @@ import (
 // leaves and comes back is a new object (CR 400.7) and has exiled
 // nothing (the ruling), which b27ExiledWith's reset on re-entry gives.
 //
-// The entry trigger is Bojuka Bog's (exileTargetPlayersGraveyard). A
+// The entry trigger is Bojuka Bog's (ExileTargetPlayersGraveyardLinked). A
 // commander exiled this way whose owner moves it to the command zone
 // (CR 903.9a) is no longer in exile and is never offered.
 //
@@ -46,7 +46,7 @@ func init() {
 			Effect:  effects.CrewEffect("Nautiloid Ship"),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(nautiloidShipExileLabel, effects.ExileTargetPlayersGraveyard),
+			effects.Targeting(effects.WhenThisEnters(nautiloidShipExileLabel, effects.ExileTargetPlayersGraveyardLinked),
 				effects.TargetPlayer("target player")),
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Nautiloid Ship — you may put a creature card exiled with it onto the battlefield under your control",

@@ -29,11 +29,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      purpose,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters(name+" — you may sacrifice another creature; if you do, two +1/+1 counters on this creature, then scry 2",
+			effects.WithSacrificePayoff(effects.WhenThisEnters(name+" — you may sacrifice another creature; if you do, two +1/+1 counters on this creature, then scry 2",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, name+" — sacrifice another creature to put two +1/+1 counters on this creature and scry 2?",
 						effects.Creature(), true, undercityScavengerSacrificed)
-				}),
+				}), game.SacrificePayoff{Counters: 2}),
 		},
 	})
 }

@@ -51,6 +51,8 @@ func init() {
 				return effects.CardDied(ev, source)
 			},
 			Key: "Goldvein Hydra — create tapped Treasures equal to its power",
+			// #7608: the bots read when it fires.
+			Dies: true,
 			// The last-known power is a board read at trigger time
 			// (ADR 0041 P9's fill-in Build), carried as item.Params.Amount.
 			Build: func(_ game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {

@@ -111,19 +111,7 @@ func (g *Game) ExileTopWithPermissionForEffect(fromPlayer, grantTo uuid.UUID, n 
 //
 // Caller must hold g.mu (write).
 func (g *Game) ExileTopWithPermissionKeyedForEffect(fromPlayer, grantTo uuid.UUID, n int, perm CastPermission, then KeyedTail) error {
-	grant := KeyedTail{Ref: impulseExileGranted, Player: grantTo, Permission: &perm}
-	if !then.IsZero() {
-		next := copyKeyedTail(then)
-		grant.Next = &next
-	}
-	plan, err := g.impulseExilePlanLocked(fromPlayer, grantTo, n)
-	if err != nil {
-		return err
-	}
-	if len(plan) == 0 {
-		return grant.Run(g, nil)
-	}
-	return g.routeAllKeyedLocked(zoneRoute{Dst: ZoneExile, Actor: grantTo}, plan, grant)
+	return g.ExileTopLinkedKeyedForEffect(ObjectRef{}, fromPlayer, grantTo, n, &perm, then)
 }
 
 // impulseExileGranted stamps an impulse exile's permission over the cards
