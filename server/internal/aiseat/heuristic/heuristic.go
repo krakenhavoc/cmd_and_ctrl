@@ -11074,6 +11074,9 @@ type state struct {
 	// while cantBlockValue prices a "can't block this turn" (#4977,
 	// cant_block.go). Nil everywhere else.
 	noBlock map[string]bool
+	// crackMemory is answeredCrackKills' memory (#7962,
+	// crack_answered.go's crackMemoState).
+	crackMemory *crackMemoState
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
