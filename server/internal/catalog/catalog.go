@@ -20,6 +20,7 @@
 package catalog
 
 import (
+	"iter"
 	"sort"
 	"strings"
 
@@ -140,29 +141,43 @@ type Response struct {
 // per request, and a stale cache would be a worse bug than that pass
 // is a cost.
 func Build(idx *cards.Index) Response {
-	return build(effects.All(), idx)
+	return build(effects.Each(), idx)
+}
+
+// declaration is the part of a Spec the catalog publishes. The build keeps
+// this rather than the Spec, which is over 4 KB a card (#7516).
+type declaration struct {
+	Name            string
+	Completeness    effects.Completeness
+	Caveats         []string
+	CaveatIsReading bool
 }
 
 // build is Build with the spec list injected, so tests can exercise
 // the grouping and completeness rules against a handful of synthetic
 // specs instead of against whatever several hundred cards the real
 // registry happens to hold this week.
-func build(specs []effects.Spec, idx *cards.Index) Response {
+func build(specs iter.Seq[effects.Spec], idx *cards.Index) Response {
 	// Group registry keys by the card they belong to. A key is
 	// either a bare oracle ID (face 0) or "<oracle_id>#N" — see
 	// game.CatalogKey, which is where that encoding is defined.
 	type group struct {
-		specs map[int]effects.Spec // face index -> spec
+		specs map[int]declaration // face index -> spec
 	}
 	groups := map[string]*group{}
-	for _, spec := range specs {
+	for spec := range specs {
 		id, face := splitCatalogKey(spec.OracleID)
 		g := groups[id]
 		if g == nil {
-			g = &group{specs: map[int]effects.Spec{}}
+			g = &group{specs: map[int]declaration{}}
 			groups[id] = g
 		}
-		g.specs[face] = spec
+		g.specs[face] = declaration{
+			Name:            spec.Name,
+			Completeness:    spec.Completeness,
+			Caveats:         spec.Caveats,
+			CaveatIsReading: spec.CaveatIsReading,
+		}
 	}
 
 	out := make([]Entry, 0, len(groups))
@@ -196,7 +211,7 @@ func build(specs []effects.Spec, idx *cards.Index) Response {
 
 // buildEntry renders one card from its specs plus, if the dump has
 // one, a printing.
-func buildEntry(idx *cards.Index, oracleID string, specs map[int]effects.Spec) Entry {
+func buildEntry(idx *cards.Index, oracleID string, specs map[int]declaration) Entry {
 	e := Entry{OracleID: oracleID}
 
 	// Name: the printing's wins below. This is the fallback for a
@@ -259,7 +274,7 @@ func buildEntry(idx *cards.Index, oracleID string, specs map[int]effects.Spec) E
 // when every declaration says so; one unreviewed half makes the card
 // unreviewed, and one caveat makes it a caveat card, because that is
 // what a player would conclude if they read both halves.
-func mergeCompleteness(specs map[int]effects.Spec, faces []Face) (effects.Completeness, []string) {
+func mergeCompleteness(specs map[int]declaration, faces []Face) (effects.Completeness, []string) {
 	var caveats, readings []string
 	sawFull, sawUnreviewed := false, false
 	for _, face := range sortedFaces(specs) {
@@ -398,7 +413,7 @@ func isLetter(b byte) bool {
 	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')
 }
 
-func sortedFaces(specs map[int]effects.Spec) []int {
+func sortedFaces(specs map[int]declaration) []int {
 	out := make([]int, 0, len(specs))
 	for f := range specs {
 		out = append(out, f)

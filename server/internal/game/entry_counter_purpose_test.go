@@ -7,7 +7,7 @@ func TestEntryCounterProjectionDoesNotExecuteCatalogFunctions(t *testing.T) {
 	t.Cleanup(func() { CatalogLookup = previous })
 	panicReplacement := func(*ReplacementEvent, *Game, *Card) bool { panic("view called a replacement predicate") }
 	def := &CardDef{
-		Purpose: Purpose{Draws: 2},
+		Purpose: &Purpose{Draws: 2},
 		Replacements: []ReplacementEffect{
 			{SelfEntryCounters: &EntryCounterAmount{Kind: CounterPlusOne, Amount: 4}, AppliesTo: panicReplacement},
 			{AppliesTo: panicReplacement, Replace: func(*ReplacementEvent, *Game, *Card) error { panic("view executed replacement") }},

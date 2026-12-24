@@ -100,7 +100,7 @@ func (p *Policy) doomedAtFirstSight(st *state, ids []string) bool {
 // dyingAnyway reads for permanent c: an opponent's item that targets
 // it, or a spell whose declared sweep removes some of it.
 func (st *state) itemDooms(it *protocol.StackItemView, c *protocol.CardView) bool {
-	if it.Controller != st.me {
+	if st.opposingThreat(it) {
 		for _, t := range it.Targets {
 			if t.ID == c.InstanceID {
 				return true

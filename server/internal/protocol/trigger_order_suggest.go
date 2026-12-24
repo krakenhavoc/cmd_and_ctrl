@@ -82,6 +82,10 @@ import (
 //     {E}{E}") or reads how much its controller has ("the amount of {E}
 //     you have"), #6942: Satya, Aetherflux Genius before Razorfield
 //     Ripper, Filigree Racer and Aetherstorm Roc.
+//   - mana or a mana token (a Treasure, Gold or Powerstone, an Eldrazi
+//     Spawn or Scion, "add {R}")
+//     before its controller's "you may pay {N}" (#7491: Ramirez
+//     DePietro's Treasures before Emperor Mihail II's "you may pay {1}").
 //   - a manifest, a manifest dread or a cloak before what turns a
 //     face-down creature its controller controls face up as it
 //     resolves (#7067: Curator Beastie's manifest dread before Ugin's
@@ -275,6 +279,17 @@ type TriggerTraits struct {
 	MakesEnergy  bool
 	SpendsEnergy bool
 	CountsEnergy bool
+	// MakesMana is a trigger that gives its controller mana or a mana
+	// token as it resolves ("create two Treasure tokens", a Gold or
+	// Powerstone token, an Eldrazi Spawn or Scion, "add {R}"), and PaysMana one that asks them to
+	// pay mana ("you may pay {1}. If you do, …"; not {E} or life), #7491.
+	// MakerLosesLife and PaysLife keep a maker that costs life (Ramirez
+	// DePietro's "you lose 2 life and create two Treasure tokens") in its
+	// place before a payment that also takes life.
+	MakesMana      bool
+	PaysMana       bool
+	MakerLosesLife bool
+	PaysLife       bool
 	// MakesHitCounter is a trigger that exiles a card with a hit counter on
 	// it or puts one there (Mari, the Killing Quill's "exile it with a hit
 	// counter on it", Etrata, the Silencer), and SpendsHitCounter one that
@@ -936,6 +951,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	t.SacrificesChosen = sacrificesChosen(withoutReminder(text))
 	t.TokensForOthers = t.MakesTokens && othersTokens && !ownTokens
+	t.MakesMana, t.PaysMana, t.PaysLife = manaUse(withoutReminder(text))
+	t.MakerLosesLife = t.MakesMana && (t.LosesLife > 0 || strings.Contains(text, "you lose"))
 	if t.MakesCreatures {
 		if m := tokenPower.FindStringSubmatch(t.Creates); m != nil {
 			t.TokenPower = atoiSafe(m[1])
@@ -990,7 +1007,37 @@ func sacrificesChosen(text string) bool {
 			return true
 		}
 	}
-	return false
+	return eachPlayerSacrificesChosen(text)
+}
+
+// eachPlayerSacrificesChosen reports "each player sacrifices a creature of
+// their choice" (Fleshbag Marauder, Plaguecrafter), #7580: the trigger's
+// controller is one of the players and chooses their own as it resolves,
+// so a token they make first is one more they can choose. "Each player
+// sacrifices a nontoken creature" (Accursed Marauder) can't take a token,
+// and "each opponent sacrifices" is not theirs. Plain string search, not a
+// new pattern (#7519's ratchet).
+func eachPlayerSacrificesChosen(text string) bool {
+	const key = "each player sacrifices "
+	for rest := text; ; {
+		i := strings.Index(rest, key)
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len(key):]
+		words := strings.Fields(rest)
+		if len(words) < 2 {
+			continue
+		}
+		switch words[0] {
+		case "a", "an", "one", "two", "three", "x":
+		default:
+			continue
+		}
+		if !strings.HasPrefix(words[1], "nontoken") {
+			return true
+		}
+	}
 }
 
 var countsTapped = regexp.MustCompile(`\b(?:number of|each|for each) tapped creatures?\b`)
@@ -2124,6 +2171,88 @@ func energyUse(text string) (makes, spends, counts bool) {
 // as Blaster Hulk's "pay eight {e}" (#7068).
 var energyPayment = regexp.MustCompile(`\bpay(?:s|ing)? (?:(?:any|an) amount of |one or more |(?:x|n|\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifty) )?\{e\}`)
 
+// manaUse reads whether a trigger gives its controller mana or a mana
+// token, asks them to pay mana, and asks them to pay life (#7491). As
+// with energyUse, a delayed trigger the ability sets up is not read. It
+// reads with plain string search, not new patterns (#7519's ratchet).
+func manaUse(text string) (makes, pays, paysLife bool) {
+	if i := strings.Index(text, "at the beginning of the next"); i >= 0 {
+		text = text[:i]
+	}
+	makes = addsMana(text) || createsOwnManaToken(text)
+	for rest := text; ; {
+		i := strings.Index(rest, "pay ")
+		if i < 0 {
+			break
+		}
+		clause, _, _ := strings.Cut(rest[i+len("pay "):], ".")
+		// "You may pay {1}", "you may pay {2}{U}". Energy ({E}) is not
+		// mana, and "that player may pay {2}" (Smothering Tithe) is
+		// another player's payment.
+		if strings.HasSuffix(rest[:i], "you may ") && strings.HasPrefix(clause, "{") && !strings.HasPrefix(clause, "{e}") {
+			pays = true
+		}
+		if strings.Contains(clause, " life") || strings.HasPrefix(clause, "life") {
+			paysLife = true
+		}
+		rest = rest[i+len("pay "):]
+	}
+	return makes, pays, paysLife
+}
+
+// addsMana reports mana added as the trigger resolves: "add {R}", "add
+// {C}{C}", "add one mana of any color", "add X mana", "add that much
+// mana".
+func addsMana(text string) bool {
+	words := strings.Fields(text)
+	for i, w := range words {
+		if (w != "add" && w != "adds") || i+1 == len(words) {
+			continue
+		}
+		next := words[i+1]
+		if strings.HasPrefix(next, "{") && !strings.HasPrefix(next, "{e}") {
+			return true
+		}
+		if i+2 < len(words) && strings.HasPrefix(words[i+2], "mana") {
+			switch next {
+			case "one", "two", "three", "x", "much":
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// createsOwnManaToken reports a Treasure, Gold or Powerstone token, or an
+// Eldrazi Spawn or Scion (which sacrifices for {C}), its controller
+// creates: "create two Treasure tokens", "you create a Treasure token". "Target opponent creates a Treasure token" is another
+// player's, and "for each Treasure you control" creates nothing.
+func createsOwnManaToken(text string) bool {
+	for _, sentence := range strings.FieldsFunc(text, func(r rune) bool { return r == '.' || r == ';' }) {
+		i := strings.Index(sentence, "create")
+		if i < 0 {
+			continue
+		}
+		after := sentence[i:]
+		made := false
+		for _, kind := range []string{"treasure token", "gold token", "powerstone token", "eldrazi spawn", "eldrazi scion"} {
+			made = made || strings.Contains(after, kind)
+		}
+		if !made {
+			continue
+		}
+		before := strings.Fields(sentence[:i])
+		if n := len(before); n == 0 || !othersMaker[before[n-1]] {
+			return true
+		}
+	}
+	return false
+}
+
+// othersMaker is the word before "creates" when the tokens are another
+// player's.
+var othersMaker = map[string]bool{"opponent": true, "opponents": true, "controller": true, "controllers": true}
+
 // boardCount reports whether a trigger reads how many creatures,
 // artifacts or tokens are on the battlefield, so one that makes them
 // should resolve first, and whether it counts only creatures (#6799).
@@ -2581,6 +2710,22 @@ var triggerOrderRules = []triggerOrderRule{
 		// would shrink; that order is the player's call.
 		return b2f(a.MakesEnergy && !a.SpendsEnergy && !a.CountsEnergy && (b.SpendsEnergy || b.CountsEnergy))
 	}},
+	{"mana before a payment of mana", func(a, b TriggerTraits, _ int) float64 {
+		// #7491: Ramirez DePietro's two Treasures before Emperor Mihail
+		// II's "you may pay {1}. If you do, create a 1/1 Merfolk", and
+		// Malcolm's Treasure before Lifecrafter's Bestiary's "you may pay
+		// {G}. If you do, draw a card". The payment is a cost paid as its
+		// trigger resolves (CR 118.12), and a Treasure made first can be
+		// tapped for it (CR 111.10a, 605.3a); made after, a tapped-out
+		// player cannot pay.
+		// The mana first only widens what can pay, as energy first does.
+		// A maker that pays mana itself, or costs life before a payment
+		// that also takes life, keeps its place.
+		if !a.MakesMana || a.PaysMana || !b.PaysMana {
+			return 0
+		}
+		return b2f(!(a.MakerLosesLife && b.PaysLife))
+	}},
 	{"a count of energy before what spends it", func(a, b TriggerTraits, _ int) float64 {
 		// #7068: Razorfield Ripper before Filigree Racer. The Ripper
 		// spends none, so its X counts the whole pool, and the {E} it
@@ -2721,7 +2866,9 @@ var triggerOrderRules = []triggerOrderRule{
 		// first only widen what the sacrifice can choose. A maker that
 		// counts deaths (Vile Redeemer) or its controller's graveyard,
 		// which the sacrifice can raise, keeps its place, as does a
-		// maker of another player's tokens.
+		// maker of another player's tokens. "Each player sacrifices a
+		// creature of their choice" is its controller's choice too
+		// (#7580: Doomed Dissenter's Zombie before Fleshbag Marauder).
 		maker := a.MakesTokens && !a.TokensForOthers && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(maker && b.SacrificesChosen)
 	}},

@@ -61,12 +61,35 @@ func (p *Policy) returnedCardValue(st *state, id string, e *protocol.TargetPurpo
 	case e.CastsFree:
 		return p.castFromGraveyardValue(st, c), true
 	case e.CastsThisTurn:
-		if manaValue(c.ManaCost, 0) > st.openManaOf(st.me) {
+		if manaValue(c.ManaCost, 0) > st.openManaOf(st.me)+p.landDropManaToCome(st) {
 			return 0, true
 		}
 		return p.castFromGraveyardValue(st, c), true
 	}
 	return 0, false
+}
+
+// landDropManaToCome is the mana the bot's land drop still adds this turn
+// (Config.CastPickCountsLandDrop, #6764): one while it is the bot's own turn
+// before the end step, it has a land drop left and its hand holds a land not
+// known to enter tapped. A land whose entry the view does not settle counts:
+// Vault of Champions "enters tapped unless you have two or more opponents",
+// and the pick costs nothing to aim at a card one mana casts.
+//
+// judged-7a537e1e-1454-s2: every source tapped and the Vault in hand, no
+// card was castable, so all nine were priced 0 and Dire Fleet Daredevil
+// exiled a three-mana Stroke of Midnight over Lightning Bolt.
+func (p *Policy) landDropManaToCome(st *state) int {
+	if !p.cfg.CastPickCountsLandDrop || !st.myTurn || st.view.Turn.Phase == "ending" || st.landDropsLeft() == 0 {
+		return 0
+	}
+	hand := st.seatHand()
+	for i := range hand {
+		if isLand(&hand[i]) && p.landEntry(st, &hand[i]) != "tapped" {
+			return 1
+		}
+	}
+	return 0
 }
 
 // returnedBody is c as it enters with no mana spent: the size a `*` counts
@@ -145,7 +168,8 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 	if short := manaValue(c.ManaCost, 0) - (st.manaSources() + 1); short > 0 {
 		v *= math.Pow(handTurnDiscount, float64(short))
 	}
-	return v
+	// #7579 (castable_regrowth.go): less what it is worth where it is.
+	return st.regrowthGain(p.cfg, c, v)
 }
 
 // castFromGraveyardValue is c cast as the ability resolves or this turn.

@@ -29,8 +29,8 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters(name+" — each opponent sacrifices a creature of their choice",
-				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"})),
+			effects.TriggerEdict(effects.WhenThisEnters(name+" — each opponent sacrifices a creature of their choice",
+				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}))),
 			effects.On(game.EventStepBegan, effects.AllOf(effects.StepBegan(game.StepEnd, false),
 				func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.S82OldB277PlaneswalkerEnteredThisTurn(g, source.Controller)

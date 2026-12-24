@@ -2084,6 +2084,12 @@ one constructor and no engine change at all — which was the claim
   "of a creature or land" (Runic Armasaur). A nil predicate is "any
   source", which is the plain "whenever an opponent activates an
   ability" clause.
+  **Corrected 2026-12-23 (#7665):** the event comes after the costs, so
+  a live lookup missed a fetchland, a Bauble or a Treasure that paid for
+  its own ability. The source is now read as it last existed when its
+  cost took it away, an ability activated from another zone matches
+  nothing (`Event.ActivatedFrom`, now on both activation kinds), and `of`
+  is an `ActivationSourceClause` over the controller and card types.
 - **"That player."** `build func(activator uuid.UUID) Effect` is
   handed `Event.Actor`, captured in the `Build` closure the way Ob
   Nixilis, the Hate-Twisted captures a drawer. It does NOT target:

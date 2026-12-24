@@ -31,9 +31,9 @@ func init() {
 		Targets:      effects.EnchantPermanent(effects.Nonland()),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginUpkeep, effects.UpkeepOfEnchantedCreaturesController,
+			effects.TriggerEdictOf(game.EdictEventActor, effects.On(game.EventBeginUpkeep, effects.UpkeepOfEnchantedCreaturesController,
 				"Soul Tithe — that player sacrifices it unless they pay {X}, where X is its mana value",
-				soulTitheUpkeep),
+				soulTitheUpkeep)),
 		},
 	})
 }

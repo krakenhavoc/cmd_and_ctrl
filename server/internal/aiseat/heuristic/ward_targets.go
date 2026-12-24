@@ -26,14 +26,28 @@ var wardLifeRe = regexp.MustCompile(`pay (\d+) life`)
 
 // wardCost is the ward cost text of c, lower case, and whether c has
 // ward at all.
-func wardCost(c *protocol.CardView) (string, bool) {
+//
+// With readsRow (Config.WardCostReadsRow, #7534, judged48) a bare "ward"
+// keyword in Abilities, which is how a game view lists it (Octavia,
+// Living Thesis: Abilities ["ward"], row "Ward {8}"), does not end the
+// search: the cost is read from the row. Without it the bare keyword
+// returned an empty cost, which wardUnpayableAfter takes as payable, so
+// Nelly Borca's suspect went at Octavia with every land tapped (seed
+// 7585302) and the ward countered it.
+func wardCost(c *protocol.CardView, readsRow bool) (string, bool) {
 	if c == nil {
 		return "", false
 	}
+	bare := false
 	for _, a := range c.Abilities {
 		l := strings.ToLower(strings.TrimSpace(a))
 		if strings.HasPrefix(l, "ward") {
-			return strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(l, "ward"), "—-: ")), true
+			cost := strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(l, "ward"), "—-: "))
+			if cost == "" && readsRow {
+				bare = true
+				continue
+			}
+			return cost, true
 		}
 	}
 	for i := range c.AbilityRows {
@@ -42,7 +56,7 @@ func wardCost(c *protocol.CardView) (string, bool) {
 			return strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(l, "ward"), "—-: ")), true
 		}
 	}
-	return "", false
+	return "", bare
 }
 
 // faceDownWard reports a face-down permanent whose face-down state has
@@ -74,7 +88,7 @@ func (st *state) wardUnpayableAfter(c *protocol.CardView, faceDown bool, mana, c
 	if c == nil || c.Controller == st.me || st.seat == nil {
 		return false
 	}
-	cost, ok := wardCost(c)
+	cost, ok := wardCost(c, st.wardReadsRow)
 	if !ok && faceDown && faceDownWard(c) {
 		cost, ok = "{2}", true
 	}
@@ -126,10 +140,19 @@ func goadsPick(text string) bool {
 
 // goadTargetsValue prices the picks of a suspect or goad. Its own
 // creature is priced as before.
-func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads bool) float64 {
+//
+// suspects is a pick whose wording suspects it (Nelly Borca). With
+// Config.SuspectSkipsSuspected (#7534, judged48) an opposing creature
+// that is already suspected is worth nothing to it: a suspected
+// permanent can't become suspected again (CR 701.60d), and Nelly's
+// "goad all suspected creatures" goads it whatever the pick.
+func (st *state) goadTargetsValue(cfg Config, targets []targetRef, goads, suspects bool) float64 {
 	var v float64
 	for _, t := range targets {
 		c := st.bf[t.ID]
+		if suspects && cfg.SuspectSkipsSuspected && t.Kind == "card" && c != nil && c.Controller != st.me && c.Suspected {
+			continue
+		}
 		// judged25 (Config.GoadSkipsGoaded, goad_regoad.go): the bot's
 		// second goad on a creature does nothing.
 		if goads && cfg.GoadSkipsGoaded && t.Kind == "card" && c != nil && c.Controller != st.me && st.goadedByMe(t.ID) {

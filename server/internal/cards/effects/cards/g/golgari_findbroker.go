@@ -19,6 +19,8 @@ func init() {
 		OracleID:     "e5456b35-d7a9-4717-90df-c6c46f1ec437",
 		Name:         "Golgari Findbroker",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "permanent"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Golgari Findbroker — return target permanent card from your graveyard to your hand",
 				effects.ReturnTargetGraveyardCardToHand),

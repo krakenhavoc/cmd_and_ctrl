@@ -37,8 +37,8 @@ func init() {
 			effects.PayLifeCost(4).Keyed("life"),
 		),
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Dusk Mangler — each opponent sacrifices a creature of their choice, discards a card, and loses 4 life",
-				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature", Keyed: duskManglerEdicted})),
+			effects.TriggerEdict(effects.WhenThisEnters("Dusk Mangler — each opponent sacrifices a creature of their choice, discards a card, and loses 4 life",
+				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature", Keyed: duskManglerEdicted}))),
 		},
 	})
 }

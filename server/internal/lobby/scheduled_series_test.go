@@ -112,3 +112,44 @@ func TestCancellingOneOccurrenceKeepsTheSeries(t *testing.T) {
 		t.Errorf("after one cancelled: %+v %v", next, ok)
 	}
 }
+
+// Moving one occurrence of a series must not move the series: it keeps its
+// weekday and local time (docs/lobby.md, "Series and regulars", #7649).
+func TestMovingOneOccurrenceKeepsTheSeriesWeekday(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		every int
+		shift time.Duration
+	}{
+		{"not moved", 1, 0},
+		{"a day later", 1, 24 * time.Hour},
+		{"a day earlier", 1, -24 * time.Hour},
+		{"a day later and five hours earlier", 1, 19 * time.Hour},
+		{"every other week, a day later", 2, 24 * time.Hour},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := newSchedStack(t, nil)
+			start := s.now.Add(72 * time.Hour)
+			v := s.schedule(t, s.ann, map[string]any{"every_weeks": tc.every, "starts_at": start.UnixMilli(), "zone": "UTC"})
+			first := s.plan(t, v.ID)
+			if tc.shift != 0 {
+				if code, raw := s.call(t, "PATCH", "/scheduled/"+v.ID, s.ann.tok, map[string]any{
+					"starts_at": first.StartsAt.Add(tc.shift).UnixMilli()}); code != http.StatusOK {
+					t.Fatalf("move: %d %s", code, raw)
+				}
+			}
+			moved := s.plan(t, v.ID)
+			s.set(moved.DoorsOpenAt())
+			s.tick()
+			next, ok := s.upcoming(t, first.SeriesID)
+			if !ok {
+				t.Fatal("no next occurrence")
+			}
+			const f = "Mon 2 Jan 15:04"
+			if want := first.StartsAt.AddDate(0, 0, 7*tc.every); !next.StartsAt.Equal(want) {
+				t.Errorf("series on %s, this one moved to %s: next occurrence is %s, want %s",
+					first.StartsAt.Format(f), moved.StartsAt.Format(f), next.StartsAt.Format(f), want.Format(f))
+			}
+		})
+	}
+}

@@ -1092,11 +1092,17 @@ type LogEvent struct {
 	// says it: only the ability path puts a label on these kinds.
 	ability bool
 	// cardHint / targetHint are the public names the engine captured on
-	// the event (game.Event.PublicNames, #3609): tokens every seat could
-	// see. resolveLogNames falls back to them only when the view has no
-	// such card, which is exactly a token that has ceased to exist.
+	// the event (game.Event.PublicNames, #3609): tokens and spell copies
+	// every seat could see. resolveLogNames falls back to them only when the view has no
+	// such card, which is exactly one that has ceased to exist.
 	cardHint   string
 	targetHint string
+	// cardThen / targetThen are the names the engine captured for cards
+	// whose name can change (game.Event.NamesThen, #7646). They stand in
+	// for the name the card has now, never for a card the view has not
+	// got: see logNameAtEvent.
+	cardThen   string
+	targetThen string
 	// cardFound says resolveLogNames found CardID in the view, which is
 	// what separates "the viewer may not identify this card" from "the
 	// card has ceased to exist" when cardKnowers is empty. Read only
@@ -1467,6 +1473,10 @@ func (f *logFold) feed(events []game.Event) int {
 			e.cardHint = publicNameFor(names, e.CardID)
 			e.targetHint = publicNameFor(names, e.Target)
 		}
+		if names := events[i].NamesThen; len(names) > 0 {
+			e.cardThen = publicNameFor(names, e.CardID)
+			e.targetThen = publicNameFor(names, e.Target)
+		}
 		e.Turn = f.turn
 		if e.Kind == LogStep {
 			e.Step = f.step
@@ -1786,13 +1796,16 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogCounter
 		// Source is the counter; Target the countered item.
 		base.CardID = uuidStringOrEmpty(ev.Source)
-		if ev.Source == uuid.Nil && ev.Label == "" && ev.Cause == game.MoveCauseEffect {
-			// #3609: the spell path never stamps Source, so every
-			// counterspell line read "a card countered X". It does stamp
-			// the cause, and for a resolving SPELL the cause item is the
-			// spell's own card ID (a spell's item ID is its card's), which
-			// is the counter. An ability's item ID names no card, so the
-			// view misses it and that line stays "a card", as before.
+		switch {
+		case ev.Source != uuid.Nil:
+		case ev.CauseSource != nil:
+			// #7596: the countering spell, or the source of the
+			// countering ability.
+			base.CardID = uuidStringOrEmpty(ev.CauseSource.ID)
+		case ev.Label == "" && ev.Cause == game.MoveCauseEffect:
+			// #3609: an event from before CauseSource was stamped. For a
+			// resolving SPELL the cause item is the spell's own card ID.
+			// An ability's names no card, so that line stays "a card".
 			base.CardID = uuidStringOrEmpty(ev.CauseItem)
 		}
 		base.Target = uuidStringOrEmpty(ev.Target)
@@ -2918,8 +2931,8 @@ func revealEntry(base LogEvent, ev game.Event, seatOf func(uuid.UUID) int) LogEv
 // truth for both — resolving names from anywhere else would be a
 // second visibility model to keep in sync with FilterViewFor's.
 //
-// A card the view cannot account for (a token that has ceased to
-// exist) resolves to no name, and renders as "a card". Fail closed.
+// A card the view cannot account for, and whose name no event captured,
+// resolves to no name, and renders as "a card". Fail closed.
 func resolveLogNames(entries []LogEvent, v *GameView) {
 	if v == nil {
 		return
@@ -3007,14 +3020,14 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 		}
 	}
 	if c, ok := r.cards[e.CardID]; ok {
-		e.cardName = logNameOf(c)
+		e.cardName = logNameAtEvent(c, e.cardThen)
 		e.cardKnowers = c.knowers
 		e.cardFound = true
 	} else if e.cardHint != "" {
 		e.cardName, e.cardKnowers = e.cardHint, allSeatKnowers(r.v)
 	}
 	if c, ok := r.cards[e.Target]; ok {
-		e.targetName = logNameOf(c)
+		e.targetName = logNameAtEvent(c, e.targetThen)
 		e.targetKnowers = c.knowers
 	} else if e.targetHint != "" {
 		e.targetName, e.targetKnowers = e.targetHint, allSeatKnowers(r.v)
@@ -3040,7 +3053,7 @@ func (r *logNameResolver) resolve(e *LogEvent) {
 			}
 			name := ""
 			if c, ok := r.cards[id]; ok {
-				name = c.Name
+				name = revealedNameOf(c)
 			}
 			e.revealNames = append(e.revealNames, name)
 		}
@@ -3257,10 +3270,11 @@ func redactLogForViewer(src []LogEvent, isKnower func(CardView) bool) []LogEvent
 	out := make([]LogEvent, len(src))
 	for i, e := range src {
 		cardName, targetName := e.cardName, e.targetName
-		abilityHidden := false
+		abilityHidden, counterHidden := false, false
 		if e.CardID != "" && !isKnower(CardView{knowers: e.cardKnowers}) {
 			cardName = ""
 			abilityHidden = e.ability
+			counterHidden = e.Kind == LogCounter
 		}
 		if e.Target != "" && !isKnower(CardView{knowers: e.targetKnowers}) {
 			targetName = ""
@@ -3283,8 +3297,12 @@ func redactLogForViewer(src []LogEvent, isKnower func(CardView) bool) []LogEvent
 				// #1021: and so does the printed label, for the same
 				// reason — "Foretell {2}" prices the card the line no
 				// longer names, which is the leak redactCardForViewer
-				// clears alternative_costs to close.
-				e.Label = ""
+				// clears alternative_costs to close. A counter line's
+				// label names the ability that was countered, not this
+				// card, so it stays.
+				if e.Kind != LogCounter {
+					e.Label = ""
+				}
 				if e.amountNamesTheCard() {
 					// And the number with it: redactCardForViewer
 					// strips CardView.counters from a non-knower, so a
@@ -3310,6 +3328,13 @@ func redactLogForViewer(src []LogEvent, isKnower func(CardView) bool) []LogEvent
 		// and keeps its line.
 		if abilityHidden && e.cardFound {
 			e.Label, e.CardID, e.cardName = "", "", ""
+			e.Text = renderLogText(e, "", e.targetName)
+		}
+		// #7596: and so does the ID of a counter's source, which can sit
+		// in a hand or a library by now. The rest of the line is about
+		// the countered item and stays.
+		if counterHidden && e.cardFound {
+			e.CardID, e.cardName = "", ""
 			e.Text = renderLogText(e, "", e.targetName)
 		}
 		out[i] = e
@@ -4635,6 +4660,28 @@ func countWord(n int) string {
 		return words[n]
 	}
 	return strconv.Itoa(n)
+}
+
+// logNameAtEvent is the name a line prints for a card the view holds: the
+// one the engine captured on the line's event, so a card that has turned
+// over since keeps the name it had (#7646), or the one it has now. Only
+// the name: who may read it is still the knower set the card has now. A
+// card that is face down or nameless now is not named by the capture.
+func logNameAtEvent(c *CardView, then string) string {
+	if now := logNameOf(c); then == "" || now == "" || c.FaceDown {
+		return now
+	}
+	return then
+}
+
+// revealedNameOf is the name a reveal or a mill line prints: the card was
+// in a hand or a library, where only its front face is up (CR 712.8a), so
+// one that has turned over since is still named by that face (#7646).
+func revealedNameOf(c *CardView) string {
+	if c.ActiveFace > 0 && len(c.Faces) > 0 && c.Layout != game.LayoutSplit && !c.FaceDown {
+		return c.Faces[0].Name
+	}
+	return c.Name
 }
 
 // logNameOf is the name a log line prints for a card: its own, or for

@@ -28,12 +28,12 @@ func TormentOfScarabsUpkeep(g *game.Game, item *game.StackItem) error {
 	if p == nil || p.Eliminated {
 		return nil
 	}
-	options := []game.ChoiceOption{{Label: tormentLoseLabel}}
-	if len(NonlandPermanentsControlledBy(g, victim)) > 0 {
-		options = append(options, game.ChoiceOption{Label: tormentSacLabel})
+	options := []game.ChoiceOption{{Label: tormentLoseLabel, LifeCost: 3}}
+	if candidates := NonlandPermanentsControlledBy(g, victim); len(candidates) > 0 {
+		options = append(options, game.ChoiceOption{Label: tormentSacLabel, Harm: SacrificeHarm(g, candidates, 1)})
 	}
 	if p.Hand != nil && p.Hand.Size() > 0 {
-		options = append(options, game.ChoiceOption{Label: tormentDiscardLabel})
+		options = append(options, game.ChoiceOption{Label: tormentDiscardLabel, Harm: HarmCard})
 	}
 	return PickOption{
 		Player:   victim,

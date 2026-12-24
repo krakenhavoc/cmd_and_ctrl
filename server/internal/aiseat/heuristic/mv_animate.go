@@ -41,8 +41,15 @@ func manaValueAnimateLabel(label string) bool {
 // opponent's noncreature artifact of mana value 0) and the bot's own
 // picks at the ordinary price, and drops every other opponent's pick
 // for manaValueAnimateGift each.
-func (st *state) splitManaValueAnimatePicks(targets []targetRef) (rest []targetRef, v float64) {
+//
+// With sparesOwn (#7583, mv_animate_own.go) the bot's own pick of mana
+// value 0 is dropped too, for manaValueAnimateOwnLoss.
+func (st *state) splitManaValueAnimatePicks(targets []targetRef, sparesOwn bool) (rest []targetRef, v float64) {
 	for _, t := range targets {
+		if sparesOwn && st.killsOwnManaValueZero(t) {
+			v -= manaValueAnimateOwnLoss
+			continue
+		}
 		c := st.bf[t.ID]
 		if t.Kind == "player" || c == nil || c.Controller == st.me || isCreature(c) {
 			rest = append(rest, t)

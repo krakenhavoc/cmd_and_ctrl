@@ -29,7 +29,7 @@ func init() {
 					effects.SacrificeSpec("a permanent", effects.Permanent()), "Greater Harvester — sacrifice a permanent")
 				return nil
 			}),
-			effects.WheneverThisDealsCombatDamageToAPlayer("Greater Harvester — that player sacrifices two permanents of their choice",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer("Greater Harvester — that player sacrifices two permanents of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil || g.PlayerByIDForEffect(item.Trigger.Event.Target) == nil {
 						return nil
@@ -37,7 +37,7 @@ func init() {
 					g.PlayerSacrificesNForEffect(item.SourceCardID, item.Trigger.Event.Target,
 						effects.SacrificeSpec("a permanent", effects.Permanent()), "Greater Harvester — sacrifice a permanent", 2)
 					return nil
-				}),
+				})),
 		},
 	})
 }

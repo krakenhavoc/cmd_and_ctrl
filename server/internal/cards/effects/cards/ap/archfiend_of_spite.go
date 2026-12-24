@@ -66,15 +66,16 @@ func archfiendOfSpitePunish(g *game.Game, item *game.StackItem) error {
 	if p := g.PlayerByIDForEffect(victim); p == nil || p.Eliminated {
 		return nil
 	}
-	if len(effects.PermanentsControlledBy(g, victim)) < n {
+	permanents := effects.PermanentsControlledBy(g, victim)
+	if len(permanents) < n {
 		return g.ChangePlayerLifeForEffect(item.SourceCardID, victim, -n)
 	}
 	return effects.PickOption{
 		Player:   victim,
 		Question: "Archfiend of Spite — lose " + strconv.Itoa(n) + " life, or sacrifice " + strconv.Itoa(n) + " permanents?",
 		Options: []game.ChoiceOption{
-			{Label: "Lose " + strconv.Itoa(n) + " life"},
-			{Label: "Sacrifice " + strconv.Itoa(n) + " permanents"},
+			{Label: "Lose " + strconv.Itoa(n) + " life", LifeCost: n},
+			{Label: "Sacrifice " + strconv.Itoa(n) + " permanents", Harm: effects.SacrificeHarm(g, permanents, n)},
 		},
 		ThenKey: archfiendOfSpiteAnswered,
 		Carry:   []uuid.UUID{victim},

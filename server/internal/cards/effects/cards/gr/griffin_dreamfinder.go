@@ -19,9 +19,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "ca5d5cbf-fc4f-43dd-a2af-767f277dfef9",
-		Name:            "Griffin Dreamfinder",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "ca5d5cbf-fc4f-43dd-a2af-767f277dfef9",
+		Name:         "Griffin Dreamfinder",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "enchantment"},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

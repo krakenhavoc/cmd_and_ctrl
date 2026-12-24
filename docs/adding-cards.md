@@ -3531,7 +3531,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   the bot prices a run to that resolution by the casts its mana pays for.
 - **An edict on a triggered row** ("each opponent sacrifices a
   creature") is wrapped in `TriggerEdict(...)`, which declares
-  `AnswerRemove`; a sweep on a triggered row (a saga chapter that
+  `AnswerRemove`. When it takes from one player the triggering event names
+  ("at the beginning of each player's upkeep, that player sacrifices ...",
+  "deals combat damage to a player, that player sacrifices ..."), wrap it in
+  `TriggerEdictOf(game.EdictEventActor, ...)` or
+  `TriggerEdictOf(game.EdictEventTarget, ...)`, so nobody else stops for it
+  (#7595). A sweep on a triggered row (a saga chapter that
   destroys all creatures) declares its `Sweep` as above. Smart autopass
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).
@@ -4745,6 +4750,12 @@ entry look-ahead), after the copy it was told to enter as, so a Spark
 Double returning as a copy of a planeswalker gets the loyalty counter.
 Loyalty counters a planeswalker enters with are added to its printed
 loyalty (CR 306.5b), never in place of it.
+
+A card's own entry clauses (its entry `Replacements`,
+`EntersWithCountersFromCast`, `AsEnters`, `AsEntersOthers`) are skipped
+by the engine when the same look-ahead says it would have no abilities
+(#7650): Blood Moon and a shockland, Dress Down and a Triskelion. A card
+file never checks for that itself.
 
 Whatever seeds them, the settled map is **drained by one helper**,
 `(*Game).applyEntryCountersLocked`
@@ -13640,6 +13651,16 @@ list out of what the chooser can actually DO (CR 608.2) and put a
 branch that always works FIRST — the enumerator marks that one
 always-legal, and a prompt whose every branch can fail is a seat that
 can be stuck (#544).
+
+**Two bad branches (#7593).** "Loses 3 life unless they sacrifice a
+creature or discard a card", "exile this creature unless you pay 2 life":
+price every branch, or a bot takes the first one listed whatever its life
+total. Put the life (or damage) in `game.ChoiceOption.LifeCost` and the rest
+in `Harm`: `SacrificeHarm(g, candidates, n)` for a sacrifice, `HarmCard` per
+card discarded, `TapHarm(g, id)` for a tap
+([option_harm.go](../server/internal/cards/effects/option_harm.go)). A branch
+that costs the chooser nothing gets no `Harm`. They are hints on the prompt;
+the branch still does the losing. See `punisher_repeat.go`.
 
 **A choice among payments (#2854).** "May pay {1} or {2}", "unless
 they pay {B} or {3}": give each paid option its price in

@@ -72,7 +72,7 @@ func TestCardRolesWithoutARolesFile(t *testing.T) {
 }
 
 func TestPurposeRolesAreAlwaysRoles(t *testing.T) {
-	for _, s := range effects.Registry {
+	for s := range effects.Each() {
 		for _, r := range effects.PurposeRoles(s) {
 			if !slices.Contains(cards.AllRoles, r) {
 				t.Fatalf("%s: purpose role %q is not in cards.AllRoles", s.Name, r)

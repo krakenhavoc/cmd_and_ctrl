@@ -21,6 +21,8 @@ func init() {
 		OracleID:     "1bb1ad32-9ce5-4f14-a408-e142ff30c679",
 		Name:         "Scholar of the Ages",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Scholar of the Ages — return up to two target instant and/or sorcery cards from your graveyard to your hand",

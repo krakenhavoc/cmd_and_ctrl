@@ -22,8 +22,8 @@ func init() {
 		Name:         "Rishadan Footpad",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Rishadan Footpad — each opponent sacrifices a permanent unless they pay {2}",
-				effects.RishadanEachOpponentSacrificesUnlessTheyPay("Rishadan Footpad", "{2}")),
+			effects.TriggerEdict(effects.WhenThisEnters("Rishadan Footpad — each opponent sacrifices a permanent unless they pay {2}",
+				effects.RishadanEachOpponentSacrificesUnlessTheyPay("Rishadan Footpad", "{2}"))),
 		},
 	})
 }

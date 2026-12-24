@@ -65,12 +65,18 @@ const heldSearchCap = 24
 type heldCard struct {
 	cost   ParsedCost
 	colors [5]bool
+	// tapSelf is the permanent a held ability's cost taps (tap24): it
+	// must stay untapped, and it can't pay toward its own cost. Nil for a
+	// card in hand or the command zone, and for an ability with no {T}.
+	tapSelf uuid.UUID
 }
 
 // heldCardsFor is the cards whose castability a payment by `controller`
 // is judged against: every nonland card in hand or the command zone with
 // a printed mana cost that prints a colour or another pip only some
 // sources pay ({C}, {S}; #6938), other than `paid`.
+// tap24 (#7557): and the payer's own activated abilities on the
+// battlefield that print such a pip (heldAbilitiesFor).
 func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	p := g.playerByIDLocked(controller)
 	if p == nil {
@@ -109,7 +115,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	}
 	add(p.Hand)
 	add(p.Command)
-	return out
+	return append(out, heldAbilitiesFor(g, controller)...)
 }
 
 // landDropColors is the mana each land in `controller`'s hand could make,
@@ -172,6 +178,19 @@ func (j *heldJudge) solveWish() *autoTapWish {
 func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 	if j.solves >= heldSearchCap*8 {
 		return false
+	}
+	if h.tapSelf != uuid.Nil {
+		// tap24: an ability whose cost taps its source is lost when the
+		// plan taps that source, and the source pays nothing toward it.
+		if out[h.tapSelf] {
+			return false
+		}
+		widened := make(map[uuid.UUID]bool, len(out)+1)
+		for id := range out {
+			widened[id] = true
+		}
+		widened[h.tapSelf] = true
+		out = widened
 	}
 	solve := func(c ParsedCost) bool {
 		j.solves++
