@@ -28,11 +28,11 @@ func init() {
 		Name:         "Dahar Master",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Dahar Master — you may sacrifice another nonland permanent; when you do, 2 damage to any target",
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Dahar Master — you may sacrifice another nonland permanent; when you do, 2 damage to any target",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Dahar Master — sacrifice another nonland permanent to deal 2 damage to any target?",
 						effects.Nonland(), true, daharMasterSacrificed)
-				}),
+				}), game.SacrificePayoff{Damage: 2}),
 		},
 	})
 }

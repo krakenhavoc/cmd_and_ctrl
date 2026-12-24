@@ -51,7 +51,7 @@ func toluzExileDiscarded(g *game.Game, item *game.StackItem) error {
 	}
 	ctx := effects.NewContext(g, item)
 	for _, id := range effects.S82SncB23DiscardedInBatch(g, item.Controller, item.Trigger.Event) {
-		if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
+		if err := (effects.ExileTarget{Target: id, Linked: true}).Apply(ctx); err != nil {
 			return err
 		}
 	}

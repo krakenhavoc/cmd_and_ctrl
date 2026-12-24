@@ -57,6 +57,8 @@ import (
 //     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
+//   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
+//     match its count (#7242);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
 //   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
@@ -154,7 +156,8 @@ import (
 //     nothing one firing does; EnteringCounters, EnteringDamage or
 //     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
-//     DoublesPlusOneCounters off the card or on one with no Replacement,
+//     DoublesPlusOneCounters or ExtraPlusOneCounters off the card or on
+//     one with no Replacement, a declared EquipCost (#7736),
 //     CreatureEntryCounters off the card or on one with no Static or
 //     Replacement.
 
@@ -304,6 +307,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
 	}
+	if p.DiscardsHand && (!drawSlot || p.Discards != 0) {
+		fail("sets DiscardsHand off the card or a spell's mode, or beside Discards — the whole hand has no printed number (#7634)")
+	}
 	for _, t := range strings.Fields(p.NeedsLandTypes) {
 		if !game.IsLandType(t) {
 			fail(fmt.Sprintf("names %q in NeedsLandTypes, which is no land type (CR 205.3i, #7442)", t))
@@ -344,6 +350,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
 	}
+	switch p.ExilesDiscard {
+	case "":
+	case game.ExilesDiscardMay, game.ExilesDiscardAlways:
+		if slot != PurposeOnTriggered {
+			fail("sets ExilesDiscard off a triggered row — it exiles what its controller discards (#7242)")
+		}
+	default:
+		fail(fmt.Sprintf("names an ExilesDiscard %q other than may or always (#7242)", p.ExilesDiscard))
+	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
 	}
@@ -359,8 +374,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamBaseX && p.TeamPump != nil {
 		fail("sets TeamBaseX beside a TeamPump — X/X replaces base power and toughness, a TeamPump adds to them (#6693)")
 	}
-	if p.DiscardPayoff != nil && slot != PurposeOnTriggered {
-		fail("sets DiscardPayoff off a triggered row")
+	if d := p.DiscardPayoff; d != nil && slot != PurposeOnTriggered {
+		// #7242: or on an activated row that discards, for the cards that
+		// row draws on a matching discard and nothing else.
+		if slot != PurposeOnActivated || p.Discards == 0 || d.Draws == 0 || d.Tokens != 0 || d.Counters != 0 || d.DamageEachOpponent != 0 {
+			fail("sets DiscardPayoff off a triggered row, and not as the Draws of an activated row that discards")
+		}
+	} else if d != nil && d.Draws != 0 {
+		fail("sets DiscardPayoff.Draws on a triggered row — it is what an activated row that discards draws (#7242)")
 	}
 	if p.OnOpponentDiscard != nil && slot != PurposeOnTriggered {
 		fail("sets OnOpponentDiscard off a triggered row")
@@ -453,6 +474,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	switch p.ManaCounted {
+	case "", game.ManaCountCreatures, game.ManaCountCreatureCardsInYourGraveyard, game.ManaCountCreaturesOfSubtype:
+	default:
+		fail("names a ManaCounted other than creatures, creature_cards_in_your_graveyard or creatures_of_subtype (#7242)")
+	}
+	if p.ManaCounted != "" && !p.ManaOnly {
+		fail("sets ManaCounted without ManaOnly: with nothing to count, the spell must do nothing (#7242)")
+	}
+	if (p.ManaCounted == game.ManaCountCreaturesOfSubtype) != (p.ManaCountSubtype != "") {
+		fail("sets ManaCountSubtype without ManaCounted creatures_of_subtype, or that count without a subtype (#7242)")
 	}
 	if p.YesSpellTax < 0 || (p.YesSpellTax != 0 && slot != PurposeOnTriggered) {
 		fail("sets YesSpellTax off a triggered row or below zero — it is the spell tax an optional trigger's yes takes on (#7574)")
@@ -566,8 +598,20 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.UnlocksAtPower < 0 || (p.UnlocksAtPower > 0 && slot != PurposeOnTriggered) {
 		fail("sets UnlocksAtPower below 0 or off a triggered row — it is the power checked after the row's +1/+1 counter (#7380)")
 	}
-	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
-		fail("sets DoublesPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595)")
+	if p.DrawerAnyPlayer && p.DrawerLosesLife == 0 {
+		fail("sets DrawerAnyPlayer without DrawerLosesLife — it widens a draw punisher to every player's draw (#6610)")
+	}
+	if p.ReflectsDamageOf != "" && (slot != PurposeOnTriggered || p.ReflectsDamageOf != strings.ToLower(p.ReflectsDamageOf)) {
+		fail("sets ReflectsDamageOf off a triggered row or not in lowercase — it is the subtype whose damage the trigger deals on (#6610)")
+	}
+	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0 || p.ExtraPlusOneCounters != 0) && slot != PurposeOnCard {
+		fail("sets DoublesPlusOneCounters, ExtraPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595, #7736)")
+	}
+	if p.ExtraPlusOneCounters < 0 {
+		fail("has a negative ExtraPlusOneCounters")
+	}
+	if p.EquipCost != "" {
+		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}
 	if p.Fires == "" {
 		if p.PerOpponent {
@@ -646,8 +690,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.TargetCounters < 0 {
 		fail("has a negative amount")
 	}
-	if (p.GraveyardReturn != nil || p.CopiesToken) && p.Fires != game.FiresBecomesLevel {
-		fail("sets GraveyardReturn or CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
+	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
+		fail("sets CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
+	}
+	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves {
+		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving (#7080, #7737)")
 	}
 	if r := p.GraveyardReturn; r != nil {
 		switch r.Kind {
@@ -657,6 +704,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		}
 		if r.Cards < 1 {
 			fail("sets GraveyardReturn without a card to return (#7080)")
+		}
+		if r.MaxPower < 0 || (r.MaxPower > 0 && r.Kind != game.ReturnsCreature) {
+			fail("sets GraveyardReturn's MaxPower below 0 or on a return of no creature card (#7737)")
 		}
 	}
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
@@ -835,11 +885,11 @@ func checkDiscardPayoff(d *game.DiscardPayoff, fail func(string)) {
 			fail(fmt.Sprintf("names a discard payoff type %q that is not one lowercase word", t))
 		}
 	}
-	if d.Tokens < 0 || d.Counters < 0 || d.DamageEachOpponent < 0 {
+	if d.Tokens < 0 || d.Counters < 0 || d.DamageEachOpponent < 0 || d.Draws < 0 {
 		fail("has a negative amount")
 	}
-	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 {
-		fail("is a discard payoff that pays nothing — set Tokens, Counters or DamageEachOpponent")
+	if d.Tokens == 0 && d.Counters == 0 && d.DamageEachOpponent == 0 && d.Draws == 0 {
+		fail("is a discard payoff that pays nothing — set Tokens, Counters, DamageEachOpponent or Draws")
 	}
 }
 
@@ -855,7 +905,7 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	if slot != PurposeOnTriggered && slot != PurposeOnActivated {
 		fail("sets SacrificePayoff off a triggered or activated row — it is what a resolving ability's optional sacrifice buys (#6984, #7081)")
 	}
-	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 {
+	if s.Tokens < 0 || s.Populate < 0 || s.Draws < 0 || s.SubtypeAnthemCounters < 0 || s.Damage < 0 || s.Counters < 0 {
 		fail("has a negative amount")
 	}
 	if (s.SubtypeAnthemCounters != 0) != (s.AnthemSubtype != "") {
@@ -863,6 +913,18 @@ func checkSacrificePayoff(s *game.SacrificePayoff, slot PurposeSlot, fail func(s
 	}
 	if t := s.AnthemSubtype; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
 		fail(fmt.Sprintf("names an anthem subtype %q that is not one lowercase word", t))
+	}
+	if s.Damage != 0 && s.DamageAtPower {
+		fail("sets both Damage and DamageAtPower (#7668)")
+	}
+	switch s.DamageTo {
+	case "":
+	case game.SacrificeDamageToCreature, game.SacrificeDamageToOpponentOrPlaneswalker:
+		if s.Damage == 0 && !s.DamageAtPower {
+			fail("sets DamageTo with no damage (#7668)")
+		}
+	default:
+		fail("deals sacrifice damage to an unknown class " + strconv.Quote(string(s.DamageTo)) + " (#7668)")
 	}
 	if *s == (game.SacrificePayoff{}) {
 		fail("is a sacrifice payoff that pays nothing (#6984)")
@@ -1048,6 +1110,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.LandfallExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares LandfallExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#3146)", name))
+	}
+	if spec.Purpose.ExtraPlusOneCounters != 0 && len(spec.Replacements) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares ExtraPlusOneCounters but has no Replacement: the purpose says what the replacement does (#7736)", name))
 	}
 	if spec.Purpose.DoublesPlusOneCounters && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesPlusOneCounters but has no Replacement: the purpose says what the replacement does (#6595)", name))

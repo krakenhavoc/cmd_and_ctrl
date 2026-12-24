@@ -30,13 +30,22 @@ var board7247Mana = map[string][]string{
 	"Rugged Prairie":        {"{C}", "{R/W}:{R|W}{R|W}"},
 	"Shivan Reef":           {"{C}", "!{U|R}"},
 	"Talisman of Dominance": {"{C}", "!{U|B}"}, "Talisman of Creativity": {"{C}", "!{U|R}"},
+	// #7609's boards (autotap_7609_test.go).
+	"Azorius Chancery": {"{W}{U}"}, "Izzet Boilerworks": {"{U}{R}"}, "Hallowed Fountain": {"{W|U}"},
+	"Azorius Signet": {"{1}:{W}{U}"}, "Izzet Signet": {"{1}:{U}{R}"}, "Selesnya Signet": {"{1}:{G}{W}"},
+	"Shadowblood Ridge": {"{1}:{B}{R}"}, "Skycloud Expanse": {"{1}:{W}{U}"},
+	"Adarkar Wastes": {"{C}", "!{W|U}"}, "Brushland": {"{C}", "!{G|W}"}, "Talisman of Progress": {"{C}", "!{W|U}"},
+	"Wooded Bastion": {"{C}", "{G/W}:{G|W}{G|W}"},
 }
 
 // board7247 seats a player in their main phase with `board` (comma
 // separated, in battlefield order) and nothing in hand.
 func board7247(t *testing.T, board string) (*Game, *Player, map[string][]uuid.UUID) {
 	t.Helper()
-	rider := func(*Game, uuid.UUID, uuid.UUID) error { return nil }
+	rider := func(g *Game, controller, _ uuid.UUID) error {
+		g.playerByIDLocked(controller).Life--
+		return nil
+	}
 	withCatalogHook(t, func(oracleID string) []ManaAbilityShape {
 		name, ok := strings.CutPrefix(oracleID, "test-7247-")
 		if !ok {

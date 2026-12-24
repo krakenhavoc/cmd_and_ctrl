@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "4e93b23c-a7f7-4bdd-bbca-0dc48bb5c223",
 		Name:         "Sling-Gang Lieutenant",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tokens: 2, CreatureTokens: 2},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Sling-Gang Lieutenant — create two 1/1 red Goblins", effects.Do(effects.CreateToken{Template: effects.RedGoblinToken(), N: 2})),
 		},

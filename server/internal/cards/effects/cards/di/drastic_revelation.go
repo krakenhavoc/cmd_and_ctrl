@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Drastic Revelation — Sorcery {2}{U}{B}{R} (Alara Reborn, #5586):
@@ -19,6 +20,7 @@ func init() {
 		OracleID:     "cc519689-031c-48ba-9c79-3f5a435a0848",
 		Name:         "Drastic Revelation",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				_, err := effects.DiscardWholeHand(ctx.Game, ctx.Controller())

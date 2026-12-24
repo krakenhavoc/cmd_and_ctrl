@@ -28,11 +28,11 @@ func init() {
 		Name:         "Undercity Eliminator",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Undercity Eliminator — you may sacrifice an artifact or creature; when you do, exile target creature an opponent controls",
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Undercity Eliminator — you may sacrifice an artifact or creature; when you do, exile target creature an opponent controls",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Undercity Eliminator — sacrifice an artifact or creature to exile target creature an opponent controls?",
 						effects.Or(effects.Artifact(), effects.Creature()), false, undercityEliminatorSacrificed)
-				}),
+				}), game.SacrificePayoff{DestroysCreature: true}),
 		},
 	})
 }

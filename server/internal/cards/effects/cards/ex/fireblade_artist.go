@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Fireblade Artist — you may sacrifice a creature", firebladeArtistSacrifice),
+			effects.WithSacrificePayoff(effects.AtYourUpkeep("Fireblade Artist — you may sacrifice a creature", firebladeArtistSacrifice), game.SacrificePayoff{Damage: 2, DamageTo: game.SacrificeDamageToOpponentOrPlaneswalker}),
 		},
 	})
 }

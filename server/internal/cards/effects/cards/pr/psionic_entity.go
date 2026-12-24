@@ -22,6 +22,7 @@ func init() {
 			Label:   "{T}: This creature deals 2 damage to any target and 3 damage to itself.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetAny(),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Effect:  effects.TspB1PsionicPing,
 		}},
 	})

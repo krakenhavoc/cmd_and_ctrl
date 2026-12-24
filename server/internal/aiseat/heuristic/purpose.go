@@ -70,6 +70,9 @@ type purposeSet struct {
 	// eachDraws is a printed number each player draws (#7764, Temple
 	// Bell), priced as eachDrawsX's X.
 	eachDraws int
+	// discardsHand is a whole-hand discard as it resolves (#7634,
+	// plan_hand_discard.go). Not priced.
+	discardsHand bool
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -148,6 +151,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
 	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
+	ps.discardsHand = ps.discardsHand || p.DiscardsHand
 	ps.lands += p.Lands
 	if p.LandsFromHand {
 		ps.landsFromHand += p.Lands
@@ -654,13 +658,18 @@ func (p *Policy) discardCost(st *state, id string, castID string, discards []str
 		return st.w.Hand
 	}
 	// #2457: a card that can turn itself into a card (cycling) is a
-	// cheaper discard (self_replacing.go).
+	// cheaper discard (self_replacing.go). #7814: priced against every
+	// source the bot has, tapped or not (discard_cost_sources.go).
+	mana := p.discardMana(st)
+	saved := st.myMana
+	st.myMana = mana
 	v := st.selfReplacingDiscard(p.cfg, c, st.cardValue(p.cfg, c))
+	st.myMana = saved
 	if p.cfg.DiscardKeepsHeldPick {
 		// discard_held.go: a removal card held for a pick costs that pick.
 		v = max(v, st.heldPickValue(id))
 	}
-	if isLand(c) && p.cfg.LastLandDiscard != 0 && st.myMana < p.cfg.LandsWanted && st.seat != nil {
+	if isLand(c) && p.cfg.LastLandDiscard != 0 && mana < p.cfg.LandsWanted && st.seat != nil {
 		kept := 0
 		for i := range st.seat.Hand.Cards {
 			h := &st.seat.Hand.Cards[i]

@@ -582,11 +582,13 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.
 	p.orderCountedDrawsLast(st, out)
-	// #7622 (plan_cast_payoff.go): a cast payoff before what it pays on.
+	// #7622 (plan_payoff_payment.go): a cast payoff first, paid for with care.
 	p.orderCastPayoffsFirst(st, out)
 	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
 	// creatures it pays on.
 	p.orderEnterPayoffsFirst(out)
+	// #7634 (plan_hand_discard.go): a whole-hand discard after the rest.
+	p.orderHandDiscardsLast(out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out
@@ -1468,6 +1470,8 @@ func (p *Policy) decidePlan(ctx context.Context, st *state, moves []legal.Move, 
 	if pl.value <= p.setBar(st, moves, pl.members, threshold, leftover) {
 		return aiseat.Decision{}, nil, pl, true, false
 	}
+	// #7654 (plan_payoff_payment.go): a cast payoff first, paid for with care.
+	pl = p.castPayoffFirst(st, pl)
 	// §5: the first member cast this turn. The held members come last,
 	// so when the first is held every member is, and the bot passes.
 	d = aiseat.Decision{Index: pl.members[0].index, Reason: planReason(pl)}

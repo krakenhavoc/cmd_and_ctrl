@@ -188,7 +188,11 @@ type RestoreOutcome struct {
 
 // Restore-abandonment reasons. See RestoreOutcome.Reason.
 const (
-	ReasonReadError         = "read_error"
+	ReasonReadError = "read_error"
+	// ReasonListError is the restore directory itself failing to list.
+	// Its one outcome names no game and stands for all of them: the pass
+	// learned nothing about any table.
+	ReasonListError         = "list_error"
 	ReasonDecodeError       = "decode_error"
 	ReasonEmptySnapshot     = "empty_snapshot"
 	ReasonSchemaTooNew      = "schema_too_new"
@@ -277,10 +281,12 @@ func (m *RoomManager) restoreRoomsAdmitting(admit RestoreAdmission) []RestoreOut
 	dir := filepath.Join(m.dumpDir, "restore")
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		if !os.IsNotExist(err) {
-			m.log.Warn("reading restore directory failed", "dir", dir, "err", err)
+		if os.IsNotExist(err) {
+			return nil // nothing was ever written: an empty directory
 		}
-		return nil
+		m.log.Error("reading the restore directory failed; no game restored (files kept, a restart or POST /admin/capacity/restore-deferred tries again)",
+			"dir", dir, "err", err)
+		return []RestoreOutcome{{Err: fmt.Errorf("list %s: %w", dir, err), Reason: ReasonListError}}
 	}
 
 	type loaded struct {

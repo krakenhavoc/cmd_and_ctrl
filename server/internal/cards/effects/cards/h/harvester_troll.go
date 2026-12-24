@@ -27,11 +27,11 @@ func init() {
 		Name:         "Harvester Troll",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Harvester Troll — you may sacrifice a creature or land; if you do, put two +1/+1 counters on it",
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Harvester Troll — you may sacrifice a creature or land; if you do, put two +1/+1 counters on it",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Harvester Troll — sacrifice a creature or land to put two +1/+1 counters on it?",
 						effects.Or(effects.Creature(), effects.Land()), false, harvesterTrollCounters)
-				}),
+				}), game.SacrificePayoff{Counters: 2}),
 		},
 	})
 }

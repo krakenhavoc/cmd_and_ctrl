@@ -39,7 +39,13 @@ func TestCommitIsNotCastThroughItsOwnSignet(t *testing.T) {
 	if r := Run(context.Background(), ps, heuristic.New(), RunOptions{}).Results[0]; r.Label != "Pass priority" {
 		t.Errorf("chose %q, want Commit held", r.Label)
 	}
+	// PriceCombatCounterCasts (#7671) also holds Commit here, so it is off
+	// while this reads the one switch.
 	cfg := heuristic.DefaultConfig()
+	cfg.PriceCombatCounterCasts = false
+	if r := Run(context.Background(), ps, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Label != "Pass priority" {
+		t.Errorf("with OwnRemovalKeepsNoProxy alone it chose %q, want Commit held", r.Label)
+	}
 	cfg.OwnRemovalKeepsNoProxy = false
 	if r := Run(context.Background(), ps, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Label != "Cast Commit targeting Twilight Prophet" {
 		t.Errorf("with OwnRemovalKeepsNoProxy off it chose %q; the test no longer shows the difference", r.Label)
