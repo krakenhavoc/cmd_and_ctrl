@@ -31,7 +31,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 // One payoff is priced in the units the policy already uses for the
 // same thing: a card at Weights.Hand, a point of life at MarginalLife, a
-// token at TokenWeight, a +1/+1 counter at Weights.Power +
+// token at TokenWeight (one with a declared body at tokenBodyValue,
+// #7684), a +1/+1 counter at Weights.Power +
 // Weights.Toughness, energy at Weights.Energy, and a point of damage to
 // each live opponent at DamageToOpponent, as the discard payoffs do. A
 // mana it adds is landfallManaShare of a token: it is one-shot mana like
@@ -122,7 +123,7 @@ func (st *state) landfallRowValue(cfg Config, l *protocol.LandfallPayoffView) fl
 	if l.LifeGain > 0 && st.myEval != nil {
 		v += float64(l.LifeGain) * st.w.MarginalLife(st.myEval.Life)
 	}
-	v += cfg.TokenWeight * float64(l.Tokens)
+	v += st.landfallTokensValue(cfg, l)
 	v += landfallManaShare * cfg.TokenWeight * float64(l.Mana)
 	v += (st.w.Power + st.w.Toughness) * float64(l.Counters)
 	v += st.w.Energy * float64(l.Energy)

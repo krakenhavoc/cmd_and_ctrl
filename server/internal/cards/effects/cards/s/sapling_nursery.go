@@ -33,7 +33,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.LandfallPaying("Sapling Nursery — create a 3/4 green Treefolk creature token with reach (landfall)",
-				game.LandfallPayoff{Tokens: 1},
+				game.LandfallPayoff{Tokens: 1, TokenPower: 3, TokenToughness: 4, TokenKeywords: "reach"},
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("3/4 green Treefolk with reach"), N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{

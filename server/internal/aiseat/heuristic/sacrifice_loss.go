@@ -58,7 +58,9 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 	}
 	// #6901: a mana source given up while the hand or the command zone
 	// holds a card it cannot yet cast (sacrifice_dies.go).
-	if cfg.SacrificeDiesCredit && isType(c, "land") && len(c.ManaAbilities) > 0 && st.handNeedsMana() {
+	// #7612: a mana rock is one too (land_worth.go).
+	source := isType(c, "land") && len(c.ManaAbilities) > 0 || cfg.PriceLandWorth && !isCreature(c) && repeatableMana(c) > 0
+	if cfg.SacrificeDiesCredit && source && st.handNeedsMana() {
 		v += st.w.ManaSource
 	}
 	if c.IsCommander && c.Owner == st.me {

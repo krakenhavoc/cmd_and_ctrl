@@ -49,7 +49,7 @@ func init() {
 				return ev.Actor == source.Controller && happilyEverAfterHolds(g, source.Controller)
 			}, "Happily Ever After — you win the game",
 				effects.Do(effects.If{
-					Cond: effects.CondBoard{Name: "five colors, six card types and at least your starting life", Test: func(ctx *effects.Context) bool {
+					Cond: effects.CondPlayers{Name: "five colors, six card types and at least your starting life", Reads: effects.PlayerReads{effects.LifeAtLeast(game.FootprintYou)}, Board: true, Test: func(ctx *effects.Context) bool {
 						return happilyEverAfterHolds(ctx.Game, ctx.Controller())
 					}},
 					Then: []effects.Applier{effects.WinTheGame{}},

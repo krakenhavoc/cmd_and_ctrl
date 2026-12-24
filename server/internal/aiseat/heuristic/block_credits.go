@@ -56,11 +56,12 @@ func (p *Policy) ownDeathCredit(st *state, c *protocol.CardView) float64 {
 }
 
 // diesRowCredit is what a dies row on the bot's blocker c pays as it
-// dies: a card (Weights.Hand) per firing, times one plus the bot's
+// dies: a card (Weights.Hand) per firing, or its creature tokens when
+// they are worth more (ownDeathYield), times one plus the bot's
 // death_extra_triggers with BlockDeathCredits on.
 func (p *Policy) diesRowCredit(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.BlockDeathCredits {
 		return st.w.Hand
 	}
-	return st.w.Hand * float64(1+st.deathExtraOf(c.Controller))
+	return p.ownDeathYield(st, c) * float64(1+st.deathExtraOf(c.Controller))
 }

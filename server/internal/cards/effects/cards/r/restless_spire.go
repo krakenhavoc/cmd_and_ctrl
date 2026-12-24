@@ -49,7 +49,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{R}: Until end of turn, this land becomes a 2/1 blue and red Elemental creature with \"During your turn, this creature has first strike.\" It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{U}{R}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

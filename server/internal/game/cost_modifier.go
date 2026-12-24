@@ -624,6 +624,17 @@ type CostModifier struct {
 	// client asks about (ChosenReductionColorsForEffect). Unit stays nil.
 	UnitChosenColor bool
 
+	// Discounts is printed metadata: which of its controller's spells
+	// this reduction makes cheaper, and by how much (#7614). Zero when
+	// the card declares none. The CR 601.2f pass never reads it.
+	Discounts SpellDiscount
+
+	// AffinityFor is printed metadata on a spell's own affinity (CR
+	// 702.41a): the type word of the permanents it counts ("Artifact",
+	// "Equipment"). Empty on every other modifier. Set by
+	// effects.AffinityFor, projected as Purpose.AffinityFor (#7614).
+	AffinityFor string
+
 	// ActiveWhen is the CR 716 / 719 / 721 / 709.5 designation gate:
 	// this modifier applies only while its source permanent has the
 	// designation named. Fortune Teller's Talent's "Spells you cast

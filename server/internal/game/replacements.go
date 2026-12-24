@@ -1702,9 +1702,27 @@ type ReplacementEffect struct {
 	// battle lands): N, set by the shared constructor. Read by the
 	// card-purpose projection; never used to execute the replacement.
 	SelfUntappedWithBasicsAtLeast int
+	// SelfUntappedRevealingLandTypes is printed metadata for a land's "you
+	// may reveal an A or B card from your hand; if you don't, it enters
+	// tapped" (the reveal lands): the land types it names, capitalised and
+	// space-separated ("Swamp Mountain"). Read by the card-purpose
+	// projection; never used to execute the replacement.
+	SelfUntappedRevealingLandTypes string
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount
+	// StopsDeaths is printed metadata for "if a creature would die, exile
+	// it instead" and its wider forms: whose creatures (death_stops.go).
+	// Set by GraveyardBecomesExile, and by a card that builds its own.
+	// Read by the ability rows; never used to execute the replacement.
+	StopsDeaths DeathStop
+	// DamageLeft is printed metadata for a standing prevention of damage:
+	// the most one damage event deals its recipient once the prevention
+	// has applied, 0 for "prevent that damage" and 1 for "prevent all but
+	// 1". Nil for every other replacement. Set by the shared
+	// constructors, read by CombatDamageLimitsForEffect (#7610); never
+	// used to execute the replacement.
+	DamageLeft *int
 
 	// ActiveWhen is ADR 0071's designation gate: the replacement exists
 	// only while the gate is satisfied by the permanent it is printed

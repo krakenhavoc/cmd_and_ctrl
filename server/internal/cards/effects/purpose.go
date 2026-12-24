@@ -51,11 +51,15 @@ import (
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
-//   - NeedsExiledCard off an activated row (#7459);
+//   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
+//     without it (#6665);
 //   - SelfReturn off a triggered or activated row, to a zone other than
 //     hand or battlefield, or with a negative life; and on an activated
 //     row, a mana price that is not the row's own mana cost (#7242);
 //   - NeedsAttackers off an activated row (#7573);
+//   - EmptyWhen or TargetMills off an activated row of the controller's
+//     own, an EmptyWhen that is no known case, a negative TargetMills, or
+//     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -335,8 +339,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	switch p.ReturnsSource {
 	case "":
 	case game.ReturnsSourceBattlefield, game.ReturnsSourceUnearth, game.ReturnsSourceEncore:
-		if slot != PurposeOnActivated {
-			fail("sets ReturnsSource off an activated row — it returns the row's own card from its controller's graveyard (#7009)")
+		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.ReturnsSource == game.ReturnsSourceBattlefield) {
+			fail("sets ReturnsSource off an activated row or, for battlefield, a triggered one — it returns the row's own card from its controller's graveyard (#7009, #7637)")
 		}
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
@@ -441,8 +445,20 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 			fail("sets a SelfReturn that goes to neither hand nor battlefield, or costs negative life (#7242)")
 		}
 	}
+	if p.ExiledCardForToken && !p.NeedsExiledCard {
+		fail("sets ExiledCardForToken without NeedsExiledCard — the card it trades for a token is one exiled with its source (#6665)")
+	}
 	if p.NeedsAttackers && slot != PurposeOnActivated {
 		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
+	}
+	if (p.EmptyWhen != "" && !p.EmptyWhen.Known()) || p.TargetMills < 0 {
+		fail("sets an EmptyWhen that is no known case, or a negative TargetMills (#7613)")
+	}
+	if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
+		fail("sets EmptyWhen or TargetMills off an activated row — they say what one activation does (#7613)")
+	}
+	if p.MillPlan && slot != PurposeOnCard {
+		fail("sets MillPlan off the card — it says what the card wants, not what a row does (#7613)")
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
@@ -773,10 +789,13 @@ func checkPump(pm *game.Pump, fail func(string)) {
 	if pm == nil {
 		return
 	}
-	if pm.Power == 0 && pm.Toughness == 0 && len(pm.Keywords) == 0 && !pm.CantBeBlocked && !pm.CantBlock {
-		fail("is a pump that gives nothing — set Power, Toughness, Keywords, CantBeBlocked or CantBlock")
+	if pm.Power == 0 && pm.Toughness == 0 && len(pm.Keywords) == 0 && !pm.CantBeBlocked && !pm.CantBlock && len(pm.OneOf) == 0 {
+		fail("is a pump that gives nothing — set Power, Toughness, Keywords, CantBeBlocked, CantBlock or OneOf")
 	}
-	for _, k := range pm.Keywords {
+	if len(pm.OneOf) == 1 {
+		fail("sets a pump's OneOf to one keyword — with nothing to choose from it is Keywords (#7554)")
+	}
+	for _, k := range slices.Concat(pm.Keywords, pm.OneOf) {
 		if k == "" || k != strings.ToLower(k) || strings.ContainsAny(k, "\t—") {
 			fail(fmt.Sprintf("names a pump keyword %q that is not lowercase", k))
 		}
@@ -804,6 +823,9 @@ func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if pm.Power < 0 || pm.Toughness < 0 {
 		fail("sets a TeamPump that takes power or toughness away — it is a benefit (#4320)")
+	}
+	if len(pm.OneOf) > 0 {
+		fail("sets OneOf on a TeamPump — no reader prices a team's keyword of choice (#7554)")
 	}
 	checkPump(pm, fail)
 }
@@ -866,8 +888,16 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.Cost < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 {
 		fail("has a negative landfall amount")
+	}
+	// #7684: the token's body, which describes the tokens it declares.
+	if l.TokenPower < 0 || l.TokenToughness < 0 || (l.TokenToughness > 0 && l.Tokens <= 0) ||
+		(l.TokenToughness == 0 && (l.TokenPower != 0 || l.TokenKeywords != "")) {
+		fail("declares a landfall token's body without Tokens or a TokenToughness, or with a negative one (#7684)")
+	}
+	if l.TokenKeywords != strings.ToLower(l.TokenKeywords) || strings.Contains(l.TokenKeywords, " ") {
+		fail("sets TokenKeywords not as lowercase comma-separated keywords (#7684)")
 	}
 	// #7135, #7317: a cost and a subtype say when it pays, not what.
 	pays := *l
@@ -974,6 +1004,33 @@ func checkSweep(s game.Sweep, fail func(string)) {
 	// but the kept set, declared as its upper bound.
 	if s.KeepsOneOfEachType && (s.How != game.SweepSacrifice || s.Matches != game.SweepAllPermanents || !s.Partial) {
 		fail("sets KeepsOneOfEachType without How sacrifice, Matches all_permanents and Partial — the kept set is the condition Partial names")
+	}
+	checkSweepReturn(s, fail)
+}
+
+// checkSweepReturn is checkSweep's half for what the sweep gives back
+// (#7682): printed amounts, a token with a size or the counters that give
+// it one, and Oversimplify's counters only on its own shape.
+func checkSweepReturn(s game.Sweep, fail func(string)) {
+	r := s.Returns
+	if r.IsZero() {
+		return
+	}
+	if r.CreatureTokens < 0 || r.TokenPower < 0 || r.TokenToughness < 0 || r.Draws < 0 || r.Lands < 0 {
+		fail("has a negative sweep return (#7682)")
+	}
+	if r.CreatureTokens == 0 && r.Draws == 0 && r.Lands == 0 {
+		fail("sets a sweep return with nothing in it (#7682)")
+	}
+	if r.TotalPowerCounters {
+		if !r.PerPlayer || r.CreatureTokens != 1 || r.TokenPower != 0 || r.TokenToughness != 0 {
+			fail("sets TotalPowerCounters without PerPlayer and one 0/0 token (#7682)")
+		}
+	} else if (r.CreatureTokens > 0) != (r.TokenToughness > 0) || (r.TokenPower > 0 && r.CreatureTokens == 0) {
+		fail("returns creature tokens from a sweep without a printed toughness, or a token size with no tokens (#7682)")
+	}
+	if k := r.TokenKeywords; k != "" && (r.CreatureTokens == 0 || k != strings.ToLower(k) || strings.Contains(k, " ")) {
+		fail("sets TokenKeywords without a token, or not as lowercase comma-separated keywords (#7682)")
 	}
 }
 
@@ -1325,7 +1382,7 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	}
 	// #7086: a harm may add power when it also takes toughness, which is
 	// its point (Eldrazi Confluence's "+3/-3").
-	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || pm.CantBeBlocked) {
+	if e.UntilEndOfTurn == game.TargetHarm && ((pm.Power > 0 && pm.Toughness >= 0) || pm.Toughness > 0 || len(pm.Keywords) > 0 || len(pm.OneOf) > 0 || pm.CantBeBlocked) {
 		fail(fmt.Sprintf("declares a harm on slot %d that adds power, toughness, a keyword or unblockability (#4302)", e.Slot))
 	}
 	if e.UntilEndOfTurn == game.TargetBenefit && pm.CantBlock {
@@ -1423,6 +1480,23 @@ func BenefitUntilEOT(slot, power, toughness int, keywords ...string) game.Target
 		e.Pump = &game.Pump{Power: power, Toughness: toughness, Keywords: keywords}
 	}
 	return e
+}
+
+// OneOfUntilEOT is BenefitUntilEOT for a clause whose pick gains its
+// controller's choice of one of the keywords (#7554): Golem Artisan's
+// "target artifact creature gains your choice of flying, trample, or haste
+// until end of turn" is OneOfUntilEOT(0, "flying", "trample", "haste").
+func OneOfUntilEOT(slot int, keywords ...string) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{OneOf: keywords}}
+}
+
+// GrantsOneOf is purpose p for an ability that gives its own source its
+// controller's choice of one of the keywords until end of turn, and
+// power/toughness beside it (#7554): Shifting Ceratops', Argivian
+// Avenger's -1/-1.
+func GrantsOneOf(p game.Purpose, power, toughness int, keywords ...string) game.Purpose {
+	p.Pump = &game.Pump{Power: power, Toughness: toughness, OneOf: keywords}
+	return p
 }
 
 // CantBeBlockedUntilEOT is BenefitUntilEOT for a clause that also makes

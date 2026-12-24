@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}: Draw a card, then discard a card.",
-			Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue, EmptyWhen: game.EmptyWithoutHand},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.B16DrawThenDiscard(g, item, 1)

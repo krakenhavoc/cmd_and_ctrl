@@ -449,7 +449,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		cp.Strength += x
 		after[seat] = &cp
 	}
-	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + lethal
+	// #7681 (own_draw_triggers.go): and the bot's own triggers on the
+	// cards the opponents draw.
+	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + lethal + p.ownDrawTriggers(st, gifts)
 }
 
 // reanimationValue is a declared reanimation's price at the graveyard

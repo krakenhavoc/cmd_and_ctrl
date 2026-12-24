@@ -20,7 +20,7 @@ func init() {
 		Name:         "Fleet-Footed Monk",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(2), "creatures with power 2 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 2),
 		},
 	})
 }

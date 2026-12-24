@@ -34,7 +34,7 @@ func init() {
 			},
 			{
 				Label:   "{2}: Target artifact creature gains your choice of flying, trample, or haste until end of turn.",
-				Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0)), game.AnswerCombatGrant),
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.OneOfUntilEOT(0, golemArtisanKeywords...)), game.AnswerCombatGrant),
 				Cost:    effects.ManaCost("{2}"),
 				Targets: effects.TargetCreature("target artifact creature", effects.Artifact()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
@@ -46,6 +46,8 @@ func init() {
 					return effects.PickOption{
 						Question: "Golem Artisan — the target gains which until end of turn?",
 						Options:  []game.ChoiceOption{{Label: "Flying"}, {Label: "Trample"}, {Label: "Haste"}},
+						Grants:   golemArtisanKeywords,
+						GrantsTo: []uuid.UUID{id},
 						ThenKey:  golemArtisanKeyword,
 						Carry:    []uuid.UUID{id},
 					}.Apply(ctx)
@@ -55,16 +57,18 @@ func init() {
 	})
 }
 
+// golemArtisanKeywords are the choices, in the order the question lists them.
+var golemArtisanKeywords = []string{"flying", "trample", "haste"}
+
 // golemArtisanKeyword is the keyword chosen, keyed. An on-disk key: never
 // renamed, never reused.
 var golemArtisanKeyword = effects.OptionPickThen("option-pick/golem-artisan-keyword", func(ctx *effects.Context, r game.OptionPicked) error {
-	keywords := []string{"flying", "trample", "haste"}
-	if r.Index < 0 || r.Index >= len(keywords) || len(r.Carry) == 0 {
+	if r.Index < 0 || r.Index >= len(golemArtisanKeywords) || len(r.Carry) == 0 {
 		return nil
 	}
 	id := r.Carry[0]
 	if id == uuid.Nil || !effects.OnBattlefield(ctx.Game, id) {
 		return nil
 	}
-	return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{keywords[r.Index]}, Label: "Golem Artisan — " + keywords[r.Index]}.Apply(ctx)
+	return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{golemArtisanKeywords[r.Index]}, Label: "Golem Artisan — " + golemArtisanKeywords[r.Index]}.Apply(ctx)
 })

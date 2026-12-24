@@ -22,11 +22,12 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice another creature: This creature gains your choice of vigilance, lifelink, or haste until end of turn.",
 			Cost:    effects.SacrificeAnotherN(1, "another creature", effects.Creature()),
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerSacOutlet}, 0, 0, butcherOfTheHordeKeywords...),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PickOption{
 					Question: "Butcher of the Horde — gains which until end of turn?",
 					Options:  []game.ChoiceOption{{Label: "Vigilance"}, {Label: "Lifelink"}, {Label: "Haste"}},
+					Grants:   butcherOfTheHordeKeywords,
 					ThenKey:  butcherOfTheHordeKeyword,
 					Carry:    []uuid.UUID{item.SourceCardID},
 				}.Apply(effects.NewContext(g, item))

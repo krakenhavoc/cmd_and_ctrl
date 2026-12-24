@@ -3653,3 +3653,75 @@ went 469 → 460, and missed answers stayed at 17.
 `TestAnswersNowRiotControlAndThoughtLashOnlyForYou` and
 `TestAnswersNowCombatFogForYouOnlyNeedsACombatAtYou` (internal/legal)
 fail without the change. Server-side only.
+
+### Amendment of 2026-12-24 (#7701): a removal ability that targets reaches only its target
+
+**The problem.** An opponent's activated or triggered ability whose
+catalog row declares `remove` and no `Sweep` was read as an edict that
+reaches every seat (`abilityReaches`, #3825), even when it has a target
+that belongs to someone else. So every saving kind matched for every
+other player, and `survive` matched wide, past #7396's reading of what
+the item does to a target of yours. Yawgmoth, Thran Physician's -1/-1
+counter on its controller's own Uro stopped a seat holding Jolrael's
+pump; Oblivion Ring's enters trigger aimed at the seat's creature
+stopped it for Selfless Spirit, though indestructible can't stop an
+exile.
+
+**The rule.** Such an ability that targets a permanent or a player
+reaches the seat only through those targets (CR 115.1): a target of the
+seat's is judged as any target is, a permanent by what the item does to
+it and the seat by `targetOnYouKinds` (#7334). An ability that chose no
+target for an "up to one" slot is still read as an edict, as is one with
+no target at all, a declared `Sweep`, and annihilator.
+`ownTriggerThreatens` already read the seat's own triggers this way. The
+old `interacts` flag reads the same function, so it changes with it.
+
+**Given up.** A row that declares a targeted removal beside an untargeted
+edict and no `Sweep` would lose the edict's match. The edict rows a
+search of the catalog found target a player or nothing.
+
+**Measured.** pass29's audit, 32 four-player all-heuristic games on
+develop `ff31426c5` (seeds 7850000 + 100·t + g, lockstep, rotation, four
+tables listed on #7701), the same games before and after: stops
+7,981 → 7,976, matched false stops 262 → 252, missed answers 59 → 59,
+and the bot's 350 responses unchanged. `boteval strength --seeds 4`
+against the pin is identical (19 / 24, suite 2188 / 2639).
+
+**Tests.** `TestAnswersNowTargetedRemoveAbilityReachesOnlyItsTarget`
+(internal/legal) fails without the change. `smart_pass_agreement.json`
+gains `opponent_removal_ability_on_your_creature` (stop) and
+`opponent_removal_ability_on_other_creature` (pass). Server-side only.
+
+### Amendment of 2026-12-24 (#7704): indestructible answers only a sweep that could destroy
+
+**The problem.** An opponent's sweep matched every saving kind, `survive`
+included, whatever it did, and made `survive` match wide past #7396's
+Saves check. Selfless Spirit stopped you under a Farewell exiling your
+creatures.
+
+**The rule.** Indestructible stops only destruction and lethal damage
+(CR 702.12b, 704.5g); regeneration replaces only destruction (CR
+701.19a). Neither does anything against an exile, a bounce, a toughness
+cut to 0 (CR 704.5f) or a sacrifice. So an opponent's sweep whose every
+declared `Sweep.How` is `exile`, `bounce`, `minus` or `sacrifice` matches
+the saving kinds except `survive`, and does not make `survive` match
+wide (`survive_sweep.go`). The sweep is read where the card declares it:
+its own `Purpose.Sweep` or each chosen mode's for a spell, the row's for
+an ability. #7396 read the same rule for a removal that targets.
+
+**Kept.** A sweep that destroys or deals damage; a sweep with no `How`;
+a spell or chosen mode that declares no sweep (Farewell's graveyard
+mode, an overloaded Cyclonic Rift, whose sweep is on its cost); an
+undeclared untargeted spell; every other saving kind.
+
+**Measured.** pass29's audit, the 32 games #7701 measured, with #7701 on
+both sides: stops 7,976 → 7,975 and matched false stops 252 → 251 (an
+opponent's Farewell held by Selfless Spirit alone, seed 7850001), missed
+answers 59 → 59, and the bot's 350 responses unchanged. `boteval
+strength --seeds 4` against the pin is identical (19 / 24, suite
+2188 / 2639).
+
+**Tests.** `TestAnswersNowSurviveReadsWhatASweepDoes` (internal/legal)
+fails without the change. `smart_pass_agreement.json` gains
+`opponent_exile_sweep_survive_row` (pass) and
+`opponent_destroy_sweep_survive_row` (stop). Server-side only.

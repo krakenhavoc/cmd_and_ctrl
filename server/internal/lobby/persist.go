@@ -32,6 +32,7 @@ package lobby
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -390,7 +391,9 @@ type legacyImporter interface {
 //     caused it.
 //  3. Each restored room is paired with its games and seats rows. A
 //     room with no row is dropped and unregistered — a game nobody
-//     can produce an invite for is not a game.
+//     can produce an invite for is not a game. A room whose rows could
+//     not be READ is only set aside: its files and rows stay for the
+//     next pass.
 //  4. Any unfinished row still without a room is marked ended.
 //
 // Rows whose game did not come back are kept, and so is a finished
@@ -463,11 +466,11 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 		if !o.Restored() {
 			continue
 		}
-		adopted, panicked := l.adoptContained(log, o)
+		adopted, kept := l.adoptContained(log, o)
 		if adopted {
 			restored++
 		}
-		if panicked {
+		if kept {
 			keep[o.GameID] = true
 		}
 	}
@@ -489,15 +492,26 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 // adoptRestored pairs one restored room with its games and seats rows,
 // registers the table in the lobby, and relaunches its bot runners. It
 // is the second half of a restore, shared by the boot pass
-// (RestoreFromDisk) and the hot pass (RestoreDeferred). A room with no
-// usable row is dropped and unregistered, and false is returned.
-func (l *Lobby) adoptRestored(log *slog.Logger, o ws.RestoreOutcome) bool {
+// (RestoreFromDisk) and the hot pass (RestoreDeferred).
+//
+// A room with no games row is dropped, files and all. Any other failure
+// to load the rows says nothing about the table, only that the database
+// did not answer, so the room is let go with its files untouched and
+// kept is true: the row must stay as it is, and the next pass tries
+// again.
+func (l *Lobby) adoptRestored(log *slog.Logger, o ws.RestoreOutcome) (adopted, kept bool) {
 	entry, err := l.loadEntry(o.GameID, o.Room)
-	if err != nil {
-		log.Error("restored game has no usable lobby metadata; dropping it (nobody could be invited back in)",
+	if errors.Is(err, ErrStoreNotFound) {
+		log.Error("restored game has no lobby metadata; dropping it (nobody could be invited back in)",
 			"game_id", o.GameID, "err", err)
 		l.mgr.Delete(o.GameID)
-		return false
+		return false, false
+	}
+	if err != nil {
+		log.Error("restored game's lobby metadata could not be read; its files are kept, and a restart or POST /admin/capacity/restore-deferred tries again",
+			"game_id", o.GameID, "err", err)
+		l.mgr.Release(o.GameID)
+		return false, true
 	}
 
 	// The host rides the games row, not the engine snapshot; hand it
@@ -513,7 +527,7 @@ func (l *Lobby) adoptRestored(log *slog.Logger, o ws.RestoreOutcome) bool {
 		startStandIns()
 		log.Info("relaunched stand-in runners for a restored game", "game_id", o.GameID)
 	}
-	return true
+	return true, false
 }
 
 // registerRestored puts a restored entry in the registry and returns
@@ -572,7 +586,7 @@ func (l *Lobby) loadEntry(id uuid.UUID, room *ws.Room) (*gameEntry, error) {
 	rec, seats, err := l.store.LoadGame(ctx, id)
 	if err != nil {
 		if errors.Is(err, ErrStoreNotFound) {
-			return nil, errors.New("no games row")
+			return nil, fmt.Errorf("no games row: %w", err)
 		}
 		return nil, err
 	}

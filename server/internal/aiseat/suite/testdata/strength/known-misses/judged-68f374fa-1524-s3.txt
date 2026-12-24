@@ -1,0 +1,1 @@
+judged (target): In its own upkeep, with nothing of its own tapped, the bot tapped D'Vana Tendi to untap heuristic2's Lotus Cobra. That gave the defender a possible blocker and took Tendi out of the attack on Lord Windgrace, for no gain. [#7613]; chose "D'Vana Tendi, Optimistic Ensign: {T}: Untap another target permanent. targeting Lotus Cobra"

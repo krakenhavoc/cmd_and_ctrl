@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: This creature gains your choice of flying, deathtouch, or lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, 0, 0, assassinInitiateKeywords...),
 			Cost:    effects.ManaCost("{1}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {
@@ -35,6 +35,7 @@ func init() {
 				return effects.PickOption{
 					Question: "Assassin Initiate gains which until end of turn?",
 					Options:  []game.ChoiceOption{{Label: "Flying"}, {Label: "Deathtouch"}, {Label: "Lifelink"}},
+					Grants:   assassinInitiateKeywords,
 					ThenKey:  assassinInitiateAnswer,
 				}.Apply(effects.NewContext(g, item))
 			},

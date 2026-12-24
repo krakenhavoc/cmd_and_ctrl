@@ -136,6 +136,13 @@ func dsn(path string) string {
 	// Off by default in SQLite for backward compatibility; this
 	// project's schema uses foreign keys and expects them enforced.
 	q.Add("_pragma", "foreign_keys(1)")
+	// BEGIN IMMEDIATE: a transaction takes the write lock when it
+	// begins, waiting its turn under busy_timeout. SQLite's default is
+	// deferred, and a deferred transaction that reads and then writes
+	// fails at once, with no wait, if anyone wrote after its read. A
+	// transaction opened with sql.TxOptions{ReadOnly: true} stays
+	// deferred and takes no write lock.
+	q.Set("_txlock", "immediate")
 	return "file:" + filepath.ToSlash(path) + "?" + q.Encode()
 }
 

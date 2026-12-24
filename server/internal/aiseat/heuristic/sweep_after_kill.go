@@ -65,7 +65,7 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 	// A sweep after which the swing still kills as many seats (Olivia's
 	// Wrath clearing every blocker and sparing the Vampires, Austere
 	// Command's artifacts) is cast now.
-	if st.sweptSwingKills(sweeps, cp, b.opps) >= alone {
+	if st.sweptSwingKills(p.cfg, sweeps, cp, b.opps) >= alone {
 		return d, false
 	}
 	// A sweep that opens a bigger kill than the swing alone (its line
@@ -83,8 +83,9 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 // sweptSwingKills is how many of the opponents in opps the bot's
 // all-in swing kills once the sweeps, cast with cp, have resolved: the
 // creatures they remove (sweepShare, counted amounts read on this
-// board) neither attack nor block.
-func (st *state) sweptSwingKills(sweeps []protocol.SweepView, cp castParams, opps []*SeatEval) int {
+// board) neither attack nor block, and the creature tokens they give an
+// opponent for them (sweep_returns.go) block.
+func (st *state) sweptSwingKills(cfg Config, sweeps []protocol.SweepView, cp castParams, opps []*SeatEval) int {
 	sweeps, spares := st.countedSweeps(sweeps, cp.Targets)
 	removed := func(c *protocol.CardView) bool {
 		if spares[c.InstanceID] {
@@ -106,12 +107,23 @@ func (st *state) sweptSwingKills(sweeps []protocol.SweepView, cp castParams, opp
 		}
 		attackers = append(attackers, c)
 	}
+	given := st.sweepReturns(cfg, sweeps, func(c *protocol.CardView, s *protocol.SweepView) float64 {
+		if spares[c.InstanceID] {
+			return 0
+		}
+		return st.sweepShare(c, s, cp.XValue)
+	})
 	kills := 0
 	for _, o := range opps {
 		var blockers []*protocol.CardView
 		for _, c := range defenderBlockers(st, o.ID) {
 			if !removed(c) {
 				blockers = append(blockers, c)
+			}
+		}
+		if g := given[o.ID]; g != nil {
+			for i := range g.tokens {
+				blockers = append(blockers, &g.tokens[i])
 			}
 		}
 		if lethalCombat(st, o.ID, attackers, blockers) >= o.Life {

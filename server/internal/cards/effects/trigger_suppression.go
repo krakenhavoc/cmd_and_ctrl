@@ -50,8 +50,9 @@ func SuppressesEntering(filter CardPredicate) game.TriggerSuppressor {
 // the same way.
 func SuppressesDying(filter CardPredicate) game.TriggerSuppressor {
 	return game.TriggerSuppressor{
-		Label:    "dying",
-		RowLabel: "Some creatures dying don't cause abilities to trigger.",
+		Label:       "dying",
+		RowLabel:    "Some creatures dying don't cause abilities to trigger.",
+		StopsDeaths: game.DeathStop{Whose: game.DeathStopAll},
 		Suppresses: func(g *game.Game, q game.TriggerSuppressionQuery) bool {
 			if !q.HasSubject || !IsDying(q.Event) {
 				return false
@@ -69,6 +70,9 @@ func SuppressesDying(filter CardPredicate) game.TriggerSuppressor {
 // in.
 func OfOpponentsPermanents(s game.TriggerSuppressor) game.TriggerSuppressor {
 	inner := s.Suppresses
+	if s.StopsDeaths.Whose != "" {
+		s.StopsDeaths.Whose = game.DeathStopOpponents
+	}
 	if s.RowLabel != "" {
 		s.RowLabel = strings.TrimSuffix(s.RowLabel, ".") + ", for your opponents' permanents."
 	}

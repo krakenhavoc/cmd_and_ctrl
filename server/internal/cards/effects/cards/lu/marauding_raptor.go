@@ -28,7 +28,8 @@ func init() {
 		Name:         "Marauding Raptor",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Creature spells you cast cost {1} less to cast.", effects.YourSpell(), effects.CreatureSpell()),
+			effects.DeclaresDiscount(effects.CostsLess(1, "Creature spells you cast cost {1} less to cast.", effects.YourSpell(), effects.CreatureSpell()),
+				game.SpellDiscount{Amount: 1, TypeWords: "Creature"}),
 		},
 		Triggered: []game.TriggeredAbility{
 			// #7183: the 2 damage to each creature entering is declared,

@@ -65,6 +65,15 @@ type PickOption struct {
 	// must be one the chooser can always take.
 	Options []game.ChoiceOption
 
+	// Grants is the keyword each option gives until end of turn, one per
+	// option in the same order, for a "gains your choice of …" question
+	// (#7554); "" for an option that gives no single keyword. GrantsTo is
+	// who gains it, the asking card when empty. Apply puts both on the
+	// options (game.ChoiceOption.Grants) for a bot to price; ThenKey
+	// still does the granting.
+	Grants   []string
+	GrantsTo []uuid.UUID
+
 	// ThenKey is everything printed after the choice, a registered
 	// continuation (OptionPickThen), with Carry the IDs it is handed
 	// (#2854). It receives the index of the chosen option, or
@@ -138,6 +147,20 @@ func (p PickOption) Apply(ctx *Context) error {
 	if p.ThenKey.Key() == "" {
 		return fmt.Errorf("%w: PickOption with no registered continuation (OptionPickThen)", game.ErrInvalidParam)
 	}
+	if p.Grants != nil && len(p.Grants) != len(p.Options) {
+		return fmt.Errorf("%w: PickOption names %d granted keywords for %d options", game.ErrInvalidParam, len(p.Grants), len(p.Options))
+	}
+	options := slices.Clone(p.Options)
+	for i, kw := range p.Grants {
+		if kw == "" {
+			continue
+		}
+		options[i].Grants = kw
+		options[i].GrantsTo = p.GrantsTo
+		if len(p.GrantsTo) == 0 {
+			options[i].GrantsTo = []uuid.UUID{ctx.Source()}
+		}
+	}
 	carry := append([]uuid.UUID{ctx.Controller()}, p.Carry...)
 	var asked *game.AskedItem
 	if p.WithItem {
@@ -148,7 +171,7 @@ func (p PickOption) Apply(ctx *Context) error {
 		FromPlayer: p.From,
 		Source:     ctx.Source(),
 		Question:   p.Question,
-		Options:    p.Options,
+		Options:    options,
 		ThenKey:    p.ThenKey,
 		Carry:      carry,
 		Subject:    p.Subject,

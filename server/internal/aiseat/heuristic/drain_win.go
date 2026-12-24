@@ -50,11 +50,13 @@ import (
 //     and a card for each of the bot's death draws (Midnight Reaper) must
 //     leave the bot alive with a library.
 //
-// What the wire does not show is a death that sets nothing off (Rest in
-// Peace's exile, Hushbringer). So the bot checks its own work
-// (drainWinFailed): when a sacrifice it made for this left no drain on
-// the stack and no opponent lower, it makes no other that turn. Such a
-// board costs it one creature.
+// A creature that would be exiled instead of dying, or whose death sets
+// nothing off, is left out where a row declares it (deathStopped: Rest in
+// Peace, Hushbringer), and an opponent with hexproof is out of reach of
+// the targeted drains. For a board the wire still doesn't show, the bot
+// checks its own work (drainWinFailed): when a sacrifice it made for this
+// left no drain on the stack and no opponent lower, it makes no other that
+// turn. Such a board costs it one creature.
 //
 // It is one pass over the board in a fixed order, not a search, of at
 // most drainWinDeaths deaths, and runs only with an outlet's sacrifice on
@@ -152,6 +154,8 @@ type winSeat struct {
 	// perDeath is the life it gains per sacrifice and creature death,
 	// perEntry per creature the bot's deaths make.
 	perDeath, perEntry int
+	// shielded: the bot's targeted drains can't be aimed at it.
+	shielded bool
 }
 
 // drainWinMemo is the last sacrifice made for a drain win.
@@ -184,7 +188,7 @@ func (p *Policy) drainWin(st *state, moves []legal.Move) (aiseat.Decision, bool)
 		}
 		b := st.winBodyOf(c)
 		if move, ok := victims[c.InstanceID]; ok {
-			b.dies, b.move = isCreature(c), move
+			b.dies, b.move = isCreature(c) && !st.deathStopped(c), move
 		}
 		for _, r := range b.rows {
 			drains = drains || r.each+r.target > 0
@@ -278,10 +282,10 @@ func (st *state) winSeats() (seats []winSeat, hurts int, ok bool) {
 		if o.Eliminated {
 			continue
 		}
-		if o.CantLoseLife {
+		if o.CantLoseLife || o.NoDamage {
 			return nil, 0, false
 		}
-		s := winSeat{id: o.ID, life: o.Life, perDeath: gains[o.ID]}
+		s := winSeat{id: o.ID, life: o.Life, perDeath: gains[o.ID], shielded: st.seatShielded(o.ID)}
 		mult := 1 + st.seatDeathExtraTriggers(o.ID)
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
@@ -377,7 +381,7 @@ func (st *state) playDrain(bodies []winBody, lifeCost int) (first *winBody, deat
 				continue
 			}
 			s.life += s.perDeath + tokens*s.perEntry - each
-			if s.life > 0 && (low == nil || s.life < low.life) {
+			if s.life > 0 && !s.shielded && (low == nil || s.life < low.life) {
 				low = s
 			}
 		}

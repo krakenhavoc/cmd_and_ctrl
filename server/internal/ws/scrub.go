@@ -112,8 +112,9 @@ func scrubLine(line []byte, ids map[string]bool, name string) ([]byte, bool, err
 }
 
 // scrubLines copies r to w, scrubbing each line, and reports whether any
-// line changed. A line that is not JSON is an error.
-func scrubLines(w io.Writer, src io.Reader, ids map[string]bool, name string) (bool, error) {
+// line changed. A line that is not JSON is an error, unless dropBad says to
+// leave it out.
+func scrubLines(w io.Writer, src io.Reader, ids map[string]bool, name string, dropBad bool) (bool, error) {
 	r := bufio.NewReaderSize(src, 1<<20)
 	rewrote := false
 	for {
@@ -122,13 +123,16 @@ func scrubLines(w io.Writer, src io.Reader, ids map[string]bool, name string) (b
 		body := bytes.TrimRight(line, "\r\n")
 		if len(bytes.TrimSpace(body)) > 0 {
 			out, changed, serr := scrubLine(body, ids, name)
-			if serr != nil {
+			switch {
+			case serr == nil:
+				rewrote = rewrote || changed
+				body = out
+			case dropBad:
+				rewrote = true
+				body, hadNL = nil, false
+			default:
 				return false, serr
 			}
-			if changed {
-				rewrote = true
-			}
-			body = out
 		}
 		if hadNL {
 			body = append(body[:len(body):len(body)], '\n')
@@ -172,7 +176,7 @@ func scrubFile(path string, ids map[string]bool, name string) error {
 	}()
 
 	w := bufio.NewWriter(tmp)
-	rewrote, err := scrubLines(w, src, ids, name)
+	rewrote, err := scrubLines(w, src, ids, name, false)
 	if err != nil {
 		return fmt.Errorf("scrub %s: %w", filepath.Base(path), err)
 	}
@@ -229,8 +233,11 @@ func (m *RoomManager) ScrubPlayerFiles(gameID uuid.UUID, players []uuid.UUID, na
 	}
 	m.replayMu.Lock()
 	defer m.replayMu.Unlock()
+	// An append cut short leaves a line that is not JSON (#7663). Nothing can
+	// read it, and it may hold the name, so it goes rather than keep the
+	// whole replay unscrubbed.
 	err := replayfile.Rewrite(replayPath(dir, gameID), func(w io.Writer, r io.Reader) (bool, error) {
-		return scrubLines(w, r, ids, name)
+		return scrubLines(w, r, ids, name, true)
 	})
 	if err != nil && first == nil {
 		first = fmt.Errorf("scrub replay %s: %w", gameID, err)

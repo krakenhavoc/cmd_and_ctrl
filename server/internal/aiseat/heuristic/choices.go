@@ -264,6 +264,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.pumpSignValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7554: "gains your choice of" keywords (keyword_choice.go).
+		if v, why, ok := p.keywordOptionValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #6764: "tap or untap that permanent" by whose it is
 		// (redirect_choices.go).
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
@@ -331,6 +335,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// (protection_evasion.go).
 			if v := p.protectionKillColor(st, cp.Color); v > 0 {
 				return v, "protect from " + cp.Color + " for the kill"
+			}
+		}
+		if purpose == colorForProtection {
+			// #7641: the opponent the protected creature is fighting
+			// (protection_combat_color.go).
+			if v, ok := st.protectionCombatColor(p.cfg, ch, cp.Color); ok {
+				return v, "protect from " + cp.Color + " in combat"
 			}
 		}
 		return st.colorChoiceValue(p.cfg, purpose, cp.Color)
@@ -622,10 +633,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				continue
 			}
 			// #6634: and how a land enters (search_entry.go).
-			// #7249: and the mana a computed row adds (a Tron piece).
+			// #7249: and the mana a computed row adds (a Tron piece),
+			// #7612: with what it adds to the others (land_worth.go).
 			// #7411: and what the board needs (tutor_board.go).
 			// #7224: and the landfall it sets off after it enters (search_landfall.go).
-			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.searchComputedMana(st, c)
+			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.landExtraMana(st, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -819,7 +831,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615: a free untap ("untap up to five lands") names the
 		// bot's own lands (untap_pick.go).
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
-			return st.untapPickValue(cp.CardIDs, lookup), "untap our own lands"
+			return st.untapPickValue(cp.CardIDs, lookup) + p.untapForHandBonus(st, ch, cp.CardIDs), "untap our own lands"
 		}
 		// #6764: a pick played for free (Evercoat Ursine,
 		// free_play_pick.go).
@@ -874,7 +886,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "hide the best free play"
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
-			return v, "take the best from the library"
+			// #7612: a Tron piece by what it taps for (land_worth.go).
+			return v + p.takenLandsMana(st, ch, cp.CardIDs), "take the best from the library"
 		}
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).

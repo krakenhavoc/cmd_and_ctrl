@@ -27,7 +27,7 @@ func init() {
 			GrantAbilities(thranduilOtherElvesYouControl, grant),
 		},
 		Triggered: []game.TriggeredAbility{
-			LandfallPaying("Thranduil, the Strategist — create a 1/1 green Elf", game.LandfallPayoff{Tokens: 1},
+			LandfallPaying("Thranduil, the Strategist — create a 1/1 green Elf", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1},
 				B34CreateTokens(ThranduilElfToken, 1)),
 		},
 	})

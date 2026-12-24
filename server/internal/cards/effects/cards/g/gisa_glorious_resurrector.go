@@ -31,8 +31,9 @@ func init() {
 		Name:         "Gisa, Glorious Resurrector",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:   []game.EventKind{game.EventZoneMove},
-			AppliesTo: effects.RfOpponentCreatureWouldDie,
+			Watches:     []game.EventKind{game.EventZoneMove},
+			AppliesTo:   effects.RfOpponentCreatureWouldDie,
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

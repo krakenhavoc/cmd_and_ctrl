@@ -252,6 +252,18 @@ func TestLandfallPayoffKindsOnTheWire(t *testing.T) {
 	}
 }
 
+// #7684: a landfall token's body rides with the payoff.
+func TestLandfallTokenBodyOnTheWire(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 2, TokenKeywords: "flying"}})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"landfall_payoff":{"tokens":1,"token_power":1,"token_toughness":2,"token_keywords":"flying"}}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+}
+
 // #4979: a lifegain payoff rides the wire under life_gain_payoff.
 func TestLifeGainPayoffOnTheWire(t *testing.T) {
 	v := viewOfPurpose(game.Purpose{LifeGainPayoff: &game.LifeGainPayoff{Counters: 1}})

@@ -28,7 +28,7 @@ func init() {
 			effects.AffinityFor("Affinity for Gates", effects.HasSubtype("Gate")),
 		},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.InGraveyard(effects.On(game.EventETB, gateEnteredUnderYourControl,
