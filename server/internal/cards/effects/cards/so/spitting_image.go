@@ -24,6 +24,7 @@ func init() {
 		OracleID:         "a30dee74-86e3-4888-980e-b22437fbbb66",
 		Name:             "Spitting Image",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{4}{G/U}{G/U}")},
 		Targets:          effects.TargetCreature("target creature"),

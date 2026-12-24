@@ -20,8 +20,9 @@ func TestHomeWorth7640Positions(t *testing.T) {
 	off := map[string]func(*heuristic.Config){
 		"judged-08fb7250-1353-s1": doomed,
 		"judged-2705cc5a-2066-s1": doomed,
-		"judged-7cf76a49-2062-s3": func(c *heuristic.Config) { c.BorrowedCreaturesAttack = false },
 		"judged-ba69ea0d-1587-s3": func(c *heuristic.Config) { c.SwingAtLethalBurn = false },
+		// #6724's MenaceNeedsTwo finds this kill too: both go off.
+		"judged-7cf76a49-2062-s3": func(c *heuristic.Config) { c.BorrowedCreaturesAttack, c.MenaceNeedsTwo = false, false },
 	}
 	var positions []Position
 	for _, p := range loadStrength(t) {

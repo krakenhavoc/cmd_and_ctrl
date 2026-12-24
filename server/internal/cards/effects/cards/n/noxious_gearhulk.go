@@ -32,6 +32,7 @@ func init() {
 		OracleID:        "a77b5be2-f361-4135-ba25-670a74d268ac",
 		Name:            "Noxious Gearhulk",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersRemovesCreature: 1}, // #6699: its enters trigger, as #7040
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{{
 			Watches:        []game.EventKind{game.EventETB},

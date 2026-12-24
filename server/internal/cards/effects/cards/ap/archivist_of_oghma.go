@@ -30,12 +30,14 @@ func init() {
 		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker}, // #4734: a creature with flash is a blocker (sweep ruling 7)
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventSearchLibrary, effects.AnOpponentSearchesTheirOwnLibrary,
+			effects.TriggerWithPurpose(effects.On(game.EventSearchLibrary, effects.AnOpponentSearchesTheirOwnLibrary,
 				"Archivist of Oghma — gain 1 life and draw", effects.Do(
 					// The draw waits for a prompt the life gain asks (CR 608.2c, #4155).
 					effects.GainLife{Amount: 1},
 					effects.DrawCards{N: 1},
 				)),
+				// #6696: what each search gives.
+				game.Purpose{Fires: game.FiresOpponentSearch, LifeGain: 1, Draws: 1}),
 		},
 	})
 }

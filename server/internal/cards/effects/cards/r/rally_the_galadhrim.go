@@ -26,6 +26,7 @@ func init() {
 		OracleID:      "84b2d0f6-ad98-4a71-a3d5-645b0f2db6c6",
 		Name:          "Rally the Galadhrim",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		Targets:       effects.TargetCreature("target creature you control", effects.YouControl()),
 		OptionalCosts: []game.AdditionalCost{effects.Conspire()},
 		OnResolve:     effects.TokenCopyOfSingleTarget,

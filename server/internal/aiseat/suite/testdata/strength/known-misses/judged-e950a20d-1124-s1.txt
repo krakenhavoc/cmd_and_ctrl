@@ -1,1 +1,1 @@
-judged (target): The bot put Agitator Ant's two free counters on a 1/1 Squirrel token. On Mycoloth they would make two more Saprolings (four with Chatterfang) every upkeep. [#3615]; chose "You may put two +1/+1 counters on a creature you control: choose Squirrel"
+judged (target): the counters go on Hazel, the bot's commander, no longer on the Squirrel. The frozen view predates the tokens_counted declaration on Mycoloth's upkeep. Fixed for a live view (#7618): TestCountersGoWhereTheyDoTheMost stamps the row and the counters go on Mycoloth.

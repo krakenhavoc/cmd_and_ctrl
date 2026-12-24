@@ -133,6 +133,19 @@ type Trace struct {
 	// thinking run it is tens of kilobytes a window (#2196). Zero with
 	// thinking off.
 	ReasoningChars int `json:"reasoning_chars,omitempty"`
+	// StopReason is why the provider says the reply ended, in its own
+	// word ("stop", "length", "end_turn", "max_tokens", …). It tells a
+	// reply cut off at the budget from one that was simply malformed.
+	// Empty when no reply came or the server gave none.
+	StopReason string `json:"stop_reason,omitempty"`
+	// PromptTruncation is the sign that the model server cut the prompt
+	// short: "count" (it counted far fewer tokens than were sent) or
+	// "format" (the reply ignored the requested format). Empty is
+	// neither. See aiseat/model's Truncation* constants.
+	PromptTruncation string `json:"prompt_truncation,omitempty"`
+	// PromptDropped is what the context guard left out of Prompt, in
+	// order: "opponent-graveyards", "decklist". Absent when nothing was.
+	PromptDropped []string `json:"prompt_dropped,omitempty"`
 	// Plan is the turn plan Layer B chose in this window (ADR 0136 §7):
 	// the casts it means to make with this turn's mana, in the order it
 	// will make them, first move first. Empty when no plan of two or

@@ -31,9 +31,10 @@ func init() {
 			Label:  "Play a Desert from your graveyard (Hazezon, Shaper of Sand)",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Desert"),
+			effects.TriggerWithPurpose(effects.On(game.EventETB, effects.Cmdr2S14SubtypeLandEntersUnderYourControl("Desert"),
 				"Hazezon, Shaper of Sand — create two 1/1 red, green, and white Sand Warrior creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red and green and white Sand Warrior"), N: 2})),
+				game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 2, LandSubtype: "Desert"}}),
 		},
 	})
 }

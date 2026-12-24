@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "d9abda7e-6ca2-42ea-ab24-c542e57014f1",
 		Name:         "Steelshaper's Gift",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve:    effects.B06TutorToHand("Steelshaper's Gift — an Equipment card, revealed, to hand", effects.B09IsEquipmentCard),
 	})
 }

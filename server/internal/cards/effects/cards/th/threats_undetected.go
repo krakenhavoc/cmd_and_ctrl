@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "24108160-e72b-4451-b1b1-b2b3ac3ede85",
 		Name:         "Threats Undetected",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:   ctx.Controller(),

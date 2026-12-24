@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "cae6d903-3fd6-422d-b21b-92201b78fa1b",
 		Name:         "Fervent Mastery",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 3, Discards: 3},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 3, Discards: 3},
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:      "fervent-mastery",
 			Label:    "Pay {2}{R}{R} rather than pay this spell's mana cost",

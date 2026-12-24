@@ -43,7 +43,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Indris, the Hydrostatic Surge — conjure four cards named Lightning Bolt into your library; they perpetually gain storm; then shuffle",
 				effects.Do(conjure)),
-			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Indris, the Hydrostatic Surge — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Indris, the Hydrostatic Surge — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Draws: 1}),
 		},
 	})
 }

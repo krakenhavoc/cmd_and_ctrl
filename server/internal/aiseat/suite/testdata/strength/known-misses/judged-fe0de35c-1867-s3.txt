@@ -1,1 +1,1 @@
-judged (block): Each point of damage dealt to Dralnu makes h2 sacrifice a permanent. Adding Devils to the Dralnu block raises that from 3 sacrifices to 6, which is devastating for at most Devils [#7141]; chose "Done blocking"
+judged (block): Each point of damage dealt to Dralnu makes h2 sacrifice a permanent. Adding Devils to the Dralnu block raises that from 3 sacrifices to 6, which is devastating for at most Devils [#7727]; chose "Done blocking"

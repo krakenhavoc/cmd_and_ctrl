@@ -25,7 +25,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Flower",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    item.Controller,

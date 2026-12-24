@@ -50,6 +50,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",
 		Name:         "Concoct",
+		Purpose:      game.Purpose{SurveilsThenReturnsCreature: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Surveil{Player: item.Controller, N: 3, ThenTail: ctx.ItemTail(cmdr2S39ConcoctReturn)}.Apply(ctx)

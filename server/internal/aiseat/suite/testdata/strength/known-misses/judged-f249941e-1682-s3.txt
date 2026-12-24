@@ -1,1 +1,0 @@
-judged (target): At 3 life facing a huge board, Gray Merchant (MV 5, under our 8 experience) drains heuristic1 for 3 (devotion Meren B + Merchant BB) and gains 3 life; no other target offers comparable value. [#6699]

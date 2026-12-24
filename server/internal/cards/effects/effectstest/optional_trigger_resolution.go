@@ -14,6 +14,10 @@ const (
 	OptionalDrawOnCastProbe    = "test-2494-optional-draw-on-cast"
 	optionalDrawOnCastLabel    = "Optional Draw Probe — you may draw a card"
 	optionalDrawOnCastQuestion = "Optional Draw Probe — draw a card?"
+	// DrawOnCastProbe is the same trigger with no "you may": a draw
+	// beside the optional one shows a card before the "you may" is
+	// decided in one order and not the other, so the pair asks (#7821).
+	DrawOnCastProbe = "test-7821-draw-on-cast"
 )
 
 func init() {
@@ -25,6 +29,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WheneverYouCast(effects.Noncreature(), optionalDrawOnCastLabel, effects.Do(effects.DrawCards{N: 1})),
 				optionalDrawOnCastQuestion),
+		},
+	})
+	effects.Register(effects.Spec{
+		OracleID: DrawOnCastProbe,
+		Name:     "Draw Probe",
+		Triggered: []game.TriggeredAbility{
+			effects.WheneverYouCast(effects.Noncreature(), "Draw Probe — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})
 }

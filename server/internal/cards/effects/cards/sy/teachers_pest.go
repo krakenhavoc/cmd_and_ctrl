@@ -33,7 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}{G}: Return this card from your graveyard to the battlefield tapped.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, SelfReturn: &game.SelfReturn{To: game.ZoneBattlefield, Mana: "{B}{G}"}},
 			Cost:    effects.ManaCost("{B}{G}"),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
 			Effect:  effects.ReturnThisFromGraveyardTapped,

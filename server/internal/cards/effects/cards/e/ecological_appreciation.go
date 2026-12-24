@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     EcologicalAppreciationOracleID,
 		Name:         "Ecological Appreciation",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

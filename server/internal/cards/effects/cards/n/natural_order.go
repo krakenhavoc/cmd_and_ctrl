@@ -23,7 +23,7 @@ func init() {
 		OracleID:       "8c1fe337-375a-4add-93b6-0ac39ed72b4f",
 		Name:           "Natural Order",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
+		Purpose:        game.Purpose{SearchesLibrary: true, Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a green creature", green),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

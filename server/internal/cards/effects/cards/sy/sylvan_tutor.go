@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "935e0cac-51ee-4cb7-a209-f085e0f099ed",
 		Name:         "Sylvan Tutor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.TutorToTop(ctx, "Sylvan Tutor — a creature card", true,
 				func(c game.Card) bool { return c.IsCreature() })

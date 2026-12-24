@@ -34,7 +34,7 @@ func init() {
 			Key: "Fate Unraveler — 1 damage to the player who drew",
 			// #7140: each card an opponent draws costs them 1 life.
 			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
-			Effect:  effects.DealOneDamageToPlayerWhoDrew,
+			Effect:  effects.Do(effects.DamageThePlayerWhoDrew{N: 1}),
 		}},
 	})
 }

@@ -1,1 +1,0 @@
-judged (choice): The bot paid 1 for Rhystic Study, leaving only one untapped land so Terminate could not be held up through two opponents' turns at 10 life; heuristic0 was already discarding to hand size, so denying the card was worth little. [#3615]

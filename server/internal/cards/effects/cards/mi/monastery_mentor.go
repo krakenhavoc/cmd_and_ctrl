@@ -32,8 +32,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordProwess},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Monastery Mentor — create a 1/1 Monk with prowess",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Noncreature(), "Monastery Mentor — create a 1/1 Monk with prowess",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Monk with prowess"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "prowess"}),
 		},
 	})
 }

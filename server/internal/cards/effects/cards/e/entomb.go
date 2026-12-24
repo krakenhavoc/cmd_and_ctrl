@@ -37,7 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "299fc083-0834-4064-8344-f895aff68867",
 		Name:         "Entomb",
-		Purpose:      game.Purpose{SelfMillTutor: 1, Answers: game.AnswerValue}, // #2877: answers nothing on the stack
+		Purpose:      game.Purpose{SearchesLibrary: true, SelfMillTutor: 1, Answers: game.AnswerValue}, // #2877: answers nothing on the stack
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

@@ -29,8 +29,8 @@ import (
 //     (with an X creature's X) is at most rampFirstSmallPower, or
 //   - a spell that is not a creature, aimed at one or more opponents'
 //     creatures and at no other permanent, every one of them small: not
-//     a commander, power (with its +1/+1 counters) at most
-//     rampFirstSmallPower,
+//     a commander, power (counters included, as the view sends it) at
+//     most rampFirstSmallPower,
 //
 // and a ramp cast is on offer priced above the pass bar, the ramp cast
 // goes first. A ramp cast is a noncreature card, not a commander, that
@@ -68,7 +68,7 @@ func (p *Policy) rampFirst(st *state, moves []legal.Move, d aiseat.Decision) (ai
 		if i == d.Index {
 			continue
 		}
-		amt := p.rampCastAmount(st, moves[i])
+		amt := max(p.rampCastAmount(st, moves[i]), p.rampCrackAmount(st, moves[i]))
 		if amt <= 0 || st.generalVals[i] <= p.cfg.PassThreshold {
 			continue
 		}
@@ -95,7 +95,7 @@ func (p *Policy) rampCastAmount(st *state, m legal.Move) int {
 	if c == nil || c.IsCommander || isCreature(c) || isLand(c) {
 		return 0
 	}
-	if n := repeatableMana(c); n > 0 && p.rampFor(st, c, n) > 0 {
+	if n := p.castMana(c, cp); n > 0 && p.rampFor(st, c, n) > 0 {
 		return n
 	}
 	if n := castPurpose(c, cp).lands; n > 0 && p.rampFor(st, c, n) > 0 {
@@ -116,8 +116,12 @@ func (p *Policy) rampFirstYields(st *state, m legal.Move) bool {
 	if c == nil || c.IsCommander || isLand(c) {
 		return false
 	}
+	if p.crewlessVehicle(st, c) {
+		return true
+	}
 	if isCreature(c) {
-		return repeatableMana(c) == 0 && c.Power+cp.XValue <= rampFirstSmallPower
+		// #6655: Dockside Extortionist makes mana when its count does.
+		return repeatableMana(c) == 0 && p.countedTreasures(st, c) == 0 && c.Power+cp.XValue <= rampFirstSmallPower
 	}
 	aimed := false
 	for _, t := range cp.Targets {
@@ -125,7 +129,10 @@ func (p *Policy) rampFirstYields(st *state, m legal.Move) bool {
 			continue
 		}
 		tc := st.bf[t.ID]
-		if tc == nil || tc.Controller == st.me || !isCreature(tc) || !smallCreature(tc) {
+		if tc == nil || tc.Controller == st.me {
+			return false
+		}
+		if !(isCreature(tc) && smallCreature(tc)) && !p.trinket(tc) {
 			return false
 		}
 		aimed = true
@@ -134,11 +141,8 @@ func (p *Policy) rampFirstYields(st *state, m legal.Move) bool {
 }
 
 // smallCreature reports whether a creature on the battlefield is small
-// for rampFirst: not a commander, power with its counters at most
-// rampFirstSmallPower.
+// for rampFirst: not a commander, power at most rampFirstSmallPower. The
+// view's Power already counts +1/+1 and -1/-1 counters.
 func smallCreature(c *protocol.CardView) bool {
-	if c.IsCommander {
-		return false
-	}
-	return c.Power+c.Counters["+1/+1"]-c.Counters["-1/-1"] <= rampFirstSmallPower
+	return !c.IsCommander && c.Power <= rampFirstSmallPower
 }

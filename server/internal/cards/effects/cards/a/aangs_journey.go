@@ -29,7 +29,7 @@ func init() {
 		OracleID:      "ddf461b9-a205-4dc7-a9c3-c047b1ff709f",
 		Name:          "Aang's Journey",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tutors: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			search := effects.SearchLibrary{

@@ -16,6 +16,8 @@ func TestFightRiggingGrowsTheCreatureToSeven(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.PowerUnlockPicks = false
+	// #7618: a flier's body also outranks Zimone's, so back that out too.
+	off.PriceCounterHosts = false
 	if got := decidedLabel(t, off, in); got == fear {
 		t.Errorf("off: chose %q, want the old first pick; the test no longer shows the switch", got)
 	}

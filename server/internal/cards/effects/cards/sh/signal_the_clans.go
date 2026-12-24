@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "fd68ae3c-52cd-4b20-b015-bd31378d972e",
 		Name:         "Signal the Clans",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:    ctx.Controller(),

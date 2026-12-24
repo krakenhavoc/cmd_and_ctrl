@@ -1,1 +1,0 @@
-judged (target): Charnel Serenade's surveil 3 came before its 'return a creature card from your graveyard' clause with an empty graveyard, and the bot kept all three cards on top, so the reanimation returned nothing. [#7331]

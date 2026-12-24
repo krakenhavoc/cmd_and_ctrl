@@ -202,7 +202,7 @@ func (p *Policy) amplifierYield(st *state, c *protocol.CardView) float64 {
 				continue
 			}
 			switch {
-			case pp.CreatureEnterPayoff != nil:
+			case untypedEnterPayoff(pp) != nil:
 				extra += float64(ampExtra(pp.CreatureEnterPayoff.DamageEachOpponent, src.Colors, amp)) * opps * casts
 			case pp.CastPayoff != nil:
 				extra += float64(ampExtra(pp.CastPayoff.DamageEachOpponent, src.Colors, amp)) * opps * spells

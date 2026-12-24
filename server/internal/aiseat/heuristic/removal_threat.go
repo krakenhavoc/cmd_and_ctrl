@@ -156,6 +156,10 @@ func (st *state) commanderMakesSwingLethal(c *protocol.CardView) bool {
 			}
 		}
 	}
+	// #7546: as big as the seat's own activated growth makes them, and
+	// without c's own rows when c is gone.
+	theirs = st.grownTeam(c.Controller, theirs)
+	without = st.grownTeam(c.Controller, without, map[string]bool{c.InstanceID: true})
 	tokens := st.attackTokensOf(c.Controller, st.me)
 	theirs = append(theirs, tokens...)
 	if len(without) > 0 {

@@ -23,7 +23,9 @@ func init() {
 		Name:         "Satyr Enchanter",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Satyr Enchanter — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Satyr Enchanter — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsEnchantment, Draws: 1}),
 		},
 	})
 }

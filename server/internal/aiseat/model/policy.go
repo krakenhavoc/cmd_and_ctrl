@@ -48,6 +48,10 @@ type ModelProfile struct {
 	Thinking string
 	// MaxTokens caps the reply. The reply is one small JSON object.
 	MaxTokens int
+	// Temperature and Seed are Request's own (ADR 0052 §5). Nil, the
+	// shipped value of both, omits the field.
+	Temperature *float64
+	Seed        *int64
 }
 
 // Config tunes the funnel. Use DefaultConfig or StrongConfig; the
@@ -104,6 +108,10 @@ type Config struct {
 	// `false` is a complete, supported seat that simply never
 	// improvises — which is what every tier did before #686.
 	Improvise bool
+	// ContextTokens is the model server's context size. Zero, the
+	// default, never shrinks a prompt; set, a decision prompt estimated
+	// not to fit loses material in a fixed order. See contextguard.go.
+	ContextTokens int
 	// Improv is the model profile an improvisation call uses. The
 	// FRONTIER model, not the routine one: writing a bundle from
 	// oracle text is the hardest thing a seat is ever asked to do and
@@ -318,6 +326,58 @@ func (c Config) WithMaxTokens(n int) Config {
 	return c
 }
 
+// EnvBotTemperature is the decision calls' sampling temperature on a
+// self-hosted model (ADR 0052 §5). Unset sends none, so the server's own
+// default applies.
+const EnvBotTemperature = "CMDCTRL_BOT_TEMPERATURE"
+
+// maxStopReason bounds the stop reason a record keeps, in bytes. The
+// real ones are one word; the text is the server's, so it is not
+// trusted to be.
+const maxStopReason = 40
+
+// maxTemperature is the top of the OpenAI-compatible range.
+const maxTemperature = 2
+
+// ParseTemperature reads a temperature from an env var or a flag. Empty
+// is nil: send none.
+func ParseTemperature(raw string) (*float64, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	t, err := strconv.ParseFloat(raw, 64)
+	// Negated so that NaN, which compares false to everything, is refused.
+	if err != nil || !(t >= 0 && t <= maxTemperature) {
+		return nil, fmt.Errorf("temperature %q: want a number from 0 to %d", raw, maxTemperature)
+	}
+	return &t, nil
+}
+
+// TemperatureFromEnv reads EnvBotTemperature. A malformed value is an
+// error for ThinkingFromEnv's reason: a run that silently used the
+// server's default would be reported under the setting's name.
+func TemperatureFromEnv() (*float64, error) {
+	t, err := ParseTemperature(os.Getenv(EnvBotTemperature))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", EnvBotTemperature, err)
+	}
+	return t, nil
+}
+
+// WithTemperature returns c with the decision profiles' temperature set
+// to t. Nil changes nothing. Improv is left alone, as WithThinking
+// leaves it.
+//
+// ADR 0052 §5 wants 0 as the local default. It is opt-in until a suite
+// and arena run on a real model says what it does to play (#837).
+func (c Config) WithTemperature(t *float64) Config {
+	if t != nil {
+		c.Routine.Temperature, c.Frontier.Temperature = t, t
+	}
+	return c
+}
+
 func (c Config) withDefaults() Config {
 	if c.Tier == "" {
 		c.Tier = TierAssisted
@@ -386,7 +446,10 @@ type ranker interface {
 type Policy struct {
 	cfg    Config
 	static []Block
-	rec    *recorder
+	// staticNoList is static without the decklist's cards, for a prompt
+	// the context guard has to shrink that far.
+	staticNoList []Block
+	rec          *recorder
 	// improv is ADR 0033 §8's tracker: which of this seat's own
 	// uncatalogued spells have crossed the stack. See improvise.go.
 	improv *improvTracker
@@ -395,6 +458,10 @@ type Policy struct {
 	// profile is configuration and does not change for the life of
 	// the seat.
 	deckIndex map[string]DeckCard
+	// truncWarn limits the truncation warning. See truncation.go.
+	truncWarn warnLimiter
+	// overWarn limits the context guard's. See contextguard.go.
+	overWarn warnLimiter
 }
 
 // New returns a funnel policy. cfg.Client may be nil, in which case
@@ -405,12 +472,16 @@ func New(cfg Config) *Policy {
 	for _, c := range cfg.Deck.Cards {
 		idx[strings.ToLower(strings.TrimSpace(c.Name))] = c
 	}
+	noList := cfg.Deck
+	noList.Cards = nil
 	return &Policy{
 		cfg:       cfg,
 		static:    cfg.Deck.staticBlocks(),
 		rec:       newRecorder(cfg.RecordsKept, cfg.Tier),
 		improv:    newImprovTracker(),
 		deckIndex: idx,
+
+		staticNoList: noList.staticBlocks(),
 	}
 }
 
@@ -611,16 +682,9 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	rec.Model = profile.ID
 	tr.Model = profile.ID
 
-	delta, shown := p.buildDelta(in, cands, base.Index)
-	req := Request{
-		Model:     profile.ID,
-		System:    p.static,
-		User:      delta,
-		MaxTokens: profile.MaxTokens,
-		Effort:    profile.Effort,
-		Thinking:  profile.Thinking,
-		Choices:   choicesOf(shown),
-	}
+	req, dropped := p.request(profile, in, cands, base.Index)
+	rec.PromptDropped, tr.PromptDropped = dropped, dropped
+	p.warnOverContext(req)
 	tr.Prompt = tracePrompt(req)
 
 	callCtx, cancel := context.WithTimeout(ctx, budget)
@@ -644,6 +708,8 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	rec.ReasoningChars = len(resp.Reasoning)
 	tr.ModelLatency, tr.Usage, tr.Reply = rec.ModelLatency, traceUsage(resp.Usage), resp.Text
 	tr.ReasoningChars = rec.ReasoningChars
+	rec.StopReason = Truncate(OneLine(resp.StopReason), maxStopReason)
+	tr.StopReason = rec.StopReason
 	if cerr != nil {
 		rec.Fallback = FallbackError
 		// A deadline miss is a different operational problem from an
@@ -669,6 +735,10 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	}
 
 	ans := ResolveAnswer(resp.Text, req.Choices, len(in.Moves))
+	if sign := truncationSign(req, resp, ans.Fallback == FallbackMalformed); sign != "" && cutsPrompts(p.cfg.Client) {
+		rec.PromptTruncation, tr.PromptTruncation = sign, sign
+		p.warnTruncated(sign, req, resp)
+	}
 	if ans.Err == nil {
 		parsed := ans.Parsed
 		tr.ParsedIndex = &parsed
@@ -745,16 +815,8 @@ func (p *Policy) BuildRequest(ctx context.Context, in aiseat.Input) (Request, []
 	if len(p.escalationReasons(in, cands)) > 0 {
 		profile = p.cfg.Frontier
 	}
-	delta, shown := p.buildDelta(in, cands, fallback)
-	return Request{
-		Model:     profile.ID,
-		System:    p.static,
-		User:      delta,
-		MaxTokens: profile.MaxTokens,
-		Effort:    profile.Effort,
-		Thinking:  profile.Thinking,
-		Choices:   choicesOf(shown),
-	}, cands, v
+	req, _ := p.request(profile, in, cands, fallback)
+	return req, cands, v
 }
 
 // --- trace projections ----------------------------------------------

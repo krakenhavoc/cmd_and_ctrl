@@ -1,1 +1,0 @@
-judged (target): The bot sacrificed Stridehangar Automaton, a nontoken engine that pumps Thopters and makes extra ones, to The Eldest Reborn instead of the Thopter token, which also shrank its remaining Thopter. [#7401]; chose "Sacrifice a creature or planeswalker: choose Stridehangar Automaton"

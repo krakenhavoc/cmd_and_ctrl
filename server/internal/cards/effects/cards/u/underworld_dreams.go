@@ -33,7 +33,7 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 			},
-			Effect: effects.DealOneDamageToPlayerWhoDrew,
+			Effect: effects.Do(effects.DamageThePlayerWhoDrew{N: 1}),
 		}},
 	})
 }

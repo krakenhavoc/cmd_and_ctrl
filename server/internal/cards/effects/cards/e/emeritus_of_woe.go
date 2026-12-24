@@ -50,7 +50,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     EmeritusOfWoeOracleID + "#1",
 		Name:         "Demonic Tutor",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.DemonicTutorOnResolve,
 	})

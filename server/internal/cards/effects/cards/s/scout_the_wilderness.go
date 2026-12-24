@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "422aca0b-8e8f-4774-9a20-6f7a1cae967e",
 		Name:         "Scout the Wilderness",
 		Completeness: effects.CompletenessFull,
-		Purpose: game.Purpose{Lands: 1,
+		Purpose: game.Purpose{SearchesLibrary: true, Lands: 1,
 			Kicked: &game.Purpose{Tokens: 2, CreatureTokens: 2}},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{W}")},
 		OnResolve: effects.ResolveSteps(

@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "09027657-bc9a-4702-88c1-e5b3534ad188",
 		Name:             "Increasing Ambition",
-		Purpose:          game.Purpose{Tutors: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.CostWithPurpose(effects.Flashback("{7}{B}"), game.Purpose{Tutors: 2})},

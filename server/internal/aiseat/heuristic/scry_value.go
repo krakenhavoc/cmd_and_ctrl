@@ -42,6 +42,11 @@ func (st *state) drawValue(cfg Config, c *protocol.CardView) float64 {
 	st.myMana = sources
 	v := st.cardValue(cfg, c)
 	st.myMana = saved
+	if cfg.DrawKeepsInstants && isType(c, "instant") && st.manaShort(cfg, c, sources, "") == 0 {
+		// #7331: as a pick into hand has it (libraryPickValue): mana value
+		// alone put a one-mana answer under an unknown card.
+		v = max(v, st.w.Hand)
+	}
 	return v
 }
 

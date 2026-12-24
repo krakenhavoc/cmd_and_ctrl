@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "27a1f42c-0b86-4609-9609-1fa9cab7e7c9",
 		Name:         "Profane Tutor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		SpecialActions: []game.SpecialAction{
 			effects.Suspend(2, "{1}{B}"),
 		},

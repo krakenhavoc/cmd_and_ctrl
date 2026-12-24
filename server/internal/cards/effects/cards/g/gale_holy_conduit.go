@@ -22,8 +22,10 @@ func init() {
 		Name:         "Gale, Holy Conduit",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Gale, Holy Conduit — create a 1/1 white Pegasus creature token with flying",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()), "Gale, Holy Conduit — create a 1/1 white Pegasus creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Pegasus with flying"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

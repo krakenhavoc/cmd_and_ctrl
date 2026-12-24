@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "92442ca0-e49d-4fab-8d3a-83405c1b1437",
 		Name:         "Echo Storm",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(TokenCopyTarget(0))},
 		Targets:      TargetPermanent("target artifact", Artifact()),
 		Triggered: []game.TriggeredAbility{
 			WhenYouCastThisSpell("Echo Storm — copy it for each time you've cast your commander from the command zone", EchoStormCopies),

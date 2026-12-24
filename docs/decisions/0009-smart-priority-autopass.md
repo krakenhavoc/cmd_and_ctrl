@@ -3245,7 +3245,9 @@ not through one of #6999's clauses (`ownTriggerVerdict`), carries
 `answers_now: false` (`ownTopHold`). A trigger that targets a permanent
 the seat controls, or that targets no permanent and declares a sweep
 reaching the seat or an edict (`ownTriggerThreatens`), keeps every
-verdict, since a save from it is lost once it resolves. With an
+verdict, since a save from it is lost once it resolves (a target picked
+under a clause declared `Beneficial` is no threat: see the amendment of
+2026-12-24, #7822). With an
 opponent's item on the stack, or the viewer's own spell on top, nothing
 changes. Two `TestAnswersNowByKind` cases that #7166 wrote ("your attack,
 with your own attack trigger on the stack" and "an attack on you, with
@@ -3313,6 +3315,37 @@ trigger something ("whenever you cast an instant").
 **Tests.** `TestAnswersNowARitualWhereItsManaIsLost` (internal/legal)
 fails without the change and pins Opt beside it. No client change: the
 browser already reads `answers_now: false` as no response.
+
+### Amendment of 2026-12-23 (#7547): your own end step over hand size holds foretell and suspend too
+
+**Problem.** Foretell is legal any time you have priority during your turn
+(CR 702.143a), so also at your own end step, where it keeps a card the
+cleanup discard (CR 514.1) could take. Smart auto-pass passed that step at
+the default settings: the server sent no verdict on a special action, and
+both readers classed it by #2861's category alone, which is off by default.
+
+**The rule.** In the #7048 window (the viewer's own end step, nothing on the
+stack, a hand over the maximum), a foretell or a suspend of a card in that
+hand carries `answers_now: true`
+(`answerWindow.handSizeSpecialActionVerdict`, internal/legal). Suspend is
+legal there only when the card could be cast then (CR 702.62a), such as an
+instant. Plot never is (CR 702.170a, main phase only). No other special
+action gets a verdict. Circling Vultures' discard (CR 116.2e) does not,
+because it loses the card as the cleanup step would.
+
+**What it changes in #2861.** `answers_now: true` replaces the category, as
+it replaces the flags on every other move (#4734): the browser and the MCP
+seat count a special action the server marks as a response. In the browser
+it needs "abilities" or "other special actions" switched on; the first is on
+by default. A special action without the mark keeps #2861's class, in every
+window.
+
+**Fixture and tests.** `smart_pass_agreement.json` gains
+`own_end_step_over_hand_size_foretell` ("stop") and
+`own_end_step_at_hand_size_foretell` ("pass"), appended.
+`TestAnswersNowForetellAtYourOwnEndStepOverYourHandSize` (internal/legal),
+`TestSmartPassReadsAnswersNowOnASpecialAction` (internal/mcpseat) and
+`responseWindow.test.ts` pin the three sides.
 
 ### Amendment of 2026-12-23 (#7467): a counter aimed only at your own spell answers no opponent
 
@@ -3901,3 +3934,42 @@ strength --seeds 4` against the pin is identical (19 / 24, suite
 fails without the change. `smart_pass_agreement.json` gains
 `opponent_exile_sweep_survive_row` (pass) and
 `opponent_destroy_sweep_survive_row` (stop). Server-side only.
+
+### Amendment of 2026-12-24 (#7822): your own trigger that helps your creature is no threat to it
+
+**Problem.** #7434's hold keeps every verdict under the seat's own
+trigger when the trigger targets a permanent the seat controls
+(`ownTriggerThreatens`), since a save from it is lost once it resolves.
+That read any target of the seat's own as a threat. Satya, Aetherflux
+Genius's attack trigger makes a token copy of "up to one other target
+nontoken creature you control", and Sunfrill Imitator's attack trigger
+has it become a copy of "another target Dinosaur you control". Neither
+takes anything from what it picks, so a combat move that matched only
+through the window (Aethersphere Harvester's activation, a pump) held the
+carve-out there. pass35's audit counted 4 such idle stops in 32 games
+(seeds 7995003 and 7998001).
+
+**Decision.** A target picked under a clause declared `Beneficial`
+(`TargetSpec.Beneficial`, #6572; read off the item by
+`StackItem.TargetClauseBeneficial`) is no threat in
+`ownTriggerThreatens`. Satya's and Sunfrill Imitator's clauses declare
+it. `Beneficial` was read by the wire only; this is its one reading
+outside the wire, and it is advisory (the `answers_now` verdict), never a
+game rule. A clause that picks without changing what it picks (a copy of
+it) may declare it. The bot's pick of a copy clause declared
+`Beneficial` keeps judged22's copy pricing (`tokenCopyPickValue`) ahead
+of the beneficial-pick pricing, so its choices are unchanged.
+
+**Measured.** `boteval arena --autopass`, 32 four-seat all-heuristic
+precon games on develop `4cb74a090` (roll-up 65), lockstep, rotation,
+`--block-grace 0`, `GOMAXPROCS=1`, seeds 7995000 + 1000·t + g on pass35's
+four precon tables, the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened: all 32 games identical (windows
+62,184 both). Stops 7,362 → 7,360, false stops 1,462 → 1,460, own-stack
+false stops 54 → 52 (both Aethersphere Harvester under Satya, seed
+7995003), missed answers 60 → 60.
+
+**Tests.** `TestAnswersNowOwnBeneficialTriggerAtYourCreatureHoldsNoCombatMatch`
+(internal/legal) fails without the change for Satya and Sunfrill
+Imitator; a trigger of the seat's own that destroys its creature keeps
+the save.

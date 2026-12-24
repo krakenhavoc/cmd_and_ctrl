@@ -1,1 +1,0 @@
-judged (target): The board has four Islands and one Plains, and the three-color commander needs W. Currency Converter can later turn the exiled Plains into a Treasure, which softens the cost, but Island was the right discard. [#3615]; chose "Currency Converter — discard a card: choose Plains"

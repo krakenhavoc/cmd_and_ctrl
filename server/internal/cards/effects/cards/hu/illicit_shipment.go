@@ -12,7 +12,7 @@ func init() {
 		Name:          "Illicit Shipment",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Casualty(3)},
-		Purpose:       game.Purpose{Tutors: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:  item.Controller,

@@ -22,6 +22,7 @@ func clearThinkEnv(t *testing.T) {
 	t.Helper()
 	t.Setenv(model.EnvBotThink, "")
 	t.Setenv(model.EnvBotMaxTokens, "")
+	t.Setenv(model.EnvBotTemperature, "")
 	t.Setenv("CMDCTRL_BOT_MAX_THINK", "")
 }
 
@@ -134,6 +135,81 @@ func TestParseSuiteRunRefusesABadThinkVariable(t *testing.T) {
 	t.Setenv(model.EnvBotThink, "perhaps")
 	if _, err := parseSuiteRun([]string{"--policy", "assisted"}); err == nil {
 		t.Fatal("a malformed CMDCTRL_BOT_THINK was accepted; the run would report the baseline under the experiment's name")
+	}
+}
+
+// Nothing is sent unless it is asked for; the flag beats the variable;
+// and the report names the temperature a run used.
+func TestSuiteTemperature(t *testing.T) {
+	clearThinkEnv(t)
+	body, _, rep := suiteRequest(t)
+	if v, ok := body["temperature"]; ok {
+		t.Errorf("temperature = %v was sent by default", v)
+	}
+	if strings.Contains(rep.Note, "temperature") {
+		t.Errorf("a default report's note changed: %q", rep.Note)
+	}
+
+	t.Setenv(model.EnvBotTemperature, "0.7")
+	if body, _, _ = suiteRequest(t); body["temperature"] != 0.7 {
+		t.Errorf("temperature = %v, want the variable's 0.7", body["temperature"])
+	}
+	body, _, rep = suiteRequest(t, "--temperature", "0")
+	if body["temperature"] != float64(0) {
+		t.Errorf("temperature = %v, want the flag's 0", body["temperature"])
+	}
+	if !strings.Contains(rep.Note, "temperature 0") {
+		t.Errorf("report note %q does not record the temperature", rep.Note)
+	}
+
+	for _, args := range [][]string{{"--temperature", "hot"}, nil} {
+		t.Setenv(model.EnvBotTemperature, "warm")
+		if _, err := parseSuiteRun(append([]string{"--policy", "assisted"}, args...)); err == nil {
+			t.Errorf("args %v: a malformed temperature was accepted", args)
+		}
+	}
+}
+
+// The arena sends none unless asked, the flag beats the variable, and a
+// malformed value stops the run rather than measuring the default.
+func TestArenaTemperature(t *testing.T) {
+	clearThinkEnv(t)
+	t.Setenv("CMDCTRL_OPENAI_ENDPOINT", "http://localhost:11434")
+	parse := func(args ...string) (*float64, error) {
+		a, err := parseArenaFlags(append([]string{"--seats", "assisted,heuristic"}, args...), io.Discard)
+		if err != nil {
+			return nil, err
+		}
+		return a.config(nil, nil, nil, "", nil).Temperature, nil
+	}
+	if got, err := parse(); err != nil || got != nil {
+		t.Errorf("default run: temperature %v, %v; want none", got, err)
+	}
+	if got, err := parse("--temperature", "0"); err != nil || got == nil || *got != 0 {
+		t.Errorf("--temperature 0: got %v, %v", got, err)
+	}
+	t.Setenv(model.EnvBotTemperature, "0.7")
+	if got, err := parse(); err != nil || got == nil || *got != 0.7 {
+		t.Errorf("the variable: got %v, %v; want 0.7", got, err)
+	}
+	if got, err := parse("--temperature", "0"); err != nil || got == nil || *got != 0 {
+		t.Errorf("the flag should beat the variable: got %v, %v", got, err)
+	}
+	if _, err := parse("--temperature", "hot"); err == nil {
+		t.Error("a malformed --temperature was accepted")
+	}
+	t.Setenv(model.EnvBotTemperature, "warm")
+	if _, err := parse(); err == nil {
+		t.Error("a malformed CMDCTRL_BOT_TEMPERATURE was accepted")
+	}
+}
+
+func TestBotevalSaysItNeverShrinksAPrompt(t *testing.T) {
+	for v, want := range map[string]bool{"": false, "0": false, "8192": true} {
+		t.Setenv(model.EnvBotContextTokens, v)
+		if n := contextTokensNote(); strings.Contains(n, model.EnvBotContextTokens) != want {
+			t.Errorf("%q: note = %q, want one: %v", v, n, want)
+		}
 	}
 }
 

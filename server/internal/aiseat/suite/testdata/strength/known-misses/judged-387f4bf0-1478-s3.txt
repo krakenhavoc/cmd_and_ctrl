@@ -1,1 +1,0 @@
-judged (activate): Skullclamp on Sram makes an X/1 that draws two when it dies, while clamping Satya puts its power at 4 and in range of Elspeth's -3. [#7146]; chose "Skullclamp: Equip {1} targeting Satya, Aetherflux Genius"

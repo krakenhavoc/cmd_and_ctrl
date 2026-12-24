@@ -251,7 +251,7 @@ func (p *Policy) costsOnlyManaAndTaps(st *state, m legal.Move) bool {
 	}
 	switch m.Kind {
 	case legal.KindCast:
-		if !paramsSet(m.Params, nonManaCastKeys) {
+		if !paramsSet(m.Params, nonManaCastKeys) || p.cfg.DelveIsLeftover && delveOnly(m) {
 			return true
 		}
 		if p.cfg.LeftoverDiscardCasts && p.cfg.DiscardCostByCard &&

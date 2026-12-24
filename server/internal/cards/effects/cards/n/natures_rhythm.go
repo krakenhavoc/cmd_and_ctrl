@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "0259f063-3e3f-4e07-9066-f748d4819829",
 		Name:             "Nature's Rhythm",
+		Purpose:          game.Purpose{SearchesLibrary: true},
 		Completeness:     effects.CompletenessFull,
 		XMatters:         true,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

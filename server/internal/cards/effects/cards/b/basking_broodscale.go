@@ -27,9 +27,9 @@ func init() {
 			Effect:  func(g *game.Game, item *game.StackItem) error { return effects.AdaptN(g, item, 1) },
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventCounterPlaced, effects.GapB51CountersPlacedOnThis,
+			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventCounterPlaced, effects.GapB51CountersPlacedOnThis,
 				"Basking Broodscale — you may create a 0/1 colorless Eldrazi Spawn creature token", effects.GapB51EldraziSpawn),
-				"Basking Broodscale — create an Eldrazi Spawn token?"),
+				"Basking Broodscale — create an Eldrazi Spawn token?"), game.Purpose{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

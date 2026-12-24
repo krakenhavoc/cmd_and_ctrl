@@ -47,7 +47,7 @@ const wantedRock = 1.2
 func (st *state) drawFit(cfg Config, c *protocol.CardView, sources int) (float64, bool) {
 	late := st.w.ManaSource * 0.3
 	if isLand(c) {
-		if st.landsHeldBut(c)+sources < cfg.LandsWanted || st.handWithinReach(cfg, sources) {
+		if st.landsHeldBut(c)+sources < cfg.LandsWanted || st.handWithinReach(sources) {
 			return st.w.ManaSource * 1.5, true
 		}
 		return late, true
@@ -57,7 +57,7 @@ func (st *state) drawFit(cfg Config, c *protocol.CardView, sources int) (float64
 		return late, true
 	}
 	if !isCreature(c) && isPermanentSpell(c) && repeatableMana(c) > 0 && len(c.AbilityRows) == 0 {
-		if sources < cfg.LandsWanted || st.handWithinReach(cfg, sources) {
+		if sources < cfg.LandsWanted || st.handWithinReach(sources) {
 			return max(st.w.ManaSource*wantedRock, st.cardValue(cfg, c)), true
 		}
 		return late, true
@@ -66,8 +66,9 @@ func (st *state) drawFit(cfg Config, c *protocol.CardView, sources int) (float64
 }
 
 // handWithinReach reports whether the bot holds a nonland card it cannot
-// cast yet but would with at most drawReach more mana.
-func (st *state) handWithinReach(cfg Config, sources int) bool {
+// cast yet but would with at most drawReach more mana. A {C} pip is left
+// out (the zero Config), as in handShortOfMana.
+func (st *state) handWithinReach(sources int) bool {
 	hand := st.seatHand()
 	for i := range hand {
 		c := &hand[i]
@@ -79,7 +80,7 @@ func (st *state) handWithinReach(cfg Config, sources int) bool {
 			half.ManaCost = cost
 			c = &half
 		}
-		if st.manaShort(cfg, c, sources, "") > 0 && manaValue(c.ManaCost, 0)-sources-st.landsHeldBut(c) <= drawReach {
+		if st.manaShort(Config{}, c, sources, "") > 0 && manaValue(c.ManaCost, 0)-sources-st.landsHeldBut(c) <= drawReach {
 			return true
 		}
 	}
