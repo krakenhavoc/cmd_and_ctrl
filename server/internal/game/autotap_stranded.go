@@ -83,7 +83,8 @@ func manaLeftSplit(plan tapPlan, ordinary, costed []tapSource) (int, int) {
 			most[s.CardID] = n
 		}
 	}
-	left, extra := 0, 0
+	// #7326: a permanent whose tap and sacrifice both pay is worth both.
+	left, extra := pairedManaLeft(in, ordinary), 0
 	for _, n := range most {
 		left += n
 	}

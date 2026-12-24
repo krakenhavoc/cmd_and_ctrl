@@ -3115,6 +3115,29 @@ unless played that turn). Stormchaser's Talent 3, Sorcerer Class 3,
 Leader's Talent 3 and Bard Class 3 declare it. Off in
 `heuristic-noclasscasts`.
 
+`Config.PriceClassLevelBoard` (the fourth slice, `class_level_board.go`)
+prices the levels whose worth is counted from the bot's board, hand and
+graveyard. Each frequency is the low end, and a level that adds nothing now
+keeps the flat price and waits as a sink.
+
+| level | counted as |
+|---|---|
+| Alchemist's Talent 3 | the spells its Treasures will pay for over `engineTurns`, each at its mana value to each opponent. The auto-tapper cracks a Treasure only for mana the repeatable sources cannot make, so only spells past those count, with the Treasures left after the level is paid for |
+| Alchemist's Talent 2 | one more Treasure for each Treasure |
+| Wizard Class 3 | a counter for each draw step's card; no draw spell counted |
+| Ranger Class 2 | a counter on half its turns, with a creature to attack with |
+| Cleric Class 2 | a counter for each life gain the bot expects |
+| Cool but Rude 2 | one discard on half its turns: its own level 1 rummages on an attack |
+| Party Dude 2 | a card for each artifact token opponents can sacrifice, at most one a turn |
+| Paladin Class 2, Caretaker's Talent 3, Ninja Teen 2 | what the anthem adds to the creatures it reaches now (`level_anthems`); Ninja Teen's menace is not counted |
+| Druid Class 2 | an extra land play, as a cast that adds one is |
+| Cleric Class 3, Builder's Talent 3, Stormchaser's Talent 2, Does Machines 2 | the best cards of that kind in the graveyard now |
+| Caretaker's Talent 2 | the best token the bot controls |
+
+The other levels keep the flat price;
+`TestEveryClassLevelSaysWhatItAddsOrWhyNot` lists each with its reason. Off
+in `heuristic-without:PriceClassLevelBoard`.
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into
@@ -5676,8 +5699,8 @@ together.
   library over a Mountain. Now the card an answer leaves on top of an
   opponent's library is charged a tenth of its `cardValue` to that
   player, a land read against that player's own lands (worth a draw
-  below `LandsWanted`, little after). Portent's "have that player
-  shuffle?" that follows declares nothing and is still taken.
+  below `LandsWanted`, little after). The "have that player
+  shuffle?" that follows is `KeepOrderedTop`'s, next.
   `heuristic-opptopflat`.
 - **Look at the top, put back in any order** (`PriceLookAtTop`,
   `look_at_top.go`, #7494). Ponder, Index, Sensei's Divining Top, Spy
@@ -5687,6 +5710,18 @@ together.
   card it leaves on top, a tenth of its `drawValue`, as an ordered
   `put_in_library` prices the bot's own top card.
   `heuristic-lookattopflat`.
+- **The shuffle after an order** (`KeepOrderedTop`,
+  `ordered_top_shuffle.go`, #7410). "You may shuffle" after Ponder,
+  Omen or Pondering Mage, and "you may have that player shuffle" after
+  Portent or Natural Selection, was taken like any other offer, so the
+  order just set was lost. The prompt now carries
+  `accept_shuffles_ordered_top`, and the bot compares the card it left on
+  top (remembered from the order prompt, where it was shown it) with a
+  random card of that library: the mean of the cards already seen out of
+  it, shrunk toward `ScryKeep` (`libraryMean`, `Policy.drawValue`'s
+  estimate for any seat). Its own top is kept when it is worth at least
+  that, an opponent's when it is worth no more than that to them. No
+  library card is read. `heuristic-without:KeepOrderedTop`.
 - **Untap picks** (`PriceUntapPicks`, `untap_pick.go`). "Untap up to
   five lands" (Peregrine Drake, Frantic Search, Time Spiral, Finale of
   Revelation, Teferi, Hero of Dominaria) is a choose_cards prompt over
@@ -5734,6 +5769,12 @@ together.
   side (a creature's value, as a declared reanimation's pick), read off
   its stack item, so a token goes for Ondu Spiritdancer and a commander
   stays for a 1/1. `heuristic-sisterreturnfree`.
+  #7482 declares the earlier payoffs on seven more cards: Ruthless
+  Lawbringer's `destroys_nonland` (Skyfisher Spider's text), Heart-Piercer
+  Manticore's and Surtland Flinger's `damage_at_power` (the Flinger's
+  doubling for a Giant is not counted), and `draws: 1` on Benthic
+  Criminologists, Buzzard-Wasp Colony, Swarm Culler and Wilhelt, the
+  Rotcleaver.
 - **Free value** (`PriceFreeChoiceValue`, `free_value.go`, #6764).
   Three prompts were answered against the bot. "You may put two +1/+1
   counters on a creature you control" (Agitator Ant, an own_permanents
@@ -8015,6 +8056,32 @@ casts the Feeder ("lethal line: Carrion Feeder kills heuristic1") and
 sacrifices it before Teysa. `BaselineConfig()` turns it off;
 `heuristic-blindsacgain` seats today's heuristic without it.
 
+**A drain that wins the game, at any window (#6610).** The drain kill
+above starts only in the bot's main phase with an empty stack, and counts
+the creatures on the battlefield. With `Config.DrainWinsNow` (on,
+`drain_win.go`), whenever the bot has priority and a free outlet's
+sacrifice is on offer, it plays the sacrifices through once: fodder
+(tokens first), then each creature whose `self_dies` row makes creature
+tokens and those tokens, the ones that grow with each death
+(`source_counters`: Elenda, the Dusk Rose) last, then the payoffs, then
+the doublers and the commander. When every opponent left is dead before
+the bodies run out it makes the first sacrifice, with the reason `drain
+win: …`. It spends the whole board, so a kill that leaves an opponent is
+not one; that stays with the drain kill.
+
+The count errs toward "not a win". Triggers on the stack count nothing,
+one death's targeted drains all go to one opponent, what the opponents
+gain per sacrifice, death or entering creature comes first, and the
+outlet's life, the opponents' drains and the bot's own death draws must
+leave it alive with a library. A payoff with no declared amount and an
+outlet's ping count nothing. No wire field says that deaths set nothing
+off (Rest in Peace, Hushbringer), so after a sacrifice that left no drain
+on the stack and no opponent lower the bot makes no other that turn: such
+a board costs it one creature. The count is one pass of at most 200
+deaths, not a search. `BaselineConfig()` turns it off;
+`heuristic-without:DrainWinsNow` seats today's heuristic without it. It is
+measured in [6610-drain-that-wins.md](bot-measurements/6610-drain-that-wins.md).
+
 ### Every creature's death, and a counter doubling (#6595, S75)
 
 Blood Artist, Falkenrath Noble and Syr Konrad fire on every creature's
@@ -10208,6 +10275,19 @@ Soldier token whose death put two counters on Elenda under Teysa, when it
 could have killed the 1/1 Elenda and lived. Now it kills her.
 `heuristic-nosourcegrowth` seats today's heuristic without it.
 
+`Config.BlockEarlyGrowth` (#7477, on, `block_early_growth.go`) reads such
+counters when they come before regular damage. With a first striker in the
+combat there are two damage steps (CR 510.4), and what the first one's
+deaths trigger resolves before the second. A block is priced against each
+attacker without first strike as it will be then: with the counters that
+the creatures the declared blocks kill in the first step put on it, from
+an `opponent_creature_dies` row (Yahenni, Undying Partisan), a
+`death_payoff` row's `source_counters` (Elenda) or its `team_counters`
+(Cordial Vampire). First strikers that kill the attacker in the first step
+still do. Not read: an attacker with first or double strike, and a new
+chump that would feed an attacker the bot has already blocked.
+`heuristic-without:BlockEarlyGrowth` seats today's heuristic without it.
+
 ### A block keeps the planeswalker alive (#7139, S75)
 
 `Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices a block in
@@ -11534,6 +11614,22 @@ before. It applies wherever the crack-back is read: the keep-home price,
 the wide swing, the dead-anyway swing, the lookahead and the race's
 `raceAfter`. `heuristic-blindgoad` turns it off; `BaselineConfig()`
 turns it off.
+
+**A lone blocker their board can answer (#6791).** With
+`Config.CrackBackAnswered` (on, `crack_answered.go`) an opponent whose
+swing the creatures at home stop is asked again with any one of them gone,
+when it has an activated ability on the battlefield that removes that
+creature, deals it enough damage or phases it out, and that it can pay for
+on its next turn: a planeswalker's loyalty by then, or mana up to the
+lands it controls. A walker that activates on any player's turn (Teferi,
+Master of Time) adds its best plus once for each turn until then. If the
+swing then kills the bot, by life or by commander damage (CR 903.10a), the
+opponent counts as one who could kill it. So at 16 commander damage from
+an 8/8 flying Atraxa, with Teferi beside her, the bot's second flying
+blocker stays home. The race and the attrition exchanges read the
+crack-back as lethal in the same case, but only when their own swing opens
+it. A removal spell in a hand is not guessed at.
+`heuristic-without:CrackBackAnswered` turns it off; `BaselineConfig()` turns it off.
 
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has

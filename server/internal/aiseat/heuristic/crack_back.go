@@ -346,5 +346,8 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)
+	// #6791: a lone blocker their board can answer (crack_answered.go).
+	killIn += p.answeredKillers(st, home)
+	killOut += p.answeredKillers(st, without)
 	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
 }

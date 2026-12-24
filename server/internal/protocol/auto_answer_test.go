@@ -61,6 +61,48 @@ func TestAutoAnswerEventProjectsToTheLog(t *testing.T) {
 	}
 }
 
+// #7492: the line names the target and the trigger's source, each only to
+// a viewer who may identify it.
+func TestAutoAnswerTargetLine(t *testing.T) {
+	g := newTwoSeatGame(t)
+	a, b := g.Seats[0], g.Seats[1]
+	both := map[uuid.UUID]bool{a.ID: true, b.ID: true}
+	card := func(name string, known map[uuid.UUID]bool) game.Card {
+		return game.Card{InstanceID: uuid.New(), Name: name, TypeLine: "Creature", Owner: a.ID, Controller: a.ID, KnownBy: known}
+	}
+	source, bear := card("Ravenous Chupacabra", both), card("Grizzly Bears", both)
+	secret := card("Secret Sphinx", map[uuid.UUID]bool{a.ID: true})
+	faceDown := card("Hidden Morph", map[uuid.UUID]bool{a.ID: true})
+	faceDown.FaceDown = true
+	for _, c := range []game.Card{source, bear, faceDown} {
+		g.Battlefield.PushTop(c)
+	}
+	g.Exile.PushTop(secret)
+	for _, tc := range []struct {
+		name           string
+		source, target uuid.UUID
+		want           string
+	}{
+		{"a creature", source.InstanceID, bear.InstanceID, " chose Grizzly Bears as the target for Ravenous Chupacabra (automatic)"},
+		{"a player", source.InstanceID, b.ID, " chose " + b.Name + " as the target for Ravenous Chupacabra (automatic)"},
+		{"a face-down creature", source.InstanceID, faceDown.InstanceID, " chose the only legal target for Ravenous Chupacabra (automatic)"},
+		{"a card the viewer can't identify", source.InstanceID, secret.InstanceID, " chose the only legal target for Ravenous Chupacabra (automatic)"},
+		{"a face-down source", faceDown.InstanceID, bear.InstanceID, " chose Grizzly Bears as the target for a card (automatic)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g.WithWriteLock(func() {
+				g.EmitEvent(game.Event{Kind: game.EventAutoAnswer, Actor: a.ID, Source: tc.source, Target: tc.target, Call: game.AutoAnswerCallTarget})
+			})
+			for _, viewer := range []string{b.ID.String(), SpectatorViewerID} {
+				log := FilterViewFor(ViewOfGame(g), viewer).Log
+				if got := log[len(log)-1]; got.Kind != LogAutoAnswer || got.Text != a.Name+tc.want {
+					t.Errorf("viewer %s reads %q, want %q", viewer, got.Text, a.Name+tc.want)
+				}
+			}
+		})
+	}
+}
+
 func TestAutoAnswerViewFieldsArePrivate(t *testing.T) {
 	g := newTwoSeatGame(t)
 	a, b := g.Seats[0], g.Seats[1]

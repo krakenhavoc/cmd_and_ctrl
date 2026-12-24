@@ -2865,6 +2865,9 @@ type ActivatedAbility struct {
 	// ClassLevelTo is the level a ClassLevel ability reaches (#7080).
 	// Set by LevelUp beside ClassLevel and by no card file.
 	ClassLevelTo int
+	// LevelStatic is what a static the level turns on does (#7080). Set
+	// by LevelUpWithStatic and by no card file.
+	LevelStatic game.Purpose
 	// Ninjutsu marks a ninjutsu or commander ninjutsu ability (CR
 	// 702.49a, 702.49d; #5672). It gates nothing; it names the keyword
 	// for a cost modifier that prices "ninjutsu abilities"

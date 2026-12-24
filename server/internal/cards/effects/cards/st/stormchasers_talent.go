@@ -39,9 +39,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Stormchaser's Talent — create a 1/1 blue and red Otter creature token with prowess",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard(otter), N: 1})),
-			effects.Targeting(effects.BecomesLevel(2, "Stormchaser's Talent — return target instant or sorcery card from your graveyard to your hand",
+			// #7080: one spell back to hand.
+			effects.TriggerWithPurpose(effects.Targeting(effects.BecomesLevel(2, "Stormchaser's Talent — return target instant or sorcery card from your graveyard to your hand",
 				effects.ReturnTargetGraveyardCardToHand),
-				effects.TargetCardInGraveyard("target instant or sorcery card from your graveyard", effects.Or(effects.Instant(), effects.Sorcery()), effects.YouOwn())),
+				effects.TargetCardInGraveyard("target instant or sorcery card from your graveyard", effects.Or(effects.Instant(), effects.Sorcery()), effects.YouOwn())), game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsInstantOrSorcery, Cards: 1, ToHand: true}}),
 			// #7080: one Otter for each instant or sorcery its
 			// controller casts; the view stamps it on the level-3 row.
 			effects.TriggerWithPurpose(effects.AtLevel(3, effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
