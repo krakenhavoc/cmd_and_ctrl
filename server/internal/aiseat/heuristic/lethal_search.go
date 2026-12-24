@@ -53,8 +53,9 @@ import (
 // A set that kills is a line; among lines the one that kills the most
 // seats wins, then the one with the most damage to spare (Akroma's Will
 // with both modes over Boros Charm's 4 to the face), then the fewest
-// cards. The bot casts the line's first piece, and the next window
-// searches again. A seat the attack alone already kills is left to the
+// cards, and an instant the kill does not need is then left out
+// (lethal_spare.go, #7631). The bot casts the line's first piece, and
+// the next window searches again. A seat the attack alone already kills is left to the
 // attack (lethalPush).
 //
 // The search is bounded so its cost stays flat per move: nothing runs
@@ -776,6 +777,25 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 	var best lethalPlan
 	found := false
 	nodes := 0
+	// price is what a line kills, with the mana that pays for it.
+	price := func(line []*killPiece) (lethalPlan, bool) {
+		need := 0
+		for _, k := range line {
+			need += k.cost.total()
+		}
+		// #7121: the tax is paid from what the line leaves.
+		lb := b
+		lb.spare = len(lands) - need
+		plan, kills := p.lineKills(st, lb, line, nil)
+		if kills && !lineFeasible(lands, line, scratch) {
+			kills = false
+			if len(dorks) > 0 && lineFeasible(base, line, scratch) {
+				lb.spare = len(base) - need
+				plan, kills = p.lineKills(st, lb, line, dorks)
+			}
+		}
+		return plan, kills
+	}
 	set := make([]*killPiece, 0, lethalMaxSet)
 	var walk func(from, mana int)
 	walk = func(from, mana int) {
@@ -791,17 +811,7 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 				nodes++
 				set = append(set, k)
 				ordered := orderLine(set)
-				// #7121: the tax is paid from what the line leaves.
-				lb := b
-				lb.spare = len(lands) - need
-				plan, kills := p.lineKills(st, lb, ordered, nil)
-				if kills && !lineFeasible(lands, ordered, scratch) {
-					kills = false
-					if len(dorks) > 0 && lineFeasible(base, ordered, scratch) {
-						lb.spare = len(base) - need
-						plan, kills = p.lineKills(st, lb, ordered, dorks)
-					}
-				}
+				plan, kills := price(ordered)
 				if kills {
 					if !found || betterLine(plan, best) {
 						best = plan
@@ -816,6 +826,10 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 		}
 	}
 	walk(0, 0)
+	if found {
+		// #7631 (lethal_spare.go): an instant the kill does not need.
+		best = p.withoutSpareInstants(best, price)
+	}
 	return best, found
 }
 

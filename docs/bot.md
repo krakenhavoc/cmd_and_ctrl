@@ -840,7 +840,7 @@ top of `PriceClampDraws` and `ClampKillsFirst`:
   is worth a land's chance (0.4) of a card, not a card, so Professional
   Face-Breaker no longer eats the last Treasure that would pay for an equip.
 
-`BaselineConfig()` turns all three off; `heuristic-clampwholeloss`,
+`BaselineConfig()` turns all four off; `heuristic-clampwholeloss`,
 `heuristic-clampdeathsfree` and `heuristic-impulsenomana` seat today's
 heuristic without one.
 
@@ -6121,7 +6121,9 @@ together.
   every tapped land at the table, "choose nothing" first. It now
   declares the `untap` destination (`game.ChooseUntap`), and the bot
   names its own lands and none of an opponent's. Before, it untapped
-  nothing. `heuristic-nountappicks`.
+  nothing. `heuristic-nountappicks`. With `UntapForHand`
+  (`untap_for_hand.go`, #7634) it names the lands whose colours its hand
+  needs, and `aiseat.UntapPricer` puts those first in the enumerator's pool.
 - **Piles** (`PricePiles`, `piles.go`). Fact or Fiction's split is a
   reveal_pick with no floor and a ceiling of every card, and the pick
   of a pile is an option_pick whose two options carry the piles. Both
@@ -7754,6 +7756,27 @@ amends [ADR 0126](decisions/0126-bots-that-play-their-decks.md#amendment-2026-12
 `BaselineConfig()` turns it off; `heuristic-lateidlerock` seats today's
 heuristic without it. Measured in
 [the measurement](bot-measurements/6835-an-idle-rock-in-the-first-main-phase.md).
+
+**Ramp is not held for mana the turn can't use** (#7632). Four switches:
+
+- `IdleRockKeepsPayable` (`idle_rock_payable.go`): that rock keeps mana only
+  for a held instant this turn's mana, with a land still to play, could pay
+  for, or whose cast is on offer. Two open Swamps no longer wait for a
+  three-mana instant.
+- `IdleRockSurvivesEntry` (`idle_rock_doomed.go`): a mana creature that dies
+  as it enters (Llanowar Elves under an opponent's Elesh Norn, Grand Cenobite)
+  is no idle rock.
+- `AnimateNeedsUntapped` (`animate_self_paid.go`): an ability that makes its
+  own mana source a creature until end of turn is declined when the source is
+  tapped or has to tap to pay for it, since a tapped creature neither attacks
+  nor blocks.
+- `PriceSearchedLandDrop` (`searched_land_drop.go`): with no land to play, the
+  land Cultivate puts into the hand is this turn's land drop. The wire doesn't
+  say which tutors find lands, so Sylvan Scrying keeps its old price.
+
+`BaselineConfig()` turns all three off, and `heuristic-without:<Switch>` seats
+today's heuristic without one. Measured in
+[the measurement](bot-measurements/7632-ramp-the-bot-can-cast.md).
 
 **A one-shot permanent is cracked with mana that would go unused**
 (#6759, `CrackOneShots`, `one_shot.go`). Wayfarer's Bauble ("{2}, {T},
@@ -13101,6 +13124,21 @@ for its controller's declared `creature_enter_payoff` damage to reach the
 bot's life is priced at 1.5 times `LethalClockFloor` or more, and instant
 removal at it is not held. `BaselineConfig()` turns it off;
 `heuristic-tokenengineflat` seats today's heuristic without it.
+
+## A draw punisher that kills next turn (#7633, S75)
+
+At 4 life, with four cards to draw before its next main phase, the bot aimed
+removal at a Bird token and left Scrawling Crawler, which costs it 1 life a
+card. `PriceDrawPunishers` charges only the draws the bot chooses. With
+`Config.PriceLethalDrawPunisher` (`draw_punisher_lethal.go`) an opposing
+permanent with a declared `drawer_loses_life` is priced by how many turns of
+the library clock (`library_clock.go`, rounded up) take the bot's life through
+all such permanents its opponents control. At one turn it has the floor of a
+token engine that kills next turn, 1.5 times `LethalClockFloor`, and instant
+removal at it is not held. At two or three turns the floor counts in the share
+1/N. `BaselineConfig()` turns it off;
+`heuristic-without:PriceLethalDrawPunisher` seats today's heuristic without
+it.
 
 ## Which land Copy Land copies (#7260, S75)
 

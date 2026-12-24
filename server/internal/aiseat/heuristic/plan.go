@@ -653,7 +653,7 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 		for _, a := range c.adds {
 			units = addSource(units, a, later)
 		}
-		units = refunds.untap(units, c)
+		units = refunds.untap(units, c, later)
 		if i == after {
 			left = len(units)
 		}

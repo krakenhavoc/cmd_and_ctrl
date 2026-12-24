@@ -784,6 +784,11 @@ type Options struct {
 	// earlier, like OrderCostFuel.
 	OrderDiscard DiscardOrder
 
+	// OrderUntap ranks the lands of an "untap up to N lands" prompt
+	// (UntapOrder, untap_order.go, #7634). Nil, the default, keeps the
+	// prompt's own order.
+	OrderUntap UntapOrder
+
 	// KeepManaSources prices the seat's own untapped mana sources by
 	// what leaving each one untapped is worth while a cast is paid
 	// (#6677, #6678): a land of the colour a held instant needs, a

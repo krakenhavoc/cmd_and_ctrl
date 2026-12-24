@@ -824,7 +824,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615: a free untap ("untap up to five lands") names the
 		// bot's own lands (untap_pick.go).
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
-			return st.untapPickValue(cp.CardIDs, lookup), "untap our own lands"
+			return st.untapPickValue(cp.CardIDs, lookup) + p.untapForHandBonus(st, ch, cp.CardIDs), "untap our own lands"
 		}
 		// #6764: a pick played for free (Evercoat Ursine,
 		// free_play_pick.go).

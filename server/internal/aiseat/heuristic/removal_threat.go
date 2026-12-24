@@ -186,9 +186,10 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 	if lethal {
 		v = max(v, cfg.LethalClockFloor)
 	}
-	if st.tokenEngineLethal(cfg, c) {
+	if share := st.engineKillShare(cfg, c); share > 0 {
 		// #6719 (token_engine_lethal.go): Krenko beside Purphoros.
-		floor := tokenEngineFloor * cfg.LethalClockFloor
+		// #7633 (draw_punisher_lethal.go): Scrawling Crawler at 4 life.
+		floor := share * tokenEngineFloor * cfg.LethalClockFloor
 		if cfg.GradeLeaderBoost && cfg.LeaderBoost > 0 {
 			// #7213 raises the price of everything a runaway leader has.
 			// What kills the bot next turn keeps its place above that,

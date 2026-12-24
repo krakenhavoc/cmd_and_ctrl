@@ -59,9 +59,13 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B15AnotherNontokenCreatureYouControlEntered(ev, source, g)
 			}, "Lonis, Cryptozoologist — investigate", effects.Do(effects.Investigate{N: 1})),
+				// #7635: a Clue for each creature its controller casts
+				// (ADR 0241), so the bot casts it before a card that can
+				// wait.
+				game.Purpose{Fires: game.FiresCreatureEnters, Tokens: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   label,

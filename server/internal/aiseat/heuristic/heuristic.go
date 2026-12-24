@@ -236,6 +236,17 @@ type Config struct {
 	// baseline and the arena's `heuristic-chipopenings`) uses
 	// PassThreshold, as #6596 did.
 	HoldOpensAttackMin float64
+	// OpensAttackBarExact keeps a rounding error from carrying an opened
+	// attack worth exactly HoldOpensAttackMin past it (hold_removal.go,
+	// #7631). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OpensAttackBarExact`.
+	OpensAttackBarExact bool
+	// OwnRemovalKeepsNoProxy prices a spell whose every pick is removal at
+	// the bot's own permanent without the mana-value proxy (own_removal.go,
+	// #7631: Commit at its own Arcane Signet, +3.80). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:OwnRemovalKeepsNoProxy`.
+	OwnRemovalKeepsNoProxy bool
 	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
 	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
 	// the mana empties, the card keeps. Not while an opponent's item is on
@@ -788,6 +799,12 @@ type Config struct {
 	// (token_engine_lethal.go, #6719). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-tokenengineflat`.
 	PriceLethalTokenEngine bool
+	// PriceLethalDrawPunisher prices an opposing permanent that makes the
+	// bot lose life for each card it draws by how soon the draws it can't
+	// decline kill it (draw_punisher_lethal.go, #7633). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:PriceLethalDrawPunisher`.
+	PriceLethalDrawPunisher bool
 	// PriceCopiedLand prices a "enter as a copy of" pick among lands as the
 	// bot's own land: the mana it would make (a Tron piece beside the bot's
 	// own), the colours the hand and commander need, and its useful ability
@@ -1986,6 +2003,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-killwipefirst`.
 	KillWipeLast bool
+	// KillKeepsSpareInstants leaves an instant the kill does not need out
+	// of a kill line (lethal_spare.go, #7631: Boros Charm at the face of a
+	// seat Akroma's Will already kills). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:KillKeepsSpareInstants`.
+	KillKeepsSpareInstants bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -2350,6 +2373,19 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noutilitybodies`.
 	PriceUtilityBodies bool
+	// CreatureBeforeEquip casts a creature from hand before the first
+	// equip of an Equipment that only adds power and toughness, when the
+	// mana does not pay for both (creature_before_equip.go, #7635: Mother
+	// of Runes waited for Bonesplitter). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:CreatureBeforeEquip`.
+	CreatureBeforeEquip bool
+	// OneShotCastYields casts another permanent before a one-shot one
+	// (PriceOneShotCasts) when the mana does not pay for both and the
+	// other is worth more with the card charged to each
+	// (one_shot_yields.go, #7635: Lonis, Cryptozoologist waited for Soul
+	// Snare). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OneShotCastYields`.
+	OneShotCastYields bool
 	// TrimLethalPush aims an all-in swing at one seat and stops adding
 	// attackers once the ones declared at it kill it on their own
 	// (lethal_push.go, #3615): the bot sent its whole team at a seat
@@ -4146,6 +4182,30 @@ type Config struct {
 	// mana for every instant and flash card in hand. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-lateidlerock`.
 	IdleRockFirstMain bool
+	// IdleRockKeepsPayable keeps mana from that rock only for the held
+	// instants this turn's mana could pay for (idle_rock_payable.go,
+	// #7632). Off (the baseline and the arena's
+	// `heuristic-without:IdleRockKeepsPayable`) every instant in hand keeps
+	// its cost, castable or not.
+	IdleRockKeepsPayable bool
+	// IdleRockSurvivesEntry keeps a mana creature that dies as it enters
+	// (Llanowar Elves under an opponent's Elesh Norn, Grand Cenobite) from
+	// being cast as an idle rock (idle_rock_doomed.go, #7632). Off (the
+	// baseline and the arena's `heuristic-without:IdleRockSurvivesEntry`)
+	// it is cast with idle mana.
+	IdleRockSurvivesEntry bool
+	// AnimateNeedsUntapped declines an ability that makes its own mana
+	// source a creature until end of turn when the source is tapped or has
+	// to tap to pay for it (animate_self_paid.go, #7632). Off (the baseline
+	// and the arena's `heuristic-without:AnimateNeedsUntapped`) the row
+	// keeps ActivateBase.
+	AnimateNeedsUntapped bool
+	// PriceSearchedLandDrop prices the land a land spell puts into the hand
+	// (Cultivate's second) as this turn's land drop when the bot has no
+	// other (searched_land_drop.go, #7632). Off (the baseline and the
+	// arena's `heuristic-without:PriceSearchedLandDrop`) it is a tutored
+	// card and no more.
+	PriceSearchedLandDrop bool
 	// SpareManaKeep is the least mana a turn the bot's other sources must
 	// still make for a rock to be spare under PriceSpareManaSources.
 	SpareManaKeep int
@@ -4218,6 +4278,11 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolandrefunds`.
 	PlanLandRefunds bool
+	// UntapForHand picks the lands an "untap up to N lands" untaps by the
+	// colours the hand needs, and lets the turn plan count on that pick
+	// (untap_for_hand.go, #7634). Off (the baseline) any N of the bot's
+	// lands are as good, and the plan takes the worst N to come back.
+	UntapForHand bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -5771,6 +5836,8 @@ func DefaultConfig() Config {
 		PlanRestrictedMana:  true,
 		// #6767: Frantic Search's three lands pay for the next spell.
 		PlanLandRefunds: true,
+		// #7634: and the three the next spell's colours need.
+		UntapForHand: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -5898,6 +5965,8 @@ func DefaultConfig() Config {
 		SweepSeesFreeSaves: true,
 		// #6610: a kill line's own wipe goes last.
 		KillWipeLast: true,
+		// #7631: an instant past the kill stays in hand.
+		KillKeepsSpareInstants: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
 		// #7576: but a kill piece on offer is cast before combat.
@@ -5987,6 +6056,10 @@ func DefaultConfig() Config {
 		PriceIdlePumps: true,
 		// #3615: a utility creature is worth its rows.
 		PriceUtilityBodies: true,
+		// #7635: and is cast before a plain equip.
+		CreatureBeforeEquip: true,
+		// #7635: a card that loses nothing by waiting waits.
+		OneShotCastYields: true,
 		// #6773: the least power that makes the kill.
 		PushLeastPower: true,
 		PushOverkill:   0.05,
@@ -6416,6 +6489,10 @@ func DefaultConfig() Config {
 		OnceOfferedCastsSkipHolds: true,
 		// #6719: a chip attack does not spend held removal.
 		HoldOpensAttackMin: 1.50,
+		// #7631: nor does one worth exactly the bar, and removal at the
+		// bot's own permanent buys nothing.
+		OpensAttackBarExact:    true,
+		OwnRemovalKeepsNoProxy: true,
 		// #6696: leftover mana does not spend a removal card.
 		LeftoverKeepsAnswers: true,
 		// #6691: an opponent's stack item releases it only when the item
@@ -6593,6 +6670,8 @@ func DefaultConfig() Config {
 		// #6719: Krenko beside Purphoros at 6 life is priced at LethalClockFloor
 		// or more.
 		PriceLethalTokenEngine: true,
+		// #7633: so is Scrawling Crawler when the next draws kill the bot.
+		PriceLethalDrawPunisher: true,
 		// #7260: Copy Land takes the blue source, not a fifth Forest.
 		PriceCopiedLand: true,
 		// #7148: a gift to a chosen opponent goes where it helps the bot's rivals
@@ -6686,6 +6765,11 @@ func DefaultConfig() Config {
 		IdleRockPastWaits: true,
 		// #6835: and in the first main phase too.
 		IdleRockFirstMain: true,
+		// #7632: ramp is not held for mana the turn can't use.
+		IdleRockKeepsPayable:  true,
+		IdleRockSurvivesEntry: true,
+		AnimateNeedsUntapped:  true,
+		PriceSearchedLandDrop: true,
 		// #5085: a spare mana rock costs what is left of it, so Mind
 		// Stone is cashed in for a card late and kept early.
 		PriceSpareManaSources: true,
@@ -7317,6 +7401,7 @@ func BaselineConfig() Config {
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
 	c.PlanLandRefunds = false
+	c.UntapForHand = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
@@ -7406,6 +7491,7 @@ func BaselineConfig() Config {
 	c.SweepAfterKill = false
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
+	c.KillKeepsSpareInstants = false
 	c.DevelopAfterKill = false
 	c.DeferCastsKillPiece = false
 	c.KillCountsEnterTokens = false
@@ -7454,6 +7540,8 @@ func BaselineConfig() Config {
 	c.PriceStackDoom = false
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
+	c.CreatureBeforeEquip = false
+	c.OneShotCastYields = false
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
 	c.PushOverkill = 0
@@ -7687,6 +7775,8 @@ func BaselineConfig() Config {
 	c.HoldInstantRemoval = false
 	c.OnceOfferedCastsSkipHolds = false
 	c.HoldOpensAttackMin = 0
+	c.OpensAttackBarExact = false
+	c.OwnRemovalKeepsNoProxy = false
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
 	c.OpensAttackOnEmptyStack = false
@@ -7771,6 +7861,7 @@ func BaselineConfig() Config {
 	c.RegrowthSkipsCastable = false
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
+	c.PriceLethalDrawPunisher = false
 	c.PriceCopiedLand = false
 	c.PriceOpponentGifts = false
 	c.PriceSylvanPick = false
@@ -7818,6 +7909,10 @@ func BaselineConfig() Config {
 	c.PriceSpareManaSources = false
 	c.IdleRockPastWaits = false
 	c.IdleRockFirstMain = false
+	c.IdleRockKeepsPayable = false
+	c.IdleRockSurvivesEntry = false
+	c.AnimateNeedsUntapped = false
+	c.PriceSearchedLandDrop = false
 	c.SpareManaKeep = 0
 	c.SpareManaSourceCost = 0
 	// #4976: a pump of the announced X was a benefit with no amount.
@@ -8028,6 +8123,9 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
+	// (#7633, draw_punisher_lethal.go).
+	drawsPerTurn float64
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
@@ -8363,6 +8461,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step)
 	p.noteLibrary(st)
+	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	return st
 }
@@ -8546,6 +8645,14 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
 		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
 		// a ramp spell before a small creature on turns 2 and 3.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {
+		// #7635 (creature_before_equip.go): a creature before the first
+		// equip of a plain pump.
+		d, plan = d2, nil
+	} else if d2, ok := p.oneShotYields(st, in.Moves, d, plan); ok {
+		// #7635 (one_shot_yields.go): Soul Snare waits for Lonis.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
