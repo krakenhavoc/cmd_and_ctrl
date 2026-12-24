@@ -4303,7 +4303,8 @@ A row can declare the board on which it does nothing: `empty_when`
 prices such a row below the pass there:
 
 - `without_combat`: it only makes its own source a creature until end of
-  turn (Cactus Preserve, Mutavault, the Restless lands, the Keyrunes). It is
+  turn (Cactus Preserve, Mutavault, the Restless lands, Raging Ravine and
+  its cycle, the Keyrunes; #7802 added six manlands). It is
   refused when the source is tapped, when no declare-attackers step (the
   bot's turn) or declare-blockers step (an opponent's) is left, when it
   entered this turn without haste, or when it is a creature already. A
