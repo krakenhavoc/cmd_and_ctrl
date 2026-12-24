@@ -3759,6 +3759,37 @@ untap (a `Beneficial` target) is left for later in #7752.
 `TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep`
 (internal/legal) fails without the change.
 
+### Amendment of 2026-12-24 (#7891): your own goad-ends trigger holds nothing
+
+**Problem.** Goad schedules the legacy "goad — the goad ends" delayed
+trigger for the goader's next upkeep (`game.GoadEndsBody`), and the
+goaded creatures ride on it as `Targets`. #7228 made an opponent's such
+trigger match nothing: it ends nothing in this binary, and its payload is
+no target (CR 115.1). A goad that reaches its controller's own creatures
+(Agitator Ant goads every creature that got its counters) puts the same
+trigger on top of the stack in that player's own upkeep, where #6523's
+own-trigger clauses read it as a trigger aimed at their creature. Siren
+Stormtamer's "counter target spell or ability that targets you or a
+creature you control" and Strionic Resonator's copy then carried
+`answers_now: true` and held the own-stack carve-out. pass38's audit
+counted 3 such stops in 48 games (seed 3802000, turns 5–7), and the bot
+passed every one.
+
+**The rule.** With the seat's own goad-ends trigger on top
+(`answerWindow.ownTopInert`), no own-trigger clause matches. It threatens
+nothing (`ownTopThreatens` is false), so a move that matched only
+through the window is false there, as `ownTopHold` reads any harmless own
+trigger (#7434). An own delayed trigger with any other body is unchanged.
+
+**Measured.** pass38's 48 games (`boteval arena --autopass`, six tables,
+seeds 3800000 + 1000·t + g) on develop `bb5e82b69` and with the change:
+the games are identical (113,162 windows). Stops 15,348 → 15,345, false
+stops 4,376 → 4,373, missed answers 151 → 151.
+
+**Tests.** `TestAnswersNowOwnGoadEndsTriggerIsNoPlay` (internal/legal)
+fails without the change; `TestAnswersNowOwnOtherDelayedTriggerKeepsTheMatch`
+pins what it leaves alone. Server-side only.
+
 ### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
 
 **Problem.** A row or spell whose only prevention is of damage that would
