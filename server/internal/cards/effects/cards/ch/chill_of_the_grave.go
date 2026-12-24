@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2ee4f7ba-7238-44b5-8315-9f50502ed796",
 		Name:         "Chill of the Grave",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		SelfCostModifiers: []game.CostModifier{

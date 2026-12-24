@@ -22,7 +22,7 @@ func init() {
 		Name:         "Vivify",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
-		Purpose:      game.Purpose{Answers: game.AnswerAnimate},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerAnimate},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

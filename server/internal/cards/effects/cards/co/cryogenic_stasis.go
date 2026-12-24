@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "846ba66c-a4eb-4d00-a0f1-d9f9524b9695",
 		Name:         "Cryogenic Stasis",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "68f330ca-8279-46c5-900d-a9b443676104",
 		Name:         "Laquatus's Disdain",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell cast from a graveyard", effects.OldB621CastFromAGraveyard()),
 		OnResolve:    effects.ResolveSteps(effects.OldB621CounterTheTargetSpell, effects.DrawCards{N: 1}),
 	})
