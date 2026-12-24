@@ -3039,6 +3039,11 @@ type Config struct {
 	// a flat exiledYardCost and the best permanent is worth the whole
 	// graveyard.
 	ExileKeepsNextPut bool
+	// GraveyardLandsByHand prices a land taken from the bot's graveyard
+	// into its hand by the lands and sources it has, and at nothing when
+	// it would be discarded at cleanup (graveyard_land_take.go, #7625).
+	// Off (the baseline) it is priced by the bot's untapped mana.
+	GraveyardLandsByHand bool
 	// PriceForeignExilePuts lets PriceExilePuts price a put from exile
 	// whose cards another player owns when the put is under the bot's
 	// control (Oblivion Sower's lands, exile_put.go, #6764 judged22).
@@ -5878,6 +5883,8 @@ func DefaultConfig() Config {
 		PriceExilePuts:      true,
 		// #7625: Winter exiles a set that leaves another put.
 		ExileKeepsNextPut: true,
+		// #7625: a land out of the graveyard, by the hand it joins.
+		GraveyardLandsByHand: true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -7184,6 +7191,7 @@ func BaselineConfig() Config {
 	c.RefuseEmptyCopyRows = false
 	c.PriceExilePuts = false
 	c.ExileKeepsNextPut = false
+	c.GraveyardLandsByHand = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false
