@@ -165,6 +165,9 @@ func (p *Policy) borrowedAttack(st *state, moves []legal.Move) (aiseat.Decision,
 //   - a trampler loses what its blockers absorb (crackThrough), a menace
 //     attacker counts only when fewer than two creatures could block it,
 //     and double strike, infect and commander damage are not counted;
+//   - the opponent need not swing with everything: the weakest quarter of
+//     its attackers, at least one, stays home. A kill that needs them all
+//     is one it may not make, and the bot's blockers may be why;
 //   - and the attack must be worth the doubt. The opponent may hold some of
 //     its swing back, and then a blocker does count, so two swings by
 //     everything the bot can send must reach the opponent's life. In
@@ -215,8 +218,21 @@ func (p *Policy) doomedAtHome(st *state) bool {
 		}
 		theirs = append(theirs, c)
 	}
+	theirs = withoutWeakestQuarter(theirs)
 	through := crackThrough(st, theirs, home, func(a *protocol.CardView) float64 { return float64(combatPower(a)) })
 	return through >= float64(st.myEval.Life)
+}
+
+// withoutWeakestQuarter is attackers less the quarter of them, rounded up,
+// with the least power.
+func withoutWeakestQuarter(attackers []*protocol.CardView) []*protocol.CardView {
+	order := byPower(attackers)
+	order = order[:len(order)-(len(order)+3)/4]
+	out := make([]*protocol.CardView, 0, len(order))
+	for _, i := range order {
+		out = append(out, attackers[i])
+	}
+	return out
 }
 
 // swingPower is the power of everything the bot can send at def this

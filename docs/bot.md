@@ -11915,8 +11915,9 @@ priced as before.
   bot through every blocker it could have, an attacker is charged nothing
   for leaving and the flat reserve is off. Attackers already declared and
   creatures in hand the open mana casts count as blockers. The opponent may
-  still hold back, so it applies only when two swings by everything the bot
-  can send reach that opponent's life.
+  hold back, so the kill must stand without the weakest quarter of its
+  attackers, and two swings by everything the bot can send must reach that
+  opponent's life.
 - `ReserveReadsGoad`: the flat reserve is off when the bot goaded every
   creature that could otherwise attack it.
 

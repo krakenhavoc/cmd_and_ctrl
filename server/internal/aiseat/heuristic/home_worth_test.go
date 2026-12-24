@@ -103,6 +103,7 @@ func doomedBoard(giant int) []protocol.CardView {
 		creature(cardID(1), 0, "Drake", 3, 3, keywords("flying")),
 		creature(cardID(2), 0, "Bear", 2, 2),
 		creature(cardID(900), 1, "Hydra", giant, giant, keywords("trample", "vigilance")),
+		creature(cardID(901), 1, "Squire", 1, 1),
 	}
 }
 
@@ -123,7 +124,8 @@ func TestDoomedKeepsNothingHome(t *testing.T) {
 // keeps the bot alive.
 func TestNotDoomedKeepsBlockers(t *testing.T) {
 	one := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
-	// 24 trample less the 5 the two absorb is 19: they live at 20.
+	// 24 trample less the 5 the two absorb is 19 without the Squire, which
+	// may stay home: they live at 20.
 	if got, why := chosen(t, one, doomedBoard(24), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("24/24: decided %q (%s); the two blockers keep the bot at 1 life", got, why)
 	}
@@ -143,6 +145,20 @@ func TestNotDoomedKeepsBlockers(t *testing.T) {
 	healthy := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(11)), newSeat(2, withEliminated())}
 	if got, why := chosen(t, healthy, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("at 11 life: decided %q (%s); 5 power twice is no kill", got, why)
+	}
+	// Four 6/6s at two blockers get 12 through at 12 life, but only if all
+	// four swing: with one kept home it is 6.
+	ogres := doomedBoard(6)[:2]
+	for i := range 4 {
+		ogres = append(ogres, creature(cardID(910+i), 1, "Ogre", 6, 6))
+	}
+	level := []protocol.PlayerView{newSeat(0, withLife(12)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
+	if got, why := chosen(t, level, ogres, doomedMoves(t), nil); !strings.Contains(got, "Pass") {
+		t.Errorf("four Ogres at 12 life: decided %q (%s); the kill needs every one of them", got, why)
+	}
+	low := []protocol.PlayerView{newSeat(0, withLife(6)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
+	if got, why := chosen(t, low, ogres, doomedMoves(t), nil); !strings.Contains(got, "Attack") {
+		t.Errorf("four Ogres at 6 life: decided %q (%s); three of them still kill", got, why)
 	}
 	// Another opponent is left: the Hydra may go there.
 	two := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(10)), newSeat(2)}
