@@ -45,9 +45,9 @@ import (
 // PassThreshold, the bar of the main phase after combat, when it will still
 // have a target then: a player, a creature that isn't in combat, or no
 // target at all. An ability for an attacking creature that this window
-// passes on ("Turn target face-down attacking creature you control face
-// up." priced at the flat ActivateBase) is never used, so it doesn't hold
-// its source back.
+// passes on, priced at the flat ActivateBase, is never used, so it doesn't
+// hold its source back. "Turn target face-down attacking creature you
+// control face up." is priced, and has its own count (face_up_tapper.go).
 
 // homeJobs is what tapping `gone` costs the bot beyond the life the
 // crack-back takes: the largest of the planeswalkers they guard, the
@@ -62,7 +62,9 @@ func (p *Policy) homeJobs(st *state, home, without, gone []*protocol.CardView) f
 	for _, c := range gone {
 		taps += p.tapRowForgone(st, c)
 	}
-	return max(v, taps)
+	// The turn-ups they give up before any target is attacking
+	// (face_up_tapper.go).
+	return max(v, taps, p.faceUpTapForgone(st, home, without))
 }
 
 // homeAttackers is the creatures opponent o can swing with on its next

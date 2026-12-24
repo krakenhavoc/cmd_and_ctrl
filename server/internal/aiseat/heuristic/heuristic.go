@@ -5459,6 +5459,14 @@ type Config struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:AttackKeepsHomeJobs`.
 	AttackKeepsHomeJobs bool
+	// PriceFaceUpTapper prices "{T}: Turn target face-down attacking
+	// creature you control face up." (Kaust) as a free turn-up made after
+	// blocks, adds it to a face-down creature's attack that connects, and
+	// charges its source for it when the source attacks instead
+	// (face_up_tapper.go, #7644). The charge needs AttackKeepsHomeJobs. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceFaceUpTapper`.
+	PriceFaceUpTapper bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -8299,6 +8307,8 @@ func DefaultConfig() Config {
 		// #7644: a guard for a planeswalker or against poison, or a tap
 		// ability the turn has a use for, is worth more than 1 damage.
 		AttackKeepsHomeJobs: true,
+		// #7644: Kaust turns a face-down attacker up after blocks.
+		PriceFaceUpTapper: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
@@ -8872,6 +8882,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsSavers = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
+	c.PriceFaceUpTapper = false
 	c.AttackPlaneswalkers = false
 	// #7620: stuns, life-loss draws and doomed loyalty as before.
 	c.PriceStunRows = false
@@ -10694,12 +10705,14 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) || p.activationWaitsForOwnStack(st, moves[i]) {
+		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
+			p.activationWaitsForOwnStack(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
 			// #7671 (activation_own_stack.go): and one the bot's own items
-			// on the stack can only make better.
+			// on the stack can only make better. #7644 (face_up_tapper.go):
+			// a face-down attacker is turned up after blocks.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}
@@ -10835,6 +10848,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// combat damage, and never again this combat.
 			bar = p.cfg.PassThreshold
 			reason += ", ninjutsu has no later window"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.faceUpTapMove(st, moves[i]) {
+			// #7644 (face_up_tapper.go): only this combat has a target.
+			bar = p.cfg.PassThreshold
+			reason += ", only this combat"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.crackBeforeMyTurn(st, moves[i]) {
 			// #7217 (activation_wait.go): a fetch that waited is cracked
 			// before the bot's turn.
