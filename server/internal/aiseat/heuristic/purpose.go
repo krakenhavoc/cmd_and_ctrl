@@ -48,6 +48,10 @@ import (
 // apart, because two modes that each remove a class remove their union.
 type purposeSet struct {
 	draws, discards, lands, tutors, selfMill, tokens, energy int
+	// kickedReturns is the creature cards a multikicker's kicks return
+	// from the bot's graveyard to the battlefield (#7823, Marshal's
+	// Anthem), priced by kickedReturnValue.
+	kickedReturns int
 	// tutorsOntoBattlefield is how many of tutors enter the battlefield
 	// rather than the hand (#6665, Config.PriceBattlefieldTutors).
 	tutorsOntoBattlefield int
@@ -210,7 +214,17 @@ func castPurpose(c *protocol.CardView, cp castParams) purposeSet {
 	// skips a turn. The card declares Kicked only with a single kicker
 	// (effects.Register), so any announced optional cost is it.
 	if c != nil && c.Purpose != nil && c.Purpose.Kicked != nil && len(cp.OptionalCosts) > 0 {
-		ps.add(c.Purpose.Kicked)
+		if !c.Purpose.KickedEach {
+			ps.add(c.Purpose.Kicked)
+			return ps
+		}
+		// #7823 (kicked_each.go): a multikicker's payoff, once per kick.
+		for range kickedTimes(cp) {
+			ps.add(c.Purpose.Kicked)
+			if r := c.Purpose.Kicked.GraveyardReturn; r != nil && r.Kind == "creature" && !r.ToHand {
+				ps.kickedReturns += r.Cards
+			}
+		}
 	}
 	return ps
 }
@@ -293,7 +307,8 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
-		(p.cfg.Weights.Turn != 0 && ps.turns != 0)
+		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
+		(p.cfg.PriceKickedEach && ps.kickedReturns > 0)
 }
 
 // purposeValue prices a declared purpose for the bot: the §6 amounts
@@ -339,6 +354,8 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		}
 		v += p.awakenValue(st, ps.awaken)
 	}
+	// #7823 (kicked_each.go): the creature cards the kicks return.
+	v += st.kickedReturnValue(ps)
 	// ADR 0188 Decision 10: an extra turn is a whole turn gained, a
 	// skipped one a whole turn lost.
 	v += st.w.Turn * float64(ps.turns)

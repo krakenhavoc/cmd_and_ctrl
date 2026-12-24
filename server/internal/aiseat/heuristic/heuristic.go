@@ -6199,6 +6199,12 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// PriceKickedEach (#7823, kicked_each.go) reads a multikicker card's
+	// kicked_each purpose: Wolfbriar Elemental's Wolf and Marshal's
+	// Anthem's graveyard return, once for each paid kick. Off (the
+	// baseline) the view loses it, and every kick count of the card is
+	// priced the same, so the unkicked cast is the one taken.
+	PriceKickedEach bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7777,6 +7783,8 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7823: a multikicker's payoff once for each kick.
+		PriceKickedEach: true,
 	}
 }
 
@@ -8686,6 +8694,7 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.PriceKickedEach = false
 	return c
 }
 
@@ -9033,6 +9042,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
+	}
+	if !p.cfg.PriceKickedEach {
+		// #7823: a multikicker's payoff reads as it did before.
+		in.View = withoutKickedEach(in.View)
 	}
 	v := &in.View
 	st := &state{

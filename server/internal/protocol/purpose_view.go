@@ -618,6 +618,9 @@ type PurposeView struct {
 	// optional_costs is non-empty), and on no other. Not an amount of
 	// this purpose, so Priced does not count it.
 	Kicked *PurposeView `json:"kicked,omitempty"`
+	// KickedEach (#7823): Kicked is what each kick of a multikicker does,
+	// so a reader adds it once per paid kick (Wolfbriar Elemental's Wolf).
+	KickedEach bool `json:"kicked_each,omitempty"`
 	// TurnedFaceUp is what turning the permanent face up does (CR
 	// 708.8): the morph trigger's effect. On a face-down permanent its
 	// controller may look at, it is the only field sent (a face-down
@@ -644,7 +647,7 @@ func (p *PurposeView) Priced() bool {
 	// What it does only when kicked or turned face up is read by the
 	// cast that pays the kicker and the special action that turns it up
 	// (#3762). On the unkicked cast it is nothing it does.
-	q.Kicked, q.TurnedFaceUp = nil, nil
+	q.Kicked, q.KickedEach, q.TurnedFaceUp = nil, false, nil
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
@@ -1208,6 +1211,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		YesSpellTax:                 p.YesSpellTax,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
+		KickedEach:                  p.KickedEach,
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
 		Draws:                       p.Draws,
 		DrawsIsX:                    p.DrawsIsX,

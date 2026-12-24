@@ -5372,6 +5372,8 @@ export interface PurposeView {
   // ADR 0126 (amendment of 2026-10-15, #3762): what the card does only
   // when its kicker is paid, and what turning it face up does. Bot data.
   kicked?: PurposeView;
+  /** #7823: `kicked` is what each kick of a multikicker does. */
+  kicked_each?: boolean;
   turned_face_up?: PurposeView;
   draws?: number;
   // #6593: a draw of the announced X, a draw counted at resolution
