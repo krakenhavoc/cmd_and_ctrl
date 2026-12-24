@@ -795,6 +795,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.AttackerCounters != 0 {
 			fail("sets AttackerCounters without Fires — it is what one firing of a combat_damage_to_player row does (#6724)")
 		}
+		if p.LoseLifeEachOpponentCounted != "" {
+			fail("sets LoseLifeEachOpponentCounted without Fires — it is what one firing of a combat_damage_to_player row does (#7631)")
+		}
 		return
 	}
 	if slot != PurposeOnTriggered {
@@ -880,6 +883,17 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.AttackerCounters < 0 || (p.AttackerCounters != 0 && p.Fires != game.FiresCombatDamageToPlayer) {
 		fail("sets AttackerCounters below 0, or on a row that does not fire on its source dealing combat damage to a player (#6724)")
+	}
+	if n := p.LoseLifeEachOpponentCounted; n != "" {
+		if p.Fires != game.FiresCombatDamageToPlayer {
+			fail("sets LoseLifeEachOpponentCounted on a row that does not fire on its source dealing combat damage to a player (#7631)")
+		}
+		if !n.Known() {
+			fail(fmt.Sprintf("sets LoseLifeEachOpponentCounted to %q, which is not a known count (#7631)", n))
+		}
+		if p.LoseLifeEachOpponent != 0 {
+			fail("sets LoseLifeEachOpponentCounted beside a printed LoseLifeEachOpponent (#7631)")
+		}
 	}
 	if (p.AttackersAtLeast > 0) != (p.Fires == game.FiresPlayerAttacks) {
 		fail("sets AttackersAtLeast without Fires player_attacks, or player_attacks without AttackersAtLeast — the row fires on an attack of that many creatures (#6922)")

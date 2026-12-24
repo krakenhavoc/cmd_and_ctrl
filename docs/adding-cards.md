@@ -3595,7 +3595,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
   (Shredder, Shadow Master;
   [#6791](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6791), ADR
-  0241's amendment of 2026-12-21 on halving hits).
+  0241's amendment of 2026-12-21 on halving hits). One that makes each
+  opponent lose life equal to the creature cards in your graveyard declares
+  `LoseLifeEachOpponentCounted:
+  game.LifeLossCountCreatureCardsInYourGraveyard` in place of `HalvesLife`
+  (Black Widow, Daring Operative;
+  [#7631](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7631), ADR
+  0241's amendment of 2026-12-24).
 - **`EntersSteals`** goes on a permanent card whose enters trigger takes
   control of one target for good or for as long as you control the card, and
   names the types it can take: Master Thief `"artifact"`. Put it in `Kicked`

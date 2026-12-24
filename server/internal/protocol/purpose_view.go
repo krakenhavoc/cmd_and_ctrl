@@ -549,6 +549,10 @@ type PurposeView struct {
 	// counters one firing puts on each attacking creature its controller
 	// controls (#6724): Drana, Liberator of Malakir's 1.
 	AttackerCounters int `json:"attacker_counters,omitempty"`
+	// LoseLifeEachOpponentCounted: on a combat_damage_to_player row, what
+	// is counted for the life each opponent loses (#7631):
+	// "creature_cards_in_your_graveyard" for Black Widow, Daring Operative.
+	LoseLifeEachOpponentCounted string `json:"lose_life_each_opponent_counted,omitempty"`
 	// LifeGain is the life its controller gains.
 	LifeGain int `json:"life_gain,omitempty"`
 	// AwakenLand is the N of "Awaken N—[cost]": the +1/+1 counters put
@@ -950,6 +954,9 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// And a hit's counted drain, by the casts that wait for it (#7631,
+	// graveyard_drain_first.go).
+	q.LoseLifeEachOpponentCounted = ""
 	// Nor a target that is only copied to a token: the cast keeps its
 	// proxy unless the legend rule takes the copy (#7575,
 	// copy_held_legend.go).
@@ -1643,6 +1650,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,
 		DamageDefender:              p.DamageDefender,
 		HalvesLife:                  p.HalvesLife,
+		LoseLifeEachOpponentCounted: string(p.LoseLifeEachOpponentCounted),
 		AttackerCounters:            p.AttackerCounters,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,

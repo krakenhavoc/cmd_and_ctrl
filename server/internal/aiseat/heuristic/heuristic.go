@@ -267,6 +267,13 @@ type Config struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:OwnRemovalKeepsNoProxy`.
 	OwnRemovalKeepsNoProxy bool
+	// GraveyardDrainFirst makes a cast that takes a creature card out of
+	// the bot's graveyard wait for the second main phase while an attacker
+	// that will connect counts those cards (graveyard_drain_first.go,
+	// #7631: Black Widow, Daring Operative's drain). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:GraveyardDrainFirst`.
+	GraveyardDrainFirst bool
 	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
 	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
 	// the mana empties, the card keeps. Not while an opponent's item is on
@@ -8449,6 +8456,9 @@ func DefaultConfig() Config {
 		// bot's own permanent buys nothing.
 		OpensAttackBarExact:    true,
 		OwnRemovalKeepsNoProxy: true,
+		// #7631: the graveyard's creature cards count for this turn's hit
+		// before a cast takes one.
+		GraveyardDrainFirst: true,
 		// #6696: leftover mana does not spend a removal card.
 		LeftoverKeepsAnswers: true,
 		// #6691: an opponent's stack item releases it only when the item
@@ -10174,6 +10184,7 @@ func BaselineConfig() Config {
 	c.HoldOpensAttackMin = 0
 	c.OpensAttackBarExact = false
 	c.OwnRemovalKeepsNoProxy = false
+	c.GraveyardDrainFirst = false
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
 	c.HoldThroughEquip = false
@@ -11332,6 +11343,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.holdTaxedSwingMana(ctx, st, in.Moves, d, plan); ok {
 		// #7210 (taxed_swing_hold.go): or, heads-up, one worth less than
 		// the taxed attack it prevents.
+		d, plan = d2, nil
+	} else if d2, ok := p.graveyardDrainFirst(st, in.Moves, d, plan); ok {
+		// #7631 (graveyard_drain_first.go): before a cast that takes a
+		// creature card this turn's hit counts.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {

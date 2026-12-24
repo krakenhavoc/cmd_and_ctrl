@@ -3,6 +3,7 @@ package suite
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
@@ -75,5 +76,39 @@ func TestADeclaredFogWaitsAtTheEndStep(t *testing.T) {
 	}
 	if r := Run(context.Background(), []Position{p}, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
 		t.Errorf("chose %q, want Fog kept", r.Label)
+	}
+}
+
+// Morbid Bloom's window was recorded before Black Widow, Daring Operative
+// declared what her drain counts. On a copy of its view with today's
+// declaration, the bot attacks before it exiles a card she counts.
+func TestADeclaredGraveyardDrainGoesFirst(t *testing.T) {
+	p := loadIDs(t, "judged-83f374c6-1536-s0")[0]
+	board := slices.Clone(p.Input.View.Battlefield.Cards)
+	declared := false
+	for i := range board {
+		if board[i].Name != "Black Widow, Daring Operative" {
+			continue
+		}
+		rows := slices.Clone(board[i].AbilityRows)
+		for j := range rows {
+			if rows[j].Purpose == nil && strings.HasPrefix(rows[j].Label, "Each opponent loses life") {
+				rows[j].Purpose = &protocol.PurposeView{Fires: "combat_damage_to_player", LoseLifeEachOpponentCounted: "creature_cards_in_your_graveyard"}
+				declared = true
+			}
+		}
+		board[i].AbilityRows = rows
+	}
+	if !declared {
+		t.Fatal("the frozen view's Black Widow already declares her drain")
+	}
+	p.Input.View.Battlefield.Cards = board
+	if r := Run(context.Background(), []Position{p}, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+		t.Errorf("chose %q, want the attack before Morbid Bloom", r.Label)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.GraveyardDrainFirst = false
+	if r := Run(context.Background(), []Position{p}, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+		t.Errorf("chose %q with GraveyardDrainFirst off; the test no longer shows the difference", r.Label)
 	}
 }

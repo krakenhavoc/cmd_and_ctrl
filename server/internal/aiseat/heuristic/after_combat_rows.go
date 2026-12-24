@@ -121,11 +121,7 @@ func (p *Policy) waitsForCombat(st *state, moves []legal.Move, m legal.Move, v f
 	if !p.cfg.LifeLossDrawsAfterCombat || !st.sorcerySpeed || st.step != "precombat_main" || !st.loyaltyNoMana(m) {
 		return false
 	}
-	second := false
-	for _, u := range st.view.Turn.Upcoming {
-		second = second || u.Step == "postcombat_main"
-	}
-	if !second {
+	if !st.secondMainAhead() {
 		return false
 	}
 	src := st.bf[decode[activateParams](m.Params).SourceCardID]

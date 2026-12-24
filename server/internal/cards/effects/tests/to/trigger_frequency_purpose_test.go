@@ -119,6 +119,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"a7c69802-99c4-4778-934e-cc09ba58c267", "Basking Broodscale", []game.Purpose{{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenToughness: 1}}},
 		// #6791: the player its hit damages loses half their life.
 		{"ee82947d-1cf0-4c53-84d4-81f81c6201ee", "Shredder, Shadow Master", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}}},
+		// #7631: the creature cards in its controller's graveyard.
+		{"e8815686-8c47-4067-9dfa-744b2f5c1ba2", "Black Widow, Daring Operative", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}}},
 		// #7023: two poison to the opponent who sacrificed a noncreature token.
 		{"09ecb8df-2a17-4e5a-814c-474bce54794d", "Bloodroot Apothecary", []game.Purpose{
 			{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true},
@@ -255,6 +257,11 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a hit that halves", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}, ""},
 		{"a halving on its attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, HalvesLife: true}, "does not fire on its source dealing combat damage"},
 		{"a halving without fires", effects.PurposeOnTriggered, game.Purpose{HalvesLife: true}, "without Fires"},
+		{"a counted drain on a hit", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, ""},
+		{"a counted drain on its attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, "does not fire on its source dealing combat damage"},
+		{"a counted drain without fires", effects.PurposeOnTriggered, game.Purpose{LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, "without Fires"},
+		{"a drain of an unknown count", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: "lands"}, "not a known count"},
+		{"a counted drain beside a printed one", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponent: 1, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, "beside a printed"},
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
