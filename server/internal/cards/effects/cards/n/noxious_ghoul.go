@@ -65,7 +65,7 @@ func init() {
 					Toughness: -1,
 					Label:     "Noxious Ghoul — non-Zombies get -1/-1",
 				}.Apply(ctx)
-			}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true}}),
+			}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, SparesSubtype: "Zombie"}}),
 		},
 	})
 }

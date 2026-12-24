@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "05bebb63-0e3a-42c2-a5c1-6a3f7d60dd5e",
 		Name:         "Rat of God",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, SparesSubtype: "Rat"}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{
 				Match:             effects.And(effects.Creature(), effects.Not(effects.Subtype("Rat"))),

@@ -1220,6 +1220,9 @@ func checkSweep(s game.Sweep, fail func(string)) {
 	if (s.AmountCounted == game.SweepCountSubtypeYouControl) != (s.CountSubtype != "") {
 		fail("sets CountSubtype without AmountCounted subtype_you_control, or that count without a subtype (#6703)")
 	}
+	if strings.Contains(s.CountSubtype+s.SparesSubtype, ", ") {
+		fail("separates the subtypes of CountSubtype or SparesSubtype with a comma and a space, want a comma alone (#7974)")
+	}
 	// judged37: a keep-one-of-each sweep is a sacrifice of everything
 	// but the kept set, declared as its upper bound.
 	if s.KeepsOneOfEachType && (s.How != game.SweepSacrifice || s.Matches != game.SweepAllPermanents || !s.Partial) {

@@ -626,7 +626,7 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 		return 0
 	}
 	// #6703: Olivia's Wrath spares the Vampires it counts.
-	if s.SparesSubtype != "" && hasSubtypeWord(c, strings.ToLower(s.SparesSubtype)) {
+	if s.SparesSubtype != "" && hasAnySubtypeWord(c, s.SparesSubtype) {
 		return 0
 	}
 	var share float64

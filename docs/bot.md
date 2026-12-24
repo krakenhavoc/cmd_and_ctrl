@@ -2821,7 +2821,9 @@ bot's own winning board is worth less than nothing.
   targets (Showstopping Surprise, Chandra's Ignition), or its own
   graveyard: the card types
   among its cards (Deluge of Doom) or its permanent cards (Terror Tide),
-  round 11 (#6755). The sweep then spares what it names:
+  round 11 (#6755). Swarmyard Massacre counts and spares any of four
+  subtypes, plus the 2 Squirrels it makes first (#7974). The sweep then
+  spares what it names:
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
   creature it targets. Before, these sweeps read the move's X, which they
   announce none of, and removed nothing.

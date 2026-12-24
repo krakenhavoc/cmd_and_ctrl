@@ -4967,9 +4967,12 @@ into another card from its owner's hand.
   (the card types among the cards in its controller's graveyard, Deluge
   of Doom) or `permanent_cards_in_your_graveyard` (Terror Tide). No X is
   announced for it.
-- `count_subtype`: the subtype a `subtype_you_control` count counts.
+- `count_subtype`: the subtype a `subtype_you_control` count counts, or
+  several joined by commas, a permanent with any of them counted once
+  (Swarmyard Massacre, `Insect,Rat,Spider,Squirrel`, #7974).
 - `spares_subtype`: permanents with this subtype are spared (Olivia's
-  Wrath's "each non-Vampire creature", #6703).
+  Wrath's "each non-Vampire creature", #6703), or with any of several
+  joined by commas (Whelming Wave, #7974).
 - `spares_target`: the creature it targets is spared ("each other
   creature", Showstopping Surprise, #6703).
 - `damages_opponents`: with `how` `damage`, the sweep deals the same amount

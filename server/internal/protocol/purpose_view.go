@@ -1500,9 +1500,11 @@ type SweepView struct {
 	// AmountCounted names what a counted amount counts as it resolves
 	// (game.SweepCounts, #6703); Amount is then added to the count.
 	AmountCounted string `json:"amount_counted,omitempty"`
-	// CountSubtype is the subtype a subtype_you_control count counts.
+	// CountSubtype is the subtype a subtype_you_control count counts, or
+	// several joined by commas (#7974).
 	CountSubtype string `json:"count_subtype,omitempty"`
-	// SparesSubtype: permanents with this subtype are spared.
+	// SparesSubtype: permanents with this subtype, or any of several
+	// joined by commas, are spared.
 	SparesSubtype string `json:"spares_subtype,omitempty"`
 	// SparesChosenType: creatures of the type chosen as it resolves are
 	// spared (Kindred Dominance, #7756).

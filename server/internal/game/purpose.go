@@ -2674,11 +2674,14 @@ type Sweep struct {
 	// Bottom), usually zero, and AmountIsX is false: no X is announced.
 	AmountCounted SweepCount
 	// CountSubtype is the subtype SweepCountSubtypeYouControl counts
-	// ("Vampire", "Swamp"). Empty for every other count.
+	// ("Vampire", "Swamp"), or several joined by commas, a permanent with
+	// any of them counted once (Swarmyard Massacre's "Insect,Rat,Spider,
+	// Squirrel", #7974). Empty for every other count.
 	CountSubtype string
 	// SparesSubtype names a subtype the sweep spares: Olivia's Wrath's
-	// "each non-Vampire creature" spares "Vampire" (#6703). A sweep that
-	// spares nothing else then needs no Partial.
+	// "each non-Vampire creature" spares "Vampire" (#6703), or several
+	// joined by commas (Whelming Wave, #7974). A sweep that spares
+	// nothing else then needs no Partial.
 	SparesSubtype string
 	// SparesChosenType is set when the sweep spares the creatures of the
 	// creature type its controller chooses as it resolves: Kindred
