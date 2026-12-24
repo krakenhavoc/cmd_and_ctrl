@@ -2407,6 +2407,17 @@ that:
 Only a target an opponent controls is netted, and a return does not make
 the move purpose-priced.
 
+**A face-down return is netted too** (#7894, `RemovalNetsFaceDown`,
+`face_down_return.go`, judged60). Reality Shift and Unwanted Remake
+declare their manifest as `returns.face_down` (#6724), which the kill
+search already read (`KillCountsFaceDown`) and the removal price did not.
+So Reality Shift was clean removal: in `judged-9255e5cd-239-s2` it was cast
+at a 1/1 Pteramander on turn 2 for +3.42, handing heuristic0 a 2/2. Each
+face-down return is now valued as a vanilla 2/2 of its controller's and
+taken off on the removal's scale, as a token is above.
+`heuristic-without:RemovalNetsFaceDown` turns it off; `BaselineConfig`
+leaves it off.
+
 **A change until end of turn is priced by whose permanent it is and what
 it does this turn**
 ([#4302](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4302),
