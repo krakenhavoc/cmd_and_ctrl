@@ -1448,6 +1448,25 @@ server picks the local one when both are set.
 | `CMDCTRL_BOT_MODEL_DAILY_TOKENS` | Cap on hosted-model tokens per UTC day. Default `1000000`; `0` turns it off. |
 | `CMDCTRL_BOT_MODEL_MONTHLY_TOKENS` | Cap on hosted-model tokens per UTC month. Default `10000000`; `0` turns it off. |
 
+**On an Ollama host, raise the context length.** Set
+`OLLAMA_CONTEXT_LENGTH=8192` or more in the environment of the Ollama
+server itself (not this one), or `num_ctx` in a Modelfile, and restart
+Ollama. A decision prompt is about 5,000 to 7,000 tokens, and Ollama's
+stock context on a 16 GB card is 4,096. Ollama drops the front of a
+prompt that does not fit and reports no error, so the instructions go
+first and the bot plays on without them. This server cannot set it: the
+`/v1/chat/completions` endpoint has no field for it. Thinking needs more,
+because the reply is written into the same context: add
+`CMDCTRL_BOT_MAX_TOKENS` to the size of the prompt.
+
+- **Check it** with `boteval probe`, which reads the loaded model's
+  context from Ollama and says whether the prompt fitted. While a bot
+  plays, watch the log for `bot prompt may have been cut short`.
+- **If you cannot raise it**, set `CMDCTRL_BOT_CONTEXT_TOKENS` to the
+  context the server does have. The bot then chooses what to leave out.
+  Its token estimate runs high, so it can drop material from a prompt
+  that would just have fitted: raise the context first.
+
 ### Spend caps, the kill switch, and what is never charged for (#2980)
 
 A hosted model costs the operator money, so the server bounds it
