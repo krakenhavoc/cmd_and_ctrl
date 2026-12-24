@@ -64,3 +64,31 @@ func TestActivatedDrawACardRowsDeclareDraws(t *testing.T) {
 func declaresADraw(p game.Purpose) bool {
 	return p.Draws > 0 || p.DrawsIsX || p.DrawsCounted != ""
 }
+
+// TestTokenDrawRowsDeclareDraws is #7914: the predefined tokens carry
+// their rows in effects.TokenTemplates, outside effects.All(), so the
+// walk above never saw them. A Clue's crack was priced at the flat
+// activation price (+0.50 in 542 windows of data72's 32 games, cracked
+// in 31) and a Blood's never activated. Every token row whose effect
+// draws its controller a card declares the draw.
+func TestTokenDrawRowsDeclareDraws(t *testing.T) {
+	seen := map[string]bool{}
+	for _, build := range effects.TokenTemplates {
+		tt := build()
+		for _, a := range tt.Activated {
+			i := strings.Index(a.Label, ": ")
+			if i < 0 || !strings.Contains(strings.ToLower(a.Label[i+2:]), "draw a card") {
+				continue
+			}
+			seen[tt.Card.Name] = true
+			if !declaresADraw(a.Purpose) {
+				t.Errorf("%s token %q declares no draw", tt.Card.Name, a.Label)
+			}
+		}
+	}
+	for _, name := range []string{"Clue", "Blood", "Shard"} {
+		if !seen[name] {
+			t.Errorf("%s token: no draw row found", name)
+		}
+	}
+}

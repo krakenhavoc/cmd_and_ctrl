@@ -116,7 +116,11 @@ type purposeSet struct {
 	// token_body.go). Priced under Config.PriceTokenBodies.
 	tokenBody    *protocol.CardView
 	bodiedTokens int
-	sweeps       []protocol.SweepView
+	// faceDown is the face-down 2/2 creatures it puts onto the
+	// battlefield under the bot's control (#7916, face_down_body.go).
+	// Priced under Config.PriceFaceDownBodies.
+	faceDown int
+	sweeps   []protocol.SweepView
 	// sweepSpares are the permanents a counted sweep spares on this cast
 	// (#6703): Showstopping Surprise's target, which deals the damage to
 	// each other creature. Set by valueOfCast under Config.CountSweeps.
@@ -179,6 +183,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p.TokensPerControlled != "" {
 		ps.tokensPer = p.TokensPerControlled
 	}
+	ps.faceDown += p.FaceDown
 	ps.energy += p.Energy
 	ps.awaken += p.AwakenLand
 	ps.extraLands += p.ExtraLandDrops
@@ -316,12 +321,17 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #7620: priced as it was before the draw was declared.
 		return false
 	}
+	if ps.faceDown != 0 && !p.cfg.PriceFaceDownBodies {
+		// #7916: priced as it was before the face-down 2/2 was declared.
+		return false
+	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
-		(p.cfg.PriceKickedEach && ps.kickedReturns > 0)
+		(p.cfg.PriceKickedEach && ps.kickedReturns > 0) ||
+		(p.cfg.PriceFaceDownBodies && ps.faceDown > 0)
 }
 
 // purposeValue prices a declared purpose for the bot: the §6 amounts
@@ -377,6 +387,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	v += p.tokenPayoffValue(st, ps)
 	// #4978: the riders beside its main effect (riders.go).
 	v += p.riderValue(st, ps.riders, self)
+	// #7916: the face-down 2/2s it puts onto the battlefield
+	// (face_down_body.go).
+	v += p.faceDownValue(st, ps)
 	if p.cfg.PriceImpulse && ps.impulse > 0 {
 		v += st.impulseValue(p.cfg, ps.impulse)
 	}

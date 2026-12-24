@@ -417,7 +417,8 @@ func TestAnswersNowByKind(t *testing.T) {
 			src := battlefieldCard(b.g, b.active, marauder)
 			ref, label := triggerRefAW(t, marauder, "each player sacrifices")
 			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, label, ref)
-		}), saving},
+			// #7915: a sacrifice edict leaves survive out (CR 701.21a).
+		}), saving &^ game.AnswerSurvive},
 		{"Pestilence's sweep, an activation", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			src := battlefieldCard(b.g, b.active, pestilence)
 			ref, label := activatedRefAW(t, pestilence, "damage to each creature")
@@ -563,7 +564,8 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.other, src, game.StackItemTriggered, label, ref)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant},
+			// #7915: a sacrifice edict leaves survive out (CR 701.21a).
+		}, saving&^game.AnswerSurvive | game.AnswerCombatGrant},
 		// #7166: your own items threaten nothing of yours, so with
 		// only your own items on the stack the four kinds still wait for
 		// declare blockers: your own attack trigger is no reason to stop

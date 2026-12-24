@@ -1500,6 +1500,15 @@ type Config struct {
 	// bigger Arvinox that cannot block a flier. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-noreanimateblocker`.
 	ReanimateBlocksLethal bool
+	// PriceReanimatingEngines prices Whip of Erebos (reanimate_engine.go,
+	// #7901): a one-turn return (TargetPurpose.ReanimatesForTurn) by the
+	// creature it is for the turn, as unearth is, and the cast of a
+	// permanent with a declared reanimating activated row by
+	// reanimateEngineShare of the best creature card in the bot's
+	// graveyard, plus what its static keyword grants
+	// (AbilityRow.GrantsKeywords) add to the bot's creatures. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceReanimatingEngines bool
 	// ReanimateLeavesWithOwner prices a reanimation pick owned by an
 	// opponent the bot's swing kills this turn at nothing: the card
 	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
@@ -2165,6 +2174,16 @@ type Config struct {
 	// (#7011, token_body.go). Off (BaselineConfig and the arena's
 	// `heuristic-flattokens`) prices it at the flat TokenWeight.
 	PriceTokenBodies bool
+	// PriceFaceDownBodies prices each face-down 2/2 a purpose declares
+	// its row puts onto the battlefield under the bot's control
+	// (Purpose.FaceDown: Mastery of the Unseen's and Scroll of Fate's
+	// manifest) as a declared 2/2 creature token's body is priced, never
+	// below TokenWeight (#7916, face_down_body.go). Before it the row
+	// declared nothing and kept the flat activation price (+0.50):
+	// Mastery's manifest was taken in 0 of 67 offers in data72's games.
+	// On in DefaultConfig; off in BaselineConfig, where the row keeps
+	// that flat price.
+	PriceFaceDownBodies bool
 	// TokenBodyShare is the share of a creature's value a token of the
 	// same body is worth (#7011): it dies to the same removal and a
 	// bounce ends it (CR 111.7), and it has no card behind it.
@@ -3736,6 +3755,14 @@ type Config struct {
 	// row keeps the flat activation price. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceCountedTokens bool
+	// PriceLandCountedTokens prices an activated row that creates a
+	// creature token for each land its controller controls (Garruk,
+	// Primal Hunter's −6 Wurms, TokensCounted "lands_you_control",
+	// land_counted_tokens.go, #7912) by each token's declared size, the
+	// lands counted on the battlefield. Off, `heuristic-without:
+	// PriceLandCountedTokens`, the row keeps the flat activation price.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceLandCountedTokens bool
 	// PriceFreeChoiceValue answers three prompts by what they give the
 	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
 	// creature you control" by the counters, explore's "put it into your
@@ -3953,6 +3980,16 @@ type Config struct {
 	// before the bot's turn. Off (the baseline and the arena's
 	// `heuristic-leftovertreasures`) such a move is leftover too.
 	LeftoverKeepsTreasures bool
+	// EquipKeepsAttachedTreasure prices an equip as idle when its mana is
+	// more than the bot's untapped repeatable sources and unattached
+	// one-shot sources make, so paying it cracks a Treasure that is itself
+	// attached to one of the bot's creatures, or the equip's own source
+	// (equip_payment_attached.go, #7938, #3615 judged62). Gemcutter
+	// Buccaneer's equip Pirate {1} moved a tapped Treasure onto Admiral
+	// Brass by sacrificing the Treasure already on it. Off (the baseline
+	// and the arena's `heuristic-without:EquipKeepsAttachedTreasure`) such
+	// an equip keeps its price.
+	EquipKeepsAttachedTreasure bool
 	// PaymentKeepsTarget prices below the pass a cast or activation whose
 	// every target is the bot's own self-sacrificing mana source (an
 	// Eldrazi Spawn, a Treasure) when its mana can only be paid by
@@ -7412,6 +7449,8 @@ func DefaultConfig() Config {
 		// #7011: a creature token priced by its declared body.
 		PriceTokenBodies: true,
 		TokenBodyShare:   0.80,
+		// #7916: and a face-down 2/2 a row declares it puts down.
+		PriceFaceDownBodies: true,
 		// #6665: so is a sorcery-speed row (outlast), which has no end
 		// step to wait for.
 		PriceSorcerySourceCounters: true,
@@ -7817,6 +7856,8 @@ func DefaultConfig() Config {
 		PriceVictimSteals: true,
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
+		// #7912: and Garruk's Wurms, a token for each land.
+		PriceLandCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue:    true,
 		CounterOfferBarsAttacks: true,
@@ -7882,6 +7923,8 @@ func DefaultConfig() Config {
 		SacrificePickPayoffs:     true,
 		LeftoverKeepsTreasures:   true,
 		LeftoverTreasureBuysMana: true,
+		// judged62: an equip paid with the Treasure it replaces.
+		EquipKeepsAttachedTreasure: true,
 		// #7401: a keep pick and an engine's sacrifice.
 		SacrificeKeepsEngines: true,
 		// #7615: an edict's pick reads the battlefield.
@@ -7953,6 +7996,8 @@ func DefaultConfig() Config {
 		PriceOpponentAmps: true,
 		// #7071: a reanimated blocker in front of a lethal commander.
 		ReanimateBlocksLethal: true,
+		// #7901: Whip of Erebos's return and its team lifelink.
+		PriceReanimatingEngines: true,
 		// #7072: an Aura spell is countered by what it gives its host.
 		CounterPricesAuraGrant: true,
 		// #6764: a rock is no keeper past the mana wanted.
@@ -9362,6 +9407,7 @@ func BaselineConfig() Config {
 	c.PurposedRowsKeepBlocker = false
 	c.PriceTokenBodies = false
 	c.TokenBodyShare = 0
+	c.PriceFaceDownBodies = false
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false
@@ -9581,6 +9627,7 @@ func BaselineConfig() Config {
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
 	c.PriceCountedTokens = false
+	c.PriceLandCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.CounterOfferBarsAttacks = false
 	c.GrantsNeedAnAttack = false
@@ -9622,6 +9669,7 @@ func BaselineConfig() Config {
 	c.DeathsReadReturns = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
+	c.EquipKeepsAttachedTreasure = false
 	c.LeftoverRampSparesCreatures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
@@ -9667,6 +9715,7 @@ func BaselineConfig() Config {
 	c.PriceStackSweeps = false
 	c.PriceOpponentAmps = false
 	c.ReanimateBlocksLethal = false
+	c.PriceReanimatingEngines = false
 	c.CounterPricesAuraGrant = false
 	c.SurplusRocks = false
 	c.IdleEquipmentKeep = 0

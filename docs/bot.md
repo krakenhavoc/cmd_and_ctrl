@@ -1032,7 +1032,6 @@ graveyard now costs a quarter of its `CreatureValue`, times the share
 soon or later), on top of `FuelIdle`. The enumerator orders escape, delve and
 exile-N payments by the same price, so the sets it offers first spend the
 cards that do nothing there. `BaselineConfig()` turns it off.
-
 **A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
 `look_bin.go`). A look that puts the cards it names into the hand and the rest
 into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
@@ -1042,6 +1041,27 @@ that leaves at once is worth nothing there** (`GraveyardLeaversWorthless`):
 an option with `leaves_graveyard` (Worldspine Wurm, Kozilek) is no
 reanimation target and no graveyard use, in a search or a look; only a
 creature-card payoff (Syr Konrad) still counts.
+
+**Whip of Erebos (#7901, `PriceReanimatingEngines`, `reanimate_engine.go`).**
+Its "{2}{B}{B}, {T}: Return target creature card from your graveyard to the
+battlefield. It gains haste. Exile it at the beginning of the next end step…"
+declared no purpose, and a cast reads none of a permanent's activated rows, so
+Whip was a four-mana enchantment that does nothing: +1.70 on all 13 offers in
+bot66's games, never cast. The row now declares
+`TargetPurpose.ReanimatesForTurn` (`reanimates_for_turn` beside `reanimates`,
+`effects.ReanimatesForTurn`), so `rowsReanimate` above counts a Whip on the
+battlefield, and a static row's keyword grants ride the wire on the card in
+hand (`ability_rows[i].grants_keywords`, `AbilityRow.GrantsKeywords`). With
+the switch, the activation's pick is priced as unearth is
+(`graveyard_return.go`): the attack its haste makes this turn, its enters
+effect and enters removal, not the permanent it keeps. The cast of a
+permanent with a declared reanimating activated row adds
+`reanimateEngineShare` (half) of the best creature card in the bot's
+graveyard, and a static keyword grant adds each keyword's table value for
+each of the bot's creatures without it. `BaselineConfig()` turns it off;
+`heuristic-without:PriceReanimatingEngines` seats today's heuristic without
+it. Measured in
+[7901-whip-of-erebos.md](bot-measurements/7901-whip-of-erebos.md).
 
 **A tutor's pick reads what the board needs** (#7411, `TutorReadsBoard`,
 `tutor_board.go`). A search or a look still starts from the price above,
@@ -4969,6 +4989,20 @@ cards declares them. Twelve did not (#6665), The Aetherspark's −5 and
 Ugin, the Spirit Dragon's −10 among them, and were worth the flat
 activation price less their loyalty.
 
+**Two ultimates the heuristic can read** (#7912). Ultimates that declare
+nothing are priced at the flat activation less their loyalty and never
+fired. Garruk, Primal Hunter's −6 ("a 6/6 green Wurm for each land you
+control") now declares `tokens_counted: lands_you_control`, 6/6, and under
+`PriceLandCountedTokens` (`land_counted_tokens.go`) each Wurm is priced at
+a 6/6 token's `CreatureValue`, counted by the lands the bot controls, as
+Twitching Doll's Spiders are. `heuristic-without:PriceLandCountedTokens`
+leaves the row at the flat price. Liliana, Death's Majesty's −7 ("destroy
+all non-Zombie creatures") declares `spares_subtype: Zombie` in place of
+`partial`, so the sweep no longer counts Liliana's own Zombie tokens as
+lost. Emblems (Elspeth, Sun's Champion, Tezzeret, Cruel Captain, Liliana
+of the Dark Realms), free casts (Ugin, Eye of the Storms) and loyalty mana
+(The Aetherspark's −10) have no purpose field and stay unfired.
+
 Loyalty a planeswalker cannot use is cheaper (#6665,
 `spare_loyalty.go`). A counter is worth `Weights.Loyalty` (0.40) up to
 the planeswalker's dearest fixed minus ability and one more, the counter
@@ -8692,6 +8726,13 @@ a painland that makes its printed colour; since #6994 City of Brass is
 ranked with the painlands (its tap trigger deals the damage), and a
 Treasure under Goldspan Dragon pays alone with its two mana rather than
 beside a painland.
+Since #7919 a permanent booked for a colour that costs life (a painland,
+a Talisman, Grand Coliseum, Tarnished Citadel) pays with its painless {C}
+instead when another source the plan taps anyway makes that colour, so
+Talisman of Impulse and City of Brass pay {1}{G} for 1 life, not 2.
+Since #7920 a colour a permanent makes only with life does not count as
+a spare for a held card, so a Mountain beside Grand Coliseum stays for a
+held Lightning Bolt and the Coliseum's {C} pays the generic.
 Since #6995 and #6996 a payment also tries the plans one swap away (a
 Forest for Arch of Orazca, Shattered Sanctum for Shipwreck Marsh), funds a
 stranded Signet from the land a held card does not need, and treats a
@@ -12595,6 +12636,28 @@ comparison let it through), then back to the now summoning-sick Emeritus
 by #7150's haste rule: five equips at {1}, spending the mana Dovin's Veto
 needed. `BaselineConfig()` turns it off, and `heuristic-equipleavesfresh`
 seats today's heuristic without it.
+
+### An equip isn't paid with the Treasure it replaces (#7938, S75)
+
+`Config.EquipKeepsAttachedTreasure` (`equip_payment_attached.go`). With
+Gemcutter Buccaneer out, Treasures are Equipment ("Equipped creature gets
++2/+0", equip Pirate {1}, equip {3}) and keep their "{T}, Sacrifice: Add
+one mana". An equip whose mana is more than the bot's untapped repeatable
+sources, floating mana and unattached one-shot sources make has to crack
+a Treasure that is attached to one of its creatures, or the equip's own
+source. Such an equip is idle, priced below passing like the other idle
+equips of #2449. The count is the estimate `leftoverCracksTreasure` and
+`paymentSacrificePoison` make: the auto-tapper spends one-shot sources
+last.
+
+In #3615 judged62 (`judged-7d858831-1571-s3`) every land was tapped, one
+Treasure was on Admiral Brass and a tapped one was unattached. The bot
+equipped the tapped one onto Brass at the flat +0.90, and the {1} was paid
+by sacrificing the one already there: Brass kept its +2/+0 and the bot
+lost a Treasure. 10 of the round's 23 Treasure equips went this way.
+`BaselineConfig()` turns it off, and
+`heuristic-without:EquipKeepsAttachedTreasure` seats today's heuristic
+without it.
 
 ### A race still sends a free attacker that is no reserve (#7413, S75)
 

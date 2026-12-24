@@ -343,7 +343,7 @@ func (g *Game) autoTapCostedPooledLocked(
 	unkeptOrdinary := append([]tapSource(nil), ordinary...)
 	sortTapSources(costed)
 	sortTapSources(ordinary)
-	plan, ok, exhausted := g.searchCostedLocked(p, pool, costed, ordinary, cost, xValue)
+	plan, ok, exhausted := g.searchCostedLocked(p, pool, costed, ordinary, cost, xValue, wish)
 	if ok || !exhausted {
 		return plan, ok
 	}
@@ -355,7 +355,7 @@ func (g *Game) autoTapCostedPooledLocked(
 	}
 	sortTapSources(unkeptCosted)
 	sortTapSources(unkeptOrdinary)
-	plan, ok, _ = g.searchCostedLocked(p, pool, unkeptCosted, unkeptOrdinary, cost, xValue)
+	plan, ok, _ = g.searchCostedLocked(p, pool, unkeptCosted, unkeptOrdinary, cost, xValue, wish)
 	return plan, ok
 }
 
@@ -375,8 +375,8 @@ func keepSources(sources []tapSource, keep func(tapSource) bool) []tapSource {
 // already gathered and sorted. exhausted reports a failure that ran out
 // of search budget rather than of candidates. `pool` is the floating
 // mana it may spend (autoTapCostedPooledLocked).
-func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []tapSource, cost ParsedCost, xValue int) (tapPlan, bool, bool) {
-	plan, ok, exhausted, _ := searchCostedChains(costed, ordinary, floatingSources(pool), cost, xValue, autoTapSpendBudget(g, p.ID), AutoTapBudget)
+func (g *Game) searchCostedLocked(p *Player, pool ManaPool, costed, ordinary []tapSource, cost ParsedCost, xValue int, wish *autoTapWish) (tapPlan, bool, bool) {
+	plan, ok, exhausted, _ := searchCostedChains(costed, ordinary, floatingSources(pool), cost, xValue, autoTapSpendBudget(g, p.ID, wish), AutoTapBudget)
 	return plan, ok, exhausted
 }
 

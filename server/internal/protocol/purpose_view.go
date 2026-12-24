@@ -286,6 +286,10 @@ type PurposeView struct {
 	// comma separated and lowercase ("flying"), when declared (#7011).
 	// Not an amount.
 	CreatureTokenKeywords string `json:"creature_token_keywords,omitempty"`
+	// FaceDown is the face-down 2/2 creatures it puts onto the
+	// battlefield under its controller's control: a manifest or a cloak
+	// (#7916). Not tokens.
+	FaceDown int `json:"face_down,omitempty"`
 	// TokensPerControlled is the lowercase creature subtype whose count
 	// under its controller's control is the number of creature tokens it
 	// creates, counted at resolution (#3165).
@@ -294,7 +298,8 @@ type PurposeView struct {
 	// a row makes, each CreatureTokenPower/CreatureTokenToughness
 	// (#6917): "source_plus_one_counters" (Hangarback Walker's dies
 	// trigger), "source_counters" (Twitching Doll's sacrifice row),
-	// "source_power" (Elenda, the Dusk Rose's dies trigger).
+	// "source_power" (Elenda, the Dusk Rose's dies trigger),
+	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
 	TokensCounted string `json:"tokens_counted,omitempty"`
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).
@@ -990,6 +995,10 @@ type TargetPurposeView struct {
 	// LesserPower: the picked creature card's power must be less than the
 	// row's source's (#7331, Mirko). Only beside Reanimates.
 	LesserPower bool `json:"lesser_power,omitempty"`
+	// ReanimatesForTurn: beside reanimates, the returned card gains haste
+	// and is exiled at the beginning of the next end step (#7901, Whip of
+	// Erebos).
+	ReanimatesForTurn bool `json:"reanimates_for_turn,omitempty"`
 	// Exiles: the effect exiles the picked graveyard card (#4559).
 	Exiles bool `json:"exiles,omitempty"`
 	// PhasesOut: the clause phases the picked permanent out until its
@@ -1516,6 +1525,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		FaceDown:                    p.FaceDown,
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
@@ -1699,7 +1709,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
-				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower,
+				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,

@@ -4813,8 +4813,9 @@ Every field is omitted when zero.
 | `self_mill_tutor` | cards it searches out into the graveyard | Entomb 1 |
 | `tokens` | tokens it creates for its controller | Big Score 2 |
 | `creature_tokens` | how many of `tokens` are creature tokens, which trigger "whenever a creature enters" rows ([#3165](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3165)) | Dragon Fodder 2 |
-| `tokens_counted` | on a triggered row that `fires` on `self_dies`, `self_attacks` or `your_upkeep` (Mycoloth, [#7618](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7618)), or an activated row of the controller's own: what of its source counts the creature tokens it creates, each `creature_token_power`/`creature_token_toughness`, so `tokens` stays absent ([#6917](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6917)): `source_plus_one_counters` (its +1/+1 counters), `source_counters` (every counter on it, of any kind) or `source_power` (its power) | Hangarback Walker's dies trigger `source_plus_one_counters`, 1/1; Twitching Doll's sacrifice row `source_counters`, 2/2; Elenda, the Dusk Rose's dies trigger `source_power`, 1/1 |
+| `tokens_counted` | on a triggered row that `fires` on `self_dies`, `self_attacks` or `your_upkeep` (Mycoloth, [#7618](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7618)), or an activated row of the controller's own: what of its source counts the creature tokens it creates, each `creature_token_power`/`creature_token_toughness`, so `tokens` stays absent ([#6917](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6917)): `source_plus_one_counters` (its +1/+1 counters), `source_counters` (every counter on it, of any kind) or `source_power` (its power), or, on an activated row only, `lands_you_control` (the lands its controller controls, [#7912](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7912)) | Hangarback Walker's dies trigger `source_plus_one_counters`, 1/1; Twitching Doll's sacrifice row `source_counters`, 2/2; Elenda, the Dusk Rose's dies trigger `source_power`, 1/1; Garruk, Primal Hunter's −6 `lands_you_control`, 6/6 |
 | `creature_token_keywords` | beside `creature_token_power`/`creature_token_toughness`: each creature token's keyword abilities, comma separated and lowercase ([#7011](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7011)). The bot prices a token with a declared body as a creature of that body | Migratory Route `flying` (four 1/1 Birds) |
+| `face_down` | the face-down 2/2 creatures it puts onto the battlefield under its controller's control: a manifest or a cloak ([#7916](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7916)). They are not tokens, so `tokens` and `creature_tokens` don't count them. A removal's face-down 2/2 for its target's controller is the target entry's `returns.face_down`. The bot prices each one as a 2/2 creature token's body | Mastery of the Unseen's `{3}{W}` manifest 1 |
 | `tokens_per_controlled` | on a triggered or activated row: a lowercase creature subtype whose count under its controller's control is the number of creature tokens it creates, counted at resolution, so `tokens` stays absent (#3165) | Krenko, Mob Boss `goblin` |
 | `energy` | energy counters it gives its controller ([ADR 0129](decisions/0129-energy-getting-and-paying-it.md) §7) | Glimmer of Genius 2 |
 | `sweep` | present on a board wipe; see below | Wrath of God |
@@ -5157,6 +5158,14 @@ opponent mills per land (Hedron Crab, Ruin Crab). What a cast costs now is
 still the move's own cost. Additive, `v` unmoved, no snapshot change; a
 client may ignore all three.
 
+**`ability_rows[i].grants_keywords`** ([#7901](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7901))
+is on a static row that gives other creatures keywords
+(`StaticAbility.GrantsKeywords`, ADR 0242): `["lifelink"]` on Whip of
+Erebos's "Creatures you control have lifelink.", on the card in hand as on
+the battlefield. `keyword_grants` still says which creatures it reaches now.
+Additive, `v` unmoved, no snapshot change; it is bot data a client may
+ignore.
+
 **`ability_rows[i].enters`** (#7637) is `true` on a triggered row that
 triggers only as its own object enters ("When this creature enters", Gray
 Merchant of Asphodel), so on a permanent already on the battlefield it is
@@ -5220,6 +5229,7 @@ opponent.
 | `damage_kicked` | the damage dealt to the target instead of `damage` on a cast that pays the card's one optional cost, its kicker (#7780); absent when the kicker adds no damage | Burst Lightning 2, kicked 4 |
 | `reanimates` | the spell puts the picked graveyard card onto the battlefield under its caster's control (#3161); the bot prices the pick as the permanent it becomes, whoever owns the graveyard | Reanimate, Animate Dead |
 | `lesser_power` | beside `reanimates`: the picked creature card's power must be less than the row's source's ([#7331](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7331)) | Mirko, Obsessive Theorist |
+| `reanimates_for_turn` | beside `reanimates`: the returned card gains haste and is exiled at the beginning of the next end step ([#7901](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7901)). A bot prices the pick as the creature it is for one turn, as unearth is priced | Whip of Erebos |
 | `exiles` | the effect exiles the picked graveyard card (#4559); the bot prices the pick by what the exile takes away, its own card as one its graveyard loses and an opponent's as one their recursion loses | Lion Sash, Scavenging Ooze |
 | `exile_grows` | beside `exiles`: `"permanent"` or `"creature"`, the card type an exiled pick must have for the effect to put a +1/+1 counter on its source (#4559); absent when the exile grows nothing | Lion Sash `"permanent"`, Scavenging Ooze `"creature"` |
 | `exile_counter_at` | beside `exiles`: the mana value an exiled pick must reach for the effect to put a +1/+1 counter on the token it makes ([#6763](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6763)); absent when the pick's mana value changes nothing | Summoner's Sending 4 |

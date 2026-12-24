@@ -563,6 +563,13 @@ type Purpose struct {
 	// separated and lowercase ("flying"), when the row declares its body
 	// (#7011: Migratory Route's Birds). Not an amount.
 	CreatureTokenKeywords string
+	// FaceDown is how many face-down 2/2 creatures it puts onto the
+	// battlefield under its controller's control (#7916): Mastery of
+	// the Unseen's and Scroll of Fate's manifest 1. They are not
+	// tokens, so Tokens and CreatureTokens do not count them; a
+	// removal's face-down 2/2 for its target's controller is
+	// TargetReturn.FaceDown.
+	FaceDown int
 	// TokensPerControlled makes the creature tokens an amount counted at
 	// resolution: the lowercase creature subtype whose count under its
 	// controller's control is how many it creates ("goblin" on Krenko,
@@ -1340,6 +1347,17 @@ type Purpose struct {
 	// price. effects.Register refuses it off the card.
 	Aura AuraPurpose
 
+	// EdictSacrifices is set on a triggered row whose effect is only
+	// "each player sacrifices" or "each other player sacrifices"
+	// (#7915): Grave Pact, Butcher of Malakir, Fleshbag Marauder. It is
+	// the registry's to set (effects.classifyEdictSacrifices reads the
+	// row's primitives), never a card file's, and is catalog data never
+	// written to a snapshot or the wire. A sacrifice is not destruction
+	// (CR 701.21a), so indestructible and regeneration do nothing against
+	// it; internal/legal reads it beside an edict's AnswerRemove as #7704
+	// reads a sweep whose How is a sacrifice (abilitySweeps).
+	EdictSacrifices bool
+
 	// FlashCleanupSacrifice is set on the wire for a card that prints
 	// the Visions-era "you may cast this as though it had flash; cast at
 	// a time a sorcery couldn't be, it is sacrificed at the next cleanup
@@ -1585,12 +1603,16 @@ const (
 	TokenCountSourceCounters TokenCount = "source_counters"
 	// TokenCountSourcePower is its source's power.
 	TokenCountSourcePower TokenCount = "source_power"
+	// TokenCountLandsYouControl is the lands its source's controller
+	// controls as it resolves (#7912): Garruk, Primal Hunter's −6, a 6/6
+	// Wurm for each land you control. Only on an activated row.
+	TokenCountLandsYouControl TokenCount = "lands_you_control"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl:
 		return true
 	}
 	return false
@@ -1735,6 +1757,12 @@ type TargetPurpose struct {
 	// power must be less than the row's source's (#7331): Mirko, Obsessive
 	// Theorist.
 	LesserPower bool
+	// ReanimatesForTurn is set beside Reanimates when the returned card
+	// gains haste and is exiled at the beginning of the next end step
+	// (#7901): Whip of Erebos's activation. The bot prices the pick as the
+	// creature it is for one turn (its attack and its enters effect), as
+	// unearth is priced, not as a permanent it keeps.
+	ReanimatesForTurn bool
 	// Exiles is set when the spell or ability exiles the picked card from
 	// its graveyard (#4559): Lion Sash and Scavenging Ooze. The bot prices
 	// the pick by what the exile takes away, not as a card it could use:
@@ -2908,6 +2936,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CreatureTokenPower:          p.CreatureTokenPower,
 		CreatureTokenToughness:      p.CreatureTokenToughness,
 		CreatureTokenKeywords:       p.CreatureTokenKeywords,
+		FaceDown:                    p.FaceDown + o.FaceDown,
 		TokensPerControlled:         p.TokensPerControlled,
 		Energy:                      p.Energy + o.Energy,
 		Sweep:                       p.Sweep,
