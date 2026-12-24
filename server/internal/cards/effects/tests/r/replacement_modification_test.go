@@ -371,9 +371,8 @@ func TestMixedModificationsStillPrompt(t *testing.T) {
 				t.Fatal(err)
 			}
 		}},
-		{"a double and a triple", []string{"Furnace of Rath", "City on Fire"}, func(t *testing.T, g *game.Game) {
-			bear := effectstest.SeedCreature(g, "Bears", g.Seats[0].ID)
-			if err := g.DealDamageToPlayerForEffect(bear, g.Seats[1].ID, 1); err != nil {
+		{"a triple and a plus 2", []string{"Fiery Emancipation", "Torbran, Thane of Red Fell"}, func(t *testing.T, g *game.Game) {
+			if err := g.DealDamageToPlayerForEffect(redBear(g, g.Seats[0].ID), g.Seats[1].ID, 1); err != nil {
 				t.Fatal(err)
 			}
 		}},
@@ -426,5 +425,35 @@ func TestAnAdderThatReadsTheAmountStillPrompts(t *testing.T) {
 	}
 	if replacementOrderPrompts(g) != 1 {
 		t.Errorf("%d ordering prompts, want 1", replacementOrderPrompts(g))
+	}
+}
+
+// #7929: multiplying commutes, and so does adding, so two different
+// multipliers (or two different flat adders) on one event give the same
+// amount in every order and apply without a prompt (CR 616.1).
+func TestCommutingAmountsAreNotAPrompt(t *testing.T) {
+	cases := []struct {
+		name   string
+		cards  []string // under seat 0, whose red source deals the damage
+		amount int
+		want   int
+	}{
+		{"Twinflame Tyrant and Fiery Emancipation", []string{"Twinflame Tyrant", "Fiery Emancipation"}, 2, 12},
+		{"Furnace of Rath and City on Fire", []string{"Furnace of Rath", "City on Fire"}, 1, 6},
+		{"three multipliers", []string{"Dictate of the Twin Gods", "Fiery Emancipation", "Gratuitous Violence"}, 1, 12},
+		{"Torbran and Tor Wauki", []string{"Torbran, Thane of Red Fell", "Tor Wauki the Younger"}, 3, 6},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			for _, n := range tc.cards {
+				seedReplacementCard(t, g, n, g.Seats[0].ID)
+			}
+			before := g.Seats[1].Life
+			err := g.DealDamageToPlayerForEffect(redBear(g, g.Seats[0].ID), g.Seats[1].ID, tc.amount)
+			if lost := before - g.Seats[1].Life; err != nil || lost != tc.want || replacementOrderPrompts(g) != 0 {
+				t.Errorf("%d damage, err %v, %d ordering prompts; want %d and none", lost, err, replacementOrderPrompts(g), tc.want)
+			}
+		})
 	}
 }

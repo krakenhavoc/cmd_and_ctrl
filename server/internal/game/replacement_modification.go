@@ -284,7 +284,8 @@ func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable [
 }
 
 // maxCommutingEntryEffects bounds the orders commutingEntryModificationsLocked
-// plays (6! = 720), as the suggestion does.
+// and commutingAmountModificationsLocked play (6! = 720), as the suggestion
+// does.
 const maxCommutingEntryEffects = 6
 
 // commutesOnEntry reports whether m is a change to an entry that no other
@@ -302,9 +303,8 @@ func (m ReplacementModification) commutesOnEntry() bool {
 // Setting a flag and adding counters commute, but an effect can still
 // stop applying once another has changed the entry (CR 616.1f), and then
 // the order decides whether it applies. So every order is played on a
-// copy of the event, each effect's AppliesTo asked as the order reaches
-// it, and one that would be skipped in some order sends the window to the
-// prompt.
+// copy of the event (everyOrderAppliesLocked), and one that would be
+// skipped in some order sends the window to the prompt.
 //
 // Caller must hold g.mu.
 func (g *Game) commutingEntryModificationsLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
@@ -316,6 +316,54 @@ func (g *Game) commutingEntryModificationsLocked(ev *ReplacementEvent, applicabl
 			return false
 		}
 	}
+	return g.everyOrderAppliesLocked(ev, applicable)
+}
+
+// commutingAmountModificationsLocked reports whether every gathered effect
+// is a declared multiplier, or every one a declared flat adder, of the
+// event's amount, so every order gives one amount and the CR 616.1 prompt
+// has one answer (#7929): Twinflame Tyrant's "double that damage" beside
+// Fiery Emancipation's "triple that damage" is six times the damage
+// whichever is applied first, and Torbran's +2 beside Tor Wauki's +1 is
+// three more either way. A multiplier beside an adder does not commute and
+// still prompts, as does anything that prevents or redirects (not
+// interchangeable).
+//
+// An effect that reads the amount can stop applying once another has
+// changed it (CR 616.1f; Mijo, the Bull's "exactly 2"), so every order is
+// played on a copy of the event, as for an entry, and one that would be
+// skipped in some order sends the window to the prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) commutingAmountModificationsLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
+	if ev == nil || len(applicable) < 2 || len(applicable) > maxCommutingEntryEffects {
+		return false
+	}
+	op := applicable[0].effect.Modification.op
+	if op != modificationMultiply && op != modificationAdd {
+		return false
+	}
+	for _, a := range applicable {
+		if a.effect.Modification.op != op || !a.interchangeable() {
+			return false
+		}
+	}
+	// Apply says whether the modification has a meaning for this event at
+	// all (an adder on a token creation has none).
+	if !applicable[0].effect.Modification.Apply(ev.modificationProbe()) {
+		return false
+	}
+	return g.everyOrderAppliesLocked(ev, applicable)
+}
+
+// everyOrderAppliesLocked plays every order of the effects' declared
+// modifications on a copy of the event, asking each effect's AppliesTo as
+// the order reaches it, and reports whether every effect applies in every
+// order. Every effect must be declared, and there are at most
+// maxCommutingEntryEffects of them.
+//
+// Caller must hold g.mu.
+func (g *Game) everyOrderAppliesLocked(ev *ReplacementEvent, applicable []activeReplacement) bool {
 	order := make([]int, 0, len(applicable))
 	var walk func() bool
 	walk = func() bool {

@@ -5125,7 +5125,9 @@ declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issue
 ("enters with N additional counters of that kind", for another creature's
 entry). "Enters tapped" and extra entry counters also skip the prompt beside
 each other, since either order gives the same entry
-([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)). `game.ModifyHalve()` ("prevent half, rounded
+([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)), and so do
+different multipliers, or different flat adders, on one amount
+([#7929](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7929)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
 an order (#7556). Leave it off a "may", an effect a card has on

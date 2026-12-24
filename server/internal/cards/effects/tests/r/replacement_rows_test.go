@@ -42,13 +42,17 @@ func TestDamageMultiplierRowsNameTheirCardAndFactor(t *testing.T) {
 	for _, n := range []string{"City on Fire", "Angrath's Marauders"} {
 		seedReplacementCard(t, g, n, g.Seats[0].ID)
 	}
+	// The two multipliers alone commute and ask nothing (#7929): the
+	// defender's prevention shield keeps the prompt open.
+	seedReplacementCard(t, g, "Urza's Armor", g.Seats[1].ID)
 	bear := effectstest.SeedCreature(g, "Bears", g.Seats[0].ID)
 	if err := g.DealDamageToPlayerForEffect(bear, g.Seats[1].ID, 1); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{"City on Fire: triple that damage", "Angrath's Marauders: double that damage"}
-	if got := rowLabels(replacementRows(t, g, g.Seats[1].ID)); !slices.Equal(got, want) {
-		t.Errorf("rows %q, want %q", got, want)
+	got := rowLabels(replacementRows(t, g, g.Seats[1].ID))
+	if len(got) != 3 || !slices.Contains(got, want[0]) || !slices.Contains(got, want[1]) {
+		t.Errorf("rows %q, want %q and the shield's", got, want)
 	}
 }
 

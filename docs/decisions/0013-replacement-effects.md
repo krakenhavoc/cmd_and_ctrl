@@ -9,6 +9,7 @@
 **Amended:** 2026-09-19 · Branch `feat/1027-1026-discard-continuation-and-springbloom` — §5x's run is shared with the prompted DISCARD, and §5g's "no continuation form" note is closed, see [§5y](#5y-amendment-2026-09-19-a-prompted-discard-is-the-same-run-and-both-verbs-share-one-body)
 **Amended:** 2026-12-23 · #7556 — the prompt suggests an order for the player asked, see the last amendment
 **Amended:** 2026-12-23 · #7549 — §5a gains a third exception, different cards that declare the same modification, see the amendment at the end
+**Amended:** 2026-12-24 · #7929 — different multipliers, or different flat adders, commute and apply without a prompt, see the #7549 amendment
 **Amended:** 2026-11-25 · #6210 — a mana-production replacement that asks for a colour chooses it at the tap, see the amendment at the end
 **Amended:** 2026-09-22 · Branch `feat/amount-replacements` — §13's deferred `RepEventManaProduced` is answered and the draw event grows a COUNT, see [§5ab](#5ab-amendment-2026-09-22-the-last-two-amount-replacements--mana-produced-and-cards-drawn)
 **Amended:** 2026-09-29 · Branch `fix/shuffle-after-replacement-1735` — a redirected library destination can now be a genuine shuffle, not just a placement, see [§5ah](#5ah-amendment-2026-09-29-a-redirected-library-destination-can-ask-for-a-shuffle)
@@ -5761,7 +5762,7 @@ say them, and every one is additive.
 
 Leaving it unset is always safe and costs a prompt. Setting it on an effect that does more settles a real choice without asking, so the limits are:
 
-- **A mixed window still prompts with everything listed.** A +1 beside a doubler, two different factors, or one undeclared effect.
+- **A mixed window still prompts with everything listed.** A +1 beside a doubler, or one undeclared effect. (Two different factors prompted here too until #7929; see below.)
 - **A "may" is never skipped** (`asksItsOwnQuestion`), nor is an effect with a `Then`, an `EntryController`, `Prevention`, `RedirectsDamage`, `ActsOnItsSource` or `Preemptive`, whatever it declares.
 - **A self-replacement is never skipped**: one flagged `SelfReplacement`, or one a card has on its own entry. A tapland under Kismet still asks.
 - **An effect that reads the amount is asked again.** Mijo, the Bull doubles damage only when a source would deal exactly 2, so beside another doubler the order decides whether it applies. The engine re-asks every effect's `AppliesTo` on a copy of the event as 1, 2, … of the others would leave it, and prompts if one would drop out.
@@ -5772,6 +5773,8 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 **Left out.** Life, draw and mill multipliers are not declared: the issue's families don't include them, and they keep prompting.
 
 **Changes to an entry that commute (#7745, 2026-12-24).** `ModifyEntersWithCounters(kind, n)` declares "enters with N additional counters of that kind" (Bramblewood Paragon, Metallic Mimic, Grumgully, Tayam's vigilance counter). Entering tapped and adding counters to an entry don't affect each other, so a window that holds only those two changes, in any mix, gives one entry in every order. Authority of the Consuls beside Bramblewood Paragon is the case. `commutingEntryModificationsLocked` is a fourth skip, with the same limits as the third: every effect is declared and `interchangeable`, and none is a card's own entry effect. Because an effect can stop applying once another has changed the entry (CR 616.1f), every order of at most six effects is played on a copy of the event, with each `AppliesTo` asked as that order reaches it. If one would be skipped in some order, the prompt is asked. A card's own "enters with counters" is left undeclared and keeps its row.
+
+**Multipliers that commute, and adders that commute (#7929, 2026-12-24).** Multiplying commutes, and so does adding, so a window whose effects are all declared multipliers (`ModifyMultiply`, any factors), or all declared flat adders (`ModifyAdd`, any amounts), gives one amount in every order. Twinflame Tyrant's double beside Fiery Emancipation's triple is six times the damage whichever goes first; Torbran's +2 beside Tor Wauki's +1 is three more. The audit on #7929 found 9 such prompts in 24 games, each with the suggestion "every order gives the same result". `commutingAmountModificationsLocked` is a fifth skip, with #7745's limits: every effect is `interchangeable` (no prevention, redirection, rider, question or card's own entry effect), at most six effects, and every order is played on a copy of the event with each `AppliesTo` asked as the order reaches it, so Mijo, the Bull ("exactly 2") beside Tor Wauki still prompts. A multiplier beside an adder, or a multiplier beside Gisela's halving, still prompts.
 
 **Snapshot impact.** None. The declaration is catalog data. A table saved at a prompt that would no longer open restores with it open, and the answer applies as before (the `amass_army_order_cast_batch` fixture).
 
