@@ -33,7 +33,9 @@ import (
 //     targeted row that declares nothing. A targeted row that declares (Q2, from slice 7) is judged
 //     by its kind like any other;
 //   - a move whose only answer is `value`: #2877's value_only covers a
-//     cast, and a value activation was never a response;
+//     cast, and a value activation was never a response, but for an
+//     untargeted {T} row at the end step just before the seat's turn
+//     (last_tap.go, #7542);
 //   - a move that declares `remove`, which keeps today's windows (Q1);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
@@ -254,8 +256,14 @@ type answerWindow struct {
 	// oppEndEmpty is set at an opponent's end step with nothing on the
 	// stack: where a cast that declares makes_blocker (a flash creature,
 	// an instant-speed token maker) matches (#6860, ADR 0009's amendment
-	// of 2026-12-18). An activation does not.
+	// of 2026-12-18). An activation does not, but for lastEndStep's.
 	oppEndEmpty bool
+	// lastEndStep is oppEndEmpty when the next turn is the seat's, by turn
+	// order, players who have left and queued extra turns
+	// (NextTurnSeatForEffect): the last window before its untap step,
+	// where an untargeted {T} activation it hasn't used is lost
+	// (lastTapVerdict, #7542).
+	lastEndStep bool
 	// ownEndOverHand is set at the seat's own end step with nothing on
 	// the stack while its hand holds more cards than its maximum hand
 	// size (#7048): the cleanup step will make it discard down to the
@@ -427,6 +435,10 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	w.ownBeginCombat = active && g.Turn.Step == game.StepBeginCombat && !w.oppItem
 	w.forcedAttack = !active && g.Turn.Step == game.StepBeginCombat && activeCanAttack(g)
 	w.oppEndEmpty = !active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0
+	if w.oppEndEmpty {
+		next, ok := g.NextTurnSeatForEffect()
+		w.lastEndStep = ok && g.Seats[next].ID == seat
+	}
 	if active && g.Turn.Step == game.StepEnd && len(stackEntries(g)) == 0 {
 		w.ownEndOverHand = overSizeHand(g, seat)
 	}

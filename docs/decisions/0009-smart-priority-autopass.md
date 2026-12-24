@@ -3639,3 +3639,60 @@ Wave, Heroic Intervention is true; an unreadable row stays true.
 the smart-pass agreement fixture is unchanged. Reading the text
 adds one pattern to `card_text_regexes.txt`, which #7519's ratchet says only
 falls: the owner's decision above is the exception.
+
+### Amendment of 2026-12-23 (#7542): the last tap before your turn
+
+**Problem.** At an opponent's empty end step smart auto-pass passed a player
+whose only play was an untargeted {T} ability: Thermo-Alchemist's ping,
+Hangarback Walker's counter, Sinister Starfish's surveil. The permanent
+untaps in the player's next untap step (CR 502.3), so a tap not made by the
+end step before it is lost. pass26 counted 134 such windows in 48 games; the
+heuristic used one in 15. The pass followed two recorded rules: a value
+ability is no response by default (#2853), and an activation doesn't match
+an opponent's end step, since a row used every turn would stop at every one
+(#6860, 2026-12-18).
+
+**Decision (owner, 2026-12-23).** Yes, stop, but only at the end step of the
+player whose turn comes just before yours, so at most one more end step a
+round, and only for an untargeted {T} ability that doesn't sacrifice its
+source. This narrows #2853 and #6860 at that one step; both stand at every
+other.
+
+**The rule** (`lastTapVerdict`, internal/legal/last_tap.go). `answers_now` is
+true for an activation when all of these hold:
+
+- the stack is empty, it is an opponent's end step, and the next turn is the
+  seat's (`NextTurnSeatForEffect`: turn order past players who have left,
+  queued extra turns and skipped turns);
+- the row is on a permanent the seat controls and names no target. A
+  targeted row keeps the class it had;
+- its whole cost is {T}, with or without mana. Any other cost (a sacrifice or
+  exile, life, Phyrexian mana paid with life, a discard, a counter, energy,
+  another permanent) spends something that doesn't come back, so the row
+  keeps its class. The lands that pay the mana untap too. A Treasure that
+  pays it doesn't, and is not told apart;
+- what it declares outlasts the turn: only `value`, `makes_blocker`, or a
+  pump not declared to end with the turn. Bident of Thassa (`combat_grant`)
+  and a prevention row keep their verdicts;
+- nothing already declared says it would do nothing: a row over cards exiled
+  with its source and none is (`NeedsExiledCard`), or one that puts a land
+  from a hand with no land in it (`LandsFromHand`);
+- the permanent will untap in the seat's next untap step. One that won't
+  (a hold, a static, a "doesn't untap" marker) keeps its class.
+
+**What it still stops on for nothing.** No declaration says that a `value`
+row matters only this turn (Winding Canyons), or that a `pump` with no
+amount ends with the turn or finds nothing to pump (Lord of the Accursed;
+Oran-Rief, the Vastwood). Those stop once a round until they declare it.
+
+**Readers.** The browser and the MCP seat already read `answers_now` first
+and needed no code. The row holds under "Targeted and protective abilities",
+on by default, whatever "Value abilities" says. The heuristic seats don't
+read `answers_now`, so no bot decision changes. The arena's count is in
+[7542-the-last-tap-before-your-turn.md](../bot-measurements/7542-the-last-tap-before-your-turn.md).
+
+**Tests.** `last_tap_test.go` (internal/legal) pins the windows, with a
+player who has left and extra turns, and the rows above, Thermo-Alchemist
+true and Mind Stone absent among them. The smart-pass agreement fixture
+gains `last_end_step_tap_ability`, `earlier_end_step_tap_ability` and
+`last_end_step_sacrifice_ability`.
