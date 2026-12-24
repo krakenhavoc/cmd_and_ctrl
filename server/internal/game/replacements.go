@@ -1710,6 +1710,13 @@ type ReplacementEffect struct {
 	// Set by GraveyardBecomesExile, and by a card that builds its own.
 	// Read by the ability rows; never used to execute the replacement.
 	StopsDeaths DeathStop
+	// DamageLeft is printed metadata for a standing prevention of damage:
+	// the most one damage event deals its recipient once the prevention
+	// has applied, 0 for "prevent that damage" and 1 for "prevent all but
+	// 1". Nil for every other replacement. Set by the shared
+	// constructors, read by CombatDamageLimitsForEffect (#7610); never
+	// used to execute the replacement.
+	DamageLeft *int
 
 	// ActiveWhen is ADR 0071's designation gate: the replacement exists
 	// only while the gate is satisfied by the permanent it is printed

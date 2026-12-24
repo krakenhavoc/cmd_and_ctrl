@@ -58,6 +58,9 @@ var redactedCardKeys = map[string]bool{
 	// ADR 0187 §4: "assigns no combat damage this turn", a bit like the
 	// regeneration mark above.
 	"assigns_no_combat_damage": true,
+	// #7610: how much combat damage a standing prevention lets through, a
+	// fact about a public permanent, like the bit above.
+	"combat_damage_limit": true,
 	// #4692: "can't have counters put on it" is a bit another permanent
 	// (Blossombind) puts there in front of the table, and says nothing
 	// about which card it is.

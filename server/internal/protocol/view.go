@@ -4132,6 +4132,12 @@ type CardView struct {
 	// damage this turn (ADR 0187 §4, CR 510.1a): Carrion Rats' or Carrion
 	// Wurm's mark. Public; battlefield only.
 	AssignsNoCombatDamage bool `json:"assigns_no_combat_damage,omitempty"`
+	// CombatDamageLimit is the most combat damage one source can deal this
+	// creature while a standing prevention covers it (#7610, CR 615.1a):
+	// 0 under Cho-Manno's or Iroas's "prevent all damage", 1 for another
+	// Dinosaur beside Temple Altisaur. Absent when nothing prevents it, or
+	// when the prevention depends on the source. Public; battlefield only.
+	CombatDamageLimit *int `json:"combat_damage_limit,omitempty"`
 	// RiotHaste is true for a permanent whose haste came from its own
 	// riot (CR 702.136a, ADR 0109 §10 decision 7): the client labels
 	// its haste chip "Riot". Public; battlefield only.
@@ -7526,6 +7532,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatTargets(g, &view)
 		stampNoUntap(g, &view.Battlefield)
 		stampDeathMarks(g, &view.Battlefield)
+		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
 		stampKeywordGrants(g, &view.Battlefield)
@@ -12133,6 +12140,26 @@ func stampDeathMarks(g *game.Game, view *ZoneView) {
 		view.Cards[i].DetainedBy = g.DetainedByForEffect(id)
 		view.Cards[i].AssignsNoCombatDamage = g.PermanentAssignsNoCombatDamageForEffect(id)
 		view.Cards[i].RiotHaste = g.RiotHasteForEffect(id)
+	}
+}
+
+// stampCombatDamageLimits is CardView.CombatDamageLimit on each creature a
+// standing prevention covers (#7610).
+func stampCombatDamageLimits(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	limits := g.CombatDamageLimitsForEffect()
+	if len(limits) == 0 {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		if n, ok := limits[g.Battlefield.Cards[i].InstanceID]; ok {
+			view.Cards[i].CombatDamageLimit = &n
+		}
 	}
 }
 
