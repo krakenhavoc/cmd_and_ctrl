@@ -52,10 +52,6 @@ func (st *state) blockerKillValue(cfg Config, b *protocol.CardView) float64 {
 	open.NetRemoval = false
 	full := st.cardTargetValue(open, b.InstanceID)
 
-	fresh := copyBody(b)
-	back := cfg.SpellPerMana * float64(manaValue(b.ManaCost, 0)+2*st.commanderCastsOf(b))
-	back += max(st.w.CreatureValue(b)-st.w.CreatureValue(&fresh), 0)
-	back += cfg.DamageToOpponent*float64(max(b.Power, 0)) + st.commanderEngineTurn(cfg, b)
-	back *= cfg.RemovalConfidence * st.removalBoost(cfg, b)
+	back := st.commanderRecastCost(cfg, b) * cfg.RemovalConfidence * st.removalBoost(cfg, b)
 	return max(capped, min(full, back)) + threat
 }

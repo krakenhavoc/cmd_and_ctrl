@@ -81,6 +81,24 @@ func stampActivating(sources []tapSource, wish *autoTapWish) {
 	}
 }
 
+// autoTapFightRank is what tapping c for mana costs in combat (tap23):
+// zero for a permanent that is not a creature, else its power, then its
+// toughness, read as it is now (layers applied). The last key of both
+// comparators, so between two mana creatures equal on every other key
+// a Llanowar Elves pays before a Werebear that could attack or block.
+// ORDERING ONLY, as Keep is.
+func autoTapFightRank(c *Card) int16 {
+	if !c.IsCreature() {
+		return 0
+	}
+	p, t := c.CurrentPower(), c.CurrentToughness()
+	if t < 0 {
+		t = 0
+	}
+	p, t = min(p, 400), min(t, 63)
+	return int16(1 + p*64 + t)
+}
+
 // withoutKeep clears every candidate's Keep and reports whether any was
 // set: the planner's fallback to the order it used before #6690.
 func withoutKeep(sources []tapSource) bool {

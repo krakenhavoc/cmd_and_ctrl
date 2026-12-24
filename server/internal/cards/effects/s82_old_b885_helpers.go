@@ -106,27 +106,15 @@ func OldB885YawgmothDemonUpkeep(g *game.Game, item *game.StackItem) error {
 
 // OldB885HauntingWindWhen is Haunting Wind's trigger condition: an artifact became tapped, or a
 // player activated an artifact's ability (a mana ability too, CR 605.3) whose cost has no {T}
-// (CR 107.5). The artifact is read as it was on the battlefield, so a cost that sacrificed it
-// still counts (CR 603.10).
+// (CR 107.5). An artifact that paid for its own ability is read as it last existed on the
+// battlefield (ActivationSourceMatches, #7665).
 func OldB885HauntingWindWhen(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 	switch ev.Kind {
 	case game.EventTapCard:
+		c, ok := g.LookupCardForEffect(ev.CardID)
+		return ok && g.Battlefield.Contains(ev.CardID) && c.HasCardType("artifact")
 	case game.EventActivateAbility, game.EventManaAbilityActivated:
-		if ev.TapSymbol {
-			return false
-		}
-	default:
-		return false
-	}
-	if c, ok := g.LookupCardForEffect(ev.CardID); ok && g.Battlefield.Contains(ev.CardID) {
-		return c.HasCardType("artifact")
-	}
-	if info, ok := g.LastKnownPermanentForEffect(ev.CardID); ok {
-		for _, t := range info.Characteristic.Types {
-			if t == "artifact" {
-				return true
-			}
-		}
+		return !ev.TapSymbol && ActivationSourceMatches(g, ev, SourceOfType("Artifact"))
 	}
 	return false
 }

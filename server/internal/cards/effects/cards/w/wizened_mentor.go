@@ -27,7 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggersOnlyOnceEachTurn(effects.WheneverAnOpponentActivates(
 				"Wizened Mentor — create a 1/1 white Zombie creature token",
-				func(*game.Game, uuid.UUID, game.Card) bool { return true },
+				effects.SourceIsAPermanent,
 				false,
 				func(uuid.UUID) effects.Effect {
 					return effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Zombie"), N: 1})

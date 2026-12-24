@@ -21,6 +21,8 @@ func init() {
 		OracleID:     "cca94004-fe8e-404d-9391-ad33d0a126fb",
 		Name:         "Stoic Builder",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "land"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Stoic Builder — you may return target land card from your graveyard to your hand", effects.S82Mom16ReturnTargetToHand),

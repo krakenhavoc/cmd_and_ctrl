@@ -54,10 +54,16 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// NeedsAttackers: the row reads only the creatures attacking as it
+	// resolves, and does nothing while none is (#7573).
+	NeedsAttackers bool `json:"needs_attackers,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
-	ReturnsLandOnEntry bool              `json:"returns_land_on_entry,omitempty"`
+	// YesSpellTax: an optional trigger's yes makes its chooser's spells
+	// cost this much more generic mana this turn (#7574).
+	YesSpellTax        int  `json:"yes_spell_tax,omitempty"`
+	ReturnsLandOnEntry bool `json:"returns_land_on_entry,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -111,6 +117,10 @@ type PurposeView struct {
 	// enters trigger destroys or exiles, on the card and on a graveyard
 	// row that returns it (#7040, Ravenous Chupacabra 1).
 	EntersRemovesCreature int `json:"enters_removes_creature,omitempty"`
+	// EntersReturnsToHand: the card types its enters trigger returns from
+	// its controller's graveyard to their hand, comma-separated,
+	// "permanent" or "card" (#6655, Eternal Witness "card").
+	EntersReturnsToHand string `json:"enters_returns_to_hand,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -433,6 +443,10 @@ type PurposeView struct {
 	// every land card in its controller's graveyard onto the battlefield
 	// (#6809): Aftermath Analyst.
 	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
+	// ReturnsLandsToHand: the spell returns up to this many land cards
+	// from its controller's graveyard to their hand (#6764): Life from the
+	// Loam 3.
+	ReturnsLandsToHand int `json:"returns_lands_to_hand,omitempty"`
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
@@ -606,13 +620,20 @@ func (p *PurposeView) Priced() bool {
 	q.EnteringDamage = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
+	// Nor when the row does something (#7573, idle_combat_rows.go).
+	q.NeedsAttackers = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
+	// Nor what an optional trigger's yes costs (#7574, draw_tax.go).
+	q.YesSpellTax = 0
 	// So are counters on the team (team_counters.go, #6665).
 	q.TeamCounters, q.TeamSubtype = 0, ""
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// Nor the lands a spell takes back to hand, which a dredge offer's
+	// price reads (dredge.go, #6764).
+	q.ReturnsLandsToHand = 0
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
@@ -646,6 +667,8 @@ func (p *PurposeView) Priced() bool {
 	q.DamagesController = 0
 	// And an enters trigger's removal (#7040, enter_removal.go).
 	q.EntersRemovesCreature = 0
+	// And an enters trigger's return to hand (#6655, idle_return.go).
+	q.EntersReturnsToHand = ""
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -1079,7 +1102,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		NeedsAttackers:              p.NeedsAttackers,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
+		YesSpellTax:                 p.YesSpellTax,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
 		Draws:                       p.Draws,
@@ -1095,6 +1120,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature,
+		EntersReturnsToHand:         p.EntersReturnsToHand,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,
@@ -1164,6 +1190,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
+		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
