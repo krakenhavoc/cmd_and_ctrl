@@ -715,6 +715,20 @@ threatens one of the bot's permanents (`threatsTo`), when it may be an
 answer. A targeted sink (a graveyard exile) is unchanged. `BaselineConfig()`
 turns it off; `heuristic-sinkonstack` seats today's heuristic without it.
 
+**An activation waits for the same ability on the bot's own stack** (#7587,
+`AnswerWaitsForOwnCopy`, `answer_own_stack.go`). With its own Wickerbough
+Elder on the stack, the bot paid Steelbane Hydra's {2}{G} and a +1/+1
+counter to destroy Garruk's Uprising, which the Elder does for {G} once it
+resolves. A targeted activation now waits, with the reason above, while
+every stack item is the bot's own and one is a permanent spell with an
+activated row whose text after the cost is the same. The costs are not
+compared here: the next window has both rows on offer and prices them, the
+first one included if the spell was countered. An activation's price reads
+what its cost takes (the Hydra's counter) but not its mana, so two rows that
+differ only in mana still tie, and the one listed first is taken.
+`BaselineConfig()` turns it off, `heuristic-without:AnswerWaitsForOwnCopy`
+in the arena. [Measurement](bot-measurements/7587-an-answer-waits-for-its-cheaper-copy.md).
+
 **A mana sink leaves a held card's mana** (#6770, `SinkKeepsHeldMana`,
 `sink_hold.go`). A card held for a later window (instant removal held for
 an opponent's turn, a draw held for the end step before the bot's turn, a
@@ -12856,3 +12870,20 @@ suspected creatures" goads it whatever she picks. With
 already suspected is worth nothing. `BaselineConfig()` turns both off;
 `heuristic-wardkeywordonly` and `heuristic-resuspects` seat today's heuristic
 without each.
+
+## A face-down cast keeps the turned-face-up trigger (#7585, S75)
+
+A card cast face up never triggers its own "when this is turned face up"
+(CR 708.8), but the face-up and the morph cast had one price, so the
+cheaper, listed first, won: with three lands open, Ainok Survivalist went
+face up for {1}{G} with Mind Stone and Wizard Class there for its trigger to
+destroy. The server now lists on a face-down offer what that trigger could
+target now (`turned_up_targets`, [protocol.md](protocol.md)). With
+`Config.FaceDownKeepsFlip` (`face_down_flip.go`), a face-down cast whose list
+names only opponents' permanents is worth 0.3 more. That beats the face-up
+cast of the same card and little else, so the turn plan still spends the
+mana on something better. A list that names one of the bot's own permanents
+earns nothing, because the trigger may be a pump, so Skinthinner beside the
+bot's own nonblack creature prices as before. `BaselineConfig()` turns it
+off, `heuristic-without:FaceDownKeepsFlip` in the arena.
+[Measurement](bot-measurements/7585-a-face-down-cast-keeps-its-flip.md).

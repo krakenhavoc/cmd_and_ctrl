@@ -2616,6 +2616,14 @@ type AlternativeCostView struct {
 	// for every other offer. Per viewer, like `tap_options`.
 	TapPrices map[string]AltCostTapPriceView `json:"tap_prices,omitempty"`
 
+	// TurnedUpTargets is, on a face-down offer (morph, megamorph,
+	// disguise), the instance IDs the card's own "when this is turned
+	// face up" trigger (CR 708.8) could target now (#7585): what a
+	// face-up cast gives up. Not a target of the cast. Absent for a card
+	// with no such trigger, and for one with nothing to target. Per
+	// viewer, like `legal_targets`.
+	TurnedUpTargets []string `json:"turned_up_targets,omitempty"`
+
 	// CounterCost* are the offer's counter-removal component (#5390):
 	// Quilled Greatwurm's "removing six counters from among creatures you
 	// control". The fields an activated ability's counter cost ships
@@ -8427,6 +8435,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.SacrificePrices = nil
 		// #3931: and a harmonize price per creature YOU control.
 		o.TapPrices = nil
+		// #7585: resolved for the asking seat, like legal_targets.
+		o.TurnedUpTargets = nil
 		// #3225: folded with the card's board-set ceiling, so it is the
 		// asking seat's number like the card's own `x_max`.
 		o.XMax = nil
@@ -10192,6 +10202,10 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			if ceiling, ok := flashIf.XCeilingUnder(g.SpellXCeilingForOfferEffect(caster, game.CatalogKey(*live), &ac)); ok {
 				v.XMax = &ceiling
 			}
+		}
+		if ac.FaceDown != nil && live != nil {
+			// #7585: what the flip could hit now.
+			v.TurnedUpTargets = cardIDStrings(g.TurnedUpTargetsForEffect(caster, live))
 		}
 		v.PhyrexianSymbols, v.PhyrexianGranted = lifePayableSymbolsIn(g, caster, ac.ManaCost)
 		// #6256: the opponents who could be given the life, the list the

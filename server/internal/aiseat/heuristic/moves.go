@@ -1410,6 +1410,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this turn, and the kill (finisher.go).
 		finisherV, finisherWhy := p.finisherCastValue(st, card)
 		v += finisherV
+		// #7585: a face-down cast keeps the turned-face-up trigger
+		// (face_down_flip.go).
+		flipV, flipWhy := p.faceDownFlipValue(st, card, cp)
+		v += flipV
+		finisherWhy += flipWhy
 		// #6594: and an X drain the X it drains, and each kill.
 		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
 		v += drainV

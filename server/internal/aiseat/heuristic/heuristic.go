@@ -5077,6 +5077,21 @@ type Config struct {
 	// priced below no pick (mv_animate.go, judged32). Off (the baseline and
 	// the arena's `heuristic-mvanimateflat`) it is priced as removal.
 	PriceManaValueAnimate bool
+	// FaceDownKeepsFlip adds a small premium to a face-down cast whose
+	// offer lists something of an opponent's for the card's turned-face-up
+	// trigger to target (AlternativeCostView.TurnedUpTargets), since the
+	// face-up cast gives that trigger up (face_down_flip.go, #7585,
+	// judged50: Ainok Survivalist face up for {1}{G} with three lands
+	// open). Off (the baseline and `heuristic-without:FaceDownKeepsFlip`)
+	// the two casts price alike and the cheaper, listed first, wins.
+	FaceDownKeepsFlip bool
+	// AnswerWaitsForOwnCopy holds a targeted activation while only the
+	// bot's own items are on the stack and one is a permanent spell with
+	// the same ability at another cost (answer_own_stack.go, #7587,
+	// judged50: Steelbane Hydra's {2}{G} destroy with Wickerbough Elder's
+	// {G} one about to arrive). Off (the baseline and
+	// `heuristic-without:AnswerWaitsForOwnCopy`) it is activated at once.
+	AnswerWaitsForOwnCopy bool
 	// PutSeesZeroBody prices a creature card put from hand onto the
 	// battlefield whose body is all X counters (Walking Ballista) as the
 	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
@@ -6675,6 +6690,10 @@ func DefaultConfig() Config {
 		ShockPayNeedsTarget: true,
 		// #7460: damage replacements in the order that leaves the least.
 		OrderDamageReplacements: true,
+		// #7585: a face-down cast keeps the turned-face-up trigger.
+		FaceDownKeepsFlip: true,
+		// #7587: an activation waits for the bot's own cheaper copy of it.
+		AnswerWaitsForOwnCopy: true,
 		// judged37: a keep-one-of-each sweep takes all but the kept set.
 		PriceKeepOneOfEach: true,
 		// judged37: an animated Equipment's equip does nothing.
@@ -7490,6 +7509,8 @@ func BaselineConfig() Config {
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
 	c.OrderDamageReplacements = false
+	c.FaceDownKeepsFlip = false
+	c.AnswerWaitsForOwnCopy = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
 	c.RaceSendsFreeExtras = false
@@ -8358,6 +8379,15 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if !once && p.castWaitsForOwnStack(st, moves[i]) {
 			// #6696 (cast_own_stack.go): only the bot's own items are on
 			// the stack; priority comes back once they resolve.
+			if heldSink < 0 || v > heldSinkVal {
+				heldSink, heldSinkVal = i, v
+			}
+			continue
+		}
+		if p.answerWaitsForOwnCopy(st, moves[i]) {
+			// #7587 (answer_own_stack.go): the bot's own permanent on the
+			// stack brings the same ability; both are on offer once it
+			// resolves.
 			if heldSink < 0 || v > heldSinkVal {
 				heldSink, heldSinkVal = i, v
 			}

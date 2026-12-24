@@ -478,9 +478,10 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			ReducesByManaValue: true,
 			SacrificePrices:    map[string]AltCostPriceView{"x": {ManaValue: 4, Price: "{1}{U}{U}"}},
 			// #3931: a harmonize offer's flag and prices.
-			ReducesByPower: true,
-			TapPrices:      map[string]AltCostTapPriceView{"x": {Power: 3, Price: "{2}{R}{R}"}},
-			Discards:       true,
+			ReducesByPower:  true,
+			TapPrices:       map[string]AltCostTapPriceView{"x": {Power: 3, Price: "{2}{R}{R}"}},
+			TurnedUpTargets: []string{"x"},
+			Discards:        true,
 			// #4689.
 			Behold:          true,
 			CollectEvidence: 10,
@@ -1132,6 +1133,9 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	"SacrificePrices":    surfacePrivate,
 	"ReducesByPower":     surfacePublicPile,
 	"TapPrices":          surfacePrivate,
+	// #7585: what the turned-face-up trigger could target, resolved for
+	// the asking seat like legal_targets.
+	"TurnedUpTargets": surfacePrivate,
 	// #1686: same reasoning as PrintedCostTimingClosed above — public
 	// board state, not per-viewer.
 	"TimingClosed": surfacePublicPile,
