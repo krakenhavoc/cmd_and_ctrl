@@ -1562,6 +1562,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// gift, not removal (helpful_cast_pick.go).
 	helpfulDelta, giftOnly := p.helpfulCastDelta(st, card, cp, targets, castEntry)
 	targetV += helpfulDelta
+	// #7973: a pick that only helps an opponent's attacker doesn't stop
+	// its combat damage (gift_attacker_save.go).
+	targetV -= p.giftAttackerSave(st, card, cp, targets, castEntry)
 	// ADR 0141: a bestowed cast's target is the creature it pumps, not
 	// a creature it removes (bestow.go).
 	if p.isBestowCast(cp) {

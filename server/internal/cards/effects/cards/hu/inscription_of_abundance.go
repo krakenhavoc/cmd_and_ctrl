@@ -37,7 +37,8 @@ func init() {
 		},
 		Modes: effects.ChooseOne(
 			effects.ModeDoing("Put two +1/+1 counters on target creature.",
-				effects.TargetCreature("target creature"),
+				// #7973: the counters help the creature they go on.
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				inscriptionOfAbundanceCounters),
 			effects.ModeDoing("Target player gains X life, where X is the greatest power among creatures they control.",
 				// #7451: the life helps the player it picks.

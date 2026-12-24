@@ -6273,6 +6273,20 @@ own Savanti at +0.40), and Gigantiform went on an opponent's Delighted
 Halfling when the bot had no creature (+1.11 over Mind Stone).
 `heuristic-without:HelpfulCastSparesOpponents` seats the switch off.
 
+Neither gift took back the attacker-removal credit (#7973). With
+`Config.GiftPicksSaveNothing` (`gift_attacker_save.go`) the lethal-attack
+credit `CreditAttackerRemoval` (#7089) gives a pick of an attacker is taken
+back for each pick that only helps an opponent's creature: a +1/+1 counter
+bullet, a helpful statement's pick, or a pick in a clause the card declares
+`Beneficial`. What the cast's other picks save is kept. In data74 (seed
+7407302, turn 6) the bot, at 12 life with no creature and 13 coming,
+put Inscription of Abundance's two +1/+1 counters on the attacking Hakbal
+at +17.54: the counter bullet's gift had taken back the removal price, but
+the plain pick still counted as stopping Hakbal's 7 damage. Inscription of
+Abundance's, Jund Charm's and Quandrix Command's counters bullets now
+declare `Beneficial`. `heuristic-without:GiftPicksSaveNothing` seats the
+switch off. [Measurement](bot-measurements/7973-a-gift-pick-stops-no-attacker.md).
+
 With `Config.ChosenTypeKeepsMost` (`chosen_type_keep.go`, #7756,
 judged54) the creature type the bot names for its own sweep that spares
 the chosen type (Kindred Dominance, Kindred Judgment, Crippling Fear,

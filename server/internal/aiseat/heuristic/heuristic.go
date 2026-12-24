@@ -7449,6 +7449,16 @@ type Config struct {
 	// `heuristic-without:HelpfulCastSparesOpponents`) Presumed Dead is
 	// priced as removal at its pick.
 	HelpfulCastSparesOpponents bool
+	// GiftPicksSaveNothing takes CreditAttackerRemoval's lethal-attack
+	// credit back from a cast's picks that only help an opponent's
+	// creature: a +1/+1 counter bullet (CounterBulletIsGift), a helpful
+	// statement's pick (HelpfulCastSparesOpponents) or a pick in a clause
+	// the card declares Beneficial (gift_attacker_save.go, #7973, data74:
+	// Inscription of Abundance's two counters on an opponent's attacking
+	// Hakbal at +17.54 at 12 life). Off (the baseline and
+	// `heuristic-without:GiftPicksSaveNothing`) such a pick is credited
+	// as if it removed the attacker.
+	GiftPicksSaveNothing bool
 	// ChosenTypeKeepsMost answers the creature-type prompt of the bot's
 	// own sweep that spares the chosen type (Kindred Dominance,
 	// game.Sweep.SparesChosenType) with the type that keeps the most:
@@ -9522,6 +9532,8 @@ func DefaultConfig() Config {
 		// judged52: a pump or a buff Aura is not cast at an opponent's
 		// creature.
 		HelpfulCastSparesOpponents: true,
+		// #7973: counters on an opponent's attacker don't stop its damage.
+		GiftPicksSaveNothing: true,
 		// judged54: Kindred Dominance names the type that keeps the most.
 		ChosenTypeKeepsMost: true,
 		// #7777: Mob Verdict is priced by the votes it expects.
@@ -10682,6 +10694,7 @@ func BaselineConfig() Config {
 	c.PriceCopyPicks = false
 	c.PriceTypedEnterTriggers = false
 	c.HelpfulCastSparesOpponents = false
+	c.GiftPicksSaveNothing = false
 	c.ChosenTypeKeepsMost = false
 	c.PriceVoteSweeps = false
 	c.CreditOwnDrawTriggers = false
