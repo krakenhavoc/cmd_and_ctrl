@@ -3428,11 +3428,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   LandfallPaying("Tatyova — gain 1 life and draw a card (landfall)",
   	game.LandfallPayoff{Draws: 1, LifeGain: 1}, effect)
   Optional(LandfallPaying("Emeria Angel — create a Bird",
-  	game.LandfallPayoff{Tokens: 1}, effect), "…")
+  	game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1,
+  		TokenKeywords: "flying"}, effect), "…")
   ```
 
   The amounts are `Draws`, `LifeGain`, `Tokens`, `Mana` (Lotus Cobra),
-  `Counters` (on its source), `Energy` and `DamageEachOpponent`. A
+  `Counters` (on its source), `Energy` and `DamageEachOpponent`. When
+  every token is a creature with one printed body, declare it in
+  `TokenPower`, `TokenToughness` and `TokenKeywords` (#7684); leave them out
+  for a Clue, or when the board decides which token is made (Scute Swarm). A
   payoff counted at resolution (Avenger of Zendikar's counter on each
   Plant) or conditioned on the lands (Field of the Dead, a Mountain's
   extra mana on Koth, the Geomancer) leaves that part out; a row with

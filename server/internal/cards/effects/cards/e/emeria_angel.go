@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.LandfallPaying("Emeria Angel — create a Bird", game.LandfallPayoff{Tokens: 1}, effects.Do(effects.CreateToken{
+			effects.Optional(effects.LandfallPaying("Emeria Angel — create a Bird", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1, TokenKeywords: "flying"}, effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("1/1 white Bird with flying"),
 				N:        1,
 			})), "Emeria Angel — create a 1/1 Bird with flying?"),

@@ -980,6 +980,14 @@ type LandfallPayoffView struct {
 	// LandSubtype is the land subtype a land must have to trigger the
 	// row ("Forest"); absent for any land (#7135).
 	LandSubtype string `json:"land_subtype,omitempty"`
+	// TokenPower and TokenToughness are each token's printed power and
+	// toughness, when every token is a creature with that one body; both
+	// are absent when none is declared (#7684).
+	TokenPower     int `json:"token_power,omitempty"`
+	TokenToughness int `json:"token_toughness,omitempty"`
+	// TokenKeywords is each such token's keyword abilities, comma
+	// separated and lowercase.
+	TokenKeywords string `json:"token_keywords,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -1294,6 +1302,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
+			TokenPower: l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

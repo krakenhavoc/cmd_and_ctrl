@@ -5606,6 +5606,12 @@ export interface LandfallPayoffView {
   damage_each_opponent?: number;
   // #6696: the cards its controller mills per land.
   mills?: number;
+  // #7684: each token's printed body, when every token is a creature
+  // with that one body (Omnath, Locus of Rage 5/5).
+  token_power?: number;
+  token_toughness?: number;
+  // Its keyword abilities, comma separated and lowercase ("flying").
+  token_keywords?: string;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.

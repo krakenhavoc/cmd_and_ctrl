@@ -5578,6 +5578,11 @@ type Config struct {
 	// permanents it takes (SweepView.Returns: Oversimplify's Fractals,
 	// sweep_returns.go, #7682). Off (the baseline) it is a clean wipe.
 	PriceSweepReturns bool
+	// PriceLandfallTokenBodies prices a landfall row's token with a
+	// declared body (LandfallPayoffView.TokenPower and TokenToughness) at
+	// tokenBodyValue (token_body.go, #7684: Omnath, Locus of Rage's 5/5).
+	// Off (the baseline) every landfall token is worth TokenWeight.
+	PriceLandfallTokenBodies bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6989,6 +6994,8 @@ func DefaultConfig() Config {
 		CreditOwnDrawTriggers: true,
 		// #7682: a sweep is priced net of what it gives back.
 		PriceSweepReturns: true,
+		// #7684: Omnath, Locus of Rage's landfall makes a 5/5.
+		PriceLandfallTokenBodies: true,
 	}
 }
 
@@ -7804,6 +7811,7 @@ func BaselineConfig() Config {
 	c.PriceCopyPicks = false
 	c.CreditOwnDrawTriggers = false
 	c.PriceSweepReturns = false
+	c.PriceLandfallTokenBodies = false
 	return c
 }
 

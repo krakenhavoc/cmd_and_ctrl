@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.LandfallPaying("Chocobo Racetrack — create a 2/2 green Bird (landfall)",
-				game.LandfallPayoff{Tokens: 1},
+				game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2},
 				effects.Do(effects.CreateToken{Template: effects.ChocoboBirdToken(), N: 1})),
 		},
 	})

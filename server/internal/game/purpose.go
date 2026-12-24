@@ -1767,6 +1767,17 @@ type LandfallPayoff struct {
 	// row, "whenever a Forest you control enters" (#7135): Titania,
 	// Nature's Force "Forest". Empty for any land. Landfall rows only.
 	LandSubtype string
+	// TokenPower and TokenToughness are each token's printed power and
+	// toughness, when every token it creates is a creature with that one
+	// body (#7684): Omnath, Locus of Rage 5/5. Zero when the token is not
+	// a creature (Tireless Tracker's Clue) or the board decides which one
+	// it is (Scute Swarm, The Necrobloom); the bot then prices a token at
+	// its flat token weight. Not an amount.
+	TokenPower     int
+	TokenToughness int
+	// TokenKeywords is each such token's keyword abilities, comma
+	// separated and lowercase ("flying": Emeria Angel's Bird).
+	TokenKeywords string
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each

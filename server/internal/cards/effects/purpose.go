@@ -843,6 +843,14 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.Cost < 0 {
 		fail("has a negative landfall amount")
 	}
+	// #7684: the token's body, which describes the tokens it declares.
+	if l.TokenPower < 0 || l.TokenToughness < 0 || (l.TokenToughness > 0 && l.Tokens <= 0) ||
+		(l.TokenToughness == 0 && (l.TokenPower != 0 || l.TokenKeywords != "")) {
+		fail("declares a landfall token's body without Tokens or a TokenToughness, or with a negative one (#7684)")
+	}
+	if l.TokenKeywords != strings.ToLower(l.TokenKeywords) || strings.Contains(l.TokenKeywords, " ") {
+		fail("sets TokenKeywords not as lowercase comma-separated keywords (#7684)")
+	}
 	// #7135: a cost and a land subtype say when it pays, not what.
 	pays := *l
 	pays.Cost, pays.LandSubtype = 0, ""

@@ -4030,6 +4030,18 @@ opponent's Tatyova, it keeps the Hart.
   the one it sacrifices is ramp. So a fetch with no payoff out is
   cracked as before.
 
+A landfall row that always makes the same creature token declares its body
+(`token_power`, `token_toughness`, `token_keywords`). With
+`PriceLandfallTokenBodies` (#7684, `token_body.go`) that token is worth what
+a declared token is worth elsewhere (`tokenBodyValue`, never less than
+`TokenWeight`), so Omnath, Locus of Rage's 5/5 counts 5.22 a land and not
+0.50. Like any declared token, it is worth nothing when the bot's own
+entering damage would kill it. A token that is not a creature (Tireless
+Tracker's Clue), or whose body the board decides (Scute Swarm, The
+Necrobloom, Springheart Nantuko), declares none and keeps `TokenWeight`. So
+does Zimone, Mystery Unraveler, whose face-down 2/2 comes from the first land
+each turn only. `BaselineConfig()` turns it off.
+
 ### A land search that sacrifices its source, by the turn (#5084)
 
 Burnished Hart's "{3}, Sacrifice Burnished Hart: Search your library

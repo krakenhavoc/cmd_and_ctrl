@@ -4981,6 +4981,14 @@ controller for each land, as printed amounts:
 - `land_subtype`: only a land with this subtype triggers the row
   (Titania, Nature's Force `Forest`, #7135). Never on
   `creature_enter_payoff` or `life_gain_payoff`.
+- `token_power`, `token_toughness`, `token_keywords`: each token's printed
+  body, when every token `tokens` counts is a creature with that one body
+  (Omnath, Locus of Rage 5 and 5; Emeria Angel 1, 1 and `flying`,
+  [#7684](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7684)).
+  Keywords are lowercase and comma separated. All three are absent for a
+  token that is not a creature, or when the board decides which token it is
+  (Scute Swarm). A `token_power` of 0 is absent beside a `token_toughness`
+  (Nesting Dragon's 0/2 Egg).
 
 A payoff conditioned on the lands (Field of the Dead) declares none. It
 rides on `ability_rows[i].purpose` like `discard_payoff`.

@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Rampaging Baloths — create a 4/4 Beast (landfall)", game.LandfallPayoff{Tokens: 1}, effects.Do(effects.CreateToken{
+			effects.LandfallPaying("Rampaging Baloths — create a 4/4 Beast (landfall)", game.LandfallPayoff{Tokens: 1, TokenPower: 4, TokenToughness: 4}, effects.Do(effects.CreateToken{
 				Template: effects.TokenCard("4/4 green Beast"),
 				N:        1,
 			})),
