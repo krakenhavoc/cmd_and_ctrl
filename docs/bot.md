@@ -11804,6 +11804,18 @@ kills with the saver home. The filter sits in front of `decideAttack`, and
 the attack dry run uses it too. `heuristic-saversattack` seats today's
 heuristic with it off.
 
+An attacker is also charged for the other jobs it does untapped (#7644,
+`Config.AttackKeepsHomeJobs`, `attack_home_jobs.go`), when one of them is
+worth more than the life the crack-back takes. A planeswalker that lives
+through an opponent's whole swing with the attacker home, and dies without
+it, counts at its board value times the change in its chance to survive the
+turn cycle. Poison that gets through without it is priced on the poison
+track. A {T} ability counts when it is offered in the window above
+`PassThreshold`, or above `InstantThreshold` when its target is in combat.
+Vigilant attackers pay nothing, and the all-in kill, the race and the
+attrition plan don't read it. `heuristic-without:AttackKeepsHomeJobs` seats
+today's heuristic with it off.
+
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
 the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but

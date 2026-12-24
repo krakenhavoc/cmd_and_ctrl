@@ -219,7 +219,7 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 		return 0
 	}
 	home := homeBlockers(st)
-	var without []*protocol.CardView
+	var without, left []*protocol.CardView
 	for _, c := range home {
 		gone := false
 		for _, m := range members {
@@ -228,7 +228,9 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 				break
 			}
 		}
-		if !gone {
+		if gone {
+			left = append(left, c)
+		} else {
 			without = append(without, c)
 		}
 	}
@@ -239,7 +241,8 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 	eqOut, killOut := p.crackBackThreat(st, without)
 	killIn += p.answeredKillers(st, home) // #6791
 	killOut += p.answeredKillers(st, without)
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
+	// #7644: or the other jobs they do untapped (attack_home_jobs.go).
+	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, left))
 }
 
 // wideAttack declares the plan's next member at its seat.

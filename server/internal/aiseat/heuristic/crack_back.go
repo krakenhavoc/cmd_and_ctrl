@@ -349,5 +349,6 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	// #6791: a lone blocker their board can answer (crack_answered.go).
 	killIn += p.answeredKillers(st, home)
 	killOut += p.answeredKillers(st, without)
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
+	// #7644: or the other jobs it does untapped (attack_home_jobs.go).
+	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 }

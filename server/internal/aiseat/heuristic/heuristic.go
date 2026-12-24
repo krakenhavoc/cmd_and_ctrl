@@ -4427,6 +4427,14 @@ type Config struct {
 	// `heuristic-without:AttackReadsMenace`, where the best single blocker
 	// is taken to stop it.
 	AttackReadsMenace bool
+	// AttackKeepsHomeJobs charges an attacker without vigilance for the
+	// planeswalker it keeps alive, the poison it stops and the {T}
+	// ability the bot would use before it untaps, when one of them is worth more
+	// than the life AttackKeepsBlockers charges it (attack_home_jobs.go,
+	// #7644). Needs AttackKeepsBlockers. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:AttackKeepsHomeJobs`.
+	AttackKeepsHomeJobs bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -6511,6 +6519,9 @@ func DefaultConfig() Config {
 		AttackKeepsSavers: true,
 		// #7630: one creature cannot block a menace attacker.
 		AttackReadsMenace: true,
+		// #7644: a guard for a planeswalker or against poison, or a tap
+		// ability the turn has a use for, is worth more than 1 damage.
+		AttackKeepsHomeJobs: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
@@ -6933,6 +6944,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
 	c.AttackReadsMenace = false
+	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
