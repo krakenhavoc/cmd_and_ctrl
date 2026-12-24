@@ -4617,3 +4617,39 @@ an opponent's declare blockers step, where `prevent` matches whenever
 `TestAnswersNowExtraCombatCastMatchesOnlyTheSeatsOwnCombat` and
 `TestAnswersNowValleyFloodcallerIsABlocker` (internal/legal) fail without
 the change. Server-side only.
+
+### Amendment of 2026-12-24 (#8052): a token maker counted by a combat doesn't hold an opponent's end step
+
+**The problem.** The #6860 amendment matches any cast that declares
+`makes_blocker` at an opponent's empty end step. Some instant-speed token
+makers make their tokens only from a combat. Arachnogenesis's X is "the
+number of creatures attacking you", Galadhrim Ambush's and Flurry of
+Wings' X is the attacking creatures, Collective Override makes a Borg
+for each attacking creature, Inkshield makes an Inkling for each 1 combat
+damage it prevents, Right of Vengeance makes a token when a creature
+deals you combat damage, and Desculpting Blast makes a Drone only if the
+permanent it bounces was attacking. In an end step nothing attacks, and
+no combat damage is left in the turn (CR 511.1, 513.1), so these make
+nothing there. pass43 counted 26 stops on Arachnogenesis at opponents'
+empty end steps in 32 four-seat games, and the heuristic seat cast it in
+none of them.
+
+**The rule.** A card whose every `makes_blocker` token is counted by a
+combat declares `BlockersFromCombat` (catalog data, not on the wire; the
+validator refuses it without `makes_blocker`). A cast whose purposes all
+declare it (`castBlockersFromCombat`, read from the card, the chosen
+modes or a spell-changing alternative cost, as the answers are) gets no
+#6860 match in `castAnswersNow`. Its other kinds decide the verdict, so
+the fogs among these cards carry `false` at that step, while the removal
+halves (Right of Vengeance, Desculpting Blast) keep their Q1 class and
+still stop you.
+
+**Unchanged.** Druid's Deliverance (populate), Stone Idol Trap, Raise the
+Alarm and every flash creature keep the end-step match. In combat the
+declaration changes nothing: Arachnogenesis still matches an attacker at
+you before blocks through `makes_blocker`, and its fog still matches once
+blockers are declared. #6965's draw clause is unchanged.
+
+**Tests.** `TestCombatTokenMakerAtAnOpponentsEndStep` (internal/legal)
+fails without the change, and `TestCombatTokenMakersDeclareBlockersFromCombat`
+(internal/decks) pins the seven cards. Server-side only.

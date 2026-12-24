@@ -1918,6 +1918,11 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // (castDraws): at an opponent's empty end step such a cast matches
 // whatever else it declares (#6965).
 //
+// blockersFromCombat is whether every creature token the announcement
+// declares is counted by a combat (castBlockersFromCombat, #8052): such
+// a cast makes nothing at an empty end step, so #6860's match there is
+// not its.
+//
 // combatOnly is whether every prevention the announcement declares is of
 // combat damage alone (castPreventsCombatOnly, #7251), and youOnly
 // whether every one is of damage to its caster (castPreventsYouOnly,
@@ -1926,7 +1931,7 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // manaOnly is whether the announcement does nothing but add mana
 // (castManaOnly, #7417): false where that mana is lost unused (manaIdle).
 // It and ownCombatValueVerdict are the only verdicts a `value` cast gets.
-func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, blockersFromCombat, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false
 		return &now
@@ -1942,7 +1947,11 @@ func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers gam
 	// where a careful player casts a draw spell they held up. A
 	// value-only or undeclared cast already stops there (#2877), so this
 	// only reaches a draw that also declares another kind.
-	if w.oppEndEmpty && (answers.HasAny(game.AnswerMakesBlocker) || (draws && answers != 0 && answers != game.AnswerValue)) {
+	// #8052: not a token maker whose tokens are counted by a combat
+	// (Arachnogenesis, Galadhrim Ambush): nothing attacks in an end step
+	// and no combat damage is left in the turn (CR 511.1, 513.1), so it
+	// makes none there, and its other kinds decide.
+	if w.oppEndEmpty && ((answers.HasAny(game.AnswerMakesBlocker) && !blockersFromCombat) || (draws && answers != 0 && answers != game.AnswerValue)) {
 		now := true
 		return &now
 	}

@@ -211,6 +211,19 @@ type Purpose struct {
 	// non-combat damage (Selfless Squire, a Circle of Protection) does
 	// not declare it. Only beside AnswerPrevent.
 	PreventsCombatDamageOnly bool
+	// BlockersFromCombat is set when every creature token its
+	// `makes_blocker` answer makes is counted by a combat (#8052):
+	// Arachnogenesis's "X, where X is the number of creatures attacking
+	// you", Galadhrim Ambush's and Flurry of Wings' attacking creatures,
+	// Inkshield's Inkling for each combat damage it prevents, Right of
+	// Vengeance's token when a creature deals you combat damage. Outside
+	// a combat it makes none, so internal/legal does not match it at an
+	// opponent's empty end step, the window #6860 keeps for a flash
+	// creature or an instant-speed token maker (answer_window.go). A row
+	// whose token comes anyway (Druid's Deliverance's populate, Stone
+	// Idol Trap's Construct) does not declare it. Only beside
+	// AnswerMakesBlocker. Catalog data, not on the wire.
+	BlockersFromCombat bool
 	// ManaOnly is set on a spell whose whole effect is mana for its
 	// controller this turn (#7417): Dark Ritual, Battle Hymn, High Tide's
 	// extra {U}, Rain of Filth's grant to lands. Unspent mana empties as
@@ -3222,6 +3235,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
 			(p.PreventsCombatDamageOnly || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsCombatDamageOnly || !o.Answers.Has(AnswerPrevent)),
+		// Blockers from combat alone when every half that makes them says so.
+		BlockersFromCombat: (p.BlockersFromCombat || o.BlockersFromCombat) &&
+			(p.BlockersFromCombat || !p.Answers.Has(AnswerMakesBlocker)) &&
+			(o.BlockersFromCombat || !o.Answers.Has(AnswerMakesBlocker)),
 		// Only damage to its controller when every half that prevents says so.
 		PreventsOnlyDamageToYou: (p.PreventsOnlyDamageToYou || o.PreventsOnlyDamageToYou) &&
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&

@@ -50,6 +50,7 @@ import (
 //     amendment of 2026-10-07);
 //   - PreventsCombatDamageOnly without AnswerPrevent (#7251), or
 //     PreventsOnlyDamageToYou without it (#7313);
+//   - BlockersFromCombat without AnswerMakesBlocker (#8052);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
@@ -553,6 +554,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
+	}
+	if p.BlockersFromCombat && !p.Answers.Has(game.AnswerMakesBlocker) {
+		fail("sets BlockersFromCombat without AnswerMakesBlocker — it narrows the makes_blocker answer it sits beside (#8052)")
 	}
 	if p.PreventsOnlyDamageToYou && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsOnlyDamageToYou without AnswerPrevent — it narrows the prevent answer it sits beside (#7313)")

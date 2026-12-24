@@ -106,6 +106,14 @@ func castPreventsCombatOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []i
 	return castEveryDeclaring(game.AnswerPrevent, own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsCombatDamageOnly })
 }
 
+// castBlockersFromCombat reports whether every creature token a cast's
+// announcement declares (`makes_blocker`) is counted by a combat
+// (BlockersFromCombat, #8052), as castPreventsCombatOnly reads
+// `prevent`.
+func castBlockersFromCombat(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
+	return castEveryDeclaring(game.AnswerMakesBlocker, own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.BlockersFromCombat })
+}
+
 // castPreventsYouOnly is castPreventsCombatOnly for damage dealt to the
 // caster alone (PreventsOnlyDamageToYou, #7313).
 func castPreventsYouOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {

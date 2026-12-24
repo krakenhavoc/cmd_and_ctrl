@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "da93264e-4e04-401a-9809-e4e1056cf604",
 		Name:         "Inkshield",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, PreventsCombatDamageOnly: true, ShieldsController: true, PreventsOnlyDamageToYou: true}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, BlockersFromCombat: true, PreventsCombatDamageOnly: true, ShieldsController: true, PreventsOnlyDamageToYou: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.PreventAllCombatDamageThisTurn{
