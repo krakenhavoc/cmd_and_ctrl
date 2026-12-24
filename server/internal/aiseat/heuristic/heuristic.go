@@ -462,6 +462,13 @@ type Config struct {
 	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
 	// On in DefaultConfig; off in BaselineConfig.
 	FlashHoldCastsTheRest bool
+	// MiracleWindowCloses makes a miracle cast in the window that offers
+	// it: a granted miracle (Aminatou, Veil Piercer) is let go by the
+	// wait-for-the-main-phase gate like a printed one, and a hold's pass
+	// makes the best miracle cast above PassThreshold first
+	// (miracle_window.go, #7970). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:MiracleWindowCloses`.
+	MiracleWindowCloses bool
 	// HoldModalInstants holds a modal instant whose chosen modes only hit
 	// players (Kolaghan's Command's discard and 2 damage to a player) in
 	// the bot's own main phase when it is the line's only cast, for the
@@ -8220,6 +8227,8 @@ func DefaultConfig() Config {
 		HoldFlashCreatures: true,
 		// #7733: and its pass keeps the sorcery-speed casts.
 		FlashHoldCastsTheRest: true,
+		// #7970: a miracle cast's window closes when the bot passes.
+		MiracleWindowCloses: true,
 		// #7718: and a modal instant fired at players.
 		HoldModalInstants: true,
 		// #7791: an attack releases it only for a block worth making.
@@ -9830,6 +9839,7 @@ func BaselineConfig() Config {
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
+	c.MiracleWindowCloses = false
 	c.HoldModalInstants = false
 	c.FlashReleaseNeedsABlock = false
 	c.SinkWaitsForStack = false
@@ -10956,6 +10966,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.loyaltyBeforeCast(st, in.Moves, d); ok {
 		// #7088 (loyalty_before_cast.go): a free plus ability before a
 		// cast, which the next window offers again.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.miracleBeforeHold(st, in.Moves, d); ok {
+		// #7970 (miracle_window.go): the hold's pass would end the
+		// miracle window.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeCastFirst(st, in.Moves, d); ok {

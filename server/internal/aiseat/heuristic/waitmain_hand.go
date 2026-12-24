@@ -79,7 +79,7 @@ func (p *Policy) closesBeforeMain(st *state, m legal.Move) bool {
 	}
 	switch m.Kind {
 	case legal.KindCast:
-		return decode[castParams](m.Params).AlternativeCost == "miracle"
+		return p.miracleClosesBeforeMain(m)
 	case legal.KindActivate:
 		ap := decode[activateParams](m.Params)
 		if src := st.bf[ap.SourceCardID]; src != nil {
