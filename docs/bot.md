@@ -7243,6 +7243,21 @@ together.
   end-step returns with a limit the wire can't say (Battle of Hoover Dam,
   Celestine) declare nothing yet, and a reanimation spell in hand isn't
   counted: it costs its card. `heuristic-without:BinnedCardsReturn`.
+- **A binned card that returns itself** (`BinnedCardReturnsItself`,
+  `binned_self_return.go`, #7331). A nonland card that returns itself from
+  the graveyard (`self_return`), for mana and life the bot will have, keeps
+  `FuelRecast` (0.55) of its worth as the next draw when a surveil puts it
+  there, as it does in a discard (`DiscardSeesReturn`). That share stands
+  for the cost and the window the return needs. The bot must have the
+  amount and the colour in its sources and the lands in its hand, after the
+  self-returns already in its graveyard have had their mana. A permanent
+  that exiles what would go to its graveyard (`stops_deaths`: Rest in Peace)
+  takes the credit away. A card that Mirko would return as well gets the
+  larger of the two credits, not both. A surveil's options carry
+  `ability_rows` for this; the next draw's own price doesn't read them.
+  Explore isn't covered, because its reveal carries no rows, and neither is
+  a flashback, whose cost is sent on a hand card only.
+  `heuristic-without:BinnedCardReturnsItself`.
 - **A tax before the main phase** (`PriceTaxBeforeMain`,
   `tax_before_main.go`). Smothering Tithe asks "pay {2}?" in the bot's
   draw step, before the turn plan that [an opponent's tax against the

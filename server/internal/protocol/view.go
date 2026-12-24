@@ -5015,7 +5015,7 @@ type CardView struct {
 	//
 	// On the battlefield, the hand, the command zone, the stack and,
 	// since #6699, a face-up graveyard card, and (#7411) on a library
-	// look's options in pending_choices. Public on
+	// look's options and (#7331) a surveil's in pending_choices. Public on
 	// a card the viewer can see, like the ability rows, and cleared
 	// with them for a viewer who cannot. Absent for an uncatalogued
 	// card, which keeps its `unimplemented` mark instead.
@@ -12828,7 +12828,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.Options = make([]CardView, 0, len(c.ScryCards))
 			for _, id := range c.ScryCards {
 				if card, ok := g.LookupCardForEffect(id); ok {
-					v.Options = append(v.Options, viewOfCard(card))
+					cv := viewOfCard(card)
+					if c.Kind == game.PendingChoiceSurveil {
+						// #7331: a surveil also chooses what goes to the
+						// graveyard, so each option says what its rows do,
+						// as a look's options do (#7411): Reassembling
+						// Skeleton returns itself from there.
+						cv.AbilityRows = viewOfAbilityRowsPtr(&card)
+					}
+					v.Options = append(v.Options, cv)
 				}
 			}
 		}
