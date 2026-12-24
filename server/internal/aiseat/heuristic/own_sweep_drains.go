@@ -21,16 +21,63 @@ import (
 // ownSweepDrainValue is what the bot's death drains make of the creatures
 // the sweeps kill at X, as xDrainCastValue prices a drain: each point at
 // DamageToOpponent, LethalBonus for each opponent it kills, and the life
-// gained over the bot's own life curve. A drain the sweep kills still
-// sees the deaths beside its own (CR 603.10a).
+// gained over the bot's own life curve. The deaths and the drains are the
+// ones deathDrainsOn counts for the other side. As tutoredWipeKills does,
+// it leaves out a creature its controller can save for free and an
+// opponent that takes no damage, and it calls no kill on an opponent whose
+// own drains gain it life.
 func (p *Policy) ownSweepDrainValue(st *state, sweeps []protocol.SweepView, x int, spares map[string]bool) (float64, string) {
 	if !p.cfg.OwnSweepDrains || !p.cfg.PriceSweeps || !p.cfg.DeathDrains || st.view == nil {
 		return 0, ""
 	}
-	dead := st.sweepDeaths(sweeps, x, spares)
+	saved := st.freelySaved(p.cfg, sweeps)
+	for id, on := range spares {
+		saved[id] = saved[id] || on
+	}
+	dead := st.sweepDeaths(sweeps, x, saved)
 	if len(dead) == 0 {
 		return 0, ""
 	}
+	v := 0.0
+	if gain := st.deathGains(dead, p.cfg.DrainOthersOnly); st.myEval != nil && gain > 0 {
+		v += st.w.LifeCostValue(st.myEval.Life+gain, gain)
+	}
+	// The target drains go to one opponent, the closest to dead, as
+	// drainTargetValue aims them.
+	var low *SeatEval
+	for _, o := range st.opps {
+		if !o.Eliminated && !o.CantLoseLife && !o.NoDamage && (low == nil || o.Life < low.Life) {
+			low = o
+		}
+	}
+	if low == nil {
+		return 0, ""
+	}
+	aimed := func(_, loser string) bool { return loser == low.ID }
+	most, kills := 0, 0
+	for _, o := range st.opps {
+		if o.Eliminated || o.CantLoseLife || o.NoDamage {
+			continue
+		}
+		n := st.deathDrainsAimed(o.ID, st.me, dead, p.cfg.DrainOthersOnly, aimed)
+		most = max(most, n)
+		v += p.cfg.DamageToOpponent * float64(min(n, max(o.Life, 0)))
+		if o.Life > 0 && n >= o.Life && !st.gainsOnDeaths(o.ID) {
+			kills++
+		}
+	}
+	switch {
+	case kills > 0:
+		return v + p.cfg.LethalBonus*float64(kills), fmt.Sprintf(" (its deaths drain %d for lethal)", most)
+	case v == 0:
+		return 0, ""
+	}
+	return v, fmt.Sprintf(" (its deaths drain %d)", most)
+}
+
+// deathGains is the life the bot's own death drains gain it when the
+// creatures in dead die together.
+func (st *state) deathGains(dead map[string]bool, othersOnly bool) int {
 	own, mult := 0, 1
 	for _, c := range st.bf {
 		if c.Controller == st.me {
@@ -40,7 +87,7 @@ func (p *Policy) ownSweepDrainValue(st *state, sweeps []protocol.SweepView, x in
 			}
 		}
 	}
-	each, target, gain := 0, 0, 0
+	gain := 0
 	for _, c := range st.bf {
 		if c.Controller != st.me {
 			continue
@@ -50,55 +97,23 @@ func (p *Policy) ownSweepDrainValue(st *state, sweeps []protocol.SweepView, x in
 			if r.any {
 				n = len(dead)
 			}
-			if r.othersOnly && dead[c.InstanceID] {
+			if othersOnly && r.othersOnly && dead[c.InstanceID] {
 				n--
 			}
-			each += n * mult * r.each
-			target += n * mult * r.target
 			gain += n * mult * r.gain
 		}
 	}
-	if each+target+gain == 0 {
-		return 0, ""
-	}
-	v, kills := 0.0, 0
-	if st.myEval != nil && gain > 0 {
-		v += st.w.LifeCostValue(st.myEval.Life+gain, gain)
-	}
-	// The target drains go to the opponent closest to dead, as
-	// drainTargetValue aims them.
-	var low *SeatEval
-	for _, o := range st.opps {
-		if !o.Eliminated && !o.CantLoseLife && (low == nil || o.Life < low.Life) {
-			low = o
-		}
-	}
-	for _, o := range st.opps {
-		if o.Eliminated || o.CantLoseLife {
-			continue
-		}
-		n := each
-		if o == low {
-			n += target
-		}
-		v += p.cfg.DamageToOpponent * float64(min(n, max(o.Life, 0)))
-		if o.Life > 0 && n >= o.Life {
-			kills++
-		}
-	}
-	if kills > 0 {
-		return v + p.cfg.LethalBonus*float64(kills), fmt.Sprintf(" (its deaths drain %d for lethal)", each+target)
-	}
-	return v, fmt.Sprintf(" (its deaths drain %d)", each+target)
+	return gain
 }
 
 // heldSweepDeaths is the most creatures of the bot's, and of every
 // player's, that one sweep in the bot's hand kills: one it can pay for
 // after its next land and that takes more from the opponents than from
-// the bot. Card c, being put down before it, is not counted.
-func (st *state) heldSweepDeaths(cfg Config, c *protocol.CardView) (own, all int) {
+// the bot. Card c, on the battlefield or being put down before it, is not
+// counted: self says whether that sweep kills it too.
+func (st *state) heldSweepDeaths(cfg Config, c *protocol.CardView) (own, all int, self bool) {
 	if !cfg.HeldSweepFeedsDrains || !cfg.PriceSweeps {
-		return 0, 0
+		return 0, 0, false
 	}
 	hand := st.seatHand()
 	for i := range hand {
@@ -110,7 +125,9 @@ func (st *state) heldSweepDeaths(cfg Config, c *protocol.CardView) (own, all int
 		if len(sweeps) == 0 || st.sweepValueFor(cfg, sweeps, 0, nil) <= 0 {
 			continue
 		}
-		dead := st.sweepDeaths(sweeps, 0, nil)
+		spares := st.freelySaved(cfg, sweeps)
+		spares[c.InstanceID] = true
+		dead := st.sweepDeaths(sweeps, 0, spares)
 		n := 0
 		for id := range dead {
 			if b := st.bf[id]; b != nil && b.Controller == st.me {
@@ -119,9 +136,10 @@ func (st *state) heldSweepDeaths(cfg Config, c *protocol.CardView) (own, all int
 		}
 		if len(dead) > all {
 			own, all = n, len(dead)
+			self = isCreature(c) && st.sweepsKill(c, sweeps, 0)
 		}
 	}
-	return own, all
+	return own, all, self
 }
 
 // heldSweeps is the sweeps a card in hand makes when it is cast: the
@@ -143,8 +161,8 @@ func heldSweeps(h *protocol.CardView) []protocol.SweepView {
 
 // sweepDeaths is the deaths row r sees when a sweep kills own creatures
 // of the bot's and all in all, and the row's own source with them when
-// it is a creature that sees its own death. Zero for no sweep.
-func (r drainRow) sweepDeaths(own, all int, creature bool) int {
+// the sweep kills it (self) and it sees its own death. Zero for no sweep.
+func (r drainRow) sweepDeaths(own, all int, self bool) int {
 	if all == 0 {
 		return 0
 	}
@@ -152,7 +170,7 @@ func (r drainRow) sweepDeaths(own, all int, creature bool) int {
 	if r.any {
 		n = all
 	}
-	if creature && !r.othersOnly {
+	if self && !r.othersOnly {
 		n++
 	}
 	return n

@@ -59,7 +59,7 @@ func (st *state) killDrainLoss(victim *protocol.CardView, othersOnly bool) int {
 			loss += per * (1 + extra[c.Controller])
 		}
 	}
-	return loss + st.selfDiesDrain(victim, st.me)*(1+extra[victim.Controller])
+	return loss + st.selfDiesDrain(victim, st.closestToDeadFor(victim.Controller, st.me))*(1+extra[victim.Controller])
 }
 
 // killDrainCost is what the death drains of the opposing creatures

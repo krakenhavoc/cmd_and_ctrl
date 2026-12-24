@@ -44,6 +44,12 @@ func (st *state) sweepDrainLoss(sweeps []protocol.SweepView, x int, othersOnly b
 // loser when the creatures in dead (by instance ID) die together: those
 // of every other seat, or of seat source alone when it is not "".
 func (st *state) deathDrainsOn(loser, source string, dead map[string]bool, othersOnly bool) int {
+	return st.deathDrainsAimed(loser, source, dead, othersOnly, st.closestToDeadFor)
+}
+
+// deathDrainsAimed is deathDrainsOn with the seat a row's target drain hits
+// decided by aimed(controller, loser).
+func (st *state) deathDrainsAimed(loser, source string, dead map[string]bool, othersOnly bool, aimed func(id, loser string) bool) int {
 	if len(dead) == 0 {
 		return 0
 	}
@@ -76,23 +82,22 @@ func (st *state) deathDrainsOn(loser, source string, dead map[string]bool, other
 				n--
 			}
 			per := r.each
-			if r.target > 0 && st.closestToDeadFor(c.Controller, loser) {
+			if r.target > 0 && aimed(c.Controller, loser) {
 				per += r.target
 			}
 			loss += per * n * (1 + extra[c.Controller])
 		}
 		if killed {
-			loss += st.selfDiesDrain(c, loser) * (1 + extra[c.Controller])
+			loss += st.selfDiesDrain(c, aimed(c.Controller, loser)) * (1 + extra[c.Controller])
 		}
 	}
 	return loss
 }
 
 // selfDiesDrain is what c's own "when this dies" rows (Fires self_dies,
-// #6712: Kokusho, the Evening Star) drain from seat loser when c dies: the
-// each-opponent loss and damage, and a target's when loser is the
-// opponent closest to dead.
-func (st *state) selfDiesDrain(c *protocol.CardView, loser string) int {
+// #6712: Kokusho, the Evening Star) drain from an opponent when c dies:
+// the each-opponent loss and damage, and a target's when it is aimed at.
+func (st *state) selfDiesDrain(c *protocol.CardView, aimed bool) int {
 	if c.Unimplemented {
 		return 0
 	}
@@ -107,7 +112,7 @@ func (st *state) selfDiesDrain(c *protocol.CardView, loser string) int {
 		if pp.DamageEachOpponentPower {
 			n += max(c.Power, 0) // #7141: Flaming Tyrannosaurus
 		}
-		if e := entryAt(pp, 0); e != nil && st.closestToDeadFor(c.Controller, loser) {
+		if e := entryAt(pp, 0); e != nil && aimed {
 			n += e.LifeLoss + e.Damage
 		}
 	}

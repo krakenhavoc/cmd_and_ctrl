@@ -713,7 +713,7 @@ func (st *state) deathDrainYield(cfg Config, c *protocol.CardView) float64 {
 	}
 	own, mult := st.expectedDeaths(c), st.deathMultiplier(c)
 	// #6699: the bot's own sweep in hand makes more (own_sweep_drains.go).
-	sweepOwn, sweepAll := st.heldSweepDeaths(cfg, c)
+	sweepOwn, sweepAll, sweepSelf := st.heldSweepDeaths(cfg, c)
 	var v float64
 	for _, r := range rows {
 		once := cfg.DamageToOpponent * float64(r.each*len(st.opps)+r.target)
@@ -721,7 +721,7 @@ func (st *state) deathDrainYield(cfg Config, c *protocol.CardView) float64 {
 			once += float64(r.gain) * st.w.MarginalLife(st.myEval.Life)
 		}
 		deaths := st.rowDeaths(cfg, r, own, mult)
-		if n := r.sweepDeaths(sweepOwn, sweepAll, isCreature(c)); n > 0 {
+		if n := r.sweepDeaths(sweepOwn, sweepAll, sweepSelf); n > 0 {
 			deaths = max(deaths, float64(n*mult))
 		}
 		v += once * deaths
