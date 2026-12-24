@@ -7701,6 +7701,12 @@ type Config struct {
 	// one mana however it is cast, and the unkicked cast, the cheapest of
 	// equal prices, is the one taken.
 	RockCountsCastCounters bool
+	// IdleRockPaysKicker (#8016, idle_rock_kicker.go) lets idleRock take
+	// a mana rock cast with a kicker that costs only mana: Everflowing
+	// Chalice kicked with mana that would otherwise go unused. Off (the
+	// baseline) a kicked cast's optional_costs read as a non-mana cost,
+	// so Chalice, which makes no mana unkicked, is never an idle rock.
+	IdleRockPaysKicker bool
 	// PriceKickedEach (#7823, kicked_each.go) reads a multikicker card's
 	// kicked_each purpose: Wolfbriar Elemental's Wolf and Marshal's
 	// Anthem's graveyard return, once for each paid kick. Off (the
@@ -9726,6 +9732,8 @@ func DefaultConfig() Config {
 		WantedRockCostsMana: true,
 		// #7811: a Chalice makes the mana its kicks put on it.
 		RockCountsCastCounters: true,
+		// #8016: an idle Chalice is cast with its kicks.
+		IdleRockPaysKicker: true,
 		// #7823: a multikicker's payoff once for each kick.
 		PriceKickedEach: true,
 		// #7853: under a wipe, an outlet sacrifices itself last.
@@ -10886,6 +10894,7 @@ func BaselineConfig() Config {
 	c.PlanEnterTreasures = false
 	c.WantedRockCostsMana = false
 	c.RockCountsCastCounters = false
+	c.IdleRockPaysKicker = false
 	c.PriceKickedEach = false
 	c.OutletSacrificesLast = false
 	c.StackExileIgnoresIndestructible = false

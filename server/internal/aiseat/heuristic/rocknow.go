@@ -424,5 +424,6 @@ func (p *Policy) isIdleRock(st *state, m legal.Move) bool {
 		// #7632 (idle_rock_doomed.go): a dead creature makes no mana.
 		return false
 	}
-	return p.rampPremiumCast(st, c, cp) <= 0 && p.leftoverEligible(st, m)
+	// #8016 (idle_rock_kicker.go): a kicker that is only mana.
+	return p.rampPremiumCast(st, c, cp) <= 0 && (p.leftoverEligible(st, m) || p.idleRockKickEligible(st, c, m))
 }
