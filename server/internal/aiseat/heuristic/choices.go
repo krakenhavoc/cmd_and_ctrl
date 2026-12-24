@@ -330,6 +330,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil {
 			purpose = ch.ColorPurpose
 		}
+		// #7696: Selective Obliteration keeps only the chosen colour
+		// (color_keep.go).
+		if v, ok := p.colorKeepValue(st, ch, purpose, cp.Color); ok {
+			return v, "keep " + cp.Color
+		}
 		if purpose == colorForProtection {
 			// #6723: the colour that makes the attack lethal
 			// (protection_evasion.go).
@@ -1167,6 +1172,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				}
 				return 1, "may: decline a fight it loses"
 			}
+		}
+		// #7709: a miracle reveal of a graveyard return with nothing in
+		// the graveyard to return (own_graveyard_return.go).
+		if kind == choiceTriggerPrompt && p.miracleRevealReturnsNothing(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the miracle cast would return nothing"
+			}
+			return 1, "may: keep it, its graveyard holds nothing to return"
 		}
 		// #7301: an Equipment's "attach it to the creature that
 		// entered" while it is on an attacker (equip_reattach.go).

@@ -86,7 +86,8 @@ import (
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
-//     sacrifices every creature (#6923), and
+//     sacrifices every creature (#6923);
+//   - ReturnsOwnGraveyard off the card (#7709), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TokensCounted of an unknown count, anywhere but an activated row
@@ -304,6 +305,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TargetsSpell {
 		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")
+	}
+	if p.ReturnsOwnGraveyard != "" && slot != PurposeOnCard {
+		fail("sets ReturnsOwnGraveyard off the card — it is a spell's return of its controller's graveyard (#7709)")
 	}
 	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
 		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
@@ -615,6 +619,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
+	}
+	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
+		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
 	}
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")

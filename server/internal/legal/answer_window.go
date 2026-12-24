@@ -384,9 +384,10 @@ type answerWindow struct {
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
-	// Sheoldred, the Apocalypse, Smothering Tithe. Nil in every other
-	// window.
-	drawPunishers map[uuid.UUID]bool
+	// Sheoldred, the Apocalypse, Smothering Tithe. Each one's value is
+	// the damage that would remove it (drawPunisherHealth), 0 when damage
+	// can't be read. Nil in every other window.
+	drawPunishers map[uuid.UUID]int
 	// youPrevent and youCombatPrevent are set where a threat, or a combat,
 	// could deal damage to the seat itself (#7313, you_prevent.go).
 	youPrevent, youCombatPrevent bool
@@ -1189,7 +1190,7 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
 	// #7590: the same reading of a move with no verdict, in the seat's
 	// own upkeep, at an opponent's draw punisher.
-	if pv := w.drawPunisherVerdict(targets, v); pv != v {
+	if pv := w.drawPunisherVerdict(targets, slots, v); pv != v {
 		return pv
 	}
 	if v != nil || len(w.seatFight) == 0 {

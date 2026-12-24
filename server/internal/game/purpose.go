@@ -505,6 +505,11 @@ type Purpose struct {
 	// that sacrifices every creature, which says what leaves. Refused
 	// off the card, or without that Sweep.
 	ReturnsGraveyardCreatures bool
+	// ReturnsOwnGraveyard: the spell returns every card of this class
+	// from its controller's graveyard to the battlefield (#7709: Redress
+	// Fate's artifacts and enchantments), so it does nothing when that
+	// graveyard holds none. On the card only.
+	ReturnsOwnGraveyard SweepMatch
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -626,6 +631,12 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// SparesDrawStepDraw: on an opponent_draw row, the first card each
+	// opponent draws in each of their own draw steps does not fire it
+	// (#7747): Orcish Bowmasters. A reader that asks whether the row
+	// fires on a player's draw-step draw reads it. Refused unless Fires
+	// is opponent_draw.
+	SparesDrawStepDraw bool
 	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
 	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
 	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
@@ -2382,6 +2393,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
+		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,
@@ -2411,6 +2423,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// first half's declaration, else the second's.
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
 	out.EnteringDamage = p.EnteringDamage
+	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells

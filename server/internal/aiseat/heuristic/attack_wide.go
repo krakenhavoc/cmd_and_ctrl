@@ -134,10 +134,14 @@ func (p *Policy) bestWideSwing(st *state, def *SeatEval, fixed, free []*protocol
 // less the blocks' kills, plus the blockers that die, less the defence
 // the undeclared members take away.
 func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.CardView) (float64, int) {
-	swing := append(slices.Clone(fixed), members...)
-	if len(swing) == 0 {
+	unpumped := append(slices.Clone(fixed), members...)
+	if len(unpumped) == 0 {
 		return 0, 0
 	}
+	// #7638 (attack_own_pump.go): as the swing's own pumps leave it. What
+	// a member is worth when it dies, and the kill check, which adds the
+	// pumps itself, read it unpumped.
+	swing := p.ownPumpedSwing(st, unpumped)
 	// #7499 (attack_sweep.go): less what the swing's attack triggers kill.
 	blockers, swept := p.ownSweep(st, def.ID, fixed, members)
 	used := make([]bool, len(blockers))
@@ -157,7 +161,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 				blockerKills, attackerKills := st.soloExchange(a, b, p.cfg.AttackStrikeOrder)
 				g := float64(combatPower(a)) * st.w.MarginalLife(def.Life)
 				if blockerKills {
-					g += p.wideLoss(st, a)
+					g += p.wideLoss(st, unpumped[j])
 				}
 				if attackerKills {
 					g -= st.w.CombatValue(b)
@@ -172,7 +176,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 		}
 		used[bi], blocked[ai] = true, true
 		if bk {
-			v -= p.wideLoss(st, swing[ai])
+			v -= p.wideLoss(st, unpumped[ai])
 		}
 		if ak {
 			v += st.w.CombatValue(blockers[bi])
@@ -192,7 +196,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	// whatever blocks.
 	pingV, pings := p.pingPrice(st, def, members)
 	if through+pings >= def.Life {
-		least := lethalCombat(st, def.ID, swing, blockers)
+		least := lethalCombat(st, def.ID, unpumped, blockers)
 		lethal = least >= def.Life
 		through = min(through, least)
 	}
@@ -226,7 +230,7 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 		return 0
 	}
 	home := homeBlockers(st)
-	var without []*protocol.CardView
+	var without, left []*protocol.CardView
 	for _, c := range home {
 		gone := false
 		for _, m := range members {
@@ -235,18 +239,22 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 				break
 			}
 		}
-		if !gone {
+		if gone {
+			left = append(left, c)
+		} else {
 			without = append(without, c)
 		}
 	}
-	if len(without) == len(home) {
+	if len(without) == len(home) || p.doomedAtHome(st) {
+		// #7640 (home_worth.go): nobody leaves, or nobody at home helps.
 		return 0
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)
 	killIn += p.answeredKillers(st, home) // #6791
 	killOut += p.answeredKillers(st, without)
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
+	// #7644: or the other jobs they do untapped (attack_home_jobs.go).
+	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, left))
 }
 
 // wideAttack declares the plan's next member at its seat.

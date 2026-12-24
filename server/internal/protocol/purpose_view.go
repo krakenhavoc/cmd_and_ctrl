@@ -265,6 +265,10 @@ type PurposeView struct {
 	// its owner's control, beside a Sweep that sacrifices every creature
 	// (#6923: Living Death).
 	ReturnsGraveyardCreatures bool `json:"returns_graveyard_creatures,omitempty"`
+	// ReturnsOwnGraveyard: the spell returns every card of this sweep
+	// class ("artifacts_and_enchantments") from its controller's
+	// graveyard to the battlefield (#7709: Redress Fate).
+	ReturnsOwnGraveyard string `json:"returns_own_graveyard,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -1219,6 +1223,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
+		ReturnsOwnGraveyard:         string(p.ReturnsOwnGraveyard),
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,

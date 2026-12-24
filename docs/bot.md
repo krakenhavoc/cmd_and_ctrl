@@ -1262,6 +1262,12 @@ holds no other creature card. A tapped creature that nothing returns keeps its
 whole price, because it untaps on the bot's next turn. `BaselineConfig()`
 turns it off; `heuristic-idlefree` seats today's heuristic without it.
 
+With `LookBeforeDraw` (#7647, `look_before_draw.go`), a "{T}: Scry N." or
+"{T}: Surveil N." row of a noncreature permanent that makes no mana is used in
+the bot's upkeep, before the draw it can choose, at the main phase's bar. The
+Grim Captain's Locker used to surveil in the main phase, after the draw. It
+waits when the library is down to four cards.
+
 With `FreeArtifactTeamCounters` (#7150), the same free tap covers a row that
 puts a +1/+1 counter on each artifact creature the bot controls, its source
 included: Steel Overseer is tapped at the end step before the bot's turn,
@@ -1672,10 +1678,22 @@ per-card branches anywhere in it.
 | Purpose | Cards | What the bot names |
 |---|---|---|
 | `mana` | Coldsteel Heart, the Thriving lands, the Gates, and the one-colour lands (Uncharted Haven, Crossroads Village, Mirage Mesa, Valgavoth's Lair) | the colour its **hand** asks for most — the pre-#780 rule, unchanged |
-| `benefit` | Heraldic Banner, Selective Obliteration | the same, with the colour it has most of on its **own board** breaking ties. Selective Obliteration's chosen colour is the one that *survives*, so "name what you want to keep" is the same question the anthem asks |
+| `benefit` | Heraldic Banner, Selective Obliteration | the same, with the colour it has most of on its **own board** breaking ties. Selective Obliteration's prompt is the exception below |
 | `harm` | Wash Out | the colour that costs the **opposition** most net of what it costs the bot, priced with the same `permanentValue` the board evaluation uses |
 | `filter` | Oona, Queen of the Fae | the colour most common among the opponents' **known** cards — their battlefield, their graveyards and the stack. Libraries and hands are counts on the wire and stay that way ([ADR 0033 §3](decisions/0033-ai-bot-seat.md)), so this is a proxy, and on a board that has shown nothing every colour ties and the enumerator's order decides |
 | `protect` | Mother of Runes (Story Circle and the Circles of Protection are unwritten) | the colour of an opponent's spell or ability on the stack that targets one of the bot's permanents, first (#4312: what the grant is answering); then the **biggest threat** pointed this way: a declared attacker first (doubled, because protection is bought a beat before it is needed), then any creature, then any other permanent, then a spell on the stack. A creature in combat reads the opponent it is fighting instead (#7641, [below](#protection-is-evasion-6723-s75)) |
+
+**A colour that keeps only itself (`PriceColorKeep`, `color_keep.go`,
+#7696).** Selective Obliteration exiles every permanent unless it is
+colourless or *only* its controller's chosen colour, so a multicoloured
+permanent goes whatever its controller names. Under the benefit arm the
+hand led: in data57's seed 7800205 a seat holding a mono-black 9/10
+Fandaniel and a black-green Hazel named green for the green cards in its
+hand and lost both. A benefit prompt whose source on the stack is a
+partial exile or destroy sweep of all permanents (the card's declared
+`Sweep{all_permanents, exile, Partial}`) is now priced by the
+`permanentValue` of the bot's own permanents of exactly that one colour,
+the hand's need only breaking ties. `heuristic-without:PriceColorKeep`.
 
 **An undeclared prompt keeps the old rule.** The purpose is a string,
 its zero value is "nothing was said", and the default arm is the
@@ -7870,6 +7888,20 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 heuristic without it. The measurement is in
 [the measurement](bot-measurements/6680-flash-creatures-held-for-the-opponents-turns.md).
 
+**The hold's pass keeps the sorcery-speed casts** (#7733,
+`Config.FlashHoldCastsTheRest`, `flash_hold_rest.go`). The held card
+keeps, but what the pass left in hand that can only be cast at sorcery
+speed waited a whole turn round. In data60's games Ancient Stone Idol was
+held three turns on 1 life beside six castable permanents, and the mana
+the hold kept went on other instants in the opponents' turns, so 19 of
+36 held cards were still in hand at the bot's next turn. When the
+decision is the hold's pass, the best other cast on offer that is not an
+instant and has no flash, priced above `PassThreshold`, is made first
+(reason `cast before the flash hold (+v), hold for an opponent's turn: …`).
+The next window decides the hold again. Off in `BaselineConfig()`, and
+`heuristic-without:FlashHoldCastsTheRest` in the arena; the measurement
+is in [its file](bot-measurements/7733-the-flash-hold-casts-the-rest.md).
+
 **The land drop is not held** (#6787, `LandBeforeHold`, `land_hold.go`).
 A hold for the end step turns the decision into a pass: `flashToEndStep`
 holds a flash creature, and the turn plan holds members it would rather
@@ -8725,6 +8757,15 @@ seen with its rows (milled, or discarded from an unseen hand) still
 counts nothing. The map is replaced on write, so a decision's state never
 sees it change. `heuristic-noenterseen` seats today's heuristic with the
 switch off.
+
+**A return of the bot's own graveyard with nothing in it** (#7709,
+`OwnReturnReadsGraveyard`, `own_graveyard_return.go`): a spell that
+declares `ReturnsOwnGraveyard` (the sweep class it returns from its
+controller's graveyard: Redress Fate's `artifacts_and_enchantments`) is
+priced below passing when the bot's graveyard holds no such card, and its
+miracle reveal ("Reveal Redress Fate for its miracle cost {3}{W}?") is
+declined. With a card to return it is priced as before. Measurement:
+[7709](bot-measurements/7709-own-graveyard-return.md).
 
 ### Death drains (#6610, #6595, S75)
 
@@ -11170,6 +11211,40 @@ Treasure) does, a 4/4 with the same row stays home, and so does a
 commander. `BaselineConfig()` turns both off; `heuristic-without:<Switch>`
 seats today's heuristic without one.
 
+### A mana creature's mana, and a token's death that pays more (#7732, #7723, S75)
+
+Two prices `blockLossValue` left out, each its own switch, both on:
+
+- **A blocker's mana** (`Config.BlockPricesManaCreatures`,
+  `block_mana_creature.go`). `blockerLoss` priced a blocker by its body
+  and rows, and a mana ability is neither, so at 40 life the bot chumped
+  a 5/9 Salt Road Patrol with Gyre Engineer ({T}: add {G}{U}) for 0.45
+  against 5 life worth 0.60 (`judged-051f7e10-2480-s1`). A blocker the
+  bot loses now also costs its repeatable mana: `killedManaValue`, as
+  #6763's `KillPricesManaCreatures` prices an opposing one's kill, while
+  the bot still needs it, and `SpareManaSourceCost` once its other
+  sources cover what its hand and commander want (`manaIsSpare`, the
+  test `spare_mana.go`'s rocks use). So Elvish Mystic beside eight lands
+  still chumps to keep Lord Windgrace off 2 (`blocks1-keep-windgrace-s0`),
+  and a chump that keeps the bot alive outweighs either price.
+- **A token's death that pays more than the token**
+  (`Config.BlockDeathSurplus`, `block_death_surplus.go`). A lost blocker
+  cost `max(loss - ownDeathCredit, 0)`: a death payoff could make the
+  death free but never worth having. Under the bot's own Butcher of
+  Malakir, a 1/1 Vampire token would not chump a 7/6 at 34 life
+  (`judged-c4dd01c6-1379-s0`): the two edicts counted for nothing past
+  the token's 0.87, and the 7 life lost to the counter Elenda gets. A
+  creature token that is not a commander is now charged its loss less
+  the credit even below zero, once, as one of the deaths the block adds.
+  A card and a commander keep the floor, and a token dearer than its
+  payoff is still charged the rest.
+
+`heuristic-without:BlockPricesManaCreatures` and
+`heuristic-without:BlockDeathSurplus` seat today's heuristic without each;
+`BaselineConfig()` turns both off. Measurements:
+[7732](bot-measurements/7732-block-prices-mana-creatures.md),
+[7723](bot-measurements/7723-block-death-surplus.md).
+
 ### Picks that read what the pick does (#7294, #7295, S75)
 
 Two picks the engine declares nothing about, each its own switch, both
@@ -12475,6 +12550,18 @@ kills with the saver home. The filter sits in front of `decideAttack`, and
 the attack dry run uses it too. `heuristic-saversattack` seats today's
 heuristic with it off.
 
+An attacker is also charged for the other jobs it does untapped (#7644,
+`Config.AttackKeepsHomeJobs`, `attack_home_jobs.go`), when one of them is
+worth more than the life the crack-back takes. A planeswalker that lives
+through an opponent's whole swing with the attacker home, and dies without
+it, counts at its board value times the change in its chance to survive the
+turn cycle. Poison that gets through without it is priced on the poison
+track. A {T} ability counts when it is offered in the window above
+`PassThreshold`, or above `InstantThreshold` when its target is in combat.
+Vigilant attackers pay nothing, and the all-in kill, the race and the
+attrition plan don't read it. `heuristic-without:AttackKeepsHomeJobs` seats
+today's heuristic with it off.
+
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
 the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but
@@ -12553,6 +12640,29 @@ blocker stays home. The race and the attrition exchanges read the
 crack-back as lethal in the same case, but only when their own swing opens
 it. A removal spell in a hand is not guessed at.
 `heuristic-without:CrackBackAnswered` turns it off; `BaselineConfig()` turns it off.
+
+**A creature kept home that protects nothing (#7640).** Three switches
+(on, `home_worth.go`) drop the charge for leaving home where nothing at
+home helps. What the attack is worth, and what a block costs it, are
+priced as before.
+
+- `BorrowedCreaturesAttack`: a creature the bot controls until end of turn
+  is no blocker on the opponents' turns and no attacker next turn, and is
+  sent when the planner leaves it out. The view has no field for how long
+  a control lasts, so it is read off this turn's log: the control entry,
+  and the ability label or declared `threatens` of what resolved with it.
+- `DoomedKeepsNothing`: with one opponent left whose next swing kills the
+  bot through every blocker it could have, an attacker is charged nothing
+  for leaving and the flat reserve is off. Attackers already declared and
+  creatures in hand the open mana casts count as blockers. The opponent may
+  hold back, so the kill must stand without the weakest quarter of its
+  attackers, and two swings by everything the bot can send must reach that
+  opponent's life.
+- `ReserveReadsGoad`: the flat reserve is off when the bot goaded every
+  creature that could otherwise attack it.
+
+`heuristic-without:<Switch>` turns one off; `BaselineConfig()` turns all
+three off.
 
 **No second goad by the bot (#7253).** With `Config.GoadSkipsGoaded`
 (on, `goad_regoad.go`, #3615 judged25) a goad at a creature the bot has
@@ -13519,6 +13629,24 @@ seat (a `self_attacks` row whose sweep has `defending_player`, less
 what a blocker that dies is worth. The one-attacker price and the wide swing
 read it; the lethal push does not. `BaselineConfig()` turns it off;
 `heuristic-attackersweepblind` seats today's heuristic without it.
+
+## An attack trigger's pump and seat (#7638, S75)
+
+The price of an attack read every creature as it stood; only the kill checks
+counted the bot's own attack-trigger pumps. With `Config.AttackPricesOwnPumps`
+(`attack_own_pump.go`) the one-attacker price and the wide swing read the
+attackers as a declared `self_attacks` team pump leaves them, and damage it
+adds to an attacker already declared counts when nothing there can block it. A
+race or attrition plan still counts no pump, but once its swing is declared, a
+pumping attacker it left home joins when that is worth sending, no block kills
+it, and the bot's life covers the crack-back. A pump that lasts (Edgar Markov's
+counters) is worth no more than one that doesn't: the row doesn't say.
+
+With `Config.SweepPicksSeat` (`attack_sweep_seat.go`) a member of a wide swing
+under way leaves it for a seat where its own trigger kills something, when that
+one attack beats the whole swing. `BaselineConfig()` turns both off;
+`heuristic-without:AttackPricesOwnPumps+SweepPicksSeat` seats today's heuristic
+without them.
 
 ## A trigger's target at low life (#7500, S75)
 
