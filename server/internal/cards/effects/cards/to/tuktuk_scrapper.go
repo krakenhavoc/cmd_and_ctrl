@@ -28,12 +28,12 @@ func init() {
 		Name:         "Tuktuk Scrapper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(
 				effects.Optional(effects.On(game.EventETB, effects.WwkThisOrAnotherAllyEntered,
 					"Tuktuk Scrapper — you may destroy target artifact; if it is put into a graveyard this way, damage to its controller equal to the number of Allies you control",
 					tuktukScrapperDestroy),
 					"Tuktuk Scrapper — destroy the artifact?"),
-				effects.TargetPermanent("target artifact", effects.Artifact())),
+				effects.TargetPermanent("target artifact", effects.Artifact()))),
 		},
 	})
 }

@@ -89,6 +89,9 @@ type PickOption struct {
 	// prompt's subject (game.OptionPickPrompt.Subject, #6715): Liliana
 	// of the Dark Realms' target. Optional.
 	Subject uuid.UUID
+	// Purpose is what the choice does to the player it names
+	// (game.OptionPickPrompt.Purpose). Optional.
+	Purpose game.ControlPurpose
 	// WithItem hands the keyed continuation a Context rebuilt from the
 	// resolving item (carried as data, game.AskedItem) instead of the
 	// stand-in built from the controller and source: for a continuation
@@ -172,6 +175,7 @@ func (p PickOption) Apply(ctx *Context) error {
 		ThenKey:    p.ThenKey,
 		Carry:      carry,
 		Subject:    p.Subject,
+		Purpose:    p.Purpose,
 		Asked:      asked,
 		Words:      p.Words,
 		Nums:       p.Nums,

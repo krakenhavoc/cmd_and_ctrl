@@ -42,6 +42,7 @@ func init() {
 	})
 	ransack := effects.On(game.EventTransform, effects.ThisTransformedInto(1),
 		"Werewolf Ransacker — you may destroy target artifact", werewolfRansackerDestroy)
+	ransack = effects.TriggerDamagingUntargetedPlayer(ransack)
 	ransack.Targets = effects.TargetPermanent("target artifact", effects.Artifact())
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",

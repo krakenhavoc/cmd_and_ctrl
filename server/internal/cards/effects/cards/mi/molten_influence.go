@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d955a26a-d474-4dff-9eba-69fcfe92d8ae",
 		Name:         "Molten Influence",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

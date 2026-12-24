@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}, {T}: Destroy target artifact. This creature deals damage to that artifact's controller equal to the artifact's mana value.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{R}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

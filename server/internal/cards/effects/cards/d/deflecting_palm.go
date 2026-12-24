@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dc5dffc8-fac5-4956-bac4-1ad2cc16f6be",
 		Name:         "Deflecting Palm",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerRemove, PreventsOnlyDamageToYou: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.NextDamageShieldSpell(effects.PreventNextDamageFromChosenSource(effects.ShieldYou).WithThen(effects.PreventedDamageSourceControllerBody)),
 	})

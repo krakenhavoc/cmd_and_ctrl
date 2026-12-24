@@ -24,7 +24,7 @@ func init() {
 		Name:         "Smash to Smithereens",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact", effects.Artifact()),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

@@ -29,7 +29,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Teamwork(2)},
 		Targets:       effects.TargetCreature("target creature"),
-		Purpose:       effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:       effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 5))),
 		// The damage to its controller waits for a prompt the first damage asks (a CR 616
 		// order; CR 608.2c, #4155). The controller is read before the creature can die.
 		OnResolve: effects.ResolveSteps(

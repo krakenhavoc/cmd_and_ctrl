@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "89abdf4c-ba9d-4602-ae50-cf79c68ea08d",
 		Name:         "Pigment Storm",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 5)),
+		Purpose:      effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 5))),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

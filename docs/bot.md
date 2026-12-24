@@ -457,6 +457,34 @@ can't lose for life, and on a tie keeps it with the attack it already
 made (the first option). Planeswalkers and battles are offered but never
 preferred. See `entryAttackTargetValue` in `aiseat/heuristic/choices.go`.
 
+With `Config.PriceEntryAttacks` (#7552, `entry_attack.go`) that question is
+priced as the attack it is, and so is the same question asked as an
+`option_pick` with `control_purpose: "attack"` (Arthur, Marigold Knight,
+Winota, Joiner of Forces and every other "put onto the battlefield attacking"
+card). No rule read that one, so every answer scored 0 and the first listed
+opponent was attacked: 3 of 3 in data53, once into an untapped 13/13 and 9/8
+with another seat open. Each prompt now names its defenders and shows its
+chooser the attacker as `subject`. A seat is worth `attackValueOf` with its
+best block, a kill the attackers already sent do not make alone, the crown and
+the creature's hit triggers, plus up to `FocusBonus` for how close it is to
+dying; a seat already dying to those attackers scores last. A planeswalker is
+worth `walkerAttackValue`. With no attacker on the wire (a token not yet made)
+the least life decides, as before. Off with
+`heuristic-without:PriceEntryAttacks`.
+
+**A secretly chosen opponent (Stalking Leonin, #7553).** Its reveal exiles
+an attacking creature only if the player it secretly chose controls it, so
+naming a seat that never attacks wastes the card. No rule read the prompt and
+the first listed opponent was named, 8 of 8 in data53. The prompt now carries
+`control_purpose: "defense"` (Guardian Archon's too), and
+`Config.PriceDefensePicks` (`defense_pick.go`) names the opponent with the
+most power to attack with, evasive power counted again, and on level power the
+one the threat model reads as closest to winning. Emissary of Grudges turns a
+spell back on the player chosen, so it declares `"harm"` and
+`PricePlayerChoices` names the leader. The runner narrates no answer to a
+secret prompt: its label is the answer, and "the biggest attacker" is nearly
+one. Off with `heuristic-without:PriceDefensePicks`.
+
 **Sending a commander home (`commander_return`, [ADR 0115](decisions/0115-commanders-die.md),
 CR 903.9a).** When the bot's commander has been put into a graveyard or
 exile, the state-based action asks its owner whether it goes to the
@@ -2808,8 +2836,12 @@ all-life and full delve payments are. With `Config.OfferXLifeSteps` (on,
 `xlife_offer.go`) the heuristic names each distinct toughness of a
 creature on the battlefield, the X that removes every creature that
 tough or less, and the move price (the sweep less the life) picks the
-smallest X that removes what the sweep is worth casting for. On the
-judged window `judged-cb617918-1012-s2` (34 life, toughnesses 3, 4 and
+smallest X that removes what the sweep is worth casting for. The card is
+looked up wherever a cast can come from (#7548): the hook read only the
+bot's hand and command zone, so a free cast out of exile (cascade,
+discover), a graveyard (Diluvian Primordial) or an opponent's hand
+(Extract Brain) still had only the largest X, and the bot paid 20 of 36
+life against a largest toughness of 6. On the judged window `judged-cb617918-1012-s2` (34 life, toughnesses 3, 4 and
 6) a live enumeration would offer X=3, 4 and 6 beside 20, and the bot
 casts X=6; the judge preferred Austere Command for mana alone, so the
 position stays a known miss (its frozen move list has only X=20).

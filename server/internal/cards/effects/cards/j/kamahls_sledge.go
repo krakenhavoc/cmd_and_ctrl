@@ -23,7 +23,7 @@ func init() {
 		Name:         "Kamahl's Sledge",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
+		Purpose:      effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 4))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id := effects.FirstLegalBattlefieldTarget(ctx)
 			c, ok := ctx.Game.LookupCardForEffect(id)

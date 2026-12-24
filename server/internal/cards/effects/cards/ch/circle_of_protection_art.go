@@ -35,7 +35,7 @@ func init() {
 			{
 				Label:   "{1}{W}: The next time a source of your choice with art by the chosen artist would deal damage to you this turn, prevent that damage.",
 				Cost:    effects.ManaCost("{1}{W}"),
-				Purpose: effects.PreventsDamage(),
+				Purpose: effects.PreventsDamageToYou(),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					artist := game.ChosenArtistOn(&game.Card{Notes: g.NotesForEffect(ctx.Source())})
