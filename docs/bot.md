@@ -2909,6 +2909,14 @@ Forerunners' "other creatures you control get +2/+2", Ridgescale Tusker's
 counters): evolve compares the two creatures as it resolves, and the boost
 raises only the evolving one. A boost from another source reaches both and
 keeps its place (#7376).
+An "if" that compares an opponent's count with its controller's is
+checked again as it resolves (CR 603.4), so it goes before its
+controller's own trigger that raises that count: Keeper of the Accord's
+"if that player controls more creatures than you" before Thalisse's
+Spirits or a return of exiled creatures, Knight of the White Orchid's
+"more lands than you" before Solemn Simulacrum's land, Joined
+Researchers' "more cards in hand than you" before a draw. A life
+comparison is read with the life checks (#7707).
 The
 expert check behind these is
 in [Trigger prompts a player
