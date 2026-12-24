@@ -9141,6 +9141,18 @@ Alexios as a dead card: Lord Windgrace's +2 had discarded Kindred
 Dominance while the bot held a 12/10 Alexios (lost game E 13026 ns).
 `heuristic-nosweeppassing` seats today's heuristic without it.
 
+With `Config.PassingControlSparesOwner` (on, #7840), an Alexios the bot
+owns is the bot's own creature to all three. Alexios can't attack its
+owner, so one of the bot's own goes round the table attacking the
+opponents and comes back to the bot at its upkeep. While the bot holds
+it, `passesAway` is false. While an opponent holds it, `ownPasser` and
+`countsAsMine` price removal at it as removal at the bot's own. In data69
+(seed 9969407) group-hug cast its own Alexios and then Path to Exile at
+it. A turn later it answered an opponent's Path at its Alexios with its
+own. The Layer A burn hold (`rules/hold_burn.go`) waits at an owned
+Alexios as at any creature of the bot's. `heuristic-without:PassingControlSparesOwner`
+seats today's heuristic without it.
+
 ### A drain by devotion (#6724, S75)
 
 Gray Merchant of Asphodel's enters drain ("each opponent loses X life,
