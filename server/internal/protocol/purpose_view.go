@@ -1181,6 +1181,9 @@ type EntryCounterView struct {
 	Kind      string `json:"kind"`
 	Amount    int    `json:"amount,omitempty"`
 	AmountIsX bool   `json:"amount_is_x,omitempty"`
+	// AmountPerKick (#7811): N counters for each time the spell was
+	// kicked (Everflowing Chalice's charge counter).
+	AmountPerKick int `json:"amount_per_kick,omitempty"`
 }
 
 // viewOfPurpose projects a declared purpose, nil when none is declared.
@@ -1336,7 +1339,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))
 		for _, e := range *p.EntryCounters {
-			entries = append(entries, EntryCounterView{Kind: e.Kind, Amount: e.Amount, AmountIsX: e.AmountIsX})
+			entries = append(entries, EntryCounterView{Kind: e.Kind, Amount: e.Amount, AmountIsX: e.AmountIsX, AmountPerKick: e.PerKick})
 		}
 		v.EntryCounters = &entries
 	}

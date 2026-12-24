@@ -2337,6 +2337,10 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		if r.CountIsX {
 			counters = append(counters, EntryCounterAmount{Kind: r.Kind, AmountIsX: true})
 		}
+		// #7811: Everflowing Chalice's charge counter per kick.
+		if r.PerKick > 0 {
+			counters = append(counters, EntryCounterAmount{Kind: r.Kind, PerKick: r.PerKick})
+		}
 	}
 	if len(counters) > 0 {
 		p.EntryCounters = &counters

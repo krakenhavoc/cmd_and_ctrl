@@ -95,7 +95,7 @@ func (p *Policy) rampCastAmount(st *state, m legal.Move) int {
 	if c == nil || c.IsCommander || isCreature(c) || isLand(c) {
 		return 0
 	}
-	if n := repeatableMana(c); n > 0 && p.rampFor(st, c, n) > 0 {
+	if n := p.castMana(c, cp); n > 0 && p.rampFor(st, c, n) > 0 {
 		return n
 	}
 	if n := castPurpose(c, cp).lands; n > 0 && p.rampFor(st, c, n) > 0 {
