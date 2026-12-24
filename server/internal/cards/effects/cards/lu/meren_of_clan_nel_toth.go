@@ -32,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AnotherCreatureYouControlDied(ev, source, g)
-			}, "Meren of Clan Nel Toth — you get an experience counter", effects.YouGetAnExperienceCounter),
+			}, "Meren of Clan Nel Toth — you get an experience counter", effects.GetAnExperienceCounter),
 			effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtYourEndStep("Meren of Clan Nel Toth — return the chosen creature card to the battlefield if its mana value is at most your experience counters, otherwise to your hand",
 					merenEndStep),

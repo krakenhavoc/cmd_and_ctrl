@@ -41,7 +41,7 @@ func init() {
 				}),
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && game.PhaseOf(g.Turn.Step) == game.PhaseCombat
-			}, "Zuko, Firebending Master — you get an experience counter", effects.YouGetAnExperienceCounter),
+			}, "Zuko, Firebending Master — you get an experience counter", effects.GetAnExperienceCounter),
 		},
 	})
 }

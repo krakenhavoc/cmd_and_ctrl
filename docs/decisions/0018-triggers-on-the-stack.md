@@ -6070,3 +6070,30 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Dropping the `Do` branch in `EminenceTrigger` and the `declaredZoneRowWatches` call brings every prompt
 back.
+
+## Amendment 2026-12-24 (fifteenth) — "you get an experience counter" declares its step (#8033) · Accepted · S75
+
+The trig42 audit found Meren of Clan Nel Toth's "whenever another creature you control dies, you get an experience
+counter" asking beside every other death trigger (12 of 180 distinct prompts in 40 games: Stitcher's Supplier's mill,
+Skullclamp's draw, Vat of Rebirth). The row was a closure, `effects.YouGetAnExperienceCounter`.
+
+1. **No new step.** `FootprintPlayerCounter` (S9-06, the acorn counter) already says "the controller gets N counters of
+   a kind with no rule of its own", and `effects.GetPlayerCounters` declares it. An experience counter is such a kind: no
+   rule reads it, only the cards that count it. Poison is not, and never uses the step.
+2. **What still conflicts.** The step is a write (`writesAnything`) and emits `EventPlayerCounterPlaced`, so a static
+   that reads experience counters through the layers (Minthara's "+1/+0 for each experience counter") still conflicts
+   with an item that reads a characteristic, a board condition still sees it, and a watcher of a player getting
+   counters (All Will Be One) still reacts. Every other reader of experience counters (Meren's end step, Katara, Ezuri,
+   Kalemne) is a closure with no footprint, which conflicts with everything already.
+3. **Rows.** `effects.GetAnExperienceCounter` is `Do(GetPlayerCounters{experience, 1})`, the same placement through the
+   ADR 0056 window. Meren, Mizzix, Daxos, Ezuri, Kalemne, Azlask, Aang, Katara, Kratos, Minthara, Toph and Zuko use it as
+   the whole Effect of their experience row. Kelsien's delayed body, Otharri's and The Goblin Sparring Grounds' mana rider
+   keep the closure. Row keys and labels are unchanged; no snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_8033_test.go`: Meren, Mizzix and Daxos declare one experience counter; Meren
+  beside Stitcher's Supplier (one, two and three deaths) and beside Skullclamp goes on with no prompt, and the counters,
+  the mill and the draws all land; beside All Will Be One it still asks, as a reactor.
+
+**Back-out.** Pointing the rows back at `YouGetAnExperienceCounter` brings every prompt back.

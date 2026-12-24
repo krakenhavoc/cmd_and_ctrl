@@ -110,7 +110,8 @@ const (
 	FootprintEnergy FootprintKind = "energy"
 	// FootprintPlayerCounter: the controller gets N counters of the kind
 	// in Counter, a player counter with no rule of its own (S9-06: acorn
-	// counters, "you get {A}").
+	// counters, "you get {A}"; experience counters, #8033). Never poison:
+	// a state-based action reads that.
 	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
