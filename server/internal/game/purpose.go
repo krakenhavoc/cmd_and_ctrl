@@ -131,6 +131,12 @@ type Purpose struct {
 	// prices its controller's X as its own draw and each opponent's X as
 	// a gift. Declared on the card, a spell's mode or an activated row.
 	EachPlayerDrawsX bool
+	// EachPlayerDraws is how many cards each player, its controller among
+	// them, draws when the number is printed (#7764): Temple Bell's "{T}:
+	// Each player draws a card" 1, Vision Skeins 2. Draws is then zero,
+	// and a reader prices it as it prices EachPlayerDrawsX's X. Declared
+	// where EachPlayerDrawsX may be.
+	EachPlayerDraws int
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -2359,6 +2365,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsCounted:        p.DrawsCounted,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
+		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,

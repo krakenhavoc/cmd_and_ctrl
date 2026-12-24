@@ -3100,6 +3100,18 @@ the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
 flat (`judged-51f47ea7-3285-s1` stays a known miss).
 
+A printed number each player draws is priced the same way with
+`Config.PriceFixedSymmetricDraws` (on, #7764, #3615 data62). The purpose
+declares it as `each_player_draws`: Temple Bell's "{T}: Each player draws a
+card" 1, Vision Skeins 2. Before, the Bell got the flat activation price
+and was tapped at 7 and 3 life with three opponents (seed 7930800), and in
+a duel on five turns running (seed 7930705). It now prices below passing in
+both. With the bot's own draw punisher out (`ownPunisherDrain`), it is
+tapped when the drain pays. Faerie Mastermind's `{3}{U}` row declares
+nothing: its own trigger pays the bot for the opponent's second card, which
+this price can't see. `heuristic-without:PriceFixedSymmetricDraws` turns it
+off; `BaselineConfig` leaves it off.
+
 **The bot's own triggers on a card it hands an opponent** (#7681,
 `Config.CreditOwnDrawTriggers`, on, `own_draw_triggers.go`). Loran of the
 Third Path's "You and target opponent each draw a card" was the bot's card
