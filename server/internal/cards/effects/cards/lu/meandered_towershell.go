@@ -115,19 +115,10 @@ var meanderedTowershellReturnBody = game.DelayedBody("meandered-towershell/retur
 	case 1:
 		return meanderedTowershellPut(g, item, id, targets[0].ID, aura)
 	}
-	options := make([]game.ChoiceOption, len(targets))
-	carry := []uuid.UUID{id, aura}
-	for i, t := range targets {
-		options[i] = game.ChoiceOption{Label: "Attack " + effects.AttackTargetName(g, t.ID)}
-		carry = append(carry, t.ID)
-	}
-	return effects.PickOption{
-		Question: "Meandered Towershell — what does the creature attack?",
-		Options:  options,
-		ThenKey:  meanderedTowershellAttacks,
-		WithItem: true,
-		Carry:    carry,
-	}.Apply(effects.NewContext(g, item))
+	pick := effects.AttackPick(effects.NewContext(g, item), "Meandered Towershell — what does the creature attack?", id, effects.AttackTargetIDs(targets), meanderedTowershellAttacks)
+	pick.WithItem = true
+	pick.Carry = append([]uuid.UUID{id, aura}, pick.Carry[1:]...)
+	return pick.Apply(effects.NewContext(g, item))
 })
 
 var meanderedTowershellAttacks = effects.OptionPickThen("option-pick/meandered-towershell-attacks", func(ctx *effects.Context, r game.OptionPicked) error {
@@ -135,14 +126,10 @@ var meanderedTowershellAttacks = effects.OptionPickThen("option-pick/meandered-t
 		return nil
 	}
 	card, aura, targets := r.Carry[0], r.Carry[1], r.Carry[2:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
 	if z := ctx.Game.FindCardZoneForEffect(card); z == nil || z.Kind != game.ZoneExile {
 		return nil
 	}
-	return meanderedTowershellPut(ctx.Game, ctx.Item, card, targets[index], aura)
+	return meanderedTowershellPut(ctx.Game, ctx.Item, card, effects.AttackPicked(r, targets), aura)
 })
 
 // meanderedTowershellPut returns the creature tapped and attacking under

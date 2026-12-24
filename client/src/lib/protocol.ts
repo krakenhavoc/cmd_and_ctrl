@@ -2294,8 +2294,11 @@ export interface PendingChoiceView {
   // entering permanent away does to the seat that receives it. The
   // picker reads it only for its wording. #3615: also on a player-choosing
   // "option_pick" (what the card does to the seat chosen), read by the bot
-  // only.
-  control_purpose?: "harm" | "benefit" | "tribute" | string;
+  // only, as is #7552's "attack": the option chosen is what `subject`, put
+  // onto the battlefield attacking, attacks. #7553's "defense" is on a
+  // "secretly choose an opponent" whose card then answers that player's
+  // attack (Stalking Leonin).
+  control_purpose?: "harm" | "benefit" | "tribute" | "attack" | "defense" | string;
   // #3309: populated for kind "aura_host" — what the entering Aura does
   // to the permanent it enchants. Absent when the card declares none.
   // The bot reads it; the client ignores it.
@@ -2314,7 +2317,9 @@ export interface PendingChoiceView {
   // #4877: on a "trigger_prompt" whose question is about one card (Lazav,
   // Dimir Mastermind's "become a copy of that card"), that card. Only
   // ever a card face up in a public zone; absent on every other prompt,
-  // and on one whose card the table can't see.
+  // and on one whose card the table can't see. #7552: on an "option_pick"
+  // with purpose "attack" and an "entry_attack_target", the attacker, which
+  // its chooser is sent even from a library or a hand; the bot reads it.
   subject?: CardView;
   // #6764: on a "retarget" prompt (CR 115.7), the stack item whose
   // target is changing and which of its targets is asked about. The
@@ -2836,6 +2841,14 @@ export interface PickOptionView {
    * The client shows the option's label and nothing of this.
    */
   harm?: number;
+  /**
+   * The permanent this option gives up (#7496, Custody Battle): the card
+   * type of the one its chooser sacrifices next ("land"), and the seat
+   * that gains control of the prompt's `source`. Hints a bot reads; the
+   * client shows the option's label.
+   */
+  sacrifices?: string;
+  gives_source_to?: string;
   /**
    * ADR 0203 (#4096): the dungeon and room a venture prompt's branch
    * enters, by key — `room` on "choose the next room", `dungeon` alone on

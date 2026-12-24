@@ -81,3 +81,17 @@ func TestAutoTapStillTapsAForestBesideAColourlessBigLand(t *testing.T) {
 		t.Errorf("%d Forests tapped, want 1 for the {G}", forests)
 	}
 }
+
+// tap24's board on #7320 (seed 7620402 r19): a creature that makes one
+// mana of each of three colours pays {1}{W}{U} alone, with no Island
+// tapped beside it.
+func TestAutoTapPaysWithAThreeColourCreatureAlone(t *testing.T) {
+	g, p := fallbackTable(t)
+	elder := pushPlannerSource(g, p, "Faeburrow Elder", "Creature — Treefolk Druid", "", tapAbility("{G}{W}{U}"))
+	island := pushPlannerSource(g, p, "Island", "Basic Land — Island", "", tapAbility("{U}"))
+
+	if err := castAutoTapped(g, p, "{1}{W}{U}"); err != nil {
+		t.Fatalf("auto-tapped {1}{W}{U}: %v", err)
+	}
+	keepCostedTapped(t, g, map[string]uuid.UUID{"Faeburrow Elder": elder}, map[string]uuid.UUID{"Island": island})
+}

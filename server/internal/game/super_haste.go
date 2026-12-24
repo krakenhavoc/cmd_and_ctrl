@@ -132,6 +132,8 @@ func (g *Game) superHasteLocked(p *Player, cardID uuid.UUID, _ SpecialAction) er
 			Source:   cardID,
 			Question: name + " (super haste) — what does it attack?",
 			Options:  g.entryAttackOptionsLocked(targets),
+			Purpose:  ControlForAttack,
+			Subject:  cardID,
 			ThenKey:  superHasteAttacks,
 			Carry:    []uuid.UUID{cardID},
 		}) != uuid.Nil {

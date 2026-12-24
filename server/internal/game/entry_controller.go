@@ -94,6 +94,16 @@ const (
 	// whether to pay the tribute (tribute.go). The control does not
 	// change, and the effect is not in CR 616.1b's tier.
 	ControlForTribute ControlPurpose = "tribute"
+	// ControlForAttack — "what does it attack?" for a creature put onto
+	// the battlefield attacking (CR 508.4, #7552): the option chosen, a
+	// player, a planeswalker or a battle, is what the prompt's subject
+	// attacks. Only an option pick carries it (effects.AttackPick).
+	ControlForAttack ControlPurpose = "attack"
+	// ControlForDefense — "secretly choose an opponent" for a card that
+	// then answers that player's attack on the chooser (Stalking Leonin,
+	// Guardian Archon, #7553). It says what the card does, never who was
+	// chosen. A bot names its biggest attacker.
+	ControlForDefense ControlPurpose = "defense"
 )
 
 // EntryControllerChoice is the declaration on ReplacementEffect: "this

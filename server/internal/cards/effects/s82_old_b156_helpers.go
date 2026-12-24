@@ -71,11 +71,7 @@ var oldB156AwakenerAnswered = OptionPickThen("option-pick/thunderkin-awakener-pu
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return oldB156AwakenerEnter(ctx, card, targets[index])
+	return oldB156AwakenerEnter(ctx, card, AttackPicked(r, targets))
 })
 
 // OldB156AwakenerReturn is Thunderkin Awakener's attack trigger as it
@@ -101,21 +97,7 @@ func OldB156AwakenerReturn(g *game.Game, item *game.StackItem) error {
 	if len(refs) == 1 {
 		return oldB156AwakenerEnter(ctx, id, refs[0].ID)
 	}
-	options := make([]game.ChoiceOption, len(refs))
-	carry := []uuid.UUID{id}
-	for i, r := range refs {
-		options[i] = game.ChoiceOption{Label: "Attack " + AttackTargetName(g, r.ID)}
-		if r.Kind != game.AttackTargetPlayer {
-			options[i].Cards = []uuid.UUID{r.ID}
-		}
-		carry = append(carry, r.ID)
-	}
-	return PickOption{
-		Question: "Thunderkin Awakener — what does it attack?",
-		Options:  options,
-		ThenKey:  oldB156AwakenerAnswered,
-		Carry:    carry,
-	}.Apply(ctx)
+	return AttackPick(ctx, "Thunderkin Awakener — what does it attack?", id, AttackTargetIDs(refs), oldB156AwakenerAnswered).Apply(ctx)
 }
 
 // OldB156ElementalDied is Overgrowth Elemental's death trigger as it resolves:
