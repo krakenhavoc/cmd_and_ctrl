@@ -35,3 +35,49 @@ func TestAnswersNowBowmastersIsNoDrawPunisherInYourOwnUpkeep(t *testing.T) {
 		t.Errorf("Swords at the opponent's Sheoldred in your own upkeep: answers_now %s, want true", verdictString(got))
 	}
 }
+
+// TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep is #7752
+// (pass31): in the seat's own upkeep, Lightning Bolt aimed at an
+// opponent's Sheoldred, the Apocalypse matched as removal of a draw
+// punisher, though its 3 damage doesn't kill a 4/5 and the row fires on
+// the draw all the same. It keeps no verdict there now, as at any other
+// creature. With 2 damage already marked on Sheoldred the Bolt kills it,
+// and it matches again.
+func TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		marked int
+		want   string
+	}{
+		{"an undamaged 4/5", 0, "absent"},
+		{"a 4/5 with 2 damage marked", 2, "true"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b := newKindBoard(t, 1, false) // active at the next upkeep
+			lands(b.g, b.seat, "Mountain", "Mountain", 1)
+			sheoldred := battlefieldCard(b.g, b.other, sheoldredAW())
+			advanceTo(t, b.g, game.StepUpkeep)
+			for i := range b.g.Battlefield.Cards {
+				if b.g.Battlefield.Cards[i].InstanceID == sheoldred {
+					b.g.Battlefield.Cards[i].DamageMarked = tc.marked
+				}
+			}
+			bolt := handCard(b.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+			givePriority(b.g, b.seat)
+			var aimed []legal.Move
+			for _, m := range movesFrom(legal.EnumerateFor(b.g, b.seat.ID), bolt, legal.KindCast) {
+				if paramsName(m, sheoldred) {
+					aimed = append(aimed, m)
+				}
+			}
+			if len(aimed) == 0 {
+				t.Fatal("no Lightning Bolt aimed at Sheoldred")
+			}
+			for _, m := range aimed {
+				if verdictString(m.AnswersNow) != tc.want {
+					t.Errorf("Lightning Bolt at Sheoldred in your own upkeep: answers_now %s, want %s", verdictString(m.AnswersNow), tc.want)
+				}
+			}
+		})
+	}
+}

@@ -3595,6 +3595,21 @@ the upkeep passes. ADR 0243 decision 6 reads Bowmasters the same way for
 the bot. `TestAnswersNowBowmastersIsNoDrawPunisherInYourOwnUpkeep`
 (internal/legal) fails without the change.
 
+**Narrowed again 2026-12-24 (#7752, pass31).** A target clause whose
+declared purpose only deals a fixed amount of damage matches a draw
+punisher only when that damage would remove it: the creature's toughness
+less the damage marked on it, or the planeswalker's loyalty, and never an
+indestructible creature. Lightning Strike at Sheoldred, the Apocalypse
+(4/5) leaves the punisher and its trigger in place, so it keeps no
+verdict and the upkeep passes. A damage clause the reading can't size (X,
+per tapped, the cast's mana value) still matches. In pass31's 48 audit
+games the seat's own empty upkeep stopped 32 times. 6 of them were held
+only by Lightning Strike, Shock or Kiora's Follower at a punisher they
+couldn't remove, and the heuristic acted in none. Kiora's Follower's
+untap (a `Beneficial` target) is left for later in #7752.
+`TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep`
+(internal/legal) fails without the change.
+
 ### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
 
 **Problem.** A row or spell whose only prevention is of damage that would

@@ -31,22 +31,22 @@ import (
 // the upkeep again once it resolves (CR 117.3b).
 
 // opposingDrawPunishers is the permanents seat's opponents control that
-// have a triggered row declared Fires opponent_draw, by instance ID, or
-// nil when there are none.
-func opposingDrawPunishers(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
+// have a triggered row declared Fires opponent_draw, by instance ID, each
+// with its drawPunisherHealth, or nil when there are none.
+func opposingDrawPunishers(g *game.Game, seat uuid.UUID) map[uuid.UUID]int {
 	if g.Battlefield == nil {
 		return nil
 	}
-	var out map[uuid.UUID]bool
+	var out map[uuid.UUID]int
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		if c.Controller == seat || !firesOnOpponentDraw(c) {
 			continue
 		}
 		if out == nil {
-			out = map[uuid.UUID]bool{}
+			out = map[uuid.UUID]int{}
 		}
-		out[c.InstanceID] = true
+		out[c.InstanceID] = drawPunisherHealth(c)
 	}
 	return out
 }
@@ -68,17 +68,62 @@ func firesOnOpponentDraw(c *game.Card) bool {
 	return false
 }
 
+// drawPunisherHealth is the damage that would remove c (#7752): a
+// creature's toughness less the damage marked on it, a planeswalker's
+// loyalty. 0 when damage can't be read: an indestructible creature, a
+// toughness the engine doesn't know, any other permanent.
+func drawPunisherHealth(c *game.Card) int {
+	switch {
+	case c.IsCreature():
+		if !c.ToughnessIsKnown() || game.IsIndestructible(c) {
+			return 0
+		}
+		return max(c.CurrentToughness()-c.DamageMarked, 1)
+	case c.IsPlaneswalker():
+		return max(c.Counters[game.CounterLoyalty], 1)
+	}
+	return 0
+}
+
 // drawPunisherVerdict is the match: true for a move with no verdict that
-// targets one of w.drawPunishers, else v.
-func (w *answerWindow) drawPunisherVerdict(targets []game.TargetRef, v *bool) *bool {
+// targets one of w.drawPunishers, else v. A target clause whose declared
+// purpose only deals a fixed amount of damage (damageOnlyClause) matches
+// only when that damage would remove the punisher (#7752): Lightning
+// Strike's 3 doesn't kill Sheoldred, the Apocalypse, whose row fires on
+// the draw all the same. A damage clause the reading can't size (X, per
+// tapped, the cast's mana value) still matches.
+func (w *answerWindow) drawPunisherVerdict(targets []game.TargetRef, slots *game.TargetPurposes, v *bool) *bool {
 	if v != nil || len(w.drawPunishers) == 0 {
 		return v
 	}
 	for _, r := range targets {
-		if r.Kind == game.TargetCard && w.drawPunishers[r.ID] {
-			yes := true
-			return &yes
+		if r.Kind != game.TargetCard {
+			continue
 		}
+		health, ok := w.drawPunishers[r.ID]
+		if !ok {
+			continue
+		}
+		if dmg := fixedDamageOnly(slots, r.Slot); dmg > 0 && health > 0 && dmg < health {
+			continue
+		}
+		yes := true
+		return &yes
 	}
 	return v
+}
+
+// fixedDamageOnly is the damage the declared clause at `slot` deals its
+// pick when that is all it does and its amount is printed
+// (damageOnlyClause, with no X, per-tapped or mana-value amount), else 0.
+func fixedDamageOnly(slots *game.TargetPurposes, slot int) int {
+	if !damageOnlyClause(slots, slot) {
+		return 0
+	}
+	for _, t := range slots.List() {
+		if t.Slot == slot && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV {
+			return t.Damage
+		}
+	}
+	return 0
 }
