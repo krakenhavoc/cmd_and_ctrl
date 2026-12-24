@@ -34,8 +34,8 @@ func init() {
 		Name:         "Ouroboroid",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			AtBeginningOfYourCombat("Ouroboroid — put counters on each creature you control equal to its power",
-				ouroboroidCombatCounters),
+			TriggerWithPurpose(AtBeginningOfYourCombat("Ouroboroid — put counters on each creature you control equal to its power",
+				ouroboroidCombatCounters), game.Purpose{Fires: game.FiresYourCombat, TeamCountersSourcePower: true}),
 		},
 	})
 }

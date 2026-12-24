@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "ca0cc02b-b106-4eca-9388-d4b48dd3be49",
 		Name:         "Corpsejack Menace",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DoublesPlusOneCounters: true},
 		Replacements: []game.ReplacementEffect{{
 			Watches: []game.EventKind{game.EventCounterPlaced},
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {

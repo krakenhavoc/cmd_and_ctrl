@@ -88,7 +88,7 @@ func TestResultsFromEnv(t *testing.T) {
 func TestResultsOffNeverCallsDiscord(t *testing.T) {
 	stub, _ := newResultsStub(t)
 	off := Results{GuildID: testGuild, ChannelID: testResultsChannel} // no token
-	if err := off.Post(context.Background(), nil, sampleResults()); !errors.Is(err, ErrResultsNotConfigured) {
+	if _, err := off.Post(context.Background(), nil, sampleResults()); !errors.Is(err, ErrResultsNotConfigured) {
 		t.Errorf("Post err = %v", err)
 	}
 	if n := len(stub.seen()); n != 0 {
@@ -99,7 +99,7 @@ func TestResultsOffNeverCallsDiscord(t *testing.T) {
 func TestResultsPostCardAndNoMentions(t *testing.T) {
 	stub, r := newResultsStub(t)
 	stub.answer("POST", "/channels/"+testResultsChannel+"/messages", http.StatusOK, `{"id":"900"}`)
-	if err := r.Post(context.Background(), nil, sampleResults()); err != nil {
+	if _, err := r.Post(context.Background(), nil, sampleResults()); err != nil {
 		t.Fatal(err)
 	}
 	c := stub.seen()[0]
@@ -189,8 +189,43 @@ func TestResultsErrorMapping(t *testing.T) {
 	for _, tc := range cases {
 		stub, r := newResultsStub(t)
 		stub.answer("POST", "/channels/"+testResultsChannel+"/messages", tc.status, tc.body)
-		if err := r.Post(context.Background(), nil, sampleResults()); !errors.Is(err, tc.want) {
+		if _, err := r.Post(context.Background(), nil, sampleResults()); !errors.Is(err, tc.want) {
 			t.Errorf("status %d: err = %v, want %v", tc.status, err, tc.want)
 		}
+	}
+}
+
+// A post's id comes back from Post, and Edit rewrites that message: first
+// withdrawn, then with the corrected result.
+func TestResultsPostIsCorrectedInPlace(t *testing.T) {
+	p := sampleResults()
+	p.Corrected = true
+	if got := p.Render().Embeds[0].Footer.Text; got != "Game ended · corrected result" {
+		t.Errorf("corrected footer %q", got)
+	}
+	w := ResultsPost{Table: "Friday", Withdrawn: true}.Render()
+	if e := w.Embeds[0]; e.Title != "Friday" || len(e.Fields) != 0 || !strings.Contains(e.Description, "withdrawn") {
+		t.Errorf("withdrawn embed %+v", e)
+	}
+	if w.AllowedMentions.Parse == nil || len(w.AllowedMentions.Parse) != 0 {
+		t.Error("a withdrawn post must mention nobody")
+	}
+}
+
+func TestResultsEditPatchesTheMessage(t *testing.T) {
+	stub, r := newResultsStub(t)
+	msg := "/channels/" + testResultsChannel + "/messages"
+	stub.answer("POST", msg, http.StatusOK, `{"id":"900"}`)
+	id, err := r.Post(context.Background(), nil, sampleResults())
+	if err != nil || id != "900" {
+		t.Fatalf("Post = %q, %v", id, err)
+	}
+	stub.answer("PATCH", msg+"/900", http.StatusOK, `{"id":"900"}`)
+	if err := r.Edit(context.Background(), nil, id, sampleResults()); err != nil {
+		t.Errorf("Edit: %v", err)
+	}
+	stub.answer("PATCH", msg+"/901", http.StatusNotFound, `{"code":10008}`)
+	if err := r.Edit(context.Background(), nil, "901", sampleResults()); err != nil {
+		t.Errorf("editing a post a moderator deleted: %v", err)
 	}
 }

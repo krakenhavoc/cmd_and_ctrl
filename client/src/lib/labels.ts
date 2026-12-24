@@ -3169,7 +3169,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "checkbox",
     owners: ["lib/components/Settings.svelte"],
-    doc: "Settings → Gameplay → Advanced, What counts as a response: off by default, so a value instant does not stop you on an opponent's spell; it still does in combat and at an opponent's end step, gameplay.respondValueInstants (#2877)",
+    doc: "Settings → Gameplay → Advanced, What counts as a response: off by default, so a value instant does not stop you on an opponent's spell; it still does in an opponent's combat and end step, gameplay.respondValueInstants (#2877)",
   }),
   respondTurnFaceUpToggle: label({
     name: "Turning a face-down creature face up",

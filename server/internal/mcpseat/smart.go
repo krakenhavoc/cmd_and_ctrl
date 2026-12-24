@@ -33,8 +33,10 @@ const (
 //
 //   - with something on the stack, every item on it is the seat's own
 //     (autoPassOwnStack, on by default) and its top is not the seat's
-//     trigger with a matched answer to it (#6523), or the seat holds no
-//     response to it; or
+//     trigger with a matched answer to it (#6523), or the seat's own
+//     trigger is on top of an opponent's item and no move is a matched
+//     answer to that trigger (#7859), or the seat holds no response to
+//     the opponent's item; or
 //   - with the stack empty, it is not a window worth a stop. Those are the
 //     seat's own main phases (always: that is where its turn is played,
 //     and where the browser's engineMayMissMana case lives), a
@@ -98,8 +100,16 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		// or lose (#6999: aimed at its source, a copy of the seat's spell
 		// below it, an activation it copies). Nobody chose to put a
 		// trigger on the stack, so this window is one the seat may want.
-		if ownsEveryStackItem(v, me) {
-			if topIsOwnTrigger(v, me) {
+		//
+		// #7859: the seat's own trigger on top of an opponent's item is
+		// read the same way. The trigger resolves first, and the
+		// opponent's item can't resolve until every player has passed with
+		// it on top (CR 117.4, 608.1), so the stop for it comes then. The
+		// seat's own spell or activated ability on top of an opponent's
+		// item is not covered.
+		ownTrigger := topIsOwnTrigger(v, me)
+		if ownTrigger || ownsEveryStackItem(v, me) {
+			if ownTrigger {
 				if _, matched := scanResponses(v, me, moves, mine); matched {
 					return 0, false
 				}

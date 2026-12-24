@@ -69,7 +69,8 @@ func init() {
 					dead, ok := effects.DiedCreature(ev, g)
 					return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
 				}, "The Meathook Massacre — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
-				game.Purpose{DeathPayoff: true}),
+				// Not a DeathPayoff: its controller's own creatures don't fire it.
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}),
 		},
 	})
 }
