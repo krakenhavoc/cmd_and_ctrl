@@ -4949,6 +4949,20 @@ row that acts on its own card alone does not carry it. This turn's effects
 are `exile_if_creatures_die` and `exiled_if_it_dies` instead. Additive, `v`
 unmoved, no snapshot change; a client may ignore it.
 
+**`ability_rows[i].discounts`** (#7614) is on a static row that makes its
+controller's spells cheaper:
+`{ "amount": 2, "type_words"?: "Creature", "color"?: "B", "min_power"?: 4 }`.
+A spell matches when it has every part that is set; `type_words` are
+space-separated type-line words, any one of which is enough. The amount is
+generic mana (CR 118.7a). Only a discount these fields say exactly is
+declared (Goreclaw, Goblin Electromancer); any other row has the label
+alone. **`purpose.affinity_for`** is a spell's own affinity (CR 702.41a):
+the type word of the permanents that each take {1} off it ("Artifact").
+**`landfall_payoff.mills_others`** is the cards a target player or each
+opponent mills per land (Hedron Crab, Ruin Crab). What a cast costs now is
+still the move's own cost. Additive, `v` unmoved, no snapshot change; a
+client may ignore all three.
+
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
 

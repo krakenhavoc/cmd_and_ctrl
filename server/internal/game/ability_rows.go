@@ -91,6 +91,10 @@ type AbilityRow struct {
 	// TriggerSuppressor.StopsDeaths (death_stops.go): whose creatures it
 	// keeps from dying, or from triggering anything when they do.
 	StopsDeaths DeathStop
+	// Discounts is a static row's CostModifier.Discounts
+	// (spell_discount.go): which of its controller's spells it makes
+	// cheaper.
+	Discounts SpellDiscount
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -410,6 +414,8 @@ var designationType = reflect.TypeOf(Designation{})
 
 var deathStopType = reflect.TypeOf(DeathStop{})
 
+var spellDiscountType = reflect.TypeOf(SpellDiscount{})
+
 // appendRows adds one slot's rows.
 func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, names []string, onBattlefield bool) []AbilityRow {
 	if !v.IsValid() || v.IsZero() {
@@ -428,9 +434,13 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 		e := v.Index(i)
 		label := ""
 		var stops DeathStop
+		var discounts SpellDiscount
 		if e.Kind() == reflect.Struct {
 			if f := e.FieldByName("StopsDeaths"); f.IsValid() && f.Type() == deathStopType {
 				stops = f.Interface().(DeathStop)
+			}
+			if f := e.FieldByName("Discounts"); f.IsValid() && f.Type() == spellDiscountType {
+				discounts = f.Interface().(SpellDiscount)
 			}
 			if gate := e.FieldByName("ActiveWhen"); gate.IsValid() && gate.Type() == designationType {
 				if d := gate.Interface().(Designation); d.IsGate() && !d.Active(*c) {
@@ -464,7 +474,7 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 			}
 		}
 		text, generic := abilityRowText(label, names, s.fallback)
-		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, StopsDeaths: stops})
+		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, StopsDeaths: stops, Discounts: discounts})
 	}
 	return out
 }

@@ -57,7 +57,10 @@ type PurposeView struct {
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
-	ReturnsLandOnEntry bool              `json:"returns_land_on_entry,omitempty"`
+	// AffinityFor: the spell costs {1} less for each permanent its
+	// controller has with this type word (CR 702.41a, #7614).
+	AffinityFor        string `json:"affinity_for,omitempty"`
+	ReturnsLandOnEntry bool   `json:"returns_land_on_entry,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -910,6 +913,9 @@ type LandfallPayoffView struct {
 	// MillsPlayable: the cards Mills counts are exiled and may be played
 	// (#7367): Valakut Exploration.
 	MillsPlayable bool `json:"mills_playable,omitempty"`
+	// MillsOthers is the cards it mills per land from a target player or
+	// from each opponent (#7614): Hedron Crab, Ruin Crab.
+	MillsOthers int `json:"mills_others,omitempty"`
 	// TeamCounters is the +1/+1 counters it puts per land on each
 	// creature its controller controls of TeamSubtype, or on each one
 	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
@@ -1205,7 +1211,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if l := p.LandfallPayoff; l != nil {
 		v.LandfallPayoff = &LandfallPayoffView{
 			Draws: l.Draws, LifeGain: l.LifeGain, Tokens: l.Tokens, Mana: l.Mana,
-			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable,
+			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable, MillsOthers: l.MillsOthers,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
 		}
@@ -1225,6 +1231,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if dg := p.CreatureAtDevotion; dg != nil {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
 	}
+	v.AffinityFor = p.AffinityFor
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}

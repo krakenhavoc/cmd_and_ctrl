@@ -24,8 +24,9 @@ func init() {
 		Name:         "Bontu's Monument",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Black creature spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Black creature spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.CreatureSpell(), effects.ColoredSpell("B")),
+				game.SpellDiscount{Amount: 1, TypeWords: "Creature", Color: "B"}),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.Creature(),

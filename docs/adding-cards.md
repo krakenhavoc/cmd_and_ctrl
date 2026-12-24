@@ -18487,6 +18487,10 @@ ctx.SourcePermanent()                                                           
   builds its own ("if a creature an opponent controls would die, exile it instead") adds
   `StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents}`, with `NontokenOnly` for a
   nontoken creature.
+- **"<Matching> spells you cast cost {N} less"** is declared for the bot with
+  `DeclaresDiscount(CostsLess(...), game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"})`
+  (#7614), when the fields say the clause exactly. Leave out "the first spell each turn", a chosen
+  type and an Eminence row. `AffinityFor` declares its own.
 - **"Instead exile it with a <kind> counter on it"** is `GraveyardBecomesExile{ExileCounter: "void"}`;
   the counter lands with the card (`ReplacementEvent.ExileCounter`, ADR 0013 amendment
   2026-10-13). Read it back with `c.Counters["void"]` on a card in `g.Exile`. Dauthi

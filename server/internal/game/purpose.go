@@ -78,6 +78,10 @@ type Purpose struct {
 	// counts its controller's devotion: below N, the God is an
 	// enchantment, not a creature.
 	CreatureAtDevotion *DevotionGate
+	// AffinityFor is projected from the card's own affinity (CR 702.41a,
+	// #7614): the type word of the permanents that make this spell {1}
+	// cheaper each ("Artifact"). Empty for every other card.
+	AffinityFor string
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -1634,6 +1638,11 @@ type LandfallPayoff struct {
 	// is damage to each opponent at the end step. The library loses them,
 	// but the bot keeps them as it keeps a card it draws.
 	MillsPlayable bool
+	// MillsOthers is the cards it mills from a player other than, or not
+	// always, its controller (#7614): Hedron Crab's target player and
+	// Ruin Crab's each opponent, 3. A payoff the bot gives no price, but
+	// one a land played before the source loses.
+	MillsOthers int
 	// TeamCounters is the +1/+1 counters it puts on each creature its
 	// controller controls of TeamSubtype, or on each creature it controls
 	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
@@ -1990,6 +1999,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	for i := range d.Static {
 		if s := &d.Static[i]; s.DevotionGateThreshold > 0 {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
+		}
+	}
+	for i := range d.SelfCostModifiers {
+		if a := d.SelfCostModifiers[i].AffinityFor; a != "" {
+			p.AffinityFor = a
 		}
 	}
 	if c.PrintedIsLand() {

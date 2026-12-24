@@ -5311,6 +5311,9 @@ export interface PurposeView {
   needs_exiled_card?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
+  // #7614: affinity (CR 702.41a): {1} cheaper for each permanent its
+  // controller has with this type word.
+  affinity_for?: string;
   returns_land_on_entry?: boolean;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
@@ -5592,6 +5595,8 @@ export interface LandfallPayoffView {
   damage_each_opponent?: number;
   // #6696: the cards its controller mills per land.
   mills?: number;
+  // #7614: the cards a target player or each opponent mills per land.
+  mills_others?: number;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.
@@ -6957,6 +6962,21 @@ export interface AbilityRowView {
   // creatures instead of letting them die, or keeps their deaths from
   // triggering anything (Rest in Peace, Hushbringer). Bot data.
   stops_deaths?: DeathStopView;
+  // #7614: on a static row that makes its controller's matching spells
+  // cheaper (Goreclaw, Goblin Electromancer). Bot data.
+  discounts?: SpellDiscountView;
+}
+
+// The generic mana an AbilityRowView.discounts row takes off each spell
+// its controller casts that has every part set here.
+export interface SpellDiscountView {
+  amount: number;
+  // Type-line words, space-separated; any one of them matches.
+  type_words?: string;
+  // The colour letter the spell must have.
+  color?: string;
+  // The least printed power the spell must have.
+  min_power?: number;
 }
 
 // Whose creatures an AbilityRowView.stops_deaths row reaches, relative to
