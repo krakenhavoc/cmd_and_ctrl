@@ -8726,6 +8726,15 @@ counts nothing. The map is replaced on write, so a decision's state never
 sees it change. `heuristic-noenterseen` seats today's heuristic with the
 switch off.
 
+**A return of the bot's own graveyard with nothing in it** (#7709,
+`OwnReturnReadsGraveyard`, `own_graveyard_return.go`): a spell that
+declares `ReturnsOwnGraveyard` (the sweep class it returns from its
+controller's graveyard: Redress Fate's `artifacts_and_enchantments`) is
+priced below passing when the bot's graveyard holds no such card, and its
+miracle reveal ("Reveal Redress Fate for its miracle cost {3}{W}?") is
+declined. With a card to return it is priced as before. Measurement:
+[7709](bot-measurements/7709-own-graveyard-return.md).
+
 ### Death drains (#6610, #6595, S75)
 
 An aristocrats deck kills by sacrificing creatures to its death
