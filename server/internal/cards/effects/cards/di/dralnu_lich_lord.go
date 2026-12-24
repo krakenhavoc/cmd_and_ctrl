@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "35ab189a-adc8-48d6-82d2-53eb56a4d5e4",
 		Name:         "Dralnu, Lich Lord",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamageSacrificesPermanents: true}, // #7727
 		Replacements: []game.ReplacementEffect{
 			effects.ReplaceDamageDealtTo(effects.PreventionStatic{
 				To:    effects.ToThisCreature,
