@@ -5354,6 +5354,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-notapkeep`.
 	TapKeepsBlockers bool
+	// StationStopsWhenFull drops station's payoff on a permanent whose
+	// charge counters already reach its highest station number
+	// (station_full.go, #7819): Exploration Broodship at 11 charge
+	// counters, past its 8+, tapped Evercoat Ursine for nothing. Off (the
+	// baseline and the arena's `heuristic-without:StationStopsWhenFull`)
+	// every station keeps stationPowerPayoff per point of power.
+	StationStopsWhenFull bool
 	// GrantCombatSaves prices a protection, indestructible or toughness
 	// grant on the bot's creature by the lethal combat damage it saves,
 	// and a block by the grant the bot holds (combat_grant.go, #6637).
@@ -7592,6 +7599,8 @@ func DefaultConfig() Config {
 		BlockHalvingHits: true,
 		// #6637: Mother of Runes saves a blocker.
 		GrantCombatSaves: true,
+		// #7819: no station past the highest station number.
+		StationStopsWhenFull: true,
 		// #6791: a tap cost pays for the blockers it taps.
 		TapKeepsBlockers: true,
 		LethalBonus:      25.00,
@@ -8081,6 +8090,7 @@ func BaselineConfig() Config {
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
+	c.StationStopsWhenFull = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
 	c.SearchUntappedLands = false
