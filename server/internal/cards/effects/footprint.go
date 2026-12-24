@@ -94,6 +94,10 @@ func (s DamageController) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDamageController, N: s.N}, s.N > 0
 }
 
+func (s DamageAttackedPlayer) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDamageAttackedPlayer, N: s.N}, s.N > 0
+}
+
 func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintTargetPlayerLosesLife, N: s.N}, s.N > 0
 }
@@ -269,6 +273,41 @@ func (s DamageController) Apply(ctx *Context) error {
 		return nil
 	}
 	return ctx.Game.DealDamageToPlayerForEffect(ctx.Source(), ctx.Controller(), s.N)
+}
+
+// DamageAttackedPlayer is an attack trigger's "<this> deals N damage to the
+// player or planeswalker it's attacking" (Hellrider, Scorch Spitter), or,
+// with ToDefendingPlayer, "to defending player" as it resolves (Commander
+// Mustard's Soldiers, #7754): one damage event from the item's source to what the triggering
+// attack is at, read off the item's Trigger.Event as the ability resolves,
+// so a restored item hits the same player. "Defending player" of an attack
+// at a planeswalker or battle is read as B17DefendingPlayer reads it. An
+// item with no attack event deals nothing.
+//
+// Its footprint (game.FootprintDamageAttackedPlayer) is read only while
+// the attack is at a player: then both shapes damage that player. An
+// attack at a permanent keeps the prompt.
+type DamageAttackedPlayer struct {
+	N                 int
+	ToDefendingPlayer bool
+}
+
+func (s DamageAttackedPlayer) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventAttack {
+		return nil
+	}
+	target := item.Trigger.Event.Target
+	if s.ToDefendingPlayer {
+		target = B17DefendingPlayer(ctx.Game, item.Trigger.Event)
+		if ctx.Game.PlayerByIDForEffect(target) == nil {
+			return nil
+		}
+	}
+	if target == uuid.Nil {
+		return nil
+	}
+	return DealDamage{Source: item.SourceCardID, Target: target, Amount: s.N}.Apply(ctx)
 }
 
 // TargetPlayerLosesLife is "target player loses N life": the first player

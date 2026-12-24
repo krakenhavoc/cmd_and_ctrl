@@ -55,6 +55,16 @@ const (
 	// Life loss, named to no damage source, like
 	// FootprintLoseLifeEachOpponent.
 	FootprintTargetPlayerLosesLife FootprintKind = "target_player_loses_life"
+	// FootprintDamageAttackedPlayer: the item's source deals N damage to
+	// the player its triggering attack is at, the item's
+	// Trigger.Event.Target (Hellrider's "1 damage to the player or
+	// planeswalker it's attacking", Falkenrath Perforator's "to defending
+	// player", #7754). The check reads the step only while that target is
+	// a player still in the game: an attack at a planeswalker or a battle
+	// damages a permanent, which the step does not describe, so the item
+	// keeps its prompt. The same damage-source questions as
+	// FootprintDamageEachOpponent.
+	FootprintDamageAttackedPlayer FootprintKind = "damage_attacked_player"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -1414,6 +1424,22 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.life[you] |= lifeDown
 		a.lifeLoss[you] += s.N
+		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintDamageAttackedPlayer:
+		// The player the attack is at, from the triggering event. Not a
+		// player (a planeswalker or battle), gone, or no event: refused.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+			return false
+		}
+		defender := g.playerByIDLocked(t.Trigger.Event.Target)
+		if defender == nil || defender.Eliminated {
+			return false
+		}
+		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+			return false
+		}
+		a.life[defender.ID] |= lifeDown
+		a.lifeLoss[defender.ID] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintTargetPlayerLosesLife:
 		// The first player target, the one the step acts on. An item
